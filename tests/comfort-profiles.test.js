@@ -117,13 +117,24 @@ describe('summer comparison profiles', () => {
 
   // Setpoint 26 °C and a limit of 28 °C. By Eqs. 242 and 243 and AMB-217 a window opens from 26 to 27 °C and shuts from 25 to 24 °C.
   // Without the rise of the limit all four are 2 °C lower.
-  const opened = (endHour, legalHour, operativeC, before, hypotheses) => computeDhBayOpeningControl({
+  const opened = (endHour, legalHour, operativeC, before, hypotheses, adaptiveComfortPeriod = true) => computeDhBayOpeningControl({
     mode: 'TH_D', usage: 1, protection: 'NONE', groupId: 'g', bayId: 'w', endHour, legalHour, occupied: true,
     previous: { groupId: 'g', bayId: 'w', endHour: endHour - 1, interval: { lower: before, upper: before } },
     previousOperative: { endHour: endHour - 1, temperature: 273.15 + operativeC }, isHeatingSeasonWithoutCooling: false,
-    occupiedCoolingSetpoint: 299.15, rawComfortLimit: 301.15, outdoorTemperature: 291.15, noiseZone: 'BR1', maximumOpeningArea: 1, hypotheses
+    occupiedCoolingSetpoint: 299.15, rawComfortLimit: 301.15, outdoorTemperature: 291.15, noiseZone: 'BR1', maximumOpeningArea: 1, adaptiveComfortPeriod, hypotheses
   }).state.interval.lower
   const hourAt = legal => 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === legal)
+
+  it('opens a window by the setpoint alone on a day outside the adaptive comfort period (AMB-048)', () => {
+    const noon = hourAt(12), at = (operativeC, before, ...rest) => opened(noon, 12, operativeC, before, ...rest)
+    // Open from 24 to 25 °C and shut from 23 to 22 °C there, against 26 to 27 °C and 25 to 24 °C in the period.
+    expect([24, 24.5, 25].map(celsius => at(celsius, 0, undefined, false))).toEqual([0, expect.closeTo(0.5, 9), 1])
+    expect([24, 24.5, 25].map(celsius => at(celsius, 0))).toEqual([0, 0, 0])
+    expect([23, 22.5, 22].map(celsius => at(celsius, 1, undefined, false))).toEqual([1, expect.closeTo(0.5, 9), 0])
+    // Without the rise of the limit the day makes no difference.
+    for (const celsius of [22.5, 24.5, 26.5]) expect(at(celsius, 0.3, { atSetpoint: true }, false)).toBe(at(celsius, 0.3, { atSetpoint: true }, true))
+    expect(() => at(24, 0, undefined, null)).toThrow(/adaptive comfort period/)
+  })
 
   it('ends the day that decides on shutters at 21 UTC, only under our own hypothesis', () => {
     // Each hour ends at its own number of degrees, and hour 45 (21:00 on 2 January) at 90.

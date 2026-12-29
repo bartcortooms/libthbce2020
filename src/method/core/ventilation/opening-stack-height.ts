@@ -39,7 +39,7 @@ export type OpeningStackHeightInput =
 /** @source ✅ Annexe III §5.13.3.2.3: « Dans le cas général ... 1,5 m ». */
 export const GENERAL_OPENING_STACK_HEIGHT = meters(1.5);
 /** @source ✅ Arrêté 6 April 2022 art.4 IV: « supérieure à 4 m ». */
-const EXCEPTION_THRESHOLD_M = 4;
+export const EXCEPTION_THRESHOLD_M = 4;
 /** @source ✅ Arrêté 6 April 2022 art.4 IV: « dans la limite de 15m maximum ». */
 const MAX_OPENING_STACK_HEIGHT_M = 15;
 

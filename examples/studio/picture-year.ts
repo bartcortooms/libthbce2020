@@ -278,11 +278,12 @@ const widerForMonth = (runs: EnergyRun[]) =>
   )
 /** The heat that nobody buys, and where it comes from. */
 function beside(f: Flows) {
-  const k = (wh: number) => n(wh / 1000, 0)
+  const k = (wh: number) => n(wh / 1000, 0),
+    own = f.houseAir >= 500
   return f.air >= 500
     ? L(
-        ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air.`,
-        ` Another ${k(f.air)} kWh of heat is taken from the air.`
+        ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air${own ? `, dont ${k(f.houseAir)} à celui que la ventilation sort de la maison` : ''}.`,
+        ` Another ${k(f.air)} kWh of heat is taken from the air${own ? `, ${k(f.houseAir)} of it from the air that leaves the house` : ''}.`
       )
     : f.ground >= 500
       ? L(

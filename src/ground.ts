@@ -120,6 +120,7 @@ export function slabOnGround(input: SlabOnGround): GroundTransmittance {
 /**
  * ✅ Annexe IV §4.3.1.2.3.2, formulas 253–257 (AMB-295). The equivalent U of a floor, the crawl space and the ground below it.
  * It is a loss to outdoors with b = 1 (§1.4.3).
+ * AMB-297: the declared U of the floor has the interior film on both faces, 0.17 each or 0.10 above heating pipes.
  */
 export function crawlSpaceFloor(input: CrawlSpaceFloor): CrawlSpaceTransmittance {
   return guarded(() => {

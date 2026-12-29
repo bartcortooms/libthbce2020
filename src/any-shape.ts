@@ -22,6 +22,7 @@ import { checkOpenSlopes, openSurfaces, placeAttics, placeSlopes, roofEdgeM, roo
 import { claim, sheltered, tableOf, type Claim } from './shape-space.js'
 import { crawlSpaceFloor } from './ground.js'
 import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
+import { placeOpeningHeight } from './opening-height.js'
 import { placeTank, type ShapedInstallation } from './shape-tank.js'
 import { checkFixedSlats, checkPergolas, checkShadedTypes, fixedShadeOf, pergolaAbove, pergolasOf, shadeNotes, shadeWindow, underSolid, type PergolaSurfaces,
   type ShapeFixedSlats, type ShapeOptions, type ShapePergola } from './shape-pergola.js'
@@ -274,10 +275,12 @@ export type ShapeEnvelope = Pick<Envelope, 'slab' | 'crawlSpace'> & {
   }
 }
 
-type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits' | 'installation'> & {
+type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits' | 'installation' | 'openingStackHeight'> & {
   shape: HouseShape
   installation: ShapedInstallation<T['installation']>
   envelope: ShapeEnvelope
+  /** AMB-238. Without it the height follows from the windows that open: 1.5 m, or their real height above 4 m (Annexe III §5.13.3.2.3). */
+  openingStackHeight?: T['openingStackHeight']
   /** The ceiling height and the low attic floor come from the shape. */
   limits?: { maxima: Omit<NonNullable<T['limits']>['maxima'], 'ceilingHeight' | 'finishedAtticFloorAreaBelow1p8'> }
 } : never
@@ -1108,7 +1111,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, slopes }: 
     : shape.roof.kind === 'FLAT' ? { roofBoundary: { kind: 'EXTERIOR_FLAT_ROOF' }, roof: need(roof, 'roof') }
       : { roofBoundary: { kind: 'LOST_ATTIC' }, ceiling: need(ceiling, 'ceiling'), attic: atticOf(need(attic, 'attic'), widthM * depthM, surfaces.atticOuterM2!) }
   return {
-    ...rest, geometry,
+    ...rest, geometry, openingStackHeight: rest.openingStackHeight ?? { kind: 'GENERAL' },
     inertia: upper ? { ...rest.inertia, levelBasis: 'WORST_LEVEL' } : rest.inertia,
     ...(limits ? { limits: { maxima: { ...limits.maxima, finishedAtticFloorAreaBelow1p8: surfaces.lowFloorM2,
       ceilingHeight: { basis: levels.every(level => level.heightM === ground.heightM) && !slopes ? 'UNIFORM_HABITABLE_CEILING_HEIGHT'
@@ -1479,6 +1482,7 @@ export function declareShape(input: ShapedHouse, climate: Climate, options: Shap
   if (dimensions.slopes) placeSlopes(target, dimensions.slopes, dimensions.slopes.whole && !dimensions.surfaces.step, dimensions.top.faces, dimensions.bays.filter(({ pitchDegrees }) => pitchDegrees !== undefined))
   placeAttics(target, house, dimensions.slopes, route)
   placeSunspace(target, house, dimensions.surfaces.sunspace, dimensions.behindSunspace, besideHouse(house.shape))
+  placeOpeningHeight(target, house.openingStackHeight, dimensions.bays, house.shape.source)
   return target
 }
 

@@ -137,8 +137,8 @@ export const officialDifferences = {
     published: 'The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat-pump water heater on outdoor air',
-    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'In recent studies the hot water comes within 1 % with it. Older ones lie between 20 and 23 °C. In DH the effect is small, and the studies do not show it by itself.',
+    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], confidence: 'HIGH',
+    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. In DH the effect is small, and the studies do not show it by itself.',
     effect: 'Not measured'
   },
   AIR_BETWEEN_STOREYS: {

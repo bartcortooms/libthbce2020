@@ -58,8 +58,8 @@ export function sharedPumpOf(records: Records, homes: number, sharing: Sharing |
   const { machine, tank } = main, second = secondOf(records, tank), heater = heaterOf(records, generation), tanks = numberOf(records, tank, 'nb_assembl'), machines = numberOf(records, machine, 'Rdim')
   const position = records.number(generation, 'Pos_Gen'), boiler = typeof second === 'object' ? second : undefined, outside = position === 0
   if (!second || !heater || !tanks || !machines || (!outside && position !== 1)) return undefined
-  // Beside a boiler the calculation has no electric heater for the rooms. Among the rooms, DH would need the losses of the boiler (AMB-228).
-  if (boiler) return heater === 'NONE' && outside ? { generation, machine, tank, count: machines * tanks, tanks, outside, boiler } : undefined
+  // Beside a boiler the calculation has no electric heater for the rooms.
+  if (boiler) return heater === 'NONE' ? { generation, machine, tank, count: machines * tanks, tanks, outside, boiler } : undefined
   if (!outside && machines === 1 && tanks === homes && !sharingBy(generation, sharing)?.more) return undefined
   // Each of the equal assemblies has its own machines (Eq. 1960).
   return { generation, machine, tank, count: machines * tanks, tanks, outside, ...(heater === 'NONE' ? {} : { heater }) }
@@ -78,12 +78,12 @@ interface PlantIds { readonly groupId: string, readonly generationId: string, re
 
 /** The walls and the limit of the second tank, or undefined when a value is missing. */
 function secondTankOf(records: Records, tank: XmlNode) {
-  const walls = tankValues(records, tank, true), maximum = records.number(tank, 'Theta_Max_appoint')
+  const walls = tankValues({ records }, tank, { second: true }), maximum = records.number(tank, 'Theta_Max_appoint')
   return walls && positive(maximum) ? { ...walls, maximumTemperature: maximum + 273.15 } : undefined
 }
 
 /** The gas boilers, as the second heater of the rooms and of the tank. */
-function boilersOf(reading: Reading, { generation, machine, tank, tanks, boiler: record }: SharedPump, { plantId, ...owner }: PlantIds) {
+function boilersOf(reading: Reading, { generation, machine, tank, tanks, outside, boiler: record }: SharedPump, { plantId, ...owner }: PlantIds) {
   const { records, blockers, mapped, approximated } = reading, values = boilerValues(records, { generation, record: record! }), heatingPriority = orderOf(reading, machine, record!)
   if (!heatingPriority) return void blockers.add('HEATING_SYSTEM')
   if (!values) return void blockers.add('SHARED_BOILER_VALUES')
@@ -93,7 +93,7 @@ function boilersOf(reading: Reading, { generation, machine, tank, tanks, boiler:
   approximated.add('SHARED_BOILER_READING')
   const generatorId = plantId + '-boiler', { relativeHeight, heatedFraction, ...thermostat } = control, chargeExchanger = { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight }
   return {
-    boilerBackup: { heatingPriority, generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', fuel: 'NATURAL_GAS', service: 'HEATING_AND_ECS', count, location: 'UNHEATED',
+    boilerBackup: { heatingPriority, generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', fuel: 'NATURAL_GAS', service: 'HEATING_AND_ECS', count, location: outside ? 'UNHEATED' : 'HEATED_VOLUME',
       ...owner, generatorId, productId: generatorId + '-product', source: file, basis: 'ACTUAL_DECLARATION', ...values.generator } },
     backup: second ? { kind: 'SECOND_TANK_WITH_BOILER', generatorId, ...second, chargeExchanger, ...thermostat } : { kind: 'TANK_BACKUP_BY_BOILER', generatorId, chargeExchanger, heatedFraction, ...thermostat }
   }
@@ -127,7 +127,7 @@ function aroundOf(reading: Reading, { generation, tank, outside }: SharedPump, r
 
 /** The plant with its tanks, pipes and loop as `system` of a heat pump, or undefined after naming what is missing. The pipes in the homes are those of the Th-D study. */
 export function sharedPumpForYear(reading: Reading, names: Names, shared: SharedPump, radiators: XmlNode, hotWater: HotWater) {
-  const { mapped, approximated } = reading, { generation, machine, tank, tanks, count } = shared, sharing = sharingBy(generation, reading.sharing)
+  const { records, mapped, approximated } = reading, { generation, machine, tank, tanks, count } = shared, sharing = sharingBy(generation, reading.sharing)
   const plantId = sharing?.generationId ?? names.id + '-generation', owner = { groupId: names.groupId, generationId: plantId }, ids = { ...owner, plantId }, generatorId = plantId + '-heat-pump'
   const heatPump = machineOf(reading, machine, { ...owner, generatorId }, count), control = tankControlOf(reading, tank, plantId, shared.boiler !== undefined)
   const around = aroundOf(reading, shared, radiators)
@@ -142,7 +142,7 @@ export function sharedPumpForYear(reading: Reading, names: Names, shared: Shared
   const homes = sharing?.homes ?? reading.homes, assemblyId = plantId + '-tank-assembly', { boilerBackup, backup } = boilers
   const storage = {
     ...kindOfTank(control.element, backup), storageService: 'ECS_ONLY', position,
-    connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature: control.maximumTemperature, ...wallsOf(hotWater.system.tank),
+    connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature: control.maximumTemperature, ...wallsOf(records.number(tank, 'Type_prod_stockage') === 2 ? tankValues({ records }, tank)! : hotWater.system.tank),
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: control.relativeHeight }, controller: control.controller, assemblyId, tankId: plantId + '-tank', ...owner, generatorId
   }
   return { generationId: plantId, pipes, system: {

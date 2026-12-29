@@ -45,7 +45,7 @@ import { prepareResidentialThCSequence, captureHydronicPhotovoltaic, heatingOnly
   type ResidentialAirToAirHeatingThCConfiguration, type ResidentialCooledAirToAirThCConfiguration,
   assessResidentialCooledThC, ThCCooledGroupDeclarationError, validThCAssessedVentilationYear } from './residential-thc-hour.js';
 import { tankAmbientConvention } from '../core/thermal-model/tank-place.js';
-import { resolveThermodynamicWaterHeaterCondenser, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { tankControllerConvention, resolveThermodynamicWaterHeaterCondenser, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import { tanksOfCheckpoint, type WaterHeaterHour } from './water-heaters-hour.js';
 import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint, type prepareResidentialSharedThCSequence,
   type ResidentialSharedThCState } from './residential-thc-shared-hour.js';
@@ -1012,7 +1012,7 @@ function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
 /** What the result says of one sort of water heater, and of its tank at the end of the year. */
 const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater, room20C: boolean) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),
   ambientConvention: tankAmbientConvention(heater.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C' : 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
-  controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
+  controllerConvention: tankControllerConvention(heater.tank.productionType),
   idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
   storageStandingLoss: resolveIndirectHpStandingLoss(heater.tank, CET_STORAGE_LABEL) });
 const tankEcho = ({ reportEventCount, setpointAlert }: IndirectHpStorageCheckpoint) => ({ reportEventCount, reportAlert: reportEventCount > 24, ...(setpointAlert ? { setpointAlert } : {}) });

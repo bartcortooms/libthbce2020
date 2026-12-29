@@ -46,10 +46,10 @@ These rounded values use the synthetic teaching climate, invented product data a
 
 | Annual result | Heated gable | Unheated attic |
 | --- | ---: | ---: |
-| Bbio in points | 114.62 | 104.09 |
-| DH in °C·h | 1,855.5 | 1,741.8 |
-| Imported final energy in kWh | 5,765.2 | 5,402.7 |
+| Bbio in points | 114.61 | 104.07 |
+| DH in °C·h | 1,809.1 | 1,699.2 |
+| Imported final energy in kWh | 5,765.1 | 5,402.8 |
 | Cep in kWh of primary energy per m² | 184.37 | 173.40 |
 | Cep,nr in kWh of non-renewable primary energy per m² | 184.37 | 173.40 |
 
-The attic case imports about 363 kWh less over the synthetic year. Several things change together, including the heated volume, exposed walls, solar reception and roof junctions. To isolate one variable, start with two fresh calls to `exampleAttic()`, change only the ceiling U-value and its attribution in one, and run both with the same climate. Keep both boundaries in the declared insulation classes. The [drawing guide](drawing.md) explains how to inspect the individual faces, windows and junction lengths.
+The attic case imports about 362 kWh less over the synthetic year. Several things change together, including the heated volume, exposed walls, solar reception and roof junctions. To isolate one variable, start with two fresh calls to `exampleAttic()`, change only the ceiling U-value and its attribution in one, and run both with the same climate. Keep both boundaries in the declared insulation classes. The [drawing guide](drawing.md) explains how to inspect the individual faces, windows and junction lengths.

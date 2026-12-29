@@ -30,9 +30,10 @@ const heats: Record<Heat, Path> = {
 }
 const waters: Record<Water, Path> = {
   same: ['same'],
-  'heat-pump': ['heat-pump', 'house'],
-  'heat-pump-garage': ['heat-pump', 'garage'],
-  'heat-pump-only': ['heat-pump', 'bare'],
+  'heat-pump': ['heat-pump', 'outdoor', 'house'],
+  'heat-pump-extract': ['heat-pump', 'extract'],
+  'heat-pump-garage': ['heat-pump', 'outdoor', 'garage'],
+  'heat-pump-only': ['heat-pump', 'outdoor', 'bare'],
   tank: ['tank', 'house'],
   'tank-garage': ['tank', 'garage'],
   solar: ['solar'],
@@ -97,7 +98,11 @@ const asked = (): Record<string, [question: string, names: Record<string, string
       'Thermostat',
       { plain: L('sans certificat', 'no certificate'), certified: L('certifié', 'certified') }
     ],
-    'water heat-pump 1': where,
+    'water heat-pump 1': [
+      L('Source de chaleur', 'Heat source'),
+      { outdoor: L('air extérieur', 'outside air'), extract: L('air extrait de la maison', 'air leaving the house') }
+    ],
+    'water heat-pump 2': where,
     'water tank 1': where,
     'shutters yes 1': [
       L('Commande', 'Control'),
