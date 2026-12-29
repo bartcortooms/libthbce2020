@@ -11,17 +11,12 @@ import {
 
 const systems = ['electric', 'air-air', 'air-water', 'gas'], both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
-/**
- * Degree hours between the two when each hour starts from the library. The electric tank of the library decides by a rounding error whether it heats
- * once more after it is full, so its heat to the rooms differs a little. The other houses agree to a rounding error themselves.
- */
-const TANK = 0.1
+/** Degree hours between the two when each hour starts from the library. */
 async function agree(study) {
-  const tank = preparedDh(study).declarations.directJouleTank !== undefined
   const found = await compareDh(study, 1e-6)
   expect(found.library ?? found.refused).toBeUndefined()
-  expect(found.ledResult).toBeLessThan(tank ? TANK : 1e-6)
-  if (!tank) expect(found.first).toBeUndefined()
+  expect(found.ledResult).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
 }
 
 describe('the fast DH agrees with the library', () => {

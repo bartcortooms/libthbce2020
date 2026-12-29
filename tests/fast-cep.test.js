@@ -10,13 +10,12 @@ import { compile, compileDeclaration, exampleFloorCooling, exampleHouse, officia
 const both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
 const random = async (seed, air, cooled) => { const full = randomEnergy(seed, air, cooled); return compileDeclaration(full, await yearsAt(full)) }
-/** kWh/m² between the two when each hour starts from the library. An electric tank of the library recharges on a rounding error (docs/fast.md). */
+/** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
-  const tank = preparedCep(study).thc.directJouleTank !== undefined
   const found = await compareCep(study, 1e-6)
   expect(found.library ?? found.refused).toBeUndefined()
-  expect(found.ledResult).toBeLessThan(tank ? 0.1 : 1e-8)
-  if (!tank) expect(found.first).toBeUndefined()
+  expect(found.ledResult).toBeLessThan(1e-8)
+  expect(found.first).toBeUndefined()
 }
 
 describe('the fast Cep agrees with the library', () => {
