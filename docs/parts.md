@@ -36,7 +36,7 @@ The sum of the unrounded months gives `totalBbio`. The two declared 2025 cases g
 
 ## Offices alone
 
-An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 the library wrote 16, which is a restaurant there. A saved part with 16 and `bureauxLighting` is still read as an office. A building of offices alone also works with `compileBioclimatic` and `simulate`, which give its needs and each hour, and `importRsee` reads one from a [study file](rsee.md#offices).
+An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 the library wrote 16, which is a restaurant there. A saved part with 16 and `bureauxLighting` is still read as an office. A building of offices alone also works with `compileBioclimatic` and `simulate`, which give its needs and each hour, and `importRsee` reads one from a [study file](rsee/import.md#offices).
 
 The calculation was checked against [an invented office](../spec/year/buildings/office-with-electric-radiators.json) of the specification, which was written from the text alone. With the same readings, heating, cooling, lighting and every month agree to eight decimals. With the readings of the library Bbio is 0.3 % higher.
 

@@ -13,7 +13,7 @@ const EQUATIONS = [
   [834, 548, /humid|moist|water|air|coil|stream|first hour/i],
   [841, 555, /Aut_|season|authoris|cool|uniform|connection|§8\.4/i],
   [900, 597, /design|hydraulic/i],
-  [983, 665, /maximum|highest|limit|design|generat|hydraulic/i],
+  [983, 665, /constant water|maximum|highest|limit|design|generat|hydraulic/i],
   [1014, 673, /shortfall|carry|predecessor|own fresh/i],
   [1015, 673, /cool|carr|catches up/i],
   [1028, 677, /remain|unmet|carr|group/i],

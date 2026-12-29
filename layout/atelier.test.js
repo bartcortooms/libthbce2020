@@ -494,6 +494,11 @@ describe('The files', () => {
           { fr: /quatre études de bureaux/, en: /four studies of offices/ }[language]
         )
         await sound(page, 'bbio of offices')
+        // Ours is above 100 here. The figures end with the bars, inside the margin.
+        const past = await page.locator('.twoBar > b').evaluateAll(all => all.map(b => b.scrollWidth - b.clientWidth))
+        expect(past).toEqual([0, 0])
+        // Their walls do not stand beside those of the example house, which is a home.
+        expect(await page.locator('.made').evaluate(table => table.querySelectorAll('thead th').length)).toBe(3)
         await homes('bbio, picture')
         await view(page, 'calc')
         await homes('bbio, calculation')

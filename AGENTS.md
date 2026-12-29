@@ -43,7 +43,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 - **Declarations:** `src/declaration-fields.ts` is generated from the types. Run `npm run fields` after changing a declaration.
 - **Complexity:** lint refuses a function with a cyclomatic complexity above 20. Older functions above it are counted per file in `eslint-suppressions.json`. Do not raise those counts: split the function. After simplifying one, run `npm run lint:prune`.
 - **Described house:** add each new part to the [combined house](examples/combined-house.json) and its [test](tests/combined-house.test.js).
-- **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
+- **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching page of `docs/interpretations/` and run `npm run interpretations`, and add a test with an independently derived value.
 - **An hour of the Bbio, DH or Cep:** `tests/fast.test.js`, `fast-dh.test.js` or `fast-cep.test.js` fails when a change leaves the fast calculation behind. [What to change](docs/fast.md#when-the-calculation-of-the-library-changes) names the file. After a change in `fast/engine`, run `npm run fast` and commit the file it writes.
 - **A difference with a study or another program:** it says where to look, not what the text says. In this order:
   1. Check the import and the inputs. A value that is wrong or missing is the simplest cause.

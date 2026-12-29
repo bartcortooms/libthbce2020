@@ -1,6 +1,6 @@
 # Why does a hot hour count?
 
-The summer discomfort indicator (DH) measures the time and magnitude of overheating in a group of rooms. Th-D follows the temperatures of the building with active cooling disabled, including when a cooling system is installed. It keeps the effects of heat storage, ventilation, solar gains, occupants, heating controls and the supported comfort equipment. The group still has a cooling season, which decides when shutters follow their summer rows ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)).
+The summer discomfort indicator (DH) measures the time and magnitude of overheating in a group of rooms. Th-D follows the temperatures of the building with active cooling disabled, including when a cooling system is installed. It keeps the effects of heat storage, ventilation, solar gains, occupants, heating controls and the supported comfort equipment. The group still has a cooling season, which decides when shutters follow their summer rows ([AMB-088](interpretations/seasons.md#every-group-has-a-cooling-season-in-th-d-amb-088)).
 
 Use the [profile experiment](comfort-comparison.md) to compare the published method and a few hypotheses of our own on identical weather. Read the [validation results](validation.md#summer-comfort) before interpreting differences from the official tool.
 
@@ -129,7 +129,7 @@ console.log(dh.value, cep.value)
 - **In Cep** the fans run in the warm season of a home without cooling. Their electricity counts with the ventilation, and `hours.energy` has it for each hour in `ceilingFans`. In a cooled home they stay off. (AMB-049)
 - **Leave out** the rooms without a fan. `day` or `night` may be left out too.
 - **Another day room**, such as a study, is an `ENCLOSED_DAY_ROOM`.
-- **The limits of the text for a house:** the rooms with fans cover less than 60 % of the floor area by day, and less than 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](choices-comfort.md#ceiling-fans))
+- **The limits of the text for a house:** the rooms with fans cover less than 60 % of the floor area by day, and less than 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](interpretations/fans.md#ceiling-fans))
 - **Flats:** in a `StudyDeclaration` the fans of all flats stand together in one `CEILING_FAN_ENSEMBLE`, with `usage: 'COLLECTIVE_HOUSING'` and `homes`, the number of flats. The limits are then 54 % and 36 %. (AMB-229)
 
 ## See where the heat of an hour comes from
@@ -171,7 +171,7 @@ A line that is exactly zero is left out. The residual is always there. The lines
 - Solar gains through the glazing are given by the node they reach and not by window. Read `bays` for each window. Internal gains do not separate occupants, appliances and lighting.
 - `air-inlets` and `infiltration` hold all the air drawn in by an extraction system. Only balanced ventilation has a `mechanical-supply` line. Air that leaves has no line: the entering air carries the exchange (Eqs. 333–335).
 - `other-groups` is the air that comes from [other groups of the zone](collective.md#groups-that-share-their-air). `otherGroups` in the hourly record gives its mass and its temperature.
-- Heat recovered from hot water, a boiler, its pipes or a ceiling fan was released during the preceding hour. The `*-radiative-bay-loss` lines are the parts of radiant heat that leave through the glazing before warming the room ([AMB-040](choices-envelope.md)).
+- Heat recovered from hot water, a boiler, its pipes or a ceiling fan was released during the preceding hour. The `*-radiative-bay-loss` lines are the parts of radiant heat that leave through the glazing before warming the room ([AMB-040](interpretations/heat-balance.md)).
 
 `hours.ledger` keeps the [Th-B lines](bbio.md) and nothing from this calculation. The two describe different years, so do not add them. The ledger only reads the solver: results are identical without it. Selecting every hour of the year gives several hundred thousand lines.
 

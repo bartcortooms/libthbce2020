@@ -1,0 +1,142 @@
+# Heating, hot water and ventilation in the Atelier
+
+Part of [Residential studio](../studio.md).
+
+## Equipment
+
+The parts come from the example houses of the library, so every value of a product is illustrative: `examples/studio/equip.ts` puts them together. The certified heat pump is the one of the opening house.
+
+**Heating, hot water and shutters are chosen in two steps.** First the kind: a heat pump, a gas boiler, a wood stove or electric heaters. Then, in the box of the kind in use, what is asked about it: where a heat pump takes its heat and what it heats through, the fuel of a stove, the thermostat of heaters, whether the tank is in the garage, how the shutters are worked. A question with one possible answer is not asked.
+
+- A kind takes the version closest to the present one that can be calculated, so its figures are there at once. Under its name it says which version they are of.
+- Each answer has its three figures as well, or the reason why it cannot be calculated.
+- In a described house an answer that nobody gave is assumed, and says so. "A heat pump, I do not know which" is a valid description: the range then runs over the heat pumps only. The file keeps which questions were answered.
+
+[`kinds.ts`](../../examples/studio/kinds.ts) holds the kinds and their questions. For the calculation and in a file every version stays one value.
+
+| Heating | Hot water | Ventilation, air conditioning |
+| --- | --- | --- |
+| Air-to-water heat pump, radiators | The same machine, a heat pump water heater or an electric tank | Any |
+| The same pump, heated floor | The same machine, or a heat pump water heater | With the water heater, only ventilation at a fixed rate and no air conditioning |
+| Heat pump on the ground, radiators or heated floor | The same machine | Any |
+| The same, with the floor cooled by the ground in summer | The same machine | Any ventilation, no air conditioning and no ceiling fans |
+| Air-to-air heat pump (split) | A heat pump water heater or an electric tank | Any |
+| Air-to-air heat pump in the living room, electric heaters elsewhere | A heat pump water heater or an electric tank | Any |
+| Gas boiler | The boiler, a heat pump water heater or an electric tank | Any |
+| Pellet stove | A heat pump water heater or an electric tank | Any ventilation, no air conditioning |
+| Log stove | An electric tank | Any ventilation, no air conditioning |
+| Electric heaters, with a certified thermostat or without | A heat pump water heater, an electric tank, a solar water heater or a gas water heater | Any |
+
+Solar panels go with all of them. One stove or one split heats 100 m² at most in the method, so a one-storey house of 120 m² is heated by neither. With electric heaters in the other rooms the split can be calculated there too. A split that only cools has no such limit. These are the limits of what the library calculates, not of what can be built. A choice outside them stays in the list, grey, with its reason. When a heating cannot keep the present hot water, its line says which one follows before it is chosen. The tests compile every combination in every house and compare the answer with these rules.
+
+**Files and links of earlier versions** named one of sixteen packages. They open with the settings that make the same declaration, so the change to separate settings did not move their figures. Five of those packages used a heat pump with the default values of the method, or water that follows the outdoor temperature. These products are no longer offered. A house that has one keeps it, and it stands in the list as the choice in use.
+
+On two storeys four kinds of heating are declared again, which the page says before the choice:
+
+- the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
+- the split of the living room is downstairs
+- the stoves stand downstairs, with two bedrooms and the bathroom upstairs
+- a heating floor is the ground slab alone, because the library has no heating floor upstairs. A floor cooled by the ground is that slab too
+
+A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.6 to 81.5 points in the L-shaped house, nothing in the rectangle.
+
+**Enveloppe seule · Shell only** uses `exampleShell()`: Th-B applies conventional controls without a ventilation product, a heating system or a permit date. See [a Bbio filing](../shell.md#add-a-bbio-ceiling).
+
+**The solar water heater** is the [example of the library](../solar-water.md): 4 m² of collectors facing south at 40°, a 300 L tank and an electric element of 1.8 kW. Its values are teaching values, which the page says under the choice, and nothing shades the collectors. The library calculates it with electric heaters only. In the picture of the energy its heat comes from the sun and not from the air, and the electricity of its pump has a band of its own. **Le calcul · The calculation** shows where the heat of the tank comes from and where it goes.
+
+**In the garage.** A house with a garage on its plan can have its electric tank or its heat pump water heater there ([AMB-116 to AMB-119](../interpretations/hot-water.md)). Where the tank is, is asked only in such a house. The tank has the coefficient b of the garage around it, and the rooms get none of its heat. The method has no default for the pipe in the garage: the page assumes 3 m, a value of our own, and shows it. In the box of the choice of the heat pump the page says that the cold air it blows into the garage is left out. “Le calcul” adds the fan of a duct, which is not counted either. A tank in the garage heats at any time: in the coldest places a night was too short for it.
+
+### A heat pump on the ground
+
+**Pompe à chaleur, source : sol · Heat pump, heat source: the ground** is a heat pump with the ground as its source of heat. It heats the radiators or the floor, and the page then asks whether the ground also cools that floor in summer. The [machine, the probe and the ground](../ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+
+In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
+
+**A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.4 to 80.1. It matters far more for a floor that the ground cools: DH goes from 200 to 1,196 °C·h. Values for a collector would be invented too. So “Le calcul” shows these figures as those of the library's example, and a test calculates them again.
+
+**The floor cooled in summer** ([AMB-138 to AMB-140](../interpretations/heat-pumps.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. The box of the choice says that the effect depends on the ground and the probe, which are assumed, and that condensation is not calculated. When a comparison shows a Cep that falls by the summer allowance, it says that too: this is no electricity saved. If the house also buys less than before, because its heating changed, it says that the allowance is a part of the fall. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
+
+### A fan of its own in a bathroom
+
+In a renovated house a duct cannot always reach every bathroom, and one of them then has [its own fan](../ventilation.md#two-or-more-extraction-systems). The page does not ask for it. We tried the question with the values of the library's guide and the same normal flow for the house: Cep moved by 0.03 at most and DH by 0.1 °C·h, so no figure on the page changed. A question without an effect takes attention and gives nothing back.
+
+A declaration with several fans opens like any other. “Le calcul” of Cep has a table for every house that takes air out: the air of each fan and its electricity. It names the rooms of each fan where the declaration says them.
+
+### Air that is only blown in
+
+[Supply ventilation](../ventilation.md#air-that-is-only-blown-in) is no choice on the page. The method gives no flow for it: the caller takes that from the study of the installer. A choice would need a flow of our own, and the difference with extraction would then come from that number and not from the system. The preheater that many of these machines have cannot be calculated either. A declaration with such a system opens like any other. “Le calcul” of Cep says that the air is blown in and leaves through outlets in the outside walls and through leaks, and gives the air and the electricity. No picture of the page draws air inlets, so none has to change.
+
+### One unit in the living room
+
+**Pompe à chaleur air/air dans le séjour · Air-to-air heat pump in the living room** is one 4.5 kW unit with the default values of the method, and electric heaters in the other rooms ([AMB-110 to AMB-115](../interpretations/air-to-air.md)). It goes with every house, also above 100 m². The calculation needs four values that depend on the house. The page works them out in `examples/studio/air-living.ts`, marks them as assumed, and lets a visitor correct them in a described house, under **Surface, pièces et altitude · Area, rooms and altitude**:
+
+| Value | Assumed |
+| --- | --- |
+| Living room | The same as [around a stove](#the-living-room-around-a-stove) |
+| Bathrooms | 6 m² each |
+| Rooms with their heaters alone | None up to 100 m². Beyond that, whole rooms from the last one, until the living room and the others the unit helps have 100 m² at most |
+| Power the living room needs in the cold | Its share, by area, of what the house loses between 19 °C and the exterior base temperature of the method |
+
+The heat loss counts walls, windows, roof, floor and junctions as they are declared, the air of the ventilation, and a third of the leaks measured at 4 Pa. That third is a rough value of our own. For the example of the library this gives 1,320 W, where the library has 1,300 W. The page does not know which walls the living room has, so a living room with many windows needs more than its share.
+
+When the unit gives less than 1.3 times that need, the method counts it for the living room only. The electricity for heating then jumps. The page gives both powers in the box of the choice, with what follows for the other rooms. The factor and the need at which the result jumps stand in “Le calcul”, with the account of the heating. In the example house that happens in the cold zones H1a, H1b and H1c.
+
+### The living room around a stove
+
+**Quelle surface fait le séjour, cuisine ouverte comprise ? · How large is the living room, with an open kitchen?** is asked with a stove, because the method lets it heat the room where it stands by itself (Annexe III §8.2.4). Nobody can guess it from the area of the house, so what is assumed says so.
+
+| Habitable area | Assumed living room |
+| --- | ---: |
+| Under 70 m² | 30 m² |
+| 70 to 89 m² | 35 m² |
+| 90 to 129 m² | 40 m² |
+| 130 to 199 m² | 50 m² |
+| 200 m² and more | 58 m² |
+
+These are the medians of 1,178 projects in [Surface maison neuve 2026](https://simulateur-prix-construction-maison.fr/tendances/taille-maison-neuve-2026-surface-sejour-garage/), read on 24 December 2026. They are worth this much: a commercial site, plans of private projects and not built houses, not a random sample. The site does not say whether an open kitchen is counted. We found nothing better for houses: a [study by IDHEAL](https://idheal.fr/media/pages/etudes-actions/nos-logements-des-lieux-a-menager/92d5e4f260-1634809494/nos-logements-des-lieux-a-menager.pdf) of 2021 measured flats only.
+
+The other rooms fill what is left of each floor in fixed proportions, values of our own: 11 m² for a bedroom, 6 m² for a bathroom, 2 m² for a WC. An answer is refused when it leaves them less than 7, 3 and 1 m², or when the stove would heat no more than the panels do.
+
+### The hot water of a described house
+
+The form asks what heats the water. The machine is a usual one, and [`own-water.ts`](../../examples/studio/own-water.ts) holds its values. The example houses keep their own.
+
+| Machine | Published value | What the calculation uses |
+| --- | --- | --- |
+| Heat pump of the heating | Test: 95 minutes to heat, 36 W to stay warm, COP 3.0, water at 52.8 °C. Medians of some 520 test files | Pivot COP 3.31, 1,180 W, losses 2.80 W/K, all certified |
+| Heat pump water heater | Test: 421 minutes, 26.3 W, COP 2.96, water at 53.3 °C. Medians of some 70 test files | Pivot COP 3.10, 341 W, losses 1.94 W/K, all certified |
+| Heat pump water heater on extracted air | Pivot COP 4.49, 4.81 and 5.33 at 49, 100 and 223 m³/h, 120 to 140 W, losses 2.17 to 2.33 W/K. **One model** | The values at the air flow of the house, as justified: the method takes 90 % of the COP |
+| Electric tank | 1.73 kWh a day at 65 °C in a room of 20 °C: the median of ten tanks, **few models** | Losses 1.60 W/K, certified |
+| Pipes | 6 m for each 80 m² | Annexe III, Eq. 1729 ([AMB-068](../interpretations/hot-water.md)) |
+
+**From a test to the calculation.** A test of NF EN 16147 gives the COP of a day of taps. The method wants the COP, the power and the losses at one point, and its sheet 9.22 (pp. 1269 to 1289) finds the three that give the test back. [`water-test.ts`](../../examples/studio/water-test.ts) runs that test, and a check compares it with the same machine calculated from the components in `spec/`. The title of the sheet speaks of water heaters only. Its Table 304 also lists the air-to-water pump that heats rooms and water, so the page uses it for both. For the water heater the sheet has no exact solution at 421 minutes. The values are the solution for 420.
+
+**The machine is a usual certified product, not the visitor's own.** The value keeps the status of the values it is the median of. For a machine without a certificate the method takes 80 % of the COP that the maker declares, and 2.7 at most (Eq. 1238), so its Cep is higher than here.
+
+**Why they count as certified.** The method wants a certificate from an independent body that is accredited to NF EN ISO/CEI 17065, by Cofrac or by another signatory of the European multilateral agreement (Annexe III, pp. 756 and 1091). Sheet 9.22 (p. 1287) asks it for four results: the time to heat, the power to stay warm, the COP and the temperature of the water.
+
+- **Pumps.** Bodies that give the Keymark must prove that accreditation ([CEN-CENELEC Internal Regulations, Part 4](https://www.dincertco.de/media/dincertco/dokumente_1/certification_schemes/geschaeftsordnung_cen_cenelec_teil_4_en.pdf), 9.4.2). The scheme tests to EN 16147 and corrects a declared time, power, temperature or efficiency that is further from the test than a tolerance ([Annex A](https://www.dincertco.de/media/dincertco/dokumente_1/certification_schemes/w%C3%A4rmepumpen_heat-pump_keymark_annex-a.pdf), A.4.3.1 to A.4.3.5). It checks the efficiency η and does not name the COP, from which η follows. The method takes such values without a reduction, for the COP (Eqs. 1238 and 2252) and for the losses (Eq. 1766).
+- **Electric tanks.** All the tanks of the study carry NF Électricité Performance. Its licences print this loss ([an example](https://res.cloudinary.com/sonepar-fr/raw/upload/s--VeWpJnmB--/v1/documents/16/chauffeo-vm-certificat-nf-atlantic.pdf)), measured by NF EN 60379, the standard that Table 282 names. The body, LCIE, is [accredited](https://tools.cofrac.fr/annexes/sect5/5-0014.pdf) to 17065 for this mark, NF 089.
+
+**This status was corrected after a first measurement had been seen.** The first version counted the pumps as declared and added 10 % to every loss. [What changed and what the first measurement gave](../any-shape/accuracy.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) stands beside the results.
+
+**When the tank heats is open until it is given.** The pictures show a tank that heats at any time. The range and the headline also count the house with its tank heated only at night, and only in the afternoon, at both ends of the other open settings. Bbio needs none of this, since it knows no hot water. The precision under the figures was measured with the hours given, and the page says so while they are not.
+
+**A water heater on the air that leaves the house** is a second answer to where the heat pump water heater takes its heat. It is offered beside ventilation that extracts, and refused beside heat recovery, where the text does not say which air it gets ([AMB-172](../interpretations/water-heaters.md#water-heater-on-extracted-air)). [`extract-water.ts`](../../examples/studio/extract-water.ts) holds its values.
+
+- **They come from one product**, the Aldes T.Flow Hygro+ for houses ([data sheet](https://assets.aldes.fr/assets/productRefDocs/fr/FR-France-Aldes-B200-FAN-T-Flow-Hygro-MP-11023198.pdf), p. 3). Its maker prints the COP, the power and the losses that the method asks for, at three air flows. We found no other maker that does, so this is no median, and the page says so.
+- **The flow.** The values are taken between those tests ([AMB-176](../interpretations/water-heaters.md#water-heater-on-extracted-air)), at 1.3 times the declared flow plus 18 m³/h of leaks for a fixed rate, which is what the library finds. For a system that follows humidity it is the least flow of the rules for these rooms, within a quarter of what the library finds. That moves the COP by some 2 %.
+- **The status.** The sheet names the test standard and no certificate for these values, so they count as justified and not as certified. The other machines count as certified. With a certificate the COP would be 11 % higher.
+- **The fan.** This machine draws the air itself and needs a stronger fan. Beside ventilation that follows humidity the sheet gives 17.8 to 26.8 W, taken here by the number of main rooms, where the page otherwise counts 7 W for 90 m³/h. For a fixed rate it gives nothing, and the fan stays that of the house.
+- **No lowest temperature of the air behind it** is given. The tests were done with as little air as these houses have, so what the air can give is in their results.
+- The example houses of the library keep [the machine of its guide](../extract-water.md), whose values are illustrative.
+
+The picture of the energy shows the heat from this air apart from that of the outside air, and “Le calcul” of Cep says how much it is.
+
+**What is assumed because the sources do not say it.** The test files give no volume of the tank: 200 L is the form's own, and files with 200 in their name have nearly the same medians. They do not say either whether the electronics were counted in the test, so the standby share is the default of the method, 2 %. There is no backup element.
+
+**What the sources are worth.** The tests are those of the Heat Pump Keymark, in the [copy of the hplib project](https://github.com/FZJ-IEK3-VSA/hplib) of April 2023. They count products and not sales. The electric tanks come from a [study by Enertech](https://www.enertech.fr/wp-content/uploads/2024/05/180720_Enertech_CdM_ChauffeEau_Joule.pdf) of 2018 (pp. 36 and 37). No study of a real house was used to choose.
+
+The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where the evaluation in the library has a [layout](../ventilation.md) for these rooms, which is 50 of the 78 sets that the questions can give. The others are grey, with the reason. A split heats 100 m² a floor at most, and a stove 100 m² in all. In a larger house a pellet stove stays possible: whole bedrooms, from the last one, are left to their electric panels until the rest has 100 m², bathrooms not counted ([AMB-096](../interpretations/boilers.md)). The page says how many. It refuses the stove where it would heat no more than the panels do. The library has no such part for a log stove, which is refused above 100 m². When an answer rules out the present equipment, the page takes other equipment and says why.
+
+The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which an import could write as well.

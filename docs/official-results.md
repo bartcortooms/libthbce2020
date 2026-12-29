@@ -72,7 +72,7 @@ const closest = await simulate(closestToOfficialResults(study))
 - The last column of the table says which calculations take a rule. The report names every rule it used.
 - Cep also changes through the cooling that a high DH adds.
 - Each calculation takes it by itself as well: `withBbioProfile(study, 'closest')`, `withComfortProfile` and `withEnergyProfile`. A declaration keeps that word. A later version can know more rules, so its `closest` can give other results. [The words](comfort-comparison.md#the-words) ask for the rules one by one.
-- The [Atelier](studio.md#two-calculations) opens with these rules and can be set to the text.
+- The [Atelier](studio/page.md#two-calculations) opens with these rules and can be set to the text.
 - It is an estimate, and never proof of compliance.
 - It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
 
@@ -87,15 +87,15 @@ We compared 76 buildings of 28 studies with their files on 29 December 2026, all
 | Published | 32 | 42 | 55 | 18 % |
 | With the rules for Bbio | 75 | 76 | 76 | 1.5 % |
 
-**Automatic shutters need their settings.** Files often leave them out. The figures here then assume 20,000 lux, with 26 and 25 °C as published and the rule `shutter-limits` with the others. [The Atelier](rsee.md#in-the-atelier) does the same. If such shutters are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
+**Automatic shutters need their settings.** Files often leave them out. The figures here then assume 20,000 lux, with 26 and 25 °C as published and the rule `shutter-limits` with the others. [The Atelier](rsee/atelier.md#in-the-atelier) does the same. If such shutters are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
-**One building is further off**, by 1.5 %. It has automatic shutters without settings. Four buildings of one study have automatic Venetian blinds without limits. They are within 1 % with the [assumed limits](rsee.md#automatic-shutters) and the rule for their U-value. That study gave us both, so it does not test them.
+**One building is further off**, by 1.5 %. It has automatic shutters without settings. Four buildings of one study have automatic Venetian blinds without limits. They are within 1 % with the [assumed limits](rsee/dh-cep.md#automatic-shutters) and the rule for their U-value. That study gave us both, so it does not test them.
 
 Many of these studies helped to find the rules, so the counts show how well the rules describe them and not how well they predict another study. Before version 0.12.0, 27 of 34 buildings without such shutters were within 1 %. The rules for windows and roofs were corrected since then. [Three new projects](validation.md#three-new-projects-predicted-first) tested them: all eight buildings are within 1 %.
 
 **The first day of cooling** is a rule of version 0.13.0. No study had a part in finding it. It changes 17 of the 62 buildings outside the study with Venetian blinds. In 12 of them Bbio comes closer to the file, and in five it moves away, by at most 0.4 percentage points. The need for cooling before July then fits in all 17. The counts within 1 and 2 % stay the same.
 
-**The four weeks of the season sums** hold a slip in the text, we think. Every day the sum gains the newest day and should lose the oldest. The equations take away the day after the oldest, which still belongs to the four weeks, so the first day would stay in the sum for good. The text itself speaks of four weeks and 672 hours, and the 2012 method has the same step. We keep the last four weeks, in both calculations ([AMB-037](choices-envelope.md)).
+**The four weeks of the season sums** hold a slip in the text, we think. Every day the sum gains the newest day and should lose the oldest. The equations take away the day after the oldest, which still belongs to the four weeks, so the first day would stay in the sum for good. The text itself speaks of four weeks and 672 hours, and the 2012 method has the same step. We keep the last four weeks, in both calculations ([AMB-037](interpretations/heat-balance.md)).
 
 **In a few houses Bbio hangs on a rounding difference.** With these rules windows can open before the season of cooling, and they follow the temperature of the hour before. A difference that starts as rounding can so grow to 1 °C or more by the end of April. In a house that comes close to the limit of 50 °C·h, it then decides whether cooling starts now or weeks later. We calculated 896 plain houses of 70 to 300 m² with open weather files, each with eight floor areas that differ by less than one part in ten billion. In 11 of them Bbio jumps by more than 3 points, and in 3 more by 0.5 to 1. Ten of the 11 are in zone H3 without shutters, where that is 10 houses in 56. With the published rules windows stay shut until cooling starts, and no house moved by more than 0.2 points. The rules are not changed for this: they describe the files well, and we do not know if official results jump in the same houses. To see whether a house is one of these, calculate it a few times with a floor area that differs by 0.1 %. ([Issue 422](https://github.com/bartcortooms/libthbce2020/issues/422))
 
@@ -110,7 +110,7 @@ We compared 97 values of 72 buildings in 25 studies on 29 December 2026. A build
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
 
-**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](choices-envelope.md)). With the rules for DH its two zones are 3 and 1 % below the file, and as published 49 %. Without the rule `slow-storage` they would be more than half too low. The rule was found there and nothing else tests it. One of the two zones is among the 97 values, and the other is below 100 °C·h.
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). With the rules for DH its two zones are 3 and 1 % below the file, and as published 49 %. Without the rule `slow-storage` they would be more than half too low. The rule was found there and nothing else tests it. One of the two zones is among the 97 values, and the other is below 100 °C·h.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
@@ -120,7 +120,7 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 69 buildings of 23 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
+We compared 69 buildings of 23 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
 
 | 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: | ---: |

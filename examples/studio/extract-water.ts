@@ -1,5 +1,5 @@
 // A water heater that takes its heat from the air that ventilation takes out of the house. What it is, which house can have
-// it, and the machine of a described house. Where the values come from: docs/studio.md, "The hot water of a described house".
+// it, and the machine of a described house. Where the values come from: docs/studio/equipment.md, "The hot water of a described house".
 import { exampleExtractWater } from '../../dist/index.js'
 import { airFlow, leastFlow } from './fitted.ts'
 import { machineOf } from './garage-water.ts'

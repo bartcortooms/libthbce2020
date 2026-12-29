@@ -29,7 +29,7 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 - **Ce que nous savons.** Le texte donne un seuil de 40 °C·h (§4.6.2, tableau 8). Les résultats correspondent mieux à 50 °C·h.
 - **Ce qui manque.** Une source pour cette valeur, qui vient d’un ajustement.
-- **Une erreur probable dans le texte.** Les sommes sur quatre semaines gagnent chaque jour le jour le plus récent et devraient perdre le plus ancien. Les équations 70, 72, 75, 84 et 86 retirent le jour qui suit le plus ancien, encore compris dans les quatre semaines : le premier jour resterait alors dans la somme pour toujours. Le texte parle pourtant de quatre semaines et de 672 heures, et la méthode de 2012 contient le même décalage. Nos deux calculs gardent les quatre dernières semaines ([AMB-037](choices-envelope.md), en anglais).
+- **Une erreur probable dans le texte.** Les sommes sur quatre semaines gagnent chaque jour le jour le plus récent et devraient perdre le plus ancien. Les équations 70, 72, 75, 84 et 86 retirent le jour qui suit le plus ancien, encore compris dans les quatre semaines : le premier jour resterait alors dans la somme pour toujours. Le texte parle pourtant de quatre semaines et de 672 heures, et la méthode de 2012 contient le même décalage. Nos deux calculs gardent les quatre dernières semaines ([AMB-037](interpretations/heat-balance.md), en anglais).
 
 ### 5. Le sens de trois saisies
 

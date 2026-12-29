@@ -38,6 +38,7 @@
     "check:page": "vitest run --dir layout --maxWorkers=1",
     "fields": "node tools/declaration-fields.js",
     "differences": "npm run build && node tools/differences.js",
+    "interpretations": "node tools/interpretations.js",
     "results": "npm run build && vitest run --dir tests --maxWorkers=1 results.test.js -u",
     "benchmark": "npm run build && node benchmarks/hour.js",
     "fast": "node tools/fast.js",

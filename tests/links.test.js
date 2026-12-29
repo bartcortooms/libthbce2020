@@ -91,6 +91,9 @@ const problem = (from, link) => {
 const problems = (from, text) => linksOf(text).map(link => problem(from, link)).filter(Boolean)
 
 const guides = walk('docs').filter(path => path.endsWith('.md'))
+/** A part of a guide stands in a folder. The page that leads to it is the README of the folder, or the page beside it with the same name. */
+const isPart = path => dirname(path) !== 'docs' && !path.endsWith('/README.md')
+const wayIn = path => guides.find(guide => guide === `${dirname(path)}/README.md`) ?? `${dirname(path)}.md`
 const documents = ['README.md', 'README.fr.md', 'AGENTS.md', 'CHANGELOG.md', 'spec/README.md', 'spec/ISSUES.md', 'spec/DOUBTS.md', ...walk('spec/issues'), ...walk('spec/doubts'), 'fast/proof/README.md', 'examples/weather/README.md',
   ...guides, ...walk('usability').filter(path => path.endsWith('.md'))]
 
@@ -101,7 +104,13 @@ describe('links of the documents', () => {
 
   it('are there for every guide, once, in the list of documents', () => {
     const rows = [...read('docs/README.md').matchAll(/^\| \[[^\]]+\]\(([^)#]+)\) \|/gm)].map(([, file]) => `docs/${file}`)
-    expect(rows.sort()).toEqual(guides.filter(path => path !== 'docs/README.md').sort())
+    expect(rows.sort()).toEqual(guides.filter(path => path !== 'docs/README.md' && !isPart(path)).sort())
+  })
+
+  it('are there for every part of a guide, on the page that leads to it', () => {
+    const parts = guides.filter(isPart)
+    expect(parts.length).toBeGreaterThan(20)
+    expect(parts.filter(path => !linksOf(read(wayIn(path))).some(link => join(dirname(wayIn(path)), link.split('#')[0]) === path))).toEqual([])
   })
 
   it('are right where the code names a document', () => {

@@ -48,22 +48,22 @@ The example above has three zones of air and gives Bbio only. DH and Cep are pos
 - Each ventilation part has the usage `COLLECTIVE_HOUSING`, and each hot-water outlet the usage `2`.
 - `installedUses.commonAreaLighting` is `HALLS_AND_STAIRS`. A house has `NONE`.
 
-The library then calculates the mean flat ([AMB-180](choices-equipment.md)). DH, Cep and every value per m² are those of the building. The energies in Wh are those of one flat, and `report.flats` says how many there are.
+The library then calculates the mean flat ([AMB-180](interpretations/flats.md)). DH, Cep and every value per m² are those of the building. The energies in Wh are those of one flat, and `report.flats` says how many there are.
 
 A flat is not a small house. These rules of the text differ:
 
 | Subject | House | Flat |
 | --- | --- | --- |
 | Occupants and appliances (Eqs. 32–36) | The whole living area | 90 % of it. The rest is circulation |
-| Hot water ([AMB-181](choices-equipment.md)) | Adults by the formula for houses, 7 hours a day | Adults by the formula for flats, 8 hours a day |
-| Light of halls and stairs ([AMB-182](choices-equipment.md)) | None | About 1.15 kWh/m² a year |
+| Hot water ([AMB-181](interpretations/flats.md)) | Adults by the formula for houses, 7 hours a day | Adults by the formula for flats, 8 hours a day |
+| Light of halls and stairs ([AMB-182](interpretations/flats.md)) | None | About 1.15 kWh/m² a year |
 | Pressure in the extraction ducts | 80 Pa | 160 Pa, so more air leaks |
 | Windows and shutters that an occupant can reach (Figure 34) | 50 % | 70 %. Flats are aired better in summer |
 | Air that crosses the home (Tableau 43) | Always | As declared |
 
 With all of them set aside, a flat and a house of the same size give the same heating and, but for the heat of the water tank, the same DH. A [test](../tests/flats.test.js) checks this.
 
-A building with lifts has `installedUses.occupantMobility: 'LIFTS'` and describes them in `installedUses.lifts`. Without a lift it is `NONE`. A lift goes in the Cep of the flats that it serves (§10.1, [AMB-202 and AMB-203](choices-equipment.md)):
+A building with lifts has `installedUses.occupantMobility: 'LIFTS'` and describes them in `installedUses.lifts`. Without a lift it is `NONE`. A lift goes in the Cep of the flats that it serves (§10.1, [AMB-202 and AMB-203](interpretations/flats.md)):
 
 ```js
 installedUses.occupantMobility = 'LIFTS'
@@ -78,7 +78,7 @@ The electricity has two parts. In motion it follows the trips, and so the number
 
 ## Groups that share their air
 
-Homes that differ in mass, sun or ventilation belong in several thermal groups. The groups of one zone share its air: what one draws in less than it extracts comes from the others. Give one study for each group, with the group as the only one of the zone, its own homes and the equipment of its mean home. `simulateGroups` runs their years together ([AMB-230](choices-equipment.md)):
+Homes that differ in mass, sun or ventilation belong in several thermal groups. The groups of one zone share its air: what one draws in less than it extracts comes from the others. Give one study for each group, with the group as the only one of the zone, its own homes and the equipment of its mean home. `simulateGroups` runs their years together ([AMB-230](interpretations/zones.md)):
 
 ```js
 import { compileDeclaration, exampleGroups, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
@@ -93,7 +93,7 @@ for (const { dh, hours } of groups) {
 
 The example has two attached houses. The first extracts 180 m³/h and the second, which is lighter and has more sun, 60. Alone they have 1685 and 3156 °C·h. Together the first takes in warm air of the second and has 1758. The second draws more air from outside and has 3039.
 
-- **Cep is that of the zone.** Ask for it, because only DH is calculated without `indicators` ([AMB-233](choices-equipment.md)):
+- **Cep is that of the zone.** Ask for it, because only DH is calculated without `indicators` ([AMB-233](interpretations/zones.md)):
 
   ```js
   const { cep } = await simulateGroups(studies.map(study => compileDeclaration(study, weather)), { indicators: ['dh', 'cep'] })
@@ -139,9 +139,9 @@ With water of 40 °C these heating pipes lose 0.2 × 150 × (40 − 20) = 600 W 
 | `insideLossWh`, `outsideLossWh` | The heat that the pipes lose in the heated volume and outside it. The boiler gives both on top of the need of the flat. |
 | `pumpWh` | The electricity of their pump, already in `distributionAuxiliary`. |
 
-The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](choices-equipment.md) names the equations, and one doubt about how long the pipes stay warm. A boiler for more than one building is not calculated yet.
+The loop reports itself in [`hotWaterLoop`](storage.md). [AMB-218](interpretations/shared-boilers.md) names the equations, and one doubt about how long the pipes stay warm. A boiler for more than one building is not calculated yet.
 
-Two equal boilers have `count: 2` in `installation.generator`, with the powers of one of them. A boiler that does not condense has `kind: 'NATURAL_GAS_BOILER'` and `technology: 'NON_CONDENSING'` ([AMB-222](choices-equipment.md)).
+Two equal boilers have `count: 2` in `installation.generator`, with the powers of one of them. A boiler that does not condense has `kind: 'NATURAL_GAS_BOILER'` and `technology: 'NON_CONDENSING'` ([AMB-222](interpretations/shared-boilers.md)).
 
 ### With a tank for hot water
 
@@ -161,17 +161,17 @@ installation.tank = {
 }
 ```
 
-In `scenario.equipment` and `actualEquipment` the hot water is then `GAS_BOILER_STORAGE`, and the heating of a boiler that does not condense is `GAS_BOILER`. The hours have the tank in [`storage`](storage.md), for one flat. It stands beside the boiler. In the heated volume its losses warm the flats in summer too. [AMB-221](choices-equipment.md) gives the equations.
+In `scenario.equipment` and `actualEquipment` the hot water is then `GAS_BOILER_STORAGE`, and the heating of a boiler that does not condense is `GAS_BOILER`. The hours have the tank in [`storage`](storage.md), for one flat. It stands beside the boiler. In the heated volume its losses warm the flats in summer too. [AMB-221](interpretations/shared-boilers.md) gives the equations.
 
 ### For two zones
 
-A building with flats that air crosses in winter and flats that it does not is [two zones](rsee.md#two-zones-of-flats), with a study for each. One boiler can serve both. Describe it in the same words in both studies, with the same `generationId`, and give the flats of both zones as `homes`. Do the same for pipes that both zones share. Pipes for one zone have its own number of flats.
+A building with flats that air crosses in winter and flats that it does not is [two zones](rsee/import.md#two-zones-of-flats), with a study for each. One boiler can serve both. Describe it in the same words in both studies, with the same `generationId`, and give the flats of both zones as `homes`. Do the same for pipes that both zones share. Pipes for one zone have its own number of flats.
 
 ```js
 const report = await simulateZones([first, second])
 ```
 
-A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](choices-equipment.md) says how the zones share it.
+A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](interpretations/shared-boilers.md) says how the zones share it.
 
 Each zone changes the heat that the other needs, so their years run side by side, and in every hour each knows what the other asks.
 
@@ -184,7 +184,7 @@ const report = await simulateBuildings([[first], [north, south]])
 report.buildings.map(building => building.cep.value)
 ```
 
-Each building has its own Cep. In every hour each pays for the part of the heat that it asks for. The same holds for a [heat network](#on-a-heat-network) and for [one heat pump](#one-heat-pump-for-the-building). [AMB-256](choices-equipment.md) gives the equations.
+Each building has its own Cep. In every hour each pays for the part of the heat that it asks for. The same holds for a [heat network](#on-a-heat-network) and for [one heat pump](#one-heat-pump-for-the-building). [AMB-256](interpretations/shared-boilers.md) gives the equations.
 
 ### On wood boilers
 
@@ -210,7 +210,7 @@ component.installation.generator = {
 
 The boilers keep their water at 70 °C or more. Give the measured loss at rest where you can: the default of the text is large, and what it means is in doubt. With the default, the assumptions of the report say that the published Cep is probably far too high. The calculation [closest to official results](official-results.md) takes a smaller default.
 
-In `scenario.equipment` and `actualEquipment` the heating is `WOOD_BOILER`, and the hot water `WOOD_BOILER_STORAGE` with a tank or `INSTANTANEOUS_WOOD_BOILER` without one. A kWh of wood counts as 1 in Cep and as 0 in Cep,nr. The hours have it in `woodWh`, and the year in `sharedWood`. [AMB-280](choices-equipment.md) gives the equations.
+In `scenario.equipment` and `actualEquipment` the heating is `WOOD_BOILER`, and the hot water `WOOD_BOILER_STORAGE` with a tank or `INSTANTANEOUS_WOOD_BOILER` without one. A kWh of wood counts as 1 in Cep and as 0 in Cep,nr. The hours have it in `woodWh`, and the year in `sharedWood`. [AMB-280](interpretations/shared-boilers.md) gives the equations.
 
 ### On a heat network
 
@@ -232,7 +232,7 @@ component.installation.generator = {
 
 In `scenario.equipment` and `actualEquipment` the heating is `HEAT_NETWORK`, and the hot water `HEAT_NETWORK_STORAGE` with a tank or `INSTANTANEOUS_HEAT_NETWORK` without one.
 
-A kWh from the network counts as 1 in Cep. In Cep,nr it counts as 1 − `renewableShare`, here 0.4. The hours have it in `networkHeatWh`, and the year in `networkHeat`, both with the losses of the substation. [AMB-251](choices-equipment.md) gives the equations, and a doubt about the size of these losses.
+A kWh from the network counts as 1 in Cep. In Cep,nr it counts as 1 − `renewableShare`, here 0.4. The hours have it in `networkHeatWh`, and the year in `networkHeat`, both with the losses of the substation. [AMB-251](interpretations/shared-boilers.md) gives the equations, and a doubt about the size of these losses.
 
 ## One heat pump for the building
 
@@ -249,17 +249,17 @@ hydraulic.intergroup = { kind: 'SHARED_PIPES', homes: 20 /* as for the boiler */
 delete start.thc.connected.storage // the method gives the start of the tanks
 ```
 
-The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-the-building). In the hours, all energies are for one flat. The powers of the machine and the temperatures of the tank are those of the real machine and tank. [AMB-226](choices-equipment.md) names the equations and the limits: only machines on outdoor air that do not cool.
+The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-the-building). In the hours, all energies are for one flat. The powers of the machine and the temperatures of the tank are those of the real machine and tank. [AMB-226](interpretations/shared-heat-pumps.md) names the equations and the limits: only machines on outdoor air that do not cool.
 
 It can also serve [two zones](#for-two-zones), as a boiler does. Describe the heat pump, its tanks and its electric backup in the same words in both studies, with the flats of both zones as `system.homes`.
 
 ### A heat pump for the rooms alone
 
-A `HEATING_ONLY_AIR_WATER_HEAT_PUMP` can heat the rooms of a whole building too, beside the water heaters of the homes. Its `installation.homes` is the number of homes, `generator.identicalMachines` that of the machines, and `hydraulic.intergroup` describes the pipes between them, as above. The emitter and the rest of `hydraulic` stay those of one flat. It can serve two zones in the same way. [AMB-348](choices-equipment.md) names the equations, and a doubt about the speed of the shared pump.
+A `HEATING_ONLY_AIR_WATER_HEAT_PUMP` can heat the rooms of a whole building too, beside the water heaters of the homes. Its `installation.homes` is the number of homes, `generator.identicalMachines` that of the machines, and `hydraulic.intergroup` describes the pipes between them, as above. The emitter and the rest of `hydraulic` stay those of one flat. It can serve two zones in the same way. [AMB-348](interpretations/shared-heat-pumps.md) names the equations, and a doubt about the speed of the shared pump.
 
-Electric towel rails in some rooms go in `installation.electricEmitter`, for a house too, with their part of the floor area and a generator of their own ([AMB-349](choices-equipment.md)).
+Electric towel rails in some rooms go in `installation.electricEmitter`, for a house too, with their part of the floor area and a generator of their own ([AMB-349](interpretations/emitters.md)).
 
-The same machine can also cool the floors, in a house too. It is then a `REVERSIBLE_AIR_WATER_HEAT_PUMP`, with the cold side in `installation.cooling`: `machine`, `emitter`, `programming`, the `circuit` of one home and perhaps `commonPipes`. In two zones the machine and the common pipes are described in the same words ([AMB-351](choices-equipment.md)).
+The same machine can also cool the floors, in a house too. It is then a `REVERSIBLE_AIR_WATER_HEAT_PUMP`, with the cold side in `installation.cooling`: `machine`, `emitter`, `programming`, the `circuit` of one home and perhaps `commonPipes`. In two zones the machine and the common pipes are described in the same words ([AMB-351](interpretations/shared-heat-pumps.md)).
 
 ### Several measured points
 
@@ -300,7 +300,7 @@ Object.assign(system.storage, {
 })
 ```
 
-Zone 1 is the bottom of the tank and zone 4 its top. This boiler warms the upper half. The hours have its gas in `gasWh`, and its heat for the tank in `storage.backupChargeWh`. The periods have `boilerBackup`, with its heat, losses and electricity, and `boilerBackupGas`. All are for one flat. [AMB-227](choices-equipment.md) names the equations, the doubts with their size, and what is refused.
+Zone 1 is the bottom of the tank and zone 4 its top. This boiler warms the upper half. The hours have its gas in `gasWh`, and its heat for the tank in `storage.backupChargeWh`. The periods have `boilerBackup`, with its heat, losses and electricity, and `boilerBackupGas`. All are for one flat. [AMB-227](interpretations/shared-heat-pumps.md) names the equations, the doubts with their size, and what is refused.
 
 The boiler can also have a tank of its own behind that of the heat pump. Hot water then leaves the second tank, and water from the first takes its place:
 
@@ -317,7 +317,7 @@ Object.assign(system.storage, {
 })
 ```
 
-The hours have its water in `storage.secondTankTemperaturesC`. [AMB-282](choices-equipment.md) gives the equations.
+The hours have its water in `storage.secondTankTemperaturesC`. [AMB-282](interpretations/shared-heat-pumps.md) gives the equations.
 
 ## Solar panels
 
@@ -331,4 +331,4 @@ study.installation.components.push({
 study.installation.services.LOCAL_PRODUCTION = 'panels'
 ```
 
-In each hour the electricity goes to all uses in the building, and what is left goes to the grid. Cep only counts what is still bought. The amounts in the report are those of one flat. For two zones, describe the same panels in both studies, with the flats of both as `homes`. [AMB-224](choices-equipment.md) gives the equations, and [the house with panels](floor-pv.md) follows an hour.
+In each hour the electricity goes to all uses in the building, and what is left goes to the grid. Cep only counts what is still bought. The amounts in the report are those of one flat. For two zones, describe the same panels in both studies, with the flats of both as `homes`. [AMB-224](interpretations/solar-panels.md) gives the equations, and [the house with panels](floor-pv.md) follows an hour.

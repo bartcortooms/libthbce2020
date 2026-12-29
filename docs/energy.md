@@ -68,7 +68,7 @@ The table starts from the Bbio need and replaces one condition after the other b
 
 With every condition of the table set to its Bbio value, the Th-C calculation gives the Bbio need again. Sun, internal gains, walls, thermal bridges and occupancy therefore add nothing to the difference. Rounded steps may miss a total by 1.
 
-The order of the steps matters, since the conditions act on each other. Over all possible orders, shutting the windows adds between 557 and 1,163 kWh in H2b and between 846 and 1,760 in H3. The lower target adds between 466 and 915, and between 748 and 1,464. They are the two largest causes on average in both zones. These ranges are from version 0.10.0, whose windows opened 1 °C earlier ([AMB-217](choices-comfort.md)). That moved the first two rows of the table by about 20 kWh, and no other.
+The order of the steps matters, since the conditions act on each other. Over all possible orders, shutting the windows adds between 557 and 1,163 kWh in H2b and between 846 and 1,760 in H3. The lower target adds between 466 and 915, and between 748 and 1,464. They are the two largest causes on average in both zones. These ranges are from version 0.10.0, whose windows opened 1 °C earlier ([AMB-217](interpretations/openings.md)). That moved the first two rows of the table by about 20 kWh, and no other.
 
 **Why at night?** The rooms are calculated as if the machine could always give enough cold (p. 523). A demand above its real power is carried to the next hours. On a hot day a 3 kW machine is still catching up after 22:00. This changes when the cold is delivered, not how much over the year. Most of the night demand itself falls before midnight, when the walls are still warm and the windows stay shut.
 

@@ -1,6 +1,6 @@
 // One air-to-air heat pump in the living room, and electric heaters in the other rooms (Annexe III §8.2.3, p. 531). The
 // calculation wants to know which rooms the unit can help to heat, and what heat the living room needs in the cold. Both
-// follow from the house here. Where the values come from: docs/studio.md, "One unit in the living room".
+// follow from the house here. Where the values come from: docs/studio/equipment.md, "One unit in the living room".
 import { compile, compileShape, declaration, isShaped, siteOf, teachingClimate } from '../../dist/index.js'
 import { reach, roomsIn, type Rooms } from './rooms.ts'
 import type { House, ShapedHouse } from '../../dist/index.js'
