@@ -39,7 +39,7 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 6. Les règles qui reposent sur une seule étude
 
-Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air, les ballons avec bouclage d’eau chaude et la chaleur stockée sur l’année.
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air, les ballons avec bouclage d’eau chaude, la chaleur stockée sur l’année et les chaudières bois aux pertes par défaut.
 
 ### 7. L’eau chaude de certaines chaufferies communes (Cep)
 
@@ -48,8 +48,8 @@ Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre
 
 ### 8. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
-- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep était très au-dessus du fichier dans la seule étude comparée. Nous ne donnons donc pas de Cep quand un fichier déclare cette valeur par défaut.
-- **Ce qui manque.** La façon dont cette valeur s’applique.
+- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 73 et 81 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à moins de 0,5 % dans le calcul au plus proche. C’est en partie un hasard : le bois pour l’eau chaude est 4 % trop bas, et l’électricité 7 et 11 % trop élevée. Dans le plus petit bâtiment, le chauffage correspond mois par mois. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
+- **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
 
 ### 9. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
 
@@ -84,8 +84,10 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | | Au plus proche | 75 | 76 | | 76 | 1,5 % |
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
-| **Cep**, 68 bâtiments | Selon le texte | 22 | 37 | 48 | | 20 % |
-| | Au plus proche | 61 | 65 | 66 | | 5 % |
+| **Cep**, 70 bâtiments | Selon le texte | 22 | 37 | 48 | | 81 % |
+| | Au plus proche | 63 | 67 | 68 | | 5 % |
+
+L’écart de 81 % est celui d’une chaudière bois aux pertes par défaut (`rset-p`). Sans cette étude, le plus grand est de 20 %.
 
 Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
@@ -136,5 +138,6 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Eau chaude d’une chaudière gaz, hors saison de chauffage**, §8.19.3.3, éq. 1092 à 1097 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. | Moyenne : trois immeubles, dont deux jugés seulement sur l’écart entre été et hiver |
 | **Climatisation réversible : veille en froid**, §8.23.3.6.1, éq. 1277 à 1279 <!-- STANDBY_OF_COOLING_MODE --> | En froid aussi, la veille est celle du mode chaud : 2 % par défaut de la puissance absorbée en chaud. | En froid, la machine prend la part de son mode froid, 1 % par défaut, de la puissance absorbée en froid. | Moyenne : deux études, qui ont servi à trouver la règle, et une troisième qui va dans le même sens |
 | **Chauffe-eau gaz aux pertes à l’arrêt non déclarées**, §8.20.3.3, éq. 1123 et tableau 127 <!-- GAS_HEATER_WITHOUT_DEFAULT_LOSS --> | 1,5 % de la puissance nominale. | Zéro. | Élevée au-dessus de 10 kW |
+| **Chaudière bois aux pertes à l’arrêt non déclarées**, §8.19.3.1.4, éq. 1074 et tableau 118, et éq. 1080 <!-- WOOD_BOILER_LOSS_OF_2012 --> | 14 % × P^−0,28 de la puissance nominale P en kW, pour un écart de 30 °C avec l’air, puis ramenées à l’écart réel. | La valeur de la méthode de 2012 pour un chargement manuel : 8,5 % × P^−0,4, à 70 °C, sans correction. | Moyenne : une seule étude, celle qui a servi à trouver la règle |
 | **Onduleur photovoltaïque sans courbe connue**, §12.4.3, cas 1 <!-- INVERTER_CURVE_POINTS --> | Le rendement monte en ligne droite jusqu’à 90 %, atteints à 20 % de charge. | Il est lu à 5, 10, 25, 50, 75 et 100 % de charge, avec des segments entre ces points. | Élevée |
 | **Rayonnement des panneaux vers le ciel**, §12.3.3.1, éq. 2369 et 2370 <!-- PANEL_TILT_AS_RADIANS --> | Le cosinus prend l’inclinaison en degrés. | L’inclinaison en degrés est lue comme des radians. | Élevée à 30°, non vérifiée ailleurs |

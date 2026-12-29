@@ -1,6 +1,6 @@
 /** REQ-102: one common boiler, separately attributable radiator and ECS services, with or without a tank for the hot water. */
-import { burnsWood, calculateSharedHeatGeneratorHour, isSubstation, prepareSharedHeatGenerator, type SharedHeatGeneratorDeclaration } from '../core/generation/shared-heat-generator.js';
-import { partOfBoilerHour, type BoilerParts, type HotWaterAtFullLoad, type SharedBoilerHour, type SharedNaturalGasCondensingBoilerState,
+import { burnsWood, calculateSharedHeatGeneratorHour, isSubstation, prepareSharedHeatGenerator, type GeneratorRules, type SharedHeatGeneratorDeclaration } from '../core/generation/shared-heat-generator.js';
+import { partOfBoilerHour, type BoilerParts, type SharedBoilerHour, type SharedNaturalGasCondensingBoilerState,
   type SharedBoilerServiceRequest, type SharedNaturalGasCondensingBoilerHourRequest } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { loopLossOf, waterEnteringTank, type HotWaterLoopHour, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
@@ -46,7 +46,7 @@ export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint
   readonly ecsUndersizedHours: number;
   readonly startupConvention: 'CALLER_AUTHORED_MODE_OWNED';
 }
-export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingInstallation, groupId: string, hypothesis?: TankRefilledCold, fullLoad?: HotWaterAtFullLoad) {
+export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingInstallation, groupId: string, hypothesis?: TankRefilledCold, rules?: GeneratorRules) {
   const installation = captureOwnData(raw, 'sharedGasInstallation');
   const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, tank, homes = 1, ...hydraulicInstallation } = installation;
   if (Object.keys(installation).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl',
@@ -59,7 +59,7 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
   }
   if (!Number.isInteger(homes) || homes < 1) throw new Error('homes: give the number of homes that the boiler heats, from 1 up.');
   requireRadiatorsOf({ ...hydraulicInstallation, generator }, groupId);
-  const boiler = prepareSharedHeatGenerator(generator, fullLoad);
+  const boiler = prepareSharedHeatGenerator(generator, rules);
   return Object.freeze({ installation, boiler, hypothesis,
     tank: tank === undefined ? undefined : prepareSharedBoilerTank(tank, generator, hydraulicInstallation.unheatedBufferFactor, watts(generator.nominalPower * generator.count)) });
 }

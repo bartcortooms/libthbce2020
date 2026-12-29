@@ -49,14 +49,21 @@ function row<Key extends string, Row>(table: Readonly<Record<Key, Row>>, key: Ke
   return table[key];
 }
 
+/** AMB-339: the default loss of the 2012 method for wood boilers loaded by hand, for a comparison with official results. */
+export type WoodLossOf2012 = 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012';
+/** Default loss at rest in W. Eq. 1074 with c5 as a percentage: as printed a boiler at rest would lose more than it can give. */
+const lossAsPrinted = (kW: number) => 1000 * 14 / 100 * kW ** -.28 * kW;
+/** Method Th-BCE 2012, Eq. 1190 and Table 123, for water at 70 °C. The factor stops falling at 400 kW. */
+const lossOf2012 = (kW: number) => 1000 * 8.5 / 100 * Math.min(kW, 400) ** -.4 * kW;
+
 /** What a report says of boilers that take the default loss at rest. */
 export const woodBoilerStatements = (components: readonly object[]) => components.flatMap((component, i) => {
   const generator = (component as { installation?: { generator?: Partial<WoodBoilerDeclaration> } }).installation?.generator;
   return generator?.kind === 'WOOD_BOILER' && generator.standbyLoss?.status === 'SOURCE_DEFAULT' ? [{ inputPath: `installation.components[${i}].installation.generator.standbyLoss`, source: 'AMB-280', basis: 'CALLER_ASSUMPTION' as const,
-    description: 'The loss at rest of the wood boilers is the default as printed (Annexe III Eq. 1074 and Table 118). It is large and its meaning is in doubt: Cep is probably far too high. A measured loss does not have this doubt.' }] : [];
+    description: 'The loss at rest of the wood boilers is the default as printed (Annexe III Eq. 1074 and Table 118). It is large and its meaning is in doubt: the published Cep is probably far too high. The calculation closest to official results takes a smaller default (AMB-339). A measured loss does not have this doubt.' }] : [];
 });
 
-export function prepareWoodBoiler(raw: WoodBoilerDeclaration) {
+export function prepareWoodBoiler(raw: WoodBoilerDeclaration, hypothesis?: WoodLossOf2012) {
   const declaration = captureOwnData(raw, 'woodBoiler');
   const { kind, fuel, loading, ...machine } = declaration;
   if (kind !== 'WOOD_BOILER') throw new Error('woodBoiler.kind: this is a WOOD_BOILER.');
@@ -73,12 +80,12 @@ export function prepareWoodBoiler(raw: WoodBoilerDeclaration) {
   const power = (own: BoilerPowerElection, byDefault: () => number): BoilerPowerElection =>
     own?.status === 'SOURCE_DEFAULT' ? { status: 'MEASURED', value: watts(byDefault()), source } : own;
   const atWork = (kW: number) => () => { const [fixed, perKW] = row(AUXILIARY, loading, 'loading', 'A default electric power needs it.'); return fixed + perKW * kW; }; // Eqs. 1076 and 1077.
+  const of2012 = hypothesis !== undefined && machine.standbyLoss?.status === 'SOURCE_DEFAULT';
   const prepared = prepareSharedBoilerForWood({ ...machine, kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING', fuel: 'NATURAL_GAS',
     nominalEfficiency: efficiency(machine.nominalEfficiency, 'nominal'), intermediateEfficiency: efficiency(machine.intermediateEfficiency, 'intermediate'),
-    // Eq. 1074 with c5 as a percentage: as printed a boiler at rest would lose more than it can give.
-    standbyLoss: power(machine.standbyLoss, () => 1000 * 14 / 100 * nominalKW ** -.28 * nominalKW),
+    standbyLoss: power(machine.standbyLoss, () => (of2012 ? lossOf2012 : lossAsPrinted)(nominalKW)),
     standbyAuxiliary: power(machine.standbyAuxiliary, () => 20), // Eq. 1075.
-    intermediateAuxiliary: power(machine.intermediateAuxiliary, atWork(intermediateKW)), nominalAuxiliary: power(machine.nominalAuxiliary, atWork(nominalKW)) });
+    intermediateAuxiliary: power(machine.intermediateAuxiliary, atWork(intermediateKW)), nominalAuxiliary: power(machine.nominalAuxiliary, atWork(nominalKW)) }, of2012);
   const { generatorId, generationId, groupId } = prepared;
   return Object.freeze({ generatorId, generationId, groupId, declaration, machine: prepared });
 }

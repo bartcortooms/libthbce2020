@@ -328,6 +328,17 @@ export const officialDifferences = {
     evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter.',
     effect: 'None: it is electric. With a boiler, 2 to 3 % more gas for hot water'
   },
+  WOOD_BOILER_LOSS_OF_2012: {
+    subject: 'Wood boiler with an unknown loss at rest, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The default is that of the method of 2012 for boilers loaded by hand: 8.5 % × P^−0.4 of the nominal power P in kW, which is 1.9 % at 40 kW. It holds for water at 70 °C and does not follow the temperatures.',
+    published: 'The default is 14 % × P^−0.28 of the nominal power P in kW, which is 5 % at 40 kW, for water 30 °C warmer than the air. At 70 °C it is about twice as large.',
+    source: 'Annexe III §8.19.3.1.4, equation 1074 and table 118, and equation 1080',
+    appliesTo: 'Wood boilers without a declared loss at rest',
+    words: { cep: 'wood-boiler-loss' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is within 0.5 % in both buildings with it, and 75 and 82 % too high without. Part of that is chance: the wood for hot water is 4 % low, and the electricity is 7 and 11 % high. The heating fits month by month in the smaller building. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
+    effect: 'None: it is electric'
+  },
   EQUIPMENT_FOLLOWS_AT_ONCE: {
     subject: 'First day of the heating and of the cooling season, Cep',
     status: 'OWN_HYPOTHESIS',

@@ -1,6 +1,7 @@
 // AMB-280: a block of flats on wood boilers, by hand (Annexe III §8.19, type 400, and Table 333).
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
+import { prepareWoodBoiler, woodBoilersHour } from '../dist/method/core/generation/wood-boiler.js'
 import { flatsOf, onWood, zonesOnOneBoiler } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 
@@ -73,6 +74,34 @@ describe('the default loss at rest', () => {
     expect(others).toEqual([])
     expect(note).toMatchObject({ source: 'AMB-280', description: expect.stringContaining('in doubt') })
   }, 60000)
+
+  // AMB-339. By hand: 14 × 20^−0.28 = 6.0510 % and 8.5 × 20^−0.4 = 2.5645 % of 20 kW, and 8.5 × 400^−0.4 = 0.77379 % of 500 kW.
+  it('is that of 2012 for boilers loaded by hand in the closest calculation, whatever the air', () => {
+    const own = { status: 'MEASURED', value: 190, source: 'test' }, byDefault = { status: 'SOURCE_DEFAULT', source: 'test' }, rule = 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012'
+    const { generator } = declaration(flats()).installation.components.find(({ kind }) => kind === 'WOOD_BOILER').installation
+    const boiler = (standbyLoss, hypothesis, nominalPower = 20000) => prepareWoodBoiler({ ...generator, count: 1, nominalPower, standbyLoss }, hypothesis)
+    /** The loss at rest in Wh, in the summer hour after an hour of work. */
+    const atRest = (prepared, ambientTemperatureC) => {
+      const { generatorId, generationId, groupId } = prepared, owner = { generatorId, generationId, groupId }, nothing = { requestedEnergyIncludingCarry: 0, waterTemperatureC: 70 }
+      const request = { ...owner, heatingEnabled: false, ecsEnabled: true, ambientTemperatureC, heating: nothing }, idle = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }
+      const full = woodBoilersHour(prepared, { ...request, endHour: 1, ecs: { requestedEnergyIncludingCarry: 1e6, waterTemperatureC: 70 }, previous: { ...owner, endHour: 0, ecs: idle, heating: idle } })
+      return woodBoilersHour(prepared, { ...request, endHour: 2, ecs: nothing, previous: full.nextState }).thermalLossEnergy
+    }
+    near(atRest(boiler(byDefault), 40), 1210.2, 'as printed, 30 K above the air', 1e-4)
+    near(atRest(boiler(byDefault), 10), 1210.2 * 2 ** 1.25, 'as printed, 60 K above the air', 1e-4)
+    for (const ambientC of [-5, 10, 40]) near(atRest(boiler(byDefault, rule), ambientC), 512.9, `of 2012 in air of ${ambientC} °C`, 1e-3)
+    near(atRest(boiler(byDefault, rule, 500000), 10), 3869, 'of 2012 above 400 kW', 1e-3)
+    // A declared loss follows the temperatures in both.
+    for (const hypothesis of [undefined, rule]) near(atRest(boiler(own, hypothesis), 10), 190 * 2 ** 1.25, 'declared')
+  })
+
+  it('changes the closest Cep and leaves DH alone', async () => {
+    const study = flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
+    const [published, compared, declared, same] = await Promise.all([study, withEnergyProfile(study, 'hypotheses:wood-boiler-loss'), flats(), withEnergyProfile(flats(), 'hypotheses:wood-boiler-loss')].map(each => simulate(each, { indicators: ['dh', 'cep'] })))
+    expect(compared.cep.value).toBeLessThan(published.cep.value - 1)
+    expect(compared.dh.value).toBe(published.dh.value)
+    expect(same.cep.value).toBe(declared.cep.value)
+  }, 120000)
 })
 
 describe('two zones on the same wood boilers', () => {

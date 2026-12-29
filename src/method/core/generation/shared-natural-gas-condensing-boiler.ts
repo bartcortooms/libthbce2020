@@ -17,6 +17,8 @@ export interface PreparedSharedNaturalGasCondensingBoiler extends Omit<PreparedN
   /** The kind of boiler for Tables 116, 120 and 122. A wood boiler has the equations of a gas boiler with other data (AMB-280). */
   readonly technology: BoilerTechnology;
   readonly hypothesis?: HotWaterAtFullLoad;
+  /** AMB-339: `standbyLoss` is that of the boiler as warm as it is kept, and does not follow the temperatures (Eq. 1120 of the 2012 method). */
+  readonly standbyLossAsKept?: true;
 }
 export interface SharedBoilerServiceState {
   readonly suppliedEnergy: WattHours;
@@ -112,7 +114,8 @@ function registered(boiler: PreparedSharedNaturalGasCondensingBoiler): PreparedS
   preparedObjects.add(result); return result;
 }
 /** The same machine with wood as its fuel. Its values must be those of a wood boiler, and none a default of a gas boiler. */
-export const prepareSharedBoilerForWood = (value: unknown) => registered({ ...prepareSharedNaturalGasCondensingBoiler(value), technology: 'WOOD' });
+export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean) =>
+  registered({ ...prepareSharedNaturalGasCondensingBoiler(value), technology: 'WOOD', ...(standbyLossAsKept ? { standbyLossAsKept } : {}) });
 function ratio(value: unknown, path: string): number {
   const result = nonnegative(value, path); if (result > 1) fail(path, 'Require a fraction in [0,1].'); return result;
 }
@@ -171,6 +174,7 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
   const ecsInput = serviceRequest(input.ecs, 'request.ecs'), heatingInput = serviceRequest(input.heating, 'request.heating');
   const ambient = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
   function standby(water: number): number {
+    if (system.standbyLossAsKept) return system.standbyLoss;
     return nonnegative(system.standbyLoss * (Math.max(0, water - ambient) / 30) ** 1.25, 'boiler.hour.standbyLoss');
   }
   /** Losses and electricity of a service in its part of the hour, by the load in that part (Eqs. 1086–1097). */

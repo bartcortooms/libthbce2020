@@ -50,7 +50,8 @@ export const supportedCep = {
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
   HOT_WATER_TIME_PER_MACHINE: 'bridge',
   CAR_PARK_DETECTED_ALL_DAY: 'changes nothing: a car park is refused (EQUIPMENT)',
-  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge'
+  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
+  WOOD_BOILER_LOSS_OF_2012: 'changes nothing: a wood boiler is refused (EQUIPMENT)'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep'
@@ -60,5 +61,5 @@ export const unsupported = {
   WINDOWS_FOLLOW_NIGHT: dh, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
   TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,
   HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,
-  EQUIPMENT_FOLLOWS_AT_ONCE: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep
+  EQUIPMENT_FOLLOWS_AT_ONCE: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep, WOOD_BOILER_LOSS_OF_2012: cep
 }
