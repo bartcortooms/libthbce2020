@@ -10,7 +10,8 @@ import { bothEnds } from './ends.ts'
 import { stillOpen } from './kinds.ts'
 import { atAllHours, hoursOpen } from './own-water.ts'
 import { decisions, describedBy, type Decision } from './own.ts'
-import { comesSoon, figuresFor } from './results.ts'
+import { signature } from './options.ts'
+import { chosenFigures, comesSoon, figuresFor } from './results.ts'
 import type { Effect, Home, Point } from './effects.ts'
 import type { Probe } from './results.ts'
 import type { Figure, Figures, Inputs } from './types.ts'
@@ -55,12 +56,30 @@ function endsOf(home: Home, fig: Figure) {
 /** The years that the range still needs, once the settings are known one by one. */
 export const rangeProbes = (home: Home, fig: Figure): Probe[] =>
   quickly((endsOf(home, fig)?.ends ?? []).map(inputs => ({ inputs, files: home.files, fig })))
-/** Every year calculated for what this house can still be, itself first, or nothing while some are missing. */
+/**
+ * The years of a range that was shown. It rests on the fast calculation, and stands still: the library gives another DH for
+ * some of them later, and a range that moves by that looks like a mistake.
+ */
+const settled = new Map<string, Figures[]>()
+/**
+ * Every year calculated for what this house can still be, itself first, or nothing while some are missing. The house
+ * itself is on screen with the figures of the library, so the range waits for those and holds them.
+ */
 export function yearsOf(home: Home, fig: Figure): Figures[] | undefined {
+  const name = [fig, signature(home.inputs, home.files), ...undecided(home.inputs)].join(),
+    before = settled.get(name)
+  if (before) return before
   const found = endsOf(home, fig),
-    years = [home.inputs, ...(found?.ends ?? [])].map(inputs => figuresFor(inputs, home.files, fig))
-  if (!found || !years.every(item => item?.values[fig] !== undefined)) return
-  return [...(years as Figures[]), ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])]
+    own = bothEnds(home.inputs).map(inputs => chosenFigures(inputs, home.files, fig)),
+    others = found?.ends.map(inputs => figuresFor(inputs, home.files, fig)) ?? []
+  if (!found || ![...own, ...others].every(item => item?.values[fig] !== undefined)) return
+  const years = [
+    ...(own as Figures[]),
+    ...(others as Figures[]),
+    ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])
+  ]
+  settled.set(name, years)
+  return years
 }
 /** The years that are missing, and how many those are. The two extremes are only known when every setting is. */
 function toCome(home: Home, fig: Figure): [count: number, probes: Probe[]] {

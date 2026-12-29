@@ -91,6 +91,8 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 **The first day of cooling** is a rule of version 0.13.0. No study had a part in finding it. It changes 17 of the 62 buildings outside the study with Venetian blinds. In 12 of them Bbio comes closer to the file, and in five it moves away, by at most 0.4 percentage points. The need for cooling before July then fits in all 17. The counts within 1 and 2 % stay the same.
 
+**In a few houses Bbio hangs on a rounding difference.** With these rules windows can open before the season of cooling, and they follow the temperature of the hour before. A difference that starts as rounding can so grow to 1 °C or more by the end of April. In a house that comes close to the limit of 50 °C·h, it then decides whether cooling starts now or weeks later. We calculated 896 plain houses of 70 to 300 m² with open weather files, each with eight floor areas that differ by less than one part in ten billion. In 11 of them Bbio jumps by more than 3 points, and in 3 more by 0.5 to 1. Ten of the 11 are in zone H3 without shutters, where that is 10 houses in 56. With the published rules windows stay shut until cooling starts, and no house moved by more than 0.2 points. The rules are not changed for this: they describe the files well, and we do not know if official results jump in the same houses. To see whether a house is one of these, calculate it a few times with a floor area that differs by 0.1 %. ([Issue 422](https://github.com/bartcortooms/libthbce2020/issues/422))
+
 ### DH
 
 We compared 92 values of 68 buildings in 22 studies on 29 December 2026. A building has one for each group of homes.
