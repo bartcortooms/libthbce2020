@@ -75,6 +75,9 @@ function meanLoopTemperature(loop: SolarLoop, at: SolarLoopConditions): number {
   return at.outdoorC + 2 * gain / (linear + Math.sqrt(discriminant));
 }
 
+/** K. The mean along the exchanger of a tank at its maximum can lie a rounding below that maximum. */
+const ROUNDING_K = 1e-9;
+
 /** AMB-122. One hour of the loop. The pump runs for the whole hour or not at all (pp. 1168–1170). */
 export function solarLoopHour(loop: SolarLoop, at: SolarLoopConditions): SolarLoopHour {
   for (const [name, value] of Object.entries(at)) {
@@ -86,7 +89,7 @@ export function solarLoopHour(loop: SolarLoop, at: SolarLoopConditions): SolarLo
   const riseK = (2 * heatWh + loop.outdoorPipeLossWPerK * (loopC - at.outdoorC) +
     loop.indoorPipeLossWPerK * (loopC - at.indoorC) - PUMP_HEAT_SHARE * loop.pumpPowerW) /
     (2 * LOOP_FLOW_W_PER_K_M2 * loop.areaM2); // Eq. 1969
-  const state = at.tankC >= at.tankMaximumC ? 'TANK_AT_ITS_MAXIMUM' // AMB-123
+  const state = at.tankC >= at.tankMaximumC - ROUNDING_K ? 'TANK_AT_ITS_MAXIMUM' // AMB-123
     : riseK < loop.startDifferenceK ? 'TOO_LITTLE_SUN' : 'RUNNING'; // Eq. 1970
   const running = state === 'RUNNING';
   return { state, heatWh: running ? heatWh : 0, pumpWh: running ? loop.pumpPowerW : 0, loopC, riseK };

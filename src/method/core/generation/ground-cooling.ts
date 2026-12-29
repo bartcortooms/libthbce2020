@@ -174,8 +174,9 @@ export function exchangerHour({ exchanger, supplyWaterC }: GroundCoolingDeclarat
   if (flow === 0) return { heatIntoGroundW: 0, coldestSupplyC: supplyWaterC, nominalPowerW: 0, load: 0 };
   const smaller = Math.min(flow, exchanger.groundFlowM3PerHour), ratio = smaller / Math.max(flow, exchanger.groundFlowM3PerHour);
   const size = exchanger.exchangeWPerK / (HEAT_OF_WATER_WH_PER_M3_K * smaller);
-  const decay = Math.exp(-size * (1 - ratio));
-  const efficiency = ratio === 1 ? size / (size + 1) : (1 - decay) / (1 - ratio * decay);
+  // Eqs. 1637 and 1638. The one for different flows is (1 − e) / (1 − ratio·e). With 1 − e from expm1 it stays exact where the two flows are equal but for a rounding.
+  const taken = -Math.expm1(-size * (1 - ratio));
+  const efficiency = ratio === 1 ? size / (size + 1) : taken / (1 - ratio + ratio * taken);
   const coldestSupplyC = returnC - efficiency * smaller / flow * (returnC - hour.groundWaterC);
   const flowWK = HEAT_OF_WATER_WH_PER_M3_K * flow;
   const heatIntoGroundW = flowWK * (returnC - hour.supplyC), nominalPowerW = Math.max(0, flowWK * (returnC - coldestSupplyC));

@@ -55,6 +55,15 @@ describe('cooling a floor with the ground follows the spec', () => {
     }
   })
 
+  it('in an exchanger whose two flows are equal but for a rounding', () => {
+    const coldest = flow => exchangerHour({ supplyWaterC: 18, exchanger: { exchangeWPerK: 800, groundFlowM3PerHour: 0.9 } },
+      { flowM3PerHour: flow, returnC: 21, supplyC: 18.5, groundWaterC: 11.5 }).coldestSupplyC
+    // Equal flows: the efficiency is NUT / (NUT + 1), with NUT = 800 / (1006 × 4190 / 3600 × 0.9).
+    const size = 800 / (1006 * 4190 / 3600 * 0.9)
+    expect(coldest(0.9)).toBeCloseTo(21 - size / (size + 1) * 9.5, 10)
+    for (const part of [1 - 2 ** -52, 1 + 2 ** -52, 1 - 1e-14, 1 + 1e-14, 1 - 1e-12, 1 + 1e-12]) expect(coldest(0.9 * part)).toBeCloseTo(coldest(0.9), 9)
+  })
+
   it('in the pump of the floor', () => {
     const control = { 'constant-speed': 'CONSTANT_SPEED', 'constant-pressure': 'VARIABLE_CONSTANT_PRESSURE', 'reduced-pressure': 'VARIABLE_REDUCED_PRESSURE' }
     const hours = cases('pumps-of-cooling-with-the-ground', given => given.id_circ !== 'none')
