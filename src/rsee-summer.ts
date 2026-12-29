@@ -293,6 +293,8 @@ function sameCapacity(sequential: number | undefined, cms: number | undefined, c
 /** AMB-284: capacity in kJ/(K·m²) of the annual classes light and medium of the Th-Bat rules, by the code that files write beside it. Both exchange heat through 1 m²/m². */
 const annualClasses: Record<number, number> = { 3: 2000, 4: 6000 }
 const isAnnualClass = (annual: number | undefined, cma: number | undefined, area: number | undefined) => cma !== undefined && annualClasses[annual ?? -1] === cma && area === 1
+/** The two codes of p. 313. An entered capacity must be there. Without it the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332). */
+const isReadable = (code: number | undefined, cma: number | undefined, area: number) => code === 1 || (code === 0 && !!cma && area !== 0)
 /** AMB-099: the exchange area of the class, when the file has another one. Without capacity beyond the daily one the area has no effect. */
 function areaOfClass(sequential: number, area: number, daily: Daily) {
   const usual = sequentialAreas[sequential]
@@ -306,10 +308,8 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')
   const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), ofTable = isAnnualClass(annual, cma, annualArea)
   const written = annual === 2 && sameCapacity(sequential, cms, cma, daily) ? 1 : ofTable ? 0 : annual
-  if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (written !== 0 && written !== 1) || !sequentialArea ||
-      // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
-      annualArea === undefined || (written === 0 && annualArea === 0) ||
-      (sequential === 0 && !cms) || (written === 0 && !cma)) {
+  if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || !sequentialArea || (sequential === 0 && !cms) ||
+      annualArea === undefined || !isReadable(written, cma, annualArea)) {
     blockers.add('INERTIA_VALUES')
     return undefined
   }

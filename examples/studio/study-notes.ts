@@ -586,7 +586,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   ANNUAL_INERTIA_CLASS: () => [
     L('Inertie annuelle', 'Annual inertia'),
-    L('valeurs de la classe Th-Bat, telles qu’elles sont dans le fichier', 'values of the Th-Bat class, as they are in the file')
+    L(
+      'valeurs de la classe Th-Bat, telles qu’elles sont dans le fichier',
+      'values of the Th-Bat class, as they are in the file'
+    )
   ],
   ANNUAL_INERTIA_CODE: () => [
     L('Inertie annuelle', 'Annual inertia'),
