@@ -156,7 +156,23 @@ Version 0.14.0 opens the Cep of many studies that were refused before. For fifte
 - **With the closest rules** nine are within 1 %, 12 within 2 % and 13 within 3 %. As published they are two, four and seven.
 - **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
 - **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](choices-equipment.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
+- **`rset-ah` changed again in version 0.15.0**, with the [rule for the standby of air conditioning](#standby-of-air-conditioning).
 - **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high. The file marks the loss at rest of the boilers as a default, and the default of the text is large. We do not know how it is meant, so the import now gives no Cep in that case. These two are not in the table.
+
+### Standby of air conditioning
+
+The rule `cooling-standby` ([AMB-318](choices-equipment.md)) came with version 0.15.0. A reversible machine then takes in cooling the power at rest of its cooling mode. These are the studies with such machines that the library can calculate, with the closest rules, against their files:
+
+| Study | Electricity for cooling, without the rule | With it | Cep, without | With it |
+| --- | ---: | ---: | ---: | ---: |
+| `rset-ab` | −13 % | +0.4 % | −3.2 % | +0.1 % |
+| `rset-ah`, two groups on shared machines | −7 % | +1.6 % | −0.2 % | +0.4 % |
+| `rset-af`, the building with cooling | +20 % | −1 % | +1.8 % | +1.4 % |
+
+- **The files print the electricity with one decimal**, so 2 % is within the rounding in `rset-ah`, and 6 % in `rset-af`. With the rule all three round to the figure in the file, and without it none does.
+- **The first two had a part in finding the rule**, so they do not test it. In `rset-ah` one group stays 3 % too low, and the other is 2 % too high.
+- **`rset-af` had no part in it.** What we expected was written down before the cooling in the file was read. It is a weak test: we knew from an earlier comparison that our figure was too high, so only the size was predicted.
+- **As published nothing changes.**
 
 ## Imported study files
 

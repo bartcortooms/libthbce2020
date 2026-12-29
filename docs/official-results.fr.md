@@ -15,50 +15,50 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 - **Ce que nous savons.** Beaucoup de RSEE déclarent des volets automatiques sans donner leurs seuils, et le texte ne fixe pas de valeur. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %.
 - **Ce qui manque.** Une source pour ces valeurs : la règle vient d’un ajustement. Nous n’avons aucune étude qui donne ses propres réglages, donc rien ne montre comment l’hystérésis (§5.9.3.2.8, figure 31) s’applique dans ce cas.
 
-### 2. Le refroidissement des logements climatisés (Cep)
-
-- **Ce que nous savons.** Dans les deux études où nous l’avons comparée, l’électricité du froid est trop basse de 7 et 13 %. Le besoin de froid, lui, est juste à 1 % près : l’écart vient donc de la machine. Le Cep est trop bas de 0,2 et 3 %.
-- **Ce qui manque.** La cause. Nous n’avons pas trouvé de règle qui explique les deux études.
-
-### 3. L’ouverture des fenêtres hors saison de refroidissement (Bbio)
+### 2. L’ouverture des fenêtres hors saison de refroidissement (Bbio)
 
 - **Ce que nous savons.** D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres manuelles restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
 - **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur.
 
-### 4. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
+### 3. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
 
 - **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
 - **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur.
 
-### 5. L’éclairage des circulations communes (Cep)
+### 4. L’éclairage des circulations communes (Cep)
 
 - **Ce que nous savons.** Le texte le compte (§7.2 et §13.3.3). Il semble absent du Cep de tous les immeubles comparés, soit environ 1,15 kWh/m² par an.
 - **Ce qui manque.** La raison : une saisie laissée vide dans ces études, ou un poste que le moteur ne compte pas.
 
-### 6. Le début du refroidissement (Bbio)
+### 5. Le début du refroidissement (Bbio)
 
 - **Ce que nous savons.** Le texte donne un seuil de 40 °C·h (§4.6.2, tableau 8). Les résultats correspondent mieux à 50 °C·h.
 - **Ce qui manque.** Une source pour cette valeur, qui vient d’un ajustement.
 
-### 7. Le sens de trois saisies
+### 6. Le sens de trois saisies
 
 - **Parking avec détection de présence.** La détection semble agir toute la journée dès que des heures sont renseignées. Le rôle de ces heures reste à préciser.
 - **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie.
 - **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808.
 
-### 8. Les règles qui reposent sur une seule étude
+### 7. Les règles qui reposent sur une seule étude
 
 Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air et les ballons avec bouclage d’eau chaude.
 
-### 9. L’eau chaude de certaines chaufferies communes (Cep)
+### 8. L’eau chaude de certaines chaufferies communes (Cep)
 
 - **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
 - **Ce qui manque.** La cause, et une deuxième étude de ce type.
 
-### 10. Les pertes à l’arrêt d’une chaudière bois (Cep)
+### 9. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
 - **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep était très au-dessus du fichier dans la seule étude comparée. Nous ne donnons donc pas de Cep quand un fichier déclare cette valeur par défaut.
 - **Ce qui manque.** La façon dont cette valeur s’applique.
+
+### 10. Le partage d’une climatisation entre deux groupes (Cep)
+
+- **Ce que nous savons.** Avec la nouvelle règle sur la veille, le total de l’électricité du froid correspond au fichier, à l’arrondi près. Dans l’un des deux groupes d’une étude qui partagent une machine, elle reste trop basse de 3 %.
+- **Ce qui manque.** La façon dont l’électricité d’une machine se répartit entre ses groupes, et une deuxième étude de ce type.
 
 ## Les cas peu représentés
 
@@ -83,7 +83,7 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | **DH**, 92 valeurs | Selon le texte | 5 | | 17 | 27 | 38 % |
 | | Au plus proche | 57 | | 87 | 91 | 5 % |
 | **Cep**, 64 bâtiments | Selon le texte | 22 | 37 | 48 | | 19 % |
-| | Au plus proche | 57 | 61 | 61 | | 5 % |
+| | Au plus proche | 58 | 62 | 62 | | 5 % |
 
 Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. Quelques études restent aussi gardées à part.
 
@@ -129,6 +129,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Local du ballon d’un chauffe-eau thermodynamique**, §8.17.3.5.8 <!-- TANK_ROOM_20C --> | 20, 23 ou 26 °C selon la saison, et 23 °C sans saison. | 20 °C pour les pertes du ballon. | Élevée |
 | **Ballons avec bouclage d’eau chaude**, §9.14, éq. 1951 <!-- TANK_REFILLED_COLD --> | L’eau de retour du bouclage se mélange à l’eau froide avant d’entrer dans le ballon. | Seule l’eau froide entre dans le ballon. Le retour compte comme une demande de chaleur. | Moyenne : un seul immeuble |
 | **Eau chaude d’une chaudière gaz, hors saison de chauffage**, §8.19.3.3, éq. 1092 à 1097 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. | Moyenne : trois immeubles, dont deux jugés seulement sur l’écart entre été et hiver |
+| **Climatisation réversible : veille en froid**, §8.23.3.6.1, éq. 1277 à 1279 <!-- STANDBY_OF_COOLING_MODE --> | En froid aussi, la veille est celle du mode chaud : 2 % par défaut de la puissance absorbée en chaud. | En froid, la machine prend la part de son mode froid, 1 % par défaut, de la puissance absorbée en froid. | Moyenne : deux études, qui ont servi à trouver la règle, et une troisième qui va dans le même sens |
 | **Chauffe-eau gaz aux pertes à l’arrêt non déclarées**, §8.20.3.3, éq. 1123 et tableau 127 <!-- GAS_HEATER_WITHOUT_DEFAULT_LOSS --> | 1,5 % de la puissance nominale. | Zéro. | Élevée au-dessus de 10 kW |
 | **Onduleur photovoltaïque sans courbe connue**, §12.4.3, cas 1 <!-- INVERTER_CURVE_POINTS --> | Le rendement monte en ligne droite jusqu’à 90 %, atteints à 20 % de charge. | Il est lu à 5, 10, 25, 50, 75 et 100 % de charge, avec des segments entre ces points. | Élevée |
 | **Rayonnement des panneaux vers le ciel**, §12.3.3.1, éq. 2369 et 2370 <!-- PANEL_TILT_AS_RADIANS --> | Le cosinus prend l’inclinaison en degrés. | L’inclinaison en degrés est lue comme des radians. | Élevée à 30°, non vérifiée ailleurs |

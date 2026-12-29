@@ -225,22 +225,22 @@ function boilerOf({ generator, unheatedBufferFactor }, makesWater) {
 
 const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
 /** An air conditioner that also heats, as one machine for the whole house. */
-function reversible(machine) {
+function reversible(machine, standby) {
   for (const name of ['indoorFans', 'others', 'otherGenerations', 'share', 'homes']) refuse(machine[name] !== undefined, 'EQUIPMENT', 'an air conditioner with ' + name)
-  return lib.prepareAirToAirReversible(machine)
+  return lib.prepareAirToAirReversible(machine, standby)
 }
 const CLOCKS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK']
 /** What cools the rooms: nothing, a machine of its own, or the heat pump that also heats them. */
-export function coolingOf({ cooling, coolingGenerator, generators }) {
+export function coolingOf({ cooling, coolingGenerator, generators }, standby) {
   if (cooling === undefined) return [0]
   const generator = coolingGenerator ?? generators?.cooling, both = generator?.kind === REVERSIBLE
   refuse(!both && generator?.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING', 'COOLING', generator?.kind)
   refuse(both && generators.heating.generatorId !== generator.generatorId, 'COOLING', 'an air conditioner that heats beside another heater')
   refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
-  const machine = both ? reversible(generator) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
+  const machine = both ? reversible(generator, standby) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
   const emitter = lib.resolveThCCoolingEmitter(cooling.emitter), variable = of.compressor.kind !== 'ON_OFF'
   return [1, emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1,
-    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW, machine.identicalMachines), machine.identicalMachines * machine.idlePowerPerMachine, 2,
+    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW, machine.identicalMachines), machine.identicalMachines * of.idlePowerPerMachine, 2,
     variable ? of.continuousMinimumLoadingRatio : 1, variable ? of.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumOutdoorAirC, minimumIndoorAirC])]
 }
 

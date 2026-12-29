@@ -328,6 +328,17 @@ export const officialDifferences = {
     evidence: 'It fits in every home that we compared, with and without cooling, at the start and at the end of the season.',
     effect: 'Cep at most 0.3 higher'
   },
+  STANDBY_OF_COOLING_MODE: {
+    subject: 'Reversible air-to-air machine: power at rest in cooling, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'In cooling the machine takes the share of its own cooling mode, 1 % by default, of the power that it absorbs in cooling at its rating point.',
+    published: 'It takes the power at rest of its heating mode in cooling too: 2 % by default of the power that it absorbs in heating.',
+    source: 'Annexe III §8.23.3.6.1, equations 1277 to 1279, p. 808',
+    appliesTo: 'Air-to-air machines on outdoor air that heat and cool',
+    words: { cep: 'cooling-standby' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'In two studies the electricity for cooling was 7 and 13 % below the file while the need for cold agreed. With the rule both totals round to the figure in the file, which has one decimal. Both studies had a part in finding it. In one of two groups that share a machine it stays 3 % low. In a third study, which had no part in it, the rule moves the electricity for cooling the other way, down, and closer to the file. We knew the direction of that difference before the test.',
+    effect: 'None: it has no air conditioning. Our example with an air conditioner that heats and cools uses 2 % less electricity for cooling, and its Cep is 0.6 % lower'
+  },
   INVERTER_CURVE_POINTS: {
     subject: 'Solar panels: efficiency of an inverter without a known curve',
     status: 'OWN_HYPOTHESIS',

@@ -2,6 +2,16 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.15.0
+
+### Calculated results
+
+- **Closest to official results** has one more rule for Cep: in cooling, a reversible air-to-air machine takes the power at rest of its cooling mode in place of that of its heating mode (`cooling-standby`). It is the share that the file enters for cooling, or 1 % of the power absorbed in cooling. In two studies with such a machine the electricity for cooling rises by 9 and 15 %, and Cep by 0.6 and 3 %. A machine with default values can also use less than before, because 1 % of its cooling power can be less than 2 % of its heating power: in our example with an air conditioner the electricity for cooling falls by 2 % and Cep by 0.6 %. The results by the text stay as they are. (AMB-318)
+
+### Declarations and interface
+
+- **The share of the cooling mode for the power at rest** of a reversible air-to-air machine can be declared as `cooling.idleRatio`, and an import reads it from a study file. Only the new rule uses it. (AMB-318)
+
 ## 0.14.0
 
 ### Calculated results

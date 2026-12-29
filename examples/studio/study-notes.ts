@@ -103,7 +103,7 @@ const read: Partial<Record<Code, string>> = {
   INDOOR_FANS:
     'Les unités intérieures à gaines ont leurs propres ventilateurs. La puissance du fichier est lue comme celle de toutes les unités de la ligne. Les batteries froides sont à 9 °C et sèchent aussi l’air, ce qui demande plus de froid (annexe III, § 8.1.3.8 et 8.3.3, AMB-262).',
   AUXILIARY_ZERO:
-    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263).',
+    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : selon le texte, aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263). En froid, le calcul au plus proche des résultats officiels compte bien une veille, celle du mode froid (AMB-318).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
   BOILER_LEFT_OUT:
@@ -159,7 +159,7 @@ const read: Partial<Record<Code, string>> = {
   COOLING_NOT_USED:
     'La machine peut rafraîchir, mais le bâtiment n’est pas climatisé d’après le fichier. Elle ne chauffe donc que les pièces et l’eau (AMB-306).',
   AUXILIARY_DEFAULT:
-    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273).',
+    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273). Si la machine rafraîchit aussi, le calcul au plus proche des résultats officiels prend en froid la veille du mode froid (AMB-318).',
   TANK_SHARE_ZERO:
     'Le fichier donne à l’appoint électrique ou à la chaudière derrière la pompe à chaleur une part nulle du ballon. Le haut du ballon n’aurait alors pas d’eau : il est calculé avec quatre couches égales (AMB-275).',
   WATER_HEATERS_BY_HOMES:
@@ -467,7 +467,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_ZERO: () => [
     L('Veille de la climatisation réversible', 'Standby of the reversible air conditioning'),
-    L('0 W, lu comme une valeur certifiée', '0 W, read as a certified value')
+    L('0 W en chaud, lu comme une valeur certifiée', '0 W in heating, read as a certified value')
   ],
   STOVE_LEVELS: () => [
     L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
@@ -546,7 +546,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_DEFAULT: () => [
     L('Auxiliaires de la machine air/air', 'Auxiliaries of the air-to-air machine'),
-    L('valeur par défaut de 2 %', 'default of 2%')
+    L('valeur par défaut de 2 % en chaud', 'default of 2% in heating')
   ],
   TANK_SHARE_ZERO: () => [
     L('Part de l’appoint dans le ballon', 'Part of the backup in the tank'),
