@@ -10,7 +10,15 @@ import { undecided } from '../examples/studio/own-range.ts'
 import { compared, write } from '../examples/studio/own.ts'
 import { snapshot } from '../examples/studio/studies.ts'
 import { rowOf } from '../examples/studio/tools.ts'
-import { cooled, flatsInTwoParts, study as homesFile, unventilated } from '../tests/rsee-homes.js'
+import {
+  cooled,
+  flatsInTwoParts,
+  inTwoBuildings,
+  onFirstPlant,
+  sharedPump,
+  study as homesFile,
+  unventilated
+} from '../tests/rsee-homes.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -1669,6 +1677,39 @@ describe('A study that the visitor received', () => {
     mimeType: 'text/xml',
     buffer: Buffer.from(flatsInTwoParts(options))
   })
+  /** What is free between the name of the machine and the sides of its box, in px. */
+  const besideName = page =>
+    page.evaluate(() => {
+      const box = document.querySelector('svg.flow .machine').getBoundingClientRect()
+      return Math.min(
+        ...[...document.querySelectorAll('svg.flow .machineName')]
+          .map(name => name.getBoundingClientRect())
+          .flatMap(name => [name.left - box.left, box.right - name.right])
+      )
+    })
+  /** The words of the picture that lie over other words, or partly outside it. */
+  const wordsApart = page =>
+    page.evaluate(() => {
+      const svg = document.querySelector('svg.flow'),
+        frame = svg.getBoundingClientRect(),
+        words = [...svg.querySelectorAll('text')].map(node => ({
+          text: node.textContent,
+          box: node.getBoundingClientRect()
+        }))
+      return words.flatMap(({ text, box }, i) => [
+        ...(box.left < frame.left - 1 || box.right > frame.right + 1 || box.bottom > frame.bottom + 1
+          ? [text + ' leaves the picture']
+          : []),
+        ...words
+          .slice(i + 1)
+          .filter(
+            ({ box: other }) =>
+              Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+              Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 4
+          )
+          .map(other => text + ' / ' + other.text)
+      ])
+    })
   const isChosen = (page, part) => page.locator(`[data-key="part-${part}"]`).getAttribute('aria-pressed')
   for (const size of [widths[0], widths[2]])
     for (const language of ['fr', 'en'])
@@ -1720,10 +1761,13 @@ describe('A study that the visitor received', () => {
         await page.locator('#tab-cep').click()
         expect(await page.locator('.twoBar').count()).toBeGreaterThan(1)
         expect((await own()).at(-1)).toMatch(/\d/)
-        expect(await page.locator('.absent h2').innerText()).toMatch(
-          { fr: /Pas encore d’image/, en: /No picture/ }[language]
-        )
+        expect(await page.locator('.absent').count()).toBe(0)
+        expect(await page.locator('svg.flow').count()).toBe(1)
+        expect(await page.locator('svg.flow .edge').count()).toBe(0)
         await sound(page, 'cep')
+        await view(page, 'calc')
+        await sound(page, 'calculation of cep')
+        await view(page, 'image')
         await page.locator('#tab-dh').click()
         await page.locator('[data-key="part-0"]').click()
         // It is still there after a reload.
@@ -1735,6 +1779,41 @@ describe('A study that the visitor received', () => {
         expect(errors).toEqual([])
         await close()
       })
+  for (const size of [[320, 700], widths[0], widths[2]])
+    it(`${size[0]} px: draws a plant that also serves another building once`, { timeout: 180000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles({
+        name: 'deux.xml',
+        mimeType: 'text/xml',
+        buffer: Buffer.from(onFirstPlant(inTwoBuildings(sharedPump(2), sharedPump(3))))
+      })
+      await page.locator('.choices button').first().click()
+      await past(page)
+      await calculated(page)
+      await page.locator('#tab-cep').click()
+      const picture = page.locator('svg.flow')
+      await picture.waitFor()
+      expect(await picture.locator('.machine').count()).toBe(1)
+      const machine = 'Pompe à chaleur commune'
+      expect((await picture.locator('.machineName').allTextContents()).join(' ')).toBe(machine)
+      expect(await picture.locator('.ofOthers').count()).toBeGreaterThan(1)
+      const says = await picture.locator('text').allTextContents()
+      expect(says.filter(text => /^L’autre/.test(text))).toHaveLength(1)
+      expect(says).toContain('Ce bâtiment, 2 logements')
+      await sound(page, 'cep')
+      // No two words of the picture lie over each other, and none leaves it.
+      expect(await wordsApart(page)).toEqual([])
+      expect(await besideName(page)).toBeGreaterThanOrEqual(11.5)
+      await toEnglish(page)
+      await calculated(page)
+      expect(await wordsApart(page)).toEqual([])
+      expect(await besideName(page)).toBeGreaterThanOrEqual(11.5)
+      await view(page, 'calc')
+      await sound(page, 'calculation of cep')
+      expect(errors).toEqual([])
+      await close()
+    })
   it('shows the one part that can be calculated, and why the other cannot', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await open(page, flats({ change: [text => text, unventilated] }))

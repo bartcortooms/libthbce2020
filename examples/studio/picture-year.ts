@@ -1,5 +1,5 @@
 // A figure seen as a whole year: the heat balance on the house, the hot hours of the summer, the energy bought.
-import { flatsOf, wholeOf } from './home-words.ts'
+import { flatsOf, isAddedUp, wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n, upper } from './i18n.ts'
 import { go, shown, state, yearBefore } from './store.ts'
@@ -12,6 +12,7 @@ import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
 import { sunOf } from './daylight.ts'
 import { leaveStudy, yearOfStudy } from './picture-study.ts'
+import { besidesOf } from './plant-year.ts'
 import { formerKey, kwh, largestWords, partLead, seasonsLead, seasonsTitle } from './year-words.ts'
 import { flowPicture, thickness } from './flow.ts'
 import { season } from './lanes.ts'
@@ -304,12 +305,31 @@ function beside(f: Flows) {
 function ofPanels(run: EnergyRun, { pv }: ReturnType<typeof annual>) {
   if (!pv) return ''
   const k = (wh: number) => n(wh / 1000, 0),
-    flats = flatsOf(run.house) !== undefined
+    flats = flatsOf(run.house) !== undefined && !isAddedUp(run.house)
   return L(
     ` ${flats ? 'Sa part des panneaux produit' : 'Ses panneaux produisent'} ${k(pv.produced)} kWh : ${k(pv.counted!)} servent à ces usages, ${k(pv.others!)} aux autres appareils, ${k(pv.exported)} partent au [[pv|réseau]].`,
     ` ${flats ? 'Its share of the panels produces' : 'Its panels produce'} ${k(pv.produced)} kWh: ${k(pv.counted!)} serve these uses, ${k(pv.others!)} other appliances, ${k(pv.exported)} go to the [[pv|grid]].`
   )
 }
+/** What the bands without a colour are. */
+function ofOthers(run: EnergyRun) {
+  const others = run.curves.others && besidesOf(run.house)
+  if (!others) return ''
+  return others.count === 1
+    ? L(
+        ' Les bandes sans couleur sont pour l’autre bâtiment : ce Cep ne les compte pas.',
+        ' The bands without a colour are for the other building: this Cep does not count them.'
+      )
+    : L(
+        ` Les bandes sans couleur sont pour les ${others.count} autres bâtiments : ce Cep ne les compte pas.`,
+        ` The bands without a colour are for the ${others.count} other buildings: this Cep does not count them.`
+      )
+}
+/** A building has large amounts, and its study speaks of its figures: the title gives the amount. */
+const energyTitle = (run: EnergyRun, f: Flows, when: string) =>
+  isAddedUp(run.house)
+    ? kwh(f.bought / 1000) + L(' achetés ', ' bought ') + when
+    : L('Énergie achetée, par usage', 'Energy bought, by use')
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
@@ -325,7 +345,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         ? ofMonth
         : 1
   const second = beside(f)
-  const third = ofPanels(run, f)
+  const third = ofPanels(run, f) + ofOthers(run)
   const svg = energyPicture({
       W: narrow ? Math.min(560, W) : W,
       run,
@@ -349,7 +369,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
     ].filter(note => note !== null)
   return [
     head(
-      L('Énergie achetée, par usage', 'Energy bought, by use'),
+      energyTitle(run, f, whole ? L('en un an', 'in a year') : during(period)),
       inTypical(run, whole ? '' : upper(during(period))) +
         L(
           `, on achète **${fuelWords(f) || L('presque rien', 'almost nothing')}**.`,
