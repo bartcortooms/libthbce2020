@@ -182,7 +182,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.5.2, equation 211, p. 232',
     appliesTo: 'Automatic Venetian blinds',
     words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. For Cep nothing is compared.',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared.',
     effect: 'None: it has no such blind'
   },
   BLIND_AS_IN_BBIO: {
@@ -193,7 +193,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218',
     appliesTo: 'Automatic Venetian blinds',
     words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
   ASSUMED_SHUTTER_LIMITS: {

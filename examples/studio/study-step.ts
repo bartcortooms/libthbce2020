@@ -251,8 +251,8 @@ const Step = ({ study }: { study: OpenedStudy }) => {
           'p',
           !warmth
             ? L(
-                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 15 000 lux est celle des stores vénitiens manuels. Elle convient aux stores automatiques d’une étude de quatre bâtiments, la seule que nous ayons pu comparer. Pour votre étude, c’est une hypothèse.',
-                'The method gives these settings no conventional value (Annexe III, Tableau 33). 15,000 lux is the one for Venetian blinds worked by hand. It fits the automatic blinds of one study with four buildings, the only one that we could compare. For your study it is an assumption.'
+                'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 15 000 lux est celle des stores vénitiens manuels. Elle convient aux stores automatiques d’une étude de quatre bâtiments, et aux résultats horaires d’un autre immeuble. Pour votre étude, c’est une hypothèse.',
+                'The method gives these settings no conventional value (Annexe III, Tableau 33). 15,000 lux is the one for Venetian blinds worked by hand. It fits the automatic blinds of one study with four buildings, and the hourly results of another building. For your study it is an assumption.'
               )
             : L(
                 'La méthode ne donne pas de valeur conventionnelle à ces réglages (annexe III, tableau 33). 20 000 lux a été trouvé en faisant correspondre un chiffre d’éclairage naturel imprimé dans des fichiers réels. ',
