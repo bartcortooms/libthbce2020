@@ -524,6 +524,11 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         n.conv += floor.0;
         n.rad += floor.1;
         let now = b.with_power(n.conv, n.rad);
+        // The trials for the first hour may start from anywhere.
+        if !r.first_hour_only {
+            b.free.check()?;
+            now.check()?;
+        }
 
         let water = water_balance(&e, people * r.w_occ + r.a_z * r.w_proc * slot.moisture, r.volume, flows.rho_int, omega);
 

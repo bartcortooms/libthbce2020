@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio, and the DH, Cep and Cep,nr for the most common equipment. The DH takes about 10 ms and the Cep about 20 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio, and the DH, Cep and Cep,nr for the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -50,7 +50,7 @@ The file has 610 kB, or 226 kB with gzip. The main entry of the library neither 
 
 ## What it refuses
 
-It refuses a study before it calculates anything, except for `ALTITUDE` and `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too.
+It refuses a study before it calculates anything, except for `ALTITUDE` and `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too. Nor does it answer where the library does not. For that it lets the library begin the year and calculate its first hour, which takes about 1 ms for the Bbio and 6 to 10 ms for the DH and the Cep.
 
 | Code | Why |
 | --- | --- |
@@ -84,7 +84,8 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `OPENING` | DH and Cep: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
-| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week, or a slow heat storage that holds less than the daily one |
+| `LIBRARY` | The library itself does not calculate this study, and `reason` has its words. `study.preflight` cannot tell, because the library finds it at the start of the year: a machine that contradicts another, or a state before the first hour that is not possible |
+| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week |
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 

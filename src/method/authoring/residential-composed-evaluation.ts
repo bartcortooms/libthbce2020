@@ -15,7 +15,7 @@ import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToA
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
   type CompiledDh, type CompiledThC, type InstallationGraphStage } from '../composition/compose-residential.js';
 import { convertResidentialCarrierCep, FUELS, type CarrierCepConversion, type FuelCarrier, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
-import type { GroupInZone, GroupYear } from '../simulation/shared-zone-dh.js';
+import { firstHourAlone, type GroupInZone, type GroupYear } from '../simulation/shared-zone-dh.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { energyComparisonBasis } from '../simulation/energy-comparison.js';
 import { residentialThCYear, simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
@@ -578,6 +578,46 @@ export interface Observations {
   onOutcome?: (which: 'bbio' | 'dh', result: ReturnType<typeof residentialEvaluationDraft>) => void;
 }
 
+type WeatherOf<K extends 'dh' | 'thc'> = NonNullable<ResidentialEvaluationWeather[K]>;
+
+/** What the year of the DH begins with. */
+function dhYearInput(plan: EvaluationPlan, weatherOfYear: () => WeatherOf<'dh'>) {
+  const { declarations, building } = required(plan.dh), year = weatherOfYear();
+  requireInput('coldWaterTemperatureSource' in year && year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY',
+    'WEATHER_MISMATCH', ['weather.dh.coldWaterTemperatureSource'], 'DH requires explicit hourly cold-water temperatures.');
+  // Engine-boundary cast: the compiled declarations are the placed component and house declarations.
+  return { year, input: { ...globalThis.structuredClone(declarations), building, weather: year } as ResidentialDhInstallationInput };
+}
+
+/** What the year of the energy begins with. */
+function thcYearInput(plan: EvaluationPlan, weatherOfYear: () => WeatherOf<'thc'>): ResidentialThCAnnualInput {
+  const { thc, building } = required(plan.thc), year = weatherOfYear();
+  requireInput(year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY', 'WEATHER_MISMATCH', ['weather.thc'],
+    'Th-C ECS requires genuine hourly Teau provenance, not a Bbio weather cast.');
+  return { ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput;
+}
+
+/** REQ-072/079: the later envelope route reads the heating component's own emitter, named at its component path. */
+function admitComposedCep(request: ResidentialComposedEvaluationRequest, { stages, getBuilding }: EvaluationPlan) {
+  const graph = required(stages.graph);
+  return admitResidentialCep(request, getBuilding(), graph.groupCooled, composedHeatingFloor(graph));
+}
+
+/**
+ * The start of a year, for the fast calculation (docs/fast.md): everything that the library checks before a year and in its first hour.
+ * @throws what `evaluateComposedResidential` would report in place of a result.
+ */
+export function startResidentialYear(indicator: 'dh' | 'cep', request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather, plan: EvaluationPlan): void {
+  if (indicator === 'cep') {
+    const issue = assessResidentialPlanarBridgeInputs(request);
+    if (issue !== undefined) throw new ConsumerInputError(issue);
+    admitComposedCep(request, plan);
+    requireSameHouseModes(required(plan.stages.dh), required(plan.stages.thc));
+    firstHourAlone(residentialThCYear(thcYearInput(plan, () => preparedWeather(request, weather, 'thc'))));
+  }
+  firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }));
+}
+
 export async function evaluateComposedResidential(request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather,
   engine: ResidentialEngineIdentity, plan: EvaluationPlan = prepareEvaluation(request),
   observations: Observations = { diagnostics: new SimulationDiagnostics(), bbio: {} }): Promise<ResidentialEvaluationResult> {
@@ -610,12 +650,8 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   const enterYear = <T>(mode: keyof typeof yearReached, prepare: () => T): T => { yearReached[mode] = true; return prepare(); };
   let dhOutcome: ResidentialOutcome<ResidentialDhValue> | undefined;
   if (request.requestedIndicators.includes('DH') || needsCepDependencies) dhOutcome = await outcome<ResidentialDhValue>(async () => {
-    const { graph, declarations, equipment, building } = required(plan.dh);
-    const year = enterYear('dh', () => preparedWeather(request, weather, 'dh'));
-    requireInput('coldWaterTemperatureSource' in year && year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY',
-      'WEATHER_MISMATCH', ['weather.dh.coldWaterTemperatureSource'], 'DH requires explicit hourly cold-water temperatures.');
-    // Engine-boundary cast: the compiled declarations are the placed component and house declarations.
-    const input = { ...globalThis.structuredClone(declarations), building, weather: year } as ResidentialDhInstallationInput;
+    const { graph, equipment } = required(plan.dh);
+    const { input, year } = dhYearInput(plan, () => enterYear('dh', () => preparedWeather(request, weather, 'dh')));
     const { groupOfZone, dh: recording } = observations;
     const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialDhInstallation(input, recording))
       : await groupOfZone.dh({ year: groupDhYear(input, recording, groupOfZone.adultsPerM2), endAir: ({ finalState }) => finalState.air, within: body => diagnostics.run(body) });
@@ -633,11 +669,8 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
 
   let physicalOutcome: ResidentialOutcome<ResidentialThCValue> | undefined;
   if (request.requestedIndicators.includes('FINAL_ENERGY') || needsCepDependencies) physicalOutcome = await outcome<ResidentialThCValue>(async () => {
-    const { thc, equipment, building } = required(plan.thc);
-    const year = enterYear('thc', () => preparedWeather(request, weather, 'thc'));
-    requireInput(year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY', 'WEATHER_MISMATCH', ['weather.thc'],
-      'Th-C ECS requires genuine hourly Teau provenance, not a Bbio weather cast.');
-    const input = { ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput, { groupOfZone } = observations;
+    const { equipment } = required(plan.thc);
+    const input = thcYearInput(plan, () => enterYear('thc', () => preparedWeather(request, weather, 'thc'))), { groupOfZone } = observations;
     const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialThC(input, observations.thc))
       : await groupOfZone.thc({ year: residentialThCYear(input, { retainHourly: false, ...observations.thc, adultsOfZonePerM2: groupOfZone.adultsPerM2, flatsOfZone: groupOfZone.flats, ...(groupOfZone.airMachines && { airMachines: groupOfZone.airMachines }) }) as GroupYear<ThCYearResult>,
         endAir: ({ finalCheckpoint }) => finalCheckpoint.state.thermal.air, within: body => diagnostics.run(body) });
@@ -659,14 +692,12 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
     } else {
       const pair = await outcome(() => {
         if (dhOutcome?.status !== 'computed' || physicalOutcome?.status !== 'computed') throw new Error('Cep dependencies were not evaluated.');
-        const graph = required(stages.graph), declarations = { dh: required(stages.dh), thc: required(stages.thc) };
-        const building = getHome();
+        const graph = required(stages.graph), building = getHome();
         const dh = dhOutcome.value, physical = physicalOutcome.value;
-        // REQ-072/079: the later envelope route reads the heating component's own emitter, named at its component path.
-        const admission = admitResidentialCep(request, getBuilding(), graph.groupCooled, composedHeatingFloor(graph));
+        const admission = admitComposedCep(request, plan);
         requireSameResidentialCepGroup(building, dh, physical, graph.groupCooled,
           { dh: 'installation.house.dh', thc: 'installation.house.thc' });
-        requireSameHouseModes(declarations.dh, declarations.thc);
+        requireSameHouseModes(required(stages.dh), required(stages.thc));
         const referenceSurface = residentialCepReferenceSurface(building);
         // Th-C production must match the installed photovoltaic component, including its absence.
         const production = graph.components.find(({ component }) => component === graph.peers.LOCAL_PRODUCTION);

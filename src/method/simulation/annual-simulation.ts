@@ -165,6 +165,9 @@ export class AnnualSimulation {
       () => new BbioRun(this.config).run()
     );
   }
+
+  /** The first hour alone, with all that is checked before it: it throws what `run` would. */
+  start(): void { new BbioRun(this.config).advance(0); }
 }
 
 type AirRenewal = Parameters<BbioAnnualTotals['recordAnnualVentilation']>[0];
@@ -274,15 +277,17 @@ class BbioRun {
   }
 
   run(): SimulationResults {
-    for (let hour = 0; hour <= this.config.endHour; hour++) {
-      try {
-        this.computeHour(hour);
-      } catch (error) {
-        if (error instanceof SimulationError) throw error;
-        throw new SimulationError(error instanceof Error ? error.message : String(error), hour, error);
-      }
-    }
+    for (let hour = 0; hour <= this.config.endHour; hour++) this.advance(hour);
     return this.compileResults();
+  }
+
+  advance(hour: number): void {
+    try {
+      this.computeHour(hour);
+    } catch (error) {
+      if (error instanceof SimulationError) throw error;
+      throw new SimulationError(error instanceof Error ? error.message : String(error), hour, error);
+    }
   }
 
   /** The group's envelope transmission inputs, assembled once per run (see groupEnvelopeComponents). */

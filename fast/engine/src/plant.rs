@@ -17,7 +17,7 @@ use crate::seasons::Calc;
 use crate::tank::*;
 use crate::ventilation::*;
 use crate::year::*;
-use crate::room::HourBalance;
+use crate::room::{possible, HourBalance};
 
 /// Where a heater stands. The factor is that of the space around it, 1 outdoors.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -450,6 +450,8 @@ impl Plant for HousePlant<'_> {
                 let (mut resid, mut top) = (0.0, f64::MIN);
                 for (pipes, list) in &s.nets {
                     let n = pipes.hour(need_of(list), theta_i, theta_e, base);
+                    possible("the water of the heating", n.departure)?;
+                    possible("the water of the heating", n.ret)?;
                     recup_pipes += n.lost_inside;
                     recup_pumps += 0.5 * n.w_pump;
                     month.pumps += n.w_pump;
