@@ -942,6 +942,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // AMB-180: the equipment of a home serves one house or one flat. Stoves stay with houses.
   const oneHome = isOneHome(actualZone);
   const airOfUnit = takesAirOfUnit(comfortProfile);
+  // AMB-402: also for a thermostat. A fully automatic control has a temperature of its own and does not read this limit.
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (isForOneHouse(comfortProfile)) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
@@ -1271,18 +1272,17 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and explicit no PM2.`);
     }
   }
-  // REQ-055/078: bounded shared composition reuses the same native DAY/manual law and first-OFF heat lag.
+  // REQ-055/078: bounded shared composition reuses the same native DAY law and first-OFF heat lag.
   if (shared && singleFan !== undefined &&
-      (singleFan.count !== 1 || singleFan.period !== 'DAY' || singleFan.control !== 'MANUAL')) {
-    throw new Error('Shared HP ceiling-fan composition requires one complete explicitly declared manual DAY fan.');
+      (singleFan.count !== 1 || singleFan.period !== 'DAY')) {
+    throw new Error('Shared HP ceiling-fan composition requires one complete explicitly declared DAY fan.');
   }
   const fan = singleFan === undefined ? undefined : (() => {
     if (!ceilingFanEligibleInMode('Th-D', coolingContext.effective.isCooled)) {
       throw new Error('DH ceiling fan requires the effective non-cooled calculation context.');
     }
-    if (coolingContext.actual.isCooled && (singleFan.count !== 1 ||
-        singleFan.period !== 'DAY' || singleFan.control !== 'MANUAL')) {
-      throw new Error('Actual AC plus fan composition currently requires one explicitly declared manual DAY fan.');
+    if (coolingContext.actual.isCooled && (singleFan.count !== 1 || singleFan.period !== 'DAY')) {
+      throw new Error('Actual AC plus fan composition currently requires one explicitly declared DAY fan.');
     }
     return prepareDhCeilingFan(singleFan, {
       groupId: group.id, area: group.area, volume: group.volume, airConditioned: coolingContext.effective.isCooled,

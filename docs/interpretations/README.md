@@ -333,3 +333,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-368 | The altitude correction of the outdoor humidity has no lower limit | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
 | AMB-380 | How much water leaves two tanks in one step, closest to official results | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
 | AMB-381 | Fuel of a boiler at rest, and hot water of a wood boiler, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-400 | Fans with a thermostat, or fully automatic | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-401 | Those two controls in a study file | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-402 | Start of these fans, closest to official results | [Ceiling fans](fans.md#ceiling-fans) |

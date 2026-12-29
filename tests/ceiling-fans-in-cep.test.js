@@ -10,9 +10,9 @@ const source = 'invented', all = Array.from({ length: 8760 }, (_, i) => i)
 const sum = values => values.reduce((total, value) => total + value, 0)
 const product = { mounting: 'CEILING_FIXED', control: 'MANUAL', maxFlow: 9000, maxPower: 30, flowStatus: 'DECLARED', powerStatus: 'JUSTIFIED', source, basis: 'REFERENCE_EQUIPMENT' }
 const living = { ...product, count: 1, period: 'DAY', servedRoom: { kind: 'ENCLOSED_LIVING_ROOM', activity: 'DAY', id: 'living', area: 30, ceilingHeight: 2.5, source } }
-function hang (house) {
+function hang (house, control) {
   house.scenario.actualEquipment.ceilingFans = 'CEILING_FAN'
-  house.ceilingFan = living
+  house.ceilingFan = { ...living, ...control }
   return house
 }
 function hangTogether (house) {
@@ -57,8 +57,14 @@ describe('the cooling season that fans follow in a home without cooling', () => 
 
 describe('a year with a fan in the living room and no cooling', () => {
   // One generator with its own tank, and one heat pump for heating and hot water: the library calculates them in two places.
-  it.each(['electric', 'air-water'])('runs it by hand in that season: %s', async kind => {
-    const [bare, report] = await Promise.all([yearOf(exampleHouse(kind)), yearOf(hang(exampleHouse(kind)))]), hours = report.hours.energy, used = fansOf(report)
+  it.each([
+    // By hand it starts at 26 + 1 °C, runs at full speed from 26 + 5 °C and stops below 26 − 1 °C.
+    ['electric', 'by hand', {}, [25, 27, 31]], ['air-water', 'by hand', {}, [25, 27, 31]],
+    // Eq. 1647 with the setpoint of 26 °C, as the comfort limit does not rise in Th-C, and Eq. 1650 with a temperature of its own.
+    ['gas', 'by a thermostat', { control: 'THERMOSTAT', thresholds: { stopDrop: 0.5, maximumRise: 2, startRise: 0.5 } }, [26, 26.5, 28.5]],
+    ['air-water', 'automatically', { control: 'FULLY_AUTOMATIC', thresholds: { stopDrop: 1, maximumRise: 4 }, absoluteTriggerC: 26 }, [25, 26, 30]]
+  ])('runs it in that season: %s, %s', async (kind, _, control, [stop, begin, full]) => {
+    const [bare, report] = await Promise.all([yearOf(exampleHouse(kind)), yearOf(hang(exampleHouse(kind), control))]), hours = report.hours.energy, used = fansOf(report)
     const first = used.findIndex(Boolean), start = nineOn(Math.floor(first / 24) + 1), end = nineOn(246)
     expect(start).toBeLessThan(nineOn(183))
     let power = 0, warmOutside = 0
@@ -67,12 +73,12 @@ describe('a year with a fan in the living room and no cooling', () => {
       // A fan of the day rests from 23 h to 7 h, by the legal time at the start of the hour (AMB-051).
       const day = residentialThCScenario(i).occupied && legal >= 7 && legal < 23
       const inSeason = i >= start && i < end
-      if (!inSeason && day && before >= 27) warmOutside++
-      // It starts at 26 + 1 °C, runs at full speed from 26 + 5 °C and stops below 26 − 1 °C. Between two limits it stays as it was (eq. 1654).
+      if (!inSeason && day && before >= begin) warmOutside++
+      // Between two limits it stays as it was (eq. 1654).
       // Full speed takes 30 W × 1.1 for a justified power, and the lower speed 60 % of it.
-      if (!inSeason || !day || before < 25) power = 0
-      else if (before >= 31) power = 33
-      else if (before >= 27) power = Math.max(power, 19.8)
+      if (!inSeason || !day || before < stop) power = 0
+      else if (before >= full) power = 33
+      else if (before >= begin) power = Math.max(power, 19.8)
       expect(used[i], `hour ${i}`).toBeCloseTo(power, 9)
     }
     expect(warmOutside).toBeGreaterThan(0)

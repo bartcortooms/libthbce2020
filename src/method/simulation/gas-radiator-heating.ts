@@ -107,8 +107,8 @@ export function requireGasHeatingCheckpoint(checkpoint: GasHeatingCheckpoint, in
   celsius(boiler.waterTemperatureC);
 }
 
-/** REQ-055/078: one explicitly installed gas-house MANUAL DAY fan; no fan law is redefined. */
-export type GasDayCeilingFan = Extract<DhCeilingFanSystem, { readonly control: 'MANUAL' }> & {
+/** REQ-055/078: one explicitly installed gas-house DAY fan, with any control; no fan law is redefined. */
+export type GasDayCeilingFan = DhCeilingFanSystem & {
   readonly count: 1; readonly period: 'DAY'; readonly usage: 'INDIVIDUAL_HOUSE'; readonly servedRoom: DhFanRoom;
 };
 /** The fans of a house with a gas boiler, a gas water heater or a heating-only heat pump on radiators: that one fan, or an ensemble (AMB-106). */
@@ -131,10 +131,10 @@ export function captureGasDayCeilingFan(owner: object, key: 'ceilingFan' | 'comf
   if (key === 'comfortEnhancement' && descriptor.value === 'NONE') return undefined;
   const fan = captureOwnedField<DhCeilingFanSystem>(owner, key, path);
   if (!fan || typeof fan !== 'object' || fan.kind !== 'RESIDENTIAL_CEILING_FAN' || fan.usage !== 'INDIVIDUAL_HOUSE' ||
-      fan.count !== 1 || fan.period !== 'DAY' || fan.control !== 'MANUAL' || fan.mounting !== 'CEILING_FIXED' || fan.servedRoom?.activity !== 'DAY')
-    throw new Error(`${path} requires one actual ceiling-fixed MANUAL DAY fan and DAY served room in the uncooled gas house.`);
-  const keys = ['kind', 'fanTypeId', 'groupId', 'count', 'mounting', 'usage', 'period', 'control', 'servedRoom', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus'];
-  for (const field of Object.keys(fan)) if (!keys.includes(field)) throw new Error(`${path}.${field} is not a declared MANUAL DAY fan operand.`);
+      fan.count !== 1 || fan.period !== 'DAY' || fan.mounting !== 'CEILING_FIXED' || fan.servedRoom?.activity !== 'DAY')
+    throw new Error(`${path} requires one actual ceiling-fixed DAY fan and DAY served room in the uncooled gas house.`);
+  const keys = ['kind', 'fanTypeId', 'groupId', 'count', 'mounting', 'usage', 'period', 'control', 'thresholds', 'absoluteTrigger', 'servedRoom', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus'];
+  for (const field of Object.keys(fan)) if (!keys.includes(field)) throw new Error(`${path}.${field} is not a declared DAY fan operand.`);
   for (const field of Object.keys(fan.servedRoom)) if (!['activity', 'id', 'groupId', 'area', 'ceilingHeight'].includes(field)) throw new Error(`${path}.servedRoom.${field} is not a declared room operand.`);
-  return { ...fan, count: 1, period: 'DAY', control: 'MANUAL', usage: 'INDIVIDUAL_HOUSE' } as GasDayCeilingFan;
+  return { ...fan, count: 1, period: 'DAY', usage: 'INDIVIDUAL_HOUSE' } as GasDayCeilingFan;
 }

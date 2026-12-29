@@ -1385,9 +1385,8 @@ function validateInstalledCeilingFan(input: DirectFamilyThCAnnualInput | Residen
     requireInput(input.ceilingFan?.usage === 'INDIVIDUAL_HOUSE' && usage === 'INDIVIDUAL_HOUSE', ['building.zones[0]', 'ceilingFan'],
       'Th-C ceiling-fan source gate supports one actual individual-house group.');
     try {
-      if (zone.isCooled && (input.ceilingFan.count !== 1 || input.ceilingFan.period !== 'DAY' ||
-          input.ceilingFan.control !== 'MANUAL')) {
-        throw new Error('Actual AC plus fan composition currently requires one explicitly declared manual DAY fan.');
+      if (zone.isCooled && (input.ceilingFan.count !== 1 || input.ceilingFan.period !== 'DAY')) {
+        throw new Error('Actual AC plus fan composition currently requires one explicitly declared DAY fan.');
       }
       validateCeilingFanInstallation(input.ceilingFan, { groupId: group.id, area: group.area,
         volume: group.volume });
@@ -1877,9 +1876,9 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
   const validatedFan = validateInstalledCeilingFan(input), fanSelected = validatedFan.selected;
   const declaredEnsemble = validatedFan.ensemble;
   requireInput(input.ceilingFan === undefined || isDhCeilingFanEnsemble(input.ceilingFan) || (input.ceilingFan.count === 1 &&
-    input.ceilingFan.period === 'DAY' && input.ceilingFan.control === 'MANUAL'),
-  ['ceilingFan.count', 'ceilingFan.period', 'ceilingFan.control'],
-    'Shared HP ceiling-fan composition admits one explicitly declared manual DAY fan or an ensemble.');
+    input.ceilingFan.period === 'DAY'),
+  ['ceilingFan.count', 'ceilingFan.period'],
+    'Shared HP ceiling-fan composition admits one explicitly declared DAY fan or an ensemble.');
   // REQ-105: the cooled shared heat-pump configuration excludes installed ceiling fans.
   const cooled = input.cooling === undefined ? undefined
     : input as ResidentialSharedThCAnnualInput & Required<Pick<ResidentialSharedThCAnnualInput, 'cooling' | 'coolingGenerator'>>;
