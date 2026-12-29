@@ -334,6 +334,8 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 - **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
 - **Cep.** Heating in the year of the equipment is a little low by Eq. 138 too, by 1 to 7 % in an earlier trial. In flats the light of halls and stairs hides that in the total. With [the rules that official results seem to follow](official-results.md#cep) each use comes closer, and Cep is within 2 % in all 35 buildings of nine studies.
 
+Somebody else confirmed the hypothesis in the hourly air flows of six groups in three blocks of flats, for the Bbio, Cep and DH ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). All zones there are taller than 14 m, so houses and the start at 3 m are not tested.
+
 Seven more files came later, of five projects that did not help to find this hypothesis. As published, heating is 4 to 13 % lower here. With the hypothesis it is within 2 % in all seven. The Bbio is then within 2.2 % in six. In the seventh it is 4 % higher, because the cooling need is too high here.
 
 The calculation stays as published, because the text is explicit.

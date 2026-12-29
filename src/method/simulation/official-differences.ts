@@ -160,7 +160,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.6.3.1.4, equation 138, and §5.6.3.3.1',
     appliesTo: 'Heated zones of 3 m or more',
     words: { bbio: 'air-between-storeys', dh: 'air-between-storeys', cep: 'air-between-storeys' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
-    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it.',
+    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH hardly changes with it, and the closest calculation of DH does not take it.',
     effect: 'None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low'
   },
   ROOF_BY_SLOPE: {

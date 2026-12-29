@@ -8,59 +8,60 @@ libthbce2020 suit le texte publié de la méthode Th-BCE 2020. Quand on compare 
 
 ## Ce qui reste à comprendre
 
-Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons. Les premiers points n’ont pas d’explication. Pour les deux derniers, des résultats horaires confirment la règle dans quelques immeubles, et il manque surtout une source.
+Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons. Les premiers points n’ont pas d’explication. Pour les trois derniers, des résultats horaires confirment la règle dans quelques immeubles, et il manque surtout une source.
 
 ### 1. L’éclairage des circulations communes (Cep)
 
 - **Ce que nous savons.** Le texte le compte (§7.2 et §13.3.3). Il semble absent du Cep de tous les immeubles comparés, soit environ 1,15 kWh/m² par an.
 - **Ce qui manque.** La raison : une saisie laissée vide dans ces études, ou un poste que le moteur ne compte pas. L’éclairage heure par heure d’un immeuble où les circulations sont saisies permettrait de trancher.
 
-### 2. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
-
-- **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
-- **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur. Les débits d’air heure par heure d’un logement à étage montreraient si notre règle est exacte.
-
-### 3. L’eau chaude de certaines chaufferies communes (Cep)
+### 2. L’eau chaude de certaines chaufferies communes (Cep)
 
 - **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
 - **Ce qui manque.** La cause, et une deuxième étude de ce type. L’énergie de chaque générateur et la température de chaque ballon, heure par heure, aideraient le plus.
 
-### 4. L’ouverture des fenêtres à la main (Bbio, DH)
+### 3. L’ouverture des fenêtres à la main (Bbio, DH)
 
 - **Ce que nous savons.** D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres manuelles restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
 - **Une confirmation extérieure.** Une autre personne a comparé nos règles à des résultats horaires, pour trois immeubles de logements ([ticket 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Hors saison de chauffage, l’ouverture est juste pour 97,2 % des 26 007 heures lues en Bbio, contre 65,5 % si les fenêtres restent fermées jusqu’à l’autorisation de refroidir. En DH, elle l’est pour 93,1 % des 24 591 heures.
 - **Le retour des occupants.** La même personne a trouvé une règle de plus : à la première heure occupée après une absence, les fenêtres sont à moitié ouvertes si la température baisse. Le texte de 2020 n’en parle pas, mais celui de 2012 contient presque la même règle (éq. 345). Nous l’appliquons au Bbio ([AMB-364](interpretations/openings.md), en anglais). Nos études ne la vérifient guère : l’écart moyen passe de 0,21 à 0,20 %.
 - **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur : ces immeubles ne permettent pas de le vérifier. En DH, une partie des retours reste inexpliquée. La règle complète de 2012, qui continue pendant l’absence, rapproche 30 valeurs de DH et en éloigne 29 : nous ne l’appliquons pas.
 
-### 5. Les pertes à l’arrêt d’une chaudière bois (Cep)
+### 4. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
 - **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à −1,2 % dans le calcul au plus proche. Le bois pour le chauffage correspond mois par mois. Celui pour l’eau chaude est 3 et 4 % trop bas, surtout en été. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
 - **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
 
-### 6. Le partage d’une climatisation entre deux groupes (Cep)
+### 5. Le partage d’une climatisation entre deux groupes (Cep)
 
 - **Ce que nous savons.** Avec la nouvelle règle sur la veille, le total de l’électricité du froid correspond au fichier, à l’arrondi près. Dans l’un des deux groupes d’une étude qui partagent une machine, elle reste trop basse de 3 %.
 - **Ce qui manque.** La façon dont l’électricité d’une machine se répartit entre ses groupes, et une deuxième étude de ce type.
 
-### 7. La hauteur du soleil pour les brise-soleil orientables (Bbio, DH)
+### 6. La hauteur du soleil pour les brise-soleil orientables (Bbio, DH)
 
 - **Ce que nous savons.** Une autre personne a contrôlé heure par heure un groupe de logements à BSO automatiques ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). Avec du soleil direct, il reste environ 4,5 % d’écart sur la lumière transmise. En Bbio, les résultats prennent toujours la valeur de l’une des six hauteurs du tableau, sans intermédiaire, et cette hauteur n’a pas de lien visible avec celle du soleil.
 - **Ce qui manque.** La règle qui choisit cette hauteur.
 
-### 8. Le sens de trois saisies
+### 7. Le sens de trois saisies
 
 - **Parking avec détection de présence.** La détection semble agir toute la journée dès que des heures sont renseignées. Le rôle de ces heures reste à préciser.
 - **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie.
 - **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808.
 
-### 9. Les règles qui reposent sur une seule étude
+### 8. Les règles qui reposent sur une seule étude
 
 Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude et les chaudières bois aux pertes par défaut.
 
 Deux autres règles viennent d’une seule étude, mais une autre personne les a depuis comparées à des résultats horaires d’autres immeubles :
 
-- **Les brise-soleil orientables (BSO) automatiques** ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). La position du store, l’angle de 45° et le U inchangé de la fenêtre sont confirmés, pour un groupe de logements en zone H3 à lames fixes. La hauteur du soleil reste à comprendre (point 7).
+- **Les brise-soleil orientables (BSO) automatiques** ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). La position du store, l’angle de 45° et le U inchangé de la fenêtre sont confirmés, pour un groupe de logements en zone H3 à lames fixes. La hauteur du soleil reste à comprendre (point 6).
 - **La chaleur stockée sur l’année** ([ticket 447](https://github.com/bartcortooms/libthbce2020/issues/447)). La moyenne presque immobile est confirmée pour six groupes, avec les heures exactes qu’elle garde. Aucun de ces groupes ne stocke de chaleur sur l’année : l’effet sur le DH ne repose toujours que sur notre étude.
+
+### 9. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
+
+- **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
+- **Une confirmation extérieure.** Une autre personne a recalculé les débits d’air à partir de résultats horaires, pour six groupes dans trois immeubles de logements ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)). Avec notre règle, l’air de l’année est juste à 0,5 % près en Bbio, et à 0,2 % près en Cep et en DH. Avec le texte, il est de 4 à 65 % trop bas. Toutes ces zones dépassent 14 m.
+- **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur. Il reste aussi à vérifier la règle dans une maison, et son début à 3 m.
 
 ### 10. Le début du refroidissement (Bbio)
 
@@ -116,7 +117,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | --- | --- | --- | --- |
 | **Fenêtres ouvertes à la main** (Bbio), §5.13.3.1.2, éq. 244 <!-- WINDOWS_ALL_YEAR --> | Fermées tant que le refroidissement n’est pas autorisé. | Ouvertes toute l’année contre la chaleur. En saison de chauffage, elles commencent à s’ouvrir à 25 °C et sont grandes ouvertes à 26 °C. | Élevée, confirmée par une autre personne à 97 % des heures dans trois immeubles, hors saison de chauffage |
 | **Fenêtres au retour des occupants** (Bbio), §5.13.3.1, figure 62, et §5.13.3.1.2, éq. 245 <!-- WINDOWS_ON_RETURN --> | Elles repartent toujours de la position fermée : l’absence les a fermées. | À la première heure occupée après une absence, elles sont à moitié ouvertes si la température intérieure baisse, dans les limites des deux lignes de la figure. Sinon, elles repartent de la position fermée. Hors saison de chauffage seulement. | Moyenne : trouvée par une autre personne dans trois immeubles, peu visible dans nos études |
-| **Air entre les niveaux d’un logement** (Bbio, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée, un peu moins pour le Cep |
+| **Air entre les niveaux d’un logement** (Bbio, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée : confirmée heure par heure pour six groupes, dans des zones de plus de 14 m ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)) |
 | **Soleil sur les ponts thermiques sans orientation** (Bbio, DH), §5.18.3, éq. 298 <!-- BRIDGE_HORIZONTAL_SUN --> | Longueur répartie entre quatre façades. | Toute la longueur reçoit le soleil d’une surface horizontale. | Élevée |
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
 | **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne, compatible avec six groupes contrôlés par une autre personne |
