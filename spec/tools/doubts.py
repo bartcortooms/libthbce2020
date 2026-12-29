@@ -1,18 +1,16 @@
-"""Where a choice could reasonably change: write DOUBTS.md from the `doubt` of the readings, questions.yaml, year/effects.json and year/effects-doubts.json.
+"""Where a choice could reasonably change: write DOUBTS.md and doubts/ from the `doubt` of the readings, questions.yaml, year/effects.json and year/effects-doubts.json.
 
-    python3 spec/tools/doubts.py            write spec/DOUBTS.md
-    python3 spec/tools/doubts.py --check    fail if it is out of date
+    python3 spec/tools/doubts.py            write spec/DOUBTS.md and spec/doubts/
+    python3 spec/tools/doubts.py --check    fail if a file is out of date, missing or left over
 
 PROCESS.md explains `doubt` and questions.yaml. option_effects.py measures the effects.
+chapters.yaml says how the doubts without a clear effect are divided into files.
 """
 import json
 import re
-import sys
-from pathlib import Path
 
+from pages import SPEC, division, file_of, inside, main
 from thspec import read_yaml
-
-SPEC = Path(__file__).resolve().parent.parent
 
 # The sign of a doubt, the level that follows from it, and what it means. PROCESS.md has the full rule.
 SIGNS = {
@@ -33,6 +31,8 @@ OTHERS = {'Cep-cooled': 'Cep of a cooled home', 'DH-cooled': 'DH of a cooled hom
           'Cep-flats': 'Cep of flats', 'DH-flats': 'DH of flats', 'DH-flats-second': 'DH of the second group of flats', 'Bbio-office': 'Bbio of an office', 'DH-office': 'DH of an office', 'Cep-office': 'Cep of an office',
           'Cep-boiler': 'Cep with a boiler', 'Cep-reversible': 'Cep with a reversible heat pump', 'Cep-solar-tank': 'Cep with a solar tank'}
 MOST = 20           # so many doubts at most in the first table
+CLEAR_PAGE = 'doubts/clear-effect.md'
+NO_EVIDENCE_PAGE = 'doubts/no-evidence.md'
 CLEAR = 0.01        # a change of a result by this share or more counts as clear
 
 
@@ -206,7 +206,7 @@ def signed(number):
 # --- The page ------------------------------------------------------------------------------------------------------
 HEAD = """# Where our choice could reasonably change
 
-The official text of Th-BCE 2020 leaves questions open. We chose an answer to each. This page lists the choices for which there is **real evidence for another answer**, the most important first. The last section has the choices without such evidence that change a result most. Use it to decide what to change when new evidence arrives, for example about the official engine.
+The official text of Th-BCE 2020 leaves questions open. We chose an answer to each. This page lists the choices for which there is **real evidence for another answer** and shows those that change a result most. The [full entries](#the-full-entries) are in other files. Use it to decide what to change when new evidence arrives, for example about the official engine.
 
 - **A doubt is about the evidence, not about the size of the effect.** The two are shown apart.
 - **The effect** is the change in the yearly results of invented houses when only this answer changes. It says where an answer matters, never which answer is right. Bbio is the need for heating, cooling and light in points, Cep the use of primary energy in kWh/m², DH the discomfort in summer in degree-hours. “Cep +0.09 on 81” means that a Cep of 81 becomes 81.09.
@@ -215,7 +215,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 - **A reader or judge** is an AI agent that saw only the official pages. All are language models of one family.
 - **Changes together** names the readings that rest on the same question. The effect is then that of all of them, as far as our houses use them and they have a formula.
 
-This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
+This page and the folder `doubts` are written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not these files. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 """
 
 
@@ -265,10 +265,10 @@ def summary(found, numbered, effects, components):
     clear = [i for i in found if (i['size'] or 0) >= CLEAR]
     text = '\n## Which of these change a result?\n\n'
     text += f"{len(clear)} of the {len(found)} change a yearly result of one of our buildings by {CLEAR:.0%} or more. " + (f'These are the {MOST} largest. ' if len(clear) > MOST else 'The largest come first. ')
-    text += 'The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.\n'
+    text += 'The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.\n'
     if clear:
         text += '\n| Entry | Question | Doubt | Largest change |\n| --- | --- | --- | --- |\n'
-        text += ''.join(f"| {numbered[i['lead']]} | {cell(i['question'])}<br>[{line(components[i['lead'].split('.')[0]]['title'])}](components/{i['lead'].split('.')[0]}.yaml) | {i['doubt']['level']} | {effects.largest(i['numbers'])} |\n"
+        text += ''.join(f"| [{numbered[i['lead']]}]({CLEAR_PAGE}#{i['lead']}) | {cell(i['question'])}<br>[{line(components[i['lead'].split('.')[0]]['title'])}](components/{i['lead'].split('.')[0]}.yaml) | {i['doubt']['level']} | {effects.largest(i['numbers'])} |\n"
                         for i in clear[:MOST])
     why = lambda *starts: sum(i['size'] is None and i['effect'].startswith(starts) for i in found)
     small = [i for i in found if i['size'] is not None and i['size'] < CLEAR]
@@ -287,7 +287,7 @@ def link(member, components, key_only=False):
 
 def entry(number, item, components):
     level, sign = item['doubt']['level'], item['doubt']['sign']
-    text = f"\n### {number}. {line(item['question'])}\n\n**We follow:** {line(item['follows'])}\n\n**The other answer:** {line(item['other'])}\n\n"
+    text = f"\n<a id=\"{item['lead']}\"></a>\n\n### {number}. {line(item['question'])}\n\n**We follow:** {line(item['follows'])}\n\n**The other answer:** {line(item['other'])}\n\n"
     text += f"**What speaks for it:** {line(item['doubt']['against'])}\n\n**Doubt:** {level}: {SIGNS[sign][1]}.\n\n**Effect:** {item['effect']}\n\n"
     if len(item['members']) > 1:
         text += f"**Changes together** (`{item['name']}` in questions.yaml):\n\n" + ''.join(f'- {link(m, components)}\n' for m in item['members'])
@@ -335,49 +335,70 @@ def without_doubt(components, questions, effects, doubted):
     return [row for _, row in sorted(rows)]
 
 
-def render(components=None, questions=None, data=None, others=None):
+def chapters(rest, components):
+    """({path: text} of the doubts without a clear effect, the rows of the table that leads to them)."""
+    lists = (('Strong evidence, effect unknown', 'The buildings do not have this, the answer has no formula, or the calculation stops.', lambda i: i['size'] is None and i['doubt']['level'] == 'high'),
+             ('Small effect, or none in our buildings', 'It can be larger in another building.', lambda i: i['size'] is not None),
+             ('Weaker evidence, effect unknown', '', lambda i: i['size'] is None and i['doubt']['level'] != 'high'))
+    files, pages, rows = division('doubts'), {}, ''
+    where = {i['lead']: file_of(i['lead'].split('.')[0], components[i['lead'].split('.')[0]], files)['file'] for i in rest}
+    for file in files:
+        path, mine = f"doubts/{file['file']}.md", [i for i in rest if where[i['lead']] == file['file']]
+        if not mine:
+            continue
+        counts = [[i for i in mine if belongs(i)] for _, _, belongs in lists]
+        text = f"# Doubts without a clear effect: {file['title']}\n\nSheets: {file['sheets']}. {BACK}\n"
+        for (title, note, _), found in zip(lists, counts):
+            text += f'\n## {title}\n' + (f'\n{note}\n' if note else '') + inside(table(found, components)) if found else ''
+        pages[path] = text
+        rows += f"| {file['sheets']} | [{file['title']}]({path}) | {' | '.join(str(len(found) or '–') for found in counts)} |\n"
+    return pages, rows
+
+
+BACK = 'The [first page](../DOUBTS.md) explains the words and the levels. Written by `tools/doubts.py`: change the component, not this file.'
+
+
+def pages(components=None, questions=None, data=None, others=None):
+    """{path: text} of DOUBTS.md and of every file in doubts/."""
     components, questions = components or load_components(), load_questions() if questions is None else questions
     more = SPEC / 'year' / 'effects-doubts.json'
     if data is None and others is None and more.exists():
         others = json.loads(more.read_text(encoding='utf8'))
     effects = Effects(data or json.loads((SPEC / 'year' / 'effects.json').read_text(encoding='utf8')), components, others)
     found = items(components, questions, effects)
-    high = lambda i: i['doubt']['level'] == 'high'
     clear = [i for i in found if (i['size'] or 0) >= CLEAR]
-    unknown = [i for i in found if i['size'] is None and high(i)]
-    rest = [i for i in found if (i['size'] or 0) < CLEAR and i not in unknown]
-    first, second = [i for i in clear if high(i)], [i for i in clear if not high(i)]
-    small = [i for i in rest if i['size'] is not None]
-    others = [i for i in rest if i['size'] is None]
-    doubts = [r['doubt'] for data in components.values() for r in (data.get('readings') or {}).values() if r.get('doubt')]
+    first, second = [i for i in clear if i['doubt']['level'] == 'high'], [i for i in clear if i['doubt']['level'] != 'high']
+    doubts = {f'{c}.{k}': r['doubt'] for c, data in components.items() for k, r in (data.get('readings') or {}).items() if r.get('doubt')}
+    signs, levels = [d['sign'] for d in doubts.values()], [d['level'] for d in doubts.values()]
     total = sum(len(data.get('readings') or {}) for data in components.values())
-    text = HEAD + f"\nOf {total:,} readings {len(doubts)} have a doubt: {sum(d['level'] == 'high' for d in doubts)} high and {sum(d['level'] == 'medium' for d in doubts)} medium. "
+    text = HEAD + f"\nOf {total:,} readings {len(doubts)} have a doubt: {levels.count('high')} high and {levels.count('medium')} medium. "
     text += f'Readings that rest on the same question count as one here, which leaves {len(found)}.\n'
     text += summary(found, {i['lead']: n for n, i in enumerate(first + second, 1)}, effects, components)
     text += '\n## What the levels mean\n\n| Level | Sign | Meaning | Readings |\n| --- | --- | --- | --- |\n'
-    text += ''.join(f"| {level} | `{sign}` | {meaning[0].upper()}{meaning[1:]} | {sum(d['sign'] == sign for d in doubts)} |\n" for sign, (level, meaning) in SIGNS.items())
+    text += ''.join(f"| {level} | `{sign}` | {meaning[0].upper()}{meaning[1:]} | {signs.count(sign)} |\n" for sign, (level, meaning) in SIGNS.items())
     text += '\nMeasured: ' + ' And '.join(line(file['about']) for file in effects.files) + '\n'
     old = effects.old(components)
     if old:
         text += f"\n**{len(old)} components have changed since:** {', '.join(old)}. Measure again with `tools/option_effects.py`.\n"
-    text += f'\n## Strong evidence for another answer, and a clear effect\n\nThe effect is {CLEAR:.0%} of a yearly result or more in at least one building. The largest come first.\n'
-    text += ''.join(entry(n, i, components) for n, i in enumerate(first, 1)) or '\nNone.\n'
-    text += '\n## Weaker evidence, and a clear effect\n'
-    text += ''.join(entry(n, i, components) for n, i in enumerate(second, len(first) + 1)) or '\nNone.\n'
-    text += '\n## Strong evidence, effect unknown\n\nThe buildings do not have this, the answer has no formula, or the calculation stops.\n' + table(unknown, components)
-    text += '\n## Small effect, or none in our buildings\n\nIt can be larger in another building.\n' + table(small, components)
-    text += '\n## Weaker evidence, effect unknown\n' + table(others, components)
-    doubted = {f'{c}.{k}' for c, data in components.items() for k, r in (data.get('readings') or {}).items() if r.get('doubt')}
-    rows = without_doubt(components, questions, effects, doubted)
-    text += '\n## A clear effect, but no evidence for the other answer\n\nHere we see no real doubt. They are listed because a wrong answer would cost most.\n'
-    return text + '\n| Question | We follow | The other answer | Effect |\n| --- | --- | --- | --- |\n' + ''.join(rows)
+
+    entries = f'# Doubts with a clear effect\n\n{BACK}\n\n## Strong evidence for another answer, and a clear effect\n\nThe effect is {CLEAR:.0%} of a yearly result or more in at least one building. The largest come first.\n'
+    entries += inside(''.join(entry(n, i, components) for n, i in enumerate(first, 1))) or '\nNone.\n'
+    entries += '\n## Weaker evidence, and a clear effect\n'
+    entries += inside(''.join(entry(n, i, components) for n, i in enumerate(second, len(first) + 1))) or '\nNone.\n'
+    rows = without_doubt(components, questions, effects, doubts)
+    none = f'# A clear effect, but no evidence for the other answer\n\n{BACK}\n\nHere we see no real doubt. They are listed because a wrong answer would cost most.\n'
+    none += '\n| Question | We follow | The other answer | Effect |\n| --- | --- | --- | --- |\n' + inside(''.join(rows))
+
+    by_chapter, listed = chapters([i for i in found if (i['size'] or 0) < CLEAR], components)
+    anchor = lambda *names: ''.join(f'<a id="{name}"></a>' for name in names)  # the sections that stood here: links from elsewhere keep working
+    text += f"\n## The full entries\n\n{anchor('strong-evidence-for-another-answer-and-a-clear-effect', 'weaker-evidence-and-a-clear-effect')}"
+    text += f'**[A clear effect]({CLEAR_PAGE}):** all {len(clear)}, {len(first)} with strong evidence and {len(second)} with weaker evidence. Each has the evidence, the effect and the readings that change together.\n'
+    text += f"\n{anchor('a-clear-effect-but-no-evidence-for-the-other-answer')}**[A clear effect, but no evidence for the other answer]({NO_EVIDENCE_PAGE}):** {len(rows)} options. We see no real doubt there, but a wrong answer would cost most.\n"
+    text += f"\n{anchor('strong-evidence-effect-unknown', 'small-effect-or-none-in-our-buildings', 'weaker-evidence-effect-unknown')}"
+    text += f'**The other {len(found) - len(clear)}** are in tables by chapter. A question about several components stands under one of them.\n'
+    text += '\n| Sheets | About | Strong evidence, effect unknown | Small effect, or none in our buildings | Weaker evidence, effect unknown |\n| --- | --- | --- | --- | --- |\n' + listed
+    return {'DOUBTS.md': text, CLEAR_PAGE: entries, NO_EVIDENCE_PAGE: none, **by_chapter}
 
 
 if __name__ == '__main__':
-    target, text = SPEC / 'DOUBTS.md', render()
-    if '--check' in sys.argv[1:]:
-        if not target.exists() or target.read_text(encoding='utf8') != text:
-            sys.exit('spec/DOUBTS.md is out of date: run python3 spec/tools/doubts.py')
-        print('DOUBTS.md: ok')
-    else:
-        target.write_text(text, encoding='utf8')
+    main(pages(), 'doubts', 'doubts.py')
