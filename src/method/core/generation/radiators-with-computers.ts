@@ -121,7 +121,7 @@ export function owedByComputers({ computers }: RoomHeaters, { remainingEnergy, w
 
 /**
  * One hour of the electric heaters of the rooms.
- * @source ✅ Eq. 810 (p. 524): each heater gets the part of the demand that its floor has. Eqs. 1014 and 1028: each generation asks itself for its own shortage.
+ * @source ✅ Eq. 810 (p. 524): each heater gets the part of the demand that its floor has. Eqs. 1014 and 1028: each generation has its own shortage to carry over to the next hour.
  * ✅ §8.17.3.7.2: outside the season nothing works and the demand stays.
  */
 export function calculateRoomHeatersHour(heaters: RoomHeaters, hour: { readonly endHour: number; readonly fresh: WattHours; readonly previous: HeatersCarry; readonly authorized: boolean }) {
