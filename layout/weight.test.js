@@ -11,10 +11,11 @@ const megabytes = 5,
   seconds = 3,
   megabitsPerSecond = 10
 
-let sent, server, browser
+let html, sent, server, browser
 beforeAll(async () => {
   // As the web server of the published page sends it.
-  sent = gzipSync(await readFile(new URL('../dist/studio.html', import.meta.url)))
+  html = await readFile(new URL('../dist/studio.html', import.meta.url), 'utf8')
+  sent = gzipSync(html)
   server = createServer((_, answer) => {
     answer.writeHead(200, {
       'content-type': 'text/html; charset=utf-8',
@@ -33,6 +34,16 @@ afterAll(async () => {
 
 it(`is a download of at most ${megabytes} MB`, () => {
   expect(sent.length / 1e6).toBeLessThanOrEqual(megabytes)
+})
+
+it('holds once what the page and its worker share', () => {
+  const script = id => html.match(new RegExp(`<script id="${id}"[^>]*>(.*?)</script>`, 's'))[1],
+    shared = script('studio-shared')
+  expect(script('studio-worker').length).toBeLessThan(shared.length / 10)
+  for (const part of [0.1, 0.5, 0.9]) {
+    const from = Math.round(shared.length * part)
+    expect(html.split(shared.slice(from, from + 300)).length - 1).toBe(1)
+  }
 })
 
 /** Seconds until the house of the opening is drawn, for a first visit with a phone. */

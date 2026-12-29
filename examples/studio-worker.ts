@@ -7,6 +7,7 @@ import {
   siteOf,
   teachingClimate
 } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 import { prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
 import { yearOfParts } from './studio/parts-year.ts'
@@ -16,9 +17,13 @@ import { curvesOf } from './studio/curves.ts'
 import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
+import { ceilingsKey } from './studio/ceilings-key.ts'
+import type { FastCalculator } from '../fast/index.js'
 import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
+import type { Quick } from './studio/quick.ts'
 import type {
   AnnualReport,
+  AnyFigure,
   Curves,
   Declared,
   Figures,
@@ -82,6 +87,80 @@ async function addPlant(
   return year?.curves ?? {}
 }
 
+// ---- The fast calculation: figures alone, for what stands beside a choice
+let engine: Uint8Array<ArrayBuffer> | undefined, fast: FastCalculator | undefined
+/** The ceilings need no year. A climate without that of Bbio has the library stop after them. */
+const bare = new Map<string, Promise<Climate>>(),
+  ceilings = new Map<string, AnnualReport['limits']>()
+async function ceilingsOf(house: Declared, thD: ClimateCsv) {
+  const key = ceilingsKey(house),
+    location = siteOf(house),
+    place = JSON.stringify(location)
+  if (!ceilings.has(key)) {
+    if (!bare.has(place)) bare.set(place, loadClimate({ location, thD }))
+    const { limits } = await simulate(prepare(house, await bare.get(place)!), { indicators: ['bbio'] })
+    ceilings.set(key, limits)
+  }
+  return ceilings.get(key)!
+}
+/** What the fast calculation knows of a house. What it refuses is left out, and the library calculates it. */
+async function quickOf({ house, thBC, thD, rules }: { house: Declared } & WorkerInput['weather']): Promise<Quick> {
+  // The plant of other buildings, a building in parts and an envelope alone are for the library.
+  if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
+  const study = assume(prepare(house, await climateFor(siteOf(house), thBC, thD)), rules)
+  fast ??= await loadFast(engine)
+  const need = fast.bbio(study),
+    year = fast.cep(study),
+    summer = year.refused ? fast.dh(study) : year,
+    limits = await ceilingsOf(house, thD),
+    of = (values: Partial<Record<AnyFigure, number>>) =>
+      figuresOf({
+        limits,
+        ...Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { status: 'computed', value }]))
+      } as unknown as AnnualReport)
+  return {
+    ...(need.refused ? {} : { bbio: of({ bbio: need.bbio }) }),
+    ...(summer.refused ? {} : { dh: of({ dh: summer.dh }) }),
+    ...(year.refused ? {} : { cep: of({ cep: year.cep, cepNr: year.cepNr }) })
+  }
+}
+/** Nothing at all when WebAssembly is not allowed here. */
+async function quickFigures({ engine: given, list }: Extract<Order, { type: 'quick' }>) {
+  engine = given ?? engine
+  try {
+    fast ??= await loadFast(engine)
+  } catch {
+    return undefined
+  }
+  const found: Quick[] = []
+  for (const item of list)
+    try {
+      found.push(item ? await quickOf(item) : {})
+    } catch {
+      // The library says what is wrong with this house. After an error the engine starts afresh.
+      fast = undefined
+      found.push({})
+    }
+  return found
+}
+
+/** An annual run of a candidate change: figures and ceilings only, no hourly records. */
+async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Order, { type: 'probe' }>) {
+  const climate = await climateFor(siteOf(house), thBC, thD),
+    withParts = (figures: Figures, report: AnnualReport) =>
+      madeOf ? { ...figures, makeUp: makeUpOf(report) } : figures
+  if (isInParts(house)) {
+    const { report, parts } = await yearOfParts(house, climate, {
+      figs: fig ? [fig] : mains,
+      assume: study => assume(study, rules)
+    })
+    return withParts(figuresOfRun({ report, parts }), report)
+  }
+  const report = await simulate(assume(prepare(house, climate), rules), fig ? { indicators: indicators[fig] } : {})
+  if ((fig ?? 'cep') === 'cep') await addPlant(report, house, climate, rules)
+  return withParts(figuresOf(report), report)
+}
+
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
 /** The year goes to the page. Its curves are handed over and not copied. */
 const send = (run: number, year: Made) =>
@@ -105,28 +184,15 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       self.postMessage({ type: 'day', day, part: data.part, run: data.run, rows })
       return
     }
-    if (data.type === 'probe') {
-      // An annual run of a candidate change: figures and ceilings only, no hourly records.
-      const climate = await climateFor(siteOf(data.house), data.thBC, data.thD)
-      if (isInParts(data.house)) {
-        const { report, parts } = await yearOfParts(data.house, climate, {
-            figs: data.fig ? [data.fig] : mains,
-            assume: study => assume(study, data.rules)
-          }),
-          figures = figuresOfRun({ report, parts })
-        self.postMessage({ type: 'probe', figures: data.parts ? { ...figures, makeUp: makeUpOf(report) } : figures })
-        return
-      }
-      const study = assume(prepare(data.house, climate), data.rules)
-      const report = await simulate(study, data.fig ? { indicators: indicators[data.fig] } : {})
-      if ((data.fig ?? 'cep') === 'cep') await addPlant(report, data.house, climate, data.rules)
-      self.postMessage({
-        type: 'probe',
-        figures: data.parts ? { ...figuresOf(report), makeUp: makeUpOf(report) } : figuresOf(report)
-      })
+    if (data.type === 'quick') {
+      self.postMessage({ type: 'quick', found: await quickFigures(data) })
       return
     }
-    if (data.type !== 'run') throw new TypeError('Expected a run, a day or a probe request.')
+    if (data.type === 'probe') {
+      self.postMessage({ type: 'probe', figures: await probe(data) })
+      return
+    }
+    if (data.type !== 'run') throw new TypeError('Expected a run, a day, a probe or a quick request.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
     const early = (figures: Figures) => self.postMessage({ type: 'early', run: data.run, figures }),

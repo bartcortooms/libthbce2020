@@ -8,6 +8,7 @@ import { columnsNow } from './comparison.ts'
 import type { Column } from './comparison.ts'
 import { between, bothEnds, endsFor } from './ends.ts'
 import { digits, figuresOf, names } from './figures.ts'
+import { quickly } from './effects.ts'
 import type { Probe } from './results.ts'
 import { phone } from './screen.ts'
 import { canVary, isFull, newVariant, showVariant, variantsNow } from './variant-acts.ts'
@@ -84,12 +85,13 @@ export function houseTabs(): HTMLElement | null {
   )
 }
 /** The figure on screen of those that are not looked at: a number that is asked for once, after what the picture needs. */
-export const tabProbes = (): Probe[] =>
-  hasTabs()
-    ? columnsNow()
-        .filter(({ why, here }) => !why && !here)
-        .flatMap(({ inputs, files }) => bothEnds(inputs).map(house => ({ inputs: house, files, fig: state.fig })))
-    : []
+export function tabProbes(): Probe[] {
+  if (!hasTabs()) return []
+  const probes = columnsNow()
+    .filter(({ why, here }) => !why && !here)
+    .flatMap(({ inputs, files }) => bothEnds(inputs).map(house => ({ inputs: house, files, fig: state.fig })))
+  return [...quickly(probes), ...probes]
+}
 /** Figures come one by one, and the picture is not drawn again for them. */
 export function fillTabs() {
   const row = el('image').querySelector<HTMLElement>('.variants')

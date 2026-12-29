@@ -4,6 +4,7 @@ import { availableParallelism } from 'node:os'
 import process from 'node:process'
 import { Worker } from 'node:worker_threads'
 import { readFile, writeFile } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
 import { cssVariables } from './studio/color.ts'
 import { packYears } from './weather/pack.js'
 
@@ -11,9 +12,21 @@ import { packYears } from './weather/pack.js'
 const sourceOf = name => name + (name === 'lab' ? '.js' : '.ts')
 const notice = await readFile('LICENSE', 'utf8')
 
+/** The page carries the engine of the fast calculation itself, packed. Its module would put it in the script as it is. */
+const engineElsewhere = {
+  name: 'engine-elsewhere',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.endsWith('/fast/index.js')) return
+    const address = "new URL('./thbce.wasm', import.meta.url)"
+    if (!code.includes(address)) throw new Error('fast/index.js names its engine in another way')
+    return { code: code.replace(address, 'undefined'), map: null }
+  }
+}
 async function bundle(name) {
   const result = await build({
     configFile: false,
+    plugins: [engineElsewhere],
     logLevel: 'warn',
     build: {
       target: 'es2022',
@@ -25,6 +38,52 @@ async function bundle(name) {
   if (output.length !== 1 || output[0].type !== 'chunk') throw new Error('Expected one standalone script for ' + name)
   return output[0].code
 }
+/** Where the scripts of the studio find what both of them need. */
+const shared = 'AtelierShared'
+/**
+ * The page and its worker both hold the library and much of the Atelier. The file carries that part once, as a script of
+ * its own: the page runs it, and the worker gets its text before its own (studio-worker-factory.ts).
+ * A split bundle comes as modules, which a page opened from disk may not load, so each part becomes a plain script.
+ */
+async function studioScripts() {
+  const { output } = await split({
+      input: { studio: 'examples/studio.ts', worker: 'examples/studio-worker.ts' },
+      output: { format: 'es', chunkFileNames: 'shared.js', entryFileNames: '[name].js' }
+    }),
+    parts = Object.fromEntries(output.map(part => [part.fileName, part.code]))
+  if (Object.keys(parts).sort().join() !== 'shared.js,studio.js,worker.js')
+    throw new Error('Expected the studio, its worker and one shared part, not ' + Object.keys(parts))
+  const script = async name => {
+    const { output } = await split(
+      {
+        input: name,
+        external: name === 'shared.js' ? [] : ['./shared.js'],
+        output: { format: 'iife', name: name === 'shared.js' ? shared : undefined, globals: () => shared }
+      },
+      { name: 'parts', enforce: 'pre', resolveId: id => (id === name ? id : null), load: id => parts[id] }
+    )
+    if (name !== 'shared.js' && !output[0].code.includes(`(${shared})`))
+      throw new Error(name + ' does not get the shared part')
+    return output[0].code
+  }
+  const [common, page, worker] = await Promise.all(['shared.js', 'studio.js', 'worker.js'].map(script))
+  return { common, page, worker }
+}
+async function split(rollupOptions, ...plugins) {
+  const result = await build({
+    configFile: false,
+    plugins: [engineElsewhere, ...plugins],
+    logLevel: 'warn',
+    build: {
+      target: 'es2022',
+      write: false,
+      modulePreload: false,
+      rollupOptions: { preserveEntrySignatures: 'strict', ...rollupOptions }
+    }
+  })
+  return [result].flat()[0]
+}
+const asScript = (code, id) => `<script${id ? ` id="${id}"` : ''}>${code.replace(/<\/script/gi, '<\\/script')}</script>`
 
 // The studio embeds its three open-licence typefaces so the page still works from disk, offline.
 const faces = [
@@ -63,9 +122,11 @@ const faces = [
   ['Source Serif 4', 'serif-greek', 'normal', '200 900', '', 'U+0370-03FF'],
   ['Source Serif 4', 'serif-greek-italic', 'italic', '200 900', '', 'U+0370-03FF']
 ]
-async function fonts() {
+/** The typeface of the formulas comes behind the script of the page: no picture waits for it. */
+const ofFormulas = ([family]) => family === 'Source Serif 4'
+async function fonts(some) {
   const rules = await Promise.all(
-    faces.map(async ([family, file, style, weight, extra, range]) => {
+    some.map(async ([family, file, style, weight, extra, range]) => {
       const data = (await readFile('examples/studio/fonts/' + file + '.woff2')).toString('base64')
       return (
         `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};${extra}font-display:swap;` +
@@ -74,32 +135,32 @@ async function fonts() {
     })
   )
   return (
-    '/* Figtree, Bricolage Grotesque and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' +
+    `/* ${[...new Set(some.map(([family]) => family))].join(' and ')}, SIL Open Font License 1.1. See examples/studio/fonts. */\n` +
     rules.join('\n')
   )
 }
 
 /** `inline` stands before the script of the page and `after` behind it: the page works before `after` has come. */
-async function page(name, templateName, { inline = '', after = '', prepare = style => style } = {}) {
+async function page(name, templateName, { code, inline = '', after = '', prepare = style => style } = {}) {
   const template = await readFile('examples/' + templateName + '.html', 'utf8')
   const style = await prepare(await readFile('examples/' + name + '.css', 'utf8'))
-  const code = await bundle(name)
   const html = template
     .replace('</head>', () => '<!--\n' + notice + '-->\n</head>')
     .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => '<style>' + style + '</style>')
     .replace('<script type="module" src="./' + sourceOf(name) + '"></script>', '')
-    .replace(
-      '</body>',
-      () => inline + '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>' + after + '</body>'
-    )
+    .replace('</body>', () => inline + asScript(code) + after + '</body>')
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
     throw new Error(name + ' still loads an external script or stylesheet.')
   await writeFile('dist/' + name + '.html', html)
 }
 
-await page('lab', 'index')
-const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
-const embedded = await fonts()
+await page('lab', 'index', { code: await bundle('lab') })
+const scripts = await studioScripts(),
+  worker = JSON.stringify(scripts.worker).replaceAll('<', '\\u003c'),
+  /** The code that calculates, whole. */
+  calculating = scripts.common + worker
+const embedded = await fonts(faces.filter(face => !ofFormulas(face))),
+  later = '<style>' + (await fonts(faces.filter(ofFormulas))) + '</style>'
 const licences = await Promise.all(
   ['Figtree', 'BricolageGrotesque', 'SourceSerif4'].map(face =>
     readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
@@ -112,6 +173,11 @@ const sets = zones.flatMap(zone => [
   ...['2c', '27c', '4c'].map(level => [zone + '.' + level, zone + '.' + level])
 ])
 const packed = Object.fromEntries(sets.map(([key, file]) => [key, packYears(file)]))
+/** The engine of the fast calculation, for figures beside a choice: docs/fast.md. */
+const engine =
+  '<script id="fast-engine" type="text/plain">' +
+  gzipSync(await readFile('fast/thbce.wasm'), { level: 9 }).toString('base64') +
+  '</script>'
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 // What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
 // keep its words and controls up to date.
@@ -167,7 +233,7 @@ async function knownResults() {
       .map(inputs => [signature(inputs), inputs])
   )
   const digest = houses =>
-      createHash('sha256').update(worker).update(weather).update(JSON.stringify(houses)).digest('hex'),
+      createHash('sha256').update(calculating).update(weather).update(JSON.stringify(houses)).digest('hex'),
     id = digest([...wanted].map(([name, inputs]) => [name, declare(inputs)])),
     studyId = digest(exampleFile()),
     file = 'dist/known-results.json'
@@ -197,7 +263,7 @@ async function knownResults() {
 }
 const { results, study, opening } = await knownResults()
 /** The code and weather that made the years: a year kept by a browser is only used by the page that made it. */
-const madeBy = createHash('sha256').update(worker).update(weather).digest('hex').slice(0, 16)
+const madeBy = createHash('sha256').update(calculating).update(weather).digest('hex').slice(0, 16)
 const known = Object.entries({ 'known-results': results, 'example-study': study, 'opening-year': opening })
   .map(
     ([id, data]) =>
@@ -205,8 +271,10 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
   )
   .join('')
 await page('studio', 'studio', {
-  inline: known,
-  // More than two thirds of the file, and the house of the opening needs none of it.
-  after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + notices,
+  code: scripts.page,
+  inline: known + asScript(scripts.common, 'studio-shared'),
+  // More than half of the file, and the house of the opening needs none of it.
+  after:
+    later + '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + engine + notices,
   prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
 })

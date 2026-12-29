@@ -72,6 +72,17 @@ async function calculated(page) {
   )
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
 }
+/** The page once more without its fast calculation: every figure then takes a year of the library. */
+async function libraryAlone(page) {
+  await page.addInitScript(() => {
+    const find = Document.prototype.getElementById
+    Document.prototype.getElementById = function (id) {
+      return id === 'fast-engine' ? null : find.call(this, id)
+    }
+  })
+  await page.reload()
+  await calculated(page)
+}
 const top = (page, selector) =>
   page
     .locator(selector)
@@ -2505,7 +2516,7 @@ describe('The plan of the visitor’s house', () => {
       await page.keyboard.press('Enter')
       await calculated(page)
       await page.locator('[data-key="plan-done"]').click()
-      if (!(await page.locator('.own').count())) await fromMenu(page, 'own')
+      if (!(await page.locator('section.own').count())) await fromMenu(page, 'own')
       const open = /heures de chauffe/
       expect(await page.locator('.honest').innerText()).toMatch(open)
       await page.locator('[data-key="more-daily"]').click()
@@ -2565,7 +2576,7 @@ describe('The plan of the visitor’s house', () => {
       count = await page.locator('.planOpening').count()
     await page.locator('[data-key="plan-done"]').click()
     expect(await page.locator('#own-width, #own-rightGlass').count()).toBe(0)
-    expect(await page.locator('.own').innerText()).toMatch(/13,40 × 8,00 m/)
+    expect(await page.locator('section.own').innerText()).toMatch(/13,40 × 8,00 m/)
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     expect(await value(page)).not.toBe(figure)
@@ -4810,9 +4821,14 @@ describe('An estimate', () => {
         await close()
       }
     )
-  for (const size of [widths[0], widths[2]])
+  for (const [size, fast] of [
+    [widths[0], true],
+    [widths[2], true],
+    [widths[0], false],
+    [widths[2], false]
+  ])
     it(
-      `${size[0]} px: has one next step until it can conclude, and never asks what is answered`,
+      `${size[0]} px${fast ? '' : ', the library alone'}: has one next step until it can conclude, and never asks what is answered`,
       { timeout: 120000 },
       async () => {
         const { page, errors, close } = await visit(size),
@@ -4823,6 +4839,7 @@ describe('An estimate', () => {
             await next.click()
             return page.locator(isPhone(size[0]) ? '#aside .sideHead h2' : '#aside .choose h2').innerText()
           }
+        if (!fast) await libraryAlone(page)
         await fromMenu(page, 'entry')
         await calculated(page)
         await page.locator('[data-key="described"]').click()
@@ -4845,25 +4862,32 @@ describe('An estimate', () => {
           expect(await figures()).toBe(at)
         }
         expect(seen.at(-1)).toBe(left)
-        // The last answer and the next step in one go. Once this house is calculated more answers do not help, so the button may be gone at once.
-        const asked = await page.evaluate(async () => {
-          const frame = () => new Promise(requestAnimationFrame)
-          document.querySelector('#aside [data-key="known"]').click()
-          await frame()
-          if (!document.querySelector('[data-key="next"]')?.checkVisibility()) {
-            document.querySelector('#aside .close')?.click()
+        // The hours of the tank keep this house on one side of its ceilings. The fast calculation has shown that by now, so
+        // the last answer ends the questions.
+        if (fast) {
+          await page.locator('#aside [data-key="known"]').click()
+          await leave()
+        } else {
+          // The last answer and the next step in one go. Once this house is calculated more answers do not help, so the button may be gone at once.
+          const asked = await page.evaluate(async () => {
+            const frame = () => new Promise(requestAnimationFrame)
+            document.querySelector('#aside [data-key="known"]').click()
             await frame()
+            if (!document.querySelector('[data-key="next"]')?.checkVisibility()) {
+              document.querySelector('#aside .close')?.click()
+              await frame()
+            }
+            const button = document.querySelector('[data-key="next"]')
+            button?.click()
+            await frame()
+            return button !== null
+          })
+          // The hours of the tank are asked in the description, which opens there.
+          if (asked) {
+            await expect.poll(() => page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
+            await page.locator('#own-recharge').selectOption('night')
+            await calculated(page)
           }
-          const button = document.querySelector('[data-key="next"]')
-          button?.click()
-          await frame()
-          return button !== null
-        })
-        // The hours of the tank are asked in the description, which opens there.
-        if (asked) {
-          await expect.poll(() => page.evaluate(() => document.activeElement.id)).toBe('own-recharge')
-          await page.locator('#own-recharge').selectOption('night')
-          await calculated(page)
         }
         await expect.poll(() => headline(page), { timeout: 40000 }).toMatch(/pour conclure$/)
         // More answers do not help near a ceiling.
@@ -5567,7 +5591,17 @@ describe('The list of settings', () => {
     await close()
   })
   it('keeps its order under a pointer while values arrive, and offers the new one', { timeout: 180000 }, async () => {
+    // The fast calculation has the values before anyone is back on the list, which then opens in the new order.
+    const fast = await visit([1440, 900])
+    await fast.page.locator('#tab-bbio').click()
+    await choose(fast.page, 'wall', 0)
+    await goOn(fast.page)
+    await complete(fast.page)
+    expect(await fast.page.locator('[data-key="reorder"]').count()).toBe(0)
+    const sorted = await order(fast.page)
+    await fast.close()
     const { page, close } = await visit([1440, 900])
+    await libraryAlone(page)
     await page.locator('#tab-bbio').click()
     const first = await order(page)
     await choose(page, 'wall', 0)
@@ -5580,6 +5614,7 @@ describe('The list of settings', () => {
     expect(await order(page)).toEqual(early)
     await page.locator('[data-key="reorder"]').click()
     expect(await order(page)).not.toEqual(early)
+    expect(await order(page)).toEqual(sorted)
     expect(await page.locator('[data-key="reorder"]').count()).toBe(0)
     await close()
   })

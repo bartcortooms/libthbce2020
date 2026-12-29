@@ -3,10 +3,10 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { stillOpen } from './kinds.ts'
-import { digits, names } from './figures.ts'
+import { digits, names, sameDh } from './figures.ts'
 import { standOf } from './estimate.ts'
 import { canAnswer, openNext, questionHere } from './next-question.ts'
-import { rangeOf, rangeProbes, toCome, undecided, waiting, yearsOf } from './own-range.ts'
+import { rangeOf, rangeProbes, undecided, waiting, yearsOf } from './own-range.ts'
 import { state } from './store.ts'
 import type { Home } from './effects.ts'
 import type { Probe } from './results.ts'
@@ -15,6 +15,8 @@ import type { Figure } from './types.ts'
 interface Range {
   low: number
   high: number
+  /** Some of it is of the fast calculation. */
+  fast?: boolean
 }
 /** The line. Without `before` the range was not complete when the question was asked. One that is no narrower is said to be so. */
 export function gainWords(fig: Figure, before: Range | undefined, after: Range) {
@@ -27,6 +29,11 @@ export function gainWords(fig: Figure, before: Range | undefined, after: Range) 
         : L(`de ${shown(low)} à ${shown(high)}`, `from ${shown(low)} to ${shown(high)}`),
     now = short + L(' : ', ': ') + from(after) + ' ' + unit + '.'
   if (!before) return L('Avec votre réponse, ', 'With your answer, ') + now
+  // The fast calculation cannot tell such a small step of DH from none.
+  const small = (step: number) => Math.abs(step) <= sameDh,
+    [atLow, atHigh] = [after.low - before.low, after.high - before.high]
+  if (fig === 'dh' && (before.fast || after.fast) && ((small(atLow) && small(atHigh)) || small(atHigh - atLow)))
+    return L('Avec votre réponse, ', 'With your answer, ') + now
   if (from(before) === from(after))
     return L('Votre réponse ne change pas la fourchette. ', 'Your answer does not change the range. ') + now
   return (
@@ -41,10 +48,10 @@ export function gainWords(fig: Figure, before: Range | undefined, after: Range) 
 }
 /** Every year that the range of this house rests on: the open settings one by one, then all together. */
 const yearsBehind = (home: Home, fig: Figure): Probe[] => [
-  { ...home, fig },
+  { ...home, fig, quick: 'beside' },
   ...undecided(home.inputs)
     .flatMap(key => stillOpen(key, home.inputs))
-    .map(({ patch }) => ({ inputs: { ...home.inputs, ...patch }, files: home.files, fig })),
+    .map(({ patch }) => ({ inputs: { ...home.inputs, ...patch }, files: home.files, fig, quick: true as const })),
   ...rangeProbes(home, fig)
 ]
 /** What has to be calculated for the line. The house as it is now comes first. */
@@ -70,7 +77,7 @@ export function answerGain() {
       'p',
       { role: 'status' },
       !now
-        ? L(`Fourchette de ${short}. `, `Range of ${short}. `) + waiting(toCome(state, fig))
+        ? L(`Fourchette de ${short}. `, `Range of ${short}. `) + waiting(state, fig)
         : answered
           ? gainWords(fig, rangeOf({ inputs, files: state.files }, fig), now)
           : L(

@@ -5,7 +5,9 @@ import { fold } from './controls.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference, yearBefore } from './store.ts'
 import { changesBetween } from './changes.ts'
-import { context, effectOf, lacking, levers, orderOf, slight } from './effects.ts'
+import { context, effectOf, lacking, lackingProbes, levers, orderOf, slight } from './effects.ts'
+import { comesSoon } from './results.ts'
+import type { Probe } from './results.ts'
 import { knownOf, phraseOf } from './kinds.ts'
 import { endLine } from './ends.ts'
 import { asOne, digits, mains, names, tightest } from './figures.ts'
@@ -109,7 +111,7 @@ function reach(values: number[]) {
   const [first = 0, second = 0] = values.toSorted((a, b) => b - a)
   return second > 0 && first > 2.5 * second ? 1.6 * second : first
 }
-const valueAt = (point: Point, fig: Figure) => {
+const valueAt = (point: Pick<Point, 'figures'>, fig: Figure) => {
   const { key } = tightest(point.figures, fig)
   // With wood the two values of Cep part ways, and the one that is judged is given.
   return key === 'cepNr' && !asOne(point.figures)
@@ -158,6 +160,14 @@ function putAway(
     { open: state.describing }
   )
 }
+/** A count that is over before one can read it says nothing. */
+const toGo = (probes: readonly Probe[], home: Home, fig: Figure) =>
+  comesSoon(probes, home, fig)
+    ? L('Calcul en cours… ', 'Calculating… ')
+    : L(
+        `Encore ${probes.length} calcul${probes.length > 1 ? 's' : ''}. `,
+        `${probes.length} calculation${probes.length > 1 ? 's' : ''} to go. `
+      )
 export function leverList(root: HTMLElement) {
   const { fig } = state,
     home: Home = state,
@@ -165,7 +175,8 @@ export function leverList(root: HTMLElement) {
     all = listed(inputs),
     name = titles(inputs),
     { short } = names()[fig],
-    missing = lacking(home, fig)
+    probes = lackingProbes(home, fig),
+    missing = probes.length
   const effects = known(home, fig),
     [order, waits] = orderFor(fig, home, [...effects.values()], !missing && effects.size > 0, root)
   const first = reference()?.inputs ?? yearBefore()?.inputs,
@@ -211,8 +222,8 @@ export function leverList(root: HTMLElement) {
       far = !known
         ? '…'
         : known.gain > slight || (group === 'better' && known.gain >= known.loss)
-          ? [L('jusqu’à ', 'down to '), h('b.less', valueAt(known.best, fig))]
-          : [L('au pire ', 'at worst '), h('b.more', valueAt(known.worst, fig))]
+          ? [L('jusqu’à ', 'down to '), h('b.less', valueAt(known.gain ? known.best : { figures: known.home }, fig))]
+          : [L('au pire ', 'at worst '), h('b.more', valueAt(known.loss ? known.worst : { figures: known.home }, fig))]
     return h(
       'button.lever',
       {
@@ -262,10 +273,7 @@ export function leverList(root: HTMLElement) {
       'p.leverState',
       { role: 'status' },
       missing
-        ? L(
-            `Encore ${missing} calcul${missing > 1 ? 's' : ''}. `,
-            `${missing} calculation${missing > 1 ? 's' : ''} to go. `
-          ) +
+        ? toGo(probes, home, fig) +
             (shown.has(fig)
               ? L('L’ordre est celui d’avant.', 'The order is the previous one.')
               : L('L’ordre viendra ensuite.', 'The order comes next.'))

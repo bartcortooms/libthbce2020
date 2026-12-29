@@ -7,7 +7,7 @@ import { uses } from './curves.ts'
 import type { Child } from './dom.ts'
 import { between } from './ends.ts'
 import { useNames } from './energy.ts'
-import { digits, names, tightest } from './figures.ts'
+import { digits, names, tightest, tooClose } from './figures.ts'
 import { fixed, L } from './i18n.ts'
 import { direction } from './lessons.ts'
 import { h } from './live.ts'
@@ -122,7 +122,16 @@ function amounts(
   columns: Column[],
   key: string,
   label: string,
-  { places = 0, plain = false }: { places?: number; plain?: boolean },
+  {
+    places = 0,
+    plain = false,
+    unsure
+  }: {
+    places?: number
+    plain?: boolean
+    /** Whether the difference between two columns cannot be told. */
+    unsure?: (house: Column, column: Column) => boolean
+  },
   read: Read
 ): Row | undefined {
   const all = columns.map(column => {
@@ -135,12 +144,12 @@ function amounts(
     key,
     label,
     class: plain ? 'plain' : '',
-    cells: columns.map(({ why }, i) => {
+    cells: columns.map((column, i) => {
       const value = all[i]
-      if (why) return null
+      if (column.why) return null
       if (value === 'later') return waiting()
       if (value === undefined) return h('span.same', '–')
-      if (!i || typeof house !== 'number') return h('span.amount', fixed(value, places))
+      if (!i || typeof house !== 'number' || unsure?.(columns[0], column)) return h('span.amount', fixed(value, places))
       return h(
         'span.amount',
         { class: direction(house, value) ? '' : 'same' },
@@ -185,6 +194,10 @@ interface Group {
 /** What the results are made of, in the order of the results. */
 export function makeUps(columns: Column[]): Group[] {
   const fine = { places: 1 },
+    unsure = (...two: [Column, Column]) => {
+      const [a, b] = two.map(warmerFigures)
+      return Boolean(a && b && tooClose('dh', a, b))
+    },
     named = useNames(columns[0] && declare(columns[0].inputs)),
     group = (key: string, title: string, unit: string, rows: (Row | undefined)[]) => ({
       ...{ key, title, unit },
@@ -198,10 +211,16 @@ export function makeUps(columns: Column[]): Group[] {
     ]),
     group('summer', L('L’été', 'The summer'), '', [
       amounts(columns, 'hot', L('Heures trop chaudes', 'Hours too hot'), {}, ({ hot }) => hot),
-      amounts(columns, 'warmer', L('DH vers 2050, à +2,7 °C', 'DH around 2050, at +2.7 °C'), {}, (_, column) => {
-        const figures = warmerFigures(column)
-        return figures ? figures.values.dh : warmer(column) && 'later'
-      })
+      amounts(
+        columns,
+        'warmer',
+        L('DH vers 2050, à +2,7 °C', 'DH around 2050, at +2.7 °C'),
+        { unsure },
+        (_, column) => {
+          const figures = warmerFigures(column)
+          return figures ? figures.values.dh : warmer(column) && 'later'
+        }
+      )
     ]),
     group('energy', L('L’énergie', 'The energy'), names().cep.unit, [
       ...uses.map(use =>

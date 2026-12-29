@@ -15,6 +15,8 @@ export function spareWorkers() {
   const { deviceMemory = 8, hardwareConcurrency = 1 } = navigator as Navigator & { deviceMemory?: number }
   return phone() || touch() || deviceMemory < 8 || hardwareConcurrency < 4 ? 1 : hardwareConcurrency < 8 ? 2 : 3
 }
+/** Whether there are processors for small calculations while the year on screen is calculated. */
+export const besideTheYear = () => (navigator.hardwareConcurrency ?? 1) >= 4
 /** The visitor asked for less motion. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 

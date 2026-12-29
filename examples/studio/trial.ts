@@ -11,7 +11,7 @@ import { causeOf } from './causes.ts'
 import { fold, popover } from './controls.ts'
 import { fall } from './fall.ts'
 import { available, digits, figuresOf, names, tightest } from './figures.ts'
-import { between, endLine, endsFor } from './ends.ts'
+import { between, chosenEnds, endLine } from './ends.ts'
 import { jumps } from './jumps.ts'
 import { direction } from './lessons.ts'
 import { titles, wordsFor } from './options.ts'
@@ -36,8 +36,8 @@ function pairOf({ from, to, stage }: Trial, fig: Figure): (Figures | undefined)[
   const { files } = state,
     known = (run: Run | undefined) => run && figuresOf(run.report)
   return [
-    endsFor(from, files, fig, known(forFigure(yearBefore()))),
-    endsFor(to, files, fig, stage === 'done' && !stale() ? known(forFigure(state.run)) : undefined)
+    chosenEnds(from, files, fig, known(forFigure(yearBefore()))),
+    chosenEnds(to, files, fig, stage === 'done' && !stale() ? known(forFigure(state.run)) : undefined)
   ]
 }
 const verdictOf = (fig: Figure, way: number) => {
