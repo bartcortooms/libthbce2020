@@ -325,10 +325,14 @@ readings:
         says: What the systems gave off in the last hour of the year.
         effect: elsewhere
         in: caller
+      first-hour-itself:
+        says: What they give off in the first hour itself. Calculate that hour with 0, take the losses that follow, and calculate it again with them.
+        effect: elsewhere
+        in: caller
     chosen: nothing
     because: >
       The losses of an hour go to the next one, and the text does not say what comes before the first. 0 needs nothing from another
-      hour. The input decides, so no formula changes.
+      hour. The losses of the first hour itself belong to the second one (p. 1339). They would count twice, and the hour would need its own result. The input decides, so no formula changes.
     status: Ours. No official answer known.
 
 domain:

@@ -267,10 +267,18 @@ readings:
         says: Week 4 of month 12, as if that week were longer. Pass its factors.
         effect: elsewhere
         in: caller
+      last-day-again:
+        says: The last day of the timetables once more, the Sunday of week 4 of month 12. Pass its factors, for each hour those of the same hour of that Sunday.
+        effect: elsewhere
+        in: caller
+      no-week:
+        says: No week. Every factor of the timetables is 0, so nobody is there, nothing is switched on and the setpoints are the reduced ones. Pass 0.
+        effect: elsewhere
+        in: caller
     chosen: first-week-of-january
     because: >
       The table has 52 weeks and legal-time gives no month or week after them, see its reading days-after-week-52. Page 56 obtains the month and the week by counting on from the first hour, and after the last week of a cycle comes the first.
-      Against it, these hours are still in December. In the workbook the last week of December is one of absence in houses and flats and week 1 of January an ordinary one, so the choice decides whether anyone is there. The same reading is in zone-schedules: take the same answer in both.
+      Against it, these hours are still in December. In the workbook the last week of December is one of absence in houses and flats and week 1 of January an ordinary one, so the choice decides whether anyone is there. The same reading is in zone-schedules, with what speaks against the other two options: take the same answer in both.
     in_2012: Page 62 has the same table and is silent too.
     status: Ours. No official answer known.
     doubt:

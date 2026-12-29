@@ -147,7 +147,7 @@
    "energie": ["elec", "elec"]
   },
   "cooling-lump-sum": {
-   "DH": [485.0],
+   "DH": [469.15],
    "Groupe_is_climatise": [0],
    "Seuil_haut": [1250],
    "zone_climatique": "H1b"

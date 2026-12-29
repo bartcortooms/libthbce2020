@@ -20,7 +20,7 @@ how_to_use: >
   The results with Sw or Tl in their name are inputs of the component window-heat-and-light, under the same names. Tli_sp
   and Tlid_sp go there directly from the product data: they do not change from hour to hour. Where Tlid_sp is not known, Eq. 218 (p. 239) takes 0.
   Another document, the Th-Bat rules (edition of 29 April 2026, pp. 135 and 139), takes all of the light as diffused for polycarbonate and glass bricks.
-  The same rules say how the reveal of a window counts. Beside a fin or below an overhang it is part of that near mask, and the factors stay as they are (pp. 205 and 221). Without one, the factors of the product are first lowered:
+  The same rules say how the reveal of a window counts. If the window has a fin or an overhang on any edge, the reveal counts as a near mask on both sides and at the top, and the factors stay as they are (pp. 205 and 221): see the reading reveal-with-a-fin-or-overhang. Without one, the factors of the product are first lowered:
   the solar factors by Tables 29 and 30 (pp. 205 and 206), unless the glass lies less than 5 cm behind the outer face of the wall or Ks is above 25, and the light factors by Tables 44 and 45 (p. 220), unless the wall is thinner than 5 cm.
   Below a fixed shade that lets some light through or hangs at an angle, and behind fixed slats, other tables take the place of those four: projecting-shade-and-sunlight, projecting-shade-and-daylight, fixed-slats-and-sunlight and fixed-slats-and-daylight say by which factors the data of the product are multiplied first.
   Page 219 speaks of near masks for the light in general, but p. 220 has these tables for a window without one. We found no default for the position of the glass.
@@ -432,6 +432,38 @@ readings:
       sign: outvoted
       would_choose: always-those-of-th-d
       against: 'The sentence above Eq. 216 (p. 238) says that the factor is equal by convention in the calculations, where the sentence for the bare window speaks of a default value.'
+  reveal-with-a-fin-or-overhang:
+    kind: gap
+    question: A window lies back in the wall and has a fin or an overhang on one edge only. On which edges does the reveal count as a near mask?
+    where: Th-Bat rules, pp. 205 and 221, « des masques proches verticaux et horizontaux équivalents, englobant l’impact du tableau des baies », with Annexe III, pp. 34, 36 and 42 to 44
+    options:
+      every-edge:
+        says: >
+          On both sides and at the top. An edge without a fin or overhang gets a mask as deep as the reveal, with a distance of 0. An edge with one gets one mask: its depth
+          is that of the fin or overhang plus that of the reveal, measured from the glass, and its distance is that of the fin or overhang from the opening. In shading-by-masks these are d_vg, d_vd and d_hm, with d_pg, d_pd and d_hp.
+      only-the-edge-with-one:
+        says: On that edge only, as part of its depth. The reveal of the other edges counts nowhere. Pass a depth of 0 for them.
+        effect: elsewhere
+        in: caller
+      two-masks-on-that-edge:
+        says: On every edge, and on the edge with the fin or overhang as a second mask. Run shading-by-masks a second time for it, so that the factors multiply.
+        effect: elsewhere
+        in: caller
+      not-at-all:
+        says: On no edge. The fin or overhang counts from the face of the wall, and the reveal is left out, because the factors for it are 1.
+        effect: elsewhere
+        in: caller
+    chosen: every-edge
+    because: >
+      The two pages set the factors for the reveal to 1 as soon as a window has a fin or an overhang, and say why: the equivalent near masks, vertical and horizontal, include the effect of the reveal
+      (p. 205), of the contour of the window (p. 221). That is the whole reveal. If an edge without a fin had no mask, its reveal would count nowhere, and a small overhang would let more sun in from the side than none.
+      The masks are named instead of the reveal and not beside it, so the edge with the overhang has one mask. Two would take the same shade off twice, because the factors multiply (Eqs. 23 and 24, p. 51).
+      The pages do not say how to find the equivalent mask. Its depth from the glass is ours, from Table 2 (p. 36), which has a depth and a distance from the surface. For a window 2.15 m high that lies 0.16 m back, with an overhang of 0.90 m that starts at the face of the wall
+      0.25 m above the opening, the masks are: left and right 0.16 m deep at a distance of 0, above 1.06 m deep at 0.25 m. That leaves out a shadow of the lintel alone, of at most 0.044 m. The method has no mask below a window.
+      A reader who saw only the pages chose this, sure of the masks at the sides, with medium confidence in the depth of 1.06 m.
+      A mask counts for a vertical window only (pp. 42 to 44), while p. 205 speaks of every slope from 60° up. For a leaning window with a fin the reveal then counts nowhere.
+    in_2012: Not compared. The Th-Bat rules are another document.
+    status: 'The words of the two pages, for the masks at the sides. How deep the one mask on the edge with the overhang is, they do not say. No official answer known.'
 
 domain:
   - { require: -90 <= gamma_p_b and gamma_p_b <= 90, because: 'it is an angle above or below the horizon, in degrees (Eq. 6, p. 40)' }

@@ -203,7 +203,7 @@ for run, file in SUMMERS:
     (folder / f'{run}.txt').write_text(done.stdout)
     found = [[float(x) for x in l[5:].split(',')] for l in done.stdout.splitlines() if l.startswith('DH = ')]
     print(f'{run}: DH {", ".join(map(repr, found[0]))}' if found else done.stderr[-300:])
-    if not found or [round(x, 1) for x in found[0]] != given:
+    if not found or [round(x, 2) for x in found[0]] != given:
         fail(f'{run}: DH is {given} in house-{file}.json')
 # a tank of 100 L, so that hot water is drawn from the second zone too: the heat that goes in must come out, get lost or stay
 data.write(spec, folder / 'small-tank', 'element')
