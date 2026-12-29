@@ -11,9 +11,9 @@
     "air-air": {
       "bbio": 109.66494,
       "dh": 1768.22543,
-      "finalEnergy": 4342.8979,
-      "cep": 131.4298,
-      "cepNr": 131.4298
+      "finalEnergy": 4347.10758,
+      "cep": 131.5572,
+      "cepNr": 131.5572
     },
     "air-water": {
       "bbio": 109.66494,
@@ -81,9 +81,9 @@
     "floor-cooling": {
       "bbio": 109.66494,
       "dh": 1769.72502,
-      "finalEnergy": 4551.67019,
-      "cep": 137.74791,
-      "cepNr": 137.74791
+      "finalEnergy": 4555.92232,
+      "cep": 137.8766,
+      "cepNr": 137.8766
     },
     "floor-cet": {
       "bbio": 109.66494,

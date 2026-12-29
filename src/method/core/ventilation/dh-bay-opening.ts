@@ -58,9 +58,9 @@ export interface DhBayOpeningHourInput {
   /** Exactly one actual same-hour record per protected openable bay. */
   readonly pm1Closures?: readonly DhBayOpeningPm1Closure[];
 }
-/** AMB-077: same-hour effective cooling authorization, separate from own-season Cpr/thresholds. */
+/** AMB-077: whether a cooled group is in its own cooling season (Aut_fr,pro), not whether its equipment may run. */
 export type ThCBayOpeningHourInput = Omit<DhBayOpeningHourInput, 'rawComfortLimit' | 'adaptiveComfortPeriod'> & {
-  readonly effectiveCoolingAuthorized: boolean;
+  readonly inCoolingSeason: boolean;
 };
 export interface DhBayOpeningExchange {
   readonly groupId: string;
@@ -128,14 +128,14 @@ export function prepareThCBayOpenings(building: Building, declaration: DhBayOpen
 }
 
 type ResidentialOpeningHour = DhBayOpeningHourInput | ThCBayOpeningHourInput;
-function requireThCEffectiveCoolingAuthorization(input: ResidentialOpeningHour, actualCooled: boolean): boolean {
-  if (!('effectiveCoolingAuthorized' in input) || typeof input.effectiveCoolingAuthorized !== 'boolean') {
-    throw new Error('Th-C bay openings require an explicit same-hour effectiveCoolingAuthorized Boolean.');
+function requireThCCoolingSeason(input: ResidentialOpeningHour, actualCooled: boolean): boolean {
+  if (!('inCoolingSeason' in input) || typeof input.inCoolingSeason !== 'boolean') {
+    throw new Error('Th-C bay openings require an explicit same-hour inCoolingSeason Boolean.');
   }
-  if (!actualCooled && input.effectiveCoolingAuthorized) {
-    throw new Error('Uncooled Th-C bay openings cannot have effective cooling authorization.');
+  if (!actualCooled && input.inCoolingSeason) {
+    throw new Error('Uncooled Th-C bay openings cannot be in a cooling season.');
   }
-  return input.effectiveCoolingAuthorized;
+  return input.inCoolingSeason;
 }
 /** A group whose only windows that open give on an unheated space has a declaration without bays. */
 const noOwnBays = (groupId: string): Exclude<DhBayOpeningsDeclaration, 'NONE'> => ({ kind: 'MANUAL_UNPROTECTED', groupId, bayIds: [], hygienicWindowAeration: 'NONE' });
@@ -304,8 +304,8 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
           input.previousAir?.endHour !== input.endHour - 1) {
         throw new Error(`DH opening group '${groupId}' requires next contiguous endHour ${lastEndHour + 1} and its raw-air predecessor.`);
       }
-      const effectiveCoolingAuthorized = mode === SimulationMode.TH_C
-        ? requireThCEffectiveCoolingAuthorization(input, actualCooled) : false;
+      const inCoolingSeason = mode === SimulationMode.TH_C
+        ? requireThCCoolingSeason(input, actualCooled) : false;
       const exteriorC = physicalCelsius(input.outdoorTemperature, 'DH opening exterior');
       const airC = physicalCelsius(input.previousAir.temperature, 'DH opening previous raw air');
       if (!Number.isFinite(input.windSpeed) || input.windSpeed < 0) throw new Error('DH opening wind must be finite nonnegative m/s.');
@@ -344,9 +344,9 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
         };
         if (mode === SimulationMode.TH_C) {
           const control = computeThCBayOpeningControl({ ...common, mode });
-          if (!actualCooled || !effectiveCoolingAuthorized) return control;
+          if (!actualCooled || !inCoolingSeason) return control;
           // 🔧 AMB-077 / REQ-089. Use §5.13.1 seasonal scope for Th-C despite the
-          // whole-mode wording of Annexe II §2.2.1.3. For an actively authorized
+          // whole-mode wording of Annexe II §2.2.1.3. In the cooling season of a
           // cooled group, close bays before aggregation while preserving the Figure 62
           // successor. The seasonal Cpr/GPM, Hges, Fs and pressure calculations stay separate.
           return Object.freeze({ ...control, openingArea: squareMeters(0), multiplier: 0,
