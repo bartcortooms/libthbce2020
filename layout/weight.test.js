@@ -7,7 +7,9 @@ import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { chromium } from 'playwright'
 
-const megabytes = 5,
+// It was 5 until the page brought the engine of the fast calculation, 0.22 MB. That stands behind all that the first picture
+// needs. The hours of the opening year cannot make room for it: rounded, they show other digits (opening.test.js).
+const megabytes = 5.2,
   seconds = 3,
   megabitsPerSecond = 10
 
