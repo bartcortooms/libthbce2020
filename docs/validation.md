@@ -252,7 +252,7 @@ The first offices were calculated on 29 December 2026: five files of four projec
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | `rset-aa` | 0 % | −2 % | 0 % | +2 % | +2 % | Met |
 | `rset-an` | +0.6 % | −1 % | +5 % | 0 % | +3 % | Met |
-| `rset-n` | +6 % | −2 % | +18 % | +21 % | +7 % | Missed: Bbio is within its range, lighting is not |
+| `rset-n` | +6 % | −2 % | +18 % | +21 % | +7 % | Missed: Bbio and lighting are outside their ranges |
 | `rset-g`, two files | +4 % | −19 % | +83 % | +18 % | +9 % | Missed: the three needs are outside their ranges |
 
 - **`rset-g` has a good Bbio by chance.** Too little heating stands against too much cooling and light.
