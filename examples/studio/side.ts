@@ -246,6 +246,7 @@ export function renderSide() {
   if (!small) keepChoiceInSight(scroller())
   turnSheet(root, open, small)
   renderFoot()
+  show(el('source'), sourceLine())
   ask(setting)
 }
 /** The answer of a trial in one line, for the places that have room for no more. */
@@ -258,6 +259,18 @@ const answerWords = () => {
 const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
+const repository = 'https://github.com/bartcortooms/libthbce2020'
+const outside = (address: string, words: string) =>
+  h('a.link', { href: address, target: '_blank', rel: 'noopener' }, words)
+/** The last line of the page: where the code is, and where to say that something is wrong. */
+const sourceLine = () => [
+  h(
+    'span',
+    L('Projet open source : ', 'Open source project: '),
+    outside(repository, L('code sur GitHub', 'code on GitHub'))
+  ),
+  outside(repository + '/issues', L('Signaler un problème', 'Report a problem'))
+]
 /** The bar at the foot of a phone: the settings, or the answer of a trial that waits for one. */
 function renderFoot() {
   show(
