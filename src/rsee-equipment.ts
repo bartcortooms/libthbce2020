@@ -16,7 +16,7 @@ export const wording = {
   PRESENCE_DETECTION: 'Electric heaters that follow the presence of people room by room: 0.15 K less in the setpoint of their part of the floor (Annexe III Tableau 81 and Eq. 799, AMB-183).',
   SHARED_GAS_BOILER: 'Gas boilers for all homes, outside the heated volume, that heat the radiators and a tank for hot water: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-218, AMB-221 and AMB-222).',
   SHARED_WOOD_BOILER: 'Wood boilers for all homes, outside the heated volume, that heat the radiators and a tank for hot water: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-280).',
-  HEAT_NETWORK: 'Substation of a heat network that heats the radiators and a tank for hot water of all homes: the number and the power, the losses, and the renewable part of the heat of the network, which stands with the building (Annexe III §8.28 and Tableau 333, AMB-251).',
+  HEAT_NETWORK: 'Substation of a heat network that heats the radiators and the hot water of all homes, in a tank or at the moment of use: the number and the power, the losses, and the renewable part of the heat of the network, which stands with the building (Annexe III §8.28 and Tableau 333, AMB-251).',
   SHARED_HEATING_PIPES: 'Heating pipes between the boilers and the homes: their length, the loss of the pipes and the pump (Annexe III §§8.9 and 8.10, AMB-218).',
   WATER_HEATER: 'Heat pump water heater on outdoor or extracted air, with its performance, limits and auxiliaries (Annexe III §8.23).',
   ELECTRIC_EMITTER: 'One electric emitter with its own generator, for its share of the floor area (Annexe III §8.1.3.2, AMB-089).',

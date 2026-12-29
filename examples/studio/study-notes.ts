@@ -54,8 +54,10 @@ const read: Partial<Record<Code, string>> = {
     'Chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
   SHARED_WOOD_BOILER:
     'Chaudières à bois communes, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  SUBSTATION_WITHOUT_TANK:
+    'Sous-station d’un réseau de chaleur qui chauffe l’eau au moment du puisage, sans ballon. Elle ne réchauffe aucune pièce (annexe III, éq. 1480).',
   HEAT_NETWORK:
-    'Sous-station d’un réseau de chaleur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, puissance et pertes, avec la part de chaleur renouvelable du réseau (annexe III, § 8.28 et tableau 333).',
+    'Sous-station d’un réseau de chaleur, pour les radiateurs et l’eau chaude du bâtiment, avec un ballon ou au moment du puisage : nombre, puissance et pertes, avec la part de chaleur renouvelable du réseau (annexe III, § 8.28 et tableau 333).',
   SHARED_HEAT_PUMP:
     'Pompes à chaleur communes sur air extérieur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23 et 9.14).',
   BOILER_BEHIND_PUMP:
@@ -88,6 +90,8 @@ const read: Partial<Record<Code, string>> = {
   CAR_PARK:
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
+  SUBSTATION_RADIATORS_REPRESENTED:
+    'Pour le DH, les radiateurs alimentés par le réseau de chaleur sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   RADIATORS_REPRESENTED:
     'Pour le DH, les radiateurs de la chaudière sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   BOILER_READING:
@@ -120,6 +124,8 @@ const read: Partial<Record<Code, string>> = {
     'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
     'La boucle d’eau chaude dessert plusieurs bâtiments, zones ou groupes. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
+  HOT_WATER_NETWORK_MISSING:
+    'Les robinets renvoient à un réseau d’eau chaude que le fichier ne contient pas. Seule la sous-station peut chauffer cette eau : nous les y relions directement, sans tuyaux entre les deux (annexe III, § 9.7.3). Si ces tuyaux existent, ils perdent de la chaleur que nous ne comptons pas, et le Cep est trop favorable.',
   LOOP_WITHOUT_LOSS:
     'Le fichier donne des pertes nulles aux tuyaux de la boucle d’eau chaude. Nous les prenons telles quelles, mais tout tuyau perd de la chaleur : le Cep peut être trop favorable.',
   WOOD_BOILER_READING:
@@ -397,6 +403,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'Hot-water loop of several buildings, zones or groups'
     ),
     L('partagée selon la surface', 'shared by floor area')
+  ],
+  HOT_WATER_NETWORK_MISSING: () => [
+    L('Réseau d’eau chaude absent du fichier', 'Hot-water network missing in the file'),
+    L('compté sans tuyaux ni pertes : le Cep peut être trop bas', 'counted without pipes or losses: Cep may be too low')
   ],
   LOOP_WITHOUT_LOSS: () => [
     L('Pertes de la boucle d’eau chaude', 'Losses of the hot-water loop'),
@@ -949,8 +959,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
-      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
+      'L’inertie séquentielle ou annuelle est absente, elle stocke de la chaleur avec une surface d’échange nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
+      'The sequential or annual inertia is missing, it stores heat with an exchange area of zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
     )
   ],
   HOT_WATER_SYSTEM: () => [

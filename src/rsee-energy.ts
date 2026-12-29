@@ -356,7 +356,13 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
     } }
 }
 
-const equipmentOf = ({ network, wood }: SharedBoiler) => network ? { heating: 'HEAT_NETWORK', domesticHotWater: 'HEAT_NETWORK_STORAGE' } as const
+/** The taps and pipes behind a substation without a tank, which is one component with them in the Th-D study. */
+function tapsOfSubstation(study: SummerStudy | undefined) {
+  const { hotWater } = study?.installation.components.find(item => item.id === 'boiler') as SummerBoiler | undefined ?? {}
+  return hotWater && { emitter: hotWater.emitter, secondary: hotWater.declaration }
+}
+
+const equipmentOf = ({ network, wood, tank }: SharedBoiler) => network ? { heating: 'HEAT_NETWORK', domesticHotWater: tank ? 'HEAT_NETWORK_STORAGE' : 'INSTANTANEOUS_HEAT_NETWORK' } as const
   : wood ? { heating: 'WOOD_BOILER', domesticHotWater: 'WOOD_BOILER_STORAGE' } as const : { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' } as const
 
 /** The gas or wood boilers of the building or its substation, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
@@ -443,7 +449,7 @@ function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: st
   } as unknown as StudyDeclaration
 }
 
-const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'ELECTRIC_TANK_REPRESENTED', 'COOLING_REPRESENTED', 'BOILER_LEFT_OUT']
+const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'SUBSTATION_RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'ELECTRIC_TANK_REPRESENTED', 'COOLING_REPRESENTED', 'BOILER_LEFT_OUT']
 
 /**
  * Import one single-family house, or houses or flats with the same equipment in one group, of a study file with its heating and hot water, to calculate its Cep.
@@ -483,7 +489,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const beside = sharedParts(reading, zones, building.zones[0]! as unknown as Zone)
   const names: Names = { id, buildingId: building.id, zoneId: building.zones[0]!.id, groupId: building.zones[0]!.groups[0]!.id, generationId: id + '-generation', generatorId: id + '-heat-pump' }
   // A house blocked in Th-D still gets the reasons of its heating.
-  const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
+  const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {}, ...(shared?.boiler && !shared.boiler.tank ? tapsOfSubstation(study) : {}) } }
   const installed = installationOf(reading, names, hotWater, isCooled, shared)
   if (installed && !installed.pipesOutside && hasPipesOutside(reading)) blockers.add('HOT_WATER_PIPES_OUTSIDE')
   // Heaters alone can serve both zones, and only where nothing else heats the rooms. So can the boilers or heat pumps of the whole building.
