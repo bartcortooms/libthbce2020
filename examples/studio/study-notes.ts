@@ -228,6 +228,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
   ZONES_SHARE_HEATERS:
     'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
+  BOILERS_OF_BOTH_ZONES:
+    'Le fichier réunit les chaudières gaz de tous les logements des deux zones en une seule production. Chaque chaudière y a la même part de la demande (annexe III, éq. 1081), et ce qu’elles perdent chauffe les deux zones selon la surface (AMB-370). L’autre lecture, où chaque zone n’a que ses propres chaudières, donne presque le même Cep au bâtiment, mais un DH et un Cep un peu différents à chaque zone.',
   RADIATORS_WITH_COMPUTERS:
     'Des radiateurs chauffés par des ordinateurs (annexe III, § 16.14). La plus grande partie de l’électricité des ordinateurs ne compte dans aucun poste, comme le dit la méthode. Deux lectures du texte comptent : en veille, ces radiateurs ne donnent pas de chaleur que personne n’a demandée (AMB-332), et chaque génération chauffe sa propre part de la surface (AMB-333).',
   RADIATOR_CLASS:
@@ -721,6 +723,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
     L('puissance partagée selon la surface', 'power shared by floor area')
   ],
+  BOILERS_OF_BOTH_ZONES: () => [
+    L('Chaudières gaz des logements des deux zones', 'Gas boilers of the homes of both zones'),
+    L('une part égale de la demande pour chacune', 'an equal part of the demand for each')
+  ],
   RADIATORS_WITH_COMPUTERS: () => [
     L('Radiateurs chauffés par des ordinateurs', 'Radiators that heat with computers'),
     L(
@@ -860,6 +866,7 @@ const onlyCep = new Set<string>([
   'HEATERS_JOINED',
   'MACHINES_OF_HOUSES',
   'ZONES_SHARE_HEATERS',
+  'BOILERS_OF_BOTH_ZONES',
   'SHARED_BOILER_READING',
   'WOOD_BOILER_READING',
   'WOOD_BOILER_DEFAULT_LOSS',
@@ -921,8 +928,8 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_GENERATION: () => [
     L('un équipement commun aux deux zones', 'equipment shared by both zones'),
     L(
-      'Une chaudière seule, ou une autre machine sans ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
-      'A boiler alone, or another machine without a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
+      'Une chaudière seule, ou une autre machine sans ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois. Nous ne savons le calculer que pour des chaudières gaz, une dans chaque logement.',
+      'A boiler alone, or another machine without a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together. We can only calculate that for gas boilers, one in each home.'
     )
   ],
   ZONES_SHARE_PLANT: () => [
@@ -967,8 +974,8 @@ const why: Partial<Record<Code, () => Line>> = {
   SUNLIT_SPACE_SHARED: () => [
     L('une véranda commune à plusieurs groupes ou zones', 'a veranda shared by several groups or zones'),
     L(
-      'Une véranda ou un autre espace vitré non chauffé touche plusieurs groupes ou zones du bâtiment. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
-      'A veranda or another glazed unheated space touches several groups or zones of the building. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
+      'Une véranda ou un autre espace vitré non chauffé touche plusieurs maisons, ou deux zones dont une a plusieurs groupes. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
+      'A veranda or another glazed unheated space touches several houses, or two zones of which one has several groups. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
     )
   ],
   UNRECOGNISED_CONTENT: () => [

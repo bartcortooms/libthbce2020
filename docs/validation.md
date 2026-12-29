@@ -244,6 +244,21 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **`rset-aj`: only the Cep was unknown.** We expected it within 3 %, with even odds. The heat that the heaters give agrees within 0.3 %. The electricity for it is 4 % too low, so what is left lies in how these radiators turn electricity into heat, or in how they share the demand with the ordinary heaters (AMB-333). The published calculation has too little heating in this building, as in others without [air between storeys](#air-between-storeys).
 - **`rset-e` has no Cep to compare.** Its results count no hot water, although the file describes the taps (AMB-338). We had predicted a Cep with hot water and found this afterwards, so that prediction failed. The heating is 3 % lower here in one zone and 1 % higher in the other.
 
+### A glazed hall between two zones, predicted first
+
+`rset-r` is a building of 26 flats in two zones, with a glazed hall that touches both and one record for the gas boilers of all homes. Only its Bbio was calculated before. DH and Cep were predicted on 29 December 2026, before any result in its file was read. No rule was found on it.
+
+| Figure | With the closest rules | As published | Predicted for the closest rules | |
+| --- | ---: | ---: | --- | --- |
+| Bbio | −0.2 % | −2.4 % | within 1 % | Met |
+| Cep | −0.3 % | +4.6 % | within 1 %, with even odds | Met |
+| DH, first zone | −2.3 % | +10.8 % | within 5 % | Met |
+| DH, second zone | −4.0 % | +1.6 % | within 5 %, with less than even odds | Met |
+
+- **Each use of energy** agrees with the file within its rounding of 0.1 kWh/m², and the Cep of each zone within 0.4 %.
+- **The hall counts.** Had it been calculated as the outdoors, Bbio would be 3 % and Cep 1.6 % above the file.
+- **The DH of the second zone** is closer to the file as published. We do not know why both are low with the closest rules.
+
 ### Offices, Bbio predicted first
 
 The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file.

@@ -85,10 +85,10 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,4 % |
-| **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
-| | Au plus proche | 60 | | 90 | 96 | 5 % |
-| **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
-| | Au plus proche | 62 | 66 | 67 | 68 | 5 % |
+| **DH**, 99 valeurs | Selon le texte | 5 | | 18 | 30 | 49 % |
+| | Au plus proche | 60 | | 91 | 98 | 5 % |
+| **Cep**, 70 bâtiments | Selon le texte | 22 | 37 | 48 | 62 | 20 %, sans `rset-p` |
+| | Au plus proche | 63 | 67 | 68 | 69 | 5 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 1,2 % trop bas, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
