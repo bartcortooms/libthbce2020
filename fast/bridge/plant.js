@@ -205,7 +205,9 @@ function groundOf({ kind, groundSource: source, groundCooling }, hydraulic) {
   // Table 243: 5 K where nothing is declared.
   return [1, ...pipes, source.coolingOfWater.status === 'SOURCE_DEFAULT' ? 5 : source.coolingOfWater.kelvin, GROUND_PUMPS.indexOf(source.pump.control), source.pump.powerW, ...cooledFloorOf(groundCooling, hydraulic)]
 }
+const ON_WATER = new Set(['SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])
 function sharedHeatPump(system, context, frost) {
+  refuse(!ON_WATER.has(context.emitter?.kind), 'EQUIPMENT', 'electric heaters beside the radiators of a heat pump')
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key)), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
   return lib.prepareSharedHeatPump(system.heatPump, context, frost).machine
 }
