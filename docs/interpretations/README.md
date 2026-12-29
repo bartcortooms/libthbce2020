@@ -330,3 +330,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-362 | Parts of the floor in the lighting records | [Offices](offices.md#bbio-of-offices) |
 | AMB-363 | Light of a meeting room | [Offices](offices.md#bbio-of-offices) |
 | AMB-364 | Windows when people come home, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-368 | The altitude correction of the outdoor humidity has no lower limit | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |

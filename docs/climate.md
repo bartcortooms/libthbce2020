@@ -100,7 +100,7 @@ The CSV loader accepts comma-delimited rows and decimal points. The Atelier also
 
 Arrêté du 4 août 2021, Annexe III §3.1.2 and §3.1.3.4–5 define the climate quantities and corrections. For site altitude up to and including 400 m, the method uses 100 m as the correction height. Above 400 m through 800 m it uses 500 m. Above 800 m it uses 900 m.
 
-For example, at 800 m altitude Te0 = 10 °C gives 10 − 0.005 × 500 = **7.5 °C**. The same correction applies to Teau. A we0 value of 6 g/kg gives (6 − 0.0025 × 500) / 1000 = **0.00475 kg/kg**. The written correction can yield a signed site value in very dry hours. That quantity cannot be used as an initial indoor humidity. Sky temperature, sunshine and wind remain as supplied.
+For example, at 800 m altitude Te0 = 10 °C gives 10 − 0.005 × 500 = **7.5 °C**. The same correction applies to Teau. A we0 value of 6 g/kg gives (6 − 0.0025 × 500) / 1000 = **0.00475 kg/kg**. In very dry hours the written correction can give a value slightly below zero. The calculation goes on with it, and the air of the rooms can follow ([AMB-368](interpretations/heat-balance.md#initial-conditions-and-seasonal-controls)). A declared first humidity of the rooms may not be negative. Sky temperature, sunshine and wind remain as supplied.
 
 ## Reproducible teaching experiment
 
