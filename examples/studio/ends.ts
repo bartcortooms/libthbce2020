@@ -4,7 +4,7 @@
 import { h } from './live.ts'
 import { fixed, L } from './i18n.ts'
 import { digits } from './figures.ts'
-import { chosenFigures, figuresFor } from './results.ts'
+import { chosenFigures, shownFigures } from './results.ts'
 import type { AnyFigure, Figure, Figures, Inputs, WeatherFiles } from './types.ts'
 
 /** The house again with shutters that seldom close, where their setting is not known. */
@@ -16,7 +16,7 @@ export const bothEnds = (inputs: Inputs): Inputs[] => {
 }
 /** The figures of each end. `own` are those already known of the house itself: it was chosen, so both are of the library. */
 export const endsFor = (inputs: Inputs, files: WeatherFiles, fig?: Figure, own?: Figures) =>
-  bothEnds(inputs).map((house, i) => (i ? undefined : own) ?? (own ? chosenFigures : figuresFor)(house, files, fig))
+  bothEnds(inputs).map((house, i) => (i ? undefined : own) ?? (own ? chosenFigures : shownFigures)(house, files, fig))
 
 /** The same of a house that was chosen, also before its year is there: what it changes is only said by the library. */
 export const chosenEnds = (inputs: Inputs, files: WeatherFiles, fig: Figure, own?: Figures) =>

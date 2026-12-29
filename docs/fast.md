@@ -98,7 +98,7 @@ For the DH and the Cep it knows this equipment:
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-Air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, and solar collectors behind distant obstacles are refused.
+Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, and solar collectors behind distant obstacles are refused.
 
 It can also stop with an error where the library stops: with an electric tank or a solar one that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 
@@ -107,7 +107,7 @@ It can also stop with an error where the library stops: with an electric tank or
 The two are compared in two ways.
 
 1. **Hour by hour, from the same temperatures.** Each hour of the fast calculation starts from the temperatures that the library had. Then the figures of the year agree to 1e-9 and each hour to 1e-7 of its size. This shows that both have the same rules.
-2. **Each by itself.** Most houses still agree to 1e-8. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small.
+2. **Each by itself.** Most houses still agree to 1e-8. In others the two drift apart: the windows follow the temperature of the hour before, and a tiny difference grows from hour to hour in spring ([AMB-217](choices-comfort.md)). The library is just as sensitive to a change that small.
 
 For the DH and the Cep each hour also starts from the moisture of the air. We compared random houses, each with the published rules and with those of `closest`:
 
@@ -121,7 +121,9 @@ The library itself refused the other random houses. In 330 earlier ones the Bbio
 
 In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
 
-**How sure a DH is.** In some houses the DH of the library itself jumps by 2 to 8 °C·h when a wall changes by one part in a hundred billion. The fast calculation then jumps between the same two results, not always at the same change. Neither is surer than that there. A heavy house can jump further: the example of the Atelier with inertia class 5 gives 173 or 185 °C·h in both calculations, and 328 or 346 without its ceiling fans.
+**How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
+
+**How sure a DH is.** In some houses the DH of the library itself moves by several °C·h when a wall changes by one part in a hundred billion. It is no error of either calculation: in the method the windows follow the temperature of the hour before, and a difference that small can grow to about 1 °C between April and June ([AMB-217](choices-comfort.md)). The fast calculation then moves as far, not always at the same change, and neither is surer than that there. We changed all U-values by up to one part in 200 million, 24 times for each of the 115 choices of the two houses with which the Atelier opens. With the rules of `closest` the DH moved by more than 3 °C·h in 24 of them, and by 12.9 at most: the example with inertia class 5 gives 173 to 186. With the published rules it did in 42, and by 22 at most. It is not only the heavy houses: with the published rules the example with class 2 moves by 9.6. These are of the fast calculation. For the example, with class 4 and with class 5, the library moves over the same range.
 
 [tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
 

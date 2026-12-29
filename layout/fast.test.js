@@ -83,7 +83,7 @@ it('gives every choice of the houses of the opening as the library does', { time
       }
     })
     console.info(houses.length, 'houses; calculated fast', count, 'with another last digit', otherDigits)
-    // A few houses stand where a window opens or stays shut on a rounding difference, and the figure of the library itself jumps.
+    // In a few houses a tiny difference in spring grows and moves the summer, and the figure of the library itself moves as far.
     // Then the library gives the fast figure too, for the same house with walls that differ by less than anyone can measure.
     expect(far.length).toBeLessThan(5)
     for (const { of, ...item } of far)
@@ -208,6 +208,53 @@ describe('The range after an answer', () => {
       await close()
     })
   }
+
+  for (const size of [
+    [390, 844],
+    [1280, 800]
+  ])
+    it(`${size[0]} px: gives every DH beside a choice once, and keeps the range`, { timeout: 240000 }, async () => {
+      const { page, errors, close } = await visit(size, { described: true }),
+        range = () => page.evaluate(() => document.querySelector('.reach small:not([role])')?.innerText),
+        cells = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll('#aside .option:not(.blocked)')].map(option =>
+              [...option.querySelectorAll('.cell')].map(cell => cell.innerText)
+            )
+          )
+      await page.locator('#tab-dh').click()
+      // Another house than that of the opening, whose figures are in the page.
+      await page.locator('#own-width').fill('11')
+      await page.locator('#own-width').press('Tab')
+      await calculated(page)
+      await expect.poll(range, { timeout: 60000 }).toMatch(/^de /)
+      const first = await range()
+      await page.locator('[data-key="described"]').click()
+      // The mass of the house: the DH of its heaviest choices differs most between the two calculations.
+      await page.evaluate(() => document.querySelector('[data-key="set-inertia"]').click())
+      const seen = [],
+        until = Date.now() + 90000
+      let quiet = 0
+      while (quiet < 40 && Date.now() < until) {
+        const now = await cells(),
+          same = JSON.stringify(now) === JSON.stringify(seen.at(-1))
+        if (now.length && !same) seen.push(now)
+        quiet = same && !JSON.stringify(now).includes('…') ? quiet + 1 : 0
+        await page.waitForTimeout(100)
+      }
+      expect(seen.length).toBeGreaterThan(1)
+      expect(seen.at(-1).length).toBeGreaterThan(2)
+      seen.at(-1).forEach((_, i) => {
+        const texts = [...new Set(seen.map(now => now[i][1]))].filter(text => text !== '…')
+        expect(texts, 'DH of choice ' + i).toHaveLength(1)
+      })
+      // Bbio does not wait for the library.
+      expect(seen.find(now => now.every(([bbio]) => bbio !== '…')).some(([, dh]) => dh === '…')).toBe(true)
+      await page.evaluate(() => document.querySelector('[data-key="own"], [data-key="correct"]').click())
+      await expect.poll(range).toBe(first)
+      expect(errors).toEqual([])
+      await close()
+    })
 
   it('comes from the library alone where the fast calculation cannot start', { timeout: 240000 }, async () => {
     const { page, errors, close } = await visit([1280, 800], {

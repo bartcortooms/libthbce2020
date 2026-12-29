@@ -147,6 +147,9 @@ export interface EnergyHour {
   readonly airUnit?: EnergyService & { readonly consumedWh: number };
   /** Each electric heater beside the air unit, already inside `services.heating` and `electricityWh.heating`. */
   readonly electricHeaters?: { readonly [part in AirUnitHeatedPart]?: EnergyService & { readonly consumedWh: number } };
+  /** Radiators that heat with computers (AMB-332), already inside `services.heating` and `electricityWh.heating`, except `uncountedWh`: that electricity of the computing counts nowhere. */
+  readonly radiatorsWithComputers?: { readonly requestedWh: number; readonly suppliedWh: number; readonly remainingWh: number; readonly standbyWh: number;
+    readonly supplyLossWh: number; readonly elementWh: number; readonly interruptionWh: number; readonly consumedWh: number; readonly uncountedWh: number };
   /** Consumed electricity by regulated use, before allocation of local generation. */
   readonly electricityWh: ElectricityWh;
   /** Grid electricity by regulated use after hourly self-consumption. */
@@ -211,6 +214,11 @@ function airUnitHour({ airToAirHeatPump: unit, electricHeaters, services: { heat
     electricHeaters: Object.fromEntries(Object.entries(electricHeaters).map(([part, heater]) => [part, { freshWh: heater.fresh,
       requestedWh: heater.requested, suppliedWh: heater.supplied, remainingWh: heater.remaining, consumedWh: heater.consumed }])),
   };
+}
+
+function radiatorsHour({ radiatorsWithComputers: hour }: ResidentialThCHour): Pick<EnergyHour, 'radiatorsWithComputers'> {
+  return hour === undefined ? {} : { radiatorsWithComputers: { requestedWh: hour.requested, suppliedWh: hour.supplied, remainingWh: hour.remaining, standbyWh: hour.standby,
+    supplyLossWh: hour.supplyLoss, elementWh: hour.element, interruptionWh: hour.interruption, consumedWh: hour.consumed, uncountedWh: hour.uncounted } };
 }
 
 // Read the completed hour before its checkpoint advances. Direct and independent units expose
@@ -356,6 +364,7 @@ export function recordEnergyHour(
       requestedWh: row.electricEmitter.requested, suppliedWh: row.electricEmitter.supplied,
       remainingWh: row.electricEmitter.remaining, consumedWh: row.electricEmitter.consumed } }),
     ...airUnitHour(row),
+    ...radiatorsHour(row),
     ...(gas === undefined ? {} : { gasWaterHeater:
       gasWaterHeaterHour(gas.generation, gas.injectedGenerationRecovery, gas.producedGenerationRecovery) }),
     ...fansOf(row),

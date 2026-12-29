@@ -53,6 +53,14 @@ export function figuresFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure) {
   return look(libraryOf(name, fig) ?? (fig && quickFigures(name, fig, other => libraryOf(other, fig))))
 }
 /**
+ * The figure as it stands beside a choice. The DH of the two calculations can be some degree-hours apart (`sameDh`), and a
+ * figure that moves by that looks like a mistake. So there DH waits for the library, and does not change once it is there.
+ */
+export function shownFigures(inputs: Inputs, files: WeatherFiles | undefined, fig: Figure | undefined) {
+  const found = figuresFor(inputs, files, fig)
+  return fig === 'dh' && found?.fast ? undefined : found
+}
+/**
  * The figure of the fast calculation alone. What is best and what is worst is found by it, against the same figure of the
  * house itself: it does not move when the library has calculated a choice as well.
  */

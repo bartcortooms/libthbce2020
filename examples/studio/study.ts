@@ -186,7 +186,31 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
 }
 /** The figure that the file prints. Some print Cep,nr alone. */
 const printedOf = (fig: Figure, file: RseeFileResults) => file[fig] ?? (fig === 'cep' ? file.cepNr : undefined)
+/** Our Cep beside one without hot water would look like a difference between the calculations: the words say both, and no bar does. */
+function apartFrom(file: RseeFileResults) {
+  const own = ours(shown())?.report.cep,
+    value = computed(own) ? n(own.value, digits.cep) : undefined
+  return h(
+    'div.beside',
+    bars(barsOf('cep', file, true)[0]),
+    h(
+      'p.besideKeys',
+      L(
+        'L’étude ne compte pas l’eau chaude, alors que le fichier décrit des robinets. ',
+        'The study does not count hot water, although the file describes taps. '
+      ),
+      value === undefined
+        ? L('Notre calcul la compte.', 'Our calculation counts it.')
+        : L(
+            `Notre Cep, ${value}, la compte : les deux ne se comparent pas.`,
+            `Our Cep, ${value}, counts it: the two are not comparable.`
+          ),
+      button(L('Pourquoi deux chiffres ?', 'Why two figures?'), toWhy, 'link', 'why-two')
+    )
+  )
+}
 function twoOf(fig: Figure, { study, file }: { study: OpenedStudy; file: RseeFileResults }) {
+  if (fig === 'cep' && file.withoutHotWater && printedOf(fig, file) !== undefined) return apartFrom(file)
   const [list, tones] = fig === 'dh' && study.parts ? [barsOfParts(study, false), []] : barsOf(fig, file)
   return h(
     'div.beside',
@@ -458,6 +482,16 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
     ),
     h(
       'ul.reasons',
+      fig === 'cep' && file.withoutHotWater
+        ? h(
+            'li',
+            h('b', L('L’eau chaude. ', 'Hot water. ')),
+            L(
+              'L’étude ne la compte pas, notre calcul la compte. ',
+              'The study leaves it out, our calculation counts it. '
+            )
+          )
+        : null,
       h('li', h('b', L('La météo. ', 'The weather. ')), reasonOfWeather(study)),
       h(
         'li',

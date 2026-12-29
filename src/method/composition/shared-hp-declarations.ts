@@ -5,7 +5,7 @@
 import { resolveHeatingEmitterTypology, isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HydronicHeatingMode } from '../core/generation/heating-emitter-typology.js';
 import { assessSharedHpJouleHeatingBackup, type SharedHpCascadeHeatPumpOwner } from '../core/generation/shared-hp-joule-heating-backup.js';
 import type { Building } from '../core/building/types.js';
-import { dhSingleHydronicRadiatorEmitterStrayKeys, hydronicMember, resolveDhSingleHydronicRadiatorEmitter,
+import { dhSingleHydronicRadiatorEmitterStrayKeys, hydronicMember, isRadiatorClass, resolveDhSingleHydronicRadiatorEmitter,
   resolveRadiatorsWithElectricEmission, type DhSharedHpGroupEmitterInput, type RadiatorsWithElectricEmitterInput,
   type DhSingleHydronicRadiatorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { SharedChargeExchangerInputError, resolveSharedChargeExchanger, prepareIndirectHpStorage, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -141,9 +141,9 @@ export function requireSharedHydronicGroupDeclaration(emitterValue: unknown, hyd
     code: network[key] === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', inputPaths: [`${paths.hydraulic}.network.${key}`],
     message: '§8.8 Table 97 gives Lvc, Lhvc and Umoyen no conventional value: declare each (finite, nonnegative) with the reference it comes from.' }));
   if (firstMissing !== undefined) throw new ConsumerInputError(firstMissing, ...moreMissing);
-  requireInput(emitter.spatialClass === 'B3' || emitter.spatialClass === 'C',
+  requireInput(isRadiatorClass(emitter.spatialClass, emitter.classOfOtherEmitters),
     emitter.spatialClass === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', [`${paths.emitter}.spatialClass`],
-    'Radiators take a declared Table 82 class B3 (« émetteurs rayonnants (autres que plancher) ») or C (« autres cas »); A, B1 and B2 name other emitters.');
+    'Radiators take a declared Table 82 class B3 (« émetteurs rayonnants (autres que plancher) ») or C (« autres cas »); A, B1 and B2 name other emitters. B1 and B2 need classOfOtherEmitters: true.');
   const control = emitter.temporalControl as Record<string, unknown> | undefined;
   if (control?.status === 'CERTIFIED') {
     const variation = control.variationK;
