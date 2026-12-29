@@ -187,15 +187,22 @@ function heatingPumpOf({ heating }) {
     variable ? heating.continuousMinimumLoadingRatio : 1, variable ? heating.continuousCopRatioAtMinimum : 1, ...limitsOf(range)]
 }
 const GROUND_PUMPS = ['PERMANENT', 'ON_DEMAND', 'ON_DEMAND_VARIABLE_SPEED']
+/** A floor that the water from the ground cools through an exchanger. The cold water takes the pipes of the heating (AMB-138). */
+function cooledFloorOf(cooling, { feeder }) {
+  if (cooling === undefined) return [0]
+  refuse(cooling.kind !== 'THROUGH_EXCHANGER', 'EQUIPMENT', 'a floor that the ground cools without an exchanger')
+  const { floor, exchanger, pump } = cooling
+  return [1, cooling.supplyWaterC, cooling.warmestGroundWaterC, floor.exchangeWPerK, floor.exchangeAtLowFlowWPerK, floor.nominalFlowM3PerHour, floor.shareFromBelow,
+    exchanger.exchangeWPerK, exchanger.groundFlowM3PerHour, pump.powerW, feeder.heatedLengthM * feeder.heatedLinearUWattsPerMK / 2, PUMPS.indexOf(pump.control) - 1]
+}
 /** The ground below that heat pump, or nothing for one on outdoor air. */
-function groundOf({ kind, groundSource: source, groundCooling }) {
+function groundOf({ kind, groundSource: source, groundCooling }, hydraulic) {
   if (kind === 'SHARED_AIR_OUTDOOR_WATER') return [0]
   refuse(kind !== 'SHARED_GROUND_WATER', 'EQUIPMENT', kind)
-  refuse(groundCooling !== undefined, 'EQUIPMENT', 'a floor that the ground cools')
   const pipes = [source.minimumGroundC, source.maximumGroundC, source.coldestMonth, source.thermalResistanceMKPerW, source.totalLengthM]
   if (source.kind === 'REFRIGERANT_PIPES_IN_GROUND') return [2, ...pipes]
   // Table 243: 5 K where nothing is declared.
-  return [1, ...pipes, source.coolingOfWater.status === 'SOURCE_DEFAULT' ? 5 : source.coolingOfWater.kelvin, GROUND_PUMPS.indexOf(source.pump.control), source.pump.powerW]
+  return [1, ...pipes, source.coolingOfWater.status === 'SOURCE_DEFAULT' ? 5 : source.coolingOfWater.kelvin, GROUND_PUMPS.indexOf(source.pump.control), source.pump.powerW, ...cooledFloorOf(groundCooling, hydraulic)]
 }
 function sharedHeatPump(system, context, frost) {
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key)), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
@@ -282,7 +289,7 @@ export function equipmentOf(declarations, given) {
   const air = airOf(system, context.blownDensity)
   if (sharedHp) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter, hydraulic }, context.frost)
-    return [...air, ...groundOf(sharedHp.heatPump), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup)]
+    return [...air, ...groundOf(sharedHp.heatPump, hydraulic), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup)]
   }
   const water = both ? boilerWater(both, domesticHotWater, declarations.ecsEmitter, context)
     : gasHeater ? gasWater(gasHeater, domesticHotWater, declarations.ecsEmitter, context)

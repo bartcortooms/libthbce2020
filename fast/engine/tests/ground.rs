@@ -22,7 +22,7 @@ fn close(a: f64, b: f64) -> bool {
 const WATER: GroundPipes = GroundPipes::Water { cooling: 5.0, pump: GroundPump::OnDemand, power: 50.0 };
 /// Puts `taken` Wh of the hour before into the memory of the ground.
 fn after(mut g: Ground, taken: f64) -> Ground {
-    g.end(&GroundLoad { taken, ..Default::default() }, true);
+    g.end(&GroundLoad { taken, ..Default::default() }, true, 0.0);
     g
 }
 
@@ -76,7 +76,7 @@ fn the_pump() {
         }
         let pump = if w(&c, "id_gest_captage") == "permanent" { GroundPump::Permanent } else if w(&c, "id_gest_pompe_captage_cont_var") == "on-off" { GroundPump::OnDemand } else { GroundPump::Variable };
         let mut ground = Ground::new(GroundPipes::Water { cooling: 5.0, pump, power: g("P_pompes_captage") }, 8.0, 12.0, 2.0, 0.1, 100.0).unwrap();
-        let (heating, water) = ground.end(&GroundLoad { free: 1.0, heating: load, ..Default::default() }, true);
+        let (heating, water, _) = ground.end(&GroundLoad { free: 1.0, heating: load, ..Default::default() }, true, 0.0);
         assert!(close(heating + water, expected), "{heating} {water} {expected}");
         seen += 1;
     }
@@ -88,7 +88,7 @@ fn the_pump() {
 fn the_pump_by_use() {
     // Hot water for a quarter of the hour, then the heating at a third of what is left: Eq. 1055 gives half to each.
     let mut ground = Ground::new(WATER, 8.0, 12.0, 2.0, 0.1, 100.0).unwrap();
-    assert_eq!(ground.end(&GroundLoad { water: 0.25, free: 0.75, heating: 1.0 / 3.0, taken: 0.0 }, true), (25.0, 25.0));
+    assert_eq!(ground.end(&GroundLoad { water: 0.25, free: 0.75, heating: 1.0 / 3.0, taken: 0.0 }, true, 0.0), (25.0, 25.0, 0.0));
     let mut always = Ground::new(GroundPipes::Water { cooling: 5.0, pump: GroundPump::Permanent, power: 50.0 }, 8.0, 12.0, 2.0, 0.1, 100.0).unwrap();
-    assert_eq!((always.end(&GroundLoad::default(), true), always.end(&GroundLoad::default(), false)), ((50.0, 0.0), (0.0, 50.0)));
+    assert_eq!((always.end(&GroundLoad::default(), true, 0.0), always.end(&GroundLoad::default(), false, 0.0)), ((50.0, 0.0, 0.0), (0.0, 50.0, 0.0)));
 }

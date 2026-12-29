@@ -7,6 +7,7 @@ pub mod balanced;
 pub mod boiler;
 pub mod calendar;
 pub mod climate;
+pub mod cooled_floor;
 pub mod emitters;
 pub mod envelope;
 pub mod fans;

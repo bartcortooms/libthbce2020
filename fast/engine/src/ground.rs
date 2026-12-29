@@ -2,6 +2,7 @@
 //! probes, `heat-pump-soil-source` (pp. 933 and 934) for pipes with refrigerant, `heat-pump-source-pumps` (pp. 926 to 928) and
 //! `source-electricity-by-use` (p. 687).
 
+use crate::cooled_floor::CooledFloor;
 use std::f64::consts::PI;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +29,9 @@ pub struct Ground {
     r: f64,
     /// Heat that went into the ground in the hour before, W. Below 0 where the machine took it.
     into: f64,
+    /// The part of it that the exchanger of a cooled floor gave.
+    into_by_floor: f64,
+    pub floor: Option<CooledFloor>,
 }
 
 /// Table 245: temperature of the soil, and of the test bath in which a machine does the same.
@@ -53,18 +57,27 @@ impl Ground {
         }
         let (a, b) = ((coldest + warmest) / 2.0, (warmest - coldest) / 2.0);
         let months = std::array::from_fn(|m| a + b * (2.0 * PI * (m + 1) as f64 / 12.0 + PI * (1.5 - coldest_month / 6.0)).sin());
-        Ok(Ground { pipes, months, r: r_b / length, into: 0.0 })
+        Ok(Ground { pipes, months, r: r_b / length, into: 0.0, into_by_floor: 0.0, floor: None })
     }
 
-    /// The temperature with which the tables of the machine are read, in a month from 1.
+    /// The fluid that comes out of the ground, in a month from 1.
     #[inline]
-    pub fn source(&self, month: usize) -> Result<f64, String> {
+    pub fn fluid(&self, month: usize) -> Result<f64, String> {
         let fluid = self.months[month - 1] + self.into * self.r;
         if !(-50.0..=100.0).contains(&fluid) {
             return Err("ground: the pipes are too short for the machine".into());
         }
+        Ok(fluid)
+    }
+
+    /// The temperature with which the tables of the machine are read.
+    #[inline]
+    pub fn source(&self, month: usize) -> Result<f64, String> {
+        let fluid = self.fluid(month)?;
         Ok(match self.pipes {
             GroundPipes::Water { cooling, .. } if self.into < 0.0 => fluid - cooling / 2.0,
+            // P. 978: water that cools a floor comes back 3 K warmer.
+            GroundPipes::Water { .. } if self.into > 0.0 => fluid + 1.5,
             GroundPipes::Water { .. } => fluid,
             GroundPipes::Refrigerant => {
                 let i = SOIL[1..3].iter().filter(|s| fluid > **s).count();
@@ -74,11 +87,25 @@ impl Ground {
         })
     }
 
-    /// Ends the hour. Gives the electricity of the pump for the heating and for the hot water, Wh.
+    /// Ends the hour. `nominal` is the power of the machine at the pivot of its table, W. Gives the electricity of the pump for the heating, for
+    /// the hot water and for the cooled floor, Wh.
     #[inline]
-    pub fn end(&mut self, of: &GroundLoad, season: bool) -> (f64, f64) {
+    pub fn end(&mut self, of: &GroundLoad, season: bool, nominal: f64) -> (f64, f64, f64) {
+        let machine = of.water + of.free * of.heating;
+        let (mut load, mut to_floor) = (machine, 0.0);
+        let (by_floor, by_machine) = (self.into_by_floor, self.into - self.into_by_floor);
         self.into = 0.0 - of.taken;
-        let load = of.water + of.free * of.heating;
+        if let Some(f) = &self.floor {
+            let now = &f.now;
+            // Eq. 1441: loads count by nominal power. Eq. 1452: the pump by the heat of the hour before, or by power if there was none.
+            if now.able > 0.0 {
+                load = (machine * nominal + now.load * now.able) / (nominal + now.able);
+            }
+            let before = by_floor.abs() + by_machine.abs();
+            to_floor = if before > 0.0 { by_floor.abs() / before } else { now.able / (now.able + nominal) };
+            self.into_by_floor = now.into;
+            self.into += now.into;
+        }
         let all = match self.pipes {
             GroundPipes::Refrigerant => 0.0,
             GroundPipes::Water { pump: GroundPump::Permanent, power, .. } => power,
@@ -87,7 +114,9 @@ impl Ground {
             GroundPipes::Water { power, .. } => power * load.max(0.3),
         };
         // Eq. 1055: hot water by its share of the time. An hour of rest counts for the heating in its season.
-        let water = if load > 0.0 { all * of.water / load } else if season { 0.0 } else { all };
-        (all - water, water)
+        let floor = all * to_floor;
+        let rest = all - floor;
+        let water = if machine > 0.0 { rest * of.water / machine } else if season { 0.0 } else { rest };
+        (rest - water, water, floor)
     }
 }

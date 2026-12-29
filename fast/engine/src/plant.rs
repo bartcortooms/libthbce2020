@@ -300,6 +300,12 @@ impl Plant for HousePlant<'_> {
         self.again_fr
     }
 
+    fn cool_the_floor(&mut self, i: usize, season: bool, b: &HourBalance, theta_iifr: f64) -> Result<(f64, f64), String> {
+        let Some(g) = &mut self.e.ground else { return Ok((0.0, 0.0)) };
+        let water = g.fluid(self.hours[i].imois as usize)?;
+        Ok(g.floor.as_mut().map_or((0.0, 0.0), |f| f.cool(self.rules, b, theta_iifr, season, water)))
+    }
+
     fn hour(&mut self, a: &Asked) -> Result<Given, String> {
         let rules = self.rules;
         let h = &self.hours[a.i];
@@ -553,9 +559,19 @@ impl Plant for HousePlant<'_> {
         }
 
         if let Some(g) = &mut e.ground {
-            let (heating, water) = g.end(&load, season);
+            // The power of the machine at its pivot, water of 32.5 °C and a source of -1.5 °C. It only counts beside a cooled floor.
+            let nominal = match (&g.floor, &e.systems[0].source) {
+                (Some(_), HeatSource::Pump(machine)) => machine.table.full_load(-1.5, 32.5).1,
+                _ => 0.0,
+            };
+            let (heating, water, floor) = g.end(&load, season, nominal);
             month.ch[0] += heating;
             month.ecs[0] += water;
+            if let Some(f) = &g.floor {
+                // Eqs. 1644 and 1645: both pumps count as those of the pipes. Eq. 1632: the rooms lose the heat of the cold pipes in the next hour.
+                month.pumps += floor + f.now.pump;
+                recup_pipes -= f.now.pipes;
+            }
         }
 
         // What the taps got.

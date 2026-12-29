@@ -147,7 +147,7 @@ impl Place {
                 t.asked.aut_ch_eff as u8 as f64, t.saison as f64, t.open_area, t.input.h_gei, t.input.h_ges, t.gains.conv, t.gains.rad,
                 (t.asked.need.conv + t.asked.need.rad).max(0.0), heating, water, t.asked.lamps, used[3], pumps, gas_heating, gas_water, made, own,
                 t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end, t.asked.now.op_end(rules) - t.asked.need.delta_op, t.omega, t.tank[0], t.tank[3],
-                t.asked.aut_fr_eff as u8 as f64, (-t.asked.need.conv - t.asked.need.rad).max(0.0), cooling,
+                t.asked.aut_fr_eff as u8 as f64, -t.asked.need.q_sys_fr, cooling,
             ])
         })?;
         if dry {

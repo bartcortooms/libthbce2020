@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { loadFast } from '../fast/index.js'
 import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
@@ -116,8 +115,10 @@ describe('a heat pump on the ground', () => {
     hp.heating.performance = hp.ecs.performance = tested
     return exampleOf(house)
   })
-  it('refuses a floor that the ground cools', async () => {
-    const fast = await loadFast(), study = await exampleOf(exampleGroundCooling())
-    for (const refusal of [fast.dh(study), fast.cep(study)]) expect(refusal).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('ground cools') })
+  // The flows on both sides of the exchanger differ here. Where they are equal, a rounding of the library changes its exchanger a little.
+  agrees('a floor that the ground cools', () => {
+    const house = exampleGroundCooling()
+    house.installation.hp.groundCooling.exchanger.groundFlowM3PerHour = 1.1
+    return exampleOf(house)
   })
 })

@@ -46,7 +46,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 604 kB, or 222 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 610 kB, or 226 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -92,13 +92,13 @@ A described house (`compileShape`) may have overhangs, fins, a pergola, a garage
 For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, a heat pump on the ground (water in probes or refrigerant in pipes) with its tank, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A stove for pellets or for logs may heat the day rooms and part of the bedrooms, with electric heaters for the rest. So may air-to-air heat pumps.
-- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks.
+- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
 - **Ceiling fans:** one type with any of the three controls, or several types by hand in rooms for the day and for the night. In a house with cooling they count for the DH only, as the method asks.
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-Air conditioners of different kinds in one house, units with ducts, floors that the ground or cold water cools, several homes on one plant, a boiler behind a heat pump, a boiler with a tank, and solar collectors behind distant obstacles are refused.
+Air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground, several homes on one plant, a boiler behind a heat pump, a boiler with a tank, and solar collectors behind distant obstacles are refused.
 
 It can also stop with an error where the library stops: with an electric tank or a solar one that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 

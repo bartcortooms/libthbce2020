@@ -64,7 +64,7 @@ const ordinary = {
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.
   'the cooling': ({ state: { cooling } }) => cooling === undefined || (isZero(cooling.carry.remainingEnergy) && isZero(cooling.undersizedHours) && !cooling.effective.authorized && cooling.restartTarget === 100 && isZero(cooling.indoorFanHeat)),
-  'the ground': (_, __, ___, storage) => isZero(storage?.ground?.heatIntoGroundWh),
+  'the ground': (_, __, ___, storage) => isZero(storage?.ground?.heatIntoGroundWh) && isZero(storage?.ground?.cooling?.pipesWh),
   'the boiler': ({ state: { gasHeating, sharedGasHeating } }, heating) => {
     const boiler = gasHeating?.boiler ?? sharedGasHeating?.boiler.heating
     return boiler === undefined || (isZero(boiler.suppliedEnergy) && boiler.waterTemperatureC === heating.operatingWaterC && isZero(sharedGasHeating?.boiler.ecs.suppliedEnergy))

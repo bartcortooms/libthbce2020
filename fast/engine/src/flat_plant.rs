@@ -10,6 +10,7 @@ use crate::flat::{Reader, R};
 use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue};
 use crate::calendar::HOURS;
+use crate::cooled_floor::{CooledFloor, CooledFloorData, FloorPump};
 use crate::ground::{Ground, GroundPipes, GroundPump};
 use crate::heat_pump::*;
 use crate::pipes::*;
@@ -171,7 +172,14 @@ fn ground(r: &mut Reader) -> R<Option<Ground>> {
     } else {
         GroundPipes::Refrigerant
     };
-    Ground::new(pipes, coldest, warmest, month, r_b, length).map(Some)
+    let mut ground = Ground::new(pipes, coldest, warmest, month, r_b, length)?;
+    // A floor that the same water cools.
+    if kind == 1 && r.flag()? {
+        let [supply, warmest, k_100, k_30, flow, below, ua, flow_ground, power, ua_pipes] = r.list()?;
+        let pump = [FloorPump::ConstantSpeed, FloorPump::ConstantPressure, FloorPump::ReducedPressure][r.index(2)?];
+        ground.floor = Some(CooledFloor::new(CooledFloorData { supply, warmest, k_100, k_30, flow, below, ua, flow_ground, pump, power, ua_pipes })?);
+    }
+    Ok(Some(ground))
 }
 
 /// The machine on outdoor air, on water from the ground or on refrigerant in the soil.
