@@ -12,6 +12,7 @@ import { prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
+import type { Amounts } from './studio/building-energy.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
@@ -72,17 +73,18 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
 const assume = (study: ReturnType<typeof prepare>, rules: Rules) =>
   rules === 'text' ? study : closestToOfficialResults(study)
 
-/** Puts the Cep of a house in its report where its plant serves other buildings too. */
+/** Puts the Cep of a house in its report where its plant serves other buildings too, and gives the curves of its picture. */
 async function addPlant(
   report: AnnualReport,
   house: Declared,
   climate: Climate,
   rules: Rules,
-  progress?: (progress: Progress) => void
-) {
-  const shared = plantOf(house)
-  if (shared)
-    Object.assign(report, await yearOnPlant(shared, climate, { assume: study => assume(study, rules), progress }))
+  tell: { progress?: (progress: Progress) => void; figures?: (amounts: Amounts) => void } = {}
+): Promise<Curves> {
+  const shared = plantOf(house),
+    year = shared && (await yearOnPlant(shared, climate, { assume: study => assume(study, rules), ...tell }))
+  Object.assign(report, year?.amounts)
+  return year?.curves ?? {}
 }
 
 // ---- The fast calculation: figures alone, for what stands beside a choice
@@ -205,7 +207,12 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       })
       hours = year.hours
       summers = year.summers
-      return send(data.run, { shell: false, report: year.report, curves: curvesOf(hours!), parts: year.parts })
+      return send(data.run, {
+        shell: false,
+        report: year.report,
+        curves: { ...curvesOf(hours!), ...year.energy },
+        parts: year.parts
+      })
     }
     const study = assume(prepare(house, climate), data.rules)
     const { hours: rows, ...report } = await simulate(study, {
@@ -218,8 +225,11 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     hours = rows
     summers = []
     if (plantOf(house)) early(figuresOf(report))
-    await addPlant(report, house, climate, data.rules, onProgress)
-    send(data.run, { shell: study.kind === 'bioclimatic', report, curves: curvesOf(rows) })
+    const energy = await addPlant(report, house, climate, data.rules, {
+      progress: onProgress,
+      figures: amounts => early(figuresOf({ ...report, ...amounts }))
+    })
+    send(data.run, { shell: study.kind === 'bioclimatic', report, curves: { ...curvesOf(rows), ...energy } })
   } catch (error) {
     self.postMessage({
       type: 'error',

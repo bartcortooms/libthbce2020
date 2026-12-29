@@ -1,6 +1,6 @@
 id: sun-and-sky-on-a-surface
 title: Sun and sky on an unshaded surface
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -94,12 +94,12 @@ equations:
   Dfp: { unit: W/m**2, eq: '9', page: 40, is: I_di * 0.5 * (1 + cos(beta_rad)), meaning: diffuse solar irradiance from the sky }
   I_Dh: { unit: W/m**2, eq: '11', page: 41, is: I_Dn * sin(gamma), meaning: direct solar irradiance on the horizontal ground }
   Rrp: { unit: W/m**2, eq: '10', page: 40, is: (I_Dh + I_di) * alb * 0.5 * (1 - abs(cos(beta_rad))), meaning: solar irradiance reflected by the ground. See the reading ground-seen-from-below }
-  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: 'height of the sun in the unit that this formula takes: radians, as Table 1 gives it' }
+  gamma_E: { unit: '1', basis: 'The γ of the formula for EDn, p. 32, named here. See the reading unit-of-the-sun-height-in-the-illuminance.', is: gamma, meaning: 'height of the sun in the unit that this formula takes. The gamma of the inputs is in radians, as Table 1 gives it. The chosen reading turns it into degrees' }
   K_Dn:
     unit: lm/W
     basis: The factor of IDn in the formula printed without a number in §3.1.3, p. 32
     is: c_6 * gamma_E ** 6 + c_5 * gamma_E ** 5 + c_4 * gamma_E ** 4 + c_3 * gamma_E ** 3 + c_2 * gamma_E ** 2 + c_1 * gamma_E + c_0
-    meaning: 'visible light in one watt of direct sunlight. With γ in radians only 2.4 to 20.4 lm/W, much less than in diffuse sunlight. See the reading unit-of-the-sun-height-in-the-illuminance'
+    meaning: 'visible light in one watt of direct sunlight. From 2.4 lm/W at the horizon over 77 at 10° and 107 at 45° to 109 at 69°, then less. See the reading unit-of-the-sun-height-in-the-illuminance'
   E_Dn: { unit: lx, basis: 'Printed without a number in §3.1.3, p. 32', is: I_Dn * K_Dn, meaning: direct illuminance on a plane facing the sun }
   K_di:
     unit: lm/W
@@ -129,28 +129,31 @@ readings:
     options:
       radians:
         says: Table 1 gives γ in radians, and the formula names no other unit. The factor then stays between 2.4 and 20.4 lm/W.
+        effect: as-printed
       degrees:
         says: The formula wants degrees. The factor then rises from 2.4 lm/W at the horizon to about 109 at 69°, and is 66 at 90°.
         sets:
           gamma_E: gamma * 180 / pi()
-    chosen: radians
+    chosen: degrees
     because: >
-      Table 1 gives γ in radians, and nothing in the text says degrees. The formula can be calculated with it and gives a possible value, so we follow the
-      print. Degrees were probably meant. The same page gives 116 to 128 lm/W for diffuse light, direct sunlight carries roughly 100 lm/W when the sun is
-      high, and only degrees give that order. But an unlikely result is not a contradiction. The drop between 70° and 90° that degrees give has no physical
-      reason that we know either. With radians rooms get much less light from direct sun, so lamps burn longer and blinds that follow the light close less
-      often. In seven invented houses degrees instead of radians change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9. The next
-      sheet, which takes the same angle, says that all angles are in radians (p. 34). The Th-Bat rules (p. 224) use the same light of the sun beside its
-      height in degrees, for the slats of a sunshade. They do not print this formula. The FAQ RE2020, Annexe II and the report of expert group GE7 of 2019
-      say nothing about it. Two judges who saw only the pages disagree: one chose radians (60 % sure), the other degrees (72 %), because so little light is
-      not possible for sunshine. So the print stands.
+      With radians the formula gives an impossible quantity, so the print cannot stand. One watt of direct sunlight would carry 4.5 lumens with the sun at 10°, 11.8
+      at 45° and at most 20.4. Sunlight carries about 100 lumens per watt before it enters the air. No clear or hazy air takes away four fifths of the light and leaves the
+      heat. The same page gives 116 to 128 lm/W for the diffuse light of the same sun. With degrees the formula gives 77 lm/W at 10°, 107 at 45° and 108 at 60°, as sunshine has.
+      The coefficients say the same without any physics. They have nine digits. With radians the three highest powers together never add more than
+      0.002 lm/W, so nobody would have fitted them. With degrees each of the seven terms counts: at 90° they are as large as 22,000 lm/W and cancel out to 66.
+      So we depart from Table 1, for this formula only. Everything else on these pages takes γ in radians. The formula itself names no unit, and the sentence that all angles are in radians (p. 34) belongs to the next
+      sheet. The Th-Bat rules (p. 224) use the same light of the sun beside its height in degrees, for the slats of a sunshade, but do not print this
+      formula. The FAQ RE2020, Annexe II and the report of expert group GE7 of 2019 say nothing about it.
+      Against it, Table 1 gives radians twice, and the curve in degrees falls between 70° and 90° without a physical reason that we know. In
+      mainland France the sun does not rise above about 72°. We followed the table until 28 December 2026. Of three readers who saw only the pages, one chose radians (60 % sure) and two chose degrees,
+      one of them 72 % sure and the other with high confidence. The last one had been asked to check the unit with the values that it gives.
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
-    status: 'Table 1 settles the unit as printed. The other figures on p. 32 speak for degrees. No official answer known.'
+    status: 'A correction of the unit in Table 1, for this formula only. No official answer known.'
     doubt:
       level: high
-      sign: second-reader
-      would_choose: degrees
-      against: 'With radians, direct sunlight gives at most about 20 lumens per watt. Real high sun gives roughly 100, and the same page (p. 32) has 116 to 128 for diffuse light. Only degrees give that order. One of two judges who saw only the pages chose degrees.'
+      sign: conflict
+      would_choose: radians
+      against: 'Table 1 (pp. 28 and 29) gives the height of the sun in radians, and the formula (p. 32) names no other unit. One of three readers who saw only the pages chose radians.'
   sun-behind-a-window:
     kind: contradiction
     question: What is the corrected height of the sun when it is behind a window?
@@ -399,11 +402,14 @@ properties:
     zero: Errp * alb * (I_di + I_Dh) - Rrp * alb_ecl * (E_di + E_Dh)
   - name: light on the ground is direct light at a slant
     zero: E_Dh * I_Dn - I_Dh * E_Dn
-  - name: direct light carries between 2.3 and 20.5 lumens per watt while the sun is up
+  - name: direct light carries between 2.3 and 109 lumens per watt while the sun is up
     when: gamma >= 0
-    true: E_Dn >= k_low * I_Dn * 0.0185 and E_Dn <= k_low * I_Dn * 0.1654
-  - name: a higher sun never gives less light per watt
-    when: gamma >= 0 and gamma <= 1.45
+    true: E_Dn >= k_low * I_Dn * 0.0185 and E_Dn <= k_low * I_Dn * 0.8791
+  - name: and with the sun between 10 and 80 degrees at least 76
+    when: gamma >= 0.1746 and gamma <= 1.396
+    true: E_Dn >= k_low * I_Dn * 0.6129
+  - name: up to 69 degrees a higher sun never gives less light per watt
+    when: gamma >= 0 and gamma <= 1.1
     rises: { by: '0.1', of: [gamma], outputs: [E_Dn] }
   - name: diffuse light always carries between 116 and 128 lumens per watt
     true: E_di >= k_mid * I_di and E_di <= k_high * I_di

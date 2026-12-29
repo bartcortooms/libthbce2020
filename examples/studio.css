@@ -445,6 +445,8 @@ svg .change { fill: var(--accent); font-weight: 600; } .flow .word .onNeed { fil
 .thread { stroke: var(--paper); stroke-width: 1; } .thread:hover { filter: brightness(.94); }
 .machine { fill: var(--paper); stroke: none; filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--cast) 22%, transparent)); }
 .machineName { font-weight: 600; }
+/* What a common plant does for other buildings: a side and no colour. */
+.thread.ofOthers { stroke: none; } .flow .edge { fill: none; stroke: var(--mark); stroke-width: 1; pointer-events: none; } .flow .ofThis { font-weight: 600; }
 /* The bands lie under the model and the words over it. The picture around the house follows the pointer. */
 .flowBox { position: relative; width: 100%; margin-inline: auto; cursor: grab; touch-action: pan-y; user-select: none; } .flowBox.acts { cursor: pointer; } .flowBox[data-turning] { cursor: grabbing; }
 .flowBox > :is(svg, .house3d) { position: absolute; inset: 0; width: 100%; height: 100%; } .flowBox > .names { pointer-events: none; } .flowBox > .names :is(.name, .symbolPart) { pointer-events: auto; }
@@ -1068,6 +1070,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .stageHead:not(.ofCalc) h2 { font-weight: 400; } .stageHead h2 strong { font-weight: 600; } .verdictLine > p { padding-top: 3px; }
   .tab { padding: 5px 9px 8px; } .tabName { min-height: 0; font-weight: 400; color: var(--soft); font-size: var(--t-mark); } .tabName small { display: block; font-size: var(--t-small); font-weight: 600; color: var(--ink); } .tabValue { margin-top: auto; } .tabValue b { font-size: 22px; } .gauge { margin: 7px 0 0; }
   /* The headline says it, the bar shows it, and the sum under the picture has the ceiling. It stays for who listens to the page. */
+  /* A narrow figure has no room beside it for whose it is. */
+  .tabValue .whose { display: block; margin: 0 0 2px; line-height: 1.2; }
   .tabValue + .gauge + .standing { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
   #stage { padding-top: 12px; } .stageTop { margin-bottom: 5px; } .stageHead h2 { font-size: var(--t-head); line-height: 1.25; }
   /* The way to the calculation is the link under the picture, beside the sum. In the calculation the switch is the way back. */
@@ -1080,6 +1084,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .layers, .context { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; overscroll-behavior-x: contain; } .layers > *, .context > * { flex: none; white-space: nowrap; }
   #foot { padding-inline: 14px; }
   .tab { padding-bottom: 6px; } .tabName small span { font-weight: 400; font-size: var(--t-mark); color: var(--soft); white-space: nowrap; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
+  /* “Cep,nr 50,0 sur 55” takes two lines on the smallest phones. */
+  @media (max-width: 359px) { .tab .max { white-space: normal; } }
   #image .fold + .fold { margin-top: 0; border-top: 0; }
   /* The year waits behind one line, like all that unfolds. */
   .yearLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; width: 100%; min-height: 44px; padding: 12px 0; text-align: left; font-size: var(--t-text); color: var(--accent); }

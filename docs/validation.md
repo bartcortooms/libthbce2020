@@ -136,6 +136,28 @@ On 28 December 2026 eight buildings of three projects (`rset-ag`, `rset-ah` and 
 - **What does not open:** Cep of a block of flats with hot-water pipes outside the heated volume (its DH opens since version 0.13.0 with AMB-266, and is 0.5 % high with the closest rules), Cep of two flats that share a machine between their groups, and Cep of two buildings with air heating beside radiant panels.
 - **What it corrected.** One roof has a slope of exactly 10°. The rule for the wind on a roof counted it as sloped, and the file fits a flat one. Since version 0.13.0 the rule begins above 10°.
 
+### Fifteen buildings, Cep calculated first
+
+Version 0.14.0 opens the Cep of many studies that were refused before. For fifteen buildings of ten studies the Cep was calculated and written down on 28 December 2026, before the one in the file was read. Nothing in the rules was fitted to them before that.
+
+| Study | Heating and hot water | With the closest rules | As published |
+| --- | --- | ---: | ---: |
+| `rset-ae` | Heat pumps with a gas boiler, one tank | +1.2 % | +19.2 % |
+| `rset-af`, two buildings | One outdoor unit for rooms and hot water | +1.9, +2.5 % | +1.0, +5.4 % |
+| `rset-ag` | Hot-water pipes outside the heated volume | −1.4 % | +1.1 % |
+| `rset-ah` | Air conditioning | −0.3 % | −0.9 % |
+| `rset-ai`, two buildings | Air-to-air heating | 0.0, +0.2 % | −2.8, +1.2 % |
+| `rset-c`, two buildings | A heat pump, radiators and electric heaters | +0.4, +0.6 % | −4.3, −4.2 % |
+| `rset-o` | Electric heaters and heat pump water heaters, two groups of flats | +0.2 % | +3.9 % |
+| `rset-x`, two buildings | A heat network | +0.5, +0.3 % | +2.5, +5.4 % |
+| `rset-y`, two buildings | Heat pumps and a gas boiler, each with a tank | +5.4, +5.9 % | +12.7, +14.5 % |
+| `rset-z` | Electric heaters and heat pump water heaters on the air of other rooms | +0.9 % | +2.7 % |
+
+- **With the closest rules** nine are within 1 %, 12 within 2 % and 13 within 3 %. As published they are two, four and seven.
+- **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
+- **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](choices-equipment.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
+- **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high. The file marks the loss at rest of the boilers as a default, and the default of the text is large. We do not know how it is meant, so the import now gives no Cep in that case. These two are not in the table.
+
 ## Imported study files
 
 [Importing a study](rsee.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.
@@ -164,6 +186,8 @@ Each row is a place where this library is known or suspected to compute differen
 | Automatic Venetian blinds in summer, Th-D, §§5.9.3.6 and 5.10.3.6.2, Figure 46 and Table 34 | Keeps Figure 46 for the automatic share, with closed slats in every hour ([AMB-212](choices-envelope.md)). With the summer rows of the season above, such a blind is nearly always down by day | DH lower here than in the files of the one study that we could compare, in all four of its buildings, by 12 to 19 % with windows 1.5 m high. The files leave out the light and wind limits, so ours are assumed | Likely, from one study: slats at 45° and no share of people by Table 34 (`BLIND_AS_IN_BBIO` in the [register](official-results.md#the-differences)). The pages were read again by someone who did not know of the difference, with the same result as here |
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
+| Hot water of a gas boiler outside the heating season, §8.19.3.3, Eqs. 1092–1097 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](choices-equipment.md)) | Gas for hot water: 2 to 3 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in three blocks of flats they fit a boiler at full load for a part of the hour. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
+| Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](choices-equipment.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
 | Annual heat storage with a capacity of its own, §5.21.3.10.2, Eqs. 357–360 | Calculates it as printed, for a capacity that is entered. A study file with an annual class light or medium gets no DH and no Cep ([AMB-284](choices-envelope.md)) | DH: 53 and 56 % lower here in the two zones of one study, with the class medium | Open. Leaving the storage out gives 18 and 21 % more than the official results |
 | Default loss at rest of wood boilers, Eqs. 1074 and 1080, Table 118 | Applies the default as printed, for water 30 K above the air ([AMB-280](choices-equipment.md)). A measured value replaces it. For a study file with the default the import gives no Cep ([AMB-281](choices-equipment.md)) | Cep: 75 and 82 % higher here in two buildings of one study | Open. The official results fit a law of the 2012 method for water at 70 °C, but the one for boilers loaded by hand, and the file says otherwise |
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |

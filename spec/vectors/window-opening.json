@@ -1,6 +1,6 @@
 {
  "component": "window-opening",
- "version": "0.1.5",
+ "version": "0.1.6",
  "absolute": 1e-09,
  "cases": [
   {
@@ -5824,6 +5824,186 @@
     "Rouv_op_auto": 0.2,
     "Cpr": 0.3,
     "Mod_ext_man": 0.25
+   }
+  },
+  {
+   "id": "th-b-night-follows-the-figure",
+   "origin": "evaluator",
+   "why": "23 to 24 h, the room warms up: (24 − 23) / 2 = 0.5 by the figure, then 0.5 within reach × 0.3 noise × 4/8 outside",
+   "readings": {
+    "nights-and-absences": "figure-in-th-b"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0.2,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375,
+    "branche_man_1": 0,
+    "branche_auto_1": 0
+   },
+   "expect": {
+    "Rouv_b": 0.0375,
+    "Rouv_op_man": 0.5,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.5
+   }
+  },
+  {
+   "id": "th-b-night-kept",
+   "origin": "evaluator",
+   "why": "the chosen option with the same numbers: 0.2 stays. 0.5 × 0.3 × 4/8 × 0.2",
+   "readings": {
+    "nights-and-absences": "kept"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0.2,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375,
+    "branche_man_1": 0,
+    "branche_auto_1": 0
+   },
+   "expect": {
+    "Rouv_b": 0.015,
+    "Rouv_op_man": 0.2,
+    "Cpr": 0.3,
+    "Mod_ext_man": 0.5
+   }
+  },
+  {
+   "id": "th-b-night-absence",
+   "origin": "evaluator",
+   "why": "Eq. 245: 0 while nobody is there",
+   "readings": {
+    "nights-and-absences": "figure-in-th-b"
+   },
+   "given": {
+    "calculation": "Th-B",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 0,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0.2,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375,
+    "branche_man_1": 0,
+    "branche_auto_1": 0
+   },
+   "expect": {
+    "Rouv_b": 0,
+    "Rouv_op_man": 0
+   }
+  },
+  {
+   "id": "th-c-night-is-kept-with-the-figure-in-th-b",
+   "origin": "evaluator",
+   "why": "the same night in Th-C: 0.2 stays, as with the chosen option",
+   "readings": {
+    "nights-and-absences": "figure-in-th-b"
+   },
+   "given": {
+    "calculation": "Th-C",
+    "management": "manual",
+    "settings": "default",
+    "cooled": "no",
+    "expo_BR": "BR2",
+    "Hleg": 0,
+    "Hleg_deb": 23,
+    "Saison_gr": 1,
+    "Aut_fr_pro": 1,
+    "i_occ_zone": 1,
+    "i_hebergement": 1,
+    "Pocc": 0.5,
+    "theta_ext": 14,
+    "theta_iifr_plus": 26,
+    "theta_iifr": 26,
+    "dtheta_conf_adapt": 0,
+    "own_ouv2": 25,
+    "own_ouv1": 24,
+    "own_fer1": 22,
+    "own_fer2": 21,
+    "own_seuil_bas": 10,
+    "own_seuil_haut": 18,
+    "own_dtheta_ext_int": 2,
+    "theta_op_1": 24,
+    "theta_op_2": 23.5,
+    "Rouv_op_man_1": 0.2,
+    "Rouv_op_auto_1": 0.2,
+    "Rouv_b_1": 0.0375,
+    "branche_man_1": 0,
+    "branche_auto_1": 0
+   },
+   "expect": {
+    "Rouv_b": 0.015,
+    "Rouv_op_man": 0.2
    }
   },
   {

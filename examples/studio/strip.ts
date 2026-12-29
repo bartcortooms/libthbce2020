@@ -129,6 +129,11 @@ const newBand = (layer: string): Band => {
     node: h('div.band', name, h('div.hours', canvas, mark, spot))
   }
 }
+/** The months of a large building would be numbers wider than a month: they stand in MWh. */
+const unitOf = (unit: string | undefined, totals: readonly number[] | undefined) =>
+  unit === 'kWh' && totals?.some(total => Math.abs(total) >= 9999.5)
+    ? { by: 1000, digits: 1, unit: 'MWh' }
+    : { by: 1, digits: 0, unit }
 type Strip = ReturnType<typeof build>
 let strip: Strip | undefined
 
@@ -359,6 +364,9 @@ function build() {
       then = totals && was && byMonth(was),
       change = view.delta && then,
       small = slim(),
+      { by, digits, unit } = unitOf(item.total, totals),
+      say = (value: number, write: typeof n) =>
+        Math.abs(value) < (0.5 * by) / 10 ** digits ? '' : write(value / by, digits),
       { period, near } = view.now
     return [
       ...months().map((name, m) => {
@@ -367,7 +375,7 @@ function build() {
           box = { style: { flex: (m === 11 ? 8760 : monthStart(m + 1)) - monthStart(m) } }
         // On a phone a month is narrower than a finger: it is chosen with the buttons, and the frame is dragged to it.
         if (small) return h('div', { ...box, 'aria-hidden': 'true' }, h('b', name[0].toUpperCase()))
-        const amount = !totals ? '' : change ? (Math.abs(d) < 0.5 ? '' : signed(d, 0)) : total! < 0.5 ? '' : n(total, 0)
+        const amount = !totals ? '' : change ? say(d, signed) : say(total!, n)
         const pressed = !near && period === m
         return h(
           'button',
@@ -376,14 +384,14 @@ function build() {
             ...box,
             'data-key': 'month' + m,
             'aria-pressed': String(pressed),
-            'aria-label': monthNames()[m] + (amount ? ', ' + amount + ' ' + item.total : ''),
+            'aria-label': monthNames()[m] + (amount ? ', ' + amount + ' ' + unit : ''),
             onclick: () => view.onMove({ near: 0, period: pressed ? 'year' : m })
           },
           h('b', name),
           totals ? h(change ? 'em' : 'span', amount || '·') : null
         )
       }),
-      totals && !small ? h('small', item.total) : null
+      totals && !small ? h('small', unit) : null
     ]
   }
 

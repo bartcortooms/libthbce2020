@@ -18,12 +18,13 @@ import {
   withComfortProfile
 } from 'libthbce2020'
 import { prepare } from '../examples/studio/compile.ts'
+import { annual } from '../examples/studio/energy.ts'
 import { available, computed, figuresOfRun } from '../examples/studio/figures.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 import { readOpening, writeYear } from '../examples/studio/opening.ts'
 import { defaults } from '../examples/studio/model.ts'
 import { ofStudy, resultsOf } from '../examples/studio/rsee.ts'
-import { wholeOf } from '../examples/studio/home-words.ts'
+import { shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { go, partHere, state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
@@ -44,6 +45,7 @@ import {
 import { figureHere, rulesFor } from '../examples/studio/other-assumption.ts'
 import { yearOfParts } from '../examples/studio/parts-year.ts'
 import { yearOnPlant } from '../examples/studio/plant-year.ts'
+import { cepOfPicture } from './atelier-energy.js'
 import { zonesOnOneBoiler } from './flats-fixture.js'
 import { zonedFlats } from './rsee-fixture.js'
 import {
@@ -290,8 +292,12 @@ describe('A study of flats in several groups', () => {
       climate = teachingClimate(siteOf(house)),
       [{ energy, options }] = importRseeGroups(flatsInGroups()).zones,
       seen = [],
-      [{ report, parts }, wanted, summer] = await Promise.all([
-        yearOfParts(house, climate, { figs: ['bbio', 'dh', 'cep'], progress: ({ mode }) => seen.push(mode) }),
+      [{ report, parts, energy: curves }, wanted, summer] = await Promise.all([
+        yearOfParts(house, climate, {
+          figs: ['bbio', 'dh', 'cep'],
+          days: Array.from({ length: 8760 }, (_, hour) => Math.floor(hour / 24)),
+          progress: ({ mode }) => seen.push(mode)
+        }),
         simulateGroups(
           energy.map(({ declaration }) => compileDeclaration(declaration, climate)),
           { indicators: ['dh', 'finalEnergy', 'cep'], ...options }
@@ -301,6 +307,11 @@ describe('A study of flats in several groups', () => {
     expect(parts.map(part => part.report.dh.value)).toEqual(wanted.groups.map(({ dh }) => dh.value))
     expect(report.cep.value).toBe(wanted.cep.value)
     expect(new Set(seen)).toEqual(new Set(['bbio', 'dh', 'thc']))
+    // What the picture of all groups shows as bought is what their Cep counts.
+    expect(cepOfPicture({ house, report, curves })).toEqual({
+      cep: expect.closeTo(report.cep.value, 3),
+      cepNr: expect.closeTo(report.cepNr.value, 3)
+    })
     expect(figuresOfRun(summer).dhOf).toEqual(wanted.groups.map(({ dh }) => dh.value))
     const run = { inputs: {}, files: {}, house, shell: false, report, curves: {}, parts }
     expect(yearOfPart(run, 1).house).toMatchObject({ part: 1, division: 'groups' })
@@ -328,8 +339,12 @@ describe('The year of flats in two parts', () => {
     expect(values.cep).toBeGreaterThan(0)
     expect(values.bbio).toBeGreaterThan(0)
     expect(year.summers.map(rows => rows.length)).toEqual([8760, 8760])
-    // The page has no picture of the Cep of both parts together.
-    expect(available(run, 'cep')).toBe(false)
+    // The picture of Cep is that of both parts together, and adds up to its figures.
+    const whole = { ...run, curves: year.energy }
+    expect(available(whole, 'cep')).toBe(true)
+    expect(cepOfPicture(whole)).toEqual({ cep: expect.closeTo(values.cep, 3), cepNr: expect.closeTo(values.cepNr, 3) })
+    expect(annual(whole).others).toBeUndefined()
+    expect(inBoth(() => shownIn(house, 'cep').the)).toEqual(inBoth(() => wholeOf(house).the))
   }, 60000)
   it('takes one part for its pictures, the same one each time', () => {
     const [first, second] = [0, 1].map(part => yearOfPart(run, part))
@@ -497,11 +512,18 @@ describe('A study whose plant also serves another building', () => {
     expect(values.cepNr).toBeCloseTo(wanted[0].cepNr.value, 9)
     const { onePlant } = JSON.parse(single.json),
       told = [],
-      other = await yearOnPlant(onePlant, climate, {
+      sooner = [],
+      { amounts: other, curves } = await yearOnPlant(onePlant, climate, {
         assume: study => study,
+        figures: amounts => sooner.push(amounts),
         progress: ({ mode, completed, total }) => told.push([mode, completed / total])
       })
     expect(other.cep.value).toBeCloseTo(wanted[1].cep.value, 9)
+    expect(sooner).toEqual([other])
+    expect(cepOfPicture({ house: JSON.parse(single.json), report: other, curves })).toEqual({
+      cep: expect.closeTo(other.cep.value, 3),
+      cepNr: expect.closeTo(other.cepNr.value, 3)
+    })
     expect(Math.abs(wanted[0].cep.value - wanted[1].cep.value)).toBeGreaterThan(0.1)
     // The wait is that of one figure, and never goes back.
     expect(new Set(told.map(([mode]) => mode))).toEqual(new Set(['thc']))

@@ -1,0 +1,135 @@
+# Who gives each input of an ordinary house. inputs.py makes INPUTS.md of it and stops if a component or an input is missing here.
+# who: project, product, th-bat, timetable, weather, regulation or run (INPUTS.md explains them). It holds for every input of the component, except those named.
+# once: names that mean the same thing wherever they stand. They get one row.
+once: [Usage_number, Usage_zone, A_gr, A_z, SHAB_gr, SU_gr, Alt, alpha, beta, gamma, psi, A_b, alpha_b, beta_b, Nb_lgt, protection, management, second_protection, i_clim, theta_iifr_plus, theta_iich_plus, p_a_occ, p_s_occ, p_a_mob, p_s_mob, p_a_ECS, p_s_ECS, Q_max_proc, t_a_ch, t_s_ch, V, h_zone, h_plancher, id_em_chaud, id_em_froid, theta_2nd_e, b_ecl_b, theta_dep_dim_ch, theta_ret_dim_ch, dtheta_em_dim_ch, theta_dep_dim_fr, theta_ret_dim_fr, dtheta_em_dim_fr, id_desservi_ch, id_desservi_fr, id_type_priorite, Typo_PM]
+sections:
+  - name: Place and weather
+    intro: 'The weather files give one value for each of the 8,760 hours, at sea level.'
+    components:
+      outdoor-climate: { who: weather, except: { project: [departement, Alt] } }
+      sun-and-sky-on-a-surface: { who: project, except: { weather: [gamma, psi], regulation: [alb, alb_ecl] } }
+      legal-time: { who: run }
+      shading-by-horizon: { who: project, except: { weather: [gamma, psi], run: [h, i] } }
+      shading-by-masks: { who: project, except: { weather: [gamma, psi] } }
+  - name: Timetables
+    intro: 'For the use of the building. The next section says where the file is and how to read it.'
+    components:
+      zone-schedules: { who: timetable, except: { project: [Usage_number] } }
+      weekly-occupied-hours: { who: timetable }
+      occupancy-for-shutters: { who: timetable, except: { run: [h] } }
+      occupants-and-internal-gains: { who: timetable, except: { project: [A_z, A_gr, Nb_lgt, is_hab, Usage_number] } }
+      electricity-of-appliances: { who: timetable, except: { project: [A_l] } }
+  - name: Areas, walls and heat storage
+    intro: 'The areas follow the definitions of the regulation. The heat that passes a wall, and the class of heat storage, are worked out by the Th-Bat rules.'
+    components:
+      reference-area: { who: project }
+      monthly-needs-of-a-group: { who: project }
+      group-exchanges: { who: th-bat, except: { project: [A_gr] } }
+      long-heat-storage: { who: th-bat, except: { project: [A_gr], run: [hour] } }
+      season-running-sums: { who: project, except: { run: [age] } }
+      opaque-walls: { who: th-bat, except: { run: [calculation, h], project: [b_therm_k, b_solaire_k, other_side, A_k, Incl_k, beta_k, Type_vegetal] } }
+      thermal-bridges: { who: th-bat, except: { run: [calculation], project: [b_therm_l, b_solaire_l, other_side, l_l] } }
+      water-balance-of-a-group: { who: project }
+      water-balance-with-drying: { who: project }
+      group-heat-balance: { who: run }
+  - name: Windows
+    intro: 'One set for each window. A window without the thing that a row describes still needs a value: the invented house has one for each.'
+    components:
+      group-windows: { who: project }
+      window-factors: { who: th-bat, except: { run: [calculation, gamma_s], project: [protection, slats, bare_factors_c, A_b, Rouvmax_b] } }
+      window-heat-and-light: { who: th-bat, except: { project: [b_therm_b, b_solaire_b, b_ecl_b, A_b, beta_b, other_side, protection, management, second_protection] } }
+      window-airflow: { who: project, except: { product: [Typo_PM] } }
+      window-opening: { who: project, except: { run: [calculation, cooled], regulation: [Pocc], timetable: [theta_iifr_plus] } }
+      shutter-closing: { who: project, except: { run: [calculation] } }
+      shutter-automation: { who: project }
+  - name: Air through the building and its vents
+    components:
+      zone-wind-leaks: { who: project }
+      zone-air-balance: { who: product, except: { project: [z, h_plancher, h_zone] } }
+      bbio-ventilation-flows: { who: project }
+      air-entering-a-group: { who: run }
+      extract-ventilation-of-a-dwelling: { who: project, except: { product: [Qvarep_spec, composants, Cdep_eval] } }
+      extract-fan: { who: product, except: { project: [R_rep, b] } }
+      balanced-ventilation-of-a-dwelling: { who: product, except: { project: [R_rep, R_sou, Dugd, b_et] } }
+  - name: Heating and cooling in the rooms
+    components:
+      season-of-the-day: { who: project, except: { run: [calculation] } }
+      season-day-totals: { who: run }
+      heating-and-cooling-need: { who: project, except: { run: [P_em_eq_fr, P_sd_eq_fr, delta_vs_eq_fr, delta_vt_eq_fr, Rat_eff_fr, temperature_kind] } }
+      restart-of-heating: { who: project, except: { run: [n_ahead], timetable: [theta_iich_plus, theta_iifr_plus] } }
+      summer-comfort-limit: { who: project, except: { run: [calculation], timetable: [theta_iifr_plus] } }
+      equivalent-emitter-of-a-group: { who: product, except: { project: [Rat_s_ch, Rat_t_ch, h_sp, levels, loses_behind, Id_detection_presence], th-bat: [R_i, U_e] } }
+      equivalent-cooling-emitter-of-a-group: { who: product, except: { project: [Rat_s_fr, Rat_t_fr, h_sp] } }
+      emitter-shares-with-a-stove: { who: project, except: { product: [poele] } }
+      fans-of-the-emitters: { who: product, except: { project: [A_gr, id_em_chaud, id_em_froid] } }
+      cooling-coils-of-the-emitters: { who: project }
+  - name: Pipes for heating and cooling
+    components:
+      temperatures-of-the-heating-pipes: { who: project, except: { regulation: [theta_dep_ch_min, theta_ext_lim_ch] } }
+      temperatures-of-the-cooling-pipes: { who: project }
+      losses-of-the-heating-pipes: { who: project, except: { product: [P_aux_ch] } }
+      losses-of-the-cooling-pipes: { who: project, except: { product: [P_aux_fr] } }
+      pipes-between-groups: { who: project }
+      cooling-pipes-between-groups: { who: project }
+      losses-of-the-shared-heating-pipes: { who: project, except: { product: [P_aux_ch] } }
+  - name: Heaters and coolers
+    intro: 'One set for each machine.'
+    components:
+      season-of-a-generation: { who: project }
+      running-season-of-a-group: { who: project }
+      demand-of-a-group-on-the-generators: { who: project, except: { run: [id_fonction] } }
+      demand-shares-of-a-generation: { who: run }
+      energy-of-a-generation-by-group: { who: run }
+      generation-control: { who: run }
+      floor-area-shares-of-a-generation: { who: project }
+      temperature-of-a-generation: { who: project }
+      air-around-the-generation: { who: project }
+      demand-on-one-of-several-heaters: { who: project, except: { run: [id_fonction], product: [P_ngen, P_ngen_autre] } }
+      heat-of-several-heaters: { who: project, except: { run: [id_fonction] } }
+      demand-on-a-machine-that-cools: { who: project, except: { product: [P_ngen_fr, P_ngen_fr_autre] } }
+      demand-and-temperature-for-cooling: { who: project }
+      joule-generator: { who: product, except: { project: [id_fougen] } }
+      heat-pump-performance-table: { who: product }
+      heat-pump-at-full-load: { who: product }
+      heat-pump-part-load-data: { who: product, except: { run: [usage], project: [several_uses, Typo_emetteur] } }
+      heat-pump-air-source: { who: project }
+      heat-pump-in-an-hour: { who: product, except: { run: [id_fougen], project: [air, R_dim, R_puis_dispo, Pfou_source_amont_maxi] } }
+      heat-pump-air-source-fans: { who: product, except: { project: [ducted, P_vent_gaine] } }
+      heat-pump-hot-water-before-heating: { who: product, except: { project: [services, R_dim] } }
+      cooling-machine-performance-table: { who: product }
+      source-electricity-by-use: { who: project }
+      boiler-performance: { who: product }
+      combustion-boiler: { who: product, except: { project: [id_fougen, R_dim, id_pos_gen] } }
+      wood-stove: { who: product, except: { project: [R_dim] } }
+      recovered-losses: { who: project }
+  - name: Hot water and tanks
+    components:
+      hot-water-taps: { who: project }
+      hot-water-needs: { who: project, except: { timetable: [p_a_ECS, p_s_ECS] } }
+      hot-water-pipes-of-a-group: { who: project }
+      hot-water-pipes-between-groups: { who: project }
+      setpoint-of-a-tank: { who: project }
+      setpoint-of-a-backup: { who: project }
+      passes-of-a-tank: { who: project, except: { product: [V_tot, V_tot_secondaire, f_aux] } }
+      tank-draw: { who: project, except: { run: [passage, service], product: [z_p_ch] } }
+      tank-losses: { who: product, except: { project: [position] } }
+      tank-temperature-at-the-exchanger: { who: product }
+      tank-thermostat: { who: product, except: { project: [type_prod_stockage, type_gest_base] } }
+      tank-thermostat-of-a-backup: { who: product, except: { project: [type_prod_stockage, type_gest_ap] } }
+      tank-totals: { who: project }
+      tank-zones: { who: product, except: { run: [service] } }
+      exchanger-of-a-tank-heater: { who: product, except: { project: [source_limitee, R_dim, Pfou_source_amont_maxi] } }
+      heat-pump-water-heater-data: { who: product }
+  - name: Light, sun and the final figures
+    components:
+      artificial-lighting: { who: project }
+      light-of-common-parts: { who: timetable, except: { project: [Usage_number] } }
+      solar-loop: { who: product, except: { project: [A, installation], regulation: [alpha_p] } }
+      solar-panels: { who: product, except: { project: [beta, N] } }
+      solar-inverter: { who: product, except: { project: [N] } }
+      cooling-lump-sum: { who: project, except: { regulation: [Seuil_haut, zone_climatique], run: [DH] } }
+      energy-use-of-a-zone-or-building: { who: run }
+      energy-by-use-and-kind: { who: run }
+      monthly-needs-with-equipment: { who: run }
+      cep-of-a-building: { who: run, except: { regulation: [RatENR_rdch, RatENR_rdfr] } }
+      wood-by-heater-and-fuel: { who: product, except: { run: [poste] } }

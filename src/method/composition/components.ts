@@ -1,3 +1,4 @@
+import { oneMachineForRoomsAndWater } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint } from '../simulation/manual-log-complementary-heating.js';
 /**
  * Each definition describes one component kind.
@@ -633,6 +634,13 @@ const directJouleTankHotWater = defineComponent<DirectJouleTankHotWaterComponent
   },
 });
 
+/** AMB-300. A tank that names the machine of the rooms needs that machine in the same declaration. */
+function requireSameMachine({ system }: ThermodynamicWaterHeaterComponent, { HEATING: heating }: Peers): void {
+  let issue = '';
+  try { oneMachineForRoomsAndWater(system, 'generator' in heating ? heating.generator : heating as never); } catch (error) { issue = (error as Error).message; }
+  requireComposition(issue === '', 'INVALID_DECLARATION', ['installation.services.HEATING', 'installation.services.DOMESTIC_HOT_WATER'], issue);
+}
+
 /** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   if (!('system' in ventilation)) return;
@@ -681,10 +689,12 @@ const thermodynamicWaterHeater = defineComponent<ThermodynamicWaterHeaterCompone
   // The Th-D ECS emitter is the CET's own; the gas Th-D engine requires the copy, the Joule and air/air ones ignore it.
   placeDh: (component, _service, peers) => {
     requireExtractionForWaterHeater(component, peers);
+    requireSameMachine(component, peers);
     return { thermodynamicWaterHeater: component.system, ecsEmitter: component.system.emitter };
   },
   placeThc: (component, _service, peers) => {
     requireExtractionForWaterHeater(component, peers);
+    requireSameMachine(component, peers);
     const start = requireThcStart(component.start.thc, 'component');
     return { generator: component.system.generator, start: { carry: start.carry, undersizedHours: start.undersizedHours },
       fields: { domesticHotWater: { kind: 'THERMODYNAMIC_WATER_HEATER' }, thermodynamicWaterHeater: component.system,
@@ -1077,7 +1087,7 @@ function requireAirToAirInstallation(component: AirToAirComponent, group: GroupC
 function airToAirHeatingFloor(emitter: AirToAirComponent['emitter'], path: string): HeatingFloorEmission {
   return { path: `${path}.emitter`,
     ordinarySlab: () => isAirUnitWithHeaters(emitter)
-      ? airUnitHeaters(emitter).every(([, heater]) => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
+      ? airUnitHeaters(emitter).flatMap(([, own]) => [own, ...own.otherHeaters ?? []]).every(heater => heater.convectionCategory !== 'FLOOR_OR_LOW_TEMPERATURE_RADIANT' && heater.spatialClass !== 'A')
       : emitter?.kind === 'SINGLE_NON_DUCTED_AIR' && (emitter.spatialClass === 'B2' || emitter.spatialClass === 'C') };
 }
 /** The machine and the electric heaters beside its units. */

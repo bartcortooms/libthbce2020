@@ -384,7 +384,8 @@ export function calculateThermodynamicWaterHeaterHour(
   const running = request.called && suppliedPerMachine > 0
     ? runningPower(product, atAval.absorbed, loadingRatio, suppliedPerMachine, fullLoadSuppliedPower, request.roomMachine) : undefined;
   const compressorPerMachine = running?.compressor ?? 0, cyclingPerMachine = running?.cycling ?? 0;
-  const auxiliaryPerMachine = running?.auxiliary ?? (request.called ? restingPower(product, request.roomMachine) : 0);
+  // That of a machine for the rooms too counts in every hour out of season, also when the clock of the tank keeps it off (p. 819, AMB-291).
+  const auxiliaryPerMachine = running?.auxiliary ?? (request.called || product.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE' ? restingPower(product, request.roomMachine) : 0);
   const absorbedPerMachine = compressorPerMachine + cyclingPerMachine + auxiliaryPerMachine;
   const suppliedEnergy = wattHours(suppliedPerMachine * rdim * oneHour); // ✅ Eq1329.
   const consumedEnergy = wattHours(absorbedPerMachine * rdim * oneHour); // ✅ Eq1327.

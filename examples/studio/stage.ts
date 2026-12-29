@@ -16,7 +16,7 @@ import { beforeAfter, beforeNote } from './before-after.ts'
 import { changeOver } from './changed.ts'
 import { caveats } from './changes.ts'
 import { drawnEnd } from './ends.ts'
-import { asOne, available, computed, figuresOf, judges, mains, names, tightest } from './figures.ts'
+import { asOne, available, figuresOf, judges, mains, names, tightest } from './figures.ts'
 import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
@@ -42,39 +42,29 @@ import { plantOf } from './plant-year.ts'
 import type { Unavailable } from './reasons.ts'
 import type { Run, ShownRun } from './types.ts'
 
-/** The Cep of a building in parts, or of one whose plant serves others too, comes without the hours of a picture. */
-const cepAlone = (run: Run | undefined) => Boolean(run && (run.parts ?? plantOf(run.house)))
-const withoutPicture = ({ report, house }: Run) =>
+/** A building whose parts, or whose plant with that of others, could not be calculated together: it has no Cep. */
+const lacksCep = (run: Run | undefined) => Boolean(run && (run.parts ?? plantOf(run.house)) && !available(run, 'cep'))
+const withoutCep = ({ house }: Run) =>
   h(
     'div.absent',
-    h(
-      'h2',
-      computed(report.cep)
-        ? L('Pas encore d’image de ce Cep', 'No picture of this Cep yet')
-        : L('Cep : pas calculé pour ce bâtiment', 'Cep: not calculated for this building')
-    ),
+    h('h2', L('Cep : pas calculé pour ce bâtiment', 'Cep: not calculated for this building')),
     h(
       'p',
-      computed(report.cep)
+      plantOf(house)
         ? L(
-            'Il est celui du bâtiment entier. Cette page ne montre pas encore d’où il vient, ni ses heures.',
-            'It is that of the whole building. This page does not show where it comes from yet, nor its hours.'
+            'Nous ne pouvons pas calculer ensemble les bâtiments que sert sa production de chaleur.',
+            'We cannot calculate the buildings that its heating plant serves together.'
           )
-        : plantOf(house)
-          ? L(
-              'Nous ne pouvons pas calculer ensemble les bâtiments que sert sa production de chaleur.',
-              'We cannot calculate the buildings that its heating plant serves together.'
-            )
-          : L(
-              'Nous ne pouvons pas calculer ensemble l’énergie de ses parties.',
-              'We cannot calculate the energy of its parts together.'
-            )
+        : L(
+            'Nous ne pouvons pas calculer ensemble l’énergie de ses parties.',
+            'We cannot calculate the energy of its parts together.'
+          )
     )
   )
 /** What stands in the place of a picture that cannot be drawn. */
 function absent(run: Run) {
   const { name } = names()[state.fig]
-  if (state.fig === 'cep' && cepAlone(run)) return withoutPicture(run)
+  if (state.fig === 'cep' && lacksCep(run)) return withoutCep(run)
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
@@ -335,8 +325,7 @@ const topRow = () =>
     h(
       'div.stageSwitches',
       ...drawn(phone() || state.describing || state.comparing || canVary() ? null : beforeAfter()),
-      // Such a Cep has neither a picture nor a calculation to follow.
-      state.fig === 'cep' && cepAlone(shown()) ? null : viewSwitch()
+      state.fig === 'cep' && lacksCep(shown()) ? null : viewSwitch()
     )
   )
 /** A variant that does not go with the house any more: why, and the two ways on. It is kept as it is. */

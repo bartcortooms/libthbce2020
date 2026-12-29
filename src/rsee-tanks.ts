@@ -30,21 +30,21 @@ interface TankReading { readonly records: Records, readonly approximated?: Pick<
 const orientations: Partial<Record<number, 'HORIZONTAL' | 'VERTICAL'>> = { 1: 'HORIZONTAL', 2: 'VERTICAL' }
 
 /** The default loss of Tableau 282 for an electric tank that lies or stands. It goes in as an entered loss, because a tank for a heat pump has no such default. */
-function electricRow({ records, approximated }: TankReading, tank: XmlNode, volume: number) {
-  const orientation = orientations[records.number(tank, 'Nature_Ballon') ?? -1]
+function electricRow({ records, approximated }: TankReading, tank: XmlNode, { volume, second }: { readonly volume: number, readonly second: boolean }) {
+  const orientation = orientations[records.number(tank, second ? 'Nature_Ballon_Appoint' : 'Nature_Ballon') ?? -1]
   if (!orientation) return undefined
   approximated?.add('ELECTRIC_TANK_DEFAULT')
   return { volume, standingLossStatus: 'CERTIFIED', standingLossCoefficient: Number(resolveJouleTankStandingLoss({ volume, lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE', orientation }).effectiveLossCoefficient) }
 }
 
-/** The walls of a tank, or those of the second one in the same record (AMB-283). The kind in the file is that of the first. */
+/** The walls of a tank, or those of the second one in the same record (AMB-283). The file writes the kind of each. */
 export function tankValues(reading: TankReading, tank: XmlNode, { second = false, electricAlone = false } = {}): Walls | undefined {
   const { records } = reading
   const [litres, known, coefficient] = second ? ['V_tot_appoint', 'Valeur_Certifiee_Justifiee_Defaut_Appoint', 'UA_S_appoint'] as const : ['V_tot', 'Valeur_Certifiee_Justifiee_Defaut', 'UA_S'] as const
   const volume = records.amount(tank, litres), status = records.number(tank, known), loss = records.amount(tank, coefficient)
   // The file counts the other way round from Statut_UA of §9.9.2: 0 the default of Tableau 282, 1 justified, 2 certified (AMB-185).
   // The kind of tank in the file chooses the row, also for the tank of a heat pump (AMB-311).
-  if (volume && status === 0) return (second ? undefined : electricRow(reading, tank, volume)) ?? (electricAlone ? undefined : { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' })
+  if (volume && status === 0) return electricRow(reading, tank, { volume, second }) ?? (electricAlone ? undefined : { volume, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' })
   if (!volume || !loss || (status !== 1 && status !== 2)) return undefined
   return { volume, standingLossStatus: status === 2 ? 'CERTIFIED' : 'JUSTIFIED', standingLossCoefficient: loss }
 }

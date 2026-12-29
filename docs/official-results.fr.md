@@ -17,8 +17,8 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 2. Le refroidissement des logements climatisés (Cep)
 
-- **Ce que nous savons.** Dans la seule étude climatisée que nous pouvons calculer, notre froid est trop bas d’environ 13 %, avec ou sans les règles de cette page. Son Cep est trop bas d’environ 3 %.
-- **Ce qui manque.** La cause. Une seule étude ne permet pas de séparer les hypothèses.
+- **Ce que nous savons.** Dans les deux études où nous l’avons comparée, l’électricité du froid est trop basse de 7 et 13 %. Le besoin de froid, lui, est juste à 1 % près : l’écart vient donc de la machine. Le Cep est trop bas de 0,2 et 3 %.
+- **Ce qui manque.** La cause. Nous n’avons pas trouvé de règle qui explique les deux études.
 
 ### 3. L’ouverture des fenêtres hors saison de refroidissement (Bbio)
 
@@ -50,6 +50,16 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les brasseurs d’air et les ballons avec bouclage d’eau chaude.
 
+### 9. L’eau chaude de certaines chaufferies communes (Cep)
+
+- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
+- **Ce qui manque.** La cause, et une deuxième étude de ce type.
+
+### 10. Les pertes à l’arrêt d’une chaudière bois (Cep)
+
+- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep était très au-dessus du fichier dans la seule étude comparée. Nous ne donnons donc pas de Cep quand un fichier déclare cette valeur par défaut.
+- **Ce qui manque.** La façon dont cette valeur s’applique.
+
 ## Les cas peu représentés
 
 Ces cas sont absents des études comparées, ou n’y figurent qu’une ou deux fois :
@@ -64,18 +74,18 @@ Ces cas sont absents des études comparées, ou n’y figurent qu’une ou deux 
 
 ## Ce que donne la comparaison
 
-Comparaison du 28 décembre 2026, en écart avec les résultats inscrits dans les fichiers. « Au plus proche » désigne le calcul qui applique les règles de cette page.
+Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans les fichiers. « Au plus proche » désigne le calcul qui applique les règles de cette page.
 
 | | Calcul | À moins de 1 % | À moins de 2 % | À moins de 3 % | À moins de 5 % | Écart le plus grand |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **Bbio**, 72 bâtiments | Selon le texte | 32 | 41 | | 53 | 11 % |
-| | Au plus proche | 71 | 72 | | 72 | 1,5 % |
-| **DH**, 92 valeurs | Selon le texte | 5 | | 16 | 26 | 39 % |
-| | Au plus proche | 55 | | 85 | 89 | 6 % |
-| **Cep**, 47 bâtiments | Selon le texte | 21 | 33 | 41 | | 9 % |
-| | Au plus proche | 44 | 46 | 46 | | 3 % |
+| **Bbio**, 74 bâtiments | Selon le texte | 32 | 41 | | 54 | 17 % |
+| | Au plus proche | 73 | 74 | | 74 | 1,5 % |
+| **DH**, 92 valeurs | Selon le texte | 5 | | 17 | 27 | 38 % |
+| | Au plus proche | 57 | | 87 | 91 | 5 % |
+| **Cep**, 64 bâtiments | Selon le texte | 22 | 37 | 48 | | 19 % |
+| | Au plus proche | 57 | 61 | 61 | | 5 % |
 
-Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Quelques études sont gardées à part pour le vérifier.
+Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. Quelques études restent aussi gardées à part.
 
 ## La liste complète
 
@@ -118,6 +128,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Pompe à chaleur sur l’air extérieur aux performances non déclarées**, §8.23.3.3.1.3, tableau 151 <!-- SMALL_HEAT_PUMP_IN_FROST --> | En dessous de 100 kW, le COP à −7 °C vaut 0,50 fois celui à 7 °C. | Il vaut 0,60 fois, comme pour les machines plus puissantes. | Moyenne |
 | **Local du ballon d’un chauffe-eau thermodynamique**, §8.17.3.5.8 <!-- TANK_ROOM_20C --> | 20, 23 ou 26 °C selon la saison, et 23 °C sans saison. | 20 °C pour les pertes du ballon. | Élevée |
 | **Ballons avec bouclage d’eau chaude**, §9.14, éq. 1951 <!-- TANK_REFILLED_COLD --> | L’eau de retour du bouclage se mélange à l’eau froide avant d’entrer dans le ballon. | Seule l’eau froide entre dans le ballon. Le retour compte comme une demande de chaleur. | Moyenne : un seul immeuble |
+| **Eau chaude d’une chaudière gaz, hors saison de chauffage**, §8.19.3.3, éq. 1092 à 1097 <!-- HOT_WATER_AT_FULL_LOAD --> | Elle fonctionne par cycles à charge intermédiaire, où elle perd moins. | Elle fonctionne à pleine charge le temps nécessaire, puis reste à l’arrêt, comme en saison de chauffage. | Moyenne : trois immeubles, dont deux jugés seulement sur l’écart entre été et hiver |
 | **Chauffe-eau gaz aux pertes à l’arrêt non déclarées**, §8.20.3.3, éq. 1123 et tableau 127 <!-- GAS_HEATER_WITHOUT_DEFAULT_LOSS --> | 1,5 % de la puissance nominale. | Zéro. | Élevée au-dessus de 10 kW |
 | **Onduleur photovoltaïque sans courbe connue**, §12.4.3, cas 1 <!-- INVERTER_CURVE_POINTS --> | Le rendement monte en ligne droite jusqu’à 90 %, atteints à 20 % de charge. | Il est lu à 5, 10, 25, 50, 75 et 100 % de charge, avec des segments entre ces points. | Élevée |
 | **Rayonnement des panneaux vers le ciel**, §12.3.3.1, éq. 2369 et 2370 <!-- PANEL_TILT_AS_RADIANS --> | Le cosinus prend l’inclinaison en degrés. | L’inclinaison en degrés est lue comme des radians. | Élevée à 30°, non vérifiée ailleurs |

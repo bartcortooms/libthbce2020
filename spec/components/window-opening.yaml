@@ -1,6 +1,6 @@
 id: window-opening
 title: How far a window is opened against the heat
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -58,7 +58,7 @@ inputs:
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   theta_iifr_plus: { unit: degC, meaning: 'setpoint for cooling in normal occupation, from the scenarios of use (p. 52). The input of the same name of zone-schedules' }
   theta_iifr: { unit: degC, from: zone-schedules, meaning: 'setpoint for cooling in this hour (p. 263). Used in Th-B only. See the reading setpoint-in-th-b. It differs from theta_iifr_plus where the scenario lets the temperature go in an absence' }
-  dtheta_conf_adapt: { unit: K, from: summer-comfort-limit, meaning: 'how far the limit of discomfort lies above the setpoint in this hour (Eq. 2546, p. 1402). Outside Th-D that component gives 0, by the reading gap-in-other-modes. Another option there gives a gap, so a gap is accepted here in every calculation. An automatic control ignores it (p. 264)' }
+  dtheta_conf_adapt: { unit: K, from: summer-comfort-limit, meaning: 'how far the limit of discomfort lies above the setpoint in this hour (Eq. 2546, p. 1402). That component gives 0 on every day outside the adaptive comfort period, also with a setpoint other than 26 °C (its reading outside-the-period), and outside Th-D (gap-in-other-modes). Another option there gives a gap, so a gap is accepted here in every calculation. An automatic control ignores it (p. 264)' }
   own_ouv2: { unit: degC, meaning: 'own settings: room temperature from which the control opens the window fully' }
   own_ouv1: { unit: degC, meaning: 'own settings: room temperature at which it starts to open' }
   own_fer1: { unit: degC, meaning: 'own settings: room temperature at which it starts to close' }
@@ -259,6 +259,10 @@ readings:
         says: It follows Figure 62 at night too, and keeps its value in an absence.
         sets:
           eveil: i_occ_zone
+      figure-in-th-b:
+        says: In Th-B it follows Figure 62 in every occupied hour, at night too, and is 0 in an absence. In Th-C and Th-D it keeps its last value, as with the chosen option.
+        sets:
+          eveil: "i_occ_zone if calculation == 'Th-B' else (1 if i_occ_zone == 1 and heure_reveil > h_lever and heure_reveil < h_coucher else 0)"
       every-hour:
         says: It follows Figure 62 in every hour. In an absence no window opens by hand anyway.
         sets:
@@ -281,13 +285,17 @@ readings:
       shut. For a buffer space next to homes or lodgings, p. 117 keeps the last opening too while people sleep, in a part of the walls, and shuts the rest.
       Eq. 105 there has no factor for the outdoor temperature in those hours, so this speaks for the last option as well. Page 263 calls the 0 in an absence
       something that Th-B adds, so it does not hold elsewhere. For the rest it sends Th-B to the algorithm for manual windows, so the nights are the same
-      there. Against it, p. 263 can also be read as Figure 62 in every occupied hour of Th-B. And p. 260 says that people shut all windows when they leave:
+      there. Against it, p. 263 can also be read as Figure 62 in every occupied hour of Th-B: if nobody is there the value is 0, "sinon" the calculation is made, and no third case is left.
+      But the page adds "simplement" one condition and calculates "comme en gestion manuelle". The hours of the day belong to that algorithm (p. 262), and nothing takes them away. A night of its own in Th-B
+      would be a second difference, where the page announces one. And p. 260 says that people shut all windows when they leave:
       Eq. 240 does that, and does not say how they are found on return. For the last option speaks that Table 41 lists i_hebergement (p. 256), which no
       equation uses, and Rouv as the output of the previous hour (p. 258). Neither page says how they count. For ceiling fans moved by hand p. 1000 says
       that in homes and lodgings the flow stays all night at its position of 23 h. That speaks for a value that is kept, and for the last option as well.
       The report of expert group GE7 of 2019 (pp. 19 and 20) wants less air through windows at night, because shutters and doors are then closed. So it
       counts on open windows at night, against the option shut. Annexe II (page numbered 21) names the weather inside and outside and the noise, and nothing
       about the night. The Th-Bat rules say nothing about it. Two judges who saw only the pages chose this apart from each other, 62 and 66 % sure.
+      A third reader, asked about Th-B only, chose Figure 62 in every occupied hour with medium confidence, because the only 0 that p. 263 orders is for an absence and because the text of 2012 has no condition on the hour. That
+      reader found no words for a value that is kept. So the choice stays uncertain.
     in_2012: >
       Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too, with one exception: if nobody was
       there in the previous hour, and the room cools down but is still at or above theta_fer1, the value is 0.5.
@@ -295,10 +303,10 @@ readings:
       No official answer known. FAQ RE2020 018 (7 January 2022, updated 7 November 2025) speaks of cooling at night through open windows, « surventilation nocturne par ouverture des fenêtres ».
       That speaks against shut and does not choose between the others.
     doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: whole-opening-in-lodgings
-      against: 'For buffer spaces next to homes, p. 117 keeps the last opening while people sleep. Table 41 (p. 256) also lists an indicator for lodgings that no equation uses.'
+      level: high
+      sign: second-reader
+      would_choose: figure-in-th-b
+      against: 'For Th-B, p. 263 orders 0 in an absence and says that otherwise the calculation is made, without a word on the night. A reader who saw only the pages chose this. For whole-opening-in-lodgings speak p. 117, which keeps the last opening of buffer spaces next to homes while people sleep, and Table 41 (p. 256), which lists an indicator for lodgings that no equation uses.'
   which-previous-opening:
     kind: gap
     question: Which opening of the previous hour does Figure 62 start from?

@@ -5,7 +5,7 @@ import { mark, rules } from './rules.ts'
 import { createWorker } from '../studio-worker-factory.ts'
 import { isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
-import { figuresOfRun } from './figures.ts'
+import { figuresOfRun, mains } from './figures.ts'
 import { makeUpOf } from './make-up.ts'
 import { remember } from './results.ts'
 import { spareWorkers } from './screen.ts'
@@ -136,8 +136,7 @@ function engine(): Worker {
       const { inputs, files, shell } = job as AskedJob
       // An envelope has one figure, which then comes with the result.
       if (!shell)
-        for (const fig of ['bbio', 'dh'] as const)
-          if (data.figures.values[fig] !== undefined) remember(inputs, data.figures, files, fig)
+        for (const fig of mains) if (data.figures.values[fig] !== undefined) remember(inputs, data.figures, files, fig)
       tell.early()
     }
     if (data.type === 'result') {

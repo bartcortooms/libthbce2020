@@ -5,6 +5,7 @@
  * Same draw → secondary → thermostat → generator → finish sequence as the REQ-073
  * direct-Joule tank, with the §8.23 ECS-only generator in place of the Joule element.
  */
+import { recordDiagnostic } from '../validation/invariants/invariant-violation-log.js';
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
@@ -90,6 +91,9 @@ export interface ThermodynamicWaterHeaterHourInput {
   /** AMB-300: the machine of the rooms, when it heats this tank too. */
   readonly roomMachine?: RoomMachineHour;
 }
+
+/** ✅ §9.14.3.2.4 and Eq. 1959, p. 1162: the message of the method, which the results carry (AMB-290). It comes once for each such period. */
+const COLD_FOR_A_WEEK = 'The tank of a heat pump water heater stayed below 55 °C for more than 168 hours in a row. The method gives an error message then: the tank can be too small for the homes, or its heaters may not run at the right hours (Annexe III Eq. 1959, AMB-290).';
 
 /** ✅ Eq1948 ECS-only setpoint. */
 export const THERMODYNAMIC_WATER_HEATER_SETPOINT_C = 55;
@@ -233,10 +237,7 @@ export function prepareThermodynamicWaterHeaterHour(
       exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
       condenserTransferCoefficient: condenser.transferCoefficient, ...(input.roomMachine === undefined ? {} : { roomMachine: input.roomMachine }) });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
-    // ✅ §9.14.3.2.4 Eq1959: « Sur les 168 dernières heures, le ballon n'a jamais atteint sa température de consigne ».
-    if (tankHour.belowSetpointHours > 168) {
-      throw new Error('Thermodynamic water heater tank stayed below its 55°C setpoint for more than 168 consecutive hours.');
-    }
+    if (tankHour.belowSetpointHours === 169) recordDiagnostic('warn', COLD_FOR_A_WEEK);
     const recoveredForNextHour: DhRecoveredWaterHeat = Object.freeze({
       convective: watts(finite(tankHour.recoveredForNextHour.convective + secondaryHour.recoveredForNextHour.convective, 'convective recovery')),
       radiative: watts(finite(tankHour.recoveredForNextHour.radiative + secondaryHour.recoveredForNextHour.radiative, 'radiative recovery')) });
