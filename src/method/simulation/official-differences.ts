@@ -72,8 +72,19 @@ export const officialDifferences = {
     source: 'Annexe III §5.13.3.1.2, equation 244',
     appliesTo: 'Windows that open',
     words: { bbio: 'windows-all-year' }, closest: ['bbio'], confidence: 'HIGH',
-    evidence: 'It explains the cooling need of spring in homes with windows that open. The part on the heating season has no source in the text.',
+    evidence: 'It explains the cooling need of spring in homes with windows that open. Somebody else compared our rules with hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Outside the heating season they fit in 97.2 % of the 26,007 hours read. With windows that stay shut until cooling is authorised it is 65.5 %. The part on the heating season could not be tested there, and has no source in the text.',
     effect: 'Bbio 2.6 points lower'
+  },
+  WINDOWS_ON_RETURN: {
+    subject: 'Windows when people come home, Bbio',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'In the first hour in which somebody is home again, the windows are half open if the room cools down, within the two lines of figure 62. If it does not cool down, they start from shut. This holds outside the heating season.',
+    published: 'They always start from shut, because an absence shuts them. The text has no other rule for the return.',
+    source: 'Annexe III §5.13.3.1, figure 62, and §5.13.3.1.2, equation 245',
+    appliesTo: 'Windows that open',
+    words: { bbio: 'windows-on-return' }, closest: ['bbio'], confidence: 'MEDIUM',
+    evidence: 'Somebody else found it in hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). With it the openings of the Bbio fit in all but 4 of the 26,007 hours read, and without it in 97.2 %. It was seen from 23 to 24.45 °C indoors. The method of 2012 prints nearly the same rule. Our studies hardly test it: of 76 buildings, 25 come closer in Bbio and 20 move away, and the mean difference goes from 0.21 to 0.20 %.',
+    effect: 'Less than 0.001 points. In real buildings at most 0.5 %, up or down'
   },
   NO_HORIZON_ON_WALLS: {
     subject: 'Shade of the horizon on walls and roofs, DH',
@@ -204,7 +215,7 @@ export const officialDifferences = {
     source: 'Annexe III §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88',
     appliesTo: 'Homes that are too warm before 2 July',
     words: { bbio: 'cooling-start' }, closest: ['bbio'], confidence: 'MEDIUM',
-    evidence: 'The figure of 50 has no source in the text: it was found by fitting. The studies had no part in that. The rule changes 17 of their 62 buildings outside the study with Venetian blinds, in six studies, and nine of the 17 are in one study. The cooling need before July then fits the files in all 17, and the cooling of the year is on average about half as far off. The first week only matters in very light houses in a warm climate. For DH and Cep we found nothing that asks for it.',
+    evidence: 'The figure of 50 has no source in the text: it was found by fitting. The studies had no part in that. The rule changes 17 of their 62 buildings outside the study with Venetian blinds, in six studies, and nine of the 17 are in one study. The cooling need before July then fits the files in all 17, and the cooling of the year is on average about half as far off. The first week only matters in very light houses in a warm climate. Somebody else calculated the sum from hourly results of six groups in three blocks of flats ([issue 444](https://github.com/bartcortooms/libthbce2020/issues/444)). The limit lies between 47.6 and 51.2 °C·h there. Only four groups in two buildings narrow it, both in zone H3. They do not test which hour is counted, nor the first week. For DH and Cep we found nothing that asks for it.',
     effect: 'None: it warms up fast enough for both. In the 17 buildings Bbio changes by less than 0.7 %, nearly always downwards'
   },
   HOT_WATER_TIME_PER_MACHINE: {
@@ -237,7 +248,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546',
     appliesTo: 'Windows that open',
     words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Most studies come closer. One block of flats moves away.',
+    evidence: 'Most studies come closer. One block of flats moves away. Somebody else compared our rules with hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). They fit in 93.1 % of the 24,591 hours of the DH, and in 65.6 % if the temperatures rise with the comfort limit.',
     effect: 'With the next rule, DH 0.5 % higher. In other homes it can be lower'
   },
   WINDOWS_FOLLOW_NIGHT: {
@@ -248,7 +259,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.13.3.1, figure 62',
     appliesTo: 'Windows that open',
     words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Most studies come closer. One block of flats moves away.',
+    evidence: 'Most studies come closer. One block of flats moves away. In the same hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) our rules fit in 93.1 % of the hours, and in 76.4 % if the windows keep their position at night.',
     effect: 'With the rule before'
   },
   HOUSE_HEIGHT_AS_ENTERED: {
@@ -292,7 +303,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.32.3.2.4, equations 1646 and 1647',
     appliesTo: 'Ceiling fans worked by hand or by a thermostat',
     words: { dh: 'fans' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'It fits well, in one building.',
+    evidence: 'It fits well, in one building. Somebody else compared it with hourly results for two blocks of flats in zone H3 ([issue 442](https://github.com/bartcortooms/libthbce2020/issues/442)). The temperatures stay the same in all 3,333 hours read there, and with the rule of the text 1,411 would be right. In one of the two, fans worked by hand by day have the right speed in all 6,680 hours, and by the text in 5,922. In the other the fans run at night only, when both rules give the same.',
     effect: 'DH 4 % lower, with one fan'
   },
   SMALL_HEAT_PUMP_IN_FROST: {

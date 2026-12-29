@@ -21,6 +21,8 @@ pub struct OpeningState {
     pub auto: f64,
     pub branch_man: bool,
     pub branch_auto: bool,
+    /// Nobody was there in the hour before. Only the rule WINDOWS_ON_RETURN uses it.
+    pub was_empty: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -114,6 +116,9 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     let pocc = if whole_year { 1.0 } else { h.pocc };
     let man = Limits { ouv1: ouv2 - start, ouv2, fer1: ouv2 - 2.0, fer2: ouv2 - 3.0 };
     let old = *st;
+    st.was_empty = !h.i_occ;
+    // Rule WINDOWS_ON_RETURN: people come home to a room that cools down, outside the heating season.
+    let half_open = thb && rules.windows_on_return == WindowsOnReturn::Closest && old.was_empty && h.saison != 3 && h.theta_op_1 < h.theta_op_2;
     // By hand.
     let mod_man = if thb && !h.aut_fr_pro && !all_year {
         0.0
@@ -135,7 +140,7 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     st.man = if thb && !h.i_occ {
         0.0
     } else if awake {
-        by_room(rules, h.theta_op_1, h.theta_op_2, old.man, old.branch_man, &man)
+        by_room(rules, h.theta_op_1, h.theta_op_2, if half_open { 0.5 } else { old.man }, old.branch_man, &man)
     } else if rules.opening_nights == OpeningNights::Shut {
         0.0
     } else {

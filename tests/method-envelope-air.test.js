@@ -142,6 +142,14 @@ describe('window opening (AIII §5.13, pp. 253–269)', () => {
     for (const [outside, share] of [[10, 0], [14, 0.5], [18, 1], [25.1, 1], [29.9, 1], [30.1, 0]]) expect(computeModExtManualThB(outside, 27, 26, 'GENERAL_RULE')).toBeCloseTo(share, 12)
   })
 
+  it('is half open on return to a room that cools down, within the lines of figure 62 (AMB-364)', () => {
+    const ratio = thetaOpPrevC => computeRouvThetaOpManualThB({
+      thetaOpPrevC, prevRatio: 0, occupied: true, thetaIifrC: 26, isHeatingSeasonWithoutCooling: false, halfOpenOnReturn: true
+    })
+    // Below 22.5 °C the closing line, from 0 at 22 to 1 at 23 °C, is lower than a half. Above 24.5 °C the opening line, from 0 at 24 to 1 at 25 °C, is higher.
+    for (const [theta, share] of [[21.9, 0], [22, 0], [22.3, 0.3], [22.5, 0.5], [23, 0.5], [24.45, 0.5], [24.7, 0.7], [25, 1], [26, 1]]) expect(ratio(theta), `${theta} °C`).toBeCloseTo(share, 12)
+  })
+
   it('follows the inside temperature with hysteresis, figure 62 (AMB-217)', () => {
     const ratio = (thetaOpPrevC, prevRatio, isHeatingSeasonWithoutCooling = false, occupied = true) =>
       computeRouvThetaOpManualThB({ thetaOpPrevC, prevRatio, occupied, thetaIifrC: 26, isHeatingSeasonWithoutCooling })
