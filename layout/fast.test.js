@@ -55,10 +55,8 @@ it('gives every choice of the houses of the opening as the library does', { time
       }
     })
     console.info(houses.length, 'houses; calculated fast', count, 'with another last digit', otherDigits)
-    expect(count.bbio).toBe(houses.length)
-    // The example has ceiling fans, which it does not know for these two.
-    expect(count.dh).toBeGreaterThan(40)
-    expect(count.cep).toBeGreaterThan(40)
+    // One that it refuses takes a year of the library, which a visitor waits for.
+    expect(count).toEqual({ bbio: houses.length, dh: houses.length, cep: houses.length })
   } finally {
     vi.unstubAllGlobals()
   }

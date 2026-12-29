@@ -25,6 +25,8 @@ let answer,
   orders,
   /** Years wait for this before they are calculated. */
   held,
+  /** A figure that the fast calculation refuses, whatever the house. It knows every choice of the page itself. */
+  unknown,
   /** What a worker still has to do: one thing at a time, as on a phone. */
   waiting = Promise.resolve()
 beforeAll(async () => {
@@ -39,7 +41,7 @@ const page = packed => {
 }
 beforeEach(() => {
   orders = []
-  held = undefined
+  held = unknown = undefined
   page(engine)
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   vi.stubGlobal('navigator', { hardwareConcurrency: 4 })
@@ -54,6 +56,7 @@ beforeEach(() => {
           let said
           answer = message => (said = message)
           await globalThis.self.onmessage({ data })
+          if (said.type === 'quick') said.found?.forEach(quick => delete quick[unknown])
           this.onmessage({ data: said })
         })
       }
@@ -132,8 +135,8 @@ describe('The fast calculation beside the library', () => {
   }, 60000)
 
   it('leaves the figures that it refuses to the library, and keeps the others', async () => {
-    // Ceiling fans stand in no Bbio, and the fast calculation does not know them.
-    const inputs = { ...home(11.7), fans: 'both' },
+    unknown = 'dh'
+    const inputs = home(11.7),
       probes = ['bbio', 'dh'].map(fig => ({ inputs, files, fig, quick: true })),
       soon = [comesSoon(probes, { inputs, files }, 'dh')]
     await all(

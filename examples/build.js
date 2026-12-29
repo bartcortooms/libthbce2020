@@ -58,10 +58,12 @@ async function studioScripts() {
       {
         input: name,
         external: name === 'shared.js' ? [] : ['./shared.js'],
-        output: { format: 'iife', name: name === 'shared.js' ? shared : undefined, globals: { './shared.js': shared } }
+        output: { format: 'iife', name: name === 'shared.js' ? shared : undefined, globals: () => shared }
       },
       { name: 'parts', enforce: 'pre', resolveId: id => (id === name ? id : null), load: id => parts[id] }
     )
+    if (name !== 'shared.js' && !output[0].code.includes(`(${shared})`))
+      throw new Error(name + ' does not get the shared part')
     return output[0].code
   }
   const [common, page, worker] = await Promise.all(['shared.js', 'studio.js', 'worker.js'].map(script))
