@@ -8,7 +8,7 @@ import {
   teachingClimate
 } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
-import { prepare } from './studio/compile.ts'
+import { hasOfficeDh, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
@@ -19,7 +19,15 @@ import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
 import { ceilingsKey } from './studio/ceilings-key.ts'
 import type { FastCalculator } from '../fast/index.js'
-import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
+import type {
+  Indicator,
+  Climate,
+  ClimateInput,
+  ClimateCsv,
+  ClimateLocation,
+  HourlyResults,
+  Progress
+} from '../dist/index.js'
 import type { Quick } from './studio/quick.ts'
 import type {
   AnnualReport,
@@ -105,8 +113,8 @@ async function ceilingsOf(house: Declared, thD: ClimateCsv) {
 }
 /** What the fast calculation knows of a house. What it refuses is left out, and the library calculates it. */
 async function quickOf({ house, thBC, thD, rules }: { house: Declared } & WorkerInput['weather']): Promise<Quick> {
-  // The plant of other buildings, a building in parts and an envelope alone are for the library.
-  if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
+  // The plant of other buildings, a building in parts, offices and an envelope alone are for the library.
+  if (!thD || hasOfficeDh(house) || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
   const study = assume(prepare(house, await climateFor(siteOf(house), thBC, thD)), rules)
   fast ??= await loadFast(engine)
   const need = fast.bbio(study),
@@ -144,6 +152,9 @@ async function quickFigures({ engine: given, list }: Extract<Order, { type: 'qui
   return found
 }
 
+/** Without a choice an envelope gets its Bbio, and a house all three. Offices have no Cep. */
+const allOf = (house: Declared): { indicators?: Indicator[] } =>
+  hasOfficeDh(house) ? { indicators: ['bbio', 'dh'] } : {}
 /** An annual run of a candidate change: figures and ceilings only, no hourly records. */
 async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Order, { type: 'probe' }>) {
   const climate = await climateFor(siteOf(house), thBC, thD),
@@ -156,7 +167,10 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
     })
     return withParts(figuresOfRun({ report, parts }), report)
   }
-  const report = await simulate(assume(prepare(house, climate), rules), fig ? { indicators: indicators[fig] } : {})
+  const report = await simulate(
+    assume(prepare(house, climate), rules),
+    fig ? { indicators: indicators[fig] } : allOf(house)
+  )
   if ((fig ?? 'cep') === 'cep') await addPlant(report, house, climate, rules)
   return withParts(figuresOf(report), report)
 }
@@ -216,6 +230,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     }
     const study = assume(prepare(house, climate), data.rules)
     const { hours: rows, ...report } = await simulate(study, {
+      ...allOf(house),
       hours: 'all',
       heatBudget: true,
       heatBudgetDays: legalDays,
@@ -229,7 +244,11 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       progress: onProgress,
       figures: amounts => early(figuresOf({ ...report, ...amounts }))
     })
-    send(data.run, { shell: study.kind === 'bioclimatic', report, curves: { ...curvesOf(rows), ...energy } })
+    send(data.run, {
+      shell: study.kind === 'bioclimatic' && !hasOfficeDh(house),
+      report,
+      curves: { ...curvesOf(rows), ...energy }
+    })
   } catch (error) {
     self.postMessage({
       type: 'error',

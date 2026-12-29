@@ -51,10 +51,10 @@ export const listed = (names: string[]) => names.map((name, i) => (i ? lower(nam
 const ceilingOfOffices = () =>
   ofStudy(state.inputs)?.bbioMax
     ? p(
-        'Nous ne calculons pas le plafond des bureaux. Celui du haut de la page vient du fichier de l’étude.',
-        'We do not calculate the ceiling of offices. The one at the top of the page comes from the file of the study.'
+        'Nous ne calculons pas le plafond du Bbio des bureaux. Celui du haut de la page vient du fichier de l’étude.',
+        'We do not calculate the Bbio ceiling of offices. The one at the top of the page comes from the file of the study.'
       )
-    : p('Nous ne calculons pas le plafond des bureaux.', 'We do not calculate the ceiling of offices.')
+    : p('Nous ne calculons pas le plafond du Bbio des bureaux.', 'We do not calculate the Bbio ceiling of offices.')
 /** Where the ceiling comes from, and what is left under it. */
 function ceiling(run: NeedRun, before: NeedRun | undefined) {
   const { report } = run,

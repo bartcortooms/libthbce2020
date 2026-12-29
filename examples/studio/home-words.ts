@@ -1,6 +1,6 @@
 // What the page calls the building on screen. It is a house, or a block of flats or offices from a study. The Bbio of a
 // block is calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the
-// same. Offices have their Bbio only.
+// same. Offices have no Cep.
 import { partNames } from './parts.ts'
 import type { Division } from './parts.ts'
 import { L, upper } from './i18n.ts'
@@ -142,6 +142,11 @@ export const notCalculated = ({ this: home, e }: HomeWords) =>
   upper(L(`${home} n’a pas pu être calculé${e}`, `${home} could not be calculated`))
 /** For the sentences that call every home a house, flats included. Only offices have other words there. */
 export const saidOf = (use: 'homes' | 'offices') => (use === 'offices' ? building() : house())
+/** Why an hour of DH does not count, when nobody is there. */
+export const supposedEmpty = (declared: unknown) =>
+  isOffice(declared)
+    ? L('bureaux supposés vides', 'offices assumed empty')
+    : L('logement supposé vide', 'dwelling assumed empty')
 /** Where it is warm or cool for the shutters of a study. */
 export const indoorsOf = (declared: unknown) =>
   isOffice(declared)

@@ -10,6 +10,8 @@ const isListed = (house: Declared) => Boolean((house as BioclimaticDeclaration)?
 /** An expanded envelope with its equipment, as an opened study can have it. */
 const isInstalled = (house: Declared): house is StudyDeclaration =>
   isListed(house) && Boolean((house as StudyDeclaration).installation)
+/** Offices with the equipment that their DH needs. They have no Cep. */
+export const hasOfficeDh = (house: Declared) => Boolean((house as BioclimaticDeclaration)?.officeEquipment)
 /** An expanded envelope without equipment. */
 export const isExpanded = (house: Declared): house is BioclimaticDeclaration =>
   isListed(house) && !isInstalled(house) && !isInParts(house)

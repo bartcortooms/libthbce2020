@@ -3,7 +3,7 @@
 import { isShell } from '../../dist/index.js'
 import { mark, rules } from './rules.ts'
 import { createWorker } from '../studio-worker-factory.ts'
-import { isExpanded } from './compile.ts'
+import { hasOfficeDh, isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
 import { figuresOfRun, mains } from './figures.ts'
 import { makeUpOf } from './make-up.ts'
@@ -123,9 +123,9 @@ function engine(): Worker {
     if (data.run !== number) return
     if (data.type === 'error') return fail(data.message)
     if (data.type === 'progress' && !job?.silent) {
-      const { order, shell } = job as AskedJob,
+      const { order, shell, house } = job as AskedJob,
         [years, total] = order.part ?? [0, 1],
-        under = shell ? passes.slice(0, 1) : passes,
+        under = passes.slice(0, shell ? 1 : hasOfficeDh(house) ? 2 : 3),
         at = under.findIndex(([mode]) => mode === data.mode) + data.completed / data.total
       tell.progress(
         (years + Math.min(1, at / under.length)) / total,
@@ -185,7 +185,7 @@ export async function request(inputs: Inputs, files: WeatherFiles): Promise<Requ
   // Whoever asks starts a worker next, and its code is in the last part of the page.
   await whole()
   const house = declare(inputs),
-    shell = isShell(house as DesignInput) || isExpanded(house)
+    shell = isShell(house as DesignInput) || (isExpanded(house) && !hasOfficeDh(house))
   if (inputs.climate === 'csv') {
     if (!files.bc || (!shell && !files.d))
       return {

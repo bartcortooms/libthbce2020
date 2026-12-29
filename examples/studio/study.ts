@@ -524,7 +524,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
               'Le nôtre est indépendant et non officiel, avec des écarts connus. ',
               'Ours is independent and unofficial, with known differences. '
             ),
-            fig === 'bbio' && isOffice(study.last.declaration) ? howFar() + ' ' : null,
+            isOffice(study.last.declaration) ? howFar(fig) + ' ' : null,
             button(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
           )
     ),

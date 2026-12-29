@@ -1,5 +1,6 @@
 // The whole year of the chosen figure, one cell per hour: what each hour is worth, and its colour. strip.ts puts it on
 // the page.
+import { isOffice } from './home-words.ts'
 import { L, n } from './i18n.ts'
 import { heat, cold, diverging, temperature, towards, blank, uncounted, css } from './color.ts'
 import { correctedFelt, tooHot, uses, series, waterHeatersOf } from './curves.ts'
@@ -128,7 +129,12 @@ export function reading(fig: Figure, layer: string, run: Run): Reading {
           gradient(t => heat(0.25 + 0.7 * t)),
           L('heures trop chaudes, jusqu’à ', 'hours too hot, up to ') + n(max, 1) + ' °C ' + L('de trop', 'too much')
         ],
-        [css(uncounted()), L('non comptées : logement vide, hors saison', 'not counted: empty dwelling, out of season')]
+        [
+          css(uncounted()),
+          isOffice(run.house)
+            ? L('non comptées : bureaux vides, hors saison', 'not counted: empty offices, out of season')
+            : L('non comptées : logement vide, hors saison', 'not counted: empty dwelling, out of season')
+        ]
       ],
       tip: i =>
         summer.excess[i] > 0

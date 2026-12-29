@@ -1,12 +1,14 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
+import { notOfOffices } from './offices.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
-import type { RseeEnergyCode, RseeSummerCode } from '../../dist/index.js'
+import { isOffice } from './home-words.ts'
+import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
-type Code = RseeEnergyCode | RseeSummerCode | EquipmentNote['code']
+type Code = RseeEnergyCode | RseeOfficeCode | RseeSummerCode | EquipmentNote['code']
 type Said = { readonly code: string; readonly message: string; readonly count?: number }
 
 // ---- The machines
@@ -237,7 +239,33 @@ const read: Partial<Record<Code, string>> = {
   CAR_PARK_DETECTION:
     'Les heures de détection de présence du parking sont lues comme une première et une dernière heure, comme dans le texte (annexe III, p. 1331). Le fichier ne le dit pas.',
   LIGHTING_POWER:
-    'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.'
+    'Le fichier donne une puissance d’éclairage qui n’est pas le 1 W/m² que la méthode fixe pour un logement (annexe III, § 7.1.3). L’éclairage est celui de la méthode.',
+  // Offices.
+  OFFICE_LAMPS:
+    'Les lampes installées dans chaque type de local : leur puissance, leur commande selon la présence et la lumière du jour, et l’éclairement que le projet demande sur les bureaux (annexe III, § 7.1.3.2).',
+  OFFICE_VENTILATION:
+    'La ventilation installée : les débits quand les bureaux sont occupés et quand ils sont vides, les conduits, les ventilateurs et l’échangeur (annexe III, § 6.2.3 et 6.3).',
+  EXTRA_VENTILATION:
+    'La surventilation contre la chaleur, avec ses heures, ses températures et son débit (annexe III, § 6.12).',
+  EVAPORATIVE_COOLING:
+    'De l’eau qui s’évapore dans l’air extrait avant l’échangeur, au-dessus de la température intérieure donnée par le fichier (annexe III, § 6.3.3.4).',
+  AIRING_BY_HAND:
+    'L’air neuf par des fenêtres que les occupants ouvrent, pour les locaux sans système (annexe III, § 6.2.3).',
+  OFFICE_CODES:
+    'Le fichier n’explique pas ses codes pour les lampes, les bouches et les conduits. Ils sont lus dans l’ordre des tableaux 57, 58, 59, 78 et 79 de l’annexe III (AMB-392).',
+  DUCT_AREA_DEFAULT:
+    'Le fichier ne donne pas la surface des conduits. Elle est de 0,05 m² par m³/h, le défaut pour des bureaux (annexe III, éq. 424 et tableau 60, AMB-392).',
+  COOLING_SWITCHED_OFF:
+    'Les bureaux sont climatisés. Le DH se calcule comme s’ils ne l’étaient pas (annexe III, § 13.5.3.1).',
+  WINTER_AIR_TREATMENT:
+    'En hiver, la centrale de ventilation chauffe ou humidifie l’air neuf, ou protège son échangeur du gel. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
+  SUPPLY_COOLING_OFF:
+    'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
+  AUTOMATIC_WINDOWS:
+    'Des fenêtres qui s’ouvrent automatiquement, selon les réglages par défaut de l’annexe III : jour et nuit, aussi quand il n’y a personne (§ 5.13.3.1.3, AMB-394).',
+  EXTRACTION_KEEPS_ITS_FLOW:
+    'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
+  OFFICE_WATER_HEAT: 'La chaleur que l’eau chaude donne aux locaux n’est pas comptée dans le DH (AMB-390).'
 }
 /** The same in English, where the library speaks of a house. */
 const readInEnglish: Partial<Record<Code, string>> = {
@@ -740,10 +768,33 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Détection de présence du parking', 'Presence detection in the car park'),
     L('heures lues comme première et dernière', 'hours read as a first and a last')
   ],
-  LIGHTING_POWER: () => [L('Éclairage', 'Lighting'), L('1 W/m², fixé par la méthode', '1 W/m², fixed by the method')]
+  LIGHTING_POWER: () => [L('Éclairage', 'Lighting'), L('1 W/m², fixé par la méthode', '1 W/m², fixed by the method')],
+  // The DH of offices.
+  OFFICE_CODES: () => [
+    L('Lampes, bouches et conduits', 'Lamps, outlets and ducts'),
+    L('codes du fichier lus dans l’ordre des tableaux', 'codes of the file read in the order of the tables')
+  ],
+  DUCT_AREA_DEFAULT: () => [
+    L('Surface des conduits', 'Area of the ducts'),
+    L('0,05 m² par m³/h, défaut pour des bureaux', '0.05 m² for each m³/h, default for offices')
+  ],
+  WINTER_AIR_TREATMENT: () => [
+    L('Air neuf traité en hiver', 'Fresh air treated in winter'),
+    L('non compté, il s’arrête avant la période du DH', 'not counted, it stops before the period of DH')
+  ],
+  EXTRACTION_KEEPS_ITS_FLOW: () => [
+    L('Surventilation par extraction', 'Extra ventilation by drawing air out'),
+    L('non comptée : le débit reste celui d’habitude', 'not counted: the airflow stays the usual one')
+  ],
+  OFFICE_WATER_HEAT: () => [
+    L('Chaleur de l’eau chaude', 'Heat of the hot water'),
+    L('non comptée dans les locaux', 'not counted in the rooms')
+  ]
 }
 /** These change no figure that can be calculated: they stay in the whole report. */
-const silent = new Set(['HEATING_REPRESENTED', 'COOLING_REPRESENTED'])
+const silent = new Set(['HEATING_REPRESENTED', 'COOLING_REPRESENTED', 'COOLING_SWITCHED_OFF', 'SUPPLY_COOLING_OFF'])
+/** Of offices these only stand for the conventional building of Bbio. DH has what is installed. */
+const conventional = new Set(['OFFICE_AIRFLOW_DIFFERS', 'MEETING_ROOM_LIGHT', 'AUTOMATIC_OPENING'])
 /** What every figure rests on, whether the file gives the date of the permit or the visitor. It is said once. */
 const laterPermit = ({ last, equipment }: OpenedStudy) =>
   [...last.report.approximated, ...(equipment?.approximated ?? [])]
@@ -789,7 +840,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
     { differences, assumed } = last.report.verdict,
     unknown = differences.filter(({ code }) => code.startsWith('UNRECOGNISED_')),
     say = worded(study),
-    waits = (code: string) => code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)
+    waits = (code: string) =>
+      (code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)) || (isOffice(last.declaration) && conventional.has(code))
   return [
     ...laterPermit(study).map(item => say(item, ['bbio', 'dh', 'cep'])),
     ...differences
@@ -1183,11 +1235,61 @@ const why: Partial<Record<Code, () => Line>> = {
       'A car park is shared by the areas of the project, and some are missing.'
     )
   ],
-  OFFICES: () => [
-    L('pour des bureaux, nous ne calculons que le Bbio', 'of offices we only calculate Bbio'),
+  OFFICES: () => [L('pas encore pour des bureaux', 'not yet for offices'), notOfOffices('cep')],
+  OFFICE_LAMP_VALUES: () => [
+    L('des valeurs de l’éclairage', 'values of the lamps'),
     L(
-      'Pour des bureaux, nous ne calculons que le Bbio. Leurs équipements ne sont pas lus.',
-      'Of offices we only calculate Bbio. Their equipment is not read.'
+      'Des lampes dont la puissance manque, ou dont la commande n’est pas reconnue.',
+      'Lamps whose power is missing, or whose control is not recognised.'
+    )
+  ],
+  OFFICE_VENTILATION_SYSTEM: () => [
+    L('la ventilation des bureaux', 'the ventilation of the offices'),
+    L(
+      'Pour le DH de bureaux, nous savons calculer une centrale double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'For the DH of offices we can calculate one balanced unit with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+    )
+  ],
+  OFFICE_VENTILATION_VALUES: () => [
+    L('des valeurs de la ventilation', 'values of the ventilation'),
+    L(
+      'Des débits, des conduits, des ventilateurs, un échangeur ou des réglages de la ventilation manquent ou se contredisent.',
+      'Airflows, ducts, fans, an exchanger or settings of the ventilation are missing or contradict each other.'
+    )
+  ],
+  OFFICE_WINDOW_SETTINGS: () => [
+    L('les réglages des fenêtres automatiques', 'the settings of the automatic windows'),
+    L(
+      'Des fenêtres s’ouvrent automatiquement selon des réglages propres. Nous ne calculons que les réglages par défaut de la méthode.',
+      'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
+    )
+  ],
+  OFFICE_CEILING_FANS: () => [
+    L('des brasseurs d’air', 'ceiling fans'),
+    L(
+      'Des brasseurs d’air, que nous ne calculons pas encore dans des bureaux.',
+      'Ceiling fans, which we do not calculate in offices yet.'
+    )
+  ],
+  OFFICE_PROTECTION: () => [
+    L('des protections solaires', 'sun protection'),
+    L(
+      'Des fenêtres avec une protection automatique sans réglages lisibles, une seconde protection, ou une protection non reconnue.',
+      'Windows with an automatic protection without readable settings, a second protection, or one that is not recognised.'
+    )
+  ],
+  OFFICE_CONTENT: () => [
+    L('un contenu non reconnu', 'content that is not recognised'),
+    L(
+      'L’entrée thermique contient des éléments que nous ne reconnaissons pas. Ils pourraient changer le DH.',
+      'The thermal input holds elements that we do not recognise. They could change DH.'
+    )
+  ],
+  OFFICE_GLAZED_SPACE: () => [
+    L('un espace vitré non chauffé', 'an unheated glazed space'),
+    L(
+      'Les bureaux donnent sur un espace vitré non chauffé, que nous ne calculons pas encore pour leur DH.',
+      'The offices adjoin an unheated glazed space, which we do not calculate for their DH yet.'
     )
   ],
   EQUIPMENT_VALUES: () => [
@@ -1262,6 +1364,14 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(({ code, message }) => {
+    if (code === 'OFFICES' && fig === 'dh')
+      return {
+        short: L('les équipements n’ont pas été lus', 'the equipment was not read'),
+        long: L(
+          'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio des bureaux. Ouvrez de nouveau son fichier.',
+          'This study was opened with a version of the page that only calculated the Bbio of offices. Open its file again.'
+        )
+      }
     const [short, long] = why[code]?.() ?? [message, message]
     if (!known || !plant.includes(code)) return { short, long }
     const { machines } = study.equipment!,
