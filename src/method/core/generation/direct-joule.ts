@@ -40,6 +40,7 @@ export function calculateDirectJouleHour(system: DirectJouleGenerator, request: 
   if ((system.service !== 'HEATING' && system.service !== 'ECS') || request.service !== system.service) {
     throw new Error('Direct Joule hour requires one matching HEATING or ECS service; mixed service is unsupported.');
   }
+  if ('computers' in system) throw new Error('Radiators with computers heat rooms, as the heaters of a DIRECT_JOULE_HEATING component.');
   if (!Number.isFinite(system.nominalPower) || system.nominalPower <= 0) {
     throw new Error('Direct Joule nominalPower must be finite and positive (W).');
   }

@@ -58,7 +58,8 @@ import { HeatTransferCalculator } from '../core/thermal-model/heat-transfer.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
 import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
-import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
+import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
+import { calculateRoomHeatersHour, owedByComputers, type HeatersCarry, type RoomHeaters } from '../core/generation/radiators-with-computers.js';
 import { oneMachineForRoomsAndWater } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump,
   type AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
@@ -118,7 +119,7 @@ export interface ResidentialThCConfiguration {
   /** Present only on the separate CET configuration below. */
   readonly thermodynamicWaterHeater?: undefined;
   readonly ecsEmitter: DhMiEcsDemandEmitter;
-  readonly generators: { readonly heating: DirectJouleGenerator; readonly ecs: DirectJouleGenerator };
+  readonly generators: { readonly heating: RoomHeaters; readonly ecs: DirectJouleGenerator };
   readonly siteAltitude: Length;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
@@ -149,7 +150,7 @@ export interface ResidentialThermodynamicWaterHeaterThCConfiguration extends
   readonly domesticHotWater: ResidentialThCConfiguration['domesticHotWater'] | { readonly kind: 'THERMODYNAMIC_WATER_HEATER' };
   readonly directJouleTank?: undefined;
   readonly thermodynamicWaterHeater: ThermodynamicWaterHeaterSystem;
-  readonly generators: { readonly heating: DirectJouleGenerator; readonly ecs: ThermodynamicWaterHeaterGenerator };
+  readonly generators: { readonly heating: RoomHeaters; readonly ecs: ThermodynamicWaterHeaterGenerator };
 }
 
 /**
@@ -447,7 +448,7 @@ export function captureResidentialManualLogThCConfiguration<T extends Pick<Resid
 export interface ResidentialStandaloneGasHotWaterThCConfiguration extends Omit<ResidentialThCConfiguration, 'generators' | 'system'> {
   readonly standaloneGasHotWaterInstallation: StandaloneGasHotWaterInstallation;
   readonly system: DhInstalledVentilation;
-  readonly generators: { readonly heating: DirectJouleGenerator; readonly ecs: StandaloneGasHotWaterInstallation['generator'] };
+  readonly generators: { readonly heating: RoomHeaters; readonly ecs: StandaloneGasHotWaterInstallation['generator'] };
 }
 /** REQ-106: a REQ-088 split cools a house with Joule heating and separate gas ECS. */
 export interface ResidentialCooledStandaloneGasHotWaterThCConfiguration extends ResidentialStandaloneGasHotWaterThCConfiguration {
@@ -783,10 +784,10 @@ export function validThCAssessedVentilationYear(
     year.inletTopology === (input.airInlets === 'NONE' ? 'NONE' : input.airInlets?.kind);
 }
 
-interface ThCCarry {
+/** `withComputers` belongs to electric heaters of which some have computers (AMB-333). */
+interface ThCCarry extends HeatersCarry {
   readonly generatorId: string;
   readonly generationId: string;
-  readonly remainingEnergy: WattHours;
 }
 export interface ResidentialThCState {
   /** REQ-101: every actual buffer predecessor, owned by this mode and hour. */
@@ -940,6 +941,7 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
       throw new Error(`Th-C checkpoint requires actual ${service} carry and undersizing count owned by its separate generator.`);
     }
   }
+  if (input.generators.heating.kind === 'DIRECT_JOULE') owedByComputers(input.generators.heating, state.carry.heating);
   const hydraulicInput = 'heatingInstallation' in input ? input : undefined;
   const gasInput = 'gasHeatingInstallation' in input ? input : undefined;
   const sharedGasInput = 'sharedGasHeatingInstallation' in input ? input : undefined;
@@ -1680,10 +1682,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         }
         const generator = generators[service];
         if (generator.kind !== 'DIRECT_JOULE') throw new Error('Th-C instantaneous service requires its direct-Joule generator.');
-        const generated = calculateDirectJouleHour(generator, { ...generator, endHour: hour,
-          requestedEnergyIncludingCarry: authorized ? requestedEnergy : wattHours(0) });
-        return authorized ? { ...generated, authorized } : { ...generated, authorized,
-          requestedEnergy, remainingEnergy: requestedEnergy };
+        return calculateRoomHeatersHour(generator, { endHour: hour, fresh: asked[service], previous: state.carry[service], authorized });
       };
       // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1013).
       const meanAirC = kelvinToCelsius(heating.meanTemperatures.air);
@@ -1729,7 +1728,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const carry = (service: 'heating' | 'ecs'): ThCCarry => ({ generatorId: generators[service].generatorId,
         generationId: generators[service].generationId,
         remainingEnergy: service === 'heating' && heatingCascade !== undefined ? heatingCascade.remainingEnergy
-          : service === 'ecs' && tankHour !== undefined ? tankHour.service.drawCarry : generation[service].remainingEnergy });
+          : service === 'ecs' && tankHour !== undefined ? tankHour.service.drawCarry : generation[service].remainingEnergy,
+        ...(service === 'heating' && 'withComputers' in generation.heating ? { withComputers: generation.heating.withComputers.remaining } : {}) });
       // AMB-164: one count for each generation. Hot water that a tank did not deliver is judged apart.
       const unmetHeating = carry('heating').remainingEnergy, unmetWater = tankHour === undefined && sharedGasStep?.storage === undefined ? carry('ecs').remainingEnergy : 0;
       const commonCount = countUndersizedHours(state.undersizedHours.heating, [unmetHeating, unmetWater], relaunch.active);

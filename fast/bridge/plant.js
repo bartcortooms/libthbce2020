@@ -247,6 +247,7 @@ export function coolingOf({ cooling, coolingGenerator, generators }) {
 /** What heats the rooms without water. For the DH its energy does not count, so nothing of the heater is asked there. */
 function dryHeaterOf(heater) {
   if (heater === undefined) return [0]
+  refuse(heater.computers !== undefined, 'EQUIPMENT', 'radiators that heat with computers')
   if (heater.kind === 'DIRECT_JOULE') return [3, raw(heater.nominalPower)]
   if (heater.kind === REVERSIBLE) return [4, ...heatingPumpOf({ heating: { ...reversible(heater), ...reversible(heater).heating } })]
   refuse(heater.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', 'EQUIPMENT', heater.kind)

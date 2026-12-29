@@ -4,6 +4,7 @@
  * are optional. The request supplies the building separately.
  */
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
+import type { RoomHeaters } from '../core/generation/radiators-with-computers.js';
 import type { DhDomesticHotWaterDeclaration } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { DhMiEcsDemandEmitter } from '../core/thermal-model/dh-ecs-demand.js';
 import type { DhSharedHpGroupEmitterInput, DhSingleJouleEmitterInput, DhSingleUnderfloorEmitterInput }
@@ -75,7 +76,7 @@ export interface ServiceStart {
 export interface DirectJouleHeatingComponent {
   readonly id: string;
   readonly kind: 'DIRECT_JOULE_HEATING';
-  readonly generator: DirectJouleGenerator;
+  readonly generator: RoomHeaters;
   readonly emitter: DhSingleJouleEmitterInput;
   /** ✅ §8.8.3.1 id_type = 0 « réseau fictif », « sans pertes » (Eqs872/873, Eq920). */
   readonly distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0';
