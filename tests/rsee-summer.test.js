@@ -124,6 +124,24 @@ describe('reading what DH depends on from a study file', () => {
     expect([notes(3, 2.5, 260), notes(2, 1)]).toEqual([[2.5], [1]])
   })
 
+  it('takes an exchange area of zero for the slow storage where the class stores nothing more (Tableau 54 and Eq. 331, AMB-336)', async () => {
+    const slow = (sequential, area, annual = 1) => importRseeSummer(xml.replace('<Type_Inertie_Sequentielle>3<', `<Type_Inertie_Sequentielle>${sequential}<`).replace('<Ams_surf>2<', `<Ams_surf>${area}<`)
+      .replace('<Type_Inertie_Annuelle>0<', `<Type_Inertie_Annuelle>${annual}<`).replace('<Ama_surf>1<', `<Ama_surf>${annual === 1 ? 0 : 1}<`))
+    for (const sequential of [1, 2]) {
+      const without = slow(sequential, 0)
+      expect(codes(without.blockers)).toEqual([])
+      expect(without.declaration.installation.house.dh.inertia).toMatchObject({ sequentialExchangeAreaRatio: 0, annualExchangeAreaRatio: 0 })
+    }
+    // The area cannot matter, so any other gives the same.
+    const [none, some] = [await run(slow(1, 0).declaration), await run(slow(1, 1.2).declaration)]
+    expect(none.dh.status).toBe('computed')
+    expect(none.dh.value).toBe(some.dh.value)
+    // The class light stores more than the 165 of the day, and an entered capacity can.
+    for (const sequential of [0, 3]) expect(codes(slow(sequential, 0).blockers)).toEqual(['INERTIA_VALUES'])
+    // The annual capacity of 300 still counts by itself.
+    expect(codes(slow(1, 0, 0).blockers)).toEqual([])
+  }, 60000)
+
   it('reads roller blinds worked by hand, as they are (AMB-210)', async () => {
     const blinds = importRseeSummer(xml.replace('<Choix_PM_GPM>3<', '<Choix_PM_GPM>5<'))
     expect(blinds.blockers).toEqual([])

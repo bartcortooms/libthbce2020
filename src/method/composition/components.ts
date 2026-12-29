@@ -29,6 +29,7 @@ import { refuseMisplacedHeatingTypology, requireHeatingOutdoorSettings, requireH
   requireReversibleSharedHpCoolingLink, requireSharedHeatingBackupDeclaration, requireSharedHydronicGroupDeclaration }
   from './shared-hp-declarations.js';
 import { requireGroundPump } from './ground-pump-declaration.js';
+import { powerBesideComputers } from '../core/generation/radiators-with-computers.js';
 import { hydronicMember, resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { airUnitHeaters, isAirUnitWithHeaters } from '../core/thermal-model/air-unit-with-heaters.js';
 import type { Building } from '../core/building/types.js';
@@ -300,8 +301,8 @@ function requireJouleGenerator(generator: DirectJouleHeatingComponent['generator
   requireComposition(generator?.kind === 'DIRECT_JOULE' && generator.service === service && generator.groupId === group.groupId &&
     typeof generator.generatorId === 'string' && generator.generatorId.trim().length > 0 &&
     typeof generator.generationId === 'string' && generator.generationId.trim().length > 0 &&
-    Number.isFinite(generator.nominalPower) && generator.nominalPower > 0, 'INVALID_DECLARATION', [`${path}.generator`],
-  `A Joule ${service} generator names its own group, identities and positive capacity.`);
+    Number.isFinite(generator.nominalPower) && generator.nominalPower > 0 && (service === 'HEATING' || generator.computers === undefined), 'INVALID_DECLARATION', [`${path}.generator`],
+  `A Joule ${service} generator names its own group, identities and positive capacity. Only one for rooms has computers.`);
 }
 
 /**
@@ -319,6 +320,19 @@ function groupBoiler(generator: { groupId?: string; count?: number; kind?: strin
   // AMB-222: only a boiler that also makes hot water may be one of several, or not condense.
   const known = service === 'HEATING_AND_ECS' || (generator?.count === 1 && generator.kind === 'NATURAL_GAS_CONDENSING_BOILER');
   return generator?.groupId === groupId && known && generator.service === service;
+}
+
+/** AMB-334: the radiators with computers fit the emitter that p. 1667 gives them. */
+function requireComputers({ generator, emitter }: DirectJouleHeatingComponent, path: string): void {
+  const { computers } = generator;
+  if (computers === undefined) return;
+  try { powerBesideComputers(generator); }
+  catch (error) { throw invalidDeclaration(`${path}.generator.computers`, error); }
+  const others = emitter.otherHeaters ?? [], main = 1 - others.reduce((sum, { servedAreaRatio }) => sum + servedAreaRatio, 0);
+  const onWall = [{ ...emitter, servedAreaRatio: main }, ...others].filter(kind => kind.convectionCategory === 'WALL_RADIANT' &&
+    kind.convectiveShare === undefined && kind.spatialClass === 'B3').reduce((sum, { servedAreaRatio }) => sum + servedAreaRatio, 0);
+  requireComposition(onWall >= computers.servedShare - 1e-9, 'INVALID_DECLARATION', [`${path}.emitter`, `${path}.generator.computers`],
+    'Radiators with computers heat as WALL_RADIANT heaters of spatial class B3 (Annexe III p. 1667). Such heaters must serve at least their part of the floor.');
 }
 
 const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
@@ -343,6 +357,7 @@ const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
     }
     requireComposition(component.distribution === 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'INVALID_DECLARATION', [`${path}.distribution`],
       '✅ §8.8.3.1: Joule devices use the id_type 0 fictitious lossless network.');
+    requireComputers(component, path);
   },
   /**
    * REQ-079: a Joule emitter of Table 85's floor/low-temperature radiant category or of §8.1.3.1.2 spatial
@@ -1219,6 +1234,9 @@ const coolsWithGround = (component: InstallationComponent): boolean => component
  */
 function requireIndependentCoolerPeers(peers: Peers): void {
   const heating = peers.HEATING;
+  requireComposition(heating.kind !== 'DIRECT_JOULE_HEATING' || heating.generator.computers === undefined, 'UNSUPPORTED_COMPOSITION',
+    ['installation.services.COOLING', 'installation.services.HEATING'],
+    'The method allows radiators with computers only in a zone without cooling (Annexe III §16.14, p. 1663). Leave out one of the two.');
   requireComposition(!coolsWithGround(heating), 'UNSUPPORTED_COMPOSITION', ['installation.services.COOLING', 'installation.services.HEATING'],
     'The method cools with the ground alone in a house without air conditioning (Annexe III §8.31). Leave out one of the two.');
   // ✅ Annexe III §8.7.1: each single-function emitter keeps its own distribution.

@@ -78,12 +78,12 @@ const closest = await simulate(closestToOfficialResults(study))
 
 ### Bbio
 
-We compared 74 buildings of 27 studies with their files on 29 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
+We compared 76 buildings of 28 studies with their files on 29 December 2026, all that the library can read. The [studies kept aside](validation.md#studies-kept-aside) are not among them. Several editions of one building count more than once.
 
-| 74 buildings of 27 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
+| 76 buildings of 28 studies | Within 1 % | Within 2 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 32 | 41 | 54 | 17 % |
-| With the rules for Bbio | 73 | 74 | 74 | 1.5 % |
+| Published | 32 | 42 | 55 | 18 % |
+| With the rules for Bbio | 75 | 76 | 76 | 1.5 % |
 
 **Automatic shutters need their settings.** Files often leave them out. The figures here then assume 20,000 lux, with 26 and 25 °C as published and the rule `shutter-limits` with the others. [The Atelier](rsee.md#in-the-atelier) does the same. If such shutters are calculated as if people worked them, Bbio is 5 to 14 % too high with these rules.
 
@@ -93,18 +93,22 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 **The first day of cooling** is a rule of version 0.13.0. No study had a part in finding it. It changes 17 of the 62 buildings outside the study with Venetian blinds. In 12 of them Bbio comes closer to the file, and in five it moves away, by at most 0.4 percentage points. The need for cooling before July then fits in all 17. The counts within 1 and 2 % stay the same.
 
+**The four weeks of the season sums** hold a slip in the text, we think. Every day the sum gains the newest day and should lose the oldest. The equations take away the day after the oldest, which still belongs to the four weeks, so the first day would stay in the sum for good. The text itself speaks of four weeks and 672 hours, and the 2012 method has the same step. We keep the last four weeks, in both calculations ([AMB-037](choices-envelope.md)).
+
+**In a few houses Bbio hangs on a rounding difference.** With these rules windows can open before the season of cooling, and they follow the temperature of the hour before. A difference that starts as rounding can so grow to 1 °C or more by the end of April. In a house that comes close to the limit of 50 °C·h, it then decides whether cooling starts now or weeks later. We calculated 896 plain houses of 70 to 300 m² with open weather files, each with eight floor areas that differ by less than one part in ten billion. In 11 of them Bbio jumps by more than 3 points, and in 3 more by 0.5 to 1. Ten of the 11 are in zone H3 without shutters, where that is 10 houses in 56. With the published rules windows stay shut until cooling starts, and no house moved by more than 0.2 points. The rules are not changed for this: they describe the files well, and we do not know if official results jump in the same houses. To see whether a house is one of these, calculate it a few times with a floor area that differs by 0.1 %. ([Issue 422](https://github.com/bartcortooms/libthbce2020/issues/422))
+
 ### DH
 
-We compared 92 values of 68 buildings in 22 studies on 29 December 2026. A building has one for each group of homes.
+We compared 97 values of 72 buildings in 25 studies on 29 December 2026. A building has one for each group of homes. Three values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-| 92 values of 22 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 97 values of 25 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 5 | 17 | 27 | 38 % |
-| With the rules for DH | 57 | 87 | 91 | 5 % |
+| Published | 5 | 17 | 29 | 49 % |
+| With the rules for DH | 60 | 90 | 96 | 5 % |
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
 
-**Heat stored over the year** counts in one study, `rset-u`, which is not among the 92 values: its class of yearly storage is not in the text, so the import refuses it ([AMB-284](choices-envelope.md)). Calculated apart, DH of its two zones is 3 and 1 % below the file with the rule `slow-storage`, and less than half of it without. The rule was found there and nothing else tests it.
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](choices-envelope.md)). With the rules for DH its two zones are 3 and 1 % below the file, and as published 49 %. Without the rule `slow-storage` they would be more than half too low. The rule was found there and nothing else tests it. One of the two zones is among the 97 values, and the other is below 100 °C·h.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
@@ -114,21 +118,21 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 64 buildings of 19 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026.
+We compared 68 buildings of 22 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. One study is left out, `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)).
 
-| 64 buildings of 19 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 68 buildings of 22 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 22 | 37 | 48 | 19 % |
-| With the rules for DH and Cep | 58 | 62 | 62 | 5 % |
+| Published | 22 | 37 | 48 | 20 % |
+| With the rules for DH and Cep | 61 | 65 | 66 | 5 % |
 
 **The furthest are the two buildings of one study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
 
 **With air conditioning the standby of the machine was missing.** In two studies the electricity for cooling was 7 and 13 % below the file, while the need for cold was within about 1 %. With the rule `cooling-standby` of version 0.15.0 both totals round to the figure in the file, which has one decimal, and Cep is within 0.5 %. What remains is one of two groups that share a machine, where it is still 3 % low: we do not know how the electricity of a machine is divided among its groups. Both studies had a part in finding the rule. In a third, `rset-af`, which had none, it lowers the electricity for cooling and brings it closer to the file.
 
-**Cep,nr** differs from Cep where a building uses heat from wood or from a network. In six such buildings of two studies it is within 1 % with the rules. As published none of them is within 3 %.
+**Cep,nr** differs from Cep where a building uses heat from wood or from a network. In eight such buildings of three studies it is within 1 % with the rules. As published none of them is within 3 %.
 
 **A close Cep as published often hides two differences.** In flats the light of halls and stairs makes it higher, and the missing air between storeys makes it lower. In 11 houses of one study our heating was too low and the light of their car park too high.
 
 Before version 0.12.0 the counts with the rules were 24, 30 and 35 of the 35 buildings that we could read then. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of those 35 has solar panels, a gas water heater alone, or a heat pump without measured values.
 
-Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file.
+Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file.

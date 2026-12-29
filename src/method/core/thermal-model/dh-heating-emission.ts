@@ -123,9 +123,11 @@ export interface DhSingleHydronicRadiatorEmitterInput {
    * that block is the Q.rad Titre V (A 64497), one electric product, so it is weak evidence.
    * C « autres cas » (A 18045) stays admitted because the class is a declared caller choice: « La méthode
    * de calcul ThC offre deux possibilités … le choix d'une classe A, B (déclinée en B1, B2 et B3) ou C »
-   * (A 18034–18036, J 21981–21983). No AMB. A, B1 and B2 name other emitters and are refused.
+   * (A 18034–18036, J 21981–21983). A, B1 and B2 name other emitters. A is refused, and B1 and B2 without `classOfOtherEmitters`.
    */
-  readonly spatialClass: 'B3' | 'C';
+  readonly spatialClass: 'B1' | 'B2' | 'B3' | 'C';
+  /** AMB-331: the class is B1 or B2, which the text lists for blown air, because a study chose it so. */
+  readonly classOfOtherEmitters?: true;
   readonly ceilingBand: DhEmitterCeilingBand;
   /** Table 87 default, certified (≥ 0,4 K) or justified (+0,5 K); the status is declared. */
   readonly temporalControl: DhHeatingTemporalControl;
@@ -152,7 +154,7 @@ export type ElectricHeatersBesideRadiators = Omit<OtherElectricHeaters, 'presenc
 export interface RadiatorsWithElectricEmitterInput {
   readonly kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER';
   readonly groupId: string;
-  readonly radiators: Pick<DhSingleHydronicRadiatorEmitterInput, 'spatialClass' | 'ceilingBand' | 'temporalControl'>;
+  readonly radiators: Pick<DhSingleHydronicRadiatorEmitterInput, 'spatialClass' | 'classOfOtherEmitters' | 'ceilingBand' | 'temporalControl'>;
   readonly electric: {
     readonly emitterId: string;
     readonly convectionCategory: DhHeatingConvectionCategory;
@@ -558,8 +560,12 @@ export function resolveDhSingleAirEmitter(input: DhSingleAirEmitterInput): DhSin
  * Class, ceiling band and temporal control select the values from Tables 82 and 87.
  */
 export const DH_SINGLE_HYDRONIC_RADIATOR_EMITTER_KEYS: readonly (keyof DhSingleHydronicRadiatorEmitterInput)[] = Object.freeze([
-  'kind', 'spatialClass', 'ceilingBand', 'temporalControl', 'servedAreaRatio', 'servedEnergyRatio',
+  'kind', 'spatialClass', 'classOfOtherEmitters', 'ceilingBand', 'temporalControl', 'servedAreaRatio', 'servedEnergyRatio',
   'presenceDetection', 'localFans', 'backLoss']);
+
+/** Whether radiators may have this class of Table 82: B3 or C, or with `classOfOtherEmitters` one for blown air (AMB-331). */
+export const isRadiatorClass = (spatialClass: unknown, classOfOtherEmitters?: unknown): boolean =>
+  (classOfOtherEmitters === undefined ? ['B3', 'C'] : classOfOtherEmitters === true ? ['B1', 'B2'] : []).includes(spatialClass as string);
 
 /** Relative paths of every undeclared key of a radiator declaration (the temporal status once it selects a branch). */
 export function dhSingleHydronicRadiatorEmitterStrayKeys(input: unknown): string[] {
@@ -605,9 +611,9 @@ export function resolveDhSingleHydronicRadiatorEmitter(input: DhSingleHydronicRa
   if (input.presenceDetection !== 'NONE' || input.localFans !== 'NONE' || input.backLoss !== 'NONE') {
     throw new Error('Radiator emission requires explicit NONE presence detection, local fans and back loss.');
   }
-  if ((input.spatialClass !== 'B3' && input.spatialClass !== 'C') ||
+  if (!isRadiatorClass(input.spatialClass, input.classOfOtherEmitters) ||
       typeof input.ceilingBand !== 'string' || !Object.hasOwn(CEILING_COLUMNS, input.ceilingBand)) {
-    throw new Error('Radiator emission requires an explicit Table 82 class (B3 or C) and ceiling band.');
+    throw new Error('Radiator emission requires an explicit Table 82 class (B3 or C, or B1 or B2 with classOfOtherEmitters) and ceiling band.');
   }
   const temporal = resolveHeatingTemporalVariation('Radiator emission', input.temporalControl, 'NON_JOULE');
   return { convectiveFraction: CONVECTIVE_FRACTIONS.WALL_RADIANT, sensorAirFraction: RADIATOR_SENSOR_AIR_FRACTION,
@@ -682,7 +688,7 @@ export function resolveRadiatorsWithElectricEmission(input: WaterWithElectricEmi
   if (input?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER') requireKeys(input, ['kind', 'groupId', 'floor', 'electric'], 'pair of heated floor and electric emitter');
   else {
     requireKeys(input, ['kind', 'groupId', 'radiators', 'electric'], 'pair of radiators and electric emitter');
-    requireKeys(input.radiators, ['spatialClass', 'ceilingBand', 'temporalControl'], 'radiators of the pair');
+    requireKeys(input.radiators, ['spatialClass', ...(input.radiators?.classOfOtherEmitters === undefined ? [] : ['classOfOtherEmitters']), 'ceilingBand', 'temporalControl'], 'radiators of the pair');
   }
   if (typeof input.groupId !== 'string' || !input.groupId.trim()) throw new Error('Radiators beside an electric emitter require their group.');
   const water = resolveDhSingleHeatingEmitter(hydronicMember(input));

@@ -32,7 +32,7 @@ import { oneMachineOf } from './rsee-one-machine.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
-import { emittersBySort, sharingBy } from './rsee-shared-plant.js'
+import { emittersBySort, factorOf, sharingBy } from './rsee-shared-plant.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
 import { airHeatingOf, onlyHeatsAir } from './rsee-air-heating.js'
 import { asOneCircuit, electricBeside, electricKindsOf, type ElectricBeside } from './rsee-mixed-emitters.js'
@@ -43,7 +43,7 @@ import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, t
 import type { StudyDeclaration } from './house.js'
 import type { CeilingFanEnsembleComponent, SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition } from './method/core/regulatory/residential-edition.js'
-import { hydronicMember, type RadiatorsWithElectricEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from './method/core/thermal-model/dh-heating-emission.js'
+import { hydronicMember, isRadiatorClass, type RadiatorsWithElectricEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from './method/core/thermal-model/dh-heating-emission.js'
 import { indirectHpStorageAmbient } from './method/core/thermal-model/dh-indirect-hp-storage.js'
 import { resolveSiteHeatingCircuit } from './method/core/thermal-model/underfloor-hydraulic-hour.js'
 import { prepareResidentialSharedHpConnectedHour } from './method/simulation/residential-shared-hp-connected-hour.js'
@@ -111,14 +111,19 @@ function emittersOf({ records, mapped, approximated, blockers }: Reading, plant:
   const raised = raisedBy(all.map(item => records.number(item, 'Rat_s_ch')))
   if (!water || !records.off(plant.radiators, 'detection_presence') || !kinds || raised === undefined) return void blockers.add('HEATING_EMITTERS')
   if (raised > 1) approximated.add('ROOMS_WITHOUT_EMITTER')
+  // The class is a choice of the study (p. 513). One that the text lists for blown air is used as entered (AMB-331).
+  const asEntered = !isRadiatorClass(water.emission.spatialClass)
+  if (asEntered && !isRadiatorClass(water.emission.spatialClass, true)) return void blockers.add('HEATING_EMITTERS')
   mapped.add('RADIATORS')
+  if (asEntered) approximated.add('RADIATOR_CLASS')
+  const radiators = { ...water.emission, ...(asEntered ? { classOfOtherEmitters: true as const } : {}) }
   const [electric, ...others] = kinds
   if (!plant.electric || !electric) {
-    return { kind: 'SINGLE_HYDRONIC_RADIATOR', ...water.emission, servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
+    return { kind: 'SINGLE_HYDRONIC_RADIATOR', ...radiators, servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
       backLoss: 'NONE' } as DhSingleHydronicRadiatorEmitterInput
   }
   mapped.add('ELECTRIC_EMITTER')
-  return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators: water.emission,
+  return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators,
     electric: { ...electric.kind, servedAreaRatio: beside, source: file, emitterId: id + '-electric-emitter',
       ...(others.length ? { otherHeaters: others.map(({ kind, part: own }) => ({ servedAreaRatio: own * raised, ...kind })) } : {}),
       generator: { kind: 'DIRECT_JOULE', service: 'HEATING', groupId, generatorId: id + '-electric-heater', generationId: id + '-electric-generation',
@@ -139,13 +144,8 @@ function waterLaw({ records, approximated }: Reading, circuit: XmlNode, departur
 const flows = { 1: 'CONSTANT_CONTINUOUS', 2: 'CONSTANT_INTERMITTENT', 3: 'VARIABLE' } as Record<number, string>
 const pumps = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']
 
-/** b of the unheated space which the pipes cross. Without pipes outside the heated volume it is not used. */
-function spaceAround({ records }: Reading, circuit: XmlNode, unheatedLengthM: number) {
-  if (unheatedLengthM === 0) return 1
-  const link = records.number(circuit, 'Id_Et')
-  return records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
-    .find(item => link !== undefined && records.number(item, 'Index') === link), 'b_et_ns')
-}
+/** b of the space which the pipes cross: outdoor air when the file names none (AMB-330). Without pipes outside the heated volume it is not used. */
+const spaceAround = (reading: Reading, circuit: XmlNode, unheatedLengthM: number) => unheatedLengthM === 0 ? 1 : factorOf(reading, circuit)
 
 /**
  * A pump of variable speed counts as one only in a circuit of variable flow (§8.7.3.3.2.7). At the nominal flow the ratio
@@ -357,7 +357,13 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
     } }
 }
 
-const equipmentOf = ({ network, wood }: SharedBoiler) => network ? { heating: 'HEAT_NETWORK', domesticHotWater: 'HEAT_NETWORK_STORAGE' } as const
+/** The taps and pipes behind a substation without a tank, which is one component with them in the Th-D study. */
+function tapsOfSubstation(study: SummerStudy | undefined) {
+  const { hotWater } = study?.installation.components.find(item => item.id === 'boiler') as SummerBoiler | undefined ?? {}
+  return hotWater && { emitter: hotWater.emitter, secondary: hotWater.declaration }
+}
+
+const equipmentOf = ({ network, wood, tank }: SharedBoiler) => network ? { heating: 'HEAT_NETWORK', domesticHotWater: tank ? 'HEAT_NETWORK_STORAGE' : 'INSTANTANEOUS_HEAT_NETWORK' } as const
   : wood ? { heating: 'WOOD_BOILER', domesticHotWater: 'WOOD_BOILER_STORAGE' } as const : { heating: 'GAS_CONDENSING', domesticHotWater: 'GAS_BOILER_STORAGE' } as const
 
 /** The gas or wood boilers of the building or its substation, with the radiators of the homes and the tank, or undefined after naming what is in the way. */
@@ -446,7 +452,7 @@ function studyFrom(summer: SummerStudy, installed: Installed, permit: { date: st
   } as unknown as StudyDeclaration
 }
 
-const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'ELECTRIC_TANK_REPRESENTED', 'COOLING_REPRESENTED', 'BOILER_LEFT_OUT']
+const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATORS_REPRESENTED', 'SUBSTATION_RADIATORS_REPRESENTED', 'HOT_WATER_REPRESENTED', 'ELECTRIC_TANK_REPRESENTED', 'COOLING_REPRESENTED', 'BOILER_LEFT_OUT']
 
 /**
  * Import one single-family house, or houses or flats with the same equipment in one group, of a study file with its heating and hot water, to calculate its Cep.
@@ -467,9 +473,10 @@ export interface EnergyPlace { readonly records: Records, readonly zones: Readon
 /** @internal The date in the file, and the one that the caller gives when it has none. */
 export const permitOf = (ledger: Ledger, simulation: XmlNode, given?: string) => ({ written: ledger.text(simulation, 'Date_depot_PC'), given })
 
-/** The envelope says it of a date in the file, for Bbio and DH too. This is for a date that the caller gave. */
-function noteLaterPermit(permit: { date: string } | undefined, { envelope }: RseeSummerImport, approximated: Lines) {
+/** What the report says of the file as a whole. The envelope says it of a later date in the file, for Bbio and DH too. Here it is for a date that the caller gave. */
+function noteOfFile(permit: { date: string } | undefined, { envelope }: RseeSummerImport, approximated: Lines) {
   if (isLaterPermit(permit?.date) && !envelope.report.approximated.some(({ code }) => code === 'LATER_PERMIT')) approximated.add('LATER_PERMIT')
+  if (envelope.report.fileResults?.withoutHotWater) approximated.add('FILE_WITHOUT_HOT_WATER')
 }
 
 /** @internal What a study with its real installation adds to that of Th-D, for one zone. */
@@ -478,7 +485,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
     area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
-  noteLaterPermit(permit, summer, approximated)
+  noteOfFile(permit, summer, approximated)
   const { isCooled } = summer.envelope.declaration.building.zones[0]!, shared = isCooled ? undefined : plantOfBuilding(records, reading.homes, sharing)
   surroundings(reading, shared !== undefined)
   const study = summer.declaration as unknown as SummerStudy | undefined
@@ -486,7 +493,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const beside = sharedParts(reading, zones, building.zones[0]! as unknown as Zone)
   const names: Names = { id, buildingId: building.id, zoneId: building.zones[0]!.id, groupId: building.zones[0]!.groups[0]!.id, generationId: id + '-generation', generatorId: id + '-heat-pump' }
   // A house blocked in Th-D still gets the reasons of its heating.
-  const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {} } }
+  const hotWater = study?.installation.components.find(item => item.id === 'hot-water') as HotWater | undefined ?? { system: { tank: {}, ...(shared?.boiler && !shared.boiler.tank ? tapsOfSubstation(study) : {}) } }
   const installed = installationOf(reading, names, hotWater, isCooled, shared)
   if (installed && !installed.pipesOutside && hasPipesOutside(reading)) blockers.add('HOT_WATER_PIPES_OUTSIDE')
   // Heaters alone can serve both zones, and only where nothing else heats the rooms. So can the boilers or heat pumps of the whole building.

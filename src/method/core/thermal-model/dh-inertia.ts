@@ -102,7 +102,9 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
   const ama = nonnegative(input.annualExchangeAreaRatio, 'Ama_surf');
   // Eq. 332: without capacity of its own the annual node stores nothing, so an exchange area of zero, which Table 52 allows, has no effect.
   const inactiveAnnual = ama === 0 && cma === cms;
-  if (daily.amqSurf === 0 || ams === 0 || (ama === 0 && !inactiveAnnual)) {
+  // Eq. 331: so does the two-week node of the classes 1 and 2 of Table 54, which have the daily capacity (AMB-336).
+  const inactiveSequential = ams === 0 && cms === daily.cmqSurf, nothing = { capacityDifference: joulesPerKelvin(0), conductanceDifference: wattsPerKelvin(0) };
+  if (daily.amqSurf === 0 || (ams === 0 && !inactiveSequential) || (ama === 0 && !inactiveAnnual)) {
     throw new Error('Unsupported DH zero exchange-area resistance representation (Table 52 allows zero).');
   }
   if (daily.cmqSurf === 0) throw new Error('The DH RC solver requires positive daily capacity.');
@@ -145,7 +147,7 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
     dailyCapacityPerArea: daily.cmqSurf as ThermalCapacityPerArea,
     dailyCapacity: joulesPerKelvin(dailyCapacity),
     Hgis: wattsPerKelvin(Hgis), Hgmqs: wattsPerKelvin(Hgmqs),
-    sequential: additional('sequential', ams, cms - daily.cmqSurf), annual: inactiveAnnual ? { capacityDifference: joulesPerKelvin(0), conductanceDifference: wattsPerKelvin(0) } : additional('annual', ama, cma - cms),
+    sequential: inactiveSequential ? nothing : additional('sequential', ams, cms - daily.cmqSurf), annual: inactiveAnnual ? nothing : additional('annual', ama, cma - cms),
   };
 }
 

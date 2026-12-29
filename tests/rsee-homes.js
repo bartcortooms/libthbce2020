@@ -175,6 +175,13 @@ export function onNetwork(count = 4, { substation = {}, share = 0.4, inside = tr
     /<Source_Ballon_Base_Combustion>.*?<\/Source_Ballon_Base_Combustion>/s, `<${name}>${leaves(record)}</${name}>`)
   return share === null ? xml : replaced(xml, '<Zone_Collection>', `<RatENR_rdch>${share}</RatENR_rdch><Zone_Collection>`)
 }
+/** The same substation without a tank. A hot-water network without pipes leads the taps to it. Without `linked` they name one that is not in the file. */
+export function onNetworkWithoutTank(count = 4, { linked = true, water = 60, ...others } = {}) {
+  const name = 'Generateur_Reseau_Fourniture', xml = onNetwork(count, { ...others, generation: { Theta_Wm_Ecs: water, ...others.generation } }), [, record] = xml.match(/<Source_Ballon_Base_Reseau_Fourniture>(.*?)<\/Source_Ballon_Base_Reseau_Fourniture>/s)
+  const direct = replaced(replaced(xml, /<Production_Stockage_ECS_Collection>.*?<\/Production_Stockage_ECS_Collection>/s, '<Production_Stockage_ECS_Collection></Production_Stockage_ECS_Collection>'),
+    '<Generateur_Collection></Generateur_Collection>', `<Generateur_Collection><${name}>${record}</${name}></Generateur_Collection>`)
+  return replaced(direct, /<Distribution_Intergroupe_ECS>.*?<\/Distribution_Intergroupe_ECS>/s, linked ? `<Distribution_Intergroupe_ECS>${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS>` : '')
+}
 /** Two pellet boilers of 30 kW in place of the gas boilers of `sharedGas`. The efficiencies are on the lower heating value. */
 export const onWood = (count = 4, { boiler = {}, ...others } = {}) => sharedGas(count, { ...others, boiler: { Generateur: 6, Class_Chaud_Bois: 5, TypeCombustibleBois: 1, Alim_Chaudiere_Bois: 3, Id_Fou_Gen_1: 4,
   Pn_gen: 30, Valeur_Certifiee_Defaut_R_pn: 1, R_pn: 91.8, Pint: 9, Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 90.72, Q_po_30: 200, ...boiler } })
