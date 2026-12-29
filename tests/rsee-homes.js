@@ -306,3 +306,23 @@ export function electricTank(xml, fields = {}) {
   for (const [name, value] of Object.entries({ Type_prod_stockage: 0, Theta_Max: 70, Delta_Theta_base: 6, hech_base: 0.1, ...fields })) own = replaced(own, new RegExp(`<${name}>[^<]*<`), `<${name}>${value}<`)
   return replaced(xml, tank, () => own)
 }
+
+/**
+ * Four equal flats of one group with their own records (AMB-372): two with the gas boiler of `gasBoiler`, one with another boiler, and one with an electric
+ * heater of 4 kW and an electric tank. With `electric: false` the last one has the other boiler too.
+ */
+export function unlikeFlats({ boiler = {}, tank = {}, pipes = 8, electric = true } = {}) {
+  let xml = replaced(heatedByGas(4, { usage: 2, apart: true }), /<l_vc_2nd_e>8</g, `<l_vc_2nd_e>${pipes}<`), place = 0
+  const [first] = xml.match(/<Generation>.*?<\/Generation>/s), another = replaced(first, /<Index>7</, '<Index>8<')
+  const changed = Object.entries({ Rdim: electric ? 1 : 2, ...boiler }).reduce((text, [name, value]) => replaced(text, new RegExp(`<${name}>[^<]*<`), `<${name}>${value}<`), another)
+  xml = replaced(xml, first, replaced(first, '<Rdim>4<', '<Rdim>2<') + changed + (electric ? heatersOf(9, 1, 4) + waterOf(1, outdoor) : ''))
+  if (electric) xml = electricTank(xml, tank)
+  const last = electric ? 5 : 4
+  xml = xml.replace(/<Id_Dist_Primaire>3</g, () => `<Id_Dist_Primaire>${[3, 3, 4, last][place++]}<`)
+  place = 0
+  xml = xml.replace(/<Emetteur>.*?<\/Emetteur>/gs, text => [text, text, text.replace('<Id_Dist_1re>1<', '<Id_Dist_1re>2<'),
+    electric ? emitterOf(4, 0.25, 3).replace('<detection_presence>1<', '<detection_presence>0<') : text.replace('<Id_Dist_1re>1<', '<Id_Dist_1re>2<')][place++])
+  xml = replaced(xml, '</Distribution_Intergroupe_Chaud_Collection>', branchOf(2, 8) + (electric ? branchOf(3, 9) : '') + '</Distribution_Intergroupe_Chaud_Collection>')
+  const water = (index, generation) => `<Distribution_Intergroupe_ECS>${leaves({ Index: index, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: generation })}</Distribution_Intergroupe_ECS>`
+  return replaced(xml, '</Distribution_Intergroupe_ECS_Collection>', water(4, 8) + (electric ? water(5, 20) : '') + '</Distribution_Intergroupe_ECS_Collection>')
+}

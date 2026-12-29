@@ -54,6 +54,15 @@ describe('the solar panels of a building', () => {
     expect(noctC).toBeCloseTo(noct, 9)
   })
 
+  // AMB-373: a data sheet prints the change of power, and Tableau 327 has the loss.
+  it('lose as much as they heat up with a coefficient written as negative', () => {
+    const read = Mu => { const found = imported({ panel: { Mu } }); return [component(found.declaration, 'panels').installation, codes(found.approximated).includes('SOLAR_PANEL_LOSS_SIGN')] }
+    const [negative, noted] = read(-0.0029), [positive, silent] = read(0.0029)
+    expect(negative.fields[0].temperatureCoefficient).toEqual({ status: 'DECLARED', perKelvin: 0.0029 })
+    expect(negative).toEqual(positive)
+    expect([noted, silent]).toEqual([true, false])
+  })
+
   it('are refused in a form that is not carried', () => {
     for (const given of [{ panel: { Valeur_Declaree_Defaut: 4 } }, { inverter: { Type_CourbeRend: 2 } }, { panel: { Pc: 0 } }, { panel: { Alpha: '' } }, { panel: { Type_Techno_Capteur: 9 } },
       { inverter: { Valeur_Declaree_Defaut_Pac_Onduleur: 0 } }, { inside: '<Masque_Lointain_Azimutal><Index>1</Index></Masque_Lointain_Azimutal>' }]) {

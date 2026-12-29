@@ -30,6 +30,7 @@ import {
 import { airUnitsOf } from './rsee-air-units.js'
 import { heatsRoomsAndWater } from './rsee-air-and-water.js'
 import { oneMachineOf } from './rsee-one-machine.js'
+import { unlikeForYear, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForYear, boilerOfHomes, type BoilerOfHomes, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
@@ -420,6 +421,8 @@ function installationOf(reading: Reading, names: Names, hotWater: HotWater, cool
   if (onWater) return heatingPumpOf(reading, names, hotWater, onWater, circuitOf, homeFlowsOf)
   const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOfHomes(records, generationsOf(records), homes, reading.sharing)
   if (boiler) return gasBoilerOf(reading, names, boiler)
+  const unlike = reading.sharing ? undefined : unlikeHomesIn(records)
+  if (unlike) return unlikeForYear(reading, names, unlike, { circuitOf, emittersOf, neededC })
   if (shared?.boiler) return sharedGasBoilerOf(reading, names, shared.boiler, hotWater)
   if (shared?.pump) return pumpOfBuilding(reading, names, shared.pump, hotWater)
   if (onlyHeatsAir(records)) return airHeatingOf(reading, names, hotWater)

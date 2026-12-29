@@ -134,8 +134,8 @@ function gasWater({ generator, operatingWaterC, generationAmbient: { unheatedBuf
 }
 
 /** Hot water from the boiler of the rooms, warmed while it is drawn. */
-function boilerWater({ generator, tank, homes = 1, ecsOperatingWaterC }, secondary, emitter, context) {
-  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
+function boilerWater({ generator, tank, homes = 1, unlikeHomes, ecsOperatingWaterC }, secondary, emitter, context) {
+  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1 || unlikeHomes !== undefined, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
   refuse(tank !== undefined, 'EQUIPMENT', 'a tank behind a boiler')
   refuse(secondary.outsidePipe !== 'NONE', 'EQUIPMENT', 'a pipe outside behind a boiler')
   return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]

@@ -12,6 +12,7 @@ import { recoverGasGeneration, requireRadiatorsOf,
   type GasRadiatorHeatingInstallation } from './gas-radiator-heating.js';
 import { prepareSharedBoilerTank, type PreparedSharedBoilerTank, type SharedBoilerTank, type SharedBoilerTankHour } from './shared-boiler-tank.js';
 import { celsius, wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
+import type { UnlikeHomes, UnlikeHomesMemory } from './unlike-homes.js';
 import type { SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
 
 export const SHARED_GAS_RADIATOR_TOPOLOGY = 'SHARED_NATURAL_GAS_CONDENSING_RADIATORS_INSTANTANEOUS_ECS' as const;
@@ -26,6 +27,8 @@ export interface SharedGasRadiatorHeatingInstallation<Generator extends SharedHe
   readonly tank?: SharedBoilerTank;
   /** AMB-218: the number of homes that the boiler heats. Its powers are those of the machine as it stands. Without this it is the boiler of one home. */
   readonly homes?: number;
+  /** AMB-372: this boiler serves some homes of the group, and the others have equipment of another sort. */
+  readonly unlikeHomes?: UnlikeHomes;
 }
 /** The names of this equipment in the scenario of a study. */
 export const equipmentOfBoiler = ({ generator, tank }: Pick<SharedGasRadiatorHeatingInstallation, 'generator' | 'tank'>) => isSubstation(generator)
@@ -38,7 +41,7 @@ export interface SharedGasHeatingCheckpoint {
   readonly recoveredGenerationHeat: { readonly convective: WattHours; readonly radiative: WattHours };
 }
 /** The state between two hours that no declaration has: what the other zone still has to get (AMB-220), and one of the equal tanks (AMB-221). */
-export interface PlantMemory { readonly othersCarry?: OthersCarry; readonly tank?: IndirectHpStorageCheckpoint }
+export interface PlantMemory { readonly othersCarry?: OthersCarry; readonly tank?: IndirectHpStorageCheckpoint; /** The other homes of a group with different equipment (AMB-372). */ readonly unlikeHomes?: UnlikeHomesMemory }
 export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint {
   readonly hydraulic: SharedHpThDUnderfloorPredecessor;
   readonly undersizedHours: number;
@@ -48,9 +51,9 @@ export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint
 }
 export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingInstallation, groupId: string, hypothesis?: TankRefilledCold, rules?: GeneratorRules) {
   const installation = captureOwnData(raw, 'sharedGasInstallation');
-  const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, tank, homes = 1, ...hydraulicInstallation } = installation;
+  const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, tank, homes = 1, unlikeHomes, ...hydraulicInstallation } = installation;
   if (Object.keys(installation).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl',
-    'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource', 'tank', 'homes'].includes(key)) ||
+    'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource', 'tank', 'homes', 'unlikeHomes'].includes(key)) ||
       (tank === undefined && !isOperatingWater(ecsOperatingWaterC, ecsOperatingWaterSource))) {
     throw new Error('Shared gas installation requires an explicit attributed ECS operating-water temperature.');
   }
@@ -58,6 +61,7 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
     throw new Error('ecsOperatingWaterC: leave this out. The exchanger of the tank gives the temperature of the water in the boiler.');
   }
   if (!Number.isInteger(homes) || homes < 1) throw new Error('homes: give the number of homes that the boiler heats, from 1 up.');
+  if (unlikeHomes !== undefined && (tank !== undefined || homes !== 1 || generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER')) throw new Error('unlikeHomes: this is for gas boilers that each heat one home, and its water without a tank.');
   requireRadiatorsOf({ ...hydraulicInstallation, generator }, groupId);
   const boiler = prepareSharedHeatGenerator(generator, rules);
   return Object.freeze({ installation, boiler, hypothesis,
@@ -129,14 +133,14 @@ function planTank(tank: PreparedSharedBoilerTank, { fresh, endHour, ambientTempe
 /**
  * One hour of the boiler. The request and the result are those of one home, and the boiler itself works for all `homes` equal ones (AMB-218): its
  * default efficiency (Eqs. 1072 and 1073) and its load follow from its whole power. Its history is that of the machine. With `beside` it
- * also works for the other zone (AMB-220). With a tank it gets what the thermostat asks, and the homes draw from the tank (AMB-221).
+ * also works for the other zone (AMB-220). `homes` need not be whole when the boilers serve some homes of the group (AMB-372). With a tank it gets what the thermostat asks, and the homes draw from the tank (AMB-221).
  */
 export function advanceSharedGasRadiatorGeneration({ boiler, tank, installation, hypothesis }: ReturnType<typeof prepareSharedGasRadiatorHeating>,
-  request: PlantRequest, previous: SharedGasHeatingCheckpoint & PlantMemory, beside?: PlantBeside) {
+  request: PlantRequest, previous: SharedGasHeatingCheckpoint & PlantMemory, beside?: PlantBeside, homes = installation.homes ?? 1) {
   if (!Number.isFinite(previous.recoveredGenerationHeat.convective) || !Number.isFinite(previous.recoveredGenerationHeat.radiative)) {
     throw new Error('Shared gas requires explicit finite signed prior recovery.');
   }
-  const { homes = 1, ecsOperatingWaterC } = installation, { endHour, heatingEnabled, ecsEnabled, ambientTemperatureC } = request;
+  const { ecsOperatingWaterC } = installation, { endHour, heatingEnabled, ecsEnabled, ambientTemperatureC } = request;
   const { heating, hotWaterWh, parts, zoneParts } = beside === undefined ? ofEqualHomes(request, homes) : withOtherZone(request, beside);
   const planned = tank === undefined ? undefined : planTank(tank, request, previous, homes, beside, hypothesis);
   const whole = calculateSharedHeatGeneratorHour(boiler, { generatorId: boiler.generatorId, generationId: boiler.generationId, groupId: boiler.groupId, endHour, heatingEnabled, ecsEnabled,

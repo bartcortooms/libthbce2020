@@ -102,7 +102,7 @@ export function electricOf(records: Records, tank: XmlNode): Electric | undefine
 }
 
 /** What the file says of a sort. */
-function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electric'> | undefined {
+export function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electric'> | undefined {
   const plain = !!elementOf(reading.records, tank), values = tankValues(reading, tank, { electricAlone: plain })
   if (!values) return void reading.blockers.add('HOT_WATER_VALUES')
   if (!plain) return { values }
@@ -166,7 +166,7 @@ export function pipesOf(taps: readonly Taps[], homes: number) {
 }
 
 /** One sort as Th-D uses it. The machine is represented, and `homesPerTank` keeps it strong enough. */
-function sortOf({ values, electric }: Pick<Tank, 'values' | 'electric'>, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
+export function sortOf({ values, electric }: Pick<Tank, 'values' | 'electric'>, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
   const assemblyId = name + '-tank-assembly', generationId = name + '-water-generation', generatorId = name + '-water-machine', networkId = name + '-water-network'
   return {
     assemblyId, location: 'HEATED_VOLUME', backup: 'NONE',

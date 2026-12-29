@@ -9,6 +9,7 @@ import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
+import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
 import { directSubstationForSummer, directSubstationOf } from './rsee-direct-substation.js'
 import { generationsOf } from './rsee-equipment.js'
@@ -64,6 +65,7 @@ const wording = {
   SUBSTATION_RADIATORS_REPRESENTED: 'The radiators on the heat network are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILERS_OF_BOTH_ZONES: 'One record holds the gas boilers of all homes of both zones, one in each. The method lets equal boilers of one generation each do an equal part of its work (Annexe III Eq. 1081), so the homes of both zones have the same part, and what the boilers lose warms the rooms by floor area (AMB-370).',
+  UNLIKE_HOMES: 'Homes of one group with different equipment: gas boilers of several sorts, or boilers in some homes and electric heaters with electric tanks in others. The group has one temperature. Each emitter gives its part of the heat by the floor area that it serves (Annexe III Eqs. 797 and 810), and each generation works for its own emitters and taps (AMB-372).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   HOMES_ON_TAPS: 'The numbers of homes on the taps do not add up to those of the building. Each record of taps keeps its own number, as in Annexe III §9.6.3.2.2.2: a home can have several (AMB-187).',
@@ -359,7 +361,7 @@ function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefine
  */
 function pipeOutside({ records, approximated, homes, sharing }: Reading, pipes: XmlNode | undefined) {
   if (records.off(pipes, 'l_hvc_2nd_e')) return true
-  if (records.amount(pipes, 'l_hvc_2nd_e') === undefined || boilerOfHomes(records, generationsOf(records), homes, sharing)) return false
+  if (records.amount(pipes, 'l_hvc_2nd_e') === undefined || boilerOfHomes(records, generationsOf(records), homes, sharing) || unlikeHomesIn(records)) return false
   approximated.add('WATER_PIPES_OUTSIDE')
   return true
 }
@@ -391,6 +393,11 @@ function tapsOf(reading: Reading, id: string, groupId: string): GroupTaps | unde
 
 /** The component that heats the water, and whether it is a boiler that heats the home too. */
 function hotWaterOf(reading: Reading, id: string, groupId: string) {
+  const unlike = reading.sharing ? undefined : unlikeHomesIn(reading.records)
+  if (unlike) {
+    const taps = tapsOf(reading, id, groupId)
+    return { boiler: true, component: taps && unlikeForSummer(reading, unlike, taps, id, groupId) }
+  }
   const { records, mapped, approximated, blockers, homes } = reading
   const boiler = boilerOfHomes(records, generationsOf(records), homes, reading.sharing), taps = tapsOf(reading, id, groupId), substation = directSubstationOf(records)
   if (substation) return { boiler: true, network: true, component: taps && directSubstationForSummer(reading, substation, { emitter: taps.emitter, pipes: pipesOf(taps.records, homes) }, id, groupId) }

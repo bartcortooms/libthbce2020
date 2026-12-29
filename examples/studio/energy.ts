@@ -232,6 +232,13 @@ function makerOf({ common, heating, water, heaters }: Machines, gas: boolean) {
   if (all(/GAS|BOILER/) && !heaters) return L('Chaudières gaz', 'Gas boilers')
   return L('Chauffage et eau chaude', 'Heating and hot water')
 }
+/** Gas boilers of the homes. Those of one group may have different equipment (AMB-372). */
+function boilersOf(run: EnergyRun, waterToo: boolean) {
+  const sorts = run.report.finalEnergy.detail.annual.sortsOfHomes
+  if (sorts?.every(sort => sort.gas > 0)) return L('Chaudières gaz', 'Gas boilers')
+  if (sorts) return L('Chauffage et eau chaude', 'Heating and hot water')
+  return waterToo ? L('Chaudière gaz', 'Gas boiler') : L('Chaudière et ballon', 'Boiler and tank')
+}
 /** The equipment that makes the heat, named from what the calculation ran. */
 export function maker(run: EnergyRun) {
   const machines = machinesIn(run)
@@ -248,8 +255,7 @@ export function maker(run: EnergyRun) {
   if (heating === 'HEAT_PUMP_DOUBLE_SERVICE') return L('Pompe à chaleur', 'Heat pump')
   if (pump)
     return waterPump ? L('Pompes à chaleur', 'Heat pumps') : L('Pompe à chaleur et ballon', 'Heat pump and tank')
-  if (/GAS/.test(heating!))
-    return /BOILER/.test(water!) ? L('Chaudière gaz', 'Gas boiler') : L('Chaudière et ballon', 'Boiler and tank')
+  if (/GAS/.test(heating!)) return boilersOf(run, /BOILER/.test(water!))
   if (/PELLET|LOG/.test(heating!)) return L('Poêle, panneaux et ballon', 'Stove, panels and tank')
   if (heating === 'DIRECT_JOULE' && /SOLAR/.test(water!))
     return L('Radiateurs et chauffe-eau', 'Heaters and water heater')

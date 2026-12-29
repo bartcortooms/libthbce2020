@@ -18,6 +18,7 @@ import type { ResidentialStandaloneGasHotWaterThCConfiguration } from './residen
 type ResidentialStandaloneNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'ecs'>;
 import type { calculateInstantaneousNaturalGasWaterHeaterHour } from '../core/generation/instantaneous-natural-gas-water-heater.js';
 import { recoveredFromColdPipes } from './residential-shared-hp-storage-hour.js';
+import { addedSorts, countOtherHomes, owedToOtherHomes, type SortOfHomesEnergy } from './unlike-homes.js';
 import { accountOf, addedAccount, boughtBy, type SharedGasRadiatorHeatingInstallation } from './shared-gas-radiator-heating.js';
 type ResidentialSharedNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'heating' | 'ecs'>;
 import type { SharedBoilerHour } from '../core/generation/shared-natural-gas-condensing-boiler.js';
@@ -418,6 +419,8 @@ export interface ThCPeriodEnergy {
   boilerBackupGas?: BoilerBackupPeriod['gas'];
   /** AMB-089: heat asked of and supplied by the electric emitter beside the radiators; `consumed` is inside `heating`. */
   electricEmitter?: { fresh: WattHours; supplied: WattHours; consumed: WattHours };
+  /** Only for homes of one group with different equipment (AMB-372): what each sort gave and used. */
+  sortsOfHomes?: readonly SortOfHomesEnergy[];
   /** AMB-115: the electric heaters beside an air unit, already inside the heating service. The unit has `airToAirHeatPump`. */
   electricHeaters?: AirUnitHeatersPeriod;
   /** AMB-332: the radiators with computers. All but `uncounted` is already inside the heating service and its electricity. */
@@ -681,6 +684,7 @@ export interface ResidentialThCHour {
   readonly solarWaterHeater?: Readonly<SolarWaterHeaterPeriod>;
   readonly integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; remaining: WattHours };
   /** AMB-089: present only with an electric emitter beside the radiators. */
+  readonly sortsOfHomes?: readonly SortOfHomesEnergy[];
   readonly electricEmitter?: { readonly fresh: WattHours; readonly requested: WattHours; readonly supplied: WattHours;
     readonly consumed: WattHours; readonly remaining: WattHours };
   /** AMB-115: present only with electric heaters beside an air unit. */
@@ -865,9 +869,9 @@ function recovery(value: { readonly convective: number; readonly radiative: numb
   return { convective: wattHours(value.convective), radiative: wattHours(value.radiative) };
 }
 function beginPeriod(startHour: number, previous: ResidentialThCState, withCeilingFan: boolean,
-  withHeatPump: boolean): ThCPeriodEnergy {
+  withHeatPump: boolean, tanksOfOthers?: readonly number[]): ThCPeriodEnergy {
   const withCet = previous.thermodynamicWaterHeater !== undefined;
-  const ordinaryPeriod = beginPeriodWithoutHeatPump(startHour, previous, withCeilingFan, withCet);
+  const ordinaryPeriod = beginPeriodWithoutHeatPump(startHour, previous, withCeilingFan, withCet, tanksOfOthers);
   // REQ-095: backup sensor history exists exactly when the prepared CET owns an integrated element.
   const tanks = previous.thermodynamicWaterHeater === undefined ? [] : tanksOfCheckpoint(previous.thermodynamicWaterHeater);
   const period = tanks.every(tank => tank.olderBackupSensorTemperature === undefined) ? ordinaryPeriod
@@ -878,18 +882,19 @@ function beginPeriod(startHour: number, previous: ResidentialThCState, withCeili
     hoursOutsideLimitsWithRequest: 0, effectiveCop: null } } : period;
 }
 function beginPeriodWithoutHeatPump(startHour: number, previous: ResidentialThCState, withCeilingFan: boolean,
-  withCet: boolean): ThCPeriodEnergy {
+  withCet: boolean, tanksOfOthers?: readonly number[]): ThCPeriodEnergy {
   const log = previous.manualLogHeating;
   const logOpening = log === undefined ? undefined : (() => {
     if (log.electricAB !== undefined) return wattHours(log.stove.remainingEnergy + log.electricBath.remainingEnergy + log.electricAB.remainingEnergy);
     if (log.electricA === undefined || log.electricB === undefined) throw new Error('Distinct log principal owners require both actual predecessor stocks.');
     return wattHours(log.stove.remainingEnergy + log.electricBath.remainingEnergy + log.electricA.remainingEnergy + log.electricB.remainingEnergy);
   })();
+  const owed = owedToOtherHomes(previous.sharedGasHeating?.unlikeHomes, tanksOfOthers);
   const period = beginPeriodFromOpening(startHour, logOpening !== undefined ? logOpening : previous.pelletHeating !== undefined
     ? wattHours(previous.pelletHeating.stove.remainingEnergy + previous.pelletHeating.electricB.remainingEnergy + previous.pelletHeating.electricBath.remainingEnergy + (previous.pelletHeating.electricO === undefined ? 0 : previous.pelletHeating.electricO.remainingEnergy))
-    : previous.towelHeating === undefined ? wattHours(previous.carry.heating.remainingEnergy + airUnitHeatersOpening(previous.electricHeaters) + (previous.electricEmitter?.remainingEnergy ?? 0))
+    : previous.towelHeating === undefined ? wattHours(previous.carry.heating.remainingEnergy + airUnitHeatersOpening(previous.electricHeaters) + (previous.electricEmitter?.remainingEnergy ?? 0) + owed.heating)
     : wattHours(previous.carry.heating.remainingEnergy + previous.towelHeating.remainingEnergy),
-    previous.carry.ecs.remainingEnergy, previous.standaloneGasHotWater !== undefined ? {
+    wattHours(previous.carry.ecs.remainingEnergy + owed.ecs), previous.standaloneGasHotWater !== undefined ? {
       convective: wattHours(previous.recoveredWaterHeat.convective + previous.standaloneGasHotWater.recoveredGenerationHeat.convective),
       radiative: wattHours(previous.recoveredWaterHeat.radiative + previous.standaloneGasHotWater.recoveredGenerationHeat.radiative) }
       : previous.heatingHydraulic === undefined ? previous.recoveredWaterHeat : {
@@ -1208,6 +1213,7 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     }
   }
   period.endHour = row.endHour; period.hours++;
+  if (row.sortsOfHomes !== undefined) period.sortsOfHomes = addedSorts(period.sortsOfHomes, row.sortsOfHomes);
   accumulateSharedUses(period, row);
   // Eqs. 2418/2427. Count the group once even with a second emitter, a backup or an unresolved generator request.
   period.heatingNeed = {
@@ -1619,7 +1625,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     : { ...period, electricEmitter: { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) } };
   // AMB-221: the state has no tank behind the boiler before the first hour, so the installation says whether there is one.
   const buying = sharedGasInput === undefined ? same : buyingInPlaceOfGas(sharedGasInput.sharedGasHeatingInstallation.generator);
-  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...buying(withElectricPeriod(beginPeriod(startHour, state, ceilingFan, heatPump))),
+  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...buying(withElectricPeriod(beginPeriod(startHour, state, ceilingFan, heatPump, sharedGasInput?.sharedGasHeatingInstallation.unlikeHomes?.tanks?.map(item => item.tanksPerHome)))),
     ...(sharedGasInput?.sharedGasHeatingInstallation.tank === undefined ? {} : { tankCharge: beginTankCharge() }) });
   const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginOwnPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
     input.initialCheckpoint.state, reversibleSelected));
@@ -1637,7 +1643,8 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     if (endHour >= 8755) finalLookaheads.push({ endHour, selectors: [...heatingScenarioLookahead] });
     const result = yield* sequence.advance({ endHour, heatingScenarioLookahead });
     const besideWater = result.electricHour;
-    const service = (name: Service) => name === 'heating' && besideWater !== undefined ? withElectric(result.freshGenerationDemand.heating, result.heatingCascade ?? result.generation.heating, besideWater)
+    const others = countOtherHomes(result.sharedGasHeatingHour?.otherHomes);
+    const service = (name: Service) => others.ofService(name, name === 'heating' && besideWater !== undefined ? withElectric(result.freshGenerationDemand.heating, result.heatingCascade ?? result.generation.heating, besideWater)
       : name === 'heating' && result.heatingCascade !== undefined
       ? { freshDemand: result.freshGenerationDemand.heating, requestedEnergy: result.heatingCascade.requestedEnergy,
         suppliedEnergy: result.heatingCascade.suppliedEnergy, remainingEnergy: result.heatingCascade.remainingEnergy }
@@ -1648,13 +1655,15 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         suppliedEnergy: wattHours(result.generation.heating.suppliedEnergy + result.heatersHour.supplied),
         remainingEnergy: wattHours(result.generation.heating.remainingEnergy + result.heatersHour.remaining) } : ({ freshDemand: result.freshGenerationDemand[name],
       requestedEnergy: result.generation[name].requestedEnergy, suppliedEnergy: result.generation[name].suppliedEnergy,
-      remainingEnergy: result.generation[name].remainingEnergy });
+      remainingEnergy: result.generation[name].remainingEnergy }));
     const tank = result.storageHour;
     const cetHour = result.thermodynamicWaterHeaterHour;
     const solarWaterHeater = solarPeriodOfHour(tank);
     const waterHour = result.heatingOnlyAirWaterHour;
     const gasHour = result.gasHeatingHour;
-    const sharedGasHour = result.sharedGasHeatingHour;
+    const sharedGasHour = result.sharedGasHeatingHour, boilers = sharedGasHour === undefined ? undefined : others.generationOf(sharedGasHour.generation);
+    const boilerPump = sharedGasHour === undefined ? undefined : wattHours(sharedGasHour.demand.distributionAuxiliaryElectricity + others.pump);
+    const sorts = sharedGasHour === undefined ? undefined : others.sorts(sharedGasHour.generation, sharedGasHour.demand.distributionAuxiliaryElectricity);
     const storage = tank ?? sharedGasHour?.storage; // Its own tank, or its part of the one behind a shared boiler (AMB-221).
     const standaloneGasHour = result.standaloneGasHotWaterHour;
     const hpHour = result.airToAirHeatPumpHour;
@@ -1668,8 +1677,8 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     // REQ-089: the cooling post is the cooling mode's Eq1327 Pabs_LR × Rdim (compressor + cycling + its Waux0);
     // a reversible machine books heating and cooling to separate posts, Waux0 once (A 30025–30028).
     const sharedHour: SharedUsesHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding(result.water, (sharedGasHour ?? gasHour ?? waterHour)?.demand.network) };
-    const electricity: ThCElectricityUses = withSharedUses({ ...result.electricity,
-      cooling: coolingRow === undefined ? wattHours(0) : coolingRow.consumed, distributionAuxiliary: sharedGasHour !== undefined ? sharedGasHour.demand.distributionAuxiliaryElectricity : gasHour !== undefined ? gasHour.demand.distributionAuxiliaryElectricity : waterHour === undefined ? wattHours(0) : wattHours(waterHour.demand.distributionAuxiliaryElectricity + (result.coolingWater?.pumpWh ?? 0)),
+    const electricity: ThCElectricityUses = withSharedUses({ ...result.electricity, heating: wattHours(result.electricity.heating + others.electricity.heating), ecs: wattHours(result.electricity.ecs + others.electricity.ecs),
+      cooling: coolingRow === undefined ? wattHours(0) : coolingRow.consumed, distributionAuxiliary: boilerPump !== undefined ? boilerPump : gasHour !== undefined ? gasHour.demand.distributionAuxiliaryElectricity : waterHour === undefined ? wattHours(0) : wattHours(waterHour.demand.distributionAuxiliaryElectricity + (result.coolingWater?.pumpWh ?? 0)),
       occupantMobility: wattHours(0) }, sharedHour);
     const weatherHour = input.weather.data.getHour(endHour - 1);
     const row: ResidentialThCHour = { endHour, month, electricity, ...sharedHour, heatingNeed: heatingNeed(result.heating, endHour),
@@ -1681,8 +1690,9 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         standaloneGasHotWater: { generation: standaloneGasHour.generation,
           producedGenerationRecovery: recovery(result.nextState.standaloneGasHotWater!.recoveredGenerationHeat), injectedGenerationRecovery: recovery(standaloneGasHour.injectedGenerationRecovery),
           producedEcsRecovery: recovery(result.nextState.recoveredWaterHeat), injectedEcsRecovery: recovery(result.injectedRecoveredWaterHeat) } }),
-      ...(sharedGasHour === undefined ? {} : { ...boughtBy(sharedGasHour.generation),
-        sharedGasHeating: { generation: sharedGasHour.generation, pump: sharedGasHour.demand.distributionAuxiliaryElectricity,
+      ...(sorts === undefined ? {} : { sortsOfHomes: sorts }),
+      ...(sharedGasHour === undefined || boilers === undefined || boilerPump === undefined ? {} : { ...boughtBy(boilers),
+        sharedGasHeating: { generation: boilers, pump: boilerPump,
           producedGenerationRecovery: recovery(result.nextState.sharedGasHeating!.recoveredGenerationHeat), injectedGenerationRecovery: recovery(sharedGasHour.injectedGenerationRecovery),
           producedHydraulicRecovery: recovery(result.nextState.heatingHydraulic!.recoveredHydraulicHeat), injectedHydraulicRecovery: recovery(sharedGasHour.injectedHydraulicRecovery),
           producedEcsRecovery: recovery(result.nextState.recoveredWaterHeat), injectedEcsRecovery: recovery(result.injectedRecoveredWaterHeat) } }),
@@ -1701,9 +1711,9 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
       services: { heating: service('heating'), ecs: tank === undefined ? service('ecs') : {
         freshDemand: tank.service.drawFresh, requestedEnergy: tank.service.drawRequestedIncludingCarry,
         suppliedEnergy: tank.service.drawDelivered, remainingEnergy: tank.service.drawCarry } },
-      ecsWaterDemand: result.demand.energyDemand, ecsGrossPedagogicalNeed: grossEcsDemand.evaluateGrossPedagogicalEnergyDemand({ groupId: grossEcsDemand.groupId,
+      ecsWaterDemand: wattHours(result.demand.energyDemand + others.drawn), ecsGrossPedagogicalNeed: grossEcsDemand.evaluateGrossPedagogicalEnergyDemand({ groupId: grossEcsDemand.groupId,
         emitterId: grossEcsDemand.emitterId, endHour, coldWaterBasis: 'SITE_CORRECTED',
-        coldWater: { endHour, temperature: requireHourlyColdWaterTemperature(weatherHour, 'Th-C annual ECS report') } }), ecsPipeLoss: result.water.pipeLoss,
+        coldWater: { endHour, temperature: requireHourlyColdWaterTemperature(weatherHour, 'Th-C annual ECS report') } }), ecsPipeLoss: wattHours(result.water.pipeLoss + others.pipeLoss),
       producedRecovery: standaloneGasHour !== undefined ? {
         convective: wattHours(result.nextState.recoveredWaterHeat.convective + result.nextState.standaloneGasHotWater!.recoveredGenerationHeat.convective),
         radiative: wattHours(result.nextState.recoveredWaterHeat.radiative + result.nextState.standaloneGasHotWater!.recoveredGenerationHeat.radiative) } : sharedGasHour !== undefined ? {

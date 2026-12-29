@@ -332,3 +332,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-364 | Windows when people come home, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
 | AMB-370 | The gas boilers of the homes of two zones in one record | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-371 | A sunlit unheated space beside several zones or groups, for DH and Cep | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-372 | Homes of one group with different equipment | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-373 | A negative temperature coefficient of solar panels in a study file | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
