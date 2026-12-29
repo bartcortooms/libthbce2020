@@ -23,6 +23,7 @@ import { calculateResidentialCollectiveMaximaRaw } from '../core/regulatory/calc
 import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfDurationOwner } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { BbioCalculator } from '../indicators/bbio/bbio-calculator.js';
+import { calculateBuildingThermalBridgeRatio } from '../indicators/bbio/thermal-bridge-ratio.js';
 import { realHallZones, resolveBbioGroupReferenceSurfaces } from '../simulation/bbio-needs.js';
 import { ResidentialCarrierCepInputError } from '../indicators/cep/residential-carrier-cep.js';
 import { ResidentialElectricCepInputError } from '../indicators/cep/residential-carrier-cep.js';
@@ -384,6 +385,7 @@ const bbioYear = ({ building, bbio }: ReturnType<typeof prepareResidentialBbio>,
 /** The start of the year of the Bbio, as `startResidentialYear` for the others. */
 export function startResidentialBbio(inputs: ReturnType<typeof prepareResidentialBbio>, weather: ResidentialEvaluationWeather): void {
   bbioYear(inputs, preparedWeather({ building: inputs.building }, weather, 'bbio').data, {}).start();
+  calculateBuildingThermalBridgeRatio(inputs.building);
 }
 
 export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepareResidentialBbio>,

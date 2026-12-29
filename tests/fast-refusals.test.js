@@ -17,6 +17,8 @@ describe('a study that the library refuses with its figures', () => {
       study => { for (const seed of study.installation.house.dh.numericalStartupSeeds) delete seed.previousSupplyDensity }],
     // The bridge stumbles over this one before it asks.
     ['no inertia for the DH', 'electric', ['dh', 'cep'], study => { delete study.installation.house.dh.inertia }],
+    // The library sees this one only when the year is over.
+    ['a thermal bridge that leads nowhere for the ratio of the bridges', 'electric', ['bbio'], study => { study.building.envelope.linearThermalBridges[0].ratioPsiBoundary = { kind: 'NOWHERE' } }],
     ['a year of the energy that begins with windows of another house', 'electric', ['cep'], study => { study.installation.house.thc.initialCheckpoint.state.openingStates[0].bayId = 'elsewhere' }],
     ['heat of the tank before the year that the tank cannot have given', 'electric', ['cep'], study => { study.installation.house.thc.initialCheckpoint.state.recoveredWaterHeat.convective += 1 }]
   ])('%s', async (_, kind, refused, change) => {
