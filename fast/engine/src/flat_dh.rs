@@ -170,7 +170,7 @@ impl Place {
             look(&[
                 t.asked.aut_ch_eff as u8 as f64, t.limit.0, sum(4), t.open_area, t.input.h_gei, t.input.h_ges,
                 t.gains.f_s1, t.input.phi_sl, t.gains.f_s3, t.input.phi_sh, t.gains.conv, t.gains.rad,
-                t.asked.need.conv + t.asked.need.rad, t.input.phi_slow, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end,
+                (t.asked.need.conv + t.asked.need.rad).max(0.0), t.input.phi_slow, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end,
                 t.asked.now.op_end(rules), t.open_flow, t.omega, t.tank[0], t.tank[3], t.flows.p_ib, t.saison as f64,
             ])
         })?;

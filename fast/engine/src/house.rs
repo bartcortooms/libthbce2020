@@ -489,7 +489,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
         WaterHeater::Instant { power } if *power > 0.0 => WaterSource::Instant(*power),
         WaterHeater::Element { .. } | WaterHeater::Instant { .. } => return Err("hot water: the power of the electric heater must be above 0 W".into()),
         WaterHeater::Pump { tank: t, exchanger, machine } => {
-            WaterSource::Pump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, machine: pump(machine, Machine::HotWater, None)? }
+            WaterSource::Pump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, machine: pump(machine, Machine::HotWater, None)?, stale: None }
         }
         WaterHeater::HeatingPump { tank: t, exchanger, known, limits } => {
             limits.check()?;
@@ -530,6 +530,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             shares,
             asked,
             cooling: None,
+            ground: None,
             systems,
             boiler,
             boiler_power: s.boiler.as_ref().map_or(0.0, |b| 1000.0 * b.p_nom),

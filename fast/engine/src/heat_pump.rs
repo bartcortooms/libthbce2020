@@ -20,6 +20,13 @@ pub enum Machine {
     HeatingAir,
     /// Outdoor air to hot water.
     HotWater,
+    /// The stale air of the ventilation to hot water.
+    HotWaterFromStaleAir,
+    /// Water in the ground, or refrigerant in pipes in the soil, to the water of the heating and to hot water.
+    HeatingFromProbes,
+    HotWaterFromProbes,
+    HeatingFromSoil,
+    HotWaterFromSoil,
     /// The air of the rooms to outdoor air. The EER stands in place of the COP, for the heat taken out of the rooms.
     CoolingAir,
 }
@@ -85,11 +92,29 @@ const COOLING_AIR: Printed = Printed {
     cop_max: 2.7,
 };
 
+/// Source temperatures of the machines whose tables another program completes, and the column of the pivot. Their coefficients are not here.
+/// Figure 127, p. 785: stale air.
+const STALE_AIR: (&[f64], usize) = (&[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], 3);
+/// Figures 121 and 131, pp. 772 and 792: water from the ground.
+const PROBES: (&[f64], usize) = (&[-6.5, -1.5, 3.5, 8.5, 13.5], 1);
+/// Figures 124 and 130, pp. 778 and 790: refrigerant in the soil, by the temperature of the test bath.
+const SOIL: (&[f64], usize) = (&[-4.0, 1.5, 4.0, 6.5], 2);
+fn completed_elsewhere(m: Machine) -> Option<(&'static [f64], usize)> {
+    match m {
+        Machine::HotWaterFromStaleAir => Some(STALE_AIR),
+        Machine::HeatingFromProbes | Machine::HotWaterFromProbes => Some(PROBES),
+        Machine::HeatingFromSoil | Machine::HotWaterFromSoil => Some(SOIL),
+        _ => None,
+    }
+}
+
+/// The printed table of a machine that takes its heat from the air outdoors, or gives it there. For another source only its rows count.
 fn printed(m: Machine) -> &'static Printed {
     match m {
-        Machine::HeatingWater => &HEATING_WATER,
+        Machine::HeatingWater | Machine::HeatingFromProbes | Machine::HeatingFromSoil => &HEATING_WATER,
         Machine::HeatingAir => &HEATING_AIR,
-        Machine::HotWater => &HOT_WATER,
+        // The rows are the same for every source.
+        Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromSoil => &HOT_WATER,
         Machine::CoolingAir => &COOLING_AIR,
     }
 }
@@ -114,13 +139,21 @@ pub enum Known {
     Default { pabs: f64 },
 }
 
+/// The cells of one downstream temperature. Most tables have five, and 0 behind them.
+type Row = [f64; 6];
+fn row(cells: &[f64]) -> Row {
+    let mut r = [0.0; 6];
+    r[..cells.len()].copy_from_slice(cells);
+    r
+}
+
 /// COP and absorbed power in kW at full load, by row of the downstream and column of the source temperature.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Table {
     aval: &'static [f64],
-    amont: [f64; 5],
-    cop: Vec<[f64; 5]>,
-    pabs: Vec<[f64; 5]>,
+    amont: &'static [f64],
+    cop: Vec<Row>,
+    pabs: Vec<Row>,
     pub cop_pivot: f64,
     pub pabs_pivot: f64,
 }
@@ -129,17 +162,21 @@ impl Table {
     /// A table that another program has completed: COP and kW, a row for each printed temperature downstream.
     pub fn of(m: Machine, cop: &[f64], pabs: &[f64]) -> Result<Table, String> {
         let p = printed(m);
-        let rows = |v: &[f64]| v.chunks_exact(5).map(|r| [r[0], r[1], r[2], r[3], r[4]]).collect::<Vec<_>>();
-        if cop.len() != p.aval.len() * 5 || pabs.len() != cop.len() || cop.iter().chain(pabs).any(|x| !(*x > 0.0)) {
+        let (amont, pivot) = completed_elsewhere(m).unwrap_or((&p.amont, p.pivot));
+        let rows = |v: &[f64]| v.chunks_exact(amont.len()).map(row).collect::<Vec<_>>();
+        if cop.len() != p.aval.len() * amont.len() || pabs.len() != cop.len() || cop.iter().chain(pabs).any(|x| !(*x > 0.0)) {
             return Err("heat pump: the table needs a number above 0 in each cell".into());
         }
-        let at = p.rank_aval.iter().position(|r| *r == 1).unwrap() * 5 + p.pivot;
-        Ok(Table { aval: p.aval, amont: p.amont, cop: rows(cop), pabs: rows(pabs), cop_pivot: cop[at], pabs_pivot: pabs[at] })
+        let at = p.rank_aval.iter().position(|r| *r == 1).unwrap() * amont.len() + pivot;
+        Ok(Table { aval: p.aval, amont, cop: rows(cop), pabs: rows(pabs), cop_pivot: cop[at], pabs_pivot: pabs[at] })
     }
 }
 
 /// Component `heat-pump-performance-table`.
 pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
+    if completed_elsewhere(m).is_some() {
+        return Err("heat pump: the table of this source has to be complete".into());
+    }
     let p = printed(m);
     let n = p.aval.len();
     let mut cop = vec![[0.0; 5]; n];
@@ -209,7 +246,9 @@ pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
     }
     fill(&mut cop, cop_pivot, p.cop_aval, c);
     fill(&mut pabs, pabs_pivot, p.pabs_aval, p.pabs_amont);
-    Ok(Table { aval: p.aval, amont: p.amont, cop, pabs, cop_pivot, pabs_pivot })
+    let rows = |t: Vec<[f64; 5]>| t.iter().map(|r| row(r)).collect::<Vec<_>>();
+    let (cop, pabs) = (rows(cop), rows(pabs));
+    Ok(Table { aval: p.aval, amont: &p.amont, cop, pabs, cop_pivot, pabs_pivot })
 }
 
 /// Row or column below a temperature, and how far it lies towards the next. Outside the table the nearest
@@ -234,9 +273,9 @@ impl Table {
     /// Component `heat-pump-at-full-load`: power absorbed and heat given, W.
     #[inline]
     pub fn full_load(&self, amont: f64, aval: f64) -> (f64, f64) {
-        let (j1, j2, a) = place(&self.amont, amont);
+        let (j1, j2, a) = place(self.amont, amont);
         let (i1, i2, b) = place(self.aval, aval);
-        let mix = |t: &Vec<[f64; 5]>| (1.0 - a) * (1.0 - b) * t[i1][j1] + a * (1.0 - b) * t[i1][j2] + b * (1.0 - a) * t[i2][j1] + a * b * t[i2][j2];
+        let mix = |t: &Vec<Row>| (1.0 - a) * (1.0 - b) * t[i1][j1] + a * (1.0 - b) * t[i1][j2] + b * (1.0 - a) * t[i2][j1] + a * b * t[i2][j2];
         let p = 1000.0 * mix(&self.pabs);
         (p, p * mix(&self.cop))
     }
@@ -337,6 +376,19 @@ impl UseLimits {
     }
 }
 
+/// What a machine on stale air can give, W: component `heat-pump-extract-air-limit`. `full` is power absorbed and heat given at full load,
+/// `air` its temperature and kg/s, `lowest` the temperature to which the machine may cool it. The electricity stays that of full load
+/// (reading electricity-when-the-air-is-the-limit).
+#[inline]
+pub fn limited_by_air(full: (f64, f64), air: (f64, f64), lowest: f64) -> (f64, f64) {
+    let (pabs, brut) = full;
+    if brut <= pabs {
+        return full;
+    }
+    let from_air = air.1 * crate::room::C_A * (air.0 - lowest).max(0.0);
+    (pabs, brut.min(from_air * brut / (brut - pabs)))
+}
+
 /// One machine for one use in one hour.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct MachineHour {
@@ -344,6 +396,8 @@ pub struct MachineHour {
     pub q_cons: f64,
     /// Load, the part of the hour at full power.
     pub tau: f64,
+    /// Heat taken from the source, Wh (Eqs. 1332 and 1333).
+    pub taken: f64,
 }
 
 /// Component `heat-pump-in-an-hour` on outdoor air, for heating, for cooling or for hot water alone. `full` is power
@@ -378,7 +432,7 @@ pub fn in_an_hour(rules: &Rules, p: &PartLoad, limits: &UseLimits, full: (f64, f
             (at_least * (1.0 - (p.lr - lr) / p.lr), at_least * 0.5 * x * (1.0 - x) / p.d_fou0)
         }
     };
-    Ok(MachineHour { q_fou: given, q_cons: if called { run + start + rest } else { 0.0 }, tau: given / able })
+    Ok(MachineHour { q_fou: given, q_cons: if called { run + start + rest } else { 0.0 }, tau: given / able, taken: (given - run - start).max(0.0) })
 }
 
 /// Component `heat-pump-hot-water-before-heating`: the hot water of a machine that also heats.
@@ -388,5 +442,5 @@ pub fn hot_water_first(w_aux: f64, limits: &UseLimits, full: (f64, f64), amont: 
     let given = q_req.min(able);
     let lr = if able > 0.0 { given / able } else { 0.0 };
     let rest = if heating_season { 0.0 } else { (1.0 - lr) * w_aux };
-    MachineHour { q_fou: given, q_cons: full.0 * lr + rest, tau: lr }
+    MachineHour { q_fou: given, q_cons: full.0 * lr + rest, tau: lr, taken: (given - (full.0 - w_aux) * lr).max(0.0) }
 }
