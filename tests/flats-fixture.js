@@ -125,7 +125,7 @@ export function onHeatNetwork (study, change = () => {}) {
   return study
 }
 
-export const heatingPumpIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'HEATING_ONLY_AIR_WATER_HEAT_PUMP')
+export const heatingPumpIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'HEATING_ONLY_AIR_WATER_HEAT_PUMP' || kind === 'REVERSIBLE_AIR_WATER_HEAT_PUMP')
 export const heaterIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'THERMODYNAMIC_WATER_HEATER')
 /** Two zones on one heat pump that heats the rooms alone (AMB-348). The water heaters of a zone are its own. */
 export const zonesOnOneHeatingPump = (house, { change = () => {}, ...sizes } = {}) => zonesOf(house, sizes, flat => heaterIn(flat).system.emitter, (study, i, homes) => {
@@ -135,3 +135,24 @@ export const zonesOnOneHeatingPump = (house, { change = () => {}, ...sizes } = {
   pump.installation.homes = homes
   change(pump, i, study)
 })
+
+/** Makes the heat pump of a heated floor cool it too (AMB-351). All values are invented. `change` gets what is said about the cooling. */
+export function coolsToo (study, change = () => {}) {
+  const [zone] = study.building.zones, pump = heatingPumpIn(study), { generator } = pump.installation, { groupId, generatorId, generationId } = generator, none = 'NONE'
+  zone.isCooled = true
+  pump.kind = 'REVERSIBLE_AIR_WATER_HEAT_PUMP'
+  pump.installation.cooling = {
+    machine: { nominalCoolingPowerW: 5000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 3, absorbedPowerPivotW: 1600 }, compressor: { kind: 'ON_OFF', emitterTypology: 1 }, limits: { selector: 'NONE' } },
+    emitter: { kind: 'COOLED_FLOOR', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: -0.6 }, backLossFraction: 0.05 },
+    programming: { kind: 'FIXED_CLOCK' },
+    circuit: { flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_RETURN', returnC: 23 }, nominalDifferenceK: -5, nominalFlowM3PerHour: 0.9, residualFlowM3PerHour: 0.1,
+      pumpControl: 'VARIABLE_CONSTANT_PRESSURE', pumpPowerW: 40, heatedLengthM: 30, heatedLinearUWattsPerMK: 0.24, unheatedLengthM: 10, unheatedLinearUWattsPerMK: 0.3 }
+  }
+  pump.coolingLink = { kind: 'REVERSIBLE_AIR_WATER_HP_COOLING', systemId: 'floor-cooling', zoneId: zone.id, groupId, generatorId, generationId,
+    dependencies: { heating: 'SAME_AIR_WATER_HEAT_PUMP', ventilation: none, recirculation: none, dehumidification: none, recoveredHeat: none } }
+  pump.start.thc.cooling = { carry: { generatorId, generationId, remainingEnergy: 0 }, effective: { utcDay: 0, authorized: false }, restartTarget: 100, undersizedHours: 0 }
+  study.installation.services.COOLING = pump.id
+  for (const equipment of [study.scenario.equipment, study.actualEquipment]) equipment.cooling = 'REVERSIBLE_AIR_WATER_HP_COOLING'
+  change(pump.installation.cooling, pump, study)
+  return study
+}

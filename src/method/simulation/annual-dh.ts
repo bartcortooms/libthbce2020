@@ -18,7 +18,7 @@ import { NOBODY, askTogether, type PlantBeside, type PlantRequest } from '../cor
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
-import { emittersOfInstallation, resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
+import { emittersOfInstallation, resolveHeatingOnlyAirWaterInstallation, floorCooledBy, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
 import { requirePairedJouleHeatingInstallation, type PairedJouleHeatingInstallation } from './paired-joule-towel-generation-hour.js';
 import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 /** REQ-052: bounded, genuine annual Th-D path with approved engineering startup. */
@@ -650,7 +650,8 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     const airInlets = captureOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['airInlets']>(input, 'airInlets', 'airInlets');
     const numericalStartupSeeds = captureOwnedField<ResidentialDhHeatingOnlyAirWaterHydronicAnnualInput['numericalStartupSeeds']>(input, 'numericalStartupSeeds', 'numericalStartupSeeds');
     const radiator = emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR';
-    const installedCooling = captureRadiatorCoolingField<DhInstalledCoolingService>(input, 'installedCooling', radiator, 'installedCooling');
+    const installedCooling = captureRadiatorCoolingField<DhInstalledCoolingService>(input, 'installedCooling', radiator || heatingInstallation.cooling !== undefined, 'installedCooling');
+    const cooledFloor = !radiator && installedCooling !== undefined; // AMB-351: `floorCooledBy` checks its link.
     const heatingBackup = captureHeatingOnlyRadiatorBackup(input, radiator, 'heatingBackup');
     const comfortEnhancement = radiator ? captureHouseCeilingFans(input, 'comfortEnhancement') ?? 'NONE'
       : captureOwnedField<'NONE'>(input, 'comfortEnhancement', 'comfortEnhancement');
@@ -662,7 +663,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
       if (ecs === undefined) throw new Error('Heating backup requires the independently selected ECS assembly.');
       requireHeatingOnlyRadiatorBackup(heatingBackup, heatingInstallation.generator, ecs, 'heatingBackup');
     }
-    if (installedCooling !== undefined) {
+    if (installedCooling !== undefined && !cooledFloor) {
       if (installedCooling.kind !== 'INDEPENDENT_COOLING_ONLY' || !('generator' in installedCooling))
         throw new Error('installedCooling requires the full actual independently owned mono-service generator.');
       const ecs = directJouleTank === undefined ? thermodynamicWaterHeater : directJouleTank;
@@ -672,7 +673,7 @@ function captureResidentialDhInstallation(input: ResidentialDhInstallationInput)
     }
     const absentForeignOwners: string[] = [];
     for (const key of ['directJouleTank', 'thermodynamicWaterHeater', 'sharedHp', 'sharedSystem', 'airToAirHeatPump', 'domesticHotWater', 'installedCooling', 'ceilingFan', 'ceilingFanEnsemble', 'gasHeatingInstallation', 'sharedGasHeatingInstallation', 'standaloneGasHotWaterInstallation', 'manualLogHeatingInstallation', 'pelletHeatingInstallation']) {
-      if (key === (storageSelected ? 'directJouleTank' : 'thermodynamicWaterHeater') || (radiator && key === 'installedCooling')) continue;
+      if (key === (storageSelected ? 'directJouleTank' : 'thermodynamicWaterHeater') || ((radiator || cooledFloor) && key === 'installedCooling')) continue;
       if (key in input) {
         const descriptor = Object.getOwnPropertyDescriptor(input, key);
         if (!descriptor || !descriptor.enumerable || !('value' in descriptor) || descriptor.value !== undefined)
@@ -1162,7 +1163,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     throw new Error('Direct Joule tank Th-D requires one house or flat, uncooled, cooled by its own reversible air/air split, or conventional Joule with independent disabled cooling, and a matching actual group.');
   }
   const directAssembly = directTank ? prepareDhDirectJouleTankHour(input.directJouleTank, { group, usage: actualZone.usage }) : undefined;
-  if (cetTank && (!oneHome || (input.installedCooling !== undefined && !reversibleAirToAir && !independentJouleCooling && !independentAirCooling && !independentRadiatorCooling) ||
+  const cooledByOwnPump = heatingOnly !== undefined && input.installedCooling?.kind === 'REVERSIBLE_AIR_WATER_HP_COOLING';
+  if (cetTank && (!oneHome || (input.installedCooling !== undefined && !cooledByOwnPump && !reversibleAirToAir && !independentJouleCooling && !independentAirCooling && !independentRadiatorCooling) ||
       (input.emitter.kind !== 'CONVENTIONAL_SINGLE_JOULE' && !airEmitter && heatingOnly === undefined && gasPrepared === undefined && manualLogPrepared === undefined && pelletPrepared === undefined) ||
       input.thermodynamicWaterHeater.emitter?.groupArea !== group.area)) {
     throw new Error('Thermodynamic water heater Th-D requires one house or flat, uncooled, cooled by its own reversible air/air split, or conventional Joule with independent disabled cooling, and a matching actual group.');
@@ -1174,7 +1176,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const radiatorStorage = directTank;
     const radiatorCet = cetTank;
     const ecs = directTank ? input.directJouleTank : cetTank ? input.thermodynamicWaterHeater : undefined;
-    const independentCooling = independentRadiatorCooling;
+    const cooledFloor = floor && floorCooledBy(machine, actual.cooling !== undefined, input.installedCooling);
+    const independentCooling = independentRadiatorCooling || cooledFloor;
     if ((!floor && !radiatorStorage && !radiatorCet) || !oneHome || actualZone.isCooled !== independentCooling ||
         (input.installedCooling !== undefined && !independentCooling) || (floor && input.comfortEnhancement !== 'NONE') ||
         (floor ? input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' || !cetTank || directTank

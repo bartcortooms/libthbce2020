@@ -21,10 +21,11 @@ function temporalControl (e) {
 
 const emittersOf = given => given.Rat_s_fr.map((_, i) => Object.fromEntries(Object.entries(given).map(([name, values]) => [name, values[i]])))
 
-/** The library knows one cooling emitter: blown air of class B that cools the whole group. */
-const known = e => e.convection === 'cold-air' && e.class_em === 'B' && e.spatial_source === 'class'
+/** The library knows blown air of class B and a cooled floor, which is of class A. Either cools the whole group. */
+const isFloor = e => e.convection === 'cooled-floor' && e.class_em === 'A'
+const known = e => e.spatial_source === 'class' && (isFloor(e) || (e.convection === 'cold-air' && e.class_em === 'B'))
 
-const resolve = e => resolveThCCoolingEmitter({
+const resolve = e => resolveThCCoolingEmitter(isFloor(e) ? { kind: 'COOLED_FLOOR', ceilingBand: ceilingBand(e.h_sp), temporalControl: temporalControl(e), backLossFraction: 0 } : {
   kind: 'SINGLE_NON_DUCTED_AIR_COOLING',
   spatialClass: e.class_em,
   ceilingBand: ceilingBand(e.h_sp),
@@ -49,6 +50,8 @@ const RESULTS = {
 describe('one equivalent cooling emitter for a group', () => {
   const chosen = cases.filter(item => !item.readings)
   const calculated = chosen.filter(item => item.expect !== 'refused')
+
+  it('has cases of a cooled floor', () => expect(calculated.filter(({ given }) => emittersOf(given).some(e => known(e) && isFloor(e))).length).toBeGreaterThan(0))
 
   const parts = calculated.filter(item => item.intermediate && emittersOf(item.given).some(known))
   it.each(parts)('agrees on each emitter that it knows in $id', ({ given, intermediate }) => {

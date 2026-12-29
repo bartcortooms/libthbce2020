@@ -259,6 +259,8 @@ A `HEATING_ONLY_AIR_WATER_HEAT_PUMP` can heat the rooms of a whole building too,
 
 Electric towel rails in some rooms go in `installation.electricEmitter`, for a house too, with their part of the floor area and a generator of their own ([AMB-349](choices-equipment.md)).
 
+The same machine can also cool the floors, in a house too. It is then a `REVERSIBLE_AIR_WATER_HEAT_PUMP`, with the cold side in `installation.cooling`: `machine`, `emitter`, `programming`, the `circuit` of one home and perhaps `commonPipes`. In two zones the machine and the common pipes are described in the same words ([AMB-351](choices-equipment.md)).
+
 ### Several measured points
 
 Tests of a machine often give hot water at more than one temperature. The `ecs` part of a heat pump takes such points, also for one house:

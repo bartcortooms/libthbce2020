@@ -8,8 +8,8 @@ import { takesAirOfUnit, unsupportedComparisonSurface } from '../simulation/dh-c
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
 import { SimulationDiagnostics } from '../validation/invariants/invariant-violation-log.js';
-import { fuelPostsOf, InstallationCompositionError, isCeilingFanComponent } from '../composition/components.js';
-import type { AirToAirHeatPumpComponent, DirectJouleTankHotWaterComponent, HeatingOnlyAirWaterHeatPumpComponent, PairedJouleTowelHeatingComponent,
+import { fuelPostsOf, InstallationCompositionError, isCeilingFanComponent, isOwnHeatPump } from '../composition/components.js';
+import type { AirToAirHeatPumpComponent, DirectJouleTankHotWaterComponent, HeatingOnlyAirWaterHeatPumpComponent, ReversibleAirWaterHeatPumpComponent, PairedJouleTowelHeatingComponent,
   ReversibleAirToAirHeatPumpComponent, ThermodynamicWaterHeaterComponent } from '../composition/installation-graph.js';
 import type { DhInstalledDeclaredCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling } from '../simulation/dh-cooling-context.js';
 import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, readHouseSection, requirePlainInstallationData,
@@ -372,7 +372,7 @@ function electricPairing(graph: InstallationGraphStage, dh: ResidentialDhValue, 
     return { pairedReversibleAirToAirHeatPump: reversibleAirToAirPairing(component, path, dh, physical) };
   }
   if (component.kind === 'PAIRED_JOULE_TOWEL_HEATING') return { pairedJouleHeating: pairedJouleTowelPairing(component, path, dh, physical) };
-  if (component.kind === 'HEATING_ONLY_AIR_WATER_HEAT_PUMP') {
+  if (isOwnHeatPump(component)) {
     return { pairedHeatingOnlyAirWater: heatingOnlyAirWaterPairing(component, path, dh, physical) };
   }
   const thc = 'executedSharedSystem' in physical ? physical.executedSharedSystem : undefined;
@@ -407,12 +407,12 @@ function pairedJouleTowelPairing(component: PairedJouleTowelHeatingComponent, pa
 }
 
 /** REQ-098/093. Match the pump, emitter, circuit, control, source and backup across modes. */
-function heatingOnlyAirWaterPairing(component: HeatingOnlyAirWaterHeatPumpComponent, path: string, dh: ResidentialDhValue,
+function heatingOnlyAirWaterPairing(component: HeatingOnlyAirWaterHeatPumpComponent | ReversibleAirWaterHeatPumpComponent, path: string, dh: ResidentialDhValue,
   physical: ResidentialThCValue): NonNullable<ResidentialCepValue['pairedHeatingOnlyAirWater']> {
   const thc = 'executedHeatingOnlyAirWater' in physical ? physical.executedHeatingOnlyAirWater : undefined, installed = dh.installedHeatingOnlyAirWater;
   requireInput(thc !== undefined && installed !== undefined && sameDeclaration(installed.installation, component.installation) &&
     sameDeclaration(thc.installation, component.installation) && sameDeclaration(installed.heatingBackup, thc.heatingBackup) &&
-    sameDeclaration(thc.heatingBackup, component.heatingBackup), 'CEP_INPUT_MISMATCH', [path],
+    sameDeclaration(thc.heatingBackup, 'heatingBackup' in component ? component.heatingBackup : undefined), 'CEP_INPUT_MISMATCH', [path],
   'Heating-only Cep requires the exact full actual product/floor/circuit/control/source declaration in both modes.');
   return { thc: globalThis.structuredClone(thc), dh: globalThis.structuredClone(installed) };
 }

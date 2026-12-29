@@ -22,6 +22,7 @@ export const wording = {
   WATER_HEATER: 'Heat pump water heater on outdoor or extracted air, with its performance, limits and auxiliaries (Annexe III §8.23).',
   HEATING_PUMP: 'Heat pumps on outdoor air that heat water for the rooms alone: their number, performance, operating limits, compressor and auxiliaries (Annexe III §8.23, AMB-348 and AMB-350).',
   HEATED_FLOOR: 'Heated floors with their variation in time, water law, flow, pump and pipes (Annexe III §§8.1, 8.7 and 8.8, AMB-350).',
+  COOLED_FLOOR: 'Floors that the heat pump also cools: its performance, limits, compressor and auxiliaries in that mode, the variation in time, and the flow, pumps and pipes of the cold water. Of the departure and the return, only the one that the water law keeps is used (Annexe III §§8.2, 8.7 to 8.10 and 8.23, AMB-352).',
   ELECTRIC_EMITTER: 'One electric emitter with its own generator, for its share of the floor area (Annexe III §8.1.3.2, AMB-089).',
   HEATING_BACKUP: 'Electric backup of the heating, after the heat pump (Annexe III §8.18).',
   TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
