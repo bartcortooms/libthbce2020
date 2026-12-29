@@ -112,8 +112,8 @@ function origin() {
     h(
       'p',
       L(
-        'Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé des études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour 75 bâtiments sur 76, et le Cep pour 62 sur 69. Le DH est à 3 % près pour 90 valeurs sur 97.',
-        'Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for 75 of 76 buildings, and Cep for 62 of 69. DH is within 3 % for 90 of 97 values.'
+        'Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé des études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour 73 bâtiments sur 76, et le Cep pour 62 sur 69. Le DH est à 3 % près pour 90 valeurs sur 97.',
+        'Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for 73 of 76 buildings, and Cep for 62 of 69. DH is within 3 % for 90 of 97 values.'
       )
     ),
     aboutOffices(),

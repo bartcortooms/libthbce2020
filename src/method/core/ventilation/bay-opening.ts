@@ -160,9 +160,12 @@ export function computeRouvThetaOpManualThB(params: {
   isHeatingSeasonWithoutCooling: boolean;
   /** Our hypothesis WINDOWS_ALL_YEAR: how far above the cooling setpoint a window is fully open in the heating season. Eq. 243 has 1 °C. */
   heatingSeasonRiseC?: number;
+  /** Our hypothesis WINDOWS_ON_RETURN (AMB-364): people come home to a room that cools down, outside the heating season. */
+  halfOpenOnReturn?: boolean;
 }): number {
-  const { thetaOpPrevC, prevRatio, occupied, thetaIifrC, isHeatingSeasonWithoutCooling, heatingSeasonRiseC = 1 } =
-    params;
+  const { thetaOpPrevC, occupied, thetaIifrC, isHeatingSeasonWithoutCooling, heatingSeasonRiseC = 1 } = params;
+  // Between the two lines of the figure the window then starts from half open, and otherwise from where it was.
+  const prevRatio = params.halfOpenOnReturn ? 0.5 : params.prevRatio;
   if (!occupied) return 0; // Th-B: Rouv_θop_man(h) = 0 si i_occ(h) = 0
   // AMB-042. « Sinon » means every occupied hour, day or night, runs
   // the Figure 62 hysteresis; there is no night carry-over.

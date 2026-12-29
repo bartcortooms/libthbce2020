@@ -4,6 +4,7 @@
 /** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for the one with a reason. */
 export const supported = {
   WINDOWS_ALL_YEAR: 'engine',
+  WINDOWS_ON_RETURN: 'engine',
   BRIDGE_HORIZONTAL_SUN: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
   ROOF_BY_SLOPE: 'engine',
