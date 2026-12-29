@@ -259,6 +259,19 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **As published the DH of the second zone hangs on small things.** A study for DH alone represents the heating by another. The rooms are then a little warmer in winter, windows open differently in June, and DH is 5.6 % above the file in place of 1.6 %. With the closest rules the two studies agree within 0.1 %.
 - **What is left:** both DH are low with the closest rules, and we do not know why.
 
+### Homes with different equipment in one group, predicted first
+
+`rset-j` is a building of 19 flats in one group, with solar panels. Fourteen flats have a gas boiler, of two sorts, and five have electric heaters and an electric tank ([AMB-372](interpretations/boilers.md)). Its Bbio was compared before. DH and Cep were predicted on 29 December 2026, before those in its file were read. No rule was found on it.
+
+| Figure | With the closest rules | As published | Predicted for the closest rules | |
+| --- | ---: | ---: | --- | --- |
+| Cep | −0.2 % | −1.1 % | within 1 %, with less than even odds | Met |
+| DH | +8 %, 6 °C·h | +41 % | within 10 %, 70 % | Met |
+| Made by the solar panels | +3 % | +4 % | within 2 %, 65 % | Missed |
+
+- **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it. The others agree within the rounding of 0.1 kWh/m².
+- **What is left.** DH is below 100 °C·h, where a few degree-hours are a large share. We do not know why the panels make more here.
+
 ### Offices, Bbio predicted first
 
 The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file.
