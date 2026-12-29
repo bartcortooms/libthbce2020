@@ -1,6 +1,6 @@
 // AMB-290: a heat pump water heater that stays below 55 °C for more than a week (Annexe III Eq. 1959, p. 1162).
 import { describe, expect, it } from 'vitest'
-import { importRseeEnergy } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, exampleHouse, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { component, matrix, outdoor, replaced, run, study } from './rsee-homes.js'
 
 /** The longest row of hours in which the top of the tank ends below 55 °C. */
@@ -36,4 +36,20 @@ describe('a tank that is too weak', () => {
     for (const tank of tanks) expect(tank).not.toHaveProperty('setpointAlert')
     expect(messages).toEqual([])
   }, 60000)
+})
+
+describe('the tank of a heat pump that also heats the rooms', () => {
+  const messagesOf = async change => {
+    const house = exampleHouse('air-water'), full = globalThis.structuredClone(declaration(compile(house, teachingClimate(siteOf(house)))))
+    change(full.installation.components.find(({ kind }) => kind === 'SHARED_AIR_WATER_HEAT_PUMP').system)
+    const { diagnostics, dh, cep } = await simulate(compileDeclaration(full, teachingClimate(siteOf(full))), { indicators: ['dh', 'cep'] })
+    expect([dh.status, cep.status]).toEqual(['computed', 'computed'])
+    return diagnostics.messages.filter(({ message }) => message.includes('AMB-290'))
+  }
+  it('has the same message, once for each calculation', async () => {
+    const messages = await messagesOf(system => { system.heatPump.ecs.performance.absorbedPowerPivotW = 150 })
+    expect(messages.map(({ level }) => level)).toEqual(['warn', 'warn'])
+    for (const { message } of messages) expect(message).toMatch(/^The tank of a heat pump that also heats the rooms stayed below 55 °C for more than 168 hours/)
+  }, 60000)
+  it('has none in the example', async () => expect(await messagesOf(() => {})).toEqual([]), 60000)
 })
