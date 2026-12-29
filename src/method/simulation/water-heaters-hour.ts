@@ -225,7 +225,7 @@ export type WaterHeatersHourInput = ThermodynamicWaterHeaterHourInput & { readon
  */
 export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | undefined, ventilation: DhInstalledVentilation) {
   const heaters = system === undefined ? [] : [system, ...system.others ?? []];
-  const machines = heaters.map(({ generator }) => generator.extractedAir && prepareExtractedAir(ventilation, generator.extractedAir));
+  const machines = heaters.map(({ generator }) => 'extractedAir' in generator && generator.extractedAir ? prepareExtractedAir(ventilation, generator.extractedAir) : undefined);
   return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): Pick<WaterHeatersHourInput, 'extractedAir' | 'extractedAirOfEach'> => {
     if (machines.every(machine => machine === undefined)) return {};
     const each = machines.map(airOfUnit => airOfUnit?.({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }));

@@ -253,6 +253,12 @@ The pipes and the loop have the same fields as [with a boiler](#one-boiler-for-t
 
 It can also serve [two zones](#for-two-zones), as a boiler does. Describe the heat pump, its tanks and its electric backup in the same words in both studies, with the flats of both zones as `system.homes`.
 
+### A heat pump for the rooms alone
+
+A `HEATING_ONLY_AIR_WATER_HEAT_PUMP` can heat the rooms of a whole building too, beside the water heaters of the homes. Its `installation.homes` is the number of homes, `generator.identicalMachines` that of the machines, and `hydraulic.intergroup` describes the pipes between them, as above. The emitter and the rest of `hydraulic` stay those of one flat. It can serve two zones in the same way. [AMB-348](choices-equipment.md) names the equations, and a doubt about the speed of the shared pump.
+
+Electric towel rails in some rooms go in `installation.electricEmitter`, for a house too, with their part of the floor area and a generator of their own ([AMB-349](choices-equipment.md)).
+
 ### Several measured points
 
 Tests of a machine often give hot water at more than one temperature. The `ecs` part of a heat pump takes such points, also for one house:

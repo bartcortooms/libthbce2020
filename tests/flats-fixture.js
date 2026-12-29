@@ -124,3 +124,14 @@ export function onHeatNetwork (study, change = () => {}) {
   Object.assign(study.actualEquipment, equipment)
   return study
 }
+
+export const heatingPumpIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'HEATING_ONLY_AIR_WATER_HEAT_PUMP')
+export const heaterIn = ({ installation }) => installation.components.find(({ kind }) => kind === 'THERMODYNAMIC_WATER_HEATER')
+/** Two zones on one heat pump that heats the rooms alone (AMB-348). The water heaters of a zone are its own. */
+export const zonesOnOneHeatingPump = (house, { change = () => {}, ...sizes } = {}) => zonesOf(house, sizes, flat => heaterIn(flat).system.emitter, (study, i, homes) => {
+  const at = study.installation.components.indexOf(heaterIn(study)), { generationId } = heaterIn(study).system.generator
+  study.installation.components[at] = JSON.parse(JSON.stringify(heaterIn(study)).replaceAll(`"${generationId}"`, `"${generationId}-${i}"`))
+  const pump = heatingPumpIn(study)
+  pump.installation.homes = homes
+  change(pump, i, study)
+})

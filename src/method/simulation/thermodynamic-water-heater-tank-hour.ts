@@ -14,8 +14,8 @@ import { isAtPlace, prepareTankPlace, tankAmbientConvention, type TankPlace } fr
 import { prepareHotWaterLoop, type LoopedSecondaryHour, type LoopedTankSecondaryDeclaration, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour,
-  type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import { prepareThermodynamicWaterHeaterGenerator, calculateThermodynamicWaterHeaterHour } from '../core/generation/ecs-only-air-heat-pump.js';
+import { calculateTankElementHour, isTankElement, type TankHeater } from '../core/generation/tank-element.js';
 import type { RoomMachineHour } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, type Kelvin, type WattsPerKelvin, celsius, celsiusToKelvin, watts, wattHours,
@@ -34,7 +34,8 @@ export type ThermodynamicWaterHeaterCondenserCorrection =
 interface WaterHeaterEquipment {
   readonly assemblyId: string;
   readonly secondary: LoopedTankSecondaryDeclaration;
-  readonly generator: ThermodynamicWaterHeaterGenerator;
+  /** A machine, or an electric element alone (AMB-345). */
+  readonly generator: TankHeater;
   readonly location: TankPlace;
   readonly condenserCorrection: ThermodynamicWaterHeaterCondenserCorrection;
   /** AMB-193: equal tanks of this sort (`nb_assembl`, Table 290) for each home of the building. One if absent. */
@@ -168,7 +169,7 @@ export function prepareThermodynamicWaterHeaterHour(
   if (typeof system.assemblyId !== 'string' || !system.assemblyId.trim()) {
     throw new Error('Thermodynamic water heater requires assemblyId.');
   }
-  const generator = prepareThermodynamicWaterHeaterGenerator(system.generator);
+  const generator = isTankElement(system.generator) ? system.generator : prepareThermodynamicWaterHeaterGenerator(system.generator);
   const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
   const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
   const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, room20C ? HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
@@ -227,12 +228,11 @@ export function prepareThermodynamicWaterHeaterHour(
     // REQ-081 (🔧 reading of §9.14 « autorisé à fonctionner »): the base is called in every
     // programmed hour (f_p = 1) of its ALL_YEAR operation, even without activation.
     const called = plan.controller.programmingEligible;
-    const machine = calculateThermodynamicWaterHeaterHour(generator, { generatorId: generator.generatorId,
-      generationId: generator.generationId, groupId: generator.groupId, service: 'ECS',
+    const request = { generatorId: generator.generatorId, generationId: generator.generationId, groupId: generator.groupId, service: 'ECS',
       storageAssemblyId: system.assemblyId, endHour: input.endHour, outdoorAirC: input.outdoorAirC,
-      ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }),
-      exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called,
-      condenserTransferCoefficient: condenser.transferCoefficient, ...(input.roomMachine === undefined ? {} : { roomMachine: input.roomMachine }) });
+      exchangerViewC: plan.exchangerViewC, requestedEnergy: plan.currentControllerChargeRequest, called, condenserTransferCoefficient: condenser.transferCoefficient } as const;
+    const machine = generator.kind === 'DIRECT_JOULE' ? calculateTankElementHour(generator, request) : calculateThermodynamicWaterHeaterHour(generator, { ...request,
+      ...(input.extractedAir === undefined ? {} : { extractedAir: input.extractedAir }), ...(input.roomMachine === undefined ? {} : { roomMachine: input.roomMachine }) });
     const tankHour = tank.finishHour(plan, machine.suppliedEnergy, machine.remainingEnergy);
     reportColdTank('The tank of a heat pump water heater', tankHour.belowSetpointHours);
     const recoveredForNextHour: DhRecoveredWaterHeat = Object.freeze({

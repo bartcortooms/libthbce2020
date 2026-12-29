@@ -138,7 +138,7 @@ export interface DhSingleHydronicRadiatorEmitterInput {
   readonly backLoss: 'NONE';
 }
 export type DhSingleHeatingEmitterInput = DhSingleJouleEmitterInput | DhSingleUnderfloorEmitterInput | DhSingleAirEmitterInput |
-  DhSingleHydronicRadiatorEmitterInput | RadiatorsWithElectricEmitterInput | AirUnitsAndHeatersEmitterInput | PairedJouleTowelEmitterInput | PelletComplementaryEmitterInput | ManualLogComplementaryEmitterInput;
+  DhSingleHydronicRadiatorEmitterInput | WaterWithElectricEmitterInput | AirUnitsAndHeatersEmitterInput | PairedJouleTowelEmitterInput | PelletComplementaryEmitterInput | ManualLogComplementaryEmitterInput;
 /** The two emitters a shared air/water heat pump's type-1 group network may serve (REQ-066, REQ-096). */
 export type DhSharedHpHydronicEmitterInput = DhSingleUnderfloorEmitterInput | DhSingleHydronicRadiatorEmitterInput;
 /** What the shared double-service heat pump's group may emit with: its hydronic emitter, alone or beside an electric one. */
@@ -171,6 +171,19 @@ export interface RadiatorsWithElectricEmitterInput {
     readonly source: string;
   };
 }
+
+/** AMB-349: a heated floor in most rooms and electric heaters, such as towel rails, in the others. The floor serves the area that they do not. */
+export interface FloorWithElectricEmitterInput {
+  readonly kind: 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER';
+  readonly groupId: string;
+  readonly floor: DhSingleUnderfloorEmitterInput;
+  readonly electric: RadiatorsWithElectricEmitterInput['electric'];
+}
+export type WaterWithElectricEmitterInput = RadiatorsWithElectricEmitterInput | FloorWithElectricEmitterInput;
+/** Every emission through water that the calculation of an hour takes, alone or beside electric heaters. */
+export type DhWaterGroupEmitterInput = DhSharedHpHydronicEmitterInput | WaterWithElectricEmitterInput;
+const withElectric = (emitter: { readonly kind: string } | undefined): emitter is WaterWithElectricEmitterInput =>
+  emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER';
 
 /**
  * REQ-084. Served area of a non-ducted air emission system.
@@ -610,8 +623,9 @@ export function resolveDhSingleHydronicRadiatorEmitter(input: DhSingleHydronicRa
 }
 
 /** The hydronic member of the group, as the circuit and the heat pump's typology see it. */
-export function hydronicMember(emitter: DhSharedHpGroupEmitterInput): DhSharedHpHydronicEmitterInput {
-  if (emitter?.kind !== 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return emitter;
+export function hydronicMember(emitter: DhWaterGroupEmitterInput): DhSharedHpHydronicEmitterInput {
+  if (!withElectric(emitter)) return emitter;
+  if (emitter.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER') return emitter.floor;
   return { ...emitter.radiators, kind: 'SINGLE_HYDRONIC_RADIATOR', servedAreaRatio: 1, servedEnergyRatio: 1,
     presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' };
 }
@@ -667,35 +681,41 @@ function requireKeys(value: unknown, keys: readonly string[], label: string): vo
  * share and the temperature variations of each emitter by its effective ratio, here its share of the floor area.
  * Eq. 810 then asks each emitter for that same share of the need, never for a share of its power.
  */
-export function resolveRadiatorsWithElectricEmission(input: RadiatorsWithElectricEmitterInput): {
+export function resolveRadiatorsWithElectricEmission(input: WaterWithElectricEmitterInput): {
   readonly equivalent: DhSingleJouleEmitter; readonly shares: { readonly radiators: number; readonly electric: number };
+  /** The heat to give for each unit that the rooms need: 1, and more when a floor loses some through its back (Eqs. 795 and 810). */ readonly toGive: number;
 } {
-  requireKeys(input, ['kind', 'groupId', 'radiators', 'electric'], 'pair of radiators and electric emitter');
-  requireKeys(input.radiators, ['spatialClass', ...(input.radiators?.classOfOtherEmitters === undefined ? [] : ['classOfOtherEmitters']), 'ceilingBand', 'temporalControl'], 'radiators of the pair');
+  if (input?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER') requireKeys(input, ['kind', 'groupId', 'floor', 'electric'], 'pair of heated floor and electric emitter');
+  else {
+    requireKeys(input, ['kind', 'groupId', 'radiators', 'electric'], 'pair of radiators and electric emitter');
+    requireKeys(input.radiators, ['spatialClass', ...(input.radiators?.classOfOtherEmitters === undefined ? [] : ['classOfOtherEmitters']), 'ceilingBand', 'temporalControl'], 'radiators of the pair');
+  }
   if (typeof input.groupId !== 'string' || !input.groupId.trim()) throw new Error('Radiators beside an electric emitter require their group.');
   const water = resolveDhSingleHeatingEmitter(hydronicMember(input));
   const electric = resolveElectricMember(input.electric, input.groupId);
   const shares = { radiators: 1 - input.electric.servedAreaRatio, electric: input.electric.servedAreaRatio };
   const weigh = (of: (emitter: DhSingleJouleEmitter) => number) => shares.radiators * of(water) + shares.electric * of(electric);
-  return { shares, equivalent: { convectiveFraction: weigh(emitter => emitter.convectiveFraction),
+  // Only the floor loses heat through its back.
+  const toGive = water.backLossFraction === 0 ? 1 : shares.radiators / (1 - water.backLossFraction) + shares.electric;
+  return { shares, toGive, equivalent: { convectiveFraction: weigh(emitter => emitter.convectiveFraction),
     sensorAirFraction: weigh(emitter => emitter.sensorAirFraction),
     spatialVariation: kelvinDifference(weigh(emitter => emitter.spatialVariation)),
     temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)),
-    presenceCorrection: kelvinDifference(0), backLossFraction: 0 } };
+    presenceCorrection: kelvinDifference(0), backLossFraction: 1 - 1 / toGive } };
 }
 
 /** Eq. 810: what the heat asked of the group becomes at each emitter. Without an electric emitter all of it is hydronic. */
-export function shareGroupHeating(emitter: DhSharedHpGroupEmitterInput, request: WattHours): {
+export function shareGroupHeating(emitter: DhWaterGroupEmitterInput, request: WattHours): {
   readonly hydronic: WattHours; readonly electric?: WattHours;
 } {
-  if (emitter.kind !== 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return { hydronic: request };
-  const { shares } = resolveRadiatorsWithElectricEmission(emitter);
-  return { hydronic: partitionGroupEnergy(request, shares.radiators, 'radiators.freshDemand'),
-    electric: partitionGroupEnergy(request, shares.electric, 'electricEmitter.freshDemand') };
+  if (!withElectric(emitter)) return { hydronic: request };
+  const { shares, toGive } = resolveRadiatorsWithElectricEmission(emitter), electric = shares.electric / toGive;
+  return { hydronic: partitionGroupEnergy(request, toGive === 1 ? shares.radiators : 1 - electric, 'radiators.freshDemand'),
+    electric: partitionGroupEnergy(request, electric, 'electricEmitter.freshDemand') };
 }
 
 export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput): DhSingleJouleEmitter {
-  if (input?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER') return resolveRadiatorsWithElectricEmission(input).equivalent;
+  if (withElectric(input)) return resolveRadiatorsWithElectricEmission(input).equivalent;
   if (isAirUnitWithHeaters(input)) return resolveAirUnitWithHeaters(input).equivalent;
   if (input?.kind === 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC') return resolveManualLogComplementaryEmission(input).equivalent;
   if (input?.kind === 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC') return resolvePelletComplementaryEmission(input).equivalent;

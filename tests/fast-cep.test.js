@@ -143,6 +143,13 @@ describe('a refusal of the Cep', () => {
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
+  it.each(both)('EQUIPMENT, electric heaters beside the radiators of a heat pump, %s', async profile => {
+    const house = exampleHouse('air-water')
+    house.installation.electricEmitter = { convectionCategory: 'CEILING_OR_INFRARED', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: 0.2 }, servedAreaRatio: 0.07, nominalPowerW: 1000,
+      source: 'Synthetic', basis: 'REFERENCE_EQUIPMENT' }
+    const study = withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile), fast = await loadFast()
+    for (const indicator of ['cep', 'dh']) expect(fast[indicator](study)).toMatchObject({ refused: 'EQUIPMENT' })
+  })
   it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
     const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
     const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], fuel: [0, 0], panels: [0, 0] }

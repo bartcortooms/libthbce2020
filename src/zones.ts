@@ -53,7 +53,7 @@ export function sharedBy([first, second]: readonly [StudyDeclaration, StudyDecla
   const own = generationsOf(first), shared = [...generationsOf(second)].filter(([id]) => own.has(id)), [one, other] = [first, second].map(usesOf)
   const plant = haveOnePlant([first, second])
   check(shared.every(([id, kind]) => (kind === 'DIRECT_JOULE_HEATING' || (plant && isPlantKind(kind))) && own.get(id) === kind), 'zones[1].installation.components',
-    'Two zones can share electric heaters, or one gas boiler or heat pump on outdoor air that heats the rooms and the water. Other common plants are not calculated yet (AMB-206).')
+    'Two zones can share electric heaters, or one gas boiler or heat pump on outdoor air that heats the rooms. Other common plants are not calculated yet (AMB-206).')
   if (plant && !more) checkPlant([first, second], flatsOf(first) + flatsOf(second), ZONES)
   const panels = panelsOfBoth([first, second])
   if (!one || !other) return { season: false, plant, panels }

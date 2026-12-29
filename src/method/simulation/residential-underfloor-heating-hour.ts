@@ -1,7 +1,7 @@
 /** REQ-066: one connected floor → hydraulic network → heating-generator hour. */
 import { emitterClassFits } from '../core/generation/heating-emitter-typology.js';
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
-import { hydronicMember, shareGroupHeating, type DhSharedHpGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { hydronicMember, shareGroupHeating, type DhWaterGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { temperatureOperandsOfPlant, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
@@ -13,7 +13,7 @@ import { type Celsius, type WattHours, kelvinToCelsius, watts, wattHours } from 
 export interface ResidentialUnderfloorHeatingDemandInput {
   readonly thermal: Omit<ThCHeatingStepInput, 'emitter'>;
   /** REQ-066 floor, REQ-096 radiators or AMB-089 radiators beside an electric emitter; the circuit's loss geometry must match (`requireSharedHpHydronicPairing`). */
-  readonly emitter: DhSharedHpGroupEmitterInput;
+  readonly emitter: DhWaterGroupEmitterInput;
   readonly hydraulic: SharedHpGroupHydraulicCircuit;
   readonly generationControl: HydraulicHeatingGenerationControl;
   readonly previous: { readonly groupId: string; readonly generationId: string; readonly endHour: number;
