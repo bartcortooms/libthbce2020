@@ -16,6 +16,7 @@ import {
 import { fansOf, heatersBeside, ofFans, type HeatersBeside } from './rsee-air-emitters.js'
 import { powerOf, startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
 import { meanHome } from './method/authoring/mean-home.js'
+import { WATER_COOLING_MATRIX } from './method/core/generation/water-cooling-matrix.js'
 import { AIR_AIR_COOLING_MATRIX } from './method/core/generation/air-to-air-cooling.js'
 import { AIR_AIR_HEATING_MATRIX } from './method/core/generation/air-to-air-heat-pump.js'
 import type { IndoorUnitFans, OtherReversibleMachine } from './method/core/generation/air-to-air-cooling.js'
@@ -32,7 +33,10 @@ export const modes = {
   heatingBesideWater: { matrix: AIR_AIR_HEATING_MATRIX, end: '_Ch', air: 'Air_Extrait_Air_Recycle', temperatures: '_Ch', coefficient: 'cop', written: 'Performance_Ch', pivot: 'Val_Cop_Ch', best: 2.8,
     declared: 'Statut_Fonct_Part_Ch', limits: { minimumOutdoorAirC: 'Theta_Min_Am_Ch', maximumIndoorAirC: 'Theta_Max_Av_Ch' } },
   cooling: { matrix: AIR_AIR_COOLING_MATRIX, end: '_Fr', temperatures: '_Fr', coefficient: 'eer', written: 'EER', pivot: 'Val_EER', best: 2.16,
-    limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumIndoorAirC: 'Theta_Min_Av' } }
+    limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumIndoorAirC: 'Theta_Min_Av' } },
+  /** A machine that cools water (AMB-352). */
+  coolingWater: { matrix: WATER_COOLING_MATRIX, end: '_Fr', air: 'Air_Eau', temperatures: '_Fr', coefficient: 'eer', written: 'EER', pivot: 'Val_EER', best: WATER_COOLING_MATRIX.defaultPivotEer,
+    limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumWaterC: 'Theta_Min_Av' } }
 } as const
 type ModeOfUnit = typeof modes[keyof typeof modes] & { readonly air?: string, readonly declared?: string }
 

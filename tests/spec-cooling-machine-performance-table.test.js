@@ -2,24 +2,25 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { AIR_AIR_COOLING_MATRIX as MATRIX } from '../dist/method/core/generation/air-to-air-cooling.js'
+import { AIR_AIR_COOLING_MATRIX } from '../dist/method/core/generation/air-to-air-cooling.js'
+import { WATER_COOLING_MATRIX } from '../dist/method/core/generation/water-cooling-matrix.js'
 import { prepareCoolingMatrix } from '../dist/method/core/generation/heating-thermodynamic-matrix.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/cooling-machine-performance-table.json', import.meta.url), 'utf8'))
 const isFull = g => g.M_aval === g.theta_aval.length && g.M_amont === 5
-// Tableau 198, in the order in which the temperatures are entered.
-const FIRST_ROOM = [27, 22, 32, 37]
+// Tableaux 195 and 198, in the order in which the temperatures are entered.
+const FIRST_DOWNSTREAM = { 'cooling-air': [27, 22, 32, 37], 'cooling-water': [9.5, 20.5, 15, 26, 4] }
 const FIRST_OUTDOOR = [35, 25, 15, 5, 45]
 
-/** The library cools only the air of the rooms. */
-const isKnown = g => g.Sys_Thermo_Fr === 'cooling-air'
+const matrixOf = g => g.Sys_Thermo_Fr === 'cooling-air' ? AIR_AIR_COOLING_MATRIX : WATER_COOLING_MATRIX
 
 function tablesOf (g) {
+  const MATRIX = matrixOf(g)
   if (g.Statut_donnees === 'none') {
     const pivot = g.Statut_val_pivot === 'declared' ? { kind: 'DECLARED_EER', declaredEerPivot: g.Val_EER } : { kind: 'SOURCE_DEFAULT_EER' }
     return prepareCoolingMatrix(MATRIX, { performance: { ...pivot, absorbedPowerPivotW: g.Val_Pabs * 1000 } })
   }
-  const rows = MATRIX.downstreamC.filter(t => FIRST_ROOM.slice(0, g.M_aval).includes(t))
+  const rows = MATRIX.downstreamC.filter(t => FIRST_DOWNSTREAM[g.Sys_Thermo_Fr].slice(0, g.M_aval).includes(t))
   const columns = MATRIX.upstreamC.filter(t => FIRST_OUTDOOR.slice(0, g.M_amont).includes(t))
   const cells = (name, turn) => rows.map(t => columns.map(c => turn(g[`${name}_${MATRIX.upstreamC.indexOf(c) + 1}`][g.theta_aval.indexOf(String(t))])))
   const measured = {
@@ -33,11 +34,11 @@ function tablesOf (g) {
 }
 
 // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
-const calculated = cases.filter(item => item.expect !== 'refused' && !item.readings && isKnown(item.given))
+const calculated = cases.filter(item => item.expect !== 'refused' && !item.readings)
 
 describe('the performance table of a cooling machine', () => {
   it.each(calculated)('$id', ({ given, expect: wanted }) => {
-    const { usefulEer, absorbedPowerW } = tablesOf(given)
+    const { usefulEer, absorbedPowerW } = tablesOf(given), MATRIX = matrixOf(given)
     given.theta_aval.forEach((t, row) => {
       const i = MATRIX.downstreamC.indexOf(Number(t))
       for (let j = 0; j < MATRIX.upstreamC.length; j++) {

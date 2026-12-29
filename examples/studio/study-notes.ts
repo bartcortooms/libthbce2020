@@ -68,6 +68,12 @@ const read: Partial<Record<Code, string>> = {
     'Pompe à chaleur air/eau pour le chauffage et l’eau chaude : matrices de performance, compresseur et auxiliaires (annexe III, § 8.23).',
   RADIATORS:
     'Radiateurs : variations spatiale et temporelle, loi d’eau, débit, circulateur et tuyaux (annexe III, § 8.1, 8.7 et 8.8).',
+  HEATING_PUMP:
+    'Pompes à chaleur sur air extérieur qui chauffent de l’eau pour les pièces seulement : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23, AMB-348 et AMB-350).',
+  HEATED_FLOOR:
+    'Planchers chauffants : variation temporelle, loi d’eau, débit, circulateur et tuyaux (annexe III, § 8.1, 8.7 et 8.8, AMB-350).',
+  COOLED_FLOOR:
+    'Planchers que la pompe à chaleur rafraîchit aussi : performance, limites, compresseur et auxiliaires dans ce mode, variation temporelle, débit, circulateurs et tuyaux de l’eau froide. Des températures de départ et de retour, seule celle que la régulation maintient est utilisée (annexe III, § 8.2, 8.7 à 8.10 et 8.23, AMB-352).',
   ELECTRIC_EMITTER:
     'Un émetteur électrique avec son propre générateur, pour sa part de la surface (annexe III, § 8.1.3.2).',
   ELECTRIC_HEATERS: 'Radiateurs électriques : variations spatiale et temporelle, et puissance (annexe III, § 8.1).',
@@ -79,6 +85,8 @@ const read: Partial<Record<Code, string>> = {
     'Pompes à chaleur air/air réversibles pour tous les logements du bâtiment, et leurs unités intérieures : nombre, performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.17.3.7.2 et 8.23, AMB-261).',
   WOOD_STOVE:
     'Poêle à bois avec thermostat, et radiateurs électriques dans les pièces autour et dans les salles de bains : parts de la surface et de la chaleur, puissances, rendement et auxiliaires du poêle (annexe III, § 8.2.4.1 et 8.22).',
+  ELECTRIC_TANK:
+    'Ballon d’eau chaude chauffé par une résistance électrique seule : puissance, thermostat et heures de fonctionnement (annexe III, § 8.18 et 9.14).',
   WATER_HEATER:
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',

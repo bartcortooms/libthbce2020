@@ -1,3 +1,4 @@
+import type { CoolingWaterHour } from './cooling-with-water.js';
 import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
 import type { ZoneOnPanels } from './photovoltaic-self-consumption.js';
 import type { ExchangeWithGroups } from './shared-zone-dh.js';
@@ -126,6 +127,8 @@ export interface EnergyHour {
   readonly gasWaterHeater?: GasWaterHeaterHour;
   /** Actual space-heating operation of an installed heat pump that heats water, before backup. */
   readonly airWater?: AirWaterHeatingHour;
+  /** AMB-351: the water of a heat pump that cools the floors. */
+  readonly coolingWater?: CoolingWaterHour;
   /** Only with a ground-source heat pump: the ground, and its pump, which is already inside `electricityWh`. */
   readonly groundSource?: GroundSourceHour;
   /** The electric emitter beside radiators on a shared heat pump, already inside `services.heating` and `electricityWh.heating`. */
@@ -355,6 +358,7 @@ export function recordEnergyHour(
     ...loopOf(row),
     ...(storage === undefined ? {} : { storage }),
     ...(airWater === undefined ? {} : { airWater }),
+    ...(row.coolingWater === undefined ? {} : { coolingWater: { ...row.coolingWater } }),
     ...groundOf(executedStorage),
     ...(row.electricEmitter === undefined ? {} : { electricEmitter: { freshWh: row.electricEmitter.fresh,
       requestedWh: row.electricEmitter.requested, suppliedWh: row.electricEmitter.supplied,

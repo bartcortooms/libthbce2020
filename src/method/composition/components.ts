@@ -1,3 +1,5 @@
+import { requireCoolingWithWater } from '../simulation/cooling-with-water.js';
+import { isTankElement } from '../core/generation/tank-element.js';
 import { oneMachineForRoomsAndWater } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint } from '../simulation/manual-log-complementary-heating.js';
 /**
@@ -58,7 +60,7 @@ import { requireHeatingOnlyAirWaterInstallation, requireHeatingOnlyBackupAdmissi
 import { requirePairedJouleHeatingInstallation } from '../simulation/paired-joule-towel-generation-hour.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint } from '../simulation/pellet-complementary-heating.js';
 import type { AirToAirHeatPumpComponent, DirectJouleHeatingComponent, DirectJouleTankHotWaterComponent, GasCondensingRadiatorHeatingComponent,
-  GroupService, HeatingOnlyAirWaterHeatPumpComponent, IndependentAirToAirCoolerComponent, InstallationComponent, InstallationService, InstantaneousJouleHotWaterComponent, NaturalGasCondensingCombiBoilerComponent,
+  GroupService, HeatingOnlyAirWaterHeatPumpComponent, ReversibleAirWaterHeatPumpComponent, IndependentAirToAirCoolerComponent, InstallationComponent, InstallationService, InstantaneousJouleHotWaterComponent, NaturalGasCondensingCombiBoilerComponent,
   PairedJouleTowelHeatingComponent, ManualLogStoveWithElectricPrincipalComponent, PelletStoveWithElectricComplementComponent, ReversibleAirToAirHeatPumpComponent, ReversibleSharedAirWaterHeatPumpComponent, ServiceStart,
   SharedAirWaterHeatPumpComponent, StandaloneGasWaterHeaterComponent, ThermodynamicWaterHeaterComponent, VentilationComponent,
   BuildingPhotovoltaicComponent, HeatNetworkSubstationComponent, InstalledCeilingFanComponent, OptionalService, SharedGeneratorComponent, WoodBoilerComponent } from './installation-graph.js';
@@ -380,9 +382,13 @@ const directJouleHeating = defineComponent<DirectJouleHeatingComponent>()({
 /** Existing admission boundary, expressed by the physical component pairs accepted below. */
 type SupportedComponentPair = typeof GAS_RADIATOR_PAIRS[number] | typeof COMBI_PAIR | 'WOOD_BOILER|WOOD_BOILER' | 'HEAT_NETWORK_SUBSTATION|HEAT_NETWORK_SUBSTATION' | typeof STANDALONE_GAS_PAIR |
   typeof SHARED_HP_PAIR | typeof HEATING_ONLY_PAIRS[number] | typeof PELLET_PAIRS[number] | typeof MANUAL_LOG_PAIRS[number];
+type OwnHeatPump = HeatingOnlyAirWaterHeatPumpComponent | ReversibleAirWaterHeatPumpComponent;
+/** A heat pump on water beside another water heater. One that also cools stands in the same rows as one that only heats (AMB-351). */
+export const isOwnHeatPump = (component: InstallationComponent): component is OwnHeatPump =>
+  component.kind === 'HEATING_ONLY_AIR_WATER_HEAT_PUMP' || component.kind === 'REVERSIBLE_AIR_WATER_HEAT_PUMP';
 /** The heating side of an engine pair: the kind, and for the heating-only air/water machine its emission too. */
 function engineHeating(heating: InstallationComponent): string {
-  return heating.kind === 'HEATING_ONLY_AIR_WATER_HEAT_PUMP' ? `${heating.kind}/${String(heating.installation?.emitter?.kind)}` : heating.kind;
+  return isOwnHeatPump(heating) ? `HEATING_ONLY_AIR_WATER_HEAT_PUMP/${String(heating.installation?.emitter?.kind)}` : heating.kind;
 }
 function requireComponentPair(peers: Peers, ...admitted: readonly SupportedComponentPair[]): void {
   const pair = `${engineHeating(peers.HEATING)}|${peers.DOMESTIC_HOT_WATER.kind}`;
@@ -659,7 +665,7 @@ function requireSameMachine({ system }: ThermodynamicWaterHeaterComponent, { HEA
 /** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   if (!('system' in ventilation)) return;
-  const sources = [system, ...system.others ?? []].flatMap(({ generator }) => generator.extractedAir ?? []);
+  const sources = [system, ...system.others ?? []].flatMap(({ generator }) => isTankElement(generator) ? [] : generator.extractedAir ?? []);
   const issue = sources.map(source => extractedAirIssue(ventilation.system as Parameters<typeof extractedAirIssue>[0], source)).find(found => found !== undefined);
   if (issue === undefined) return;
   const refusedVentilation = issue.at === 'ventilation';
@@ -1355,7 +1361,8 @@ const heatingOnlyAirWaterHeatPump = defineComponent<HeatingOnlyAirWaterHeatPumpC
         generator.kind === 'AIR_OUTDOOR_WATER_HEATING' && generator.service === 'HEATING' };
   },
   startKeys: { start: ['thc', 'dh'], thc: [...SERVICE_START_KEYS, 'heatingHydraulic'] },
-  owners: component => [component.installation.generator, ...(component.heatingBackup === undefined ? [] : [component.heatingBackup])],
+  owners: component => [component.installation.generator, ...(component.heatingBackup === undefined ? [] : [component.heatingBackup]),
+    ...(component.installation.electricEmitter === undefined ? [] : [component.installation.electricEmitter.generator])],
   validate(component, group, path) {
     requireComponentKeys(component, HEATING_ONLY_KEYS, path);
     const installation: unknown = component.installation;
@@ -1400,6 +1407,48 @@ const heatingOnlyAirWaterHeatPump = defineComponent<HeatingOnlyAirWaterHeatPumpC
         heatingInstallation: component.installation, heatingDistribution: component.distribution,
         ...(component.heatingBackup === undefined ? {} : { heatingBackup: component.heatingBackup }) },
       state: { heatingHydraulic: start.heatingHydraulic } };
+  },
+});
+
+/**
+ * AMB-351: the same machine and floor, which also cools in summer (§§8.7 to 8.10, 8.17 and 8.23). What it says about heating is checked and placed as that
+ * of a heat pump that only heats. Its cooling runs in Th-C, and Th-D keeps it as installed and disabled (§13.5.3.1).
+ */
+const HEATING_ONLY_AS = (component: ReversibleAirWaterHeatPumpComponent) => component as unknown as HeatingOnlyAirWaterHeatPumpComponent;
+const reversibleAirWaterHeatPump = defineComponent<ReversibleAirWaterHeatPumpComponent>()({
+  services: ['HEATING', 'COOLING'],
+  label: { heating: 'AIR_WATER_HEATING', cooling: 'REVERSIBLE_AIR_WATER_HP_COOLING' },
+  fuelPosts: {},
+  hydraulicDistribution: true,
+  coolsGroup: true,
+  thcState: 'SERVICE_SLOTS',
+  placesDh: true,
+  echo: heatingOnlyAirWaterHeatPump.echo!,
+  heatingFloor: (component, path) => heatingOnlyAirWaterHeatPump.heatingFloor!(HEATING_ONLY_AS(component), path),
+  startKeys: { start: ['thc', 'dh'], thc: [...SERVICE_START_KEYS, 'heatingHydraulic', 'cooling'] },
+  owners: component => heatingOnlyAirWaterHeatPump.owners(HEATING_ONLY_AS(component)),
+  validate(component, group, path) {
+    requireComponentKeys(component, ['id', 'kind', 'installation', 'distribution', 'coolingLink', 'start'], path);
+    const { coolingLink, ...rest } = component;
+    heatingOnlyAirWaterHeatPump.validate(HEATING_ONLY_AS(rest as ReversibleAirWaterHeatPumpComponent), group, path);
+    const { emitter, cooling, generator } = component.installation;
+    requireComposition(emitter.kind === 'SINGLE_HYDRONIC_UNDERFLOOR', 'UNSUPPORTED_COMPOSITION', [`${path}.installation.emitter.kind`], 'Cooling with water is calculated through a floor only.');
+    requireComposition(cooling !== undefined, 'MISSING_DECLARATION', [`${path}.installation.cooling`], 'Describe how the machine cools, or declare one that only heats.');
+    requireComposition(coolingLink?.kind === 'REVERSIBLE_AIR_WATER_HP_COOLING' && coolingLink.groupId === group.groupId && coolingLink.generatorId === generator.generatorId &&
+      coolingLink.generationId === generator.generationId, 'INVALID_DECLARATION', [`${path}.coolingLink`], 'The cooling names the group, generator and generation of its own machine.');
+    try { requireCoolingWithWater(cooling); }
+    catch (error) { throw new InstallationCompositionError('INVALID_DECLARATION', [`${path}.installation.cooling`], error instanceof Error ? error.message : String(error)); }
+  },
+  validateDh: (component, path, mode) => heatingOnlyAirWaterHeatPump.validateDh!(HEATING_ONLY_AS(component), path, mode),
+  validateThc(component, path, mode) {
+    heatingOnlyAirWaterHeatPump.validateThc!(HEATING_ONLY_AS(component), path, mode);
+    const refused = assessResidentialCooledCheckpoint({ endHour: mode.house.checkpointEndHour, cooling: component.start.thc?.cooling }, component.installation.generator);
+    if (refused !== undefined) throw cooledComponentRefusal(refused, path);
+  },
+  placeDh: (component, service, peers) => ({ ...heatingOnlyAirWaterHeatPump.placeDh!(HEATING_ONLY_AS(component), service, peers), installedCooling: component.coolingLink }),
+  placeThc: (component, service, peers) => {
+    if (service === 'COOLING') return { fields: {}, state: { cooling: requireThcStart(component.start.thc, 'component').cooling } };
+    return heatingOnlyAirWaterHeatPump.placeThc(HEATING_ONLY_AS(component), service, peers);
   },
 });
 
@@ -1641,7 +1690,7 @@ const ALL_VENTILATION = ['FIXED_SINGLE_FLOW_VENTILATION', 'ASSESSED_HYGRO_SINGLE
 /** The house-wide companions (ventilation, fans, local production); every other component is equipment with an admission row. */
 type CompanionComponent = VentilationComponent | InstalledCeilingFanComponent | BuildingPhotovoltaicComponent;
 type EquipmentComponent = Exclude<InstallationComponent, CompanionComponent>;
-type AdmissionRow = Exclude<EquipmentComponent['kind'], 'HEATING_ONLY_AIR_WATER_HEAT_PUMP'> |
+type AdmissionRow = Exclude<EquipmentComponent['kind'], OwnHeatPump['kind']> |
   'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR' | 'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR';
 export const VENTILATION_ADMISSION: Readonly<Record<AdmissionRow, { readonly admits: readonly VentilationKind[] }>> = {
   DIRECT_JOULE_HEATING: { admits: ALL_VENTILATION },
@@ -1663,8 +1712,8 @@ export const VENTILATION_ADMISSION: Readonly<Record<AdmissionRow, { readonly adm
   REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: { admits: ALL_VENTILATION },
   INDEPENDENT_AIR_TO_AIR_COOLER: { admits: ALL_VENTILATION },
   'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR': { admits: ALL_VENTILATION },
-  // REQ-098: the underfloor configuration requires fixed single flow.
-  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': { admits: ['FIXED_SINGLE_FLOW_VENTILATION'] },
+  // The Th-D engine has the floor with extraction only.
+  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': { admits: ['FIXED_SINGLE_FLOW_VENTILATION', 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION'] },
   MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: { admits: ALL_VENTILATION },
   PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: { admits: ALL_VENTILATION },
 };
@@ -1672,7 +1721,7 @@ export function isVentilationComponent(component: InstallationComponent): compon
   return Object.hasOwn(VENTILATION_SYSTEM, component.kind);
 }
 function admissionRow(component: EquipmentComponent): AdmissionRow {
-  if (component.kind !== 'HEATING_ONLY_AIR_WATER_HEAT_PUMP') return component.kind;
+  if (!isOwnHeatPump(component)) return component.kind;
   const emitter = component.installation?.emitter?.kind;
   if (emitter === 'SINGLE_HYDRONIC_UNDERFLOOR') return 'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR';
   if (emitter === 'SINGLE_HYDRONIC_RADIATOR') return 'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR';
@@ -1863,6 +1912,7 @@ const definitions: { readonly [K in ComponentKind]: ComponentDefinition<Extract<
   REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: reversibleAirToAirHeatPump,
   INDEPENDENT_AIR_TO_AIR_COOLER: independentAirToAirCooler,
   HEATING_ONLY_AIR_WATER_HEAT_PUMP: heatingOnlyAirWaterHeatPump,
+  REVERSIBLE_AIR_WATER_HEAT_PUMP: reversibleAirWaterHeatPump,
   MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: manualLogStoveWithElectricPrincipal,
   PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: pelletStoveWithElectricComplement,
   FIXED_SINGLE_FLOW_VENTILATION: defineVentilation('FIXED_SINGLE_FLOW_VENTILATION'),

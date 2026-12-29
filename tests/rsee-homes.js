@@ -297,3 +297,12 @@ export function withPanels(xml, { inverter = {}, panel = {}, inside = '', more =
     `<Masque_Collection>${inside}</Masque_Collection></Capteur_PV></Capteur_PV_Collection></Onduleur_PV>${more}</Onduleur_PV_Collection></PV_install></PV_install_Collection>`
   return replaced(xml, '</Batiment>', collection + '</Batiment>')
 }
+
+/** The first water heater of a file as an electric tank of 2 kW, with changed fields. */
+export function electricTank(xml, fields = {}) {
+  const tank = xml.match(/<Production_Stockage>.*?<\/Production_Stockage>/s)[0]
+  let own = tank.replace(/<Source_Ballon_Base_Collection>.*<\/Source_Ballon_Appoint_Collection>/s, '<Source_Ballon_Base_Collection><Source_Ballon_Base_Effet_Joule>' +
+    '<Index>1</Index><Rdim>1</Rdim><Id_Fou_Gen>3</Id_Fou_Gen><Pmax>2</Pmax></Source_Ballon_Base_Effet_Joule></Source_Ballon_Base_Collection>')
+  for (const [name, value] of Object.entries({ Type_prod_stockage: 0, Theta_Max: 70, Delta_Theta_base: 6, hech_base: 0.1, ...fields })) own = replaced(own, new RegExp(`<${name}>[^<]*<`), `<${name}>${value}<`)
+  return replaced(xml, tank, () => own)
+}

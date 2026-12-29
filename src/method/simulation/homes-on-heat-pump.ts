@@ -42,7 +42,7 @@ type MachineHour = ReturnType<typeof calculateSharedAirWaterHeatPumpHour>;
 export interface TankOfHome { readonly recoveredForNextHour: DhRecoveredWaterHeat; readonly unservedDrawCarry: WattHours }
 
 /** Every energy of a result times `by`. Powers, temperatures and ratios stay those of the machine. */
-const energies = <T extends object>(hour: T, by: number): T => Object.fromEntries(Object.entries(hour).map(([key, value]) =>
+export const energies = <T extends object>(hour: T, by: number): T => Object.fromEntries(Object.entries(hour).map(([key, value]) =>
   [key, typeof value === 'number' && /(^e|E)nergy$/.test(key) ? value * by : key === 'electricity' ? energies(value as object, by) : value])) as T;
 
 /** The part of the mean home in the tanks, in a checkpoint. */

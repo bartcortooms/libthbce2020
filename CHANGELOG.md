@@ -2,6 +2,26 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.16.0
+
+### Calculated results
+
+No result changes for a declaration that 0.15.0 accepts. The recorded results of our examples are the same, and so are the declarations that the library makes from the study files that we compared, but for the one with cooled floors, which had no Cep before.
+
+- **Study files with electric tanks** get their Cep, also when other flats have heat pump water heaters. (AMB-345)
+- **Electric towel rails with typology 5** are read from a study file, with 0.20 of their heat to the air. (AMB-346)
+- **Water heaters that serve both zones of a building** are calculated for Cep when both zones draw from them by floor area. (AMB-347)
+- **Study files with heat pumps that only heat floors or radiators** get their Cep, also for a whole building and for two zones. (AMB-350)
+- **Study files whose heat pumps also cool the floors that they heat** get their Cep too. We could compare one, predicted first: with the closest rules it is 0.2 % below its file, and as published 4.0 % below. (AMB-352)
+
+### Declarations and interface
+
+- **An electric element** can be the `generator` of a sort of water heater. (AMB-345)
+- **A heat pump that only heats the rooms** can serve all flats of a building and two zones, with common pipes: `installation.homes`. (AMB-348)
+- **A heat pump on outdoor air that heats floors can also cool them**, for a house, for all flats of a building and for two zones: `REVERSIBLE_AIR_WATER_HEAT_PUMP` with `installation.cooling`. The fast calculation refuses it. (AMB-351)
+- **Electric heaters beside such a heat pump**, such as towel rails, can stand beside its floor or radiators: `installation.electricEmitter`. (AMB-349)
+- **The fast Cep refuses electric heaters beside the radiators of a heat pump** with `EQUIPMENT`, as the fast DH does. It threw an error before.
+
 ## 0.15.0
 
 ### Calculated results

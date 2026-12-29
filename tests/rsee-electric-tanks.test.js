@@ -1,16 +1,8 @@
 // AMB-236: tanks that an electric element alone heats in a study file, for DH. The files are invented.
 import { describe, expect, it } from 'vitest'
-import { importRsee, importRseeEnergy, importRseeSummer, importRseeZones, compileDeclaration, simulate, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, joined, replaced, study, tied, twoWaterHeaters } from './rsee-homes.js'
+import { importRsee, importRseeSummer, importRseeZones, compileDeclaration, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { codes, component, joined, electricTank as electric, replaced, study, tied, twoWaterHeaters } from './rsee-homes.js'
 
-/** The first water heater of a file as an electric tank of 2 kW, with changed fields. */
-function electric(xml, fields = {}) {
-  const tank = xml.match(/<Production_Stockage>.*?<\/Production_Stockage>/s)[0]
-  let own = tank.replace(/<Source_Ballon_Base_Collection>.*<\/Source_Ballon_Appoint_Collection>/s, '<Source_Ballon_Base_Collection><Source_Ballon_Base_Effet_Joule>' +
-    '<Index>1</Index><Rdim>1</Rdim><Id_Fou_Gen>3</Id_Fou_Gen><Pmax>2</Pmax></Source_Ballon_Base_Effet_Joule></Source_Ballon_Base_Collection>')
-  for (const [name, value] of Object.entries({ Type_prod_stockage: 0, Theta_Max: 70, Delta_Theta_base: 6, hech_base: 0.1, ...fields })) own = replaced(own, new RegExp(`<${name}>[^<]*<`), `<${name}>${value}<`)
-  return replaced(xml, tank, () => own)
-}
 const systemOf = xml => {
   const { declaration, blockers } = importRseeSummer(xml)
   expect(blockers).toEqual([])
@@ -83,12 +75,11 @@ describe('electric tanks of a study file', () => {
     expect(systemOf(electric(study(), { Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon: 1 })).tank.standingLossCoefficient).toBeCloseTo(2.6028, 3)
   })
 
-  it('are refused with a default loss under another code, another setpoint or outside the heated volume, and give no Cep', () => {
+  it('are refused with a default loss under another code, another setpoint or outside the heated volume', () => {
     const blocked = fields => codes(importRseeSummer(electric(study(), fields)).blockers)
     for (const Nature_Ballon of [0, 3, 4, 5]) expect(blocked({ Valeur_Certifiee_Justifiee_Defaut: 0, Nature_Ballon })).toEqual(['HOT_WATER_VALUES'])
     expect(blocked({ Theta_Cons: 60 })).toEqual(['HOT_WATER_VALUES'])
     expect(codes(importRseeSummer(replaced(electric(study()), /<Pos_Gen>1</g, '<Pos_Gen>0<')).blockers)).toEqual(['HOT_WATER_SYSTEM'])
-    expect(codes(importRseeEnergy(electric(study())).blockers)).toEqual(['HEATING_SYSTEM'])
   })
 })
 

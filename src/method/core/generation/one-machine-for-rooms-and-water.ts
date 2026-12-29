@@ -42,7 +42,7 @@ export function powerForWater(absorbedAtFullLoadW: number, time: number, room: R
 }
 
 interface WaterSystem {
-  readonly generator: { readonly idleRatio: WaterIdleRatioInput; readonly groupId: string };
+  readonly generator: { readonly idleRatio?: WaterIdleRatioInput; readonly groupId: string };
   readonly others?: readonly WaterSystem[];
   readonly tanksPerHome?: number;
 }

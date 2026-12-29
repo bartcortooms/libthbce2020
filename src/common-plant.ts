@@ -25,16 +25,21 @@ const BOILER = 'NATURAL_GAS_CONDENSING_COMBI_BOILER'
 const WOOD = 'WOOD_BOILER'
 const SUBSTATION = 'HEAT_NETWORK_SUBSTATION'
 const PUMP = 'SHARED_AIR_WATER_HEAT_PUMP'
+const HEATING_PUMP = 'HEATING_ONLY_AIR_WATER_HEAT_PUMP'
+const COOLING_PUMP = 'REVERSIBLE_AIR_WATER_HEAT_PUMP'
 type Component = StudyDeclaration['installation']['components'][number]
 type Boiler = Extract<Component, { kind: typeof BOILER | typeof WOOD | typeof SUBSTATION }>
 type Pump = Extract<Component, { kind: typeof PUMP }>
-/** What can heat the rooms and the water of several zones or groups. */
-type Plant = Boiler | Pump
+/** It heats the rooms alone (AMB-348), or heats and cools them (AMB-351). */
+type HeatingPump = Extract<Component, { kind: typeof HEATING_PUMP | typeof COOLING_PUMP }>
+/** What can heat the rooms, or the rooms and the water, of several zones or groups. */
+type Plant = Boiler | Pump | HeatingPump
 const isPump = (plant: Plant): plant is Pump => plant.kind === PUMP
+const isHeatingPump = (plant: Plant): plant is HeatingPump => plant.kind === HEATING_PUMP || plant.kind === COOLING_PUMP
 /** Whether a component of this kind can be a common plant. */
-export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind === WOOD || kind === SUBSTATION || kind === PUMP
+export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind === WOOD || kind === SUBSTATION || kind === PUMP || kind === HEATING_PUMP || kind === COOLING_PUMP
 const isPlant = (component: Component): component is Plant => isPlantKind(component.kind)
-const NAMES = { [BOILER]: 'boiler', [WOOD]: 'boiler', [SUBSTATION]: 'substation', [PUMP]: 'heat pump' } as const
+const NAMES = { [BOILER]: 'boiler', [WOOD]: 'boiler', [SUBSTATION]: 'substation', [PUMP]: 'heat pump', [HEATING_PUMP]: 'heat pump', [COOLING_PUMP]: 'heat pump' } as const
 const plantOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(isPlant)
 const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
@@ -53,8 +58,17 @@ function pumpWords({ system: { heatPump, storage, heatingBackup, boilerBackup, h
     'system.boilerBackup': boilerBackup && { ...boilerBackup, generator: { ...boilerBackup.generator, groupId: undefined } },
     'system.secondary.distributionTemperature': secondary.distributionTemperature }
 }
+/** The same for a heat pump that heats the rooms alone. */
+function heatingPumpWords({ installation: { generator, homes, unheatedBufferFactor, generationControl, cooling }, ...pump }: HeatingPump) {
+  const heatingBackup = 'heatingBackup' in pump ? pump.heatingBackup : undefined
+  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.unheatedBufferFactor': unheatedBufferFactor,
+    'installation.generationControl': { ...generationControl, distributionMaximumC: undefined }, heatingBackup: heatingBackup && { ...heatingBackup, groupId: undefined },
+    ...(cooling && { 'installation.cooling.machine': cooling.machine, 'installation.cooling.commonPipes': cooling.commonPipes, 'installation.cooling.constantWaterC': cooling.constantWaterC }) }
+}
 /** The words, the homes, the heating pipes and the loop of a common plant. */
-const sharedPartsOf = (plant: Plant) => !isPump(plant)
+const sharedPartsOf = (plant: Plant) => isHeatingPump(plant)
+  ? { words: heatingPumpWords(plant), homes: ['installation.homes', plant.installation.homes], pipes: ['installation.hydraulic.intergroup', plant.installation.hydraulic.intergroup], loop: ['', undefined] } as const
+  : !isPump(plant)
   ? { words: boilerWords(plant), homes: ['installation.homes', plant.installation.homes], pipes: ['installation.hydraulic.intergroup', plant.installation.hydraulic.intergroup],
     loop: ['hotWater.declaration.primaryNetwork', plant.hotWater.declaration.primaryNetwork] } as const
   : { words: pumpWords(plant), homes: ['system.homes', plant.system.homes], pipes: ['hydraulic.intergroup', plant.hydraulic.intergroup],
@@ -103,7 +117,7 @@ export function checkPlant(declarations: readonly StudyDeclaration[], homes: num
 /** Whether the plant of a study stands among the rooms, which it then warms. */
 export function warmsRooms({ installation }: StudyDeclaration): boolean {
   const plant = installation.components.find(isPlant)
-  return plant !== undefined && (plant.kind === PUMP ? plant.system.storage.position.kind === 'HEATED_VOLUME' : plant.installation.generator.location === 'HEATED_VOLUME')
+  return plant !== undefined && !isHeatingPump(plant) && (plant.kind === PUMP ? plant.system.storage.position.kind === 'HEATED_VOLUME' : plant.installation.generator.location === 'HEATED_VOLUME')
 }
 
 export interface SettleOption {

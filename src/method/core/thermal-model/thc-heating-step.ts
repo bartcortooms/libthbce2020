@@ -10,7 +10,7 @@ import { RCNetwork3Node, type MeanTemperatures } from './rc-network.js';
 import { computeDynamicBehaviorLine } from './behavior-line.js';
 import { requireDhTemperature } from './dh-inertia.js';
 import { resolveDhSingleHeatingEmitter, type DhSingleHeatingEmitterInput } from './dh-heating-emission.js';
-import { resolveThCCoolingEmitter, type ThCSingleAirCoolingEmitterInput } from './thc-cooling-emission.js';
+import { resolveThCCoolingEmitter, type ThCCoolingEmitterInput } from './thc-cooling-emission.js';
 import type { DhDailyThermalState, DhGroupTemperatures } from './dh-group-thermal-step.js';
 import { COOLED_FLOOR_CONVECTIVE_SHARE, type GroundCoolingHour, type GroundCoolingOffer } from '../generation/ground-cooling.js';
 import { coolRoomsWithGround } from './ground-cooling-demand.js';
@@ -41,7 +41,7 @@ export interface ThCHeatingStepInput {
 }
 /** REQ-089: the cooled group's equivalent cooling emitter and its Eq800 operands for this hour. */
 export interface ThCCoolingStepInput {
-  readonly emitter: ThCSingleAirCoolingEmitterInput;
+  readonly emitter: ThCCoolingEmitterInput;
   /** θiifr(h), the Eq30 scenario cooling setpoint (AMB-008: 26 °C in occupation). */
   readonly coolingSetpoint: Kelvin;
   /** θiifr_relance(h) of Eq847, the 100 °C sentinel outside a relaunch. */
@@ -230,7 +230,7 @@ function calculateCooledGroupStep(input: ThCHeatingStepInput, cooling: ThCCoolin
       behaviorLine: coolingLine,
       /** Eq810 φutil ≤ 0 (W), the signed useful cooling power. */
       signedCoolingPower: coolingPower,
-      /** |Q_sys_fr| (Wh) of the hour: the fresh group cooling need, Rat_eff_fr = 1, no back loss. */
-      emitterEnergyRequest: wattHours(coolingPower < 0 ? -coolingPower : 0),
+      /** |Q_sys_fr| (Wh) of the hour: the fresh group cooling need, Rat_eff_fr = 1, with what is lost behind a cooled floor (Eq. 795). */
+      emitterEnergyRequest: wattHours(coolingPower < 0 ? -coolingPower / (1 - coolingEmitter.backLossFraction) : 0),
       ungatedEmitterEnergyRequest: wattHours(ungatedCoolingPower < 0 ? -ungatedCoolingPower : 0) } };
 }

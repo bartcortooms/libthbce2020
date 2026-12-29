@@ -14,6 +14,8 @@ import { meanHome } from './method/authoring/mean-home.js'
 import { heatsWithComputers, radiatorsOf, radiatorsOfMeanHome } from './rsee-computers.js'
 import type { RadiatorsWithComputers } from './method/core/generation/radiators-with-computers.js'
 import { nameOfSort } from './rsee-tanks.js'
+import { dividedByTaps } from './rsee-tanks-of-zones.js'
+import { onElement, withElement } from './rsee-tank-element.js'
 import { airElsewhere, unitElsewhere } from './rsee-units-elsewhere.js'
 import type { ThermodynamicWaterHeaterSystem } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
 import { prepareWaterHeatersHour } from './method/simulation/water-heaters-hour.js'
@@ -41,6 +43,8 @@ export const convection = { 1: 'AIR_HEATING', 2: 'WALL_RADIANT' } as const
 /** The share of its heat that a heater gives to the air: by its typology, or as entered when that is 6 (AMB-279). The category then only says that it is no floor. */
 export function convectionOf(records: Records, emitter: XmlNode) {
   const typology = records.number(emitter, 'Typologie_Emetteur_Chaud') as 1 | 2 | 6, convectiveShare = records.number(emitter, 'Pem_conv_ch')
+  // Row 5 of Tableau 85, a radiant heater on the ceiling: 0.20 to the air. Most are electric towel rails (AMB-346).
+  if (records.number(emitter, 'Typologie_Emetteur_Chaud') === 5) return { typology: 5, convection: { convectionCategory: 'WALL_RADIANT' as const, convectiveShare: 0.2 } }
   if (typology === 6) return positive(convectiveShare) && convectiveShare <= 1 ? { typology, convection: { convectionCategory: 'WALL_RADIANT' as const, convectiveShare } } : undefined
   return convection[typology] && { typology, convection: { convectionCategory: convection[typology] } }
 }
@@ -197,7 +201,9 @@ function machineOf(records: Records, generation: XmlNode) {
 
 /** The machine, the control and the element of one sort, on what Th-D has read of its tank. */
 function waterHeaterOf(reading: Reading, generation: XmlNode, id: string, system: Sort) {
-  const { records, mapped, approximated, blockers } = reading, found = machineOf(records, generation)
+  const { records, mapped, approximated, blockers } = reading, [only, ...more] = tanksOf(records, generation)
+  if (!more.length && onElement(reading, generation, only)) return withElement(reading, only, system)
+  const found = machineOf(records, generation)
   if (!found) return void blockers.add('HEATING_SYSTEM')
   const { tank, machine, kind, air } = found, control = tankControlOf(reading, tank, id)
   if (kind.source === 3 && !ductsAlike(records, air)) return void blockers.add('EXTRACTED_AIR_UNITS')
@@ -223,8 +229,8 @@ type Sort = Pick<HotWater['system'], 'generator' | 'tank'>
 /** Whether several machines stand on one ventilation unit. Each of them is calculated with all its air (AMB-213). */
 function shareAir(sorts: readonly Pick<ThermodynamicWaterHeaterSystem, 'generator' | 'tanksPerHome'>[]) {
   const machines = new Map<string, number>()
-  for (const { generator: { extractedAir: air }, tanksPerHome = 1 } of sorts) {
-    const unit = air?.ownUnit?.unitId ?? ''
+  for (const { generator, tanksPerHome = 1 } of sorts) {
+    const air = 'extractedAir' in generator ? generator.extractedAir : undefined, unit = air?.ownUnit?.unitId ?? ''
     if (air) machines.set(unit, (machines.get(unit) ?? 0) + tanksPerHome * (air.timesMeanHome ?? 1))
   }
   return [...machines.values()].some(count => count > 1 + 1e-6)
@@ -256,7 +262,8 @@ export function heatersAndWaterOf(reading: Reading, names: Names, hotWater: HotW
   const heating = heatersOf(reading, plant, names)
   const water = waterHeatersOf(reading, plant.water, names, hotWater), programme = programmeOf(reading, plant.heating)
   if (!water || !programme) return undefined
-  return { programme, equipment: { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' },
+  const { records, sharing } = reading, machines = [...sharing?.generations ?? []].filter(item => powerOf(records, item) === undefined)
+  return { programme, sharesRead: dividedByTaps(reading, plant.water, machines), equipment: { heating: 'DIRECT_JOULE', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' },
     described: ['Electric heaters', waterWords(water)],
     start: study => {
       const { start, state } = startOf(water, study)

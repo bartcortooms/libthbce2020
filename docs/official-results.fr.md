@@ -84,14 +84,14 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | | Au plus proche | 75 | 76 | | 76 | 1,5 % |
 | **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 90 | 96 | 5 % |
-| **Cep**, 68 bâtiments | Selon le texte | 22 | 37 | 48 | | 20 %, sans `rset-p` |
-| | Au plus proche | 61 | 65 | 66 | | 5 % |
+| **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
+| | Au plus proche | 62 | 66 | 67 | 68 | 5 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 1,2 % trop bas, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
 Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
-Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. [Trois autres études](validation.md#three-more-studies-predicted-first) sont arrivées ensuite comme tests à l’aveugle : les deux bâtiments de `rset-ak` sont à moins de 1 % pour le Bbio, les DH et le Cep, le Cep de `rset-aj` est 2,1 % trop bas, et les DH de `rset-e` sont 3 et 4 % trop élevés. Quelques études restent aussi gardées à part.
+Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. [Trois autres études](validation.md#three-more-studies-predicted-first) sont arrivées ensuite comme tests à l’aveugle : les deux bâtiments de `rset-ak` sont à moins de 1 % pour le Bbio, les DH et le Cep, le Cep de `rset-aj` est 2,1 % trop bas, et les DH de `rset-e` sont 3 et 4 % trop élevés. Un immeuble aux [planchers rafraîchis](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) a suivi : son Cep était 0,4 % trop haut, et il est 0,2 % trop bas depuis la correction des [heures des ventilateurs](validation.md#hours-of-the-fans). Quelques études restent aussi gardées à part.
 
 ## La liste complète
 

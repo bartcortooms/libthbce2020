@@ -120,12 +120,12 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 68 buildings of 22 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
+We compared 69 buildings of 23 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](choices-equipment.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
 
-| 68 buildings of 22 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 22 | 37 | 48 | 20 %, without `rset-p` |
-| With the rules for DH and Cep | 61 | 65 | 66 | 5 % |
+| With the rules for DH and Cep | 62 | 66 | 67 | 5 % |
 
 **With the rules the furthest are the two buildings of one study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
 
@@ -137,4 +137,4 @@ We compared 68 buildings of 22 studies with their files on 29 December 2026, all
 
 Before version 0.12.0 the counts with the rules were 24, 30 and 35 of the 35 buildings that we could read then. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of those 35 has solar panels, a gas water heater alone, or a heat pump without measured values.
 
-Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file.
+Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file. A block of flats with cooled floors was [predicted](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) for version 0.16.0. Its Cep was 0.4 % above the file, and is 0.2 % below since the [hours of the fans](validation.md#hours-of-the-fans) were corrected.

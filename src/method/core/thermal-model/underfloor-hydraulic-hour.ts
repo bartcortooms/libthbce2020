@@ -38,6 +38,11 @@ export interface UnderfloorHydraulicCircuit {
     readonly unheatedLengthM: Length; readonly unheatedLinearUWattsPerMK: number };
   /** The pipes between a shared plant and the homes (AMB-218), or their explicit absence (Table 100). */
   readonly intergroup: NoSharedHeatingPipes | SharedHeatingPipes;
+  /**
+   * For the mean home of homes that have the same circuit and emitters for unequal parts of the floor (AMB-208): the heat that each
+   * asks of its water, as a ratio to that of the mean home. Only the pump of variable speed depends on it (Eq. 862).
+   */
+  readonly homeFlows?: readonly number[];
 }
 
 export interface UnderfloorHydraulicHourInput {
@@ -100,11 +105,6 @@ export interface RadiatorGroupNetwork {
  */
 export interface HydronicRadiatorHydraulicCircuit extends Omit<UnderfloorHydraulicCircuit, 'feeder'> {
   readonly network: RadiatorGroupNetwork;
-  /**
-   * For the mean home of homes that have the same circuit and radiators for unequal parts of the floor (AMB-208): the heat that each
-   * asks of its water, as a ratio to that of the mean home. Only the pump of variable speed depends on it (Eq. 862).
-   */
-  readonly homeFlows?: readonly number[];
 }
 /** The type-1 group circuit of the shared air/water heat pump: floor feeders or a radiator network. */
 export type SharedHpGroupHydraulicCircuit = UnderfloorHydraulicCircuit | HydronicRadiatorHydraulicCircuit;
@@ -278,7 +278,8 @@ export function calculateSharedHpGroupHydraulicHour(circuit: SharedHpGroupHydrau
   if (circuit !== null && typeof circuit === 'object' && 'network' in circuit) {
     return calculateHydronicRadiatorHydraulicHour(circuit, hour);
   }
-  return calculateUnderfloorHydraulicHour(circuit as UnderfloorHydraulicCircuit, hour);
+  const { homeFlows, ...floor } = circuit as UnderfloorHydraulicCircuit;
+  return calculateUnderfloorHydraulicHour(floor, hour, homeFlows);
 }
 
 /** ✅ §8.9.3.5.2.1 Eq900: intergroup design maximum is the group's mean design water, not departure. */

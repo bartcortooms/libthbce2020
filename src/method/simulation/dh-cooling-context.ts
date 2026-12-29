@@ -72,7 +72,24 @@ export interface DhInstalledReversibleAirToAirHpCooling {
   };
 }
 
-export type DhInstalledCoolingService = DhInstalledCoolingOnlyService | DhInstalledDeclaredCoolingOnlyService | DhInstalledReversibleSharedHpCooling |
+/** AMB-351: a heat pump on water that heats and cools the floors. Th-D disables the cooling (§13.5.3.1). */
+export interface DhInstalledReversibleAirWaterHpCooling {
+  readonly kind: 'REVERSIBLE_AIR_WATER_HP_COOLING';
+  readonly systemId: string;
+  readonly zoneId: string;
+  readonly groupId: string;
+  readonly generatorId: string;
+  readonly generationId: string;
+  readonly dependencies: {
+    readonly heating: 'SAME_AIR_WATER_HEAT_PUMP';
+    readonly ventilation: 'NONE';
+    readonly recirculation: 'NONE';
+    readonly dehumidification: 'NONE';
+    readonly recoveredHeat: 'NONE';
+  };
+}
+
+export type DhInstalledCoolingService = DhInstalledReversibleAirWaterHpCooling | DhInstalledCoolingOnlyService | DhInstalledDeclaredCoolingOnlyService | DhInstalledReversibleSharedHpCooling |
   DhInstalledReversibleAirToAirHpCooling;
 
 /**
@@ -94,6 +111,7 @@ export function prepareDhCoolingContext(
     // AMB-056: retain both actual devices; fan operation uses the effective mode context.
     if (!installation || (installation.kind !== 'INDEPENDENT_COOLING_ONLY' &&
         installation.kind !== 'REVERSIBLE_SHARED_AIR_WATER_HP_COOLING' &&
+        installation.kind !== 'REVERSIBLE_AIR_WATER_HP_COOLING' &&
         installation.kind !== 'REVERSIBLE_AIR_TO_AIR_HP_COOLING') ||
         typeof installation.systemId !== 'string' || !installation.systemId.trim() ||
         installation.zoneId !== zone.id || installation.groupId !== groupId) {
@@ -111,6 +129,10 @@ export function prepareDhCoolingContext(
           .every(value => typeof value === 'string' && value.trim().length > 0) ||
           installation.dependencies?.heating !== 'SAME_AIR_TO_AIR_HEAT_PUMP')) {
       throw new Error('Reversible air/air cooling requires the named generator and generation of the same air/air heat pump.');
+    }
+    if (installation.kind === 'REVERSIBLE_AIR_WATER_HP_COOLING' &&
+        (!installation.generatorId?.trim() || !installation.generationId?.trim() || installation.dependencies?.heating !== 'SAME_AIR_WATER_HEAT_PUMP')) {
+      throw new Error('Cooling with water names the generator and the generation of the heat pump that also heats.');
     }
     const independent = installation.kind === 'INDEPENDENT_COOLING_ONLY';
     if (independent && 'generator' in installation) {

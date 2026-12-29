@@ -109,7 +109,7 @@ This is one block of 63 flats in one zone, without ceiling fans. Its DH was pred
 
 This is the first value that those rules predict instead of describe. One value does not prove them. The Cep of this study cannot be compared: its file gives the heating water one temperature below what the radiators need, which the text does not allow.
 
-### A block of flats in two zones, DH predicted
+### A block of flats in two zones, DH and Cep predicted
 
 The same was done for 20 flats in two zones, with electric tanks for some and heat pump tanks for others. Both predictions were written down on 28 December 2026, before the values in the file were read.
 
@@ -119,7 +119,23 @@ The same was done for 20 flats in two zones, with electric tanks for some and he
 | DH with the closest rules | 1 % higher, between −5 and 7 % | 5 and 0.1 % higher | Met |
 | The closest rules come nearer to the file | In both zones | In both zones | Met |
 
-The file marks the loss of the electric tanks as a default, and which default was our choice ([AMB-236](choices-equipment.md)). It was made before the comparison and changes DH by about 1 %. The Cep of this study has not been compared, because the library does not calculate its cooling by water.
+The file marks the loss of the electric tanks as a default, and which default was our choice ([AMB-236](choices-equipment.md)). It was made before the comparison and changes DH by about 1 %.
+
+**Its Cep came later.** Heat pumps heat its floors and cool them in summer, which the library calculates since version 0.16.0 ([AMB-351](choices-equipment.md)). The Cep was calculated and predicted on 29 December 2026, with a range for each part, before the values in the file were read. Only the Bbio and DH were known.
+
+| Figure | Predicted, ours against the file | Came out | |
+| --- | --- | --- | --- |
+| Cep with the closest rules | 0.5 % lower, between 5 % lower and 5 % higher | 0.4 % higher | Met |
+| Cep as published | 4 % lower, between 9 % lower and 1 % higher | 3.4 % lower | Met |
+| The closest rules come nearer to the file | Yes | Yes | Met |
+| Heating, electricity, each zone, closest | Within 8 % | Equal in both | Met |
+| Cooling, electricity | Within 12 % | 2 and 3 % lower | Met |
+| Hot water, electricity | Within 6 % | 2 % higher and 1 % lower | Met |
+| Needs for heat and for cold | Within 5 and 6 % | Within 1 % | Met |
+
+- **Light and the movement of people are divided differently.** The light is about a third higher here and the movement of people lower, and together they agree within 1 %. The text counts the light of the car park as lighting, and the file as movement of people ([AMB-092](choices-equipment.md)). Without the car park our light is that of the file in both zones. We knew this from other studies and should have written it in the prediction.
+- **The electricity of the fans was too high here**, 0.39 and 1.09 kWh/m² against 0.3 and 0.8 in the file. We had not predicted that either. The cause was [the hours of the fans](#hours-of-the-fans), found in another study. With that correction it is 0.28 and 0.76. Cep is then 0.2 % below the file with the closest rules and 4.0 % below as published. The table keeps what came out first.
+- **It is one building.** The file has one decimal, which is about 1 % of the electricity for cooling. The ranges were wide, because a small change in the loss of the electric tanks moves the Cep by almost 3 %.
 
 ### Three new projects, predicted first
 
@@ -175,13 +191,13 @@ One study, `rset-p`, has wood boilers whose loss at rest is a default. The defau
 
 ### Hours of the fans
 
-Some files give 28 hours a week at the high power of a ventilation unit. Those hours are of hybrid ventilation, and these units are not hybrid. Since version 0.16.0 the control of the outlets decides, with a timer 7 hours ([AMB-198](choices-comfort.md)). We found this in `rset-p`. `rset-ag` had no part in it. For `rset-ad` the new values, 0.27 and 0.77, were written down before they were calculated.
+Some files give 28 hours a week at the high power of a ventilation unit. Those hours are of hybrid ventilation, and these units are not hybrid. Since version 0.16.0 the control of the outlets decides, with a timer 7 hours ([AMB-198](choices-comfort.md)). We found this in `rset-p`. `rset-ag` had no part in it. For [the block of flats with cooled floors](#a-block-of-flats-in-two-zones-dh-and-cep-predicted) the new values, 0.27 and 0.77, were written down before they were calculated.
 
 | Electricity of the fans, kWh/m² | With 28 hours | With 7 hours | In the file |
 | --- | ---: | ---: | ---: |
 | `rset-p`, two buildings | 0.68, 0.84 | 0.51, 0.55 | 0.5, 0.5 |
 | `rset-ag`, one building | 0.90 | 0.79 | 0.8 |
-| `rset-ad`, two zones | 0.39, 1.09 | 0.28, 0.76 | 0.3, 0.8 |
+| The block with cooled floors, two zones | 0.39, 1.09 | 0.28, 0.76 | 0.3, 0.8 |
 
 Cep of that building of `rset-ag` went from 0.3 % above its file to 0.1 % below. Bbio and DH do not change. In the other files with these hours, the rest of `rset-ag` and `rset-x`, the fans have one power, so nothing changes.
 

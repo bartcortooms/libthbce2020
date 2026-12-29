@@ -68,7 +68,7 @@ export interface ResidentialEquipment {
    * (Sys_Thermo_Rev = 2) and cooling the whole house through its non-ducted indoor units.
    */
   cooling: 'NONE' | 'INDEPENDENT_COOLING_ONLY' | 'REVERSIBLE_SHARED_AIR_WATER_HP_COOLING' |
-    'REVERSIBLE_AIR_TO_AIR_HP_COOLING' | 'OTHER';
+    'REVERSIBLE_AIR_TO_AIR_HP_COOLING' | 'REVERSIBLE_AIR_WATER_HP_COOLING' | 'OTHER';
   ceilingFans: 'NONE' | 'CEILING_FAN';
 }
 export type ResidentialEquipmentService = keyof ResidentialEquipment;

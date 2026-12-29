@@ -3,6 +3,7 @@
  * water and ventilation to components. Cooling, ceiling fans and photovoltaic production
  * are optional. The request supplies the building separately.
  */
+import type { CoolingWithWater } from '../simulation/cooling-with-water.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import type { RoomHeaters } from '../core/generation/radiators-with-computers.js';
 import type { DhDomesticHotWaterDeclaration } from '../core/thermal-model/dh-domestic-hot-water.js';
@@ -26,7 +27,7 @@ import type { ResidentialThCCheckpoint, ResidentialThCCoolingState, ResidentialT
 import type { ResidentialSharedThCState } from '../simulation/residential-thc-shared-hour.js';
 import type { ResidentialSharedHpStorageSystem } from '../simulation/residential-shared-hp-storage-hour.js';
 import type { SharedHpThDUnderfloorPredecessor } from '../simulation/residential-shared-hp-thd-demand-hour.js';
-import type { DhInstalledCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling, DhInstalledReversibleSharedHpCooling }
+import type { DhInstalledCoolingOnlyService, DhInstalledReversibleAirToAirHpCooling, DhInstalledReversibleAirWaterHpCooling, DhInstalledReversibleSharedHpCooling }
   from '../simulation/dh-cooling-context.js';
 import type { AirToAirHeatPumpGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import type { AirToAirCoolingGenerator, AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
@@ -298,6 +299,24 @@ export interface HeatingOnlyAirWaterHeatPumpComponent {
 }
 
 /**
+ * AMB-351: a heat pump on outdoor air that heats the floors with water, and cools them in summer. `installation` describes it as
+ * one that only heats, with `cooling` beside it. Hot water is a separate thermodynamic water heater. Th-D keeps the cooling as
+ * `coolingLink` and disables it (§13.5.3.1).
+ */
+export interface ReversibleAirWaterHeatPumpComponent {
+  readonly id: string;
+  readonly kind: 'REVERSIBLE_AIR_WATER_HEAT_PUMP';
+  readonly installation: HeatingOnlyAirWaterHydronicInstallationDeclaration & { readonly cooling: CoolingWithWater };
+  readonly distribution: 'REAL_UNDERFLOOR_HYDRAULIC_TYPE_1';
+  readonly coolingLink: DhInstalledReversibleAirWaterHpCooling;
+  /** Each mode's start is required exactly when the house declares that mode. */
+  readonly start: {
+    readonly thc?: ServiceStart & { readonly heatingHydraulic: NonNullable<ResidentialThCState['heatingHydraulic']>; readonly cooling: ResidentialThCCoolingState };
+    readonly dh?: HeatingOnlyAirWaterThDFloorPredecessor;
+  };
+}
+
+/**
  * REQ-100: one indoor non-accumulation pellet stove heating the group's A space (and half of B) with its complementary electric
  * emitters (B, bathroom and, when distinct, outside-B O), declared once as `installation`: the complete room inventory, the
  * equivalent emission and the three or four finite heating owners (the stove's wood generation and the Joule generations).
@@ -443,7 +462,7 @@ export type InstallationComponent = DirectJouleHeatingComponent | PairedJouleTow
   InstantaneousJouleHotWaterComponent | DirectJouleTankHotWaterComponent | ThermodynamicWaterHeaterComponent |
   NaturalGasCondensingCombiBoilerComponent | WoodBoilerComponent | HeatNetworkSubstationComponent | StandaloneGasWaterHeaterComponent |
   SharedAirWaterHeatPumpComponent | ReversibleSharedAirWaterHeatPumpComponent | AirToAirHeatPumpComponent |
-  ReversibleAirToAirHeatPumpComponent | IndependentAirToAirCoolerComponent | HeatingOnlyAirWaterHeatPumpComponent |
+  ReversibleAirToAirHeatPumpComponent | IndependentAirToAirCoolerComponent | HeatingOnlyAirWaterHeatPumpComponent | ReversibleAirWaterHeatPumpComponent |
   PelletStoveWithElectricComplementComponent | ManualLogStoveWithElectricPrincipalComponent | VentilationComponent | InstalledCeilingFanComponent | BuildingPhotovoltaicComponent;
 
 /**

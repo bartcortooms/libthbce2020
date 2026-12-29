@@ -88,16 +88,16 @@ const elementOf = (records: Records, tank: XmlNode) => {
 }
 
 /** Whether an electric element alone heats this tank in the heated volume. */
-function electricAlone(records: Records, generation: XmlNode, tank: XmlNode) {
+export function electricAlone(records: Records, generation: XmlNode, tank: XmlNode) {
   const count = records.number(tank, 'nb_assembl') ?? 0
   return !!elementOf(records, tank) && records.number(tank, 'Type_prod_stockage') === 0 && records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 
 /** The thermostat of such a tank. It decides how warm the water is, and so what the tank loses: many are warmed at night only. */
-function electricOf({ records, blockers }: Reading, tank: XmlNode): Electric | undefined {
+export function electricOf(records: Records, tank: XmlNode): Electric | undefined {
   const element = elementOf(records, tank)!, count = records.number(element, 'Rdim'), each = records.number(element, 'Pmax'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensor = records.number(tank, 'z_reg_base')
-  if (records.number(tank, 'Theta_Cons') !== 55 || !positive(count) || !positive(each) || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor)) return void blockers.add('HOT_WATER_VALUES')
+  if (records.number(tank, 'Theta_Cons') !== 55 || !positive(count) || !positive(each) || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor)) return undefined
   return { power: 1000 * count * each, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
 }
 
@@ -106,8 +106,8 @@ function sortIn(reading: Reading, tank: XmlNode): Pick<Tank, 'values' | 'electri
   const plain = !!elementOf(reading.records, tank), values = tankValues(reading, tank, { electricAlone: plain })
   if (!values) return void reading.blockers.add('HOT_WATER_VALUES')
   if (!plain) return { values }
-  const electric = electricOf(reading, tank)
-  return electric && { values, electric }
+  const electric = electricOf(reading.records, tank)
+  return electric ? { values, electric } : void reading.blockers.add('HOT_WATER_VALUES')
 }
 
 /** Whether nothing but heat pumps, a heat network, electric heaters and gas boilers behind heat pumps warms this generation with its one record of tanks. For DH what they lose is that of the tanks (AMB-307). */
