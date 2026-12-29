@@ -305,7 +305,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.32.3.2.4, equations 1646 and 1647',
     appliesTo: 'Ceiling fans worked by hand or by a thermostat',
     words: { dh: 'fans' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'It fits well, in one building. Somebody else compared it with hourly results for two blocks of flats in zone H3 ([issue 442](https://github.com/bartcortooms/libthbce2020/issues/442)). The temperatures stay the same in all 3,333 hours read there, and with the rule of the text 1,411 would be right. In one of the two, fans worked by hand by day have the right speed in all 6,680 hours, and by the text in 5,922. In the other the fans run at night only, when both rules give the same.',
+    evidence: 'Our own studies have fans in one building only, worked by hand, and it fits well there. The rest was reported by somebody else, from hourly results for two blocks of flats in zone H3 ([issue 442](https://github.com/bartcortooms/libthbce2020/issues/442)). The temperatures stay the same in all 3,333 hours read there, and with the rule of the text 1,411 would be right. In one of the two, fans worked by hand by day have the right speed in all 6,680 hours, and by the text in 5,922. The other has fans with a thermostat ([issue 455](https://github.com/bartcortooms/libthbce2020/issues/455)). For them only the temperatures show it: they run at night only, when both rules give the same. A fully automatic control starts at a temperature of its own, so both rules give the same for it.',
     effect: 'DH 4 % lower, with one fan'
   },
   SMALL_HEAT_PUMP_IN_FROST: {

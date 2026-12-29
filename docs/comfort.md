@@ -126,6 +126,9 @@ console.log(dh.value, cep.value)
 
 - **One entry is one type:** the same model with the same use. `count` is the number of fans in all of its rooms together. Give `servedRoom` for one room and `servedRooms` for several.
 - **Different models** for the same time of day make a list: `night: [{ ... }, { ... }]`. An enclosed room has one type only.
+- **Control:** by hand the method sets the temperatures. A thermostat needs the three differences of the product in K, and a fully automatic control also the temperature at which it starts, in °C. The method has no usual values for them, so they are required. Only `startRise` may be left out for a fully automatic control: it is then 0. ([AMB-400](interpretations/fans.md#ceiling-fans))
+  - `control: 'THERMOSTAT', thresholds: { stopDrop: 0.5, maximumRise: 2, startRise: 0 }`: in Th-C, with a setpoint of 26 °C, the fan starts at 26 °C, runs at full speed from 28 °C and stops below 25.5 °C. In DH these temperatures rise with the comfort limit.
+  - `control: 'FULLY_AUTOMATIC', thresholds: { stopDrop: 1, maximumRise: 3 }, absoluteTriggerC: 25`: it starts at 25 °C, runs at full speed from 28 °C and stops below 24 °C. A full `StudyDeclaration` has `absoluteTrigger` in kelvin instead.
 - **In Cep** the fans run in the warm season of a home without cooling. Their electricity counts with the ventilation, and `hours.energy` has it for each hour in `ceilingFans`. In a cooled home they stay off. (AMB-049)
 - **Leave out** the rooms without a fan. `day` or `night` may be left out too.
 - **Another day room**, such as a study, is an `ENCLOSED_DAY_ROOM`.

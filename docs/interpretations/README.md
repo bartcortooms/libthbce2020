@@ -344,3 +344,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-393 | Heating and the winter side of the air unit in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-394 | Windows of offices that open automatically | [Offices](offices.md#dh-of-offices) |
 | AMB-395 | Extra ventilation of a system that only draws air out | [Offices](offices.md#dh-of-offices) |
+| AMB-400 | Fans with a thermostat, or fully automatic | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-401 | Those two controls in a study file | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-402 | Start of these fans, closest to official results | [Ceiling fans](fans.md#ceiling-fans) |
