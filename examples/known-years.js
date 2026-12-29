@@ -42,16 +42,6 @@ async function studyYear(inputs) {
   )
 }
 
-/**
- * The hours of the opening year keep 16 bits of each value: they are at most 0.002 % off, and the page shows no more than
- * four digits of an hour. The last byte cannot be packed, and it would be a tenth of the page.
- */
-function rounded(values) {
-  const out = Float32Array.from(values),
-    bits = new Uint32Array(out.buffer)
-  for (let i = 0; i < bits.length; i++) bits[i] = (bits[i] + 0x80) & 0xffffff00
-  return out
-}
 /** The whole year of a house, as the worker of the page would give it, and as the page reads it: see studio/opening.ts. */
 async function wholeYear(inputs) {
   const { gzipSync } = await import('node:zlib')
@@ -69,7 +59,7 @@ async function wholeYear(inputs) {
     curves = Object.entries(curvesOf(hours)).flatMap(([figure, own]) =>
       Object.entries(own).map(([name, values]) => [[figure, name], values])
     ),
-    block = new Uint8Array(await new Blob(curves.map(([, values]) => rounded(values))).arrayBuffer())
+    block = new Uint8Array(await new Blob(curves.map(([, values]) => values)).arrayBuffer())
   return {
     inputs,
     house,
