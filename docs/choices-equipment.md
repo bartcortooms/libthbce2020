@@ -594,7 +594,7 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
 - **AMB-339 · The default loss at rest of wood boilers, closest to official results** (§8.19.3.1.4, Eq. 1074 with Tableau 118, p. 701, and Eq. 1080, pp. 703 and 704). The published calculation keeps the print: 14 % × P^−0.28 of the nominal power P in kW, for water 30 K above the air, brought to the real difference (AMB-280). The calculation closest to official results (`wood-boiler-loss`) takes 8.5 % × P^−0.4 for water at 70 °C, the same in every hour. A declared loss changes in neither.
   - *Where it comes from.* The method of 2012 has this default for wood boilers loaded by hand (Eq. 1190 and Tableau 123, with P at most 400 kW), and does not convert it, because the boiler is always at 70 °C (Eq. 1120). The text of 2020 no longer has it.
   - *One study, and no test.* The rule was found on rset-p, two buildings with boilers of two sizes, and that is the only study with this default that we have. That it fits there proves nothing. It would be refuted by another study with wood boilers whose loss is a default.
-  - *What we tried*, with the other rules closest to official results, as the difference in Cep for the two buildings. The hours of the fans were still 28 a week then (AMB-198), which makes each figure 0.4 % higher:
+  - *What we tried*, with the other rules closest to official results, as the difference in Cep for the two buildings. We compared them before the hours of the fans (AMB-198) and the electricity of the boilers (AMB-353) were changed. Both lowered Cep, so that the rule is now 1.2 % low in both buildings, and the column for gas would be about 0.5 % low:
 
     | Default loss at rest | Cep, ours against the file |
     | --- | ---: |
@@ -603,9 +603,23 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
     | 2020, the column for gas and oil: 4 and −0.4, converted | +0.7 and +1.2 % |
     | 2012, loading by hand: 8.5 and −0.4, at 70 °C | 0.0 and +0.4 % |
 
-  - *Why not the column for gas.* Its total is nearly as close, but by chance. It follows the air outdoors, so the boilers lose too much in winter and too little in summer. A loss that is the same all year gives the wood for heating of the file in every month within about 0.1 kWh/m² in the smaller building. In the larger one it is up to 0.4 kWh/m² too high in spring, and 3 to 4 % over the year.
+  - *Why not the column for gas.* Its total is as close, and now closer, but the months do not fit. It follows the air outdoors, so the boilers lose too much in winter and too little in summer. A loss that is the same all year gives the wood for heating of the file in every month, within about 0.1 kWh/m² in both buildings, and within 1 % over the year.
   - *Doubt: medium.* The file has the number 2 for the loading, which p. 696 calls automatic, and the results count pellets. Then the default for loading by hand is the wrong one of 2012. Counted from 1, the 2 would mean by hand with a fan (AMB-281).
-  - *What is left.* The closeness of Cep does not confirm the rule, because part of it is chance. The wood for hot water is about 4 % too low over the year and 6 % in summer. The electricity of the boilers themselves is too high, so that Cep,nr is 4 and 6 % above the file. This rule does not touch it. [Validation](validation.md#wood-boilers-with-a-default-loss) has a likely cause. The hot water may be the open question of AMB-227, a boiler that stays warm in every hour.
+  - *What is left.* The wood for hot water is 3 and 4 % too low over the year, and about 6 % in summer. When we found the rule, electricity that was too high made up for this, and Cep was 0.0 and +0.4 % off. That agreement was partly chance, so a close Cep does not confirm the rule. [Validation](validation.md#wood-boilers-with-a-default-loss) has the figures. The hot water may be the open question of AMB-227, a boiler that stays warm in every hour.
+- **AMB-353 · Electricity of a boiler, closest to official results** (§8.19.3.3, Eqs. 1093 and 1096, pp. 705 and 706). Both equations name a power `Waux_min` that the text does not explain. The published calculation takes the power at part load for it and follows two lines (AMB-069). The calculation closest to official results (`boiler-electricity`) follows one line, from the power at rest to that at full load, by the heat that the boiler gives. The power at part load then plays no part, also when it is declared.
+  - *Where it comes from.* It is the equation of the other combustion heaters (Eq. 1137, p. 721), and that of these boilers in the method of 2012. The [specification](../spec/components/combustion-boiler.yaml) has it as an option (`one-line-from-standby`). It does not change.
+  - *Why we looked.* A study file has the electric power at rest and at full load, and none at part load. The default of Eq. 1077 then stands beside declared values. In rset-p it was 196 W, more than the 122.5 W at full load.
+  - *Two studies.* We found it in rset-p, on wood boilers. rset-k, with a gas boiler in each home, had no part in finding it. The electricity in kWh/m², for heating and for hot water:
+
+    | Reading | rset-p | | rset-k | |
+    | --- | ---: | ---: | ---: | ---: |
+    | Two lines, as published | 0.25, 0.18 | 0.29, 0.23 | 0.28, 0.32 | 0.30, 0.32 |
+    | Eq. 1096 as printed | 0.24, 0.18 | 0.28, 0.23 | 0.28, 0.32 | 0.30, 0.32 |
+    | `Waux_min` at full load | 0.17, 0.14 | 0.21, 0.18 | 0.30, 0.32 | 0.31, 0.32 |
+    | One line | 0.08, 0.09 | 0.11, 0.14 | 0.23, 0.32 | 0.23, 0.32 |
+    | In the file | 0.1, 0.1 | 0.1, 0.1 | 0.2, 0.3 | 0.2, 0.3 |
+
+  - *Doubt: medium.* The files round to 0.1. It holds for every boiler of §8.19, also behind a heat pump, where no file shows the electricity of the boiler by itself. DH stays as published.
 - **AMB-251 · The substation of a heat network** (§8.28, type 600, Eqs. 1467–1483, pp. 935–940, and Tableau 333, p. 1371). A substation can take the place of the shared gas boiler of AMB-218, for the radiators and the hot water of a home or of all flats of a building. The tank (AMB-221), the shared pipes, the loop, the radiators and two zones on one plant (AMB-220) stay the same.
   - *Heat.* Hot water comes first, and the rooms get the rest of the hour. `count` equal substations each give an equal part, up to their power. What they cannot give is asked again in the next hour.
   - *Losses.* They follow from the kind of network, the insulation class, the power and the temperatures of both sides (Eqs. 1472–1476, Tableaux 247 and 248). In the hours in which heating may run, heating has the losses of the time that hot water leaves, also when the rooms ask for nothing (Eq. 1471). In the other hours hot water has them all (Eq. 1482). None of this heat reaches the rooms, wherever the substation stands (Eq. 1480), and it uses no electricity (Eq. 1479).

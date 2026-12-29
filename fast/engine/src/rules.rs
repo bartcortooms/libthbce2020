@@ -133,6 +133,7 @@ rules! {
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
+    boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.

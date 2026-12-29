@@ -9,7 +9,8 @@ import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sam
 import { prepareAirWaterHeatPump } from '../dist/method/core/generation/air-water-heat-pump.js'
 import { prepareInstantaneousNaturalGasWaterHeater } from '../dist/method/core/generation/instantaneous-natural-gas-water-heater.js'
 import { photovoltaicInverterEfficiency, prepareBuildingPhotovoltaic } from '../dist/method/core/generation/photovoltaic-field.js'
-import { flatsOf } from './flats-fixture.js'
+import { calculateNaturalGasCondensingBoilerHour, prepareNaturalGasCondensingBoiler } from '../dist/method/core/generation/natural-gas-condensing-boiler.js'
+import { addBoilerBehind, flatsOf, pumpIn } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 import { climate as heaterClimate, context, group, heater, outletsOf, studyWith, tapsOf } from './water-heater-groups.js'
 import { prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
@@ -219,6 +220,41 @@ describe('what the equipment gets without data of the maker', () => {
     expect(atFullLoad.ecs / asPrinted.ecs).toBeGreaterThan(1.005)
     expect(atFullLoad.ecs / asPrinted.ecs).toBeLessThan(1.04)
   }, 60000)
+
+  it('lets the electricity of a boiler follow one line from rest to full load', async () => {
+    const owner = { generatorId: 'boiler', generationId: 'gas', groupId: 'home' }, measured = value => ({ status: 'MEASURED', value, source: 'test' }), certified = valuePercentPCS => ({ status: 'CERTIFIED', valuePercentPCS, source: 'test' })
+    const machine = { ...owner, kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING', count: 1, productId: 'test', source: 'test', basis: 'ACTUAL_DECLARATION', location: 'HEATED_VOLUME',
+      nominalPower: 20000, intermediatePower: 6000, nominalEfficiency: certified(88), intermediateEfficiency: certified(97), standbyLoss: measured(40), standbyAuxiliary: measured(4), intermediateAuxiliary: measured(70), nominalAuxiliary: measured(50), wallLossCategory: 2 }
+    const rule = 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE', rested = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }
+    // Eq. 1078 with water at 50 °C: 20000 × 92 / 88 W at most. Eq. 1137: 4 W at rest and 46 W more at full load. At part load, 6000 × 93.6 / 97 W, two lines give 70 W.
+    const most = 20000 * 92 / 88, part = 6000 * 93.6 / 97
+    for (const given of [1000, part, 12000]) {
+      const combi = boiler => calculateSharedBoilersHour(boiler, { ...owner, endHour: 1, heatingEnabled: true, ecsEnabled: true, ambientTemperatureC: 20, ecs: { requestedEnergyIncludingCarry: 2000, waterTemperatureC: 50 },
+        heating: { requestedEnergyIncludingCarry: given, waterTemperatureC: 50 }, previous: { ...owner, endHour: 0, ecs: rested, heating: rested } }).heating
+      const alone = boiler => calculateNaturalGasCondensingBoilerHour(boiler, { ...owner, endHour: 1, enabled: true, requestedEnergyIncludingCarry: given, waterTemperatureC: 50, ambientTemperatureC: 20, previous: { ...owner, endHour: 0, suppliedEnergy: 0, waterTemperatureC: 20 } })
+      const both = { ...machine, service: 'HEATING_AND_ECS' }, only = { ...machine, service: 'HEATING_ONLY' }
+      const pairs = [[combi, h => prepareSharedNaturalGasCondensingBoiler(both, undefined, h), 1 - 2000 / most], [alone, h => prepareNaturalGasCondensingBoiler(only, h), 1]]
+      for (const [hour, prepare, time] of pairs) {
+        const published = hour(prepare()), compared = hour(prepare(rule))
+        near(compared.auxiliaryEnergy, 4 * time + 46 * given / most, `one line for ${given} Wh`)
+        expect(compared.gasEnergy).toBe(published.gasEnergy)
+        expect(published.auxiliaryEnergy).toBeGreaterThan(compared.auxiliaryEnergy + 1)
+      }
+    }
+    // For a year: a boiler for the rooms and the hot water, and one behind a heat pump. DH does not change.
+    const pump = flatsOf(declaration(compile(exampleHouse('air-water'), climate)), homes)
+    Object.assign(pumpIn(pump).system, { homes, tanks: 1 })
+    Object.assign(pumpIn(pump).system.storage, tank)
+    addBoilerBehind(pumpIn(pump))
+    delete pumpIn(pump).start.thc.connected.storage
+    for (const study of [compile(exampleCombi(), climate), compileDeclaration(pump, climate)]) {
+      const [published, compared] = await Promise.all([study, withEnergyProfile(study, 'hypotheses:boiler-electricity')].map(each => simulate(each, { indicators: ['dh', 'cep'] })))
+      expect(published.cep.status).toBe('computed')
+      expect(compared.cep.value).not.toBe(published.cep.value)
+      expect(Math.abs(compared.cep.value / published.cep.value - 1)).toBeLessThan(0.02)
+      expect(compared.dh.value).toBe(published.dh.value)
+    }
+  }, 120000)
 
   it('gives a small heat pump on outdoor air at −7 °C the share of a large one', async () => {
     const study = compile(exampleHouse('air-water'), climate), { system } = declaration(study).installation.components.find(({ kind }) => kind.endsWith('SHARED_AIR_WATER_HEAT_PUMP'))

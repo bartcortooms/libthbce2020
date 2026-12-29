@@ -518,6 +518,7 @@ impl Plant for HousePlant<'_> {
                         aut_ch: season,
                         inside: e.boiler_place.is_inside(),
                         full_load: rules.summer_boiler == SummerBoiler::Closest,
+                        one_line: rules.boiler_electricity == BoilerElectricity::Closest,
                     };
                     let o = b.hour(&i, &mut self.boiler)?;
                     fou = o.q_fou_ch;

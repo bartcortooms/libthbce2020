@@ -166,13 +166,12 @@ One study, `rset-p`, has wood boilers whose loss at rest is a default. The defau
 | Ours against the file | Building 1 | Building 2 |
 | --- | ---: | ---: |
 | Cep by the text | +72 % | +80 % |
-| Cep with the closest rules | −0.4 % | −0.4 % |
-| Cep,nr with the closest rules | +4 % | +6 % |
-| Wood for heating, closest | +3.5 % | +1 % |
-| Wood for hot water, closest | −4 % | −4 % |
+| Cep with the closest rules | −1.2 % | −1.2 % |
+| Cep,nr with the closest rules | −0.4 % | +0.7 % |
+| Wood for heating, closest | +1 % | +1 % |
+| Wood for hot water, closest | −3 % | −4 % |
 
-**Part of the agreement in Cep is chance.** The electricity of the boilers is too high, and too little wood for hot water makes up for it. When we found the rule the electricity of the fans was too high as well, Cep was 0.0 and +0.4 % and Cep,nr +7 and +11 %. [The hours of the fans](#hours-of-the-fans) have been corrected since.
-A likely cause for the boilers is that the file has no electric power at part load. Our default for it is higher than the power that the file gives at full load.
+**The first agreement was partly chance.** When we found the rule, Cep was 0.0 and +0.4 % off, and Cep,nr +7 and +11 %. The electricity was 0.4 to 0.5 kWh/m² too high, and too little wood for hot water made up for it. We then found a cause for the electricity in [the fans](#hours-of-the-fans) and in [the boilers](#electricity-of-boilers). With both corrected Cep,nr agrees, and Cep is further from the file than before. What is left is the hot water, about 6 % low in summer. We do not know why.
 
 ### Hours of the fans
 
@@ -185,6 +184,20 @@ Some files give 28 hours a week at the high power of a ventilation unit. Those h
 | `rset-ad`, two zones | 0.39, 1.09 | 0.28, 0.76 | 0.3, 0.8 |
 
 Cep of that building of `rset-ag` went from 0.3 % above its file to 0.1 % below. Bbio and DH do not change. In the other files with these hours, the rest of `rset-ag` and `rset-x`, the fans have one power, so nothing changes.
+
+### Electricity of boilers
+
+The rule `boiler-electricity` ([AMB-353](choices-equipment.md)) came with version 0.16.0. The electricity of a boiler follows one line from rest to full load. We found it in `rset-p`. `rset-k` had no part in it. Its electricity for heating goes from 0.28 and 0.30 to 0.23 and 0.23 kWh/m², and the file has 0.2 in both buildings. For the four studies with a gas boiler behind heat pumps we wrote down beforehand that Cep would change by less than 0.1 %, down in three and up in `rset-y`. It did, but no such file shows the electricity of the boiler by itself, so they do not test the rule.
+
+| Cep against the file, closest | Before | With the rule |
+| --- | ---: | ---: |
+| `rset-k`, two buildings | −0.04, 0.00 % | −0.25, −0.22 % |
+| `rset-aa`, two buildings | −0.91, −0.61 % | −0.93, −0.64 % |
+| `rset-ae` | +1.14 % | +1.12 % |
+| `rset-u` | −0.93 % | −0.95 % |
+| `rset-y`, two buildings | +4.77, +5.18 % | +4.78, +5.19 % |
+
+Most of them move away from the file, `rset-k` the most, by 0.2 %. The rule stays, because the electricity itself agrees better.
 
 ### Standby of air conditioning
 

@@ -1,7 +1,7 @@
 /** REQ-102: one coordinated shared natural-gas boiler, with independent adjacent service histories. */
 import { type WattHours, watts, wattHours } from '../../utils/units.js';
 import { captureNaturalGasCondensingBoilerDeclaration, correctedEfficiencyPercentPCS, HIGHER_OVER_LOWER, LOWEST_BOILER_WATER_C, prepareNaturalGasCondensingBoiler, WALL_LOSSES_AT_WORK,
-  type BoilerTechnology, type NaturalGasBoilerProduct, type PreparedNaturalGasCondensingBoiler } from './natural-gas-condensing-boiler.js';
+  type BoilerTechnology, type NaturalGasBoilerProduct, type PreparedNaturalGasCondensingBoiler, electricityOfWorkingBoiler, type BoilerElectricityOnOneLine } from './natural-gas-condensing-boiler.js';
 
 interface Owner { readonly generatorId: string; readonly generationId: string; readonly groupId: string }
 interface SharedNaturalGasBoiler extends NaturalGasBoilerProduct {
@@ -104,9 +104,9 @@ const preparedObjects = new WeakSet<PreparedSharedNaturalGasCondensingBoiler>();
 /** AMB-314: hot water at full load outside the heating season too, for a comparison with official results. */
 export type HotWaterAtFullLoad = 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD';
 /** ✅ Annexe III §8.19.3.1, Tables116–119, Eqs1072–1077: unchanged common product preprocessing. */
-export function prepareSharedNaturalGasCondensingBoiler(value: unknown, hypothesis?: HotWaterAtFullLoad): PreparedSharedNaturalGasCondensingBoiler {
+export function prepareSharedNaturalGasCondensingBoiler(value: unknown, hypothesis?: HotWaterAtFullLoad, oneLine?: BoilerElectricityOnOneLine): PreparedSharedNaturalGasCondensingBoiler {
   const declaration = captureSharedNaturalGasCondensingBoilerDeclaration(value);
-  const prepared = prepareNaturalGasCondensingBoiler(asHeatingOnlyBoiler(declaration));
+  const prepared = prepareNaturalGasCondensingBoiler(asHeatingOnlyBoiler(declaration), oneLine);
   return registered({ ...prepared, declaration, technology: declaration.technology, ...(hypothesis === undefined ? {} : { hypothesis }) });
 }
 function registered(boiler: PreparedSharedNaturalGasCondensingBoiler): PreparedSharedNaturalGasCondensingBoiler {
@@ -114,8 +114,8 @@ function registered(boiler: PreparedSharedNaturalGasCondensingBoiler): PreparedS
   preparedObjects.add(result); return result;
 }
 /** The same machine with wood as its fuel. Its values must be those of a wood boiler, and none a default of a gas boiler. */
-export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean) =>
-  registered({ ...prepareSharedNaturalGasCondensingBoiler(value), technology: 'WOOD', ...(standbyLossAsKept ? { standbyLossAsKept } : {}) });
+export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean, oneLine?: BoilerElectricityOnOneLine) =>
+  registered({ ...prepareSharedNaturalGasCondensingBoiler(value, undefined, oneLine), technology: 'WOOD', ...(standbyLossAsKept ? { standbyLossAsKept } : {}) });
 function ratio(value: unknown, path: string): number {
   const result = nonnegative(value, path); if (result > 1) fail(path, 'Require a fraction in [0,1].'); return result;
 }
@@ -186,8 +186,7 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
       : (suppliedEnergy - intermediateEnergy) / (power.maximum * time - intermediateEnergy);
     return { loss: time * (low ? fraction * loss.intermediate + (1 - fraction) * loss.standby
       : fraction * loss.nominal + (1 - fraction) * loss.intermediate),
-    auxiliary: time * (low ? fraction * system.intermediateAuxiliary + (1 - fraction) * system.standbyAuxiliary
-      : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary) };
+    auxiliary: electricityOfWorkingBoiler(system, suppliedEnergy, power, time) };
   }
   /** Hot water in its running time at full load. The rest of the hour belongs to heating, or without it to hot water, at rest (AMB-098, AMB-314). */
   function atFullLoad(runningTime: number, nominalLoss: number, restLoss: number | undefined) {

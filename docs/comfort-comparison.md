@@ -87,6 +87,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
 | Cep | `hot-water-at-full-load` | `HOT_WATER_AT_FULL_LOAD` | Yes |
+| Cep | `boiler-electricity` | `BOILER_ELECTRICITY_ON_ONE_LINE` | Yes |
 | Cep | `wood-boiler-loss` | `WOOD_BOILER_LOSS_OF_2012` | Yes |
 | Cep | `season-at-once` | `EQUIPMENT_FOLLOWS_AT_ONCE` | Yes |
 | Cep | `cooling-standby` | `STANDBY_OF_COOLING_MODE` | Yes |
@@ -130,6 +131,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
 | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |
 | `HOT_WATER_AT_FULL_LOAD` | The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season. | It works on and off at part load, where it loses less heat, unless the hot water asks for more than that. §8.19.3.3, equations 1092 to 1097 | Gas boilers that make all the hot water, not those behind a heat pump |
+| `BOILER_ELECTRICITY_ON_ONE_LINE` | The electric power of the boiler follows one line, from its power at rest to that at full load, by the heat that it gives. Its power at part load is not used. | It follows two lines, from rest to the power at part load and from there to full load. The two equations name a power that the text does not explain, and we take that at part load. §8.19.3.3, equations 1093 and 1096 | Gas and wood boilers, also behind a heat pump |
 | `WOOD_BOILER_LOSS_OF_2012` | The default is that of the method of 2012 for boilers loaded by hand: 8.5 % × P^−0.4 of the nominal power P in kW, which is 1.9 % at 40 kW. It holds for water at 70 °C and does not follow the temperatures. | The default is 14 % × P^−0.28 of the nominal power P in kW, which is 5 % at 40 kW, for water 30 °C warmer than the air. At 70 °C it is about twice as large. §8.19.3.1.4, equation 1074 and table 118, and equation 1080 | Wood boilers without a declared loss at rest |
 | `EQUIPMENT_FOLLOWS_AT_ONCE` | The equipment follows the season of the group in the hour in which it changes. | It follows at the start of the next day. §8.4.3, equations 839 to 841 | All homes |
 | `STANDBY_OF_COOLING_MODE` | In cooling the machine takes the share of its own cooling mode, 1 % by default, of the power that it absorbs in cooling at its rating point. | It takes the power at rest of its heating mode in cooling too: 2 % by default of the power that it absorbs in heating. §8.23.3.6.1, equations 1277 to 1279, p. 808 | Air-to-air machines on outdoor air that heat and cool |

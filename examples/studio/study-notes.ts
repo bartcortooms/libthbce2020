@@ -133,7 +133,7 @@ const read: Partial<Record<Code, string>> = {
   WOOD_BOILER_READING:
     'Le fichier donne les rendements des chaudières à bois sans la chaleur de la vapeur d’eau. Ils sont divisés par 1,08 (annexe III, tableau 116). L’eau des chaudières est à 70 °C au moins, comme le texte le fixe.',
   WOOD_BOILER_DEFAULT_LOSS:
-    'Le fichier donne aux pertes à l’arrêt des chaudières à bois une valeur par défaut. Avec celle du texte (annexe III, éq. 1074 et tableau 118), le Cep selon le texte est sans doute beaucoup trop élevé : il l’était de 72 et 80 % dans les deux bâtiments de la seule étude comparée. Le calcul proche de l’officiel prend la valeur par défaut de la méthode de 2012 pour un chargement manuel. Elle a été trouvée sur cette même étude, où une partie de l’accord est due au hasard. Un Cep proche de celui du fichier ne confirme donc rien, et le fichier indique peut-être un chargement automatique.',
+    'Le fichier donne aux pertes à l’arrêt des chaudières à bois une valeur par défaut. Avec celle du texte (annexe III, éq. 1074 et tableau 118), le Cep selon le texte est sans doute beaucoup trop élevé : il l’était de 72 et 80 % dans les deux bâtiments de la seule étude comparée. Le calcul proche de l’officiel prend la valeur par défaut de la méthode de 2012 pour un chargement manuel. Elle a été trouvée sur cette même étude. Un Cep proche de celui du fichier ne confirme donc rien, et le fichier indique peut-être un chargement automatique.',
   HEAT_NETWORK_READING:
     'Le fichier donne le type de réseau de chaleur et la classe d’isolation de la sous-station par des nombres qu’il n’explique pas. Ils sont lus dans l’ordre du tableau 247 de l’annexe III. Ils ne changent que les pertes de la sous-station.',
   TANKS_AND_HOMES:
