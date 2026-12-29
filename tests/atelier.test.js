@@ -2017,6 +2017,8 @@ describe('Atelier palette', () => {
               'room',
               'least',
               'bands',
+              // How many characters the longest figure beside a bar has.
+              'longest',
               'hatched',
               'here',
               'under',
