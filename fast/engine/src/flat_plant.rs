@@ -179,17 +179,20 @@ fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
     })
 }
 
-/// Everything but the emitters of the rooms, whose heat this only passes on.
-/// Component `emitter-shares-with-a-stove`: the shares of a stove and of the electric heaters beside it. Each is a generation of its own
-/// (reading own-generation), so what one cannot give no other one does.
-fn stove_and_heaters(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
+/// Components `emitter-shares-with-a-stove` and `emitter-shares-with-an-air-unit`: the shares of a stove or of a heat pump that blows warm air,
+/// and of the electric heaters beside it. Each is a generation of its own (reading own-generation), so what one cannot give no other one does.
+fn heaters_with_shares(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
     let mut shares = Vec::new();
     let mut systems = Vec::new();
     for k in 0..r.index(9)? {
-        let [share, power] = r.list()?;
-        let source = if r.flag()? { HeatSource::Stove { power, wood: r.num()?, fan: r.num()? } } else { HeatSource::Joule(power) };
-        if !(share > 0.0 && power > 0.0) {
-            return Err("flat: a heater beside a stove needs a share and a power".into());
+        let share = r.num()?;
+        let source = match r.index(2)? {
+            0 => HeatSource::Joule(r.num()?),
+            1 => HeatSource::Stove { power: r.num()?, wood: r.num()?, fan: r.num()? },
+            _ => HeatSource::Pump(pump_use(r, Machine::HeatingAir)?),
+        };
+        if !(share > 0.0 && !matches!(source, HeatSource::Joule(power) | HeatSource::Stove { power, .. } if !(power > 0.0))) {
+            return Err("flat: each of several heaters needs a share and a power".into());
         }
         shares.push(share);
         systems.push(HeatingSystem { backup: None, emitters: vec![k], nets: Vec::new(), constant: None, source });
@@ -200,6 +203,7 @@ fn stove_and_heaters(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
     Ok((shares, systems))
 }
 
+/// Everything but the emitters of the rooms, whose heat this only passes on.
 pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let (flows, balanced) = air(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
@@ -218,7 +222,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         water_of_a_tank(r, kind)?
     };
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
-    // heat pump that blows warm air. A stove heats a part of the house, and electric heaters of their own the other parts.
+    // heat pump that blows warm air. A stove or such a heat pump may heat a part of the house, and electric heaters of their own the rest.
     let source = r.index(5)?;
     let mut system = HeatingSystem { backup: None, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
@@ -246,7 +250,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     }
     let (mut shares, mut systems) = (vec![1.0], vec![system]);
     if source == 5 {
-        (shares, systems) = stove_and_heaters(r)?;
+        (shares, systems) = heaters_with_shares(r)?;
     }
     if kind == 2 && source != 1 || kind == 3 && source != 2 {
         return Err("flat: the hot water needs the heat pump or the boiler of the heating".into());

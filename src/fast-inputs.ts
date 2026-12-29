@@ -19,6 +19,7 @@ export { OccupancyCalculator } from './method/core/internal-gains/occupancy-calc
 // For the DH: tanks, heaters and the extracted air.
 export { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 export { resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission } from './method/core/thermal-model/dh-heating-emission.js'
+export { airUnitHeaters, isAirUnitWithHeaters, resolveAirUnitWithHeaters } from './method/core/thermal-model/air-unit-with-heaters.js'
 export { resolveManualLogComplementaryEmission } from './method/core/thermal-model/manual-log-heating-emission.js'
 export { prepareDhDirectJouleStorage } from './method/core/thermal-model/dh-joule-storage.js'
 export { prepareDhMiEcsDemand } from './method/core/thermal-model/dh-ecs-demand.js'

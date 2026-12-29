@@ -58,8 +58,8 @@ const ordinary = {
   'the rooms': ({ state: { thermal, operativeTemperature } }) => thermal.air === thermal.resolution && is(operativeTemperature, 19),
   'windows and shutters': ({ state: { openingStates, shutterHistory } }) => openingStates.every(({ interval }) => interval.lower === 0 && interval.upper === 0) &&
     shutterHistory.previousMaximumC === 0 && shutterHistory.currentMaximumC === 'EMPTY',
-  'heat that waits': ({ state: { carry, undersizedHours, pelletHeating, manualLogHeating } }, heating, tank) =>
-    [...Object.values({ ...carry, ...pelletHeating, ...manualLogHeating }).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours ?? {}), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
+  'heat that waits': ({ state: { carry, undersizedHours, pelletHeating, manualLogHeating, electricHeaters } }, heating, tank) =>
+    [...Object.values({ ...carry, ...pelletHeating, ...manualLogHeating, ...electricHeaters }).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours ?? {}), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
   'the tank': ({ state }, _, tank) => tank === undefined || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.

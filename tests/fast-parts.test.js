@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compile, compileDeclaration, compileShape, declaration, exampleExtractWater, exampleLogs, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleLogs, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -84,3 +84,5 @@ describe('a heat pump water heater on the air of the ventilation', () => {
     return exampleOf(house)
   })
 })
+
+describe('a heat pump that blows warm air into some rooms beside electric heaters', () => agrees('the example', () => exampleOf(exampleAirUnit())))

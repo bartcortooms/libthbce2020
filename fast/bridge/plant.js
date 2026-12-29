@@ -238,8 +238,13 @@ function stoveOf({ emitter, generators }, forTheCep) {
   if (!forTheCep) return [0]
   const { shares } = emissionOf(emitter), { stove, ...electric } = generators
   const watts = 1000 * raw(stove.nominalPowerKW)
-  return [5, 1 + Object.keys(electric).length, shares.stove, watts, 1, 1 + (100 - raw(stove.efficiencyPercent)) / raw(stove.efficiencyPercent), raw(stove.auxiliaryPower),
-    ...Object.entries(electric).flatMap(([role, heater]) => [shares[role], raw(heater.nominalPower), 0])]
+  return [5, 1 + Object.keys(electric).length, shares.stove, 1, watts, 1 + (100 - raw(stove.efficiencyPercent)) / raw(stove.efficiencyPercent), raw(stove.auxiliaryPower),
+    ...Object.entries(electric).flatMap(([role, heater]) => [shares[role], 0, raw(heater.nominalPower)])]
+}
+/** A heat pump that blows warm air into some rooms, and electric heaters that do the rest or a part of it (§8.2.3, AMB-115). */
+function unitAndHeaters(emitter, unit) {
+  const { shares } = lib.resolveAirUnitWithHeaters(emitter), heaters = lib.airUnitHeaters(emitter), [, ...pump] = dryHeaterOf(unit)
+  return [5, 1 + heaters.length, shares.unit, 2, ...pump, ...heaters.flatMap(([part, { generator }]) => [shares[part], 0, raw(generator.nominalPower)])]
 }
 
 /**
@@ -264,13 +269,13 @@ export function equipmentOf(declarations, given) {
     : instant ? instantWater(domesticHotWater, declarations.ecsEmitter, context.waterHeater, context)
     : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context), boiler = gas ?? both
   return [...air, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]
-    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : stove ? stoveOf(stove, context.forTheCep) : dryHeaterOf(context.heater))]
+    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : stove ? stoveOf(stove, context.forTheCep) : context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater) : dryHeaterOf(context.heater))]
 }
 
 const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', ...Object.keys(STOVES)])
 /** What heats the rooms: shares of its heat, differences of temperature in K, and the heat asked for 1 W in the rooms. */
 export function emitterOf({ emitter }) {
-  refuse(!EMITTERS.has(emitter?.kind), 'EQUIPMENT', emitter?.kind)
+  refuse(!EMITTERS.has(emitter?.kind) && !lib.isAirUnitWithHeaters(emitter), 'EQUIPMENT', emitter?.kind)
   const of = lib.resolveDhSingleHeatingEmitter(emitter)
   return [of.convectiveFraction, of.sensorAirFraction, raw(of.spatialVariation), raw(of.temporalVariation), raw(of.presenceCorrection), 1 / (1 - of.backLossFraction)]
 }
