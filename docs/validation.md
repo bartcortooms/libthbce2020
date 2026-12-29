@@ -174,6 +174,20 @@ The rule `cooling-standby` ([AMB-318](choices-equipment.md)) came with version 0
 - **`rset-af` had no part in it.** What we expected was written down before the cooling in the file was read. It is a weak test: we knew from an earlier comparison that our figure was too high, so only the size was predicted.
 - **As published nothing changes.**
 
+### Three more studies, predicted first
+
+Version 0.15.0 opens three studies that were refused before, in whole or in part. Each came in as a blind test: a prediction was written down on 29 December 2026, before the results named here were read. Nothing in the calculation was changed because of them.
+
+| Study | Figure | With the closest rules | As published |
+| --- | --- | ---: | ---: |
+| `rset-ak`, two buildings on one heat network substation | Bbio, DH and Cep | all within 1 % | Bbio −13 and −2 %, DH +4 and +11 %, Cep −4 and +4 % |
+| `rset-aj`, homes with [radiators that heat with computers](choices-equipment.md) (AMB-332 to AMB-335) | Cep | −2.1 % | −20 % |
+| `rset-e`, flats in two zones on a substation without a tank (AMB-337) | DH | +3 and +4 % | +20 and +5 % |
+
+- **`rset-ak` is new.** Nothing of its results was known, so its six figures are the cleanest test here.
+- **`rset-aj`: only the Cep was unknown.** We expected it within 3 %, with even odds. The heat that the heaters give agrees within 0.3 %. The electricity for it is 4 % too low, so what is left lies in how these radiators turn electricity into heat, or in how they share the demand with the ordinary heaters (AMB-333). The published calculation has too little heating in this building, as in others without [air between storeys](#air-between-storeys).
+- **`rset-e` has no Cep to compare.** Its results count no hot water, although the file describes the taps (AMB-338). We had predicted a Cep with hot water and found this afterwards, so that prediction failed. The heating is 3 % lower here in one zone and 1 % higher in the other.
+
 ## Imported study files
 
 [Importing a study](rsee.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.
