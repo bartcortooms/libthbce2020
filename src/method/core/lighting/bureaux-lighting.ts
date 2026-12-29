@@ -46,6 +46,9 @@ export const BUREAUX_LIGHTING_PARAMETERS = {
   SANITARY: { eiRefLux: 200, c1: 0.65 },
 } as const satisfies Record<BureauxLightingLocalType, { eiRefLux: number; c1: number }>;
 
+/** AMB-362. How far the shares of a declared collection may add up above the whole floor, because each was rounded where it was written down. */
+export const lightShareSlack = 0.005;
+
 export function validateBureauxLighting(
   input: BureauxLightingInput | undefined,
   context: string
@@ -81,9 +84,10 @@ export function validateBureauxLighting(
   // These aggregate limits define the supported input scopes, not an extra
   // chapter-7 equation. Positive total area keeps the power-weighted reporting
   // denominator defined; individual zero-area declarations remain intact.
-  // Only summation roundoff is tolerated at the unit-area boundary.
+  // Only summation roundoff is tolerated at the unit-area boundary, and the rounding of printed shares in a declared collection (AMB-362).
   const roundoff = Number.EPSILON * locals.length;
-  if (areaRatioSum <= 0 || areaRatioSum > 1 + roundoff) {
+  const most = input.kind === 'DECLARED_LOCAL_COLLECTION' ? 1 + lightShareSlack : 1 + roundoff;
+  if (areaRatioSum <= 0 || areaRatioSum > most) {
     throw new Error(`${context}: lighting areaRatio total ${areaRatioSum} is outside the supported positive, non-overlapping group-area scope (0,1].`);
   }
   if (input.kind === 'COMPLETE_GROUP_AREA' && areaRatioSum < 1 - roundoff) {

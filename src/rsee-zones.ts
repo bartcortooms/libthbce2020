@@ -1,6 +1,6 @@
 // A building of flats that a study file describes in two zones, each with its equipment (AMB-206). Each zone becomes a study of its own,
 // read as the only zone of a building is. `simulateZones` puts their results together.
-import { groupsOf, importRsee, readStudy, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
+import { groupsOf, importHousing, readStudy, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
@@ -96,7 +96,7 @@ export function importRseeZones(xml: string, options: RseeEnergyOptions = {}): R
 
 /** The zones of one building, with the plant that also serves others. */
 function zonesBeside(xml: string, options: RseeEnergyOptions, common?: Omit<PlantOfBuildings, 'generation'> & { readonly place: number }): RseeZonesImport {
-  const { permitDepositDate, ...shared } = options, envelope = importRsee(xml, shared)
+  const { permitDepositDate, ...shared } = options, envelope = importHousing(xml, shared)
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, nodes = zonesOf(ledger, node)
   // A zone with several groups has no study of its own for DH or Cep. Nor has the zone beside it, because a machine may serve both.
   const blockers = dividedInto(envelope)?.filter(({ code }) => code === 'SEVERAL_GROUPS'), nothing = { mapped: [], approximated: [] }

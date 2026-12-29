@@ -4,7 +4,7 @@
 // What the file does not settle, or this library does not calculate, is a blocker with a code, and a
 // blocked house gets no declaration. The study which comes out can calculate DH only: it declares no
 // Th-C state, because heating and the machine which heats the water are represented, not imported.
-import { importRsee, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
+import { importHousing, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
@@ -454,7 +454,7 @@ const seed = (kelvin: number) => ({ air: kelvin, resolution: kelvin, mass: kelvi
  * back with the reasons in `blockers` and without a declaration.
  */
 export function importRseeSummer(xml: string, options: RseeImportOptions = {}): RseeSummerImport {
-  const envelope = importRsee(xml, options)
+  const envelope = importHousing(xml, options)
   const divided = dividedInto(envelope)
   if (divided) return { envelope, mapped: [], approximated: [], blockers: divided }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!

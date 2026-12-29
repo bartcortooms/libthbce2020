@@ -2471,6 +2471,10 @@ describe('What a study asks and what stops its figures', () => {
       expect(message).toMatch(words)
       expect(message).not.toMatch(/cette maison/)
     }
+    // The library reads the Bbio of offices. The page speaks of homes, so it does not open them.
+    const offices = syntheticRsee({ buildings: [{ usage: 3 }] })
+    expect(inspectRsee(offices).buildings[0].importable).toBe(true)
+    expect(await refusal(offices)).toMatch(/ne décrit pas de logements/)
     // A sunlit space without any of its values.
     const veranda = syntheticRsee().replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     expect(await refusal(veranda)).toMatch(/donne sur une véranda/)

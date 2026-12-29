@@ -106,6 +106,9 @@ export const effects = {
   OPENING_RATIO_DEFAULT: unknown,
   // Tableau 35 lists the variable. No rule using it is carried.
   PASSING_ROOM_BAY: unknown,
+  // The rooms and the flows of offices. AMB-361: another airflow in the file than that of the method. AMB-362: parts of the floor as written.
+  // AMB-363: 50 lux instead of 500 gives less light and more heating.
+  OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown,
   // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
   COORDINATES: none,
   // Eq. 365 and Eq. 834 leave the first hour unspecified: the two calculations may start apart.
@@ -248,6 +251,10 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']
 }
 
+const notAnOperandOfOffices = 'Fields which are not operands of the Th-B calculation of offices: the number of occupants, the noise class of the group (each bay has its own), summer cross-ventilation (fixed by Annexe III Tableau 43), the way the opening height was chosen and the type of opening of a bay.'
+/** The fields that decide nothing, in the words for the use of the building. */
+const notAnOperandOf = (usage: number, ofHouses: string) => usage === 3 ? notAnOperandOfOffices : usage === 2 ? notAnOperandOfFlats : ofHouses
+
 /** For flats Tableau 43 leaves the summer cross-ventilation to the project, and the importer reads it. */
 const notAnOperandOfFlats = 'Fields which are not operands of the Th-B calculation of flats: ' + notOperands
 
@@ -289,7 +296,7 @@ export class Ledger {
    * Account for every element and attribute below `root`, leaving out the records in `outside`
    * (the other buildings of the file). Lines are added to the report lists.
    */
-  audit(root: XmlNode, outside: ReadonlySet<XmlNode>, lists: { approximated: Notes, dropped: Notes }, flats: boolean): { unrecognised: RseeUnrecognised[], coverage: RseeCoverage } {
+  audit(root: XmlNode, outside: ReadonlySet<XmlNode>, lists: { approximated: Notes, dropped: Notes }, usage: number): { unrecognised: RseeUnrecognised[], coverage: RseeCoverage } {
     const elements = new Map<string, number>(), attributes = new Map<string, number>()
     const count = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1)
     const parentName = (node: XmlNode) => node === root ? 'Projet' : node.name
@@ -297,7 +304,7 @@ export class Ledger {
     const note = (code: RseeCode, field: string) => {
       const line = accounted[code]
       // A code without wording of its own is raised by the importer, which words it from the element.
-      if (line) lists[line[0]].add(code, flats && code === 'NOT_AN_OPERAND' ? notAnOperandOfFlats : line[1], 1, field)
+      if (line) lists[line[0]].add(code, code === 'NOT_AN_OPERAND' ? notAnOperandOf(usage, line[1]) : line[1], 1, field)
     }
     const walk = (node: XmlNode, parent: XmlNode | undefined) => {
       if (outside.has(node)) return
