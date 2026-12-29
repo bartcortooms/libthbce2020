@@ -102,6 +102,7 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   if (options.ledger === true && !requested.includes('bbio') && !requested.includes('dh')) {
     throw new RangeError('The ledger requires bbio or dh.')
   }
+  if (options.ledger === true && requested.includes('dh') && 'office' in state) throw new RangeError('The ledger does not cover the DH of offices.')
   if (options.heatBudget === true && !requested.includes('bbio')) throw new RangeError('The heat budget requires bbio.')
   const { onIndicator } = options
   if (onIndicator !== undefined && typeof onIndicator !== 'function') throw new TypeError('onIndicator must be a function.')
@@ -127,6 +128,13 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
       ...measures(result) }), ...reportedVentilation(result, request), ...finish(result) }
   }
 
+  return { ...metadata, ...await runBioclimatic(state, study, requested, weather, observations, finish) }
+}
+
+type RunOfStudy = ReturnType<typeof record>
+/** The Bbio of an envelope, and the DH of offices with declared equipment. */
+async function runBioclimatic(state: Extract<ReturnType<typeof planOf>, { kind: 'bioclimatic' }>, study: Study, requested: readonly Indicator[],
+  weather: ReturnType<typeof weatherFor>, observations: RunOfStudy['observations'], finish: RunOfStudy['finish']): Promise<Omit<Report, 'id' | 'version' | 'climate'>> {
   const raw: RawIndicators = {}
   const assumptions = structuredClone(state.input.assumptions)
   for (const key of requested) {
@@ -150,6 +158,6 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   }
   const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
     ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
-  return { ...metadata, assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
+  return { assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone(measures(raw)), ...finish(raw) }
 }
