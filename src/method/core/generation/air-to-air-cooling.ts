@@ -814,7 +814,7 @@ function checkRequest(product: { readonly generatorId: string; readonly generati
  * request only in Saison 1 or 4; Tableau 11 (A 3242–3246) prints the same pairs (Aut_ch,pro 0|0|1|1,
  * Aut_fr,pro 1|0|0|1 for seasons 1–4).
  */
-function authorisations(season: ThermodynamicSeasonType) {
+export function authorisations(season: ThermodynamicSeasonType) {
   return { heating: season === 'HEATING' || season === 'MIXED', cooling: season === 'COOLING' || season === 'MIXED' };
 }
 
@@ -838,7 +838,7 @@ type CoreResult = ReturnType<typeof calculateThermodynamicHourCore>;
  * only a diagnostic of the unauthorised portion (the whole request out of season); it is included in
  * `remainingEnergy`, not subtracted from it. §8.1.3.6 (A 18363–18369) gates the emission crossing only.
  */
-function modeOutputs(mode: 'HEATING' | 'COOLING', wholeHour: CoreResult, requested: number, rdim: number,
+export function modeOutputs(mode: 'HEATING' | 'COOLING', wholeHour: CoreResult, requested: number, rdim: number,
   upstreamC: number, downstreamC: number, authorized: boolean) {
   const core = inTimeLeft(wholeHour), oneHour = hours(1);
   // ✅ Eqs1295/1298/1329–1330 and generation Eq1028: if MIN selects the request,
