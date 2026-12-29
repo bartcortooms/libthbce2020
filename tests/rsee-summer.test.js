@@ -80,8 +80,20 @@ describe('reading what DH depends on from a study file', () => {
     // Two capacities, two equal ones that are not those of the class, and another unknown code.
     for (const other of [coded(250, 300), coded(300, 300), coded(250, 250, 3)]) expect(codes(other.blockers)).toEqual(['INERTIA_VALUES'])
     expect(codes(coded(300, 300, 2, 0).blockers)).toEqual([])
-    // The classes light and medium of Tableau 113 of the Th-Bat rules (AMB-284).
-    for (const [code, capacity] of [[3, 2000], [4, 6000]]) expect(codes(coded(250, capacity, code).blockers)).toEqual(['INERTIA_VALUES'])
+  })
+
+  it('reads the codes 3 and 4 of the annual inertia as entered values, only beside those of the Th-Bat classes light and medium (AMB-284)', () => {
+    const coded = (annual, capacity, area = 1) => importRseeSummer(xml.replace('<Type_Inertie_Annuelle>0<', `<Type_Inertie_Annuelle>${annual}<`)
+      .replace('<Cma_surf>300<', `<Cma_surf>${capacity}<`).replace('<Ama_surf>1<', `<Ama_surf>${area}<`))
+    for (const [code, capacity] of [[3, 2000], [4, 6000]]) {
+      const [entered, ofClass] = [coded(0, capacity), coded(code, capacity)]
+      expect(ofClass.blockers).toEqual([])
+      expect(ofClass.declaration).toEqual(entered.declaration)
+      expect(ofClass.declaration.installation.house.dh.inertia).toMatchObject({ annual: { type: 0, capacityPerArea: capacity }, annualExchangeAreaRatio: 1 })
+      expect([ofClass, entered].map(({ approximated }) => codes(approximated).includes('ANNUAL_INERTIA_CLASS'))).toEqual([true, false])
+    }
+    // The values of the other class, another capacity, another area, and a code that no table has.
+    for (const other of [coded(3, 6000), coded(4, 2000), coded(4, 5999), coded(4, 6000, 2.5), coded(3, 2000, 0), coded(5, 6000)]) expect(codes(other.blockers)).toEqual(['INERTIA_VALUES'])
   })
 
   it('takes that code too where the sequential class adds nothing to the daily capacity (Tableau 54, AMB-209)', () => {

@@ -174,6 +174,8 @@ const read: Partial<Record<Code, string>> = {
     'Les nombres de logements des émetteurs d’eau chaude ne donnent pas ensemble celui du bâtiment. Chaque émetteur garde le sien, comme au § 9.6.3.2.2.2 de l’annexe III : un logement peut en avoir plusieurs.',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
+  ANNUAL_INERTIA_CLASS:
+    'Le fichier a le code 3 ou 4 pour l’inertie annuelle, que l’annexe III (p. 313) ne connaît pas. À côté, il donne la capacité et la surface d’échange d’une classe des règles Th-Bat : 2000 kJ/(K·m²) pour légère ou 6000 pour moyenne, avec 1 m²/m². Nous les lisons comme des valeurs saisies (AMB-284).',
   ANNUAL_INERTIA_CODE:
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
@@ -582,6 +584,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
   ],
+  ANNUAL_INERTIA_CLASS: () => [
+    L('Inertie annuelle', 'Annual inertia'),
+    L('valeurs de la classe Th-Bat, telles qu’elles sont dans le fichier', 'values of the Th-Bat class, as they are in the file')
+  ],
   ANNUAL_INERTIA_CODE: () => [
     L('Inertie annuelle', 'Annual inertia'),
     L('même capacité que l’inertie séquentielle', 'same capacity as the sequential inertia')
@@ -949,8 +955,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Les codes 3 et 4 de l’inertie annuelle désignent sans doute une classe légère ou moyenne, mais la méthode ne le dit pas : nous ne donnons donc pas le DH.',
-      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. The codes 3 and 4 of the annual inertia probably stand for a light or a medium class, but the method does not say so, so we do not give DH.'
+      'L’inertie séquentielle ou annuelle est absente, sa surface d’échange est nulle, ou son code n’existe pas dans la méthode. Les codes 3 et 4 de l’inertie annuelle ne sont lus qu’avec les valeurs des classes légère et moyenne des règles Th-Bat.',
+      'The sequential or annual inertia is missing, its exchange area is zero, or the method does not know its code. The codes 3 and 4 of the annual inertia are read only with the values of the classes light and medium of the Th-Bat rules.'
     )
   ],
   HOT_WATER_SYSTEM: () => [

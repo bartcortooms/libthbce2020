@@ -65,6 +65,7 @@ const wording = {
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   BOILER_LEFT_OUT: 'A gas boiler behind the heat pumps stands among the heated rooms. DH by itself has the losses of the tanks, whose water stays at 55 °C, and leaves out those of the boiler. A study with Cep has both, as the plant works (AMB-307).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
+  ANNUAL_INERTIA_CLASS: 'The file has code 3 or 4 for the annual inertia. Annexe III §5.21.3.3 (p. 313) knows only 0 and 1, so these codes have no meaning there. Beside the code the file writes the capacity and the exchange area of a class of the Th-Bat rules: 2000 kJ/(K·m²) for light or 6000 for medium, with 1 m²/m². These values are read as entered ones, as for code 0 (AMB-284).',
   SEQUENTIAL_AREA: 'The file gives a class of sequential inertia with another exchange area than the Th-Bat rules have for that class (Tableaux 89 and 110). In those rules the class decides the area, so that one is used and not the number in the file (AMB-099).',
   LEAKAGE_CLASS: 'The leakage class of the ducts is read in the order of Annexe III Tableau 59: 0 to 3 for A, B, C and the default. The file does not document its codes.',
   OVERRUN_LINE: 'Outlets without an evaluation of their own. When others have one, each outlet keeps its own coefficient, weighed by its airflow. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
@@ -89,7 +90,7 @@ const wording = {
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
-  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one. The codes 3 and 4 seem to be the annual classes light and medium of the Th-Bat rules, but the text gives this input two codes, 0 and 1 (p. 313), so they are not read (AMB-284).',
+  INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one. The codes 3 and 4 are read only beside the values of the annual classes light and medium of the Th-Bat rules (AMB-284).',
   HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length of its pipes or any value for their loss, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler which are missing or in a form which is not carried.',
@@ -289,6 +290,9 @@ function sameCapacity(sequential: number | undefined, cms: number | undefined, c
   if (sequential === 1 || sequential === 2) return cma === daily.cmqSurf
   return sequential === 0 || (sequentialCapacity[sequential ?? -1] ?? []).includes(cma)
 }
+/** AMB-284: capacity in kJ/(K·m²) of the annual classes light and medium of the Th-Bat rules, by the code that files write beside it. Both exchange heat through 1 m²/m². */
+const annualClasses: Record<number, number> = { 3: 2000, 4: 6000 }
+const isAnnualClass = (annual: number | undefined, cma: number | undefined, area: number | undefined) => cma !== undefined && annualClasses[annual ?? -1] === cma && area === 1
 /** AMB-099: the exchange area of the class, when the file has another one. Without capacity beyond the daily one the area has no effect. */
 function areaOfClass(sequential: number, area: number, daily: Daily) {
   const usual = sequentialAreas[sequential]
@@ -300,21 +304,22 @@ function inertiaOf({ records, mapped, approximated, blockers, shab }: Reading, d
   const node = records.child(records.group, 'Inertie'), daily = dailyOf(declared)
   const sequential = records.number(node, 'Type_Inertie_Sequentielle'), annual = records.number(node, 'Type_Inertie_Annuelle')
   const sequentialArea = records.amount(node, 'Ams_surf'), annualArea = records.amount(node, 'Ama_surf')
-  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), written = annual === 2 && sameCapacity(sequential, cms, cma, daily) ? 1 : annual
+  const cms = records.amount(node, 'Cms_surf'), cma = records.amount(node, 'Cma_surf'), ofTable = isAnnualClass(annual, cma, annualArea)
+  const written = annual === 2 && sameCapacity(sequential, cms, cma, daily) ? 1 : ofTable ? 0 : annual
   if (sequential === undefined || ![0, 1, 2, 3, 4, 5].includes(sequential) || (written !== 0 && written !== 1) || !sequentialArea ||
       // Without capacity of its own the annual node stores nothing, and its exchange area has no effect (Eqs. 316 and 332).
-      annualArea === undefined || (annual === 0 && annualArea === 0) ||
-      (sequential === 0 && !cms) || (annual === 0 && !cma)) {
-    // Also the annual classes light and medium: the text has no such codes (AMB-284).
+      annualArea === undefined || (written === 0 && annualArea === 0) ||
+      (sequential === 0 && !cms) || (written === 0 && !cma)) {
     blockers.add('INERTIA_VALUES')
     return undefined
   }
   if (annual === 2) approximated.add('ANNUAL_INERTIA_CODE')
+  if (ofTable) approximated.add('ANNUAL_INERTIA_CLASS')
   const ofClass = areaOfClass(sequential, sequentialArea, daily)
   if (ofClass) approximated.add('SEQUENTIAL_AREA')
   mapped.add('INERTIA')
   return { daily: declared, sequential: sequential === 0 ? { type: 0, capacityPerArea: cms } : { type: sequential },
-    annual: annual === 0 ? { type: 0, capacityPerArea: cma } : { type: 1 },
+    annual: written === 0 ? { type: 0, capacityPerArea: cma } : { type: 1 },
     sequentialExchangeAreaRatio: ofClass ?? sequentialArea, annualExchangeAreaRatio: annualArea, area: shab }
 }
 
