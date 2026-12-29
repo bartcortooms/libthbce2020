@@ -1,5 +1,7 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
+use crate::solar::plane;
+use crate::solar_water::{Collectors, SolarTankData, SolarWater};
 use crate::fans::{FanControl, FanUse, Fans, Proven};
 use crate::balanced::Balanced;
 use crate::emitters::{CoolingClock, Programmer};
@@ -179,6 +181,19 @@ fn water_of_a_tank(r: &mut Reader, kind: usize) -> R<WaterSource> {
     })
 }
 
+/// A solar water heater for one home that was tested as a whole.
+fn solar_water(r: &mut Reader) -> R<SolarWater> {
+    let [litres, ua, f_aux, exchanger, hysteresis, power, theta_max, departure] = r.list()?;
+    let data = SolarTankData { litres, ua, f_aux, exchanger, hours: hours(r)?, hysteresis, power, theta_max, departure };
+    let collectors = if r.flag()? {
+        let [area, a_star, u_star, pump, alpha, beta] = r.list()?;
+        Some(Collectors::of_a_kit(area, a_star, u_star, pump, plane(alpha, beta)))
+    } else {
+        None
+    };
+    SolarWater::new(data, collectors)
+}
+
 /// Components `emitter-shares-with-a-stove` and `emitter-shares-with-an-air-unit`: the shares of a stove or of a heat pump that blows warm air,
 /// and of the electric heaters beside it. Each is a generation of its own (reading own-generation), so what one cannot give no other one does.
 fn heaters_with_shares(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
@@ -209,7 +224,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(5)?;
+    let kind = r.index(6)?;
     // A boiler or an electric heater that warms the water while it is drawn has no tank.
     let water = if kind == 3 {
         WaterSource::BoilerDirect { theta: r.num()? }
@@ -218,6 +233,8 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     } else if kind == 5 {
         let of = r.list()?;
         WaterSource::Gas(GasHeater::of(of, r.flag()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
+    } else if kind == 6 {
+        WaterSource::Solar(solar_water(r)?)
     } else {
         water_of_a_tank(r, kind)?
     };

@@ -9,6 +9,7 @@ use crate::emitters::*;
 use crate::gas_water::*;
 use crate::heat_pump::*;
 use crate::pipes::*;
+use crate::solar_water::SolarWater;
 use crate::rules::*;
 use crate::schedule::Schedule;
 use crate::seasons::Calc;
@@ -108,6 +109,8 @@ pub enum WaterSource {
     Instant(f64),
     /// A gas heater without a tank that stands alone.
     Gas(GasHeater),
+    /// Collectors that warm a tank, with an electric element in it.
+    Solar(SolarWater),
 }
 
 /// The equipment, ready for the year.
@@ -236,6 +239,7 @@ impl Plant for HousePlant<'_> {
     fn tank(&self) -> [f64; 4] {
         match &self.e.water {
             WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } => tank.now,
+            WaterSource::Solar(heater) => heater.now,
             _ => [f64::NAN; 4],
         }
     }
@@ -265,6 +269,11 @@ impl Plant for HousePlant<'_> {
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &e.water {
             if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
                 half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, self.climate.air[0].t_e));
+            }
+        }
+        if let WaterSource::Solar(heater) = &e.water {
+            if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
+                half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, self.climate.air[0].t_e));
             }
         }
         Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
@@ -381,6 +390,16 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += o.w_aux;
                 month.ecs[1] += o.gas;
                 recup_gen += o.phi_vc;
+            }
+            WaterSource::Solar(heater) => {
+                let o = heater.hour(rules, w_req, air.theta_cw, e.water_place.air(false, theta_e), &self.climate.sun[a.i], theta_e, h.hleg_deb);
+                water_left = o.left;
+                self.counts.tank_lost += o.lost;
+                // Eq. 1972: the pump of a tank for hot water alone counts with the hot water.
+                month.ecs[0] += o.pump + o.element;
+                if e.water_place.is_inside() {
+                    recup_gen += o.lost;
+                }
             }
         }
 

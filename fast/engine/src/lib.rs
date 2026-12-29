@@ -31,6 +31,7 @@ pub mod schedule;
 pub mod seasons;
 pub mod shutters;
 pub mod solar;
+pub mod solar_water;
 pub mod storage;
 pub mod summer;
 pub mod tank;

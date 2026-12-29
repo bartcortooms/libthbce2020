@@ -3,7 +3,7 @@ import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
 
-const VERSION = 13
+const VERSION = 14
 const HOUSE = 1, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5

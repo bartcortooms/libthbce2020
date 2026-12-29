@@ -66,7 +66,17 @@ function elementOf(backup) {
 const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure) =>
   [volume, loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, 55, departure, ...elementOf(backup)]
 
+/** A solar water heater that was tested as a whole. Its collectors turn to the west with a rising angle, as walls do. */
+function solarTank(system, context) {
+  const { tank, controller, generator, kit, collectors } = system
+  refuse(collectors.farMasks.kind !== 'NO_FAR_MASK', 'EQUIPMENT', 'solar collectors behind distant obstacles')
+  return [...waterOf(system, context), 6, kit.tankVolumeLitres, kit.tankLossWPerK, kit.backupShare, tank.exchangerHeightShare, hysteresisOf(controller.hysteresis),
+    raw(generator.nominalPower), tank.maximumTemperature - KELVIN, system.secondary.distributionTemperature, PROGRAMMING.indexOf(controller.programming),
+    ...(kit.collectorAreaM2 === 0 ? [0] : [1, kit.collectorAreaM2, kit.equivalentAreaM2, kit.equivalentLossWPerM2K, kit.pumpPowerW, collectors.azimuthDeg % 360, collectors.tiltDeg])]
+}
+
 function electricTank(system, context) {
+  if (system.kind === 'SINGLE_HOUSE_SOLAR_TANK') return solarTank(system, context)
   refuse(system.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', 'EQUIPMENT', system.kind)
   const { tank, controller, generator } = system
   return [...waterOf(system, context), 0,
