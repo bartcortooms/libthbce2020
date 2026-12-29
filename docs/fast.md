@@ -108,7 +108,7 @@ The two are compared in two ways.
 1. **Hour by hour, from the same temperatures.** Each hour of the fast calculation starts from the temperatures that the library had. Then the figures of the year agree to 1e-9 and each hour to 1e-7 of its size. This shows that both have the same rules.
 2. **Each by itself.** Most houses still agree to 1e-9. In a few, the two drift apart. A window opens or stays shut on a rounding difference, and the next hours follow from that. The library is just as sensitive to a change that small. The largest difference in 330 random houses was 0.044 points of Bbio. In 400 other houses, with the rules of `closest`, it was 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1.
 
-For the DH each hour also starts from the moisture of the air. From the state of the library, the houses agree to 1e-6 °C·h. Each by itself, the largest difference in 26 houses was 0.35 °C·h.
+For the DH each hour also starts from the moisture of the air. From the state of the library, the houses agree to 1e-6 °C·h. Each by itself, the largest difference in 26 random houses was 0.35 °C·h. **The largest that we have seen is 2.7 °C·h**, in a house of 688 °C·h: among the choices of the house that the Atelier describes, with both sets of rules, 15 of 134 results show another whole number. We do not know yet why these differ more.
 
 For the Cep we compared 42 random houses with a copy of the library that searches more finely for the pressure in the house. From the state of the library they agree to 1e-10 kWh/m². Each by itself, a rounding error grew to 0.2 kWh/m² in one of them. The others stayed below 0.0001.
 
