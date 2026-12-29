@@ -1,6 +1,6 @@
 // AMB-282: gas boilers that warm a second tank behind that of shared heat pumps (Annexe III §9.14, type 2, Table 291, pp. 1155–1163). All values are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compile, compileDeclaration, declaration, exampleHouse, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, exampleHouse, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
 import { addBoilerBehind, flatsOf, pumpIn, zonesOnOneHeatPump } from './flats-fixture.js'
 import { twoTanksByHand } from './tank-by-hand.js'
 
@@ -63,6 +63,34 @@ describe('a second tank with a gas boiler behind the tank of a heat pump, for fo
     const { cooling } = report.cep.detail.regulatoryFinal.byCarrier.electricity.consumedByPost
     near(report.cep.value, 2.3 * (electricityKWh / 76 + cooling) + gasKWh / 76, 'Cep')
   })
+})
+
+describe('steps of a zone of the second tank, closest to official results', () => {
+  const profile = 'hypotheses:draw-by-second-tank', year = study => simulate(study, { hours: 'all', indicators: ['dh', 'cep'] })
+  it('draws the hot water of every hour in larger steps', async () => {
+    const [published, report] = await Promise.all([flats(), withEnergyProfile(flats(), profile)].map(year))
+    let several = 0
+    // 40 L in one pass where a zone of the first tank holds 25 L.
+    for (const { i, hour, first, last, water, count } of twoTanksByHand({ hours: report.hours.energy, coldC: i => climate.hour('Th-BC', i).coldWaterC, tank, second, homes, bySecond: true })) {
+      near(homes * hour.storage.controllerRequestWh, first + last, `both thermostats in hour ${i}`, 1e-7)
+      hour.storage.zoneTemperaturesC.forEach((t, z) => near(t, water[0][z], `first tank, zone ${z + 1} in hour ${i}`, 1e-7))
+      hour.storage.secondTankTemperaturesC.forEach((t, z) => near(t, water[1][z], `second tank, zone ${z + 1} in hour ${i}`, 1e-7))
+      if (count > 1) several++
+    }
+    expect(several).toBeGreaterThan(100)
+    expect(report.cep.value).not.toBe(published.cep.value)
+    expect(report.dh.value).toBe(published.dh.value)
+  }, 120000)
+
+  it.each([['smaller than the first', 80], ['more than twice as large', 201]])('changes nothing with a second tank %s', async (_, volume) => {
+    const [published, compared] = await Promise.all([flats({ volume }), withEnergyProfile(flats({ volume }), profile)].map(each => simulate(each, { indicators: ['cep'] })))
+    expect(published.cep.status).toBe('computed')
+    expect(compared.cep.value).toBe(published.cep.value)
+  }, 120000)
+
+  it('can calculate a second tank of twice the size', async () => {
+    expect((await simulate(withEnergyProfile(flats({ volume: 200 }), profile), { indicators: ['cep'] })).cep.status).toBe('computed')
+  }, 60000)
 })
 
 it('warms the rooms with the losses of both tanks, but not from outside the heated volume', async () => {

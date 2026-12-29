@@ -32,6 +32,7 @@ export type FastRefusalCode =
   | 'OPENING'
   | 'UNKNOWN_FIELD'
   | 'INCOMPLETE'
+  | 'STOPPED'
 
 /** The Bbio in points and its three parts in kWh/m², with the names of `report.bbio.detail.components`. */
 export interface FastBbio {
@@ -87,13 +88,13 @@ export interface FastRefusal {
 
 export interface FastCalculator {
   /**
-   * The Bbio of a study that the library has prepared, with the rules of its profile, or a refusal before anything is calculated. For a refusal,
+   * The Bbio of a study that the library has prepared, with the rules of its profile, or a refusal, before anything is calculated but for `ALTITUDE` and `STOPPED`. For a refusal,
    * ask the library: `simulate(study, { indicators: ['bbio'] })`. An error means a mistake in this calculation: use the library, and load this again.
    */
   bbio(study: Study): FastBbio | FastRefusal
   /**
-   * The DH of a full study, in the same way, with the rules of its comfort profile. An error can also mean that the library would stop too: a tank
-   * that is too small for the house and is not warmed by a heat pump, or outdoor air that the correction for altitude makes drier than dry.
+   * The DH of a full study, in the same way, with the rules of its comfort profile. `STOPPED` is where the library mostly stops too,
+   * such as for a tank that is too small for the house and is not warmed by a heat pump.
    */
   dh(study: Study): FastDh | FastRefusal
   /** The Cep and the Cep,nr of a full study, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */

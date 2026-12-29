@@ -4,9 +4,9 @@
  * as one: the share of each in the rooms stands above and below the line in Eqs. 831 to 833 and disappears. Coils that differ dry
  * their own rooms, and the group has the mean of these (Eqs. 837 and 838, AMB-270).
  */
-import { type Celsius, type WattHours, kilogramsPerKilogram, wattHours } from '../../utils/units.js';
+import { type Celsius, type WattHours, wattHours } from '../../utils/units.js';
 import { VENTILATION_CONSTANTS } from '../ventilation/types.js';
-import { calculateDhMoistureHour, type DhMoistureHourInput, type DhMoistureHourResult } from './dh-moisture.js';
+import { bbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput, type DhMoistureHourResult } from './dh-moisture.js';
 
 /** Eq. 817 (p. 527): the evaporator of an air conditioner, °C. */
 const EVAPORATOR_C = 9;
@@ -86,8 +86,8 @@ export function calculateDryingHour(input: DhMoistureHourInput, coil: CoolingCoi
   const air = input.inlets.reduce((sum, inlet) => sum + inlet.massFlowKgPerS, 0), airKg = input.volume * input.previousAirDensity;
   const { parts, end } = partsOf(input.previous.humidity, coil, (undried.incomingWaterKg + undried.internalWaterKg) / HOUR_S, air, airKg);
   const driedWaterKg = parts.reduce((sum, { seconds, mean, dries }) => sum + (dries ? seconds * coil.cooledAirKgPerS * Math.max(0, mean - coil.saturatedHumidity) : 0), 0);
-  const meanHumidity = kilogramsPerKilogram(parts.reduce((sum, { seconds, mean }) => sum + seconds * mean, 0) / HOUR_S);
-  return { ...undried, endpoint: { ...undried.endpoint, humidity: kilogramsPerKilogram(end) }, meanHumidity,
+  const meanHumidity = bbioCalculatedWater(parts.reduce((sum, { seconds, mean }) => sum + seconds * mean, 0) / HOUR_S);
+  return { ...undried, endpoint: { ...undried.endpoint, humidity: bbioCalculatedWater(end) }, meanHumidity,
     outgoingWaterKg: air * meanHumidity * HOUR_S, storedWaterChangeKg: airKg * (end - input.previous.humidity),
     dryingEnergy: wattHours(driedWaterKg * CONDENSATION_KJ_PER_KG / 3.6), driedWaterKg };
 }
@@ -98,7 +98,7 @@ export function calculateDryingOfRooms(input: DhMoistureHourInput, rooms: readon
   const undried = calculateDhMoistureHour(input);
   const dried = rooms.map(({ share, coil }) => ({ share, hour: calculateDryingHour(input, { ...coil, cooledAirKgPerS: coil.cooledAirKgPerS / share }) }));
   const mean = (of: (hour: DryingHourResult) => number) => dried.reduce((sum, { share, hour }) => sum + share * of(hour), 0);
-  return { ...undried, endpoint: { ...undried.endpoint, humidity: kilogramsPerKilogram(mean(({ endpoint }) => endpoint.humidity)) }, meanHumidity: kilogramsPerKilogram(mean(({ meanHumidity }) => meanHumidity)),
+  return { ...undried, endpoint: { ...undried.endpoint, humidity: bbioCalculatedWater(mean(({ endpoint }) => endpoint.humidity)) }, meanHumidity: bbioCalculatedWater(mean(({ meanHumidity }) => meanHumidity)),
     outgoingWaterKg: mean(({ outgoingWaterKg }) => outgoingWaterKg), storedWaterChangeKg: mean(({ storedWaterChangeKg }) => storedWaterChangeKg),
     dryingEnergy: wattHours(mean(({ dryingEnergy }) => dryingEnergy)), driedWaterKg: mean(({ driedWaterKg }) => driedWaterKg) };
 }

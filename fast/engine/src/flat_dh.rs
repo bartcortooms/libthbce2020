@@ -153,11 +153,9 @@ impl Place {
         let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
         let mut cold = 0;
         let mut too_small = false;
-        let mut dry = false;
         let r = run(&rooms, &mut plant, |t| {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
             too_small |= cold > 168;
-            dry |= t.omega < 0.0;
             let sum = |k: usize| t.bays.iter().map(|b| b[k]).sum::<f64>();
             look(&[
                 t.asked.aut_ch_eff as u8 as f64, t.limit.0, sum(4), t.open_area, t.input.h_gei, t.input.h_ges,
@@ -166,10 +164,6 @@ impl Place {
                 t.asked.now.op_end(rules), t.open_flow, t.omega, t.tank[0], t.tank[3], t.flows.p_ib, t.saison as f64,
             ])
         })?;
-        if dry {
-            // Outdoor air high in the mountains can fall below no moisture at all, p. 27: the library stops there too.
-            return Err("moisture: the air of the rooms holds less than none".into());
-        }
         if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }

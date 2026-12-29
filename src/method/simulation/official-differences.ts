@@ -329,15 +329,26 @@ export const officialDifferences = {
     effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
   },
   HOT_WATER_AT_FULL_LOAD: {
-    subject: 'Gas boiler that makes hot water outside the heating season, Cep',
+    subject: 'Gas or wood boiler that makes hot water outside the heating season, Cep',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season.',
-    published: 'It works on and off at part load, where it loses less heat, unless the hot water asks for more than that.',
-    source: 'Annexe III §8.19.3.3, equations 1092 to 1097',
-    appliesTo: 'Gas boilers that make all the hot water, not those behind a heat pump',
+    changes: 'The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season. What it loses at rest counts as fuel as it is, as in an hour without work.',
+    published: 'It works on and off at part load, where it loses less heat, unless the hot water asks for more than that. The losses of an hour of work are divided by the ratio of the two heating values, 1.11 for gas and 1.08 for wood.',
+    source: 'Annexe III §8.19.3.3, equations 1090 and 1092 to 1098',
+    appliesTo: 'Gas and wood boilers that make hot water, also behind a heat pump',
     words: { cep: 'hot-water-at-full-load' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter.',
-    effect: 'None: it is electric. With a boiler, 2 to 3 % more gas for hot water'
+    evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter. In rset-p, with wood boilers, 23 of the 24 months of hot water then round to the figures of the file. Behind a heat pump the change is too small for a file to show.',
+    effect: 'None: it is electric. With a boiler, 2 to 5 % more fuel for hot water'
+  },
+  DRAW_BY_THE_SECOND_TANK: {
+    subject: 'Two hot water tanks one behind the other, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The water of an hour leaves in steps of at most one quarter of the second tank, the one that it leaves.',
+    published: 'A step is at most a quarter of the smaller of the two tanks.',
+    source: 'Annexe III §9.14, equation 1949, against §9.9, equations 1794 and 1797',
+    appliesTo: 'A heat pump and a boiler with a tank each, where the second tank is larger than the first and at most twice as large',
+    words: { cep: 'draw-by-second-tank' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'We found it on rset-y. With it the electricity for hot water and the energy for heating agree with the file, and Cep goes from 5 % too high to within 0.3 % in both buildings. rset-u, whose second tank is the smaller one, does not change, and its energy for hot water agreed already. That speaks against steps of the larger tank. No other study has two tanks.',
+    effect: 'None: it has one tank'
   },
   BOILER_ELECTRICITY_ON_ONE_LINE: {
     subject: 'Electricity of a gas or wood boiler, Cep',
@@ -358,7 +369,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.19.3.1.4, equation 1074 and table 118, and equation 1080',
     appliesTo: 'Wood boilers without a declared loss at rest',
     words: { cep: 'wood-boiler-loss' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is 1.2 % low in both buildings with it, and 73 and 81 % too high without. The wood for heating fits month by month. The wood for hot water is 3 and 4 % low, most of it in summer. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
+    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is 0.3 and 0.6 % high in the two buildings with it, and 80 and 89 % too high without. The wood for heating and for hot water fits month by month. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
     effect: 'None: it is electric'
   },
   EQUIPMENT_FOLLOWS_AT_ONCE: {

@@ -17,7 +17,7 @@ const isPreparedWoodBoiler = (generator: PreparedSharedHeatGenerator): generator
 /** What a comparison with official results changes in the generator. */
 export interface GeneratorRules { readonly fullLoad?: HotWaterAtFullLoad | undefined; readonly woodLoss?: WoodLossOf2012 | undefined; readonly oneLine?: BoilerElectricityOnOneLine | undefined }
 export const prepareSharedHeatGenerator = (generator: SharedHeatGeneratorDeclaration, { fullLoad, woodLoss, oneLine }: GeneratorRules = {}): PreparedSharedHeatGenerator =>
-  isSubstation(generator) ? prepareHeatNetworkSubstation(generator) : burnsWood(generator) ? prepareWoodBoiler(generator, woodLoss, oneLine) : prepareSharedNaturalGasCondensingBoiler(generator, fullLoad, oneLine);
+  isSubstation(generator) ? prepareHeatNetworkSubstation(generator) : burnsWood(generator) ? prepareWoodBoiler(generator, woodLoss, oneLine, fullLoad) : prepareSharedNaturalGasCondensingBoiler(generator, fullLoad, oneLine);
 
 const nothing = wattHours(0);
 

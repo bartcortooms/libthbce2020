@@ -1,13 +1,11 @@
 /** REQ-052: group water balance, without a cooling/dehumidification emitter. */
-import {
-  type CubicMeters, type KilogramsPerCubicMeter, type KilogramsPerKilogram,
-  kilogramsPerKilogram,
-} from '../../utils/units.js';
+import type { CubicMeters, KilogramsPerCubicMeter, KilogramsPerKilogram } from '../../utils/units.js';
 
 export interface DhMoistureEndpoint {
   readonly groupId: string;
   readonly endHour: number;
-  readonly humidity: KilogramsPerKilogram;
+  /** A caller's own value is never negative. A calculated one can be, slightly (AMB-368). */
+  readonly humidity: KilogramsPerKilogram | BbioCalculatedWater;
 }
 
 export interface DhMoistureInlet {
@@ -36,7 +34,7 @@ export interface DhMoistureHourInput {
 
 export interface DhMoistureHourResult {
   readonly endpoint: DhMoistureEndpoint;
-  readonly meanHumidity: KilogramsPerKilogram;
+  readonly meanHumidity: BbioCalculatedWater;
   readonly incomingWaterKg: number;
   readonly internalWaterKg: number;
   /** Eq829 equal incoming/outgoing dry-air flow convention, integrated over the hour. */
@@ -44,7 +42,7 @@ export interface DhMoistureHourResult {
   readonly storedWaterChangeKg: number;
 }
 
-/** Calculated Eq834 water, for either sign; never a caller's initial humidity. The value keeps the older number 835. */
+/** Calculated Eq834 water, for either sign; never a caller's initial humidity. DH and Th-C have it too. The value keeps the older name and number 835. */
 export const BBIO_CALCULATED_WATER_PROVENANCE = 'annex-iii-bbio-eq835-calculated-water' as const;
 export type BbioCalculatedWater = number & { readonly __brand: 'BbioCalculatedWater' };
 
@@ -53,17 +51,17 @@ export function bbioCalculatedWater(value: number): BbioCalculatedWater {
   return value as BbioCalculatedWater;
 }
 
+export interface BbioMoistureStart extends DhMoistureEndpoint { readonly humidity: KilogramsPerKilogram }
 export interface BbioMoistureEndpoint extends Omit<DhMoistureEndpoint, 'humidity'> {
   readonly humidity: BbioCalculatedWater;
   readonly humidityProvenance: typeof BBIO_CALCULATED_WATER_PROVENANCE;
 }
-export type BbioMoisturePrevious = DhMoistureEndpoint | BbioMoistureEndpoint;
+export type BbioMoisturePrevious = BbioMoistureStart | BbioMoistureEndpoint;
 export interface BbioMoistureHourInput extends Omit<DhMoistureHourInput, 'previous'> {
   readonly previous: BbioMoisturePrevious;
 }
-export interface BbioMoistureHourResult extends Omit<DhMoistureHourResult, 'endpoint' | 'meanHumidity'> {
+export interface BbioMoistureHourResult extends Omit<DhMoistureHourResult, 'endpoint'> {
   readonly endpoint: BbioMoistureEndpoint;
-  readonly meanHumidity: BbioCalculatedWater;
 }
 
 function nonnegative(value: number, name: string): number {
@@ -78,29 +76,25 @@ function nonnegative(value: number, name: string): number {
  * §13.5.3.1 disables air conditioning in Th-D.
  * AMB-039: no initial value is invented here; startup is a separate explicit policy.
  * The zero-inlet branch is the exact Eq829 limit, not a replacement flow.
+ * AMB-368: the result follows an outdoor humidity below zero. Whoever begins a year checks that its first value is not negative.
  */
 export function calculateDhMoistureHour(input: DhMoistureHourInput): DhMoistureHourResult {
-  const result = evaluateMoistureHour(input, false);
-  return { ...result,
-    endpoint: { ...result.endpoint, humidity: kilogramsPerKilogram(result.endpoint.humidity) },
-    meanHumidity: kilogramsPerKilogram(result.meanHumidity) };
+  return evaluateMoistureHour(input, false);
 }
 
 /**
  * @source ✅ Annexe III §8.3.3.3 Eq834 and its h+1/Eq132 note.
  * Conventional site water can be signed. This calculated continuation does
- * not change the caller's nonnegative initial state or the generic C/D entry.
+ * not change the caller's nonnegative initial state.
  */
 export function calculateBbioMoistureHour(input: BbioMoistureHourInput): BbioMoistureHourResult {
   const result = evaluateMoistureHour(input, true);
   return { ...result,
-    endpoint: { ...result.endpoint, humidity: bbioCalculatedWater(result.endpoint.humidity),
-      humidityProvenance: BBIO_CALCULATED_WATER_PROVENANCE },
-    meanHumidity: bbioCalculatedWater(result.meanHumidity) };
+    endpoint: { ...result.endpoint, humidityProvenance: BBIO_CALCULATED_WATER_PROVENANCE } };
 }
 
-/** One arithmetic path; the two entry contracts retain distinct output domains. */
-function evaluateMoistureHour(input: BbioMoistureHourInput, calculatedBbio: boolean) {
+/** One arithmetic path. The Bbio also checks where the water of the hour before comes from. */
+function evaluateMoistureHour(input: DhMoistureHourInput | BbioMoistureHourInput, bbio: boolean) {
   if (!input || typeof input.groupId !== 'string' || input.groupId.trim().length === 0 ||
       !Number.isInteger(input.endHour) || input.endHour < 1 || input.endHour > 8760 ||
       input.dehumidification !== 'NONE') { // AMB-064: dehumidifying emitters are refused upstream.
@@ -110,7 +104,8 @@ function evaluateMoistureHour(input: BbioMoistureHourInput, calculatedBbio: bool
     throw new Error('DH moisture requires the same group’s immediately preceding endpoint.');
   }
   let previous: number;
-  if (calculatedBbio && 'humidityProvenance' in input.previous) {
+  if (!bbio) previous = bbioCalculatedWater(input.previous.humidity);
+  else if ('humidityProvenance' in input.previous) {
     if (input.previous.humidityProvenance !== BBIO_CALCULATED_WATER_PROVENANCE || input.previous.endHour === 0) {
       throw new Error('Bbio moisture requires an actual calculated predecessor after its nonnegative initial state.');
     }
@@ -154,13 +149,6 @@ function evaluateMoistureHour(input: BbioMoistureHourInput, calculatedBbio: bool
       : 1 + Math.expm1(-x) / x;
     meanHumidity = previous + difference * meanFraction;
   }
-  if (calculatedBbio) {
-    bbioCalculatedWater(finalHumidity);
-    bbioCalculatedWater(meanHumidity);
-  } else {
-    nonnegative(finalHumidity, 'calculated endpoint humidity');
-    nonnegative(meanHumidity, 'calculated mean humidity');
-  }
   const incomingWaterKg = water * durationS;
   const internalWaterKg = production * durationS;
   const outgoingWaterKg = flow * meanHumidity * durationS;
@@ -169,8 +157,8 @@ function evaluateMoistureHour(input: BbioMoistureHourInput, calculatedBbio: bool
     throw new Error('DH moisture balance overflowed its finite input domain.');
   }
   return {
-    endpoint: { groupId: input.groupId, endHour: input.endHour, humidity: finalHumidity },
-    meanHumidity, incomingWaterKg, internalWaterKg,
+    endpoint: { groupId: input.groupId, endHour: input.endHour, humidity: bbioCalculatedWater(finalHumidity) },
+    meanHumidity: bbioCalculatedWater(meanHumidity), incomingWaterKg, internalWaterKg,
     outgoingWaterKg, storedWaterChangeKg,
   };
 }
