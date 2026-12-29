@@ -1784,7 +1784,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   let previousEnsembleHeat = ensembleDeclaration?.types.map(() => watts(0));
   let previousFanHeat = firstFanHeat;
   const radiantNetwork = startupFan === undefined ? undefined : new RCNetwork3Node(inertia.area, resolvedInertia.dailyCapacityPerArea);
-  const inertiaHistory = new DhAdditionalInertiaHistory({ groupId: group.id, initialDailyMass: state.mass });
+  const inertiaHistory = new DhAdditionalInertiaHistory({ groupId: group.id, initialDailyMass: state.mass,
+    rule: usesDhRule(comfortProfile, 'SLOW_STORAGE_STANDS_STILL') ? 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL' : undefined });
   let additional = firstAdditional;
   const nextAdditional = (result: DhAdditionalInertiaStepResult, kind: DhAdditionalInertiaKind,
     endHour: number): DhAdditionalInertiaStepInput => result.kind === 'INACTIVE'

@@ -46,8 +46,10 @@ export function quickFigures(name: string, fig: Figure, library: (name: string) 
   for (const other of alike.get(markOf(fig, own))!) {
     const values = library(other)?.values
     if (values?.[fig] !== undefined)
+      // They are figures of the library, and so are no longer marked as fast.
       return {
-        ...own,
+        limits: own.limits,
+        over: own.over,
         values: { [fig]: values[fig], ...(fig === 'cep' ? { cepNr: values.cepNr } : {}) } as Figures['values']
       }
   }
@@ -55,5 +57,8 @@ export function quickFigures(name: string, fig: Figure, library: (name: string) 
 }
 
 let bytes: Promise<Uint8Array<ArrayBuffer>> | undefined
-/** The engine as it stands in the page, for each worker once. It is unpacked when it is first asked for. */
-export const engineBytes = () => (bytes ??= gunzip(document.getElementById('fast-engine')!.textContent))
+/**
+ * The engine as it stands in the page, for each worker once. It is unpacked when it is first asked for. Where it is missing
+ * the promise fails and not the call: whoever hands out the work is then done with that before a worker is free again.
+ */
+export const engineBytes = async () => (bytes ??= gunzip(document.getElementById('fast-engine')!.textContent))

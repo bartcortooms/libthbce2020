@@ -72,6 +72,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
+| DH | `slow-storage` | `SLOW_STORAGE_STANDS_STILL` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
 | Cep | `no-hall-light` | `NO_HALL_LIGHT` | Yes |
@@ -87,6 +88,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
 | Cep | `hot-water-at-full-load` | `HOT_WATER_AT_FULL_LOAD` | Yes |
 | Cep | `season-at-once` | `EQUIPMENT_FOLLOWS_AT_ONCE` | Yes |
+| Cep | `cooling-standby` | `STANDBY_OF_COOLING_MODE` | Yes |
 | Cep | `inverter-points` | `INVERTER_CURVE_POINTS` | Yes |
 | Cep | `panel-sky` | `PANEL_TILT_AS_RADIANS` | Yes |
 <!-- end -->
@@ -122,11 +124,13 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `WINDOWS_FOLLOW_NIGHT` | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). §5.13.3.1, figure 62 | Windows that open |
 | `HOUSE_HEIGHT_AS_ENTERED` | A house keeps the opening height of its study file, also at 4 m or less. | The height is 1.5 m, unless it is above 4 m in each dwelling. §5.13.3.2.3, p. 266 | Houses in a study file with an opening height of 4 m or less, other than 1.5 m |
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
+| `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move, and the other 322 stay those of the first two weeks of the year. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes that store more heat over the year than over two weeks, such as those on a floor against the ground |
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
 | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |
 | `HOT_WATER_AT_FULL_LOAD` | The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season. | It works on and off at part load, where it loses less heat, unless the hot water asks for more than that. §8.19.3.3, equations 1092 to 1097 | Gas boilers that make all the hot water, not those behind a heat pump |
 | `EQUIPMENT_FOLLOWS_AT_ONCE` | The equipment follows the season of the group in the hour in which it changes. | It follows at the start of the next day. §8.4.3, equations 839 to 841 | All homes |
+| `STANDBY_OF_COOLING_MODE` | In cooling the machine takes the share of its own cooling mode, 1 % by default, of the power that it absorbs in cooling at its rating point. | It takes the power at rest of its heating mode in cooling too: 2 % by default of the power that it absorbs in heating. §8.23.3.6.1, equations 1277 to 1279, p. 808 | Air-to-air machines on outdoor air that heat and cool |
 | `INVERTER_CURVE_POINTS` | The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load. | It rises in a straight line to 90 % at a load of 20 %, and stays there. §12.4.3, case 1 | Solar panels behind an inverter with default values |
 | `PANEL_TILT_AS_RADIANS` | The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less. | The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°. §12.3.3.1, equations 2369 and 2370 | Solar panels |
 <!-- end -->

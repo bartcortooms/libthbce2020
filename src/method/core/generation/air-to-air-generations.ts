@@ -4,7 +4,7 @@
  * of its units in all groups, and each group carries what the generation uses for it.
  */
 import { celsius, wattHours, watts, type Celsius, type WattHours } from '../../utils/units.js';
-import type { AirToAirReversibleGenerator, AirToAirReversibleHourResult, ThermodynamicSeasonType } from './air-to-air-cooling.js';
+import type { AirToAirReversibleGenerator, AirToAirReversibleHourResult, StandbyOfCoolingMode, ThermodynamicSeasonType } from './air-to-air-cooling.js';
 import { otherGeneration } from './air-to-air-cooling.js';
 import { addModes, calculateAirToAirGroupHour, prepareAirToAirGroup, type PreparedAirToAirGroup } from './air-to-air-group.js';
 
@@ -38,11 +38,11 @@ interface PreparedGeneration {
 export interface PreparedAirGenerations { readonly generations: readonly PreparedGeneration[] }
 
 /** Undefined for one generation that serves this group alone: that is AMB-261. */
-export function prepareAirGenerations(product: AirToAirReversibleGenerator): PreparedAirGenerations | undefined {
+export function prepareAirGenerations(product: AirToAirReversibleGenerator, standby?: StandbyOfCoolingMode): PreparedAirGenerations | undefined {
   const { otherGenerations: more = [] } = product;
   if (more.length === 0 && product.homes === undefined) return undefined;
   const all = [{ part: product, machine: product }, ...more.map(other => ({ part: other, machine: otherGeneration(product, other) }))];
-  return { generations: all.map(({ part, machine }) => ({ generationId: machine.generationId, share: part.share ?? { heating: 1, cooling: 1 }, homes: part.homes, machines: prepareAirToAirGroup(machine) })) };
+  return { generations: all.map(({ part, machine }) => ({ generationId: machine.generationId, share: part.share ?? { heating: 1, cooling: 1 }, homes: part.homes, machines: prepareAirToAirGroup(machine, standby) })) };
 }
 
 /** Each generation starts with its part of what the group still has to get. */

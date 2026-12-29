@@ -107,7 +107,7 @@ const read: Partial<Record<Code, string>> = {
   INDOOR_FANS:
     'Les unités intérieures à gaines ont leurs propres ventilateurs. La puissance du fichier est lue comme celle de toutes les unités de la ligne. Les batteries froides sont à 9 °C et sèchent aussi l’air, ce qui demande plus de froid (annexe III, § 8.1.3.8 et 8.3.3, AMB-262).',
   AUXILIARY_ZERO:
-    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263).',
+    'Le fichier donne à la pompe à chaleur une puissance d’auxiliaires certifiée de 0 : selon le texte, aucune consommation en veille n’est comptée. Son mode froid utilise le code 2 pour une valeur par défaut, donc 0 n’est pas lu comme un défaut (AMB-263). En froid, le calcul au plus proche des résultats officiels compte bien une veille, celle du mode froid (AMB-318).',
   HOT_WATER_REPRESENTED:
     'Pour le DH, la machine qui chauffe l’eau est remplacée par une autre, sur air extérieur, qui garde l’eau stockée à 55 °C jour et nuit. Le DH dépend de la chaleur que perdent les ballons et les tuyaux, et leurs pertes viennent du fichier.',
   BOILER_LEFT_OUT:
@@ -167,7 +167,7 @@ const read: Partial<Record<Code, string>> = {
   COOLING_NOT_USED:
     'La machine peut rafraîchir, mais le bâtiment n’est pas climatisé d’après le fichier. Elle ne chauffe donc que les pièces et l’eau (AMB-306).',
   AUXILIARY_DEFAULT:
-    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273).',
+    'Le fichier marque la puissance des auxiliaires de la machine air/air comme une valeur par défaut, et donne aussi une part. Nous prenons la valeur par défaut de 2 %, et non cette part (AMB-273). Si la machine rafraîchit aussi, le calcul au plus proche des résultats officiels prend en froid la veille du mode froid (AMB-318).',
   TANK_SHARE_ZERO:
     'Le fichier donne à l’appoint électrique ou à la chaudière derrière la pompe à chaleur une part nulle du ballon. Le haut du ballon n’aurait alors pas d’eau : il est calculé avec quatre couches égales (AMB-275).',
   WATER_HEATERS_BY_HOMES:
@@ -182,6 +182,8 @@ const read: Partial<Record<Code, string>> = {
     'Les nombres de logements des émetteurs d’eau chaude ne donnent pas ensemble celui du bâtiment. Chaque émetteur garde le sien, comme au § 9.6.3.2.2.2 de l’annexe III : un logement peut en avoir plusieurs.',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
+  ANNUAL_INERTIA_CLASS:
+    'Le fichier a le code 3 ou 4 pour l’inertie annuelle, que l’annexe III (p. 313) ne connaît pas. À côté, il donne la capacité et la surface d’échange d’une classe des règles Th-Bat : 2000 kJ/(K·m²) pour légère ou 6000 pour moyenne, avec 1 m²/m². Nous les lisons comme des valeurs saisies (AMB-284).',
   ANNUAL_INERTIA_CODE:
     'Le fichier a pour l’inertie annuelle un code que l’annexe III (p. 313) ne connaît pas. Sa capacité est celle de l’inertie séquentielle, que le défaut reprend aussi : les deux lectures donnent la même valeur.',
   SEQUENTIAL_AREA:
@@ -483,7 +485,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_ZERO: () => [
     L('Veille de la climatisation réversible', 'Standby of the reversible air conditioning'),
-    L('0 W, lu comme une valeur certifiée', '0 W, read as a certified value')
+    L('0 W en chaud, lu comme une valeur certifiée', '0 W in heating, read as a certified value')
   ],
   STOVE_LEVELS: () => [
     L('Niveaux chauffés par le poêle', 'Levels heated by the stove'),
@@ -562,7 +564,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   AUXILIARY_DEFAULT: () => [
     L('Auxiliaires de la machine air/air', 'Auxiliaries of the air-to-air machine'),
-    L('valeur par défaut de 2 %', 'default of 2%')
+    L('valeur par défaut de 2 % en chaud', 'default of 2% in heating')
   ],
   TANK_SHARE_ZERO: () => [
     L('Part de l’appoint dans le ballon', 'Part of the backup in the tank'),
@@ -597,6 +599,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
+  ],
+  ANNUAL_INERTIA_CLASS: () => [
+    L('Inertie annuelle', 'Annual inertia'),
+    L(
+      'valeurs de la classe Th-Bat, telles qu’elles sont dans le fichier',
+      'values of the Th-Bat class, as they are in the file'
+    )
   ],
   ANNUAL_INERTIA_CODE: () => [
     L('Inertie annuelle', 'Annual inertia'),
@@ -967,8 +976,8 @@ const why: Partial<Record<Code, () => Line>> = {
   INERTIA_VALUES: () => [
     L('l’inertie séquentielle ou annuelle', 'the sequential or annual inertia'),
     L(
-      'L’inertie séquentielle ou annuelle est absente, elle stocke de la chaleur avec une surface d’échange nulle, ou son code n’existe pas dans la méthode. Pour une classe d’inertie annuelle, notre DH est loin du résultat officiel et nous ne savons pas pourquoi : nous ne le donnons pas.',
-      'The sequential or annual inertia is missing, it stores heat with an exchange area of zero, or the method does not know its code. For a class of annual inertia our DH is far from the official result and we do not know why, so we do not give it.'
+      'L’inertie séquentielle ou annuelle est absente, elle stocke de la chaleur avec une surface d’échange nulle, ou son code n’existe pas dans la méthode. Les codes 3 et 4 de l’inertie annuelle ne sont lus qu’avec les valeurs des classes légère et moyenne des règles Th-Bat.',
+      'The sequential or annual inertia is missing, it stores heat with an exchange area of zero, or the method does not know its code. The codes 3 and 4 of the annual inertia are read only with the values of the classes light and medium of the Th-Bat rules.'
     )
   ],
   HOT_WATER_SYSTEM: () => [

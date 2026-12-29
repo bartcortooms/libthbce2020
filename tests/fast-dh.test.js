@@ -39,6 +39,13 @@ describe('the fast DH agrees with the library', () => {
     const house = instantHouse(exampleHouse('electric'))
     await agree(withComfortProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
+  it.each(['published', 'hypotheses:slow-storage', 'closest'])('a house that stores heat over the year, %s', async profile => {
+    const full = randomFull(8), { dh } = full.installation.house
+    dh.inertia = { ...dh.inertia, annual: { type: 0, capacityPerArea: 6000 }, annualExchangeAreaRatio: 1 }
+    const published = compileDeclaration(full, await summerAt(full)), study = withComfortProfile(published, profile), fast = await loadFast()
+    if (profile !== 'published') expect(Math.abs(fast.dh(study).dh - fast.dh(published).dh)).toBeGreaterThan(1)
+    await agree(study)
+  })
   // One word can stand for two rules.
   const words = new Set(Object.entries(officialDifferences).filter(([id]) => supportedDh[id] === 'engine').map(([, { words: { dh } }]) => dh))
   for (const word of words) it(`${word} by itself`, async () => {

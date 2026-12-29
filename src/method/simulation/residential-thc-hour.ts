@@ -1378,10 +1378,11 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if (unitHeaters === undefined && checkpoint?.state?.electricHeaters !== undefined) throw new Error('A Th-C checkpoint cannot carry electric heaters that are not installed.');
   const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
-  const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator) : undefined;
+  const standby = usesEnergyRule(input.comparisonProfile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined;
+  const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
   // AMB-300: the power at rest of the machine of the rooms, when it heats the tank too.
   const sharedIdleW = oneMachineForRoomsAndWater(input.thermodynamicWaterHeater, generators.heating) ? (heatPump ?? reversible!.machines[0]!.machine).idlePowerPerMachine : undefined;
-  const airGenerations = reversibleHeating ? prepareAirGenerations(generators.heating as AirToAirReversibleGenerator) : undefined;
+  const airGenerations = reversibleHeating ? prepareAirGenerations(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
   if (airMachines === undefined && airGenerations?.generations.some(({ homes }) => homes !== undefined)) throw new Error('A generation of indoor units that also serves another group is calculated with that group, in simulateGroups.');
   const indoorFans = reversibleHeating ? (generators.heating as AirToAirReversibleGenerator).indoorFans : undefined;
   const cooler = cooledInput !== undefined && !reversibleHeating

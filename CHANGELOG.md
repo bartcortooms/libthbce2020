@@ -2,6 +2,24 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.15.0
+
+### Calculated results
+
+- **Closest to official results** has one more rule for Cep: in cooling, a reversible air-to-air machine takes the power at rest of its cooling mode in place of that of its heating mode (`cooling-standby`). It is the share that the file enters for cooling, or 1 % of the power absorbed in cooling. In two studies with such a machine the electricity for cooling rises by 9 and 15 %, and Cep by 0.6 and 3 %. A machine with default values can also use less than before, because 1 % of its cooling power can be less than 2 % of its heating power: in our example with an air conditioner the electricity for cooling falls by 2 % and Cep by 0.6 %. The results by the text stay as they are. (AMB-318)
+- **Closest to official results** has one more rule for DH, for homes that store more heat over the year than over two weeks (`slow-storage`). The mean that this mass follows almost stands still from the third week of January. In the one study that we could compare, DH is about twice as high with it, and close to the file. It rests on that study alone. Cep can change through the cooling that a high DH adds. Homes without such storage do not change, and neither do the results by the text. (AMB-319)
+- **Study files with a class of yearly heat storage open.** The codes 3 and 4 of `Type_Inertie_Annuelle` have no meaning in the text. Where the file writes the capacity and the exchange area of the Th-Bat class light or medium beside them, these are read as entered values, and the report says so (`ANNUAL_INERTIA_CLASS`). Such files had no DH and no Cep before. No other study changes. (AMB-284)
+
+### Declarations and interface
+
+- **The share of the cooling mode for the power at rest** of a reversible air-to-air machine can be declared as `cooling.idleRatio`, and an import reads it from a study file. Only the new rule uses it. (AMB-318)
+- **In the Atelier a DH beside a choice** appears once, when the library has calculated it, and no longer changes. A range stays as it first appeared.
+- **Where WebAssembly is not available** the page no longer stops with a few years still to calculate.
+
+### Correction of the notes of 0.14.0
+
+- **The fast Bbio can differ by more than 0.1 point from the library.** With the rules closest to official results the difference can be up to about 4 points, in a few houses where the start of cooling hangs on a rounding difference. The Bbio of the library can jump as much there. No result changes. ([How sure a Bbio is](docs/fast.md))
+
 ## 0.14.0
 
 ### Calculated results

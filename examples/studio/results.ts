@@ -53,6 +53,14 @@ export function figuresFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure) {
   return look(libraryOf(name, fig) ?? (fig && quickFigures(name, fig, other => libraryOf(other, fig))))
 }
 /**
+ * The figure as it stands beside a choice. The DH of the two calculations can be some degree-hours apart (`sameDh`), and a
+ * figure that moves by that looks like a mistake. So there DH waits for the library, and does not change once it is there.
+ */
+export function shownFigures(inputs: Inputs, files: WeatherFiles | undefined, fig: Figure | undefined) {
+  const found = figuresFor(inputs, files, fig)
+  return fig === 'dh' && found?.fast ? undefined : found
+}
+/**
  * The figure of the fast calculation alone. What is best and what is worst is found by it, against the same figure of the
  * house itself: it does not move when the library has calculated a choice as well.
  */
@@ -171,7 +179,11 @@ export function resume() {
   }
   // Nothing left to do: the memory of the workers goes back after a while. While one of them is busy nobody goes, however
   // long it takes: a computer that sleeps for a minute must not lose the years that are under way or still to come.
-  if (!busy && [...crew.values()].every(task => !task)) resting = setTimeout(dismiss, 60_000)
+  if (!busy && [...crew.values()].every(task => !task)) {
+    // One clock at most: a second one could not be stopped, and would send the workers away in the middle of a year.
+    clearTimeout(resting)
+    resting = setTimeout(dismiss, 60_000)
+  }
 }
 /** Sends every worker away. What they found is kept. */
 export function dismiss() {

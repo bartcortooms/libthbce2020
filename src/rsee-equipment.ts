@@ -53,8 +53,8 @@ export const wording = {
   SHARES_NOT_OF_TABLE: 'The parts of the heat that the file writes for air units and electric heaters are not those of the table for this climate zone (Annexe III p. 532), or they do not add up to the whole. They are calculated as written (AMB-304).',
   PART_COOLED: 'The file cools a part of the floor. The method cools the whole group all the same, and lets the units that are there give all the cold (Annexe III Eqs. 797 and 798, AMB-305).',
   COOLING_NOT_USED: 'The machine can cool, but the file says that the building has no air conditioning. It then only heats the rooms and the water (AMB-306).',
-  AUXILIARY_DEFAULT: 'The file marks the auxiliary power of the air-to-air machine as the default, and also gives a share. The default of 2 % is used, not that share (AMB-273).',
-  AUXILIARY_ZERO: 'The file gives the heat pump a certified auxiliary power of 0, so no standby electricity is counted. Its cooling mode uses code 2 for a default, so 0 is not read as a default (AMB-263).',
+  AUXILIARY_DEFAULT: 'The file marks the auxiliary power of the air-to-air machine as the default, and also gives a share. The default of 2 % is used, not that share (AMB-273). If the machine also cools, the calculation closest to official results takes the power at rest of the cooling mode in cooling (AMB-318).',
+  AUXILIARY_ZERO: 'The file gives the heat pump a certified auxiliary power of 0, so no standby electricity is counted by the text. Its cooling mode uses code 2 for a default, so 0 is not read as a default (AMB-263). In cooling, the calculation closest to official results does count standby electricity, that of the cooling mode (AMB-318).',
   AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method still heats the whole group, and lets the emitters that are there give all the heat (Annexe III Eq. 797, p. 520, AMB-258).',
@@ -253,6 +253,12 @@ export function auxiliariesOf({ records, approximated }: Reading, machine: XmlNo
   if (!statuses[status ?? -1] || ratio === undefined || (ratio === 0 && mode !== '')) return undefined
   if (status === 0) approximated.add('AUXILIARY_STATUS')
   return { status: statuses[status!], ratio }
+}
+
+/** The share of the cooling mode itself, as entered (AMB-318). Nothing for a default, whatever number stands beside it, or for what is no share. */
+export function auxiliariesOfCooling({ records }: Reading, machine: XmlNode) {
+  const status = statuses[records.number(machine, 'Statut_Taux_Fr') ?? -1], ratio = records.amount(machine, 'Taux_Fr')
+  return status && ratio !== undefined && ratio >= 0 && ratio <= 0.9 ? { idleRatio: { status, ratio } } : {}
 }
 
 /** Statut_Delta_Theta of Annexe III §9.14: 1 entered, 2 the default of 2 K. */

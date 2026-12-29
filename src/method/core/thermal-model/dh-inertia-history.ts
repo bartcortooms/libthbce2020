@@ -4,6 +4,12 @@ import { type Kelvin, celsius, celsiusToKelvin, kelvinToCelsius } from '../../ut
 import { requireDhTemperature } from './dh-inertia.js';
 
 export type DhAdditionalInertiaKind = 'sequential' | 'annual';
+/**
+ * AMB-319: the yearly mass follows a mean over 336 hours in which only the last 14 hours move. The other 322 stay those of hours 15 to
+ * 336 of the year. The two-week mass keeps its printed mean.
+ */
+export type SlowStorageStandsStill = 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL';
+const MOVING_HOURS = 14;
 
 /** @source ✅ Annexe III §5.21.3.10 Eqs353/357; Eq315 gives Nbjseq=14 days. */
 const HISTORY_DIVISORS = { sequential: 24, annual: 24 * 14 } as const;
@@ -43,12 +49,16 @@ export class DhAdditionalInertiaHistory {
   private readonly groupId: string;
   private lastEndHour = 0;
   private readonly dailyMassC: number[];
+  private readonly standsStill: boolean;
+  /** AMB-319: the sum of the hours that stay in the mean, °C. */
+  private keptC = 0;
 
-  constructor(input: { readonly groupId: string; readonly initialDailyMass: Kelvin }) {
+  constructor(input: { readonly groupId: string; readonly initialDailyMass: Kelvin; readonly rule?: SlowStorageStandsStill | undefined }) {
     if (!input || typeof input.groupId !== 'string' || !input.groupId.trim()) {
       throw new Error('DH inertia history requires an identified group and its actual daily endpoint0.');
     }
     this.groupId = input.groupId;
+    this.standsStill = input.rule !== undefined;
     this.dailyMassC = [kelvinToCelsius(requireDhTemperature(input.initialDailyMass, 'initial daily mass endpoint0'))];
   }
 
@@ -71,6 +81,7 @@ export class DhAdditionalInertiaHistory {
     this.requireNextHour(endHour);
     const divisor = HISTORY_DIVISORS[kind];
     if (endHour <= divisor) return initialDhAdditionalInertiaHistoryMean(kind);
+    if (this.standsStill && kind === 'annual') return this.meanThatStandsStill(divisor);
     const count = divisor + 1;
     if (this.dailyMassC.length < count) throw new Error('DH inertia history is missing a required accepted daily endpoint.');
     let sumC = 0;
@@ -84,6 +95,13 @@ export class DhAdditionalInertiaHistory {
     return celsiusToKelvin(celsius(meanC));
   }
 
+  /** AMB-319. The hours 337 to 350 replace the hours 1 to 14, so until then this is a mean over the last 336 hours. */
+  private meanThatStandsStill(divisor: number): Kelvin {
+    const last = (hours: number) => this.dailyMassC.slice(-hours).reduce((sum, value) => sum + value, 0);
+    const sumC = this.lastEndHour < divisor + MOVING_HOURS ? last(divisor) : this.keptC + last(MOVING_HOURS);
+    return celsiusToKelvin(celsius(sumC / divisor));
+  }
+
   /** Commit exactly one actual endpoint after successful thermal/emission evaluation. */
   push(endpoint: DhDailyMassHistoryEndpoint): void {
     if (!endpoint || endpoint.groupId !== this.groupId) {
@@ -95,6 +113,7 @@ export class DhAdditionalInertiaHistory {
     // expected hour and history available for a corrected accepted endpoint.
     this.dailyMassC.push(temperatureC);
     if (this.dailyMassC.length > HISTORY_DIVISORS.annual + 1) this.dailyMassC.shift();
+    if (endpoint.endHour > MOVING_HOURS && endpoint.endHour <= HISTORY_DIVISORS.annual) this.keptC += temperatureC;
     this.lastEndHour = endpoint.endHour;
   }
 }

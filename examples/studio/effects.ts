@@ -111,9 +111,16 @@ export function orderOf(effects: Effect[]): Order {
   }
 }
 
+/** The choices of a setting, the one in use first and then those next to it. */
+function nearest(key: Offered, inputs: Inputs) {
+  const all = choices(key, inputs),
+    at = all.findIndex(({ now }) => now),
+    far = new Map(all.map((item, i) => [item, at < 0 ? 0 : Math.abs(i - at)]))
+  return all.toSorted((a, b) => far.get(a)! - far.get(b)!)
+}
 /** The years behind the choices of a setting. `ends` asks for both of a house with automatic shutters. */
 const probesOf = (key: Offered, { inputs, files }: Home, fig?: Figure, ends = key === 'shutters'): Probe[] =>
-  choices(key, inputs)
+  nearest(key, inputs)
     .filter(item => !item.blocked)
     .map(item => ({ ...inputs, ...item.patch }))
     .flatMap(house => (ends ? bothEnds(house) : [house]))
@@ -151,8 +158,8 @@ const named = (home: Home, fig: Figure): Probe[] =>
 /**
  * What the page would like to know next, the most urgent first: the choices of the open setting, the list on the figure
  * on screen, then the same list for the house on trial, which is likely to be the next one. The other two figures wait
- * until those are there. `last` holds other years that go with the list. The fast calculation gives what it can at once.
- * After that the library calculates the choices of the open setting and those that the list names, so that a figure
+ * until those are there. `last` holds other years that go with the list, or with the open setting. The fast calculation
+ * gives what it can at once. After that the library calculates the choices of the open setting and those that the list names, so that a figure
  * beside a choice is the figure of that choice.
  */
 export function look(
@@ -178,12 +185,12 @@ export function look(
       ...(open
         ? [
             ...quickly(probesOf(open, home, fig, true)),
-            ...probesOf(open, home, fig, true),
-            ...probesOf(open, home, undefined, true)
+            // No DH stands beside a choice before the library has it, whatever the figure on screen.
+            ...[...new Set<Figure>(['dh', fig, ...mains])].flatMap(on => probesOf(open, home, on, true))
           ]
         : []),
-      ...list(home, fig),
-      ...last,
+      // An open setting stands in the place of the list, with the range of a question under it: the range comes first then.
+      ...(open ? [...last, ...list(home, fig)] : [...list(home, fig), ...last]),
       ...named(home, fig),
       ...(trial ? list(trial, fig) : []),
       ...others.flatMap(key => list(home, key))

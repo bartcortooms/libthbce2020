@@ -7,6 +7,7 @@ Read this first. It says what the project is for, so that a change can be judged
 1. **A correct, independent implementation of Th-BCE 2020.** That is the ambition, and we are not there yet. The published method (Annexe III and the texts in [sources](docs/sources.md)) is the reference. Where we differ, or do not know, we say so in [validation](docs/validation.md) and [decisions](docs/decisions.md).
 2. **A way to understand it.** The [Atelier](docs/studio.md) (`examples/studio`) is first of all a teaching tool: it shows how the regulation judges a house and where each figure comes from. Its pictures are its most valuable part and lead the page.
 3. **Something easy to build on.** The library in `src/` has no runtime dependencies and runs in Node.js and in a browser. Others should be able to read it, check it, reuse it and extend it.
+4. **Useful for every kind of building.** Today that is housing. The aim is every use that the method covers, in the library and in the Atelier. Offices come first ([issue 424](https://github.com/bartcortooms/libthbce2020/issues/424)). Do not build in that a zone is a home where the text does not say so.
 
 It is not a certified engine. Nothing it shows may be read as proof of compliance, and lifecycle carbon and the preparation of a regulatory filing are out of scope.
 
@@ -32,7 +33,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 | `fast/` | [A second, faster calculation of the Bbio, DH and Cep](docs/fast.md) in Rust, compiled to WebAssembly. Experimental: the library is the reference |
 | `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, with Preact for words and controls ([live.ts](examples/studio/live.ts)) and our own drawing for the pictures ([dom.ts](examples/studio/dom.ts)), built into one offline HTML file by `examples/build.js` |
 | `tests/` | Tests of both. `tests/atelier.test.js` is the one for the page |
-| `docs/` | Worked guides, interpretations, sources and known differences |
+| `docs/` | Worked guides, interpretations, sources and known differences. [The list](docs/README.md) has every document: add a line for a new one |
 | `layout/` | Browser checks of the built page |
 | `usability/` | Personas and [Kibitzer](https://kibitzer.dev) studies with simulated visitors |
 

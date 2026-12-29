@@ -2,6 +2,40 @@
 
 The ES module entry point is `libthbce2020`. It accepts data, has no filesystem or network dependency, and can run inside a web worker. The [command-line front end](../bin/study.js) and [browser worker](../examples/studio-worker.ts) use the same public functions.
 
+## A first calculation
+
+This runs as an ES module. [Versions and releases](releases.md) says how to install the package. In a checkout, run `npm run build` first.
+
+```js
+import { compile, exampleHouse, siteOf, teachingClimate, simulate, explain } from 'libthbce2020'
+
+const house = exampleHouse('electric')
+const climate = teachingClimate(siteOf(house))
+const model = compile(house, climate)
+const report = await simulate(model, { hours: [0, 7, 4320], ledger: true })
+
+if (report.bbio?.status === 'computed') {
+  console.log(report.bbio.value, report.bbio.unit)
+  console.log(explain(report, 'bbio').substitution)
+  console.log(report.months[0].bbio.heatingKWh)
+  console.log(report.hours.bbio[1].groups[0].flows)
+} else {
+  console.log(report.bbio)
+}
+```
+
+The example has 76 m² of reference floor area. With the synthetic climate it produces approximately 109.66 Bbio points and 5,741 kWh/year of final energy imports. These figures are useful for checking the example. They are unsuited to estimating an actual household bill.
+
+| Report key | What it measures | Unit |
+| --- | --- | --- |
+| `bbio` | Th-B heating, cooling and lighting needs with conventional equipment | points |
+| `dh` | Th-D summer discomfort during eligible occupied hours | °C·h |
+| `finalEnergy` | Physical Th-C regulated imports across electricity, natural gas and wood after local production allocation | kWh/year |
+| `cep` | Primary energy with the applicable regulatory adjustments | kWhep/m²/year |
+| `cepNr` | Non-renewable primary energy | kWhep/m²/year |
+
+Compile a house once and choose the indicators and hours for each run. Input documents are editable plain data. A result can be computed, unsupported with named input paths, or an execution error. An omitted measure was not requested. Ceiling values are available separately when their inputs are established. A report gives the `version` of the library that made it.
+
 ## Choose a starting point
 
 | Input | Prepare | Use |

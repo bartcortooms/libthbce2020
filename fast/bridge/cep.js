@@ -120,7 +120,7 @@ export function numbersOfCep(prepared, climate) {
     ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
   const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
-    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules),
+    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, rules.has('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined), ...panelsOf(thc.photovoltaic, climate, rules),
     // In the year of the energy, only the fans of a group without cooling run (p. 993).
     ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }

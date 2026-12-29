@@ -156,7 +156,23 @@ Version 0.14.0 opens the Cep of many studies that were refused before. For fifte
 - **With the closest rules** nine are within 1 %, 12 within 2 % and 13 within 3 %. As published they are two, four and seven.
 - **The closest rules come nearer to the file in 13 of the 15.** In `rset-ag` and one building of `rset-af` the published method was nearer.
 - **The figures of today differ a little.** Three causes in the hot water were corrected afterwards ([AMB-311, 312 and 313](choices-equipment.md)). They follow from the text, but we looked for them because of these differences. [The counts](official-results.md#cep) are those after the correction.
+- **`rset-ah` changed again in version 0.15.0**, with the [rule for the standby of air conditioning](#standby-of-air-conditioning).
 - **What went wrong.** In `rset-p`, two buildings on wood boilers, Cep came out 75 and 82 % too high. The file marks the loss at rest of the boilers as a default, and the default of the text is large. We do not know how it is meant, so the import now gives no Cep in that case. These two are not in the table.
+
+### Standby of air conditioning
+
+The rule `cooling-standby` ([AMB-318](choices-equipment.md)) came with version 0.15.0. A reversible machine then takes in cooling the power at rest of its cooling mode. These are the studies with such machines that the library can calculate, with the closest rules, against their files:
+
+| Study | Electricity for cooling, without the rule | With it | Cep, without | With it |
+| --- | ---: | ---: | ---: | ---: |
+| `rset-ab` | −13 % | +0.4 % | −3.2 % | +0.1 % |
+| `rset-ah`, two groups on shared machines | −7 % | +1.6 % | −0.2 % | +0.4 % |
+| `rset-af`, the building with cooling | +20 % | −1 % | +1.8 % | +1.4 % |
+
+- **The files print the electricity with one decimal**, so 2 % is within the rounding in `rset-ah`, and 6 % in `rset-af`. With the rule all three round to the figure in the file, and without it none does.
+- **The first two had a part in finding the rule**, so they do not test it. In `rset-ah` one group stays 3 % too low, and the other is 2 % too high.
+- **`rset-af` had no part in it.** What we expected was written down before the cooling in the file was read. It is a weak test: we knew from an earlier comparison that our figure was too high, so only the size was predicted.
+- **As published nothing changes.**
 
 ## Imported study files
 
@@ -188,7 +204,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Hot water of a gas boiler outside the heating season, §8.19.3.3, Eqs. 1092–1097 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](choices-equipment.md)) | Gas for hot water: 2 to 3 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in three blocks of flats they fit a boiler at full load for a part of the hour. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](choices-equipment.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
-| Annual heat storage with a capacity of its own, §5.21.3.10.2, Eqs. 357–360 | Calculates it as printed, for a capacity that is entered. A study file with an annual class light or medium gets no DH and no Cep ([AMB-284](choices-envelope.md)) | DH: 53 and 56 % lower here in the two zones of one study, with the class medium | Open. Leaving the storage out gives 18 and 21 % more than the official results |
+| Annual heat storage with a capacity of its own, §5.21.3.10.2, Eqs. 357–360 | Calculates it as printed, for a capacity that is entered and for the classes light and medium of a study file ([AMB-284](choices-envelope.md)) | DH: about half in the two zones of one study, with the class medium | Partly explained. With the rule `slow-storage` ([AMB-319](choices-comfort.md)), which *closest to official results* takes, DH is 3 and 1 % lower here. It was found on that study, and we know no reason for it. Leaving the storage out gives about a fifth more than the official results |
 | Default loss at rest of wood boilers, Eqs. 1074 and 1080, Table 118 | Applies the default as printed, for water 30 K above the air ([AMB-280](choices-equipment.md)). A measured value replaces it. For a study file with the default the import gives no Cep ([AMB-281](choices-equipment.md)) | Cep: 75 and 82 % higher here in two buildings of one study | Open. The official results fit a law of the 2012 method for water at 70 °C, but the one for boilers loaded by hand, and the file says otherwise |
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
 | Photovoltaic production, Eqs. 2366–2374 | As printed | Production: slightly higher here | Isolated for one tilt, from [two rules](official-results.md#solar-panels), [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |

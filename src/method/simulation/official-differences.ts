@@ -193,7 +193,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193',
     appliesTo: 'Automatic shutters and roller blinds whose temperature limits are assumed',
     words: { bbio: 'shutter-limits', dh: 'shutter-limits', cep: 'shutter-limits' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
-    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. No study gives the settings of its control',
+    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. Somebody else compared the rule with hourly results for two blocks of flats in zone H3, which are in none of our studies ([issue 412](https://github.com/bartcortooms/libthbce2020/issues/412)). In summer it fits in all 14,014 hours read, and the rule of the text in 89 to 96.5 %. No study gives the settings of its control, and no written source is known for the values',
     effect: 'None: its shutters are worked by hand'
   },
   COOLING_START_THRESHOLD: {
@@ -273,6 +273,17 @@ export const officialDifferences = {
     evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. No other study that we can read has such windows.',
     effect: 'None: it has none'
   },
+  SLOW_STORAGE_STANDS_STILL: {
+    subject: 'Heat stored over the year, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move, and the other 322 stay those of the first two weeks of the year.',
+    published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
+    source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
+    appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
+    words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
+    evidence: 'One study with two zones, the only one with such storage that we compared. DH was less than half of the file. With the rule it is 3 and 1 % below it. It was found on this study, so the study does not test it. Part of the fit in one zone can be luck.',
+    effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
+  },
   FANS_AT_SETPOINT: {
     subject: 'Ceiling fans, DH',
     status: 'OWN_HYPOTHESIS',
@@ -327,6 +338,17 @@ export const officialDifferences = {
     words: { cep: 'season-at-once' }, closest: ['cep'], confidence: 'HIGH',
     evidence: 'It fits in every home that we compared, with and without cooling, at the start and at the end of the season.',
     effect: 'Cep at most 0.3 higher'
+  },
+  STANDBY_OF_COOLING_MODE: {
+    subject: 'Reversible air-to-air machine: power at rest in cooling, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'In cooling the machine takes the share of its own cooling mode, 1 % by default, of the power that it absorbs in cooling at its rating point.',
+    published: 'It takes the power at rest of its heating mode in cooling too: 2 % by default of the power that it absorbs in heating.',
+    source: 'Annexe III §8.23.3.6.1, equations 1277 to 1279, p. 808',
+    appliesTo: 'Air-to-air machines on outdoor air that heat and cool',
+    words: { cep: 'cooling-standby' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'In two studies the electricity for cooling was 7 and 13 % below the file while the need for cold agreed. With the rule both totals round to the figure in the file, which has one decimal. Both studies had a part in finding it. In one of two groups that share a machine it stays 3 % low. In a third study, which had no part in it, the rule moves the electricity for cooling the other way, down, and closer to the file. We knew the direction of that difference before the test.',
+    effect: 'None: it has no air conditioning. Our example with an air conditioner that heats and cools uses 2 % less electricity for cooling, and its Cep is 0.6 % lower'
   },
   INVERTER_CURVE_POINTS: {
     subject: 'Solar panels: efficiency of an inverter without a known curve',
