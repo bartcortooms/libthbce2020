@@ -1,7 +1,7 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
 use crate::balanced::Balanced;
-use crate::emitters::Programmer;
+use crate::emitters::{CoolingClock, Programmer};
 use crate::flat::{Reader, R};
 use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue};
@@ -33,16 +33,20 @@ pub(crate) fn states(follow: &[f64]) -> R<Option<Vec<[f64; 4]>>> {
     Ok((!follow.is_empty()).then(|| follow.chunks_exact(4).map(|h| [h[0], h[1], h[2], h[3]]).collect()))
 }
 
-fn limits(r: &mut Reader) -> R<UseLimits> {
+fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
     let kind = [LimitKind::None, LimitKind::Either, LimitKind::Both][r.index(2)?];
-    let [theta_min_am, theta_max_av] = r.list()?;
-    let l = UseLimits { kind, theta_min_am, theta_max_av };
+    let [amont, aval] = r.list()?;
+    let l = UseLimits { kind, cools, amont, aval };
     l.check()?;
     Ok(l)
 }
 
 fn table(r: &mut Reader, m: Machine) -> R<Table> {
-    let n = if m == Machine::HotWater { 35 } else { 25 };
+    let n = match m {
+        Machine::HotWater => 35,
+        Machine::CoolingAir => 20,
+        _ => 25,
+    };
     let cells = |r: &mut Reader| (0..n).map(|_| r.num()).collect::<R<Vec<f64>>>();
     let cop = cells(r)?;
     Table::of(m, &cop, &cells(r)?)
@@ -51,7 +55,7 @@ fn table(r: &mut Reader, m: Machine) -> R<Table> {
 fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
     let table = table(r, m)?;
     let [w_aux, d_fou0, lr, ccp] = r.list()?;
-    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r)?, duct_fan: 0.0 })
+    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, m == Machine::CoolingAir)?, duct_fan: 0.0 })
 }
 
 fn tank(r: &mut Reader) -> R<Tank> {
@@ -106,6 +110,17 @@ fn air(r: &mut Reader) -> R<(ExtractFlows, Option<Balanced>)> {
     Ok((ExtractFlows::default(), Some(unit)))
 }
 
+/// Nothing, or what cools the rooms and its emitter.
+pub(crate) fn cooling(r: &mut Reader) -> R<Option<(Cooling, Emitter)>> {
+    if !r.flag()? {
+        return Ok(None);
+    }
+    let emitter = emitter(r)?;
+    let clock = [CoolingClock::FixedHours, CoolingClock::FixedHoursIndoor, CoolingClock::None][r.index(2)?];
+    let reversible = r.flag()?;
+    Ok(Some((Cooling { machine: pump_use(r, Machine::CoolingAir)?, reversible, clock, theta_iifr_plus: 26.0 }, emitter)))
+}
+
 /// Everything but the emitters of the rooms, whose heat this only passes on.
 pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let (flows, balanced) = air(r)?;
@@ -119,7 +134,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     } else if kind == 2 {
         let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
         exchanger.check()?;
-        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r)? }
+        WaterSource::HeatingPump { tank, exchanger, table: table(r, Machine::HotWater)?, limits: limits(r, false)? }
     } else {
         let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
         exchanger.check()?;
@@ -160,6 +175,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         shares: vec![1.0],
         asked: vec![heat.asked],
         systems: vec![system],
+        cooling: None,
         boiler,
         boiler_power,
         boiler_place,

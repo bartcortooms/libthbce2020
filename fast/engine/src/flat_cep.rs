@@ -7,7 +7,7 @@ use crate::emitters::Programmer;
 use crate::envelope::*;
 use crate::flat::*;
 use crate::flat_plant::*;
-use crate::plant::{Equipment, HousePlant};
+use crate::plant::{Equipment, HeatSource, HousePlant};
 use crate::room::*;
 use crate::rules::*;
 use crate::schedule::{Schedule, Timetables};
@@ -15,10 +15,10 @@ use crate::seasons::Calc;
 use crate::year::*;
 
 /// Values of one hour of the answer.
-pub const LOOK_CEP: usize = 24;
+pub const LOOK_CEP: usize = 27;
 
-/// Electricity for heating, hot water, light, fans and pumps.
-const ELECTRIC: usize = 5;
+/// Electricity for heating, hot water, light, fans, pumps and cooling.
+const ELECTRIC: usize = 6;
 
 /// A house, ready for the year of energy use.
 #[derive(Clone, Debug)]
@@ -26,6 +26,8 @@ pub struct FlatCep {
     pub rooms: Flat,
     pub inlets: Inlets,
     pub heat: Emitter,
+    /// What cools the rooms, in a cooled house.
+    pub cold: Option<Emitter>,
     pub equipment: Equipment,
     /// Wh of every hour, or nothing.
     pub panels: Vec<f64>,
@@ -41,13 +43,19 @@ impl FlatCep {
         equipment.programmer = [Programmer::FixedHours, Programmer::FixedHoursIndoor, Programmer::Optimiser][r.index(2)?];
         equipment.restart_base = Some(r.num()?);
         equipment.first = Some((r.flag()?, r.list()?));
+        let cooling = cooling(r)?;
+        let cold = cooling.as_ref().map(|c| c.1);
+        equipment.cooling = cooling.map(|c| c.0);
+        if equipment.cooling.as_ref().is_some_and(|c| c.reversible) && !matches!(equipment.systems[0].source, HeatSource::Pump(_)) {
+            return Err("flat: a machine that heats and cools needs to be the heat pump of the heating".into());
+        }
         let panels = if r.flag()? { (0..HOURS).map(|_| r.num()).collect::<R<Vec<_>>>()? } else { Vec::new() };
         r.end()?;
-        Ok(FlatCep { rooms, inlets, heat, equipment, panels })
+        Ok(FlatCep { rooms, inlets, heat, cold, equipment, panels })
     }
 }
 
-/// Wh of the year. The electricity for heating, hot water, light, fans and pumps comes first, all of it and then what the grid gives.
+/// Wh of the year. The electricity for heating, hot water, light, fans, pumps and cooling comes first, all of it and then what the grid gives.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CepAnswer {
     pub used: [f64; ELECTRIC],
@@ -86,10 +94,10 @@ impl Place {
             q_proc: t.q_max_proc,
             w_proc: t.w_max_proc,
             theta_iifr_plus: t.theta_iifr[0],
-            i_clim: false,
+            i_clim: h.cold.is_some(),
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: h.heat,
-            cold: Emitter::BBIO,
+            cold: h.cold.unwrap_or(Emitter::BBIO),
             limits: None,
             storage: None,
             omega_first: None,
@@ -101,6 +109,9 @@ impl Place {
             first_hour_only: false,
         };
         let mut e = h.equipment.clone();
+        if let Some(c) = &mut e.cooling {
+            c.theta_iifr_plus = t.theta_iifr[0];
+        }
         let mut plant = HousePlant::new(rules, Calc::ThC, hours, schedule, climate, &mut e);
         let mut answer = CepAnswer::default();
         // A tank that stays below its setpoint for more than a week is too small for the house: the library stops there.
@@ -109,8 +120,8 @@ impl Place {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
             too_small |= cold > 168;
             dry |= t.omega < 0.0;
-            let [heating, water, pumps, gas_heating, gas_water] = t.used;
-            let used = [heating, water, t.asked.lamps, t.moved.electricity, pumps];
+            let [heating, water, pumps, gas_heating, gas_water, cooling] = t.used;
+            let used = [heating, water, t.asked.lamps, t.moved.electricity, pumps, cooling];
             // The panels serve every use of the hour alike, also the appliances, which do not count in the Cep.
             let all = used.iter().sum::<f64>() + rooms.a_z * rooms.q_proc * schedule.slots[t.i].appliances;
             let made = h.panels.get(t.i).copied().unwrap_or(0.0);
@@ -126,8 +137,9 @@ impl Place {
             answer.panels[1] += own;
             look(&[
                 t.asked.aut_ch_eff as u8 as f64, t.saison as f64, t.open_area, t.input.h_gei, t.input.h_ges, t.gains.conv, t.gains.rad,
-                t.asked.need.conv + t.asked.need.rad, heating, water, t.asked.lamps, t.moved.electricity, pumps, gas_heating, gas_water, made, own,
+                (t.asked.need.conv + t.asked.need.rad).max(0.0), heating, water, t.asked.lamps, t.moved.electricity, pumps, gas_heating, gas_water, made, own,
                 t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end, t.asked.now.op_end(rules) - t.asked.need.delta_op, t.omega, t.tank[0], t.tank[3],
+                t.asked.aut_fr_eff as u8 as f64, (-t.asked.need.conv - t.asked.need.rad).max(0.0), cooling,
             ])
         })?;
         if dry {

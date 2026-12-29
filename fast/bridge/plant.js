@@ -67,9 +67,10 @@ function electricTank(system, context) {
 }
 
 /** Outdoor and water temperatures beyond which a heat pump gives nothing. A limit that is not there never counts. */
-const limitsOf = ({ selector, minimumOutdoorAirC = -50, maximumDownstreamWaterC = 100 }) => {
+const limitsOf = ({ selector, minimumOutdoorAirC = -50, maximumDownstreamWaterC = 100 }) => kindOf(selector, [minimumOutdoorAirC, maximumDownstreamWaterC])
+const kindOf = (selector, two) => {
   const kind = ['NONE', 'EITHER', 'BOTH'].indexOf(selector)
-  return kind === 0 ? [0, 0, 0] : [kind, minimumOutdoorAirC, maximumDownstreamWaterC]
+  return kind === 0 ? [0, 0, 0] : [kind, ...two]
 }
 /** A tank with a heat pump of its own, on the outdoor air. */
 function heatPumpTank(system, context) {
@@ -142,10 +143,33 @@ function boilerOf({ generator, unheatedBufferFactor }) {
     of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary, generator.wallLossCategory - 1, ...(generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, unheatedBufferFactor])].map(raw)
 }
 
+const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
+/** An air conditioner that also heats, as one machine for the whole house. */
+function reversible(machine) {
+  for (const name of ['indoorFans', 'others', 'otherGenerations', 'share', 'homes']) refuse(machine[name] !== undefined, 'EQUIPMENT', 'an air conditioner with ' + name)
+  return lib.prepareAirToAirReversible(machine)
+}
+const CLOCKS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK']
+/** What cools the rooms: nothing, a machine of its own, or the heat pump that also heats them. */
+export function coolingOf({ cooling, coolingGenerator, generators }) {
+  if (cooling === undefined) return [0]
+  const generator = coolingGenerator ?? generators?.cooling, both = generator?.kind === REVERSIBLE
+  refuse(!both && generator?.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING', 'COOLING', generator?.kind)
+  refuse(both && generators.heating.generatorId !== generator.generatorId, 'COOLING', 'an air conditioner that heats beside another heater')
+  refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
+  const machine = both ? reversible(generator) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
+  refuse(machine.identicalMachines !== 1, 'COOLING', 'several air conditioners')
+  const emitter = lib.resolveThCCoolingEmitter(cooling.emitter), variable = of.compressor.kind !== 'ON_OFF'
+  return [1, emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1,
+    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW), raw(machine.idlePowerPerMachine), 2,
+    variable ? of.continuousMinimumLoadingRatio : 1, variable ? of.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumOutdoorAirC, minimumIndoorAirC])]
+}
+
 /** What heats the rooms without water. For the DH its energy does not count, so nothing of the heater is asked there. */
 function dryHeaterOf(heater) {
   if (heater === undefined) return [0]
   if (heater.kind === 'DIRECT_JOULE') return [3, raw(heater.nominalPower)]
+  if (heater.kind === REVERSIBLE) return [4, ...heatingPumpOf({ heating: { ...reversible(heater), ...reversible(heater).heating } })]
   refuse(heater.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', 'EQUIPMENT', heater.kind)
   return [4, ...heatingPumpOf({ heating: lib.prepareAirToAirHeatPump(heater) })]
 }

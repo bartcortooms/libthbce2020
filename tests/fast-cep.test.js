@@ -5,11 +5,11 @@ import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../f
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
-import { compile, compileDeclaration, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, exampleFloorCooling, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
-const random = async (seed, air) => { const full = randomEnergy(seed, air); return compileDeclaration(full, await yearsAt(full)) }
+const random = async (seed, air, cooled) => { const full = randomEnergy(seed, air, cooled); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. An electric tank of the library recharges on a rounding error (docs/fast.md). */
 async function agree(study) {
   const tank = preparedCep(study).thc.directJouleTank !== undefined
@@ -20,13 +20,24 @@ async function agree(study) {
 }
 
 describe('the fast Cep agrees with the library', () => {
-  for (const kind of ['electric', 'electric-pv', 'air-water', 'gas', 'double-flow']) for (const profile of both) {
+  for (const kind of ['electric', 'air-air', 'electric-pv', 'air-water', 'gas', 'double-flow']) for (const profile of both) {
     it(`example ${kind}, ${profile}`, () => agree(withEnergyProfile(example(kind), profile)))
   }
   // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
   // by humidity; a heat pump that blows warm air, with a heat pump for the water, extraction by humidity and panels.
   for (const [seed, air] of [[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity']]) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air), profile)))
+  }
+})
+
+describe('a cooled house agrees with the library', () => {
+  for (const profile of both) it(`a heated floor and an air conditioner, ${profile}`, () => {
+    const house = exampleFloorCooling()
+    return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  // The heat pump that heats the rooms also cools them; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
+  for (const seed of [24, 7, 11]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, true), profile)))
   }
 })
 
@@ -63,6 +74,11 @@ describe('a refusal of the Cep', () => {
     ['START', 'electric', thc => { thc.initialCheckpoint.state.restartHeatingTarget = 19 }],
     ['START', 'electric', thc => { thc.heatingScenarioTail = { selectors: [0, 0, 0, 0, 0, 0] } }],
     ['COOLING', 'electric', thc => { thc.cooling = {} }],
+    ['COOLING', 'air-air', thc => { thc.cooling.distribution = 'DECLARED_COLD_WATER' }],
+    ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, kind: 'SHARED_AIR_OUTDOOR_WATER' } } }],
+    ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, identicalMachines: 2 } } }],
+    ['EQUIPMENT', 'air-air', thc => { for (const machine of Object.values(thc.generators)) machine.others = [{}] }],
+    ['START', 'air-air', thc => { thc.initialCheckpoint.state.cooling.carry.remainingEnergy = 1 }],
     ['UNKNOWN_FIELD', 'electric', thc => { thc.somethingNew = {} }]
   ])('%s, %s', (code, kind, change) => {
     const { climate, prepared } = plain(kind)
@@ -70,14 +86,12 @@ describe('a refusal of the Cep', () => {
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
-  it('COOLING, for an air-to-air heat pump that also cools', () => {
-    expect(() => fast.cep(example('air-air'))).toThrow(expect.objectContaining({ code: 'COOLING' }))
-  })
   it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
     const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
-    const year = { used: [0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0], gas: [0, 0], panels: [0, 0] }
+    const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], gas: [0, 0], panels: [0, 0] }
     expect(cepOf(at, 350, year).cep).toBe(0)
     expect(() => cepOf(at, 351, year)).toThrow(expect.objectContaining({ code: 'ALTITUDE' }))
+    expect(cepOf({ ...at, thc: { ...thc, cooling: {} } }, 351, year).cep).toBe(0)
   })
 })
 

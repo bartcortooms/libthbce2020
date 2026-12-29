@@ -86,6 +86,7 @@ pub struct Asked {
     pub need: Need,
     pub now: Temperatures,
     pub aut_ch_eff: bool,
+    pub aut_fr_eff: bool,
     pub lamps: f64,
     pub conductance: f64,
 }
@@ -96,8 +97,9 @@ pub struct Given {
     pub recup_conv: f64,
     pub recup_rad: f64,
     pub q_req_gen_ch: f64,
-    /// Electricity for heating, hot water and pumps in the hour, Wh.
-    pub used: [f64; 5],
+    pub q_req_gen_fr: f64,
+    /// Electricity for heating, hot water and pumps, gas for heating and hot water, and electricity for cooling in the hour, Wh.
+    pub used: [f64; 6],
 }
 
 /// The equipment of the house, or the conventional one of the Bbio.
@@ -107,6 +109,10 @@ pub trait Plant {
     /// Heating setpoint of a restart, or 0 °C.
     fn restart(&mut self, _i: usize, _aut_ch_eff: bool, _h: &HourBalance, _mq_previous: f64) -> f64 {
         0.0
+    }
+    /// Cooling setpoint of a restart, or 100 °C.
+    fn restart_cooling(&mut self, _i: usize, _aut_fr_eff: bool) -> f64 {
+        crate::emitters::NO_COOLING_RESTART
     }
     /// Heating water runs through pipes: their losses count in the need of the season.
     fn has_pipes(&self) -> bool {
@@ -176,7 +182,7 @@ pub struct Trace<'a> {
     pub limit: (f64, f64),
     pub i: usize,
     pub asked: Asked,
-    pub used: [f64; 5],
+    pub used: [f64; 6],
     pub rouv: f64,
     pub saison: u8,
     pub p_ib: f64,
@@ -246,6 +252,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
     let mut season = Season::FIRST;
     let mut eff = [true; 367];
     let mut aut_ch_eff = true;
+    let mut aut_fr_eff = false;
     let mut sums = Sums::default();
     let mut past: Vec<Day> = Vec::with_capacity(400);
     let by_hours = rules.season_windows == SeasonWindows::Hours;
@@ -266,6 +273,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         // The permission of the generation follows at midnight in Th-C, at 9 h in Th-D and with the season in Th-B.
         if midnight && calc == Calc::ThC {
             aut_ch_eff = season.aut_ch_pro;
+            aut_fr_eff = season.aut_fr_pro;
             eff[j] = aut_ch_eff;
         }
         if h.hleg_deb == 9 {
@@ -303,6 +311,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         }
         if calc == Calc::ThB || (at_once && (h.hleg_deb == 9 || i == 0)) {
             aut_ch_eff = season.aut_ch_pro;
+            aut_fr_eff = season.aut_fr_pro;
             eff[j] = aut_ch_eff;
         }
 
@@ -341,7 +350,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             hleg: h.hleg,
             hleg_deb: h.hleg_deb,
             saison,
-            aut_fr_pro: season.aut_fr_pro,
+            aut_fr_pro: if calc == Calc::ThC && rules.cooled_windows == CooledWindows::Equipment { aut_fr_eff } else { season.aut_fr_pro },
             i_occ: slot.i_occ,
             pocc: 0.5,
             theta_ext: air.t_e,
@@ -464,14 +473,15 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let b = hour_balance(rules, &r.room, &input, group_gains(rules, &r.room, &gains));
         let op_free = b.free.op_mean(rules);
         let again = plant.restart(i, aut_ch_eff, &b, mq);
+        let again_fr = plant.restart_cooling(i, r.i_clim && aut_fr_eff);
         let n = need(
             rules,
             &b,
             &NeedInput {
                 theta_iich: slot.theta_iich.max(again),
-                theta_iifr: slot.theta_iifr,
+                theta_iifr: slot.theta_iifr.min(again_fr),
                 aut_ch: aut_ch_eff,
-                aut_fr: r.i_clim && season.aut_fr_pro,
+                aut_fr: r.i_clim && aut_fr_eff,
                 i_clim: r.i_clim,
                 theta_i_fin: theta_i,
                 theta_rm_fin,
@@ -484,7 +494,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let water = water_balance(&e, people * r.w_occ + r.a_z * r.w_proc * slot.moisture, r.volume, flows.rho_int, omega);
 
         // The equipment, whose losses warm the rooms in the next hour.
-        let asked = Asked { i, need: n, now, aut_ch_eff, lamps, conductance: 0.0 };
+        let asked = Asked { i, need: n, now, aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps, conductance: 0.0 };
         given = plant.hour(&asked)?;
         if by_hours {
             let (cold, _) = comfort_gaps(rules, op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
@@ -495,7 +505,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             hourly.warm.push(occ * if !thd && rules.cooling_start == CoolingStart::Closest { warm_1 } else { warm });
             let own = own_need(rules, calc, plant.has_pipes());
             hourly.heat.push(if own { n.ch_brut } else { given.q_req_gen_ch });
-            hourly.cool.push(if own { -n.fr_brut } else { 0.0 });
+            hourly.cool.push(if own { -n.fr_brut } else { given.q_req_gen_fr });
             warm_1 = warm;
         }
         if slot.i_occ {
@@ -509,6 +519,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             today.b_fr -= n.fr_brut;
         } else {
             today.b_ch += given.q_req_gen_ch;
+            today.b_fr += given.q_req_gen_fr;
         }
         let month = &mut out.months[h.imois as usize - 1];
         month[0] += n.q_sys_ch;

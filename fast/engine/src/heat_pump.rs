@@ -20,6 +20,8 @@ pub enum Machine {
     HeatingAir,
     /// Outdoor air to hot water.
     HotWater,
+    /// The air of the rooms to outdoor air. The EER stands in place of the COP, for the heat taken out of the rooms.
+    CoolingAir,
 }
 
 /// The printed tables of a kind of machine, one entry for each row or column.
@@ -69,12 +71,26 @@ const HOT_WATER: Printed = Printed {
     pabs_amont: [0.86, 0.95, 1.0, 1.13, 1.28],
     cop_max: 2.7,
 };
+/// Component `cooling-machine-performance-table`: Figure 133 and Tables 198 to 200, pp. 796 and 797.
+const COOLING_AIR: Printed = Printed {
+    aval: &[22.0, 27.0, 32.0, 37.0],
+    rank_aval: &[2, 1, 3, 4],
+    amont: [5.0, 15.0, 25.0, 35.0, 45.0],
+    rank_amont: [4, 3, 2, 1, 5],
+    pivot: 3,
+    cop_aval: &[0.9, 1.0, 1.075, 1.15],
+    cop_amont: [1.6, 1.4, 1.2, 1.0, 0.8],
+    pabs_aval: &[0.95, 1.0, 1.05, 1.1],
+    pabs_amont: [1.3, 1.2, 1.1, 1.0, 0.9],
+    cop_max: 2.7,
+};
 
 fn printed(m: Machine) -> &'static Printed {
     match m {
         Machine::HeatingWater => &HEATING_WATER,
         Machine::HeatingAir => &HEATING_AIR,
         Machine::HotWater => &HOT_WATER,
+        Machine::CoolingAir => &COOLING_AIR,
     }
 }
 
@@ -168,7 +184,8 @@ pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
     if !(cop_pivot > 0.0) {
         return Err("heat pump: the cell of the pivot is missing".into());
     }
-    let large = m != Machine::HotWater && cop_pivot * pabs_pivot > 100.0;
+    let heats_rooms = matches!(m, Machine::HeatingWater | Machine::HeatingAir);
+    let large = heats_rooms && cop_pivot * pabs_pivot > 100.0;
     let fill = |t: &mut Vec<[f64; 5]>, pivot: f64, aval: &[f64], amont: [f64; 5]| {
         // The pivot column first. In a table for water, 51 °C goes on from 42.5 and 60 from 51 (pp. 763 and 764).
         let mut col = vec![0.0; n];
@@ -181,7 +198,7 @@ pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
                 if t[r][k] > 0.0 {
                     continue;
                 }
-                let from = if k == 0 && m != Machine::HotWater { t[r][1] } else { col[r] };
+                let from = if k == 0 && heats_rooms { t[r][1] } else { col[r] };
                 t[r][k] = from * amont[k];
             }
         }
@@ -283,7 +300,8 @@ pub fn part_load(pabs_pivot: f64, share: RestShare, c: Compressor, heaviness: Op
     Ok(PartLoad { w_aux: taux * pabs_pivot * 1000.0, d_fou0, lr, ccp })
 }
 
-/// Limits of use (p. 751).
+/// Limits of use (p. 751): the machine stops past them. A machine that heats stops below a temperature of the source and above one downstream,
+/// a machine that cools above the first and below the second.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum LimitKind {
     None,
@@ -294,14 +312,15 @@ pub enum LimitKind {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UseLimits {
     pub kind: LimitKind,
-    pub theta_min_am: f64,
-    pub theta_max_av: f64,
+    pub cools: bool,
+    pub amont: f64,
+    pub aval: f64,
 }
 
 impl UseLimits {
     pub fn check(&self) -> Result<(), String> {
         let ok = |t: f64| (-50.0..=100.0).contains(&t);
-        if self.kind == LimitKind::None || (ok(self.theta_min_am) && ok(self.theta_max_av)) {
+        if self.kind == LimitKind::None || (ok(self.amont) && ok(self.aval)) {
             Ok(())
         } else {
             Err("heat pump: its limits of use must lie between -50 and 100 °C (p. 751)".into())
@@ -309,7 +328,7 @@ impl UseLimits {
     }
     #[inline]
     pub fn outside(&self, amont: f64, aval: f64) -> bool {
-        let (a, b) = (amont < self.theta_min_am, aval > self.theta_max_av);
+        let (a, b) = if self.cools { (amont > self.amont, aval < self.aval) } else { (amont < self.amont, aval > self.aval) };
         match self.kind {
             LimitKind::None => false,
             LimitKind::Either => a || b,
@@ -327,7 +346,7 @@ pub struct MachineHour {
     pub tau: f64,
 }
 
-/// Component `heat-pump-in-an-hour` on outdoor air, for heating or for hot water alone. `full` is power
+/// Component `heat-pump-in-an-hour` on outdoor air, for heating, for cooling or for hot water alone. `full` is power
 /// absorbed and heat given at full load, `free` the part of the hour that hot water left.
 #[inline]
 pub fn in_an_hour(rules: &Rules, p: &PartLoad, limits: &UseLimits, full: (f64, f64), amont: f64, aval: f64, q_req: f64, called: bool, free: f64) -> Result<MachineHour, String> {

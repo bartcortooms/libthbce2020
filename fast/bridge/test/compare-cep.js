@@ -2,6 +2,7 @@
 import { hourColumnsCep, preparedCep } from '../index.js'
 import { T, fast } from './compare.js'
 import { examples, randomFull, yearsAt } from './compare-dh.js'
+import { withCooling } from './random-cooling.js'
 import { withEnergy } from './random-energy.js'
 
 /** What the library has of an hour, in the columns of the fast calculation, and what counts as the size of a quantity. */
@@ -12,6 +13,7 @@ const theirs = {
   heatingGasWh: [1000, hour => hour.gasWh?.heating ?? 0], hotWaterGasWh: [1000, hour => hour.gasWh?.ecs ?? 0],
   panelsWh: [1000, hour => hour.photovoltaic?.productionWh ?? 0], panelsUsedWh: [1000, hour => hour.photovoltaic?.selfConsumedWh ?? 0],
   airC: [20, hour => hour.end.airC], surfaceC: [20, hour => hour.end.surfaceC], massC: [20, hour => hour.end.massC], operativeC: [20, hour => hour.end.operativeC],
+  coolingAuthorized: [1, hour => +(hour.coolingAuthorized ?? false)], coolingW: [1000, hour => hour.services.cooling?.freshWh ?? 0], coolingWh: [1000, hour => hour.electricityWh.cooling],
   humidityKgPerKg: [0.01, hour => hour.humidityKgPerKg],
   tankBottomC: [50, hour => hour.storage?.zoneTemperaturesC[0]], tankTopC: [50, hour => hour.storage?.zoneTemperaturesC[3]]
 }
@@ -29,9 +31,10 @@ function hoursApart(rows, ours, tolerance) {
 }
 
 /** The library's own consumption of the year, with the names of `cep().bought`. */
-function boughtOf({ regulatoryFinal: { byCarrier: { electricity, naturalGas } } }) {
+function boughtOf(detail) {
+  const { regulatoryFinal: { byCarrier: { electricity, naturalGas } } } = detail
   const { heating, cooling, ecs, lighting, ventilationAuxiliary, distributionAuxiliary } = electricity.importedByPost
-  return { heating, hotWater: ecs, lighting, fans: ventilationAuxiliary, pumps: distributionAuxiliary, coolingLumpSum: cooling,
+  return { heating, hotWater: ecs, lighting, fans: ventilationAuxiliary, pumps: distributionAuxiliary, cooling: detail.coolingForfait.status === 'NOT_APPLICABLE_CLIMATISE' ? cooling : 0, coolingLumpSum: detail.coolingForfait.finalKwhPerM2,
     heatingGas: naturalGas?.importedByPost.heating ?? 0, hotWaterGas: naturalGas?.importedByPost.ecs ?? 0 }
 }
 
@@ -52,13 +55,16 @@ export async function compareCep(study, tolerance = 1e-8) {
   return { value: report.cep.value, result: apart(own), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: apart(led), ...hoursApart(rows, led.hours, tolerance) }
 }
 
-/** As `randomFull`, with what only the energy use reads. */
-export const randomEnergy = (seed, air) => withEnergy(seed, randomFull(seed, air), examples)
+/** As `randomFull`, with what only the energy use reads. `cooled`: also with an air conditioner. */
+export const randomEnergy = (seed, air, cooled) => {
+  const full = withEnergy(seed, randomFull(seed, air), examples)
+  return cooled ? withCooling(seed, full, examples) : full
+}
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [from = 0, count = 8] = process.argv.slice(2).map(Number), lines = []
+  const [from = 0, count = 8] = process.argv.slice(2, 4).map(Number), cooled = process.argv[4] === 'cooled', lines = []
   for (let seed = from; seed < from + count; seed++) {
-    const full = randomEnergy(seed)
+    const full = randomEnergy(seed, undefined, cooled)
     for (const profile of ['published', 'closest']) {
       let line
       try { line = await compareCep(T.withEnergyProfile(T.compileDeclaration(full, await yearsAt(full)), profile)) }

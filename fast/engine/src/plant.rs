@@ -47,6 +47,17 @@ pub struct PumpUse {
     pub duct_fan: f64,
 }
 
+/// An air conditioner for all rooms, on outdoor air.
+#[derive(Clone, Debug)]
+pub struct Cooling {
+    pub machine: PumpUse,
+    /// The machine also heats: the heat pump of the first heating system. It never does both in one hour.
+    pub reversible: bool,
+    pub clock: CoolingClock,
+    /// Cooling setpoint in normal occupation, °C.
+    pub theta_iifr_plus: f64,
+}
+
 #[derive(Clone, Debug)]
 pub enum HeatSource {
     /// Electric heaters, W in all.
@@ -90,6 +101,7 @@ pub struct Equipment {
     pub shares: Vec<f64>,
     pub asked: Vec<f64>,
     pub systems: Vec<HeatingSystem>,
+    pub cooling: Option<Cooling>,
     pub boiler: Option<Boiler>,
     /// Nominal power of the boiler, W.
     pub boiler_power: f64,
@@ -113,6 +125,8 @@ pub struct Equipment {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct MonthUse {
+    /// Electricity for cooling, Wh.
+    pub fr: f64,
     /// Electricity, then fuel, Wh.
     pub ch: [f64; 2],
     pub ecs: [f64; 2],
@@ -152,6 +166,8 @@ pub struct HousePlant<'a> {
     pub months: [MonthUse; 12],
     pub counts: Counts,
     demands: Vec<Demand>,
+    cold: Demand,
+    again_fr: f64,
     water: Demand,
     q_w_before: f64,
     boiler: BoilerState,
@@ -175,6 +191,8 @@ impl<'a> HousePlant<'a> {
             months: Default::default(),
             counts: Default::default(),
             demands: vec![Demand { theta: water, ..Default::default() }; n],
+            cold: Demand::default(),
+            again_fr: NO_COOLING_RESTART,
             water: Demand::default(),
             q_w_before: 0.0,
             boiler: BoilerState::default(),
@@ -237,6 +255,14 @@ impl Plant for HousePlant<'_> {
         self.again
     }
 
+    #[inline]
+    fn restart_cooling(&mut self, i: usize, aut_fr_eff: bool) -> f64 {
+        if let (Calc::ThC, Some(c)) = (self.calc, &self.e.cooling) {
+            self.again_fr = restart_cooling(self.rules, c.clock, &self.schedule.slots, i, aut_fr_eff, c.theta_iifr_plus, self.again_fr);
+        }
+        self.again_fr
+    }
+
     fn hour(&mut self, a: &Asked) -> Result<Given, String> {
         let rules = self.rules;
         let h = &self.hours[a.i];
@@ -246,7 +272,7 @@ impl Plant for HousePlant<'_> {
         let relance = self.again > 0.0;
         let e = &mut *self.e;
         let month = &mut self.months[h.imois as usize - 1];
-        let before = [month.ch[0], month.ecs[0], month.pumps, month.ch[1], month.ecs[1]];
+        let before = [month.ch[0], month.ecs[0], month.pumps, month.ch[1], month.ecs[1], month.fr];
         let phi = a.need.conv + a.need.rad;
         let mut asked_of_all = 0.0;
         let (mut recup_pipes, mut recup_pumps, mut recup_gen) = (0.0, 0.0, 0.0);
@@ -318,6 +344,29 @@ impl Plant for HousePlant<'_> {
             }
         }
 
+        // The cooling: `demand-on-a-machine-that-cools` and `heat-pump-in-an-hour`. What a machine cannot give is asked again in the next hour.
+        let cold_asked = -a.need.q_sys_fr;
+        let (mut cools, mut rests) = (false, true);
+        if let Some(c) = &e.cooling {
+            let ar = cold_asked + (self.cold.ar - self.cold.fou).max(0.0);
+            let mut fou = 0.0;
+            if a.aut_fr_eff {
+                let m = in_an_hour(rules, &c.machine.part, &c.machine.limits, c.machine.table.full_load(theta_e, theta_i), theta_e, theta_i, ar, true, 1.0)?;
+                fou = m.q_fou;
+                // On a day with both seasons the power at rest of a machine for both counts as heating (reading rest-of-a-reversible-machine).
+                if !(c.reversible && season && fou == 0.0) {
+                    month.fr += m.q_cons;
+                }
+                cools = c.reversible && ar > 0.0;
+                rests = fou == 0.0;
+            }
+            self.cold.ar = ar;
+            self.cold.fou = settle(fou);
+            if settle(ar - fou) == 0.0 {
+                self.cold.fou = ar;
+            }
+        }
+
         // The heating, one generation after the other.
         let makes_water = matches!(e.water, WaterSource::BoilerTank { .. } | WaterSource::BoilerDirect { .. });
         for (k, s) in e.systems.iter().enumerate() {
@@ -361,6 +410,11 @@ impl Plant for HousePlant<'_> {
                 HeatSource::Joule(power) => {
                     fou = req.min(*power);
                     month.ch[0] += fou;
+                }
+                HeatSource::Pump(machine) if cools && k == 0 => {
+                    if season && rests {
+                        month.ch[0] += machine.part.w_aux;
+                    }
                 }
                 HeatSource::Pump(machine) => {
                     if !left_out && free > 0.0 {
@@ -436,6 +490,6 @@ impl Plant for HousePlant<'_> {
         } else {
             recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen)
         };
-        Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4]] })
+        Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, q_req_gen_fr: cold_asked, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4], month.fr - before[5]] })
     }
 }

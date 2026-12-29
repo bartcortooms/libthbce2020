@@ -433,7 +433,10 @@ fn again(g: &G, r: &Rules) -> Out {
     only(g.l("n_ahead").windows(2).all(|x| x[0] < x[1]), "hours in another order")?;
     let slots: Vec<Slot> = g.l("p_ch").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
     let x = restart(r, kind, &slots, 0, g.b("Aut_ch_eff"), g.n("theta_ext"), g.n("theta_base_ext"), g.n("theta_iich_plus"), g.n("theta_iich_relance_1"));
-    Ok(vec![("theta_iich_relance", v(x))])
+    let clock = match g.w("Type_pgrm_fr") { "1" => CoolingClock::FixedHours, "2" => CoolingClock::FixedHoursIndoor, _ => CoolingClock::None };
+    let slots: Vec<Slot> = g.l("p_fr").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
+    let y = restart_cooling(r, clock, &slots, 0, g.b("Aut_fr_eff"), g.n("theta_iifr_plus"), g.n("theta_iifr_relance_1"));
+    Ok(vec![("theta_iich_relance", v(x)), ("theta_iifr_relance", v(y))])
 }
 
 fn pipes_of(g: &G, losses: bool) -> Result<HeatingPipes, Stop> {
@@ -539,6 +542,38 @@ fn table(g: &G, _: &Rules) -> Out {
     Ok(o)
 }
 
+fn cold_table(g: &G, _: &Rules) -> Out {
+    only(g.w("Sys_Thermo_Fr") == "cooling-air", "a machine that cools water")?;
+    let amont = [5.0, 15.0, 25.0, 35.0, 45.0];
+    let rows: Vec<f64> = g.words("theta_aval").iter().map(|x| x.parse().unwrap()).collect();
+    let known = if g.w("Statut_donnees") == "measured" {
+        let mut c = vec![];
+        for (i, t) in rows.iter().enumerate() {
+            for (k, s) in amont.iter().enumerate() {
+                let w = g.words(&format!("COR_{}", k + 1))[i];
+                if w != "none" {
+                    c.push(Cell { amont: *s, aval: *t, cop: g.l(&format!("Performance_{}", k + 1))[i], pabs: g.l(&format!("Pabs_{}", k + 1))[i], proof: proof(w) });
+                }
+            }
+        }
+        Known::Measured(c)
+    } else if g.w("Statut_val_pivot") == "declared" {
+        Known::Declared { cop: g.n("Val_EER"), pabs: g.n("Val_Pabs") }
+    } else {
+        Known::Default { pabs: g.n("Val_Pabs") }
+    };
+    let t = performance_table(Machine::CoolingAir, &known)?;
+    let mut o = vec![("EER_pivot", v(t.cop_pivot)), ("Pabs_pivot", v(t.pabs_pivot))];
+    const E: [&str; 5] = ["EER_util_1", "EER_util_2", "EER_util_3", "EER_util_4", "EER_util_5"];
+    const P: [&str; 5] = ["Pabs_util_1", "Pabs_util_2", "Pabs_util_3", "Pabs_util_4", "Pabs_util_5"];
+    for k in 0..5 {
+        let x: Vec<(f64, f64)> = rows.iter().map(|r| t.full_load(amont[k], *r)).collect();
+        o.push((E[k], x.iter().map(|x| x.1 / x.0).collect()));
+        o.push((P[k], x.iter().map(|x| x.0 / 1000.0).collect()));
+    }
+    Ok(o)
+}
+
 fn part(g: &G, _: &Rules) -> Out {
     only(g.w("usage") != "cooling", "cooling")?;
     let share = match g.w("Statut_taux") { "default" => RestShare::Default, w => RestShare::Known(g.n("Taux"), proof(w)) };
@@ -557,12 +592,15 @@ fn part(g: &G, _: &Rules) -> Out {
 
 fn use_limits(g: &G) -> UseLimits {
     let kind = match g.w("Lim_theta") { "none" => LimitKind::None, "either" => LimitKind::Either, _ => LimitKind::Both };
-    UseLimits { kind, theta_min_am: g.n("theta_min_am"), theta_max_av: g.n("theta_max_av") }
+    UseLimits { kind, cools: false, amont: g.n("theta_min_am"), aval: g.n("theta_max_av") }
 }
 
 fn hour_of_pump(g: &G, r: &Rules) -> Out {
-    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0 && g.w("id_fougen") != "cooling", "another source, several machines or cooling")?;
-    let l = use_limits(g);
+    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0 && (g.w("id_fougen") != "cooling" || g.n("R_puis_dispo") == 1.0), "another source, several machines, or cooling after hot water")?;
+    let mut l = use_limits(g);
+    if g.w("id_fougen") == "cooling" {
+        l = UseLimits { kind: l.kind, cools: true, amont: g.n("theta_max_am"), aval: g.n("theta_min_av") };
+    }
     l.check()?;
     if g.n("Q_req") < 0.0 || !(0.0..=1.0).contains(&g.n("R_puis_dispo")) {
         return Err(Refused("the engine never asks this".into()));
@@ -741,7 +779,7 @@ fn vectors() {
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
-        ("heat-pump-performance-table", table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
+        ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];

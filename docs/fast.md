@@ -46,7 +46,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 567 kB, or 211 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 573 kB, or 210 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -78,7 +78,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 | `SHUTTER` | A shutter has a control that it does not know |
 | `VENTILATION` | DH and Cep: the ventilation is not in the list below |
 | `EQUIPMENT` | DH and Cep: the heating, the hot water or another use has equipment outside the list below |
-| `COOLING` | Cep: a machine cools the rooms |
+| `COOLING` | Cep: the machine that cools the rooms is not in the list below |
 | `ALTITUDE` | Cep: at exactly 400 or 800 m the method gives two values for the lump sum for cooling. Only with a DH above 350 |
 | `FANS` | DH and Cep: there are ceiling fans |
 | `OPENING` | DH and Cep: the windows open in a way that it does not know |
@@ -87,12 +87,13 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 
 For the DH and the Cep it knows this equipment:
 
-- **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators. For the Cep an air-to-air heat pump may only heat. Most of them also cool, and are refused.
+- **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators.
+- **Cooling:** one air conditioner on outdoor air that serves all rooms through units without ducts. It can be the air-to-air heat pump that also heats, or a machine of its own beside any other heating. The DH is calculated without it, as the method asks.
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank or a heat pump water heater on outdoor air.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-Several homes on one plant, a second heater or an element beside a heat pump, and a boiler that also makes the hot water are refused.
+Several air conditioners, units with ducts and floors that cool, several homes on one plant, a second heater or an element beside a heat pump, and a boiler that also makes the hot water are refused.
 
 It can also stop with an error where the library stops: with a tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry.
 

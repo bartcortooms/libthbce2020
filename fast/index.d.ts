@@ -53,7 +53,7 @@ export interface FastCep {
   readonly refused?: undefined
   readonly cep: number
   readonly cepNr: number
-  /** The DH of the same study, which decides the lump sum for cooling. */
+  /** The DH of the same study, which decides the lump sum for cooling of a house without air conditioning. */
   readonly dh: number
   /** Final energy that the house buys, kWh/m² a year, after what it uses of its own panels. Electricity, but for the last two. */
   readonly bought: {
@@ -62,6 +62,9 @@ export interface FastCep {
     readonly lighting: number
     readonly fans: number
     readonly pumps: number
+    /** What an air conditioner uses. */
+    readonly cooling: number
+    /** The lump sum of a house that is hot in summer and has no air conditioning. */
     readonly coolingLumpSum: number
     readonly heatingGas: number
     readonly hotWaterGas: number

@@ -74,7 +74,7 @@ export async function fastBbio(wasm) {
     const where = placeOf(climate, 'Th-BC'), set = rulesFor(ids)
     const n = checked(runCep(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
     const v = new Float64Array(memory.buffer, out(), n).slice(), part = (from, to) => [...v.subarray(from, to)]
-    return { used: part(0, 5), bought: part(5, 10), gas: part(10, 12), panels: part(12, 14), ...(hours ? { hours: v.subarray(14) } : {}) }
+    return { used: part(0, 6), bought: part(6, 12), gas: part(12, 14), panels: part(14, 16), ...(hours ? { hours: v.subarray(16) } : {}) }
   }
   const dhOf = (study, options) => {
     const prepared = preparedDh(study)
