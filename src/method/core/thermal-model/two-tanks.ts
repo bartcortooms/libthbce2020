@@ -5,7 +5,7 @@
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, wattHours, watts, wattsPerKelvin, type Kelvin, type WattHours } from '../../utils/units.js';
 import { hotWaterLitres, type DhStorageTemperatures, type HotWaterLitres } from './dh-joule-storage.js';
-import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, storageChecks } from './tank-checks.js';
+import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, storageChecks, withoutRounding } from './tank-checks.js';
 import { indirectHpStorageAmbient, programmingAllows, resolveIndirectHpStandingLoss, resolveSharedChargeExchanger,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageDrawIteration, type IndirectHpStorageOwner, type IndirectHpStoragePlan, type IndirectHpStoragePlanInput, type IndirectHpStorageSystem,
   type SharedChargeExchangerDeclaration, type StandingLossDeclaration } from './dh-indirect-hp-storage.js';
@@ -29,8 +29,7 @@ const KEYS = ['kind', 'generatorId', 'volume', 'maximumTemperature', 'standingLo
 const SYSTEM_KEYS = ['kind', 'productionType', 'storageService', 'backup', 'connection', 'volume', 'maximumTemperature', 'chargeExchanger', 'controller', 'position', 'standingLossStatus', 'standingLossCoefficient',
   'assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'];
 
-/** Water of 55 °C to within a rounding is at 55 °C. Else the boiler would stay ready for almost nothing (AMB-227). */
-const withoutRounding = (temperatures: readonly number[]): DhStorageTemperatures => fourTemperatures(temperatures.map(t => Math.abs(t - setpoint) < 1e-9 ? setpoint : t));
+const settled = (temperatures: readonly number[]): DhStorageTemperatures => fourTemperatures(withoutRounding(temperatures, setpoint));
 
 /** One of the two tanks: four equal zones (Table 281), its losses and its limit. */
 function tankOf(system: StandingLossDeclaration & { readonly volume: HotWaterLitres; readonly maximumTemperature: Kelvin }) {
@@ -152,7 +151,7 @@ export function prepareTwoTanks(system: TwoTanksSystem) {
     const { previous } = plan, supplied = nonnegative(suppliedBaseHeat, 'actual supplied base heat'), missing = nonnegative(unservedGeneratorCharge, 'actual unserved generator charge');
     if (Math.abs(plan.currentControllerChargeRequest - supplied - missing) > 1e-6) throw new Error(`${SHARED_LABEL} generator supply and unserved charge must close the controller request.`);
     const one = first.heat(plan.postDrawTemperatures, 1, supplied, plan.standingLossByZone), two = warmSecond(plan, heatOfBoiler);
-    const temperatures = withoutRounding(one.temperatures), secondTemperatures = withoutRounding(two.temperatures), capRemoved = plan.capRemovedDuringDraw + one.capRemoved + two.capRemoved;
+    const temperatures = settled(one.temperatures), secondTemperatures = settled(two.temperatures), capRemoved = plan.capRemovedDuringDraw + one.capRemoved + two.capRemoved;
     const storedChange = sum(zones.map(z => first.capacity * (temperatures[z] - previous.temperatures[z]) + second.capacity * (secondTemperatures[z] - previous.secondTemperatures![z])));
     const residual = finite(storedChange - supplied - two.suppliedWh + plan.deliveredDrawEnergy + plan.standingLossEnergy + capRemoved, 'tank conservation residual');
     const reportEventCount = previous.reportEventCount + (plan.unservedDrawEnergy > 0 ? 1 : 0), belowSetpointHours = secondTemperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0;

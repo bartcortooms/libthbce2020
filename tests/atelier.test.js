@@ -61,6 +61,7 @@ import {
 import { assumed } from '../examples/studio/own-form.ts'
 import { openQuestions, pickNext } from '../examples/studio/next-question.ts'
 import { rangeProbes, undecided, yearsOf as yearsOfHouse } from '../examples/studio/own-range.ts'
+import { fanFlow, machineAt } from '../examples/studio/extract-water.ts'
 import { atAllHours, usualPumps } from '../examples/studio/own-water.ts'
 import { testOf } from '../examples/studio/water-test.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
@@ -1016,7 +1017,7 @@ describe('One choice changes one thing', () => {
       'pump-reset',
       'floor-default'
     ],
-    water: ['same', 'heat-pump', 'tank', 'solar', 'gas', 'heat-pump-only'],
+    water: ['same', 'heat-pump', 'heat-pump-extract', 'tank', 'solar', 'gas', 'heat-pump-only'],
     vent: ['hygro', 'fixed', 'recovery'],
     cooling: [false, true],
     fans: ['none', 'both'],
@@ -1242,6 +1243,7 @@ describe('Atelier pictures add up to the figure beside them', () => {
     'the same on two floors at Trappes': { example: 'pitched', zone: 'H1a', heat: 'air-living', water: 'heat-pump' },
     'a solar water heater': { heat: 'panels', water: 'solar' },
     'a solar water heater and solar panels at Marseille': { zone: 'H3', heat: 'panels', water: 'solar', solar: true },
+    'a water heater on extracted air beside a heat pump': { heat: 'pump', water: 'heat-pump-extract' },
     'a heat pump on the ground': { heat: 'ground' },
     'a floor cooled by the ground, on two floors': { example: 'pitched', heat: 'ground-cooled', vent: 'fixed' },
     'an L-shaped house with a combi boiler': { example: 'drawing', ...packages.combi },
@@ -2390,7 +2392,9 @@ describe('What a study asks and what stops its figures', () => {
     expect(studySize(study)).toMatch(/^350 m², 7 logements, zone/)
     expect(inParts(declaration)).toBe(true)
     expect(inParts(opened(grouped([usual])).last.declaration)).toBe(false)
-    expect(await openStudy(summerless, () => {}).catch(error => error.message)).toMatch(/pour une partie d’entre eux pas en été/)
+    expect(await openStudy(summerless, () => {}).catch(error => error.message)).toMatch(
+      /pour une partie d’entre eux pas en été/
+    )
     expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
     expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
     // Two zones, of which the second has two groups.
@@ -2852,6 +2856,7 @@ describe('A described house', () => {
         for (const water of [
           'same',
           'heat-pump',
+          'heat-pump-extract',
           'tank',
           'solar',
           'gas',
@@ -3112,8 +3117,17 @@ describe('A described house', () => {
       without = { ...describedInputs({ storeys: 'two' }), heat: 'panels', water: 'tank' },
       ids = inputs => offers('water', inputs).map(({ patch }) => patch.water),
       tankOf = inputs => declare(inputs).installation.domesticHotWater
-    expect(ids(mine)).toEqual(['same', 'heat-pump', 'heat-pump-garage', 'tank', 'tank-garage', 'solar', 'gas'])
-    expect(ids(without)).toEqual(['same', 'heat-pump', 'tank', 'solar', 'gas'])
+    expect(ids(mine)).toEqual([
+      'same',
+      'heat-pump',
+      'heat-pump-extract',
+      'heat-pump-garage',
+      'tank',
+      'tank-garage',
+      'solar',
+      'gas'
+    ])
+    expect(ids(without)).toEqual(['same', 'heat-pump', 'heat-pump-extract', 'tank', 'solar', 'gas'])
     expect(refusal({ ...without, water: 'tank-garage' })).toContain('garage')
     expect(refusal({ ...defaults, heat: 'panels', water: 'tank-garage' })).toContain('garage')
     // The same tank in both places. The method has no default for the pipe in the garage: 3 m is a value of the page.
@@ -3142,6 +3156,50 @@ describe('A described house', () => {
       })
     )
     expect(there.cep.value).toBeGreaterThan(here.cep.value)
+  }, 60000)
+  it('offers the water heater on extracted air where the ventilation extracts, with the values of one product', async () => {
+    const mine = { ...describedInputs({}), heat: 'panels', water: 'heat-pump-extract' },
+      waterOf = inputs => declare(inputs).installation.domesticHotWater
+    expect(refusal(mine)).toBeUndefined()
+    expect(refusal({ ...mine, vent: 'recovery' })).toContain('avant ou après')
+    expect(allowed({ ...mine, vent: 'recovery' })).toMatchObject({ water: 'heat-pump', vent: 'recovery' })
+    // Its air is no reason to change the ventilation of the house.
+    expect(waterBy('heat-pump-extract', { ...mine, water: 'tank', vent: 'recovery' }, true)).toBeUndefined()
+    expect(questionsOf('water', mine)[0].answers.map(({ name, on }) => [name, on])).toEqual([
+      ['air extérieur', false],
+      ['air extrait de la maison', true]
+    ])
+    // Between the tests at 100 and 222.8 m³/h, by hand: 4.81 + 0.52 × 61.4 / 122.8 = 5.07.
+    expect(machineAt(161.4)).toEqual({ cop: 5.07, absorbedW: 140, loss: 2.25 })
+    expect(machineAt(20).cop).toBe(4.49)
+    expect(machineAt(500).cop).toBeCloseTo(5.33, 9)
+    expect(waterOf(mine).generator).toMatchObject({
+      upstreamSource: 'EXTRACT_AIR',
+      performance: { status: 'JUSTIFIED' }
+    })
+    // Five main rooms: 17.8 + 9 × 3 / 5 W. The words give the fan of the calculation.
+    expect(declare(mine).ventilation.fanBaseW).toBeCloseTo(23.2, 9)
+    expect(equipmentWords('vent', mine)[1]).toContain('23 W')
+    expect(declare({ ...mine, water: 'tank' }).ventilation.fanBaseW).toBeLessThan(10)
+    for (const vent of ['fixed', 'hygro']) {
+      const inputs = { ...mine, vent },
+        house = declare(inputs),
+        report = await simulate(prepare(house, teachingClimate(siteOf(house))), {}),
+        { answers, floors } = describedBy(inputs),
+        flow = fanFlow({ ...answers, floors }, vent)
+      expect(Math.abs(flow / report.extractions[0].fanM3PerHour - 1)).toBeLessThan(vent === 'fixed' ? 0.01 : 0.25)
+    }
+  }, 60000)
+  it('shows the heat that comes from the extracted air apart from that of the outside air', async () => {
+    const both = await yearOf({ heat: 'pump', water: 'heat-pump-extract' }),
+      outdoor = await yearOf({ heat: 'pump', water: 'heat-pump' }),
+      f = annual(both),
+      heater = both.report.finalEnergy.detail.annual.thermodynamicWaterHeater
+    expect(f.houseAir).toBeCloseTo(heater.suppliedCharge - heater.consumed, 0)
+    expect(f.air).toBeGreaterThan(f.houseAir)
+    expect(annual(outdoor).houseAir).toBe(0)
+    expect(causeOf('water', outdoor, both, 'cep').words).toContain('à l’air que la ventilation sort de la maison')
+    expect(causeOf('water', both, outdoor, 'cep').words).not.toContain('ventilation sort')
   }, 60000)
   it('keeps the kit of the solar water heater in a described house, and lets the heating follow while it is free', () => {
     const mine = describedInputs({ storeys: 'two' }),

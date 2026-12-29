@@ -6,7 +6,7 @@ All five alternatives have the same location, 76 m² SHAB and two synthetic weat
 
 | Change | Bbio, points | DH, °C·h | Imported kWh | Cep and Cep,nr, kWhep/m² | Above raw maximum |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Electric reference | 109.66 | 1,748 | 5,741 | 183.65 | All four |
+| Electric reference | 109.66 | 1,748 | 5,741 | 183.64 | All four |
 | Better insulation, air tightness and glazing | 56.93 | 1,264 | 3,747 | 123.29 | DH, Cep, Cep,nr |
 | Heating-only air/air pump, heat pump tank and new fan | 56.93 | 1,287 | 2,151 | 75.00 | DH, Cep,nr |
 | 5.6 kWp of roof PV | 56.93 | 1,287 | 1,793 | 64.16 | DH, Cep,nr |

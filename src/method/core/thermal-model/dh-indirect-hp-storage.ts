@@ -5,7 +5,7 @@
  */
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from './indirect-tank-joule-backup.js';
 import { prepareTankBoilerBackup, type TankBackupHeat, type TankBoilerBackup } from './tank-boiler-backup.js';
-import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, storageChecks } from './tank-checks.js';
+import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, storageChecks, withoutRounding } from './tank-checks.js';
 import { prepareTwoTanks, type SecondTank } from './two-tanks.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKelvin,
@@ -429,8 +429,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       const capped = Math.min(block.mean, maximum); capRemoved += (block.mean - capped) * block.capacity;
       for (let i = 0; i < block.count; i++) temperatures.push(capped);
     }
-    return { temperatures: fourTemperatures(temperatures), capRemoved: finite(capRemoved, 'cap sink'),
-      wholeTankMixed: blocks.length === 1 };
+    return { temperatures: fourTemperatures(temperatures), capRemoved: finite(capRemoved, 'cap sink') };
   };
   const maximum = requireTemperature(system.maximumTemperature, 'maximum temperature');
   const maximumC = kelvinToCelsius(maximum);
@@ -600,9 +599,6 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const viewK = exchangerView(plan.previousTemperatures, plan.postDrawTemperatures, backup.zone, backup.relativeHeight), { effectiveUa } = backup;
     return heatOfBoiler({ requestedWh, waterC: powerW => kelvinToCelsius(kelvin(viewK + Math.min(requestedWh, powerW) / effectiveUa)) });
   };
-  /** A tank that got all it asked is at 55 °C. A rounding below it would keep the boiler ready for an hour (AMB-227). */
-  const withoutRounding = (temperatures: DhStorageTemperatures, setpoint: Kelvin): DhStorageTemperatures => backup?.kind !== 'TANK_BACKUP_BY_BOILER' ? temperatures
-    : fourTemperatures(temperatures.map(t => Math.abs(t - setpoint) < 1e-9 ? setpoint : t));
   const finishHour = (plan: ThermodynamicWaterHeaterStoragePlan, suppliedBaseHeat: WattHours, unservedGeneratorCharge: WattHours, heatOfBoiler?: TankBackupHeat) => {
     if (!authoredPlans.has(plan)) throw new Error(`${label} finish requires its prepared owned draw/controller plan.`);
     identity(plan.owner, owner);
@@ -619,16 +615,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       ((z === 0 ? supplied : 0) - plan.standingLossByZone[z] * TIMESTEP_HOURS) / capacities[z], 'heated zone temperature'));
     const mixedBase = mix(heated);
     const setpoint = celsiusToKelvin(celsius(INDIRECT_HP_ECS_SETPOINT_C));
-    // REQ-067 / REQ-082: Eq1815 requests the target deficit plus losses; Eq1786
-    // applies that actual supply and subtracts the same losses. With full positive
-    // supply and one uncapped Eq1778 mixing pool, its temperature is exactly the
-    // target. Preserve that identity before the strict Eq1813/1959 comparisons:
-    // absolute-Kelvin arithmetic can otherwise leave a one-ulp false deficit.
-    // Partial supply, stratification, cap removal and type1 backup remain actual.
-    const fullyRestored = backup === null && plan.currentControllerChargeRequest > 0 &&
-      supplied === plan.currentControllerChargeRequest && generatorUnservedCharge === 0 &&
-      mixedBase.wholeTankMixed && mixedBase.capRemoved === 0 && maximum >= setpoint;
-    const baseFinal = { ...mixedBase, temperatures: fullyRestored ? fourTemperatures([setpoint, setpoint, setpoint, setpoint]) : withoutRounding(mixedBase.temperatures, setpoint) };
+    const baseFinal = { ...mixedBase, temperatures: fourTemperatures(withoutRounding(mixedBase.temperatures, setpoint)) };
     let final = baseFinal;
     let integratedBackup: { controller: { programmingEligible: boolean; eq1813: boolean; active: boolean };
       requestedEnergy: WattHours; suppliedEnergy: WattHours; consumedEnergy: WattHours; remainingEnergy: WattHours } | undefined;
@@ -645,7 +632,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
         sum + (z >= backup.zone - 1 ? capacities[z] * (setpoint - t) : 0), 0)) : 0;
       const { suppliedWh: suppliedBackup, electricityWh } = heatOfBackup(plan, request, heatOfBoiler);
       const heatedByBackup = mix(baseFinal.temperatures.map((t, z) => t + (z === backup.zone - 1 ? suppliedBackup / capacities[z] : 0)));
-      final = { ...heatedByBackup, temperatures: withoutRounding(heatedByBackup.temperatures, setpoint) };
+      final = { ...heatedByBackup, temperatures: fourTemperatures(withoutRounding(heatedByBackup.temperatures, setpoint)) };
       integratedBackup = Object.freeze({ controller: Object.freeze({ programmingEligible: fp, eq1813, active: fp && eq1813 }),
         requestedEnergy: wattHours(request), suppliedEnergy: wattHours(suppliedBackup), consumedEnergy: wattHours(electricityWh),
         remainingEnergy: wattHours(request - suppliedBackup) });
