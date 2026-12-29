@@ -24,6 +24,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **A default tank loss in a study file** follows the kind of tank that the file writes, also for a heat pump. A tank that the file calls electric loses less than another one by Tableau 282. Electric tanks that lie can now be read too. DH and Cep of such studies fall. (AMB-311)
 - **The bath in a study file** is read by the rows of Tableau 275: 3 is an ordinary bath and 4 a large one. Before, 3 was a large bath, which takes 2 % more water, and 4 was refused. The energy for hot water falls by about 1 % in studies with a 3, most of the real ones that we have. (AMB-313)
 - **A tank that has just been heated is at 55 °C.** A rounding could leave it a hair below, and an electric tank, or a heat pump with an electric element in its tank, then started again an hour later. DH and the energy for hot water of such houses change a little. An electric tank with a thermostat without play was refused for it, as too cold for more than a week, and is now calculated.
+- **Closest to official results** has one more rule for Cep: outside the heating season a gas boiler makes hot water at full load for a part of the hour (`hot-water-at-full-load`). Gas for hot water rises by 2 to 3 %. The results by the text stay as they are. (AMB-314)
 
 ### Declarations and interface
 
