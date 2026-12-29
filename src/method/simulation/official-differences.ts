@@ -61,7 +61,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun',
     words: { dh: 'opaque-sun' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it.',
+    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them.',
     effect: 'DH 7 % lower'
   },
   WINDOWS_ALL_YEAR: {
@@ -105,7 +105,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.3.2.1, equation 175',
     appliesTo: 'Shutters and blinds after a hot day',
     words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away.',
+    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away. The hourly check of somebody else settles it, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). With a day that ends at 21 UTC the shutters are right in all 8,828 night hours of the adaptive comfort period, with one that ends at 20 or 22 UTC in 99 %, and at midnight UTC in 97.2 %. It compares positions of shutters, not the effect on DH.',
     effect: 'None'
   },
   BRIDGE_HORIZONTAL_SUN: {
@@ -160,7 +160,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.6.3.1.4, equation 138, and §5.6.3.3.1',
     appliesTo: 'Heated zones of 3 m or more',
     words: { bbio: 'air-between-storeys', dh: 'air-between-storeys', cep: 'air-between-storeys' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
-    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. For Cep it is less certain: heating comes closer in most studies and moves away in a few. DH hardly changes with it.',
+    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH hardly changes with it, and the closest calculation of DH does not take it.',
     effect: 'None: it has one storey. In 47 real buildings our heating was 1 to 19 % too low'
   },
   ROOF_BY_SLOPE: {
@@ -182,7 +182,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.5.2, equation 211, p. 232',
     appliesTo: 'Automatic Venetian blinds',
     words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. For Cep nothing is compared.',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared.',
     effect: 'None: it has no such blind'
   },
   BLIND_AS_IN_BBIO: {
@@ -193,7 +193,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218',
     appliesTo: 'Automatic Venetian blinds',
     words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Slats that follow the sun are not compared.',
+    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
   ASSUMED_SHUTTER_LIMITS: {
@@ -287,12 +287,12 @@ export const officialDifferences = {
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',
-    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move, and the other 322 stay those of the first two weeks of the year.',
+    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 fill up with the temperature of hour 336 of the year, and have only that from 28 January.',
     published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
     source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
     appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
     words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'One study with two zones, the only one with such storage that we compared. DH was less than half of the file. With the rule it is 3 and 1 % below it. It was found on this study, so the study does not test it. Part of the fit in one zone can be luck.',
+    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule. Tiny disturbances alone move it by up to 5 % there, so it shows that the mean almost stands still and not which hours it keeps. Somebody else found those in hourly results ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)): all 52,560 values fit, for six groups in three blocks of flats, and 5.8 % by the text. None of these groups stores heat over the year.',
     effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
   },
   FANS_AT_SETPOINT: {
@@ -329,15 +329,26 @@ export const officialDifferences = {
     effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
   },
   HOT_WATER_AT_FULL_LOAD: {
-    subject: 'Gas boiler that makes hot water outside the heating season, Cep',
+    subject: 'Gas or wood boiler that makes hot water outside the heating season, Cep',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season.',
-    published: 'It works on and off at part load, where it loses less heat, unless the hot water asks for more than that.',
-    source: 'Annexe III §8.19.3.3, equations 1092 to 1097',
-    appliesTo: 'Gas boilers that make all the hot water, not those behind a heat pump',
+    changes: 'The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season. What it loses at rest counts as fuel as it is, as in an hour without work.',
+    published: 'It works on and off at part load, where it loses less heat, unless the hot water asks for more than that. The losses of an hour of work are divided by the ratio of the two heating values, 1.11 for gas and 1.08 for wood.',
+    source: 'Annexe III §8.19.3.3, equations 1090 and 1092 to 1098',
+    appliesTo: 'Gas and wood boilers that make hot water, also behind a heat pump',
     words: { cep: 'hot-water-at-full-load' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter.',
-    effect: 'None: it is electric. With a boiler, 2 to 3 % more gas for hot water'
+    evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter. In rset-p, with wood boilers, 23 of the 24 months of hot water then round to the figures of the file. Behind a heat pump the change is too small for a file to show.',
+    effect: 'None: it is electric. With a boiler, 2 to 5 % more fuel for hot water'
+  },
+  DRAW_BY_THE_SECOND_TANK: {
+    subject: 'Two hot water tanks one behind the other, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The water of an hour leaves in steps of at most one quarter of the second tank, the one that it leaves.',
+    published: 'A step is at most a quarter of the smaller of the two tanks.',
+    source: 'Annexe III §9.14, equation 1949, against §9.9, equations 1794 and 1797',
+    appliesTo: 'A heat pump and a boiler with a tank each, where the second tank is larger than the first and at most twice as large',
+    words: { cep: 'draw-by-second-tank' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'We found it on rset-y. With it the electricity for hot water and the energy for heating agree with the file, and Cep goes from 5 % too high to within 0.3 % in both buildings. rset-u, whose second tank is the smaller one, does not change, and its energy for hot water agreed already. That speaks against steps of the larger tank. No other study has two tanks.',
+    effect: 'None: it has one tank'
   },
   BOILER_ELECTRICITY_ON_ONE_LINE: {
     subject: 'Electricity of a gas or wood boiler, Cep',
@@ -358,7 +369,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.19.3.1.4, equation 1074 and table 118, and equation 1080',
     appliesTo: 'Wood boilers without a declared loss at rest',
     words: { cep: 'wood-boiler-loss' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is 1.2 % low in both buildings with it, and 73 and 81 % too high without. The wood for heating fits month by month. The wood for hot water is 3 and 4 % low, most of it in summer. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
+    evidence: 'One study with boilers of two sizes, the only one that we compared. Cep is 0.3 and 0.6 % high in the two buildings with it, and 80 and 89 % too high without. The wood for heating and for hot water fits month by month. The rule was found on this study, so the study does not test it. The file may say that these boilers load themselves. The default for those was another one in 2012, and gives 8 % too much.',
     effect: 'None: it is electric'
   },
   EQUIPMENT_FOLLOWS_AT_ONCE: {

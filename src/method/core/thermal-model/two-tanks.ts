@@ -73,7 +73,12 @@ function secondOf({ backup, generatorId }: TwoTanksSystem) {
   return { ...tankOf(backup), zone: backup.zone, sensor: backup.sensorZone, programming: backup.programming, hysteresisK, exchanger };
 }
 
-export function prepareTwoTanks(system: TwoTanksSystem) {
+/** AMB-380: a pass draws at most one zone of the tank that the water leaves (Eqs. 1794 and 1797), for a comparison with official results. */
+export type DrawByTheSecondTank = 'OWN_HYPOTHESIS:DRAW_BY_THE_SECOND_TANK';
+/** Above this the first tank would pass on so much more than a zone in one pass that its water leaves every range of temperatures. */
+const MOST_ZONES_OF_THE_FIRST = 2;
+
+export function prepareTwoTanks(system: TwoTanksSystem, hypothesis?: DrawByTheSecondTank) {
   const unknown = Object.keys(system).find(key => !SYSTEM_KEYS.includes(key));
   if (unknown !== undefined) throw new Error(`${SHARED_LABEL}: ${unknown} is not a field of a tank with a second one behind it.`);
   const { assemblyId, tankId, groupId, generationId, generatorId } = system, owner: IndirectHpStorageOwner = Object.freeze({ assemblyId, tankId, groupId, generationId, generatorId });
@@ -84,6 +89,7 @@ export function prepareTwoTanks(system: TwoTanksSystem) {
   ambientAt({ heatingAuthorized: false, coolingAuthorized: false, outdoorAirC: celsius(20) });
   // Eqs. 1949 and 1950.
   const smallestZone = Math.min(first.zoneVolume, second.zoneVolume), passes = Math.floor((system.volume + system.backup.volume) / smallestZone + 1e-9);
+  const mostLitres = hypothesis !== undefined && second.zoneVolume <= MOST_ZONES_OF_THE_FIRST * first.zoneVolume ? second.zoneVolume : smallestZone;
   const inRooms = (lossW: number) => { const part = position.kind === 'HEATED_VOLUME' ? .3 * lossW : 0; return Object.freeze({ convective: watts(part), radiative: watts(part) }); };
   const plans = new WeakSet<object>();
 
@@ -99,7 +105,7 @@ export function prepareTwoTanks(system: TwoTanksSystem) {
     let one = previous.temperatures, two = previous.secondTemperatures!, remaining = requestWh, litresDrawn = 0, capWh = 0;
     const iterations: IndirectHpStorageDrawIteration[] = [];
     for (let i = 1; i <= passes && remaining > 0 && two[3] > target; i++) {
-      const perLitre = positive(WATER_HEAT_CAPACITY * (two[3] - entering), 'draw Wh/L'), litres = Math.min(remaining / perLitre, smallestZone), deliveredWh = Math.min(remaining, perLitre * smallestZone);
+      const perLitre = positive(WATER_HEAT_CAPACITY * (two[3] - entering), 'draw Wh/L'), litres = Math.min(remaining / perLitre, mostLitres), deliveredWh = Math.min(remaining, perLitre * mostLitres);
       const cold = first.pass(one, entering, litres), warm = second.pass(two, one[3], litres);
       one = cold.temperatures; two = warm.temperatures;
       remaining -= deliveredWh; litresDrawn += litres; capWh += cold.capRemoved + warm.capRemoved;

@@ -85,7 +85,7 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-339 · The default loss at rest of wood boilers, closest to official results** (§8.19.3.1.4, Eq. 1074 with Tableau 118, p. 701, and Eq. 1080, pp. 703 and 704). The published calculation keeps the print: 14 % × P^−0.28 of the nominal power P in kW, for water 30 K above the air, brought to the real difference (AMB-280). The calculation closest to official results (`wood-boiler-loss`) takes 8.5 % × P^−0.4 for water at 70 °C, the same in every hour. A declared loss changes in neither.
   - *Where it comes from.* The method of 2012 has this default for wood boilers loaded by hand (Eq. 1190 and Tableau 123, with P at most 400 kW), and does not convert it, because the boiler is always at 70 °C (Eq. 1120). The text of 2020 no longer has it.
   - *One study, and no test.* The rule was found on rset-p, two buildings with boilers of two sizes, and that is the only study with this default that we have. That it fits there proves nothing. It would be refuted by another study with wood boilers whose loss is a default.
-  - *What we tried*, with the other rules closest to official results, as the difference in Cep for the two buildings. We compared them before the hours of the fans (AMB-198) and the electricity of the boilers (AMB-353) were changed. Both lowered Cep, so that the rule is now 1.2 % low in both buildings, and the column for gas would be about 0.5 % low:
+  - *What we tried*, with the other rules closest to official results, as the difference in Cep for the two buildings. We compared them before the hours of the fans (AMB-198) and the electricity of the boilers (AMB-353) were changed. Both lowered Cep by about 1.5 %. Since AMB-381 it is 0.3 and 0.6 % high with the rule:
 
     | Default loss at rest | Cep, ours against the file |
     | --- | ---: |
@@ -94,9 +94,9 @@ Section and equation numbers are those of Annexe III unless another source is na
     | 2020, the column for gas and oil: 4 and −0.4, converted | +0.7 and +1.2 % |
     | 2012, loading by hand: 8.5 and −0.4, at 70 °C | 0.0 and +0.4 % |
 
-  - *Why not the column for gas.* Its total is as close, and now closer, but the months do not fit. It follows the air outdoors, so the boilers lose too much in winter and too little in summer. A loss that is the same all year gives the wood for heating of the file in every month, within about 0.1 kWh/m² in both buildings, and within 1 % over the year.
+  - *Why not the column for gas.* Its total is nearly as close, but the months do not fit. It follows the air outdoors, so the boilers lose too much in winter and too little in summer. A loss that is the same all year gives the wood for heating of the file in every month, within about 0.1 kWh/m² in both buildings, and within 1 % over the year.
   - *Doubt: medium.* The file has the number 2 for the loading, which p. 696 calls automatic, and the results count pellets. Then the default for loading by hand is the wrong one of 2012. Counted from 1, the 2 would mean by hand with a fan (AMB-281).
-  - *What is left.* The wood for hot water is 3 and 4 % too low over the year, and about 6 % in summer. When we found the rule, electricity that was too high made up for this, and Cep was 0.0 and +0.4 % off. That agreement was partly chance, so a close Cep does not confirm the rule. [Validation](../validation.md#wood-boilers-with-a-default-loss) has the figures. The hot water may be the open question of AMB-227, a boiler that stays warm in every hour.
+  - *The hot water.* When we found the rule, too little wood for hot water and too much electricity made up for each other, and Cep was 0.0 and +0.4 % off. That agreement was partly chance, so a close Cep does not confirm the rule. AMB-381 gives the cause for the wood: with it 23 of the 24 months of hot water round to the figure in the file. [Validation](../validation.md#wood-boilers-with-a-default-loss) has the figures.
 
 ## Heat networks
 
