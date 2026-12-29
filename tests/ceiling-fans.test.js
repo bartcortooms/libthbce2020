@@ -84,13 +84,13 @@ describe('the houses that admit fans in several rooms', () => {
   it.each(Object.entries({
     electric: () => exampleHouse('electric'), 'electric with a heat pump water heater': waterHeater, 'air-air': () => exampleHouse('air-air'), 'air-water': () => exampleHouse('air-water'),
     gas: () => exampleHouse('gas'), 'double-flow': () => exampleHouse('double-flow'), attic: exampleAttic, combi: exampleCombi, drawing: exampleDrawing,
-    'gas water': exampleGasWater, pitched: examplePitched, shading: exampleShading, 'variable flow': exampleVariableFlow
+    'gas water': exampleGasWater, 'floor cooling': exampleFloorCooling, pitched: examplePitched, shading: exampleShading, 'variable flow': exampleVariableFlow
   }))('%s, like a single fan', (_, house) => {
     expect([{ ceilingFan: single }, three].map(fans => refusal(withFans(house(), fans)))).toEqual([undefined, undefined])
   })
 
   it.each(Object.entries({
-    pellet: () => exampleHouse('pellet'), logs: exampleLogs, 'floor cooling': exampleFloorCooling, 'heating-only floor': exampleFloorCet
+    pellet: () => exampleHouse('pellet'), logs: exampleLogs, 'heating-only floor': exampleFloorCet
   }))('not %s, where a single fan is refused too', (_, house) => {
     for (const fans of [{ ceilingFan: single }, three]) expect(refusal(withFans(house(), fans))).toBeDefined()
   })
