@@ -54,3 +54,8 @@ describe('a described house', () => {
     expect(Math.abs(dug.value - bare.value)).toBeGreaterThan(0.1)
   })
 })
+
+describe('ceiling fans', () => {
+  // By hand in rooms for the day and for the night, beside a heat pump with a tank, by thermostat and with a temperature of their own.
+  for (const seed of [2, 8, 10, 34]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'fans')))
+})

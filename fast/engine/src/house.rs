@@ -302,6 +302,7 @@ impl Engine {
         let none = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, ..shell.inlets };
         let inlets = if calc == Calc::ThB && rules.bbio_inlets == BbioInlets::None { none } else { shell.inlets };
         let mut rooms = Rooms {
+            fans: &[],
             rules,
             calc,
             hours: &self.hours,

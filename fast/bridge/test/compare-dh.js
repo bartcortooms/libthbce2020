@@ -6,6 +6,7 @@ import { withAir } from './random-air.js'
 import { withEquipment } from './random-equipment.js'
 import { withBackup } from './random-backup.js'
 import { instantHouse, withoutTank } from './random-instant.js'
+import { withFans } from './random-fans.js'
 import { withSeveral } from './random-several.js'
 import { withPumps } from './random-pumps.js'
 import { summerOf, yearOf } from './weather.js'
@@ -16,7 +17,7 @@ const theirs = {
   openAreaM2: [1, hour => hour.openingAreaM2 ?? 0], airOutsideWK: [30, hour => hour.enteringAirConductanceWK], windowsWK: [10, hour => hour.glazingConductanceWK],
   sunToRoomsW: [1000, hour => hour.solar.fs1W], sunToAirW: [1000, hour => hour.solar.fs3W],
   wallsAndBridgesW: [1000, hour => hour.solar.opaqueSolarW + hour.solar.opaqueColdSkyW + hour.solar.bridgeSolarW + hour.solar.bridgeColdSkyW],
-  heatToAirW: [100, hour => hour.internalConvectiveW + hour.hotWaterRecovery.convectiveW], heatToSurfacesW: [100, hour => hour.internalRadiativeW + hour.hotWaterRecovery.radiativeW],
+  heatToAirW: [100, hour => hour.internalConvectiveW + hour.hotWaterRecovery.convectiveW + (hour.fan?.injectedHeatW ?? 0)], heatToSurfacesW: [100, hour => hour.internalRadiativeW + hour.hotWaterRecovery.radiativeW],
   heatingW: [1000, hour => hour.usefulHeatingW], openingFlowKgS: [0.1, hour => hour.openingMassKgPerS ?? 0],
   airC: [20, hour => hour.end.airC], surfaceC: [20, hour => hour.end.surfaceC], massC: [20, hour => hour.end.massC], operativeC: [20, hour => hour.end.operativeC],
   humidityKgPerKg: [0.01, hour => hour.end.humidityKgPerKg]
@@ -78,11 +79,12 @@ examples.instant = T.declaration(T.compile(instant, T.teachingClimate(T.siteOf(i
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
  *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler.
- *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. */
+ *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. */
 export const randomFull = (seed, air, more = '') => {
   const full = withAir(seed, withEquipment(seed, examples, randomHouse(seed, rooms).house), examples['double-flow'], air)
   if (more.includes('instant')) return withoutTank(seed, full, examples)
   const pumped = more.includes('pumps') ? withPumps(seed, full, examples) : full
+  if (more.includes('fans')) withFans(seed, full)
   const helped = more.includes('backup') ? withBackup(seed, pumped) : pumped
   return more.includes('several') ? withSeveral(seed, helped) : helped
 }

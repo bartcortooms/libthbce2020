@@ -1,6 +1,7 @@
 // The Cep and the Cep,nr: from a prepared study to the list of numbers that `engine/src/flat_cep.rs` reads, in the same order, and from its answer to
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
+import { fansOf } from './fans.js'
 import { complete, hasColdWater, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { coolingOf, emitterOf, equipmentOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
@@ -32,12 +33,12 @@ const rulesHere = ({ thc }) => new Set(thc.comparisonProfile === undefined ? [] 
 
 const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
-  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
+  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator ceilingFan`.split(/\s+/))
 
 /** Every other use of the building has to be absent. */
-function usesOf({ installedUses, photovoltaic }) {
+function usesOf({ installedUses, photovoltaic, ceilingFan }) {
   const { ceilingFans, localElectricityProduction: local, ...others } = installedUses
-  refuse(ceilingFans !== 'NONE', 'FANS')
+  refuse(ceilingFans !== (ceilingFan === undefined ? 'NONE' : 'CEILING_FAN'), 'FANS', ceilingFans)
   for (const [name, value] of Object.entries(others)) refuse(value !== undefined && value !== 'NONE', 'EQUIPMENT', name)
   refuse((local === 'PHOTOVOLTAIC') !== (photovoltaic !== undefined) || !['NONE', 'PHOTOVOLTAIC'].includes(local), 'EQUIPMENT', 'solar panels')
 }
@@ -116,7 +117,9 @@ export function numbersOfCep(prepared, climate) {
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
   const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
-    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules)])
+    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules),
+    // In the year of the energy, only the fans of a group without cooling run (p. 993).
+    ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }
 
 /** kWh/m² of final and of primary energy, from Wh of the year. Whether the altitude matters is known only with the DH. */

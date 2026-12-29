@@ -1,5 +1,6 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
+import { fansOf } from './fans.js'
 import { complete, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { emitterOf, equipmentOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
@@ -29,11 +30,10 @@ const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOp
 export function numbersOfDh({ building, declarations }) {
   for (const [name, value] of Object.entries(declarations)) refuseField(value !== undefined && !fields.has(name), name)
   const { bayOpenings, comfortEnhancement, inertia } = declarations
-  refuse(comfortEnhancement !== 'NONE', 'FANS')
   refuse(!hasNormalWind(declarations), 'SITE_WIND')
   const { zone, group, numbers, summer } = roomsOf(building, openedBays(bayOpenings))
   const { sequential, annual } = lib.resolveDhGroupInertia(inertia)
   const slow = [sequential.conductanceDifference, annual.conductanceDifference, sequential.capacityDifference, annual.capacityDifference].map(raw)
   return complete([...numbers([0, 0], [19, 18, 0.006]), ...summer(), ...inletsOf(declarations.airInlets, group.id), ...slow, ...emitterOf(declarations),
-    ...equipmentOf(declarations, { group, usage: zone.usage, location: building.location, siteAltitude: declarations.siteAltitude })])
+    ...equipmentOf(declarations, { group, usage: zone.usage, location: building.location, siteAltitude: declarations.siteAltitude }), ...fansOf(comfortEnhancement)])
 }

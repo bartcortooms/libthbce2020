@@ -1,5 +1,6 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
+use crate::fans::{FanControl, FanUse, Fans, Proven};
 use crate::balanced::Balanced;
 use crate::emitters::{CoolingClock, Programmer};
 use crate::flat::{Reader, R};
@@ -117,6 +118,26 @@ fn air(r: &mut Reader) -> R<(ExtractFlows, Option<Balanced>)> {
     };
     unit.check()?;
     Ok((ExtractFlows::default(), Some(unit)))
+}
+
+/// The types of ceiling fans.
+pub(crate) fn fans(r: &mut Reader) -> R<Vec<Fans>> {
+    const PROVEN: [Proven; 3] = [Proven::Certified, Proven::Justified, Proven::Declared];
+    (0..r.index(99)?)
+        .map(|_| {
+            let [count, rooms] = r.list()?;
+            let used = [FanUse::Night, FanUse::Day, FanUse::Both][r.index(2)?];
+            let control = r.index(2)?;
+            let (steps, own) = (r.list()?, r.num()?);
+            let control = [FanControl::Manual, FanControl::Thermostat(steps), FanControl::Automatic(steps, own)][control];
+            let power = (r.num()?, PROVEN[r.index(2)?]);
+            let flow = (r.num()?, PROVEN[r.index(2)?]);
+            if !(count >= 1.0 && rooms > 0.0 && power.0 >= 0.0 && flow.0 > 0.0) {
+                return Err("flat: a fan needs a room, a power and a flow".into());
+            }
+            Ok(Fans { count, rooms, used, control, power, flow })
+        })
+        .collect()
 }
 
 /// Nothing, or what cools the rooms and its emitter.

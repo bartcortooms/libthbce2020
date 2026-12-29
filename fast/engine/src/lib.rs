@@ -9,6 +9,7 @@ pub mod calendar;
 pub mod climate;
 pub mod emitters;
 pub mod envelope;
+pub mod fans;
 pub mod flat;
 pub mod flat_cep;
 pub mod flat_dh;

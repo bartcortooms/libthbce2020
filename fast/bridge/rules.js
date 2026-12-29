@@ -27,7 +27,7 @@ export const supportedDh = {
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
-  FANS_AT_SETPOINT: 'changes nothing: a house with ceiling fans is refused (FANS)',
+  FANS_AT_SETPOINT: 'engine',
   BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
 }

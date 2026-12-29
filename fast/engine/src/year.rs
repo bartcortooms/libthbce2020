@@ -4,6 +4,7 @@ use crate::air::*;
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::envelope::*;
+use crate::fans::*;
 use crate::lighting::lamps;
 use crate::openings::*;
 use crate::room::*;
@@ -41,6 +42,8 @@ pub struct Rooms<'a> {
     pub cold: Emitter,
     /// Upper bound of the summer comfort for each hour of a day with the running mean: Th-D only.
     pub limits: Option<crate::summer::Limits>,
+    /// Ceiling fans. They raise that bound and warm the air of the next hour.
+    pub fans: &'a [Fans],
     pub storage: Option<Storage>,
     /// Moisture indoors before the first hour, kg/kg. `None` takes that of the first hour outdoors.
     pub omega_first: Option<f64>,
@@ -183,6 +186,8 @@ pub struct Trace<'a> {
     pub i: usize,
     pub asked: Asked,
     pub used: [f64; 6],
+    /// Electricity of the ceiling fans, Wh.
+    pub fans: f64,
     pub rouv: f64,
     pub saison: u8,
     pub p_ib: f64,
@@ -248,6 +253,11 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         s.push(mq);
     }
 
+    let mut fans = AllFans::new(r.fans, r.room.a_gr, r.volume);
+    let mut fan_heat = 0.0;
+    // The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
+    let mut fan_season = false;
+
     // Seasons.
     let mut season = Season::FIRST;
     let mut eff = [true; 367];
@@ -302,6 +312,9 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 aut_ch_eff_1: eff[j - 1],
             };
             let new = season_of_the_day(rules, &input, &sums, &season);
+            if !r.fans.is_empty() {
+                fan_season = season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &sums, &Season { aut_fr_pro: fan_season, ..season }).aut_fr_pro;
+            }
             if j > 1 && (new.aut_ch_pro, new.aut_fr_pro) != (season.aut_ch_pro, season.aut_fr_pro) {
                 out.changes.push((j as i64, new.aut_ch_pro, new.aut_fr_pro));
             }
@@ -337,10 +350,24 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             topj = highest;
         }
 
-        let limit = match &r.limits {
+        let mut limit = match &r.limits {
             Some(l) => l.hour(rules, h, theta_rm, adaptive),
             None => (0.0, 0.0),
         };
+        let mut fans_wh = 0.0;
+        if !r.fans.is_empty() {
+            let (warmer, electricity) = fans.hour(rules, h, &FanHour {
+                season: if thd { adaptive } else { fan_season },
+                occupied: slot.i_occ,
+                theta_iifr_plus: r.theta_iifr_plus,
+                dtheta_conf_adapt: if rules.fans_setpoint == FansSetpoint::Closest { 0.0 } else { limit.1 },
+                theta_op_1: op1,
+                theta_i_1: theta_i,
+                theta_rm_1: theta_rm_fin,
+            });
+            limit.0 += warmer;
+            fans_wh = electricity;
+        }
 
         // Windows: how far shutters are closed and panes open.
         let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: topj_1 };
@@ -455,7 +482,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let (h_gei, theta_ei_eq) = e.equivalent(air.t_e);
         let people = r.n_adeq * slot.people;
         let heat = 0.5 * people * r.q_occ + 0.5 * r.a_z * r.q_proc * slot.appliances + 0.5 * lamps;
-        let gains = Gains { f_s1: s1, f_s3: s3, conv: heat + given.recup_conv, rad: heat + given.recup_rad };
+        let gains = Gains { f_s1: s1, f_s3: s3, conv: heat + given.recup_conv + fan_heat, rad: heat + given.recup_rad };
         let slow = match &mut storage {
             Some(s) => s.hour(rules, i + 1),
             None => 0.0,
@@ -536,7 +563,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 *n += (op_end >= limit.0 + k as f64) as u8 as f64;
             }
         }
-        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, open_area: total, moved, limit, i, asked, used: given.used, rouv: rouv.first().copied().unwrap_or(0.0), saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
+        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, open_area: total, moved, limit, i, asked, used: given.used, fans: fans_wh, rouv: rouv.first().copied().unwrap_or(0.0), saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
 
         let (mut now, mut water, mut op_end) = (now, water, op_end);
         if let Some(f) = r.follow {
@@ -547,6 +574,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             op_end = now.op_end(rules);
         }
         // Only now the state is replaced.
+        fan_heat = fans_wh;
         theta_i = now.i_end;
         theta_rm_fin = now.rm_end();
         mq = now.mq_end;

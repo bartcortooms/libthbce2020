@@ -5,6 +5,7 @@ use crate::air::Inlets;
 use crate::calendar::{Hour, HOURS};
 use crate::emitters::Programmer;
 use crate::envelope::*;
+use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_plant::*;
 use crate::plant::{Equipment, HeatSource, HousePlant, WaterSource};
@@ -31,6 +32,7 @@ pub struct FlatCep {
     pub equipment: Equipment,
     /// Wh of every hour, or nothing.
     pub panels: Vec<f64>,
+    pub fans: Vec<Fans>,
 }
 
 impl FlatCep {
@@ -50,8 +52,9 @@ impl FlatCep {
             return Err("flat: a machine that heats and cools needs to be the heat pump of the heating".into());
         }
         let panels = if r.flag()? { (0..HOURS).map(|_| r.num()).collect::<R<Vec<_>>>()? } else { Vec::new() };
+        let fans = fans(r)?;
         r.end()?;
-        Ok(FlatCep { rooms, inlets, heat, cold, equipment, panels })
+        Ok(FlatCep { rooms, inlets, heat, cold, equipment, panels, fans })
     }
 }
 
@@ -101,6 +104,7 @@ impl Place {
             heat: h.heat,
             cold: h.cold.unwrap_or(Emitter::BBIO),
             limits: None,
+            fans: &h.fans,
             storage: None,
             omega_first: None,
             start: Some([air, air, mass, moisture]),
@@ -124,7 +128,8 @@ impl Place {
             too_small |= cold > 168;
             dry |= t.omega < 0.0;
             let [heating, water, pumps, gas_heating, gas_water, cooling] = t.used;
-            let used = [heating, water, t.asked.lamps, t.moved.electricity, pumps, cooling];
+            // Ceiling fans count with the ventilation (p. 1386).
+            let used = [heating, water, t.asked.lamps, t.moved.electricity + t.fans, pumps, cooling];
             // The panels serve every use of the hour alike, also the appliances, which do not count in the Cep.
             let all = used.iter().sum::<f64>() + rooms.a_z * rooms.q_proc * schedule.slots[t.i].appliances;
             let made = h.panels.get(t.i).copied().unwrap_or(0.0);
@@ -140,7 +145,7 @@ impl Place {
             answer.panels[1] += own;
             look(&[
                 t.asked.aut_ch_eff as u8 as f64, t.saison as f64, t.open_area, t.input.h_gei, t.input.h_ges, t.gains.conv, t.gains.rad,
-                (t.asked.need.conv + t.asked.need.rad).max(0.0), heating, water, t.asked.lamps, t.moved.electricity, pumps, gas_heating, gas_water, made, own,
+                (t.asked.need.conv + t.asked.need.rad).max(0.0), heating, water, t.asked.lamps, used[3], pumps, gas_heating, gas_water, made, own,
                 t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end, t.asked.now.op_end(rules) - t.asked.need.delta_op, t.omega, t.tank[0], t.tank[3],
                 t.asked.aut_fr_eff as u8 as f64, (-t.asked.need.conv - t.asked.need.rad).max(0.0), cooling,
             ])

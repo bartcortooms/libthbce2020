@@ -47,7 +47,7 @@ fn bbio_of_the_invented_house() {
         balance: AirBalance::new(&rules, leaks, inlets, 100.0, 0.3, 2.5).unwrap(),
         volume: 250.0, a_z: 100.0, n_adeq: schedule::adult_equivalents(&rules, 100.0, 1.0),
         q_occ: tt.q_max_occ, w_occ: tt.w_max_occ, q_proc: tt.q_max_proc, w_proc: tt.w_max_proc,
-        theta_iifr_plus: tt.theta_iifr[0], i_clim: true, httf: draught_height(&rules, true, 2.0), heat: Emitter::BBIO, cold: Emitter::BBIO, limits: None, storage: None, omega_first: None, start: None, op_start: 19.0, inner: &[], h_bays: 0.0, follow: None, first_hour_only: false,
+        theta_iifr_plus: tt.theta_iifr[0], i_clim: true, httf: draught_height(&rules, true, 2.0), heat: Emitter::BBIO, cold: Emitter::BBIO, limits: None, fans: &[], storage: None, omega_first: None, start: None, op_start: 19.0, inner: &[], h_bays: 0.0, follow: None, first_hour_only: false,
     };
     let mut plant = BbioPlant { climate: &climate, q_souffle: q, q_repris: q };
     let t0 = std::time::Instant::now();
