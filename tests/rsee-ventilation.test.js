@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { importRseeEnergy, importRseeSummer } from 'libthbce2020'
 import { codes, component, extracted, leaves, replaced, run, study } from './rsee-homes.js'
 
-// Two units for two homes. Everything differs: normal and high flow, hours, excess, airtightness, ducts and fan.
-const unitA = { base: 60, peak: 144, hours: 20, excess: 1.15, leaks: 'A', area: 5, inside: 0.25, fan: [10, 40] }
-const unitB = { base: 90, peak: 130, hours: 35, excess: 1.3, leaks: 'DEFAULT', area: 12, inside: 0.6, fan: [25, 60] }
-const outletOf = ({ base, peak, excess, leaks, area, inside }, index, unit = index, more = {}) => `<Bouche_Conduit>${leaves({ Index: index, Type_Bouche_Conduit: 0, Cdep: 2, valeur_surface_conduit_rep: 1,
-  A_cond_rep: area, Cdep_Value: excess, Classe_Etancheite: ['A', 'B', 'C', 'DEFAULT'].indexOf(leaks), Ratfuitevc: inside, R_rep: 0.6, Qv_rep_pointe: peak, Qv_rep_base: base, Id_Systeme_Mecanique: unit, ...more })}</Bouche_Conduit>`
-const fanOf = ({ fan, hours }, index) => `<Ventilation_Mecanique>${leaves({ Index: index, Type_Ventilation_Mecanique: 0, Pvent_base_rep: fan[0], Pvent_pointe_rep: fan[1], Dugd: hours })}</Ventilation_Mecanique>`
+// Two units for two homes. Everything differs: normal and high flow, hours by the control of the outlets (0 by hand, 1 with a timer), excess, airtightness, ducts and fan.
+const unitA = { base: 60, peak: 144, hours: 14, excess: 1.15, leaks: 'A', area: 5, inside: 0.25, fan: [10, 40] }
+const unitB = { base: 90, peak: 130, hours: 7, excess: 1.3, leaks: 'DEFAULT', area: 12, inside: 0.6, fan: [25, 60] }
+const outletOf = ({ base, peak, hours, excess, leaks, area, inside }, index, unit = index, more = {}) => `<Bouche_Conduit>${leaves({ Index: index, Type_Bouche_Conduit: 0, Cdep: 2, valeur_surface_conduit_rep: 1,
+  A_cond_rep: area, Cdep_Value: excess, Classe_Etancheite: ['A', 'B', 'C', 'DEFAULT'].indexOf(leaks), Ratfuitevc: inside, R_rep: 0.6, Qv_rep_pointe: peak, Qv_rep_base: base, Id_Systeme_Mecanique: unit, Type_Regul_Res: [14, 7].indexOf(hours), ...more })}</Bouche_Conduit>`
+const fanOf = ({ fan }, index, Dugd = 0) => `<Ventilation_Mecanique>${leaves({ Index: index, Type_Ventilation_Mecanique: 0, Pvent_base_rep: fan[0], Pvent_pointe_rep: fan[1], Dugd })}</Ventilation_Mecanique>`
 const ventilated = (xml, outlets, fans) => replaced(replaced(xml, /<Bouche_Conduit_Collection>.*<\/Bouche_Conduit_Collection>/s, `<Bouche_Conduit_Collection>${outlets.join('')}</Bouche_Conduit_Collection>`),
   /<Ventilation_Mecanique_Collection>.*<\/Ventilation_Mecanique_Collection>/s, `<Ventilation_Mecanique_Collection>${fans.join('')}</Ventilation_Mecanique_Collection>`)
 const two = (usage = 1, options = {}) => ventilated(study(2, { usage, ...options }), [outletOf(unitA, 1), outletOf(unitB, 2)], [fanOf(unitA, 1), fanOf(unitB, 2)])
@@ -42,20 +42,20 @@ describe('homes with different ventilation units', () => {
     expect(blockers).toEqual([])
     expect(codes(approximated)).toContain('VENTILATION_OF_MEAN_HOME')
     const { extract: { assessment, leakageClass, ducts }, fans } = component(declaration, 'ventilation').system
-    // Eq. 403: (144 · 20 + 60 · 148) / 168 = 70 and (130 · 35 + 90 · 133) / 168 = 98 1/3 m³/h. Eq. 412 with 1.15 and 1.3 makes 80.5 and 127 5/6.
-    expect(assessment.equivalentFlow).toBeCloseTo((70 + 98 + 1 / 3) / 2, 10)
-    expect(assessment.equivalentFlow * assessment.overrunFactor).toBeCloseTo((80.5 + 127 + 5 / 6) / 2, 10)
+    // Eq. 403: (144 · 14 + 60 · 154) / 168 = 67 and (130 · 7 + 90 · 161) / 168 = 91 2/3 m³/h. Eq. 412 with 1.15 and 1.3 makes 77.05 and 119 1/6.
+    expect(assessment.equivalentFlow).toBeCloseTo((67 + 91 + 2 / 3) / 2, 10)
+    expect(assessment.equivalentFlow * assessment.overrunFactor).toBeCloseTo((77.05 + 119 + 1 / 6) / 2, 10)
     // Eq. 419 with Tableau 59: leaks inside the heated volume, and all of them.
     const leaks = (kres, area) => 3600 * kres * area * pascal ** 0.667, [a, b] = [leaks(0.027e-3, 5), leaks(0.0675e-3, 12)]
     expect(leakageClass).toBe('A')
     expect(leaks(0.027e-3, ducts.area)).toBeCloseTo((a + b) / 2, 10)
     expect(leaks(0.027e-3, ducts.area) * ducts.heatedVolumeLeakageFraction).toBeCloseTo((0.25 * a + 0.6 * b) / 2, 10)
-    // Eq. 641: (40 · 20 + 10 · 148) / 168 and (60 · 35 + 25 · 133) / 168 W.
-    for (const watts of [fans.extractBaseW, fans.extractPeakW]) expect(watts).toBeCloseTo((2280 + 5425) / 168 / 2, 10)
+    // Eq. 641: (40 · 14 + 10 · 154) / 168 and (60 · 7 + 25 · 161) / 168 W.
+    for (const watts of [fans.extractBaseW, fans.extractPeakW]) expect(watts).toBeCloseTo((2100 + 4445) / 168 / 2, 10)
   })
 
   it('have the hours at the high flow of the control of their outlets, by hand or with a timer', () => {
-    const timed = (codes, hours = 0) => ventilated(study(2), codes.map((Type_Regul_Res, i) => outletOf(unitA, i + 1, 1, { Type_Regul_Res })), [fanOf({ ...unitA, hours }, 1)])
+    const timed = (codes, Dugd) => ventilated(study(2), codes.map((Type_Regul_Res, i) => outletOf(unitA, i + 1, 1, { Type_Regul_Res })), [fanOf(unitA, 1, Dugd)])
     const read = (...args) => {
       const { declaration, blockers, approximated } = importRseeSummer(timed(...args)), { extract, fans } = component(declaration, 'ventilation').system
       expect(blockers).toEqual([])
@@ -71,8 +71,8 @@ describe('homes with different ventilation units', () => {
     const mixed = read([0, 1])
     expect(mixed.extract.assessment.equivalentFlow).toBeCloseTo((67 + 63.5) / 2, 10)
     for (const watts of [mixed.fans.extractBaseW, mixed.fans.extractPeakW]) expect(watts).toBeCloseTo(12.5 / 2, 10)
-    // Hours in the file come first, and a code that the table does not have gives the default.
-    expect(read([1, 1], 20)).toMatchObject({ fans: { peakHoursPerWeek: 20 }, notes: [] })
+    // The 28 hours of a hybrid system in the record of the unit change nothing. A code that the table does not have gives the default.
+    expect(read([1, 1], 28)).toEqual(read([1, 1]))
     expect(read([5, 5])).toMatchObject({ fans: { peakHoursPerWeek: 14 }, notes: ['PEAK_DURATION'] })
   })
 
@@ -99,7 +99,7 @@ describe('homes with different ventilation units', () => {
       expect(largest, where).toBeLessThan(1e-6)
     }
     // The comparison sees a unit with other hours at its high flow.
-    expect((await run(apart(declaration, [unitA, { ...unitB, hours: 14 }]))).cep.value).toBeLessThan(mean.cep.value - 0.5)
+    expect((await run(apart(declaration, [unitA, { ...unitB, hours: 28 }]))).cep.value).toBeGreaterThan(mean.cep.value + 0.5)
   }, 240000)
 
   it('may share one unit, or have equal units, and then have what one home has', () => {
@@ -107,11 +107,11 @@ describe('homes with different ventilation units', () => {
     const one = ventilation(ventilated(study(1), [outletOf(unitA, 1)], [fanOf(unitA, 1)])), equal = ventilation(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitA, 2)], [fanOf(unitA, 1), fanOf(unitA, 2)]))
     const air = ({ extract: { assessment, ducts } }) => [assessment.equivalentFlow * assessment.overrunFactor, ducts.area, ducts.heatedVolumeLeakageFraction]
     air(equal).forEach((value, i) => expect(value).toBeCloseTo(air(one)[i], 10))
-    // Two outlets that differ on the first unit: its fan, 2280 / 168 W, serves both.
+    // Two outlets that differ on the first unit: its fan, 2100 / 168 W, serves both.
     const shared = ventilation(ventilated(study(2), [outletOf(unitA, 1), outletOf(unitB, 2, 1)], [fanOf(unitA, 1)]))
-    expect(shared.fans.extractBaseW).toBeCloseTo(2280 / 168 / 2, 10)
-    // Its hours hold for both outlets: (130 · 20 + 90 · 148) / 168.
-    expect(shared.extract.assessment.equivalentFlow).toBeCloseTo((70 + 15920 / 168) / 2, 10)
+    expect(shared.fans.extractBaseW).toBeCloseTo(2100 / 168 / 2, 10)
+    // Each outlet keeps its own hours.
+    expect(shared.extract.assessment.equivalentFlow).toBeCloseTo((67 + 91 + 2 / 3) / 2, 10)
   })
 
   it('share the default ducts of a house by normal flow, and those of flats by high flow', () => {
@@ -124,11 +124,11 @@ describe('homes with different ventilation units', () => {
   })
 
   it('have the printed excess of Tableau 58 when their outlets have no evaluation', () => {
-    // Two homes with the same line: the flows of the two units, 70 and 98 1/3 m³/h, both exceeded by 30 %.
+    // Two homes with the same line: the flows of the two units, 67 and 91 2/3 m³/h, both exceeded by 30 %.
     const file = ventilated(study(2), [outletOf(unitA, 1, 1, { Cdep: 0, Cdep_Value: 0 }), outletOf(unitB, 2, 2, { Cdep: 0, Cdep_Value: 0 })], [fanOf(unitA, 1), fanOf(unitB, 2)])
     const { extract } = component(importRseeSummer(file).declaration, 'ventilation').system
     expect(extract).toMatchObject({ overrun: 'UNCERTIFIED' })
-    expect(extract.baseFlow).toBeCloseTo((70 + 98 + 1 / 3) / 2, 10)
+    expect(extract.baseFlow).toBeCloseTo((67 + 91 + 2 / 3) / 2, 10)
     expect(extract.peakFlow).toBe(extract.baseFlow)
   })
 
@@ -138,12 +138,12 @@ describe('homes with different ventilation units', () => {
     expect(codes(approximated)).toContain('EXTRACTED_AIR_SHARED')
     const { ownUnit, timesMeanHome, ...ducts } = component(declaration, 'hot-water').system.generator.extractedAir
     expect(ducts).toEqual({ outsideDuctResistanceM2KPerW: 0.6, ductAmbientReductionFactor: 1, lowestOutletC: 3 })
-    // Unit A for two homes: 70 · 1.15 = 80.5 m³/h and its leaks, a quarter of them inside. Ducts outside: 5 · 0.75 m². Fan: 2280 / 168 W.
+    // Unit A for two homes: 67 · 1.15 = 77.05 m³/h and its leaks, a quarter of them inside. Ducts outside: 5 · 0.75 m². Fan: 2100 / 168 W.
     const leaks = 3600 * 0.027e-3 * 5 * pascal ** 0.667
-    const expected = { roomsM3PerHour: (80.5 + leaks / 4) / 2, fanM3PerHour: (80.5 + leaks) / 2, outsideDuctAreaM2: 1.875, fanW: 2280 / 168 / 2 }
+    const expected = { roomsM3PerHour: (77.05 + leaks / 4) / 2, fanM3PerHour: (77.05 + leaks) / 2, outsideDuctAreaM2: 1.875, fanW: 2100 / 168 / 2 }
     expect(ownUnit.unitId).toBe('extraction-1')
     for (const [name, value] of Object.entries(expected)) expect(ownUnit[name], name).toBeCloseTo(value, 10)
-    // Its values are divided by two homes, and the machine gets the whole unit, 1.15 · 70 m³/h and the leaks.
+    // Its values are divided by two homes, and the machine gets the whole unit, 1.15 · 67 m³/h and the leaks.
     expect(timesMeanHome).toBe(2)
     // The same in every hour as with both units declared and the first one named.
     const units = apart(declaration), { extractedAir } = component(units, 'hot-water').system.generator
@@ -186,7 +186,7 @@ describe('homes with different ventilation units', () => {
 
 describe('outlets without an evaluation (AMB-198)', () => {
   // One home: 60 m³/h, and 144 m³/h for 14 hours a week, the default of Tableau 57.
-  const outlets = (Cdep, Cdep_Value, usage = 1, more = {}) => ventilated(study(1, { usage }), [outletOf(unitA, 1, 1, { Cdep, Cdep_Value, ...more })], [fanOf({ ...unitA, hours: 0 }, 1)])
+  const outlets = (Cdep, Cdep_Value, usage = 1, more = {}) => ventilated(study(1, { usage }), [outletOf(unitA, 1, 1, { Cdep, Cdep_Value, ...more })], [fanOf(unitA, 1)])
   const systemOf = xml => component(importRseeSummer(xml).declaration, 'ventilation')
 
   it.each([[0, 'UNCERTIFIED', 1.3], [1, 'CERTIFIED_AUTOREGULATING', 1.15]])('take line %i of Tableau 58 and one flow all week', (code, overrun, printed) => {
@@ -210,7 +210,7 @@ describe('outlets without an evaluation (AMB-198)', () => {
     const mixed = pair({ Cdep: 2, Cdep_Value: 1.1 }, { Cdep: 1, Cdep_Value: 0 }), report = importRseeSummer(mixed)
     expect(codes(report.blockers)).toEqual([])
     expect(report.approximated.find(({ code }) => code === 'OVERRUN_LINE').count).toBe(1)
-    const flows = [unitA, unitB].map(({ base, peak, hours }) => (peak * (hours || 14) + base * (168 - (hours || 14))) / 168)
+    const flows = [unitA, unitB].map(({ base, peak, hours }) => (peak * hours + base * (168 - hours)) / 168)
     const { kind, system: { extract: { assessment } } } = component(report.declaration, 'ventilation')
     expect(kind).toBe('ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION')
     expect(assessment.equivalentFlow * assessment.overrunFactor).toBeCloseTo((1.1 * flows[0] + 1.15 * flows[1]) / 2, 9)

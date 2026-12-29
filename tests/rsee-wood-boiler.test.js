@@ -21,14 +21,27 @@ describe('the wood boilers of a building', () => {
     expect(declaration.actualEquipment).toMatchObject({ heating: 'WOOD_BOILER', domesticHotWater: 'WOOD_BOILER_STORAGE' })
   })
 
-  it('get no Cep when the file marks the loss at rest as a default, also with a value beside that mark', () => {
-    const given = { boiler: { Valeur_Mesuree_Defaut_Q_po_30: 0 } }, { declaration, summer, blockers } = importRseeEnergy(onWood(4, given))
-    expect(codes(blockers)).toEqual(['WOOD_BOILER_DEFAULT_LOSS'])
-    expect(declaration).toBeUndefined()
-    // DH does not depend on it.
-    expect(summer.declaration).toBeDefined()
-    for (const zone of importRseeZones(onOneBoiler(onWood(2, given), onWood(3, { ...given, crossed: false }))).zones) expect(codes(zone.blockers)).toContain('WOOD_BOILER_DEFAULT_LOSS')
+  it('say so when the file marks the loss at rest as a default, and ignore a value beside that mark', () => {
+    const given = { boiler: { Valeur_Mesuree_Defaut_Q_po_30: 0 } }, { declaration, approximated } = imported(given)
+    expect(codes(approximated)).toContain('WOOD_BOILER_DEFAULT_LOSS')
+    expect(component(declaration, 'boiler').installation.generator.standbyLoss).toMatchObject({ status: 'SOURCE_DEFAULT' })
+    expect(component(declaration, 'boiler').installation.generator.standbyLoss).not.toHaveProperty('value')
+    expect(codes(imported().approximated)).not.toContain('WOOD_BOILER_DEFAULT_LOSS')
+    for (const zone of importRseeZones(onOneBoiler(onWood(2, given), onWood(3, { ...given, crossed: false }))).zones) {
+      expect(codes(zone.blockers)).toEqual([])
+      expect(codes(zone.approximated)).toContain('WOOD_BOILER_DEFAULT_LOSS')
+    }
   })
+
+  it('burn pellets with fuel code 1, and may then have default efficiencies', async () => {
+    const byDefault = { Valeur_Certifiee_Defaut_R_pn: 0, Valeur_Certifiee_Defaut_R_Pint: 0 }, { declaration } = imported({ boiler: byDefault })
+    expect(component(declaration, 'boiler').installation.generator).toMatchObject({ fuel: 'PELLETS', nominalEfficiency: { status: 'SOURCE_DEFAULT' } })
+    expect((await simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep'] })).cep.status).toBe('computed')
+    for (const TypeCombustibleBois of [0, 2, 3]) {
+      expect(component(imported({ boiler: { TypeCombustibleBois } }).declaration, 'boiler').installation.generator).not.toHaveProperty('fuel')
+      expect(blockersOf({ boiler: { ...byDefault, TypeCombustibleBois } })).toEqual(['SHARED_BOILER_VALUES'])
+    }
+  }, 60000)
 
   it('give a Cep, and a Cep,nr without the wood', async () => {
     const { declaration } = imported(), report = await simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'cep', 'cepNr'], hours: 'all' })
@@ -37,8 +50,8 @@ describe('the wood boilers of a building', () => {
     expect(report.cep.value - report.cepNr.value).toBeCloseTo(wood / 1000 / report.cep.detail.referenceSurface.value, 6)
   }, 60000)
 
-  it('are refused with a default efficiency, an unknown way of loading or another place', () => {
-    for (const boiler of [{ Valeur_Certifiee_Defaut_R_pn: 0 }, { Alim_Chaudiere_Bois: 4 }]) expect(blockersOf({ boiler }), JSON.stringify(boiler)).toEqual(['SHARED_BOILER_VALUES'])
+  it('are refused with an unknown way of loading or another place', () => {
+    for (const boiler of [{ Alim_Chaudiere_Bois: 4 }]) expect(blockersOf({ boiler }), JSON.stringify(boiler)).toEqual(['SHARED_BOILER_VALUES'])
     // No class of a wood boiler, another energy, and among the heated rooms.
     for (const given of [{ boiler: { Class_Chaud_Bois: 0 } }, { boiler: { Id_Fou_Gen_1: 1 } }, { generation: { Pos_Gen: 1 } }]) expect(blockersOf(given), JSON.stringify(given)).toContain('HEATING_SYSTEM')
   })

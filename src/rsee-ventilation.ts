@@ -16,18 +16,20 @@ export type OverrunLine = 'UNCERTIFIED' | 'CERTIFIED_AUTOREGULATING' | 'EVALUATI
 const overrunLines: readonly OverrunLine[] = ['UNCERTIFIED', 'CERTIFIED_AUTOREGULATING', 'EVALUATION']
 const printedOverrun = { UNCERTIFIED: 1.3, CERTIFIED_AUTOREGULATING: 1.15 }
 
-export type HoursFrom = 'FILE' | 'CONTROL_CODE' | 'DEFAULT'
+export type HoursFrom = 'CONTROL_CODE' | 'DEFAULT'
 
-/** The hours of an outlet: those of its unit when the file gives them, else those of its control. The codes 0 and 1 are read in the printed order (AMB-198). */
-export function peakHoursOf(records: Records, mouth: XmlNode, system: XmlNode): { readonly hours: number, readonly from: HoursFrom } {
-  const declared = records.amount(system, 'Dugd'), byControl = peakHoursByControl[records.number(mouth, 'Type_Regul_Res') ?? -1]
-  if (declared) return { hours: declared, from: 'FILE' }
+/**
+ * The hours of an outlet: those of its control. The codes 0 and 1 are read in the printed order (AMB-198).
+ * A unit may have `Dugd`, 28 h in the files that fill it. That is the time of a hybrid system in flats (Tableaux 57 and 67), which these units are not.
+ */
+export function peakHoursOf(records: Records, mouth: XmlNode): { readonly hours: number, readonly from: HoursFrom } {
+  const byControl = peakHoursByControl[records.number(mouth, 'Type_Regul_Res') ?? -1]
   return byControl ? { hours: byControl, from: 'CONTROL_CODE' } : { hours: peakHoursByControl[0], from: 'DEFAULT' }
 }
 
 /** Where the hours of all outlets come from, the least certain one first. */
 export const originOfHours = (all: readonly { readonly from: HoursFrom }[]): HoursFrom =>
-  (['DEFAULT', 'CONTROL_CODE', 'FILE'] as const).find(from => all.some(item => item.from === from)) ?? 'DEFAULT'
+  all.every(({ from }) => from === 'CONTROL_CODE') ? 'CONTROL_CODE' : 'DEFAULT'
 
 /**
  * The line of Tableau 58 for an outlet and its coefficient. The file has the codes 0, 1 and 2, read in the printed order (AMB-198).
@@ -82,10 +84,10 @@ function ductsOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: nu
   return selector === 0 && (area === 0 || (flats && Math.abs(area - usual) <= 0.01 * usual)) ? { area: usual, inside } : undefined
 }
 
-function outletOf(records: Records, mouth: XmlNode, system: XmlNode, flats: boolean, houseArea: number) {
+function outletOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: number) {
   const base = records.amount(mouth, 'Qv_rep_base'), peak = records.amount(mouth, 'Qv_rep_pointe'), overrun = overrunOf(records, mouth)?.factor
   const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(records, mouth, flats, houseArea)
-  const { hours, from } = peakHoursOf(records, mouth, system)
+  const { hours, from } = peakHoursOf(records, mouth)
   if (!base || !peak || base > peak || !overrun || !leakageClass || !ducts || hours >= week) return undefined
   // Eqs. 403 and 412: the mean over the week and the excess of the outlet. Eq. 419: the leaks follow class and area.
   return { flow: mean(base, peak, hours), excess: overrun, leaks: NETWORK_LEAKAGE[leakageClass] * ducts.area, inside: ducts.inside, leakageClass, hours, from }
@@ -105,7 +107,7 @@ export function meanExtract(records: Records, mouths: readonly XmlNode[], system
   }
   const units = mouths.map(unitOf), normal = add(mouths, mouth => records.amount(mouth, 'Qv_rep_base') ?? NaN)
   if (!systems.every(system => units.includes(system)) || units.includes(undefined)) return undefined
-  const outlets = mouths.map((mouth, i) => outletOf(records, mouth, units[i]!, flats, 0.05 * area * (records.amount(mouth, 'Qv_rep_base') ?? NaN) / normal))
+  const outlets = mouths.map(mouth => outletOf(records, mouth, flats, 0.05 * area * (records.amount(mouth, 'Qv_rep_base') ?? NaN) / normal))
   const powers = systems.map(system => {
     // Eq. 640: a unit runs at its high power as long as the outlet with the most hours.
     const hours = Math.max(...outlets.filter((_, i) => units[i] === system).map(outlet => outlet?.hours ?? NaN))

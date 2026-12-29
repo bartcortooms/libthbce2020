@@ -4,7 +4,7 @@ import { file, tankControlOf, type HotWater, type Names, type Reading, type Rsee
 import type { Records } from './rsee-records.js'
 import { factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
 import { directSubstationOf, waterOfSubstation } from './rsee-direct-substation.js'
-import { burnsWood, woodBoilerValues } from './rsee-wood-boiler.js'
+import { burnsWood, fuelOf, woodBoilerValues } from './rsee-wood-boiler.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { HeatNetworkKind } from './method/core/generation/heat-network-substation.js'
 
@@ -70,7 +70,7 @@ function storageOf(reading: Reading, { tank }: SharedBoiler, id: string, tankId:
 
 type Machine = NonNullable<ReturnType<typeof boilerForYear>>['installation']['generator']
 /** What the file says of the machines, the codes of the report on them, and how they stand in the declaration. */
-interface Machines { readonly values: Parameters<typeof boilerForSummer>[0], readonly kept: RseeEnergyCode, readonly reading: readonly RseeEnergyCode[], readonly kind?: string, /** Why these machines get no Cep although their values are there. */ readonly refused?: RseeEnergyCode, readonly generator: (machine: Machine, place: object) => object }
+interface Machines { readonly values: Parameters<typeof boilerForSummer>[0], readonly kept: RseeEnergyCode, readonly reading: readonly RseeEnergyCode[], readonly kind?: string, readonly generator: (machine: Machine, place: object) => object }
 
 function machinesOf(records: Records, { network, wood, generation, record, tank }: SharedBoiler): Machines | undefined {
   if (network) {
@@ -81,8 +81,8 @@ function machinesOf(records: Records, { network, wood, generation, record, tank 
   }
   if (wood) {
     const values = woodBoilerValues(records, generation, record), kind = 'WOOD_BOILER'
-    return values && { values, kept: 'SHARED_WOOD_BOILER', kind, reading: ['WOOD_BOILER_READING'], ...(values.generator.standbyLoss?.status === 'SOURCE_DEFAULT' ? { refused: 'WOOD_BOILER_DEFAULT_LOSS' } : {}),
-      generator: ({ fuel: _fuel, technology: _technology, ...machine }, place) => { void [_fuel, _technology]; return { ...machine, ...place, kind } } }
+    return values && { values, kept: 'SHARED_WOOD_BOILER', kind, reading: ['WOOD_BOILER_READING', ...(values.generator.standbyLoss?.status === 'SOURCE_DEFAULT' ? ['WOOD_BOILER_DEFAULT_LOSS'] as const : [])],
+      generator: ({ fuel: _fuel, technology: _technology, ...machine }, place) => { void [_fuel, _technology]; return { ...machine, ...place, kind, ...fuelOf(records, record) } } }
   }
   const values = boilerValues(records, { generation, record })
   return values && { values, kept: 'SHARED_GAS_BOILER', reading: ['SHARED_BOILER_READING'], generator: (machine, place) => ({ ...machine, ...place, kind: 'NATURAL_GAS_CONDENSING_BOILER', technology: 'CONDENSING' }) }
@@ -94,7 +94,6 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
   const machines = machinesOf(records, shared), plantId = sharing?.generationId ?? names.id + '-generation', storage = storageOf(reading, shared, names.id, plantId + '-tank', hotWater.system.tank), factor = inside ? 1 : factorOf(reading, generation)
   const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading)
   if (!machines || factor === undefined || pipes === undefined || primaryNetwork === undefined) return void blockers.add('SHARED_BOILER_VALUES')
-  if (machines.refused) return void blockers.add(machines.refused)
   const { secondary, emitter: taps } = hotWater.system
   // Without its hot water, Th-D has said why.
   if (!storage || !secondary || !taps) return undefined

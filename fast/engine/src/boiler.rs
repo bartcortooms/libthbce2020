@@ -174,6 +174,8 @@ pub struct BoilerInput {
     pub inside: bool,
     /// By the rule HOT_WATER_AT_FULL_LOAD: outside the season hot water also runs at full load, and the boiler rests for what is left of the hour.
     pub full_load: bool,
+    /// By the rule BOILER_ELECTRICITY_ON_ONE_LINE: its electricity goes from rest to full load without a stop at part load.
+    pub one_line: bool,
 }
 
 struct At {
@@ -201,15 +203,16 @@ impl Boiler {
 
     /// Losses and electricity while it gives `q` Wh in `t` hours.
     #[inline]
-    fn working(&self, a: &At, q: f64, t: f64, rest: f64) -> (f64, f64) {
+    fn working(&self, a: &At, q: f64, t: f64, rest: f64, one_line: bool) -> (f64, f64) {
         let least = a.p_int * t;
-        if q <= least {
+        let (lost, w) = if q <= least {
             let f = q / least;
             ((f * a.lost_int + (1.0 - f) * rest) * t, (f * self.w_int + (1.0 - f) * self.w_rest) * t)
         } else {
             let f = (q - least) / ((a.p_nom - a.p_int) * t);
             ((f * a.lost_nom + (1.0 - f) * a.lost_int) * t, (f * self.w_nom + (1.0 - f) * self.w_int) * t)
-        }
+        };
+        (lost, if one_line { self.w_rest * t + q / a.p_nom * (self.w_nom - self.w_rest) } else { w })
     }
 
     /// Component `combustion-boiler` for one boiler.
@@ -242,7 +245,7 @@ impl Boiler {
                     } else if i.full_load {
                         (r_ecs * a.lost_nom + (1.0 - r_ecs) * self.rest(t_ecs, i.theta_amb), r_ecs * self.w_nom + (1.0 - r_ecs) * self.w_rest)
                     } else {
-                        self.working(&a, q, 1.0, self.rest(t_ecs, i.theta_amb))
+                        self.working(&a, q, 1.0, self.rest(t_ecs, i.theta_amb), i.one_line)
                     };
                     lost += l;
                     out.fuel_ecs = (q + l) / self.pcsi;
@@ -269,7 +272,7 @@ impl Boiler {
                 out.fuel_ch = l;
                 out.w_ch = self.w_rest * free;
             } else {
-                let (l, w) = self.working(&a, q, free, self.rest(t_ch, i.theta_amb));
+                let (l, w) = self.working(&a, q, free, self.rest(t_ch, i.theta_amb), i.one_line);
                 lost += l;
                 out.fuel_ch = (q + l) / self.pcsi;
                 out.w_ch = w;

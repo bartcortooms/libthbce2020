@@ -6,13 +6,17 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-No result changes for a declaration that 0.15.0 accepts. The recorded results of our examples are the same, and so are the declarations that the library makes from the study files that we compared, but for the one with cooled floors, which had no Cep before.
+Results of a declaration that 0.15.0 accepts change in one case only: the Cep closest to official results, with a gas or wood boiler. The published calculation gives the same. The recorded results of our examples are the same. From a study file, the hours of the fans can differ.
 
+- **Closest to official results** has a new rule for Cep: the electricity of a gas or wood boiler follows one line from rest to full load (`boiler-electricity`). Cep changes by at most 0.2 % in the studies with gas boilers that we compared. (AMB-353)
+- **Closest to official results** has another new rule for Cep: a wood boiler whose loss at rest is a default takes that of the method of 2012 (`wood-boiler-loss`). It rests on one study, on which it was found. As published, Cep is 72 and 80 % above that file. (AMB-339)
+- **Study files with such wood boilers** get their Cep, with the note `WOOD_BOILER_DEFAULT_LOSS`. It was a refusal before. Fuel code 1 is read as pellets. (AMB-281)
+- **The hours of the fans in a study file** follow the control of the outlets: 7 hours a week with a timer. The 28 hours that some files give belong to hybrid ventilation and are no longer used. Three of the studies that we compared change. (AMB-198)
 - **Study files with electric tanks** get their Cep, also when other flats have heat pump water heaters. (AMB-345)
 - **Electric towel rails with typology 5** are read from a study file, with 0.20 of their heat to the air. (AMB-346)
 - **Water heaters that serve both zones of a building** are calculated for Cep when both zones draw from them by floor area. (AMB-347)
 - **Study files with heat pumps that only heat floors or radiators** get their Cep, also for a whole building and for two zones. (AMB-350)
-- **Study files whose heat pumps also cool the floors that they heat** get their Cep too. We could compare one, predicted first: with the closest rules it is 0.4 % above its file, and as published 3.4 % below. (AMB-352)
+- **Study files whose heat pumps also cool the floors that they heat** get their Cep too. We could compare one, predicted first: with the closest rules it is 0.2 % below its file, and as published 4.0 % below. (AMB-352)
 
 ### Declarations and interface
 
