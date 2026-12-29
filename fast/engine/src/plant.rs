@@ -1,0 +1,496 @@
+//! The equipment of a house in the energy use (Th-C) and the summer comfort (Th-D), in the order of
+//! YEAR.md, "The year of energy use". One hour of ventilation, heating and hot water.
+
+use crate::balanced::Balanced;
+use crate::boiler::*;
+use crate::calendar::Hour;
+use crate::climate::Climate;
+use crate::emitters::*;
+use crate::heat_pump::*;
+use crate::pipes::*;
+use crate::rules::*;
+use crate::schedule::Schedule;
+use crate::seasons::Calc;
+use crate::tank::*;
+use crate::ventilation::*;
+use crate::year::*;
+use crate::room::HourBalance;
+
+/// Where a heater stands. The factor is that of the space around it, 1 outdoors.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Place {
+    Inside,
+    Outside(f64),
+}
+
+impl Place {
+    /// Component `air-around-the-generation`, p. 670.
+    #[inline]
+    fn air(self, heating_season: bool, theta_e: f64) -> f64 {
+        let inside = if heating_season { 20.0 } else { 23.0 };
+        match self {
+            Place::Inside => inside,
+            Place::Outside(b) => b * theta_e + (1.0 - b) * inside,
+        }
+    }
+    fn is_inside(self) -> bool {
+        self == Place::Inside
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PumpUse {
+    pub table: Table,
+    pub part: PartLoad,
+    pub limits: UseLimits,
+    /// Power of fans that push the outdoor air through ducts, W.
+    pub duct_fan: f64,
+}
+
+/// An air conditioner for all rooms, on outdoor air.
+#[derive(Clone, Debug)]
+pub struct Cooling {
+    pub machine: PumpUse,
+    /// The machine also heats: the heat pump of the first heating system. It never does both in one hour.
+    pub reversible: bool,
+    pub clock: CoolingClock,
+    /// Cooling setpoint in normal occupation, °C.
+    pub theta_iifr_plus: f64,
+}
+
+#[derive(Clone, Debug)]
+pub enum HeatSource {
+    /// Electric heaters, W in all.
+    Joule(f64),
+    Pump(PumpUse),
+    Boiler,
+}
+
+#[derive(Clone, Debug)]
+pub struct HeatingSystem {
+    /// Places of its emitters in the list of the house.
+    pub emitters: Vec<usize>,
+    /// Networks of pipes, each with the places of its emitters. Empty for heaters without water.
+    pub nets: Vec<(HeatingPipes, Vec<usize>)>,
+    /// Constant mean water temperature of the heater, or `None` if it follows the networks.
+    pub constant: Option<f64>,
+    pub source: HeatSource,
+}
+
+#[derive(Clone, Debug)]
+pub enum WaterSource {
+    Element { tank: Tank, power: f64 },
+    /// A heat pump water heater of its own.
+    Pump { tank: Tank, exchanger: Exchanger, machine: PumpUse },
+    /// The heat pump of the first heating system. `table` is that for hot water.
+    HeatingPump { tank: Tank, exchanger: Exchanger, table: Table, limits: UseLimits },
+    BoilerTank { tank: Tank, exchanger: Exchanger },
+    /// The boiler heats the water while it is drawn, with water of this mean temperature.
+    BoilerDirect { theta: f64 },
+    /// An electric heater without a tank.
+    Instant(f64),
+}
+
+/// The equipment, ready for the year.
+#[derive(Clone, Debug)]
+pub struct Equipment {
+    pub flows: ExtractFlows,
+    /// Air also blown in, in place of `flows`.
+    pub balanced: Option<Balanced>,
+    /// Shares and heat asked for 1 W to the rooms of each emitter.
+    pub shares: Vec<f64>,
+    pub asked: Vec<f64>,
+    pub systems: Vec<HeatingSystem>,
+    pub cooling: Option<Cooling>,
+    pub boiler: Option<Boiler>,
+    /// Nominal power of the boiler, W.
+    pub boiler_power: f64,
+    pub boiler_place: Place,
+    pub water: WaterSource,
+    pub water_place: Place,
+    /// Litres of water at 40 °C a week, after and before the correction for the taps.
+    pub litres: f64,
+    pub litres_gross: f64,
+    pub taps: TapLosses,
+    pub programmer: Programmer,
+    pub theta_iich_plus: f64,
+    /// What a library checkpoint holds before the first hour: whether the losses of the tank come on top, heat to the air and to the surfaces, W,
+    /// and the temperature of the water of the heating, °C. `None` takes the first values of the specification.
+    pub first: Option<(bool, [f64; 3])>,
+    /// Outdoor temperature of the coldest day for the restart, °C. `None` takes that of the climate.
+    pub restart_base: Option<f64>,
+    /// Outdoor temperature of the coldest day for the water of the heating, °C. `None` takes that of the climate.
+    pub coldest: Option<f64>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct MonthUse {
+    /// Electricity for cooling, Wh.
+    pub fr: f64,
+    /// Electricity, then fuel, Wh.
+    pub ch: [f64; 2],
+    pub ecs: [f64; 2],
+    pub fans: f64,
+    pub pumps: f64,
+    /// Need for hot water before the correction of the taps.
+    pub b_ecs: f64,
+}
+
+/// Checks of the year that a caller may show.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Counts {
+    pub heat_asked: f64,
+    pub heat_given: f64,
+    pub hours_heat_missing: u32,
+    pub hours_water_missing: u32,
+    pub tank_lost: f64,
+    pub water_asked: f64,
+    pub water_given: f64,
+    pub restarts: u32,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct Demand {
+    ar: f64,
+    fou: f64,
+    theta: f64,
+}
+
+pub struct HousePlant<'a> {
+    pub rules: &'a Rules,
+    pub calc: Calc,
+    pub hours: &'a [Hour],
+    pub schedule: &'a Schedule,
+    pub climate: &'a Climate,
+    pub e: &'a mut Equipment,
+    pub months: [MonthUse; 12],
+    pub counts: Counts,
+    demands: Vec<Demand>,
+    cold: Demand,
+    again_fr: f64,
+    water: Demand,
+    q_w_before: f64,
+    boiler: BoilerState,
+    again: f64,
+    nets: Vec<Water>,
+    rho_q: f64,
+    /// Electricity of the ventilation in this hour, Wh.
+    fans: f64,
+}
+
+#[inline]
+fn settle(x: f64) -> f64 {
+    if x.abs() <= 1e-9 { 0.0 } else { x }
+}
+
+impl<'a> HousePlant<'a> {
+    pub fn new(rules: &'a Rules, calc: Calc, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
+        let (n, water) = (e.systems.len(), e.first.map_or(50.0, |f| f.1[2]));
+        HousePlant {
+            rules, calc, hours, schedule, climate, e,
+            months: Default::default(),
+            counts: Default::default(),
+            demands: vec![Demand { theta: water, ..Default::default() }; n],
+            cold: Demand::default(),
+            again_fr: NO_COOLING_RESTART,
+            water: Demand::default(),
+            q_w_before: 0.0,
+            boiler: BoilerState::default(),
+            again: 0.0,
+            nets: Vec::with_capacity(4),
+            rho_q: 0.0,
+            fans: 0.0,
+        }
+    }
+}
+
+impl Plant for HousePlant<'_> {
+    fn has_pipes(&self) -> bool {
+        self.e.systems.iter().any(|s| !s.nets.is_empty())
+    }
+
+    fn tank(&self) -> [f64; 4] {
+        match &self.e.water {
+            WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } => tank.now,
+            _ => [f64::NAN; 4],
+        }
+    }
+
+    #[inline]
+    fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, aut_ch: bool) -> Moved {
+        if let Some(unit) = &mut self.e.balanced {
+            let air = &self.climate.air[i];
+            let moved = unit.hour(self.rules, air.t_e, air.we, theta_i, omega_i, aut_ch).moved;
+            self.fans = moved.electricity;
+            return moved;
+        }
+        self.rho_q = rho_room(theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
+        self.fans = self.e.flows.fan;
+        Moved { q_repris: self.rho_q, electricity: self.fans, ..Default::default() }
+    }
+
+    fn before(&mut self) -> Given {
+        let e = &self.e;
+        let (with_tank, [conv, rad, _]) = e.first.unwrap_or((true, [0.0; 3]));
+        if !with_tank {
+            return Given { recup_conv: conv, recup_rad: rad, ..Default::default() };
+        }
+        let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
+        let mut half = 0.0;
+        if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &e.water {
+            if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
+                half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, self.climate.air[0].t_e));
+            }
+        }
+        Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
+    }
+
+    #[inline]
+    fn restart(&mut self, i: usize, aut_ch_eff: bool, _h: &HourBalance, _mq: f64) -> f64 {
+        // Th-C only (reading other-calculations).
+        if self.calc == Calc::ThC {
+            let a = &self.climate.air[i];
+            self.again = restart(self.rules, self.e.programmer, &self.schedule.slots, i, aut_ch_eff, a.t_e, self.e.restart_base.unwrap_or(self.climate.theta_base_ext), self.e.theta_iich_plus, self.again);
+        }
+        self.again
+    }
+
+    #[inline]
+    fn restart_cooling(&mut self, i: usize, aut_fr_eff: bool) -> f64 {
+        if let (Calc::ThC, Some(c)) = (self.calc, &self.e.cooling) {
+            self.again_fr = restart_cooling(self.rules, c.clock, &self.schedule.slots, i, aut_fr_eff, c.theta_iifr_plus, self.again_fr);
+        }
+        self.again_fr
+    }
+
+    fn hour(&mut self, a: &Asked) -> Result<Given, String> {
+        let rules = self.rules;
+        let h = &self.hours[a.i];
+        let air = &self.climate.air[a.i];
+        let (theta_i, theta_e, base) = (a.now.i_mean, air.t_e, self.e.coldest.unwrap_or(self.climate.theta_base_ext));
+        let season = a.aut_ch_eff;
+        let relance = self.again > 0.0;
+        let e = &mut *self.e;
+        let month = &mut self.months[h.imois as usize - 1];
+        let before = [month.ch[0], month.ecs[0], month.pumps, month.ch[1], month.ecs[1], month.fr];
+        let phi = a.need.conv + a.need.rad;
+        let mut asked_of_all = 0.0;
+        let (mut recup_pipes, mut recup_pumps, mut recup_gen) = (0.0, 0.0, 0.0);
+
+        // The demand for hot water: hot-water-needs, hot-water-pipes-of-a-group and generation-control.
+        let ah = self.schedule.slots[a.i].ah;
+        let warm = C_W * (40.0 - air.theta_cw);
+        let q_w = warm * e.litres * ah;
+        month.b_ecs += warm * e.litres_gross * ah;
+        let (w_in, w_out) = e.taps.hour(rules, q_w, self.q_w_before, theta_i, theta_e);
+        self.q_w_before = q_w;
+        let w_asked = q_w + w_in + w_out;
+        let w_req = w_asked + (self.water.ar - self.water.fou).max(0.0);
+
+        // A tank before its heater.
+        let mut tank_heat = 0.0;
+        let mut water_left = 0.0;
+        let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
+        let pumped = matches!(e.water, WaterSource::Pump { .. });
+        let taps_at = e.taps.theta;
+        if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
+            // The generation for hot water alone has no season (YEAR.md).
+            // A heat pump water heater stands in a room at 20 °C by the rule TANK_ROOM_20C.
+            let cool = pumped && rules.tank_room == TankRoom::Closest;
+            let lost = tank.begin(e.water_place.air(cool || !own && season, theta_e));
+            self.counts.tank_lost += lost;
+            if e.water_place.is_inside() {
+                recup_gen += lost;
+            }
+            water_left = tank.draw(rules, w_req, 3, 0, tank.data.departure.max(taps_at), air.theta_cw);
+            tank_heat = tank.asked(rules, h.hleg_deb);
+        }
+
+        // The heaters for hot water that do not heat the rooms, and the heat pump that makes hot water first.
+        let mut free = 1.0;
+        let mut boiler_water = (0.0, 0.0);
+        let mut w_fou = 0.0;
+        match &mut e.water {
+            WaterSource::Element { tank, power } => {
+                let q = tank_heat.min(*power);
+                month.ecs[0] += q;
+                tank.end([q, 0.0, 0.0, 0.0]);
+            }
+            WaterSource::Pump { tank, exchanger, machine } => {
+                let t = tank.at_exchanger(exchanger.zone, exchanger.height);
+                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, machine.table.full_load(theta_e, t).1, tank.data.litres) } else { t };
+                let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, tank_heat, true, 1.0)?;
+                month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
+                month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
+            }
+            WaterSource::HeatingPump { tank, exchanger, table, limits } => {
+                let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
+                let t = tank.at_exchanger(exchanger.zone, exchanger.height);
+                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(theta_e, t).1, tank.data.litres) } else { t };
+                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(theta_e, aval), theta_e, aval, tank_heat, season);
+                month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
+                free = 1.0 - m.tau;
+                month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
+            }
+            WaterSource::BoilerTank { tank, exchanger } => {
+                let t = tank.at_exchanger(exchanger.zone, exchanger.height);
+                boiler_water = (tank_heat, exchanger.water(rules, t, tank_heat, e.boiler_power, tank.data.litres));
+            }
+            WaterSource::BoilerDirect { theta } => boiler_water = (w_req, *theta),
+            WaterSource::Instant(power) => {
+                w_fou = w_req.min(*power);
+                water_left = w_req - w_fou;
+                month.ecs[0] += w_fou;
+            }
+        }
+
+        // The cooling: `demand-on-a-machine-that-cools` and `heat-pump-in-an-hour`. What a machine cannot give is asked again in the next hour.
+        let cold_asked = -a.need.q_sys_fr;
+        let (mut cools, mut rests) = (false, true);
+        if let Some(c) = &e.cooling {
+            let ar = cold_asked + (self.cold.ar - self.cold.fou).max(0.0);
+            let mut fou = 0.0;
+            if a.aut_fr_eff {
+                let m = in_an_hour(rules, &c.machine.part, &c.machine.limits, c.machine.table.full_load(theta_e, theta_i), theta_e, theta_i, ar, true, 1.0)?;
+                fou = m.q_fou;
+                // On a day with both seasons the power at rest of a machine for both counts as heating (reading rest-of-a-reversible-machine).
+                if !(c.reversible && season && fou == 0.0) {
+                    month.fr += m.q_cons;
+                }
+                cools = c.reversible && ar > 0.0;
+                rests = fou == 0.0;
+            }
+            self.cold.ar = ar;
+            self.cold.fou = settle(fou);
+            if settle(ar - fou) == 0.0 {
+                self.cold.fou = ar;
+            }
+        }
+
+        // The heating, one generation after the other.
+        let makes_water = matches!(e.water, WaterSource::BoilerTank { .. } | WaterSource::BoilerDirect { .. });
+        for (k, s) in e.systems.iter().enumerate() {
+            let demand = &mut self.demands[k];
+            let need_of = |list: &[usize]| list.iter().map(|m| e.asked[*m]).sum::<f64>() * if a.need.q_sys_ch > 0.0 { phi } else { 0.0 };
+            let water = !s.nets.is_empty();
+            let (q, mean, theta_max) = if water {
+                self.nets.clear();
+                let (mut resid, mut top) = (0.0, f64::MIN);
+                for (pipes, list) in &s.nets {
+                    let n = pipes.hour(need_of(list), theta_i, theta_e, base);
+                    recup_pipes += n.lost_inside;
+                    recup_pumps += 0.5 * n.w_pump;
+                    month.pumps += n.w_pump;
+                    resid += pipes.q_resid;
+                    top = top.max(pipes.theta_max());
+                    self.nets.push(n);
+                }
+                let (q, mean) = shared_pipes(&self.nets, resid);
+                (q, mean, top)
+            } else {
+                (need_of(&s.emitters), theta_i, theta_i)
+            };
+            asked_of_all += q;
+            self.counts.heat_asked += q;
+
+            // Components generation-control and temperature-of-a-generation.
+            let mut rest = (demand.ar - demand.fou).max(0.0);
+            if !season && rules.waiting_demand == WaitingDemand::Dropped {
+                rest = 0.0;
+            }
+            let ar = q + rest;
+            let aval = if water { generation_temperature(s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
+            demand.theta = aval;
+            // With a tank in the generation the heaters are a cascade, and its last heater does not count in a restart.
+            let cascade = k == 0 && matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
+            let left_out = cascade && relance && rules.single_restart == SingleRestart::AsPrinted;
+            let mut req = if season { ar } else { 0.0 };
+            let mut fou = 0.0;
+            match &s.source {
+                HeatSource::Joule(power) => {
+                    fou = req.min(*power);
+                    month.ch[0] += fou;
+                }
+                HeatSource::Pump(machine) if cools && k == 0 => {
+                    if season && rests {
+                        month.ch[0] += machine.part.w_aux;
+                    }
+                }
+                HeatSource::Pump(machine) => {
+                    if !left_out && free > 0.0 {
+                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, req, season, free)?;
+                        fou = m.q_fou;
+                        month.ch[0] += m.q_cons + machine.duct_fan * m.tau * free;
+                    }
+                }
+                HeatSource::Boiler => {
+                    let Some(b) = &e.boiler else { return Err("heating: the boiler is not described".into()) };
+                    if left_out {
+                        req = 0.0;
+                    }
+                    let i = BoilerInput {
+                        heats: true,
+                        makes_water,
+                        q_req_ecs: boiler_water.0,
+                        q_req_ch: req,
+                        theta_ecs: boiler_water.1,
+                        theta_ch: aval,
+                        theta_amb: e.boiler_place.air(season, theta_e),
+                        aut_ch: season,
+                        inside: e.boiler_place.is_inside(),
+                        full_load: rules.summer_boiler == SummerBoiler::Closest,
+                    };
+                    let o = b.hour(&i, &mut self.boiler)?;
+                    fou = o.q_fou_ch;
+                    if left_out {
+                        // What the boiler uses for the rooms in such an hour does not count either.
+                        month.ecs[0] += o.w_ecs;
+                        month.ecs[1] += o.fuel_ecs;
+                    } else {
+                        month.ch[0] += o.w_ch;
+                        month.ch[1] += o.fuel_ch;
+                        month.ecs[0] += o.w_ecs;
+                        month.ecs[1] += o.fuel_ecs;
+                    }
+                    recup_gen += o.phi_vc;
+                    match &mut e.water {
+                        WaterSource::BoilerTank { tank, .. } => month.ecs[0] += tank.end([o.q_fou_ecs, 0.0, 0.0, 0.0]),
+                        WaterSource::BoilerDirect { .. } => {
+                            w_fou = o.q_fou_ecs;
+                            water_left = w_req - w_fou;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            demand.ar = ar;
+            demand.fou = settle(fou);
+            if settle(ar - fou) == 0.0 {
+                demand.fou = ar;
+            }
+            self.counts.heat_given += fou;
+            self.counts.restarts += (left_out && req > 0.0) as u32;
+            self.counts.hours_heat_missing += (season && ar - demand.fou > 0.0) as u32;
+        }
+
+        // What the taps got.
+        let _ = w_fou;
+        self.water.ar = w_req;
+        self.water.fou = settle(w_req - water_left);
+        if settle(water_left) == 0.0 {
+            self.water.fou = w_req;
+        }
+        self.counts.water_asked += w_asked;
+        self.counts.water_given += self.water.fou;
+        self.counts.hours_water_missing += (w_req - self.water.fou > 0.0) as u32;
+
+        // Component recovered-losses: for the next hour, half to the air (pp. 1338 and 1339).
+        month.fans += self.fans;
+        let recup = if self.calc == Calc::ThD && rules.recovery == Recovery::ThCOnly {
+            0.0
+        } else {
+            recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen)
+        };
+        Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, q_req_gen_fr: cold_asked, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4], month.fr - before[5]] })
+    }
+}

@@ -51,7 +51,7 @@ npm ci
 npm run studio
 ```
 
-L’emploi de la bibliothèque, la ligne de commande et le développement sont décrits dans le [README anglais](README.md#for-developers).
+L’emploi de la bibliothèque, la ligne de commande et le développement sont décrits dans le [README anglais](README.md#for-developers). Un [calcul rapide du Bbio](docs/fast.md), encore expérimental, sert à comparer de nombreuses variantes.
 
 ## Licence
 

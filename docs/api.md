@@ -94,7 +94,7 @@ console.log(slab.uValue, wall.uValue, weighted) // 0.22 0.27 111.25
 
 ## Request a calculation
 
-`simulate(model, options)` returns a promise. Each run has its own temperatures, histories, service stocks and diagnostics. Annual calculation is CPU work. Use a worker to keep a browser UI responsive.
+`simulate(model, options)` returns a promise. Each run has its own temperatures, histories, service stocks and diagnostics. Annual calculation is CPU work. Use a worker to keep a browser UI responsive. For the Bbio of many variants, the experimental entry `libthbce2020/fast` is [50 to 100 times faster](fast.md) and refuses what it cannot calculate.
 
 | Option | Effect |
 | --- | --- |

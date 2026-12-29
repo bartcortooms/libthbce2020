@@ -1,0 +1,62 @@
+// Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
+// a new rule in the register is in neither list, so the test fails until somebody decides.
+
+/** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for the one with a reason. */
+export const supported = {
+  WINDOWS_ALL_YEAR: 'engine',
+  BRIDGE_HORIZONTAL_SUN: 'engine',
+  AIR_BETWEEN_STOREYS: 'engine',
+  ROOF_BY_SLOPE: 'engine',
+  ASSUMED_SHUTTER_LIMITS: 'engine',
+  COOLING_START_THRESHOLD: 'engine',
+  HOUSE_HEIGHT_AS_ENTERED: 'engine',
+  WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a house with one is refused (VENETIAN_BLIND)'
+}
+
+/** Known, for the DH. */
+export const supportedDh = {
+  OPAQUE_WINTER_FACTOR: 'engine',
+  NO_HORIZON_ON_WALLS: 'engine',
+  BRIDGE_HORIZONTAL_SUN: 'engine',
+  SHUTTER_DAY_ENDS_AT_21_UTC: 'engine',
+  WINDOWS_AT_SETPOINT: 'engine',
+  WINDOWS_FOLLOW_NIGHT: 'engine',
+  AIR_BETWEEN_STOREYS: 'engine',
+  ROOF_BY_SLOPE: 'engine',
+  ASSUMED_SHUTTER_LIMITS: 'engine',
+  HOUSE_HEIGHT_AS_ENTERED: 'engine',
+  WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  FANS_AT_SETPOINT: 'changes nothing: a house with ceiling fans is refused (FANS)',
+  BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
+  BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
+}
+/** Known, for the Cep. `bridge`: it changes a product, before the engine begins. */
+export const supportedCep = {
+  AIR_BETWEEN_STOREYS: 'engine',
+  ROOF_BY_SLOPE: 'engine',
+  ASSUMED_SHUTTER_LIMITS: 'engine',
+  HOUSE_HEIGHT_AS_ENTERED: 'engine',
+  WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
+  TANK_ROOM_20C: 'engine',
+  HOT_WATER_AT_FULL_LOAD: 'engine',
+  SMALL_HEAT_PUMP_IN_FROST: 'bridge',
+  INVERTER_CURVE_POINTS: 'bridge',
+  PANEL_TILT_AS_RADIANS: 'bridge',
+  NO_HALL_LIGHT: 'changes nothing: it is about flats, and only houses are calculated (NOT_A_HOUSE)',
+  TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
+  HOT_WATER_TIME_PER_MACHINE: 'changes nothing: several heat pumps are refused (EQUIPMENT)',
+  CAR_PARK_DETECTED_ALL_DAY: 'changes nothing: a car park is refused (EQUIPMENT)',
+  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'changes nothing: a gas water heater is refused (EQUIPMENT)'
+}
+const dh = 'only in DH'
+const cep = 'only in Cep'
+/** Known to the library and not to this calculation, with the reason. A profile of the Bbio that has one is refused (RULE). */
+export const unsupported = {
+  OPAQUE_WINTER_FACTOR: dh, NO_HORIZON_ON_WALLS: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
+  WINDOWS_FOLLOW_NIGHT: dh, FANS_AT_SETPOINT: dh,
+  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,
+  HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,
+  EQUIPMENT_FOLLOWS_AT_ONCE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep
+}

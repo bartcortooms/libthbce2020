@@ -11,5 +11,9 @@ export default [
   {files: ["src/method/**/*.ts"], rules: {"@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", ignoreRestSiblings: true }] }},
   {files: ['examples/**/*.{js,ts}'], languageOptions: {globals: globals.browser}},
   {files: ['layout/*.js'], languageOptions: {globals: globals.browser}},
-  {files: ['benchmarks/*.js', 'bin/*.js', 'tools/*.js'], languageOptions: {globals: globals.node}}
+  {files: ['benchmarks/*.js', 'bin/*.js', 'tools/*.js'], languageOptions: {globals: globals.node}},
+  // The fast calculation runs in Node.js and in a browser. Its tests and measurements run in Node.js alone.
+  {files: ['fast/**/*.js'], languageOptions: {globals: globals['shared-node-browser']}},
+  {files: ['fast/**/test/*.js', 'fast/**/*.mjs'], languageOptions: {globals: globals.node},
+    rules: {'@typescript-eslint/no-unused-vars': ['error', {varsIgnorePattern: '^_'}]}}
 ]

@@ -1,0 +1,38 @@
+//! Bbio, DH, Cep and Cep,nr of an ordinary new French house by the method Th-BCE 2020.
+//! Every function names the component of the specification that it follows, and its pages.
+
+pub mod air;
+pub mod api;
+pub mod balanced;
+pub mod boiler;
+pub mod calendar;
+pub mod climate;
+pub mod emitters;
+pub mod envelope;
+pub mod flat;
+pub mod flat_cep;
+pub mod flat_dh;
+pub mod flat_plant;
+pub mod heat_pump;
+pub mod house;
+#[macro_use]
+pub mod json;
+pub mod invented;
+pub mod lighting;
+pub mod openings;
+pub mod pipes;
+pub mod plant;
+pub mod project;
+pub mod room;
+pub mod rules;
+pub mod schedule;
+pub mod seasons;
+pub mod shutters;
+pub mod solar;
+pub mod storage;
+pub mod summer;
+pub mod tank;
+pub mod ventilation;
+#[cfg(target_arch = "wasm32")]
+pub mod web;
+pub mod year;

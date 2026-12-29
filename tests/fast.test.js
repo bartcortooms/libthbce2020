@@ -1,0 +1,165 @@
+// The fast Bbio of fast/ beside the library (docs/fast.md). `npm run fast:compare` does the same for as many random houses as you like.
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
+import { numbersOf, preparedBbio, refusals, rulesOf, supported, unsupported } from '../fast/bridge/index.js'
+import { climateOf, compare } from '../fast/bridge/test/compare.js'
+import { examples } from '../fast/bridge/test/examples.js'
+import { randomHouse } from '../fast/bridge/test/random-house.js'
+import { yearOf } from '../fast/bridge/test/weather.js'
+import {
+  bioclimaticDeclaration, compile, compileBioclimatic, compileDeclaration, declaration, exampleHouse, loadClimate, officialDifferences, simulate, siteOf,
+  teachingClimate, withBbioProfile
+} from '../dist/index.js'
+import { recordFile, recordOf, wasmFile } from '../tools/fast.js'
+
+const house = exampleHouse('electric'), climate = teachingClimate(siteOf(house))
+const base = bioclimaticDeclaration(compile(house, climate))
+const randomStudy = async seed => {
+  const { house } = randomHouse(seed, base)
+  return compileBioclimatic(house, await climateOf(house))
+}
+
+/** Points of Bbio between the two when each runs by itself. The worst of 330 random houses was 0.044. */
+const FREE = 0.1
+/**
+ * With each hour from the temperatures of the library, the figures of the year agree to 1e-9 and every hour to 1e-7 of its size:
+ * the library itself looks for the pressure of the air to 1e-9 Pa.
+ */
+async function agree(study) {
+  const found = await compare(study, 1e-7)
+  expect(found.first).toBeUndefined()
+  expect(found.ledResult).toBeLessThan(1e-9)
+  expect(found.points).toBeLessThan(FREE)
+}
+
+describe('the fast Bbio agrees with the library', () => {
+  const both = ['published', 'closest']
+  for (const [name, make] of examples()) for (const profile of both) {
+    // This house has a Venetian blind, which is refused below.
+    if (name !== 'combined house') it(`${name}, ${profile}`, () => agree(withBbioProfile(make(), profile)))
+  }
+  // One house in each climate zone.
+  for (let seed = 1000; seed < 1008; seed++) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withBbioProfile(await randomStudy(seed), profile)))
+  }
+  for (const [id, { words }] of Object.entries(officialDifferences)) if (words.bbio && supported[id] === 'engine') {
+    it(`${id} by itself`, async () => {
+      const study = withBbioProfile(await randomStudy(6), 'hypotheses:' + words.bbio)
+      expect(rulesOf(preparedBbio(study))).toEqual([id])
+      await agree(study)
+    })
+  }
+})
+
+it('knows every rule of the register, or lists it as unknown', () => {
+  const rules = Object.entries(officialDifferences)
+  expect([...Object.keys(supported), ...Object.keys(unsupported)].sort()).toEqual(rules.map(([id]) => id).sort())
+  for (const [id, { closest }] of rules) if (closest.includes('bbio')) expect(supported).toHaveProperty(id)
+})
+
+describe('a refusal', () => {
+  const window = change => ({ envelope: { windows: [first] } }) => { Object.assign(first, change) }
+  /** What brings each code about, in the building or the Bbio declaration of a study that is not refused. */
+  const changes = {
+    SEVERAL_ZONES: building => { building.zones = [building.zones[0], building.zones[0]] },
+    NOT_A_HOUSE: building => { building.zones[0].usage = 2 },
+    SHARED_AIR: (_, bbio) => { bbio.sharedZoneBbio = {} },
+    SOLARIZED_BUFFER: building => { building.solarizedBuffers = [{}] },
+    BUFFER_WINDOW: window({ buffered: true }),
+    POINT_BRIDGE: ({ envelope }) => { envelope.pointThermalBridges = [{}] },
+    VENETIAN_BLIND: window({ pmType: 'store_venitien' }),
+    SECOND_PROTECTION: window({ pmType: 'volet', hasSecondPM: true }),
+    PRODUCT_WINDOW: window({ product: {} }),
+    VEGETATED: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.factorSource = 'VEGETATED' },
+    NEAR_MASKS: ({ envelope }) => { envelope.windows[0].baySolar.nearMasks = [1, 2].map(depth => ({ kind: 'vertical-left', depth, clearance: 0, width: 1 })) },
+    SITE_WIND: ({ envelope }) => { envelope.windExposure = 'sheltered' },
+    NO_LEAK: ({ envelope }) => { envelope.q4PaSurf = 0 },
+    // Without a conductance the heat balance has no place for the sun on the bridges.
+    SUN_WITHOUT_LOSS: ({ envelope }) => {
+      for (const kind of ['walls', 'roofs', 'floors']) for (const surface of envelope[kind]) surface.uValue = 0
+      for (const bridge of envelope.linearThermalBridges) Object.assign(bridge, { psiValue: 0, radiation: { mode: 'SIMPLIFIED', sfC: 0.05, sfE: 0.05 } })
+    },
+    LOSS: ({ envelope }) => { envelope.linearThermalBridges[0].psiValue = 5000 },
+    GLASS: window({ area: 5000 }),
+    START: (_, bbio) => { bbio.initialization.mode = 'cyclic' },
+    SETPOINT: building => { building.zones[0].groups[0].heatingSetpoint = 20 },
+    SHUTTER: window({ pmType: 'volet', gpmControl: 'other' }),
+    UNKNOWN_FIELD: ({ envelope }) => { envelope.walls[0].somethingNew = 1 },
+    INCOMPLETE: building => { building.zones[0].groups[0].area = NaN }
+  }
+  for (const [code, change] of Object.entries(changes)) it(code, async () => {
+    const prepared = preparedBbio(await randomStudy(2))
+    // A plain copy: the library's own objects cannot be changed.
+    const { zones: [zone], ...rest } = prepared.building
+    const { building, bbio } = globalThis.structuredClone({ building: { ...rest, zones: [{ ...zone }] }, bbio: prepared.bbio })
+    expect(numbersOf({ building, bbio }).length).toBeGreaterThan(100)
+    change(building, bbio)
+    expect(() => numbersOf({ building, bbio })).toThrow(expect.objectContaining({ name: 'Refused', code }))
+  })
+
+  it('is not given for a building that leaves out its wind exposure, which the library takes as an average one', async () => {
+    const { zones, ...rest } = declaration(compile(house, climate)).building, { windExposure, ...envelope } = rest.envelope
+    expect(windExposure).toBe('average')
+    const study = compileBioclimatic({ ...base, building: { ...rest, zones, envelope } }, climate)
+    const report = await simulate(study, { indicators: ['bbio'] })
+    expect((await loadFast()).bbio(study).bbio).toBeCloseTo(report.bbio.value, 6)
+  })
+  it('RULE, for a profile that nobody told it about', () => {
+    expect(() => rulesOf({ bbio: { comparisonProfile: 'unheard-of' } })).toThrow(expect.objectContaining({ code: 'RULE' }))
+  })
+  it('NO_WEATHER, for a climate with a hot year alone', async () => {
+    const { csv } = yearOf('H1a')
+    const hot = await loadClimate({ location: climate.location, thD: { csv, id: 'hot', source: 'A typical year in the place of a hot one' } })
+    expect((await loadFast()).bbio(compileBioclimatic(base, hot))).toMatchObject({ refused: 'NO_WEATHER' })
+  })
+  it('NOT_PREPARED, for a study without a Bbio declaration', async () => {
+    const { bbio, ...rest } = declaration(compile(house, climate))
+    expect(bbio).toBeDefined()
+    const study = compileDeclaration(rest, climate)
+    expect(study.preflight.bbio.status).toBe('unsupported')
+    expect((await loadFast()).bbio(study)).toMatchObject({ refused: 'NOT_PREPARED' })
+  })
+  it('has a test here for every code, and each stands in the types and the guide', () => {
+    const codes = Object.keys(refusals).sort()
+    // Those of the equipment, the openings and the Cep are in fast-dh.test.js and fast-cep.test.js.
+    expect([...Object.keys(changes), 'RULE', 'COOLING', 'ALTITUDE', 'NO_WEATHER', 'NOT_PREPARED', 'VENTILATION', 'EQUIPMENT', 'FANS', 'OPENING'].sort()).toEqual(codes)
+    const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
+    expect([...read('../fast/index.d.ts').matchAll(/^ {2}\| '(\w+)'$/gm)].map(([, code]) => code).sort()).toEqual(codes)
+    expect([...read('../docs/fast.md').matchAll(/^\| `([A-Z_]+)` \|/gm)].map(([, code]) => code).sort()).toEqual(codes)
+  })
+})
+
+describe('the entry libthbce2020/fast', () => {
+  it('gives the four figures of the report', async () => {
+    const study = compile(house, climate), report = await simulate(study, { indicators: ['bbio'] })
+    const { heatingNeeds, coolingNeeds, lightingNeeds } = report.bbio.detail.components
+    const found = (await loadFast()).bbio(study)
+    expect(Object.keys(found)).toEqual(['bbio', 'heatingNeeds', 'coolingNeeds', 'lightingNeeds'])
+    for (const [name, value] of Object.entries({ bbio: report.bbio.value, heatingNeeds, coolingNeeds, lightingNeeds })) expect(found[name]).toBeCloseTo(value, 6)
+  })
+  it('takes the file as bytes or by its address', async () => {
+    const study = compile(house, climate), address = new URL('../fast/thbce.wasm', import.meta.url), bytes = readFileSync(address)
+    const { bbio } = (await loadFast()).bbio(study)
+    for (const source of [bytes, new Uint8Array(bytes).buffer, address, address.href, 'data:application/wasm;base64,' + bytes.toString('base64')]) {
+      expect((await loadFast(source)).bbio(study).bbio).toBe(bbio)
+    }
+  })
+  it('does not mix up the rules or the houses that share a climate', async () => {
+    const fast = await loadFast(), study = await randomStudy(5), closest = withBbioProfile(study, 'closest')
+    const [first, other] = [study, closest].map(each => fast.bbio(each).bbio)
+    expect(other).not.toBe(first)
+    expect([study, closest].map(each => fast.bbio(each).bbio)).toEqual([first, other])
+  })
+  it('refuses a Venetian blind with a code and words', async () => {
+    const [, make] = [...examples()].find(([name]) => name === 'combined house')
+    const { refused, reason } = (await loadFast()).bbio(make())
+    expect(refused).toBe('VENETIAN_BLIND')
+    expect(reason).toMatch(/Venetian blind: Window /)
+  })
+})
+
+it('has the file that its sources gave (otherwise: npm run fast)', () => {
+  expect(JSON.parse(readFileSync(recordFile, 'utf8'))).toEqual(recordOf(readFileSync(wasmFile)))
+})

@@ -1,0 +1,27 @@
+[package]
+name = "thbce"
+version = "0.1.0"
+edition = "2021"
+description = "Bbio, DH, Cep and Cep,nr of an ordinary new house by the method Th-BCE 2020, written from the component specification"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 1
+debug = false
+
+# The file for the browser.
+[profile.web]
+inherits = "release"
+lto = true
+strip = true
+panic = "abort"
+
+# The same with the names of the functions, to see where the time goes.
+[profile.names]
+inherits = "web"
+strip = false
+debug = 1

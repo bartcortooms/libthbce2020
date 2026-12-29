@@ -1,0 +1,50 @@
+/** What this calculation refuses, before it begins. The codes stay the same from version to version: a caller then takes the library. */
+export const refusals = {
+  NOT_PREPARED: 'the library has not prepared the indicator for this study',
+  NO_WEATHER: 'the climate of the study has no year for the indicator',
+  RULE: 'the profile of the study has a rule that this calculation does not know',
+  SEVERAL_ZONES: 'the building has more than one zone or thermal group',
+  NOT_A_HOUSE: 'the use is not a house of one or two dwellings',
+  SHARED_AIR: 'the study describes air shared between groups or a hall',
+  SOLARIZED_BUFFER: 'a glazed space (véranda) is calculated hour by hour',
+  BUFFER_WINDOW: 'a window stands towards an unheated space with its own heat balance',
+  POINT_BRIDGE: 'there are point thermal bridges',
+  VENETIAN_BLIND: 'a window has a Venetian blind',
+  SECOND_PROTECTION: 'a window has a second protection against glare',
+  PRODUCT_WINDOW: 'a window has light factors that belong to a product declaration',
+  VEGETATED: 'a wall or roof has plants on it, with factors that change in the year',
+  NEAR_MASKS: 'a surface has several fins or overhangs on one edge, or of different sizes',
+  SITE_WIND: 'the site is described as sheltered from the wind or exposed to it',
+  NO_LEAK: 'the envelope lets no air through at all',
+  SUN_WITHOUT_LOSS: 'the walls, roofs, floors and bridges together let no heat through, but the sun warms them',
+  LOSS: 'the walls, roofs, floors and bridges lose more heat than the rooms can give them',
+  GLASS: 'the windows are larger than all inner surfaces of the rooms',
+  START: 'the first hour is not a fixed state',
+  SETPOINT: 'the setpoints are not those of the conventional Bbio',
+  SHUTTER: 'a shutter has a control that this calculation does not know',
+  VENTILATION: 'the air is not simply extracted from the rooms, with inlets that this calculation knows',
+  EQUIPMENT: 'the heating or the hot water comes from equipment that this calculation does not know',
+  COOLING: 'the rooms are cooled in a way that is not in the list',
+  ALTITUDE: 'the method gives two values for the lump sum for cooling at exactly 400 or 800 m',
+  FANS: 'there are ceiling fans',
+  OPENING: 'the windows open in a way that this calculation does not know',
+  UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',
+  INCOMPLETE: 'a number that this calculation needs is missing'
+}
+
+export class Refused extends Error {
+  /** @param {keyof typeof refusals} code @param {string} [where] the part of the building */
+  constructor(code, where) {
+    super(refusals[code] + (where === undefined ? '' : ': ' + where))
+    this.name = 'Refused'
+    this.code = code
+    if (where !== undefined) this.where = where
+  }
+}
+export const refuse = (when, code, where) => { if (when) throw new Refused(code, where) }
+
+/** Equipment that the library knows and this calculation does not. */
+const OTHER = new Set(['standaloneGasHotWaterInstallation', 'pelletHeatingInstallation', 'manualLogHeatingInstallation',
+  'heatingBackup', 'towelGenerator', 'ceilingFan'])
+/** For a field of a study that this calculation does not read. */
+export const refuseField = (when, name) => refuse(when, OTHER.has(name) ? 'EQUIPMENT' : 'UNKNOWN_FIELD', name)

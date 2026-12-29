@@ -29,6 +29,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 | Path | What it holds |
 | --- | --- |
 | `src/` | The library. `src/method/` follows the method; the rest is the public interface ([API](docs/api.md)) |
+| `fast/` | [A second, faster calculation of the Bbio, DH and Cep](docs/fast.md) in Rust, compiled to WebAssembly. Experimental: the library is the reference |
 | `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, with Preact for words and controls ([live.ts](examples/studio/live.ts)) and our own drawing for the pictures ([dom.ts](examples/studio/dom.ts)), built into one offline HTML file by `examples/build.js` |
 | `tests/` | Tests of both. `tests/atelier.test.js` is the one for the page |
 | `docs/` | Worked guides, interpretations, sources and known differences |
@@ -42,6 +43,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 - **Complexity:** lint refuses a function with a cyclomatic complexity above 20. Older functions above it are counted per file in `eslint-suppressions.json`. Do not raise those counts: split the function. After simplifying one, run `npm run lint:prune`.
 - **Described house:** add each new part to the [combined house](examples/combined-house.json) and its [test](tests/combined-house.test.js).
 - **Calculation:** cite the article or equation, record an interpretation (AMB) in the matching `docs/choices-*.md`, and add a test with an independently derived value.
+- **An hour of the Bbio, DH or Cep:** `tests/fast.test.js`, `fast-dh.test.js` or `fast-cep.test.js` fails when a change leaves the fast calculation behind. [What to change](docs/fast.md#when-the-calculation-of-the-library-changes) names the file. After a change in `fast/engine`, run `npm run fast` and commit the file it writes.
 - **A difference with a study or another program:** it says where to look, not what the text says. In this order:
   1. Check the import and the inputs. A value that is wrong or missing is the simplest cause.
   2. Compare the code with the [specification](spec/README.md), which was written from the official text alone. Where the code differs without a recorded reason, suspect the code.
