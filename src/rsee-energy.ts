@@ -31,7 +31,7 @@ import { oneMachineOf } from './rsee-one-machine.js'
 import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
-import { emittersBySort, sharingBy } from './rsee-shared-plant.js'
+import { emittersBySort, factorOf, sharingBy } from './rsee-shared-plant.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
 import { airHeatingOf, onlyHeatsAir } from './rsee-air-heating.js'
 import { asOneCircuit, electricBeside, electricKindsOf, type ElectricBeside } from './rsee-mixed-emitters.js'
@@ -42,7 +42,7 @@ import { dividedInto, importRseeSummer, isFlats, labelOf, type RseeSummerCode, t
 import type { StudyDeclaration } from './house.js'
 import type { CeilingFanEnsembleComponent, SharedAirWaterHeatPumpComponent } from './method/composition/installation-graph.js'
 import { isPermitDate, residentialEdition } from './method/core/regulatory/residential-edition.js'
-import { hydronicMember, type RadiatorsWithElectricEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from './method/core/thermal-model/dh-heating-emission.js'
+import { hydronicMember, isRadiatorClass, type RadiatorsWithElectricEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from './method/core/thermal-model/dh-heating-emission.js'
 import { indirectHpStorageAmbient } from './method/core/thermal-model/dh-indirect-hp-storage.js'
 import { resolveSiteHeatingCircuit } from './method/core/thermal-model/underfloor-hydraulic-hour.js'
 import { prepareResidentialSharedHpConnectedHour } from './method/simulation/residential-shared-hp-connected-hour.js'
@@ -110,14 +110,19 @@ function emittersOf({ records, mapped, approximated, blockers }: Reading, plant:
   const raised = raisedBy(all.map(item => records.number(item, 'Rat_s_ch')))
   if (!water || !records.off(plant.radiators, 'detection_presence') || !kinds || raised === undefined) return void blockers.add('HEATING_EMITTERS')
   if (raised > 1) approximated.add('ROOMS_WITHOUT_EMITTER')
+  // The class is a choice of the study (p. 513). One that the text lists for blown air is used as entered (AMB-331).
+  const asEntered = !isRadiatorClass(water.emission.spatialClass)
+  if (asEntered && !isRadiatorClass(water.emission.spatialClass, true)) return void blockers.add('HEATING_EMITTERS')
   mapped.add('RADIATORS')
+  if (asEntered) approximated.add('RADIATOR_CLASS')
+  const radiators = { ...water.emission, ...(asEntered ? { classOfOtherEmitters: true as const } : {}) }
   const [electric, ...others] = kinds
   if (!plant.electric || !electric) {
-    return { kind: 'SINGLE_HYDRONIC_RADIATOR', ...water.emission, servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
+    return { kind: 'SINGLE_HYDRONIC_RADIATOR', ...radiators, servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
       backLoss: 'NONE' } as DhSingleHydronicRadiatorEmitterInput
   }
   mapped.add('ELECTRIC_EMITTER')
-  return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators: water.emission,
+  return { kind: 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER', groupId, radiators,
     electric: { ...electric.kind, servedAreaRatio: beside, source: file, emitterId: id + '-electric-emitter',
       ...(others.length ? { otherHeaters: others.map(({ kind, part: own }) => ({ servedAreaRatio: own * raised, ...kind })) } : {}),
       generator: { kind: 'DIRECT_JOULE', service: 'HEATING', groupId, generatorId: id + '-electric-heater', generationId: id + '-electric-generation',
@@ -138,13 +143,8 @@ function waterLaw({ records, approximated }: Reading, circuit: XmlNode, departur
 const flows = { 1: 'CONSTANT_CONTINUOUS', 2: 'CONSTANT_INTERMITTENT', 3: 'VARIABLE' } as Record<number, string>
 const pumps = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']
 
-/** b of the unheated space which the pipes cross. Without pipes outside the heated volume it is not used. */
-function spaceAround({ records }: Reading, circuit: XmlNode, unheatedLengthM: number) {
-  if (unheatedLengthM === 0) return 1
-  const link = records.number(circuit, 'Id_Et')
-  return records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
-    .find(item => link !== undefined && records.number(item, 'Index') === link), 'b_et_ns')
-}
+/** b of the space which the pipes cross: outdoor air when the file names none (AMB-330). Without pipes outside the heated volume it is not used. */
+const spaceAround = (reading: Reading, circuit: XmlNode, unheatedLengthM: number) => unheatedLengthM === 0 ? 1 : factorOf(reading, circuit)
 
 /**
  * A pump of variable speed counts as one only in a circuit of variable flow (§8.7.3.3.2.7). At the nominal flow the ratio

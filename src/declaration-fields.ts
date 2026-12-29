@@ -325,7 +325,7 @@ export const declarationFields: readonly FieldNode[] = [
   {"variants":[{"names":"tankId count volume maximumTemperature standingLossStatus standingLossCoefficient","nested":{"chargeExchanger":22,"controller":23}},{"names":"tankId count volume maximumTemperature standingLossStatus","nested":{"chargeExchanger":22,"controller":23}}]},
   {"variants":[{"names":"function generationId groupId groupCircuitId intergroupId groupType intergroupType flowControl nominalEmitterDropK nominalFlowM3PerHour residualFlowM3PerHour pumpControl groupPumpPowerW","nested":{"network":216,"homeFlows":8,"temperatureControl":322,"intergroup":41}}]},
   {"variants":[{"kinds":["CONSTANT_DEPARTURE"],"names":"kind designDepartureC","nested":{}},{"kinds":["CONSTANT_RETURN"],"names":"kind designReturnC","nested":{}},{"kinds":["OUTDOOR_MODULATED"],"names":"kind designDepartureC minimumDepartureC baseOutdoorC limitOutdoorC","nested":{}}]},
-  {"variants":[{"kinds":["SINGLE_HYDRONIC_RADIATOR"],"names":"kind spatialClass ceilingBand servedAreaRatio servedEnergyRatio presenceDetection localFans backLoss","nested":{"temporalControl":34}}]},
+  {"variants":[{"kinds":["SINGLE_HYDRONIC_RADIATOR"],"names":"kind spatialClass classOfOtherEmitters ceilingBand servedAreaRatio servedEnergyRatio presenceDetection localFans backLoss","nested":{"temporalControl":34}}]},
   {"variants":[{"kinds":["INSTANTANEOUS"],"names":"kind","nested":{"distribution":229}}]},
   {"variants":[{"names":"bayOpeningRatio bbioMassC","nested":{"hourZeroConvention":84,"thC":85,"thDStartupSeeds":86,"heatingScenarioTail":88,"sharedGasHeating":326}}]},
   {"variants":[{"names":"","nested":{"thC":327,"thD":334}}]},

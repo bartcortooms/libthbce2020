@@ -606,6 +606,18 @@ The [kit for one home](solar-water.md) with an electric element in its tank. Pag
   - *Pipes and loops* stand whole in each study. They serve all zones on the plant, all zones of one building, or one zone. In between is refused.
   - *DH alone* does not need the other buildings: each still has its part of a common loop by floor area (AMB-195).
   - *Refused*: a plant in the heated volume, two common plants, and a plant that leaves out a zone of one of these buildings. The building then comes back alone, with its blockers. `importRseeEnergy` and `importRseeZones` still refuse one building without the others.
+- **AMB-330 · Pipes of the radiators outside the heated volume, in a study file** (§8.8.3, Eqs. 876 and 877, p. 586, with Tableau 97, pp. 582–584). The circuit of a group can have pipes outside the heated volume (`Lhvc`), and a file can name the unheated space that they cross by its number (`Id_Et`). Some files write 0 there, for no space.
+  - *Reading.* The pipes then run outdoors, with a factor b of 1. The text above Eq. 876 speaks of losses to « des espaces non-chauffés ou l'extérieur », so outdoor air is one of its two cases. The shared pipes, the loop and the pipes to the taps are already read so (AMB-223, AMB-266). The note `OUTDOOR_PLANT` says so.
+  - *Doubt: medium*, as in AMB-223. The pipes may cross a cellar that the file does not name. They then lose less than this.
+  - *A number that no space has* stays refused (`HEATING_CIRCUIT`).
+  - *Effect.* Such files gave no Cep. No result that existed changes.
+- **AMB-331 · Radiators with the class of another emitter, in a study file** (§8.1.3.1.2, pp. 513 and 514, Tableau 82). The class says how much the temperature differs from place to place in a room. Classes A, B1 and B2 are listed for heated floors and for blown air, B3 for radiant emitters and C for the rest. A file can give radiators on a water circuit class B1 or B2.
+  - *Reading.* The class is used as entered. The text calls it a choice (« le choix d'une classe ») and takes the variation from the class and the height of the ceiling alone. The kind of emitter sets something else, the share of convection (Tableau 85). No equation or check ties the two.
+  - *The other reading* corrects the class to B3, as AMB-287 does for a heat pump. There the text says that the emitters set the class. Here it only lists which emitters each class concerns.
+  - *Doubt: medium.* It may be a mistake in the study. Under a ceiling below 4 m the entered class counts 0 K, and B3 counts 0.2 K. The heating is then a little too favourable. The note `RADIATOR_CLASS` says so.
+  - *In a declaration* such a class needs `classOfOtherEmitters: true`. Without it, it is refused.
+  - *Class A* stays refused for radiators (`HEATING_EMITTERS`). It would make them a heated floor, and none of the study files we compared has it.
+  - *Effect.* Such files gave no Cep, or an error in the calculation. No result that existed changes.
 - **AMB-266 · Hot-water pipes to the taps outside the heated volume, in a study file** (§9.7.3, Table 278, p. 1068, and Eqs. 1732 to 1734, p. 1073). The method counts the loss of the pipes inside and outside the heated volume apart. The part outside meets the air around it (Eq. 1733) and adds to what the tank has to give (Eq. 1734). It warms no room.
   - *DH* is therefore calculated without the pipes outside (`l_hvc_2nd_e` of the file), and the note `WATER_PIPES_OUTSIDE` says so. Until version 0.12.0 such a file had no DH.
   - *Doubt, small.* A tank that gives more hot water can be a little cooler for a while, and then loses a little less indoors. DH leaves that out.

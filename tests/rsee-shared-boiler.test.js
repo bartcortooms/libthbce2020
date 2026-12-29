@@ -1,6 +1,7 @@
 // AMB-223: the gas boilers of a whole building in a study file, with their tank, shared pipes and loop. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { resolveDhSingleHydronicRadiatorEmitter } from '../dist/method/core/thermal-model/dh-heating-emission.js'
 import { codes, component, onOneBoiler, replaced, sharedGas } from './rsee-homes.js'
 
 const imported = (...given) => { const found = importRseeEnergy(sharedGas(...given)); expect(codes(found.blockers)).toEqual([]); return found }
@@ -47,6 +48,35 @@ describe('the gas boilers of a building', () => {
     expect(codes(approximated)).toContain('OUTDOOR_PLANT')
     expect([installation.unheatedBufferFactor, installation.hydraulic.intergroup.bufferThermalCoefficient, hotWater.declaration.primaryNetwork.bufferThermalCoefficient]).toEqual([1, 1, 1])
   })
+
+  it('have pipes of the radiators outdoors when the file names no space around these (AMB-330)', async () => {
+    const circuit = { Lhvc: 20, Umoyen_Hvc_Ch: 0.3 }, outside = imported(4, { space: 0, circuit }), inside = imported(4, { space: 0 }), { installation } = component(outside.declaration, 'boiler')
+    expect(codes(outside.approximated)).toContain('OUTDOOR_PLANT')
+    // 20 m for four flats.
+    expect(installation).toMatchObject({ unheatedBufferFactor: 1, hydraulic: { network: { unheatedLengthM: 5, unheatedLinearUWattsPerMK: 0.3 } } })
+    const climate = teachingClimate(siteOf(outside.declaration)), cep = async ({ declaration }) => (await simulate(compileDeclaration(declaration, climate), { indicators: ['cep'] })).cep.value
+    expect(await cep(outside)).toBeGreaterThan(await cep(inside))
+    // A space that the building does not have.
+    expect(blockersOf({ space: 0, circuit: { ...circuit, Id_Et: 99 } })).toEqual(['HEATING_CIRCUIT'])
+  }, 60000)
+
+  it('have radiators with the class of blown air as the file enters it, and say so (AMB-331)', async () => {
+    const withClass = number => replaced(sharedGas(4), '<Classe_Variation_Spatiale_Chaud>4<', `<Classe_Variation_Spatiale_Chaud>${number}<`)
+    const { declaration, blockers, approximated } = importRseeEnergy(withClass(3)), { emitter } = component(declaration, 'boiler').installation
+    expect(codes(blockers)).toEqual([])
+    expect(codes(approximated)).toContain('RADIATOR_CLASS')
+    expect(codes(imported(4).approximated)).not.toContain('RADIATOR_CLASS')
+    expect(emitter).toMatchObject({ kind: 'SINGLE_HYDRONIC_RADIATOR', spatialClass: 'B2', classOfOtherEmitters: true })
+    // Tableau 82 below 4 m: 0 K for B2, 0.2 K for B3. Tableau 85: 0.70 by convection for both.
+    const read = given => resolveDhSingleHydronicRadiatorEmitter({ ...emitter, ...given }), radiant = { spatialClass: 'B3', classOfOtherEmitters: undefined }
+    expect([read({}), read(radiant)].map(({ spatialVariation, convectiveFraction }) => [spatialVariation, convectiveFraction])).toEqual([[0, 0.7], [0.2, 0.7]])
+    expect(() => read({ classOfOtherEmitters: undefined })).toThrow(/classOfOtherEmitters/)
+    expect(() => read({ spatialClass: 'B3' })).toThrow(/classOfOtherEmitters/)
+    const { cep } = await simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep'] })
+    expect(cep.status).toBe('computed')
+    // A heated floor.
+    expect(blockersOf(withClass(1))).toEqual(['HEATING_EMITTERS'])
+  }, 60000)
 
   it('may have no pipes of their own', () => {
     const { declaration, mapped } = imported(4, { pipes: { Type_Prim: 0 } })
