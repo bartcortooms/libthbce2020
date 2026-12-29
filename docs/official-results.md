@@ -95,16 +95,16 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 92 values of 68 buildings in 22 studies on 29 December 2026. A building has one for each group of homes.
+We compared 93 values of 69 buildings in 23 studies on 29 December 2026. A building has one for each group of homes. Three values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-| 92 values of 22 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 93 values of 23 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 5 | 17 | 27 | 38 % |
-| With the rules for DH | 57 | 87 | 91 | 5 % |
+| Published | 5 | 17 | 27 | 49 % |
+| With the rules for DH | 58 | 88 | 92 | 5 % |
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
 
-**Heat stored over the year** counts in one study, `rset-u`, which is not among the 92 values: its class of yearly storage is not in the text, so the import refuses it ([AMB-284](choices-envelope.md)). Calculated apart, DH of its two zones is 3 and 1 % below the file with the rule `slow-storage`, and less than half of it without. The rule was found there and nothing else tests it.
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](choices-envelope.md)). With the rules for DH its two zones are 3 and 1 % below the file, and as published 49 %. Without the rule `slow-storage` they would be more than half too low. The rule was found there and nothing else tests it. One of the two zones is among the 93 values, and the other is below 100 °C·h.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
@@ -114,12 +114,12 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 64 buildings of 19 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026.
+We compared 65 buildings of 20 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026.
 
-| 64 buildings of 19 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
+| 65 buildings of 20 studies | Within 1 % | Within 2 % | Within 3 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 22 | 37 | 48 | 19 % |
-| With the rules for DH and Cep | 58 | 62 | 62 | 5 % |
+| With the rules for DH and Cep | 59 | 63 | 63 | 5 % |
 
 **The furthest are the two buildings of one study**, about 5 % too high. Heat pumps and a gas boiler make their hot water, each with a tank of its own. The energy for hot water is what differs, and we do not know why.
 

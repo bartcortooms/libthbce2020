@@ -81,10 +81,12 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 74 bâtiments | Selon le texte | 32 | 41 | | 54 | 17 % |
 | | Au plus proche | 73 | 74 | | 74 | 1,5 % |
-| **DH**, 92 valeurs | Selon le texte | 5 | | 17 | 27 | 38 % |
-| | Au plus proche | 57 | | 87 | 91 | 5 % |
-| **Cep**, 64 bâtiments | Selon le texte | 22 | 37 | 48 | | 19 % |
-| | Au plus proche | 58 | 62 | 62 | | 5 % |
+| **DH**, 93 valeurs | Selon le texte | 5 | | 17 | 27 | 49 % |
+| | Au plus proche | 58 | | 88 | 92 | 5 % |
+| **Cep**, 65 bâtiments | Selon le texte | 22 | 37 | 48 | | 19 % |
+| | Au plus proche | 59 | 63 | 63 | | 5 % |
+
+Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop.
 
 Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. Quelques études restent aussi gardées à part.
 
