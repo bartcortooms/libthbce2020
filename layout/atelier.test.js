@@ -72,6 +72,17 @@ async function calculated(page) {
   )
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
 }
+/** The page once more without its fast calculation: every figure then takes a year of the library. */
+async function libraryAlone(page) {
+  await page.addInitScript(() => {
+    const find = Document.prototype.getElementById
+    Document.prototype.getElementById = function (id) {
+      return id === 'fast-engine' ? null : find.call(this, id)
+    }
+  })
+  await page.reload()
+  await calculated(page)
+}
 const top = (page, selector) =>
   page
     .locator(selector)
@@ -2505,7 +2516,7 @@ describe('The plan of the visitor’s house', () => {
       await page.keyboard.press('Enter')
       await calculated(page)
       await page.locator('[data-key="plan-done"]').click()
-      if (!(await page.locator('.own').count())) await fromMenu(page, 'own')
+      if (!(await page.locator('section.own').count())) await fromMenu(page, 'own')
       const open = /heures de chauffe/
       expect(await page.locator('.honest').innerText()).toMatch(open)
       await page.locator('[data-key="more-daily"]').click()
@@ -2565,7 +2576,7 @@ describe('The plan of the visitor’s house', () => {
       count = await page.locator('.planOpening').count()
     await page.locator('[data-key="plan-done"]').click()
     expect(await page.locator('#own-width, #own-rightGlass').count()).toBe(0)
-    expect(await page.locator('.own').innerText()).toMatch(/13,40 × 8,00 m/)
+    expect(await page.locator('section.own').innerText()).toMatch(/13,40 × 8,00 m/)
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     expect(await value(page)).not.toBe(figure)
@@ -4828,16 +4839,7 @@ describe('An estimate', () => {
             await next.click()
             return page.locator(isPhone(size[0]) ? '#aside .sideHead h2' : '#aside .choose h2').innerText()
           }
-        if (!fast) {
-          await page.addInitScript(() => {
-            const find = Document.prototype.getElementById
-            Document.prototype.getElementById = function (id) {
-              return id === 'fast-engine' ? null : find.call(this, id)
-            }
-          })
-          await page.reload()
-          await calculated(page)
-        }
+        if (!fast) await libraryAlone(page)
         await fromMenu(page, 'entry')
         await calculated(page)
         await page.locator('[data-key="described"]').click()
@@ -4862,8 +4864,10 @@ describe('An estimate', () => {
         expect(seen.at(-1)).toBe(left)
         // The hours of the tank keep this house on one side of its ceilings. The fast calculation has shown that by now, so
         // the last answer ends the questions.
-        if (fast) await page.locator('#aside [data-key="known"]').click()
-        else {
+        if (fast) {
+          await page.locator('#aside [data-key="known"]').click()
+          await leave()
+        } else {
           // The last answer and the next step in one go: once this house is calculated, more answers do not help and the button goes.
           await page.evaluate(async () => {
             const press = async selector => {
@@ -5581,7 +5585,17 @@ describe('The list of settings', () => {
     await close()
   })
   it('keeps its order under a pointer while values arrive, and offers the new one', { timeout: 180000 }, async () => {
+    // The fast calculation has the values before anyone is back on the list, which then opens in the new order.
+    const fast = await visit([1440, 900])
+    await fast.page.locator('#tab-bbio').click()
+    await choose(fast.page, 'wall', 0)
+    await goOn(fast.page)
+    await complete(fast.page)
+    expect(await fast.page.locator('[data-key="reorder"]').count()).toBe(0)
+    const sorted = await order(fast.page)
+    await fast.close()
     const { page, close } = await visit([1440, 900])
+    await libraryAlone(page)
     await page.locator('#tab-bbio').click()
     const first = await order(page)
     await choose(page, 'wall', 0)
@@ -5594,6 +5608,7 @@ describe('The list of settings', () => {
     expect(await order(page)).toEqual(early)
     await page.locator('[data-key="reorder"]').click()
     expect(await order(page)).not.toEqual(early)
+    expect(await order(page)).toEqual(sorted)
     expect(await page.locator('[data-key="reorder"]').count()).toBe(0)
     await close()
   })
