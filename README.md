@@ -37,7 +37,7 @@ The [Atelier guide](docs/studio.md) describes the pictures, the settings, and ho
 `libthbce2020` is a TypeScript library with no runtime dependencies. It runs in Node.js 26 or newer and in a browser. It is not on npm: install the archive of a [release](https://github.com/bartcortooms/libthbce2020/releases).
 
 ```sh
-npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.13.0/libthbce2020-0.13.0.tgz
+npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.14.0/libthbce2020-0.14.0.tgz
 ```
 
 This runs as an ES module:
