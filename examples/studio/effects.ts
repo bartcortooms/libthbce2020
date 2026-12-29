@@ -158,8 +158,8 @@ const named = (home: Home, fig: Figure): Probe[] =>
 /**
  * What the page would like to know next, the most urgent first: the choices of the open setting, the list on the figure
  * on screen, then the same list for the house on trial, which is likely to be the next one. The other two figures wait
- * until those are there. `last` holds other years that go with the list. The fast calculation gives what it can at once.
- * After that the library calculates the choices of the open setting and those that the list names, so that a figure
+ * until those are there. `last` holds other years that go with the list, or with the open setting. The fast calculation
+ * gives what it can at once. After that the library calculates the choices of the open setting and those that the list names, so that a figure
  * beside a choice is the figure of that choice.
  */
 export function look(
@@ -189,8 +189,8 @@ export function look(
             ...[...new Set<Figure>(['dh', fig, ...mains])].flatMap(on => probesOf(open, home, on, true))
           ]
         : []),
-      ...list(home, fig),
-      ...last,
+      // An open setting stands in the place of the list, with the range of a question under it: the range comes first then.
+      ...(open ? [...last, ...list(home, fig)] : [...list(home, fig), ...last]),
       ...named(home, fig),
       ...(trial ? list(trial, fig) : []),
       ...others.flatMap(key => list(home, key))
