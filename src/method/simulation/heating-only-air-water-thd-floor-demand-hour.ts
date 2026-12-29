@@ -10,6 +10,9 @@ import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum,
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
 import type { PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { requireCoolingWithWater, type CoolingWithWater } from './cooling-with-water.js';
+import { prepareReversibleWaterMachine } from '../core/generation/reversible-water-machine.js';
+import type { DhInstalledCoolingService } from './dh-cooling-context.js';
 import { requireHomesOnHeatingPump } from './homes-on-heating-pump.js';
 import { type Meters, type Celsius, type Kelvin, type WattHours, celsius, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
 
@@ -145,6 +148,8 @@ export interface HeatingOnlyAirWaterInstallation {
   readonly homes?: number;
   /** AMB-349: electric heaters with a generation of their own in the rooms without the floor or the radiators, such as towel rails. `servedAreaRatio` is their part of the floor area. */
   readonly electricEmitter?: RadiatorsWithElectricEmitterInput['electric'];
+  /** AMB-351: the same machine cools the floors in summer. `homes` counts for both. */
+  readonly cooling?: CoolingWithWater;
   readonly source: string;
   readonly basis: string;
 }
@@ -211,7 +216,7 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
       !Number.isFinite(input.unheatedBufferFactor) || input.unheatedBufferFactor < 0 || input.unheatedBufferFactor > 1) {
     throw new Error('Heating-only floor requires complete actual attributed product/circuit owners and buffer factor.');
   }
-  if (Object.keys(input).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'homes', 'electricEmitter', 'source', 'basis'].includes(key))) {
+  if (Object.keys(input).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'homes', 'electricEmitter', 'cooling', 'source', 'basis'].includes(key))) {
     throw new Error('Heating-only installation contains undeclared operands.');
   }
   requireHomesOnHeatingPump(input.homes);
@@ -222,7 +227,20 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
   if (!emitterClassFits(generator.compressor.emitterTypology, typology)) {
     throw new Error('Heating-only product Table216 typology must match the actual installed hydronic emitter.');
   }
+  requireOwnCooling(input, generator);
   return generator;
+}
+function requireOwnCooling({ cooling, emitter }: HeatingOnlyAirWaterHydronicInstallation, generator: ReturnType<typeof prepareAirWaterHeatPump>): void {
+  if (cooling === undefined) return;
+  if (emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR') throw new Error('cooling.emitter: cooling with water is calculated through a floor only.');
+  requireCoolingWithWater(cooling);
+  prepareReversibleWaterMachine(generator, cooling.machine);
+}
+/** AMB-351: whether the machine of a floor also cools it, as the zone says with its link. Th-D disables the cooling. */
+export function floorCooledBy({ generatorId, generationId }: ReturnType<typeof prepareHeatingOnlyAirWaterInstallation>, cools: boolean, link: DhInstalledCoolingService | undefined): boolean {
+  if (link?.kind !== 'REVERSIBLE_AIR_WATER_HP_COOLING') return false;
+  if (!cools || link.generatorId !== generatorId || link.generationId !== generationId) throw new Error('The cooling of a floor belongs to the heat pump that warms it.');
+  return true;
 }
 
 /** Exact declared emitter data, independent of JSON object insertion order. Arrays retain order. */

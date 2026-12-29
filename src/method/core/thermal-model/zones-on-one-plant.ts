@@ -6,6 +6,7 @@
  */
 import { celsius, wattHours, type Celsius, type WattHours } from '../../utils/units.js';
 import type { AirGenerationAsked } from '../generation/air-to-air-generations.js';
+import type { GroupOnCoolingPipes } from './cooling-pipes.js';
 import { sharedHeatingPipesHour, type SharedHeatingPipes, type SharedHeatingPipesHour } from './shared-heating-pipes.js';
 
 /** The heating circuits of all flats of a zone in one hour. */
@@ -18,6 +19,14 @@ export interface ZoneCircuitHour {
   readonly residualFlowM3PerHour: number;
   readonly departureC: number;
   readonly returnC: number;
+}
+/** AMB-351: what a zone asks of the cooling side of the plant in an hour, for all its homes. */
+export interface ZoneOnCoolingPipes {
+  readonly group: GroupOnCoolingPipes;
+  /** Mean water temperature of its circuits under design conditions. */
+  readonly designC: Celsius;
+  readonly restarting: boolean;
+  readonly authorized: boolean;
 }
 /** What the plant sees of one zone in one hour, for all its flats together. */
 export interface ZoneOnPlantHour {
@@ -34,6 +43,7 @@ export interface ZoneOnPlantHour {
   readonly hotWaterWh: number;
   /** AMB-271: what the group asks of each generation of its indoor units. */
   readonly air?: readonly AirGenerationAsked[];
+  readonly cold?: readonly ZoneOnCoolingPipes[];
 }
 /** A zone beside the other. */
 export interface ZoneOnPlant {
@@ -73,7 +83,7 @@ export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
   if (first === undefined) return AT_REST;
   if (more.length === 0) return first;
   const sum = (of: (one: ZoneOnPlantHour) => number) => all.reduce((total, one) => total + of(one), 0), most = (of: (one: ZoneOnPlantHour) => number) => Math.max(...all.map(of));
-  const air = all.flatMap(one => one.air ?? []), flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
+  const air = all.flatMap(one => one.air ?? []), cold = all.flatMap(one => one.cold ?? []), flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
   return {
     circuit: { askedWh: sum(({ circuit }) => circuit.askedWh), lossModulation: most(({ circuit }) => circuit.lossModulation), flowM3PerHour,
       nominalFlowM3PerHour: sum(({ circuit }) => circuit.nominalFlowM3PerHour), residualFlowM3PerHour: sum(({ circuit }) => circuit.residualFlowM3PerHour), departureC,
@@ -81,7 +91,7 @@ export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
       returnC: flowM3PerHour === 0 ? most(({ circuit }) => circuit.returnC) : sum(({ circuit }) => circuit.flowM3PerHour * circuit.returnC) / flowM3PerHour },
     heatingWh: sum(({ heatingWh }) => heatingWh), networkMeanC: most(({ networkMeanC }) => networkMeanC), designMeanC: most(({ designMeanC }) => designMeanC),
     relaunch: all.some(({ relaunch }) => relaunch), heatingAuthorized: all.some(({ heatingAuthorized }) => heatingAuthorized),
-    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {})
+    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {}), ...(cold.length ? { cold } : {})
   };
 }
 
