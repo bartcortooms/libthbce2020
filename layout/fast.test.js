@@ -215,7 +215,7 @@ describe('The range after an answer', () => {
   ])
     it(`${size[0]} px: gives every DH beside a choice once, and keeps the range`, { timeout: 240000 }, async () => {
       const { page, errors, close } = await visit(size, { described: true }),
-        range = () => page.evaluate(() => document.querySelector('.own .reach small')?.innerText),
+        range = () => page.evaluate(() => document.querySelector('.reach small:not([role])')?.innerText),
         cells = () =>
           page.evaluate(() =>
             [...document.querySelectorAll('#aside .option:not(.blocked)')].map(option =>
@@ -225,12 +225,12 @@ describe('The range after an answer', () => {
       await page.locator('#tab-dh').click()
       // Another house than that of the opening, whose figures are in the page.
       await page.locator('#own-width').fill('11')
-      await page.locator('#own-width').press('Enter')
+      await page.locator('#own-width').press('Tab')
       await calculated(page)
       await expect.poll(range, { timeout: 60000 }).toMatch(/^de /)
       const first = await range()
       await page.locator('[data-key="described"]').click()
-      // The most massive house: its DH can move by more than any other.
+      // The mass of the house: the DH of its heaviest choices differs most between the two calculations.
       await page.evaluate(() => document.querySelector('[data-key="set-inertia"]').click())
       const seen = [],
         until = Date.now() + 90000
@@ -250,9 +250,8 @@ describe('The range after an answer', () => {
       })
       // Bbio does not wait for the library.
       expect(seen.find(now => now.every(([bbio]) => bbio !== '…')).some(([, dh]) => dh === '…')).toBe(true)
-      await page.evaluate(() => document.querySelector('#aside .back, #aside .close')?.click())
-      await page.locator('[data-key="own"], .houseActs [data-key="correct"]').first().click()
-      expect(await range()).toBe(first)
+      await page.evaluate(() => document.querySelector('[data-key="own"], [data-key="correct"]').click())
+      await expect.poll(range).toBe(first)
       expect(errors).toEqual([])
       await close()
     })
