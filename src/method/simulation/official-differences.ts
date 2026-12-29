@@ -287,12 +287,12 @@ export const officialDifferences = {
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',
-    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move, and the other 322 stay those of the first two weeks of the year.',
+    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 fill up with the temperature of hour 336 of the year, and have only that from 28 January.',
     published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
     source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
     appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
     words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'One study with two zones, the only one with such storage that we compared. DH was less than half of the file. With the rule it is 3 and 1 % below it. It was found on this study, so the study does not test it. Part of the fit in one zone can be luck.',
+    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule. Tiny disturbances alone move it by up to 5 % there, so it shows that the mean almost stands still and not which hours it keeps. Somebody else found those in hourly results ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)): all 52,560 values fit, for six groups in three blocks of flats, and 5.8 % by the text. None of these groups stores heat over the year.',
     effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
   },
   FANS_AT_SETPOINT: {

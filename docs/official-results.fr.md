@@ -42,7 +42,11 @@ Par ordre de priorité, selon l’effet sur les résultats et la fragilité de c
 
 ### 6. Les règles qui reposent sur une seule étude
 
-Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude, la chaleur stockée sur l’année et les chaudières bois aux pertes par défaut.
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude et les chaudières bois aux pertes par défaut.
+
+Une autre règle vient d’une seule étude, mais une autre personne l’a depuis comparée à des résultats horaires d’autres immeubles :
+
+- **La chaleur stockée sur l’année** ([ticket 447](https://github.com/bartcortooms/libthbce2020/issues/447)). La moyenne presque immobile est confirmée pour six groupes, avec les heures exactes qu’elle garde. Aucun de ces groupes ne stocke de chaleur sur l’année : l’effet sur le DH ne repose toujours que sur notre étude.
 
 ### 7. L’eau chaude de certaines chaufferies communes (Cep)
 
@@ -125,7 +129,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Fenêtres ouvertes à la main après des jours chauds**, §5.13.3.1, éq. 242 et 243 <!-- WINDOWS_AT_SETPOINT --> | Les températures d’ouverture montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **BSO automatiques : position des lames**, §5.10.3.6.2 et §5.9.3.6, tableau 34 <!-- BLIND_AS_IN_BBIO --> | Lames fermées, à 90°. | Comme pour le Bbio : lames à 45° quand le store est baissé. | Moyenne : une seule étude |
-| **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent, les 322 autres restent celles du début de l’année. | Moyenne : une seule étude |
+| **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent. Les 322 autres prennent peu à peu la température de la 336ᵉ heure de l’année, et n’ont plus que celle-ci dès le 28 janvier. | Moyenne : une seule étude pour le DH, et les résultats horaires de six groupes pour la moyenne |
 | **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment de nos études, et deux immeubles en zone H3 contrôlés par une autre personne, où ces températures ne bougent pas ([ticket 442](https://github.com/bartcortooms/libthbce2020/issues/442)). L’effet sur la marche ne se voit que dans l’un des deux, le jour |
 
 ### Cep
