@@ -5,7 +5,9 @@ import { fold } from './controls.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference, yearBefore } from './store.ts'
 import { changesBetween } from './changes.ts'
-import { context, effectOf, lacking, levers, orderOf, slight } from './effects.ts'
+import { context, effectOf, lacking, lackingProbes, levers, orderOf, slight } from './effects.ts'
+import { comesSoon } from './results.ts'
+import type { Probe } from './results.ts'
 import { knownOf, phraseOf } from './kinds.ts'
 import { endLine } from './ends.ts'
 import { asOne, digits, mains, names, tightest } from './figures.ts'
@@ -158,6 +160,14 @@ function putAway(
     { open: state.describing }
   )
 }
+/** A count that is over before one can read it says nothing. */
+const toGo = (probes: readonly Probe[]) =>
+  comesSoon(probes)
+    ? L('Calcul en cours… ', 'Calculating… ')
+    : L(
+        `Encore ${probes.length} calcul${probes.length > 1 ? 's' : ''}. `,
+        `${probes.length} calculation${probes.length > 1 ? 's' : ''} to go. `
+      )
 export function leverList(root: HTMLElement) {
   const { fig } = state,
     home: Home = state,
@@ -165,7 +175,8 @@ export function leverList(root: HTMLElement) {
     all = listed(inputs),
     name = titles(inputs),
     { short } = names()[fig],
-    missing = lacking(home, fig)
+    probes = lackingProbes(home, fig),
+    missing = probes.length
   const effects = known(home, fig),
     [order, waits] = orderFor(fig, home, [...effects.values()], !missing && effects.size > 0, root)
   const first = reference()?.inputs ?? yearBefore()?.inputs,
@@ -262,10 +273,7 @@ export function leverList(root: HTMLElement) {
       'p.leverState',
       { role: 'status' },
       missing
-        ? L(
-            `Encore ${missing} calcul${missing > 1 ? 's' : ''}. `,
-            `${missing} calculation${missing > 1 ? 's' : ''} to go. `
-          ) +
+        ? toGo(probes) +
             (shown.has(fig)
               ? L('L’ordre est celui d’avant.', 'The order is the previous one.')
               : L('L’ordre viendra ensuite.', 'The order comes next.'))

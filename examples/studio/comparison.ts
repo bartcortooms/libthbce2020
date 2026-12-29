@@ -81,7 +81,7 @@ export function comparisonProbes(columns: readonly Column[]): Probe[] {
     ...fit.flatMap(({ inputs, files }) => bothEnds(inputs).map((house, i) => ({ inputs: house, files, parts: !i }))),
     ...fit.flatMap(column => {
       const base = warmer(column)
-      return base ? [{ ...base, fig: 'dh' as const }] : []
+      return base ? [{ ...base, fig: 'dh' as const, quick: true as const }] : []
     })
   ]
 }

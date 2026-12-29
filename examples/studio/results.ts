@@ -2,10 +2,11 @@
 // calculated when it was built. Every figure only answers for the house it was calculated for, which its name states.
 import { createWorker } from '../studio-worker-factory.ts'
 import { signature } from './options.ts'
-import { spareWorkers } from './screen.ts'
+import { canBeQuick, engineBytes, giveUp, keepQuick, quickFigures, quickOf } from './quick.ts'
+import { besideTheYear, spareWorkers } from './screen.ts'
 import { isDeclaration } from './house-kind.ts'
 import { isWhole, whole } from './whole.ts'
-import type { Answer, Figure, Figures, Inputs, Request, WeatherFiles } from './types.ts'
+import type { Answer, Figure, Figures, Inputs, Order, Request, WeatherFiles } from './types.ts'
 
 /** The figures of a house. A list on one figure needs no other, so a year can be known in part. */
 interface Known extends Figures {
@@ -33,8 +34,10 @@ export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles,
   })
 }
 /** The figures of a house, when all of them are known or when `fig` is. */
-export function knownFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure): Figures | undefined {
-  const found = known.get(signature(inputs, files))
+export const knownFor = (inputs: Inputs, files?: WeatherFiles, fig?: Figure): Figures | undefined =>
+  libraryOf(signature(inputs, files), fig)
+function libraryOf(name: string, fig?: Figure): Figures | undefined {
+  const found = known.get(name)
   return found && (!found.parts || (fig && found.parts.has(fig))) ? found : undefined
 }
 /** How the page looks at them: of a building in parts it shows the DH of one. */
@@ -42,8 +45,19 @@ let look = (figures: Figures | undefined) => figures
 export const lookWith = (way: typeof look) => {
   look = way
 }
-/** The same figures as they are shown. */
-export const figuresFor = (inputs: Inputs, files?: WeatherFiles, fig?: Figure) => look(knownFor(inputs, files, fig))
+/** The same figures as they are shown: those of the library alone, for a house that the visitor has chosen. */
+export const chosenFigures = (inputs: Inputs, files?: WeatherFiles, fig?: Figure) => look(knownFor(inputs, files, fig))
+/** One figure of a house that could be chosen. Until the library has calculated it, that of the fast calculation will do. */
+export function figuresFor(inputs: Inputs, files?: WeatherFiles, fig?: Figure) {
+  const name = signature(inputs, files)
+  return look(libraryOf(name, fig) ?? (fig && quickFigures(name, fig, other => libraryOf(other, fig))))
+}
+/**
+ * The figure of the fast calculation alone. What is best and what is worst is found by it, against the same figure of the
+ * house itself: it does not move when the library has calculated a choice as well.
+ */
+export const quickFor = (inputs: Inputs, files: WeatherFiles | undefined, fig: Figure) =>
+  look(quickOf(signature(inputs, files), fig))
 /** The table written by `build.js`: { name: { values, limits, over } }. */
 export function embed() {
   const node = document.getElementById('known-results')
@@ -58,6 +72,8 @@ export interface Probe {
   fig?: Figure | undefined
   /** What the figures are made of is asked for as well. That takes the whole year. */
   parts?: boolean | undefined
+  /** The fast calculation will do, where it knows the house. `beside` asks for it also where the library's figure is there. */
+  quick?: true | 'beside' | undefined
 }
 /** What the workers need from the page: a house as they take it, and whom to tell of a new figure. */
 interface Means {
@@ -66,16 +82,34 @@ interface Means {
   /** The year on screen is being calculated: it comes first. */
   busy: () => boolean
 }
-let queue: Probe[] = [],
+/** A probe with the name of its house, which takes a while to find. It holds for the rules that are chosen now. */
+interface Wanted extends Probe {
+  name: string
+}
+const wanted = (probe: Probe): Wanted => ({ ...probe, name: signature(probe.inputs, probe.files) })
+let queue: Wanted[] = [],
   means: Means | undefined,
   resting: ReturnType<typeof setTimeout> | undefined
-/** The workers stay, with the weather they have read. Each has one probe at a time. */
-const crew = new Map<Worker, string | undefined>()
-const nameOf = ({ inputs, files, fig, parts }: Probe) => signature(inputs, files) + (fig ?? '') + (parts ? '+' : '')
-const missing = ({ inputs, files, fig, parts }: Probe) => {
-  const found = knownFor(inputs, files, fig)
+/** What a worker is busy with. */
+interface Task {
+  names: readonly string[]
+  quick: boolean
+}
+/** The workers stay, with the weather they have read. Each has one task at a time. */
+const crew = new Map<Worker, Task | undefined>()
+/** Those that have the engine of the fast calculation. */
+const equipped = new WeakSet<Worker>()
+const taskOf = ({ name, fig, parts }: Wanted) => name + (fig ?? '') + (parts ? '+' : '')
+const quickTask = ({ name }: Wanted) => name + '~'
+const isQuick = ({ name, quick }: Wanted) => Boolean(quick) && canBeQuick(name)
+const missing = (probe: Wanted) => {
+  const { name, fig, parts, quick } = probe
+  if (quick === 'beside' && isQuick(probe)) return true
+  const found = libraryOf(name, fig) ?? (quick && fig ? quickOf(name, fig) : undefined)
   return !found || Boolean(parts && !found.makeUp)
 }
+/** Whether these figures come at once: the fast calculation has not refused any that is still missing. */
+export const comesSoon = (probes: readonly Probe[]) => probes.map(wanted).filter(missing).every(isQuick)
 
 /**
  * The probes that the page wants now, the most wanted first. A new list takes the place of the one before: what is
@@ -83,21 +117,51 @@ const missing = ({ inputs, files, fig, parts }: Probe) => {
  */
 export function want(probes: Probe[], by: Means) {
   means = by
-  queue = probes.filter(missing)
+  queue = probes.map(wanted).filter(missing)
   resume()
 }
-/** Gives every free worker its next probe. */
+/** Houses of one task: few enough that the list fills while one looks, and that a change does not wait for them. */
+const together = 6
+/** The next houses for the fast calculation. It gives all figures of a house, so each is asked for once. */
+function nextQuick(): Wanted[] {
+  const taken = new Set([...crew.values()].flatMap(task => task?.names ?? [])),
+    batch: Wanted[] = []
+  for (const probe of queue) {
+    const name = quickTask(probe)
+    if (!isQuick(probe) || !missing(probe) || taken.has(name)) continue
+    taken.add(name)
+    if (batch.push(probe) === together) break
+  }
+  return batch
+}
+/** The next year for the library. */
+function nextYear(): Wanted | undefined {
+  const tasks = [...crew.values()]
+  // What the fast calculation gives is there in a moment, and comes first.
+  if (tasks.some(task => task?.quick)) return
+  // One worker more than this is there for it, so that it never waits for a whole year.
+  if (tasks.filter(Boolean).length >= spareWorkers()) return
+  const at = queue.findIndex(
+    probe => !isQuick(probe) && missing(probe) && !tasks.some(task => task?.names.includes(taskOf(probe)))
+  )
+  return at < 0 ? undefined : queue.splice(at, 1)[0]
+}
+/** Gives every free worker its next task. */
 export function resume() {
-  if (!means || means.busy()) return
+  if (!means) return
+  const busy = means.busy()
+  if (busy && !besideTheYear()) return
   if (!isWhole()) return void whole().then(resume)
   clearTimeout(resting)
-  const idle = [...crew].filter(([, name]) => name === undefined).map(([worker]) => worker)
+  const idle = [...crew].filter(([, task]) => !task).map(([worker]) => worker),
+    free = () => idle.pop() ?? (crew.size <= spareWorkers() ? createWorker() : undefined)
   for (;;) {
-    const at = queue.findIndex(probe => missing(probe) && ![...crew.values()].includes(nameOf(probe)))
-    if (at < 0) break
-    const worker = idle.pop() ?? (crew.size < spareWorkers() ? createWorker() : undefined)
-    if (!worker) return
-    void work(worker, queue.splice(at, 1)[0], means)
+    if (!idle.length && crew.size > spareWorkers()) return
+    const batch = nextQuick(),
+      year = batch.length || busy ? undefined : nextYear()
+    if (batch.length) void workQuick(free()!, batch, means)
+    else if (year) void work(free()!, year, means)
+    else break
   }
   // Nothing left to do: the memory of the workers goes back after a while.
   resting = setTimeout(dismiss, 60_000)
@@ -107,28 +171,60 @@ export function dismiss() {
   clearTimeout(resting)
   for (const worker of crew.keys()) worker.terminate()
   crew.clear()
+  queue = []
 }
-async function work(worker: Worker, probe: Probe, { request, changed }: Means) {
+/** One order and its answer. */
+const ask = <Type extends 'probe' | 'quick'>(worker: Worker, order: Order) =>
+  new Promise<Extract<Answer, { type: Type }>>((resolve, reject) => {
+    worker.onerror = error => reject(new Error(error.message))
+    worker.onmessage = ({ data }: MessageEvent<Answer>) =>
+      data.type === 'error' ? reject(new Error(data.message)) : resolve(data as Extract<Answer, { type: Type }>)
+    worker.postMessage(order)
+  })
+/** The worker is free again, unless it was sent away. */
+function done(worker: Worker, changed: () => void) {
+  if (!crew.has(worker)) return
+  crew.set(worker, undefined)
+  resume()
+  changed()
+}
+async function work(worker: Worker, probe: Wanted, { request, changed }: Means) {
   const { inputs, files, fig, parts } = probe
-  crew.set(worker, nameOf(probe))
+  crew.set(worker, { names: [taskOf(probe)], quick: false })
   try {
     const order = await request(inputs, files)
     if (order.missing !== undefined) throw new Error(order.missing)
     // An envelope has one figure, and a declaration of the visitor's own may be one.
     const part = order.shell || isDeclaration(inputs) ? undefined : fig
-    const figures = await new Promise<Figures>((resolve, reject) => {
-      worker.onerror = error => reject(new Error(error.message))
-      worker.onmessage = ({ data }: MessageEvent<Answer>) =>
-        data.type === 'error' ? reject(new Error(data.message)) : resolve((data as { figures: Figures }).figures)
-      worker.postMessage({ type: 'probe', house: order.house, fig: part, parts, ...order.weather })
+    const { figures } = await ask<'probe'>(worker, {
+      ...{ type: 'probe', house: order.house, fig: part, parts },
+      ...order.weather
     })
     remember(inputs, figures, files, part)
   } catch {
     // One house that cannot be calculated leaves a gap in the list, not an end to it.
     remember(inputs, { values: {}, limits: {}, over: {}, makeUp: {} }, files)
   }
-  if (!crew.has(worker)) return
-  crew.set(worker, undefined)
-  resume()
-  changed()
+  done(worker, changed)
+}
+/** Several houses at once, by the fast calculation. What it refuses, the library calculates. */
+async function workQuick(worker: Worker, probes: readonly Wanted[], { request, changed }: Means) {
+  crew.set(worker, { names: probes.map(quickTask), quick: true })
+  try {
+    const engine = equipped.has(worker) ? undefined : await engineBytes(),
+      // A house that cannot be declared, or whose weather is missing, is refused there as well.
+      orders = await Promise.all(probes.map(({ inputs, files }) => request(inputs, files).catch(() => undefined)))
+    equipped.add(worker)
+    const { found } = await ask<'quick'>(worker, {
+      ...{ type: 'quick', engine },
+      list: orders.map(order => (order?.house && order.weather ? { house: order.house, ...order.weather } : undefined))
+    })
+    if (found) probes.forEach(({ name }, i) => keepQuick(name, found[i] ?? {}))
+    else giveUp()
+  } catch (error) {
+    // Without it the page works as before.
+    console.warn(error)
+    giveUp()
+  }
+  done(worker, changed)
 }

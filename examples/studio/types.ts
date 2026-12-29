@@ -1,5 +1,6 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
+import type { Quick } from './quick.ts'
 import type { OnePlant } from './plant-year.ts'
 import type { InParts } from './parts.ts'
 import type { ColourChoice } from './colours.ts'
@@ -325,6 +326,12 @@ export type Order =
       fig?: Figure | undefined
       parts?: boolean | undefined
     } & WorkerInput['weather'])
+  /** Several houses for the fast calculation. Its engine comes with the first of these orders. */
+  | {
+      type: 'quick'
+      engine?: Uint8Array<ArrayBuffer> | undefined
+      list: readonly (({ house: Declared } & WorkerInput['weather']) | undefined)[]
+    }
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
@@ -333,6 +340,8 @@ export type Answer = { run?: number | undefined } & (
   | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves; parts?: Run['parts'] }
   | { type: 'day'; day: number; part?: Part | undefined; rows: HourRecord[] }
   | { type: 'probe'; figures: Figures }
+  /** For each house the figures that the fast calculation knows, or nothing at all where it cannot run. */
+  | { type: 'quick'; found: readonly (Quick | undefined)[] | undefined }
   | { type: 'error'; message: string }
 )
 

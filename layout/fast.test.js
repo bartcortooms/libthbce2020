@@ -1,0 +1,173 @@
+// The fast calculation in the built page: how close its figures are to those that the library calculated for the page, and
+// that an answer has its range soon, with no figure that goes back and forth and nothing that moves.
+import { readFile } from 'node:fs/promises'
+import { URL } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { chromium } from 'playwright'
+import { bothEnds } from '../examples/studio/ends.ts'
+import { example } from '../examples/studio/example-house.ts'
+import { digits, mains } from '../examples/studio/figures.ts'
+import { describedInputs } from '../examples/studio/model.ts'
+import { possible, settingsOf, signature } from '../examples/studio/options.ts'
+import { request } from '../examples/studio/worker.ts'
+
+const address = new URL('../dist/studio.html', import.meta.url)
+let browser
+beforeAll(async () => {
+  browser = await chromium.launch()
+})
+afterAll(() => browser?.close())
+
+it('gives every choice of the houses of the opening as the library does', { timeout: 120000 }, async () => {
+  const html = await readFile(address, 'utf8'),
+    textOf = id => new RegExp(`<script id="${id}"[^>]*>([^<]*)</script>`).exec(html)[1],
+    library = JSON.parse(textOf('known-results')),
+    said = []
+  vi.stubGlobal('document', { getElementById: id => ({ textContent: textOf(id) }) })
+  vi.stubGlobal('self', { postMessage: message => said.push(message) })
+  try {
+    const { engineBytes } = await import('../examples/studio/quick.ts')
+    await import('../examples/studio-worker.ts')
+    const houses = [example, describedInputs({})].flatMap(home => [
+        home,
+        ...settingsOf(home).flatMap(key => possible(key, home).flatMap(({ patch }) => bothEnds({ ...home, ...patch })))
+      ]),
+      list = []
+    for (const inputs of houses) {
+      const { house, weather } = await request(inputs, {})
+      list.push({ house, ...weather })
+    }
+    await globalThis.self.onmessage({ data: { type: 'quick', engine: await engineBytes(), list } })
+    const [{ found }] = said,
+      most = { bbio: 0.1, dh: 4, cep: 0.2 },
+      count = { bbio: 0, dh: 0, cep: 0 },
+      otherDigits = { bbio: 0, dh: 0, cep: 0 }
+    houses.forEach((inputs, i) => {
+      const { values, limits, over } = library[signature(inputs)]
+      for (const fig of mains) {
+        const quick = found[i][fig]
+        if (!quick) continue
+        count[fig]++
+        expect(Math.abs(quick.values[fig] - values[fig]), fig + ' of ' + signature(inputs)).toBeLessThan(most[fig])
+        expect(quick.limits[fig]).toBe(limits[fig])
+        expect(quick.over[fig]).toBe(over[fig])
+        if (quick.values[fig].toFixed(digits[fig]) !== values[fig].toFixed(digits[fig])) otherDigits[fig]++
+      }
+    })
+    console.info(houses.length, 'houses; calculated fast', count, 'with another last digit', otherDigits)
+    expect(count.bbio).toBe(houses.length)
+    // The example has ceiling fans, which it does not know for these two.
+    expect(count.dh).toBeGreaterThan(40)
+    expect(count.cep).toBeGreaterThan(40)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+describe('The range after an answer', () => {
+  async function visit(size, before = () => {}) {
+    const context = await browser.newContext({
+        viewport: { width: size[0], height: size[1] },
+        reducedMotion: 'reduce'
+      }),
+      page = await context.newPage(),
+      errors = []
+    page.setDefaultTimeout(30000)
+    page.on('pageerror', error => errors.push(error.message))
+    await page.addInitScript(before)
+    await page.goto(address.href)
+    await calculated(page)
+    // The house that a visitor starts to describe, seen from its results.
+    await page.locator('.houseActs summary').click()
+    await page.locator('.houses [data-key="entry"]').click()
+    await calculated(page)
+    await page.locator('[data-key="described"]').click()
+    return { page, errors, close: () => context.close() }
+  }
+  const calculated = page =>
+      page.waitForFunction(
+        () => document.body.dataset.stale === 'false' && !document.querySelector('.absent.first'),
+        null,
+        { timeout: 60000 }
+      ),
+    line = page => page.locator('#aside .answerGain p'),
+    /** From here on the page notes everything that the line and each choice say, and where things stand. */
+    follow = page =>
+      page.evaluate(() => {
+        const seen = (window.seen = { line: [], cells: {}, places: [] }),
+          add = (list, text) => list.at(-1) !== text && list.push(text)
+        const note = () => {
+          const said = document.querySelector('#aside .answerGain')
+          if (said) {
+            add(seen.line, said.querySelector('p').innerText)
+            add(
+              seen.places,
+              ['#tabs', '#stage'].map(name => document.querySelector(name).offsetTop).join() + ',' + said.offsetHeight
+            )
+          }
+          for (const option of document.querySelectorAll('#aside .option'))
+            option.querySelectorAll('.cell').forEach((cell, i) => {
+              if (/\d/.test(cell.innerText)) add((seen.cells[option.dataset.key + i] ??= []), cell.innerText)
+            })
+        }
+        note()
+        new MutationObserver(note).observe(document.querySelector('#aside'), {
+          ...{ subtree: true, childList: true },
+          characterData: true
+        })
+      })
+
+  for (const size of [
+    [390, 844],
+    [1280, 800]
+  ])
+    it(`${size[0]} px: comes soon, moves nothing, and a choice gives its figure`, { timeout: 240000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await page.locator('[data-key="next"]').click()
+      await expect.poll(() => line(page).innerText(), { timeout: 100000 }).toContain('selon ce qui reste à décider')
+      await follow(page)
+      const start = Date.now()
+      // An answer that changes the house, so that all its years are other ones.
+      await page.locator('#aside .option[aria-checked="false"]:not(.blocked)').first().click()
+      await expect
+        .poll(() => line(page).innerText(), { timeout: 100000, intervals: [50] })
+        .toMatch(/^Votre réponse .* la fourchette\./)
+      console.info(size[0], 'px: the range came', Date.now() - start, 'ms after the answer')
+      await calculated(page)
+      const key = await page.locator('#aside .option[aria-checked="true"]').getAttribute('data-key')
+      // The library has every choice in the end. Then a figure beside the one in use is that of its tab.
+      const same = () =>
+        page.evaluate(
+          key =>
+            ['bbio', 'dh', 'cep'].map((fig, i) => [
+              document.querySelectorAll(`[data-key="${key}"] .cell`)[i].innerText,
+              document.getElementById('value-' + fig).innerText
+            ]),
+          key
+        )
+      for (const [beside, tab] of await same()) expect(beside).toBe(tab)
+      const { cells, places, line: words } = await page.evaluate(() => window.seen)
+      expect(new Set(places).size).toBe(1)
+      // The Bbio of this house needs no year of the library, so there is nothing to count.
+      if (/Bbio/.test(words[0])) expect(words.join(' ')).not.toMatch(/Encore/)
+      for (const [cell, texts] of Object.entries(cells)) expect(new Set(texts).size, cell).toBe(texts.length)
+      expect(errors).toEqual([])
+      await close()
+    })
+
+  it('comes from the library alone where the fast calculation cannot start', { timeout: 240000 }, async () => {
+    const { page, errors, close } = await visit([1280, 800], () => {
+      const find = Document.prototype.getElementById
+      Document.prototype.getElementById = function (id) {
+        return id === 'fast-engine' ? null : find.call(this, id)
+      }
+    })
+    await page.locator('[data-key="next"]').click()
+    await expect.poll(() => line(page).innerText(), { timeout: 100000 }).toContain('selon ce qui reste à décider')
+    await page.locator('#aside .option[aria-checked="false"]:not(.blocked)').first().click()
+    await expect.poll(() => line(page).innerText(), { timeout: 60000 }).toMatch(/Encore \d+ années à calculer/)
+    await expect.poll(() => line(page).innerText(), { timeout: 150000 }).toMatch(/^Votre réponse .* la fourchette\./)
+    expect(errors).toEqual([])
+    await close()
+  })
+})

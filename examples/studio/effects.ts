@@ -1,14 +1,14 @@
 // What each setting can do to a figure: the house of the visitor with one setting changed, and its year calculated
 // again. The list of settings is ordered by it, and every order here only holds for the house and the figure it names.
 import { request } from './worker.ts'
-import { figuresFor, want } from './results.ts'
+import { figuresFor, quickFor, want } from './results.ts'
 import { mains, tightest } from './figures.ts'
 import { choices, possible, settingsOf } from './options.ts'
 import { bothEnds, otherEnd } from './ends.ts'
 import { state, emit } from './store.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Probe } from './results.ts'
-import type { Figure, Figures, Inputs, WeatherFiles } from './types.ts'
+import type { Figure, Figures, Inputs, Patch, WeatherFiles } from './types.ts'
 
 /** What the house stands in and how large it is. These move the ceilings as well, so they stand apart from the list. */
 export const context: readonly Offered[] = ['zone', 'future', 'example', 'size', 'filing']
@@ -45,6 +45,16 @@ export function effectOf(
     value = home?.values[fig]
   if (value === undefined) return
   const own = shareOf(home!, fig, value),
+    /**
+     * What is better is found by the first figures that came: another calculation of the same choice may give another last
+     * digit, and no order, and no year that rests on it, may change with that.
+     */
+    first = quickFor(inputs, files, fig),
+    place = (patch: Patch, figures: Figures) => {
+      const quick = quickFor({ ...inputs, ...patch }, files, fig)
+      if (!quick) return shareOf(figures, fig, value)
+      return shareOf(quick, fig, value) + (first ? own - shareOf(first, fig, value) : 0)
+    },
     // Automatic shutters are one choice and two years.
     all = among
       .flatMap(item => {
@@ -54,7 +64,7 @@ export function effectOf(
       .map(item => ({ ...item, figures: figuresFor({ ...inputs, ...item.patch }, files, fig) })),
     points = all
       .filter(({ figures }) => figures?.values[fig] !== undefined)
-      .map(item => ({ ...item, share: shareOf(item.figures!, fig, value) })) as Point[]
+      .map(item => ({ ...item, share: place(item.patch, item.figures!) })) as Point[]
   if (!points.length) return
   const best = points.reduce((a, b) => (b.share < a.share - 1e-9 ? b : a)),
     worst = points.reduce((a, b) => (b.share > a.share + 1e-9 ? b : a))
@@ -107,18 +117,37 @@ const missingEnd = ({ inputs, files }: Home): Probe[] => {
   const other = otherEnd(inputs)
   return other ? [{ inputs: other, files }] : []
 }
-/** How many years the list of a house still misses on one figure. */
-export const lacking = (home: Home, fig: Figure) =>
-  new Set(
-    levers(home.inputs)
-      .flatMap(key => probesOf(key, home, fig))
+/** A number beside a choice: the fast calculation gives it first. */
+export const quickly = (probes: readonly Probe[]): Probe[] => probes.map(probe => ({ ...probe, quick: true }))
+/** The years that the list of a house still misses on one figure, each once. */
+export const lackingProbes = (home: Home, fig: Figure): Probe[] => [
+  ...new Map(
+    quickly(levers(home.inputs).flatMap(key => probesOf(key, home, fig)))
       .filter(({ inputs, files }) => !figuresFor(inputs, files, fig))
-      .map(({ inputs }) => JSON.stringify(inputs))
-  ).size
+      .map(probe => [JSON.stringify(probe.inputs), probe])
+  ).values()
+]
+export const lacking = (home: Home, fig: Figure) => lackingProbes(home, fig).length
+/**
+ * The choices whose figure the list names. The library calculates these too, after all else that is seen: the figure of the
+ * list is then the one that the visitor gets by choosing it.
+ */
+const named = (home: Home, fig: Figure): Probe[] =>
+  levers(home.inputs).flatMap(key => {
+    const effect = effectOf(key, fig, home)
+    if (!effect?.whole) return []
+    const { gain, loss, best, worst } = effect
+    return (gain > slight ? [best] : loss > slight ? [worst] : []).map(({ patch }) => ({
+      ...{ inputs: { ...home.inputs, ...patch }, files: home.files },
+      fig
+    }))
+  })
 /**
  * What the page would like to know next, the most urgent first: the choices of the open setting, the list on the figure
  * on screen, then the same list for the house on trial, which is likely to be the next one. The other two figures wait
- * until those are there. `last` holds other years that go with the list.
+ * until those are there. `last` holds other years that go with the list. The fast calculation gives what it can at once.
+ * After that the library calculates the choices of the open setting and those that the list names, so that a figure
+ * beside a choice is the figure of that choice.
  */
 export function look(
   home: Home,
@@ -132,17 +161,24 @@ export function look(
     others = mains.filter(key => key !== fig),
     keys = [...new Set([...first, ...levers(home.inputs)])]
   const list = (at: Home, on: Figure) => [
-    { ...at, fig: on },
-    ...keys.filter(key => levers(at.inputs).includes(key)).flatMap(key => probesOf(key, at, on))
+    { ...at, fig: on, quick: 'beside' as const },
+    ...keys.filter(key => levers(at.inputs).includes(key)).flatMap(key => quickly(probesOf(key, at, on)))
   ]
   want(
     [
       ...before,
       ...(trial ? missingEnd(trial) : []),
       ...missingEnd(home),
-      ...(open ? [...probesOf(open, home, fig, true), ...probesOf(open, home, undefined, true)] : []),
+      ...(open
+        ? [
+            ...quickly(probesOf(open, home, fig, true)),
+            ...probesOf(open, home, fig, true),
+            ...probesOf(open, home, undefined, true)
+          ]
+        : []),
       ...list(home, fig),
       ...last,
+      ...named(home, fig),
       ...(trial ? list(trial, fig) : []),
       ...others.flatMap(key => list(home, key))
     ],

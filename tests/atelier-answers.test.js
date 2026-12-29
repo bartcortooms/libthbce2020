@@ -88,7 +88,8 @@ describe('What an answer brought', () => {
     const key = state.panel,
       asked = { ...state.inputs }
     expect(questionHere()).toMatchObject({ key, fig: 'cep', answered: false })
-    expect(textOf(answerGain())).toContain('Encore')
+    // The fast calculation has these years at once: a count of them would be over before one can read it.
+    expect(textOf(answerGain())).toContain('Fourchette de Cep. Calcul en cours…')
     calculate()
     const before = rangeOf({ inputs: asked, files: {} }, 'cep')
     expect(textOf(answerGain())).toContain('selon ce qui reste à décider')

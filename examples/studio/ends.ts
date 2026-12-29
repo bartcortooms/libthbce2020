@@ -4,7 +4,7 @@
 import { h } from './live.ts'
 import { fixed, L } from './i18n.ts'
 import { digits } from './figures.ts'
-import { figuresFor } from './results.ts'
+import { chosenFigures, figuresFor } from './results.ts'
 import type { AnyFigure, Figure, Figures, Inputs, WeatherFiles } from './types.ts'
 
 /** The house again with shutters that seldom close, where their setting is not known. */
@@ -14,9 +14,9 @@ export const bothEnds = (inputs: Inputs): Inputs[] => {
   const other = otherEnd(inputs)
   return other ? [inputs, other] : [inputs]
 }
-/** The figures of each end. `own` are those already known of the house itself. */
+/** The figures of each end. `own` are those already known of the house itself: it was chosen, so both are of the library. */
 export const endsFor = (inputs: Inputs, files: WeatherFiles, fig?: Figure, own?: Figures) =>
-  bothEnds(inputs).map((house, i) => (i ? undefined : own) ?? figuresFor(house, files, fig))
+  bothEnds(inputs).map((house, i) => (i ? undefined : own) ?? (own ? chosenFigures : figuresFor)(house, files, fig))
 
 /** One figure, or the lowest and the highest of the two ends. While an end is not known the dots say so. */
 export function between(ends: readonly (Figures | undefined)[], key: AnyFigure, places = digits[key]) {

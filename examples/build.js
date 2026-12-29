@@ -4,6 +4,7 @@ import { availableParallelism } from 'node:os'
 import process from 'node:process'
 import { Worker } from 'node:worker_threads'
 import { readFile, writeFile } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
 import { cssVariables } from './studio/color.ts'
 import { packYears } from './weather/pack.js'
 
@@ -11,9 +12,21 @@ import { packYears } from './weather/pack.js'
 const sourceOf = name => name + (name === 'lab' ? '.js' : '.ts')
 const notice = await readFile('LICENSE', 'utf8')
 
+/** The page carries the engine of the fast calculation itself, packed. Its module would put it in the script as it is. */
+const engineElsewhere = {
+  name: 'engine-elsewhere',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.endsWith('/fast/index.js')) return
+    const address = "new URL('./thbce.wasm', import.meta.url)"
+    if (!code.includes(address)) throw new Error('fast/index.js names its engine in another way')
+    return { code: code.replace(address, 'undefined'), map: null }
+  }
+}
 async function bundle(name) {
   const result = await build({
     configFile: false,
+    plugins: [engineElsewhere],
     logLevel: 'warn',
     build: {
       target: 'es2022',
@@ -112,6 +125,11 @@ const sets = zones.flatMap(zone => [
   ...['2c', '27c', '4c'].map(level => [zone + '.' + level, zone + '.' + level])
 ])
 const packed = Object.fromEntries(sets.map(([key, file]) => [key, packYears(file)]))
+/** The engine of the fast calculation, for figures beside a choice: docs/fast.md. */
+const engine =
+  '<script id="fast-engine" type="text/plain">' +
+  gzipSync(await readFile('fast/thbce.wasm'), { level: 9 }).toString('base64') +
+  '</script>'
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
 // What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
 // keep its words and controls up to date.
@@ -207,6 +225,6 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
 await page('studio', 'studio', {
   inline: known,
   // More than two thirds of the file, and the house of the opening needs none of it.
-  after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + notices,
+  after: '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + engine + notices,
   prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
 })

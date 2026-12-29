@@ -1,0 +1,166 @@
+// The fast calculation in the Atelier: figures alone, beside the choices of a setting and in the range. The library stays the
+// reference: a choice ends with its figure, and it does what the fast calculation refuses. The worker is that of the page.
+import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
+import { gzipSync } from 'node:zlib'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ceilingsKey } from '../examples/studio/ceilings-key.ts'
+import { digits, mains } from '../examples/studio/figures.ts'
+import { fixed } from '../examples/studio/i18n.ts'
+import { declare, describedInputs } from '../examples/studio/model.ts'
+import { possible } from '../examples/studio/options.ts'
+import { chosenFigures, comesSoon, dismiss, figuresFor, want } from '../examples/studio/results.ts'
+import { request } from '../examples/studio/worker.ts'
+import { packYears } from '../examples/weather/pack.js'
+
+const files = {},
+  engine = gzipSync(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))).toString('base64'),
+  weather = JSON.stringify({ 'H2b.now': packYears('H2b') }),
+  /** Another house for each test: what is known of one stays. */
+  home = width => describedInputs({ width })
+let answer,
+  orders,
+  /** What a worker still has to do: one thing at a time, as on a phone. */
+  waiting = Promise.resolve()
+beforeAll(async () => {
+  vi.stubGlobal('self', { postMessage: message => answer(message) })
+  await import('../examples/studio-worker.ts')
+})
+const page = packed => {
+  vi.stubGlobal('document', {
+    documentElement: {},
+    getElementById: id => ({ textContent: { 'open-weather': weather, 'fast-engine': packed }[id] ?? '""' })
+  })
+}
+beforeEach(() => {
+  orders = []
+  page(engine)
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  vi.stubGlobal('navigator', { hardwareConcurrency: 4 })
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage(data) {
+        orders.push(data)
+        waiting = waiting.then(async () => {
+          let said
+          answer = message => (said = message)
+          await globalThis.self.onmessage({ data })
+          this.onmessage({ data: said })
+        })
+      }
+      terminate() {}
+    }
+  )
+})
+afterEach(dismiss)
+/** Asks until `enough`: that the library has given everything. Calls `seen` after every answer. */
+function all(
+  probes,
+  seen = () => {},
+  enough = () => probes.every(({ inputs, fig }) => chosenFigures(inputs, files, fig))
+) {
+  return new Promise(resolve =>
+    want(probes, {
+      request,
+      busy: () => false,
+      changed() {
+        seen()
+        if (enough()) resolve()
+      }
+    })
+  )
+}
+const asked = (type, fig) => orders.filter(order => order.type === type && (!fig || order.fig === fig))
+const shown = (inputs, fig) => {
+  const value = figuresFor(inputs, files, fig)?.values[fig]
+  return value === undefined ? undefined : fixed(value, digits[fig])
+}
+
+describe('The fast calculation beside the library', () => {
+  it('gives every choice of the walls at once, and each ends with the figure that one gets by choosing it', async () => {
+    const inputs = home(11.3),
+      houses = possible('wall', inputs).map(({ patch }) => ({ ...inputs, ...patch })),
+      list = houses.flatMap(house => mains.map(fig => ({ inputs: house, files, fig }))),
+      texts = list.map(() => new Set()),
+      first = []
+    await all([...list.map(probe => ({ ...probe, quick: true })), ...list], () =>
+      list.forEach(({ inputs: house, fig }, i) => {
+        const text = shown(house, fig),
+          value = figuresFor(house, files, fig)?.values[fig]
+        if (text) texts[i].add(text)
+        first[i] ??= value
+      })
+    )
+    // Four houses in one order, before the first year of the library.
+    expect(orders[0].type).toBe('quick')
+    expect(asked('quick').flatMap(({ list: some }) => some)).toHaveLength(houses.length)
+    list.forEach(({ inputs: house, fig }, i) => {
+      const { values, limits } = chosenFigures(house, files, fig)
+      expect(figuresFor(house, files, fig).values[fig]).toBe(values[fig])
+      expect(limits[fig]).toBeGreaterThan(0)
+      // The two agree, and where the last digit is another it is corrected once.
+      expect(Math.abs(first[i] - values[fig]), fig).toBeLessThan({ bbio: 0.1, dh: 4, cep: 0.2 }[fig])
+      expect(texts[i].size).toBeLessThanOrEqual(2)
+    })
+  }, 120000)
+
+  it('shows the Bbio of the house beside a choice that does not move it', async () => {
+    const inputs = home(11.5),
+      others = ['floor', 'gas'].map(heat => ({ ...inputs, heat })),
+      own = { inputs, files, fig: 'bbio' }
+    await all(
+      [{ ...own, quick: 'beside' }, ...others.map(house => ({ ...own, inputs: house, quick: true })), own],
+      () => {},
+      () => Boolean(chosenFigures(inputs, files, 'bbio') && figuresFor(others[1], files, 'bbio'))
+    )
+    for (const house of others) {
+      expect(chosenFigures(house, files, 'bbio')).toBeUndefined()
+      expect(figuresFor(house, files, 'bbio').values.bbio).toBe(chosenFigures(inputs, files, 'bbio').values.bbio)
+    }
+    expect(asked('probe')).toHaveLength(1)
+  }, 60000)
+
+  it('leaves the figures that it refuses to the library, and keeps the others', async () => {
+    // Ceiling fans stand in no Bbio, and the fast calculation does not know them.
+    const inputs = { ...home(11.7), fans: 'both' },
+      probes = ['bbio', 'dh'].map(fig => ({ inputs, files, fig, quick: true })),
+      soon = [comesSoon(probes)]
+    await all(
+      probes,
+      () => soon.push(comesSoon(probes)),
+      () => Boolean(figuresFor(inputs, files, 'dh'))
+    )
+    expect(asked('probe').map(({ fig }) => fig)).toEqual(['dh'])
+    expect(chosenFigures(inputs, files, 'bbio')).toBeUndefined()
+    expect(figuresFor(inputs, files, 'bbio').values.bbio).toBeGreaterThan(20)
+    expect(figuresFor(inputs, files, 'dh')).toBe(chosenFigures(inputs, files, 'dh'))
+    // The page counts the years again once it knows that they are those of the library.
+    expect(soon.slice(0, 2)).toEqual([true, false])
+  }, 60000)
+
+  it('finds the ceilings of a house once for all settings that leave them alone', () => {
+    const inputs = home(12),
+      key = patch => ceilingsKey(declare({ ...inputs, ...patch }))
+    for (const setting of ['wall', 'glass', 'heat', 'vent', 'shutters', 'inertia', 'fans', 'solar'])
+      for (const { patch } of possible(setting, inputs)) expect(key(patch), setting).toBe(key({}))
+    expect(key({ zone: 'H3' })).not.toBe(key({}))
+    expect(key({ cooling: true })).not.toBe(key({}))
+    expect(ceilingsKey(declare(home(12.5)))).not.toBe(key({}))
+  })
+
+  // The last one: from here on this file knows no fast calculation.
+  it('gives way to the library where WebAssembly is not allowed', async () => {
+    vi.stubGlobal('WebAssembly', {
+      instantiate: () => Promise.reject(new Error('refused by the policy of this page'))
+    })
+    vi.resetModules()
+    await import('../examples/studio-worker.ts')
+    const inputs = home(11.9),
+      probes = ['bbio', 'dh'].map(fig => ({ inputs, files, fig, quick: true }))
+    await all(probes)
+    expect(asked('quick')).toHaveLength(1)
+    expect(asked('probe').map(({ fig }) => fig)).toEqual(['bbio', 'dh'])
+    expect(comesSoon([{ ...probes[0], inputs: home(12.1) }])).toBe(false)
+  }, 60000)
+})

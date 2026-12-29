@@ -23,7 +23,7 @@ import {
   verdict,
   allowanceFrom
 } from './figures.ts'
-import { figuresFor } from './results.ts'
+import { chosenFigures } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { balance } from './losses.ts'
@@ -180,7 +180,7 @@ const current = (fig?: Figure) => {
   // Nothing is said with the figures of the house while a variant without a calculation is looked at.
   if (state.broken !== undefined) return
   const run = shown()
-  return ahead(fig) ?? (run ? figuresOfRun(run) : figuresFor(state.inputs, state.files, fig))
+  return ahead(fig) ?? (run ? figuresOfRun(run) : chosenFigures(state.inputs, state.files, fig))
 }
 /** The house that the figures belong to. With `fig` this one alone: a tab can be ahead of the others. */
 const house = (fig?: Figure) => (ahead(fig) ? state : (shown() ?? state))

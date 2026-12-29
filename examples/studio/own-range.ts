@@ -3,14 +3,14 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { relevant } from './changes.ts'
-import { effectOf, lacking } from './effects.ts'
+import { effectOf, lackingProbes, quickly } from './effects.ts'
 import { ceilingOn, digits, names } from './figures.ts'
 import { refusal } from './equipment.ts'
 import { bothEnds } from './ends.ts'
 import { stillOpen } from './kinds.ts'
 import { atAllHours, hoursOpen } from './own-water.ts'
 import { decisions, describedBy, type Decision } from './own.ts'
-import { figuresFor } from './results.ts'
+import { comesSoon, figuresFor } from './results.ts'
 import type { Effect, Home, Point } from './effects.ts'
 import type { Probe } from './results.ts'
 import type { Figure, Figures, Inputs } from './types.ts'
@@ -54,7 +54,7 @@ function endsOf(home: Home, fig: Figure) {
 }
 /** The years that the range still needs, once the settings are known one by one. */
 export const rangeProbes = (home: Home, fig: Figure): Probe[] =>
-  (endsOf(home, fig)?.ends ?? []).map(inputs => ({ inputs, files: home.files, fig }))
+  quickly((endsOf(home, fig)?.ends ?? []).map(inputs => ({ inputs, files: home.files, fig })))
 /** Every year calculated for what this house can still be, itself first, or nothing while some are missing. */
 export function yearsOf(home: Home, fig: Figure): Figures[] | undefined {
   const found = endsOf(home, fig),
@@ -62,13 +62,15 @@ export function yearsOf(home: Home, fig: Figure): Figures[] | undefined {
   if (!found || !years.every(item => item?.values[fig] !== undefined)) return
   return [...(years as Figures[]), ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])]
 }
-/** How many years are missing. The two extremes are only known when every setting is. */
-export function toCome(home: Home, fig: Figure) {
-  const open = undecided(home.inputs).length > 0,
-    probes = endsOf(home, fig) ? rangeProbes(home, fig) : undefined
-  return probes
-    ? probes.filter(({ inputs, files }) => !figuresFor(inputs, files, fig)).length
-    : lacking(home, fig) + yearsIn(home.inputs, fig).length * (open ? 3 : 1) - 1
+/** The years that are missing, and how many those are. The two extremes are only known when every setting is. */
+function toCome(home: Home, fig: Figure): [count: number, probes: Probe[]] {
+  const open = undecided(home.inputs).length > 0
+  if (endsOf(home, fig)) {
+    const probes = rangeProbes(home, fig).filter(({ inputs, files }) => !figuresFor(inputs, files, fig))
+    return [probes.length, probes]
+  }
+  const probes = lackingProbes(home, fig)
+  return [probes.length + yearsIn(home.inputs, fig).length * (open ? 3 : 1) - 1, probes]
 }
 /** The lowest and the highest figure of them. */
 export function rangeOf(home: Home, fig: Figure) {
@@ -78,7 +80,13 @@ export function rangeOf(home: Home, fig: Figure) {
   return { low: Math.min(...values), high: Math.max(...values), own: years[0] }
 }
 
-export const waiting = (years: number) => L(`Encore ${years} années à calculer.`, `${years} years still to calculate.`)
+/** What stands in the place of the range. A count of what the fast calculation gives would be over before one can read it. */
+export function waiting(home: Home, fig: Figure) {
+  const [years, probes] = toCome(home, fig)
+  return comesSoon(probes)
+    ? L('Calcul en cours…', 'Calculating…')
+    : L(`Encore ${years} années à calculer.`, `${years} years still to calculate.`)
+}
 export function rangeBox(home: Home, fig: Figure) {
   const open = undecided(home.inputs),
     { short, unit } = names()[fig]
@@ -100,7 +108,7 @@ export function rangeBox(home: Home, fig: Figure) {
       'div.reach',
       head,
       h('span.reachTrack', { 'aria-hidden': 'true' }),
-      h('small', { role: 'status' }, waiting(toCome(home, fig)))
+      h('small', { role: 'status' }, waiting(home, fig))
     )
   const { low, high, own } = range,
     { limit } = ceilingOn(own, fig),
