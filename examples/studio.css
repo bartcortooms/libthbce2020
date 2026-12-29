@@ -1068,6 +1068,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .stageHead:not(.ofCalc) h2 { font-weight: 400; } .stageHead h2 strong { font-weight: 600; } .verdictLine > p { padding-top: 3px; }
   .tab { padding: 5px 9px 8px; } .tabName { min-height: 0; font-weight: 400; color: var(--soft); font-size: var(--t-mark); } .tabName small { display: block; font-size: var(--t-small); font-weight: 600; color: var(--ink); } .tabValue { margin-top: auto; } .tabValue b { font-size: 22px; } .gauge { margin: 7px 0 0; }
   /* The headline says it, the bar shows it, and the sum under the picture has the ceiling. It stays for who listens to the page. */
+  /* A narrow figure has no room beside it for whose it is. */
+  .tabValue .whose { display: block; margin: 0 0 2px; line-height: 1.2; }
   .tabValue + .gauge + .standing { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
   #stage { padding-top: 12px; } .stageTop { margin-bottom: 5px; } .stageHead h2 { font-size: var(--t-head); line-height: 1.25; }
   /* The way to the calculation is the link under the picture, beside the sum. In the calculation the switch is the way back. */
@@ -1080,6 +1082,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
   .layers, .context { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; overscroll-behavior-x: contain; } .layers > *, .context > * { flex: none; white-space: nowrap; }
   #foot { padding-inline: 14px; }
   .tab { padding-bottom: 6px; } .tabName small span { font-weight: 400; font-size: var(--t-mark); color: var(--soft); white-space: nowrap; } .tab .max { font-size: var(--t-mark); color: var(--soft); margin-top: 4px; white-space: nowrap; }
+  /* “Cep,nr 50,0 sur 55” takes two lines on the smallest phones. */
+  @media (max-width: 359px) { .tab .max { white-space: normal; } }
   #image .fold + .fold { margin-top: 0; border-top: 0; }
   /* The year waits behind one line, like all that unfolds. */
   .yearLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; width: 100%; min-height: 44px; padding: 12px 0; text-align: left; font-size: var(--t-text); color: var(--accent); }

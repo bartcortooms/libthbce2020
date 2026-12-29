@@ -69,6 +69,31 @@ const surplus = (x: Flows) => (x.pv ? Math.max(0, x.pv.produced - x.sources.sun)
 /** All that comes in, in Wh: the thickness of the picture. */
 export const sizeOf = (x: Flows) =>
   carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) + x.air + x.ground + x.sunHeat + surplus(x)
+/** About the width of a word of a phone, with the space that keeps it clear of the next. */
+const wordRoom = (word: string) => word.length * 6.2 + 5
+/** Bands that would run past the edge give up the space around them, never their own width. */
+function fitBands(items: { room: number; w: number }[], across: number) {
+  const least = items.reduce((acc, item) => acc + item.w + 4, 0),
+    wanted = items.reduce((acc, item) => acc + item.room, 0)
+  if (wanted <= across) return
+  const share = Math.max(0, (across - least) / (wanted - least))
+  for (const item of items) item.room = item.w + 4 + (item.room - item.w - 4) * share
+}
+interface Label {
+  at: number
+  room: number
+}
+/** The names of a phone in one row, or by turns in two where one is too short for them. */
+function inRows<T extends Label>(items: T[], across: number): T[][] {
+  const rows =
+    items.reduce((acc, item) => acc + item.room, 0) <= across - 4
+      ? [items]
+      : [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2)]
+  for (const row of rows) spread(row, 2, across - 2)
+  return rows
+}
+/** What a second row of names takes from the length of the bands: the picture keeps its height. */
+const secondRow = 30
 /**
  * `flows` comes from annual(), flowsOf() or hourly(). `before` is compared with it.
  * The left column adds up to the right one: what is lost has its own band.
@@ -91,7 +116,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     centre = start + (end - start) * 0.53,
     half = within(88, (end - start) * 0.147, 120)
   const upright = short ? { a: 52, m0: 146, m1: 190, b: 284 } : { a: 52, m0: 158, m1: 202, b: 308 },
-    A = narrow ? upright : { a: start, m0: centre - half, m1: centre + half, b: end },
+    A = narrow ? { ...upright } : { a: start, m0: centre - half, m1: centre + half, b: end },
     t = 9
   const shape = (a0: number, c0: number, a1: number, c1: number, w: number) => {
     const m = (a0 + a1) / 2
@@ -113,8 +138,9 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     // One hour moves with the hours before it: its numbers say the change.
     const former = formerSize(w, was === undefined || f.hourly ? undefined : was * k)
     if (former) {
-      const by = (w - former) / 2
-      formers.push(s('path.former', { d: shape(a0, c0 + by, a1, c1 + by, former) }))
+      const by = (w - former) / 2,
+        inside = (c: number) => within(1, c + by, across - 1 - former)
+      formers.push(s('path.former', { d: shape(a0, inside(c0), a1, inside(c1), former) }))
     }
     if (w < 0.2) return
     const node = s('path.thread', {
@@ -226,7 +252,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     wLeft = sources.reduce((acc, item) => acc + item.value * k, 0) + gap * (sources.length - 1)
   // A machine that hardly runs is much larger than what enters it. It then stands beside the bands that pass it by.
   const inside = k * sources.reduce((acc, item) => acc + total(item, 'machine'), 0),
-    thick = Math.max(narrow ? 142 : 66, inside + 16),
+    thick = Math.max(narrow ? Math.max(142, wordRoom(maker(run)) + 8) : 66, inside + 16),
     passing = k * sources.reduce((acc, item) => acc + item.value, 0) - inside,
     beside = inside < thick / 3 && passing > 30 && thick + wLeft + 14 < across
   let c = beside
@@ -306,6 +332,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         : Math.max(id === 'pipes' ? 20 : 35, value * k + 7),
       at: 0
     }))
+  fitBands(outs, across - 4)
   const high = outs.reduce((acc, item) => acc + item.room, 0)
   let place = Math.max(4, beside ? across - high - 4 : (across - high) / 2)
   for (const item of outs) {
@@ -313,6 +340,43 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     place += item.room
   }
   spread(outs, 2, across - 2)
+
+  const changed = (value: number, was: number | undefined) =>
+    before && was !== undefined && Math.abs(value - was) / u >= 0.5
+      ? (value > was ? '+' : '−') + n(Math.abs(value - was) / u, 0)
+      : ''
+  const wasOf = (id: Source) =>
+    id === 'air' || id === 'houseAir'
+      ? before && airOf(before, id)
+      : id === 'ground' || id === 'sunHeat'
+        ? before?.[id]
+        : id === 'sun'
+          ? before && before.sources.sun + surplus(before)
+          : before?.sources[id]
+  const tags = sources.map(item => ({
+    item,
+    at: item.c + (item.value * k) / 2,
+    change: changed(item.value, wasOf(item.id)),
+    room: 36
+  }))
+  // On a phone the names stand over and under the picture. They keep to its width by themselves, whatever the bands do.
+  if (narrow) {
+    for (const tag of tags)
+      tag.room = Math.max(wordRoom(names[tag.item.id]), wordRoom(show(tag.item.value) + tag.change) + 4)
+    const usual = tags.map(tag => Math.max(92, tag.room))
+    if (usual.reduce((a, b) => a + b, 0) <= across - 4) tags.forEach((tag, i) => (tag.room = usual[i]))
+  }
+  const over = narrow ? inRows(tags, across) : [tags],
+    under = narrow
+      ? inRows(
+          outs
+            .filter(item => item.id !== 'pipes')
+            .map(item => ({ item, at: item.at, room: Math.max(wordRoom(item.short), wordRoom(n(item.value / u, 0))) })),
+          across
+        )
+      : []
+  if (over.length > 1) A.a += secondRow
+  if (under.length > 1) A.b -= secondRow
 
   // The machine sits on the flows it joins, level with what feeds it.
   const into = sources
@@ -426,34 +490,23 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         )
       )
     )
-  const changed = (value: number, was: number | undefined) =>
-    before && was !== undefined && Math.abs(value - was) / u >= 0.5
-      ? (value > was ? '+' : '−') + n(Math.abs(value - was) / u, 0)
-      : ''
-  const wasOf = (id: Source) =>
-    id === 'air' || id === 'houseAir'
-      ? before && airOf(before, id)
-      : id === 'ground' || id === 'sunHeat'
-        ? before?.[id]
-        : id === 'sun'
-          ? before && before.sources.sun + surplus(before)
-          : before?.sources[id]
-  const tags = sources.map(item => ({ item, at: item.c + (item.value * k) / 2, room: narrow ? 92 : 36 }))
-  spread(tags, 2, across - 2)
-  for (const { item, at } of tags)
-    word(
-      narrow ? at : A.a - 12,
-      narrow ? 24 : at - 2,
-      names[item.id],
-      show(item.value),
-      changed(item.value, wasOf(item.id)),
-      narrow ? 'middle' : 'end'
-    )
-  for (const item of outs) {
-    if (narrow) {
-      if (item.id !== 'pipes')
-        word(Math.min(W - 24, Math.max(24, item.at)), A.b + 18, item.short, n(item.value / u, 0), '', 'middle')
-    } else if (item.id === 'pipes') svg.append(text(A.b + 14, item.at + 4, show(item.value) + ' ' + item.name, 'val'))
+  if (!narrow) spread(tags, 2, across - 2)
+  over.forEach((row, i) => {
+    for (const { item, at, change } of row)
+      word(
+        narrow ? at : A.a - 12,
+        narrow ? 24 + i * secondRow : at - 2,
+        names[item.id],
+        show(item.value),
+        change,
+        narrow ? 'middle' : 'end'
+      )
+  })
+  under.forEach((row, i) => {
+    for (const { item, at } of row) word(at, A.b + 18 + i * secondRow, item.short, n(item.value / u, 0), '', 'middle')
+  })
+  for (const item of narrow ? [] : outs)
+    if (item.id === 'pipes') svg.append(text(A.b + 14, item.at + 4, show(item.value) + ' ' + item.name, 'val'))
     else
       word(
         A.b + 14,
@@ -464,7 +517,6 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         'start',
         ['tank', 'spent', 'away'].includes(item.id)
       )
-  }
   svg.setAttribute(
     'aria-label',
     L('Ce qui entre : ', 'What comes in: ') +
