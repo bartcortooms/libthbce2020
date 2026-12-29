@@ -1,5 +1,6 @@
 // A heat pump of a study file that gives heat to water for the rooms and has no tank: floors or radiators, in one home or in a whole building,
 // with water heaters of their own beside it and perhaps electric towel rails (Annexe III §§8.1.3, 8.7 to 8.10 and 8.23, AMB-348 to AMB-350).
+import { coldSideOf, withoutCold } from './rsee-cooled-floor.js'
 import { waterControlOf } from './rsee-constant-water.js'
 import { startOf, waterHeatersOf, waterWords } from './rsee-heaters.js'
 import { heatingPerformance } from './rsee-heat-pump.js'
@@ -59,7 +60,7 @@ function generatorOf(reading: Reading, machine: XmlNode, names: Names, floor: bo
 /** Row 3 of Tableau 85, a floor with heat: 0.50 to the air. */
 const floors = 3
 function floorOf(records: Records, emitter: XmlNode, inStructure: boolean) {
-  const read = emissionOf(records, emitter, undefined, 1, floors)
+  const read = emissionOf(records, withoutCold(records, emitter), undefined, 1, floors)
   // Class A of Tableau 82 is that of heated floors.
   if (!read || read.emission.spatialClass !== 'A' || !records.off(emitter, 'detection_presence')) return undefined
   const { ceilingBand, temporalControl } = read.emission
@@ -133,7 +134,8 @@ export function heatingPumpOf(reading: Reading, names: Names, hotWater: HotWater
   if (!water.length || own.some(item => item !== generation && !water.includes(item) && !emitters.generations.includes(item))) return void blockers.add('HEATING_SYSTEM')
   const circuit = circuitOf(reading, pipesOf(records, first)!, ids, homes / found.circuits.length, homeFlowsOf(emitters.served)), maximumC = circuit?.generationControl.distributionMaximumC
   const generator = generatorOf(reading, machine, ids, floor, count), programme = programmeOf(reading, generation, maximumC), heaters = waterHeatersOf(reading, water, names, hotWater)
-  if (!circuit || !generator || !programme || !heaters) return undefined
+  const cold = coldSideOf(reading, floor, ids, { generation, machine, floors: found.circuits, others: found.electric, homes: homes / found.circuits.length, shared: plant.served.homes !== undefined })
+  if (!circuit || !generator || !programme || !heaters || !cold) return undefined
   mapped.add('HEATING_PUMP', plant.served.homes === undefined ? homes : count)
   mapped.add(floor ? 'HEATED_FLOOR' : 'RADIATORS')
   if (beside) mapped.add('ELECTRIC_EMITTER')
@@ -141,9 +143,10 @@ export function heatingPumpOf(reading: Reading, names: Names, hotWater: HotWater
   const hydraulic = { ...(floor ? toFloor(circuit.hydraulic) : circuit.hydraulic), ...plant.intergroup }
   const installation = { generator, emitter, hydraulic, generationControl: waterControlOf(reading, generation, circuit.generationControl.distributionMaximumC), unheatedBufferFactor: circuit.unheatedBufferFactor,
     ...plant.served, ...(beside && { electricEmitter: beside }), source: file, basis: 'ACTUAL_DECLARATION' }
-  const heating = { id: 'heating', kind: 'HEATING_ONLY_AIR_WATER_HEAT_PUMP', installation, distribution: floor ? 'REAL_UNDERFLOOR_HYDRAULIC_TYPE_1' : 'REAL_RADIATOR_HYDRAULIC_TYPE_1', start: pumpStart(ids) }
-  return { programme, sharesRead: onlySharesRead(reading, generation, water, emitters.generations), equipment: { heating: 'AIR_WATER_HEATING', domesticHotWater: 'HEAT_PUMP_STORAGE' }, services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' },
-    described: [floor ? 'Heat pump, heated floors and their circuit' : 'Heat pump, radiators and their circuit', waterWords(heaters)],
+  const heating = cold.withCold({ id: 'heating', kind: 'HEATING_ONLY_AIR_WATER_HEAT_PUMP', installation, distribution: floor ? 'REAL_UNDERFLOOR_HYDRAULIC_TYPE_1' : 'REAL_RADIATOR_HYDRAULIC_TYPE_1', start: pumpStart(ids) })
+  return { programme, sharesRead: onlySharesRead(reading, generation, water, emitters.generations), equipment: { heating: 'AIR_WATER_HEATING', domesticHotWater: 'HEAT_PUMP_STORAGE', ...cold.equipment },
+    services: { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water', ...cold.services },
+    described: [cold.words, waterWords(heaters)],
     start: study => {
       const { start: tank, state } = startOf(heaters, study)
       return { components: [heating, { id: 'hot-water', kind: 'THERMODYNAMIC_WATER_HEATER', system: heaters, start: tank }], state }

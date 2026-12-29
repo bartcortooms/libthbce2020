@@ -119,7 +119,7 @@ The same was done for 20 flats in two zones, with electric tanks for some and he
 | DH with the closest rules | 1 % higher, between −5 and 7 % | 5 and 0.1 % higher | Met |
 | The closest rules come nearer to the file | In both zones | In both zones | Met |
 
-The file marks the loss of the electric tanks as a default, and which default was our choice ([AMB-236](choices-equipment.md)). It was made before the comparison and changes DH by about 1 %. The Cep of this study has not been compared, because the library does not calculate its cooling by water.
+The file marks the loss of the electric tanks as a default, and which default was our choice ([AMB-236](choices-equipment.md)). It was made before the comparison and changes DH by about 1 %. The Cep of this study has not been compared yet. Its floors are cooled with water, which the library now calculates ([AMB-351](choices-equipment.md)).
 
 ### Three new projects, predicted first
 

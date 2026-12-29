@@ -20,6 +20,7 @@ import { alike, raisedBy } from './rsee-row.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { XmlNode } from './rsee-xml.js'
 import { waterControlOf } from './rsee-constant-water.js'
+import { coolsFloors } from './rsee-cooled-floor.js'
 import { heatingPumpIn, heatingPumpOf } from './rsee-heating-pump.js'
 import { hasPipesOutside, pipeOutside } from './rsee-water-pipes.js'
 import type { RseeImportOptions } from './rsee.js'
@@ -408,8 +409,8 @@ interface SharedPlant { readonly boiler?: SharedBoiler, readonly pump?: SharedPu
 /** A home with air conditioning needs a machine that cools. A gas boiler that heats the water too has radiators. A wood stove has electric heaters beside it. Else hydraulic emitters go with the shared heat pump, and without any the heating is electric. */
 function installationOf(reading: Reading, names: Names, hotWater: HotWater, cooled: boolean, shared: SharedPlant | undefined) {
   if (heatsRoomsAndWater(reading.records)) return oneMachineOf(reading, names, hotWater, cooled)
-  if (cooled) return airUnitsOf(reading, names, hotWater)
-  const onWater = heatingPumpIn(reading.records)
+  const onWater = !cooled || coolsFloors(reading.records) ? heatingPumpIn(reading.records) : undefined
+  if (cooled && !onWater) return airUnitsOf(reading, names, hotWater)
   if (onWater) return heatingPumpOf(reading, names, hotWater, onWater, circuitOf, homeFlowsOf)
   const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
   if (boiler) return gasBoilerOf(reading, names, boiler)
