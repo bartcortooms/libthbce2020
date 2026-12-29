@@ -46,7 +46,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 591 kB, or 217 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 593 kB, or 218 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -94,11 +94,11 @@ For the DH and the Cep it knows this equipment:
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A pellet stove may heat the day rooms and part of the bedrooms, with electric heaters for the rest.
 - **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks.
 - **Ceiling fans:** one type with any of the three controls, or several types by hand in rooms for the day and for the night. In a house with cooling they count for the DH only, as the method asks.
-- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
+- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air, a gas water heater without a tank, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-A gas water heater, a stove for logs, air conditioners of different kinds in one house, units with ducts and floors that cool, several homes on one plant, a boiler behind a heat pump, and a boiler with a tank are refused.
+A stove for logs, air conditioners of different kinds in one house, units with ducts and floors that cool, several homes on one plant, a boiler behind a heat pump, and a boiler with a tank are refused.
 
 It can also stop with an error where the library stops: with an electric tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 
@@ -142,7 +142,7 @@ The library changes first, with its own tests and reasons. Then the fast tests s
 | A value that the library prepares for the year (areas, U-values, solar factors) | Mostly nothing: the bridge calls the same function | `src/fast-inputs.ts`, if that function moved or has a new name |
 | A new field in a declaration | `UNKNOWN_FIELD` for a house that uses it | `fast/bridge/layout.js`: add it to `fields` if it does not count for the Bbio. Otherwise hand it over there and read it in `fast/engine/src/flat.rs`, and raise `VERSION` in both |
 | A rule in the register of [official results](official-results.md) | `knows every rule of the register` | `fast/bridge/rules.js`: `supported`, `supportedDh` or `supportedCep`, with a field of the same id in `fast/engine/src/rules.rs`, or `unsupported` with a reason |
-| Equipment: a tank with its thermostats, a heat pump, a boiler, the pipes, a ventilation unit | A house `agrees with the library` for the DH or the Cep | `tank.rs`, `heat_pump.rs`, `boiler.rs`, `pipes.rs`, `ventilation.rs` or `balanced.rs`. A value of the product comes from the library, through `fast/bridge/plant.js` |
+| Equipment: a tank with its thermostats, a heat pump, a boiler or gas water heater, the pipes, a ventilation unit | A house `agrees with the library` for the DH or the Cep | `tank.rs`, `heat_pump.rs`, `boiler.rs`, `gas_water.rs`, `pipes.rs`, `ventilation.rs` or `balanced.rs`. A value of the product comes from the library, through `fast/bridge/plant.js` |
 | A timetable or setpoint | Every house | `fast/engine/src/timetables.json` |
 
 If a change is too much work for now, refuse the houses that it touches with a code. Do not loosen a tolerance.

@@ -98,11 +98,12 @@ describe('a cooled house agrees with the library', () => {
 
 describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water.
-  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17 }
+  const houses = { ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2 }
+  const kinds = { 'hot-water-at-full-load': 'pumps', 'no-gas-default-loss': 'heater' }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id])).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
-    const published = await random(houses[ids[0]] ?? 24, 'extract', word === 'hot-water-at-full-load' ? 'pumps' : ''), study = withEnergyProfile(published, 'hypotheses:' + word)
+    const published = await random(houses[ids[0]] ?? 24, 'extract', kinds[word]), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
     expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').sort())
     await agree(study)
@@ -121,7 +122,7 @@ describe('a refusal of the Cep', () => {
   it.each([
     ['FANS', 'electric', thc => { thc.installedUses.ceilingFans = 'RESIDENTIAL_CEILING_FAN' }],
     ['EQUIPMENT', 'electric', thc => { thc.installedUses.parkingLighting = 'DECLARED' }],
-    ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank; thc.standaloneGasHotWaterInstallation = {} }],
+    ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank; thc.manualLogHeatingInstallation = {} }],
     ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank }],
     ['SITE_WIND', 'electric', thc => { thc.windExposure = 'exposed' }],
     ['EQUIPMENT', 'electric-pv', thc => { thc.photovoltaic = { ...thc.photovoltaic, homes: 2 } }],

@@ -64,3 +64,8 @@ describe('a pellet stove beside electric heaters', () => {
   // Rooms out of its reach that share the heaters of the bedrooms, such rooms with heaters of their own, and none with solar panels.
   for (const seed of [0, 7, 15]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'stove')))
 })
+
+describe('a gas water heater that stands alone', () => {
+  // Too weak for some hours, in and outside the heated rooms, connected all the time or not.
+  for (const seed of [2, 3, 10]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'heater')))
+})

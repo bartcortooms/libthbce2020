@@ -48,7 +48,7 @@ export const supportedCep = {
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
   HOT_WATER_TIME_PER_MACHINE: 'bridge',
   CAR_PARK_DETECTED_ALL_DAY: 'changes nothing: a car park is refused (EQUIPMENT)',
-  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'changes nothing: a gas water heater is refused (EQUIPMENT)'
+  GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep'

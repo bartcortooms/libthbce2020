@@ -103,6 +103,17 @@ function instantWater(secondary, emitter, heater, context) {
   return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 4, heater === undefined ? 1e9 : raw(heater.nominalPower)]
 }
 
+/** Hot water from a gas heater without a tank that stands alone. Its losses warm the rooms, so it counts for the DH too. */
+function gasWater({ generator, operatingWaterC, generationAmbient: { unheatedBufferFactor: factor } }, secondary, emitter, context) {
+  refuse(secondary.outsidePipe !== 'NONE' || secondary.identicalNetworks !== 1, 'EQUIPMENT', 'hot water without a tank through more than one pipe')
+  const inside = generator.location === 'HEATED_VOLUME'
+  refuse(!inside && factor.kind !== 'CONSTANT', 'EQUIPMENT', 'a gas water heater in a space whose factor changes in the year')
+  const of = lib.prepareInstantaneousNaturalGasWaterHeater(generator, context.defaultLoss)
+  const location = inside ? 'HEATED_VOLUME' : { bufferThermalCoefficient: factor.value }
+  return [...waterOf({ emitter, secondary, location }, context), 5, raw(of.maximumPower), of.nominalEfficiencyPercentPCI, raw(of.standbyLossAt30), raw(of.nominalAuxiliary),
+    raw(of.standbyAuxiliary), Math.max(operatingWaterC, of.minimumWaterTemperatureC), generator.connection === 'PERMANENT' ? 1 : 0, generator.wallLossCategory - 1]
+}
+
 /** Hot water from the boiler of the rooms, warmed while it is drawn. */
 function boilerWater({ generator, tank, homes = 1, ecsOperatingWaterC }, secondary, emitter, context) {
   refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
@@ -219,13 +230,14 @@ function stoveOf({ emitter, generators }, forTheCep) {
 
 /**
  * Everything that `equipment` in the engine reads. `context` is the group, the use of its zone and the site. For the Cep it is `forTheCep` and also has the `heater`
- * of rooms without water, and `frost` for the rule SMALL_HEAT_PUMP_IN_FROST.
+ * of rooms without water, `frost` for the rule SMALL_HEAT_PUMP_IN_FROST
+ * and `defaultLoss` for GAS_HEATER_WITHOUT_DEFAULT_LOSS.
  */
 export function equipmentOf(declarations, context) {
   const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: both,
-    pelletHeatingInstallation: stove, heatingBackup, domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
+    pelletHeatingInstallation: stove, standaloneGasHotWaterInstallation: gasHeater, heatingBackup, domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
   const instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
-  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
+  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant, gasHeater].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   refuse(heatingBackup !== undefined && !own, 'EQUIPMENT', 'a second heater without its heat pump')
   const air = airOf(system, context.blownDensity)
@@ -234,6 +246,7 @@ export function equipmentOf(declarations, context) {
     return [...air, ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup)]
   }
   const water = both ? boilerWater(both, domesticHotWater, declarations.ecsEmitter, context)
+    : gasHeater ? gasWater(gasHeater, domesticHotWater, declarations.ecsEmitter, context)
     : instant ? instantWater(domesticHotWater, declarations.ecsEmitter, context.waterHeater, context)
     : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context), boiler = gas ?? both
   return [...air, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]

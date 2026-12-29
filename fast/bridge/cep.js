@@ -33,7 +33,7 @@ const rulesHere = ({ thc }) => new Set(thc.comparisonProfile === undefined ? [] 
 
 const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
-  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup pelletHeatingInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator ceilingFan`.split(/\s+/))
+  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup pelletHeatingInstallation standaloneGasHotWaterInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator ceilingFan`.split(/\s+/))
 
 /** Every other use of the building has to be absent. */
 function usesOf({ installedUses, photovoltaic, ceilingFan }) {
@@ -67,16 +67,17 @@ const ordinary = {
   'the boiler': ({ state: { gasHeating, sharedGasHeating } }, heating) => {
     const boiler = gasHeating?.boiler ?? sharedGasHeating?.boiler.heating
     return boiler === undefined || (isZero(boiler.suppliedEnergy) && boiler.waterTemperatureC === heating.operatingWaterC && isZero(sharedGasHeating?.boiler.ecs.suppliedEnergy))
-  }
+  },
+  'the gas water heater': ({ state: { standaloneGasHotWater: heater } }) => isZero(heater?.waterHeater.suppliedEnergy)
 }
 /** The state before the first hour, once it is an ordinary start. */
 function startOf(checkpoint) {
-  const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating } = state
+  const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating, standaloneGasHotWater } = state
   const { heating, storage } = connected ?? { heating: state.heatingHydraulic }
   const tank = storage?.tank ?? state.directJouleTank?.tank ?? state.thermodynamicWaterHeater
   for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank), 'START', what)
   // A heat pump with a tank may leave the start of the tank to the library, which works it out as the engine does.
-  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating)?.recoveredGenerationHeat]
+  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating ?? standaloneGasHotWater)?.recoveredGenerationHeat]
   const sum = way => given.reduce((total, heat) => total + (heat?.[way] ?? 0), 0)
   return { rooms: [thermal.air - KELVIN, thermal.mass - KELVIN, state.humidity], heat: [connected && !tank ? 1 : 0, sum('convective'), sum('radiative'), heating?.operatingWaterC ?? 20] }
 }
@@ -114,7 +115,8 @@ export function numbersOfCep(prepared, climate) {
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
     waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
-    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
+    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
+    ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
   const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
     ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules),
@@ -130,7 +132,7 @@ export function cepOf({ building, thc }, dh, { used, bought, fuel, panels }) {
   refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
   const coolingLumpSum = cooled ? 0 : lib.calculateResidentialCoolingForfait(dh, climateZone, altitude).finalKwhPerM2
   const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingFuel, hotWaterGas] = fuel.map(wh => wh / area)
-  // A stove burns wood and a boiler gas. No house here has both.
+  // A stove burns wood and a boiler gas. No house has both for its rooms.
   const [heatingGas, heatingWood] = thc.pelletHeatingInstallation ? [0, heatingFuel] : [heatingFuel, 0]
   const electricity = heating + coolingLumpSum + hotWater + lighting + fans + pumps + cooling, burnt = heatingGas + hotWaterGas
   return { cep: lib.ELECTRIC_PRIMARY_FACTOR * electricity + lib.NATURAL_GAS_PRIMARY_FACTOR * burnt + lib.WOOD_PRIMARY_FACTOR * heatingWood,

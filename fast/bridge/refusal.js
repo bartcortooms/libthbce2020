@@ -44,7 +44,6 @@ export class Refused extends Error {
 export const refuse = (when, code, where) => { if (when) throw new Refused(code, where) }
 
 /** Equipment that the library knows and this calculation does not. */
-const OTHER = new Set(['standaloneGasHotWaterInstallation', 'manualLogHeatingInstallation',
-  'towelGenerator'])
+const OTHER = new Set(['manualLogHeatingInstallation', 'towelGenerator'])
 /** For a field of a study that this calculation does not read. */
 export const refuseField = (when, name) => refuse(when, OTHER.has(name) ? 'EQUIPMENT' : 'UNKNOWN_FIELD', name)

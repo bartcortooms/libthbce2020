@@ -6,6 +6,7 @@ use crate::boiler::*;
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::emitters::*;
+use crate::gas_water::*;
 use crate::heat_pump::*;
 use crate::pipes::*;
 use crate::rules::*;
@@ -94,6 +95,8 @@ pub enum WaterSource {
     BoilerDirect { theta: f64 },
     /// An electric heater without a tank.
     Instant(f64),
+    /// A gas heater without a tank that stands alone.
+    Gas(GasHeater),
 }
 
 /// The equipment, ready for the year.
@@ -176,6 +179,7 @@ pub struct HousePlant<'a> {
     water: Demand,
     q_w_before: f64,
     boiler: BoilerState,
+    gas: GasHeaterState,
     again: f64,
     nets: Vec<Water>,
     rho_q: f64,
@@ -201,6 +205,7 @@ impl<'a> HousePlant<'a> {
             water: Demand::default(),
             q_w_before: 0.0,
             boiler: BoilerState::default(),
+            gas: GasHeaterState::default(),
             again: 0.0,
             nets: Vec::with_capacity(4),
             rho_q: 0.0,
@@ -346,6 +351,15 @@ impl Plant for HousePlant<'_> {
                 w_fou = w_req.min(*power);
                 water_left = w_req - w_fou;
                 month.ecs[0] += w_fou;
+            }
+            WaterSource::Gas(heater) => {
+                // The generation for hot water alone has no season, so the air around it is that of the months without one.
+                let o = heater.hour(w_req, e.water_place.air(false, theta_e), e.water_place.is_inside(), &mut self.gas);
+                w_fou = o.q_fou;
+                water_left = w_req - w_fou;
+                month.ecs[0] += o.w_aux;
+                month.ecs[1] += o.gas;
+                recup_gen += o.phi_vc;
             }
         }
 

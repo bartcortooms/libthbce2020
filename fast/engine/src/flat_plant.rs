@@ -3,6 +3,7 @@
 use crate::fans::{FanControl, FanUse, Fans, Proven};
 use crate::balanced::Balanced;
 use crate::emitters::{CoolingClock, Programmer};
+use crate::gas_water::GasHeater;
 use crate::flat::{Reader, R};
 use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue};
@@ -192,12 +193,15 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(4)?;
+    let kind = r.index(5)?;
     // A boiler or an electric heater that warms the water while it is drawn has no tank.
     let water = if kind == 3 {
         WaterSource::BoilerDirect { theta: r.num()? }
     } else if kind == 4 {
         WaterSource::Instant(r.num()?)
+    } else if kind == 5 {
+        let of = r.list()?;
+        WaterSource::Gas(GasHeater::of(of, r.flag()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
     } else {
         water_of_a_tank(r, kind)?
     };

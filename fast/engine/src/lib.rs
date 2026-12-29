@@ -14,6 +14,7 @@ pub mod flat;
 pub mod flat_cep;
 pub mod flat_dh;
 pub mod flat_plant;
+pub mod gas_water;
 pub mod heat_pump;
 pub mod house;
 #[macro_use]
