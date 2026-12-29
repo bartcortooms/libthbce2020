@@ -5,6 +5,7 @@
 import { resolveJouleTankStandingLoss, JouleTankLossInputError } from '../core/thermal-model/dh-joule-storage.js';
 import { CetTankFieldError, prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { AIR_OF_UNHEATED_SPACE, isAtPlace, tankPlaceIssue, type TankPlace } from '../core/thermal-model/tank-place.js';
+import { isTankElement, tankElementIssue } from '../core/generation/tank-element.js';
 import { idcetIdleRatioIssue } from '../core/generation/ecs-only-air-heat-pump.js';
 import { extraThermodynamicWaterHeaterField } from '../simulation/thermodynamic-water-heater-tank-hour.js';
 import { ConsumerInputError, sameDeclaration } from './consumer-input.js';
@@ -85,13 +86,70 @@ function extractedAirFieldIssue(value: unknown): { field: string; message: strin
   return undefined;
 }
 
+type DeclaredGenerator = Record<string, unknown> & { idleRatio?: { status?: unknown; ratio?: unknown }; ecs?: unknown };
+
+type Reason = (code: ResidentialUnsupportedReason['code'], paths: string[], message: string) => ResidentialUnsupportedReason;
+const reasonAt = (prefix: string): Reason => (code, paths, message) => ({ code, inputPaths: paths.map(path => `${prefix}${path}`), message });
+
+/** The season, the number, the performance and the power at rest of the machine. */
+function performanceReason(generator: DeclaredGenerator, prefix: string): ResidentialUnsupportedReason | undefined {
+  const reason = reasonAt(prefix);
+  if (generator.seasonalOperation !== 'ALL_YEAR') {
+    return reason(generator.seasonalOperation === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
+      ['.generator.seasonalOperation'], 'Declare the generator season by meaning; only ALL_YEAR is admitted for the separate CET tank.');
+  }
+  if (generator.identicalMachines !== 1) {
+    return reason('INVALID_DECLARATION', ['.generator.identicalMachines'], 'A thermodynamic water heater has Rdim = 1 (one unit per house).');
+  }
+  if (generator.ecs === undefined) {
+    return reason('MISSING_INPUT', ['.generator.ecs'], 'Supply the ECS performance declaration with its status.');
+  }
+  if (!['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT', 'THAT_OF_THE_ROOM_MACHINE'].includes(String(generator.idleRatio?.status))) {
+    return reason('MISSING_INPUT', ['.generator.idleRatio'], 'Declare Taux with CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT status.');
+  }
+  const performance = (generator.ecs as { performance?: { kind?: unknown; status?: unknown } } | null)?.performance;
+  if (performance?.kind === 'MEASURED_PIVOT' && generator.idleRatio?.status !== 'THAT_OF_THE_ROOM_MACHINE' && (performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED')) {
+    // REQ-081 / §9.22.3.5.1–2 (Eqs2250/2251): an IdCET unit's Taux follows I_aux; only its two pairs are admitted.
+    const issue = idcetIdleRatioIssue(generator.idleRatio as { status: string; ratio?: unknown }, performance.status);
+    if (issue) return reason('INVALID_DECLARATION', [`.generator.idleRatio.${issue.field}`], issue.message);
+  }
+  return undefined;
+}
+
+/** What heats the tank: a machine, or an electric element alone (AMB-345). */
+function heaterReason(generator: DeclaredGenerator | undefined, tank: Record<string, unknown>, prefix: string): ResidentialUnsupportedReason | undefined {
+  const reason = reasonAt(prefix);
+  if (isTankElement(generator)) {
+    const issue = tankElementIssue(generator);
+    if (tank.productionType !== 0) return reason('INVALID_DECLARATION', ['.tank.productionType'], 'A tank that an electric element alone heats has no backup: declare type 0.');
+    return issue && reason('INVALID_DECLARATION', ['.generator' + issue.at], issue.message);
+  }
+  if (!generator || typeof generator !== 'object' || Array.isArray(generator) || generator.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
+    return reason('MISSING_INPUT', ['.generator'], 'Supply the actual thermodynamic generator declaration.');
+  }
+  const air = airSourceReason(generator, prefix);
+  if (air !== undefined) return air;
+  if (generator.ducting !== 'NON_DUCTED') {
+    return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
+      'Only non-ducted units (Eq1442) are admitted.');
+  }
+  if (generator.compressorControl !== 'ON_OFF' && generator.compressorControl !== 'VARIABLE') {
+    return reason(generator.compressorControl === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
+      ['.generator.compressorControl'], 'Declare Fonc_compr explicitly: ON_OFF (2, the IdCET value) or VARIABLE (1).');
+  }
+  if ((generator.compressorControl === 'VARIABLE') !== (generator.continuous !== undefined)) {
+    return reason(generator.continuous === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', ['.generator.continuous'],
+      'A compressor of variable speed, and no other, declares its lowest load without stops (LRcontmin, CcpLRcontmin) or takes the default.');
+  }
+  return performanceReason(generator, prefix);
+}
+
 /**
  * REQ-080–082: pure admission of one declared CET before any simulation. Out-of-family
  * installations are refused at their own path; nothing is defaulted or substituted.
  */
 export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefix: string): ResidentialUnsupportedReason | undefined {
-  const reason = (code: ResidentialUnsupportedReason['code'], paths: string[], message: string) =>
-    ({ code, inputPaths: paths.map(path => `${prefix}${path}`), message });
+  const reason = reasonAt(prefix);
   if (system === null || typeof system !== 'object' || Array.isArray(system)) {
     return reason('MISSING_INPUT', [''], 'Supply the complete installed thermodynamic water heater declaration.');
   }
@@ -145,43 +203,9 @@ export function assessThermodynamicWaterHeaterDeclaration(system: unknown, prefi
   if (place !== undefined) return place;
   if (!isAtPlace(cet.tank?.position, cet.location as TankPlace))
     return reason('INVALID_DECLARATION', ['.location', '.tank.position'], 'The water heater and its tank must stand in the same place.');
-  const generator = cet.generator;
-  if (!generator || typeof generator !== 'object' || Array.isArray(generator) || generator.kind !== 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER') {
-    return reason('MISSING_INPUT', ['.generator'], 'Supply the actual thermodynamic generator declaration.');
-  }
-  const air = airSourceReason(generator, prefix);
-  if (air !== undefined) return air;
-  if (generator.ducting !== 'NON_DUCTED') {
-    return reason(generator.ducting === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['.generator.ducting'],
-      'Only non-ducted units (Eq1442) are admitted.');
-  }
-  if (generator.compressorControl !== 'ON_OFF' && generator.compressorControl !== 'VARIABLE') {
-    return reason(generator.compressorControl === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
-      ['.generator.compressorControl'], 'Declare Fonc_compr explicitly: ON_OFF (2, the IdCET value) or VARIABLE (1).');
-  }
-  if ((generator.compressorControl === 'VARIABLE') !== (generator.continuous !== undefined)) {
-    return reason(generator.continuous === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', ['.generator.continuous'],
-      'A compressor of variable speed, and no other, declares its lowest load without stops (LRcontmin, CcpLRcontmin) or takes the default.');
-  }
-  if (generator.seasonalOperation !== 'ALL_YEAR') {
-    return reason(generator.seasonalOperation === undefined ? 'MISSING_INPUT' : 'UNSUPPORTED_RESIDENTIAL_SCOPE',
-      ['.generator.seasonalOperation'], 'Declare the generator season by meaning; only ALL_YEAR is admitted for the separate CET tank.');
-  }
-  if (generator.identicalMachines !== 1) {
-    return reason('INVALID_DECLARATION', ['.generator.identicalMachines'], 'A thermodynamic water heater has Rdim = 1 (one unit per house).');
-  }
-  if (generator.ecs === undefined) {
-    return reason('MISSING_INPUT', ['.generator.ecs'], 'Supply the ECS performance declaration with its status.');
-  }
-  if (!['CERTIFIED', 'JUSTIFIED', 'SOURCE_DEFAULT', 'THAT_OF_THE_ROOM_MACHINE'].includes(String(generator.idleRatio?.status))) {
-    return reason('MISSING_INPUT', ['.generator.idleRatio'], 'Declare Taux with CERTIFIED, JUSTIFIED or elected SOURCE_DEFAULT status.');
-  }
-  const performance = (generator.ecs as { performance?: { kind?: unknown; status?: unknown } } | null)?.performance;
-  if (performance?.kind === 'MEASURED_PIVOT' && generator.idleRatio?.status !== 'THAT_OF_THE_ROOM_MACHINE' && (performance.status === 'CERTIFIED' || performance.status === 'JUSTIFIED')) {
-    // REQ-081 / §9.22.3.5.1–2 (Eqs2250/2251): an IdCET unit's Taux follows I_aux; only its two pairs are admitted.
-    const issue = idcetIdleRatioIssue(generator.idleRatio as { status: string; ratio?: unknown }, performance.status);
-    if (issue) return reason('INVALID_DECLARATION', [`.generator.idleRatio.${issue.field}`], issue.message);
-  }
+  const heater = heaterReason(cet.generator, declaredTank, prefix);
+  if (heater !== undefined) return heater;
+  const generator = cet.generator!;
   const owners = [['assemblyId', cet.assemblyId, declaredTank.assemblyId],
     ['generatorId', generator.generatorId, declaredTank.generatorId],
     ['generationId', generator.generationId, declaredTank.generationId],

@@ -102,6 +102,7 @@ function staleAirOf({ upstreamSource, extractedAir: source }, system) {
 function heatPumpTank(system, context) {
   const { tank, generator } = system
   refuse(system.others?.length > 0 || (system.tanksPerHome ?? 1) !== 1 || system.partOfTanks !== undefined, 'EQUIPMENT', 'several water heaters')
+  refuse(generator.kind === 'DIRECT_JOULE', 'EQUIPMENT', 'a tank that an electric element alone heats, declared as a sort of water heater')
   refuse(!['EXTERIOR_AIR', 'EXTRACT_AIR'].includes(generator.upstreamSource) || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater with ducts or on the air of a room')
   refuse(generator.compressorControl !== 'ON_OFF', 'EQUIPMENT', 'a heat pump water heater with a variable compressor')
   refuse(generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE', 'EQUIPMENT', 'one machine for the air of the rooms and the hot water')

@@ -77,6 +77,8 @@ const read: Partial<Record<Code, string>> = {
     'Pompes à chaleur air/air réversibles pour tous les logements du bâtiment, et leurs unités intérieures : nombre, performance en chaud et en froid, limites, compresseur et auxiliaires (annexe III, § 8.17.3.7.2 et 8.23, AMB-261).',
   WOOD_STOVE:
     'Poêle à bois avec thermostat, et radiateurs électriques dans les pièces autour et dans les salles de bains : parts de la surface et de la chaleur, puissances, rendement et auxiliaires du poêle (annexe III, § 8.2.4.1 et 8.22).',
+  ELECTRIC_TANK:
+    'Ballon d’eau chaude chauffé par une résistance électrique seule : puissance, thermostat et heures de fonctionnement (annexe III, § 8.18 et 9.14).',
   WATER_HEATER:
     'Chauffe-eau thermodynamique sur air extérieur ou extrait : performance, limites et auxiliaires (annexe III, § 8.23).',
   HEATING_BACKUP: 'Appoint électrique du chauffage, après la pompe à chaleur (annexe III, § 8.18).',

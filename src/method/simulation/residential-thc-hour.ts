@@ -72,7 +72,7 @@ import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from './water-heaters-hour.js';
-import type { ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
+import type { TankHeater } from '../core/generation/tank-element.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
 import { type Length, type Celsius, type Kelvin, type WattHours, type KilogramsPerKilogram,
@@ -149,7 +149,7 @@ export interface ResidentialThermodynamicWaterHeaterThCConfiguration extends
   readonly domesticHotWater: ResidentialThCConfiguration['domesticHotWater'] | { readonly kind: 'THERMODYNAMIC_WATER_HEATER' };
   readonly directJouleTank?: undefined;
   readonly thermodynamicWaterHeater: ThermodynamicWaterHeaterSystem;
-  readonly generators: { readonly heating: DirectJouleGenerator; readonly ecs: ThermodynamicWaterHeaterGenerator };
+  readonly generators: { readonly heating: DirectJouleGenerator; readonly ecs: TankHeater };
 }
 
 /**
@@ -163,7 +163,7 @@ export interface ResidentialAirToAirHeatingThCConfiguration extends
   readonly domesticHotWater: ResidentialThermodynamicWaterHeaterThCConfiguration['domesticHotWater'];
   readonly thermodynamicWaterHeater?: ThermodynamicWaterHeaterSystem;
   readonly generators: { readonly heating: AirToAirHeatPumpGenerator;
-    readonly ecs: DirectJouleGenerator | ThermodynamicWaterHeaterGenerator };
+    readonly ecs: DirectJouleGenerator | TankHeater };
 }
 
 /**
@@ -197,7 +197,7 @@ export interface ResidentialCooledAirToAirThCConfiguration extends
   readonly generators: {
     readonly heating: DirectJouleGenerator | AirToAirHeatPumpGenerator | AirToAirReversibleGenerator;
     readonly cooling: AirToAirCoolingGenerator | AirToAirReversibleGenerator;
-    readonly ecs: DirectJouleGenerator | ThermodynamicWaterHeaterGenerator };
+    readonly ecs: DirectJouleGenerator | TankHeater };
 }
 /** REQ-098: exclusively-heating air/water floor machine beside a separate CET (Table 291, type 0 or 1). */
 export interface ResidentialHeatingOnlyAirWaterThCConfiguration extends Omit<ResidentialThermodynamicWaterHeaterThCConfiguration,
@@ -207,7 +207,7 @@ export interface ResidentialHeatingOnlyAirWaterThCConfiguration extends Omit<Res
   readonly heatingDistribution: 'REAL_UNDERFLOOR_HYDRAULIC_TYPE_1';
   readonly system: DhSingleFlowExtractionSystem;
   readonly domesticHotWater: { readonly kind: 'THERMODYNAMIC_WATER_HEATER' };
-  readonly generators: { readonly heating: HeatingOnlyAirWaterInstallationDeclaration['generator']; readonly ecs: ThermodynamicWaterHeaterGenerator };
+  readonly generators: { readonly heating: HeatingOnlyAirWaterInstallationDeclaration['generator']; readonly ecs: TankHeater };
 }
 /** REQ-098/096: matched heating-only radiators beside an independently owned electric tank. */
 export interface ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration extends Omit<ResidentialHeatingOnlyAirWaterThCConfiguration,
@@ -229,7 +229,7 @@ export interface ResidentialHeatingOnlyAirWaterRadiatorCetThCConfiguration exten
   readonly domesticHotWater: { readonly kind: 'THERMODYNAMIC_WATER_HEATER' };
   readonly directJouleTank?: undefined;
   readonly thermodynamicWaterHeater: ThermodynamicWaterHeaterSystem;
-  readonly generators: { readonly heating: HeatingOnlyAirWaterInstallationDeclaration['generator']; readonly ecs: ThermodynamicWaterHeaterGenerator };
+  readonly generators: { readonly heating: HeatingOnlyAirWaterInstallationDeclaration['generator']; readonly ecs: TankHeater };
 }
 /** REQ-088/089/098: a cooled radiator group requires both its full emitter/control and separate generator. */
 export interface ResidentialCooledAirWaterRadiatorStorageThCConfiguration extends ResidentialHeatingOnlyAirWaterRadiatorStorageThCConfiguration {
@@ -287,7 +287,7 @@ export interface ResidentialGasRadiatorCetThCConfiguration extends Omit<Resident
   readonly domesticHotWater: { readonly kind: 'THERMODYNAMIC_WATER_HEATER' };
   readonly directJouleTank?: undefined;
   readonly thermodynamicWaterHeater: ThermodynamicWaterHeaterSystem;
-  readonly generators: { readonly heating: GasRadiatorHeatingInstallation['generator']; readonly ecs: ThermodynamicWaterHeaterGenerator };
+  readonly generators: { readonly heating: GasRadiatorHeatingInstallation['generator']; readonly ecs: TankHeater };
 }
 export interface ResidentialCooledGasRadiatorInstantaneousThCConfiguration extends ResidentialGasRadiatorInstantaneousThCConfiguration {
   readonly cooling: ThCCooledGroupDeclaration;
@@ -342,7 +342,7 @@ export interface ResidentialPelletComplementaryCetThCConfiguration extends Resid
   readonly domesticHotWater: { readonly kind: 'THERMODYNAMIC_WATER_HEATER' };
   readonly directJouleTank?: undefined;
   readonly thermodynamicWaterHeater: ThermodynamicWaterHeaterSystem;
-  readonly generators: { readonly heating: PelletComplementaryHeatingInstallation['generators']['stove']; readonly ecs: ThermodynamicWaterHeaterGenerator };
+  readonly generators: { readonly heating: PelletComplementaryHeatingInstallation['generators']['stove']; readonly ecs: TankHeater };
 }
 export type ResidentialPelletComplementaryThCConfiguration = ResidentialPelletComplementaryInstantaneousThCConfiguration |
   ResidentialPelletComplementaryStorageThCConfiguration | ResidentialPelletComplementaryCetThCConfiguration;

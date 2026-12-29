@@ -1,7 +1,7 @@
 // DH and Cep of a building of flats in two zones, each with its equipment (AMB-206).
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeSummer, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, joined, leaves, replaced, tied } from './rsee-homes.js'
+import { codes, component, joined, leaves, replaced, tied } from './rsee-homes.js'
 
 // Air crosses the two flats of the first zone and not the three of the second.
 const crossed = tied(2), sided = tied(3, { crossed: false }), whole = joined(crossed, sided)
@@ -78,14 +78,15 @@ describe('what two zones share', () => {
   }, 60000)
 
   const tankOfBoth = replaced(replaced(whole, /(<Distribution_Intergroupe_ECS><Index>101<.*?<Id_Gen>)120</s, '$120<'), /<Generation><Index>120<.*?<\/Generation>/s, '')
-  it('gives each zone its part of a tank of both in the heated volume, for DH', () => {
+  it('gives each zone its part of a tank of both in the heated volume', () => {
     const { zones } = importRseeZones(tankOfBoth), waters = zones.map(({ summer }) => summer.declaration.installation.components.find(item => item.id === 'hot-water').system)
     // Two tanks for five flats, by area: 2/5 of them for each flat, as all flats are alike.
     for (const { tanksPerHome } of waters) expect(tanksPerHome).toBeCloseTo(2 / 5, 12)
+    // For Cep too, because the flats draw as their floor area says (AMB-347).
     for (const { summer, blockers, declaration } of zones) {
       expect(codes(summer.approximated)).toContain('TANKS_OF_GROUPS')
-      expect(codes(blockers)).toEqual(['ZONES_SHARE_PLANT'])
-      expect(declaration).toBeUndefined()
+      expect(codes(blockers)).toEqual([])
+      expect(component(declaration, 'hot-water').system).toMatchObject({ tanksPerHome: expect.closeTo(2 / 5, 12), partOfTanks: true })
     }
   })
   it('refuses a tank of both zones there when something is burnt for it', () => {

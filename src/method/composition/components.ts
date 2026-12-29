@@ -1,3 +1,4 @@
+import { isTankElement } from '../core/generation/tank-element.js';
 import { oneMachineForRoomsAndWater } from '../core/generation/one-machine-for-rooms-and-water.js';
 import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint } from '../simulation/manual-log-complementary-heating.js';
 /**
@@ -644,7 +645,7 @@ function requireSameMachine({ system }: ThermodynamicWaterHeaterComponent, { HEA
 /** AMB-172. A water heater on extracted air needs a ventilation that extracts, and one of its systems by name if there are several. */
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   if (!('system' in ventilation)) return;
-  const sources = [system, ...system.others ?? []].flatMap(({ generator }) => generator.extractedAir ?? []);
+  const sources = [system, ...system.others ?? []].flatMap(({ generator }) => isTankElement(generator) ? [] : generator.extractedAir ?? []);
   const issue = sources.map(source => extractedAirIssue(ventilation.system as Parameters<typeof extractedAirIssue>[0], source)).find(found => found !== undefined);
   if (issue === undefined) return;
   const refusedVentilation = issue.at === 'ventilation';
