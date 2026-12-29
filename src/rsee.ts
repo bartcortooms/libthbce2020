@@ -84,6 +84,8 @@ export interface RseeFileResults {
   readonly cepMax?: number
   readonly cepNr?: number
   readonly cepNrMax?: number
+  /** The file prints no need and no energy for hot water, so its Cep leaves out a use that every home has (AMB-338). */
+  readonly withoutHotWater?: true
   /** Annual needs in kWh per m² of reference surface. */
   readonly heatingKWhM2?: number
   readonly coolingKWhM2?: number
@@ -384,6 +386,9 @@ function sameBuilding(collection: XmlNode | undefined, name: string, index: stri
   return matches.length === 1 ? matches[0] : undefined
 }
 
+/** Whether the results of the building count no hot water. With solar panels the energy bought for it can be 0, but not the need. */
+const countsNoHotWater = (energy: XmlNode) => plain(energy, 'O_B_Ecs_annuel') === 0 && plain(energy, 'O_Cef_imp_ecs_annuel') === 0
+
 /** Cep, Cep,nr and DH as printed. DH belongs to a group: with several there is no single figure for the building. */
 function otherFigures(output: Output, index: string | undefined): RseeFileResults {
   const energy = sameBuilding(output.c, 'Sortie_Batiment_C', index), summer = sameBuilding(output.d, 'Sortie_Batiment_D', index)
@@ -395,7 +400,8 @@ function otherFigures(output: Output, index: string | undefined): RseeFileResult
     ...alone, zones: groups.length > 1 && groups.every(own => own.length === 1) ? groups.map(([group], i) => defined({ index: outputText(printed[i]!, 'Index'), ...comfortOf(group!) })) : undefined,
     groups: groups.some(own => own.length > 1) ? groups.flatMap((own, zone) => own.map(group => defined({ zone, index: outputText(group, 'Index'), ...comfortOf(group) }))) : undefined,
     cep: energy && plain(energy, 'O_Cep_annuel'), cepMax: energy && plain(energy, 'O_Cep_Max'),
-    cepNr: energy && plain(energy, 'O_Cep_nr_annuel'), cepNrMax: energy && plain(energy, 'O_Cep_nr_Max')
+    cepNr: energy && plain(energy, 'O_Cep_nr_annuel'), cepNrMax: energy && plain(energy, 'O_Cep_nr_Max'),
+    withoutHotWater: energy && countsNoHotWater(energy) ? true : undefined
   })
 }
 

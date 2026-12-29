@@ -339,6 +339,21 @@ describe('reading an RE2020 study file', () => {
     expect(inspectRsee(syntheticRsee({ results: false })).hasResults).toBe(false)
   })
 
+  it('says when the results count no hot water, and not when only the energy bought for it is 0 (AMB-338)', () => {
+    const printed = more => importRsee(syntheticRsee({ full: true }).replace(/(<Sortie_Batiment_C>.*?)<O_Cep_annuel>/s, `$1${more}<O_Cep_annuel>`)).report.fileResults
+    expect(printed('<O_B_Ecs_annuel>0</O_B_Ecs_annuel><O_Cef_imp_ecs_annuel>0</O_Cef_imp_ecs_annuel>')).toMatchObject({ withoutHotWater: true, cep: 60 })
+    for (const more of ['', '<O_B_Ecs_annuel>18.2</O_B_Ecs_annuel><O_Cef_imp_ecs_annuel>0</O_Cef_imp_ecs_annuel>', '<O_Cef_imp_ecs_annuel>0</O_Cef_imp_ecs_annuel>']) expect(printed(more)).not.toHaveProperty('withoutHotWater')
+  })
+
+  it('takes the Cep of the building, and not that of a zone inside its record', () => {
+    const zone = value => `<Sortie_Zone_C><Index>1</Index><O_SREF>50</O_SREF><O_Cep_annuel>${value}</O_Cep_annuel><O_Cep_nr_annuel>${value}</O_Cep_nr_annuel></Sortie_Zone_C>`
+    const zones = `<Sortie_Zone_C_Collection>${zone(41)}${zone(79)}</Sortie_Zone_C_Collection>`, xml = syntheticRsee({ full: true })
+    for (const placed of [xml.replace('</Sortie_Batiment_C>', zones + '</Sortie_Batiment_C>'), xml.replace(/(<Sortie_Batiment_C><Index>1<.Index>)/, '$1' + zones)]) {
+      expect(placed).not.toBe(xml)
+      expect(importRsee(placed).report.fileResults).toMatchObject({ cep: 60, cepNr: 50 })
+    }
+  })
+
   it('surfaces Cep, Cep,nr and DH with their ceilings, of the same building and only when they are printed', () => {
     const figures = { dh: 600, dhMax: 1250, cep: 60, cepMax: 80, cepNr: 50, cepNrMax: 55 }
     const xml = syntheticRsee({ full: true })

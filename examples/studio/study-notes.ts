@@ -124,6 +124,8 @@ const read: Partial<Record<Code, string>> = {
     'Des ballons d’eau chaude servent plusieurs groupes ou les deux zones. Chacun en a une part selon sa surface, avec sa propre eau chaude (annexe III, éq. 988 et 2362).',
   LOOP_OF_BUILDINGS:
     'La boucle d’eau chaude dessert plusieurs bâtiments, zones ou groupes. Celui-ci en a sa part selon la surface (annexe III, éq. 1737).',
+  FILE_WITHOUT_HOT_WATER:
+    'Les résultats du fichier ne comptent pas l’eau chaude, alors qu’il décrit des robinets. Notre calcul la compte : son Cep ne se compare pas à celui du fichier.',
   HOT_WATER_NETWORK_MISSING:
     'Les robinets renvoient à un réseau d’eau chaude que le fichier ne contient pas. Seule la sous-station peut chauffer cette eau : nous les y relions directement, sans tuyaux entre les deux (annexe III, § 9.7.3). Si ces tuyaux existent, ils perdent de la chaleur que nous ne comptons pas, et le Cep est trop favorable.',
   LOOP_WITHOUT_LOSS:
@@ -403,6 +405,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'Hot-water loop of several buildings, zones or groups'
     ),
     L('partagée selon la surface', 'shared by floor area')
+  ],
+  FILE_WITHOUT_HOT_WATER: () => [
+    L('Eau chaude absente des résultats du fichier', 'No hot water in the results of the file'),
+    L('comptée ici : les deux Cep ne se comparent pas', 'counted here: the two Cep are not comparable')
   ],
   HOT_WATER_NETWORK_MISSING: () => [
     L('Réseau d’eau chaude absent du fichier', 'Hot-water network missing in the file'),
@@ -765,6 +771,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
   ]
 }
 const onlyCep = new Set<string>([
+  'FILE_WITHOUT_HOT_WATER',
+  'HOT_WATER_NETWORK_MISSING',
   'AIR_UNIT_ROOMS',
   'AIR_MACHINES_SHARED',
   'INDOOR_FANS',

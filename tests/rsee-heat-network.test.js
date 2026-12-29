@@ -1,8 +1,8 @@
 // AMB-252: the substation of a heat network in a study file, with its tank, shared pipes and loop. The files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { alike } from '../dist/rsee-row.js'
-import { codes, component, onNetwork, onNetworkWithoutTank, onOneBoiler } from './rsee-homes.js'
+import { codes, component, onNetwork, onNetworkWithoutTank, onOneBoiler, flatsInTwoParts } from './rsee-homes.js'
 
 const imported = given => { const found = importRseeEnergy(onNetwork(4, given)); expect(codes(found.blockers)).toEqual([]); return found }
 const blockersOf = given => codes(importRseeEnergy(onNetwork(4, given)).blockers)
@@ -89,6 +89,16 @@ describe('a substation without a tank (AMB-337)', () => {
     expect(codes(blockers)).toEqual([])
     expect(codes(approximated)).toContain('HOT_WATER_NETWORK_MISSING')
     expect(declaration.installation).toEqual(read().declaration.installation)
+  })
+
+  it('says that the results of a file count no hot water, for each zone and group (AMB-338)', () => {
+    const none = { O_B_Ecs_annuel: 0, O_Cef_imp_ecs_annuel: 0 }, notes = results => {
+      const xml = flatsInTwoParts({ results })
+      return [...importRseeZones(xml).zones, ...importRseeGroups(xml).zones.flatMap(({ energy }) => energy ?? [])].map(({ approximated }) => codes(approximated).includes('FILE_WITHOUT_HOT_WATER'))
+    }
+    expect(notes(none).length).toBeGreaterThan(1)
+    expect(new Set(notes(none))).toEqual(new Set([true]))
+    expect(new Set(notes({ ...none, O_B_Ecs_annuel: 20 }))).toEqual(new Set([false]))
   })
 
   it('does not guess when something else could heat the water, or a value is missing', () => {

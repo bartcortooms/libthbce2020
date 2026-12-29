@@ -470,9 +470,10 @@ export interface EnergyPlace { readonly records: Records, readonly zones: Readon
 /** @internal The date in the file, and the one that the caller gives when it has none. */
 export const permitOf = (ledger: Ledger, simulation: XmlNode, given?: string) => ({ written: ledger.text(simulation, 'Date_depot_PC'), given })
 
-/** The envelope says it of a date in the file, for Bbio and DH too. This is for a date that the caller gave. */
-function noteLaterPermit(permit: { date: string } | undefined, { envelope }: RseeSummerImport, approximated: Lines) {
+/** What the report says of the file as a whole. The envelope says it of a later date in the file, for Bbio and DH too. Here it is for a date that the caller gave. */
+function noteOfFile(permit: { date: string } | undefined, { envelope }: RseeSummerImport, approximated: Lines) {
   if (isLaterPermit(permit?.date) && !envelope.report.approximated.some(({ code }) => code === 'LATER_PERMIT')) approximated.add('LATER_PERMIT')
+  if (envelope.report.fileResults?.withoutHotWater) approximated.add('FILE_WITHOUT_HOT_WATER')
 }
 
 /** @internal What a study with its real installation adds to that of Th-D, for one zone. */
@@ -481,7 +482,7 @@ export function energyBeside(summer: RseeSummerImport, { records, zones, sharing
   const reading: Reading = { records, mapped, approximated, blockers, homes: summer.envelope.report.building.dwellings, flats: isFlats(summer.envelope),
     area: summer.envelope.declaration.building.zones[0]!.groups[0]!.area, ...(sharing ? { sharing } : {}) }
   const permit = editionOf(written, given, blockers)
-  noteLaterPermit(permit, summer, approximated)
+  noteOfFile(permit, summer, approximated)
   const { isCooled } = summer.envelope.declaration.building.zones[0]!, shared = isCooled ? undefined : plantOfBuilding(records, reading.homes, sharing)
   surroundings(reading, shared !== undefined)
   const study = summer.declaration as unknown as SummerStudy | undefined

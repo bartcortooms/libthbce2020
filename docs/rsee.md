@@ -101,6 +101,8 @@ if (zones.every(zone => zone.declaration)) {
 
 Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). Gas boilers outside the heated volume with a tank may serve both as well, and so may wood boilers there, and heat pumps or a heat network with a tank, there or among the heated rooms ([AMB-223, AMB-228, AMB-252 and AMB-281](choices-equipment.md)). Gas boilers behind such heat pumps may stand there too ([AMB-307](choices-equipment.md)). Another tank, boiler or heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and a boiler alone or another machine without a tank also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](#in-the-atelier) shows both DH.
 
+A file can print results that count no hot water although it describes taps. `fileResults.withoutHotWater` is then true, and the note `FILE_WITHOUT_HOT_WATER` says that our Cep cannot be compared with that one ([AMB-338](choices-equipment.md)).
+
 ### Several buildings on one plant
 
 Gas boilers, heat pumps or a substation may heat several buildings of a file. What they use in an hour depends on all of them, so `importRseeZones` refuses one building alone. `importRseeBuildings` reads the building with every other one on its plant, and `simulateBuildings` calculates them together. Each keeps its own Cep ([AMB-257](choices-equipment.md)):

@@ -1721,6 +1721,24 @@ describe('A study that the visitor received', () => {
           .map(other => text + ' / ' + other.text)
       ])
     })
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: sets no Cep of ours beside one without hot water`,
+        { timeout: 180000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          await open(page, flats({ results: { O_B_Ecs_annuel: 0, O_Cef_imp_ecs_annuel: 0 } }))
+          await page.locator('#tab-cep').click()
+          const words = page.locator('.studyLead .besideKeys')
+          const says = { fr: /Notre Cep, [\d,]+, la compte/, en: /Our Cep, [\d.]+, counts it/ }
+          await expect.poll(() => words.innerText(), { timeout: 90000 }).toMatch(says[language])
+          expect(await page.locator('.studyLead .twoBar').count()).toBe(1)
+          await sound(page, 'cep beside a study without hot water')
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
   const isChosen = (page, part) => page.locator(`[data-key="part-${part}"]`).getAttribute('aria-pressed')
   for (const size of [widths[0], widths[2]])
     for (const language of ['fr', 'en'])
