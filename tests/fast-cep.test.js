@@ -10,7 +10,7 @@ import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleF
 
 const both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
-const random = async (seed, air, more) => { const full = randomEnergy(seed, air, more); return compileDeclaration(full, await yearsAt(full)) }
+const random = async (seed, air, more, change) => { const full = randomEnergy(seed, air, more); change?.(full); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
   const found = await compareCep(study, 1e-6)
@@ -39,6 +39,19 @@ describe('a heat pump beside another heater for the water, an element in a tank,
   // a gas boiler that also makes the hot water.
   for (const seed of [1, 11, 17]) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'pumps'), profile)))
+  }
+})
+
+describe('an electric heater behind a weak heat pump agrees with the library', () => {
+  // A heat pump for the rooms alone, and one with a tank.
+  for (const seed of [2, 1]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => {
+      const study = withEnergyProfile(await random(seed, undefined, 'pumps backup'), profile)
+      await agree(study)
+      const { heating } = fast.cep(study).bought, without = ({ installation: { components } }) => components.forEach(each => { delete (each.system ?? each).heatingBackup })
+      const alone = withEnergyProfile(await random(seed, undefined, 'pumps backup', without), profile)
+      expect(heating).toBeGreaterThan(fast.cep(alone).bought.heating)
+    })
   }
 })
 

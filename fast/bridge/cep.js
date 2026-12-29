@@ -32,7 +32,7 @@ const rulesHere = ({ thc }) => new Set(thc.comparisonProfile === undefined ? [] 
 
 const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
-  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
+  hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
 
 /** Every other use of the building has to be absent. */
 function usesOf({ installedUses, photovoltaic }) {

@@ -163,7 +163,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
     // heat pump that blows warm air.
     let source = r.index(4)?;
-    let mut system = HeatingSystem { emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
+    let mut system = HeatingSystem { backup: None, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
     if source == 1 || source == 2 {
         let (net, cold) = network(r)?;
@@ -175,6 +175,7 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     }
     if source == 1 {
         system.source = HeatSource::Pump(pump_use(r, Machine::HeatingWater)?);
+        system.backup = if r.flag()? { Some(r.num()?) } else { None };
     } else if source == 2 {
         let of: [f64; 8] = r.list()?;
         boiler = Some(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?);

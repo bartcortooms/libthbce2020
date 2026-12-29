@@ -93,11 +93,11 @@ For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, and a gas boiler on radiators.
 - **Cooling:** one air conditioner on outdoor air that serves all rooms through units without ducts. It can be the air-to-air heat pump that also heats, or a machine of its own beside any other heating. The DH is calculated without it, as the method asks.
-- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
+- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half. The heat pump may have an electric heater behind it for the rooms.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-A gas water heater, a stove, ceiling fans, several air conditioners, units with ducts and floors that cool, several homes on one plant, a second heater for the rooms beside a heat pump, and a boiler with a tank are refused.
+A gas water heater, a stove, ceiling fans, several air conditioners, units with ducts and floors that cool, several homes on one plant, a boiler behind a heat pump, and a boiler with a tank are refused.
 
 It can also stop with an error where the library stops: with an electric tank that stays below 55 °C for more than a week, or where the correction for altitude makes the outdoor air drier than dry. The tank of a heat pump that stays so cold gives a result with `coldTank` (AMB-290).
 
@@ -119,6 +119,8 @@ For the DH and the Cep each hour also starts from the moisture of the air. We co
 The library itself refused the other random houses. In 330 earlier ones the Bbio differed by at most 0.044 points, and in 42 earlier ones the Cep by 0.2 kWh/m².
 
 In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In 89 more the largest differences were 0.003 points of Bbio, 0.11 °C·h (31 that it calculates) and 0.10 kWh/m² (19). In the house with that last difference, a change of a few millionths in the size of one window makes the library jump between the same two results.
+
+**How sure a DH is.** In some houses the DH of the library itself jumps by 2 to 3 °C·h when a wall changes by one part in a hundred billion. The fast calculation then jumps between the same two results, not always at the same change. Neither is surer than that there.
 
 [tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
 

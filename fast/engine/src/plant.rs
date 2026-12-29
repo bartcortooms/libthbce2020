@@ -68,6 +68,8 @@ pub enum HeatSource {
 
 #[derive(Clone, Debug)]
 pub struct HeatingSystem {
+    /// Electric heater that gives what the heat pump could not, W.
+    pub backup: Option<f64>,
     /// Places of its emitters in the list of the house.
     pub emitters: Vec<usize>,
     /// Networks of pipes, each with the places of its emitters. Empty for heaters without water.
@@ -401,9 +403,9 @@ impl Plant for HousePlant<'_> {
             let ar = q + rest;
             let aval = if water { generation_temperature(s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
             demand.theta = aval;
-            // With a tank in the generation the heaters are a cascade, and its last heater does not count in a restart.
+            // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
             let cascade = k == 0 && matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
-            let left_out = cascade && relance && rules.single_restart == SingleRestart::AsPrinted;
+            let left_out = cascade && relance && s.backup.is_none() && rules.single_restart == SingleRestart::AsPrinted;
             let mut req = if season { ar } else { 0.0 };
             let mut fou = 0.0;
             match &s.source {
@@ -462,6 +464,12 @@ impl Plant for HousePlant<'_> {
                         _ => {}
                     }
                 }
+            }
+            // Components demand-on-one-of-several-heaters, joule-generator and heat-of-several-heaters.
+            if let (Some(power), false) = (s.backup, relance) {
+                let more = (req - fou).max(0.0).min(power);
+                fou += more;
+                month.ch[0] += more;
             }
             demand.ar = ar;
             demand.fou = settle(fou);

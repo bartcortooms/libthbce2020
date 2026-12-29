@@ -464,7 +464,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             Generator::Boiler if water => HeatSource::Boiler,
             Generator::Boiler => return Err("heating: a boiler needs a network of water".into()),
         };
-        systems.push(HeatingSystem { emitters: h.emitters.clone(), nets: h.nets.clone(), constant: h.constant, source });
+        systems.push(HeatingSystem { backup: None, emitters: h.emitters.clone(), nets: h.nets.clone(), constant: h.constant, source });
     }
     if served.iter().any(|n| *n != 1) {
         return Err("heating: each emitter needs exactly one generator".into());
