@@ -116,7 +116,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.18.3, equation 298',
     appliesTo: 'Thermal bridges declared without an orientation',
     words: { bbio: 'bridge-sun', dh: 'bridge-sun' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
-    evidence: 'Isolated in the Bbio. In DH it holds in studies that had no part in finding it.',
+    evidence: 'Isolated in the Bbio. In DH it holds in studies that had no part in finding it. Somebody else calculated the sun on the bridges again from hourly results, for two groups in one block of flats in zone H3 with 34 simplified bridges of 163 and 5 of 46 ([issue 456](https://github.com/bartcortooms/libthbce2020/issues/456)). With the rule it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and by the text in 3 to 4 %. These bridges have no horizon in the file, and the same solar factor in winter and summer. So it does not test the shade on such a bridge, nor which factor counts in summer.',
     effect: 'Bbio 2.4 points higher, DH 4 % higher'
   },
   DOUBLE_FLOW_AIR_MASS: {
