@@ -8,62 +8,67 @@ libthbce2020 suit le texte publié de la méthode Th-BCE 2020. Quand on compare 
 
 ## Ce qui reste à comprendre
 
-Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons.
+Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons. Les premiers points n’ont pas d’explication. Pour les deux derniers, des résultats horaires confirment la règle dans quelques immeubles, et il manque surtout une source.
 
-### 1. L’ouverture des fenêtres hors saison de refroidissement (Bbio)
+### 1. L’éclairage des circulations communes (Cep)
+
+- **Ce que nous savons.** Le texte le compte (§7.2 et §13.3.3). Il semble absent du Cep de tous les immeubles comparés, soit environ 1,15 kWh/m² par an.
+- **Ce qui manque.** La raison : une saisie laissée vide dans ces études, ou un poste que le moteur ne compte pas. L’éclairage heure par heure d’un immeuble où les circulations sont saisies permettrait de trancher.
+
+### 2. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
+
+- **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
+- **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur. Les débits d’air heure par heure d’un logement à étage montreraient si notre règle est exacte.
+
+### 3. L’eau chaude de certaines chaufferies communes (Cep)
+
+- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
+- **Ce qui manque.** La cause, et une deuxième étude de ce type. L’énergie de chaque générateur et la température de chaque ballon, heure par heure, aideraient le plus.
+
+### 4. L’ouverture des fenêtres à la main (Bbio, DH)
 
 - **Ce que nous savons.** D’après le texte (§5.13.3.1.2, éq. 244), les fenêtres manuelles restent fermées tant que le refroidissement n’est pas autorisé. Les résultats correspondent à des fenêtres que l’on peut ouvrir toute l’année contre la chaleur. Sur notre maison d’exemple, cela enlève 2,6 points de Bbio.
 - **Une confirmation extérieure.** Une autre personne a comparé nos règles à des résultats horaires, pour trois immeubles de logements ([ticket 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Hors saison de chauffage, l’ouverture est juste pour 97,2 % des 26 007 heures lues en Bbio, contre 65,5 % si les fenêtres restent fermées jusqu’à l’autorisation de refroidir. En DH, elle l’est pour 93,1 % des 24 591 heures.
 - **Le retour des occupants.** La même personne a trouvé une règle de plus : à la première heure occupée après une absence, les fenêtres sont à moitié ouvertes si la température baisse. Le texte de 2020 n’en parle pas, mais celui de 2012 contient presque la même règle (éq. 345). Nous l’appliquons au Bbio ([AMB-364](interpretations/openings.md), en anglais). Nos études ne la vérifient guère : l’écart moyen passe de 0,21 à 0,20 %.
 - **Ce qui manque.** Un document qui le confirme, surtout pour la saison de chauffage, où l’ouverture semble commencer à 25 °C à l’intérieur : ces immeubles ne permettent pas de le vérifier. En DH, une partie des retours reste inexpliquée.
 
-### 2. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
+### 5. Les pertes à l’arrêt d’une chaudière bois (Cep)
 
-- **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
-- **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur.
+- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à −1,2 % dans le calcul au plus proche. Le bois pour le chauffage correspond mois par mois. Celui pour l’eau chaude est 3 et 4 % trop bas, surtout en été. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
+- **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
 
-### 3. L’éclairage des circulations communes (Cep)
+### 6. Le partage d’une climatisation entre deux groupes (Cep)
 
-- **Ce que nous savons.** Le texte le compte (§7.2 et §13.3.3). Il semble absent du Cep de tous les immeubles comparés, soit environ 1,15 kWh/m² par an.
-- **Ce qui manque.** La raison : une saisie laissée vide dans ces études, ou un poste que le moteur ne compte pas.
+- **Ce que nous savons.** Avec la nouvelle règle sur la veille, le total de l’électricité du froid correspond au fichier, à l’arrondi près. Dans l’un des deux groupes d’une étude qui partagent une machine, elle reste trop basse de 3 %.
+- **Ce qui manque.** La façon dont l’électricité d’une machine se répartit entre ses groupes, et une deuxième étude de ce type.
 
-### 4. Le début du refroidissement (Bbio)
+### 7. La hauteur du soleil pour les brise-soleil orientables (Bbio, DH)
+
+- **Ce que nous savons.** Une autre personne a contrôlé heure par heure un groupe de logements à BSO automatiques ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). Avec du soleil direct, il reste environ 4,5 % d’écart sur la lumière transmise. En Bbio, les résultats prennent toujours la valeur de l’une des six hauteurs du tableau, sans intermédiaire, et cette hauteur n’a pas de lien visible avec celle du soleil.
+- **Ce qui manque.** La règle qui choisit cette hauteur.
+
+### 8. Le sens de trois saisies
+
+- **Parking avec détection de présence.** La détection semble agir toute la journée dès que des heures sont renseignées. Le rôle de ces heures reste à préciser.
+- **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie.
+- **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808.
+
+### 9. Les règles qui reposent sur une seule étude
+
+Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude, la chaleur stockée sur l’année et les chaudières bois aux pertes par défaut.
+
+### 10. Le début du refroidissement (Bbio)
 
 - **Ce que nous savons.** Le texte donne un seuil de 40 °C·h (§4.6.2, tableau 8). Les résultats correspondent mieux à 50 °C·h.
 - **Une confirmation extérieure.** Une autre personne a recalculé ce cumul à partir de résultats horaires, pour six groupes dans trois immeubles de logements ([ticket 444](https://github.com/bartcortooms/libthbce2020/issues/444)). Le seuil s’y trouve entre 47,6 et 51,2 °C·h. Seuls quatre groupes de deux immeubles le resserrent, tous deux en zone H3. Ils ne départagent ni l’heure comptée, ni la première semaine de l’année.
 - **Ce qui manque.** Une source pour cette valeur, qui vient d’un ajustement.
 - **Une erreur probable dans le texte.** Les sommes sur quatre semaines gagnent chaque jour le jour le plus récent et devraient perdre le plus ancien. Les équations 70, 72, 75, 84 et 86 retirent le jour qui suit le plus ancien, encore compris dans les quatre semaines : le premier jour resterait alors dans la somme pour toujours. Le texte parle pourtant de quatre semaines et de 672 heures, et la méthode de 2012 contient le même décalage. Nos deux calculs gardent les quatre dernières semaines ([AMB-037](interpretations/heat-balance.md), en anglais).
 
-### 5. Le sens de trois saisies
-
-- **Parking avec détection de présence.** La détection semble agir toute la journée dès que des heures sont renseignées. Le rôle de ces heures reste à préciser.
-- **Hauteur d’ouverture des fenêtres en maison individuelle.** Le texte impose 1,5 m dans la plupart des cas (§5.13.3.2.3). Les résultats semblent reprendre la hauteur saisie.
-- **Puissance des auxiliaires d’une pompe à chaleur.** Le code 0 veut dire « par défaut » page 752 et « valeur certifiée » page 808.
-
-### 6. Les règles qui reposent sur une seule étude
-
-Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre ne les a encore mises à l’épreuve : les brise-soleil orientables (BSO) automatiques, les fenêtres donnant sur un local non chauffé, les ballons avec bouclage d’eau chaude, la chaleur stockée sur l’année et les chaudières bois aux pertes par défaut.
-
-### 7. L’eau chaude de certaines chaufferies communes (Cep)
-
-- **Ce que nous savons.** Quand des pompes à chaleur et une chaudière à gaz ont chacune leur ballon, le Cep est trop haut d’environ 5 % dans les deux bâtiments de la seule étude comparée. L’écart vient de l’eau chaude.
-- **Ce qui manque.** La cause, et une deuxième étude de ce type.
-
-### 8. Les pertes à l’arrêt d’une chaudière bois (Cep)
-
-- **Ce que nous savons.** Avec la valeur par défaut du texte, le Cep selon le texte est 72 et 80 % au-dessus du fichier dans les deux bâtiments de la seule étude comparée. Celle de la méthode de 2012 pour un chargement manuel ramène l’écart à −1,2 % dans le calcul au plus proche. Le bois pour le chauffage correspond mois par mois. Celui pour l’eau chaude est 3 et 4 % trop bas, surtout en été. Mais nous l’avons trouvée sur cette étude, et son fichier indique peut-être un chargement automatique.
-- **Ce qui manque.** Une deuxième étude avec des chaudières bois, et le sens des codes de chargement dans le fichier.
-
-### 9. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
+### 11. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
 
 - **Ce que nous savons.** Beaucoup de RSEE déclarent des volets automatiques sans donner leurs seuils, et le texte ne fixe pas de valeur. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %.
 - **Une confirmation extérieure.** Une autre personne a comparé cette règle à des résultats horaires, pour deux immeubles de logements en zone H3 absents de nos études ([ticket 412](https://github.com/bartcortooms/libthbce2020/issues/412)). En été, la règle correspond à chacune des 14 014 heures lues, contre 89 à 96,5 % pour celle du texte. L’hiver et les autres zones n’ont pas été vérifiés ainsi.
 - **Ce qui manque.** Une source écrite pour ces valeurs.
-
-### 10. Le partage d’une climatisation entre deux groupes (Cep)
-
-- **Ce que nous savons.** Avec la nouvelle règle sur la veille, le total de l’électricité du froid correspond au fichier, à l’arrondi près. Dans l’un des deux groupes d’une étude qui partagent une machine, elle reste trop basse de 3 %.
-- **Ce qui manque.** La façon dont l’électricité d’une machine se répartit entre ses groupes, et une deuxième étude de ce type.
 
 ## Les cas peu représentés
 
