@@ -1,6 +1,6 @@
 // « Enregistrer »: keep the house on screen or send it. The link comes first, then the file, then the formats for those
 // who work with the data. What was done is said on the row of the button that did it.
-import { flatsOf, wholeOf } from './home-words.ts'
+import { isHouse, wholeOf } from './home-words.ts'
 import { compare } from '../../dist/index.js'
 import { download } from './dom.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
@@ -263,8 +263,8 @@ export function saveSheet() {
       () => button('second', L('Voir', 'View'), declarationTitle, () => go({ sheet: 'json' })),
       true
     ),
-    // The envelope of flats cannot be written yet.
-    flatsOf(declared) === undefined
+    // The envelope of flats or offices cannot be written yet.
+    isHouse(declared)
       ? way(
           L('L’enveloppe au format RSEE', 'The envelope in RSEE format'),
           L(

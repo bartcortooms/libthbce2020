@@ -1,6 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { flatsOf, groupsIn, hasLift, inParts } from './home-words.ts'
+import { comparedWith } from './offices.ts'
+import { flatsOf, groupsIn, hasLift, inParts, isHouse, isOffice } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
   bioclimaticDeclaration,
@@ -56,12 +57,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Le bâtiment est décrit en deux zones. Le calcul Th-B donne à chacune ses températures, son air et ses saisons, car rien ne les relie (AMB-197). Le Bbio du bâtiment est la somme de leurs besoins sur toute la surface habitable.',
   ZONES_JOINED: () =>
     'Le fichier décrit deux zones que l’air traverse de la même façon. La méthode ne met des logements collectifs en deux zones que si l’air peut traverser l’une et pas l’autre en hiver (annexe III, p. 69 et 143). Elles sont donc calculées comme les groupes d’une seule zone, qui partagent leur air. Les résultats du fichier ne le font pas : un petit écart est attendu (AMB-235).',
-  GROUP: ofZones(({ groups, ...zone }) =>
+  GROUP: ofZones(({ groups, usage, ...zone }) =>
     groups
       .map(
         (group, i) =>
           (groups.length > 1 ? `Groupe ${i + 1} : ` : '') +
-          `Surface habitable ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf de la zone ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
+          `Surface ${usage === 3 ? 'utile' : 'habitable'} ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf de la zone ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
       )
       .join(' ')
   ),
@@ -113,8 +114,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Le permis est postérieur au 30 avril 2026. Les valeurs U, les ponts thermiques et l’inertie sont pris tels quels : le fichier ne dit pas s’ils suivent les règles Th-Bat du 29 avril 2026, et nous ne l’avons pas vérifié.',
   GREEN_SURFACE: () =>
     'Parois végétalisées : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 291-292).',
-  WINTER_TRAVERSANCE: () =>
-    'Le fichier déclare la zone non traversante en hiver. La méthode fixe une maison individuelle comme traversante (annexe III, tableau 22) : c’est ce que porte la déclaration.',
+  WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
+    `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${usage === 3 ? 'des bureaux comme traversants' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
     'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285).',
   BRIDGE_SPACE_MISSING: () =>
@@ -166,9 +167,11 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Champs du calcul des consommations : facteurs d’énergie et réseaux, programmation des relances (annexe III, § 8.5.1 : consommations seulement), climatisation fictive, hauteur sous plafond des émetteurs.',
   RUN_OPTIONS: () => 'Options du calcul qui a écrit le fichier : les calculs demandés et ce qu’il a enregistré.',
   NOT_AN_OPERAND: ({ zones: [{ usage }] }) =>
-    usage === 2
-      ? 'Champs qui n’entrent pas dans le calcul Th-B de logements collectifs : débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
-      : 'Champs qui n’entrent pas dans le calcul Th-B d’une maison individuelle : caractère traversant d’été (fixé par le tableau 43 de l’annexe III), débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.',
+    usage === 3
+      ? 'Champs qui n’entrent pas dans le calcul Th-B de bureaux : nombre d’occupants, classe de bruit du groupe (chaque baie a la sienne), caractère traversant d’été (fixé par le tableau 43 de l’annexe III), mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
+      : usage === 2
+        ? 'Champs qui n’entrent pas dans le calcul Th-B de logements collectifs : débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
+        : 'Champs qui n’entrent pas dans le calcul Th-B d’une maison individuelle : caractère traversant d’été (fixé par le tableau 43 de l’annexe III), débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.',
   UNUSED_VALUES: () =>
     'Valeurs de ce que l’élément n’a pas : un volet sur une baie qui n’en a pas, les lames d’un store vénitien sur une baie qui a une autre protection ou aucune, une gestion automatique sur un volet manuel, une ouverture automatique sur une baie ouverte à la main, une végétation sur une paroi ou un masque ordinaire, une inertie saisie à côté d’une classe d’inertie.',
   NEUTRAL_VALUES: () =>
@@ -200,15 +203,18 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit des bureaux seuls, en une zone et un groupe, pour leur Bbio.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It reads offices alone, in one zone and one group, for their Bbio.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
 const refusals: Record<string, Refusal | undefined> = {
   NOT_A_HOUSE: () => [
-    L('ce ne sont pas des logements', 'it is not housing'),
-    L('Cette étude ne décrit pas de logements.', 'This study does not describe housing.')
+    L('ni des logements, ni des bureaux seuls', 'neither housing nor offices alone'),
+    L(
+      'Cette étude ne décrit ni des logements, ni des bureaux seuls.',
+      'This study describes neither housing nor offices alone.'
+    )
   ],
   SEVERAL_ZONES: () => [
     L('décrit en plusieurs zones', 'described as several zones'),
@@ -220,6 +226,36 @@ const refusals: Record<string, Refusal | undefined> = {
 }
 /** The refusals that the library only tells apart in their message. Nothing else of the file is wrong. */
 const byMessage: [test: RegExp, words: Refusal][] = [
+  [
+    /permit of these offices is from 2026/,
+    () => [
+      L('bureaux au permis de 2026 ou après', 'offices with a permit from 2026 or later'),
+      L(
+        'Le permis de ces bureaux date de 2026 ou après. Nous ne savons pas quel éclairage la méthode donne alors aux salles de réunion : 500 lux avant 2026, 50 lux dans l’édition de 2026.',
+        'The permit of these offices is from 2026 or later. We do not know how much light the method then gives to meeting rooms: 500 lux before 2026, 50 lux in the edition of 2026.'
+      )
+    ]
+  ],
+  [
+    /has offices in \d+ groups/,
+    () => [
+      L('bureaux en plusieurs groupes', 'offices in several groups'),
+      L(
+        'Le fichier partage ces bureaux en plusieurs groupes, chacun avec ses températures. L’Atelier n’en lit qu’un.',
+        'The file divides these offices into several groups, each with its own temperatures. The Atelier reads only one.'
+      )
+    ]
+  ],
+  [
+    /no lighting records for the group of offices/,
+    () => [
+      L('éclairage des bureaux absent', 'light of the offices missing'),
+      L(
+        'Le fichier ne dit pas quels locaux ont ces bureaux ni lesquels reçoivent la lumière du jour. Le calcul de l’éclairage en a besoin.',
+        'The file does not say which rooms these offices have, nor which of them get daylight. The calculation of light needs it.'
+      )
+    ]
+  ],
   [
     /marked as the Hall/,
     () => [
@@ -471,11 +507,24 @@ export function statement({ verdict }: RseeImportReport, own: string | undefined
 /** Whether this house is still the one read from the file. */
 export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json === current()?.json
 
+/** Of offices a DH or a Cep that is written as 0, without a ceiling, is not shown as if it were a result. */
+function withoutEmpty(file: RseeFileResults): RseeFileResults {
+  const { dh, cep, cepNr, ...rest } = file,
+    held = (value: number | undefined, limit: number | undefined) => value !== undefined && (value > 0 || limit! > 0)
+  return {
+    ...rest,
+    ...(held(dh, file.dhMax) ? { dh: dh! } : {}),
+    ...(held(cep, file.cepMax) ? { cep: cep! } : {}),
+    ...(held(cepNr, file.cepNrMax) ? { cepNr: cepNr! } : {})
+  }
+}
 /** What the study itself says of its figures, while its house is on screen. */
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? resultsOf(current()!) : undefined)
 /** Of a building in parts the DH is that of the part that comes closest to its own ceiling. */
 export function resultsOf(study: OpenedStudy): RseeFileResults {
-  const results = study.last.report.fileResults ?? {},
+  const results = isOffice(study.last.declaration)
+      ? withoutEmpty(study.last.report.fileResults ?? {})
+      : (study.last.report.fileResults ?? {}),
     parts = printedParts(study),
     near = nearestOf(parts)
   if (!near) return results
@@ -544,12 +593,6 @@ export const fileNeeded = () =>
     'Since the page was reloaded, the file of the study is no longer in memory. Open it again to choose another building or change an answer.'
   )
 
-/** The library reads the Bbio of offices. The page still speaks of homes everywhere, so it does not open them. */
-const housingOnly = (building: RseeBuilding): RseeBuilding =>
-  building.importable && building.usages.includes(3)
-    ? { ...building, importable: false, refusal: { code: 'NOT_A_HOUSE', message: 'The Atelier opens housing only.' } }
-    : building
-
 /**
  * Reads a study file. `choose` is asked when several of its buildings can be opened, and may give none. The errors are
  * in the language of the page.
@@ -559,7 +602,7 @@ export async function openStudy(
   choose: (buildings: readonly RseeBuilding[]) => Promise<number | undefined>
 ) {
   try {
-    const buildings = inspectRsee(text).buildings.map(housingOnly),
+    const { buildings } = inspectRsee(text),
       usable = buildings.filter(item => item.importable)
     if (!usable.length) {
       const { refusal } = buildings[0]
@@ -628,8 +671,10 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
           ))
   )
 }
-/** Said beside the figures of a study when they are not those of one home. `drawn` is whether a picture of ours stands there. */
+/** Said beside the figures of a study when they are not those of one home: of several together, or of offices. `drawn` is whether a picture of ours stands there. */
 export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) => {
+  if (isOffice(study.last.declaration))
+    return fig === 'bbio' ? h('p.homes', h('b', L('Des bureaux.', 'Offices.')), ' ', comparedWith()) : null
   const count = homesIn(study),
     flats = flatsOf(study.last.declaration)
   if (count < 2) return null
@@ -666,13 +711,14 @@ export const studySize = (study: OpenedStudy) => {
   return (
     n(areaOf(study), 0) +
     ' m²' +
+    (isOffice(study.last.declaration) ? L(' de bureaux', ' of offices') : '') +
     (count > 1 ? L(`, ${count} logements`, `, ${count} ${flats ? 'flats' : 'homes'}`) : '') +
     ', zone ' +
     location.climateZone
   )
 }
 export const readFrom = (name: string, study: OpenedStudy) => [
-  flatsOf(study.last.declaration) === undefined
+  isHouse(study.last.declaration)
     ? L('Maison lue dans ', 'House read from ')
     : L('Bâtiment lu dans ', 'Building read from '),
   h('span.fileName', name),
@@ -741,20 +787,22 @@ const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) =>
 /** The buildings of a file that holds several, to go from one to another. The file itself is not kept over a reload. */
 export const buildingChoice = (study: OpenedStudy, pick: Buildings['pick']) => part(Buildings, { study, pick })
 
-export const buildingName = ({ position, shabM2, usages, dwellings }: RseeBuilding) =>
+export const buildingName = ({ position, shabM2, usefulM2, usages, dwellings }: RseeBuilding) =>
   L('Bâtiment ', 'Building ') +
   (position + 1) +
   ' · ' +
-  n(shabM2, 0) +
+  n(usages[0] === 3 ? (usefulM2 ?? 0) : shabM2, 0) +
   ' m²' +
   (usages[0] === 2 && dwellings > 1 ? L(` · ${dwellings} logements`, ` · ${dwellings} flats`) : '')
 /** What a building of a file is, for the list that asks which one to open. */
 export const kindOf = ({ usages, dwellings }: RseeBuilding) =>
-  usages[0] === 2
-    ? L('logements collectifs', 'flats')
-    : dwellings > 1
-      ? L(`${dwellings} maisons décrites ensemble`, `${dwellings} houses described together`)
-      : L('maison individuelle', 'single-family house')
+  usages[0] === 3
+    ? L('bureaux, Bbio seulement', 'offices, Bbio only')
+    : usages[0] === 2
+      ? L('logements collectifs', 'flats')
+      : dwellings > 1
+        ? L(`${dwellings} maisons décrites ensemble`, `${dwellings} houses described together`)
+        : L('maison individuelle', 'single-family house')
 /** What tells one opened study from another: the building, and what was read of it. */
 export const contentOf = ({ position, json, last }: OpenedStudy) =>
   position + json + JSON.stringify(last.report.fileResults ?? null)

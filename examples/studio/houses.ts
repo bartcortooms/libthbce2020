@@ -1,6 +1,7 @@
 // The houses in words: their names, what they are, the list of them, and the notes in the corner when one was removed, found
 // again or cannot be kept.
-import { flatsOf } from './home-words.ts'
+import { holdsOffice } from './offices.ts'
+import { isHouse } from './home-words.ts'
 import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
@@ -164,8 +165,8 @@ const placeAndSize = (house: House) => {
 }
 /** The browser does not keep it, and it is in no file. */
 const isUnsafe = ({ id }: House) => state.unsafe.includes(id)
-const isOfFlats = (house: House) => flatsOf(declare(house.inputs)) !== undefined
-const notKept = (house: House) => L(isOfFlats(house) ? 'non gardé' : 'non gardée', 'not kept')
+const isBlock = (house: House) => !isHouse(declare(house.inputs))
+const notKept = (house: House) => L(isBlock(house) ? 'non gardé' : 'non gardée', 'not kept')
 /** The box for a new name, in the place of the old one. Enter or the button takes the name, Escape leaves it as it was. */
 const Naming = ({ house, done }: { house: House; done: () => void }) => {
   const box = useRef<HTMLInputElement>(null),
@@ -359,7 +360,7 @@ const HouseList = ({ close }: { close: () => void }) => {
               )
             )
       )
-  const blocks = own.some(isOfFlats)
+  const blocks = own.some(isBlock)
   return h(
     'div.menu.houseList',
     h('ul', { 'aria-label': L('L’exemple', 'The example') }, row(first)),
@@ -488,7 +489,9 @@ function toldNote() {
     case 'restored':
       return note(
         state.house
-          ? L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
+          ? holdsOffice(state.inputs)
+            ? L('Page rechargée : votre bâtiment a été retrouvé.', 'Page reloaded: your building was found again.')
+            : L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
           : L('Page rechargée : vos changements ont été retrouvés.', 'Page reloaded: your changes were found again.'),
         hush
       )
@@ -544,10 +547,15 @@ function unkeptNote() {
   if (!unkept || unkept === heard) return null
   return note(
     unkept === 'all'
-      ? L(
-          'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre maison est perdue. Enregistrez-la dans un fichier.',
-          'Your browser cannot keep anything here: if the page reloads or closes, your house is lost. Save it to a file.'
-        )
+      ? holdsOffice(state.inputs)
+        ? L(
+            'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre bâtiment est perdu. Enregistrez-le dans un fichier.',
+            'Your browser cannot keep anything here: if the page reloads or closes, your building is lost. Save it to a file.'
+          )
+        : L(
+            'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre maison est perdue. Enregistrez-la dans un fichier.',
+            'Your browser cannot keep anything here: if the page reloads or closes, your house is lost. Save it to a file.'
+          )
       : L(
           'Votre navigateur n’a plus de place : ce que vous avez changé est perdu si vous fermez cet onglet. Enregistrez-le dans un fichier.',
           'Your browser has no room left: what you changed is lost if you close this tab. Save it to a file.'

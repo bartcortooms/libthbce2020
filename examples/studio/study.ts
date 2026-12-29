@@ -1,6 +1,7 @@
 // A study on screen: what its file says of the three figures, our calculation of the same house beside it, what the
 // house is made of, and why a figure of ours is not there. The two sources are named wherever a figure of theirs stands.
-import { wholeOf } from './home-words.ts'
+import { isOffice, wholeOf } from './home-words.ts'
+import { howFar } from './offices.ts'
 import { example } from './example-house.ts'
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './live.ts'
@@ -71,9 +72,12 @@ interface Bar {
 /** Figures of one kind on one scale. A ceiling only stands on the bar it was printed with. */
 function bars(list: Bar[], tones: [Colour, string][] = []) {
   const top = 1.06 * Math.max(1e-9, ...list.flatMap(({ value = 0, limit = 0 }) => [value, limit])),
-    at = (value: number) => (100 * value) / top + '%'
+    at = (value: number) => (100 * value) / top + '%',
+    longest = Math.max(...list.map(({ value, digits }) => (value === undefined ? 1 : fixed(value, digits).length)))
   return h(
     'div.twoBars',
+    // The bars leave room for the longest figure, and end at one place.
+    { style: { '--longest': longest } },
     list.map(({ over, name, value, none, parts, limit, digits }) => {
       const sum = parts?.reduce((acc, part) => acc + part, 0) ?? 0
       const bar = h(
@@ -260,7 +264,7 @@ export function studyLead() {
       h(
         'div.studySays',
         h('h2', titleHere(fig, now)),
-        h('p', meaningOf(fig, now.file)),
+        h('p', meaningOf(fig, now.file, isOffice(now.study.last.declaration))),
         whoseFigures(now.study, fig, isOurs(fig)),
         fig === 'dh' ? withoutPart(now.study) : null
       ),
@@ -352,16 +356,21 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
   return h(
     'section.studyOnly',
     h('h2', titleHere(fig, { study, file })),
-    h('p', meaningOf(fig, file)),
+    h('p', meaningOf(fig, file, isOffice(study.last.declaration))),
     whoseFigures(study, fig, false),
     printedHere
       ? bars(fig === 'dh' && study.parts ? barsOfParts(study, true) : barsOf(fig, file, true)[0])
       : h(
           'p',
-          L(
-            'Nous ne l’avons pas trouvé là où ces fichiers l’écrivent d’habitude. Le bureau d’études peut vous le donner.',
-            'We did not find it where these files usually write it. The engineering office can give it to you.'
-          )
+          isOffice(study.last.declaration) && study.last.report.fileResults?.[fig] === 0
+            ? L(
+                'Le fichier écrit 0, sans plafond. Nous ne le montrons pas comme un résultat.',
+                'The file has 0, without a ceiling. We do not show that as a result.'
+              )
+            : L(
+                'Nous ne l’avons pas trouvé là où ces fichiers l’écrivent d’habitude. Le bureau d’études peut vous le donner.',
+                'We did not find it where these files usually write it. The engineering office can give it to you.'
+              )
         ),
     missing(study, fig)
   )
@@ -385,7 +394,8 @@ function madeOf({ last }: OpenedStudy) {
     net = unfold(last.declaration),
     leaks = [...new Set(building.zones.map(zone => fixed(zone.effectiveQ4PaSurf, 2)))]
   if (!net) return null
-  const its = ofExample(),
+  // The example is a home: offices are not set beside it.
+  const its = isOffice(last.declaration) ? undefined : ofExample(),
     home = wholeOf(last.declaration),
     walls = (item: Unfolded) => together(item.sides.map(({ wall }) => wall)),
     glass = windowsOf(net),
@@ -401,14 +411,15 @@ function madeOf({ last }: OpenedStudy) {
           `including ${n(net.behind.area, 1)} m² of doors or windows to an unheated space`
         )
       : undefined
-  const row = (name: string, mine: Surface, its: Surface, note?: string) =>
+  const beside = (value: number) => (its ? h('td.its', fixed(value, 2)) : null)
+  const row = (name: string, mine: Surface, that = mine, note?: string) =>
     mine.area > 0
       ? h(
           'tr',
           h('th', { scope: 'row' }, name, note ? h('small', note) : null),
           h('td', n(mine.area, 0) + '\u00a0m²'),
           h('td', h('b', fixed(mine.u, 2))),
-          h('td', fixed(its.u, 2))
+          beside(that.u)
         )
       : null
   return [
@@ -430,28 +441,28 @@ function madeOf({ last }: OpenedStudy) {
     ),
     h(
       'table.made',
-      h('thead', h('tr', h('th'), h('th', 'm²'), h('th', 'U'), h('th', L('exemple', 'example')))),
+      h('thead', h('tr', h('th'), h('th', 'm²'), h('th', 'U'), its ? h('th', L('exemple', 'example')) : null)),
       h(
         'tbody',
-        row(L('Murs', 'Walls'), walls(net), walls(its), behind),
-        row(L('Toit ou plafond', 'Roof or ceiling'), net.roof, its.roof),
-        row(L('Sol', 'Floor'), net.floor, its.floor),
-        row(L('Fenêtres', 'Windows'), glass, windowsOf(its), towards.join(' · ')),
+        row(L('Murs', 'Walls'), walls(net), its && walls(its), behind),
+        row(L('Toit ou plafond', 'Roof or ceiling'), net.roof, its?.roof),
+        row(L('Sol', 'Floor'), net.floor, its?.floor),
+        row(L('Fenêtres', 'Windows'), glass, its && windowsOf(its), towards.join(' · ')),
         h(
           'tr',
           h('th', { scope: 'row' }, L('Fuites d’air', 'Air leaks'), h('small', 'Q4Pa-surf, m³/(h·m²)')),
           h('td'),
           h('td', h('b', leaks.join(' · '))),
-          h('td', fixed(example.q4, 2))
+          beside(example.q4)
         )
       )
     ),
     h(
       'p.note',
       L(
-        'U, en W/(m²·K) : la chaleur qui passe. Plus il est petit, mieux la paroi isole. À droite, la maison d’exemple.',
-        'U, in W/(m²·K): the heat that gets through. The smaller it is, the better the insulation. On the right, the example house.'
-      )
+        'U, en W/(m²·K) : la chaleur qui passe. Plus il est petit, mieux la paroi isole.',
+        'U, in W/(m²·K): the heat that gets through. The smaller it is, the better the insulation.'
+      ) + (its ? L(' À droite, la maison d’exemple.', ' On the right, the example house.') : '')
     )
   ]
 }
@@ -513,6 +524,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
               'Le nôtre est indépendant et non officiel, avec des écarts connus. ',
               'Ours is independent and unofficial, with known differences. '
             ),
+            fig === 'bbio' && isOffice(study.last.declaration) ? howFar() + ' ' : null,
             button(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
           )
     ),

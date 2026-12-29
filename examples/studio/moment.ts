@@ -1,5 +1,5 @@
 // One hour, two ways: the three temperatures of Th-B, the thermometer of Th-D.
-import { flatsOf, shownIn, wholeOf } from './home-words.ts'
+import { isHouse, shownIn, wholeOf } from './home-words.ts'
 import { s } from './dom.ts'
 import { L, n, signed, upper } from './i18n.ts'
 import { temperature, css, inkOn, palette } from './color.ts'
@@ -8,9 +8,9 @@ import { text } from './tools.ts'
 import type { HeatRun, NeedCurves, NeedRun, Run, SummerCurves } from './types.ts'
 
 type Node = 'Air' | 'Surface' | 'Mass'
-/** The outline around the inside: under a pitched roof for a house, under a flat one for a block of flats. */
+/** The outline around the inside: under a pitched roof for a house, under a flat one for a block of flats or offices. */
 const shellOf = (run: Run, left: number, right: number, foot: number, [eaves, ridge]: [number, number]) =>
-  flatsOf(run.house) === undefined
+  isHouse(run.house)
     ? `M${left} ${foot}V${eaves}L${(left + right) / 2} ${ridge} ${right} ${eaves}V${foot}Z`
     : `M${left} ${foot}V${ridge}H${right}V${foot}Z`
 /** The house as the network of temperatures that Th-B solves for this hour. */

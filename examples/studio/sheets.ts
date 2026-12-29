@@ -1,4 +1,5 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
+import { comparedWith, holdsOffice, howFar } from './offices.ts'
 import { rules } from './rules.ts'
 import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
@@ -82,6 +83,17 @@ const whichRules = () =>
         'Le calcul suit le texte publié, aussi là où les résultats officiels semblent s’en écarter.',
         'The calculation follows the published text, also where official results seem to depart from it.'
       )
+/** The comparisons over it are of homes. */
+const aboutOffices = () =>
+  holdsOffice(state.inputs)
+    ? h(
+        'p',
+        L('Ces comparaisons portent sur des logements. ', 'Those comparisons are of homes. '),
+        comparedWith(),
+        ' ',
+        howFar()
+      )
+    : null
 function origin() {
   const { run } = state,
     { report }: Partial<Run> = run ?? {},
@@ -104,6 +116,7 @@ function origin() {
         'Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for 73 of 76 buildings, and Cep for 62 of 69. DH is within 3 % for 90 of 97 values.'
       )
     ),
+    aboutOffices(),
     !report
       ? null
       : [

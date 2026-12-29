@@ -1,6 +1,7 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
-import { wholeOf } from './home-words.ts'
+import { buildingWords, onlyBbio } from './offices.ts'
+import { isOffice, notCalculated, wholeOf } from './home-words.ts'
 import { columnsNow } from './comparison.ts'
 import { renderComparison } from './comparison-view.ts'
 import { isExample } from './example-house.ts'
@@ -68,7 +69,7 @@ function absent(run: Run) {
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
-    whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
+    isOffice(run.house) ? h('p', onlyBbio()) : whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
           'button.primary',
@@ -427,20 +428,19 @@ function renderSlow() {
 }
 /** Why the house has no year, and the ways on. `first`: it never had one, so nothing of another house is on screen. */
 function showFailure(root: HTMLElement, first: boolean) {
-  const earlier = houseBefore()
+  const earlier = houseBefore(),
+    home = buildingWords(state.inputs)
   show(
     root,
     h(
       'b',
       { class: state.error ? 'bad' : '' },
-      state.error
-        ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
-        : L('Il manque un fichier météo', 'A weather file is missing')
+      state.error ? notCalculated(home) : L('Il manque un fichier météo', 'A weather file is missing')
     ),
     h(
       'span',
       state.error || state.notice,
-      first ? '' : L(' L’image est celle de la maison d’avant.', ' The picture is that of the previous house.')
+      first ? '' : L(` L’image est celle ${home.of} d’avant.`, ` The picture is that of ${home.previous}.`)
     ),
     state.notice
       ? h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Choisir…', 'Choose…'))
@@ -450,7 +450,9 @@ function showFailure(root: HTMLElement, first: boolean) {
       ? h(
           'button.link',
           { type: 'button', onclick: backToShown },
-          earlier ? backTo(earlier) : L('Revenir à la maison d’avant', 'Go back to the previous house')
+          earlier
+            ? backTo(earlier)
+            : L(`Revenir ${home.e ? 'à la maison' : 'au bâtiment'} d’avant`, `Go back to ${home.previous}`)
         )
       : null
   )
@@ -470,19 +472,20 @@ export function renderBusy() {
   root.classList.toggle('still', !state.busy)
   if (!late) return show(root)
   if (state.busy) {
+    const { changed } = buildingWords(state.inputs)
     const picture = state.describing
         ? known
           ? ''
           : L('Les chiffres sont encore ceux d’avant.', 'The figures are still the previous ones.')
         : known
           ? L(
-              'Les chiffres sont ceux de la nouvelle maison, l’image est encore celle d’avant.',
-              'The figures are those of the new house, the picture is still the previous one.'
+              `Les chiffres sont ceux ${changed}, l’image est encore celle d’avant.`,
+              `The figures are those ${changed}, the picture is still the previous one.`
             )
           : mains.some(key => ahead(key))
             ? L(
-                'Les premiers chiffres sont ceux de la nouvelle maison, le reste est encore celui d’avant.',
-                'The first figures are those of the new house, the rest is still the previous one.'
+                `Les premiers chiffres sont ceux ${changed}, le reste est encore celui d’avant.`,
+                `The first figures are those ${changed}, the rest is still the previous one.`
               )
             : L(
                 'L’image et les chiffres sont encore ceux d’avant.',
