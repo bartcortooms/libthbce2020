@@ -193,7 +193,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193',
     appliesTo: 'Automatic shutters and roller blinds whose temperature limits are assumed',
     words: { bbio: 'shutter-limits', dh: 'shutter-limits', cep: 'shutter-limits' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
-    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. No study gives the settings of its control',
+    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. Somebody else compared the rule with hourly results for two blocks of flats in zone H3, which are in none of our studies ([issue 412](https://github.com/bartcortooms/libthbce2020/issues/412)). In summer it fits in all 14,014 hours read, and the rule of the text in 89 to 96.5 %. No study gives the settings of its control, and no written source is known for the values',
     effect: 'None: its shutters are worked by hand'
   },
   COOLING_START_THRESHOLD: {
