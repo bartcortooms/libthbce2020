@@ -13,7 +13,7 @@ Th-BCE 2020 is the official French method for the energy use and the summer comf
 | Write down every calculation | Nearly done. We know of one calculation without a component: the thermostat of a rare kind of hot water tank. [What is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet) describes it, and what the official text itself leaves out |
 | Check each component by itself against the pages | Done for nearly all, by AI agents. [STATUS.md](STATUS.md) has the exceptions |
 | Join the components into the year of a building | Done for 15 invented buildings: houses and other homes, small blocks of flats, and offices. Not for a building with several zones, nor for much of the rarer equipment |
-| Let someone calculate a new house with this folder alone | It works: an AI agent did it. It still had 20 questions that the text here should answer and does not, such as a full list of what must be known of a building. [Issue 245](https://github.com/bartcortooms/libthbce2020/issues/245) follows this |
+| Let someone calculate a new house with this folder alone | It works. An AI agent did it for one house, and in December 2026 a second calculator was written from this folder alone. The places where it found too little are now readings with their options, and [What must be known of a building](INPUTS.md) lists every input of an ordinary house. Not all questions are answered yet: [issue 245](https://github.com/bartcortooms/libthbce2020/issues/245) follows this |
 | Settle the unclear places in the official text | Each has our choice and its reason. Many can only be settled by an official answer: [DOUBTS.md](DOUBTS.md) starts with those that matter most |
 | Have an engineer review it | Not started: [issue 248](https://github.com/bartcortooms/libthbce2020/issues/248) |
 | Compare it with the official engine | Not done |
@@ -27,7 +27,8 @@ So you can build on it today and test each part. Do not expect that a result is 
 1. Read [FORMAT.md](FORMAT.md). It says how to read a component.
 2. Take one file of [`components/`](components), implement it, and test it with the file of the same name in [`vectors/`](vectors). [bbio-of-a-group](components/bbio-of-a-group.yaml) is a short one to begin with.
 3. Join the components into a year with [YEAR.md](YEAR.md). It has an invented house and the expected results for the Bbio (needs), the Cep (energy use) and the DH (summer comfort).
-4. For other equipment, [a new building](YEAR.md#a-new-building) says how to find the order. Check your links with the [buildings on paper](FORMAT.md#buildings-on-paper).
+4. For your own building, [INPUTS.md](INPUTS.md) lists what you must know, and who gives it: the project, the maker, a timetable, the weather file or the regulation.
+5. For other equipment, [a new building](YEAR.md#a-new-building) says how to find the order. Check your links with the [buildings on paper](FORMAT.md#buildings-on-paper).
 
 **You check one formula**
 
@@ -95,6 +96,7 @@ python3 spec/tools/prose_links.py                    # results that nobody takes
 python3 spec/tools/how_many.py                       # a number of equal machines or tanks that is forgotten or counts twice
 python3 spec/tools/coverage.py                       # writes the counts and tables of STATUS.md, COVERAGE.md and this page
 python3 spec/tools/issues.py                         # writes ISSUES.md
+python3 spec/tools/inputs.py                         # writes the tables of INPUTS.md, and stops if inputs.yaml does not say who gives an input
 python3 spec/tools/doubts.py                         # writes DOUBTS.md
 python3 spec/tools/option_effects.py --help          # measures for it what another answer changes in a year. Hours
 python3 -m unittest discover -s spec/tools

@@ -430,12 +430,13 @@ last-hours-of-the-year:
   answers:
     first-week-of-january: 'The first week of January.'
     last-week-of-december: 'The last week of December.'
+    last-day-again: 'The last day of the timetables once more, a Sunday.'
     no-week: 'None. The text leaves these hours out.'
   follows: first-week-of-january
   members:
-    occupants-and-internal-gains.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
+    occupants-and-internal-gains.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december, last-day-again: last-day-again, no-week: no-week }
     waste-water-of-dwellings.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
-    zone-schedules.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
+    zone-schedules.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december, last-day-again: last-day-again, no-week: no-week }
     legal-time.days-after-week-52: { first-week-of-january: first-week-of-the-year, last-week-of-december: fifth-week-of-december, no-week: none, otherwise: 'The 52 weeks on p. 56 leave these hours out. This sheet only marks the gap, and zone-schedules decides which factors hold there.' }
 
 area-that-gives-the-adults-in-flats:
@@ -2127,7 +2128,7 @@ height-of-the-sun-in-the-formula-for-daylight:
   answers:
     radians: 'In radians, the unit that the list of symbols gives. A watt then gives 2 to 20 lumens.'
     degrees: 'In degrees. A watt then gives up to 109 lumens, which is about what real sunshine does.'
-  follows: radians
+  follows: degrees
   members:
     sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance: { radians: radians, degrees: degrees }
 
@@ -2199,9 +2200,10 @@ open-windows-at-night:
   answers:
     as-left: 'At night it stays as people left it, but noise and the outdoor temperature still count in every hour.'
     whole-opening: 'In homes it stays exactly as it was in the last hour of the evening, until the morning. This is what the method of 2012 does.'
+    figure-in-the-bbio: 'In the Bbio people go on opening and closing it by the temperature of the room, at night as by day, and it is shut while nobody is there. In the other calculations it stays as people left it.'
   follows: as-left
   members:
-    window-opening.nights-and-absences: { as-left: kept, whole-opening: whole-opening-in-lodgings }
+    window-opening.nights-and-absences: { as-left: kept, whole-opening: whole-opening-in-lodgings, figure-in-the-bbio: figure-in-th-b }
 
 average-that-drives-slow-storage:
   question: 'Heat stored over two weeks and heat stored over the year each follow an average of the past. Which average belongs to which?'

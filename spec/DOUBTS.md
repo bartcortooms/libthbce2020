@@ -11,34 +11,34 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,103 readings 662 have a doubt: 186 high and 476 medium. Readings that rest on the same question count as one here, which leaves 591.
+Of 3,104 readings 662 have a doubt: 187 high and 475 medium. Readings that rest on the same question count as one here, which leaves 591.
 
 ## Which of these change a result?
 
-33 of the 591 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
+31 of the 591 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
-| 10 | Page 1400 says that the summer comfort limit is strictly identical to an earlier sheet (4.5), but the two print different rules. Which holds?<br>[Summer comfort limit of one hour](components/summer-comfort-limit.yaml) | medium | DH in the house heavy: −227 on 241 (−94 %) |
-| 11 | Heavy walls store heat over two weeks and over the year. Is this stored heat calculated anew every hour, or once a day and once every 14 days?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH in the house heavy: +123 on 241 (+51 %) |
-| 12 | Air blows through a home when windows are open on several sides. How do their open areas together give the area that counts for this draught?<br>[Outdoor air through open windows](components/window-airflow.yaml) | medium | DH with a stove and solar hot water in the house heavy: −101 on 271 (−37 %) |
-| 13 | People open windows against the heat. What happens to a window at night, while they sleep, and while nobody is there?<br>[How far a window is opened against the heat](components/window-opening.yaml) | medium | Bbio in the house large-windows: +25 on 68 (+37 %) |
-| 14 | Heat stored over two weeks and heat stored over the year each follow an average of the past. Which average belongs to which?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH with a stove and solar hot water in the house heavy: +66 on 271 (+24 %) |
-| 1 | How much light comes with a watt of direct sunshine depends on the height of the sun. Does that formula take the height in radians or in degrees?<br>[Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml) | high | DH in the house large-windows: −53 on 479 (−11 %) |
-| 2 | How much light does a meeting room in an office building need?<br>[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml) | high | Bbio of an office: +7.40 on 95 (+7.8 %) |
-| 15 | People are in a part of the building only. Do the blinds of the empty rooms follow the light outside?<br>[How far venetian blinds are lowered](components/venetian-blinds.yaml) | medium | DH in the house heavy: +18 on 241 (+7.5 %) |
-| 16 | A heater could not give all the heat in the hour before, and now there is new demand too. Does it work at the water temperature of this hour or at that of the hour before?<br>[Temperature at which the heaters must work](components/temperature-of-a-generation.yaml) | medium | Cep of flats: +5.92 on 89 (+6.7 %) |
-| 3 | The balance of the air flows finds one pressure for the building. Does it hold at sea level, or at the floor of the building?<br>[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml) | high | DH of the second group of flats: −50 on 902 (−5.5 %) |
-| 17 | The number of people follows from the living area by two formulas. Which one is for houses and which for flats?<br>[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml) | medium | DH of the second group of flats: −48 on 902 (−5.4 %) |
-| 18 | In a home with ordinary switches, at how much daylight do people stop using the lamps?<br>[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml) | medium | Bbio: +3.48 on 69 (+5.1 %) |
-| 19 | Which empty hours count as an absence by day?<br>[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml) | medium | DH of an office: −21 on 451 (−4.7 %) |
-| 20 | Does the electricity of the fan, or a part of the losses, warm the room?<br>[Wood stove or insert that heats a house](components/wood-stove.yaml) | medium | Cep with a stove and solar hot water: −3.94 on 90 (−4.4 %) |
-| 21 | The temperature that people feel is a mix of the air and of the surfaces around them. Which temperature stands for the surfaces?<br>[Hourly heat balance of a group](components/group-heat-balance.yaml) | medium | DH in the house large-windows: −21 on 479 (−4.4 %) |
-| 22 | Does warmer water make the boiler better or worse?<br>[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml) | medium | Cep with a boiler: −3.25 on 83 (−3.9 %) |
-| 4 | How much heat does a building of the class light store over two weeks?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | high | DH with a stove and solar hot water in the house large-windows: +18 on 475 (+3.8 %) |
-| 23 | What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH with a stove and solar hot water in the house large-windows: +16 on 475 (+3.4 %) |
-| 24 | Without vertical air transfer, are the leaks and the inlets at the same heights?<br>[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml) | medium | DH with a stove and solar hot water in the house large-windows: +16 on 475 (+3.4 %) |
-| 5 | Are the flows turned into dry air before they enter the balances?<br>[Air that enters a group](components/air-entering-a-group.yaml) | high | DH in the house large-windows: −16 on 479 (−3.4 %) |
+| 9 | Page 1400 says that the summer comfort limit is strictly identical to an earlier sheet (4.5), but the two print different rules. Which holds?<br>[Summer comfort limit of one hour](components/summer-comfort-limit.yaml) | medium | DH in the house heavy: −227 on 241 (−94 %) |
+| 10 | Heavy walls store heat over two weeks and over the year. Is this stored heat calculated anew every hour, or once a day and once every 14 days?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH in the house heavy: +123 on 241 (+51 %) |
+| 11 | Air blows through a home when windows are open on several sides. How do their open areas together give the area that counts for this draught?<br>[Outdoor air through open windows](components/window-airflow.yaml) | medium | DH with a stove and solar hot water in the house heavy: −101 on 271 (−37 %) |
+| 12 | Heat stored over two weeks and heat stored over the year each follow an average of the past. Which average belongs to which?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH with a stove and solar hot water in the house heavy: +66 on 271 (+24 %) |
+| 1 | How much light does a meeting room in an office building need?<br>[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml) | high | Bbio of an office: +7.40 on 95 (+7.8 %) |
+| 13 | People are in a part of the building only. Do the blinds of the empty rooms follow the light outside?<br>[How far venetian blinds are lowered](components/venetian-blinds.yaml) | medium | DH in the house heavy: +18 on 241 (+7.5 %) |
+| 14 | A heater could not give all the heat in the hour before, and now there is new demand too. Does it work at the water temperature of this hour or at that of the hour before?<br>[Temperature at which the heaters must work](components/temperature-of-a-generation.yaml) | medium | Cep of flats: +5.92 on 89 (+6.7 %) |
+| 2 | The balance of the air flows finds one pressure for the building. Does it hold at sea level, or at the floor of the building?<br>[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml) | high | DH of the second group of flats: −50 on 902 (−5.5 %) |
+| 15 | The number of people follows from the living area by two formulas. Which one is for houses and which for flats?<br>[People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml) | medium | DH of the second group of flats: −48 on 902 (−5.4 %) |
+| 16 | In a home with ordinary switches, at how much daylight do people stop using the lamps?<br>[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml) | medium | Bbio: +3.48 on 69 (+5.1 %) |
+| 17 | Which empty hours count as an absence by day?<br>[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml) | medium | DH of an office: −21 on 451 (−4.7 %) |
+| 18 | Does the electricity of the fan, or a part of the losses, warm the room?<br>[Wood stove or insert that heats a house](components/wood-stove.yaml) | medium | Cep with a stove and solar hot water: −3.94 on 90 (−4.4 %) |
+| 19 | The temperature that people feel is a mix of the air and of the surfaces around them. Which temperature stands for the surfaces?<br>[Hourly heat balance of a group](components/group-heat-balance.yaml) | medium | DH in the house large-windows: −21 on 479 (−4.4 %) |
+| 20 | Does warmer water make the boiler better or worse?<br>[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml) | medium | Cep with a boiler: −3.25 on 83 (−3.9 %) |
+| 3 | How much heat does a building of the class light store over two weeks?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | high | DH with a stove and solar hot water in the house large-windows: +18 on 475 (+3.8 %) |
+| 21 | What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH with a stove and solar hot water in the house large-windows: +16 on 475 (+3.4 %) |
+| 22 | Without vertical air transfer, are the leaks and the inlets at the same heights?<br>[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml) | medium | DH with a stove and solar hot water in the house large-windows: +16 on 475 (+3.4 %) |
+| 4 | Are the flows turned into dry air before they enter the balances?<br>[Air that enters a group](components/air-entering-a-group.yaml) | high | DH in the house large-windows: −16 on 479 (−3.4 %) |
+| 5 | Air holds some water vapour. Is the mass of air in the balances the mass with the vapour or without it?<br>[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml) | high | DH with a stove and solar hot water in the house large-windows: +16 on 475 (+3.4 %) |
+| 23 | Do the windows of a cooled group open during the cooling season?<br>[How far a window is opened against the heat](components/window-opening.yaml) | medium | Cep with a reversible heat pump: −1.96 on 59 (−3.3 %) |
 
 The others:
 
@@ -46,7 +46,7 @@ The others:
 | --- | --- |
 | 35 | Measured: less than 1% in every building |
 | 59 | Measured, but none of our buildings comes where it matters |
-| 208 | No number: none of our buildings has this equipment or this use |
+| 210 | No number: none of our buildings has this equipment or this use |
 | 178 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 57 | No number: the other answer has no formula |
@@ -58,36 +58,22 @@ The others:
 | --- | --- | --- | --- |
 | high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 55 |
 | high | `probable-misprint` | We follow the print, but something else was probably meant | 30 |
-| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 101 |
+| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 102 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 227 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
-| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 139 |
+| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 138 |
 | medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 4 |
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
 
-**19 components have changed since:** cogeneration-unit 0.1.2, tank-totals 0.6.1, balance-of-a-water-loop 0.1.1, balanced-ventilation-with-a-heat-pump 0.1.3, boiler-performance 0.1.2, combustion-boiler 0.1.4, exchanger-of-a-tank-heater 0.2.2, fresh-air-of-an-air-handling-unit 0.1.0, gas-absorption-heat-pump-in-an-hour 0.1.2, gas-absorption-heat-pump-power-tables 0.1.2, gas-engine-heat-pump-in-an-hour 0.1.1, gas-radiator 0.1.4, natural-draught-in-a-duct 0.1.2, solar-heat-pump-in-an-hour 0.1.1, source-electricity-by-use 0.1.6, stale-air-of-an-air-unit 0.2.0, supply-ducts-of-an-air-unit 0.2.0, temperature-of-a-generation 0.3.2, zone-air-balance 0.1.7. Measure again with `tools/option_effects.py`.
+**22 components have changed since:** cogeneration-unit 0.1.2, heating-and-cooling-need 0.3.3, sun-and-sky-on-a-surface 0.1.4, tank-totals 0.6.1, window-opening 0.1.5, balance-of-a-water-loop 0.1.1, balanced-ventilation-with-a-heat-pump 0.1.3, boiler-performance 0.1.2, combustion-boiler 0.1.4, exchanger-of-a-tank-heater 0.2.2, fresh-air-of-an-air-handling-unit 0.1.0, gas-absorption-heat-pump-in-an-hour 0.1.2, gas-absorption-heat-pump-power-tables 0.1.2, gas-engine-heat-pump-in-an-hour 0.1.1, gas-radiator 0.1.4, natural-draught-in-a-duct 0.1.2, solar-heat-pump-in-an-hour 0.1.1, source-electricity-by-use 0.1.6, stale-air-of-an-air-unit 0.2.0, supply-ducts-of-an-air-unit 0.2.0, temperature-of-a-generation 0.3.2, zone-air-balance 0.1.7. Measure again with `tools/option_effects.py`.
 
 ## Strong evidence for another answer, and a clear effect
 
 The effect is 1% of a yearly result or more in at least one building. The largest come first.
 
-### 1. How much light comes with a watt of direct sunshine depends on the height of the sun. Does that formula take the height in radians or in degrees?
-
-**We follow:** In radians, the unit that the list of symbols gives. A watt then gives 2 to 20 lumens.
-
-**The other answer:** In degrees. A watt then gives up to 109 lumens, which is about what real sunshine does.
-
-**What speaks for it:** With radians, direct sunlight gives at most about 20 lumens per watt. Real high sun gives roughly 100, and the same page (p. 32) has 116 to 128 for diffuse light. Only degrees give that order. One of two judges who saw only the pages chose degrees.
-
-**Doubt:** high: a second reader chose otherwise, or we call our own choice uncertain.
-
-**Effect:** Bbio +0.04 on 69 (−0.84 on 68 in the house large-windows); Cep +0.09 on 81 (+0.49 on 82 in the house large-windows); Cep with a heat pump for hot water +0.09 on 55 (+0.49 on 55 in the house large-windows); DH −15 on 476 (−53 on 479 in the house large-windows); Cep with a stove and solar hot water +0.54 on 90 (+1.14 on 93 in the house large-windows); DH with a stove and solar hot water −16 on 503; Cep of a cooled home −0.46 on 89; DH of a cooled home −16 on 485; Cep with a tank for the heating +0.16 on 92; DH with a tank for the heating −16 on 497; Cep of flats −0.08 on 89; DH of flats −2.03 on 509; DH of the second group of flats −44 on 902; Bbio of an office −3.64 on 95; DH of an office −31 on 451; Cep of an office +0.89 on 66.
-
-**Where:** [Sun and sky on an unshaded surface](components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` = `degrees`.
-
-### 2. How much light does a meeting room in an office building need?
+### 1. How much light does a meeting room in an office building need?
 
 **We follow:** 50 lux.
 
@@ -101,7 +87,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `meeting-room-in-an-office-building` = `like-other-meeting-rooms`.
 
-### 3. The balance of the air flows finds one pressure for the building. Does it hold at sea level, or at the floor of the building?
+### 2. The balance of the air flows finds one pressure for the building. Does it hold at sea level, or at the floor of the building?
 
 **We follow:** At sea level, because the equations count heights with the altitude of the site.
 
@@ -118,7 +104,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `origin-of-the-altitudes`
 - [Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `origin-of-the-pressure`
 
-### 4. How much heat does a building of the class light store over two weeks?
+### 3. How much heat does a building of the class light store over two weeks?
 
 **We follow:** 260 kJ, as the official rules for the input data (Th-Bat) print.
 
@@ -132,7 +118,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `capacity-of-the-class-light` = `annexe-iii`.
 
-### 5. Are the flows turned into dry air before they enter the balances?
+### 4. Are the flows turned into dry air before they enter the balances?
 
 **We follow:** No. They are used as zone-air-balance and the ventilation give them.
 
@@ -146,7 +132,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Air that enters a group](components/air-entering-a-group.yaml), `dry-or-moist-air` = `divided`.
 
-### 6. Air holds some water vapour. Is the mass of air in the balances the mass with the vapour or without it?
+### 5. Air holds some water vapour. Is the mass of air in the balances the mass with the vapour or without it?
 
 **We follow:** With the vapour, as the printed densities give it.
 
@@ -165,7 +151,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [Humidity of the air in a group whose cooling dries the air, and the cold that this takes](components/water-balance-with-drying.yaml), `dry-or-moist-air`
 - [Exchanges of a group with the outdoors and inside itself](components/group-exchanges.yaml), `dry-or-moist-air`
 
-### 7. Water leaves a heater at one temperature and comes back at another. Which is the design temperature of the network for the shared pipes?
+### 6. Water leaves a heater at one temperature and comes back at another. Which is the design temperature of the network for the shared pipes?
 
 **We follow:** The average of the two.
 
@@ -182,7 +168,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `mean-or-departure`
 - [What the cooling networks of the groups pass on to the generation](components/cooling-pipes-between-groups.yaml), `sign-in-the-lowest-temperature`
 
-### 8. Does the rule for the restart also hold for a cascade with only one heater for the rooms?
+### 7. Does the rule for the restart also hold for a cascade with only one heater for the rooms?
 
 **We follow:** Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
 
@@ -196,7 +182,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Heat that several heaters gave together, and what is left](components/heat-of-several-heaters.yaml), `only-heater-in-a-restart` = `not-for-a-single-heater`.
 
-### 9. A tank could not give all the hot water in an hour. Who asks for the rest in the next hour?
+### 8. A tank could not give all the hot water in an hour. Who asks for the rest in the next hour?
 
 **We follow:** The sheet that controls the heaters.
 
@@ -216,7 +202,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 ## Weaker evidence, and a clear effect
 
-### 10. Page 1400 says that the summer comfort limit is strictly identical to an earlier sheet (4.5), but the two print different rules. Which holds?
+### 9. Page 1400 says that the summer comfort limit is strictly identical to an earlier sheet (4.5), but the two print different rules. Which holds?
 
 **We follow:** What the sheet on summer comfort itself prints.
 
@@ -233,7 +219,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [Summer comfort limit of one hour](components/summer-comfort-limit.yaml), `same-as-the-comfort-indicators`
 - [Degree-hours of summer discomfort](components/summer-degree-hours.yaml), `end-or-mean`
 
-### 11. Heavy walls store heat over two weeks and over the year. Is this stored heat calculated anew every hour, or once a day and once every 14 days?
+### 10. Heavy walls store heat over two weeks and over the year. Is this stored heat calculated anew every hour, or once a day and once every 14 days?
 
 **We follow:** Every hour, as the hours and the units in the equations say.
 
@@ -247,7 +233,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `step-of-the-slow-masses` = `once-per-period`.
 
-### 12. Air blows through a home when windows are open on several sides. How do their open areas together give the area that counts for this draught?
+### 11. Air blows through a home when windows are open on several sides. How do their open areas together give the area that counts for this draught?
 
 **We follow:** As the two equations on pp. 269 and 270 say, like openings one behind the other.
 
@@ -261,21 +247,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Outdoor air through open windows](components/window-airflow.yaml), `sors-in-table-41` = `table-41`.
 
-### 13. People open windows against the heat. What happens to a window at night, while they sleep, and while nobody is there?
-
-**We follow:** At night it stays as people left it, but noise and the outdoor temperature still count in every hour.
-
-**The other answer:** In homes it stays exactly as it was in the last hour of the evening, until the morning. This is what the method of 2012 does.
-
-**What speaks for it:** For buffer spaces next to homes, p. 117 keeps the last opening while people sleep. Table 41 (p. 256) also lists an indicator for lodgings that no equation uses.
-
-**Doubt:** medium: no passage says it directly, and one elsewhere points the other way.
-
-**Effect:** Bbio +0.73 on 69 (+25 on 68 in the house large-windows); Cep +2.46 on 81 (+4.07 on 82 in the house large-windows); Cep with a heat pump for hot water +2.47 on 55 (+4.07 on 55 in the house large-windows); DH −3.41 on 476 (+9.04 on 241 in the house heavy); Cep with a stove and solar hot water +7.07 on 90 (+13 on 93 in the house large-windows); DH with a stove and solar hot water −2.90 on 503 (+22 on 475 in the house large-windows); Cep of a cooled home +1.14 on 89; DH of a cooled home −3.04 on 485; Cep with a tank for the heating +2.88 on 92; DH with a tank for the heating −3.15 on 497; Cep of flats +0.74 on 89; DH of flats +1.85 on 509; DH of the second group of flats −14 on 902; DH of an office +0.67 on 451; Cep of an office +0.01 on 66.
-
-**Where:** [How far a window is opened against the heat](components/window-opening.yaml), `nights-and-absences` = `whole-opening-in-lodgings`.
-
-### 14. Heat stored over two weeks and heat stored over the year each follow an average of the past. Which average belongs to which?
+### 12. Heat stored over two weeks and heat stored over the year each follow an average of the past. Which average belongs to which?
 
 **We follow:** The average of 24 hours drives the storage over two weeks, that of 14 days the storage over the year.
 
@@ -289,7 +261,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `which-mean-drives-which-mass` = `figure`.
 
-### 15. People are in a part of the building only. Do the blinds of the empty rooms follow the light outside?
+### 13. People are in a part of the building only. Do the blinds of the empty rooms follow the light outside?
 
 **We follow:** Yes, as the equations print.
 
@@ -306,7 +278,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [How far shutters and roller blinds are closed](components/shutter-closing.yaml), `empty-rooms-of-an-occupied-zone`
 - [How far venetian blinds are lowered](components/venetian-blinds.yaml), `empty-rooms-of-an-occupied-zone`
 
-### 16. A heater could not give all the heat in the hour before, and now there is new demand too. Does it work at the water temperature of this hour or at that of the hour before?
+### 14. A heater could not give all the heat in the hour before, and now there is new demand too. Does it work at the water temperature of this hour or at that of the hour before?
 
 **We follow:** That of this hour, for all the heat.
 
@@ -320,7 +292,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `new-demand-with-a-rest` = `with-any-rest`.
 
-### 17. The number of people follows from the living area by two formulas. Which one is for houses and which for flats?
+### 15. The number of people follows from the living area by two formulas. Which one is for houses and which for flats?
 
 **We follow:** As the headings above the equations say: a house of 90 m² has 1.9 adults.
 
@@ -334,7 +306,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [People, heat and moisture inside a group in one hour](components/occupants-and-internal-gains.yaml), `formula-of-houses-and-of-flats` = `as-in-the-figure`.
 
-### 18. In a home with ordinary switches, at how much daylight do people stop using the lamps?
+### 16. In a home with ordinary switches, at how much daylight do people stop using the lamps?
 
 **We follow:** At little: from 200 lux on, 5 % of the lamps are in use. The section on dwellings prints this.
 
@@ -348,7 +320,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `curve-for-dwellings` = `table-79`.
 
-### 19. Which empty hours count as an absence by day?
+### 17. Which empty hours count as an absence by day?
 
 **We follow:** Those of an absence that starts in hour 7 or later and ends in hour 22 or earlier, as the program finds them. All other empty hours are −1.
 
@@ -362,7 +334,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml), `words-or-loops` = `words`.
 
-### 20. Does the electricity of the fan, or a part of the losses, warm the room?
+### 18. Does the electricity of the fan, or a part of the losses, warm the room?
 
 **We follow:** No. phi_vc is 0, as printed.
 
@@ -376,7 +348,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Wood stove or insert that heats a house](components/wood-stove.yaml), `heat-of-the-fan` = `losses-and-fan`.
 
-### 21. The temperature that people feel is a mix of the air and of the surfaces around them. Which temperature stands for the surfaces?
+### 19. The temperature that people feel is a mix of the air and of the surfaces around them. Which temperature stands for the surfaces?
 
 **We follow:** The radiant temperature, as the equation prints.
 
@@ -390,7 +362,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Hourly heat balance of a group](components/group-heat-balance.yaml), `operative-temperature-weight` = `surface-temperature`.
 
-### 22. Does warmer water make the boiler better or worse?
+### 20. Does warmer water make the boiler better or worse?
 
 **We follow:** Worse, as the equations say.
 
@@ -404,7 +376,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `figure-of-the-correction` = `better`.
 
-### 23. What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?
+### 21. What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?
 
 **We follow:** The printed difference where it is positive. Otherwise no exchange, as the notes on p. 314 say for a difference of 0.
 
@@ -418,7 +390,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Heat stored over two weeks and over the year](components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` = `own-exchange-area`.
 
-### 24. Without vertical air transfer, are the leaks and the inlets at the same heights?
+### 22. Without vertical air transfer, are the leaks and the inlets at the same heights?
 
 **We follow:** No. The inlets are at 0.92 of the storey, and the leaks at 0.25 and 0.75 of it.
 
@@ -432,7 +404,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml), `heights-of-leaks-and-inlets` = `heights-of-the-leaks`.
 
-### 25. Do the windows of a cooled group open during the cooling season?
+### 23. Do the windows of a cooled group open during the cooling season?
 
 **We follow:** No, on no day of the cooling season of the group, except in Th-B.
 
@@ -442,11 +414,11 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Cep of a cooled home +0.60 on 89; Cep with a reversible heat pump −1.96 on 59. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water.
+**Effect:** Cep of a cooled home +0.60 on 89; Cep with a reversible heat pump −1.96 on 59. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water. Measured with window-opening 0.1.5, which has changed since.
 
 **Where:** [How far a window is opened against the heat](components/window-opening.yaml), `cooled-groups` = `as-the-equations`.
 
-### 26. When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?
+### 24. When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?
 
 **We follow:** Yes. It has the season that it would have with cooling.
 
@@ -466,7 +438,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [Days on which a network of pipes or an air handling unit runs](components/season-of-a-network.yaml), `unit-without-a-cooled-group`
 - [When an air handling unit may cool the air, with a coil or with water that evaporates](components/cooling-season-of-an-air-unit.yaml), `season-without-cooling`
 
-### 27. If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.
+### 25. If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.
 
 **We follow:** 0.05 m².
 
@@ -480,7 +452,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml), `area-of-the-ducts` = `page-1774`.
 
-### 28. People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?
+### 26. People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?
 
 **We follow:** 2 °C below it, as the equations print.
 
@@ -490,11 +462,11 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: it was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure.
 
-**Effect:** Bbio −0.06 on 69 (−0.89 on 68 in the house large-windows); Cep −0.54 on 81; Cep with a heat pump for hot water −0.54 on 55; DH +0.70 on 476 (+5.24 on 241 in the house heavy); Cep with a stove and solar hot water −1.74 on 90; DH with a stove and solar hot water +0.19 on 503 (+4.07 on 475 in the house large-windows); Cep of a cooled home −0.32 on 89; DH of a cooled home +0.17 on 485; Cep with a tank for the heating −0.55 on 92; DH with a tank for the heating +0.42 on 497; Cep of flats −0.29 on 89; DH of flats +2.18 on 509; DH of the second group of flats −3.42 on 902; Bbio of an office +0.14 on 95; DH of an office +1.16 on 451. No change in Cep of an office.
+**Effect:** Bbio −0.06 on 69 (−0.89 on 68 in the house large-windows); Cep −0.54 on 81; Cep with a heat pump for hot water −0.54 on 55; DH +0.70 on 476 (+5.24 on 241 in the house heavy); Cep with a stove and solar hot water −1.74 on 90; DH with a stove and solar hot water +0.19 on 503 (+4.07 on 475 in the house large-windows); Cep of a cooled home −0.32 on 89; DH of a cooled home +0.17 on 485; Cep with a tank for the heating −0.55 on 92; DH with a tank for the heating +0.42 on 497; Cep of flats −0.29 on 89; DH of flats +2.18 on 509; DH of the second group of flats −3.42 on 902; Bbio of an office +0.14 on 95; DH of an office +1.16 on 451. No change in Cep of an office. Measured with window-opening 0.1.5, which has changed since.
 
 **Where:** [How far a window is opened against the heat](components/window-opening.yaml), `start-of-opening` = `one-degree`.
 
-### 29. Hot water stays behind in the pipes after a tap closes. Do the pipes also lose heat in the next hour, when nobody draws water?
+### 27. Hot water stays behind in the pipes after a tap closes. Do the pipes also lose heat in the next hour, when nobody draws water?
 
 **We follow:** No. Only hours in which water is drawn count.
 
@@ -508,7 +480,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `hour-after-a-draw` = `one-plug-fewer`.
 
-### 30. A heater is in service, but nothing is asked of it in this hour. Is it still calculated, with its losses at rest?
+### 28. A heater is in service, but nothing is asked of it in this hour. Is it still calculated, with its losses at rest?
 
 **We follow:** Yes.
 
@@ -525,7 +497,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [What one of several heaters is asked for in one hour](components/demand-on-one-of-several-heaters.yaml), `heater-without-demand`
 - [Substation that takes heat or cold from a district network](components/district-network-substation.yaml), `loss-without-demand`
 
-### 31. Does a cool day in the middle of the season belong to the period?
+### 29. Does a cool day in the middle of the season belong to the period?
 
 **We follow:** Yes. Every day from the first to the last counts.
 
@@ -539,7 +511,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Adaptive comfort period](components/adaptive-comfort-period.yaml), `days-between` = `each-day`.
 
-### 32. Does a machine that also cools count as one that only makes hot water in its cooling season?
+### 30. Does a machine that also cools count as one that only makes hot water in its cooling season?
 
 **We follow:** No. It counts so only when it is neither the heating nor the cooling season. In the cooling season its power at rest comes with the cooling.
 
@@ -553,7 +525,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Hot water in one hour from a heat pump that also heats the rooms](components/heat-pump-hot-water-before-heating.yaml), `season-for-hot-water-only` = `not-the-heating-season`.
 
-### 33. What does a dimmer, or a control that switches off at a threshold, do in a room that needs less than 100 lux?
+### 31. What does a dimmer, or a control that switches off at a threshold, do in a room that needs less than 100 lux?
 
 **We follow:** The lamps are on up to the light that the room needs. Above it a dimmer goes to its lowest power, up to twice that light, and the control that switches off switches off.
 
@@ -614,6 +586,7 @@ The buildings do not have this, the answer has no formula, or the calculation st
 | Is the greatest power of the vat heat that the machines can take from it, or heat that they can give?<br>[waste-water-heat-pump-limit.heat-taken-or-heat-given](components/waste-water-heat-pump-limit.yaml) = `heat-given` | Heat that they can take, for the system ERS. The machine gives that heat and the electricity it uses with it at the COP of full load, as Eqs. 1454 and 1455 (p. 929) do for extracted air. | Pages 1622 and 1634 describe the two numbers in the same words, and no page of this sheet converts one into the other. | high, `second-reader` | Not measured: our buildings do not have this. |
 | Can the lost time of a start be a measured value?<br>[water-heater-on-heating-water-part-load-data.lost-time-of-a-start](components/water-heater-on-heating-water-part-load-data.yaml) = `always-half-a-minute` | Yes. A certified value counts as it is, a justified one with 0.2 minutes more, and 0.5 minutes hold without one. | No list of inputs of sheet 16.12 has an entry for it (pp. 1592 to 1597), and p. 808 fixes it at 0.5 by convention. | high, `second-reader` | Not measured: our buildings do not have this. |
 | A heat pump heats water with the heat of other water. If that other water is 10 °C warmer than in the test, does the machine use more or less electric power at full load?<br>`power-of-a-heat-pump-with-warmer-water`, 2 places, among them [water-heater-on-heating-water-performance-table.power-with-water-at-35-degrees](components/water-heater-on-heating-water-performance-table.yaml) | 10 % more, by the general rule of 1 % for each degree. | Table 390 (p. 1601) clearly prints 0.90 for this very machine, and it can be calculated. Table 188 (p. 789) prints it too. Both blind judges chose it. | high, `second-reader` | Not measured: our buildings do not have this. |
+| People open windows against the heat. What happens to a window at night, while they sleep, and while nobody is there?<br>[window-opening.nights-and-absences](components/window-opening.yaml) = `figure-in-th-b` | At night it stays as people left it, but noise and the outdoor temperature still count in every hour. | For Th-B, p. 263 orders 0 in an absence and says that otherwise the calculation is made, without a word on the night. A reader who saw only the pages chose this. For whole-opening-in-lodgings speak p. 117, which keeps the last opening of buffer spaces next to homes while people sleep, and Table 41 (p. 256), which lists an indicator for lodgings that no equation uses. | high, `second-reader` | Not measured: our buildings do not have this. |
 | On warm nights the fans can run faster to cool the rooms. Does the air then go past the heat exchanger, even if the unit has no way around it?<br>`faster-fans-and-an-exchanger-without-a-bypass`, 2 places, among them [balanced-ventilation-of-a-dwelling.exchanger-without-a-bypass](components/balanced-ventilation-of-a-dwelling.yaml) | Yes, by convention. | Page 377 prints the same rule in a section that applies only to heat exchangers that have a bypass or can stop. Table 61 (page 346) knows exchangers without a bypass, and in reality those go on warming the fresh air. | high, `probable-misprint` | Not measured: our buildings do not have this. |
 | Does the default loss jump at 400 kW?<br>[boiler-performance.loss-above-400-kW](components/boiler-performance.yaml) = `misplaced-point` | Yes. It is 0.36 % of the power at 400 kW and 4 % just above, 1.5 kW and 16 kW. | The table on page 701 makes the idle loss jump from 0.36 % to 4 % of the power at 400 kW. The efficiencies there do not jump, so the reading finds a misprint likelier, 4.0 for 0.4. | high, `probable-misprint` | Not measured: our buildings do not have this. |
 | Does detection work in the hour that the second number of its range names?<br>[car-park-light.end-of-detection](components/car-park-light.yaml) = `included` | No, as the open bracket has it. {20; 23} runs until 23 h. | As printed on page 1332, detection can never work from 23 h to midnight, which the reading calls strange. The opening hours are written in the same way and include their last hour (page 1331). | high, `probable-misprint` | Not measured: our buildings do not have this. |
@@ -711,6 +684,7 @@ The buildings do not have this, the answer has no formula, or the calculation st
 | A table says how far automatic blinds close. Is it fixed by the method, or may a project have its own?<br>`table-of-automatic-blinds`, 2 places, among them [shutter-automation.own-table](components/shutter-automation.yaml) | It is fixed. | Page 194 says that the user defines the tables of the automatic control. Page 185 calls them input data, at least initially, and p. 186 defines this one window by window. | high, `conflict` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | Do the starts and stops for hot water cost electricity if the machine also heats rooms?<br>[solar-heat-pump-in-an-hour.starts-with-hot-water-and-heating](components/solar-heat-pump-in-an-hour.yaml) = `no-cost` | Yes, as printed for both kinds of machine. | Page 809 leaves this cost out for the hot water of every heat pump with two or three uses, and gives no Deq and Dfou0 for it. | high, `conflict` | Not measured: our buildings do not have this. |
 | Which coefficients count for cold water and for a cold source, those of the formulas or those of the printed tables?<br>[solar-heat-pump-performance-table.formula-or-table](components/solar-heat-pump-performance-table.yaml) = `tables` | The formulas for a tested machine, where the matrix names them. The second table for a declared value or the default, where the page gives only that table. | For a tested machine too, pages 1554 and 1556 print a table with 1.60, 1.50 and 0.80, and call it the coefficients that result. | high, `conflict` | Not measured: our buildings do not have this. |
+| How much light comes with a watt of direct sunshine depends on the height of the sun. Does that formula take the height in radians or in degrees?<br>[sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance](components/sun-and-sky-on-a-surface.yaml) = `radians` | In degrees. A watt then gives up to 109 lumens, which is about what real sunshine does. | Table 1 (pp. 28 and 29) gives the height of the sun in radians, and the formula (p. 32) names no other unit. One of three readers who saw only the pages chose radians. | high, `conflict` | Not measured: our buildings do not have this. |
 | Does the automatic control look at the light when the zone is empty?<br>[venetian-blinds.light-in-an-empty-zone](components/venetian-blinds.yaml) = `always-little-light` | Yes. Figures 46 and 47 print two values for the day in an empty zone, with the limit above them. | Equation 195 (p. 213) makes the position in an empty zone depend on day and season only, not on light. Figures 33 and 54 also have a single cell for the day. | high, `conflict` | Not measured: our buildings do not have this. |
 | With which temperature of the table is the water of the source compared, that of the water that enters the machine or the mean of in and out?<br>[waste-water-heat-pump-performance-table.temperature-of-the-columns](components/waste-water-heat-pump-performance-table.yaml) = `water-against-water` | The temperature of the water that enters is compared with the means, 16, 19 and 22 °C, as printed. | Eq. 3071 (p. 1632) gives the temperature of the water that enters the machine, and Table 392 prints 25, 30 and 35 °C for that water. | high, `conflict` | Not measured: our buildings do not have this. |
 | Do the taps send at most 392 or 500 litres per adult and week to the drain?<br>[waste-water-of-dwellings.weekly-limit-per-adult](components/waste-water-of-dwellings.yaml) = `litres-500-for-both` | 392 litres. The waste water is the water that hot-water-needs has for the same taps. | Eq. 2989 (p. 1611), in the sheet of this very system, prints 500. | high, `conflict` | Not calculated: the difference lies elsewhere (Hot water that the dwellings of a group need in one hour). |
@@ -751,7 +725,7 @@ It can be larger in another building.
 | Can hot water pipes or tanks take heat from air that is warmer than their water, where the formulas print no limit?<br>`hot-water-equipment-in-a-warmer-room`, 6 places, among them [refrigeration-tank-losses.losses-of-a-cold-tank](components/refrigeration-tank-losses.yaml) | Yes. Their loss is then negative. | Table 423 (p. 1840) gives 0 as the lowest value of the loss. | medium, `outvoted` | No change in Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water. |
 | The start and the stop of heating and cooling are decided each day. Does that day run from 9 h to 9 h or from midnight to midnight?<br>`day-that-decides-on-the-season`, 2 places, among them [season-of-the-day.when-the-decision-holds](components/season-of-the-day.yaml) | From 9 h to 9 h. | Page 85 says that heating is never allowed in the adaptive comfort period. With our choice it can still run before 9 h on the first day of that period. | medium, `outvoted` | DH with a stove and solar hot water 0 on 503 (−0.01 on 475 in the house large-windows). No change in DH, DH of a cooled home, DH with a tank for the heating, DH of flats, DH of the second group of flats. This is the effect of one of the places below alone. |
 | The special summer rules for blinds hold in the warm part of the year (the adaptive comfort period). Do they also hold on days there that are outside the cooling season?<br>`blinds-in-the-warm-period-outside-the-cooling-season`, 3 places, among them [shutter-closing.hot-days-outside-the-cooling-season](components/shutter-closing.yaml) | Yes. The season does not matter. | Page 216 speaks of a new row in the tables after a hot day, and such rows stand under summer only. It also calls the comfort period itself a season. | medium, `inferred-both-ways` | No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water, DH of flats, DH of the second group of flats, DH of an office. This is the effect of one of the places below alone. |
-| Which emitter heats the group in Th-D, the conventional one of Bbio or the one of the project?<br>[heating-and-cooling-need.emitter-in-summer-comfort](components/heating-and-cooling-need.yaml) = `as-in-bbio` | The real one, as in Th-C. Pass the values of equivalent-emitter-of-a-group. The restart stays off (see restart-of-heating). | The reading calls the choice uncertain. Page 513 names only the energy use calculation for the real temperature variations of the emitters, and not the summer comfort calculation. | high, `second-reader` | No change in DH. The calculation stops (DH with a stove and solar hot water, DH of a cooled home, DH with a tank for the heating, DH of flats, DH of the second group of flats). |
+| Which emitter heats the group in Th-D, the conventional one of Bbio or the one of the project?<br>[heating-and-cooling-need.emitter-in-summer-comfort](components/heating-and-cooling-need.yaml) = `as-in-bbio` | The real one, as in Th-C. Pass the values of equivalent-emitter-of-a-group. The restart stays off (see restart-of-heating). | The reading calls the choice uncertain. Page 513 names only the energy use calculation for the real temperature variations of the emitters, and not the summer comfort calculation. | high, `second-reader` | No change in DH. The calculation stops (DH with a stove and solar hot water, DH of a cooled home, DH with a tank for the heating, DH of flats, DH of the second group of flats). Measured with heating-and-cooling-need 0.3.3, which has changed since. |
 | Which need counts in Th-D?<br>[season-day-totals.needs-in-summer-comfort](components/season-day-totals.yaml) = `at-the-emitters` | The one at the generators, as in Th-C. | Pages 87 and 92 reserve the needs at the generators for the calculation of energy use, which the summer comfort calculation is not. The needs at the emitters are reserved for another calculation too. | medium, `inferred-both-ways` | No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water, DH of a cooled home, DH with a tank for the heating, DH of flats, DH of the second group of flats, DH of an office. |
 | Fresh air first passes through an unheated space, such as a sunspace. How warm is it when it enters the rooms or the fan?<br>`temperature-of-air-through-a-buffer-space`, 4 places, among them [air-entering-a-group.airing-through-a-buffer-space](components/air-entering-a-group.yaml) | As warm as that space. | Two sentences speak of exactly this flow. Page 257 gives it the outdoor temperature, and under Eq. 256 (p. 271) it is « un débit d'air en provenance de l'extérieur ». | high, `second-reader` | Measured, but our houses never come where it matters. |
 | In some hours the schedule of a shop or factory says that the ventilation runs for a part, such as 0.5. The sheets on ventilation know only occupied and empty. Which of the two is such an hour?<br>`hour-that-is-partly-occupied`, 4 places, among them [bbio-ventilation-flows.partly-occupied](components/bbio-ventilation-flows.yaml) | An occupied hour. | Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator of this hour with the value 1 and put every other hour under the opposite case. But pp. 355 and 356 describe an empty hour by the value 0, and pp. 365 and 372 test the hour before with 0. | high, `second-reader` | Measured, but our houses never come where it matters. This is the effect of one of the places below alone. |
@@ -774,10 +748,10 @@ It can be larger in another building.
 | Is there a restart for the local fans when cooling has no clock?<br>[restart-of-heating.fans-without-a-clock](components/restart-of-heating.yaml) = `only-with-a-clock` | Yes, in every hour of the cooling season in which nobody is there. | Table 93 (p. 559) gives cooling without a clock a restart of 0 hours. As printed, fans would run at full speed for hours in an empty building. The reading calls our choice uncertain. | medium, `judged-again` | Measured, but our houses never come where it matters. |
 | Without a clock for cooling, what is theta_iifr_relance while people are there?<br>[restart-of-heating.permanent-cooling](components/restart-of-heating.yaml) = `all-season` | 100 °C, as with a clock. | The sentence below Eq. 847 (p. 561) describes cooling without a clock as permanent, with the normal set temperature all season. The last line of the equation gives 100 °C while people are there. | medium, `judged-again` | Measured, but our houses never come where it matters. |
 | Does strong wind also open shutters?<br>[shutter-closing.shutters-in-the-wind](components/shutter-closing.yaml) = `like-blinds` | No. The equations for shutters have no condition on the wind. | Table 33 (p. 181) gives one wind limit, above which an automatic control raises the protection, for shutters and roller blinds together. Page 206 lists the wind among what an automatic control depends on. Only the shutter formulas leave it out. | medium, `judged-again` | Measured, but our houses never come where it matters. |
-| How much of the ground does a surface see that faces downwards?<br>[sun-and-sky-on-a-surface.ground-seen-from-below](components/sun-and-sky-on-a-surface.yaml) = `share-of-the-view` | The absolute value of cos β makes the share the same for a slope β and for 180° − β. A surface that faces straight down receives nothing from the ground. | As printed (pp. 40 and 41), a surface that faces straight down receives nothing from the ground, although it sees only ground. The matching formula for the sky (p. 40) follows the geometry exactly. | medium, `judged-again` | Measured, but our houses never come where it matters. |
+| How much of the ground does a surface see that faces downwards?<br>[sun-and-sky-on-a-surface.ground-seen-from-below](components/sun-and-sky-on-a-surface.yaml) = `share-of-the-view` | The absolute value of cos β makes the share the same for a slope β and for 180° − β. A surface that faces straight down receives nothing from the ground. | As printed (pp. 40 and 41), a surface that faces straight down receives nothing from the ground, although it sees only ground. The matching formula for the sky (p. 40) follows the geometry exactly. | medium, `judged-again` | Measured, but our houses never come where it matters. Measured with sun-and-sky-on-a-surface 0.1.4, which has changed since. |
 | Which losses count in Eq. 1814, those of this hour or of the one before?<br>[tank-thermostat.which-losses](components/tank-thermostat.yaml) = `this-hour` | Those of the hour before, as printed. | The formula on p. 1110 combines a temperature with the losses of an earlier hour. The losses of this hour belong to that temperature (p. 1092). As printed, the heater can miss a start just after a complete heating. | medium, `judged-again` | Measured, but our houses never come where it matters. |
 | Can the heaters work at a lower temperature during a restart than the pipes ask for?<br>[temperature-of-a-generation.restart-colder-than-the-pipes](components/temperature-of-a-generation.yaml) = `not-below-the-pipes` | Yes. During a restart the temperature is always that of the design. | Page 671 calls a restart operation at the maximum temperature. The printed formula can give 35 °C where the pipes of the same hour ask for 39 °C, so it is not always the maximum. | medium, `judged-again` | Measured, but our houses never come where it matters. |
-| Does the share of windows within reach count twice in an automatic window that people overrule?<br>[window-opening.share-counted-twice](components/window-opening.yaml) = `once` | Yes. Eq. 247 makes the overruled share Pocc × 0.5, and Eq. 246 multiplies it by Pocc again. | The words on p. 264 say that the overruled share already counts the rooms where people are. The formula then multiplies by the share of windows within reach again, which looks superfluous. | medium, `judged-again` | Measured, but our houses never come where it matters. |
+| Does the share of windows within reach count twice in an automatic window that people overrule?<br>[window-opening.share-counted-twice](components/window-opening.yaml) = `once` | Yes. Eq. 247 makes the overruled share Pocc × 0.5, and Eq. 246 multiplies it by Pocc again. | The words on p. 264 say that the overruled share already counts the rooms where people are. The formula then multiplies by the share of windows within reach again, which looks superfluous. | medium, `judged-again` | Measured, but our houses never come where it matters. Measured with window-opening 0.1.5, which has changed since. |
 | Does the power of 1 W/m² also hold in Th-C and Th-D?<br>[artificial-lighting.power-outside-Th-B](components/artificial-lighting.yaml) = `declared-power` | 1 W/m² in Th-B, Th-C and Th-D. | Pages 481 and 482 print the fixed 1 W/m² under the heading for the Bbio only. For the energy calculation, rooms that are not shops or offices have their lighting as input data. | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | Does coal count, and with which factor?<br>[cep-of-a-building.coal](components/cep-of-a-building.yaml) = `not-in-the-list` | Yes, with the factor 1 of fossil energy in Cep and in Cep,nr. | The list of energies on page 1366 has no coal, and no table of conversion factors names it (page 948, and page 95 of Annexe II). | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | Does the renewable share of a district cooling network lower Cep,nr?<br>[cep-of-a-building.renewable-share-of-a-cooling-network](components/cep-of-a-building.yaml) = `with-the-share` | No. The factor of Table 333 is 1. | The sentence below the table on page 1371 lets the factor depend on the renewable share and mentions a separate share for cooling, which page 1367 also lists. | medium, `outvoted` | Measured, but our houses never come where it matters. |
@@ -798,8 +772,8 @@ It can be larger in another building.
 | Does the thermostat look at the water before or after the draws of the hour?<br>[tank-thermostat.before-or-after-the-draw](components/tank-thermostat.yaml) = `after` | Before, at the start of the hour. | The introduction on p. 1109 ties the conditions of the thermostat to the state of the tank after the draws of the hour. | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?<br>[window-factors.protected-window-in-th-bc](components/window-factors.yaml) = `always-those-of-th-d` | The values under conditions c count. Eq. 216 only supplies them when they are not known. | The sentence above Eq. 216 (p. 238) says that the factor is equal by convention in the calculations, where the sentence for the bare window speaks of a default value. | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | Is 0.1 the light transmission of the second protection alone, or of the window together with it?<br>[window-heat-and-light.glare-protection-with-or-without-the-glass](components/window-heat-and-light.yaml) = `the-protection-alone` | The value covers both, so the glass is not counted again. Eqs. 235 to 237 use it in this way. | Pages 243 and 244 speak of light passing through the protection itself. The value 0.1 would then not include the glass. | medium, `outvoted` | Measured, but our houses never come where it matters. |
-| Does an automatic control stop at night and in absences, as people do?<br>[window-opening.automatic-at-night](components/window-opening.yaml) = `as-people` | No. It follows Figure 62 in every hour. | Page 264 calls the automatic calculation identical to that for people except for the temperatures. Taken literally, it then has the same hours too. | medium, `outvoted` | Measured, but our houses never come where it matters. |
-| Which share of an automatic window do people operate if they cannot overrule the control?<br>[window-opening.automatic-without-override](components/window-opening.yaml) = `as-eq-247` | None. The control operates the whole window. | Equation 247 (p. 264) gives the share that people operate without a difference for controls that cannot be overruled. Page 260 describes only two kinds of control. | medium, `outvoted` | Measured, but our houses never come where it matters. |
+| Does an automatic control stop at night and in absences, as people do?<br>[window-opening.automatic-at-night](components/window-opening.yaml) = `as-people` | No. It follows Figure 62 in every hour. | Page 264 calls the automatic calculation identical to that for people except for the temperatures. Taken literally, it then has the same hours too. | medium, `outvoted` | Measured, but our houses never come where it matters. Measured with window-opening 0.1.5, which has changed since. |
+| Which share of an automatic window do people operate if they cannot overrule the control?<br>[window-opening.automatic-without-override](components/window-opening.yaml) = `as-eq-247` | None. The control operates the whole window. | Equation 247 (p. 264) gives the share that people operate without a difference for controls that cannot be overruled. Page 260 describes only two kinds of control. | medium, `outvoted` | Measured, but our houses never come where it matters. Measured with window-opening 0.1.5, which has changed since. |
 | What if the groups of a zone have different permeabilities?<br>[zone-wind-leaks.groups-with-different-permeability](components/zone-wind-leaks.yaml) = `own-value` | Add up the leaks of the zone and share them out by area, as printed. Every group then gets the same leakage per m². | Page 136 says in bold that the permeability is defined for the group, and Eq. 150 (p. 151) gives each group its own symbol. | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | Some heat is still missing when the heating is switched off for the season. Is it kept until the next season?<br>`missing-heat-when-the-season-ends`, 2 places, among them [generation-control.demand-outside-the-season](components/generation-control.yaml) | Yes. It waits, and it still counts as missing. | Page 80 says that outside the season all heating is off and that needs which the emitters may still pass on do not count. | medium, `medium-confidence` | Measured, but our houses never come where it matters. |
 | Must a home with two fans blow in as much air as it draws out?<br>`as-much-air-in-as-out`, 2 places, among them [balanced-ventilation-flows.flow-of-the-inlets](components/balanced-ventilation-flows.yaml) | The text gives no such rule. Both flows are entered. | Page 333 sets the air drawn out equal to the air blown in, under a heading that names balanced ventilation, but for flows a home lacks. Page 1767 asks for the same flows on both sides for one product. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
@@ -820,7 +794,7 @@ It can be larger in another building.
 | What is Δθconf_adapt outside the summer comfort calculation?<br>[summer-comfort-limit.gap-in-other-modes](components/summer-comfort-limit.yaml) = `same-formula` | 0. Windows and fans then follow the setpoint alone. | The sheets on windows (p. 262) and fans (p. 998) add this gap without any condition on the kind of calculation. Page 993 has fans in the consumption calculation too, so a value is expected there. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
 | Does the condition of Eq. 1814 also hold for the main heater of a tank that another heater follows, with a second tank or without?<br>[tank-thermostat.condition-for-one-heater](components/tank-thermostat.yaml) = `no-other-heater` | Yes, and for the first of two tanks. The heater behind puts nothing into this tank, so it has one heater. | Table 291 (p. 1155) names one arrangement “base seule”, a tank with no other heater, and p. 1110 limits the condition to nearly the same words. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
 | What is Sors if fewer than two groups have open windows?<br>[window-airflow.windows-in-one-group](components/window-airflow.yaml) = `as-not-crossed` | 0. The wind does not drive air through the group, and only the difference in temperature counts. This holds too for a group with open windows in the roof only, or with none. | The box on p. 270 gives a single group a correction factor of 1. In the 2012 method that factor led to the flow of rooms that air cannot cross. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
-| Is the window shut above the limit when that limit lies below the end of the ramp?<br>[window-opening.cool-room](components/window-opening.yaml) = `ramp-ends-at-the-limit` | Yes, at any outdoor temperature. | For a low cooling setpoint in the calculation of energy needs, p. 263 shortens the ramp so that the window is fully open just at the limit. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
+| Is the window shut above the limit when that limit lies below the end of the ramp?<br>[window-opening.cool-room](components/window-opening.yaml) = `ramp-ends-at-the-limit` | Yes, at any outdoor temperature. | For a low cooling setpoint in the calculation of energy needs, p. 263 shortens the ramp so that the window is fully open just at the limit. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. Measured with window-opening 0.1.5, which has changed since. |
 
 ## Weaker evidence, effect unknown
 
@@ -1168,16 +1142,16 @@ Here we see no real doubt. They are listed because a wrong answer would cost mos
 | Which temperature is θei in Eqs. 342 and 344?<br>[group-exchanges.outdoor-temperature-symbol](components/group-exchanges.yaml) = `entering-air` | The temperature of the outdoor air. | The equivalent temperature of the entering air, because Figure 65 writes θei where the air enters. | Bbio −32 on 69; Cep of flats −0.86 on 89; DH of flats −0.51 on 509; DH of the second group of flats +14 on 902; Bbio of an office −12 on 95; DH of an office +5.57 on 451; Cep of an office −12 on 66. No change in Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water. |
 | What does the minimum in Eqs. 2544 and 2545 compare?<br>[summer-comfort-limit.garbled-minimum](components/summer-comfort-limit.yaml) = `no-maximum` | The setpoint plus Δθop_min_max, 2 °C, and the limit of category 1 from Eq. 2543. | Nothing. The limit of category 1 holds as it is. | DH −118 on 476; DH with a stove and solar hot water −120 on 503. |
 | Which of the gaps is the cold one?<br>[comfort-gaps.descriptions-in-table-7](components/comfort-gaps.yaml) = `table-7` | The one with ch, against the heating setpoint. Those with fr are warm. | The table describes them the other way round: ch as the gap to the cooling setpoint when it is too warm, and fr as the gap to the heating setpoint when it is too cold. | Bbio +0.76 on 69; Cep −13 on 81; Cep with a heat pump for hot water −13 on 55; Cep with a stove and solar hot water −30 on 90. No change in DH, DH with a stove and solar hot water. |
-| Is the temperature to reach the setpoint with or without the corrections?<br>[heating-and-cooling-need.setpoint-to-reach](components/heating-and-cooling-need.yaml) = `initial` | With them, so θi_eq,ch or θi_eq,fr. Eq. 809 then compares with the same setpoints as Eq. 802. | Without them, so θiich or θiifr, also in the test of Eq. 809. A group between the two setpoints then gets no power, although an emitter is called for. | Cep −7.67 on 81; Cep with a heat pump for hot water −7.73 on 55; Cep with a stove and solar hot water −22 on 90; DH with a stove and solar hot water 0 on 503 (−0.04 on 475 in the house large-windows). No change in Bbio, DH. |
+| Is the temperature to reach the setpoint with or without the corrections?<br>[heating-and-cooling-need.setpoint-to-reach](components/heating-and-cooling-need.yaml) = `initial` | With them, so θi_eq,ch or θi_eq,fr. Eq. 809 then compares with the same setpoints as Eq. 802. | Without them, so θiich or θiifr, also in the test of Eq. 809. A group between the two setpoints then gets no power, although an emitter is called for. | Cep −7.67 on 81; Cep with a heat pump for hot water −7.73 on 55; Cep with a stove and solar hot water −22 on 90; DH with a stove and solar hot water 0 on 503 (−0.04 on 475 in the house large-windows). No change in Bbio, DH. Measured with heating-and-cooling-need 0.3.3, which has changed since. |
 | Is a positive phi_mq_seq or phi_mq_ann heat given to the daily mass or taken from it?<br>[long-heat-storage.direction-of-the-heat](components/long-heat-storage.yaml) = `taken-by-the-slow-mass` | As the equations print it. It is positive when the slow mass is the warmer one. | Table 52 calls both flows heat absorbed by the capacities C_ms and C_ma, which has the opposite sign. So does the sentence above Eq. 359. | DH +76 on 476; DH with a stove and solar hot water +69 on 503. The calculation stops (DH, DH with a stove and solar hot water). |
 | Is the extra capacity of the yearly mass counted from the two-week or from the daily capacity?<br>[long-heat-storage.capacity-of-the-yearly-mass](components/long-heat-storage.yaml) = `from-the-daily-capacity` | C_ma - C_ms, as the equations and the figure print it. | Table 52 lists the difference between the yearly and the daily capacity. | DH −15 on 476 (−36 on 241 in the house heavy); DH with a stove and solar hot water −14 on 503 (−43 on 271 in the house heavy). |
 | Do Eqs. 171 and 172 look at each opening or at the total of the group?<br>[zone-air-balance.each-opening-or-their-sum](components/zone-air-balance.yaml) = `total-of-the-group` | At each opening. Air that enters windward and leaves leeward counts in both. | At the totals of Eq. 169. Only the difference then counts as fresh air. | Bbio −10 on 69; Cep −0.19 on 81; Cep with a heat pump for hot water −0.19 on 55; DH −0.01 on 476 (−18 on 479 in the house large-windows); Cep with a stove and solar hot water −0.98 on 90; DH with a stove and solar hot water −0.13 on 503 (+3.25 on 475 in the house large-windows). |
 | Is Type_GPM = 3 in Table 34 a protection with a motor or one moved by hand?<br>[shutter-closing.motor-in-table-34](components/shutter-closing.yaml) = `by-hand` | With a motor. That is type-GPM 3. | Moved by hand. That is type-GPM-manu 3, the number by which the other tables are read. | DH +40 on 476; DH with a stove and solar hot water +42 on 503. No change in Bbio, Cep, Cep with a heat pump for hot water, Cep with a stove and solar hot water. |
-| Does a vertical surface exchange heat with the sky?<br>[sun-and-sky-on-a-surface.vertical-surfaces-and-the-sky](components/sun-and-sky-on-a-surface.yaml) = `share-of-the-view` | The factor is cos β and never below 0. A vertical surface exchanges nothing with the sky. | Use the share of the sky that the slope sees, as Eq. 9 does for diffuse sunlight. A vertical surface then has half the exchange of a flat roof. | Bbio +4.07 on 69; Cep +1.69 on 81; Cep with a heat pump for hot water +1.69 on 55; DH −39 on 476; Cep with a stove and solar hot water +4.29 on 90; DH with a stove and solar hot water −33 on 503. |
+| Does a vertical surface exchange heat with the sky?<br>[sun-and-sky-on-a-surface.vertical-surfaces-and-the-sky](components/sun-and-sky-on-a-surface.yaml) = `share-of-the-view` | The factor is cos β and never below 0. A vertical surface exchanges nothing with the sky. | Use the share of the sky that the slope sees, as Eq. 9 does for diffuse sunlight. A vertical surface then has half the exchange of a flat roof. | Bbio +4.07 on 69; Cep +1.69 on 81; Cep with a heat pump for hot water +1.69 on 55; DH −39 on 476; Cep with a stove and solar hot water +4.29 on 90; DH with a stove and solar hot water −33 on 503. Measured with sun-and-sky-on-a-surface 0.1.4, which has changed since. |
 | Does the division by 1000 give the electricity in Wh?<br>[artificial-lighting.unit-of-the-consumption](components/artificial-lighting.yaml) = `as-printed` | Do not divide. The number is in Wh for the hour, that is the average power in W. | Divide, and take the number as Wh. The lamps then use a thousandth of their power. A lit home of 100 m² uses 0.09 Wh in a dark hour, and its lamps give off 0.09 Wh of heat. | Bbio −8.13 on 69; Cep −4.04 on 81; Cep with a heat pump for hot water −4.04 on 55; DH −13 on 476; Cep with a stove and solar hot water −1.92 on 90; DH with a stove and solar hot water −14 on 503. |
 | Does the largest useful COP also limit the cells beside the pivot?<br>[heat-pump-performance-table.cap-on-other-cells](components/heat-pump-performance-table.yaml) = `every-cell` | No. It limits a declared COP at the pivot, and gives the default there. Cells that are calculated from the pivot, and measured cells, can be higher. | Yes. No cell of the table counts for more. COP_pivot is then the value before this limit. | Cep +2.93 on 81; Cep with a heat pump for hot water +5.03 on 55. |
 | What is the electricity for light of a group?<br>[energy-use-of-a-zone-or-building.light-of-a-group](components/energy-use-of-a-zone-or-building.yaml) = `nothing` | Wecl, which Table 337 lists as the use of light of the group. | It is not defined. Count only the light of car parks and of halls and stairs. | Cep −4.80 on 81; Cep with a heat pump for hot water −4.80 on 55; Cep with a stove and solar hot water −4.61 on 90. No change in DH with a stove and solar hot water. |
-| Which opening of the previous hour does Figure 62 start from?<br>[window-opening.which-previous-opening](components/window-opening.yaml) = `of-the-window` | The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory. | The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. Only Figure 62 changes. | Bbio +0.29 on 69 (+0.58 on 66 in the house heavy); Cep −1.17 on 81 (−2.77 on 82 in the house large-windows); Cep with a heat pump for hot water −1.16 on 55 (−2.79 on 55 in the house large-windows); DH −13 on 476; Cep with a stove and solar hot water −3.83 on 90 (−8.43 on 93 in the house large-windows); DH with a stove and solar hot water −7.73 on 503 (+12 on 271 in the house heavy). |
+| Which opening of the previous hour does Figure 62 start from?<br>[window-opening.which-previous-opening](components/window-opening.yaml) = `of-the-window` | The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory. | The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. Only Figure 62 changes. | Bbio +0.29 on 69 (+0.58 on 66 in the house heavy); Cep −1.17 on 81 (−2.77 on 82 in the house large-windows); Cep with a heat pump for hot water −1.16 on 55 (−2.79 on 55 in the house large-windows); DH −13 on 476; Cep with a stove and solar hot water −3.83 on 90 (−8.43 on 93 in the house large-windows); DH with a stove and solar hot water −7.73 on 503 (+12 on 271 in the house heavy). Measured with window-opening 0.1.5, which has changed since. |
 | Which windows count in the light of types 1 and 2?<br>[group-windows.type-of-window](components/group-windows.yaml) = `as-printed` | The total of type n runs over the windows of type n. Eq. 267 gives Flt2(2). | All nine sums run over the windows of type 0. A window of type 0 has no light under index 1 or 2, so the six totals for those types are always 0, and the light of the other windows disappears. Eq. | Bbio +5.20 on 69; Cep +2.54 on 81; Cep with a heat pump for hot water +2.54 on 55; DH +0.98 on 476 (−16 on 479 in the house large-windows); Cep with a stove and solar hot water 0 on 90 (+0.57 on 85 in the house heavy); DH with a stove and solar hot water +1.20 on 503 (+4.15 on 475 in the house large-windows). |
 | Which windows count in the light of types 1 and 2?<br>[group-windows.type-of-window](components/group-windows.yaml) = `number-in-brackets-ignored` | The total of type n runs over the windows of type n. Eq. 267 gives Flt2(2). | Keep the condition and ignore the number in brackets. The totals of types 1 and 2 then repeat that of type 0: its light counts three times, and that of the other windows is lost. | Bbio +5.20 on 69; Cep +2.54 on 81; Cep with a heat pump for hot water +2.54 on 55; DH +0.98 on 476 (−16 on 479 in the house large-windows); Cep with a stove and solar hot water 0 on 90 (+0.57 on 85 in the house heavy); DH with a stove and solar hot water +1.20 on 503 (+4.15 on 475 in the house large-windows). |
 | Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?<br>[window-airflow.tall-buildings-and-windy-sites](components/window-airflow.yaml) = `as-in-table-23` | 0.75 as well. | That of Table 23, by the mean height of the zone. It is 0.95 from 15 to 50 m, and the formula here is for such a zone. Below 15 m it is 0.75 as well. | Bbio −0.12 on 69 (+0.39 on 68 in the house large-windows); Cep +0.19 on 81 (+0.31 on 82 in the house large-windows); Cep with a heat pump for hot water +0.19 on 55 (+0.31 on 55 in the house large-windows); DH −18 on 476; Cep with a stove and solar hot water +1.09 on 90; DH with a stove and solar hot water −21 on 503. |

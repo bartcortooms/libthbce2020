@@ -96,9 +96,11 @@ The first day of nine to nine starts at 9 h on day 1. At that moment no day has 
 
 `IMOIS` of legal-time says in which month an hour counts. It is the calendar month in UTC, not the month `m` of the timetables. monthly-needs-of-a-group takes `Q_sys_ch` and `Q_sys_fr`, the needs *after* the season, and `C_ECL_GR`. It runs after the last hour of the month is calculated in full, so that this hour counts too. Run it earlier and twelve hours a year are lost without a warning: a second program did, and with our timetables nothing shows it, because heating is off in those hours. Then bbio-of-a-group and bbio-of-a-zone-or-building.
 
-The last 25 hours of the year have no week in the timetables. They take week 1 of January. That is ours: reading `last-day-of-the-year` of zone-schedules.
+The last 25 hours of the year have no week in the timetables. They take week 1 of January. That is ours: reading `last-day-of-the-year` of zone-schedules, which has three other answers.
 
 ## A year to test with
+
+**The results on this page changed on 28 December 2026,** when the height of the sun in the light of the direct sun went from radians to degrees (reading `unit-of-the-sun-height-in-the-illuminance` of sun-and-sky-on-a-surface). Lamps burn less, so the rooms need a little more heat and less cold. What a mistake or another choice changes, here and in [the checks](YEAR-CHECKS.md), was measured before that, against the results of that time.
 
 [`year/`](year) holds one house. **Everything in it is invented:** the house, the weather and the timetables. It contains no regulatory weather and none of the official timetables (the workbook of p. 1409), so its Bbio says nothing about a real house.
 
@@ -122,6 +124,7 @@ The parts of `house.json`:
 [`given.json`](year/given.json) lists the inputs that neither a link nor these files give, for this year and those below, each with its value or the rule for it. **No year can be joined without it.** [Which value counts](#which-value-counts) says what to do when a value stands in several places.
 
 - **Overhang.** Only the south window has one, 0.5 m deep and level with the top of the window (`d_hp` = 0). It does not shade the south wall or a thermal bridge. That is a choice for this house and not a rule.
+- **The glass of the south window is flush with the wall.** So no reveal stands beside it, which could count as a fin where there is an overhang: see the reading `reveal-with-a-fin-or-overhang` of window-factors.
 - **Thermal bridges** are vertical (`beta` = 90), also those of the roof and the floor.
 - All four windows can open.
 - One number for an input that has `per`, such as `S_f_c_v_k` or `i_clim`, holds for every element.
@@ -134,22 +137,22 @@ In this year heating stops twice and starts twice, and cooling starts once and s
 | Day | Heating | Cooling |
 | --- | --- | --- |
 | 1 | On | Off |
-| 112 | Off | Off |
+| 114 | Off | Off |
 | 124 | Off | On |
-| 126 | On | On |
-| 133 | Off | On |
+| 128 | On | On |
+| 135 | Off | On |
 | 246 | Off | Off |
-| 292 | On | Off |
+| 291 | On | Off |
 
-season-dates keeps only the last change of each kind, so days 112 and 126 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 124 on, and the shutters move. The five days are:
+season-dates keeps only the last change of each kind, so days 114 and 128 are in none of its results. `changes_of_season` in `expected.json` has them all. Windows open from day 124 on, and the shutters move. The five days are:
 
 | Day | What it shows |
 | --- | --- |
 | 1 | The first values |
 | 36 | Heating with reduced setpoints at night and in an empty house |
-| 133 | The last heating, open windows, and the season that changes at 9 h |
+| 135 | The last heating, open windows, and the season that changes at 9 h |
 | 199 | Cooling, open windows and shutters against the sun |
-| 292 | Heating is allowed again at 9 h |
+| 291 | Heating is allowed again at 9 h |
 
 **What the numbers in `expected.json` mean.** A day is the day `j` in UTC, 1 to 365, so hour 1 of day 36 is hour 841 of the year. `Q_sys_ch` and `Q_sys_fr` are the needs of the group after the season, in Wh for the hour (the same number as the mean power in W). Cooling is negative or 0 there. In the months and the year it is positive, in kWh/m². `first_hour_with_a_window_open` is the first hour of the year in which `Rouv_b` of window-opening is above 0 for any window. Here it is hour 2968: hour 16 of day 124.
 
@@ -197,7 +200,7 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 | 9. The water in the air | water-balance-of-a-group, then extract-fan |
 | Heating | temperatures-of-the-heating-pipes, losses-of-the-heating-pipes, pipes-between-groups (one network, no length), demand-of-a-group-on-the-generators, generation-control, temperature-of-a-generation, heat-pump-air-source, heat-pump-at-full-load, heat-pump-in-an-hour, source-electricity-by-use, heat-pump-air-source-fans, generation-totals |
 | Hot water | hot-water-needs, hot-water-pipes-of-a-group, generation-control, air-around-the-generation, tank-losses, then four times tank-draw and tank-zones, tank-thermostat, the heater, tank-zones (run `heating`), tank-totals, generation-totals |
-| Last | recovered-losses, whose heat warms the rooms in the **next** hour (**ours**: otherwise the hour would need its own result). electricity-of-appliances, energy-use-of-a-zone-or-building, own-electricity-of-a-building |
+| Last | recovered-losses, whose heat warms the rooms in the **next** hour (p. 1339). The first hour of the year gets 0 (**ours**, reading `first-hour` of group-gains). electricity-of-appliances, energy-use-of-a-zone-or-building, own-electricity-of-a-building |
 
 Heating and hot water take nothing from each other within an hour, so their order has no effect. All their components run in every hour, also out of season. The generation for heating then has `en_service` 0 and is asked for nothing.
 
@@ -219,22 +222,22 @@ Heating and hot water take nothing from each other within an hour, so their orde
 
 Everything not named in [`house-cep.json`](year/house-cep.json) is that of the files above. It is invented too. Its part `house` holds what is calculated once, `heating` and `hot-water` what belongs to one of the two generations, and `element` or `heat-pump` what only that run has.
 
-`DH`, the discomfort of the summer, is given there: 485.0. It comes from a summer year of this same house with its pipes and its tank: 485.042 with the electric element and 485.042 with the heat pump. The next part has another house, without them, and its DH is another one. Each degree-hour more adds 0.011 to the Cep.
+`DH`, the discomfort of the summer, is given there: 469.15. It comes from a summer year of this same house with its pipes and its tank: 469.151 with the electric element and 469.146 with the heat pump. The next part has another house, without them, and its DH is another one. Each degree-hour more adds 0.011 to the Cep.
 
 [`expected-cep.json`](year/expected-cep.json) has the results in full, with the months and nine days hour by hour. In kWh/m² for the year:
 
 | | `element` | `heat-pump` |
 | --- | --- | --- |
-| Heating | 13.846 | 13.861 |
-| Cooling, lump sum | 0.646 | 0.646 |
-| Hot water | 16.978 | 5.543 |
-| Light | 2.088 | 2.088 |
+| Heating | 13.991 | 14.006 |
+| Cooling, lump sum | 0.570 | 0.570 |
+| Hot water | 16.979 | 5.543 |
+| Light | 1.978 | 1.978 |
 | Fans | 1.387 | 1.387 |
-| Pumps | 0.389 | 0.389 |
-| Final energy | 35.334 | 23.914 |
-| **Cep = Cep,nr** | **81.268** | **55.002** |
+| Pumps | 0.394 | 0.395 |
+| Final energy | 35.299 | 23.879 |
+| **Cep = Cep,nr** | **81.188** | **54.921** |
 
-In both runs heating is switched off at 9 h on day 148, on at 159, off at 166 and on at 261. The radiators follow a day later. The first window opens in hour 1217.
+In both runs heating is switched off at 9 h on day 148, on at 161, off at 168 and on at 259. The radiators follow a day later. The first window opens in hour 1217.
 
 `phi_recup_conv` and `phi_recup_rad` in the hours are what the **next** hour receives. In run `element` the columns of the second heat pump (`theta_aval_ecs`, `COP_pc_ecs`, `phi_rejet_ecs`) mean nothing.
 
@@ -251,16 +254,16 @@ Two things look wrong and are not faults of a program:
 | --- | --- | --- | --- | --- | --- |
 | Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) | [`house-flats.json`](year/house-flats.json) | [`house-stove.json`](year/house-stove.json) |
 | What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom | Four flats, 200 m². Two heat pumps for all, a loop for hot water with a tank of 400 L, one fan | Pellet stove, electric radiators, 4 m² of collectors and an element on a tank of 300 L, 2.4 kW of panels |
-| Heating | 13.846 | 12.677 | 18.382 | 17.461 | 54.165, of which wood 38.801 |
-| Cooling | 0.646 (lump sum) | 2.992 | 0.701 (lump sum) | 1.512 (lump sum) | 0.734 (lump sum) |
-| Hot water | 16.978 | 16.979 | 16.979 | 14.342 | 3.228 |
-| Light | 2.088 | 2.113 | 2.088 | 2.254 | 2.000 |
-| Fans | 1.387 | 3.354 | 1.387 | 1.624 | 0.930 |
-| Pumps | 0.389 | 0.446 | 0.376 | 1.501 | 0 |
-| **Cep** | **81.268** | **88.692** | **91.800** | **88.996** | **89.989** |
-| `DH` of its own summer year | 485.042 | 485.045 | 496.597 | 508.866 and 902.025 | 503.472 |
+| Heating | 13.991 | 12.789 | 18.556 | 17.570 | 54.686, of which wood 39.190 |
+| Cooling | 0.570 (lump sum) | 2.802 | 0.625 (lump sum) | 1.422 (lump sum) | 0.657 (lump sum) |
+| Hot water | 16.979 | 16.979 | 16.979 | 14.342 | 3.228 |
+| Light | 1.978 | 2.001 | 1.978 | 2.107 | 1.933 |
+| Fans | 1.387 | 3.344 | 1.387 | 1.624 | 0.930 |
+| Pumps | 0.394 | 0.445 | 0.381 | 1.506 | 0 |
+| **Cep** | **81.188** | **88.227** | **91.783** | **88.714** | **90.352** |
+| `DH` of its own summer year | 469.151 | 469.151 | 480.651 | 506.831 and 858.110 | 487.391 |
 
-Cep,nr is the Cep in the first four. In `stove` it is 51.188, because it leaves out the wood.
+Cep,nr is the Cep in the first four. In `stove` it is 51.162, because it leaves out the wood.
 
 **A link goes before a value in a house file,** as [everywhere](#which-value-counts). `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the four files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
 
@@ -325,13 +328,13 @@ long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours befo
 
 | | |
 | --- | --- |
-| **DH** | **476.058 °C·h** |
-| Occupied hours at or above the limit, by 1 °C, by 2 °C | 167, 135, 103 |
+| **DH** | **461.331 °C·h** |
+| Occupied hours at or above the limit, by 1 °C, by 2 °C | 166, 133, 103 |
 | Adaptive period | Days 145 to 267 |
 | Heating off, on again, at 9 h | Days 145 and 268 |
-| First hour with a window open | 1837 |
+| First hour with a window open | 1838 |
 
-Days 207 to 217 give 471 of the 476, so DH hangs almost entirely on eleven days.
+Days 207 to 217 give 458 of the 461, so DH hangs almost entirely on eleven days.
 
 A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. **Two files then have the same inputs:** the equipment and `not_there` are those of `house-cep.json` and of the file of the home. Its part `replaced` counts only if `in` names Th-D: that of `flats` does, because it describes the building, and that of `cooled` does not. From `house-dh.json` come only the weather, the part `replaced`, and the inputs of a component that `house-cep.json` does not have. Its generation for heating takes the season of the group, and with several groups it is on if one of them has a season (**ours**: season-of-a-generation is for Th-C only). That is its `Aut_ch`. Its `Aut_fr` is 0 in every hour, because nothing cools.
 
@@ -399,7 +402,7 @@ Two right programs can differ by some tenths of a kelvin for a few weeks in late
 
 ## A new building
 
-The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: [`house-with-floor-heating-and-radiators`](year/buildings/house-with-floor-heating-and-radiators.yaml), with two storeys and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program, written before it saw the answer of `join.py`, and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values are a Cep of 46.43 and a DH of 481.00. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
+The file `order.yaml` is for the known homes. This is how to make the order and the given values for another one. An AI agent went this way on 24 December 2026, for the boiler of [`year/buildings`](year/buildings), without its order, its rules and its results. All results then agreed with the published ones to 1e-9. On the same day it put together a house that nobody had calculated: [`house-with-floor-heating-and-radiators`](year/buildings/house-with-floor-heating-and-radiators.yaml), with two storeys and one heat pump for the rooms and a tank. Below it is called the two-storey house. Its own program, written before it saw the answer of `join.py`, and `join.py` then gave the same Cep and the same DH, but only after one mistake in its order was found. Both were still wrong: both had the trial power of the known home, 1000 W, in their data. The right values were a Cep of 46.43 and a DH of 481.00, and since 28 December 2026 they are 46.41 and 466.01. So two programs that agree say nothing about data that they share. That tests the way and the fit of the parts. It does not test a reading.
 
 **1. Take the nearest known home.** Its rooms, emitters, pipes, ventilation and taps stay. Take its steps up to `extract-fan` as they are. You only have to order the equipment. These are the nearest for some equipment:
 
@@ -470,7 +473,7 @@ Do not take a value of the hour before because it is at hand. Nothing would stop
 
 **7. Read `how_to_use` of each component once more, for rules that no input shows.** In an hour in which a restart does not count, the boiler's tank gets a `Q_req_CH` of 0. This belongs in tank-draw and in tank-totals. No list of sources shows that this rule is missing.
 
-**8. Calculate the year and compare the heat.** For each tank, what goes in is what goes out plus the losses. What is given is what is asked, or the text says why not. These planted mistakes in the boiler show what that finds. The right Cep is 82.90:
+**8. Calculate the year and compare the heat.** For each tank, what goes in is what goes out plus the losses. What is given is what is asked, or the text says why not. These planted mistakes in the boiler show what that finds. The right Cep was 82.90 then, and is 83.25 now:
 
 | Mistake | Cep | Heat that the balance of the tank misses |
 | --- | --- | --- |
@@ -479,7 +482,7 @@ Do not take a value of the hour before because it is at hand. Nothing would stop
 | The rule for the restart is missing in tank-totals | 82.59 | 2904 kWh |
 | The rule for the restart is missing everywhere | 80.45 | **None** |
 
-Then compare the heat of the pipes: what is asked of the generation for the rooms is what the emitters ask plus the losses of the pipes. These mistakes in the two-storey house leave the tank in balance, and what is given is what is asked. The right Cep is 46.43:
+Then compare the heat of the pipes: what is asked of the generation for the rooms is what the emitters ask plus the losses of the pipes. These mistakes in the two-storey house leave the tank in balance, and what is given is what is asked. The right Cep was 46.43 then, and is 46.41 now:
 
 | Mistake | Cep | What notices it |
 | --- | --- | --- |
@@ -507,7 +510,7 @@ python3 -m unittest discover -s spec/tools -p test_joins.py
 
 ### A block of flats with one boiler room
 
-[`block-of-flats-with-a-shared-boiler`](year/buildings/block-of-flats-with-a-shared-boiler.yaml) is one zone with two groups: flats that air can cross, and flats that it cannot. One gas boiler heats all rooms and one tank for hot water. The Bbio is 52.3, the DH 465 and 784, one for each group, and the Cep 108.6. All values are invented, the timetables too. Two programs, the second written without the results, agree to 1e-8: on all results of nine hours, on the results of the three years, and on the temperature, humidity and heating of both groups in every hour.
+[`block-of-flats-with-a-shared-boiler`](year/buildings/block-of-flats-with-a-shared-boiler.yaml) is one zone with two groups: flats that air can cross, and flats that it cannot. One gas boiler heats all rooms and one tank for hot water. The Bbio is 50.9, the DH 462 and 714, one for each group, and the Cep 108.5. Before 28 December 2026, when the tables below were made, they were 52.3, 465 and 784, and 108.6. All values are invented, the timetables too. Two programs, the second written without the results, agree to 1e-8: on all results of nine hours, on the results of the three years, and on the temperature, humidity and heating of both groups in every hour.
 
 **The groups meet at five places,** and there the order counts: the air of the zone and the hall, the shared heating pipes, the loop for hot water, the boiler room, and the shares of its energy. In between, each group is calculated by itself. In about half of the hours the first group gives air to the hall, in the others the second one does. The group that gives comes first, so the order changes from hour to hour.
 
@@ -543,7 +546,7 @@ The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, 
 
 [`office-heated-and-cooled-by-its-air-units`](year/buildings/office-heated-and-cooled-by-its-air-units.yaml) has one zone with three groups: rooms on the east side, rooms on the west side, and meeting rooms. One unit serves both sides and changes its flow with the need. Another, with a constant flow, serves the meeting rooms. A gas boiler and a cooling machine feed the coils of both, through four networks of pipes. There are no radiators. The building is invented, and hot water is left out.
 
-Its Bbio is 117.6 points. Its DH is 254.6 (east), 219.1 (west) and 313.3 (meeting rooms). Its Cep is 112.4.
+Its Bbio is 111.9 points. Its DH is 210.6 (east), 190.3 (west) and 299.4 (meeting rooms). Its Cep is 110.4. Before 28 December 2026, when the tables below were made, they were 117.6, 254.6, 219.1 and 313.3, and 112.4.
 
 **The order of an hour** in Th-C, where it differs from the homes above:
 
@@ -603,7 +606,7 @@ The cooling lump sum is 0 here, because the groups are cooled. So nothing tests 
 
 **The window behind the sunspace** airs the house no more, because only windows on the outdoors do (p. 255). Its `Rouvmax_b` is 0.
 
-Each row adds one thing to the row before it, but for the last, which has the shutters without the sunspace:
+The numbers here were calculated before 28 December 2026. The building of the file now has a Bbio of 51.5, a Cep of 42.8 and a DH of 363. Each row adds one thing to the row before it, but for the last, which has the shutters without the sunspace:
 
 | Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
 | --- | --- | --- | --- |
@@ -631,7 +634,7 @@ Each row adds one thing to the row before it, but for the last, which has the sh
 
 ### What one change does to an ordinary house
 
-The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last.
+The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last. They were calculated before 28 December 2026. The house of the first row now has a Bbio of 59.2, a Cep of 46.4 and a DH of 466.
 
 | Change | Bbio, points | Cep, kWh/m² | DH, °C·h |
 | --- | --- | --- | --- |
@@ -644,7 +647,7 @@ The two-storey house has 108 m², a heat pump, shutters, and its large windows t
 
 ## What a builder still has to decide
 
-No field of the components says this. For the invented house this page or the data do.
+No field of the components says this. For the invented house this page or the data do. What must be known of a house of your own, and who gives it, is in [INPUTS.md](INPUTS.md).
 
 - **The order** of the components within an hour, and that all states are replaced together at its end. For the known years [`order.yaml`](year/order.yaml) has it.
 - **Which components a project has,** which words of `arrangements.yaml` are true of it, and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.

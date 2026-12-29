@@ -1,6 +1,6 @@
 {
  "component": "heating-and-cooling-need",
- "version": "0.3.3",
+ "version": "0.3.4",
  "absolute": 1e-08,
  "relative": true,
  "cases": [
@@ -4698,6 +4698,174 @@
      28,
      28
     ],
+    "id_bfr": 0
+   }
+  },
+  {
+   "id": "start-too-warm-then-cool-enough-without-cooling",
+   "origin": "evaluator",
+   "why": "the hour starts at 26.5 °C, too warm, and its mean without power is 25.3 °C, below 26. There is no cooling system. Eq. 807 would give 1000 W/K times 0.7 K = 700 W of heat, but the heating is not called for, so there is no power",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 0,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 26.5,
+    "theta_rm_fin": 26.5,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 25.3,
+    "theta_rm_moy_0_0": 25.3,
+    "theta_0_0": [
+     25.3,
+     25.3,
+     25.3
+    ],
+    "theta_i_moy_10_0": 26.3,
+    "theta_rm_moy_10_0": 26.3,
+    "theta_10_0": [
+     26.3,
+     26.3,
+     26.3
+    ],
+    "theta_i_moy_0_10": 26.3,
+    "theta_rm_moy_0_10": 26.3,
+    "theta_0_10": [
+     26.3,
+     26.3,
+     26.3
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_ch_brut": 0,
+    "Q_sys_fr": 0,
+    "Q_sys_fr_brut": 0,
+    "phi_sys_conv": 0,
+    "theta": [
+     25.3,
+     25.3,
+     25.3
+    ],
+    "id_bch": 0,
+    "id_bfr": 0
+   }
+  },
+  {
+   "id": "start-too-warm-then-cool-enough",
+   "origin": "evaluator",
+   "why": "the same with a cooling system: no cold is needed, and no heat is asked",
+   "readings": {
+    "moment-that-the-thermostat-sees": "start"
+   },
+   "given": {
+    "A_gr": 100,
+    "theta_iich": 19,
+    "theta_iifr": 26,
+    "Aut_ch_pro": 1,
+    "Aut_fr_pro": 1,
+    "i_clim": 1,
+    "theta_iich_relance": 0,
+    "theta_iifr_relance": 100,
+    "P_em_eq_ch": 0.5,
+    "P_em_eq_fr": 0.5,
+    "P_sd_eq_ch": 0.5,
+    "P_sd_eq_fr": 0.5,
+    "delta_vs_eq_ch": 0,
+    "delta_vs_eq_fr": 0,
+    "delta_vt_eq_ch": 0,
+    "delta_vt_eq_fr": 0,
+    "delta_presence_eq_ch": 0,
+    "id_em_chaud": [
+     1
+    ],
+    "id_em_froid": [
+     1
+    ],
+    "Rat_eff_ch": [
+     1
+    ],
+    "Rat_eff_fr": [
+     1
+    ],
+    "P_per": [
+     0
+    ],
+    "theta_i_fin": 26.5,
+    "theta_rm_fin": 26.5,
+    "temperature_kind": [
+     "other",
+     "other",
+     "operative"
+    ],
+    "theta_i_moy_0_0": 25.3,
+    "theta_rm_moy_0_0": 25.3,
+    "theta_0_0": [
+     25.3,
+     25.3,
+     25.3
+    ],
+    "theta_i_moy_10_0": 26.3,
+    "theta_rm_moy_10_0": 26.3,
+    "theta_10_0": [
+     26.3,
+     26.3,
+     26.3
+    ],
+    "theta_i_moy_0_10": 26.3,
+    "theta_rm_moy_0_10": 26.3,
+    "theta_0_10": [
+     26.3,
+     26.3,
+     26.3
+    ]
+   },
+   "expect": {
+    "Q_sys_ch": 0,
+    "Q_sys_ch_brut": 0,
+    "Q_sys_fr": 0,
+    "Q_sys_fr_brut": 0,
+    "phi_sys_conv": 0,
+    "theta": [
+     25.3,
+     25.3,
+     25.3
+    ],
+    "id_bch": 0,
     "id_bfr": 0
    }
   },
