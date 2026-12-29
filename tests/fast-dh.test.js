@@ -71,6 +71,7 @@ describe('a refusal of the DH', () => {
     }],
     ['EQUIPMENT', 'air-water', d => { d.sharedHp = { ...d.sharedHp, heatingBackup: {} } }],
     ['EQUIPMENT', 'electric', d => { d.pelletHeatingInstallation = {} }],
+    ['EQUIPMENT', 'electric', d => { d.manualLogHeatingInstallation = {} }],
     ['SITE_WIND', 'electric', d => { d.windExposure = 'exposed' }],
     ['UNKNOWN_FIELD', 'electric', d => { d.somethingNew = {} }]
   ])('%s, %s', (code, kind, change) => {

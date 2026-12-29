@@ -62,6 +62,8 @@ pub struct Cooling {
 pub enum HeatSource {
     /// Electric heaters, W in all.
     Joule(f64),
+    /// Component `wood-stove`, pp. 744 to 747: W at full power, Wh of wood for each Wh of heat, and W of its fan at full power.
+    Stove { power: f64, wood: f64, fan: f64 },
     Pump(PumpUse),
     Boiler,
 }
@@ -413,6 +415,12 @@ impl Plant for HousePlant<'_> {
                 HeatSource::Joule(power) => {
                     fou = req.min(*power);
                     month.ch[0] += fou;
+                }
+                HeatSource::Stove { power, wood, fan } => {
+                    // Eqs. 1226 to 1234. Its losses go up the chimney and warm no room (Eq. 1235).
+                    fou = req.min(*power);
+                    month.ch[1] += fou * wood;
+                    month.ch[0] += fou / power * fan;
                 }
                 HeatSource::Pump(machine) if cools && k == 0 => {
                     if season && rests {

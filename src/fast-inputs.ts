@@ -18,7 +18,7 @@ export { resolveWindowBareLightTransmissions } from './method/core/lighting/bare
 export { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
 // For the DH: tanks, heaters and the extracted air.
 export { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
-export { resolveDhSingleHeatingEmitter } from './method/core/thermal-model/dh-heating-emission.js'
+export { resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission } from './method/core/thermal-model/dh-heating-emission.js'
 export { prepareDhDirectJouleStorage } from './method/core/thermal-model/dh-joule-storage.js'
 export { prepareDhMiEcsDemand } from './method/core/thermal-model/dh-ecs-demand.js'
 export { resolveEcsHeatedPipeLength } from './method/core/thermal-model/dh-domestic-hot-water.js'
@@ -36,7 +36,7 @@ export { prepareAirToAirCooling, prepareAirToAirReversible } from './method/core
 export { resolveThCCoolingEmitter } from './method/core/thermal-model/thc-cooling-emission.js'
 export { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
 export { resolveThCHeatingProgramming } from './method/simulation/thc-hourly-controls.js'
-export { calculateResidentialCoolingForfait, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, NATURAL_GAS_NONRENEWABLE_FACTOR, NATURAL_GAS_PRIMARY_FACTOR } from './method/indicators/cep/residential-carrier-cep.js'
+export { calculateResidentialCoolingForfait, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, NATURAL_GAS_NONRENEWABLE_FACTOR, NATURAL_GAS_PRIMARY_FACTOR, WOOD_NONRENEWABLE_FACTOR, WOOD_PRIMARY_FACTOR } from './method/indicators/cep/residential-carrier-cep.js'
 export { prepareNaturalGasCondensingBoiler } from './method/core/generation/natural-gas-condensing-boiler.js'
 export { prepareSharedNaturalGasCondensingBoiler } from './method/core/generation/shared-natural-gas-condensing-boiler.js'
 export { prepareHeatingOnlyAirWaterInstallation, resolveHeatingOnlyAirWaterInstallation } from './method/simulation/heating-only-air-water-thd-floor-demand-hour.js'

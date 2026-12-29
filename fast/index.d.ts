@@ -57,7 +57,7 @@ export interface FastCep {
   readonly cepNr: number
   /** The DH of the same study, which decides the lump sum for cooling of a house without air conditioning. */
   readonly dh: number
-  /** Final energy that the house buys, kWh/m² a year, after what it uses of its own panels. Electricity, but for the last two. */
+  /** Final energy that the house buys, kWh/m² a year, after what it uses of its own panels. Electricity, but for the last three. */
   readonly bought: {
     readonly heating: number
     readonly hotWater: number
@@ -70,6 +70,8 @@ export interface FastCep {
     readonly coolingLumpSum: number
     readonly heatingGas: number
     readonly hotWaterGas: number
+    /** Pellets of a stove. */
+    readonly heatingWood: number
   }
   /** kWh/m² a year that solar panels give, and the part of it that the house uses at once. */
   readonly panels?: { readonly production: number, readonly used: number }

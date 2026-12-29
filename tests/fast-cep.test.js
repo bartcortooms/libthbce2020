@@ -144,7 +144,7 @@ describe('a refusal of the Cep', () => {
   })
   it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
     const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
-    const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], gas: [0, 0], panels: [0, 0] }
+    const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], fuel: [0, 0], panels: [0, 0] }
     expect(cepOf(at, 350, year).cep).toBe(0)
     expect(() => cepOf(at, 351, year)).toThrow(expect.objectContaining({ code: 'ALTITUDE' }))
     expect(cepOf({ ...at, thc: { ...thc, cooling: {} } }, 351, year).cep).toBe(0)

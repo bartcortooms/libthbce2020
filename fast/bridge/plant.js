@@ -207,13 +207,23 @@ function dryHeaterOf(heater) {
   return [4, ...heatingPumpOf({ heating: lib.prepareAirToAirHeatPump(heater) })]
 }
 
+/** A pellet stove for a part of the house and electric heaters for the rest, each with its share of the heat (§8.2.4.1). Nothing is asked of them for the DH. */
+function stoveOf({ emitter, generators }, forTheCep) {
+  refuse(emitter?.kind !== 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC' || generators.stove?.kind !== 'PELLET_STOVE', 'EQUIPMENT', 'a stove of another kind')
+  if (!forTheCep) return [0]
+  const { shares } = lib.resolvePelletComplementaryEmission(emitter), { stove, ...electric } = generators
+  const watts = 1000 * raw(stove.nominalPowerKW)
+  return [5, 1 + Object.keys(electric).length, shares.stove, watts, 1, 1 + (100 - raw(stove.efficiencyPercent)) / raw(stove.efficiencyPercent), raw(stove.auxiliaryPower),
+    ...Object.entries(electric).flatMap(([role, heater]) => [shares[role], raw(heater.nominalPower), 0])]
+}
+
 /**
- * Everything that `equipment` in the engine reads. `context` is the group, the use of its zone and the site. For the Cep it also has the `heater`
+ * Everything that `equipment` in the engine reads. `context` is the group, the use of its zone and the site. For the Cep it is `forTheCep` and also has the `heater`
  * of rooms without water, and `frost` for the rule SMALL_HEAT_PUMP_IN_FROST.
  */
 export function equipmentOf(declarations, context) {
   const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: both,
-    heatingBackup, domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
+    pelletHeatingInstallation: stove, heatingBackup, domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
   const instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
   refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
@@ -227,10 +237,10 @@ export function equipmentOf(declarations, context) {
     : instant ? instantWater(domesticHotWater, declarations.ecsEmitter, context.waterHeater, context)
     : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context), boiler = gas ?? both
   return [...air, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]
-    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : dryHeaterOf(context.heater))]
+    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : stove ? stoveOf(stove, context.forTheCep) : dryHeaterOf(context.heater))]
 }
 
-const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])
+const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', 'PELLET_STOVE_B_ELECTRIC_BATH_ELECTRIC'])
 /** What heats the rooms: shares of its heat, differences of temperature in K, and the heat asked for 1 W in the rooms. */
 export function emitterOf({ emitter }) {
   refuse(!EMITTERS.has(emitter?.kind), 'EQUIPMENT', emitter?.kind)

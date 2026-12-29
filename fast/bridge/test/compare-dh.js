@@ -6,6 +6,7 @@ import { withAir } from './random-air.js'
 import { withEquipment } from './random-equipment.js'
 import { withBackup } from './random-backup.js'
 import { instantHouse, withoutTank } from './random-instant.js'
+import { withStove } from './random-stove.js'
 import { withFans } from './random-fans.js'
 import { withSeveral } from './random-several.js'
 import { withPumps } from './random-pumps.js'
@@ -66,7 +67,7 @@ export async function yearsAt(declaration, fresh = false) {
   return climates.get(key)
 }
 
-export const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 'gas', 'electric-pv', 'double-flow'].map(name => {
+export const examples = Object.fromEntries(['electric', 'air-air', 'air-water', 'gas', 'electric-pv', 'double-flow', 'pellet'].map(name => {
   const house = T.exampleHouse(name), study = T.compile(house, T.teachingClimate(T.siteOf(house)))
   return [name, T.declaration(study)]
 }))
@@ -79,10 +80,11 @@ examples.instant = T.declaration(T.compile(instant, T.teachingClimate(T.siteOf(i
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
  *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler.
- *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. */
+ *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. With `stove`: a pellet stove beside electric heaters. */
 export const randomFull = (seed, air, more = '') => {
   const full = withAir(seed, withEquipment(seed, examples, randomHouse(seed, rooms).house), examples['double-flow'], air)
   if (more.includes('instant')) return withoutTank(seed, full, examples)
+  if (more.includes('stove')) withStove(seed, full, examples)
   const pumped = more.includes('pumps') ? withPumps(seed, full, examples) : full
   if (more.includes('fans')) withFans(seed, full)
   const helped = more.includes('backup') ? withBackup(seed, pumped) : pumped
