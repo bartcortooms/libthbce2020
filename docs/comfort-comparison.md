@@ -85,6 +85,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
+| Cep | `hot-water-at-full-load` | `HOT_WATER_AT_FULL_LOAD` | Yes |
 | Cep | `season-at-once` | `EQUIPMENT_FOLLOWS_AT_ONCE` | Yes |
 | Cep | `inverter-points` | `INVERTER_CURVE_POINTS` | Yes |
 | Cep | `panel-sky` | `PANEL_TILT_AS_RADIANS` | Yes |
@@ -124,6 +125,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
 | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |
+| `HOT_WATER_AT_FULL_LOAD` | The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season. | It works on and off at part load, where it loses less heat, unless the hot water asks for more than that. §8.19.3.3, equations 1092 to 1097 | Gas boilers that make all the hot water, not those behind a heat pump |
 | `EQUIPMENT_FOLLOWS_AT_ONCE` | The equipment follows the season of the group in the hour in which it changes. | It follows at the start of the next day. §8.4.3, equations 839 to 841 | All homes |
 | `INVERTER_CURVE_POINTS` | The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load. | It rises in a straight line to 90 % at a load of 20 %, and stays there. §12.4.3, case 1 | Solar panels behind an inverter with default values |
 | `PANEL_TILT_AS_RADIANS` | The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less. | The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°. §12.3.3.1, equations 2369 and 2370 | Solar panels |
