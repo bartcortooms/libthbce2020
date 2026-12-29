@@ -1,5 +1,5 @@
 /**
- * Bureaux (usage 16) Th-B heating and cooling targets selected from the
+ * Bureaux (usage 3) Th-B heating and cooling targets selected from the
  * conventional scenario — REQ-039.
  *
  * Annexe III ch. 15 « Immeuble de bureaux » supplies three heating and three

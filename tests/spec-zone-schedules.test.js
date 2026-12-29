@@ -84,9 +84,9 @@ describe('what a zone does in one hour', () => {
     }
   })
 
-  // Table 4 (p. 57) numbers offices 3. The library numbers them 16, as the method of 2012 did.
-  it('numbers offices in another way than the specification', () => {
-    expect(UsageType.OFFICE).toBe(16)
-    expect(() => requireConventionalScenarioUsage(3, 'zone')).toThrow(/no Th-B conventional scenario/)
+  it('numbers offices as Table 4 (p. 57) does', () => {
+    expect(UsageType.OFFICE).toBe(3)
+    // 16 is a restaurant that is open for lunch and dinner, six days a week.
+    expect(() => requireConventionalScenarioUsage(16, 'zone')).toThrow(/no Th-B conventional scenario/)
   })
 })

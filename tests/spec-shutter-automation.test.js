@@ -15,7 +15,7 @@ function control (g, memory, theta = g.theta_op_1) {
   const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
   const times = n => ({ startHour: g[`Hj_debut_${n}`], endHour: g[`Hj_fin_${n}`] })
   return computeAutoRprot({
-    pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: CLOCK[g.type_horl],
+    pmType: 'volet', usage: Number(g.Usage_number), detecPres: false, hasSecondPM: false, typeHorl: CLOCK[g.type_horl],
     ...(g.type_horl === 'set-times' ? { daySchedule: { winter: times(1), mid: times(2), summer: times(3) }, legalHour: g.Hleg_deb } : {}),
     // Eq. 176. The library wants the light on the window itself.
     etpLux: g.b_ecl_b * g.Etp_ev,
@@ -27,12 +27,12 @@ function control (g, memory, theta = g.theta_op_1) {
 /** The library keeps its own record of the branch. An hour well above or below the limits makes one. */
 const remembered = g => control(g, undefined, g.branche_previous === 1 ? g.Toph_1limh_auto + 5 : g.Toph_1limb_auto - 5).thermalState
 
-const homes = g => ['1', '2'].includes(g.Usage_number)
+const known = g => ['1', '2', '3'].includes(g.Usage_number)
 
 describe('what an automatic shutter does', () => {
   const { absolute, cases: all } = cases('shutter-automation')
-  // The library follows the chosen readings and has the table for homes only.
-  for (const { id, given, expect: wanted } of all.filter(item => !item.readings && item.expect !== 'refused' && homes(item.given))) {
+  // The library follows the chosen readings and has the tables for homes and offices.
+  for (const { id, given, expect: wanted } of all.filter(item => !item.readings && item.expect !== 'refused' && known(item.given))) {
     it(`agrees on ${id}`, () => {
       const found = control(given, remembered(given))
       expect(found.jour).toBe(wanted.Jour_auto === 1)

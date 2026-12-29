@@ -28,7 +28,7 @@ export interface SimulationConfig {
   ventilationConfig?: VentilationConfig;
   diagnostics?: DiagnosticOptions;
   initialization: InitializationConfig;
-  /** Ordinary residential Th-B requires every actual group's explicit endHour0 water. */
+  /** Ordinary Th-B requires every actual group's explicit endHour0 water. */
   initialHumidity?: BbioInitialHumidity;
   /** AMB-039 selected topology; AMB-078 only for FICTITIOUS Hall. Own starts remain inside this declaration. */
   sharedZoneBbio?: SharedZoneBbioDeclaration;

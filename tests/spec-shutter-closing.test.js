@@ -10,15 +10,15 @@ const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.j
 
 const adaptive = g => g.calculation === 'Th-D' && g.is_confort_adaptatif === 1
 
-/** The library has the tables for homes only. By hand it has Table 34 only without a second protection. */
-const covered = g => ['1', '2'].includes(g.Usage_number) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1) &&
+/** The library has the tables for homes and offices. By hand it has Table 34 for homes only, without a second protection. */
+const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.Usage_number !== '3' || !adaptive(g)) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1) &&
   (!adaptive(g) || g.Topj_1_max < TOPJ1_LIM_MANU_C || g.management === 'automatic' ||
     g.second_protection === 'absent')
 
 function closing (g) {
   const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
   const common = {
-    pmType: g.protection === 'shutter' ? 'volet' : 'store_enroulable', hasSecondPM: g.second_protection === 'present',
+    pmType: g.protection === 'shutter' ? 'volet' : 'store_enroulable', usage: Number(g.Usage_number), hasSecondPM: g.second_protection === 'present',
     // Eq. 176. The library wants the light on the window itself.
     etpLux: g.b_ecl_b * g.Etp_ev,
     saisonGpm: saisonGpmFromSeasonType(g.Saison_gr), prevDayMaxOperativeC: g.Topj_1_max,
@@ -67,6 +67,11 @@ describe('how far shutters and roller blinds are closed', () => {
       for (const name of Object.keys(found).filter(key => key in wanted && !other.includes(key))) expect(Math.abs(found[name] - wanted[name]), name).toBeLessThanOrEqual(absolute)
     })
   }
+
+  it('has cases for an office', () => {
+    const office = all.filter(({ given, expect: wanted }) => wanted !== 'refused' && given.Usage_number === '3' && covered(given))
+    expect(office.length).toBeGreaterThan(2)
+  })
 
   it('has cases in which light and clock disagree', () => {
     expect(all.filter(({ given, expect: wanted, readings }) => readings && byLight(readings) && wanted !== 'refused' && covered(given) && differs(given)).length).toBeGreaterThan(2)

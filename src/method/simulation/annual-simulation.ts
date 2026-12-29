@@ -213,7 +213,7 @@ class BbioRun {
     const { building, sharedZoneBbio, initialHumidity } = config;
     const starts = initialAirByGroup(building, config.initialization);
     this.thermalGroupIds = new Set(starts.keys());
-    // AMB-039: every residential group owns its endHour0 water. Selected
+    // AMB-039: every group owns its endHour0 water. Selected
     // topologies carry their own starts, independent of fixed temperatures.
     this.sharedZones = sharedZonesOf(sharedZoneBbio).map(shared =>
       new SharedZoneBbioRuntime(building, shared, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'), usesBbioRule(config.comparisonProfile, 'ROOF_BY_SLOPE'),
@@ -227,8 +227,7 @@ class BbioRun {
     if (ordinary.some(zone => zone.groups.length > 1)) {
       throw new Error('Multiple thermal groups in one zone require an explicit sharedZoneBbio declaration.');
     }
-    if (ordinary.length > 0 && ordinary.every(zone => zone.usage === UsageType.SINGLE_FAMILY_HOUSE ||
-        zone.usage === UsageType.COLLECTIVE_HOUSING)) {
+    if (ordinary.length > 0) {
       this.ordinaryBbioMoisture = new OrdinaryBbioMoistureRuntime(ordinary, initialHumidity);
     }
 

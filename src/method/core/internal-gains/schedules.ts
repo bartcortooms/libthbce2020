@@ -234,7 +234,7 @@ export class ConstantSchedule extends BaseAnnualSchedule {
  * Factory function to create schedules by usage type.
  *
  * Usages 1 and 2 share a residential schedule (Annexe III ch. 15).
- * For offices (usage 16, REQ-039), use `getBureauxInternalGainsPerM2` to
+ * For offices (usage 3, REQ-039), use `getBureauxInternalGainsPerM2` to
  * apply each room’s occupancy and equipment ratios before aggregating gains.
  * Other usages have no schedule in this model.
  */
@@ -246,7 +246,7 @@ export function createScheduleForUsageType(usageType: number): AnnualSchedule {
 
     default:
       throw new Error(
-        `No ScheduleValue schedule exists for usage ${usageType}: Bureaux (16) uses the ` +
+        `No ScheduleValue schedule exists for usage ${usageType}: Bureaux (3) uses the ` +
           'multi-local ch. 15 scenario in bureaux-scenario.ts and enseignement (4, 5) is not ' +
           'transcribed. Placeholder schedules are not provided (NO SILENT DEFAULTS).'
       );

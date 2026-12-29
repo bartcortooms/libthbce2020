@@ -1,4 +1,4 @@
-/** Ordinary residential Th-B: owned Table89 predecessor, Eq132, then no-coil Eq834. */
+/** Ordinary Th-B of homes and offices: owned Table89 predecessor, Eq132, then no-coil Eq834. */
 import { UsageType, type Zone } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import { calculateBbioMoistureHour, type BbioMoisturePrevious,
@@ -6,6 +6,7 @@ import { calculateBbioMoistureHour, type BbioMoisturePrevious,
 import { createBbioInternalAirState, createInternalAirState } from '../core/ventilation/air-state.js';
 import type { GroupAirEndpoint } from '../core/ventilation/zone-airflow.js';
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
+import { getBureauxInternalGainsPerM2 } from '../core/internal-gains/bureaux-scenario.js';
 import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
 import { getOccupantMoistureOutputPerAdultEquiv } from '../core/internal-gains/schedule-matrices.js';
 import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
@@ -54,10 +55,34 @@ export interface OrdinaryBbioMoistureResult {
   readonly finalHumidity: readonly Pick<BbioMoisturePrevious, 'groupId' | 'endHour' | 'humidity'>[];
 }
 
+type MoistureOfPeople = (dayOfYear: number, hourOfDay: number) => number;
+
+/** ✅ Eq. 40, §4.1.3.6.4: the water that the people of a zone give off, in kg/h per m² of the group. */
+function moistureOfPeople(zone: Zone): MoistureOfPeople {
+  if (zone.usage === UsageType.OFFICE) {
+    // Eq. 43 adds what else gives off water. It is 0 in each room of the office of ch. 15.
+    return (day, hour) => {
+      const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = getBureauxInternalGainsPerM2(day, hour);
+      return occupantMoistureKgPerHPerM2 + equipmentMoistureKgPerHPerM2;
+    };
+  }
+  if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone.usage !== UsageType.COLLECTIVE_HOUSING) {
+    throw new OrdinaryBbioHumidityInputError(`Zone '${zone.id}': the water of the people is not transcribed for usage ${String(zone.usage)}.`);
+  }
+  const dwelling = zone.dwellingInfo;
+  if (dwelling === undefined || dwelling === null) {
+    throw new OrdinaryBbioHumidityInputError(`Zone '${zone.id}' requires its actual dwelling area/count for occupant moisture.`);
+  }
+  if (zone.usage === UsageType.COLLECTIVE_HOUSING) requireCollectiveDwellingAreaFraction(zone);
+  const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
+    dwelling.averageDwellingArea, dwelling.numberOfDwellings, zone.groups.length);
+  return (day, hour) => occupancyDensity * getOccupantMoistureOutputPerAdultEquiv(new ResidentialSchedule().getSchedule(day, hour).occupancyRate);
+}
+
 /** Track each ordinary group's humidity independently of shared-zone Hall transfer. */
 export class OrdinaryBbioMoistureRuntime {
   private readonly humidity: Map<string, BbioMoisturePrevious>;
-  private readonly owners = new Map<string, { group: ThermalGroup; occupancyDensity: number }>();
+  private readonly owners = new Map<string, { group: ThermalGroup; peopleKgPerHPerM2: MoistureOfPeople }>();
   private completedHours = 0;
   private pending: { iteration: number; previous: ReadonlyMap<string, GroupAirEndpoint>;
     successors: Map<string, BbioMoistureHourResult> } | undefined;
@@ -65,17 +90,8 @@ export class OrdinaryBbioMoistureRuntime {
   constructor(zones: readonly Zone[], input: BbioInitialHumidity | undefined) {
     this.humidity = requireOrdinaryBbioInitialHumidity(zones, input);
     for (const zone of zones) {
-      if (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone.usage !== UsageType.COLLECTIVE_HOUSING) {
-        throw new OrdinaryBbioHumidityInputError('Ordinary residential Bbio moisture requires actual MI/LC scenario owners.');
-      }
-      const dwelling = zone.dwellingInfo;
-      if (dwelling === undefined || dwelling === null) {
-        throw new OrdinaryBbioHumidityInputError(`Zone '${zone.id}' requires its actual dwelling area/count for occupant moisture.`);
-      }
-      if (zone.usage === UsageType.COLLECTIVE_HOUSING) requireCollectiveDwellingAreaFraction(zone);
-      const occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area,
-        dwelling.averageDwellingArea, dwelling.numberOfDwellings, zone.groups.length);
-      for (const group of zone.groups) this.owners.set(group.id, { group, occupancyDensity });
+      const peopleKgPerHPerM2 = moistureOfPeople(zone);
+      for (const group of zone.groups) this.owners.set(group.id, { group, peopleKgPerHPerM2 });
     }
   }
 
@@ -109,10 +125,8 @@ export class OrdinaryBbioMoistureRuntime {
       throw new Error(`Ordinary Bbio moisture requires one successful same-hour heat calculation for actual group '${groupId}'.`);
     }
     const time = scenarioTime(pending.iteration);
-    const effectiveOccupancy = new ResidentialSchedule().getSchedule(time.dayOfYear, time.hourOfDay).occupancyRate;
     // Kitchen/WC/bath vapour is directly extracted (§8.3.3.1), not an additional group process source.
-    const internalProductionKgPerS = owner.occupancyDensity * owner.group.area *
-      getOccupantMoistureOutputPerAdultEquiv(effectiveOccupancy) / 3600;
+    const internalProductionKgPerS = owner.peopleKgPerHPerM2(time.dayOfYear, time.hourOfDay) * owner.group.area / 3600;
     const successor = calculateBbioMoistureHour({ groupId, endHour: pending.iteration + 1, previous,
       volume: owner.group.volume, previousAirDensity: air.density, inlets,
       internalProductionKgPerS, dehumidification: 'NONE' });
@@ -137,6 +151,6 @@ export class OrdinaryBbioMoistureRuntime {
 
   engineeringAssumptions(): EngineeringAssumptionReport[] {
     return [{ id: 'AMB-039', authority: 'ENGINEERING_ASSUMPTION', affectedComponents: [...this.owners.keys()],
-      message: 'Ordinary residential Bbio uses every actual group’s explicit caller-owned endHour0 humidity and the no-coil hourly recurrence; the normative first humidity remains unresolved. No official initializer or annual accuracy claim follows.' }];
+      message: 'Ordinary Bbio uses every actual group’s explicit caller-owned endHour0 humidity and the no-coil hourly recurrence; the normative first humidity remains unresolved. No official initializer or annual accuracy claim follows.' }];
   }
 }

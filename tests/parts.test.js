@@ -82,6 +82,21 @@ describe('Bbio of complete building parts', () => {
     expect(JSON.parse(JSON.stringify(result)).exactMaxBbio.numerator).toBe('92611')
   }, 90000)
 
+  it('reads an office that was saved with the number 16', async () => {
+    // Annexe III Tableau 4 (p. 57): 3 is an office and 16 a restaurant.
+    const only = usage => {
+      const { zoneIds, parts, ...rest } = globalThis.structuredClone(lesson)
+      parts[1].declaration.building.zones[0].usage = usage
+      return { ...rest, zoneIds: [zoneIds[1]], parts: [parts[1]] }
+    }
+    const [saved, now] = [await simulateBbioParts(only(16), climate), await simulateBbioParts(only(3), climate)]
+    expect(saved.parts[0].usage).toBe(3)
+    expect(saved.totalBbio).toBe(now.totalBbio)
+    const restaurant = only(16)
+    delete restaurant.parts[0].declaration.building.zones[0].groups[0].bureauxLighting
+    await expect(simulateBbioParts(restaurant, climate)).rejects.toThrow()
+  }, 90000)
+
   it.each([
     ['missing inventory', input => { delete input.zoneIds }, /inventory/i],
     ['missing zone', input => { input.zoneIds.pop() }, /inventory/i],

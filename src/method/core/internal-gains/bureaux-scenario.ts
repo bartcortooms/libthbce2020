@@ -1,5 +1,5 @@
 /**
- * Th-BCE 2020 conventional « Bureaux » (usage 16, Tableau 4) scenarios for the
+ * Th-BCE 2020 conventional « Bureaux » (usage 3, Tableau 4) scenarios for the
  * Th-B path — REQ-039.
  *
  * ✅ Arrêté du 4 août 2021, Annexe III ch. 15, « RT 2012 Description des

@@ -89,16 +89,14 @@ import {
   splitInternalGains,
 } from '../core/internal-gains/index.js';
 import {
-  getResidentialZoneOccupancy,
-  isVacationDay,
-} from '../core/internal-gains/schedule-matrices.js';
-import {
   getBureauxInternalGainsPerM2,
   getBureauxLightingIndicator,
   getBureauxVentilationIndicator,
 } from '../core/internal-gains/bureaux-scenario.js';
 import {
+  getThBSeasonSetpointsForUsage,
   isZoneOccupiedForUsage,
+  occupancyForShutters,
   requireConventionalScenarioUsage,
 } from '../core/internal-gains/conventional-scenario.js';
 import { getTertiaryConventionalFlows } from '../core/ventilation/conventional-ventilation-flows.js';
@@ -153,12 +151,7 @@ import {
   resolveWindowBTherm,
 } from '../core/thermal-model/envelope-transmission-adapter.js';
 import { computeRprot2LuminousOnly } from '../core/solar/gpm-pm2.js';
-import {
-  VOLET_MANUAL_HAB,
-  STORE_ENROULABLE_MANUAL_HAB,
-  VOLET_DEROGATION_HAB,
-  STORE_ENROULABLE_DEROGATION_HAB,
-} from '../core/solar/gpm-tables.js';
+import { blindFamilyOf, secondBlindLimit, type UsageWithBlinds } from '../core/solar/gpm-families.js';
 import {
   computeManualRprot,
   computeAutoRprot,
@@ -1386,16 +1379,8 @@ export class ModuleIntegrator {
             )) {
               throw new Error(`${thBSolarContext}: automatic management requires authored gpmAutoController thresholds and explicit pmDetecPres/hasSecondPM; Table 33 supplies no device defaults.`);
             }
-            if (
-              zone.usage !== UsageType.SINGLE_FAMILY_HOUSE &&
-              zone.usage !== UsageType.COLLECTIVE_HOUSING
-            ) {
-              throw new Error(
-                `Window ${window.id}: GPM matrices are only transcribed for the ` +
-                  `"habitation" usage family (Annexe III Figures 35/38). Zone usage ` +
-                  `${zone.usage} needs its family matrices transcribed first (REQ-024).`
-              );
-            }
+            // Refuses a use whose family of tables (Figures 34 to 47) is not transcribed.
+            blindFamilyOf(zone.usage);
             // §5.9.2 consumes Saison^gr. A scalar is an explicit uniform
             // standalone-call input; the annual driver supplies a group map.
             const saisonGpm = typeof seasons === 'string' ? seasons : seasons?.get(group.id);
@@ -1410,22 +1395,7 @@ export class ModuleIntegrator {
             // Einat chain); Etp** = becl,b × Etp* (Eq. 176).
             const etpLux = buffer === undefined ? BECL_B_NO_BUFFER_SPACE * illuminance.total : buffer.bEcl;
 
-            // i_occ_gpm from the conventional residential ZONE occupancy
-            // (§5.9.2 nomenclature, §4.1.3.6.12 Eq. (50)): vacation weeks
-            // are inoccupation nuit/vacances (−1) for EVERY hour — checked
-            // FIRST. Otherwise the boolean zone p_occ decides: occupied → 1,
-            // weekday daytime absence → 0 (inoccupation de jour). The zone
-            // mask MUST come from the explicit Eq. 49 zone-occupancy query
-            // (getResidentialZoneOccupancy — the same query behind
-            // ResidentialSchedule.isZoneOccupied) — never from
-            // ScheduleValue.occupancyRate, which is the Eq. 37 effective
-            // gain factor (its fractional daytime cells sit in p_occ = 0
-            // hours).
-            const ioccGpm: IoccGpm = isVacationDay(dayOfYear)
-              ? -1
-              : getResidentialZoneOccupancy(dayOfYear, hourOfDay)
-                ? 1
-                : 0;
+            const ioccGpm: IoccGpm = occupancyForShutters(zone.usage, dayOfYear, hourOfDay);
 
             // Pocc[z] / Pderog[z] per Figure 34 (REQ-024); unknown usage fails fast
             const figure34 = figure34UsageParameters(zone.usage);
@@ -1464,12 +1434,13 @@ export class ModuleIntegrator {
               let gpm: AutoGpmResult;
               try {
                 gpm = window.pmType === 'store_venitien' ? { ...computeAutoVenetianRprot({
+                  usage: zone.usage,
                   typeHorl: window.gpmClockType!, daySchedule: window.gpmDaySchedule, legalHour: hourOfDay,
                   etpLux, ioccZone: ioccGpm === 1, saisonGpm, storeIsExterior: window.pmStoreIsExterior!, windSpeedMs: vventC, poccZ, pderogZ,
                   eclimAutoLux: window.gpmAutoController!.eclimAutoLux, vventlimAutoMs: window.gpmAutoController!.vventlimAutoMs,
                   ...(this.mode === CalculationMode.TH_D && !this.blindAsInBbio ? { adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod } : {}),
                 }), thermalState: undefined } : computeAutoRprot({
-                  pmType: window.pmType,
+                  pmType: window.pmType, usage: zone.usage,
                   detecPres: window.pmDetecPres!,
                   hasSecondPM: window.hasSecondPM!,
                   typeHorl: window.gpmClockType!,
@@ -1517,11 +1488,11 @@ export class ModuleIntegrator {
             } else {
               const gpm = window.pmType === 'store_venitien' ? computeManualRprot({
                 pmType: 'store_venitien', mode: this.mode as CalculationMode.TH_B | CalculationMode.TH_C,
-                usage: zone.usage as UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING,
+                usage: zone.usage as UsageWithBlinds,
                 hasSecondPM: false, etpLux, ioccGpm, saisonGpm,
                 windSpeedMs: vventC, storeIsExterior: window.pmStoreIsExterior,
               }) : computeManualRprot({
-                pmType: window.pmType,
+                pmType: window.pmType, usage: zone.usage,
                 motorized: window.pmMotorized!,
                 hasSecondPM: window.hasSecondPM === true,
                 etpLux,
@@ -1562,37 +1533,10 @@ export class ModuleIntegrator {
             // automatic management the Ecl2 thresholds come from the derogation
             // rows of Figure 35/38 ("idem avec ou sans détecteur").
             if (window.hasSecondPM === true && ioccGpm === 1 && jour) {
-              let tables;
-              if (window.gpmControl === 'auto') {
-                const derog =
-                  window.pmType === 'volet'
-                    ? VOLET_DEROGATION_HAB
-                    : window.pmType === 'store_enroulable'
-                      ? STORE_ENROULABLE_DEROGATION_HAB
-                      : undefined;
-                tables = derog
-                  ? window.pmDetecPres === true
-                    ? derog.avecDetecteur
-                    : derog.sansDetecteur
-                  : undefined;
-              } else {
-                const matrices =
-                  window.pmType === 'volet'
-                    ? VOLET_MANUAL_HAB
-                    : window.pmType === 'store_enroulable'
-                      ? STORE_ENROULABLE_MANUAL_HAB
-                      : undefined;
-                tables = matrices
-                  ? window.pmMotorized
-                    ? matrices.motorized.occ
-                    : matrices.nonMotorized.occ
-                  : undefined;
-              }
-              const saisonKey = resolveSaisonKey(
+              const ecl2 = secondBlindLimit(zone.usage, window, resolveSaisonKey(
                 saisonGpm,
                 this.prevDayMaxOperativeByGroup.get(group.id)
-              );
-              const ecl2 = tables?.Ecl2?.[saisonKey];
+              ));
               const rprot2 = computeRprot2LuminousOnly(etpLux, { occupied: true, ecl2 });
               if (rprot2 === undefined || !Number.isFinite(rprot2)) {
                 throw new Error(`${thBSolarContext}: PM2 needs a valid Ecl2 threshold for this branch.`);
@@ -2627,7 +2571,8 @@ export class ModuleIntegrator {
     if (!Number.isFinite(thetaOpPrev)) {
       throw new Error(`${openingContext} group '${group.id}' hour ${hour} requires finite prior operative temperature.`);
     }
-    const THETA_IIFR_C = 26; // ✅ REQ-012/REQ-027 θiifr+ (occupied comfort value; Eqs. 242/243 use it, not the hourly reduced target)
+    // ✅ θiifr+ of the use: Eqs. 242/243 use the setpoint in occupation, not the reduced one of the hour.
+    const THETA_IIFR_C: number = getThBSeasonSetpointsForUsage(requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`)).cooling;
 
     // Mod_ext_man(h) — Figure 61 with §5.13.3.1.2 Th-B substitutions
     // (0 outside the cooling-authorization period, which subsumes
@@ -2867,29 +2812,28 @@ export class ModuleIntegrator {
     bbioPreviousAir?: ReadonlyMap<string, GroupAirEndpoint>,
     zones: readonly Zone[] = this.building.zones
   ): IntegratedVentilation {
-    const ordinaryResidentialBbio = this.mode === CalculationMode.TH_B && zones.every(zone =>
-      zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING);
-    if (ordinaryResidentialBbio) {
+    const ordinaryBbio = this.mode === CalculationMode.TH_B;
+    if (ordinaryBbio) {
       const owners = zones.flatMap(zone => zone.groups.map(group => group.id));
       if (bbioPreviousAir === undefined || bbioPreviousAir.size !== owners.length || new Set(owners).size !== owners.length) {
-        throw new Error('Ordinary residential Th-B ventilation requires exactly all actual owned Eq132 predecessors.');
+        throw new Error('Ordinary Th-B ventilation requires exactly all actual owned Eq132 predecessors.');
       }
       for (const groupId of owners) {
         const previous = bbioPreviousAir.get(groupId);
         const thermal = temperatures.get(groupId);
         if (previous === undefined || previous === null || previous.groupId !== groupId || previous.endHour !== hour || thermal === undefined ||
             previous.air === undefined || previous.air === null || previous.air.temperature !== thermal.interior) {
-          throw new Error(`Ordinary residential Th-B group '${groupId}' requires its actual same-hour humidity/thermal predecessor.`);
+          throw new Error(`Ordinary Th-B group '${groupId}' requires its actual same-hour humidity/thermal predecessor.`);
         }
         requireZoneMoistAir(previous.air, 'internal');
         if (hour === 0 && previous.air.humidityRatioProvenance !== 'generic-nonnegative-kg-per-kg') {
-          throw new Error(`Ordinary residential Th-B group '${groupId}' requires a nonnegative caller-owned first humidity, not a calculated continuation at endHour0.`);
+          throw new Error(`Ordinary Th-B group '${groupId}' requires a nonnegative caller-owned first humidity, not a calculated continuation at endHour0.`);
         }
       }
     } else if (bbioPreviousAir !== undefined) {
-      throw new Error('Ordinary residential Th-B water cannot activate a Th-C/Th-D or tertiary moisture policy.');
+      throw new Error('The water of an ordinary Th-B cannot activate a Th-C/Th-D moisture policy.');
     }
-    const bbioMoistureInletsByGroup = ordinaryResidentialBbio ? new Map<string, readonly DhMoistureInlet[]>() : undefined;
+    const bbioMoistureInletsByGroup = ordinaryBbio ? new Map<string, readonly DhMoistureInlet[]>() : undefined;
     const openingInputs = this.prepareNaturalOpeningInputs();
     const openingOwners = new Set<string>();
     const pendingOpeningHistory = new Map<string, { hour: number; ratio: number }>();
@@ -3083,7 +3027,7 @@ export class ModuleIntegrator {
           geometry: infiltrationGeometry,
           externalAir,
           indoorTemp: celsius(groupTemp.interior),
-          ...(ordinaryResidentialBbio ? { indoorAir: bbioPreviousAir!.get(group.id)!.air } : {}),
+          ...(ordinaryBbio ? { indoorAir: bbioPreviousAir!.get(group.id)!.air } : {}),
           // V_ventc — « Vitesse du vent au pas de temps h » (§5.6.2 Tableau 21) is
           // the §3.2 output Vvent,c = Cvent × Vent, Cvent = 0,9 conventional
           // (§3.2.3.8; §3.1.3.9 gives Vent(h) as the weather-file wind). Same

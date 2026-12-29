@@ -82,7 +82,7 @@ describe('automatic shutters in summer comfort (Th-D)', () => {
   }, 120000)
 
   it('counts the room as cool in the first hour of the year, and nowhere else', () => {
-    const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25, ...settings }
+    const hour = { pmType: 'volet', usage: 1, detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25, ...settings }
     expect(computeAutoRprot({ ...hour, startsYear: true }).rprot).toBe(0)
     expect(computeAutoRprot({ ...hour, startsYear: true, prevHourOperativeC: 24 }).rprot).toBe(0)
     expect(computeAutoRprot({ ...hour, startsYear: true, prevHourOperativeC: 26 }).rprot).toBe(0.5)
@@ -93,7 +93,7 @@ describe('automatic shutters in summer comfort (Th-D)', () => {
 
 describe('a room exactly at a limit of the control', () => {
   // Between seasons, bright, by day: 0.5 for a warm room and 0 for a cool one (Figure 44). Nobody at home.
-  const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25, ...settings }
+  const hour = { pmType: 'volet', usage: 1, detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25, ...settings }
   const after = (...temperatures) => temperatures.reduce((last, prevHourOperativeC) =>
     computeAutoRprot({ ...hour, prevHourOperativeC, previousThermalState: last?.thermalState }), undefined).rprot
   it('keeps what it had, since both columns of Figure 44 have a strict sign', () => {
@@ -108,7 +108,7 @@ describe('a room exactly at a limit of the control', () => {
 
 describe('one hour of an automatic control in Th-D, worked out by hand', () => {
   // A summer evening after a day that reached 28 °C in the room, with a presence detector. People operate 0.5 × 0.25 of the windows (Figure 34).
-  const hour = { pmType: 'volet', detecPres: true, hasSecondPM: false, typeHorl: 1, etpLux: 15000, ioccZone: true, saisonGpm: 'summer', poccZ: 0.5, pderogZ: 0.25,
+  const hour = { pmType: 'volet', usage: 1, detecPres: true, hasSecondPM: false, typeHorl: 1, etpLux: 15000, ioccZone: true, saisonGpm: 'summer', poccZ: 0.5, pderogZ: 0.25,
     eclimAutoLux: 20000, tophLimHighC: 25, tophLimLowC: 23, prevHourOperativeC: 26, prevDayMaxOperativeC: 28, adaptiveComfortPeriod: true }
   const blind = { ...hour, pmType: 'store_enroulable', storeIsExterior: true, vventlimAutoMs: 4 }
   it.each([
@@ -131,7 +131,7 @@ describe('one hour of an automatic control in Th-D, worked out by hand', () => {
 
 describe('day and night of the windows where people overrule the control (AMB-219)', () => {
   // A dark winter hour in a cool house with people at home, who work 0.5 × 0.25 of the windows (Figure 34). No presence detector.
-  const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 0, etpLux: 0, ioccZone: true, saisonGpm: 'winter', poccZ: 0.5, pderogZ: 0.25,
+  const hour = { pmType: 'volet', usage: 1, detecPres: false, hasSecondPM: false, typeHorl: 0, etpLux: 0, ioccZone: true, saisonGpm: 'winter', poccZ: 0.5, pderogZ: 0.25,
     ...settings, prevHourOperativeC: 19 }
   const times = { startHour: 9, endHour: 20 }
   const late = { typeHorl: 2, daySchedule: { winter: times, mid: times, summer: times }, legalHour: 8 }
@@ -260,7 +260,7 @@ describe('our hypothesis for temperature limits that are assumed (AMB-267)', () 
   const rule = 'hypotheses:shutter-limits', assumed = { ...settings, temperaturesAssumed: true }
   it('goes by the temperature of two hours before, and between the limits by its direction', () => {
     // Between seasons, bright, by day, nobody at home: 0.5 for a warm room and 0 for a cool one (Figure 44).
-    const hour = { pmType: 'volet', detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25,
+    const hour = { pmType: 'volet', usage: 1, detecPres: false, hasSecondPM: false, typeHorl: 1, etpLux: 20000, ioccZone: false, saisonGpm: 'mid', poccZ: 0.5, pderogZ: 0.25,
       ...shutterTemperatures(assumed, true), eclimAutoLux: 15000 }
     let last
     const ratios = [26, 24.5, 24.6, 23, 24.2, 24.2, 24.1, 30].map((prevHourOperativeC, i) => {

@@ -3,15 +3,13 @@ import { climateZoneFor, siteOf, type BioclimaticDeclaration, type Declaration }
 import { exampleShell } from './houses.js'
 import { authorBioclimatic } from './shell.js'
 import { HouseInputError } from './input.js'
+import { check, officeBuilding, readSavedOffice, type OfficeRequest } from './office.js'
 import { authorResidentialBuilding } from './method/authoring/residential-evaluation-house.js'
-import type { ResidentialHouseRequest } from './method/authoring/residential-evaluation-types.js'
 import { requirePlainInstallationData } from './method/composition/compose-residential.js'
 import { InstallationCompositionError } from './method/composition/components.js'
 import { ConsumerInputError } from './method/composition/consumer-input.js'
-import { BuildingImpl, ZoneImpl } from './method/core/building/building.js'
-import { EnvelopeImpl } from './method/core/building/envelope.js'
-import { UsageType, type Building, type Zone } from './method/core/building/types.js'
-import { validateBureauxLighting } from './method/core/lighting/bureaux-lighting.js'
+import { UsageType, type Zone } from './method/core/building/types.js'
+import { kilogramsPerKilogram } from './method/utils/units.js'
 import { ResidentialBbioPartInputError, type ResidentialBbioPartInput }
   from './method/core/regulatory/calculators/bbio-max-calculator.js'
 import {
@@ -55,10 +53,6 @@ export interface BbioPartsReport extends Omit<BuildingPartsBbioResult, 'parts' |
   readonly atOrBelowBbioLimit: boolean
 }
 
-function check(condition: unknown, path: string, message: string): asserts condition {
-  if (!condition) throw new HouseInputError([{ code: 'INVALID_DECLARATION', path, message }])
-}
-
 function fields(data: object, path: string, keys: string[]) {
   check(data && typeof data === 'object' && !Array.isArray(data), path, 'Expected a plain object.')
   for (const key of Object.keys(data)) {
@@ -66,32 +60,11 @@ function fields(data: object, path: string, keys: string[]) {
   }
 }
 
-type Request = Pick<ResidentialHouseRequest, 'building' | 'bbio'>
+type Request = OfficeRequest
 
-/** Usage 16 has its own lighting locals and conventional ventilation, outside the dwelling hydrator. */
-function officeBuilding({ building, bbio }: Request, path: string): Building {
-  const zone = building.zones[0]!
-  check(Array.isArray(zone.groups) && zone.groups.length === 1, path, 'Office parts require one complete group.')
-  check(typeof zone.isHeated === 'boolean' && typeof zone.isCooled === 'boolean', path,
-    'Declare actual isHeated and isCooled flags.')
-  const group = zone.groups[0]!
-  check(group && Number.isFinite(group.area) && group.area > 0 && Number.isFinite(group.volume) && group.volume > 0,
-    path, 'Supply positive office group area and volume.')
-  check(!('area' in zone) && !('volume' in zone), path, 'Zone area and volume come from the group.')
-  check(zone.dwellingInfo === undefined && group.residentialBbioVentilationSystems === undefined &&
-    bbio?.initialHumidity === undefined && bbio?.sharedZoneBbio === undefined, path,
-  'Office parts cannot declare dwelling ventilation, humidity starts or a shared residential zone.')
-  check(zone.infiltrationGeometry?.winterTraversant === true && zone.infiltrationGeometry.pressureHeightBand !== undefined,
-    path, 'Supply office infiltrationGeometry with hZone, winterTraversant and pressureHeightBand.')
-  validateBureauxLighting(group.bureauxLighting, path)
-  for (const key of ['walls', 'windows', 'floors', 'roofs', 'linearThermalBridges', 'pointThermalBridges'] as const) {
-    check(Array.isArray(building.envelope?.[key]), path + '.building.envelope.' + key,
-      'Declare each envelope collection, including empty arrays.')
-  }
-  const { zones, envelope, ...metadata } = building
-  const shell = Object.assign(new EnvelopeImpl(envelope, building.id), envelope)
-  const owned = new ZoneImpl(zones[0]!)
-  return Object.assign(new BuildingImpl({ ...metadata, zones: [owned], envelope: shell }), metadata)
+/** An office part had no water of its own until version 0.16. A saved one starts with 6 g/kg, as every example here (AMB-039). It does not last a day. */
+function officeHumidity({ building, bbio }: OfficeRequest) {
+  return bbio?.initialHumidity ?? building.zones[0]!.groups.map(({ id }) => ({ groupId: id, endHour: 0 as const, humidity: kilogramsPerKilogram(0.006) }))
 }
 
 function preparePart(part: BbioPartDeclaration, index: number, climate: Climate): BbioBuildingPart {
@@ -116,6 +89,7 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
   check(!Array.isArray(bbio.sharedZoneBbio), path + '.declaration.bbio.sharedZoneBbio', 'A part has one zone, so declare its shared air without a list.')
   check(bbio.initialHumidity === undefined || bbio.sharedZoneBbio === undefined, path,
     'A shared zone owns all humidity starts inside sharedZoneBbio.')
+  readSavedOffice(building.zones[0])
   const office = building.zones[0].usage === UsageType.OFFICE
   fields(regulatoryInput, path + '.regulatoryInput', office ? ['permitYear', 'constraintCategory']
     : ['applicability', 'permitYear', 'permitDepositDate', 'edition', 'ceilingHeight', 'surfaceMoyLgt', 'surfaceCombles', 'noiseZone'])
@@ -130,7 +104,7 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
   const raw = declaration as unknown as Request
   const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
   const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio)
-  return { id, building: owned, ...raw.bbio!, sharedZoneBbio, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
+  return { id, building: owned, ...raw.bbio!, ...(office ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
 }
 
 /** Run complete independently declared parts against the same Th-BC weather. No part result is accepted as input. */

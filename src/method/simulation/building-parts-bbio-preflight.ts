@@ -161,8 +161,7 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       for (const group of zone.groups) ownedGroups.add(group.id);
     }
     initialAirByGroup(building, part.initialization);
-    if (part.sharedZoneBbio === undefined && building.zones.every(zone =>
-      zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING)) {
+    if (part.sharedZoneBbio === undefined) {
       requireOrdinaryBbioInitialHumidity(building.zones, part.initialHumidity);
     }
     const reference = resolveBuildingRegulatoryReferenceSurface(building);

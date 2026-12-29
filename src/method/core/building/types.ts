@@ -36,14 +36,14 @@ import {
 
 /**
  * Usage types for zones as defined in regulatory documents
- * Source: Annexe III Table 4
+ * Source: Annexe III Tableau 4, p. 57. Study files carry the same numbers.
  */
 export enum UsageType {
   SINGLE_FAMILY_HOUSE = 1, // Maison individuelle et accolée
   COLLECTIVE_HOUSING = 2, // Logement collectif
+  OFFICE = 3, // Bureaux
   PRIMARY_EDUCATION = 4, // Enseignement primaire
   SECONDARY_EDUCATION_DAY = 5, // Enseignement secondaire (partie jour)
-  OFFICE = 16, // Bureaux
   // Additional types exist in full regulation
 }
 

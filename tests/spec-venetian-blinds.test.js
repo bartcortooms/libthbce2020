@@ -9,8 +9,8 @@ import { CalculationMode } from '../dist/method/utils/constants.js'
 const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8'))
 const MODE = { 'Th-B': CalculationMode.TH_B, 'Th-C': CalculationMode.TH_C, 'Th-D': CalculationMode.TH_D }
 
-/** The library has the table for homes only, and one indicator of occupancy. */
-const covered = g => ['1', '2'].includes(g.Usage_number) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
+/** The library has the tables for homes and offices, and one indicator of occupancy. */
+const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
 
 function closing (g) {
   const found = computeManualRprot({
@@ -25,7 +25,7 @@ function closing (g) {
 
 describe('how far venetian blinds are lowered', () => {
   const { absolute, cases: all } = cases('venetian-blinds')
-  // The library follows the chosen readings for homes with manual management.
+  // The library follows the chosen readings with manual management.
   for (const { id, given, expect: wanted } of all.filter(item => !item.readings && item.expect !== 'refused')) {
     if (given.management !== 'manual' || !covered(given)) continue
     it(`agrees on ${id}`, () => {
@@ -46,7 +46,7 @@ describe('how far venetian blinds are lowered', () => {
   const automatic = g => {
     const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
     const found = computeAutoVenetianRprot({
-      ...(g.Jour_auto === 1 ? { typeHorl: 0 } : { typeHorl: 2, daySchedule: never, legalHour: 5 }),
+      usage: Number(g.Usage_number), ...(g.Jour_auto === 1 ? { typeHorl: 0 } : { typeHorl: 2, daySchedule: never, legalHour: 5 }),
       etpLux: g.b_ecl_b * g.Etp_ev, ioccZone: g.i_occ_zone === 1, saisonGpm: saisonGpmFromSeasonType(g.Saison_gr), storeIsExterior: g.side === 'outside', windSpeedMs: g.V_ventc,
       poccZ, pderogZ, eclimAutoLux: g.Eclim_auto_sv, vventlimAutoMs: g.Vventlim_auto_sv,
       ...(g.calculation === 'Th-D' ? { adaptiveComfortPeriod: g.is_confort_adaptatif === 1 } : {})

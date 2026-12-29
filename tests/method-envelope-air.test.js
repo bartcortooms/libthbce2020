@@ -209,10 +209,10 @@ describe('shutters and blinds of a dwelling (AIII §5.9, pp. 180–218)', () => 
 
   it('table 33 and figure 34: limits, and the share of bays someone can operate', () => {
     expect([TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS, VVENTLIM_MANU_SV_MS, ECLIM_MANU_SV_LUX]).toEqual([26.5, 10, 10, 15000])
-    expect([1, 2].map(figure34UsageParameters)).toEqual([{ pocc: 0.5, pderog: 0.25 }, { pocc: 0.7, pderog: 0.25 }])
+    expect([1, 2, 3].map(figure34UsageParameters)).toEqual([{ pocc: 0.5, pderog: 0.25 }, { pocc: 0.7, pderog: 0.25 }, { pocc: 0.5, pderog: 0.25 }])
   })
 
-  const shutter = input => computeManualRprot({ pmType: 'volet', motorized: false, hasSecondPM: false, etpLux: 0, ioccGpm: 1, saisonGpm: 'winter', prevDayMaxOperativeC: 20, poccZ: 0.5, ...input })
+  const shutter = input => computeManualRprot({ pmType: 'volet', usage: 1, motorized: false, hasSecondPM: false, etpLux: 0, ioccGpm: 1, saisonGpm: 'winter', prevDayMaxOperativeC: 20, poccZ: 0.5, ...input })
   it('eqs. 177, 178 and 186: closes in proportion to the light, on the bays someone can operate', () => {
     // Winter, 50 klux: 0.15 + 0.85 × 50/100 = 0.575 for half of the bays and 0.20 for the other half.
     const { rprotOccupiedShare, partGpm, rprot } = shutter({ etpLux: 50000 })
