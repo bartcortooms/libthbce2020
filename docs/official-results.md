@@ -108,7 +108,7 @@ We compared 99 values of 73 buildings in 26 studies on 29 December 2026. A build
 
 | 99 values of 26 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 5 | 18 | 30 | 49 % |
+| Published | 5 | 17 | 29 | 49 % |
 | With the rules for DH | 60 | 91 | 98 | 5 % |
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.

@@ -1,8 +1,12 @@
 // A sunlit space that touches both zones of a building or several groups (AMB-371), and gas boilers of the homes of both zones in one record (AMB-370).
-import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { compileDeclaration, importRsee, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { compileDeclaration, importRsee, inspectRsee, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateSolarizedBufferHour, prepareSolarizedBuffer, sourceSolarizedBufferStart } from '../dist/method/core/building/solarized-buffer.js'
 import { spacesBeside } from '../dist/shared-spaces.js'
+import { maker } from '../examples/studio/energy.ts'
+import { figuresOfRun } from '../examples/studio/figures.ts'
+import { readHouse } from '../examples/studio/study-read.ts'
+import { cepOfPicture } from './atelier-energy.js'
 import { codes, component, heatedByGas, joined, leaves, replaced, tied, together } from './rsee-homes.js'
 
 // Invented values throughout.
@@ -168,4 +172,24 @@ describe('a sunlit space that touches several groups', () => {
     const houses = besideHall(together(replaced(tied(2), /<Usage>2</, '<Usage>1<'), replaced(tied(1), /<Usage>2</, '<Usage>1<')))
     for (const { declaration } of importRseeGroups(houses).zones[0].groups) expect(declaration).toBeUndefined()
   })
+})
+
+describe('the Atelier', () => {
+  const said = []
+  beforeAll(async () => {
+    vi.stubGlobal('self', { postMessage: message => said.push(message) })
+    await import('../examples/studio-worker.ts')
+  })
+  afterAll(() => vi.unstubAllGlobals())
+
+  it('has all figures of a building with such a hall and such boilers, and names the boilers of the homes', async () => {
+    const xml = besideHall(oneRecord(flats(2), still(flats(3)), 5)), house = JSON.parse(readHouse(xml, inspectRsee(xml).buildings, 0).json)
+    await globalThis.self.onmessage({ data: { type: 'run', run: 1, house, rules: 'text' } })
+    expect(said.filter(({ type }) => type === 'error')).toEqual([])
+    const { report, curves, parts } = said.at(-1), run = { inputs: {}, files: {}, house, shell: false, report, curves, parts }
+    const climate = teachingClimate(siteOf(house)), found = await simulateZones(zonesIn(xml).map(({ declaration }) => compileDeclaration(declaration, climate)), { indicators: figures })
+    expect(figuresOfRun(run).dhOf).toEqual(found.zones.map(({ dh }) => expect.closeTo(dh.value, 6)))
+    expect(cepOfPicture(run).cep).toBeCloseTo(found.cep.value, 3)
+    expect(maker(run)).toBe('Chaudières gaz')
+  }, 120000)
 })

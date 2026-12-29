@@ -257,7 +257,8 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **Each use of energy** agrees with the file within its rounding of 0.1 kWh/m², and the Cep of each zone within 0.4 %.
 - **The hall counts.** Had it been calculated as the outdoors, Bbio would be 3 % and Cep 1.6 % above the file.
-- **The DH of the second zone** is closer to the file as published. We do not know why both are low with the closest rules.
+- **As published the DH of the second zone hangs on small things.** A study for DH alone represents the heating by another. The rooms are then a little warmer in winter, windows open differently in June, and DH is 5.6 % above the file in place of 1.6 %. With the closest rules the two studies agree within 0.1 %.
+- **What is left:** both DH are low with the closest rules, and we do not know why.
 
 ### Offices, Bbio predicted first
 

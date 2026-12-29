@@ -85,7 +85,7 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,4 % |
-| **DH**, 99 valeurs | Selon le texte | 5 | | 18 | 30 | 49 % |
+| **DH**, 99 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
 | | Au plus proche | 60 | | 91 | 98 | 5 % |
 | **Cep**, 70 bâtiments | Selon le texte | 22 | 37 | 48 | 62 | 20 %, sans `rset-p` |
 | | Au plus proche | 63 | 67 | 68 | 69 | 5 % |
