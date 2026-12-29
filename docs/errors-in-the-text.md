@@ -31,7 +31,7 @@ Our houses do not have the equipment, or the print gives no result. **Not measur
 | Where | Printed | Why it cannot be right | We calculate |
 | --- | --- | --- | --- |
 | Fopt, p. 1351 (solar panels) | 1 − 0.05 / (cos x − 1) | A factor for the loss by reflection cannot exceed 1. The print divides by 0 with the sun straight in front, and is above 1 at every other angle. In 2012 the −1 stood outside the fraction | [1 − 0.05 · (1 / cos x − 1)](../spec/components/solar-panels.yaml) |
-| Eqs. 2380 and 2385, p. 1359 | The cooling need enters the Bbio as Eq. 810 (p. 524) gives it, zero or negative | More cooling would give a better Bbio. Eq. 994 (p. 668) does change the sign, for the generators | The [size of the need](../spec/components/monthly-needs-of-a-group.yaml) |
+| Eqs. 2380 and 2385, p. 1359 | The demand for cooling enters the Bbio as Eq. 810 (p. 524) gives it, zero or negative | More cooling would give a better Bbio. Eq. 994 (p. 668) does change the sign, for the generators | The [size of the need](../spec/components/monthly-needs-of-a-group.yaml) |
 | Eq. 1074, p. 701 (boilers, default value) | An idle loss of 1000 · c5 · P<sup>c6</sup> · P, with c5 = 4 for gas | A gas boiler of 22 kW would lose 25.6 kW while idle | [c5 in percent](../spec/components/boiler-performance.yaml), so 256 W |
 | Eqs. 1605 to 1607, 1609 and 1611, pp. 981–982 (cooling with the ground) | Flow × density × specific heat, used in W/K | With m³/h and J/(kg·K) this is 3600 times too large. Eq. 1635 (p. 987) has the 3600 | [Divided by 3600](../spec/components/emitter-cooled-by-the-ground.yaml) |
 
