@@ -3,6 +3,11 @@ name: Checks
 # The full check, shared by the publication of the page and the release. TEST_PART: see tests/part.js.
 on:
   workflow_call:
+    inputs:
+      words:
+        description: Only documents changed (.md), so that only the tests that read documents run.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +26,7 @@ jobs:
       - run: npm run lint
 
   test:
+    if: ${{ !inputs.words }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -41,8 +47,24 @@ jobs:
         env:
           TEST_PART: ${{ matrix.part }}
 
+  # Every test that names a document outside a comment, also one that is added later.
+  words:
+    if: inputs.words
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run build
+      - run: npx vitest run --maxWorkers=3 --testTimeout=60000 $(grep -lE '^\s*[^/* ].*\.md\b' tests/*.test.js)
+
   # The Rust of the fast calculation: its own tests, and whether the file in the repository is what it gives.
   fast:
+    if: ${{ !inputs.words }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
