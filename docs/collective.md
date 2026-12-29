@@ -173,6 +173,8 @@ const report = await simulateZones([first, second])
 
 A study of one zone alone then has no DH or Cep, because it does not say what the other zone asks of the boiler. [AMB-220](interpretations/shared-boilers.md) says how the zones share it.
 
+A glazed hall or another sunlit unheated space can touch both zones too, or several groups of one zone. Each study then has the whole space in `solarizedBuffers`, with all groups in `linkedGroupIds` and only its own surfaces in `interfaceIds`. [AMB-371](interpretations/walls.md) says how they share its temperature.
+
 Each zone changes the heat that the other needs, so their years run side by side, and in every hour each knows what the other asks.
 
 ### For several buildings

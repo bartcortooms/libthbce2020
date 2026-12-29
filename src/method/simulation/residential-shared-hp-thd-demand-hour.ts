@@ -1,5 +1,5 @@
 /** REQ-069 / AMB-061: real Th-D floor demand and pure ungated generator-entry history. */
-import { calculateDhSingleEmitterHeatingStep, hydronicMember, shareGroupHeating, type DhSharedHpGroupEmitterInput,
+import { calculateDhSingleEmitterHeatingStep, hydronicMember, shareGroupHeating, type DhWaterGroupEmitterInput,
   type DhSingleEmitterHeatingStepInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveDhGroupInertia } from '../core/thermal-model/dh-inertia.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
@@ -28,7 +28,7 @@ export interface SharedHpThDUnderfloorDemandInput {
   /** Actual Th-D forcing already includes signed prior tank/secondary recovery. */
   readonly thermal: DhSingleEmitterHeatingStepInput['thermal'];
   /** REQ-066 floor or REQ-096 radiators; the circuit's loss geometry must match. */
-  readonly emitter: DhSharedHpGroupEmitterInput;
+  readonly emitter: DhWaterGroupEmitterInput;
   readonly heatingSetpoint: Kelvin;
   readonly effectiveHeatingAuthorized: boolean;
   /** Only in a house whose floor is cooled with the ground. */

@@ -41,6 +41,7 @@ import type { Meters } from '../utils/units.js';
 import type { DeclaredFuelPosts, FuelCarrier } from '../indicators/cep/residential-carrier-cep.js';
 import { prepareGasRadiatorHeating, requireGasHeatingCheckpoint } from '../simulation/gas-radiator-heating.js';
 import { INDIRECT_HP_ECS_SETPOINT_C } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { generatorsOfOtherHomes, unlikeHomesIssue } from '../simulation/unlike-homes.js';
 import { prepareSharedGasRadiatorHeating, requireSharedGasHeatingCheckpoint }
   from '../simulation/shared-gas-radiator-heating.js';
 import { prepareStandaloneGasHotWater, requireStandaloneGasHotWaterCheckpoint }
@@ -741,13 +742,15 @@ const sharedGenerator = <C extends SharedGeneratorComponent>(kind: C['kind'], la
     ordinarySlab: groupId => wallHungRadiator(component.installation.emitter) &&
       groupBoiler(component.installation.generator, groupId, 'HEATING_AND_ECS') }),
   startKeys: { start: ['thc', 'dh'], thc: ['heating', 'ecs', 'sharedGasHeating', 'heatingHydraulic'] },
-  owners: component => [component.installation.generator],
+  owners: ({ installation: { generator, unlikeHomes } }) => [generator, ...(unlikeHomes === undefined ? [] : generatorsOfOtherHomes(unlikeHomes))],
   validate(component, group, path) {
     requireComponentKeys(component, ['id', 'kind', 'installation', 'distribution', 'hotWater', 'start'], path);
     requireComposition(kindForGenerator(component.installation?.generator?.kind) === kind, 'INVALID_DECLARATION', [`${path}.installation.generator.kind`],
       'A HEAT_NETWORK_SUBSTATION or a WOOD_BOILER has the generator of that kind, and the other boiler a gas boiler.');
     try { prepareSharedGasRadiatorHeating(component.installation, group.groupId); }
     catch (error) { throw invalidDeclaration(`${path}.installation`, error); }
+    const unlike = component.installation.unlikeHomes === undefined ? undefined : unlikeHomesIssue(component.installation.unlikeHomes, component.hotWater?.emitter, component.installation.generator);
+    requireComposition(unlike === undefined, 'INVALID_DECLARATION', [`${path}.installation.unlikeHomes${unlike?.at ?? ''}`], unlike?.message ?? '');
     requireComposition(component.distribution === 'REAL_RADIATOR_HYDRAULIC_TYPE_1', 'INVALID_DECLARATION', [`${path}.distribution`],
       'Its radiators distribute through its declared real type-1 hydraulic circuit.');
     requireHotWaterDeclarations(component.hotWater?.declaration, component.hotWater?.emitter, 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS',

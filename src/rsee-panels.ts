@@ -28,10 +28,12 @@ function fieldOf(records: Records, node: XmlNode, number: number): PhotovoltaicF
   const status = coded(records, panel, 'Valeur_Declaree_Defaut', statuses), amount = (name: string) => records.amount(panel, name)
   const inverter = inverterOf(records, node, `inverter-${number}`)
   if (!status || !inverter) return undefined
-  const valued = (key: string, name: string) => status === 'SOURCE_DEFAULT' ? { status } : { status, [key]: amount(name) }
+  // AMB-373: a data sheet writes the change of power, which is negative. The text has the loss (Tableau 327).
+  const lossPerKelvin = (name: string) => { const written = records.number(panel, name); return written === undefined ? undefined : Math.abs(written) }
+  const valued = (key: string, name: string, read = amount) => status === 'SOURCE_DEFAULT' ? { status } : { status, [key]: read(name) }
   return {
     fieldId: `panels-${number}`, moduleKind: 'PHOTOVOLTAIC_MODULES', technology: coded(records, panel, 'Type_Techno_Capteur', technologies), moduleCount: amount('Nb_capteurs_PV'),
-    peakPower: { status, valueW: amount('Pc') }, temperatureCoefficient: valued('perKelvin', 'Mu'), noct: valued('valueC', 'NOCT'), moduleSunlitAreaM2: amount('S'),
+    peakPower: { status, valueW: amount('Pc') }, temperatureCoefficient: valued('perKelvin', 'Mu', lossPerKelvin), noct: valued('valueC', 'NOCT'), moduleSunlitAreaM2: amount('S'),
     rearConfinement: coded(records, panel, 'Type_Confinement', backs), tiltDeg: amount('Beta'), azimuthDeg: ((records.number(panel, 'Alpha') ?? Number.NaN) % 360 + 360) % 360, farMasks: { kind: 'NO_FAR_MASK', source: file }, inverter
   } as unknown as PhotovoltaicField
 }
@@ -47,6 +49,7 @@ export function panelsOf({ records, mapped, approximated, blockers, flats, homes
   const installation = { kind: 'BUILDING_PHOTOVOLTAIC', attribution: 'BUILDING_SUPPORTED', gridConnection: 'GRID_CONNECTED', buildingPermit: 'IN_BUILDING_PERMIT', ...(homes > 1 ? { homes } : {}), fields }
   if (fields.includes(undefined) || assessBuildingPhotovoltaicInstallation(installation).length) return void blockers.add('SOLAR_PANEL_VALUES')
   mapped.add('SOLAR_PANELS', fields.length)
+  if (inverters.some(node => records.list(node, 'Capteur_PV_Collection', 'Capteur_PV').some(panel => (records.number(panel, 'Mu') ?? 0) < 0))) approximated.add('SOLAR_PANEL_LOSS_SIGN')
   approximated.add('SOLAR_PANEL_READING')
   return installation as BuildingPhotovoltaicInstallation
 }

@@ -105,16 +105,16 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 97 values of 72 buildings in 25 studies on 29 December 2026. A building has one for each group of homes. Three values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
+We compared 99 values of 73 buildings in 26 studies on 29 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-| 97 values of 25 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 99 values of 26 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 5 | 17 | 29 | 49 % |
-| With the rules for DH | 60 | 90 | 96 | 5 % |
+| With the rules for DH | 60 | 91 | 98 | 5 % |
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
 
-**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). With the rules for DH one zone is 1.1 % below the file and the other 0.4 % above it, and as published 49 % below. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year. One of the two zones is among the 97 values, and the other is below 100 °C·h.
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). With the rules for DH one zone is 1.1 % below the file and the other 0.4 % above it, and as published 49 % below. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year. One of the two zones is among the 99 values, and the other is below 100 °C·h.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
@@ -124,12 +124,12 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 69 buildings of 23 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
+We compared 71 buildings of 25 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
 
-| 69 buildings of 23 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
+| 71 buildings of 25 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Published | 22 | 37 | 48 | 61 | 20 %, without `rset-p` |
-| With the rules for DH and Cep | 64 | 68 | 69 | 69 | 2.1 % |
+| Published | 22 | 38 | 49 | 63 | 20 %, without `rset-p` |
+| With the rules for DH and Cep | 66 | 70 | 71 | 71 | 2.1 % |
 
 **With the rules the furthest is `rset-aj`**, 2.1 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
 
@@ -141,4 +141,4 @@ We compared 69 buildings of 23 studies with their files on 29 December 2026, all
 
 Before version 0.12.0 the counts with the rules were 24, 30 and 35 of the 35 buildings that we could read then. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of those 35 has solar panels, a gas water heater alone, or a heat pump without measured values.
 
-Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file. A block of flats with cooled floors was [predicted](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) for version 0.16.0. Its Cep was 0.4 % above the file, and is 0.2 % below since the [hours of the fans](validation.md#hours-of-the-fans) were corrected.
+Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file. A block of flats with cooled floors was [predicted](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) for version 0.16.0. Its Cep was 0.4 % above the file, and is 0.2 % below since the [hours of the fans](validation.md#hours-of-the-fans) were corrected. A building with a glazed hall between its two zones was [predicted](validation.md#a-glazed-hall-between-two-zones-predicted-first) too. Its Cep is 0.3 % below the file.

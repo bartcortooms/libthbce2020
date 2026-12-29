@@ -42,6 +42,17 @@ interface PartsYear {
 }
 type Years = (Report | undefined)[]
 
+/** One plant for all parts is one machine for the reader, but not when it stands for a boiler in each home (AMB-370). */
+function isOneMachine(declared: readonly StudyDeclaration[]): boolean {
+  const boilers = declared[0].installation.components.map(
+    part => (part as { installation?: { homes?: number; generator?: { count?: number } } }).installation
+  )
+  return (
+    haveOnePlant(declared) &&
+    !boilers.some(boiler => boiler?.homes !== undefined && boiler.homes > 1 && boiler.generator?.count === boiler.homes)
+  )
+}
+
 /** All parts at once. Groups share their air, and one boiler can serve all parts, also for DH alone. Cep needs the summer of each, so that comes with it. */
 async function together(
   house: InParts,
@@ -79,7 +90,7 @@ async function together(
     members = reports.map((report, i) => ({ report, homes: house.together?.houses?.[i] ?? homesIn(declared[i]) }))
   return {
     years: [...reports],
-    amounts: cepToo ? amountsOf(whole, members, haveOnePlant(declared)) : undefined,
+    amounts: cepToo ? amountsOf(whole, members, isOneMachine(declared)) : undefined,
     energy: cepToo && days ? { energy: energyOf(members) } : {}
   }
 }
