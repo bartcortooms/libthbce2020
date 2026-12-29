@@ -3,6 +3,7 @@ import { assertClimateLocation, weatherFor, type Climate } from './climate.js'
 import { prepareBbioLimit } from './bbio-limit.js'
 import { authorDrawing, type Drawing } from './drawing.js'
 import { isOffice, officeBuilding } from './office.js'
+import { prepareOfficeDh, type OfficeDhPlan } from './office-dh.js'
 import { climateZoneFor, siteOf, type House, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialDerived,
   type CompactResidentialProvenance } from './method/authoring/compact-residential.js'
@@ -86,6 +87,8 @@ interface BioclimaticPlan {
   input: BioclimaticDeclaration
   prepared: ReturnType<typeof prepareResidentialBbio>
   ceiling?: ReturnType<typeof prepareBbioLimit>
+  /** Offices with declared equipment. */
+  office?: OfficeDhPlan
 }
 
 const plans = new WeakMap<Study, HousePlan | BioclimaticPlan>()
@@ -339,7 +342,7 @@ export function bioclimaticDeclaration(model: Study): BioclimaticDeclaration {
 export function compileBioclimatic(input: BioclimaticDeclaration, climate: Climate): Study {
   return guarded(() => {
     const captured = snapshot(input, 'bioclimatic')
-    requireKeys(captured, [...bioclimaticKeys, 'bbioFiling'])
+    requireKeys(captured, [...bioclimaticKeys, 'bbioFiling', 'officeEquipment', 'dhFiling'])
     distinguishWindows(captured)
     matchSite(captured.building?.location, 'building.location', climate)
     if (typeof captured.id !== 'string' || !captured.id.trim()) invalid('id', 'Name this bioclimatic study.')
@@ -354,10 +357,12 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
       : authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio, true))
     const noEquipment: Admission = { status: 'unsupported', issues: [{ code: 'MISSING_INPUT', path: 'installation',
       message: 'A bioclimatic study has no installed equipment.' }] }
+    const office = prepareOfficeDh(captured, prepared.building)
+    const dh = office === undefined ? noEquipment : admission(office.unsupported === undefined ? {} : { issues: office.unsupported }, climate, 'dh')
     const study: Study = Object.freeze({ kind: 'bioclimatic', id: captured.id, climate,
-      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh: noEquipment, thc: noEquipment }) })
+      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh, thc: noEquipment }) })
     const ceiling = captured.bbioFiling === undefined ? {} : { ceiling: prepareBbioLimit(prepared.building, captured.bbioFiling) }
-    plans.set(study, { kind: 'bioclimatic', input: captured, prepared, ...ceiling })
+    plans.set(study, { kind: 'bioclimatic', input: captured, prepared, ...ceiling, ...(office && { office }) })
     return study
   })
 }

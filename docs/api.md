@@ -45,7 +45,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | `Drawing` | `compile(drawing, climate)` | Physical levels, polygons, bays, adjacencies, junctions and products |
 | `ShapedHouse` | `compileShape(house, climate)` | [A house described by its outline, levels, roof, neighbours and windows](any-shape.md), with the equipment of a compact house |
 | `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
-| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date |
+| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) too |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
 | `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent residential and office parts](parts.md) with one zone inventory and separate reference areas |
 | Two studies of flats, one for each zone | `simulateZones([first, second])` | [One building in two zones](rsee/import.md#two-zones-of-flats), from `importRseeZones(xml)` or your own declarations |

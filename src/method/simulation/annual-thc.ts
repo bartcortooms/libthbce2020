@@ -1880,11 +1880,8 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
     input.ceilingFan.period === 'DAY' && input.ceilingFan.control === 'MANUAL'),
   ['ceilingFan.count', 'ceilingFan.period', 'ceilingFan.control'],
     'Shared HP ceiling-fan composition admits one explicitly declared manual DAY fan or an ensemble.');
-  // REQ-105: the cooled shared heat-pump configuration excludes installed ceiling fans.
   const cooled = input.cooling === undefined ? undefined
     : input as ResidentialSharedThCAnnualInput & Required<Pick<ResidentialSharedThCAnnualInput, 'cooling' | 'coolingGenerator'>>;
-  requireInput(cooled === undefined || (!fanSelected && input.installedUses.ceilingFans === 'NONE'), ['installedUses.ceilingFans', 'ceilingFan'],
-    'REQ-105: the cooled shared heat-pump group admits no installed ceiling fan.');
   let sequence: ReturnType<typeof prepareResidentialSharedThCSequence>;
   try { sequence = prepareResidentialThCSequence(input, input.initialCheckpoint, trace); }
   catch (error) {
@@ -1988,7 +1985,7 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
     weather: { ...input.weather.provenance, scenario: 'Th-BC' as const, coldWaterTemperatureSource: 'EXPLICIT_HOURLY' as const },
     heatingScenarioTail: globalThis.structuredClone(input.heatingScenarioTail), finalLookaheads,
     installedUses: { ...input.installedUses },
-    ...executedCeilingFan(declaredEnsemble ?? input.ceilingFan, false, annual.ceilingFan),
+    ...executedCeilingFan(declaredEnsemble ?? input.ceilingFan, cooled !== undefined, annual.ceilingFan),
     ...(photovoltaic === undefined ? {} : { executedPhotovoltaic: executedPhotovoltaic(input.photovoltaic!, photovoltaic, annual) }),
     ...(cooled === undefined ? {} : { executedCooledGroup: executedCooledGroup(cooled.cooling, cooled.coolingGenerator) }),
     executedVentilation: {

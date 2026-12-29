@@ -99,7 +99,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `panel-sky` | `PANEL_TILT_AS_RADIANS` | Yes |
 <!-- end -->
 
-`closest` takes the rules that [official results seem to follow](official-results.md), as this version knows them. The [Atelier](rsee.md) shows it for a study.
+`closest` takes the rules that [official results seem to follow](official-results.md), as this version knows them. The [Atelier](rsee.md) shows it for a study. In offices `officeEquipment.comfortProfile` takes the same names, but there `closest` has the rule `OPAQUE_WINTER_FACTOR` alone, and the words of other rules are refused: they were found in homes.
 
 ## The rules, one by one
 

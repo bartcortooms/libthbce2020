@@ -2,6 +2,23 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.18.0
+
+### Calculated results
+
+Results of a declaration that 0.17.0 accepts do not change. The fast calculation gives the same, but refuses more.
+
+- **Offices have a DH**, from a declaration and from a study file: installed lamps, ventilation on a clock, extra ventilation, water that evaporates in the stale air, airing by hand, windows that open automatically by the default settings of the text, and the highest DH allowed. Cep is not calculated for them. (AMB-385 to AMB-395)
+- **Closest to official results, DH of offices** has one rule: the winter solar factor on walls and roofs, as in homes. It rests on few files.
+- **Compared with five study files of four projects**, after a prediction. With that rule DH is within 1 % of the file in one project, 9 % below it in another and 13 % above it in a third. In the fourth there is almost no DH, as in its files. We know no cause for the 13 %.
+- **A home with ceiling fans that is cooled beside a heat pump for heating and hot water** has a Cep. The fans count for the DH and stay off in the Cep (Annexe III, p. 993). (AMB-056)
+
+### Declarations and interface
+
+- **`officeEquipment`** describes the ventilation, slow inertia and automatic windows of an office, and its rule for DH. The rooms of `bureauxLighting` can have `lamps`.
+- **`importRseeOffice`** reads what the DH of offices needs from a study file. `importRsee` still reads what their Bbio needs.
+- **`libthbce2020/fast` does not answer for a study that the library refuses.** The library begins the year for it, and its objection comes back with the new code `LIBRARY`. This takes about 1 ms for the Bbio, 6 for the DH and 10 for the Cep. Rooms or heating water outside −50 to 100 °C, and windows that lose more heat than Eq. 361 allows, give `STOPPED`.
+
 ## 0.17.0
 
 ### Calculated results

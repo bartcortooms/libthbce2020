@@ -24,7 +24,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Why.* It was found in DH, in the sun on the walls of two of our studies. Hourly results for four groups in two other blocks of flats then [showed the same](https://github.com/bartcortooms/libthbce2020/issues/453) in DH and in the Bbio, and the shade on the bridges in both.
   - *Bridges.* DH with this rule has always shaded them. Our pages said that the horizon shades windows alone, which was wrong.
   - *What was not seen.* Near masks, such as a balcony above a wall, stay as printed. So does the horizon of the outer walls of a sunlit buffer space. For Cep the rule can be asked for by its word, but its closest calculation does not take it: no hourly result is known. In our studies Cep would change by at most 0.6 %, in 46 of 69 buildings. 18 come closer and 28 move away.
-  - *Effect.* 49 of the 76 buildings that we compare have such a horizon. Their Bbio changes by −0.6 to +0.5 %, on average −0.08 % ([the counts](../official-results.md#bbio)).
+  - *Effect.* 49 of the 76 buildings that we compare have such a horizon. Their Bbio changes by −0.6 to +0.5 %, on average −0.08 % ([the counts](../official-results.md#bbio)). The Bbio of the five office files that we have changes by less than 0.02 %.
   - *Doubt:* small for official results. We do not know whether they mean it so.
 
 ### Pergolas and fixed slats
