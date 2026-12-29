@@ -127,10 +127,12 @@ describe('The range after an answer', () => {
       await expect.poll(() => range.innerText(), { timeout: 30000 }).toMatch(/^de /)
       await page.evaluate(() => {
         window.said = []
-        setInterval(() => {
+        const note = () => {
           const text = document.querySelector('.own .reach small')?.innerText
           if (text && window.said.at(-1) !== text) window.said.push(text)
-        }, 20)
+        }
+        note()
+        setInterval(note, 20)
       })
       await page.locator('#own-width').fill('11')
       await page.locator('#own-width').press('Enter')
