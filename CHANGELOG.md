@@ -23,6 +23,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **A heat pump with an electric element or a boiler in the same tank** starts as soon as hot water is drawn. Before, it could wait an hour for a second condition that the text gives only to a tank with one heater (Eq. 1814). In one study with heat pumps for rooms and water the electricity for hot water falls by 1.5 to 2 %, and in another building it rises by 5 %. Most other studies do not change. (AMB-312)
 - **A default tank loss in a study file** follows the kind of tank that the file writes, also for a heat pump. A tank that the file calls electric loses less than another one by Tableau 282. Electric tanks that lie can now be read too. DH and Cep of such studies fall. (AMB-311)
 - **The bath in a study file** is read by the rows of Tableau 275: 3 is an ordinary bath and 4 a large one. Before, 3 was a large bath, which takes 2 % more water, and 4 was refused. The energy for hot water falls by about 1 % in studies with a 3, most of the real ones that we have. (AMB-313)
+- **A tank that has just been heated is at 55 °C.** A rounding could leave it a hair below, and an electric tank, or a heat pump with an electric element in its tank, then started again an hour later. DH and the energy for hot water of such houses change a little. An electric tank with a thermostat without play was refused for it, as too cold for more than a week, and is now calculated.
 
 ### Declarations and interface
 

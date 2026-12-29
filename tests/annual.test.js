@@ -141,10 +141,10 @@ describe('one common house, three physical years', () => {
     expect(report.bbio.assumptionsUsed.some(a => a.inputPath === 'bbio.initialHumidity[0].humidity')).toBe(true)
     expect(report.dh.assumptionsUsed.some(a => a.inputPath.startsWith('bbio.'))).toBe(false)
     expect(report.bbio.detail.referenceSurface.value).toBe(76)
-    // Stable, public teaching example. Its checks above are independent of this drift detector. Taken again for AMB-217.
+    // Stable, public teaching example. Its checks above are independent of this drift detector. Taken again for AMB-217 and for the rounding of a full tank (AMB-062).
     expect(report.bbio.value).toBeCloseTo(109.6649389325, 6)
-    expect(report.dh.value).toBeCloseTo(1747.70570815, 6)
-    expect(report.finalEnergy.value).toBeCloseTo(5741.16389417, 6)
+    expect(report.dh.value).toBeCloseTo(1747.68255913, 6)
+    expect(report.finalEnergy.value).toBeCloseTo(5740.95361866, 6)
   }, 90000)
 
   it.each(['air-air', 'air-water', 'gas', 'pellet', 'electric-pv', 'double-flow'])(

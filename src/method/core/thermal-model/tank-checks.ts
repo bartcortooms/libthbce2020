@@ -32,6 +32,11 @@ export const INITIAL_WATER_C = 50;
  * No physical operand, certified product, source-mandated identifier or default is supplied by this spelling.
  */
 export const SHARED_LABEL = 'Indirect HP storage';
+/**
+ * Eq. 1815 asks what the tank lacks below its setpoint and what it loses, and Eq. 1786 puts in just that. A full charge therefore ends at the setpoint.
+ * Rounding can leave it 1e-13 K below, and then Eq. 1813 would start another charge an hour later.
+ */
+export const withoutRounding = (temperatures: readonly number[], setpoint: Kelvin): readonly number[] => temperatures.map(t => Math.abs(t - setpoint) < 1e-9 ? setpoint : t);
 /** Label-parameterised checks: the shared tank keeps its messages byte-identical, a CET tank names itself. */
 export function storageChecks(label: string) {
   const finite = (value: number, name: string): number => {
@@ -78,7 +83,7 @@ export function storageChecks(label: string) {
       capRemoved = finite(capRemoved + (block.mean - cappedTemperature) * zoneCapacity * block.count, 'cap removed energy');
       for (let i = 0; i < block.count; i++) capped.push(cappedTemperature);
     }
-    return { temperatures: fourTemperatures(capped), capRemoved, wholeTankMixed: blocks.length === 1 };
+    return { temperatures: fourTemperatures(capped), capRemoved };
   };
   return { finite, nonnegative, positive, requireTemperature, fourTemperatures, identity, mixAndCap };
 }

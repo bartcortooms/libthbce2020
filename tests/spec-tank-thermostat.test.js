@@ -12,8 +12,8 @@ const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/tan
 const kelvin = value => celsiusToKelvin(celsius(value))
 const GROUP = { groupId: 'group', generationId: 'generation' }
 
-/** A house with one tank, without losses from the tank or the pipes. */
-const house = ({ volume, controller, delivered }) => prepareDhDirectJouleTankHour({
+/** A house with one tank, without losses from the pipes, and from the tank only if they are given. */
+const house = ({ volume, controller, delivered, loss = 0 }) => prepareDhDirectJouleTankHour({
   kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK',
   assemblyId: 'assembly',
   location: 'HEATED_VOLUME',
@@ -52,7 +52,7 @@ const house = ({ volume, controller, delivered }) => prepareDhDirectJouleTankHou
     volume: hotWaterLitres(volume),
     maximumTemperature: kelvin(100),
     lossStatus: 'CERTIFIED',
-    lossCoefficient: wattsPerKelvin(0)
+    lossCoefficient: wattsPerKelvin(loss)
   },
   generator: { ...GROUP, kind: 'DIRECT_JOULE', generatorId: 'heater', service: 'ECS', nominalPower: watts(1000) },
   controller
@@ -121,6 +121,34 @@ describe('the thermostat of an electric hot water tank', () => {
   it('compares enough cases of both kinds', () => {
     expect(possible.length).toBeGreaterThan(50)
     expect(still.filter(item => item.expect.Q_req_sto_base > 0).length).toBeGreaterThan(9)
+  })
+})
+
+describe('an electric tank that has been heated in full', () => {
+  // A full charge puts in what lacks and what is lost (Eqs. 1815 and 1786), so it ends at 55 °C, where Eq. 1813 does not start the heater.
+  const year = hysteresis => {
+    const tank = house({ volume: 120, delivered: 40, loss: 1.7, controller: { sensorZone: 4, programming: 'PERMANENT', hysteresis } }), hours = []
+    for (let endHour = 1, state = {}; endHour <= 400; endHour++) {
+      const result = hour(tank, { endHour, temperatures: state.temperatures?.map(t => t - 273.15) ?? [50, 50, 50, 50], asked: 0, state: state.rest ?? {} })
+      state = { temperatures: result.checkpoint.tank.temperatures, rest: { olderSensorTemperature: result.checkpoint.olderSensorTemperature, previousSensorLoss: result.checkpoint.previousSensorLoss, belowSetpointHours: result.checkpoint.belowSetpointHours } }
+      hours.push({ active: result.controller.active, end: result.checkpoint.tank.temperatures[3] })
+    }
+    return hours
+  }
+
+  it('starts every second hour without hysteresis, and is never cold for a week', () => {
+    const hours = year({ status: 'DECLARED', kelvin: 0 }).slice(10)
+    for (const [i, { active, end }] of hours.entries()) {
+      expect(active).toBe(i % 2 === 0 ? hours[0].active : !hours[0].active)
+      expect(end === kelvin(55)).toBe(active)
+    }
+  })
+
+  it('cools through the hysteresis before it starts again', () => {
+    // The room of a machine for hot water only is at 23 °C (AMB-062). The tank holds 120 × 1.163 = 139.56 Wh/K.
+    // After 5 hours it is at 23 + 32 × (1 − 1.7/139.56)^5 = 53.10 °C, after 6 at 52.73 °C, so it starts in the seventh.
+    const starts = year({ status: 'SOURCE_DEFAULT_2K' }).flatMap(({ active }, i) => active ? [i] : []).slice(1)
+    for (const [i, start] of starts.entries()) if (i) expect(start - starts[i - 1]).toBe(7)
   })
 })
 
