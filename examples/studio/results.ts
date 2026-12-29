@@ -171,7 +171,11 @@ export function resume() {
   }
   // Nothing left to do: the memory of the workers goes back after a while. While one of them is busy nobody goes, however
   // long it takes: a computer that sleeps for a minute must not lose the years that are under way or still to come.
-  if (!busy && [...crew.values()].every(task => !task)) resting = setTimeout(dismiss, 60_000)
+  if (!busy && [...crew.values()].every(task => !task)) {
+    // One clock at most: a second one could not be stopped, and would send the workers away in the middle of a year.
+    clearTimeout(resting)
+    resting = setTimeout(dismiss, 60_000)
+  }
 }
 /** Sends every worker away. What they found is kept. */
 export function dismiss() {
