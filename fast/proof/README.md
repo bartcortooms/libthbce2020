@@ -36,16 +36,22 @@ And for the need, in every hour in which 1 W warms what the thermostats see (`pe
 
 The method has no largest power here, so neither has the proof.
 
+These theorems are for the chosen option, in which the thermostat sees the mean of the hour. With the option `start` of `moment-that-the-thermostat-sees` it looks at the end of the hour before:
+
+| In words | Theorem |
+| --- | --- |
+| Also then the needs, the power given and what is asked of the emitters are those of the specification, for every hour before | `need_at_start_eq_spec` |
+
 `more_heating_never_colder` and `per_watt_positive` need one more condition: heavy surface and windows leave room for the radiant heat of the emitters (`Roomy`). It holds if both fit in the room together and the windows conduct at most 9.1 W/(m²·K). Without it, heating the air can lower the radiant temperature of Eq. 369. The file has an example, with windows that lose 30 W/K per m² of floor. Neither the specification nor the engine refuses such a room.
 
-The options of the readings that the engine knows are covered for the sun on the light walls and for the radiant heat of the emitters. `energy`, `more_heating_never_colder` and `per_watt_positive` are for the chosen options. For the operative temperature and for the moment that the thermostat sees only the chosen option is covered.
+The options of the readings that the engine knows are covered for the sun on the light walls and for the radiant heat of the emitters. `energy`, `more_heating_never_colder` and `per_watt_positive` are for the chosen options. The moment that the thermostat sees is covered by `need_eq_spec` and `need_at_start_eq_spec`. For the operative temperature only the chosen option is covered.
 
 ## What is not proved
 
 - **That the copy is the program.** Lean does not read Rust. The function was copied by hand, and a mistake in the copy would not show in the proof. This is the weakest point. The tests below make it smaller, but do not remove it.
 - **Rounding.** The proof is about exact fractions. The engine calculates with about 16 digits, so its balance closes almost and not exactly. In the 200 cases below the difference is about 10⁻¹⁴ of the value at most. That is a measurement and no guarantee. A room at the edge of the conditions could do worse, such as walls that conduct almost as much as the rooms can give them.
 - **What comes in.** The entering air (`Entering`), the windows, the walls and the gains are given. So are the setpoints with the restart, the permission of the season and the sum over the emitters of what each is asked for. Nothing is said of the seasons or the ventilation.
-- **The option `start` of `moment-that-the-thermostat-sees`.** There the two differ in a room without a cooling system that was too warm an hour ago and now is below the cooling setpoint by itself. The formula of the specification then gives a need for heat, up to the cooling setpoint. The engine gives none, and the words of the same option say none too. The Bbio does not meet this: there every room counts as cooled.
+- **How far the option `start` brings the room.** That option can ask for power when the mean of the hour needs none, and then gives none. So the theorems on the smallest power are for the chosen option only.
 - **Hours that the specification refuses.** The engine does not check all its conditions. If windows conduct nothing and still pass heat of the sun or the sky, it counts that heat. If walls do, it leaves the heat out. The specification refuses both. The other way round, the engine refuses walls that conduct more than the rooms can give them, and the specification does not.
 
 ## What keeps the copy honest

@@ -65,6 +65,8 @@ describe('a refusal of the DH', () => {
       d.thermodynamicWaterHeater = { ...d.thermodynamicWaterHeater, backup: element, tank: { ...tank, kind: 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: element } }
     }],
     ['EQUIPMENT', 'air-water', d => { d.sharedHp = { ...d.sharedHp, heatingBackup: {} } }],
+    ['EQUIPMENT', 'electric', d => { d.pelletHeatingInstallation = {} }],
+    ['SITE_WIND', 'electric', d => { d.windExposure = 'exposed' }],
     ['UNKNOWN_FIELD', 'electric', d => { d.somethingNew = {} }]
   ])('%s, %s', (code, kind, change) => {
     const copy = plain(kind)
@@ -83,6 +85,11 @@ describe('the entry libthbce2020/fast', () => {
     const found = (await loadFast()).dh(study)
     expect(Object.keys(found)).toEqual(['dh'])
     expect(found.dh).toBeCloseTo(report.dh.value, 5)
+  })
+  it('takes the other name of a site with ordinary wind', async () => {
+    const published = example('air-air'), full = globalThis.structuredClone(declaration(published)), fast = await loadFast()
+    full.installation.house.dh.windExposure = { kind: 'SOURCE_NORMAL_SCREENING' }
+    expect(fast.dh(compileDeclaration(full, published.climate))).toEqual(fast.dh(published))
   })
   it('says that the tank of a heat pump stays cold', async () => {
     const full = globalThis.structuredClone(declaration(example('air-air')))

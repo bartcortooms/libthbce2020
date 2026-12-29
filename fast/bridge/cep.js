@@ -1,9 +1,9 @@
 // The Cep and the Cep,nr: from a prepared study to the list of numbers that `engine/src/flat_cep.rs` reads, in the same order, and from its answer to
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
-import { complete, hasColdWater, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { complete, hasColdWater, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { coolingOf, emitterOf, equipmentOf } from './plant.js'
-import { refuse } from './refusal.js'
+import { refuse, refuseField } from './refusal.js'
 import { supportedCep } from './rules.js'
 
 const KELVIN = 273.15
@@ -34,21 +34,16 @@ const fields = new Set(`configurationId siteAltitude floorAboveGround windExposu
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
   hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator`.split(/\s+/))
 
-/** Equipment that the library knows and this calculation does not. */
-const OTHER = new Set(['standaloneGasHotWaterInstallation', 'pelletHeatingInstallation', 'manualLogHeatingInstallation',
-  'heatingBackup', 'towelGenerator', 'ceilingFan'])
-
 /** Every other use of the building has to be absent. */
-function usesOf({ installedUses, photovoltaic, heatingScenarioTail }) {
+function usesOf({ installedUses, photovoltaic }) {
   const { ceilingFans, localElectricityProduction: local, ...others } = installedUses
   refuse(ceilingFans !== 'NONE', 'FANS')
   for (const [name, value] of Object.entries(others)) refuse(value !== undefined && value !== 'NONE', 'EQUIPMENT', name)
   refuse((local === 'PHOTOVOLTAIC') !== (photovoltaic !== undefined) || !['NONE', 'PHOTOVOLTAIC'].includes(local), 'EQUIPMENT', 'solar panels')
-  // The engine ends the year with five hours at the lower temperature.
-  refuse(heatingScenarioTail.selectors.slice(0, 6).join() !== '0,0,0,0,0,1', 'START', 'hours after the end of the year')
 }
 
 const PROGRAMMERS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER']
+/** The clock of the heating. `heatingScenarioTail`, the first hours after the year, is not read: the year ends with eight ordinary hours, and those do not look ahead. */
 function programmerOf({ heatingProgramming, siteAltitude }, location) {
   const { programming } = lib.resolveThCHeatingProgramming(heatingProgramming, location, siteAltitude)
   return [PROGRAMMERS.indexOf(programming.kind), programming.exteriorBaseTemperature]
@@ -109,17 +104,17 @@ function panelsOf(photovoltaic, climate, rules) {
 export function numbersOfCep(prepared, climate) {
   const { building, thc } = prepared, rules = rulesHere(prepared)
   refuse(building.zones.some(zone => (zone.isCooled === true) !== (thc.cooling !== undefined)), 'COOLING', 'without the machine')
-  for (const [name, value] of Object.entries(thc)) refuse(value !== undefined && !fields.has(name), OTHER.has(name) ? 'EQUIPMENT' : 'UNKNOWN_FIELD', name)
-  refuse(thc.windExposure !== 'average', 'SITE_WIND')
+  for (const [name, value] of Object.entries(thc)) refuseField(value !== undefined && !fields.has(name), name)
+  refuse(!hasNormalWind(thc), 'SITE_WIND')
   usesOf(thc)
-  const start = startOf(thc.initialCheckpoint)
   const { zone, group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
   const { generators, sharedSystem, heatingInstallation, gasHeatingInstallation, sharedGasHeatingInstallation } = thc
   const context = { group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
-  return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipmentOf({ ...thc, sharedHp: sharedSystem }, context),
+  const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
+  return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
     ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc), ...panelsOf(thc.photovoltaic, climate, rules)])
 }
 

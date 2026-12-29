@@ -115,7 +115,7 @@ impl Masks {
         let mut f = 1.0;
         if cos >= COS_MIN {
             if p.vertical {
-                // The reading window-factors.reveal-beside-a-near-mask: the reveal may shade from the three edges itself.
+                // The reading window-factors.reveal-with-a-fin-or-overhang: the reveal may shade from the three edges itself.
                 let r = self.reveal;
                 let own = if rules.reveal_edges == RevealEdges::EachEdge { r } else { 0.0 };
                 let edge = |depth: f64, shade: f64, gap: f64, length: f64| {

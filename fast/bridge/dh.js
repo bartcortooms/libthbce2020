@@ -1,8 +1,8 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
-import { complete, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { complete, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { emitterOf, equipmentOf } from './plant.js'
-import { refuse } from './refusal.js'
+import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
 
 /** What `hours` holds for each hour, in this order. */
@@ -27,10 +27,10 @@ const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOp
 
 /** Every number of a house for the DH, or a refusal. */
 export function numbersOfDh({ building, declarations }) {
-  for (const [name, value] of Object.entries(declarations)) refuse(value !== undefined && !fields.has(name), 'UNKNOWN_FIELD', 'dh ' + name)
+  for (const [name, value] of Object.entries(declarations)) refuseField(value !== undefined && !fields.has(name), name)
   const { bayOpenings, comfortEnhancement, inertia } = declarations
   refuse(comfortEnhancement !== 'NONE', 'FANS')
-  refuse(declarations.windExposure !== 'average', 'SITE_WIND')
+  refuse(!hasNormalWind(declarations), 'SITE_WIND')
   const { zone, group, numbers, summer } = roomsOf(building, openedBays(bayOpenings))
   const { sequential, annual } = lib.resolveDhGroupInertia(inertia)
   const slow = [sequential.conductanceDifference, annual.conductanceDifference, sequential.capacityDifference, annual.capacityDifference].map(raw)

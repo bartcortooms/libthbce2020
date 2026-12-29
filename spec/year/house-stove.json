@@ -67,7 +67,7 @@
    "energie": ["elec", "elec", "elec", "elec", "bois"]
   },
   "cooling-lump-sum": {
-   "DH": [503.5]
+   "DH": [487.39]
   },
   "cep-of-a-building": {
    "poste": ["ch", "fr", "ecs", "ecl", "auxvent", "auxdist", "deplacement", "mobilier", "ch"],

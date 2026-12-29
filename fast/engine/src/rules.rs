@@ -42,9 +42,8 @@ macro_rules! rules {
 rules! {
     shutter_occupancy: ShutterOccupancy = "occupancy-for-shutters.words-or-loops" { Loops = "loops", Words = "words" }
     people_formula: PeopleFormula = "occupants-and-internal-gains.formula-of-houses-and-of-flats" { Equations = "as-in-the-equations", Figure = "as-in-the-figure" }
-    light_sun_height: LightSunHeight = "sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance" { Radians = "radians", Degrees = "degrees" }
-    /// Not a reading of the specification yet: what the reveal does beside a fin or an overhang.
-    reveal_edges: RevealEdges = "window-factors.reveal-beside-a-near-mask" { OfTheMask = "deepens-that-mask", EachEdge = "deepens-it-and-shades-from-every-edge" }
+    light_sun_height: LightSunHeight = "sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance" { Degrees = "degrees", Radians = "radians" }
+    reveal_edges: RevealEdges = "window-factors.reveal-with-a-fin-or-overhang" { EachEdge = "every-edge", OfTheMask = "only-the-edge-with-one" }
     ground_from_below: GroundFromBelow = "sun-and-sky-on-a-surface.ground-seen-from-below" { AsPrinted = "as-printed", View = "share-of-the-view" }
     solar_factor_e: SolarFactorE = "opaque-walls.what-selects-the-solar-factor" { AdaptivePeriod = "adaptive-period", Calculation = "kind-of-calculation" }
     wind_empty: WindEmpty = "shutter-closing.wind-in-an-empty-zone" { Equation = "as-the-equation", Always = "always" }
@@ -138,8 +137,6 @@ rules! {
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.
 const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("bbio-ventilation.inlets-of-the-project", "none"),
-    ("window-factors.reveal-beside-a-near-mask", "deepens-it-and-shades-from-every-edge"),
-    ("sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance", "degrees"),
     ("comfort-gaps.factor-of-the-warm-gap", "whole-gap"),
     ("season-running-sums.start-of-the-restart-sum", "one-day-after"),
     ("season-running-sums.start-of-the-warm-sum", "one-day-until-four-weeks"),

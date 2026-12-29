@@ -5,7 +5,7 @@ import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../f
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
-import { compile, compileDeclaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
@@ -39,6 +39,15 @@ describe('a heat pump beside another heater for the water, an element in a tank,
   for (const seed of [1, 11, 17]) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'pumps'), profile)))
   }
+})
+
+it('takes the other name of a site with ordinary wind, and no first hours after the year change the result', async () => {
+  const published = example('air-air'), full = globalThis.structuredClone(declaration(published))
+  for (const part of ['dh', 'thc']) full.installation.house[part].windExposure = { kind: 'SOURCE_NORMAL_SCREENING' }
+  full.installation.house.thc.heatingScenarioTail.selectors = [1, 0, -1, 0, 1, 1]
+  const study = compileDeclaration(full, published.climate)
+  expect(fast.cep(study)).toEqual(fast.cep(published))
+  await agree(study)
 })
 
 describe('a cooled house agrees with the library', () => {
@@ -78,12 +87,13 @@ describe('a refusal of the Cep', () => {
     ['FANS', 'electric', thc => { thc.installedUses.ceilingFans = 'RESIDENTIAL_CEILING_FAN' }],
     ['EQUIPMENT', 'electric', thc => { thc.installedUses.parkingLighting = 'DECLARED' }],
     ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank; thc.standaloneGasHotWaterInstallation = {} }],
+    ['EQUIPMENT', 'electric', thc => { delete thc.directJouleTank; delete thc.initialCheckpoint.state.directJouleTank }],
+    ['SITE_WIND', 'electric', thc => { thc.windExposure = 'exposed' }],
     ['EQUIPMENT', 'electric-pv', thc => { thc.photovoltaic = { ...thc.photovoltaic, homes: 2 } }],
     ['EQUIPMENT', 'air-water', thc => { thc.sharedSystem = { ...thc.sharedSystem, heatingBackup: {} } }],
     ['VENTILATION', 'double-flow', thc => { thc.system.kind = 'FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY' }],
     ['UNKNOWN_FIELD', 'double-flow', thc => { thc.system.somethingNew = {} }],
     ['START', 'electric', thc => { thc.initialCheckpoint.state.restartHeatingTarget = 19 }],
-    ['START', 'electric', thc => { thc.heatingScenarioTail = { selectors: [0, 0, 0, 0, 0, 0] } }],
     ['COOLING', 'electric', thc => { thc.cooling = {} }],
     ['COOLING', 'air-air', thc => { thc.cooling.distribution = 'DECLARED_COLD_WATER' }],
     ['COOLING', 'air-air', thc => { thc.generators = { ...thc.generators, cooling: { ...thc.generators.cooling, kind: 'SHARED_AIR_OUTDOOR_WATER' } } }],

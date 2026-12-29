@@ -173,7 +173,7 @@ structure Physical : Prop where
 
 /-! ### The need for heat and cold
 
-`heating-and-cooling-need` 0.3.3, with the chosen options. It takes the temperatures of three runs of the balance: without
+`heating-and-cooling-need` 0.3.4, with the chosen options. It takes the temperatures of three runs of the balance: without
 power, with a trial power of 10 W per m² to the air, and with the same power as radiation. -/
 
 /-- One equivalent emitter, for heating or for cooling. -/
@@ -244,6 +244,45 @@ def phi_conv : Rat := P_em d n * phi_util d n                                   
 def phi_rad : Rat := (1 - P_em d n) * phi_util d n
 def delta_op : Rat := id_bch d n * (n.ch.delta_vt_eq + n.ch.delta_vs_eq) + id_bfr d n * (n.fr.delta_vs_eq + n.fr.delta_vt_eq)
 end
+
+/-! The same with the option `start` of the reading `moment-that-the-thermostat-sees`. Only what the option sets, and what follows
+from it, is new. `x` and `y` are the air and the mean radiant temperature at the end of the hour before. -/
+namespace Start
+variable (d : Data) (n : NeedData) (x y : Rat)
+
+def theta_sd_eq_ch : Rat := n.ch.P_sd_eq * x + (1 - n.ch.P_sd_eq) * y
+def theta_sd_eq_fr : Rat := n.fr.P_sd_eq * x + (1 - n.fr.P_sd_eq) * y
+def sollicite : Called :=
+  if theta_sd_eq_ch n x y < theta_i_eq_ch n then .heating
+  else if theta_sd_eq_fr n x y > theta_i_eq_fr n then .cooling else .none
+def P_sd : Rat := if sollicite n x y = .heating then n.ch.P_sd_eq else n.fr.P_sd_eq
+def P_em : Rat := if sollicite n x y = .heating then n.ch.P_em_eq else n.fr.P_em_eq
+def theta_sd_0 : Rat := P_sd n x y * theta_i_moy_0_0 d + (1 - P_sd n x y) * theta_rm_moy_0_0 d
+def theta_i_moy_10 : Rat := P_em n x y * theta_i_moy_10_0 d + (1 - P_em n x y) * theta_i_moy_0_10 d
+def theta_rm_moy_10 : Rat := P_em n x y * theta_rm_moy_10_0 d + (1 - P_em n x y) * theta_rm_moy_0_10 d
+def theta_sd_10 : Rat := P_sd n x y * theta_i_moy_10 d n x y + (1 - P_sd n x y) * theta_rm_moy_10 d n x y
+def a_0 : Rat := -phi_essai d / (theta_sd_10 d n x y - theta_sd_0 d n x y) * theta_sd_0 d n x y
+def a_1 : Rat := phi_essai d / (theta_sd_10 d n x y - theta_sd_0 d n x y)
+def theta_ic : Rat :=
+  if sollicite n x y = .heating then theta_i_eq_ch n
+  else if sollicite n x y = .cooling then theta_i_eq_fr n else theta_sd_0 d n x y
+def phi_crois : Rat :=
+  if sollicite n x y = .heating then max 0 (a_0 d n x y + a_1 d n x y * theta_ic d n x y)
+  else if sollicite n x y = .cooling ∧ n.i_clim = true then min 0 (a_0 d n x y + a_1 d n x y * theta_ic d n x y) else 0
+def phi_crois_ch : Rat := max 0 (phi_crois d n x y)
+def phi_crois_fr : Rat := min 0 (phi_crois d n x y)
+def phi_util : Rat :=
+  if (sollicite n x y = .heating ∧ theta_sd_eq_ch n x y < theta_i_eq_ch n ∧ n.Aut_ch_pro)
+    ∨ (sollicite n x y = .cooling ∧ theta_sd_eq_fr n x y > theta_i_eq_fr n ∧ n.Aut_fr_pro) then phi_crois d n x y else 0
+def id_bch : Rat := if phi_util d n x y ≠ 0 then phi_crois_ch d n x y / phi_crois d n x y else 0
+def id_bfr : Rat := if phi_util d n x y ≠ 0 then phi_crois_fr d n x y / phi_crois d n x y else 0
+def Q_sys_ch : Rat := n.ch.asked * max 0 (phi_util d n x y)
+def Q_sys_fr : Rat := n.fr.asked * min 0 (phi_util d n x y)
+def phi_conv : Rat := P_em n x y * phi_util d n x y
+def phi_rad : Rat := (1 - P_em n x y) * phi_util d n x y
+def delta_op : Rat :=
+  id_bch d n x y * (n.ch.delta_vt_eq + n.ch.delta_vs_eq) + id_bfr d n x y * (n.fr.delta_vs_eq + n.fr.delta_vt_eq)
+end Start
 
 end Spec
 
@@ -408,7 +447,7 @@ structure Need where
   rad : Rat := 0
   delta_op : Rat := 0
 
-/-- `at_start` is the rule `ThermostatMoment::Start`. The proofs are for the chosen option, `Mean`. -/
+/-- `at_start` is the rule `ThermostatMoment::Start`. The chosen option is `Mean`. -/
 def need (at_start : Bool) (b : HourBalance) (i : NeedInput) (heat cold : Emitter) : Need :=
   let set_ch := i.theta_iich + heat.delta_vs + heat.delta_vt + heat.delta_presence
   let set_fr := i.theta_iifr + cold.delta_vs + cold.delta_vt
@@ -450,6 +489,10 @@ def emitter (e : Spec.EmitterData) : Emitter :=
 def needOf (b : HourBalance) (n : Spec.NeedData) (theta_i_fin theta_rm_fin : Rat) : Need :=
   need false b { theta_iich := n.theta_iich, theta_iifr := n.theta_iifr, aut_ch := n.Aut_ch_pro, aut_fr := n.Aut_fr_pro
                  i_clim := n.i_clim, theta_i_fin, theta_rm_fin } (emitter n.ch) (emitter n.fr)
+/-- The need with the option `start`. -/
+def needAtStart (b : HourBalance) (n : Spec.NeedData) (theta_i_fin theta_rm_fin : Rat) : Need :=
+  need true b { theta_iich := n.theta_iich, theta_iifr := n.theta_iifr, aut_ch := n.Aut_ch_pro, aut_fr := n.Aut_fr_pro
+                i_clim := n.i_clim, theta_i_fin, theta_rm_fin } (emitter n.ch) (emitter n.fr)
 
 end Engine
 
@@ -1291,6 +1334,131 @@ theorem need_eq_spec {r : Engine.Room} (h : Spec.Domain d) (hr : Engine.room d =
       rw [need_nothing c k]
       simp [Spec.phi_crois_ch, Spec.phi_crois_fr, Spec.Q_sys_ch, Spec.Q_sys_fr, Spec.phi_conv, Spec.phi_rad, Spec.delta_op,
         Spec.id_bch, Spec.id_bfr, Spec.phi_util, Spec.phi_crois, l, so, a3, a4, Rat.add_zero]
+
+/-! ### The option `start` of the thermostat -/
+
+/-- The line through the trial runs for one emitter, with the temperatures of the engine. -/
+theorem trial_line {r : Engine.Room} (h : Spec.Domain d) (hr : Engine.room d = some r) (e : Spec.EmitterData) (set : Rat)
+    (w : 0 < perWatt (Engine.balance d r) e) :
+    let s0 : Rat := e.P_sd_eq * Spec.theta_i_moy_0_0 d + (1 - e.P_sd_eq) * Spec.theta_rm_moy_0_0 d;
+    let s10 : Rat := e.P_sd_eq * (e.P_em_eq * Spec.theta_i_moy_10_0 d + (1 - e.P_em_eq) * Spec.theta_i_moy_0_10 d)
+      + (1 - e.P_sd_eq) * (e.P_em_eq * Spec.theta_rm_moy_10_0 d + (1 - e.P_em_eq) * Spec.theta_rm_moy_0_10 d);
+    -Spec.phi_essai d / (s10 - s0) * s0 + Spec.phi_essai d / (s10 - s0) * set = toReach (Engine.balance d r) e set := by
+  have hE : Spec.phi_essai d ≠ 0 := by have := h.floor; simp only [Spec.phi_essai]; grind
+  have r0 := run_eq d h hr 0 0
+  have r1 := run_eq d h hr (Spec.phi_essai d) 0
+  have r2 := run_eq d h hr 0 (Spec.phi_essai d)
+  generalize Engine.balance d r = b at *
+  have i0 := congrArg Engine.Temperatures.i_mean r0
+  have i1 := congrArg Engine.Temperatures.i_mean r1
+  have i2 := congrArg Engine.Temperatures.i_mean r2
+  have m0 := congrArg Engine.Temperatures.rm_mean r0
+  have m1 := congrArg Engine.Temperatures.rm_mean r1
+  have m2 := congrArg Engine.Temperatures.rm_mean r2
+  have rm : ∀ t : Temps, (shown t).rm_mean = Spec.theta_rm t.s_mean t.i_mean := fun _ => rfl
+  rw [rm] at m0 m1 m2
+  simp only [shown, Engine.HourBalance.with_power, Engine.Temperatures.rm_mean] at i0 i1 i2 m0 m1 m2
+  intro s0 s10
+  have e0 : s0 = sees e.P_sd_eq b.free := by
+    simp only [s0, Spec.theta_i_moy_0_0, Spec.theta_rm_moy_0_0, sees, Engine.Temperatures.rm_mean, i0]; grind
+  have e1 : s10 = sees e.P_sd_eq b.free + Spec.phi_essai d * perWatt b e := by
+    simp only [s10, Spec.theta_i_moy_10_0, Spec.theta_rm_moy_10_0, Spec.theta_i_moy_0_10, Spec.theta_rm_moy_0_10, perWatt, sees,
+      Engine.Temperatures.rm_mean, i1, i2]
+    grind
+  rw [e0, e1]
+  exact line_eq hE (by grind)
+
+theorem none_of_it {q : Rat} (p : ¬ 0 < q) : max 0 q = 0 ∧ max q 0 = 0 := by constructor <;> grind
+
+/-- **With the option `start` the need of the engine is that of the specification too**, for every state of the hour before. -/
+theorem need_at_start_eq_spec {r : Engine.Room} (h : Spec.Domain d) (hr : Engine.room d = some r) (n : Spec.NeedData) (x y : Rat)
+    (wh : 0 < perWatt (Engine.balance d r) n.ch) (wc : 0 < perWatt (Engine.balance d r) n.fr) :
+    Engine.needAtStart (Engine.balance d r) n x y =
+      { ch_brut := Spec.Start.phi_crois_ch d n x y, fr_brut := Spec.Start.phi_crois_fr d n x y
+        q_sys_ch := Spec.Start.Q_sys_ch d n x y, q_sys_fr := Spec.Start.Q_sys_fr d n x y
+        conv := Spec.Start.phi_conv d n x y, rad := Spec.Start.phi_rad d n x y, delta_op := Spec.Start.delta_op d n x y } := by
+  have lh := trial_line d h hr n.ch (Spec.theta_i_eq_ch n) wh
+  have lc := trial_line d h hr n.fr (Spec.theta_i_eq_fr n) wc
+  dsimp only at lh lc
+  generalize Engine.balance d r = b at *
+  have a3 : max (0 : Rat) 0 = 0 := by grind
+  have a4 : min (0 : Rat) 0 = 0 := by grind
+  by_cases c : Spec.Start.theta_sd_eq_ch n x y < Spec.theta_i_eq_ch n
+  · have so : Spec.Start.sollicite n x y = .heating := by simp [Spec.Start.sollicite, c]
+    have phi : Spec.Start.phi_crois d n x y = max 0 (toReach b n.ch (Spec.theta_i_eq_ch n)) := by
+      simp only [Spec.Start.phi_crois, Spec.Start.a_0, Spec.Start.a_1, Spec.Start.theta_sd_10, Spec.Start.theta_sd_0,
+        Spec.Start.theta_i_moy_10, Spec.Start.theta_rm_moy_10, Spec.Start.P_sd, Spec.Start.P_em, Spec.Start.theta_ic, so, ite_true, lh]
+    have t : decide (n.ch.P_sd_eq * x + (1 - n.ch.P_sd_eq) * y
+        < n.theta_iich + n.ch.delta_vs_eq + n.ch.delta_vt_eq + n.ch.delta_presence_eq) = true := decide_eq_true c
+    have e : (n.theta_iich + n.ch.delta_vs_eq + n.ch.delta_vt_eq + n.ch.delta_presence_eq
+        - (n.ch.P_sd_eq * b.free.i_mean + (1 - n.ch.P_sd_eq) * b.free.rm_mean))
+        / (n.ch.P_em_eq * (n.ch.P_sd_eq * b.conv.i_mean + (1 - n.ch.P_sd_eq) * b.conv.rm_mean)
+          + (1 - n.ch.P_em_eq) * (n.ch.P_sd_eq * b.rad.i_mean + (1 - n.ch.P_sd_eq) * b.rad.rm_mean))
+        = toReach b n.ch (Spec.theta_i_eq_ch n) := rfl
+    revert phi e
+    generalize toReach b n.ch (Spec.theta_i_eq_ch n) = q
+    intro phi e
+    by_cases p : 0 < q
+    · have a1 : max 0 q = q := by grind
+      have a2 : min 0 q = 0 := by grind
+      have a1' : max q 0 = q := by grind
+      have a2' : min q 0 = 0 := by grind
+      have a5 : q ≠ 0 := by grind
+      have a6 : q / q = 1 := by grind
+      have a7 : (0 : Rat) / q = 0 := by grind
+      cases h' : n.Aut_ch_pro <;>
+        simp [Engine.needAtStart, Engine.need, Engine.emitter, t, e, p, h', Spec.Start.phi_crois_ch, Spec.Start.phi_crois_fr,
+          Spec.Start.Q_sys_ch, Spec.Start.Q_sys_fr, Spec.Start.phi_conv, Spec.Start.phi_rad, Spec.Start.delta_op, Spec.Start.id_bch,
+          Spec.Start.id_bfr, Spec.Start.phi_util, Spec.Start.P_em, so, c, phi, a1, a2, a1', a2', a3, a4, a5, a6, a7, Rat.add_zero] <;> exact Rat.mul_comm _ _
+    · obtain ⟨a1, a1'⟩ := none_of_it p
+      cases h' : n.Aut_ch_pro <;>
+        simp [Engine.needAtStart, Engine.need, Engine.emitter, t, e, h', Spec.Start.phi_crois_ch, Spec.Start.phi_crois_fr,
+          Spec.Start.Q_sys_ch, Spec.Start.Q_sys_fr, Spec.Start.phi_conv, Spec.Start.phi_rad, Spec.Start.delta_op, Spec.Start.id_bch,
+          Spec.Start.id_bfr, Spec.Start.phi_util, Spec.Start.P_em, so, c, phi, a1, a1', a3, a4, Rat.add_zero]
+  · have t : decide (n.ch.P_sd_eq * x + (1 - n.ch.P_sd_eq) * y
+        < n.theta_iich + n.ch.delta_vs_eq + n.ch.delta_vt_eq + n.ch.delta_presence_eq) = false := decide_eq_false c
+    by_cases k : Spec.Start.theta_sd_eq_fr n x y > Spec.theta_i_eq_fr n
+    · have so : Spec.Start.sollicite n x y = .cooling := by simp [Spec.Start.sollicite, c, k]
+      have t' : decide (n.theta_iifr + n.fr.delta_vs_eq + n.fr.delta_vt_eq
+          < n.fr.P_sd_eq * x + (1 - n.fr.P_sd_eq) * y) = true := decide_eq_true k
+      have phi : Spec.Start.phi_crois d n x y
+          = if n.i_clim = true then min 0 (toReach b n.fr (Spec.theta_i_eq_fr n)) else 0 := by
+        simp [Spec.Start.phi_crois, Spec.Start.a_0, Spec.Start.a_1, Spec.Start.theta_sd_10, Spec.Start.theta_sd_0,
+          Spec.Start.theta_i_moy_10, Spec.Start.theta_rm_moy_10, Spec.Start.P_sd, Spec.Start.P_em, Spec.Start.theta_ic, so, lc]
+      have e : (n.theta_iifr + n.fr.delta_vs_eq + n.fr.delta_vt_eq
+          - (n.fr.P_sd_eq * b.free.i_mean + (1 - n.fr.P_sd_eq) * b.free.rm_mean))
+          / (n.fr.P_em_eq * (n.fr.P_sd_eq * b.conv.i_mean + (1 - n.fr.P_sd_eq) * b.conv.rm_mean)
+            + (1 - n.fr.P_em_eq) * (n.fr.P_sd_eq * b.rad.i_mean + (1 - n.fr.P_sd_eq) * b.rad.rm_mean))
+          = toReach b n.fr (Spec.theta_i_eq_fr n) := rfl
+      revert phi e
+      generalize toReach b n.fr (Spec.theta_i_eq_fr n) = q
+      intro phi e
+      have b1 : min (max q 0) 0 = 0 := by grind
+      by_cases p : q < 0
+      · have a1 : max 0 q = 0 := by grind
+        have a2 : min 0 q = q := by grind
+        have a1' : max q 0 = 0 := by grind
+        have a2' : min q 0 = q := by grind
+        have a5 : q ≠ 0 := by grind
+        have a6 : q / q = 1 := by grind
+        have a7 : (0 : Rat) / q = 0 := by grind
+        have a8 : ¬ 0 < q := by grind
+        cases h' : n.Aut_fr_pro <;> cases h'' : n.i_clim <;>
+          simp [Engine.needAtStart, Engine.need, Engine.emitter, t, t', e, p, h', h'', Spec.Start.phi_crois_ch, Spec.Start.phi_crois_fr,
+            Spec.Start.Q_sys_ch, Spec.Start.Q_sys_fr, Spec.Start.phi_conv, Spec.Start.phi_rad, Spec.Start.delta_op, Spec.Start.id_bch,
+            Spec.Start.id_bfr, Spec.Start.phi_util, Spec.Start.P_em, so, k, phi, a1, a2, a1', a2', a3, a4, a5, a6, a7, a8, Rat.add_zero, Rat.zero_add] <;> exact Rat.mul_comm _ _
+      · have a2 : min 0 q = 0 := by grind
+        have a2' : min q 0 = 0 := by grind
+        cases h' : n.Aut_fr_pro <;> cases h'' : n.i_clim <;>
+          simp [Engine.needAtStart, Engine.need, Engine.emitter, t, t', e, h', h'', Spec.Start.phi_crois_ch, Spec.Start.phi_crois_fr,
+            Spec.Start.Q_sys_ch, Spec.Start.Q_sys_fr, Spec.Start.phi_conv, Spec.Start.phi_rad, Spec.Start.delta_op, Spec.Start.id_bch,
+            Spec.Start.id_bfr, Spec.Start.phi_util, Spec.Start.P_em, so, k, phi, b1, a2, a2', a3, a4, Rat.add_zero]
+    · have so : Spec.Start.sollicite n x y = .none := by simp [Spec.Start.sollicite, c, k]
+      have t' : decide (n.theta_iifr + n.fr.delta_vs_eq + n.fr.delta_vt_eq
+          < n.fr.P_sd_eq * x + (1 - n.fr.P_sd_eq) * y) = false := decide_eq_false k
+      simp [Engine.needAtStart, Engine.need, Engine.emitter, t, t', Spec.Start.phi_crois_ch, Spec.Start.phi_crois_fr,
+        Spec.Start.Q_sys_ch, Spec.Start.Q_sys_fr, Spec.Start.phi_conv, Spec.Start.phi_rad, Spec.Start.delta_op, Spec.Start.id_bch,
+        Spec.Start.id_bfr, Spec.Start.phi_util, Spec.Start.phi_crois, so, a3, a4, Rat.add_zero]
 end
 
 /-! ## Examples, so that the conditions are not empty -/
@@ -1355,6 +1523,8 @@ Lean's own three axioms and nothing else. An unfinished proof would show here as
 #guard_msgs in #print axioms per_watt_positive
 /-- info: 'HeatBalance.need_eq_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms need_eq_spec
+/-- info: 'HeatBalance.need_at_start_eq_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms need_at_start_eq_spec
 /-- info: 'HeatBalance.heating_need_is_smallest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms heating_need_is_smallest
 /-- info: 'HeatBalance.heating_need_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -19,7 +19,7 @@ how_to_use: >
   Run it once per hour. The limit before the correction is the same for all groups of a zone (p. 1401). The correction, and so
   theta_op_conf_ch_corr, belongs to a group. If the correction is the same in all groups, one run for the zone will do. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
   opening of windows (Eqs. 242 and 243, p. 262) and to fans (Eqs. 1646 and 1647, p. 998). It uses the limit without the correction, so the fans do not
-  depend on themselves. Page 1400 asks for this sheet only in the modes 4 (Th-D) and 5 (Th-D, Th-B and Th-C together).
+  depend on themselves. On a day outside the adaptive comfort period dtheta_conf_adapt is 0, whatever the setpoint and the running mean (p. 1402). Eq. 2546 alone does not give that: it needs is_confort_adaptatif, see the reading outside-the-period. Page 1400 asks for this sheet only in the modes 4 (Th-D) and 5 (Th-D, Th-B and Th-C together).
   Every group is calculated, also one with cooling, which is then run as if the cooling were removed (p. 1399).
 
 constants:
@@ -239,7 +239,7 @@ readings:
     because: >
       Right under Eq. 2546 the page says that the gap is zero outside the adaptive comfort period, by construction. The equation does not give that. At a setpoint of 26 °C it gives up to 0.08 K for a running mean between 15.76 and 16 °C, and at 24 °C and a running mean of 15 °C it gives 1.75 K. So the print contradicts itself, and the sentence speaks of exactly this case. Page 32 has the same idea of the period: the days on which the limit lies above the setpoint.
       We set the gap to 0 there and change nothing else. The degree-hours count the period only, so they feel this only through windows and fans.
-      The words "by construction" can also be read as a remark on the result of the equation. But then the remark is not true. Two judges who saw only the page chose the 0 apart from each other, 65 and 74 % sure.
+      The words "by construction" can also be read as a remark on the result of the equation. But then the remark is not true. Two judges who saw only the page chose the 0 apart from each other, 65 and 74 % sure, and a third reader with high confidence.
     in_2012: The method has neither the gap nor the period.
     status: The words of the page. No official answer known.
     doubt:

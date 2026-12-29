@@ -97,7 +97,8 @@ describe('a row of houses with the same equipment', () => {
       expect(two[figure].value, figure).toBeCloseTo(alone[figure].value, 5)
       expect(mixed[figure].status, figure).toBe('computed')
     }
-    expect(mixed.dh.value).toBeCloseTo(alone.dh.value, 5)
+    // The two divide the floor in another order, and a last digit can grow a little over a summer.
+    expect(mixed.dh.value).toBeCloseTo(alone.dh.value, 4)
     // At a constant pressure Eq. 862 is a plain power, so every hour of the pump has the factor (1.2^⅔ + 0.8^⅔) ÷ 2.
     const pumps = await Promise.all([[0.45, 0.45, 0.05, 0.05], [0.54, 0.36, 0.06, 0.04]].map(async ([a, b, c, d]) => {
       const study = importRseeEnergy(replaced(ownHeaters([a, b], [c, d]), /<Gest_Circ_2nd_Ch>3</g, '<Gest_Circ_2nd_Ch>2<'))

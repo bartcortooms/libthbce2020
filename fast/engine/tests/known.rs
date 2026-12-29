@@ -14,19 +14,19 @@ fn known_years() {
     plain.shell.inlets.m = 0.0;
     plain.shell.inlets.m_prime = 0.0;
     plain.shell.inlets.self_regulating = false;
-    near("Bbio", bbio_points(&e.bbio(&plain.shell).unwrap(), 100.0).1, 68.70547915906313, 1e-9);
-    near("DH", e.dh(&house("invented-panels")).unwrap().rooms.dh, 476.0584292885562, 1e-8);
-    for (n, cep) in [("invented-element", 81.26834457124124), ("invented-heat-pump", 55.00165678354988)] {
+    near("Bbio", bbio_points(&e.bbio(&plain.shell).unwrap(), 100.0).1, 68.74480082890182, 1e-9);
+    near("DH", e.dh(&house("invented-panels")).unwrap().rooms.dh, 461.3305471789488, 1e-8);
+    for (n, cep) in [("invented-element", 81.1883328961856), ("invented-heat-pump", 54.9211742327913)] {
         let h = house(n);
         let y = e.cep(&h).unwrap();
-        near(n, e.energy(&h, &y, 485.0).unwrap().cep, cep, 1e-8);
+        near(n, e.energy(&h, &y, 469.15).unwrap().cep, cep, 1e-8);
     }
     let h = house("floor-heating-and-radiators");
     let y = e.cep(&h).unwrap();
     let d = e.dh(&h).unwrap().rooms.dh;
-    near("two networks, DH", d, 481.003768707, 1e-8);
-    near("two networks", e.energy(&h, &y, d).unwrap().cep, 46.4288977388, 1e-8);
-    near("two networks, Bbio", bbio_points(&e.bbio(&h.shell).unwrap(), 108.0).1, 59.0344026521, 1e-9);
+    near("two networks, DH", d, 466.008132622, 1e-8);
+    near("two networks", e.energy(&h, &y, d).unwrap().cep, 46.4125217161, 1e-8);
+    near("two networks, Bbio", bbio_points(&e.bbio(&h.shell).unwrap(), 108.0).1, 59.2311795819, 1e-9);
 }
 
 /// The hours of the days in the files of the known years, for the rooms.
@@ -72,7 +72,7 @@ fn hours(e: &mut Engine, calc: Calc, h: &House, columns: &Json, days: &Json) {
     println!("{calc:?} compared {compared:?} of {c:?}");
 }
 
-/// Every option of `Rules` against `effects.json`, which has the change that it makes in the known years.
+/// Every option of `Rules` against `effects.json`, which has the change that it makes in the known years. That file was measured when the light of the sun still took its height in radians.
 #[test]
 fn effects_of_the_options() {
     let f = read("../../spec/year/effects.json");
@@ -85,6 +85,7 @@ fn effects_of_the_options() {
             continue;
         };
         let mut rules = Rules::default();
+        rules.set("sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance", "radians").unwrap();
         rules.set(key, option).unwrap();
         let mut e = engine(rules);
         let mut plain = house("invented-bbio");

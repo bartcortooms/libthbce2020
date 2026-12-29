@@ -190,6 +190,9 @@ export function known(kind, item) {
   for (const [name, value] of Object.entries(item ?? {})) refuse(value !== undefined && !fields[kind].has(name), 'UNKNOWN_FIELD', [kind, item.id, name].filter(Boolean).join(' '))
 }
 
+/** The library takes the word, or the choice of the exposure that the method gives to every site. Both mean the same. */
+export const hasNormalWind = ({ windExposure }) => windExposure === 'average' || windExposure?.kind === 'SOURCE_NORMAL_SCREENING'
+
 /**
  * The rooms and what is around them, for either calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
  * air, mass and moisture before the first hour. `opens`: the windows that open, where not all do. `summer`: what only the DH reads.
