@@ -204,4 +204,4 @@ The source is the arrêté du 4 août 2021, Annexe III, in the consolidated text
 | When and how much does the ground cool? | §8.31, Eqs. 1596–1645, pp. 971–988 |
 | Where do the tables come from? | §8.23.3: pp. 772–773, 778–779 and 790–793, with Eq. 1238 on p. 763 |
 
-The eight [choices](choices-equipment.md#a-heat-pump-on-the-ground) are AMB-133 to AMB-140.
+The eight [choices](interpretations/heat-pumps.md#a-heat-pump-on-the-ground) are AMB-133 to AMB-140.

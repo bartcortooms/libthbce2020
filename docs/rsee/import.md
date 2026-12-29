@@ -1,0 +1,234 @@
+# Import the envelope of a study, for Bbio
+
+Part of [Open a study exported by an RE2020 tool](../rsee.md).
+
+## What the file holds
+
+| Part | Content | Use here |
+| --- | --- | --- |
+| `Datas_Comp` | Project administration: parties, address, permit | Not read |
+| `RSET/Entree_Projet` | The input tree of the official thermal engine | Read |
+| `RSET/Sortie_Projet` | The results of that engine, by building, zone and group | Bbio, DH, Cep and Cep,nr with their ceilings, needs by month and loss coefficients are read |
+| `RSEnv` | Life-cycle analysis | Not read |
+
+An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The Atelier therefore draws the surfaces of an imported house unfolded and does not guess its shape, the house cannot be reshaped, and a compact `Shell` cannot represent it.
+
+Real study files usually hold several buildings and name people. They are private documents: keep them out of repositories and issue reports. The importer never copies a name, a description or an address. It numbers the elements in file order.
+
+## Import a house
+
+```js
+import { compileBioclimatic, importRsee, inspectRsee, loadClimate, simulate, siteOf } from 'libthbce2020'
+
+const { buildings } = inspectRsee(xml)
+const house = buildings.find(building => building.importable)
+const { declaration, report } = importRsee(xml, { building: house.position })
+const climate = await loadClimate({ location: siteOf(declaration), thBC })
+const result = await simulate(compileBioclimatic(declaration, climate))
+console.log(report.fileResults?.bbio, result.bbio.value)
+```
+
+`inspectRsee` lists the buildings of a file with their use, zones, groups, dwellings and habitable area, and gives the reason when `importRsee` cannot import one. It reads the whole record of each building for that, and calculates nothing. `importRsee` throws an `RseeImportError` with a `code` in these cases:
+
+| Code | Case |
+| --- | --- |
+| `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings. Or a wall, roof, floor or bay that names an unheated space which the building does not have |
+| `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
+| `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
+| `NOT_A_HOUSE` | Another use than housing or offices, or offices beside homes in one building. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices |
+| `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
+| `UNSUPPORTED_ELEMENT` | A sunlit buffer space with outside blinds and no wind limit, with a wall tilted beyond 90°, or beside a Venetian blind or a thermal bridge without orientation ([AMB-246](../interpretations/walls.md)), an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
+
+**A row of houses** is often written as one zone with several dwellings, in one group or in several. It is imported as a whole: the results are those of all the homes together, and one home cannot be taken out of it. The number of homes stands in `report.building.dwellings`. It sets the occupancy, with their mean area (Annexe III Eq. 32).
+
+**Flats** (usage 2) are imported when they are written as one zone. `report.building.usage` says so. Three things differ from a house:
+
+- The occupancy uses its own formula, with 90 % of the area for the homes and the rest for circulation (Eqs. 33 to 36, [collective housing](../collective.md)).
+- Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
+- Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
+
+A file without one of these two values is refused. Air can cross flats in winter only when it can also cross them in summer (p. 143). When the file says yes for winter and no for summer in every group of the zone, summer decides, and the note `WINTER_CROSSING_CONTRADICTED` says so ([AMB-285](../interpretations/zones.md)). When only some groups say no, the file is refused. The other two imports take the same flats [for DH and Cep](dh-cep.md#import-what-summer-comfort-depends-on). [The Atelier](atelier.md#in-the-atelier) opens them too.
+
+### Several groups in one zone
+
+A group is a part of the building with its own temperatures. A zone can have several, for example one for each house of a row. `importRsee` reads each with its area, volume, inertia, airflow and surfaces (note `SEVERAL_GROUPS`). `needsOutputs.groups` of the result has the needs of each, by `groupId`.
+
+- **The air is shared.** The zone has one indoor pressure, and air passes from group to group through a Hall ([collective housing](../collective.md#where-the-engineering-assumptions-enter)). The file may mark one group as that Hall (`Groupe/Is_Hall` 1). The import then uses it and says so in the note `HALL_GROUP`, because the text means a circulation space and the mark on homes may be a mistake ([AMB-215](../interpretations/zones.md)). Without a mark the Hall has no volume.
+- **Occupants and airtightness are those of the zone.** The mean home is that of all groups together. When the groups have different values of Q4Pa-surf, for example because only some were measured by sampling, the zone takes their mean by the area of walls, roofs and bays (Eq. 2400, note `AIRTIGHTNESS_MEAN`, [AMB-242](../interpretations/openings.md)). A file with two groups marked as the Hall is refused.
+- **Each group has its own DH.** `importRseeGroups` reads each with its equipment, as if it were a building of its own. `simulateGroups` then runs them together, because they share their air ([the guide](../collective.md#groups-that-share-their-air), [AMB-230](../interpretations/zones.md)). `importRseeSummer`, `importRseeEnergy` and `importRseeZones` give the envelope and the blocker `SEVERAL_GROUPS`.
+
+```js
+const { envelope, zones: [{ groups, options }] } = importRseeGroups(xml)
+if (groups.every(group => group.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateGroups(groups.map(group => compileDeclaration(group.declaration, climate)), options)
+  report.groups.map(group => group.dh.value) // one DH for each group
+}
+```
+
+Each group has the notes and blockers of `importRseeSummer`. When one has a blocker, none has a DH. The number of homes of a group is that of its hot-water taps. When they do not add up to the homes of the zone, all groups have the blocker `HOMES_OF_GROUPS`. Tanks of several groups are shared by floor area ([AMB-231](../interpretations/hot-water.md)), and the fan of a common extract unit by airflow. A machine among the heated rooms that serves another zone too is a blocker (`SHARED_GENERATION_ELSEWHERE`). With two zones, give the groups of one zone at a time to `simulateGroups`: two zones do not exchange air. `fileResults.groups` has the DH that the file prints for each group.
+
+- **Cep is that of the zone.** `energy` has the same groups with their real heating and hot water, with the notes and blockers of `importRseeEnergy`. Give those declarations to `simulateGroups` and ask for Cep ([AMB-233](../interpretations/zones.md)):
+
+```js
+const { envelope, zones: [{ energy, options }] } = importRseeGroups(xml)
+if (energy.every(group => group.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateGroups(energy.map(group => compileDeclaration(group.declaration, climate)), { ...options, indicators: ['dh', 'cep'] })
+  report.cep.value // the zone
+}
+```
+
+Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. Houses on heat pumps in one generation share them by what each asks. A water heater for each house, counted in one generation, stays that of each house ([AMB-234](../interpretations/shared-boilers.md)). A plant that serves some groups and not all, or another common plant, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
+
+### Two zones of flats
+
+A building with flats that air crosses and flats that it does not is described as two zones. `importRsee` takes them. The declaration then has two `zones`, and Bbio adds the needs of both over the whole living area, because nothing in Th-B joins two zones ([AMB-197](../interpretations/zones.md)). `needsOutputs.zones` of the result has each zone apart. Each zone can have [several groups](#several-groups-in-one-zone). `bbio.sharedZoneBbio` is then a list with an entry for each such zone, and `bbio.initialHumidity` holds the groups of the other zone. `fileResults` has the Bbio and the ceiling of the whole building, and no loss coefficients, which the file prints for each zone.
+
+Two zones that air crosses in the same way are one zone in the text. When they have the same height, they are read as [the groups of one zone](#several-groups-in-one-zone), with the note `ZONES_JOINED`. The results then differ a little from those of the file, which has two zones ([AMB-235](../interpretations/zones.md)). Otherwise they are refused. One study cannot hold two DH, so `importRseeSummer` and `importRseeEnergy` give no declaration for two zones, with the blocker `TWO_ZONES`. `importRseeZones` reads each zone with its equipment, as if it were a building of its own. Its result has the `envelope` of the building, and in `zones` what `importRseeEnergy` gives for one building: the study for DH in `summer.declaration`, the study with the real installation in `declaration`, and the notes and blockers of that zone. `simulateZones` calculates them together ([AMB-206](../interpretations/zones.md)):
+
+```js
+const { envelope, zones } = importRseeZones(xml, { building: 0 })
+if (zones.every(zone => zone.declaration)) {
+  const climate = teachingClimate(siteOf(envelope.declaration))
+  const report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)))
+  report.zones.map(zone => zone.dh.value) // one DH for each zone
+  report.cep.value // the building
+}
+```
+
+Three more codes can come up. Electric heaters of one generation may heat both zones (`ZONES_SHARE_HEATERS`). Gas boilers outside the heated volume with a tank may serve both as well, and so may wood boilers there, and heat pumps or a heat network with a tank, there or among the heated rooms ([AMB-223, AMB-228, AMB-252 and AMB-281](../interpretations/README.md)). Gas boilers behind such heat pumps may stand there too ([AMB-307](../interpretations/shared-heat-pumps.md)). Water heaters of both zones are divided by floor area when the taps on them are divided in the same way ([AMB-347](../interpretations/water-heaters.md)). Heat pumps that only heat the rooms may serve both ([AMB-350](../interpretations/shared-heat-pumps.md)). Another tank, boiler or heat pump of both zones blocks Cep (`ZONES_SHARE_PLANT`), and a boiler alone or another machine without a tank also DH when it stands in the heated volume (`ZONES_SHARE_GENERATION`). Shared tanks outside it, with a hot-water loop, leave DH to calculate. `fileResults.zones` has the DH that the file prints for each zone, with its `Index`. The [Atelier](atelier.md#in-the-atelier) shows both DH.
+
+A file can print results that count no hot water although it describes taps. `fileResults.withoutHotWater` is then true, and the note `FILE_WITHOUT_HOT_WATER` says that our Cep cannot be compared with that one ([AMB-338](../interpretations/results.md)).
+
+### Offices
+
+A building of offices alone (usage 3) is imported when it is written as one zone with one group. Only its Bbio is calculated: its equipment is not read, so it has no DH and no Cep, and the Atelier does not open it yet. What differs from homes:
+
+- The reference area is the useful area (`Groupe/SU`).
+- The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
+- The air follows from the area. The note `OFFICE_AIRFLOW_DIFFERS` says when the file has other flows (AMB-361).
+- Meeting rooms have the light of the editions before 2026 (AMB-363). A permit from 2026 is refused with `UNSUPPORTED_ELEMENT`.
+
+### Several buildings on one plant
+
+Gas boilers, heat pumps or a substation may heat several buildings of a file. What they use in an hour depends on all of them, so `importRseeZones` refuses one building alone. `importRseeBuildings` reads the building with every other one on its plant, and `simulateBuildings` calculates them together. Each keeps its own Cep ([AMB-257](../interpretations/shared-boilers.md)):
+
+```js
+const { buildings } = importRseeBuildings(xml, { building: 0 })
+const climate = teachingClimate(siteOf(buildings[0].envelope.declaration))
+if (buildings.every(({ zones }) => zones.every(zone => zone.declaration))) {
+  const report = await simulateBuildings(buildings.map(({ zones }) => zones.map(zone => compileDeclaration(zone.declaration, climate))))
+  report.buildings.map(building => building.cep.value)
+}
+```
+
+A building that shares nothing comes back alone. [The Atelier](atelier.md#in-the-atelier) uses this for the Cep of the building on screen.
+
+The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
+
+DH, Cep and Cep,nr stand in other parts of the results than Bbio. They are taken only from the record with the `Index` of the same building, and one DH only when the building has one group, because it belongs to a group. The DH of several zones are in `fileResults.zones`. A figure that cannot be placed is absent. The names of these fields (`O_NbDegresHeures`, `O_Cep_annuel`, `O_Cep_nr_annuel` and their ceilings) follow a [public reader of these files](https://github.com/Alliages/lecteur_RSEE). We have not checked them against an official schema or a real study.
+
+`ceilings` holds the ceilings of the building by our own calculation, whatever the file prints. `ceilings.facts` are the facts of the file for [`houseCeilings` or `flatCeilings`](../editions.md#ceilings-of-flats). `ceilings.maxima` has Bbio, Cep and Cep,nr with each coefficient. It is absent when a fact is in `ceilings.missing`, with the reason. Add that fact and call the function yourself. The declaration itself gets no ceiling, as the note `BBIO_CEILING` says. The report of one zone or group has no `ceilings`, because they belong to the building ([AMB-298 and AMB-299](../interpretations/results.md)).
+
+```js
+const { usage, facts, missing, maxima } = importRsee(xml).report.ceilings
+if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', message: … }]
+```
+
+## What is kept
+
+| Element | Treatment |
+| --- | --- |
+| Department | Kept. It gives the climate zone |
+| Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
+| Habitable area, volume, daily inertia, hygiene airflow of Th-B, zone height | Kept |
+| Opening height | Kept above 4 m in a house, and in flats where the file marks it as entered. Otherwise 1.5 m, as the method says. In a house the calculation closest to official results takes the height of the file ([AMB-238](../interpretations/openings.md)). Above 15 m the file is refused, because the method has no such height (p. 257) |
+| Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](../interpretations/zones.md)) |
+| Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
+| Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
+| Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed. In the other direction, `exportRsee` writes a floor over a crawl space the same way |
+| Surfaces and bridges to an unheated space | Kept, with the reduction factor b of the space and no sun |
+| A sunlit unheated space, such as a veranda | Kept, with its own temperature for each hour, and the walls, windows and bridges beside it with their sun through its glass. Without an airflow above 0 it has the default of the method. Bbio takes a space beside any groups and zones, DH and Cep one that touches a single group ([AMB-246](../interpretations/walls.md)) |
+| Bays | Kept: area, orientation, tilt, U, solar factors in winter and summer, light transmission, openable share, noise class. An openable share marked as a default is that of Tableau 44 for the type of opening ([AMB-179](../interpretations/openings.md)). The flag for bays of rooms with passing occupancy is reported and not applied |
+| Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
+| Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](dh-cep.md#automatic-shutters) |
+| Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
+| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)) |
+| Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
+| Bays to an unheated space | Approximated as a loss surface U × A × b |
+| Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
+| Venetian blinds worked by hand | Kept: closed U, air-passage class, inside or outside, and the solar and light factors of the slats, at 45° for Bbio and Cep and closed for DH ([AMB-211](../interpretations/shutters.md)). Without usable tables, or in a window that is not vertical, the blind is dropped |
+| Automatic Venetian blinds | Kept with the light and wind limits of their control, from the file or supplied, and with slats that follow the sun or stand at 45° ([AMB-212](../interpretations/shutters.md)). Limits that nobody gives are [assumed](dh-cep.md#automatic-shutters) |
+| Tables of slats on other bays | Unused. Many files fill them for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10) |
+| A second protection | Dropped. The bay is carried without it |
+| Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
+| Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
+| Air inlets | Left out of Bbio, as for a described house ([AMB-165](../interpretations/openings.md)). They count in DH and Cep. The reading is ours: an engine which keeps them in Bbio finds a higher heating need |
+| Ceiling fans | Dropped from Bbio, with an effect which is not established. [DH and Cep](dh-cep.md#import-what-summer-comfort-depends-on) have them |
+| Sequential and annual inertia | Dropped. Th-B does not use them (§5.21.3) |
+| Lighting records | Dropped. The lighting need of a house comes from daylight and the conventional installation |
+| Generators, emitters, hot water, ventilation units, ducts, photovoltaics | Dropped. Bbio uses the conventional ventilation and emitter of the method (§6.1.3, §8.1.3.1.1) |
+| Bbio_max | Not recomputed. The file's value is reported |
+| Names, descriptions, comments, dates, parties, life-cycle data | Dropped |
+
+Two values are not in the file and are reported as defaults: the coordinates, set to the weather station of the climate zone, and the starting state, with the thermal mass at 18 °C and indoor humidity at 6 g/kg. Pass `site` and `initial` to supply them. Coordinates only matter for a teaching climate, which computes its own sun.
+
+## What the report guarantees
+
+A study file holds several thousand values and the import uses a few hundred. The report accounts for all of them, so that a field the importer does not know cannot go unnoticed.
+
+Every element of the engine input is reached through one accessor, which records what it hands out. After the import, the tree of the imported building and of the data shared by all buildings is walked, and each element falls in one of three classes:
+
+| Class | Meaning | Where it shows |
+| --- | --- | --- |
+| Read | The import asked for it | `coverage.read` |
+| Known and unused | Listed in the importer's inventory with the reason it is left out, or part of a record dropped as a whole | `coverage.unused`, and a note with the reason |
+| Unrecognised | Neither | `coverage.unrecognised`, and one entry of `unrecognised` per name, with a count |
+
+`unrecognised` also lists XML attributes, which no known engine input has, and values of enumerated fields that the importer does not know: `{ kind: 'value', name: 'Baie/Type_Baie=0', count: 5 }`. Only short codes are quoted, never free text. Where carrying on would be meaningless, for example an unknown surface type, the import refuses instead.
+
+The count of what was read is recorded by the accessor, not kept by hand. A field added to a later edition of the engine input is therefore unrecognised until someone reads it or adds it to the inventory with a reason. The other buildings of the file, the results and the parts outside the engine input are not examined. The fields inside a record which is dropped as a whole, such as a generator or a bay facing an unheated space, are not examined one by one.
+
+Some unused fields are accepted only at the value which changes nothing, such as a bay of an ordinary room or a group which is not a hall. Another value is reported as unrecognised.
+
+### Effect of each line
+
+Every note says what it can do to the Th-B results:
+
+| `effect` | Meaning |
+| --- | --- |
+| `none` | Cannot change Bbio or the heating, cooling and lighting needs. The Th-B calculation does not use the value, or the import carries it exactly |
+| `direction-known` | Changes them, and `direction` says which need is `higher` or `lower` here than in the file's engine |
+| `direction-unknown` | Can change them, and the direction was not established from the method |
+
+The class follows from what the method and this calculation consume. When that could not be settled the line is `direction-unknown`. Unrecognised content is always `direction-unknown`. The codes and their classes are one table in [`rsee-account.ts`](../../src/rsee-account.ts), and a code without a class does not compile.
+
+| Direction known | Here, against the file's engine |
+| --- | --- |
+| `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
+| `VENETIAN_SETTINGS`: automatic Venetian blinds whose clock or limits cannot be used, carried as worked by hand | Heating higher, cooling higher |
+| `VENETIAN_BLIND`: automatic Venetian blinds left out, because their clock or limits cannot be used and the file has no slats at 45° | Cooling higher |
+| `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
+
+Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, assumed limits of Venetian blinds (`VENETIAN_LIMITS_ASSUMED`), a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), a mean of several values of airtightness in one zone (`AIRTIGHTNESS_MEAN`), a thermal bridge to an unheated space which the file does not have (`BRIDGE_SPACE_MISSING`), a sunlit space without a usable airflow (`SUNLIT_SPACE_AIR`) or with factors for blinds that it does not have (`SUNLIT_SPACE_BLINDS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
+
+### The verdict
+
+`report.verdict` turns the lists into one statement about the comparison with the file's results:
+
+```js
+const { verdict } = report
+verdict.complete      // true when nothing in the file is computed differently
+verdict.differences   // the lines whose effect is not 'none', with their direction
+verdict.assumed       // values the file does not hold and which can change a result
+verdict.weather       // { climateZone, altitudeM } of the conventional year to compare with
+verdict.message
+```
+
+- When `complete` is true: "Every input of this file which enters the Th-B calculation was read. With the conventional Th-BC year of zone H1c at 100 m, a difference from the file's results is a difference between the two calculations."
+- Otherwise: "4 things in this file are not computed as the file's engine computes them, so a difference from its results is expected, also with the conventional Th-BC year of zone H1c at 100 m." `differences` lists them.
+
+`complete` means that no approximated, dropped or unrecognised line can change a Th-B result. It does not mean that the two results are equal: [the comparison below](compare.md#comparing-with-the-results-in-a-file) lists the differences between the two calculations that are known. The starting state is in `assumed` and does not make a file incomplete, since no file holds it. The verdict always assumes the conventional weather year. With any other weather the two results cannot be compared at all.
+
+On the real files examined, nothing is unrecognised. None of the 15 real houses is complete: all have automatic shutters without settings and bays marked for rooms with passing occupancy.

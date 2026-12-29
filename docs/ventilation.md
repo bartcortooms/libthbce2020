@@ -68,7 +68,7 @@ For this example the peak is 135 (kitchen) + 30 (WC) + 30 (bathroom) = 195 m³/h
 - inlets that, with the leaks of the house, let in less at 20 Pa than is extracted;
 - a flow, Cdep, module or power of 0 or less, or an r outside 0 to 1.
 
-The library cannot see whether the values were copied correctly, whether the layout is really the one of the table, or whether the system may be used in the house. [AMB-130 and AMB-131](choices-comfort.md#heat-storage-and-mechanical-ventilation) give the reasons.
+The library cannot see whether the values were copied correctly, whether the layout is really the one of the table, or whether the system may be used in the house. [AMB-130 and AMB-131](interpretations/ventilation.md#heat-storage-and-mechanical-ventilation) give the reasons.
 
 #### Hygro A
 
@@ -107,7 +107,7 @@ The profile is `BAHIA_V12_HYGRO_B_F5_2BATH_1WC_PREMIUM_MW` for five main rooms w
 | Result | **69.1 m³/h**, 1.08, module 126.6 | **74.7 m³/h**, 1.08, module 123.7 |
 | Peak | 135 + 30 + 30 + 30 = 225 m³/h | 135 + 30 + 30 + 30 = 225 m³/h |
 
-The second house could seem to start from the row with one bathroom with WC: 62.9 + 5.4 + 5.4 = 73.7 m³/h, Cdep 1.04, module 125.0. Table 31b does not allow it, because that row takes more bathrooms or more WCs, not both ([AMB-132](choices-comfort.md#heat-storage-and-mechanical-ventilation)).
+The second house could seem to start from the row with one bathroom with WC: 62.9 + 5.4 + 5.4 = 73.7 m³/h, Cdep 1.04, module 125.0. Table 31b does not allow it, because that row takes more bathrooms or more WCs, not both ([AMB-132](interpretations/ventilation.md#heat-storage-and-mechanical-ventilation)).
 
 #### A layout that is not in the list
 
@@ -165,9 +165,9 @@ Bbio is the same for both: it uses the conventional flow of the wet rooms. The s
 
 - **Rooms.** `serves` has one entry for each wet room: `KITCHEN`, `BATHROOM_WITH_WC`, `BATHROOM_WITHOUT_WC`, `SEPARATE_WC` or `OTHER_WET_ROOM`. Two WCs are two entries. Together the lists must have exactly the rooms of `wetRoomInventory` and one kitchen.
 - **Air inlets** are those of the whole dwelling.
-- **Flows.** Give the flows of the rooms of the system together. The normal flow must be above 0. The high flow may be larger, and each hour then has the mean of the week ([AMB-156](choices-comfort.md#several-extraction-systems)).
-- **Hours at the high flow.** 14 with a manual switch, 7 with a timer. A fan with a humidity switch and no evaluation has 14 (`HUMIDITY_SWITCH`). The method does not name this case, so that is our reading of its default ([AMB-157](choices-comfort.md#several-extraction-systems)).
-- **Ducts.** With `CONVENTIONAL_SINGLE_MOUTH` give the living area of the whole dwelling for every system. They share its default ducts by their normal flows. A fan in the wall takes this too, even if it has no duct. Only an airtightness test at completion lets a house use its real ducts, and then the area can be 0 ([AMB-155](choices-comfort.md#several-extraction-systems)).
+- **Flows.** Give the flows of the rooms of the system together. The normal flow must be above 0. The high flow may be larger, and each hour then has the mean of the week ([AMB-156](interpretations/ventilation.md#several-extraction-systems)).
+- **Hours at the high flow.** 14 with a manual switch, 7 with a timer. A fan with a humidity switch and no evaluation has 14 (`HUMIDITY_SWITCH`). The method does not name this case, so that is our reading of its default ([AMB-157](interpretations/ventilation.md#several-extraction-systems)).
+- **Ducts.** With `CONVENTIONAL_SINGLE_MOUTH` give the living area of the whole dwelling for every system. They share its default ducts by their normal flows. A fan in the wall takes this too, even if it has no duct. Only an airtightness test at completion lets a house use its real ducts, and then the area can be 0 ([AMB-155](interpretations/ventilation.md#several-extraction-systems)).
 
 `compile` refuses a room that belongs to two systems or to none, two systems with the same `id`, and a humidity-controlled system in the list. A list is accepted wherever a single fixed extraction is, also by `compileShape`.
 
@@ -212,12 +212,12 @@ for (const house of [extracted, blown]) {
 
 These figures are for this invented house and the invented climate. Bbio is the same, because it takes a conventional system for every home.
 
-- **Flows.** Give the air that all supply vents blow in together, from the study of the installation. The method has no figure for it, and the order of 24 March 1982 sets flows for extraction from wet rooms only ([AMB-141](choices-comfort.md#air-that-is-only-blown-in)). The high flow may be larger than the normal one. Every hour then has the mean of the week.
+- **Flows.** Give the air that all supply vents blow in together, from the study of the installation. The method has no figure for it, and the order of 24 March 1982 sets flows for extraction from wet rooms only ([AMB-141](interpretations/ventilation.md#air-that-is-only-blown-in)). The high flow may be larger than the normal one. Every hour then has the mean of the week.
 - **Hours at the high flow.** Table 57 (p. 336) has 14 a week for a high flow switched by hand and 7 with a timer.
 - **Wet rooms** count for Bbio only.
 - **Ducts** work as with extraction. `CONVENTIONAL_SINGLE_MOUTH` takes the living area. Ducts of your own need an airtightness test at completion. `ductAmbientReductionFactor` is the coefficient b of the space around the ducts: 1 in outdoor air, less in an attic.
-- **Outlets.** Give the flow in m³/h that all of them together let through at 20 Pa. Air can also come in through them when the wind is stronger than the overpressure ([AMB-142](choices-comfort.md#air-that-is-only-blown-in)).
-- **Fan and filter.** Give the power with the filter in place, because the method has no other place for a filter. 80 % of it warms the blown-in air ([AMB-143](choices-comfort.md#air-that-is-only-blown-in)).
+- **Outlets.** Give the flow in m³/h that all of them together let through at 20 Pa. Air can also come in through them when the wind is stronger than the overpressure ([AMB-142](interpretations/ventilation.md#air-that-is-only-blown-in)).
+- **Fan and filter.** Give the power with the filter in place, because the method has no other place for a filter. 80 % of it warms the blown-in air ([AMB-143](interpretations/ventilation.md#air-that-is-only-blown-in)).
 
 `report.supply` gives the air through the vents, into the rooms and through the fan in m³/h, the duct area, the power, and the electricity in kWh a year. `report.extractions` is absent. `compileShape` takes this kind too.
 
@@ -230,6 +230,6 @@ These are refused, with the reason:
 
 ## Limits
 
-- One extraction system declared alone needs equal normal and high flows ([AMB-045](choices-comfort.md#heat-storage-and-mechanical-ventilation)). In a list they may differ.
+- One extraction system declared alone needs equal normal and high flows ([AMB-045](interpretations/ventilation.md#heat-storage-and-mechanical-ventilation)). In a list they may differ.
 - Two installations take fixed single-flow extraction only, not supply either: a heat pump for a heated floor beside a separate water heater, and electric heating with a towel heater of its own.
 - [Comfort comparisons](comfort-comparison.md) with every hypothesis are not available with humidity-controlled extraction or with supply alone.

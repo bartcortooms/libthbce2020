@@ -1,6 +1,6 @@
 // What a described house loses along its junctions. The form does not ask how they are built, so it takes details that are
 // usual in a new house of masonry insulated inside, with a published coefficient for each. How they were chosen, and what
-// the sources are worth: docs/studio.md, "The junctions of a described house". No study of a real house was used.
+// the sources are worth: docs/studio/own-house.md, "The junctions of a described house". No study of a real house was used.
 import { describedBy } from './own.ts'
 import { inside, lengthOf, type XY } from './plan-house.ts'
 import type { ShapedHouse } from '../../dist/index.js'

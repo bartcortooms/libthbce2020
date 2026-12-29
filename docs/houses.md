@@ -77,7 +77,7 @@ These are the results on the teaching climate, with the same envelope and the sa
 | The air unit in the living room, panels elsewhere | 2,472 | 126.6 |
 | The same air unit for every room | 1,839 | 107.4 |
 
-`report.finalEnergy.detail.annual` keeps the electricity of the unit (`airToAirHeatPump`) apart from that of each heater (`electricHeaters`). A row of `hours.energy` has them as `airUnit` and `electricHeaters`. The [choices AMB-110 to AMB-115](choices-equipment.md) say how the text was read.
+`report.finalEnergy.detail.annual` keeps the electricity of the unit (`airToAirHeatPump`) apart from that of each heater (`electricHeaters`). A row of `hours.energy` has them as `airUnit` and `electricHeaters`. The [choices AMB-110 to AMB-115](interpretations/air-to-air.md) say how the text was read.
 
 When every main room has its own indoor unit and only the bathrooms have electric heaters, declare the units instead of the parts. The machine may then cool too, with `heatPump.cooling`:
 
@@ -86,7 +86,7 @@ installation.rooms = { floors: [{ level: 'GROUND', unitsM2: [35, 20, 15], bathro
 installation.electricHeaters = { bathrooms }
 ```
 
-Each unit heats its own area alone, at most 100 m², so the shares are those of the areas. The units provide all the cooling of the house. Several units, or a unit that cools, are refused when a room has a unit and a heater ([AMB-114](choices-equipment.md)).
+Each unit heats its own area alone, at most 100 m², so the shares are those of the areas. The units provide all the cooling of the house. Several units, or a unit that cools, are refused when a room has a unit and a heater ([AMB-114](interpretations/air-to-air.md)).
 
 ### Isolate cooling
 
@@ -150,7 +150,7 @@ const { bbio, dh, cep, cepNr } = await simulate(compile(house, teachingClimate(s
 
 | Field | What to declare |
 | --- | --- |
-| `floor.uValue` | U of the floor alone in W/(m²·K), with the interior surface resistance on both faces: 0.17 + 0.17 m²·K/W, or 0.10 + 0.10 with heating pipes in the floor ([AMB-297](choices-envelope.md)) |
+| `floor.uValue` | U of the floor alone in W/(m²·K), with the interior surface resistance on both faces: 0.17 + 0.17 m²·K/W, or 0.10 + 0.10 with heating pipes in the floor ([AMB-297](interpretations/walls.md)) |
 | `floor.intermediateLinearBridges`, `floor.intermediatePointBridges` | Beams and inner walls below the floor (`coefficient` in W/(m·K), `length` in m), and posts in W/K. Empty lists if there are none |
 | `aboveGroundHeight`, `aboveGroundWallUValue` | Mean height of the top of the floor above the ground outside, and the U of the walls of the crawl space over that height. The height is also `geometry.floorAboveGroundM` |
 | `depth`, `buriedWall` | Mean depth of the ground of the crawl space below the ground outside. From more than 0.5 m, also its walls in the ground |
@@ -159,11 +159,11 @@ const { bbio, dh, cep, cepNr } = await simulate(compile(house, teachingClimate(s
 | `wind` | A measured mean speed at 10 m, or `CONVENTIONAL_NO_MEASUREMENT` for the 4 m/s of the text |
 | `soilConductivity` | In W/(m·K). As for a slab, a permit from May 2026 may state that nothing is known of the soil, and then the text gives 2 |
 
-Only the wind and an unknown soil have a value in the text. Everything else has to be declared, and nothing is filled in. The area and the perimeter come from the geometry, so the crawl space lies under the whole ground floor ([AMB-296](choices-envelope.md)).
+Only the wind and an unknown soil have a value in the text. Everything else has to be declared, and nothing is filled in. The area and the perimeter come from the geometry, so the crawl space lies under the whole ground floor ([AMB-296](interpretations/walls.md)).
 
 The floor then counts as one surface to outdoors with b = 1 and an equivalent U that holds the crawl space and the ground (Annexe IV §§1.4.3 and 4.3.1.2.3.2). It gets neither sun nor sky. Some things stay with the caller: the edge of the floor is a line of `envelope.bridges`, and `inertia` has to be that of a house with this floor. The airtightness does not change, because Annexe III does not count the ground floor in the area of the envelope that leaks. On the example houses with a floor of U = 0.17 W/(m²·K), Bbio is 0.9 point higher than on a slab with the same insulation. Cep rises by 1.4 with electric heaters and 0.7 with a heat pump, and DH falls by 3 °C·h.
 
-A crawl space with mechanical ventilation, a cellar and a crawl space under a part of the house are not described. Much insulation on the ground of the crawl space is refused, because the text has no formula for it ([AMB-295](choices-envelope.md)).
+A crawl space with mechanical ventilation, a cellar and a crawl space under a part of the house are not described. Much insulation on the ground of the crawl space is refused, because the text has no formula for it ([AMB-295](interpretations/walls.md)).
 
 ### Equipment assumptions worth checking
 

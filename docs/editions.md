@@ -9,7 +9,7 @@
 | 1 May through 30 June 2026 | `GTM_2026` | Omit |
 | From 1 July 2026 under the implemented edition | `RIVATON_2026` | Supply a sourced value in metres |
 
-These are the filing intervals supported by the library’s residential Cep calculation. RE2020 applies to homes from 1 January 2022 (arrêté of 4 August 2021, art. 51 II), and an earlier date is refused. Annexe III was corrected in 2022, and the library uses the corrected text for every date ([AMB-288](choices-equipment.md)). A later date selects the latest edition implemented here. Check the applicable text for subsequent amendments and the actual project’s eligibility.
+These are the filing intervals supported by the library’s residential Cep calculation. RE2020 applies to homes from 1 January 2022 (arrêté of 4 August 2021, art. 51 II), and an earlier date is refused. Annexe III was corrected in 2022, and the library uses the corrected text for every date ([AMB-288](interpretations/results.md)). A later date selects the latest edition implemented here. Check the applicable text for subsequent amendments and the actual project’s eligibility.
 
 ## Try a different filing date
 
@@ -86,12 +86,12 @@ console.log(cep.coefficients) // geo, combles, surfaceMoy, surfaceTot and catego
 | `bruit`, `category` | 0.1 in H1c and H2c and 0.2 in H2d and H3, for BR2 and BR3 | 0.1 in category 2 |
 | `hsp`, from July 2026, h being min(height; 2.9) / 2.5 − 1 above 2.5 m | h / 1.5 | h / 4 |
 
-- **Several zones.** Give the area and the flats of each in `zones`. The mean flat is then that of each zone ([AMB-299](choices-equipment.md)).
+- **Several zones.** Give the area and the flats of each in `zones`. The mean flat is then that of each zone ([AMB-299](interpretations/results.md)).
 - **Noise class.** `noiseZone` and `noiseBasis` are required in H1c, H2c, H2d and H3. Elsewhere no ceiling of flats depends on them.
 - **Heat network.** Only Ic énergie depends on `heatNetwork`: `NONE`, `CONNECTED` or `CLASSED` (article L. 712-1 of the Code de l'énergie). Without it `icEnergie` is absent for permits from 2025 through 2027.
 - **In a report.** A complete study of flats in one zone can declare the same facts in `limits.maxima`, with `usage: 'LOGEMENT_COLLECTIF'` and `dwellingCount`. `distancesToMaxima` then uses them.
 
-`importRsee` reads the facts of a study file. `report.ceilings` has the ceilings of the house or the flats, or says which fact is [missing](rsee.md#import-a-house) ([AMB-289 and AMB-298](choices-equipment.md)).
+`importRsee` reads the facts of a study file. `report.ceilings` has the ceilings of the house or the flats, or says which fact is [missing](rsee/import.md#import-a-house) ([AMB-289 and AMB-298](interpretations/results.md)).
 
 ## What to declare
 
@@ -108,7 +108,7 @@ For a single dwelling, `limits.maxima` opts into all four limits. It requires th
   }
   ```
 
-  Cep is then calculated with these values, and its report repeats this statement in `cep.detail.thermalInputRoute`. The library judges none of them ([AMB-232](choices-envelope.md)). Without the statement, or with a part of the other declarations beside it, Cep is refused. A permit before May 2026 may not have it.
+  Cep is then calculated with these values, and its report repeats this statement in `cep.detail.thermalInputRoute`. The library judges none of them ([AMB-232](interpretations/walls.md)). Without the statement, or with a part of the other declarations beside it, Cep is refused. A permit before May 2026 may not have it.
 
 ## What changed at the start of 2025?
 

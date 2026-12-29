@@ -1,0 +1,60 @@
+# Flats, rows of houses, shared areas and lifts
+
+Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
+
+## The mean home
+
+- **AMB-177 · A row of houses as its mean home** (§4.1.3.6.3.1, Eq. 32, and §9.14, Tableau 290 and Eqs. 1960–1962). A study can describe a row of houses as one zone and one group. Th-D and Th-C of this library calculate one home with its own equipment.
+  - When every home has the same equipment, `importRseeSummer` and `importRseeEnergy` divide the areas, volumes, lengths, airflows, powers and shared fans of the row by the number of homes. The balances of heat, air and water are proportional to these, and temperatures, wind, sun and controls do not depend on them. DH and the consumption per m² are then those of the row. A test with a row of three equal houses confirms it.
+  - `nb_assembl` counts equal tanks, each with its own machines. AMB-193 says what happens when it is not the number of homes.
+  - Homes of unequal size are calculated with their mean area, which is also what Eq. 32 uses for the occupants. Their hot water follows AMB-187.
+  - Other equipment that differs between homes, or that several homes share, is refused. Heat pump water heaters may differ, or be another number than the homes (AMB-193).
+- **AMB-180 · Flats as their mean flat** (§4.1.3.6.3, Eqs. 33–36, and §9.6.3, Eqs. 1687–1690, p. 1056). A declaration of flats has one zone, one group and the number of flats. The building is declared whole, and the installation as that of one flat. Bbio takes the number of flats itself. Th-D and Th-C calculate the mean flat, as AMB-177 does for a row of houses, for the same reason: the balances are proportional to the areas, volumes, lengths and flows.
+  - DH and the consumption per m² are those of the building. The energies in Wh are those of the mean flat, and `flats` in the report gives the number to multiply them by.
+  - A test compares the DH with a calculation of the whole building at once, which the library can do for flats with instantaneous electric water heaters. The two agree.
+  - Flats of unequal size are averaged first. Eqs. 34 and 1687 do the same: they divide the area by the number of flats before they count adults.
+  - Not calculated: equipment that several flats share, flats with different equipment and solar water heaters. Stoves as main heating are for houses in the text itself (§8.2.4). Lifts are calculated: AMB-202 and AMB-203.
+- **AMB-181 · Hot water of a flat** (Tableau 276, Eqs. 1682 and 1687–1690, pp. 1048–1056, and the scenarios workbook, sheet LC). The area of a flat is the living area of the group divided by the number of flats. The adults for hot water follow from that whole area, and those for the occupancy from 90 % of it (Eq. 34). So the two numbers differ, as the text has it. The default length of the pipes (Eq. 1729) goes by the useful area of the group. A declaration has only the living area, which is used, and an import takes the useful area when the file has one. The workbook has a timetable of its own for flats. They draw water in one hour a day more than houses, the last one of the evening.
+
+## Halls, stairs and car parks
+
+- **AMB-182 · Light of halls and stairs** (§7.2, Eqs. 791–794, pp. 502 and 503). Only flats have it: 2.19 W for each m² of reference area, times how much people move about in that hour (sheet LC). It comes to about 1.15 kWh of electricity per m² and year, and counts as lighting. Its heat does not go to the rooms, because no equation puts it there. No input sets it to zero, so it belongs to every zone of flats, in Cep and Cep,nr and not in Bbio (Eq. 2510). Annexe II §1.1 names it under Cep too. The note on p. 1373 and a sentence on p. 1390 leave it out of their lists. The study files that we compared print none for flats: nine blocks in three studies. Our heating is a little lower than theirs there (Eq. 138), so the two differences partly cancel in Cep, and a close Cep does not show that each use is right. [A hypothesis](../comfort-comparison.md#the-same-for-cep) leaves it out.
+  - Annexe II says the same in words: the lighting in Cep includes the common parts of collective housing (p. 6), by an amount that is « entièrement conventionnelle » (p. 38). So it needs no declaration, and a building whose stairs are outdoors has it too.
+  - The unit of 2.19 is not clear, because Eq. 792 multiplies by the area again. We take it per m². The other reading would give the square of the area. Eq. 791 writes « 2,19 W/m².SREF », so it is per m² of living area and not per m² of hall, although Tableau 80 calls it the power of the « circulations ».
+  - Tableau 80 also lists two occupancy factors that no equation uses. We leave them out.
+- **AMB-091 · Car parks in a study file** (§§10.3.2 and 10.4.2, Tableaux 320 and 322). The tables name the variables but not every code of the file.
+  - `Type_Parking` 0 is read as interior and 1 as exterior. `Pec_ins` is read in kW, like the other powers of a study file, although the table gives W.
+  - `IsParamEclHdDefaut` and the other flags of that kind are read as 1 for the default and 0 for the written value, as Tableau 320 says. The sentence above Eq. 2326 says the opposite for the fans. With the default for detection, the hours written in the file are not used, because the default is no detection.
+  - Hours of detection are read as pairs of a first and a last legal hour, the last included. The text writes its own hours so (p. 1331): {0 ; 23} is « 24h / 24h », {9 ; 18} is « 9h à 19h », and {0 ; 0} is never. So `0 23` is the whole day, and so is `0 24`, which files write too. The half-open bracket [start, end[ of Eq. 2351 can be read against this. `0 1` is then one hour a day, and two when the last hour counts. Neither reading makes it the whole day. `0 0`, or no hours, means no detection.
+  - **Open: what the file means by these hours.** Its format is not described. We set the light of the car park beside the results printed in private studies. The power, the share by area, the hours of an exterior car park and the default for detection agree with them. When a file writes hours for a part of the day, the light it prints is smaller than those hours give. With `0 1` and with `6 22` it looks like that of detection at every hour. The text turns detection on in the written hours only, so we keep them. The import names them as assumed (`CAR_PARK_DETECTION`). Our Cep can be higher for such a file, by at most 80 % of the light of the car park. The hypothesis `CAR_PARK_DETECTED_ALL_DAY` calculates with detection at every hour ([official results](../official-results.md)).
+  - Any other code in `Type_PlagDse` or `Type_PlagDwe` is refused.
+- **AMB-092 · What the car park adds to a house** (§§10.3.3, 10.4.3 and 13.2, Eqs. 2327–2354, 2510 and 2511).
+  - **Share.** §10.3.3.7 shares over the zones « du bâtiment », §10.3.3.8 and §10.4.3 over « des zones ». A car park belongs to the project, so the share is SREF of the house over SREF of all zones of the project, whatever the use of the car park.
+  - **Use.** Its light counts as lighting and its fans as ventilation, as Eqs. 2510 and 2511 print. Annexe II (§3.6) puts them under « déplacement des occupants », and a study file can write them there. So lighting can differ between a file and the library while Cep and Cep,nr are the same. In 21 buildings of 16 studies the light of the homes alone, without halls and stairs, is what the file calls lighting, within 0.15 kWh/m² a year. The car park and the lifts together are what it calls « déplacement ».
+  - **Movements at 8 o'clock.** The text above Tableau 321 sets them to zero from 0:00 to 8:00, and the table has a column 8 with a value. The table is followed: only with that column do the movements of a day add up to 2 for each place of a dwelling and 7.5 for a shop.
+  - **Opening hours.** { 9 ; 18 } means 9:00 to 19:00 and { 0 ; 23 } the whole day, as the words beside them say.
+  - **Closed car parks.** A light that stays on while the car park is closed runs at full power, also in daylight (Eq. 2353 as printed). The fans of a shop follow the movements on Sunday too, because §10.3 looks at the calendar of open days only, and that has no closed day.
+  - **Fans above the high speed.** The power is not capped (Eq. 2342 as printed).
+
+## Lifts
+
+- **AMB-202 · Three constants of a lift that the text gives twice** (§10.1, the list on p. 1300 and Table 309, pp. 1298 and 1299). The list gives 75 kg for a person, 13 W for the door drive of a waiting lift and 120 s for the light of the cabin. The table gives 120 kg, 75 W and 13 s: the same numbers in another order. The list is followed.
+  - *Why.* A person of 75 kg is also the smallest load of a lift in Table 309. In the table each number stands one or two rows from where the list has it.
+  - **Doubt: medium.** The [specification](../../spec/components/lifts.yaml) made the same choice and names the doubt: the table of symbols is as much a part of the text, and no official answer is known.
+  - *The effect.* With the table a lift makes 1.6 times as many trips and its standby takes 62 W more.
+  - Lifts of private studies, set beside the results printed in them, agree with the list and not with the table.
+  - The third number changes nothing. No formula uses the time of the light, and the note below Eq. 2275 says that the power does not fall by default.
+- **AMB-203 · Electricity of a lift** (§10.1, Eqs. 2274–2310, pp. 1300–1308). The equations are followed but for these points, where the specification reads them in the same way.
+  - *Weight at the start and when braking* (Eqs. 2299 and 2300). The first line of both prints G + F(X) for the weight, and the last line of Eq. 2300 has a plus where the line above it has a minus. The cabin and the counterweight move in opposite directions, so their difference counts, with the same sign over the whole trip. As printed, a trip down and one up would not add up to friction alone.
+  - *Distance at steady speed.* It is the trip less V²/a, half of it to speed up and half to brake. V²/2a is printed, but then the three parts are longer than the trip, and Eq. 2291 has the time for V²/a. When the trip is shorter than that, the same formula is used.
+  - *Steps of the standby* (Eq. 2303). The printed terms of dP1 and dP2 are a power times a share, without a time. The share is taken of the standstill by day or by night. A step that never comes then changes nothing.
+  - *Nights* (Eqs. 2296 and 2297). Every zone here is of flats, with nights of 8 hours. A night is not longer than the whole standstill.
+  - *People* (Eq. 2280). The most people in a flat at one moment are its adults of Eqs. 33 to 36, because at night all are at home.
+  - *Mean load.* 0.2 of the full load, as Eqs. 2283 and 2284 print, which is the mean of Table 317 in one direction.
+  - *Balance* (Table 314). It can be left at its default, although p. 1304 lists it among the values that have none. The table can serve for nothing else. For a hydraulic lift −1.2 is compulsory.
+  - *Not calculated.* A lift between two levels only, because Table 309 starts at two floors above the lowest stop. A lift in a house, because Table 310 has no trips for it. Light and ventilation of the shaft are not counted (p. 1295).
+  - *Shares.* Eq. 2309 shares a lift over its zones by the load of the lifts that serve them. Each flat then has an equal part of its zone.
+- **AMB-204 · Lifts of a study file** (Table 309, pp. 1296 and 1297).
+  - `TechMac` has the order of the table: 0 with a gear, 1 without one, 2 hydraulic, 3 other. A missing kind is refused.
+  - `ScVeille` 0 says that the standby is not known. All five numbers of the standby then take their default, also when the file holds some: programs fill the fields in. The text has no rule for a 0 beside known numbers. With 1 the rules of p. 1304 hold: a missing power makes all five the default, and a step counts with both its numbers.
+  - `C` lists the zones by their `Index`. A zone written several times counts once.

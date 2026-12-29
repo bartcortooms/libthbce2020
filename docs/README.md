@@ -1,6 +1,6 @@
 # All documents
 
-The [README](../README.md) has the three ways in. This page lists every document of this folder once, by subject. Most guides work through one question with numbers you can reproduce. They are in English, and several use the [command line](command-line.md).
+The [README](../README.md) has the three ways in. This page lists every document of this folder once, by subject. A long guide is a short page that leads to its parts. Most guides work through one question with numbers you can reproduce. They are in English, and several use the [command line](command-line.md).
 
 ## The Atelier
 
@@ -108,6 +108,7 @@ Coverage depends on the envelope, installed products, control declarations and e
 | [Choices for the envelope and the hourly heat balance](choices-envelope.md) | How do we read the text where it is unclear about walls, windows and heat? |
 | [Choices for comfort, ventilation and seasonal controls](choices-comfort.md) | The same for summer, air and seasons |
 | [Choices for equipment, air exchange and reporting](choices-equipment.md) | The same for equipment and reports |
+| [Interpretations](interpretations/README.md) | Which page explains an AMB number, and which pages are there by subject? |
 | [Which readings do official results fit?](readings-and-results.md) | What do official results say about the doubts of the specification? |
 | [Errors in the text of Th-BCE 2020](errors-in-the-text.md) | Which errors in the printed method matter most, and what do we calculate instead? |
 | [Erreurs dans le texte de la méthode Th-BCE 2020](errors-in-the-text.fr.md) | The same in French |

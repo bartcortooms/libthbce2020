@@ -50,7 +50,7 @@ The [editable declaration](../src/shading.ts) adds the following fields to `shut
 
 Consider the south window. Its maximum open area is 6 × 0.4 = 2.4 m². With the shutter halfway down, Annexe III equation 239 limits that opening to 2.4 × (0.5 + 0.5 × 0.10) = **1.32 m²**. The window controls may request less. Closing a shutter can therefore also limit cooling by ventilation.
 
-A roller blind worked by hand is declared the same way, with `pmType: 'store_enroulable'` and `pmStoreIsExterior`. People at home raise a blind that hangs outside from 10 m/s of wind ([AMB-210](choices-envelope.md)).
+A roller blind worked by hand is declared the same way, with `pmType: 'store_enroulable'` and `pmStoreIsExterior`. People at home raise a blind that hangs outside from 10 m/s of wind ([AMB-210](interpretations/shutters.md)).
 
 ## An automatic control
 
@@ -70,11 +70,11 @@ Object.assign(type, {
 
 **The settings have no default.** Table 33 gives the light limit and the two temperature limits no conventional value, and neither does the library: leaving one out is refused. The figures above only illustrate. Makers offer 10,000 to 80,000 lux and 24 to 26 °C, so calculate a house at both ends when the product is not known. An exterior roller blind also needs the wind speed at which it goes up (`vventlimAutoMs`).
 
-**The DH depends on the settings.** On this example it is 1,202 °C·h with manual shutters, 868 with a control that closes from 10,000 lux and 24 °C, and 1,170 with one that waits for 80,000 lux and 26 °C. This rests on our reading that every house has a cooling season in Th-D, which opens the summer rows of Figure 44 ([AMB-088](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Another reading, on what happens after a hot day, is still open ([AMB-087](choices-envelope.md)). No official answer is known on either.
+**The DH depends on the settings.** On this example it is 1,202 °C·h with manual shutters, 868 with a control that closes from 10,000 lux and 24 °C, and 1,170 with one that waits for 80,000 lux and 26 °C. This rests on our reading that every house has a cooling season in Th-D, which opens the summer rows of Figure 44 ([AMB-088](interpretations/seasons.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Another reading, on what happens after a hot day, is still open ([AMB-087](interpretations/shutters.md)). No official answer is known on either.
 
-**With set times** (`gpmClockType: 2`), give a day for each season in `gpmDaySchedule`, for example `{ winter: { startHour: 8, endHour: 20 }, mid: …, summer: … }`. This day runs from 8:00 to 20:00, legal time. The times go from 1 to 24, and a day that ends before it starts is always night ([AMB-158](choices-comfort.md#automatic-shutters-and-roller-blinds)).
+**With set times** (`gpmClockType: 2`), give a day for each season in `gpmDaySchedule`, for example `{ winter: { startHour: 8, endHour: 20 }, mid: …, summer: … }`. This day runs from 8:00 to 20:00, legal time. The times go from 1 to 24, and a day that ends before it starts is always night ([AMB-158](interpretations/shutters.md#automatic-shutters-and-roller-blinds)).
 
-**The clock is for the control only.** People at home overrule it on a part of the windows, an eighth in a house. For that part it is night when no light falls on the window, whatever the clock says ([AMB-219](choices-envelope.md)).
+**The clock is for the control only.** People at home overrule it on a part of the windows, an eighth in a house. For that part it is night when no light falls on the window, whatever the clock says ([AMB-219](interpretations/shutters.md)).
 
 **Limits that are never reached do not keep the shutter open.** In summer Figure 44 closes it by day to 75 % when nobody is at home, and at night to 50 % or more. Outside summer it is closed at night.
 
@@ -84,8 +84,8 @@ Object.assign(type, {
 
 A Venetian blind (`pmType: 'store_venitien'`) lets in sun by the angle of its slats, so it has a set of factors for each height of the sun in place of one for the covered window. Declare them three times, for Bbio, Cep and DH: `manualVenetianOptics`, `manualVenetianOpticsThC` and `manualVenetianOpticsThD`. The window must be vertical, without a fin, an overhang or a sunspace before it.
 
-- **By hand** (`gpmControl: 'manual'`): the slats stand at 45°, and closed in DH ([AMB-026](choices-envelope.md)).
-- **Automatic** (`gpmControl: 'auto'`): the control looks at the light and the wind, not at the temperature (Figure 46, [AMB-212](choices-envelope.md)). The slats stand at 45°, or follow the sun with factors of the kind `SUN_TRACKING_BAY`. Both limits have to be declared. For no wind limit, give a speed that is never reached, such as 100 m/s.
+- **By hand** (`gpmControl: 'manual'`): the slats stand at 45°, and closed in DH ([AMB-026](interpretations/shutters.md)).
+- **Automatic** (`gpmControl: 'auto'`): the control looks at the light and the wind, not at the temperature (Figure 46, [AMB-212](interpretations/shutters.md)). The slats stand at 45°, or follow the sun with factors of the kind `SUN_TRACKING_BAY`. Both limits have to be declared. For no wind limit, give a speed that is never reached, such as 100 m/s.
 
 ```js
 Object.assign(type, {

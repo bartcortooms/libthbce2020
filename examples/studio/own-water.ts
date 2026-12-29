@@ -1,7 +1,7 @@
 // The hot water of a described house. The form asks what heats the water and when. The machine itself is a usual one:
 // the median of certified products. The value keeps the status of what it is the median of, so the method takes it as it is:
 // it is a usual product, and not the visitor's own. Where the values come from and why they count as certified:
-// docs/studio.md, "The hot water of a described house". No study of a real house was used.
+// docs/studio/equipment.md, "The hot water of a described house". No study of a real house was used.
 import { waterWord } from './equipment.ts'
 import { isGround } from './ground.ts'
 import { describedBy, read, write } from './own.ts'
