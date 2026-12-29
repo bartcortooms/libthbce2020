@@ -46,7 +46,9 @@ const withBackups = (pump, count = 1) => {
 }
 
 describe('equal flats', () => {
-  it.each([['alone', () => {}], ['with electric backups', withBackups]])('have the same results with one plant as with one each, %s', async (_, equip) => {
+  // With the heat pump on the tank at night only, the element has to work by day. Otherwise the heat pump keeps up alone.
+  const byNight = (pump, count) => { withBackups(pump, count); pump.system.storage.controller = { ...pump.system.storage.controller, programming: 'NIGHT_ONLY' } }
+  it.each([['alone', () => {}], ['with electric backups', byNight]])('have the same results with one plant as with one each, %s', async (_, equip) => {
     const own = await simulate(flats(pump => { equip(pump, 1); delete pump.start.thc.connected.storage }), { hours: 'all' })
     const all = await simulate(flats(pump => { equip(pump, homes); together(pump) }), { hours: 'all' })
     for (const key of ['dh', 'cep', 'finalEnergy']) near(all[key].value, own[key].value, key)
@@ -55,7 +57,7 @@ describe('equal flats', () => {
       for (const key of ['controllerRequestWh', 'baseChargeWh', 'signedStandingLossWh', 'storedEnergyChangeWh']) near(a.storage[key], b.storage[key], key, 1e-8)
       for (const key of ['requestedWh', 'suppliedWh', 'consumedWh']) near(a.airWater[key], b.airWater[key], key, 1e-8)
     }
-    if (equip === withBackups) expect(own.hours.energy.some(({ storage }) => storage.backupChargeWh > 0)).toBe(true)
+    if (equip === byNight) expect(own.hours.energy.filter(({ storage }) => storage.backupChargeWh > 100).length).toBeGreaterThan(20)
   }, 120000)
 
   it('may leave out the start of the tanks, which the method gives', async () => {
