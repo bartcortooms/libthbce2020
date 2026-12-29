@@ -59,7 +59,7 @@ const ordinary = {
     shutterHistory.previousMaximumC === 0 && shutterHistory.currentMaximumC === 'EMPTY',
   'heat that waits': ({ state: { carry, undersizedHours } }, heating, tank) =>
     [...Object.values(carry ?? {}).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
-  'the tank': ({ state }, _, tank) => (tank === undefined && (state.connected !== undefined || state.sharedGasHeating !== undefined)) || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
+  'the tank': ({ state }, _, tank) => tank === undefined || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.
   'the cooling': ({ state: { cooling } }) => cooling === undefined || (isZero(cooling.carry.remainingEnergy) && isZero(cooling.undersizedHours) && !cooling.effective.authorized && cooling.restartTarget === 100 && isZero(cooling.indoorFanHeat)),
@@ -112,6 +112,7 @@ export function numbersOfCep(prepared, climate) {
   const context = { group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
+    waterHeater: generators?.ecs,
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) }
   const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,

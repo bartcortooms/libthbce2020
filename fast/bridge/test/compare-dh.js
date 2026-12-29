@@ -4,6 +4,7 @@ import { T, fast } from './compare.js'
 import { randomHouse } from './random-house.js'
 import { withAir } from './random-air.js'
 import { withEquipment } from './random-equipment.js'
+import { instantHouse, withoutTank } from './random-instant.js'
 import { withPumps } from './random-pumps.js'
 import { summerOf, yearOf } from './weather.js'
 
@@ -70,11 +71,15 @@ const floor = T.exampleFloorPv()
 examples.floor = T.declaration(T.compile(floor, T.teachingClimate(T.siteOf(floor))))
 const combi = T.exampleCombi()
 examples.combi = T.declaration(T.compile(combi, T.teachingClimate(T.siteOf(combi))))
+const instant = instantHouse(T.exampleHouse('electric'))
+examples.instant = T.declaration(T.compile(instant, T.teachingClimate(T.siteOf(instant))))
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
- *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler. */
+ *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler.
+ *  With the word `instant`: an electric heater without a tank. */
 export const randomFull = (seed, air, more = '') => {
   const full = withAir(seed, withEquipment(seed, examples, randomHouse(seed, rooms).house), examples['double-flow'], air)
+  if (more.includes('instant')) return withoutTank(seed, full, examples)
   return more.includes('pumps') ? withPumps(seed, full, examples) : full
 }
 

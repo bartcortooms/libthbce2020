@@ -151,10 +151,12 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(3)?;
-    // A boiler that warms the water while it is drawn has no tank.
+    let kind = r.index(4)?;
+    // A boiler or an electric heater that warms the water while it is drawn has no tank.
     let water = if kind == 3 {
         WaterSource::BoilerDirect { theta: r.num()? }
+    } else if kind == 4 {
+        WaterSource::Instant(r.num()?)
     } else {
         water_of_a_tank(r, kind)?
     };

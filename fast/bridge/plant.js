@@ -95,6 +95,13 @@ function heatPumpTank(system, context) {
     ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW), raw(idlePowerPerMachine), 26, 1, 1, ...limitsOf(matrix.limits)]
 }
 
+/** Hot water from an electric heater without a tank. The DH does not count its energy, so nothing of the heater is asked there. */
+function instantWater(secondary, emitter, heater, context) {
+  refuse(heater !== undefined && heater.kind !== 'DIRECT_JOULE', 'EQUIPMENT', 'hot water')
+  refuse(secondary.outsidePipe !== 'NONE' || secondary.identicalNetworks !== 1, 'EQUIPMENT', 'hot water without a tank through more than one pipe')
+  return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 4, heater === undefined ? 1e9 : raw(heater.nominalPower)]
+}
+
 /** Hot water from the boiler of the rooms, warmed while it is drawn. */
 function boilerWater({ generator, tank, homes = 1, ecsOperatingWaterC }, secondary, emitter, context) {
   refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
@@ -201,15 +208,17 @@ function dryHeaterOf(heater) {
  */
 export function equipmentOf(declarations, context) {
   const { system, emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: both,
-    hydraulic, generationControl, unheatedBufferFactor } = declarations
-  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
+    domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
+  const instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
+  refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   const air = airOf(system, context.blownDensity)
   if (sharedHp) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter, hydraulic }, context.frost)
     return [...air, ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine)]
   }
-  const water = both ? boilerWater(both, declarations.domesticHotWater, declarations.ecsEmitter, context)
+  const water = both ? boilerWater(both, domesticHotWater, declarations.ecsEmitter, context)
+    : instant ? instantWater(domesticHotWater, declarations.ecsEmitter, context.waterHeater, context)
     : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(thermodynamicWaterHeater, context), boiler = gas ?? both
   return [...air, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) })]
     : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : dryHeaterOf(context.heater))]

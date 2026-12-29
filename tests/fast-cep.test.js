@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
+import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
@@ -38,6 +39,17 @@ describe('a heat pump beside another heater for the water, an element in a tank,
   // a gas boiler that also makes the hot water.
   for (const seed of [1, 11, 17]) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'pumps'), profile)))
+  }
+})
+
+describe('an electric heater without a tank agrees with the library', () => {
+  for (const profile of both) it(`beside electric heaters, ${profile}`, () => {
+    const house = instantHouse(exampleHouse('electric'))
+    return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
+  })
+  // Beside a gas boiler and beside electric heaters.
+  for (const seed of [0, 4, 7]) for (const profile of both) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'instant'), profile)))
   }
 })
 
