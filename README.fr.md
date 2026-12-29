@@ -40,18 +40,18 @@ La méthode est publiée à l’[annexe III · Méthode de calcul Th-BCE 2020 (P
 
 ## Pour aller plus loin
 
-Une trentaine de [guides détaillés](README.md#questions-it-can-answer), en anglais, traitent chacun une question avec des nombres reproductibles : les volets, le plancher chauffant, le ballon d’eau chaude, le poêle à bûches, les combles.
+Une trentaine de [guides détaillés](docs/README.md), en anglais, traitent chacun une question avec des nombres reproductibles : les volets, le plancher chauffant, le ballon d’eau chaude, le poêle à bûches, les combles.
 
 ## Pour les développeurs
 
-L’Atelier repose sur `libthbce2020`, une bibliothèque TypeScript sans dépendance d’exécution, utilisable dans Node.js ou dans un navigateur. Pour le lancer localement, avec Node.js 22.18 ou plus récent :
+L’Atelier repose sur `libthbce2020`, une bibliothèque TypeScript sans dépendance d’exécution, utilisable dans Node.js ou dans un navigateur. Pour le lancer localement, avec Node.js 26 ou plus récent :
 
 ```sh
 npm ci
 npm run studio
 ```
 
-L’emploi de la bibliothèque, la ligne de commande et le développement sont décrits dans le [README anglais](README.md#for-developers). Un [calcul rapide du Bbio](docs/fast.md), encore expérimental, sert à comparer de nombreuses variantes.
+L’[emploi de la bibliothèque](README.md#use-the-library), la [ligne de commande](docs/command-line.md) et le [développement](docs/develop.md) sont décrits en anglais. Un [calcul rapide du Bbio](docs/fast.md), encore expérimental, sert à comparer de nombreuses variantes.
 
 ## Licence
 
