@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -96,5 +97,27 @@ describe('a solar water heater', () => {
     Object.assign(water.tank, { maximumTemperatureC: 62, exchangerHeightShare: 0.5 })
     water.controller = { programming: 'NIGHT_ONLY', hysteresis: { status: 'DECLARED', kelvin: 4 } }
     return exampleOf(house)
+  })
+})
+
+describe('a heat pump on the ground', () => {
+  const tested = { kind: 'DECLARED_COP', declaredCopPivot: 3.9, absorbedPowerPivotW: 1500 }
+  agrees('the example', () => exampleOf(exampleGroundSource()))
+  agrees('a short probe with a pump that follows the load', () => {
+    const house = exampleGroundSource(), { hp } = house.installation
+    Object.assign(hp.groundSource, { totalLengthM: 45, minimumGroundC: 4, coolingOfWater: { status: 'DECLARED', kelvin: 3 }, pump: { control: 'ON_DEMAND_VARIABLE_SPEED', powerW: 90 } })
+    hp.heating.limits = { selector: 'EITHER', minimumSourceC: -6, maximumWaterC: 60 }
+    return exampleOf(house)
+  })
+  agrees('pipes with refrigerant', () => {
+    const house = exampleGroundSource(), { hp } = house.installation
+    Object.assign(hp.groundSource, { kind: 'REFRIGERANT_PIPES_IN_GROUND', minimumGroundC: 3, maximumGroundC: 14, totalLengthM: 180 })
+    for (const field of ['coolingOfWater', 'pump']) delete hp.groundSource[field]
+    hp.heating.performance = hp.ecs.performance = tested
+    return exampleOf(house)
+  })
+  it('refuses a floor that the ground cools', async () => {
+    const fast = await loadFast(), study = await exampleOf(exampleGroundCooling())
+    for (const refusal of [fast.dh(study), fast.cep(study)]) expect(refusal).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('ground cools') })
   })
 })

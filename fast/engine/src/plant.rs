@@ -7,6 +7,7 @@ use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::emitters::*;
 use crate::gas_water::*;
+use crate::ground::{Ground, GroundLoad};
 use crate::heat_pump::*;
 use crate::pipes::*;
 use crate::solar_water::SolarWater;
@@ -124,6 +125,8 @@ pub struct Equipment {
     pub asked: Vec<f64>,
     pub systems: Vec<HeatingSystem>,
     pub cooling: Option<Cooling>,
+    /// The ground below the heat pump of the first heating system. Without it that machine stands on the outdoor air.
+    pub ground: Option<Ground>,
     pub boiler: Option<Boiler>,
     /// Nominal power of the boiler, W.
     pub boiler_power: f64,
@@ -342,6 +345,9 @@ impl Plant for HousePlant<'_> {
 
         // The heaters for hot water that do not heat the rooms, and the heat pump that makes hot water first.
         let mut free = 1.0;
+        // The upstream temperature of the heat pump that heats the rooms.
+        let from = if let Some(g) = &e.ground { g.source(h.imois as usize)? } else { theta_e };
+        let mut load = GroundLoad::default();
         let mut boiler_water = (0.0, 0.0);
         let mut w_fou = 0.0;
         match &mut e.water {
@@ -366,10 +372,11 @@ impl Plant for HousePlant<'_> {
             WaterSource::HeatingPump { tank, exchanger, table, limits, counted } => {
                 let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(theta_e, t).1, tank.data.litres) } else { t };
-                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(theta_e, aval), theta_e, aval, tank_heat, season);
+                let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
+                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season);
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
+                load = GroundLoad { water: m.tau, taken: m.taken, ..load };
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::BoilerTank { tank, exchanger } => {
@@ -483,7 +490,8 @@ impl Plant for HousePlant<'_> {
                 }
                 HeatSource::Pump(machine) => {
                     if !left_out && free > 0.0 {
-                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(theta_e, aval), theta_e, aval, req, season, free)?;
+                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(from, aval), from, aval, req, season, free)?;
+                        load = GroundLoad { free, heating: m.tau, taken: load.taken + m.taken, ..load };
                         fou = m.q_fou;
                         month.ch[0] += m.q_cons + machine.duct_fan * m.tau * free;
                     }
@@ -542,6 +550,12 @@ impl Plant for HousePlant<'_> {
             self.counts.heat_given += fou;
             self.counts.restarts += (left_out && req > 0.0) as u32;
             self.counts.hours_heat_missing += (season && ar - demand.fou > 0.0) as u32;
+        }
+
+        if let Some(g) = &mut e.ground {
+            let (heating, water) = g.end(&load, season);
+            month.ch[0] += heating;
+            month.ecs[0] += water;
         }
 
         // What the taps got.

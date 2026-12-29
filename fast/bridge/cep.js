@@ -64,6 +64,7 @@ const ordinary = {
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.
   'the cooling': ({ state: { cooling } }) => cooling === undefined || (isZero(cooling.carry.remainingEnergy) && isZero(cooling.undersizedHours) && !cooling.effective.authorized && cooling.restartTarget === 100 && isZero(cooling.indoorFanHeat)),
+  'the ground': (_, __, ___, storage) => isZero(storage?.ground?.heatIntoGroundWh),
   'the boiler': ({ state: { gasHeating, sharedGasHeating } }, heating) => {
     const boiler = gasHeating?.boiler ?? sharedGasHeating?.boiler.heating
     return boiler === undefined || (isZero(boiler.suppliedEnergy) && boiler.waterTemperatureC === heating.operatingWaterC && isZero(sharedGasHeating?.boiler.ecs.suppliedEnergy))
@@ -75,7 +76,7 @@ function startOf(checkpoint) {
   const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating, standaloneGasHotWater } = state
   const { heating, storage } = connected ?? { heating: state.heatingHydraulic }
   const tank = storage?.tank ?? state.directJouleTank?.tank ?? state.thermodynamicWaterHeater
-  for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank), 'START', what)
+  for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank, storage), 'START', what)
   // A heat pump with a tank may leave the start of the tank to the library, which works it out as the engine does.
   const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating ?? standaloneGasHotWater)?.recoveredGenerationHeat]
   const sum = way => given.reduce((total, heat) => total + (heat?.[way] ?? 0), 0)
