@@ -3,6 +3,8 @@ import type { CompactResidentialInput } from './method/authoring/compact-residen
 import type { ResidentialComposedEvaluationRequest as Request } from './method/authoring/residential-evaluation-types.js'
 import type { ClimateLocation } from './climate.js'
 import type { BbioFiling } from './bbio-limit.js'
+import type { OfficeDhFiling } from './office-dh.js'
+import type { OfficeEquipment } from './method/simulation/office-dh.js'
 
 /** Public declarations are editable plain data. Preserve literal choices such as 0 | 1. */
 export type Declaration<T> = T extends number ? (Exclude<keyof T, keyof number> extends never ? T : number)
@@ -22,7 +24,11 @@ export type StudyDeclaration = Declaration<Omit<Request, 'requestedIndicators'>>
 }
 
 export type BioclimaticDeclaration = Pick<StudyDeclaration, 'id' | 'building' | 'assumptions'> &
-  Required<Pick<StudyDeclaration, 'bbio'>> & { bbioFiling?: BbioFiling }
+  Required<Pick<StudyDeclaration, 'bbio'>> & { bbioFiling?: BbioFiling
+    /** Only for offices: their equipment, for the summer comfort (DH). The lamps stand with the rooms in `bureauxLighting`. */
+    officeEquipment?: Declaration<OfficeEquipment>
+    /** Only for offices: what sets the highest DH allowed. */
+    dhFiling?: OfficeDhFiling }
 
 /** The climate station must be declared at exactly the building's site. */
 export function siteOf(input: Pick<House, 'site'> | Pick<StudyDeclaration, 'building'>): ClimateLocation {

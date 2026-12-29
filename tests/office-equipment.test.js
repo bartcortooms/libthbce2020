@@ -1,0 +1,149 @@
+// What an office declares for its summer comfort (DH), with values worked out by hand from the text.
+import { describe, expect, it } from 'vitest'
+import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { calculateOfficeDhMaximum } from '../dist/method/core/regulatory/calculators/dh-maximum-office.js'
+import { computeDhManualShutterRprot } from '../dist/method/core/solar/dh-manual-shutter.js'
+import { prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+import { calculateResidentialDhRawComfortInputs } from '../dist/method/indicators/dh/comfort-inputs.js'
+import { office, equipment, weather } from './office-of-the-specification.js'
+
+const air = (temperature, density = 1.2, humidityRatio = 0.006) => ({ temperature, density, humidityRatio, humidityRatioProvenance: 'test' })
+const hour = (number, changes = {}) => ({ hour: number, inUse: true, legalHour: 12, heatingSeason: false, coolingSeason: true, previousOperativeC: 25, externalAir: air(20), previousAir: air(25), ...changes })
+const terminal = (flowInUse, flowWhenEmpty, extraFlow) => ({ id: 'one', flowInUse, flowWhenEmpty, control: 'NONE', excess: 1, ...(extraFlow === undefined ? {} : { extraFlow }) })
+const tight = { leakageClass: 'C', areaM2: 0, shareInHeatedVolume: 1, resistanceM2KPerW: 1 }
+const fan = (inUseW, whenEmptyW = 0, extraW = 0) => ({ inUseW, whenEmptyW, extraW })
+const unitOf = changes => ({
+  supply: { terminals: [terminal(1000, 0)], ducts: tight }, extract: { terminals: [terminal(1000, 0)], ducts: tight }, ductAmbientReductionFactor: 1,
+  fans: { supply: fan(0), extract: fan(0) }, exchanger: { efficiency: 0.8, efficiencyStatus: 'CERTIFIED', electricalPowerW: 20, bypass: 'NONE' }, evaporativeCooling: 'NONE', extraVentilation: 'NONE', ...changes
+})
+const ventilation = (unit, rest = {}) => prepareOfficeVentilation({ unit, extractOnly: [], airingByHand: 'NONE', ...rest })
+
+describe('the balanced unit', () => {
+  it('warms or cools the fresh air by its efficiency', () => {
+    // 20 + 0.8 × (25 − 20)
+    const { unit, fansW } = ventilation(unitOf()).advance(hour(1))
+    expect(unit.supplied).toBeCloseTo(24, 10)
+    expect(fansW).toBe(20)
+  })
+  it.each([['CERTIFIED', 24], ['JUSTIFIED', 23.6], ['DECLARED', 22.5]])('counts an efficiency that is %s', (efficiencyStatus, supplied) => {
+    // Eqs. 396–398: 0.8, 0.9 × 0.8 and at most 0.5
+    const exchanger = { efficiency: 0.8, efficiencyStatus, electricalPowerW: 0, bypass: 'NONE' }
+    expect(ventilation(unitOf({ exchanger })).advance(hour(1)).unit.supplied).toBeCloseTo(supplied, 10)
+  })
+  it('opens the bypass only when it is colder outdoors, and warm enough on both sides', () => {
+    const bypass = { heatingSeason: { outdoorAboveC: 12, indoorAboveC: 24 }, restOfYear: { outdoorAboveC: 10, indoorAboveC: 22 } }
+    const machine = ventilation(unitOf({ exchanger: { efficiency: 0.8, efficiencyStatus: 'CERTIFIED', electricalPowerW: 20, bypass } }))
+    const open = (number, outdoor, indoor, heatingSeason = false) => machine.advance(hour(number, { externalAir: air(outdoor), previousAir: air(indoor), heatingSeason })).unit.bypassOpen
+    expect([open(1, 11, 23), open(2, 9, 23), open(3, 11, 21), open(4, 26, 25), open(5, 11, 25, true), open(6, 13, 25, true)]).toEqual([true, false, false, false, false, true])
+  })
+  it('cools the fresh air with water in the stale air, only in warm rooms in the cooling season', () => {
+    const machine = ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 24 } }))
+    const [cooled, cool, winter] = [hour(1), hour(2, { previousAir: air(23.9) }), hour(3, { coolingSeason: false })].map(now => machine.advance(now).unit)
+    expect([cooled.evaporates, cool.evaporates, winter.evaporates]).toEqual([true, false, false])
+    expect(cooled.stale).toBeLessThan(20)
+    expect(cooled.supplied).toBeCloseTo(20 + 0.8 * (cooled.stale - 20), 10)
+  })
+  it('replaces its flow by the extra one, past the exchanger, until the rooms are cool', () => {
+    const settings = { startHour: 21, endHour: 7, startsAboveC: 24, stopsBelowC: 22, smallestDifferenceK: 2, outdoorAboveC: 10 }
+    const extra = { supply: { terminals: [terminal(1000, 0, 2000)], ducts: tight }, extract: { terminals: [terminal(1000, 0, 2000)], ducts: tight }, fans: { supply: fan(100, 0, 300), extract: fan(100, 0, 300) },
+      extraVentilation: { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings } }
+    const machine = ventilation(unitOf(extra)), night = (number, previousOperativeC) => machine.advance(hour(number, { legalHour: 23, inUse: false, previousOperativeC })).unit
+    const hours = [night(1, 23), night(2, 24.5), night(3, 23), night(4, 21.9), night(5, 23)]
+    expect(hours.map(({ extraVentilation }) => extraVentilation)).toEqual([false, true, true, false, false])
+    expect(hours.map(({ blown }) => blown.group)).toEqual([0, 2000, 2000, 0, 0])
+    expect(hours[1]).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
+  })
+})
+
+describe('air without a unit', () => {
+  const none = 'NONE'
+  it('adds up systems that only draw air out', () => {
+    const extractOnly = [{ id: 'toilets', terminals: [terminal(90, 90)], ducts: tight, fan: fan(30, 30) }, { id: 'rooms', terminals: [terminal(600, 0)], ducts: tight, fan: fan(80) }]
+    const machine = prepareOfficeVentilation({ unit: none, extractOnly, airingByHand: none })
+    expect(machine.advance(hour(1))).toMatchObject({ mechanical: { kind: 'extraction-only', extractFlow: 690 }, fansW: 110, airingKgPerS: 0 })
+    expect(machine.advance(hour(2, { inUse: false }))).toMatchObject({ mechanical: { extractFlow: 90 }, fansW: 30 })
+  })
+  it('lets 1.7 times the flow through windows that people open for fresh air', () => {
+    // §6.2.3.2.3: 1.7 × 1500 m³/h × 1.2 kg/m³ = 0.85 kg/s
+    const machine = prepareOfficeVentilation({ unit: none, extractOnly: [], airingByHand: { flowInUse: 1500, flowWhenEmpty: 0 } })
+    expect(machine.advance(hour(1)).airingKgPerS).toBeCloseTo(0.85, 12)
+    expect(machine.advance(hour(2, { inUse: false })).airingKgPerS).toBe(0)
+  })
+  it('refuses hours out of order and flows that are not there', () => {
+    expect(() => ventilation(unitOf()).advance(hour(2))).toThrow(/expected 1, received 2/)
+    expect(() => ventilation(unitOf({ supply: { terminals: [terminal(-1, 0)], ducts: tight } }))).toThrow(/flowInUse must be a finite number from 0/)
+    expect(() => ventilation(unitOf({ supply: { terminals: [terminal(1000, 0, 2000)], ducts: tight } }))).toThrow(/extraFlow needs extraVentilation/)
+  })
+})
+
+describe('shutters of offices in the adaptive period (Table 34)', () => {
+  const closing = (pmType, etpLux, previousDayMaxOperativeC, usage = 3) => computeDhManualShutterRprot({ mode: 'TH_D', usage, pmType, gpmControl: 'manual', pmMotorized: false, hasSecondPM: false,
+    etpLux, ioccGpm: etpLux === 0 ? -1 : 0, saisonGpm: 'summer', adaptiveComfortPeriod: true, previousDayMaxOperativeC, storeIsExterior: true, windSpeedMs: 0 }).rprot
+  it('stay open as much as before in the night after a hot day, at least half, where a home closes 70 %', () => {
+    expect(closing('volet', 0, 27)).toBe(0.3) // min(50 %, the 30 % of Th-BC)
+    expect(closing('store_enroulable', 0, 27)).toBe(0.5)
+    expect(closing('volet', 0, 27, 1)).toBe(0.7)
+  })
+  it('are down for at least 70 % in the empty rooms of the day after', () => expect(closing('volet', 1000, 27)).toBeGreaterThanOrEqual(0.7))
+})
+
+it('has the limit of category 1 at every hour, without the lower one of the night in homes', () => {
+  // Eq. 2543: 0.33 × 24 + 20.8 = 28.72, and at most 26 + 2
+  const limits = usage => calculateResidentialDhRawComfortInputs({ mode: 'TH_D', temperatureBasis: 'SITE_CORRECTED', groupId: 'group', usage,
+    hourlyWeather: Array.from({ length: 8760 }, (_, i) => ({ endHour: i + 1, outdoorTemperature: 24 + 273.15 })),
+    hourlyScenarios: Array.from({ length: 8760 }, (_, i) => ({ endHour: i + 1, zoneOccupied: true, occupiedCoolingSetpoint: 26 + 273.15 })) }).hourlyInputs.slice(4800, 4824)
+  for (const { rawComfortTemperature } of limits(3)) expect(rawComfortTemperature - 273.15).toBeCloseTo(28, 9)
+  expect(new Set(limits(1).map(({ rawComfortTemperature }) => Math.round(rawComfortTemperature - 273.15)))).toEqual(new Set([26, 28]))
+})
+
+describe('the highest DH allowed (annexe R.172-4, III.IV.3)', () => {
+  const maximum = changes => calculateOfficeDhMaximum({ partId: 'office', permitDepositDate: '2025-01-17', climateZone: 'H2c', airConditioned: false, category: 1, ...changes })
+  it.each([[{}, 1150], [{ airConditioned: true }, 1150], [{ climateZone: 'H3' }, 1150], [{ climateZone: 'H2d', airConditioned: true }, 2400], [{ category: 2 }, 2600]])('is, with %o, %i', (changes, value) => expect(maximum(changes).dhMaxRaw).toBe(value))
+  it('is absent in category 3', () => expect(maximum({ category: 3 })).toBeUndefined())
+  it('starts on 1 July 2022', () => expect(() => maximum({ permitDepositDate: '2022-06-30' })).toThrow(/2022-07-01/))
+})
+
+describe('a study', () => {
+  const climate = loadClimate({ location: siteOf(office), thBC: { csv: weather(), source: 'spec/year', id: 'invented' }, thD: { csv: weather({ hotSpell: true }), source: 'spec/year', id: 'invented' } })
+  const compile = async changes => compileBioclimatic({ ...globalThis.structuredClone(office), officeEquipment: equipment, ...changes }, await climate), bare = async changes => compileBioclimatic({ ...globalThis.structuredClone(office), ...changes }, await climate)
+
+  it('without equipment has the Bbio only, as before', async () => {
+    const study = await bare()
+    expect(study.preflight).toMatchObject({ bbio: { status: 'ready' }, dh: { status: 'unsupported' }, thc: { status: 'unsupported' } })
+    const { bbio, dh } = await simulate(study)
+    expect([bbio.status, dh]).toEqual(['computed', undefined])
+  })
+  it('with equipment has DH beside its maximum, and says that Cep is not there', async () => {
+    const study = await compile({ dhFiling: { permitDepositDate: '2025-03-21', category: 1 } })
+    expect(study.preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported' } })
+    const { dh, cep, limits } = await simulate(study, { indicators: ['dh', 'cep'] })
+    expect(dh).toMatchObject({ status: 'computed', unit: '°C·h' })
+    expect(limits.dh.value).toMatchObject({ dhMaxRaw: 1150, row: 'OFFICE_CATEGORY_1' })
+    expect(cep).toMatchObject({ status: 'unsupported', reasons: [{ message: 'Final energy and Cep are not calculated for offices yet.' }] })
+  }, 30000)
+  it('of a cooled office is calculated without its cooling (§13.5.3.1)', async () => {
+    const cooled = globalThis.structuredClone(office)
+    cooled.building.zones[0].isCooled = true
+    const [with_, without] = await Promise.all([compile(cooled), compile({})].map(async study => (await simulate(await study, { indicators: ['dh'] })).dh))
+    expect(with_.value).toBe(without.value)
+    expect([with_.detail.coolingSwitchedOff, without.detail.coolingSwitchedOff]).toEqual([true, false])
+  }, 30000)
+  it('takes an entered daily inertia: that of class 3 in Tableau 53 gives the same as the class', async () => {
+    const entered = globalThis.structuredClone(office), [group] = entered.building.zones[0].groups
+    Object.assign(group, { inertiaClass: 0, customInertia: { Amq_surf: 2.5, Cmq_surf: 165 } })
+    const [own, table] = await Promise.all([compile(entered), compile({})].map(async study => (await simulate(await study, { indicators: ['dh'] })).dh.value))
+    expect(table).toBeGreaterThan(0)
+    expect(own).toBe(table)
+  }, 30000)
+  it('needs the lamps of every room', async () => {
+    const dark = globalThis.structuredClone(office)
+    delete dark.building.zones[0].groups[0].bureauxLighting.locals[2].lamps
+    expect((await compile(dark)).preflight.dh).toMatchObject({ status: 'unsupported', issues: [{ code: 'DH_EQUIPMENT_UNSUPPORTED', message: expect.stringContaining('installed lamps') }] })
+  })
+  it('refuses equipment that it does not understand', async () => {
+    await expect(compile({ officeEquipment: { ...equipment, fans: 2 } })).rejects.toThrow(/officeEquipment.fans/)
+    await expect(compile({ officeEquipment: { ...equipment, ventilation: {} } })).rejects.toThrow(/officeEquipment.ventilation/)
+    await expect(bare({ dhFiling: { permitDepositDate: '2025-03-21', category: 1 } })).rejects.toThrow(/dhFiling/)
+  })
+})
+

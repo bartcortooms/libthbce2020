@@ -2,6 +2,7 @@
 import { UsageType, type NoiseZone, type ProtectedPmAirPassageClass } from '../building/types.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
+import type { UsageWithBlinds } from '../solar/gpm-families.js';
 import { figure34UsageParameters } from '../solar/gpm-constants.js';
 import { type Area, type Kelvin, type KelvinDifference, kelvinToCelsius, kelvinDifference, squareMeters } from '../../utils/units.js';
 import { computeCpr, DELTA_THETA_EXT_INT_MANUAL_C, OPENING_WIDTH_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
@@ -42,7 +43,7 @@ export interface WindowHypotheses {
 export interface DhBayOpeningControlInput {
   readonly hypotheses?: WindowHypotheses | undefined;
   readonly mode: SimulationMode.TH_D;
-  readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING;
+  readonly usage: UsageWithBlinds;
   readonly protection: DhBayOpeningProtection;
   readonly groupId: string;
   readonly bayId: string;
@@ -139,6 +140,8 @@ export function computeThCBayOpeningControl(input: ThCBayOpeningControlInput): D
   return computeResidentialBayOpeningControl(input);
 }
 
+const usagesWithWindows: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE]);
+
 function isInAdaptivePeriod({ adaptiveComfortPeriod }: DhBayOpeningControlInput): boolean {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('DH opening requires the explicit adaptive comfort period of its day.');
   return adaptiveComfortPeriod;
@@ -146,8 +149,8 @@ function isInAdaptivePeriod({ adaptiveComfortPeriod }: DhBayOpeningControlInput)
 
 function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | ThCBayOpeningControlInput): DhBayOpeningControlResult {
   requireIdentity(input);
-  if ((input.mode !== SimulationMode.TH_D && input.mode !== SimulationMode.TH_C) || (input.usage !== UsageType.SINGLE_FAMILY_HOUSE && input.usage !== UsageType.COLLECTIVE_HOUSING)) {
-    throw new Error('DH opening control supports only explicit Th-D residential manual bays.');
+  if ((input.mode !== SimulationMode.TH_D && input.mode !== SimulationMode.TH_C) || !usagesWithWindows.has(input.usage)) {
+    throw new Error('DH opening control supports only explicit Th-D or Th-C manual bays of homes and offices.');
   }
   if (!Number.isSafeInteger(input.endHour) || input.endHour < 1 || input.endHour > HOURS_PER_YEAR ||
       !input.previous || input.previous.groupId !== input.groupId || input.previous.bayId !== input.bayId ||

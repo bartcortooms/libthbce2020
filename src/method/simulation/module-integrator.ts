@@ -15,6 +15,7 @@ import {
   bureauxLightingControlledWPerM2, validateBureauxLighting,
   type BureauxLightingInput,
 } from '../core/lighting/bureaux-lighting.js';
+import { installedOfficeLampsWPerM2 } from '../core/lighting/office-lamps.js';
 import { validateNearMaskBayGeometry, EQ20_HEAD_CLEARANCE_ASSUMPTION, EQ20_HEAD_CLEARANCE_WARNING } from '../core/solar/near-mask.js';
 import { validateAzimuthalMasks, type AzimuthalMask } from '../core/solar/azimuthal-mask.js';
 import { hours } from '../utils/units.js';
@@ -907,9 +908,9 @@ export class ModuleIntegrator {
       const zone = this.building.zones.find(candidate => candidate.groups.some(group => group.id === window.groupId));
       const context = `Bay '${window.id}': Th-D solar mobile-protection`;
       const venetian = window.pmType === 'store_venitien';
-      if ((zone?.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone?.usage !== UsageType.COLLECTIVE_HOUSING) ||
+      if (![UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE].includes(zone?.usage as UsageType) ||
           window.hasSecondPM !== false || !(venetian ? hasVenetianControl(window) : isSupportedShutter(window))) {
-        throw new Error(`${context} supports only a residential volet or roller blind, or a Venetian blind, with a complete control, as PM1, with explicit no PM2.`);
+        throw new Error(`${context} supports only a shutter, roller blind or Venetian blind of a home or an office, with a complete control, as PM1, with explicit no PM2.`);
       }
       requireBayOpeningFraction(window.aouvMaxFraction, context);
       validateProtectedPmAirPassageDeclaration(window, context);
@@ -1419,14 +1420,14 @@ export class ModuleIntegrator {
               if (window.pmType === 'store_venitien') {
                 // ✅ Eq205/Table34 uses the actual D adaptive flag, no Type-PM3 hot gate.
                 gpm = computeManualRprot({ pmType: 'store_venitien', mode: CalculationMode.TH_D,
-                  usage: zone.usage as UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING,
+                  usage: zone.usage as UsageWithBlinds,
                   hasSecondPM: false, etpLux, ioccGpm, saisonGpm,
                   adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod,
                   windSpeedMs: vventC, storeIsExterior: window.pmStoreIsExterior });
               } else {
                 const previousDayMax = this.requireDhPrevDayMax(hour, group.id, thBSolarContext);
                 gpm = computeDhManualShutterRprot({
-                  mode: SimulationMode.TH_D, usage: zone.usage as UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING,
+                  mode: SimulationMode.TH_D, usage: zone.usage as UsageWithBlinds,
                   pmType: window.pmType, gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
                   storeIsExterior: window.pmStoreIsExterior, windSpeedMs: vventC,
                   etpLux, ioccGpm, saisonGpm,
@@ -1857,7 +1858,9 @@ export class ModuleIntegrator {
           // final reporting factor is weighted by unattenuated lighting power.
           const context = `Group '${group.id}'`;
           const baseWPerM2 = bureauxLightingBaseWPerM2(bureauxLighting, context);
-          const controlledWPerM2 = bureauxLightingControlledWPerM2(bureauxLighting, einat2, context);
+          // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
+          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? bureauxLightingControlledWPerM2(bureauxLighting, einat2, context)
+            : installedOfficeLampsWPerM2(bureauxLighting, einat2, getBureauxLightingIndicator(dayOfYear, hourOfDay), context);
           pendingBureauxLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
           daylightC2Num += controlledWPerM2 * groupAreaM2;
@@ -2377,7 +2380,7 @@ export class ModuleIntegrator {
     }
     const occupancy = perM2.occupantsWPerM2 * areaM2;
     const equipment = perM2.equipmentWPerM2 * areaM2;
-    const lighting = getBureauxLightingIndicator(dayOfYear, hourOfDay) * controlledWPerM2 * areaM2;
+    const lighting = (this.mode === CalculationMode.TH_B ? getBureauxLightingIndicator(dayOfYear, hourOfDay) : 1) * controlledWPerM2 * areaM2;
     const total = occupancy + equipment + lighting;
     const distribution = splitInternalGains(
       { occupancy: watts(occupancy), equipment: watts(equipment), lighting: watts(lighting), total: watts(total) },

@@ -1,15 +1,16 @@
-/** REQ-024: bounded Th-D manual residential volet or roller blind as PM1; no PM2. */
+/** REQ-024: bounded Th-D manual volet or roller blind of a home or an office as PM1; no PM2. */
 import { UsageType } from '../building/types.js';
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { type Celsius, type Kelvin, celsius, kelvinToCelsius } from '../../utils/units.js';
 import { computeJourManual, type IoccGpm, type ManualGpmResult, type SaisonGpm } from './gpm-control.js';
 import { GPM_FIRST_DAY_PREVIOUS_MAX_C, figure34UsageParameters, TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS } from './gpm-constants.js';
-import { STORE_ENROULABLE_MANUAL_HAB, VOLET_MANUAL_HAB, type SaisonKey } from './gpm-tables.js';
+import { atNight, blindFamilyOf, type UsageWithBlinds } from './gpm-families.js';
+import type { SaisonKey } from './gpm-tables.js';
 
 export interface DhManualShutterInput {
   readonly mode: SimulationMode.TH_D;
-  readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING;
+  readonly usage: UsageWithBlinds;
   readonly pmType: 'volet' | 'store_enroulable';
   readonly gpmControl: 'manual';
   readonly pmMotorized: boolean;
@@ -34,8 +35,11 @@ function raisedByWind({ pmType, storeIsExterior, ioccGpm, windSpeedMs }: DhManua
   return windSpeedMs >= VVENTLIM_MANU_SE_MS;
 }
 
-/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter, 50 % for a roller blind of a home. */
-const hotNight = (pmType: DhManualShutterInput['pmType'], ordinary: number): number => pmType === 'volet' ? Math.min(0.7, ordinary) : 0.5;
+/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office, 50 % for a roller blind. */
+const hotNight = ({ pmType, usage }: DhManualShutterInput, ordinary: number): number =>
+  pmType === 'volet' ? Math.min(usage === UsageType.OFFICE ? 0.5 : 0.7, ordinary) : 0.5;
+
+const usages: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE]);
 
 /**
  * @source ✅ Annexe III §5.9.3.6, Table 34 (p. 218), Figure 35 (p. 197),
@@ -44,10 +48,10 @@ const hotNight = (pmType: DhManualShutterInput['pmType'], ordinary: number): num
  * (p. 200), its own night value in Table 34 and the wind of Eqs. 192–193 (AMB-210).
  */
 export function computeDhManualShutterRprot(input: DhManualShutterInput): ManualGpmResult {
-  if (!input || input.mode !== SimulationMode.TH_D || (input.usage !== UsageType.SINGLE_FAMILY_HOUSE && input.usage !== UsageType.COLLECTIVE_HOUSING) ||
+  if (!input || input.mode !== SimulationMode.TH_D || !usages.has(input.usage) ||
       (input.pmType !== 'volet' && input.pmType !== 'store_enroulable') || input.gpmControl !== 'manual' ||
       typeof input.pmMotorized !== 'boolean' || input.hasSecondPM !== false) {
-    throw new Error('DH manual shutters require Th-D, residential usage, a manual volet or roller blind as PM1 with explicit motorization and explicit PM2 absence.');
+    throw new Error('DH manual shutters require Th-D, a home or an office, a manual volet or roller blind as PM1 with explicit motorization and explicit PM2 absence.');
   }
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error('DH shutter Etp must be finite nonnegative lux.');
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) {
@@ -64,9 +68,10 @@ export function computeDhManualShutterRprot(input: DhManualShutterInput): Manual
     ? (hot ? 'summer_above' : 'summer_below') : input.saisonGpm;
   // ✅ §5.9.3.2.5/Eq180: authored Type_GPM=3 (manual motorized)
   // selects internal Type_GPM_manu=4; this is not automatic management.
-  const matrices = input.pmType === 'volet' ? VOLET_MANUAL_HAB : STORE_ENROULABLE_MANUAL_HAB;
+  const matrices = blindFamilyOf(input.usage)[input.pmType].manual;
   const baseline = input.pmMotorized ? matrices.motorized : matrices.nonMotorized;
   const modified = input.adaptiveComfortPeriod && hot;
+  const occupiedNight = atNight(baseline.occ.nightRprot, input.saisonGpm), emptyNight = atNight(baseline.inocc.nightRprot, input.saisonGpm);
   /** @source ✅ Table34: Type_GPM=3 daytime floor80%; other manual volet70%. */
   const daytimeMinimum = input.pmMotorized ? 0.8 : 0.7;
   const jour = computeJourManual(input.ioccGpm, input.etpLux);
@@ -78,10 +83,10 @@ export function computeDhManualShutterRprot(input: DhManualShutterInput): Manual
   const threshold = baseline.occ.Eclman[key];
   const rprotOccupiedShare = jour
     ? (input.etpLux >= threshold ? 1 : base + (1 - base) * input.etpLux / threshold)
-    : (modified ? hotNight(input.pmType, baseline.occ.nightRprot) : baseline.occ.nightRprot);
+    : (modified ? hotNight(input, occupiedNight) : occupiedNight);
   const rprotUnoccupiedShare = jour
     ? (modified ? Math.max(daytimeMinimum, baseline.inocc.RprotDay[key]) : baseline.inocc.RprotDay[key])
-    : (modified ? hotNight(input.pmType, baseline.inocc.nightRprot) : baseline.inocc.nightRprot);
+    : (modified ? hotNight(input, emptyNight) : emptyNight);
   return { jour, rprotOccupiedShare, rprotUnoccupiedShare, partGpm,
     rprot: partGpm * rprotOccupiedShare + (1 - partGpm) * rprotUnoccupiedShare };
 }
