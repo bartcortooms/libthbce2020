@@ -85,6 +85,8 @@ It refuses a study before it calculates anything, except for `ALTITUDE`, with a 
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
 
+Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
+
 For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor with its tank, and a gas boiler on radiators.
@@ -108,7 +110,7 @@ For the DH each hour also starts from the moisture of the air. From the state of
 
 For the Cep we compared 42 random houses with a copy of the library that searches more finely for the pressure in the house. From the state of the library they agree to 1e-10 kWh/m². Each by itself, a rounding error grew to 0.2 kWh/m² in one of them. The others stayed below 0.0001.
 
-[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep. For more houses:
+[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
 
 ```sh
 npm run fast:compare -- 0 330   # the first number and how many; about ten minutes
