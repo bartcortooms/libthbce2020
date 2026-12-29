@@ -165,6 +165,7 @@ function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_
       initialWaterMinusAmbientK: initialWater - place.startAmbient };
     const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - place.startAmbient),
       'AMB-062 first previous sensor loss (W)', { ...startOperands, zones: ZONES }, 'FINITE');
+    // AMB-316: the tank was already at 50 °C in the hour before the year.
     const firstRecovery = derived(recoveredShare * tank.effectiveLossCoefficient * (initialWater - place.startAmbient),
       'AMB-062 first tank recovery (W)', { ...startOperands, recoveredShare }, 'FINITE');
     return Object.freeze({ ...owner, endHour: 0,

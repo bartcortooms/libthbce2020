@@ -61,6 +61,10 @@ What the control remembers (AMB-083, AMB-086) and what it does after a hot day (
   - *What we do.* The connection of the generation that heats the rooms counts. That of a generation that only heats water is not used.
   - *Why.* Equations 839 to 841 take the connection of each generation together with the groups that it serves with heating or cooling. A water heater serves none, so its connection never enters them.
   - *Doubt: small.*
+- **AMB-317 · The heating clock after 31 December** (Table 91, p. 557, and Eqs. 845 and 846, pp. 560 and 561). A clock that starts the heating early looks up to six hours ahead, and the last hours of the year have nothing ahead of them. A declaration gives these six hours itself (`heatingScenarioTail`). Our examples have five hours with the lower setpoint and then a normal one. Imports from study files have the same.
+  - *Why it does not matter.* The clock looks ahead only while the setpoint is reduced. In homes the setpoint is normal in the last eight hours of the year, so the hours after them are never used. Results are the same with any values.
+  - *The other reading.* The [specification](../spec/components/restart-of-heating.yaml) takes the first hours of the same year (`end-of-the-year`), which all have the normal setpoint.
+  - *Doubt: high* about the values, because the text says nothing. *Effect: none.*
 - **AMB-160 · The hours of the night in the comfort limit** (§13.5.3.3, Eq. 2544, p. 1401). In a dwelling the limit rises with the weather by day only, « si 6 < hleg ≤ 22 ». The library takes the legal time at the start of the hour, so the day runs from 7:00 to 23:00.
   - *Why.* Page 462 defines hleg as the legal time « au début [du] pas de temps », from 0 to 23. Page 31 says that it stays below 24, which fits a start better than an end. The table of variables of this sheet does not say which it is.
   - *The other reading.* The time at the end of the hour gives a day from 6:00 to 22:00. Some tables count that way, such as the one for the light of car parks (Tableau 323).
