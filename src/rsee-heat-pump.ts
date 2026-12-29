@@ -22,7 +22,7 @@ type Cell = ReturnType<ReturnType<typeof tables>>
 const valuesOf = (cells: readonly (readonly Cell[])[]) => ({ cop: cells.map(row => row.map(item => item!.cop)), absorbedPowerW: cells.map(row => row.map(item => item!.watts)),
   performanceStatus: cells.map(row => row.map(item => item!.status)) })
 
-function heatingPerformance(records: Records, machine: XmlNode): object | undefined {
+export function heatingPerformance(records: Records, machine: XmlNode): object | undefined {
   if (records.number(machine, 'Statut_Donnee_Ch') === 2) {
     const performance = pivotOf(records, machine, '_Ch')
     // 2.8 is the default COP at the pivot, Eq. 1238.

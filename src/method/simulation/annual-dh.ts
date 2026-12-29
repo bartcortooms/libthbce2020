@@ -18,7 +18,7 @@ import { NOBODY, askTogether, type PlantBeside, type PlantRequest } from '../cor
 import { prepareSharedGasRadiatorHeating, sharedGasGenerationAmbient, advanceSharedGasRadiatorGeneration, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
-import { resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
+import { emittersOfInstallation, resolveHeatingOnlyAirWaterInstallation, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
 import { requirePairedJouleHeatingInstallation, type PairedJouleHeatingInstallation } from './paired-joule-towel-generation-hour.js';
 import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 /** REQ-052: bounded, genuine annual Th-D path with approved engineering startup. */
@@ -301,7 +301,8 @@ export interface ResidentialDhHeatingOnlyAirWaterAnnualInput extends Omit<Reside
   readonly emitter: Extract<HeatingOnlyAirWaterInstallation['emitter'], { kind: 'SINGLE_HYDRONIC_UNDERFLOOR' }>;
   readonly heatingInstallation: HeatingOnlyAirWaterInstallationDeclaration;
   readonly initialHeatingCheckpoint: HeatingOnlyAirWaterThDFloorPredecessor;
-  readonly system: DhSingleFlowExtractionSystem;
+  readonly system: DhResidentialExtractionSystem;
+  readonly assessedVentilationYear?: DhAssessedVentilationYear;
   readonly comfortEnhancement: 'NONE';
   readonly numericalStartupSeeds: readonly DhExtractionStartupState[];
 }
@@ -1176,7 +1177,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const independentCooling = independentRadiatorCooling;
     if ((!floor && !radiatorStorage && !radiatorCet) || !oneHome || actualZone.isCooled !== independentCooling ||
         (input.installedCooling !== undefined && !independentCooling) || (floor && input.comfortEnhancement !== 'NONE') ||
-        (floor ? system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' || input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' || !cetTank || directTank
+        (floor ? input.emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' || !cetTank || directTank
           : input.emitter.kind !== 'SINGLE_HYDRONIC_RADIATOR' || (radiatorStorage ? !directTank || cetTank : !cetTank || directTank)) ||
         ecs === undefined || !sameHeatingOnlyEmitterDeclaration(actual.emitter, input.emitter) ||
         machine.generatorId === ecs.generator.generatorId || machine.generationId === ecs.generator.generationId ||
@@ -1496,7 +1497,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       }, tellPlant(plant.homes, input.generationControl.distributionMaximumC, forcing.heatingAuthorized));
     const hydraulicDemand = ofPump === undefined ? pumpDemand?.(undefined) : ofPump.asked.demand;
     const heatingOnlyDemandBeside = (beside: PlantBeside | undefined, known?: HeatingOnlyDemand) => heatingOnly === undefined ? undefined : calculateHeatingOnlyAirWaterThDFloorDemandHour({
-      thermal, emitter: heatingOnly.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin,
+      thermal, emitter: emittersOfInstallation(heatingOnly.heatingInstallation, group.id), heatingSetpoint: forcing.control.heatingSetpointKelvin,
       effectiveHeatingAuthorized: forcing.heatingAuthorized, hydraulic: installationResolution!.installation.hydraulic, beside,
       generationControl: heatingOnly.heatingInstallation.generationControl, previous: heatingOnlyPrevious!,
       outdoorAirC: forcing.climate.temperature, unheatedBufferFactor: heatingOnly.heatingInstallation.unheatedBufferFactor,

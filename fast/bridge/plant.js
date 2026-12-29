@@ -269,6 +269,13 @@ function stoveOf({ emitter, generators }, forTheCep) {
   return [5, 1 + Object.keys(electric).length, shares.stove, 1, watts, 1 + (100 - raw(stove.efficiencyPercent)) / raw(stove.efficiencyPercent), raw(stove.auxiliaryPower),
     ...Object.entries(electric).flatMap(([role, heater]) => [shares[role], 0, raw(heater.nominalPower)])]
 }
+const OWN = new Set(['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'homes', 'source', 'basis'])
+/** A heat pump that only heats the rooms of one house, without other heaters. A field that nobody told this about is refused. */
+function requireOwnMachine(own) {
+  refuse(own.electricEmitter !== undefined, 'EQUIPMENT', 'electric heaters beside a heat pump that only heats')
+  refuse((own.homes ?? 1) !== 1 || Object.keys(own).some(key => own[key] !== undefined && !OWN.has(key)), 'EQUIPMENT', 'a heat pump that only heats, for several homes or with more')
+}
+
 /** A heat pump that blows warm air into some rooms, and electric heaters that do the rest or a part of it (§8.2.3, AMB-115). */
 function unitAndHeaters(emitter, unit) {
   const { shares } = lib.resolveAirUnitWithHeaters(emitter), heaters = lib.airUnitHeaters(emitter), [, ...pump] = dryHeaterOf(unit)
@@ -287,6 +294,7 @@ export function equipmentOf(declarations, given) {
   refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant, gasHeater].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   refuse(heatingBackup !== undefined && !own, 'EQUIPMENT', 'a second heater without its heat pump')
+  if (own) requireOwnMachine(own)
   const air = airOf(system, context.blownDensity)
   if (sharedHp) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter, hydraulic }, context.frost)

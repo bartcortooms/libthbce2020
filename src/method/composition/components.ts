@@ -1338,7 +1338,8 @@ const heatingOnlyAirWaterHeatPump = defineComponent<HeatingOnlyAirWaterHeatPumpC
         generator.kind === 'AIR_OUTDOOR_WATER_HEATING' && generator.service === 'HEATING' };
   },
   startKeys: { start: ['thc', 'dh'], thc: [...SERVICE_START_KEYS, 'heatingHydraulic'] },
-  owners: component => [component.installation.generator, ...(component.heatingBackup === undefined ? [] : [component.heatingBackup])],
+  owners: component => [component.installation.generator, ...(component.heatingBackup === undefined ? [] : [component.heatingBackup]),
+    ...(component.installation.electricEmitter === undefined ? [] : [component.installation.electricEmitter.generator])],
   validate(component, group, path) {
     requireComponentKeys(component, HEATING_ONLY_KEYS, path);
     const installation: unknown = component.installation;
@@ -1646,8 +1647,8 @@ export const VENTILATION_ADMISSION: Readonly<Record<AdmissionRow, { readonly adm
   REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: { admits: ALL_VENTILATION },
   INDEPENDENT_AIR_TO_AIR_COOLER: { admits: ALL_VENTILATION },
   'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR': { admits: ALL_VENTILATION },
-  // REQ-098: the underfloor configuration requires fixed single flow.
-  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': { admits: ['FIXED_SINGLE_FLOW_VENTILATION'] },
+  // The Th-D engine has the floor with extraction only.
+  'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': { admits: ['FIXED_SINGLE_FLOW_VENTILATION', 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION'] },
   MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: { admits: ALL_VENTILATION },
   PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: { admits: ALL_VENTILATION },
 };

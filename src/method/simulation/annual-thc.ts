@@ -880,7 +880,7 @@ function beginPeriodWithoutHeatPump(startHour: number, previous: ResidentialThCS
   })();
   const period = beginPeriodFromOpening(startHour, logOpening !== undefined ? logOpening : previous.pelletHeating !== undefined
     ? wattHours(previous.pelletHeating.stove.remainingEnergy + previous.pelletHeating.electricB.remainingEnergy + previous.pelletHeating.electricBath.remainingEnergy + (previous.pelletHeating.electricO === undefined ? 0 : previous.pelletHeating.electricO.remainingEnergy))
-    : previous.towelHeating === undefined ? wattHours(previous.carry.heating.remainingEnergy + airUnitHeatersOpening(previous.electricHeaters))
+    : previous.towelHeating === undefined ? wattHours(previous.carry.heating.remainingEnergy + airUnitHeatersOpening(previous.electricHeaters) + (previous.electricEmitter?.remainingEnergy ?? 0))
     : wattHours(previous.carry.heating.remainingEnergy + previous.towelHeating.remainingEnergy),
     previous.carry.ecs.remainingEnergy, previous.standaloneGasHotWater !== undefined ? {
       convective: wattHours(previous.recoveredWaterHeat.convective + previous.standaloneGasHotWater.recoveredGenerationHeat.convective),
@@ -1317,6 +1317,13 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
   }
 }
 
+/** AMB-349: the heating of the water and of the electric heaters beside it, as one service. */
+function withElectric(freshDemand: WattHours, water: { readonly requestedEnergy: WattHours; readonly suppliedEnergy: WattHours; readonly remainingEnergy: WattHours },
+  electric: { readonly requested: WattHours; readonly supplied: WattHours; readonly remaining: WattHours }) {
+  return { freshDemand, requestedEnergy: wattHours(water.requestedEnergy + electric.requested), suppliedEnergy: wattHours(water.suppliedEnergy + electric.supplied),
+    remainingEnergy: wattHours(water.remainingEnergy + electric.remaining) };
+}
+
 /** AMB-089: the electric emitter's part of the heating service, already inside the service and its electricity. */
 function accumulateElectricEmitter(period: ThCPeriodEnergy, row: ResidentialThCHour): void {
   if ((period.electricEmitter === undefined) !== (row.electricEmitter === undefined)) {
@@ -1599,9 +1606,11 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
   const withHeatingBackup = (period: ThCPeriodEnergy): ThCPeriodEnergy => hydraulicInput === undefined ||
     !('heatingBackup' in hydraulicInput) || hydraulicInput.heatingBackup === undefined ? period : { ...period,
       heatingBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), calledHours: 0, saturatedHours: 0 } };
+  const withElectricPeriod = (period: ThCPeriodEnergy): ThCPeriodEnergy => hydraulicInput?.heatingInstallation.electricEmitter === undefined ? period
+    : { ...period, electricEmitter: { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) } };
   // AMB-221: the state has no tank behind the boiler before the first hour, so the installation says whether there is one.
   const buying = sharedGasInput === undefined ? same : buyingInPlaceOfGas(sharedGasInput.sharedGasHeatingInstallation.generator);
-  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...buying(beginPeriod(startHour, state, ceilingFan, heatPump)),
+  const beginOwnPeriod = (startHour: number, state: ResidentialThCState, ceilingFan: boolean, heatPump: boolean): ThCPeriodEnergy => ({ ...buying(withElectricPeriod(beginPeriod(startHour, state, ceilingFan, heatPump))),
     ...(sharedGasInput?.sharedGasHeatingInstallation.tank === undefined ? {} : { tankCharge: beginTankCharge() }) });
   const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginOwnPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
     input.initialCheckpoint.state, reversibleSelected));
@@ -1618,7 +1627,9 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     });
     if (endHour >= 8755) finalLookaheads.push({ endHour, selectors: [...heatingScenarioLookahead] });
     const result = yield* sequence.advance({ endHour, heatingScenarioLookahead });
-    const service = (name: Service) => name === 'heating' && result.heatingCascade !== undefined
+    const besideWater = result.electricHour;
+    const service = (name: Service) => name === 'heating' && besideWater !== undefined ? withElectric(result.freshGenerationDemand.heating, result.heatingCascade ?? result.generation.heating, besideWater)
+      : name === 'heating' && result.heatingCascade !== undefined
       ? { freshDemand: result.freshGenerationDemand.heating, requestedEnergy: result.heatingCascade.requestedEnergy,
         suppliedEnergy: result.heatingCascade.suppliedEnergy, remainingEnergy: result.heatingCascade.remainingEnergy }
       : name === 'heating' && result.manualLogHeating !== undefined ? result.manualLogHeating.groupService : name === 'heating' && result.pelletHeating !== undefined ? result.pelletHeating.groupService : name === 'heating' && 'pairedJouleHeating' in result && result.pairedJouleHeating !== undefined
@@ -1737,6 +1748,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
         downstreamAirC: reversibleHeating.downstreamAirC, fullLoadCop: reversibleHeating.fullLoadPerformance,
         ineffectiveRequest: reversibleHeating.ineffectiveRequestEnergy } }),
       ...(result.heatersHour === undefined ? {} : { electricHeaters: result.heatersHour.ledger }),
+      ...(besideWater === undefined ? {} : { electricEmitter: { fresh: besideWater.fresh, requested: besideWater.requested, supplied: besideWater.supplied, consumed: besideWater.consumed, remaining: besideWater.remaining } }),
       ...(coolingRow === undefined ? {} : { cooling: coolingRow }),
       ...(photovoltaic === undefined ? {} : { photovoltaic: photovoltaicHour(photovoltaic, input.weather, endHour,
         electricity, result.householdAppliances, input.photovoltaic!.homes ?? 1, trace?.panels) }),
