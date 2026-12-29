@@ -40,7 +40,7 @@ So you can build on it today and test each part. Do not expect that a result is 
 
 1. Read the next section.
 2. Read the first section of the [doubts](DOUBTS.md): the choices that are most likely wrong and that change a result.
-3. Look up what matters to you in the [state of each component](STATUS.md) and in the [problems in the official text](ISSUES.md). The [journal](JOURNAL.md) has what was tried and what failed.
+3. Look up what matters to you in the [state of each component](STATUS.md) and in the [problems in the official text](ISSUES.md). [Errors in the text](../docs/errors-in-the-text.md) is a short page with the errors that matter most. The [journal](JOURNAL.md) has what was tried and what failed.
 
 ## What is checked, and what is not
 
