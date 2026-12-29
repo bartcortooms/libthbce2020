@@ -1,0 +1,117 @@
+# How the long lists of tools/issues.py and tools/doubts.py are divided into files, in the order of Annexe III.
+# A file holds the components whose first section is `from` or later, up to the `from` of the next file. `components` picks some by name instead.
+# `document` is how `source.text` of these components begins. Without it that is Annexe III. `file` is the name of the file.
+# To keep a file near 5,000 words, divide it here and run the two tools again.
+
+parts:
+  '3': Weather and surroundings
+  '4': Timetables and indoor conditions
+  '5': The building
+  '6': Ventilation
+  '7': Lighting
+  '8': Heating and cooling
+  '9': Hot water
+  '10': Lifts, escalators and car parks
+  '11': Recovered losses
+  '12': Solar electricity
+  '13': Results
+  '16': Named products and special systems
+  other: Other official documents
+
+issues:
+  - { from: '3.1', file: 3.1-outdoor-climate, sheets: '3.1', title: Outdoor climate }
+  - { from: '3.2', file: 3.2-near-surroundings, sheets: '3.2', title: 'Near surroundings: sun, sky and shading' }
+  - { from: '4.1', file: 4.1-timetables, sheets: 4.1 to 4.4, title: 'Timetables, people and the kind of building' }
+  - { from: '4.5', file: 4.5-comfort-and-seasons, sheets: 4.5 to 4.7, title: 'Comfort indicators, dates of the seasons and plug loads' }
+  - { from: '5.3', file: 5.3-buffer-spaces, sheets: 5.3 and 5.4, title: Buffer spaces }
+  - { from: '5.5', file: 5.6-air-flows, sheets: 5.5 and 5.6, title: Air flows for energy use }
+  - { from: '5.9', file: 5.9-shutters, sheets: 5.9 to 5.9.3.3, title: Control of shutters }
+  - { from: '5.9.3.4', file: 5.9-blinds-and-glare, sheets: 5.9.3.4 to 5.9.3.6, title: Venetian blinds and glare }
+  - { from: '5.10', file: 5.10-windows, sheets: 5.10 and 5.11, title: 'Windows: heat, sun, light and noise' }
+  - { from: '5.12', file: 5.12-opening-windows, sheets: 5.12 to 5.14, title: 'Closed shutters, opening windows, and all windows of a group' }
+  - { from: '5.16', file: 5.16-walls-and-thermal-bridges, sheets: 5.16 to 5.20, title: Walls and thermal bridges }
+  - { from: '5.21', file: 5.21-thermal-behaviour, sheets: '5.21', title: Thermal behaviour of a group }
+  - { from: '6.1', file: 6.1-ventilation-in-the-bbio-and-outside-homes, sheets: 6.1 and 6.2, title: 'Ventilation in the Bbio, and flows in buildings that are not homes' }
+  - { components: [balanced-ventilation-flows, extract-ventilation-of-a-dwelling], file: 6.2-ventilation-of-homes, sheets: '6.2', title: Flows of the ventilation of homes }
+  - { from: '6.3', file: 6.3-balanced-ventilation, sheets: 6.3 to 6.3.3.2, title: 'Air handling units and balanced ventilation: homes, flows and seasons' }
+  - { from: '6.3.3.3', file: 6.3-exchanger-and-flows, sheets: 6.3.3.3 to 6.3.3.4.3.2, title: 'Air handling units: ducts, heat exchanger, flows and hours' }
+  - { from: '6.3.3.4.3.3', file: 6.3-air-treatment, sheets: 6.3.3.4.3.3 to 6.3.3.4.12, title: 'Air handling units: fresh air, fans, coils and evaporative cooling' }
+  - { from: '6.3.3.5', file: 6.3-active-air-handling-units, sheets: '6.3.3.5', title: Air handling units that heat and cool the rooms }
+  - { from: '6.4', file: 6.4-fans, sheets: 6.4 and 6.5, title: Fans for extraction or supply only }
+  - { from: '6.6', file: 6.6-natural-ventilation, sheets: 6.6 and 6.7, title: 'Natural and hybrid ventilation, and opening windows' }
+  - { from: '6.8', file: 6.8-ground-ducts-and-extra-ventilation, sheets: 6.8 to 6.12, title: 'Ducts and water loops in the ground, and stronger ventilation against heat' }
+  - { from: '7.1', file: 7-lighting, sheets: 7.1 and 7.2, title: Electric lighting }
+  - { from: '8.1', file: 8.1-emission, sheets: 8.1.1 to 8.1.3.7, title: Emission of heat and cold }
+  - { from: '8.1.3.8', file: 8.2-fans-coils-and-mixed-emitters, sheets: 8.1.3.8 to 8.2, title: 'Fans and cooling coils of the emitters, and several kinds of emitter' }
+  - { from: '8.3', file: 8.3-water-seasons-and-restart, sheets: 8.3 to 8.5, title: 'Water balance of the air, running seasons, and restart after a pause' }
+  - { from: '8.7', file: 8.7-pipes-of-a-group, sheets: 8.7 and 8.8, title: Pipes of a group }
+  - { from: '8.9', file: 8.9-pipes-between-groups, sheets: 8.9 and 8.10, title: Pipes between groups }
+  - { from: '8.11', file: 8.11-pipes-to-air-handling-units, sheets: 8.11 to 8.13, title: 'Pipes to air handling units, and pipes inside or outside' }
+  - { from: '8.15', file: 8.15-water-loops-and-transfer, sheets: 8.15 and 8.16, title: Water loops and heat moved between rooms }
+  - { from: '8.17', file: 8.17-control-demand, sheets: 8.17.1 to 8.17.3.5.5, title: 'Control of the generation: the demand' }
+  - { from: '8.17.3.5.6', file: 8.17-control-several-heaters, sheets: 8.17.3.5.6 to 8.17.3.7.1, title: 'Control of the generation: several heaters and their temperature' }
+  - { from: '8.17.3.7.2', file: 8.17-control-turns-and-totals, sheets: 8.17.3.7.2 to 8.17.3.9, title: 'Control of the generation: heaters in turn, electricity and totals' }
+  - { from: '8.18', file: 8.18-direct-electric-heating, sheets: '8.18', title: Direct electric heating }
+  - { from: '8.19', file: 8.19-boilers, sheets: '8.19', title: 'Boilers for gas, oil and wood' }
+  - { from: '8.20', file: 8.20-gas-heaters, sheets: '8.20', title: 'Gas stoves, radiant panels and gas water heaters' }
+  - { components: [warm-air-heater], file: 8.20-warm-air-heaters, sheets: '8.20', title: Warm air heaters }
+  - { from: '8.21', file: 8.21-cogeneration-and-stoves, sheets: 8.21 and 8.22, title: 'Combined heat and power, and wood stoves' }
+  - { from: '8.23', file: 8.23-heat-pumps-at-full-load, sheets: 8.23.1 to 8.23.3.5, title: 'Electric heat pumps: tables of the performance' }
+  - { from: '8.23.3.6', file: 8.23-heat-pumps-in-an-hour, sheets: 8.23.3.6 and 8.23.3.7, title: 'Electric heat pumps: part load and one hour' }
+  - { from: '8.24', file: 8.24-gas-absorption-heat-pumps, sheets: '8.24', title: Gas absorption heat pumps }
+  - { from: '8.25', file: 8.25-gas-engine-heat-pumps, sheets: '8.25', title: Heat pumps with a gas engine }
+  - { from: '8.26', file: 8.26-heat-sources, sheets: 8.26 and 8.27, title: 'Heat sources of heat pumps, and the ground' }
+  - { from: '8.28', file: 8.28-networks-and-totals, sheets: 8.28 and 8.29, title: 'Heat and cold networks, and totals of a generation' }
+  - { from: '8.30', file: 8.30-cooling-with-the-ground, sheets: 8.30 and 8.31, title: Cooling with the ground }
+  - { from: '8.32', file: 8.32-ceiling-fans-and-default-heating, sheets: 8.32 and 8.33, title: 'Ceiling fans, and homes delivered without heating' }
+  - { from: '9.5', file: 9.5-needs-and-pipes, sheets: 9.5 to 9.8, title: 'Hot water: taps, needs and pipes' }
+  - { from: '9.9', file: 9.9-storage-tank, sheets: '9.9', title: Storage tank }
+  - { from: '9.10', file: 9.10-control-of-a-tank, sheets: '9.10', title: Control of a tank }
+  - { from: '9.11', file: 9.11-exchangers-of-a-tank, sheets: 9.11 and 9.12, title: 'Heat exchangers of a tank, and hot water made through technical water' }
+  - { from: '9.13', file: 9.13-tanks-and-heaters, sheets: 9.13 and 9.14, title: Heaters of a tank and assembly of tanks }
+  - { from: '9.15', file: 9.15-solar-heat, sheets: 9.15 to 9.20, title: Solar hot water and solar heating }
+  - { from: '9.21', file: 9.21-waste-water, sheets: '9.21', title: Heat from waste water }
+  - { from: '9.22', file: 9.22-water-heater-tests, sheets: 9.22 to 9.24, title: 'Data of water heaters from their tests, and buildings without hot water' }
+  - { from: '10.1', file: 10-lifts-escalators-and-car-parks, sheets: 10.1 to 10.4, title: 'Lifts, escalators and car parks' }
+  - { from: '11.1', file: 11-recovered-losses, sheets: '11.1', title: Losses and electricity recovered as heat }
+  - { from: '12.1', file: 12-solar-electricity, sheets: 12.1 to 12.4, title: Solar panels and inverters }
+  - { from: '13.1', file: 13.1-bbio, sheets: '13.1', title: Results for the Bbio }
+  - { from: '13.2', file: 13.2-cep, sheets: 13.2 and 13.3, title: 'Results for the Cep, and the lump sum for cooling' }
+  - { from: '13.4', file: 13.4-balance-comfort-and-occupants, sheets: 13.4 to 13.6, title: 'Hourly energy balance, summer comfort, and indicators per occupant' }
+  - { from: '16.1', file: 16.1-windows-that-preheat-air, sheets: '16.1', title: Windows that preheat fresh air }
+  - { from: '16.2', file: 16.2-chimney-heat-exchanger, sheets: '16.2', title: Chimney heat exchanger on a wood stove }
+  - { from: '16.3', file: 16.4-hybrid-and-co2-heat-pumps, sheets: 16.4 and 16.5, title: Hybrid heat pumps and CO₂ heat pumps }
+  - { from: '16.6', file: 16.6-heat-pumps-on-extracted-air, sheets: 16.6 and 16.7, title: Heat pumps on extracted air }
+  - { from: '16.8', file: 16.8-heat-modules-in-homes, sheets: 16.8 and 16.9, title: Shared pipes with a heat module in each home }
+  - { from: '16.10', file: 16.10-solar-heat-pumps, sheets: 16.10 and 16.11, title: 'Heat pumps with solar collectors, and heat pumps for several uses' }
+  - { from: '16.12', file: 16.12-water-heater-on-floor-heating, sheets: '16.12', title: Water heater on the return of a floor heating }
+  - { from: '16.13', file: 16.13-waste-water, sheets: 16.13.1 to 16.13.5, title: 'Heat pumps on waste water: the waste water' }
+  - { from: '16.13.6', file: 16.13-waste-water-heat-pump, sheets: 16.13.6 to 16.13.9, title: 'Heat pumps on waste water: the heat pump and its tank' }
+  - { from: '16.14', file: 16.14-computers-and-backup-heat-pump, sheets: 16.14 to 16.16, title: 'Heating with computers, and a heat pump as a backup of a tank' }
+  - { from: '16.17', file: 16.17-shared-heating-with-tanks, sheets: '16.17', title: Shared heating with a hot water tank in each home }
+  - { from: '16.18', file: 16.18-ventilation-with-a-heat-pump, sheets: 16.18.1 to 16.18.5, title: Balanced ventilation with a heat pump }
+  - { from: '16.18.6', file: 16.19-machines-of-ventilation-units, sheets: 16.18.6 and 16.19, title: 'Balanced ventilation with a heat pump: the machine, and units that also make hot water' }
+  - { from: '16.20', file: 16.20-air-under-solar-panels, sheets: '16.20', title: Fresh air heated under solar panels }
+  - { from: '16.21', file: 16.21-cold-store-and-solar-water-heater, sheets: 16.21 and 16.22, title: 'Heat pumps with a tank of heating water, and a water heater on solar panels' }
+  - { from: '16.23', file: 16.23-cold-rooms-and-refrigeration, sheets: 16.23 and 16.24, title: Heat from cold rooms and refrigeration }
+  - { document: Annexe II to, from: '1', file: annexe-ii-greenhouse-gas, sheets: Annexe II, title: Greenhouse gas of the energy }
+  - { document: Règles Th-Bat, from: '1', file: th-bat-unheated-spaces-and-verandas, sheets: Th-Bat rules, title: Unheated spaces and verandas }
+  - { document: Règles Th-Bat, from: '3.3', file: th-bat-shading-of-windows, sheets: Th-Bat rules, title: 'Slats and projecting shades, sunlight and daylight' }
+
+# The doubts without a clear effect on a yearly result
+doubts:
+  - { from: '3', file: 3-weather-and-timetables, sheets: 3.1 to 4.7, title: 'Weather, surroundings, timetables and indoor conditions' }
+  - { from: '5', file: 5-building, sheets: 5.3 to 5.21, title: The building }
+  - { from: '6', file: 6-air-handling-and-fans, sheets: 6.1 to 6.5, title: 'Ventilation: air handling units and fans' }
+  - { from: '6.6', file: 6-natural-ventilation-and-ground-ducts, sheets: 6.6 to 6.12, title: 'Ventilation: natural ventilation, the ground, and extra ventilation' }
+  - { from: '7', file: 7-lighting, sheets: 7.1 and 7.2, title: Lighting }
+  - { from: '8', file: 8-emission-and-pipes, sheets: 8.1 to 8.16, title: 'Heating and cooling: emission, seasons and pipes' }
+  - { from: '8.17', file: 8-control-boilers-and-stoves, sheets: 8.17 to 8.22, title: 'Heating and cooling: control, boilers and stoves' }
+  - { from: '8.23', file: 8-heat-pumps-and-other, sheets: 8.23 to 8.33, title: 'Heating and cooling: heat pumps, networks, cooling with the ground, and ceiling fans' }
+  - { from: '9', file: 9-pipes-and-tanks, sheets: 9.5 to 9.14, title: 'Hot water: needs, pipes and tanks' }
+  - { from: '9.15', file: 9-solar-and-waste-water, sheets: 9.15 to 9.24, title: 'Hot water: sun, waste water, and data from tests' }
+  - { from: '10', file: 10-to-13-other-uses-and-results, sheets: 10.1 to 13.6, title: 'Lifts, car parks, recovered losses, solar electricity and results' }
+  - { from: '16', file: 16-named-products-1, sheets: 16.1 to 16.11, title: 'Named products and special systems, 16.1 to 16.11' }
+  - { from: '16.12', file: 16-named-products-2, sheets: 16.12 to 16.24, title: 'Named products and special systems, 16.12 to 16.24' }
+  - { document: Annexe II to, from: '1', file: annexe-ii-greenhouse-gas, sheets: Annexe II, title: Greenhouse gas of the energy }
+  - { document: Règles Th-Bat, from: '1', file: th-bat, sheets: Th-Bat rules, title: 'Unheated spaces, verandas and shades' }

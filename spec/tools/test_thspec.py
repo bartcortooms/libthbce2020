@@ -17,7 +17,7 @@ import vectors
 from chain import broken_links
 from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, conventional, flat, how_often, in_words, joins, notation, options, serving, settled_gaps, times
 from compare import at_a_limit
-from doubts import Effects, doubt_faults, measured_for, question_faults, render
+from doubts import Effects, doubt_faults, measured_for, pages, question_faults
 from mutate import Replayed, comparisons, mutants, notices
 from fast import root
 from thspec import ROOT, Component, Scope, SpecError, SpecFault, divided, evaluate, extreme, find_root, parse_unit, read_yaml, real, same, serves, unit_of
@@ -443,7 +443,7 @@ class Doubts(unittest.TestCase):
         self.assertEqual(sum('already' in fault for fault in question_faults(two, {'x': {'r': reading()}, 'y': {'r': reading()}})), 2)
 
     def test_the_page_tells_no_effect_from_not_measured_and_not_calculated(self):
-        component = {'title': 'A thing', 'version': '0.0.2', 'readings': {'r': reading()}}
+        component = {'title': 'A thing', 'source': {'text': 'Annexe III to', 'section': '8.1'}, 'version': '0.0.2', 'readings': {'r': reading()}}
         component['readings']['r']['options']['d'] = {'says': 'four', 'effect': 'not-calculated'}
         data = {'about': 'a house', 'versions': {'x': '0.0.1'}, 'results': {'DH': {'base': 100}}, 'answers': {},
                 'options': {'x.r=b': {'DH': {'base': 5}}}}
@@ -456,22 +456,22 @@ class Doubts(unittest.TestCase):
         self.assertIn('No change', words('b', {'x.r=b': {'DH': {'base': 0.0}}})[1])
         self.assertIn('Not measured', words('b', {})[1])
         self.assertIn('Not calculated', words('d', {})[1])
-        page = render({'x': component}, {}, data)
+        page = '\n'.join(pages({'x': component}, {}, data).values())
         self.assertIn('### 1. One or two?', page)
         self.assertIn('DH +5.00 on 100', page)
 
     def test_the_first_table_has_the_largest_change_of_all_buildings_and_the_reasons_for_no_number(self):
-        component = {'title': 'A thing', 'version': '0.0.1', 'readings': {k: reading() for k in 'rst'}}
+        component = {'title': 'A thing', 'source': {'text': 'Annexe III to', 'section': '8.1'}, 'version': '0.0.1', 'readings': {k: reading() for k in 'rst'}}
         component['readings']['s']['options']['b'] = {'says': 'two', 'effect': 'elsewhere', 'in': 'caller'}
         one = {'about': 'a house', 'versions': {'x': '0.0.1'}, 'results': {'DH': {'base': 100}}, 'answers': {}, 'options': {'x.r=b': {'DH': {'base': 5}}}}
         two = {'about': 'an office', 'versions': {'x': '0.0.0'}, 'results': {'Cep-office': {'base': 50}}, 'answers': {}, 'options': {'x.r=b': {'Cep-office': {'base': -10}}}}
-        page = render({'x': component}, {}, one, two)
+        page = '\n'.join(pages({'x': component}, {}, one, two).values())
         self.assertIn('| high | Cep of an office: −10 on 50 (−20 %) |', page)
         self.assertIn('1 of the 3 change a yearly result', page)
         self.assertIn('| 1 | No number: none of our buildings has this equipment', page)
         self.assertIn('| 1 | No number: it is about an input', page)
         self.assertIn('Measured with x 0.0.0, which has changed since', page)
-        self.assertNotIn('changed since', render({'x': component}, {}, one))
+        self.assertNotIn('changed since', '\n'.join(pages({'x': component}, {}, one).values()))
         self.assertEqual(measured_for({'x': component}, {}), ({f'x.{k}=b' for k in 'rst'}, set()))
 
 
