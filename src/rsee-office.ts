@@ -34,7 +34,9 @@ const uses: Record<UseOfRooms, Use> = {
 export const saidOf = (usage: UseOfRooms): string => uses[usage].said
 const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets',
   CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries',
-  REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms' }
+  REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms',
+  // Of canteens, which are not read yet.
+  RESTAURANT: 'restaurants', KITCHEN: 'kitchens', SERVICE_ROOM: 'service rooms' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** One group of a zone: `label` starts what the report says of it, and is empty for the only one. */

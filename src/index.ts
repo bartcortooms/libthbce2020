@@ -90,7 +90,7 @@ export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport,
   type RseeCeilings, type RseeMissingFact, type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
 export { importRseeSummer, type RseeSummerImport, type RseeSummerNote, type RseeSummerCode } from './rsee-summer.js'
 export { importRseeParts, type RseePartsCode, type RseePartsImport, type RseePartsNote, type RseeZoneOfHomes } from './rsee-parts.js'
-export { importRseeOffice, type RseeOfficeImport, type RseeOfficeNote, type RseeOfficeCode } from './rsee-office-summer.js'
+export { importRseeOffice, importRseeOfficeGroups, type RseeOfficeGroupsImport, type RseeOfficeImport, type RseeOfficeNote, type RseeOfficeCode } from './rsee-office-summer.js'
 export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type RseeEnergyNote, type RseeEnergyCode } from './rsee-energy.js'
 export { importRseeBuildings, importRseeZones, type RseeBuildingsImport, type RseeZonesImport } from './rsee-zones.js'
 export { importRseeGroups, type RseeGroupsImport, type RseeZoneOfGroups } from './rsee-groups.js'
