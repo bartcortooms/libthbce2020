@@ -25,6 +25,8 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Buildings for higher education and research** (use 7) have a Bbio from a declaration. (AMB-471 to AMB-475)
 - **Compared with one study file of that use**, after a prediction. Bbio is 0.2 % above the file with the closest rules, partly by chance: heating is 4 % too low and cooling 13 % too high.
 - **Primary and secondary schools** (uses 4 and 5) have a Bbio from a declaration. No study has checked them yet. (AMB-478 to AMB-480)
+- **Teaching as a part of a building.** `simulateBbioParts` also takes primary and secondary schools and higher education, each with its own maximum by the date of the permit. Several uses in one building have not been compared with an official result.
+- **Light of meeting rooms in offices.** For a permit from 1 May 2026 they have the 50 lux that the text prints, which is probably a misprint for 500, and the result says so. Offices with a permit from 2026 are no longer refused. (AMB-363, AMB-482)
 - **A certified or justified power at rest of exactly 0** in the heat pump of a study file is accepted, and the report names the doubt. (AMB-476)
 
 ### Declarations and interface
@@ -37,7 +39,9 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Homes and offices in one building of a study file**: `importRseeParts` reads them as two parts. It gives the Bbio of the building and the DH of each part, and says why when equipment that serves both leaves no DH. There is no Cep yet. None of our studies describes one, so this was not compared with official results. (AMB-460 to AMB-464)
 - **The Atelier opens such a building**: the Bbio of the whole beside that of the file, and then the homes or the offices with their own pictures, Bbio and DH. It says why there is no Cep, and that no such study has been compared yet.
 - **With a study open, the Atelier says that a margin or an excess under the headline is ours**: that headline is about the figures of the study. A study with groups in two zones keeps what the groups share when the page is reloaded.
-- **Offices with several groups** that share their air have a Bbio, through `bbio.sharedZoneBbio`. No official result of such offices has been compared yet, and a study file with them is still refused. (AMB-470)
+- **Offices with several groups** that share their air have a Bbio, through `bbio.sharedZoneBbio`. No official result of such offices has been compared yet. `importRsee` reads them from a study file. (AMB-470)
+- **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
+- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
 - **`simulateBbioParts`** also takes two zones of flats in one part, parts without `regulatoryInput` (the report then has no maximum) and the rules closest to official results. It now refuses what `simulate` refuses: a Venetian blind beside an unheated space, and a sunlit space that also touches rooms outside the part.
 - **Offices declared as a part of a building** (`scope.kind: 'building-part'`) are accepted by `compileBioclimatic`. They have a Bbio and a DH, and no Cep (AMB-463).
 - **A study file is no longer refused** for the noise class of a window that does not open (AMB-446), for `0.0` where only 0 is accepted (AMB-447), or for a tilt at most half a degree outside its range, such as a floor at 179.9° (AMB-448). The report of the import says so for the first and the last. A wall that really leans outwards is still refused.

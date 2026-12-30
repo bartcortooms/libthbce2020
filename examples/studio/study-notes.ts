@@ -4,6 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
+import { whyBbioAlone, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -409,7 +410,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('même effet du soleil toute l’année', 'the same effect of the sun all year')
   ],
   OFFICE_AIRFLOW_DIFFERS: () => [
-    L('Ventilation des bureaux', 'Ventilation of the offices'),
+    L('Ventilation conventionnelle', 'Conventional ventilation'),
     L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
   ],
   LIGHT_SHARES: () => [
@@ -419,6 +420,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   MEETING_ROOM_LIGHT: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
+  ],
+  MEETING_ROOM_50_LUX: () => [
+    L('Lumière des salles de réunion', 'Light in the meeting rooms'),
+    L(
+      '50 lux, comme l’imprime la méthode depuis mai 2026 ; probablement une coquille pour 500',
+      '50 lux, as the method prints since May 2026; probably a misprint for 500'
+    )
   ],
   PASSING_ROOM_BAY: () => [
     L('Fenêtres d’escalier ou de passage', 'Windows of stairs or passages'),
@@ -496,7 +504,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   INITIAL_STATE: ({ last }) => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
     // The years of the equipment of offices start at 19 °C (AMB-391).
-    isOffice(last.declaration)
+    isOffice(last.declaration) && !whyBbioAlone(last.declaration)
       ? L('murs à 18 °C pour le Bbio, à 19 °C ensuite', 'walls at 18 °C for Bbio, at 19 °C for the others')
       : L('murs à 18 °C', 'walls at 18 °C')
   ],
@@ -955,10 +963,19 @@ const silent = new Set([
   'COOLING_REPRESENTED',
   'COOLING_SWITCHED_OFF',
   'SUPPLY_COOLING_OFF',
-  'OFFICE_ENERGY_NOT_COUNTED'
+  'OFFICE_ENERGY_NOT_COUNTED',
+  // What was compared stands beside the figures.
+  'OFFICE_GROUPS_NOT_COMPARED',
+  'SCHOOL_NOT_COMPARED',
+  'TEACHING_ONE_STUDY'
 ])
-/** Of offices these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
-const conventional = new Set(['OFFICE_AIRFLOW_DIFFERS', 'MEETING_ROOM_LIGHT', 'AUTOMATIC_OPENING'])
+/** Without homes these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
+const conventional = new Set([
+  'OFFICE_AIRFLOW_DIFFERS',
+  'MEETING_ROOM_LIGHT',
+  'MEETING_ROOM_50_LUX',
+  'AUTOMATIC_OPENING'
+])
 /** What every figure rests on, whether the file gives the date of the permit or the visitor. It is said once. */
 const laterPermit = ({ last, equipment }: OpenedStudy) =>
   [...last.report.approximated, ...(equipment?.approximated ?? [])]
@@ -1005,11 +1022,12 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
     unknown = differences.filter(({ code }) => code.startsWith('UNRECOGNISED_')),
     say = worded(study),
     waits = (code: string) =>
-      (code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)) || (isOffice(last.declaration) && conventional.has(code))
+      (code === 'AUTOMATIC_PROTECTION' && Boolean(equipment)) ||
+      (withoutHomes(last.declaration) && conventional.has(code))
   return [
     ...laterPermit(study).map(item => say(item, ['bbio', 'dh', 'cep'])),
     ...differences
-      .filter(item => !unknown.includes(item))
+      .filter(item => !unknown.includes(item) && !silent.has(item.code))
       // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
       .map(item => say(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
     ...(unknown.length
@@ -1672,6 +1690,9 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
   }
+  // Said again in the language of the page.
+  const alone = whyBbioAlone(study.last.declaration)
+  if (alone) return [{ short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long: alone }]
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(({ code, message }) => {

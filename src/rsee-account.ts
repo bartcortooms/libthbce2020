@@ -7,6 +7,7 @@
 // calculation of a house, each under a note code with a stated effect. A name found in neither
 // place is reported as unrecognised. A field the importer starts or stops reading therefore
 // moves by itself, and a field nobody has examined can only end up in the unrecognised list.
+import { roomsOf, saidOf } from './rsee-office.js'
 import type { XmlNode } from './rsee-xml.js'
 
 export type RseeNeed = 'heating' | 'cooling' | 'lighting'
@@ -117,6 +118,12 @@ export const effects = {
   // Tableau 35 lists the variable. No rule using it is carried.
   PASSING_ROOM_BAY: unknown,
   // The rooms and the flows of offices. AMB-361: another airflow in the file than that of the method. AMB-362: parts of the floor as written.
+  // AMB-470: no study of offices with several groups has been compared.
+  OFFICE_GROUPS_NOT_COMPARED: unknown,
+  // AMB-471: no study of a school has been compared.
+  SCHOOL_NOT_COMPARED: unknown,
+  // AMB-471: one study of higher education has been compared, for its Bbio.
+  TEACHING_ONE_STUDY: unknown,
   // AMB-363: 50 lux instead of 500 gives less light and more heating. The other value may hold, for a permit before or after 1 May 2026.
   OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown, MEETING_ROOM_50_LUX: unknown,
   // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
@@ -272,9 +279,12 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']
 }
 
-const notAnOperandOfOffices = 'Fields which are not operands of the Th-B calculation of offices: the number of occupants, the noise class of the group (each bay has its own), summer cross-ventilation (fixed by Annexe III Tableau 43), the way the opening height was chosen and the type of opening of a bay.'
+const notAnOperandWithRooms = (use: string) => 'Fields which are not operands of the Th-B calculation of ' + use + ': the number of occupants, the noise class of the group (each bay has its own), summer cross-ventilation (fixed by Annexe III Tableau 43), the way the opening height was chosen and the type of opening of a bay.'
 /** The fields that decide nothing, in the words for the use of the building. */
-const notAnOperandOf = (usage: number, ofHouses: string) => usage === 3 ? notAnOperandOfOffices : usage === 2 ? notAnOperandOfFlats : ofHouses
+const notAnOperandOf = (usage: number, ofHouses: string) => {
+  const rooms = roomsOf(usage)
+  return rooms ? notAnOperandWithRooms(saidOf(rooms)) : usage === 2 ? notAnOperandOfFlats : ofHouses
+}
 
 /** For flats Tableau 43 leaves the summer cross-ventilation to the project, and the importer reads it. */
 const notAnOperandOfFlats = 'Fields which are not operands of the Th-B calculation of flats: ' + notOperands

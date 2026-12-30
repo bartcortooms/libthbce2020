@@ -1,0 +1,200 @@
+// The uses of a building without homes that the page shows, from a study: offices, schools and higher education. All that
+// is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
+// holds for each of them says « le bâtiment » and stands where it is said.
+import { L } from './i18n.ts'
+import type { Figure } from './types.ts'
+
+/** Annexe III, Tableau 4. */
+export type UseWithoutHomes = 3 | 4 | 5 | 7
+/** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
+interface Compared {
+  few: string
+  far?: string
+}
+interface UseWords {
+  /** The first words beside the figures of a study. */
+  title: string
+  /** In a list of buildings, and before a category. */
+  kind: string
+  /** After an area. */
+  ofArea: string
+  /** « d’une école primaire » */
+  ofOne: string
+  the: string
+  of: string
+  inside: string
+  this: string
+  /** Why an hour does not count, and in few words for the key of a picture. */
+  assumedEmpty: string
+  empty: string
+  occupied: string
+  /** Its rooms, as the method names them. */
+  rooms: string
+  /** What is not calculated of it at all. Of offices only when they have several groups. */
+  noYear: string
+  compared: Partial<Record<Figure, Compared>>
+}
+const notYet = (use: string, inEnglish: string) =>
+  L(
+    `Nous ne calculons encore que le Bbio ${use}. Le DH et le Cep suivent d’autres règles, qui ne sont pas encore dans le calcul.`,
+    `We only calculate the Bbio ${inEnglish} so far. DH and Cep follow other rules, which are not in the calculation yet.`
+  )
+/** No study of either kind of school was compared, and no file has shown how the kinds of rooms are numbered (AMB-471 and AMB-473). */
+const noSchool = (): Compared => ({
+  few: L(
+    'Nous n’avons encore comparé notre calcul avec aucune étude d’école, de collège ou de lycée.',
+    'We have not compared our calculation with any study of a school yet.'
+  )
+})
+const words: Record<UseWithoutHomes, () => UseWords> = {
+  3: () => ({
+    title: L('Des bureaux.', 'Offices.'),
+    kind: L('bureaux', 'offices'),
+    ofArea: L('de bureaux', 'of offices'),
+    ofOne: L('de bureaux', 'of offices'),
+    the: L('les bureaux', 'the offices'),
+    of: L('des bureaux', 'of the offices'),
+    inside: L('dans les bureaux', 'in the offices'),
+    this: L('ces bureaux', 'these offices'),
+    assumedEmpty: L('bureaux supposés vides', 'offices assumed empty'),
+    empty: L('bureaux vides', 'empty offices'),
+    occupied: L('bureaux occupés', 'offices in use'),
+    rooms: L('bureaux, salles de réunion, circulations, sanitaires', 'offices, meeting rooms, circulation, toilets'),
+    noYear: L(
+      'Ces bureaux ont plusieurs groupes, chacun avec ses températures, qui partagent leur air. L’Atelier ne calcule encore que leur Bbio.',
+      'These offices have several groups, each with its own temperatures, that share their air. The Atelier only calculates their Bbio so far.'
+    ),
+    // The studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
+    // predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".
+    compared: {
+      bbio: {
+        few: L(
+          'Nous n’avons comparé notre calcul qu’avec cinq études de bureaux. Dans trois d’entre elles, des écarts d’éclairage, de chauffage ou de froid restent inexpliqués.',
+          'We have compared our calculation with only five studies of offices. In three of them, differences in light, heating or cooling remain unexplained.'
+        ),
+        far: L(
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 10 % au-dessus de celui des cinq études. Dans les trois aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 8 à 21 %. Notre chauffage y est de 2 à 7 % plus bas.',
+          'With the official weather and the rules close to official, our Bbio is 0 to 10% above that of the five studies. In the three with unexplained differences, our light is about 20% above that of the file, and our cooling 8 to 21%. Our heating is 2 to 7% lower there.'
+        )
+      },
+      dh: {
+        few: L(
+          'Nous n’avons comparé notre DH qu’avec cinq études de bureaux. Dans trois d’entre elles, des écarts de 6 à 14 % restent inexpliqués.',
+          'We have compared our DH with only five studies of offices. In three of them, differences of 6 to 14% remain unexplained.'
+        ),
+        far: L(
+          'Avec la météo officielle et les règles proches de l’officiel, notre DH est égal à celui d’une des cinq études, 9 % au-dessous dans une autre, et 6 et 14 % au-dessus dans deux autres. Dans la cinquième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
+          'With the official weather and the rules close to official, our DH equals that of one of the five studies, is 9% below it in another, and 6 and 14% above it in two others. The fifth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
+        )
+      },
+      cep: {
+        few: L(
+          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Dans deux d’entre elles, des écarts de 8 et 11 % restent inexpliqués.',
+          'We have compared our Cep with only five studies of offices. In two of them, differences of 8 and 11% remain unexplained.'
+        ),
+        far: L(
+          'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de trois des cinq études. L’une des trois a du froid : nous y comptons 44 % d’eau chaude et 15 % de froid en plus, et 5 % de chauffage en moins. Dans la quatrième, sur un réseau de chaleur, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus. Dans la cinquième, avec des ventilo-convecteurs, il est 11 % au-dessus : nous y comptons 31 % d’éclairage, 17 % de chauffage et 14 % de froid en plus.',
+          'With the official weather, our Cep is 3 to 4% above that of three of the five studies. One of the three has cooling: there we count 44% more hot water, 15% more cooling and 5% less heating. In the fourth, on a heat network, our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it. In the fifth, with fan coils, it is 11% above: there we count 31% more light, 17% more heating and 14% more cooling.'
+        )
+      }
+    }
+  }),
+  4: () => ({
+    title: L('Une école primaire.', 'A primary school.'),
+    kind: L('école primaire', 'primary school'),
+    ofArea: L('d’école primaire', 'of primary school'),
+    ofOne: L('d’une école primaire', 'of a primary school'),
+    the: L('l’école', 'the school'),
+    of: L('de l’école', 'of the school'),
+    inside: L('dans l’école', 'in the school'),
+    this: L('cette école', 'this school'),
+    assumedEmpty: L('école supposée vide', 'school assumed empty'),
+    empty: L('école vide', 'empty school'),
+    occupied: L('école occupée', 'school in use'),
+    rooms: L(
+      'bureaux, circulations, salles de classe, salles de réunion, salles de repos, sanitaires',
+      'offices, circulation, classrooms, meeting rooms, rest rooms, toilets'
+    ),
+    noYear: notYet('des écoles', 'of schools'),
+    compared: { bbio: noSchool() }
+  }),
+  5: () => ({
+    title: L('Un collège ou un lycée.', 'A secondary school.'),
+    kind: L('collège ou lycée', 'secondary school'),
+    ofArea: L('de collège ou de lycée', 'of secondary school'),
+    ofOne: L('d’un collège ou d’un lycée', 'of a secondary school'),
+    the: L('l’établissement', 'the school'),
+    of: L('de l’établissement', 'of the school'),
+    inside: L('dans l’établissement', 'in the school'),
+    this: L('cet établissement', 'this school'),
+    assumedEmpty: L('établissement supposé vide', 'school assumed empty'),
+    empty: L('établissement vide', 'empty school'),
+    occupied: L('établissement occupé', 'school in use'),
+    rooms: L(
+      'bureaux, circulations, salles de classe, salles de réunion, centre de documentation, salles des professeurs, salles informatiques, salles de conférence, sanitaires',
+      'offices, circulation, classrooms, meeting rooms, library, staff rooms, computer rooms, conference rooms, toilets'
+    ),
+    noYear: notYet('des collèges et des lycées', 'of secondary schools'),
+    compared: { bbio: noSchool() }
+  }),
+  7: () => ({
+    title: L('Un bâtiment d’enseignement supérieur ou de recherche.', 'A building for higher education or research.'),
+    kind: L('enseignement supérieur', 'higher education'),
+    ofArea: L('d’enseignement supérieur', 'of higher education'),
+    ofOne: L('d’un bâtiment d’enseignement supérieur', 'of a building for higher education'),
+    the: L('le bâtiment', 'the building'),
+    of: L('du bâtiment', 'of the building'),
+    inside: L('dans le bâtiment', 'in the building'),
+    this: L('ce bâtiment', 'this building'),
+    assumedEmpty: L('bâtiment supposé vide', 'building assumed empty'),
+    empty: L('bâtiment vide', 'empty building'),
+    occupied: L('bâtiment occupé', 'building in use'),
+    rooms: L(
+      'bureaux, circulations, salles de cours, bibliothèque, amphithéâtres, salles informatiques, salles de réunion, sanitaires',
+      'offices, circulation, classrooms, library, lecture halls, computer rooms, meeting rooms, toilets'
+    ),
+    noYear: notYet('de l’enseignement supérieur', 'of higher education'),
+    // docs/validation.md, "A building for higher education, Bbio predicted first".
+    compared: {
+      bbio: {
+        few: L(
+          'Nous n’avons comparé notre calcul qu’avec une seule étude d’enseignement supérieur. Le Bbio y est presque égal, en partie par hasard : le chauffage y est trop bas et le froid trop haut.',
+          'We have compared our calculation with only one study of higher education. The Bbio is almost equal there, partly by chance: the heating is too low and the cooling too high.'
+        ),
+        far: L(
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est 0,2 % au-dessus de celui de cette étude. Notre chauffage y est 4 % plus bas, notre froid 13 % plus haut et notre éclairage 2 % plus haut.',
+          'With the official weather and the rules close to official, our Bbio is 0.2% above that of this study. Our heating is 4% lower there, our cooling 13% higher and our light 2% higher.'
+        )
+      }
+    }
+  })
+}
+interface Zoned {
+  building?: { zones?: readonly { usage?: number; groups?: readonly unknown[] }[] }
+}
+const isKnown = (usage: number | undefined): usage is UseWithoutHomes => usage !== undefined && usage in words
+/** The words for a usage code. Nothing for homes. */
+export const wordsOfUsage = (usage: number | undefined) => (isKnown(usage) ? words[usage]() : undefined)
+const zonesOf = (house: unknown) => (house as Zoned | undefined)?.building?.zones
+/** The words for a building without homes. Nothing for a house or flats. */
+export const useWords = (house: unknown) => wordsOfUsage(zonesOf(house)?.[0]?.usage)
+/** Whether a declaration has no homes. Nothing of a home may be said of it. */
+export const withoutHomes = (house: unknown) => isKnown(zonesOf(house)?.[0]?.usage)
+/** Offices of which more than the Bbio can be calculated have one group. */
+const inGroups = (house: unknown) => zonesOf(house)?.some(({ groups }) => (groups?.length ?? 1) > 1) === true
+const isOffices = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
+/** Why only the Bbio of a building can be calculated, whatever its equipment is. Nothing when that depends on the equipment. */
+export const whyBbioAlone = (house: unknown) =>
+  isOffices(house) && !inGroups(house) ? undefined : useWords(house)?.noYear
+/** On how little the figures of a building without homes rest. */
+export const comparedOf = (house: unknown, fig: Figure): Compared | undefined =>
+  isOffices(house) && inGroups(house)
+    ? fig === 'bbio'
+      ? {
+          few: L(
+            'Nous n’avons encore comparé notre calcul avec aucune étude de bureaux en plusieurs groupes.',
+            'We have not compared our calculation with any study of offices in several groups yet.'
+          )
+        }
+      : undefined
+    : useWords(house)?.compared[fig]

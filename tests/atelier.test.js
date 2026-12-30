@@ -2514,7 +2514,7 @@ describe('What a study asks and what stops its figures', () => {
           error => error.message
         )
     for (const [from, to, words] of [
-      [/<Usage>2</g, '<Usage>16<', /décrit un autre usage que le logement ou les bureaux/],
+      [/<Usage>2</g, '<Usage>16<', /décrit un usage, ou plusieurs dans un bâtiment, que l’Atelier ne sait pas lire/],
       [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
@@ -2548,10 +2548,13 @@ describe('What a study asks and what stops its figures', () => {
     const tall = JSON.parse(JSON.stringify(last.declaration))
     for (const { infiltrationGeometry: air } of tall.building.zones) air.hZone = 11.2
     expect(rulesFor('bbio', tall).join(' ')).not.toMatch(/logement|étage/)
-    // Those that cannot be read say why, in words of offices.
-    const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
-    const later = file.replace('<Simu>', '<Simu><Date_depot_PC>2026-02-01</Date_depot_PC>')
-    expect(await refusal(later)).toMatch(/permis de ces bureaux/)
+    // The light of meeting rooms follows the date of the permit, and the page says that 50 lux looks like a misprint.
+    const lightOf = async date => {
+      const dated = await openStudy(file.replace('<Simu>', `<Simu><Date_depot_PC>${date}</Date_depot_PC>`), () => {})
+      return otherwise(dated).find(({ code }) => code.startsWith('MEETING_ROOM')).how
+    }
+    expect(await lightOf('2026-02-01')).toMatch(/^500 lux/)
+    expect(await lightOf('2026-06-01')).toMatch(/^50 lux.*coquille/)
   })
   it('gives the DH of offices whose equipment it reads, and says which of it has no Cep', () => {
     const study = opened(officeFile),

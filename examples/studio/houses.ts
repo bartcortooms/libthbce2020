@@ -1,6 +1,6 @@
 // The houses in words: their names, what they are, the list of them, and the notes in the corner when one was removed, found
 // again or cannot be kept.
-import { holdsOffice } from './offices.ts'
+import { holdsNoHomes } from './offices.ts'
 import { isHouse } from './home-words.ts'
 import { example, isExample } from './example-house.ts'
 import { el } from './dom.ts'
@@ -489,7 +489,7 @@ function toldNote() {
     case 'restored':
       return note(
         state.house
-          ? holdsOffice(state.inputs)
+          ? holdsNoHomes(state.inputs)
             ? L('Page rechargée : votre bâtiment a été retrouvé.', 'Page reloaded: your building was found again.')
             : L('Page rechargée : votre maison a été retrouvée.', 'Page reloaded: your house was found again.')
           : L('Page rechargée : vos changements ont été retrouvés.', 'Page reloaded: your changes were found again.'),
@@ -547,7 +547,7 @@ function unkeptNote() {
   if (!unkept || unkept === heard) return null
   return note(
     unkept === 'all'
-      ? holdsOffice(state.inputs)
+      ? holdsNoHomes(state.inputs)
         ? L(
             'Votre navigateur ne peut rien garder ici : si la page se recharge ou se ferme, votre bâtiment est perdu. Enregistrez-le dans un fichier.',
             'Your browser cannot keep anything here: if the page reloads or closes, your building is lost. Save it to a file.'

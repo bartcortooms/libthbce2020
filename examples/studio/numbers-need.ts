@@ -1,6 +1,7 @@
 // The calculation behind the pictures of Bbio.
+import { useWords } from './use-words.ts'
 import { rulesNote } from './rules.ts'
-import { inParts, isOffice, partName, wholeOf } from './home-words.ts'
+import { inParts, partName, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
 import { replayBbio } from '../../dist/index.js'
 import { useState } from 'preact/hooks'
@@ -49,13 +50,13 @@ const lower = (text: string) => text[0].toLowerCase() + text.slice(1)
 export const listed = (names: string[]) => names.map((name, i) => (i ? lower(name) : name)).join(', ')
 
 /** Ours does not exist. That of the file stands beside its figure. */
-const ceilingOfOffices = () =>
+const ceilingElsewhere = ({ of }: { of: string }) =>
   ofStudy(state.inputs)?.bbioMax
     ? p(
-        'Nous ne calculons pas le plafond du Bbio des bureaux. Celui du haut de la page vient du fichier de l’étude.',
-        'We do not calculate the Bbio ceiling of offices. The one at the top of the page comes from the file of the study.'
+        `Nous ne calculons pas le plafond du Bbio ${of}. Celui du haut de la page vient du fichier de l’étude.`,
+        `We do not calculate the Bbio ceiling ${of}. The one at the top of the page comes from the file of the study.`
       )
-    : p('Nous ne calculons pas le plafond du Bbio des bureaux.', 'We do not calculate the Bbio ceiling of offices.')
+    : p(`Nous ne calculons pas le plafond du Bbio ${of}.`, `We do not calculate the Bbio ceiling ${of}.`)
 /** Where the ceiling comes from, and what is left under it. */
 function ceiling(run: NeedRun, before: NeedRun | undefined) {
   const { report } = run,
@@ -70,8 +71,8 @@ function ceiling(run: NeedRun, before: NeedRun | undefined) {
             'Le plafond du Bbio est celui du bâtiment entier, logements et bureaux ensemble. Nous ne le calculons pas. Celui du haut de la page, s’il y est, vient du fichier.',
             'The Bbio ceiling is that of the whole building, homes and offices together. We do not calculate it. The one at the top of the page, when there is one, comes from the file.'
           )
-        : isOffice(run.house)
-          ? ceilingOfOffices()
+        : useWords(run.house)
+          ? ceilingElsewhere(useWords(run.house)!)
           : p(
               'Il ne se calcule pas pour cette déclaration : il lui faut une date de permis et la description complète du logement.',
               'It cannot be calculated for this declaration: it needs a permit date and the full description of the dwelling.'
