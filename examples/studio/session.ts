@@ -61,7 +61,7 @@ interface Shelf {
 }
 
 type Look = Pick<typeof state, 'fig' | 'near' | 'hour' | 'period'>
-function write(house: House, { fig, near, hour, period }: Look, listed = false): Written {
+export function write(house: House, { fig, near, hour, period }: Look, listed = false): Written {
   const {
       id,
       origin,
@@ -110,7 +110,7 @@ function numbered({ variants, variant }: Pick<House, 'variants' | 'variant'>, { 
   }
 }
 /** A house as it is found again. Its years are to be calculated. */
-function read(written: Written): House {
+export function read(written: Written): House {
   const { id, origin, name, used, given, nth, content = '', study, brief, start, mark, trial: tried } = written,
     found = readStudy(written.saved, false),
     { current, reference } = found,
