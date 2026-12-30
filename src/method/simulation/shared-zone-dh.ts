@@ -7,6 +7,7 @@
  * hour before (Eq. 174), as in Bbio (AMB-078).
  */
 import { createInternalAirStateFromPrevious, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import type { GroupOnUnit, GroupsOnUnit } from '../core/ventilation/office-ventilation.js';
 import type { ExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
 import { prepareFictitiousHallTransferFromPreviousHumidity } from '../core/ventilation/fictitious-hall.js';
 import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, type DhComparisonMassFlows,
@@ -41,8 +42,10 @@ export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly from
 
 /** At the start of an hour: a group tells what a sunlit space needs to know of it, and asks the same of the others around that space (AMB-371). */
 export interface SpaceRequest { readonly besideSpace: SolarizedBufferGroupHour }
-type Request = SpaceRequest | AirBalanceRequest | PlantRequest;
-type Answer = readonly SolarizedBufferGroupHour[] | AirOfHour | OthersOnPlantHour;
+/** At the start of an hour: a group tells a ventilation unit that serves several groups how its rooms are, and gets all of them (AMB-486). */
+export interface UnitRequest { readonly onUnit: { readonly name: string; readonly group: GroupOnUnit } }
+type Request = SpaceRequest | UnitRequest | AirBalanceRequest | PlantRequest;
+type Answer = readonly SolarizedBufferGroupHour[] | GroupsOnUnit | AirOfHour | OthersOnPlantHour;
 
 /** The year of one group. It asks for the balance of air of every hour, and with a common plant or sunlit space also for what the others do, and goes on with the answers. */
 export type GroupYear<R> = Generator<Request, R, Answer>;
@@ -53,13 +56,18 @@ export function* groupsAroundSpaces(own: SolarizedBufferGroupHour, others: boole
   return others ? [own, ...(yield { besideSpace: own }) as readonly SolarizedBufferGroupHour[]] : [own];
 }
 
+/** All groups of a shared ventilation unit in this hour. */
+export function* groupsOfUnit(name: string, group: GroupOnUnit): Generator<UnitRequest, GroupsOnUnit, unknown> {
+  return (yield { onUnit: { name, group } }) as GroupsOnUnit;
+}
+
 /** Asks for the balance of air. The answer to such a request is always that balance. */
 export function* airOfHour(request: AirBalanceRequest): Generator<AirBalanceRequest, AirOfHour, unknown> {
   return (yield request) as AirOfHour;
 }
 function requireAir<R>(step: Step<R>): AirBalanceRequest {
   if (step.done === true) throw new Error('The years of the groups of a zone need the same number of hours.');
-  if (!('zone' in step.value)) throw new Error('A year with a common plant or sunlit space runs beside those of the others.');
+  if (!('zone' in step.value)) throw new Error('A year with a common plant, ventilation unit or sunlit space runs beside those of the others.');
   return step.value;
 }
 
@@ -199,6 +207,15 @@ function tellAroundSpaces<R>(members: readonly GroupInZone<R>[], steps: Step<R>[
   });
 }
 
+/** The groups of one ventilation unit tell each other how their rooms were an hour before. */
+function tellOnUnits<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
+  const told = steps.flatMap(({ done, value }, i) => done !== true && 'onUnit' in value ? [{ i, ...value.onUnit }] : []);
+  for (const { i, name } of told) {
+    const together = told.filter(other => other.name === name && members[other.i]!.building === members[i]!.building);
+    steps[i] = goOn(members[i]!, { groups: together.map(({ group }) => group), own: together.findIndex(other => other.i === i) });
+  }
+}
+
 /** The groups or zones on one plant tell each other what they ask of it, until each goes on to its next hour (AMB-220, AMB-233). `on` are those on that plant. */
 function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], on: readonly number[]): void {
   for (;;) {
@@ -229,6 +246,7 @@ function airOfZone<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], { pl
     steps[places[i]!] = step;
     if (step.done === true) return kelvinToCelsius(groups[i]!.endAir(step.value));
     if ('besideSpace' in step.value) return celsius(step.value.besideSpace.previousAirTemperatureC);
+    if ('onUnit' in step.value) return step.value.onUnit.group.now.previousAir.temperature;
     return 'asked' in step.value ? kelvinToCelsius(kelvin(step.value.airK)) : step.value.zone.groups[0]!.previous.air.temperature;
   };
   if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
@@ -243,6 +261,7 @@ export function runZonesOfGroups<R>(members: readonly GroupInZone<R>[], zones: r
   const steps = members.map(({ within, year }) => within(() => year.next()));
   while (steps.some(step => step.done !== true)) {
     tellAroundSpaces(members, steps);
+    tellOnUnits(members, steps);
     for (const zone of zones) airOfZone(members, steps, zone);
     for (const circle of circles) tellOthers(members, steps, circle);
   }

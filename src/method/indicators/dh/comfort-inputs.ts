@@ -1,4 +1,5 @@
-import { UsageType } from '../../core/building/types.js';
+import type { UsageType } from '../../core/building/types.js';
+import { hasSummer, isHome, type UseWithSummer } from '../../core/internal-gains/use-scenarios.js';
 import { HOURS_PER_DAY, HOURS_PER_YEAR, scenarioTime } from '../../core/calendar/conventional-calendar.js';
 import { SimulationMode } from '../../core/modes/types.js';
 import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, type Kelvin } from '../../utils/units.js';
@@ -40,7 +41,7 @@ export interface DhComfortScenarioHour {
 
 export interface ResidentialDhComfortInput extends DhAdaptiveComfortClimateInput {
   readonly groupId: string;
-  readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE;
+  readonly usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UseWithSummer;
   /** Explicit absence, not an unspecified/unknown correction of zero. */
   readonly comfortEnhancement: 'NONE';
   readonly hourlyScenarios: readonly DhComfortScenarioHour[];
@@ -157,11 +158,9 @@ export function calculateResidentialDhRawComfortInputs(
     throw new Error('DH comfort inputs require a nonempty groupId.');
   }
   if (
-    input.usage !== UsageType.SINGLE_FAMILY_HOUSE &&
-    input.usage !== UsageType.COLLECTIVE_HOUSING &&
-    input.usage !== UsageType.OFFICE
+    !isHome(input.usage) && !hasSummer(input.usage)
   ) {
-    throw new Error('DH comfort inputs currently support only homes and offices.');
+    throw new Error('DH comfort inputs currently support only homes, offices and teaching.');
   }
   if (!Array.isArray(input.hourlyScenarios) || input.hourlyScenarios.length !== HOURS_PER_YEAR) {
     throw new Error(`DH comfort inputs require all ${HOURS_PER_YEAR} hourly scenario records.`);
@@ -177,8 +176,8 @@ export function calculateResidentialDhRawComfortInputs(
     // AMB-160: legal time at the start of the hour, so the day of Eq. 2544 runs from 7:00 to 23:00.
     const legalHour = scenarioTime(hour.endHour - 1).hourOfDay;
     let comfortTemperature = scenario.occupiedCoolingSetpoint;
-    // The night rule names homes and health establishments with beds only (p. 1401). An office adapts in all hours.
-    if (input.usage === UsageType.OFFICE || (legalHour > 6 && legalHour <= 22)) {
+    // The night rule names homes and health establishments with beds only (p. 1401). Offices and teaching adapt in all hours.
+    if (!isHome(input.usage) || (legalHour > 6 && legalHour <= 22)) {
       // The affine law is defined in Celsius; convert explicitly at this boundary.
       const adaptiveTemperature = celsiusToKelvin(
         celsius(0.33 * kelvinToCelsius(hour.rollingOutdoorTemperature) + 20.8)

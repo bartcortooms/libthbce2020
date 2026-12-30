@@ -46,7 +46,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | `Drawing` | `compile(drawing, climate)` | Physical levels, polygons, bays, adjacencies, junctions and products |
 | `ShapedHouse` | `compileShape(house, climate)` | [A house described by its outline, levels, roof, neighbours and windows](any-shape.md), with the equipment of a compact house |
 | `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
-| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) and their [Cep](parts.md#energy-and-cep) too |
+| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) and their [Cep](parts.md#energy-and-cep) too, and teaching for its DH |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
 | `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent parts of homes, offices, teaching and school canteens](parts.md) with one zone inventory and separate reference areas |
 | RSEE study file with homes and offices in one building | `importRseeParts(xml)`, then `simulateBbioParts` | [The Bbio of the building and the DH of each part](rsee/import.md#homes-and-offices-in-one-building) |

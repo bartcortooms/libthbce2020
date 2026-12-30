@@ -140,7 +140,7 @@ export function calculateOfficeEnergyYear({ building: actual, weather, equipment
       emitter: heaters.emitter, heatingSetpoint: celsiusToKelvin(control.heating), restartHeatingSetpoint: celsiusToKelvin(target), effectiveHeatingAuthorized: authorized,
       ...cold.ofRooms }), coldAskedWh = heating.cooling?.emitterEnergyRequest ?? 0;
     const waterOfAir: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: previousAir.density, inlets: air.moist,
-      internalProductionKgPerS: moistureOf(group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
+      internalProductionKgPerS: moistureOf(building.zones[0], group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
     let moisture: DhMoistureHourResult | undefined;
     const { airUnitWh, airUnitColdWh } = coilsOf(supplied);
     const drawn = water.advance(endHour, climate, heating.meanTemperatures.air, tank, { heating: authorized, cooling: cold.authorized });

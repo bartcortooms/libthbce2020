@@ -4,7 +4,7 @@ import type { ResidentialHouseRequest } from './method/authoring/residential-eva
 import { BuildingImpl, ZoneImpl } from './method/core/building/building.js'
 import { EnvelopeImpl } from './method/core/building/envelope.js'
 import { UsageType, type Building } from './method/core/building/types.js'
-import { hasRooms } from './method/core/internal-gains/use-scenarios.js'
+import { hasRooms, hasSummer } from './method/core/internal-gains/use-scenarios.js'
 import { validateRoomLighting } from './method/core/lighting/room-lighting.js'
 
 export type OfficeRequest = Pick<ResidentialHouseRequest, 'building' | 'bbio'>
@@ -15,6 +15,10 @@ export function check(condition: unknown, path: string, message: string): assert
 
 export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone?.usage === UsageType.OFFICE)
+
+/** Offices and teaching: they have a DH too (AMB-485). */
+export const hasDhWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
+  Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasSummer(zone.usage))
 
 /** Offices, teaching and school canteens. */
 export const isBuildingWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>

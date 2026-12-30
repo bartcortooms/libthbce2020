@@ -4,7 +4,7 @@ Get the workbook yourself: docs/sources.md has its address. Then, in this folder
 
     python3 -I tools/timetables.py scenarios.xlsx > src/method/core/internal-gains/teaching-timetables.ts
 
-Every sheet has the same rows. A room takes 76 of them, and the first starts at row 141. Hot water and mobility are not read: Bbio has no use for them.
+Every sheet has the same rows. A room takes 76 of them, and the first starts at row 141. Mobility is not read.
 """
 import sys
 
@@ -46,7 +46,7 @@ def read(sheet):
             raise SystemExit(f"{sheet.title}: an empty hour after row {week}")
         return f"{{ week: [{', '.join(named(days, 'day', row) for row in rows)}], year: {named(years, 'year', weeks)} }}"
 
-    for row, start in ((29, "Occupation"), (47, "Chauffage"), (65, "Refroidissement"), (83, "Ventilation"), (101, "Eclairage")):
+    for row, start in ((29, "Occupation"), (47, "Chauffage"), (65, "Refroidissement"), (83, "Ventilation"), (101, "Eclairage"), (122, "Besoins d'ECS")):
         label(row, 1, start)
     setpoints = [[number(at(row, column)) for row in (7, 8, 9)] for column in (3, 4)]
     print(f"  // Sheet {sheet.title}: {at(5, 3)}")
@@ -58,6 +58,9 @@ def read(sheet):
     print(f"    coolingState: {table(67, 77)},")
     print(f"    ventilation: {table(85, 95)},")
     print(f"    lighting: {table(103, 113)},")
+    label(120, 3, "L/semaine")
+    print(f"    hotWaterLitresPerM2AndWeek: {number(at(120, 2))},")
+    print(f"    hotWater: {table(124, 134)},")
     print("    rooms: [")
     row = FIRST_ROOM
     while str(at(row, 1)).startswith("Local N") and at(row + 2, 2):
