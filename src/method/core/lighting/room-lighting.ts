@@ -13,7 +13,8 @@ import type { OfficeLamps } from './office-lamps.js';
 
 export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
-export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM';
+export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
+  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM';
 
 export interface RoomLightingLocal {
   readonly id: string;
@@ -95,10 +96,19 @@ const SECONDARY_EDUCATION_LIGHTING_PARAMETERS: RoomRows = {
   SANITARY: { eiRefLux: 200, c1: 0.65 },
 };
 
+/** @source ✅ Annexe III of 2026, Tableau 78, rows of uses 26 and 27, for Gest_ecl=2. SERVICE_ROOM is « Local service ». */
+const SCHOOL_CANTEEN_LIGHTING_PARAMETERS: RoomRows = {
+  RESTAURANT: { eiRefLux: 200, c1: 1.00 },
+  KITCHEN: { eiRefLux: 200, c1: 1.00 },
+  SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
+};
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.PRIMARY_EDUCATION]: PRIMARY_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.SECONDARY_EDUCATION_DAY]: SECONDARY_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.HIGHER_EDUCATION]: HIGHER_EDUCATION_LIGHTING_PARAMETERS,
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: SCHOOL_CANTEEN_LIGHTING_PARAMETERS,
+  [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: SCHOOL_CANTEEN_LIGHTING_PARAMETERS,
 };
 
 /** The light that the rooms of offices need (Eiref), by the edition that holds for the permit. */
