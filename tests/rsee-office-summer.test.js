@@ -172,11 +172,15 @@ describe('the hot water', () => {
     const { dh } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh'] })
     expect(dh.status).toBe('computed')
   }, 90000)
-  it.each([['a heat pump', {}, [element, 'Source_Ballon_Base_Thermodynamique_Elec'], ['/' + element, '/Source_Ballon_Base_Thermodynamique_Elec']], ['tanks outside the heated rooms', {}, ['<Index>5</Index><Pos_Gen>1<', '<Index>5</Index><Pos_Gen>0<']],
-    ['taps of a part of the group', { Rat_em_e: 0.5 }]])('is not counted from %s', (_, own, ...pairs) => {
+  it.each([['a heat pump', {}, [element, 'Source_Ballon_Base_Thermodynamique_Elec'], ['/' + element, '/Source_Ballon_Base_Thermodynamique_Elec']], ['taps of a part of the group', { Rat_em_e: 0.5 }]])('is not counted from %s', (_, own, ...pairs) => {
     const { declaration, approximated } = withTanks(own, ...pairs)
     expect(declaration.officeEquipment).not.toHaveProperty('hotWater')
     expect(codes(approximated)).toContain('HOT_WATER_NOT_COUNTED')
+  })
+  it('comes from tanks outside the heated rooms, outdoors when the file names no space', () => {
+    const placed = own => withTanks({}, ['<Index>5</Index><Pos_Gen>1</Pos_Gen>', `<Index>5</Index><Pos_Gen>0</Pos_Gen><Id_Et>${own}</Id_Et>`]).declaration.officeEquipment
+    expect(placed(0).hotWater).toMatchObject({ kind: 'ELECTRIC_TANKS', outsideBufferFactor: 1 })
+    expect(placed(987)).not.toHaveProperty('hotWater')
   })
   it('is refused where it contradicts itself', () => {
     const { declaration } = importRseeOffice(file), { building } = declaration, large = globalThis.structuredClone(declaration)
