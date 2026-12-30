@@ -22,6 +22,7 @@ import type {
   RseeEnergyNote,
   RseeOfficeCode,
   RseeImport,
+  RseePartsCode,
   ShapedHouse,
   StudyDeclaration
 } from '../../dist/index.js'
@@ -176,7 +177,17 @@ export interface Nearest {
   share?: number | undefined
 }
 /** The full record of the hours stays in the worker. */
-export type AnnualReport = Omit<Report, 'hours'>
+export type AnnualReport = Omit<Report, 'hours'> & {
+  /** Of a part of a building with homes and offices: the Bbio of both together, which is the one that a study prints. */
+  ofBuilding?: BuildingBbio
+}
+/** `points` and `kWhM2` are per m² of the whole building. */
+export interface BuildingBbio {
+  value: number
+  areaM2: number
+  points: Record<'heating' | 'cooling' | 'lighting', number>
+  kWhM2: Record<'heating' | 'cooling' | 'lighting', number>
+}
 export type Computed<Key extends AnyFigure> = Extract<Report[Key], { status: 'computed' }>
 /** One number for each of the 8,760 hours. */
 export type Series = Float32Array<ArrayBuffer>
@@ -406,6 +417,7 @@ export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
     | 'BUILDINGS_ON_ONE_PLANT'
     | 'OFFICES'
     | 'OFFICE_GLAZED_SPACE'
+    | RseePartsCode
 }
 export interface StudyEquipment {
   /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */
@@ -445,7 +457,7 @@ export interface OpenedStudy extends Supplied {
   text: string | undefined
   buildings: readonly RseeBuilding[]
   position: number
-  /** The envelope alone, with its report. */
+  /** The envelope alone, with its report. Where a building has homes and offices it is that of one of them: see uses.ts. */
   last: RseeImport
   /** What was read of its equipment. A house kept by an earlier version of the page has none of it. */
   equipment?: StudyEquipment | undefined

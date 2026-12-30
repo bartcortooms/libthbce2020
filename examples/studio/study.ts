@@ -30,6 +30,7 @@ import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from 
 import { inView, partShown, plantWords, sizeOfPart, partsWords } from './study-parts.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
 import type { PartNames } from './parts.ts'
+import { areaOfPart, useNames, useOf } from './uses.ts'
 import { listed, otherwise, reasonsFor } from './study-notes.ts'
 import { hasNews, questionsOf, standingOf, supposes } from './study-read.ts'
 import { directionOf, drawUnfolded, unfold } from './unfolded.ts'
@@ -38,6 +39,7 @@ import type { Colour } from './color.ts'
 import type { Child } from './dom.ts'
 import type { Figure, Judged, OpenedStudy, Run } from './types.ts'
 import type { Surface, Unfolded } from './unfolded.ts'
+import type { Use } from './uses.ts'
 
 /** The study on screen with what its file says, or nothing when another house is there. */
 export function studyOnScreen(): { study: OpenedStudy; file: RseeFileResults } | undefined {
@@ -47,7 +49,9 @@ export function studyOnScreen(): { study: OpenedStudy; file: RseeFileResults } |
 }
 export const studyTitle = () => {
   const now = studyOnScreen()
-  return now && headlineOf(now.file, printedParts(now.study), divisionOf(now.study.last.declaration))
+  if (!now) return
+  const { declaration } = now.study.last
+  return headlineOf(now.file, printedParts(now.study), divisionOf(declaration), useOf(declaration))
 }
 const button = (words: string, act: () => void, kind = 'link', key?: string) =>
   h('button', { type: 'button', class: kind, 'data-key': key, onclick: act }, words)
@@ -140,6 +144,48 @@ function barsOfParts(study: OpenedStudy, alone: boolean): Bar[] {
     return [{ ...first, over: [h('b', namesIn(study)[part].title), ' ', sizeOfPart(study, part)] }, ...rest]
   })
 }
+const points = ({ heating, cooling, lighting }: Record<'heating' | 'cooling' | 'lighting', number>) => [
+  heating,
+  cooling,
+  lighting
+]
+/** The Bbio of a building with homes and offices: that of the study, ours, and then our own of the part on screen. */
+function barsOfUse({ last }: OpenedStudy, use: Use, file: RseeFileResults, run: Run | undefined, late: string): Bar[] {
+  const { values, limits } = printed(file),
+    whole = run?.report.ofBuilding,
+    part = run && computed(run.report.bbio) ? run.report.bbio : undefined,
+    none = run ? '–' : late,
+    mine: Bar = {
+      name: L('Notre calcul', 'Our calculation'),
+      value: whole?.value,
+      none,
+      parts: whole && points(whole.points),
+      digits: digits.bbio
+    },
+    theirs: Bar[] =
+      values.bbio === undefined
+        ? []
+        : [
+            {
+              name: L('L’étude', 'The study'),
+              value: values.bbio,
+              parts: pointsOf(file),
+              limit: limits.bbio,
+              digits: digits.bbio
+            }
+          ],
+    [first, ...rest] = [...theirs, mine]
+  return [
+    { ...first, over: h('b', L('Le bâtiment entier', 'The whole building')) },
+    ...rest,
+    {
+      ...mine,
+      value: part?.value,
+      parts: part && points(part.detail.weightedComponents),
+      over: [h('b', useNames(use).title), ' ', n(areaOfPart(last.declaration), 0) + '\u00a0m²']
+    }
+  ]
+}
 /** The bars of a figure: that of the study, then ours. A ceiling is only drawn on the bar that it was printed with. */
 function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Colour, string][]] {
   const run = ours(shown()),
@@ -172,7 +218,10 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
     }
   if (fig === 'dh') return [pair('dh'), []]
   if (fig === 'bbio') {
-    const weights = run && computed(run.report.bbio) ? run.report.bbio.detail.weightedComponents : undefined
+    const weights = run && computed(run.report.bbio) ? run.report.bbio.detail.weightedComponents : undefined,
+      { study: opened } = onScreen(),
+      use = useOf(opened?.last.declaration)
+    if (use) return [barsOfUse(opened!, use, file, run, late), needs()]
     return [
       pair('bbio', '', {
         theirs: pointsOf(file),
@@ -234,7 +283,7 @@ const titleHere = (fig: Figure, { study, file }: { study: OpenedStudy; file: Rse
 /** What the figures are of, where that is not one home. */
 const whoseFigures = (study: OpenedStudy, fig: Figure, drawn: boolean) =>
   fig === 'dh' && study.parts
-    ? h('p.homes', partsWords(study))
+    ? [useOf(study.last.declaration) ? homesTogether(study, fig, false) : null, h('p.homes', partsWords(study))]
     : fig === 'cep'
       ? [homesTogether(study, fig, drawn && !study.parts && !plantWords(study)), ofCommonPlant(study)]
       : homesTogether(study, fig, drawn)
@@ -524,7 +573,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
               'Le nôtre est indépendant et non officiel, avec des écarts connus. ',
               'Ours is independent and unofficial, with known differences. '
             ),
-            isOffice(study.last.declaration) ? howFar(fig) + ' ' : null,
+            isOffice(study.last.declaration) && !useOf(study.last.declaration) ? howFar(fig) + ' ' : null,
             button(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
           )
     ),

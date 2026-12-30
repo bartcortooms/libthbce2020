@@ -4,6 +4,7 @@
 // its own with its equipment, where that can be calculated.
 import { compileBioclimatic, compileDeclaration } from '../../dist/index.js'
 import { L } from './i18n.ts'
+import { withoutBeside } from './uses.ts'
 import type { BioclimaticDeclaration, Climate, GroupsOptions, Study, StudyDeclaration } from '../../dist/index.js'
 import type { OnePlant } from './plant-year.ts'
 import type { AnnualReport, OpenedStudy, Part, Run } from './types.ts'
@@ -64,7 +65,7 @@ export const isCrossed = ({ building: { zones } }: Pick<BioclimaticDeclaration, 
 
 /** Every part and the whole, ready for their year. Throws what the library refuses. */
 export function prepareParts(house: InParts, climate: Climate): { whole: Study; parts: (Study | undefined)[] } {
-  const { parts, ...envelope } = house
+  const { parts, ...envelope } = withoutBeside(house)
   delete envelope.together
   delete envelope.zones
   delete envelope.onePlant

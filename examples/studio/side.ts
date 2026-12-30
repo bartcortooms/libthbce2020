@@ -24,6 +24,7 @@ import { exampleChange } from './example-change.ts'
 import { answerGain, gainProbes } from './answer-gain.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
+import { useNames, useOf } from './uses.ts'
 import type { Offered } from './options.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import type { Inputs } from './types.ts'
@@ -31,8 +32,10 @@ import type { Inputs } from './types.ts'
 const toDeclaration = (kind: string, words: string) =>
   h('button', { type: 'button', class: kind, onclick: () => go({ sheet: 'json' }) }, words)
 const studyName = () => {
-  const { the } = wholeOf(studyOnScreen()?.study.last.declaration)
-  return upper(the) + L(' de l’étude', ' of the study')
+  const declaration = studyOnScreen()?.study.last.declaration,
+    { the } = wholeOf(declaration),
+    use = useOf(declaration)
+  return use ? useNames(use).inStudy : upper(the) + L(' de l’étude', ' of the study')
 }
 /** The visitor's own weather, and the way back to that of the page. */
 const weatherNote = (inputs: Inputs) =>

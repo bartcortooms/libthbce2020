@@ -2514,7 +2514,7 @@ describe('What a study asks and what stops its figures', () => {
           error => error.message
         )
     for (const [from, to, words] of [
-      [/<Usage>2</g, '<Usage>16<', /ne décrit ni des logements, ni des bureaux seuls/],
+      [/<Usage>2</g, '<Usage>16<', /décrit un autre usage que le logement ou les bureaux/],
       [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
