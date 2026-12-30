@@ -1,4 +1,5 @@
 // The calculation behind the pictures of Cep.
+import { useWords } from './use-words.ts'
 import { rulesNote } from './rules.ts'
 import { cepByText } from './offices.ts'
 import { flatsOf, hasCarPark, isOffice, wholeOf } from './home-words.ts'
@@ -211,8 +212,11 @@ function ceilings(run: EnergyRun) {
               'Nous ne les calculons pas pour une étude. Ceux de l’étude sont au-dessus, avec ses chiffres.',
               'We do not calculate them for a study. Those of the study are above, with its figures.'
             )
-        : isOffice(run.house)
-          ? p('Nous ne les calculons pas pour des bureaux.', 'We do not calculate them for offices.')
+        : useWords(run.house)
+          ? p(
+              `Nous ne les calculons pas pour ${useWords(run.house)!.this}.`,
+              `We do not calculate them for ${useWords(run.house)!.this}.`
+            )
           : p(
               'Ils ne se calculent pas pour cette déclaration : il leur faut une date de permis et la description complète du logement.',
               'They cannot be calculated for this declaration: they need a permit date and the full description of the dwelling.'
@@ -532,12 +536,13 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
       garageTank(run),
       fold(
         'excluded',
-        isOffice(run.house)
-          ? L('Et les autres appareils des bureaux ?', 'And the other appliances of the offices?')
-          : L('Et les autres appareils du logement ?', 'And the other appliances of the dwelling?'),
+        L(
+          `Et les autres appareils ${useWords(run.house)?.of ?? 'du logement'} ?`,
+          `And the other appliances ${useWords(run.house)?.of ?? 'of the dwelling'}?`
+        ),
         '',
         () =>
-          isOffice(run.house)
+          useWords(run.house)
             ? p(
                 'Ordinateurs, imprimantes et le reste ne sont comptés ni ici ni dans le Cep. Leur chaleur, elle, l’est : elle entre dans les occupants et appareils du Bbio.',
                 'Computers, printers and the rest are counted neither here nor in Cep. Their heat is: it is part of the people and appliances of Bbio.'

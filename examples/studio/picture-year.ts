@@ -1,5 +1,6 @@
 // A figure seen as a whole year: the heat balance on the house, the hot hours of the summer, the energy bought.
-import { flatsOf, isAddedUp, isOffice, wholeOf } from './home-words.ts'
+import { withoutHomes } from './use-words.ts'
+import { flatsOf, isAddedUp, wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n, upper } from './i18n.ts'
 import { go, shown, state, yearBefore } from './store.ts'
@@ -169,7 +170,7 @@ function between(run: HeatRun) {
   const { value } = run.report.dh,
     { limits, over } = figuresOf(run.report)
   // That threshold is one of homes.
-  if (isOffice(run.house) || limits.dh === undefined || over.dh || value <= allowanceFrom) return ''
+  if (withoutHomes(run.house) || limits.dh === undefined || over.dh || value <= allowanceFrom) return ''
   const allowance = (run.report.cep as Partial<Computed<'cep'>> | undefined)?.detail?.coolingForfait
   return allowance?.finalKwhPerM2
     ? L(
@@ -348,7 +349,7 @@ function ofOthers(run: EnergyRun) {
 }
 /** A building has large amounts, and its study speaks of its figures: the title gives the amount. */
 const energyTitle = (run: EnergyRun, f: Flows, when: string) =>
-  isAddedUp(run.house) || isOffice(run.house)
+  isAddedUp(run.house) || withoutHomes(run.house)
     ? kwh(f.bought / 1000) + L(' achetés ', ' bought ') + when
     : L('Énergie achetée, par usage', 'Energy bought, by use')
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {

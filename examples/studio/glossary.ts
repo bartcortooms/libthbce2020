@@ -2,6 +2,7 @@
 import { h } from './live.ts'
 import { language, rich } from './i18n.ts'
 import type { Language } from './i18n.ts'
+import { isOffice } from './home-words.ts'
 
 export function annex(page: number, label: string) {
   return h('span.cite', 'Annexe III, p. ' + page + (label ? ' · ' + label : ''))
@@ -330,46 +331,46 @@ const entries = {
   }
 }
 
-/** The same words where the entry above speaks of a home, and the building on screen holds offices. */
-const ofOffices: Record<string, Record<Language, string[]>> = {
+/** The same words where the entry above speaks of a home, and the building on screen has none. */
+const withoutHomes: Record<string, Record<Language, string[]>> = {
+  dh: {
+    fr: [
+      'DH · degrés-heures d’inconfort',
+      'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Le DH le plus haut permis dépend de l’usage du bâtiment.'
+    ],
+    en: [
+      'DH · discomfort degree-hours',
+      'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the use of the building.'
+    ]
+  },
   thb: {
     fr: [
       'Th-B',
-      'Le calcul des besoins. Le bâtiment est simulé avec des équipements conventionnels parfaits : seuls l’enveloppe, l’orientation, l’inertie et le climat comptent. Il produit le Bbio. Des bureaux sans climatisation peuvent donc avoir un besoin de froid.'
+      'Le calcul des besoins. Le bâtiment est simulé avec des équipements conventionnels parfaits : seuls l’enveloppe, l’orientation, l’inertie et le climat comptent. Il produit le Bbio. Un bâtiment sans climatisation peut donc avoir un besoin de froid.'
     ],
     en: [
       'Th-B',
-      'The needs calculation. The building is simulated with perfect conventional equipment: only the envelope, orientation, thermal mass and climate matter. It yields Bbio. Offices without cooling can therefore have a cooling need.'
+      'The needs calculation. The building is simulated with perfect conventional equipment: only the envelope, orientation, thermal mass and climate matter. It yields Bbio. A building without cooling can therefore have a cooling need.'
     ]
   },
   thd: {
     fr: [
       'Th-D',
-      'Le calcul de l’inconfort d’été. Il utilise une année météo distincte, avec une séquence caniculaire, et suit la température ressentie dans des bureaux sans climatisation, ou dont la climatisation est éteinte. Il produit les degrés-heures DH.'
+      'Le calcul de l’inconfort d’été. Il utilise une année météo distincte, avec une séquence caniculaire, et suit la température ressentie dans un bâtiment sans climatisation, ou dont la climatisation est éteinte. Il produit les degrés-heures DH.'
     ],
     en: [
       'Th-D',
-      'The summer discomfort calculation. It uses a separate weather year that includes a heat wave, and follows the felt temperature in offices without cooling, or with their cooling switched off. It yields the degree-hours DH.'
-    ]
-  },
-  dh: {
-    fr: [
-      'DH · degrés-heures d’inconfort',
-      'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Le DH le plus haut permis dépend de la catégorie des bureaux, de leur climat et de leur climatisation. Des bureaux de catégorie 3 n’en ont pas.'
-    ],
-    en: [
-      'DH · discomfort degree-hours',
-      'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the category of the offices, their climate and their cooling. Offices of category 3 have none.'
+      'The summer discomfort calculation. It uses a separate weather year that includes a heat wave, and follows the felt temperature in a building without cooling, or with its cooling switched off. It yields the degree-hours DH.'
     ]
   },
   cep: {
     fr: [
       'Cep · énergie primaire',
-      'La consommation conventionnelle d’énergie primaire des bureaux, en kWhep/m²/an, pour les usages réglementés : chauffage, refroidissement, eau chaude, éclairage, ventilateurs et pompes, avec les parkings et locaux à vélos. L’énergie achetée est multipliée par un coefficient par vecteur : 2,3 pour l’électricité, 1 pour la chaleur d’un réseau, le gaz et le bois.'
+      'La consommation conventionnelle d’énergie primaire du bâtiment, en kWhep/m²/an, pour les usages réglementés : chauffage, refroidissement, eau chaude, éclairage, ventilateurs et pompes, avec les parkings et locaux à vélos. L’énergie achetée est multipliée par un coefficient par vecteur : 2,3 pour l’électricité, 1 pour la chaleur d’un réseau, le gaz et le bois.'
     ],
     en: [
       'Cep · primary energy',
-      'Conventional primary energy use of the offices, in kWhep/m²/year, for the regulated uses: heating, cooling, hot water, lighting, fans and pumps, with car parks and bicycle stores. Purchased energy is multiplied by a factor per carrier: 2.3 for electricity, 1 for heat from a network, gas and wood.'
+      'Conventional primary energy use of the building, in kWhep/m²/year, for the regulated uses: heating, cooling, hot water, lighting, fans and pumps, with car parks and bicycle stores. Purchased energy is multiplied by a factor per carrier: 2.3 for electricity, 1 for heat from a network, gas and wood.'
     ]
   },
   cepnr: {
@@ -383,8 +384,8 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
     ]
   },
   shab: {
-    fr: ['SU · surface utile', 'La surface à laquelle se rapportent tous les kWh/m² des bureaux.'],
-    en: ['SU · useful area', 'The area that every kWh/m² of the offices refers to.']
+    fr: ['SU · surface utile', 'La surface à laquelle se rapportent tous les kWh/m² du bâtiment.'],
+    en: ['SU · useful area', 'The area that every kWh/m² of the building refers to.']
   },
   ecs: {
     fr: [
@@ -394,16 +395,6 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
     en: [
       'DHW · domestic hot water',
       'Hot water for taps and showers. Its need does not depend on insulation. A tank loses heat even with the taps closed.'
-    ]
-  },
-  forfait: {
-    fr: [
-      'Forfait de refroidissement',
-      'Quand des bureaux sans climatisation dépassent 350 °C·h, la méthode suppose qu’ils finiront par en avoir une. Elle ajoute au Cep une consommation fictive de refroidissement, proportionnelle au DH jusqu’au plus haut permis.'
-    ],
-    en: [
-      'Flat cooling allowance',
-      'When offices without cooling exceed 350 °C·h, the method assumes they will eventually get it. It adds a notional cooling consumption to Cep, proportional to DH up to the highest one allowed.'
     ]
   },
   pv: {
@@ -419,18 +410,43 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
   setpoint: {
     fr: [
       'Consigne',
-      'La température à laquelle le calcul tient les bureaux. Pour le Bbio, le chauffage les ramène à cette température en hiver quand il y a du monde, à une température plus basse quand ils sont vides, et le froid les empêche de dépasser une limite en été.'
+      'La température à laquelle le calcul tient le bâtiment. Pour le Bbio, le chauffage le ramène à cette température en hiver quand il y a du monde, à une température plus basse quand il est vide, et le froid l’empêche de dépasser une limite en été.'
     ],
     en: [
       'Setpoint',
-      'The temperature at which the calculation holds the offices. For Bbio, heating brings them back to it in winter when they are in use, to a lower one when they are empty, and cooling keeps them from exceeding a limit in summer.'
+      'The temperature at which the calculation holds the building. For Bbio, heating brings it back to it in winter when it is in use, to a lower one when it is empty, and cooling keeps it from exceeding a limit in summer.'
+    ]
+  }
+}
+/** Two rules that are said of offices only. */
+const ofOffices: Record<string, Record<Language, string[]>> = {
+  dh: {
+    fr: [
+      'DH · degrés-heures d’inconfort',
+      'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Le DH le plus haut permis dépend de la catégorie des bureaux, de leur climat et de leur climatisation. Des bureaux de catégorie 3 n’en ont pas.'
+    ],
+    en: [
+      'DH · discomfort degree-hours',
+      'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the category of the offices, their climate and their cooling. Offices of category 3 have none.'
+    ]
+  },
+  forfait: {
+    fr: [
+      'Forfait de refroidissement',
+      'Quand des bureaux sans climatisation dépassent 350 °C·h, la méthode suppose qu’ils finiront par en avoir une. Elle ajoute au Cep une consommation fictive de refroidissement, proportionnelle au DH jusqu’au plus haut permis.'
+    ],
+    en: [
+      'Flat cooling allowance',
+      'When offices without cooling exceed 350 °C·h, the method assumes they will eventually get it. It adds a notional cooling consumption to Cep, proportional to DH up to the highest one allowed.'
     ]
   }
 }
 
 export const termKeys = Object.keys(entries)
-export function define(key: string, offices = false) {
-  const own = offices ? ofOffices[key] : undefined,
+/** `building` is what is declared, when it has no homes. */
+export function define(key: string, building?: unknown) {
+  const own =
+      building === undefined ? undefined : ((isOffice(building) ? ofOffices[key] : undefined) ?? withoutHomes[key]),
     entry = (own ?? (entries as Record<string, Record<Language, string[]>>)[key])?.[language()]
   return entry ? { title: entry[0], body: rich(entry[1]) } : undefined
 }

@@ -1,6 +1,7 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
-import { buildingWords, holdsOffice, officeLacksCep } from './offices.ts'
-import { isOffice, notCalculated, wholeOf } from './home-words.ts'
+import { buildingWords, hasBbioAlone, heldWithoutHomes, holdsNoHomes, lacksCepHere } from './offices.ts'
+import { useWords, whyBbioAlone } from './use-words.ts'
+import { notCalculated, wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
@@ -532,7 +533,7 @@ export function renderVerdict() {
 
 /** Under its ceiling, a summer above the first threshold of the method is no good news either: the tab says both. That threshold is one of homes. */
 const warm = (key: Judged, { value, limit, over }: Nearest) =>
-  key === 'dh' && !over && limit !== undefined && value! > allowanceFrom && !holdsOffice(state.inputs)
+  key === 'dh' && !over && limit !== undefined && value! > allowanceFrom && !holdsNoHomes(state.inputs)
 type Known = Nearest & { value: number }
 /** The ends of a figure from the lowest up, on the ceiling that decides for the first. */
 const ranked = (key: Figure, ends: Figures[]) => {
@@ -664,13 +665,14 @@ const partOfTab = () => {
 /** Why a tab has no figure. */
 const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
-    ? key === 'cep' && officeLacksCep(state.inputs)
-      ? L('Pas dans ce fichier, ni calculé pour ces bureaux', 'Not in this file, nor calculated for these offices')
+    ? (key === 'cep' && lacksCepHere(state.inputs)) || (key !== 'bbio' && hasBbioAlone(state.inputs))
+      ? L('Pas dans ce fichier, ni calculé pour ', 'Not in this file, nor calculated for ') +
+        useWords(heldWithoutHomes(state.inputs))!.this
       : L('Pas dans ce fichier', 'Not in this file')
     : state.broken !== undefined
       ? L('Pas de chiffre', 'No figure')
-      : key === 'cep' && run && isOffice(run.house)
-        ? L('Pas calculé pour ces bureaux', 'Not calculated for these offices')
+      : key !== 'bbio' && useWords(run?.house) && (key === 'cep' || whyBbioAlone(run?.house))
+        ? L('Pas calculé pour ', 'Not calculated for ') + useWords(run?.house)!.this
         : run?.shell
           ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
           : item || run
