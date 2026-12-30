@@ -192,12 +192,13 @@ const towardsUnheated = ({ building: { zones } }: Ruled) =>
     )
   )
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
+/** Trees do not count: the rule leaves them before the walls (AMB-365). */
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
     each =>
       each &&
       'azimuthalMasks' in each &&
-      each.azimuthalMasks.some(({ horizon }) => horizon.some(degrees => degrees > 0))
+      each.azimuthalMasks.some(({ kind, horizon }) => kind !== 'deciduous' && horizon.some(degrees => degrees > 0))
   )
 const sunOnBridges = ({ building: { envelope } }: Ruled) =>
   rule(
@@ -266,6 +267,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated
   },
   dh: {
+    AIR_BETWEEN_STOREYS: betweenStoreys,
     OPAQUE_WINTER_FACTOR: () => [
       L(
         'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',

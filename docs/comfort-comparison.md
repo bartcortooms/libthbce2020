@@ -66,7 +66,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | DH | `vent-air` | `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` | No |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
-| DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | No |
+| DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
@@ -113,7 +113,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `OPAQUE_WINTER_FACTOR` | Ordinary opaque surfaces keep the winter solar factor Sf-c all year. | The summer factor Sf-e applies during the adaptive comfort period. §5.17.3.3, equations 289–292 | Opaque surfaces in the sun |
 | `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, equation 244 | Windows that open |
 | `WINDOWS_ON_RETURN` | In the first hour in which somebody is home again, the windows are half open if the room cools down, within the two lines of figure 62. If it does not cool down, they start from shut. This holds outside the heating season. | They always start from shut, because an absence shuts them. The text has no other rule for the return. §5.13.3.1, figure 62, and §5.13.3.1.2, equation 245 | Windows that open |
-| `NO_HORIZON_ON_WALLS` | The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
+| `NO_HORIZON_ON_WALLS` | The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free. Trees that lose their leaves still shade them. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
 | `SHUTTER_DAY_ENDS_AT_21_UTC` | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | The highest temperature is that of the day before, and the day ends at midnight. §5.9.3.2.1, equation 175 | Shutters and blinds after a hot day |
 | `BRIDGE_HORIZONTAL_SUN` | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, equation 298 | Thermal bridges declared without an orientation |
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451). | The pressure balance converts the volumes with densities that depend on humidity. §5.6, equations 131–133 and 154–157 | Fixed double-flow ventilation |
@@ -161,7 +161,7 @@ What stays as published:
 
 A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. `WINDOWS_ALL_YEAR` shows how much of its Bbio depends on that. `BRIDGE_HORIZONTAL_SUN` gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
 
-`AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep has the same rule, [below](#the-same-for-cep).
+`AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep and DH have the same rule. DH moves in either direction: more air cools the rooms at night and warms them on a hot day.
 
 `WINDOWS_ON_RETURN` is about one hour a day: the one in which people come home. It lets in a little more air when the rooms are cooling down, and changes little ([AMB-364](interpretations/openings.md)). It applies at any time outside the heating season, but without `WINDOWS_ALL_YEAR` the windows stay shut on days without the authorisation to cool.
 

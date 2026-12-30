@@ -11,9 +11,15 @@ import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/re
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 import { prepareOfficeVentilation } from './method/core/ventilation/office-ventilation.js'
-import { calculateOfficeDhYear, requireOffice, type OfficeEquipment } from './method/simulation/office-dh.js'
+import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
+import { requireOffice } from './method/simulation/office-hour.js'
+import { calculateOfficeDhYear, type OfficeEquipment } from './method/simulation/office-dh.js'
 import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
+import { PhotovoltaicDeclarationError, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
 import { CalculationMode } from './method/utils/constants.js'
+import { CarParkDeclarationError, prepareCarParks } from './method/core/car-park.js'
+import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
+import { officeEnergyIssues } from './office-energy.js'
 import type { Admission } from './study.js'
 
 /** What sets the highest DH allowed (annexe à l'article R.172-4, chapter III.IV.3). */
@@ -35,10 +41,21 @@ export interface OfficeDhPlan {
   readonly equipment: OfficeEquipment
   readonly maximum?: OfficeDhMaximum
   readonly unsupported?: readonly ResidentialUnsupportedReason[]
+  /** Why there is no energy use and no Cep, although the DH may be there. */
+  readonly energyUnsupported?: readonly ResidentialUnsupportedReason[]
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'start'] satisfies (keyof OfficeEquipment)[]
+const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'start'] satisfies (keyof OfficeEquipment)[]
+
+/** Refuses a part of the equipment by its path when its own check does. */
+function checked(part: keyof OfficeEquipment, check: () => unknown) {
+  try {
+    check()
+  } catch (error) {
+    invalid('officeEquipment.' + part + (error instanceof CarParkDeclarationError || error instanceof PhotovoltaicDeclarationError ? error.inputPath : ''), message(error), error)
+  }
+}
 
 /** Checks the equipment before a year starts. Undefined when only the Bbio is declared. */
 export function prepareOfficeDh(input: BioclimaticDeclaration, building: Building): OfficeDhPlan | undefined {
@@ -52,30 +69,47 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   }
   requireKeys(officeEquipment, keys, 'officeEquipment')
   const equipment = officeEquipment as unknown as OfficeEquipment, zone = building.zones[0]!, group = zone.groups[0]!
-  try {
-    prepareOfficeVentilation(equipment.ventilation)
-  } catch (error) {
-    invalid('officeEquipment.ventilation', message(error), error)
-  }
-  try {
-    resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
-      daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } })
-  } catch (error) {
-    invalid('officeEquipment.slowInertia', message(error), error)
-  }
+  checked('ventilation', () => prepareOfficeVentilation(equipment.ventilation))
+  checked('slowInertia', () => resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
+    daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }))
+  checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D'))
+  checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
+  checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
+  if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
   if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
   const { comfortProfile = 'published' } = equipment
   if (comfortProfile !== 'published' && officeDhProfile(comfortProfile) === undefined) {
     invalid('officeEquipment.comfortProfile', "The DH of offices takes 'published', 'closest' or 'hypotheses:opaque-sun'. The other rules were found in homes.")
   }
-  const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled) }
+  const energyUnsupported = officeEnergyIssues(equipment, building)
+  const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }
   try {
     requireOffice(building)
     return plan
   } catch (error) {
     return { ...plan, unsupported: [{ code: 'DH_EQUIPMENT_UNSUPPORTED', inputPaths: ['building'], message: message(error) }] }
   }
+}
+
+function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatingEmitter'], group: Parameters<typeof prepareOfficeHeating>[2], site: Building['location']) {
+  const path = 'officeEquipment.heating'
+  if (heating.kind === 'ELECTRIC') {
+    requireKeys(heating, ['kind', 'nominalPowerW', 'restart'], path)
+    if (!Number.isFinite(heating.nominalPowerW) || heating.nominalPowerW <= 0) invalid(path + '.nominalPowerW', 'Give the power of all heaters together in W.')
+  } else if (heating.kind === 'AIR_TO_AIR') {
+    requireKeys(heating, ['kind', 'machine', 'fans', 'restart'], path)
+    requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance'], path + '.machine')
+    if (heating.fans !== undefined) requireKeys(heating.fans, ['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'], path + '.fans')
+    checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
+  } else if (heating.kind === 'HEAT_NETWORK') {
+    requireKeys(heating, ['kind', 'restart', 'substation', 'radiators', 'sharedPipes', 'airUnit', 'bufferFactor'], path)
+    const circuit = ['flowControl', 'temperatureControl', 'pumpControl', 'designDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpPowerW']
+    requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
+    if (heating.airUnit !== undefined) requireKeys(heating.airUnit, circuit, path + '.airUnit')
+    checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
+  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR' machine or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
+  if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid(path + '.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
 }
 
 function maximumOf(filing: OfficeDhFiling | undefined, building: Building, airConditioned: boolean): Pick<OfficeDhPlan, 'maximum'> {

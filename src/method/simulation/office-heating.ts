@@ -1,0 +1,106 @@
+/**
+ * What makes the heat of the rooms of offices, hour by hour: electric heaters, air-to-air machines with indoor units, or a heat network (office-heat-network.ts).
+ * @source ✅ Annexe III §8.18 (electric), §8.23.3 (machine, Eqs. 1283 to 1336) and §8.1.3.8 (fans of indoor units, Eqs. 811 to 816, pp. 524 to 527).
+ * A shortfall is asked again in the next hour (Eq. 1014). Interpretations: AMB-398 and AMB-411.
+ */
+import type { IndoorUnitFans } from '../core/generation/air-to-air-cooling.js';
+import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump, type AirToAirHeatPumpConventionalGenerator } from '../core/generation/air-to-air-heat-pump.js';
+import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
+import type { DhSingleHeatingEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { type Celsius, wattHours, type WattHours, watts } from '../utils/units.js';
+import { advanceElectricGeneration, electricGenerationStart } from './electric-emitter-hour.js';
+import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
+import type { OfficeHeatingEmitter } from './office-dh.js';
+import { prepareOfficeNetworkHeating, type OfficeNetworkHeating } from './office-heat-network.js';
+import { indoorFanElectricity } from './thc-indoor-fans.js';
+import type { ThCHeatingProgramming } from './thc-hourly-controls.js';
+
+/** What starts the heating again before people come back (Tableau 92). */
+type Restart = { readonly restart: ThCHeatingProgramming['kind'] };
+/** The electric heaters of the rooms. How they give their heat stands in `heatingEmitter`. */
+export interface OfficeElectricHeating extends Restart {
+  readonly kind: 'ELECTRIC';
+  /** W, of all heaters together. */
+  readonly nominalPowerW: number;
+}
+/** Machines on outdoor air that warm the air of all rooms and never cool. `heatingEmitter` then describes their indoor units, which blow warm air. */
+export interface OfficeAirMachineHeating extends Restart {
+  readonly kind: 'AIR_TO_AIR';
+  /** The machine and the number of the same. The powers are those of one. */
+  readonly machine: Pick<AirToAirHeatPumpConventionalGenerator, 'identicalMachines' | 'idleRatio' | 'compressor' | 'limits' | 'performance'>;
+  /** Fans of the indoor units, W for all together. Omit when their power is in that of the machine, as in the test of a unit without ducts (§8.26.1). */
+  readonly fans?: Pick<IndoorUnitFans, 'control' | 'highSpeedW' | 'middleSpeedW' | 'lowSpeedW' | 'veryLowSpeedW'>;
+}
+export type OfficeHeating = OfficeElectricHeating | OfficeAirMachineHeating | OfficeNetworkHeating;
+
+export interface OfficeHeatingNeed {
+  readonly endHour: number;
+  readonly askedWh: WattHours;
+  /** Heat for the coil in the ventilation unit. */
+  readonly airUnitWh: number;
+  readonly authorized: boolean;
+  readonly restarting: boolean;
+  readonly outdoorC: Celsius;
+  /** Mean temperature of the air in the hour. */
+  readonly indoorC: Celsius;
+}
+export interface OfficeHeatingHour {
+  readonly suppliedWh: number;
+  /** Electricity that makes heat, of the fans of indoor units and of the pumps, and heat bought from a network. */
+  readonly consumedWh: number; readonly fansWh: number; readonly pumpsWh: number; readonly networkWh: number;
+  /** Heat of the pipes and pumps that the rooms get back in the next hour (§11.1). */
+  readonly recovered: { readonly convective: number; readonly radiative: number };
+}
+/** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */
+export interface PreparedOfficeHeating { readonly emitter: DhSingleHeatingEmitterInput; advance(need: OfficeHeatingNeed): OfficeHeatingHour }
+
+export const NO_HEAT = { convective: 0, radiative: 0 };
+const withoutWater = { pumpsWh: 0, networkWh: 0, recovered: NO_HEAT };
+const ids = { generatorId: 'heaters', generationId: 'heating' };
+export const alone = { servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' } as const;
+
+function electric(heating: OfficeElectricHeating, emitter: OfficeHeatingEmitter, groupId: string): PreparedOfficeHeating {
+  const generator: DirectJouleGenerator = { kind: 'DIRECT_JOULE', ...ids, groupId, service: 'HEATING', nominalPower: watts(heating.nominalPowerW) };
+  let state = electricGenerationStart(generator);
+  return { emitter: { ...emitter, kind: 'CONVENTIONAL_SINGLE_JOULE', ...alone },
+    advance({ endHour, askedWh, authorized }) {
+      const hour = advanceElectricGeneration(generator, { endHour, freshRequest: askedWh, authorized, previous: state });
+      state = hour.next;
+      return { suppliedWh: hour.supplied, consumedWh: hour.consumed, fansWh: 0, ...withoutWater };
+    } };
+}
+
+/** The indoor units in the words of a unit that blows warm air. Its certified variation is at least 0.4 K, where that of an electric heater is 0.2 K. */
+function unitsOf({ convectionCategory, convectiveShare, spatialClass, ceilingBand, temporalControl }: OfficeHeatingEmitter, areaM2: number): DhSingleHeatingEmitterInput {
+  if (convectionCategory !== 'AIR_HEATING' || convectiveShare !== undefined) throw new Error("The indoor units of an air-to-air machine blow warm air: their heatingEmitter has convectionCategory 'AIR_HEATING' and no convectiveShare.");
+  if (spatialClass !== 'B2' && spatialClass !== 'C') throw new Error("Indoor units that blow air have the spatialClass 'B2' or 'C' (Tableau 82).");
+  // At most 100 m² for each unit (p. 531). Their number changes no result.
+  const count = Math.ceil(areaM2 / 100), servedAreasM2 = Array.from({ length: count }, () => areaM2 / count);
+  return { kind: 'SINGLE_NON_DUCTED_AIR', spatialClass, ceilingBand, temporalControl: typeof temporalControl === 'string' ? { status: 'SOURCE_DEFAULT', shutoff: temporalControl } : temporalControl,
+    ...alone, complementaryEmitters: 'NONE', servedAreasM2 };
+}
+
+const positive = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0;
+function requireFans({ control, highSpeedW, middleSpeedW, lowSpeedW, veryLowSpeedW }: NonNullable<OfficeAirMachineHeating['fans']>) {
+  if (control !== 'NEVER_STOPS' && control !== 'STOPS_WITHOUT_NEED') throw new Error("The fans have control 'NEVER_STOPS' or 'STOPS_WITHOUT_NEED'. Fans that people set by hand are not calculated.");
+  if (![highSpeedW, middleSpeedW, lowSpeedW].every(positive) || veryLowSpeedW !== undefined && !positive(veryLowSpeedW)) throw new Error('Give the power of the fans at high, middle and low speed in W.');
+}
+
+function airMachines({ machine, fans }: OfficeAirMachineHeating, emitter: OfficeHeatingEmitter, groupId: string, areaM2: number): PreparedOfficeHeating {
+  const { identicalMachines, idleRatio, compressor, limits, performance } = machine;
+  const prepared = prepareAirToAirHeatPump({ kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', ...ids, groupId, service: 'HEATING', category: 'NON_REVERSIBLE_HEATING', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR',
+    indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines, idleRatio, compressor, limits, performance });
+  if (fans) requireFans(fans);
+  let left = 0;
+  return { emitter: unitsOf(emitter, areaM2),
+    advance({ endHour, askedWh, authorized, restarting, outdoorC, indoorC }) {
+      const hour = calculateAirToAirHeatPumpHour(prepared, { ...ids, groupId, endHour, requestedEnergyIncludingCarry: wattHours(askedWh + left), outdoorAirC: outdoorC, meanIndoorAirC: indoorC, heatingAuthorized: authorized });
+      left = hour.remainingEnergy;
+      return { suppliedWh: hour.suppliedEnergy, consumedWh: hour.consumedEnergy,
+        fansWh: fans ? indoorFanElectricity(fans, { areaM2, heatingAuthorized: authorized, coolingAuthorized: false, restarting, heat: askedWh, cold: wattHours(0) }) : 0, ...withoutWater };
+    } };
+}
+
+export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
+  return heating.kind === 'HEAT_NETWORK' ? prepareOfficeNetworkHeating(heating, emitter, id, site) : heating.kind === 'ELECTRIC' ? electric(heating, emitter, id) : airMachines(heating, emitter, id, area);
+}

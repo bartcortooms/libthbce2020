@@ -12,7 +12,7 @@ import {
 } from '../../dist/index.js'
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
-import { requireOffice } from '../../dist/method/simulation/office-dh.js'
+import { requireOffice } from '../../dist/method/simulation/office-hour.js'
 import { isOffice } from './home-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
@@ -301,11 +301,6 @@ function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
   return partsOf(text, position, common?.own ?? alone, common)
 }
 const officesWithoutCep: EquipmentNote = { code: 'OFFICES', message: 'The Cep of offices is not calculated.' }
-/** What the import leaves out in every study of offices (AMB-390). */
-const waterHeatLeftOut: EquipmentNote = {
-  code: 'OFFICE_WATER_HEAT',
-  message: 'The heat that hot water gives off in the rooms is not counted in DH (AMB-390).'
-}
 const glazedSpace: EquipmentNote = {
   code: 'OFFICE_GLAZED_SPACE',
   message: 'The DH of offices does not support a glazed buffer space yet.'
@@ -343,7 +338,7 @@ function equipmentOfOffice(text: string, options: RseeEnergyOptions): StudyEquip
     declaration,
     blocked: { dh, cep: [officesWithoutCep] },
     mapped: read.mapped,
-    approximated: [...read.approximated, waterHeatLeftOut],
+    approximated: read.approximated,
     machines: [],
     dated: true
   }

@@ -18,6 +18,7 @@ import { fansOf, placed } from './rsee-fans.js'
 import { reachesFurther } from './rsee-sunspace.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
 import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
+import type { DhEcsApplianceClass } from './method/core/thermal-model/dh-ecs-demand.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -120,6 +121,8 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   readonly homes: number, readonly shab: number, readonly flats: boolean
   /** The part of the group in what a generation loses among the heated rooms, when other groups have the rest. */
   readonly partOf?: ((generation: XmlNode) => number) | undefined
+  /** What the tanks of a generation lose for this group, divided by what its own tanks lose (AMB-367). 1 when no other group is served. */
+  readonly lossShareOf?: ((generation: XmlNode) => number | undefined) | undefined
   /** What the zone has together with the other one of its building. */
   readonly sharing?: Sharing }
 
@@ -382,7 +385,7 @@ export function inertiaOf({ records, mapped, approximated, blockers, shab }: Omi
 }
 
 /** `app_ecs` counts the four rows of Tableau 275 (p. 1047), not the three codes of p. 1044 (AMB-313). */
-const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'SMALL_BATH', 3: 'STANDARD_OR_OTHER', 4: 'LARGE_BATH' }
+export const appliances: Partial<Record<number, DhEcsApplianceClass>> = { 1: 'SHOWERS_ONLY', 2: 'SMALL_BATH', 3: 'STANDARD_OR_OTHER', 4: 'LARGE_BATH' }
 
 /** @internal How many homes one record of taps serves: what the file says, or one when each home has its record. */
 export function homesOnTaps(records: Records, flats: boolean, emitters: readonly XmlNode[]): readonly number[] | undefined {
@@ -520,7 +523,7 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
 }
 
 /** @internal The records of one zone, and what it shares with the other zone of its building (AMB-206). */
-export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf']
+export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf'], readonly lossShareOf?: Reading['lossShareOf']
   /** The groups that are calculated together with this one, and itself. */
   readonly together?: readonly string[] }
 /** @internal The generations behind all zones of a building or all groups of a zone, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
@@ -551,11 +554,11 @@ function heatOf({ boiler, network }: { readonly boiler: boolean, readonly networ
 const waterReason = (approximated: Lines) => wording[approximated.has('HOT_WATER_REPRESENTED') ? 'HOT_WATER_REPRESENTED' : 'ELECTRIC_TANK_REPRESENTED']
 
 /** @internal */
-export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf, together }: Place): RseeSummerImport {
+export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf, lossShareOf, together }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing, records, homes), ...(sharing ? { sharing } : {}) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing, records, homes), lossShareOf, ...(sharing ? { sharing } : {}) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
   envelopeBlockers(envelope, blockers, together ?? [groupId])
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)

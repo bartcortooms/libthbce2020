@@ -292,7 +292,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
-- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
+- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules of that day lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
 - **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
 ### Heat pumps on extracted air in seven groups, DH predicted first
@@ -310,6 +310,14 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | 7, the second zone | −0.3 % | +16.0 % | within 5 %, 60 % | Met |
 | Median of the seven | 2.5 % | 14.7 % | at most 3 %, 55 % | Met |
 
+- **Two things changed after this comparison**, and neither was made for this file. The closest rules now let air pass between storeys ([AMB-366](interpretations/openings.md)). DH now comes from the study for DH and Cep, with the real machines and tanks instead of simple equipment. The predictions stay as they were written. In version 0.19.0:
+
+| Group | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| With the closest rules | +0.8 % | +2.0 % | −0.3 % | +0.9 % | +1.7 % | −4.1 % | −1.8 % | 1.7 % |
+| As published | +14.2 % | +0.7 % | +15.9 % | +19.7 % | +1.3 % | −5.3 % | +13.8 % | 13.8 % |
+
+- **The tanks lose by floor area** since then too ([AMB-367](interpretations/water-heaters.md)). That moves the heat of a tank by at most 1.4 % here, because the homes that share a generation are nearly of one size. Cep and its uses stay as in the table below.
 - **DH says little of the heat pump.** It only depends on what the tank loses indoors.
 - **Cep was compared later, and not blind.** The total in the file was seen when its DH was read. The uses of energy were predicted on 30 December 2026, before they were read:
 
@@ -335,11 +343,13 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | As published | +10.7 % | higher than the file, 85 % | Met |
 | Which is nearer | the closest rules | the closest rules, 85 % | Met |
 
+**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH is now 2.2 % below the file. As published it stays 10.7 % above. The counts have the new figure.
+
 **This does not prove how the balanced unit is read.** The unit changes the DH of this building by about 1 % only, and its heat exchanger by 2 %. The result says that the building as a whole is read well enough. A study with such a unit in each home is still needed ([AMB-432](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)).
 
 ### Offices, Bbio predicted first
 
-The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file.
+The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file, as predicted.
 
 | Study | Bbio, closest | Heating | Cooling | Lighting | Bbio, as published | |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -353,12 +363,31 @@ The first offices were calculated on 29 December 2026: five files of four projec
 - **The closest rules come nearer to the file in all five**, although they were found in homes.
 - **The two files of `rset-g` have the same results**, as predicted. They differ in the heights of their horizons, so they count as one.
 
-**The misses have no cause that we can name.** We looked for one on the same day, after reading the results. Each candidate was written down first, with the files it should change and in which direction.
+**The misses had no cause that we could name.** We looked for one on the same day, after reading the results. Each candidate was written down first, with the files it should change and in which direction.
 
 - **What agrees.** The heat lost through walls, windows and thermal bridges agrees within 1.3 % in `rset-g`, and the conventional airflow in all four studies. So does the number of occupied hours with 300 lux of daylight: exactly in `rset-aa` and `rset-n`, within 0.5 % in the other two.
 - **The light differs in rooms without daylight.** Daylight is right, and so is the light of `rset-an`, where it reaches every room. The other studies have rooms that it does not reach, and their files hold less light than Annexe III gives. It lets the lamps of such a room burn in full (C2 = 1, p. 495). Leaving out the light of those rooms brings `rset-g` within 2 %, but `rset-n` then has 20 % too little. The other lamps and controls in the files, and 50 lux in meeting rooms, do not explain both studies either.
-- **In `rset-g` less heat from the sun seems to enter.** With about a third less, heating follows the file month by month. No class of inertia does that. The excess could lie in the windows under deep overhangs: without their sun, heating is within 1 %. But their daylight has to stay, and the text shades sun and light by the same factors (§3.2.3, Eqs. 23 to 25). Those windows are all in rooms where people only pass through. The text uses that field for another calculation only.
-- **No rule was added.** The text is clear in both places, and no single reading fits the two studies with too much light. The difference in the sun stands in one study. Both remain known differences, and more offices are needed to find out.
+- **In `rset-g` less heat from the sun seemed to enter.** With about a third less, heating followed the file month by month. No class of inertia does that. On 30 December 2026 we found most of the cause in our import: [the trees](#the-trees-of-rset-g).
+- **No rule was added.** The text is clear on the light, and no single reading fits the two studies with too much of it. It remains a known difference, and more offices are needed to find out.
+
+#### The trees of `rset-g`
+
+Trees stand before all windows of `rset-g`. Its files give them leaves all year. Our importer left such trees out and said so in its report only. It now [reads them](interpretations/windows.md#obstacles-and-overhangs) (AMB-414). We found this after we had seen the results of the study, so the figures below are no prediction, and the tables of the predictions keep their misses.
+
+| `rset-g`, against its file | Without the trees | With them |
+| --- | ---: | ---: |
+| Bbio, closest | +4 % | +6 % |
+| Heating need, closest | −19 % | −7 % |
+| Cooling need, closest | +83 % | +21 % |
+| Light, closest | +18 % | +18 % |
+| Bbio, as published | +9 % | +11 % |
+| DH, as published | almost none | almost none |
+| Need for heat in the Cep | −25 % | −9 % |
+| Heat of the network | −32 % | −18 % |
+| Cep | −17 % | −8 % |
+| Cep,nr | +8 % | +9 % |
+
+The needs come much closer. The Bbio itself moves away, because its errors no longer hide each other: the light is still too high. No other study that we have has such trees.
 
 ### Offices, DH predicted first
 
@@ -377,7 +406,44 @@ The DH of the same five files was calculated and predicted on 29 December 2026, 
 - **The adaptive comfort period agrees to the hour** in all four studies, and so does the highest DH allowed.
 - **The horizon says nothing here.** Without its shade on walls and roofs, the Bbio of `rset-aa` and `rset-g` changes by at most 0.01 % and the DH of `rset-aa` by about 1 %. The other two studies do not change.
 
-The Cep of offices is not calculated.
+### An office, Cep predicted first
+
+The [Cep of offices](parts.md#energy-and-cep) could then be calculated with electric heaters only, which left one of the four studies: `rset-aa`. Every use and its range was written down on 30 December 2026, before its energy results were read. There are no closest rules for the Cep of offices.
+
+| Figure | As published, against the file | Prediction |
+| --- | ---: | --- |
+| Heating | −2.4 % | Met |
+| Lamps | −4 % | Met |
+| Light of the bicycle store | 0 % | Met |
+| Hot water | 3.0 kWh/m² of electricity, and none in the file | Missed, but named beforehand as the likeliest other case, with 35 % |
+| Cooling, fans and pumps | none, as in the file | Met |
+| Cep and Cep,nr | +2.6 % | Met |
+
+- **The hot water is the difference.** The study has no hot water. The text then assumes a small electric tank (§9.24, [AMB-397](interpretations/offices.md#cep-of-offices)), and the file counts none. The text is clear, so the tank stays. No other study here can show whether the official results always leave it out, so there is no rule for it.
+- **Cep comes close by chance.** The hot water, which is too much, outweighs heating and lamps, which are too little. Without hot water Cep would be 2.0 % below the file, with heating 1.7 % below it.
+- **Heating and lamps are both too low, and we do not know why.** In the Bbio of this study heating is 2 % too low as well, but its light is 2 % too high. The other readings that we tried raise the one and lower the other.
+- **One study says little.** Its fans take no power in the file, and it has no network, machine or cooling.
+
+### More offices, Cep predicted first
+
+The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`, on a heat network and under solar panels, was predicted on 30 December 2026 with a range for each use. The electricity of `rset-g` is what is bought behind its panels. The table has ours as published against the file, without the trees that the import then left out.
+
+| Figure | `rset-n` | Prediction | `rset-g`, two files | Prediction |
+| --- | ---: | --- | ---: | --- |
+| Heating | 0 % | Met | −32 %, heat of the network | Missed: above its range |
+| Cooling | +21 % of a very small lump sum | Met | none, as in the file | Met |
+| Hot water | −3 % | Met | −3 % | Met |
+| Lamps | +11 % | Met | +15 % | Met |
+| Fans | +3 % | Met | +15 % of a very small use | Met |
+| Pumps | none, as in the file | Met | within the rounding of the file | Met |
+| Cep | +4 % | Met | −17 % | Met, but only because the range was wide |
+| Cep,nr | +4 % | Met | +8 % | Met |
+
+- **The heat of `rset-g` is the miss.** [The trees](#the-trees-of-rset-g) explain about two thirds of the need that was missing. With them the need is 9 % too low and the heat of the network 18 %.
+- **The rest of that heat has no cause that we can name.** The heat that goes into the coil, the pipes and the substation is a third below the file. The number of hours in each step of load says where: hours in which only the coil works agree, and those in which the radiators work have too little. We checked the inputs, the pipes of 490 m and their formulas against the specification, and found no fault. More heat lost from the pipes, or less of it given back to the rooms, would fit. The text is clear on both, so nothing was changed.
+- **The lamps have no single cause.** In `rset-n` and `rset-g` they burn too much here and in `rset-aa` too little. The files of the first two seem to count only a part of the light in rooms without daylight, about three quarters in `rset-n` and half in `rset-g`. In their Bbio these parts are other ones, so no one factor fits. In `rset-aa` such rooms give less than 2 % of the light and cannot explain its difference.
+- **The panels of `rset-g` agree within 1 %**, in what they make, what the offices use themselves and what is exported.
+- **The lump sum for cooling of `rset-n` follows its DH**, which is 8 % too high here as published.
 
 ## Imported study files
 
@@ -407,6 +473,9 @@ Each row is a place where this library is known or suspected to compute differen
 | Automatic shutters after a hot day, Th-D, §5.9.3.6, Table 34 | Keeps Figure 44 for the automatic share ([AMB-087](interpretations/shutters.md)). Applying the table to it would lower the DH by 4 to 7 % on our default house | DH: higher here than with the other reading | Open: the text can be read otherwise, no official answer known |
 | Automatic Venetian blinds in summer, Th-D, §§5.9.3.6 and 5.10.3.6.2, Figure 46 and Table 34 | Keeps Figure 46 for the automatic share, with closed slats in every hour ([AMB-212](interpretations/shutters.md)). With the summer rows of the season above, such a blind is nearly always down by day | DH lower here than in the files of the one study that we could compare, in all four of its buildings, by 12 to 19 % with windows 1.5 m high. The files leave out the light and wind limits, so ours are assumed | Likely, from one study and from the hourly results of one group in another building ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)): slats at 45° and no share of people by Table 34 (`BLIND_AS_IN_BBIO` in the [register](official-results.md#the-differences)). The pages were read again by someone who did not know of the difference, with the same result as here |
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |
+| Offices without hot water, §9.24 | Assumes small electric tanks, as printed ([AMB-397](interpretations/offices.md#cep-of-offices)) | Cep of an office without hot water: higher here, by 5 % in the one study | Suspected from [one study](#an-office-cep-predicted-first). Its file counts no electricity for hot water |
+| Offices on a heat network, §§8.7 to 8.12 | Calculates the pipes, the coil and their heat in the rooms as printed ([AMB-412](interpretations/offices.md#cep-of-offices)) | Heat of the network and Cep of an office: lower here | Suspected from [one study](#more-offices-cep-predicted-first). Its heating need is a little lower here too |
+| Rooms of offices without daylight, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495) | Light in the Bbio and the Cep: higher here | Suspected from [two studies](#more-offices-cep-predicted-first), in which no one factor fits |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Hot water of a gas or wood boiler outside the heating season, §8.19.3.3, Eqs. 1090 and 1092–1098 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Fuel for hot water: 2 to 5 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in four studies they fit a boiler at full load for a part of the hour, whose loss for the rest counts as it is ([AMB-381](interpretations/boilers.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](interpretations/shared-heat-pumps.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
@@ -444,7 +513,7 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 
 - **Heating in the Bbio** is lower here in all 47, by 1 to 19 %. With our [hypothesis](comfort-comparison.md#the-same-for-bbio) that air can move between storeys, 44 are within 2 %. The other three are the tallest, above 20 m, and stayed 4 to 5 % lower. The text gives two heights for the leak of the roof above 15 m: Tables 28 and 29 the real one, and the list under them (p. 152) at most 15 m. Since version 0.12.0 the hypothesis takes the real one, and these three are within 1 %. They are of two projects, so this is no test on others.
 - **The Bbio** is within 2 % in 24 buildings as published and in 37 with the hypothesis. It gets worse in some. In one study the cooling need is already too high here, and the lower heating need hid part of that.
-- **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
+- **DH** hardly changes on average. The closest calculation takes the rule since version 0.19.0, because the [hourly air flows](https://github.com/bartcortooms/libthbce2020/issues/452) that somebody else calculated for three tall blocks of flats fit it. The counts are not the reason, and below 10 m our studies show no gain ([AMB-366](interpretations/openings.md)).
 - **Cep.** Heating in the year of the equipment is a little low by Eq. 138 too, by 1 to 7 % in an earlier trial. In flats the light of halls and stairs hides that in the total. With [the rules that official results seem to follow](official-results.md#cep) each use comes closer, and Cep is within 2 % in all 35 buildings of nine studies.
 
 Somebody else confirmed the hypothesis in the hourly air flows of six groups in three blocks of flats, for the Bbio, Cep and DH ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). All zones there are taller than 14 m, so houses and the start at 3 m are not tested.
@@ -454,6 +523,8 @@ Seven more files came later, of five projects that did not help to find this hyp
 The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
+
+The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep, but for `rset-f`, and holds 107 values. The counts below are older and stay as they were on their day.
 
 Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both.
 

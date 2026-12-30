@@ -54,8 +54,8 @@ export const howFar = (fig: Figure = 'bbio') =>
         'With the official weather and the rules close to official, our DH equals that of one of the four studies, is 9% below it in another and 13% above it in a third. The fourth has almost no DH, in our calculation as in its files. By the text the largest difference is 45%.'
       )
     : L(
-        'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 6 % au-dessus de celui des quatre études. Dans les deux aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 18 % et de 83 %. Dans l’une des deux, notre chauffage est 19 % plus bas.',
-        'With the official weather and the rules close to official, our Bbio is 0 to 6% above that of the four studies. In the two with unexplained differences, our light is about 20% above that of the file, and our cooling 18% and 83%. In one of the two our heating is 19% lower.'
+        'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 6 % au-dessus de celui des quatre études. Dans les deux aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 18 % et de 21 %. Dans l’une des deux, notre chauffage est 7 % plus bas.',
+        'With the official weather and the rules close to official, our Bbio is 0 to 6% above that of the four studies. In the two with unexplained differences, our light is about 20% above that of the file, and our cooling 18% and 21%. In one of the two our heating is 7% lower.'
       )
 /** Beside the DH: which hours count, against which limit, and what is left out. All of it differs from homes, or could be thought to. */
 export const howDhCounts = (cooled: boolean) =>

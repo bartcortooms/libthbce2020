@@ -1,6 +1,7 @@
 // AMB-286: water heaters of a study file on the air of other flats, and one generation of them for several groups. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeZones, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { prepareThermodynamicWaterHeaterStorage } from '../dist/method/core/thermal-model/dh-indirect-hp-storage.js'
 import { codes, component, extracted, inTwoZones, replaced, tied, together } from './rsee-homes.js'
 
 const onAir = (count, options) => tied(count, { water: extracted, ...options })
@@ -58,4 +59,32 @@ describe('one generation with a water heater for each flat, for several groups',
     for (const { approximated } of apart.energy) expect(codes(approximated)).not.toContain('WATER_HEATERS_BY_HOMES')
     expect(await cepOf(counted)).toBe(await cepOf(apart))
   }, 120000)
+
+  // Annexe III Eqs. 988 and 2362. Floor areas of 200 and 50 m², two tanks and one: 200/250 of three tanks for two, and 50/250 of three tanks for one.
+  const unequal = xml => { let group = 0; return replaced(xml, /<SHAB>(\d+)</g, (_, area) => `<SHAB>${group++ === 1 ? area / 2 : area}<`) }
+
+  it('shares what all tanks lose by floor area (AMB-367)', async () => {
+    const counted = only(unequal(together(tied(2), tied(1), { tanks: 3 }))), apart = only(unequal(together(tied(2), tied(1))))
+    const tanksOf = ({ energy }) => energy.map(({ declaration }) => component(declaration, 'hot-water').system.tank.position)
+    expect(tanksOf(apart)).toEqual([{ kind: 'HEATED_VOLUME' }, { kind: 'HEATED_VOLUME' }])
+    const [first, second] = tanksOf(counted)
+    expect(first.lossShare).toBeCloseTo(1.2, 9)
+    expect(second.lossShare).toBeCloseTo(0.6, 9)
+    // More heat in the rooms of the first group and less in those of the second, in summer too.
+    const dhOf = async ({ energy, options }) => (await simulateGroups(compiled(energy.map(({ declaration }) => declaration)), { indicators: ['dh', 'cep'], ...options })).groups.map(({ dh }) => dh.value)
+    const [shared, own] = await Promise.all([dhOf(counted), dhOf(apart)])
+    expect(shared[0]).toBeGreaterThan(own[0])
+    expect(shared[1]).toBeLessThan(own[1])
+  }, 120000)
+
+  it('multiplies only the heat for the rooms, and needs a part above 0', () => {
+    const { tank } = component(importRseeEnergy(tied(1)).declaration, 'hot-water').system, ambient = 293.15
+    const startOf = lossShare => prepareThermodynamicWaterHeaterStorage({ ...tank, position: { kind: 'HEATED_VOLUME', ...(lossShare === undefined ? {} : { lossShare }) } }).initialCheckpoint(ambient)
+    const plain = startOf(), shared = startOf(1.2)
+    // 60 % of 1.9 W/K over 30 K, half of it warm air: 17.1 W.
+    expect(plain.recoveredForNextHour.convective).toBeCloseTo(17.1, 9)
+    expect(shared.recoveredForNextHour.convective).toBeCloseTo(1.2 * 17.1, 9)
+    expect({ ...shared, recoveredForNextHour: 0 }).toEqual({ ...plain, recoveredForNextHour: 0 })
+    for (const lossShare of [0, -1, Number.NaN]) expect(() => startOf(lossShare)).toThrow('lossShare')
+  })
 })

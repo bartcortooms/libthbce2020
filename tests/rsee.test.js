@@ -462,7 +462,7 @@ describe('reading an RE2020 study file', () => {
     expect(line.INITIAL_STATE.effect).toBe('direction-unknown')
 
     // A mask left out lets more sun in: less heating, more cooling.
-    const leafy = importRsee(syntheticRsee().replace('<Vegetation>0</Vegetation>', '<Vegetation>1</Vegetation>')).report
+    const leafy = importRsee(syntheticRsee().replace('<Vegetation>0</Vegetation>', '<Vegetation>1</Vegetation>')).report // Leaves from hour 0 to hour 0.
     expect(leafy.dropped.find(note => note.code === 'DECIDUOUS_MASK')).toMatchObject({ count: 1, effect: 'direction-known',
       direction: { heating: 'lower', cooling: 'higher' } })
     // Fields which are only checked: away from the value that changes nothing, they are a line of their own.

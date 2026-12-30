@@ -185,11 +185,12 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     const parts: string[] = []
     owner.list('azimuthalMasks').forEach((value, i) => {
       const mask = new Reader(value, owner.path + '.azimuthalMasks[' + i + ']')
-      mask.one('kind', 'permanent')
+      const season: Record<string, number> = mask.one('kind', 'permanent', 'deciduous') === 'permanent' ? { Vegetation: 0 }
+        : { Vegetation: 1, Debut_Vegetation: mask.number('vegetationStart'), Fin_Vegetation: mask.number('vegetationEnd') }
       const horizon = mask.list('horizon')
       if (horizon.length !== 36 || horizon.some(angle => typeof angle !== 'number' || !Number.isFinite(angle))) throw mask.fault('horizon', '36 heights are expected.')
       mask.done()
-      parts.push(`<Masque_Lointain_Azimutal>${leaves({ Index: parts.length + 1, Gamma: horizon.join(' '), Vegetation: 0 })}</Masque_Lointain_Azimutal>`)
+      parts.push(`<Masque_Lointain_Azimutal>${leaves({ Index: parts.length + 1, Gamma: horizon.join(' '), ...season })}</Masque_Lointain_Azimutal>`)
     })
     const near = owner.list('nearMasks').map((value, i) => new Reader(value, owner.path + '.nearMasks[' + i + ']'))
     const kinds = near.map(mask => mask.one('kind', 'horizontal-head', 'vertical-left', 'vertical-right'))

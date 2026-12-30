@@ -5,7 +5,7 @@
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { celsius, celsiusToKelvin, kelvin, kelvinToCelsius, wattHours, watts, wattsPerKelvin, type Kelvin, type WattHours } from '../../utils/units.js';
 import { hotWaterLitres, type DhStorageTemperatures, type HotWaterLitres } from './dh-joule-storage.js';
-import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, storageChecks, withoutRounding } from './tank-checks.js';
+import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, recoveredLossShare, storageChecks, withoutRounding } from './tank-checks.js';
 import { indirectHpStorageAmbient, programmingAllows, resolveIndirectHpStandingLoss, resolveSharedChargeExchanger,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageDrawIteration, type IndirectHpStorageOwner, type IndirectHpStoragePlan, type IndirectHpStoragePlanInput, type IndirectHpStorageSystem,
   type SharedChargeExchangerDeclaration, type StandingLossDeclaration } from './dh-indirect-hp-storage.js';
@@ -90,7 +90,7 @@ export function prepareTwoTanks(system: TwoTanksSystem, hypothesis?: DrawByTheSe
   // Eqs. 1949 and 1950.
   const smallestZone = Math.min(first.zoneVolume, second.zoneVolume), passes = Math.floor((system.volume + system.backup.volume) / smallestZone + 1e-9);
   const mostLitres = hypothesis !== undefined && second.zoneVolume <= MOST_ZONES_OF_THE_FIRST * first.zoneVolume ? second.zoneVolume : smallestZone;
-  const inRooms = (lossW: number) => { const part = position.kind === 'HEATED_VOLUME' ? .3 * lossW : 0; return Object.freeze({ convective: watts(part), radiative: watts(part) }); };
+  const share = recoveredLossShare(position), inRooms = (lossW: number) => { const part = share === 0 ? 0 : share * lossW; return Object.freeze({ convective: watts(part), radiative: watts(part) }); };
   const plans = new WeakSet<object>();
 
   const initialCheckpoint = (firstAmbient: Kelvin): IndirectHpStorageCheckpoint => {

@@ -28,7 +28,7 @@ Between its two temperature limits a controller keeps the column of the limit th
 
 `importRseeSummer(xml, options)` takes the options of `importRsee` and reads the same house, row of houses or flats, with the equipment its DH depends on. It returns the `envelope` import, a `StudyDeclaration` for DH alone in `declaration`, and three lists of notes with stable codes: `mapped`, `approximated` and `blockers`. A house with a blocker has **no** `declaration`: no DH is better than the DH of another house.
 
-This study represents heating and, but for boilers, the water heater by others. The represented water heater keeps its tank at 55 °C day and night, so the tank gives the rooms more heat than the real one. In 93 values of DH of real studies the study for DH and Cep, with the real equipment, gives 0.4 % less on average, and up to 3 % less. In one building with several groups the two differ by 8 %, because they divide the water heaters over the groups in another way ([AMB-231](../interpretations/hot-water.md), [AMB-286](../interpretations/water-heaters.md)). Take the DH of the full study where there is one.
+This study represents heating and, but for boilers, the water heater by others. The represented water heater keeps its tank at 55 °C day and night, so the tank gives the rooms more heat than the real one. In 106 values of DH of real studies the study for DH and Cep, with the real equipment, gives 0.3 % less on average. It lies between 2.7 % less and 1.4 % more, but for one building where [rounding](../interpretations/openings.md#when-a-window-opens) alone moves DH by 10 %. Take the DH of the full study where there is one.
 
 ```js
 import { compileDeclaration, importRseeSummer, simulate } from 'libthbce2020'
