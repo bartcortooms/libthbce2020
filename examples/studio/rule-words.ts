@@ -218,6 +218,12 @@ const noHorizonOnWalls = ({ building: { envelope } }: Ruled) =>
       'The horizon shades only the windows and the thermal bridges. In the text it also shades walls and roof.'
     )
   )
+/** Rooms that daylight does not reach altogether, beside others that it does. A sports hall keeps the text. */
+const hasRoomsInTheDark = ({ building: { zones } }: Ruled) =>
+  groupsOf(zones).some(({ usage, group: { roomLighting } }) => {
+    const shares = roomLighting?.locals.map(({ daylightAccessRatio }) => daylightAccessRatio) ?? []
+    return usage !== UsageType.SPORTS_FACILITY && shares.some(share => share < 1) && shares.some(share => share > 0)
+  })
 const hasWindows = ({ building }: Ruled) => building.envelope.windows.length > 0
 
 type Id = keyof typeof officialDifferences
@@ -256,6 +262,14 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       )
     ],
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
+    ROOM_DAYLIGHT_DIVIDED_TWICE: study =>
+      rule(
+        hasRoomsInTheDark(study),
+        L(
+          'Quand le jour n’atteint qu’une partie des locaux, ceux qu’il éclaire en reçoivent davantage. Le texte partage la lumière une seule fois entre eux.',
+          'Where daylight reaches only some of the rooms, those that it lights get more of it. The text shares the light among them only once.'
+        )
+      ),
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     ROOF_BY_SLOPE: study =>
       rule(

@@ -13,6 +13,7 @@ export const supported = {
   COOLING_START_THRESHOLD: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a house with one is refused (VENETIAN_BLIND)'
 }
 

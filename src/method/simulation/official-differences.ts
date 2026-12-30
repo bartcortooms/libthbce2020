@@ -176,6 +176,17 @@ export const officialDifferences = {
     evidence: 'It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°.',
     effect: 'None: its roof is flat'
   },
+  ROOM_DAYLIGHT_DIVIDED_TWICE: {
+    subject: 'Daylight in rooms, where it does not reach the whole floor, Bbio',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The daylight is divided a second time by the share of the floor that it reaches, and multiplied by the share of the room itself. The steps for rooms with little daylight follow as published.',
+    published: 'The light of the windows is divided once by the floor that daylight reaches. A sentence on p. 484 prints a second division, but its units do not close and the formula after it has one. Nothing multiplies by the share of the room.',
+    source: 'Annexe III §7.1.3.4, equation 784, pp. 483 and 484, and §7.1.3.6.6, p. 495',
+    appliesTo: 'Offices, teaching and canteens with rooms that daylight does not reach altogether',
+    words: { bbio: 'room-daylight' }, closest: ['bbio'], confidence: 'MEDIUM',
+    evidence: 'In three studies of offices daylight reaches 44 to 60 % of the floor, and our light was 18 to 22 % too high. With the rule it is within 3 % over the year and closer in every month, and their Bbio is within 2 % where it was 5 to 10 % too high. In two others it reaches 94 % and all of the floor, and the light is within 1 %. In the one study of higher education it goes from 2 % too high to within 1 %. The results of all six were known before we tried it, so none is a test. The second division alone, as printed, takes away too much: the light is then 10 and 12 % too low in two studies.',
+    effect: 'None: homes have no rooms in this sense'
+  },
   BLIND_KEEPS_U_VALUE: {
     subject: 'Heat through windows with an automatic Venetian blind',
     status: 'OWN_HYPOTHESIS',

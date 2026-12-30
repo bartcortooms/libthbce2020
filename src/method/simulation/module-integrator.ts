@@ -1855,7 +1855,8 @@ export class ModuleIntegrator {
           const context = `Group '${group.id}'`;
           const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, zone.usage, context);
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
-          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context)
+          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context,
+            usesBbioRule(this.bbioProfile, 'ROOM_DAYLIGHT_DIVIDED_TWICE') ? 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE' : undefined)
             : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context);
           pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
