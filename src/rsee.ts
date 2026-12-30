@@ -323,7 +323,7 @@ function refusalOf(label: string, usages: readonly number[], groups: readonly nu
     '. Only housing and offices are imported: single-family houses (usage 1), flats (usage 2) and a building of offices alone (usage 3).' }
   if (zones !== 1 && !(zones === 2 && usages.every(usage => usage === 2))) return { code: 'SEVERAL_ZONES', message: label + ' has ' + zones + ' zones. One zone is imported, or two zones of flats.' }
   if (groups.includes(0)) return { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
-  if (offices) return groups[0] === 1 ? undefined : { code: 'UNSUPPORTED_ELEMENT', message: label + ' has offices in ' + groups[0] + ' groups. One group of offices is imported.' }
+  if (offices) return undefined
   if (homes.some(count => !Number.isInteger(count) || count < 1)) return { code: 'INVALID_FILE', message: label + ' does not say how many dwellings it has (Zone/NB_logement), which its occupancy depends on.' }
   return undefined
 }
@@ -702,7 +702,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   }
   const zones = nodes.map((node, i) => {
     const own = { ...context, id: i === 0 ? id : id + '-' + (i + 1) }, groups = groupsOf(ledger, node)
-    const zone: ImportedZone = own.offices ? importOfficeZone(node, groups[0]!, own) : importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
+    const zone: ImportedZone = own.offices ? importOfficeZone(node, groups, own) : importZone(node, groups, own, several ? 'Zone ' + (i + 1) : '')
     groups.forEach((group, g) => {
       const windowsToUnheatedSpaces = importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own)
       if (windowsToUnheatedSpaces.length) Object.assign(zone.zone.groups[g]!, { windowsToUnheatedSpaces })
@@ -810,7 +810,7 @@ type ImportedGroup = ReturnType<typeof importGroup>
  * How the groups of one zone exchange air in Bbio: through a Hall without volume, or through the group that the file marks as the Hall (AMB-215).
  * As with one group, the inlets of the project are left out (AMB-165).
  */
-function sharedAirOf(groups: readonly ImportedGroup[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
+export function sharedAirOf(groups: readonly { readonly isHall: boolean, readonly hygieneFlow: number, readonly group: { readonly id: string, readonly area: number } }[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
   const halls = groups.filter(({ isHall }) => isHall), [hall] = halls
   if (halls.length > 1) refuse('INVALID_FILE', prefix + halls.length + ' groups are marked as the Hall (Groupe/Is_Hall). A zone has one at most (Annexe III §5.5.3.1, p. 133).')
   mapped.append('SEVERAL_GROUPS', prefix + groups.length + ' groups with their own temperatures share the air of one zone. It has one indoor pressure, and air passes from group to group through a Hall (Annexe III §5.5.3, pp. 133 and 134).' +

@@ -1,7 +1,7 @@
 // The Bbio of offices from a study file. The invented office has 100 m² of useful area in four kinds of rooms.
 import { expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
-import { compileBioclimatic, importRsee, importRseeEnergy, importRseeGroups, importRseeSummer, importRseeZones, inspectRsee, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { compileBioclimatic, importRsee, importRseeEnergy, importRseeGroups, importRseeOffice, importRseeSummer, importRseeZones, inspectRsee, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const file = syntheticRsee({ buildings: [{ usage: 3, exact: true }] })
@@ -69,12 +69,28 @@ it('refuses what it cannot read, with a code', () => {
   expect(refusal(change(['<SU>100<', '<SU>0<']))).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(file.replace(/<Eclairage_Collection>.*<\/Eclairage_Collection>/s, ''))).toBe('INVALID_FILE')
   expect(refusal(file.replace('</Simu>', '<Date_depot_PC>2026-01-15</Date_depot_PC></Simu>'))).toBe('UNSUPPORTED_ELEMENT')
-  const [group] = file.match(/<Groupe>.*<\/Groupe>/s), [zone] = file.match(/<Zone>.*<\/Zone>/s)
-  expect(refusal(file.replace(group, () => group + group))).toBe('UNSUPPORTED_ELEMENT')
+  const [zone] = file.match(/<Zone>.*<\/Zone>/s)
   expect(refusal(file.replace(zone, () => zone + zone))).toBe('SEVERAL_ZONES')
   // A home beside the offices is a building of two uses.
   expect(refusal(file.replace(zone, () => zone + zone.replace('<Usage>3<', '<Usage>2<')))).toBe('NOT_A_HOUSE')
 })
+
+it('reads several groups that share their air, for the Bbio only (AMB-470)', async () => {
+  const [group] = file.match(/<Groupe>.*<\/Groupe>/s), sized = factor => group.replace(/<(SU|V|Ak|Ab|Ll)>([\d.]+)</g, (_, name, value) => `<${name}>${factor * value}<`)
+  const holding = (...groups) => file.replace(group, () => groups.join('')), two = importRsee(holding(sized(3), sized(7)))
+  const [{ groups, isCooled }] = two.declaration.building.zones
+  expect(inspectRsee(holding(group, group)).buildings[0]).toMatchObject({ importable: true, usefulM2: 200 })
+  expect(groups.map(({ id, area, regulatoryReferenceSurface: { value, basis } }) => [id, area, value, basis])).toEqual([['rsee-building-1-group-1', 300, 300, 'SU'], ['rsee-building-1-group-2', 700, 700, 'SU']])
+  expect(two.declaration.building.envelope.windows.map(({ groupId }) => groupId)).toEqual(expect.arrayContaining(groups.map(({ id }) => id)))
+  expect(isCooled).toBe(false)
+  expect(codes(two.report.approximated)).toContain('OFFICE_GROUPS_NOT_COMPARED')
+  // Alike groups pass no air to each other, so they have the needs of one group of their size.
+  expect((await bbioOf(two)).bbio.value).toBeCloseTo((await bbioOf(importRsee(holding(sized(10))))).bbio.value, 8)
+  expect(refusal(holding(group, group.replace('<Is_Hall>0<', '<Is_Hall>1<')))).toBe('UNSUPPORTED_ELEMENT')
+  const { declaration, blockers } = importRseeOffice(holding(group, group))
+  expect(declaration).toBeUndefined()
+  expect(codes(blockers)).toEqual(['OFFICE_GROUPS'])
+}, 90000)
 
 it('has no DH, no Cep and no fast calculation yet', async () => {
   for (const read of [importRseeSummer, importRseeEnergy, importRseeGroups, importRseeZones]) expect(refusal(file, read), read.name).toBe('NOT_A_HOUSE')

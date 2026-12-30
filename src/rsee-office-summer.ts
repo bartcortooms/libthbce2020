@@ -62,6 +62,7 @@ const wording = {
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
   OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
+  OFFICE_GROUPS: 'Offices in several groups that share their air. Only their Bbio is calculated.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation that is not one balanced unit with a fixed flow, systems that only draw air out or airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
@@ -336,6 +337,11 @@ function filingOf({ records }: Reading, simulation: XmlNode): OfficeDhFiling | u
 export function importRseeOffice(xml: string, options: RseeImportOptions = {}): RseeOfficeImport {
   const envelope = importRsee(xml, options)
   if (envelope.report.building.usage !== 3) refuse('UNSUPPORTED_ELEMENT', 'This building has homes. importRseeOffice reads offices, and importRseeSummer the DH of homes.')
+  if (envelope.declaration.building.zones[0]!.groups.length > 1) {
+    const blockers = new OfficeLines()
+    blockers.add('OFFICE_GROUPS', envelope.declaration.building.zones[0]!.groups.length)
+    return { envelope, mapped: [], approximated: [], blockers: blockers.list(), withoutCep: [] }
+  }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   const reading: Reading = { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
   const shared = { mapped: new Lines(), approximated: new Lines(), blockers: new Lines() }

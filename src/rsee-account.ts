@@ -118,6 +118,8 @@ export const effects = {
   PASSING_ROOM_BAY: unknown,
   // The rooms and the flows of offices. AMB-361: another airflow in the file than that of the method. AMB-362: parts of the floor as written.
   // AMB-363: 50 lux instead of 500 gives less light and more heating.
+  // AMB-470: no study of offices with several groups has been compared.
+  OFFICE_GROUPS_NOT_COMPARED: unknown,
   OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown,
   // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
   COORDINATES: none,

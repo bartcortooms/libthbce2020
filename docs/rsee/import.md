@@ -114,7 +114,7 @@ A file can print results that count no hot water although it describes taps. `fi
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone with one group. `importRsee` reads what its Bbio needs. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone. `importRsee` reads what its Bbio needs. With several groups only the Bbio is calculated, the note `OFFICE_GROUPS_NOT_COMPARED` says that no such result was compared ([AMB-470](../interpretations/zones.md)), and `importRseeOffice` gives the blocker `OFFICE_GROUPS`. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
