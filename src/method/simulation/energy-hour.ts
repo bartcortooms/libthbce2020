@@ -4,6 +4,7 @@ import type { ZoneOnPanels } from './photovoltaic-self-consumption.js';
 import type { ExchangeWithGroups } from './shared-zone-dh.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
+import type { VentilationCoilsHour } from '../core/ventilation/dh-double-flow.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
 import type { AirUnitHeatedPart } from '../core/thermal-model/air-unit-with-heaters.js';
 import { gasWaterHeaterHour, type GasWaterHeaterHour } from './gas-water-heater-hour.js';
@@ -139,6 +140,8 @@ export interface EnergyHour {
   readonly carParks?: { readonly lightingWh: number; readonly ventilationWh: number };
   /** The light of halls and stairs, already inside the lighting of `electricityWh`. Only for flats. */
   readonly commonParts?: { readonly lightingWh: number };
+  /** Only with an electric coil in balanced ventilation (AMB-435), already inside the heating of `electricityWh`: against frost in the heat exchanger, and to warm the air that is blown in. */
+  readonly ventilationCoils?: VentilationCoilsHour;
   /** The home's share of the lifts, which is the whole mobility of `electricityWh`. */
   readonly lifts?: { readonly liftsWh: number };
   readonly electricEmitter?: EnergyService & { readonly consumedWh: number };
@@ -301,8 +304,9 @@ const fansOf = ({ ceilingFan, cooling }: ResidentialThCHour): Pick<EnergyHour, '
   ...(cooling?.indoorUnits === undefined ? {} : { indoorUnits: { fansWh: cooling.indoorUnits.fanElectricity, dryingWh: cooling.indoorUnits.dryingEnergy } }),
 });
 
-/** What the home uses in the shared parts of its building or project. */
-const sharedOf = ({ carParks, commonParts, lifts }: ResidentialThCHour): Pick<EnergyHour, 'carParks' | 'commonParts' | 'lifts'> => ({
+/** What the home uses in the shared parts of its building or project, and in the coils of its ventilation. */
+const sharedOf = ({ carParks, commonParts, lifts, ventilationCoils }: ResidentialThCHour): Pick<EnergyHour, 'carParks' | 'commonParts' | 'lifts' | 'ventilationCoils'> => ({
+  ...(ventilationCoils === undefined ? {} : { ventilationCoils: { ...ventilationCoils } }),
   ...(carParks === undefined ? {} : { carParks: { ...carParks } }),
   ...(commonParts === undefined ? {} : { commonParts: { ...commonParts } }),
   ...(lifts === undefined ? {} : { lifts: { ...lifts } }),

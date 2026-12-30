@@ -4,6 +4,7 @@
 import { previousSupply } from './method/core/ventilation/dh-supply-flow.js'
 import type { DhDoubleFlowSystem } from './method/core/ventilation/dh-double-flow.js'
 import type { Records } from './rsee-records.js'
+import { winterSideOf, type WinterSide } from './rsee-coils.js'
 import { coldAroundDucts, originOfHours, outletOf, overrunOf, weeklyMean, type HoursFrom, type Side } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -19,6 +20,8 @@ export interface BalancedUnits {
   readonly printed: number
   /** Whether the units differ, so that the mean of them is not each of them. */
   readonly differ: boolean
+  /** The coils of the units, or undefined when they are left out (AMB-433). */
+  readonly winter: WinterSide | undefined
 }
 /** PART: something in the unit that is not calculated. VALUES: a value that is missing, contradicts another or differs where it may not. */
 export type BalancedRefusal = 'PART' | 'VALUES'
@@ -28,9 +31,17 @@ interface Homes { readonly homes: number, readonly flats: boolean, readonly area
 const partsOfUnit = ['Is_Rafnoc', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique', 'Type_CTA_DAC', 'Type_Echangeur_Detaille', 'Is_Prefroid', 'Type_Humidification_Ete']
 const partsOfOutlet = ['Qspec_rep_rafnoc', 'Qspec_souf_rafnoc', 'Qv_souf_CH', 'Qv_rep_CH']
 
-/** AMB-433: a coil that warms the fresh air or keeps the exchanger free of ice, and a humidifier. All of them stop with the heating season (§6.3.3.4.6.4 and §6.3.3.4.9, pp. 379 to 381). */
-export const worksInWinter = (records: Records) => records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
-  .some(unit => isBalanced(records, unit) && !records.off(unit, 'Is_Prechaud', 'Is_ChaudHR', 'Is_Antigel', 'Type_Humidification'))
+/** The coils that all these units have (AMB-435), or undefined when one has something else that works in winter, or the coils differ. All of it stops with the heating season (§6.3.3.4.6.4 and §6.3.3.4.9, pp. 379 to 381). */
+function winterOf(records: Records, units: readonly XmlNode[]): WinterSide | undefined {
+  const found = units.map(unit => winterSideOf(records, unit)), limits = units.map(unit => records.number(unit, 'T_sec_h_rep_LIM'))
+  const [first] = found, alike = new Set(found.map((item, i) => JSON.stringify([item, item?.frostProtection === 'NONE' ? 0 : limits[i]]))).size === 1
+  return alike ? first : undefined
+}
+/** AMB-433: whether the balanced ventilation has something that works in winter and is not calculated. */
+export function leavesOutWinter(records: Records): boolean {
+  const units = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(unit => isBalanced(records, unit))
+  return units.length > 0 && winterOf(records, units) === undefined
+}
 
 /** AMB-434: whether a balanced unit stands beside extraction. */
 export function besideExtraction(records: Records): boolean {
@@ -41,7 +52,7 @@ export function besideExtraction(records: Records): boolean {
 /** p. 346, idstatut_echangeur: 0 declared by the maker, 1 justified and 2 certified. */
 const statuses = ['DECLARED', 'JUSTIFIED', 'CERTIFIED'] as const
 
-/** Table 62 (p. 379), for « autres cas ». The limit changes nothing without a coil against frost (AMB-168). */
+/** Table 62 (p. 379), for « autres cas ». The limit changes nothing without a coil against frost (AMB-168), and with one the file has to give it. */
 const usualFrostLimit = 5
 
 function exchangerOf(records: Records, unit: XmlNode): DhDoubleFlowSystem['exchanger'] | undefined {
@@ -107,6 +118,7 @@ export function balancedUnitsOf(records: Records, units: readonly XmlNode[], mou
   const found = outletsOf(records, units, mouths), exchangers = units.map(unit => exchangerOf(records, unit)), [exchanger] = exchangers
   // The electricity of the exchangers adds up, as that of the fans does.
   const same = new Set(exchangers.map(item => JSON.stringify({ ...item, electricalPowerW: 0 }))).size === 1
+  const winter = winterOf(records, units)
   const places = new Set(units.map(unit => coldAroundDucts(records, unit))), [cold] = places
   if (!found || !exchanger || !same || cold === undefined || cold > 1 || places.size > 1) return 'VALUES'
   const supply = sideOf(records, found.flatMap(item => item.souf), 'souf', of), extract = sideOf(records, found.flatMap(item => item.rep), 'rep', of)
@@ -121,13 +133,13 @@ export function balancedUnitsOf(records: Records, units: readonly XmlNode[], mou
   return {
     system: { kind: 'FIXED_RESIDENTIAL_DOUBLE_FLOW', supply: supply.mouth, extract: extract.mouth,
       ductAmbientReductionFactor: cold, fans: { supplyBaseW: supplyW, supplyPeakW: supplyW, extractBaseW: extractW, extractPeakW: extractW, peakHoursPerWeek: 14 },
-      exchanger: { ...exchanger, electricalPowerW: add(exchangers, item => item!.electricalPowerW) / of.homes },
-      extras: { climaticWell: 'NONE', hydraulicWell: 'NONE', preheating: 'NONE', precooling: 'NONE', winterHumidification: 'NONE', summerHumidification: 'NONE', mechanicalOverventilation: 'NONE', recirculation: 'NONE' } },
+      exchanger: { ...exchanger, frostProtection: winter?.frostProtection ?? 'NONE', electricalPowerW: add(exchangers, item => item!.electricalPowerW) / of.homes },
+      extras: { climaticWell: 'NONE', hydraulicWell: 'NONE', preheating: winter?.preheating ?? 'NONE', precooling: 'NONE', winterHumidification: 'NONE', summerHumidification: 'NONE', mechanicalOverventilation: 'NONE', recirculation: 'NONE' } },
     hoursFrom: originOfHours([...supply.hours, ...extract.hours]),
     varies: units.some(unit => twoValues(unit, 'Pvent', 'rep') || twoValues(unit, 'Pvent', 'souf')) ||
       (['rep', 'souf'] as const).some(side => found.flatMap(item => item[side]).some(mouth => records.amount(mouth, `Qv_${side}_base`) !== records.amount(mouth, `Qv_${side}_pointe`))),
     printed: mouths.filter(mouth => overrunOf(records, mouth)!.line !== 'EVALUATION').length,
-    differ: new Set(found.map(shape)).size > 1
+    differ: new Set(found.map(shape)).size > 1, winter
   }
 }
 

@@ -4,11 +4,12 @@
 // What the file does not settle, or this library does not calculate, is a blocker with a code, and a
 // blocked house gets no declaration. The study which comes out can calculate DH only: it declares no
 // Th-C state, because heating and the machine which heats the water are represented, not imported.
-import { importHousing, readStudy, groupsOf, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
+import { importHousing, groupsOf, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
-import { balancedUnitsOf, isBalanced, suppliedAtStart, worksInWinter } from './rsee-balanced.js'
+import { balancedUnitsOf, isBalanced, suppliedAtStart } from './rsee-balanced.js'
+import { readHomes, type WinterSide } from './rsee-coils.js'
 import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
 import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
@@ -42,6 +43,7 @@ export interface RseeSummerImport {
 const wording = {
   // Carried as written.
   VENTILATION: 'Extract ventilation with its airflows, the overrun coefficient of its technical assessment (Annexe III Tableau 58) and its ducts.',
+  ELECTRIC_AIR_COIL: 'An electric coil in balanced ventilation that warms the fresh air or protects the heat exchanger from frost, in the heating season (Annexe III §6.3.3.4.6.4, §6.3.3.4.9.1 and §8.11, AMB-435). Its electricity counts as heating.',
   BALANCED_VENTILATION: 'Ventilation that draws air out and blows air in, with its airflows, ducts, fans, heat exchanger and bypass (Annexe III §6.2.3 and §6.3).',
   AIR_INLETS: 'Air inlets with their total module and reverse-flow coefficient (Annexe III Eqs. 141 and 146).',
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
@@ -74,7 +76,8 @@ const wording = {
   BALANCED_CODES: 'The file does not document its codes for balanced ventilation. An outlet with code 1 blows air in, and the efficiency of the exchanger is declared, justified or certified for 0, 1 and 2, as Annexe III p. 346 prints it. Ducts outside the heated volume are in the unheated space that the file names for the unit, or else in the open air. No real study with such a unit in each home has been set beside our results yet (AMB-432).',
   BALANCED_UNITS_OF_HOMES: 'Balanced ventilation units with different airflows, ducts or fans, all with the same heat exchanger. Every home has their mean, which is very close to the sum of all but not the same (AMB-432).',
   BALANCED_BESIDE_EXTRACTION: 'Flats with extraction, and balanced ventilation for other rooms of the same group, such as a common room. The method has one air temperature for the whole group, so the airflows of both add up (AMB-434).',
-  AIR_UNIT_IN_WINTER: 'The balanced ventilation has a coil that warms the fresh air or protects the exchanger from frost, or a humidifier. This is not counted for DH, because it stops with the heating (AMB-433).',
+  AIR_UNIT_IN_WINTER: 'The balanced ventilation has a coil on hot water, a coil with missing values, or a humidifier. This is not counted for DH, because it stops with the heating (AMB-433).',
+  FROST_LIMIT_ZERO: 'The heat exchanger of the balanced ventilation is kept from frost with a lowest temperature of 0 °C for the stale air. The file may mean by 0 that no value was given. Annexe III has 5 °C as the default for homes (Tableau 62, p. 379), and the coil then uses more (AMB-436).',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   BOILER_LEFT_OUT: 'A gas boiler behind the heat pumps stands among the heated rooms. DH by itself has the losses of the tanks, whose water stays at 55 °C, and leaves out those of the boiler. A study with Cep has both, as the plant works (AMB-307).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
@@ -264,6 +267,13 @@ function inletsOf(reading: Reading, groupId: string) {
 
 const file = 'RSEE thermal input'
 
+/** The coils that are calculated (AMB-435), and the winter side that is left out (AMB-433). */
+function noteWinter({ records, mapped, approximated }: Reading, winter: WinterSide | undefined, units: readonly XmlNode[]) {
+  if (!winter) return approximated.add('AIR_UNIT_IN_WINTER')
+  if (winter.preheating !== 'NONE' || winter.frostProtection !== 'NONE') mapped.add('ELECTRIC_AIR_COIL', units.length)
+  if (winter.frostProtection !== 'NONE' && units.some(unit => records.number(unit, 'T_sec_h_rep_LIM') === 0)) approximated.add('FROST_LIMIT_ZERO')
+}
+
 /** The balanced ventilation of all homes as that of their mean home (AMB-432), or undefined after naming what is in the way. */
 function balancedOf(reading: Reading, id: string, groupId: string, airInlets: ReturnType<typeof inletsOf>, { mouths, systems: units }: Circuits, beside?: object) {
   const { records, mapped, approximated, blockers, homes, flats, shab } = reading, usage = usageOf(reading), systemId = id + '-balanced'
@@ -275,7 +285,7 @@ function balancedOf(reading: Reading, id: string, groupId: string, airInlets: Re
   if (found.differ) approximated.add('BALANCED_UNITS_OF_HOMES', units.length)
   if (found.varies) approximated.add(found.hoursFrom === 'DEFAULT' ? 'PEAK_DURATION' : 'PEAK_DURATION_CODE')
   if (found.printed) approximated.add('OVERRUN_LINE', found.printed)
-  if (worksInWinter(records)) approximated.add('AIR_UNIT_IN_WINTER')
+  noteWinter(reading, found.winter, units)
   const owner = { groupId, systemId, usage }
   return { id: 'ventilation', kind: 'FIXED_DOUBLE_FLOW_VENTILATION', airInlets,
     system: { ...found.system, ...owner, supply: { ...owner, mouthId: systemId + '-supply', ...found.system.supply }, extract: { ...owner, mouthId: systemId + '-extract', ...found.system.extract }, ...(beside ? { besideExtraction: beside } : {}) } }
@@ -515,7 +525,7 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
   const envelope = importHousing(xml, options)
   const divided = dividedInto(envelope)
   if (divided) return { envelope, mapped: [], approximated: [], blockers: divided }
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const ledger = new Ledger(), source = readHomes(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   return equipmentBeside(envelope, { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), permitDate: permitDate(ledger, source.simulation) })
 }
 
