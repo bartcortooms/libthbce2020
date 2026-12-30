@@ -20,6 +20,8 @@ import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, ty
 import { PhotovoltaicDeclarationError, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
 import { CalculationMode } from './method/utils/constants.js'
 import { CarParkDeclarationError, prepareCarParks } from './method/core/car-park.js'
+import type { OfficeReversibleAirMachine } from './method/simulation/office-air-units.js'
+import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { OfficeAirWaterCircuits, OfficeRoomEmitter } from './method/simulation/office-circuits.js'
 import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
 import { prepareLiftsOfOffices } from './method/simulation/office-lifts.js'
@@ -65,7 +67,7 @@ function checked(part: keyof OfficeEquipment, check: () => unknown) {
 const sharedParts = { 'ventilation.unit': 'its ventilation unit', hotWater: 'its tanks of hot water', heating: 'its heaters' } as const
 /** @internal The first of these parts that the group shares with others, as the reason why it is not calculated alone. */
 export function sharedPart({ ventilation: { unit }, hotWater, heating }: OfficeEquipment, parts: readonly (keyof typeof sharedParts)[]): ResidentialUnsupportedReason | undefined {
-  const names = { 'ventilation.unit': unit === 'NONE' ? undefined : unit.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: heating?.kind === 'ELECTRIC' ? heating.sharedAs : undefined }
+  const names = { 'ventilation.unit': unit === 'NONE' ? undefined : unit.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: sharedHeatersOf(heating)?.name }
   const part = parts.find(key => names[key] !== undefined)
   return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${part}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together, for offices and higher education.` }
 }
@@ -81,6 +83,8 @@ function equipmentIssue({ comfortProfile = 'published' }: OfficeEquipment, usage
   return comfortProfile === 'published' || usage === UsageType.OFFICE ? undefined
     : { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.comfortProfile'], message: 'The DH of teaching follows the published method only. No results of teaching support other rules for it yet.' }
 }
+
+const hasOwnEmitters = (heating: OfficeHeating | undefined) => heating?.kind === 'AIR_TO_WATER_CIRCUITS' || heating?.kind === 'REVERSIBLE_AIR_TO_AIR'
 
 /** Checks the equipment before a year starts. Undefined when only the Bbio is declared. */
 export function prepareOfficeDh(input: BioclimaticDeclaration, building: Building): OfficeDhPlan | undefined {
@@ -98,8 +102,8 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   checked('ventilation', () => prepareOfficeVentilation(equipment.ventilation))
   checked('slowInertia', () => resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }))
-  if ((equipment.heatingEmitter === undefined) !== (equipment.heating?.kind === 'AIR_TO_WATER_CIRCUITS')) {
-    invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' describes its own emitters, and then this field must be absent.")
+  if ((equipment.heatingEmitter === undefined) !== hasOwnEmitters(equipment.heating)) {
+    invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' describes its own emitters, and then this field must be absent.")
   }
   checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area, zone.usage as UseWithSummer))
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, zoneOfStoreys(equipment, group.area)))
@@ -163,6 +167,23 @@ function requireCircuitKeys(heating: OfficeAirWaterCircuits, path: string) {
   if (heating.airUnit.cold !== undefined) requireKeys(heating.airUnit.cold, coldCircuit, path + '.airUnit.cold')
 }
 
+function requireAirUnitKeys(heating: OfficeReversibleAirMachine, path: string) {
+  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'units', 'heaters'], path)
+  requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'heating', 'cooling'], path + '.machine')
+  requireKeys(heating.cooling, ['restart'], path + '.cooling')
+  if (!Array.isArray(heating.units)) invalid(path + '.units', 'List the indoor units, one set for each part of the floor.')
+  heating.units.forEach((unit, i) => {
+    const at = `${path}.units[${i}]`
+    requireKeys(unit, ['ceilingBand', 'heating', 'cooling', 'fans'], at)
+    requireKeys(unit.heating, ['servedAreaRatio', 'spatialClass', 'temporalControl'], at + '.heating')
+    requireKeys(unit.cooling, ['servedAreaRatio', 'temporalControl'], at + '.cooling')
+    if (unit.fans !== undefined) requireKeys(unit.fans, fans, at + '.fans')
+  })
+  if (heating.heaters === undefined) return
+  if (!Array.isArray(heating.heaters)) invalid(path + '.heaters', 'List the electric heaters of the rooms without a unit.')
+  heating.heaters.forEach((heater, i) => requireKeys(heater, ['servedAreaRatio', 'nominalPowerW', 'sharedAs', 'convectionCategory', 'convectiveShare', 'spatialClass', 'ceilingBand', 'temporalControl'], `${path}.heaters[${i}]`))
+}
+
 function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatingEmitter'], group: Parameters<typeof prepareOfficeHeating>[2], site: Building['location']) {
   const path = 'officeEquipment.heating'
   if (heating.kind === 'ELECTRIC') {
@@ -188,7 +209,10 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
   } else if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
     requireCircuitKeys(heating, path)
     checked('heating', () => prepareOfficeHeating(heating, undefined, group, site))
-  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR' or 'AIR_TO_WATER' machine, machines with 'AIR_TO_WATER_CIRCUITS' or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
+  } else if (heating.kind === 'REVERSIBLE_AIR_TO_AIR') {
+    requireAirUnitKeys(heating, path)
+    checked('heating', () => prepareOfficeHeating(heating, undefined, group, site))
+  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR', 'REVERSIBLE_AIR_TO_AIR' or 'AIR_TO_WATER' machine, machines with 'AIR_TO_WATER_CIRCUITS' or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
   if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid(path + '.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
 }
 

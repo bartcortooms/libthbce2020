@@ -110,6 +110,15 @@ export const circuitsOffice = (...pairs) => change(electricOffice.replace(/(<Eme
   ['<Is_Climatise>0<', '<Is_Climatise>1<'], ['<Type_Pgrm_Ch>2</Type_Pgrm_Ch>', '<Type_Pgrm_Ch>2</Type_Pgrm_Ch><Type_Pgrm_Fr>2</Type_Pgrm_Fr>'], ['<Batiment_Collection><Batiment>', `<Batiment_Collection><Batiment>${liftOfIt}`],
   ['<Is_Prechaud>0<', `<T_ex_prechaud>14</T_ex_prechaud><T_cons_prechaud>18</T_cons_prechaud><Is_Antigel>1</Is_Antigel><T_sec_h_rep_LIM>0</T_sec_h_rep_LIM><Is_Prefroid>1</Is_Prefroid><T_ex_prefroid>24</T_ex_prefroid><T_cons_prefroid>20</T_cons_prefroid><Theta_dim_fr>12</Theta_dim_fr>${unitPipes}<Is_Prechaud>1<`], ...pairs)
 
+/** An indoor unit for this part of the floor, and the generation and the pipes behind it: one reversible machine that blows warm and cold air (AMB-494). */
+export const indoorUnit = part => coilUnit(part).replaceAll('<Type_2nd>1<', '<Type_2nd>0<').replace('<Gest_vcv>1<', '<Gest_vcv>3<').replace('<Rat_s_fr>0.5<', `<Rat_s_fr>${part}<`)
+const airMachine = reversible.replace('<Rdim>2<', '<Rdim>1<').replace('<Sys_Thermo>1<', '<Sys_Thermo>2<').replaceAll('_Air_Eau_Ch>', '_Air_Exterieur_Air_Recycle>').replaceAll('_Air_Eau_Fr>', '_Air_Exterieur_Air_Recycle_Fr>')
+  .replace(/<(COP|Pabs_Ch|COR_Ch)>.*?<\/\1>/g, (_, name) => cellsOf(name, { '3,3': { COP: 4, Pabs_Ch: 1.5, COR_Ch: 1 }[name] }))
+export const airGeneration = `<Generation><Index>6</Index>${leaves({ Pos_Gen: 0, Id_Et: 0, Type_Gestion_Chaud_Gen: 2, Type_Gestion_Froid_Gen: 2 })}<Generateur_Collection>${airMachine}</Generateur_Collection>` +
+  '<Source_Amont_Collection><Source_Amont><Index>1</Index><Id_Fl_Amont>2</Id_Fl_Amont><Source_Amont_Air>1</Source_Amont_Air></Source_Amont></Source_Amont_Collection></Generation>'
+export const airPipes = [['</Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_Chaud><Index>6</Index><Id_Gen>6</Id_Gen></Distribution_Intergroupe_Chaud></Distribution_Intergroupe_Chaud_Collection>' +
+  '<Distribution_Intergroupe_Froid_Collection><Distribution_Intergroupe_Froid><Index>4</Index><Id_Gen>6</Id_Gen></Distribution_Intergroupe_Froid></Distribution_Intergroupe_Froid_Collection>']]
+
 /** The same file with what a study found for the year: Cep and Cep,nr with their ceilings, and DH. */
 export const withYear = (text, values = {}) => change(text, ['</Sortie_Projet>', `<Sortie_Batiment_C_Collection><Sortie_Batiment_C><Index>1</Index>${
   leaves({ O_Cep_annuel: 70, O_Cep_Max: 90, O_Cep_nr_annuel: 65, O_Cep_nr_Max: 80, ...values })}</Sortie_Batiment_C></Sortie_Batiment_C_Collection></Sortie_Projet>`])

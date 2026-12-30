@@ -93,6 +93,17 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Fans with a power of their own* count beside the power of the machine. The test of a unit without ducts counts them in the power of the machine (§8.26.1). A file that enters both is taken at its word.
   - *How the cold coil is controlled* and the air that passes it only matter for cooling. A file may leave them out here.
   - *Doubt:* small for the machine, medium for fans that a file may count twice. *Effect:* in one office such fans take 0.75 kWh/m² a year, 2 % of its Cep.
+- **AMB-494 · Offices with indoor units that heat and cool** (§8.1.3, Eqs. 795 to 799 and 810 to 823, pp. 519 to 528, §8.3.3, Eqs. 829 to 838, pp. 546 to 550, and §8.23.3, Tableau 146). Reversible machines on outdoor air blow warm and cold air through one or several sets of indoor units. Rooms without a unit can have electric heaters, which may also heat other groups (AMB-492).
+  - *The machine* is that of a home (AMB-186), and several of the same share the demand. It makes cold before heat in an hour. The electric heaters go on in such an hour.
+  - *Each emitter* gives heat by its part of the floor. The parts may add up to less than 1, because Eq. 797 divides them by their sum. Cold is shared among the units in the same way.
+  - *The fans* are those of AMB-262, for each set with its own power. Their speed follows from the need for each m² of the group (Eqs. 811 to 816).
+  - *The coils* dry the air as in AMB-262 and AMB-270. Units without fans of their own dry nothing (AMB-064).
+  - *The class of the emitters* sets how the compressor slows down (Tableau 216). A file may have class 3, fan coils, for units with ducts, and that is used as entered. Homes still need class 4.
+  - *Class C of the cooling* counts as class B, because below 4 m Tableau 84 gives 0 K for both.
+  - *The power at rest* in cooling is that of the heating mode, as §8.23.3.6.1 prints it.
+  - *What is not calculated:* a machine that serves several groups or also makes hot water, units with another control of the cold in each set, units with ducts to the outdoor machine, and in a study file fans that people set by hand.
+  - *Check.* The parts of the heat, the speeds, the coils and the carried demand of an hour were made by hand. One set of units has the DH and the Cep of two sets of half its size.
+  - *Doubt:* small, and medium for class 3. No study has checked it.
 - **AMB-412 · Offices on a heat network** (§§8.5 to 8.12 and 8.28, Eqs. 521 to 525, 778, 953, 980, 1010 and 1467 to 1483). A substation heats the radiators and, if there is one, the coil that warms the air of the ventilation unit. It makes no hot water. The substation, the radiators and the pipes are those of homes (AMB-223 and AMB-251).
   - *The coil* stands behind the supply fan. It works in the heating season when it is colder outdoors than its limit, and not during extra ventilation. It has a circuit of its own with a pump, whose electricity becomes heat for a half, and 60 % of that warms the rooms. Pipes to it that lose heat are not calculated.
   - *The temperature of the substation* is the highest design temperature of its circuits. For the radiators that is the mean of the water that leaves and comes back (Eq. 900, p. 597), and for the coil the water that leaves (Eq. 953), as printed. *Other reading:* the same for both. It only changes the losses of the substation.

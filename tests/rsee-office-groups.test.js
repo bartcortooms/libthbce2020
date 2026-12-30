@@ -1,7 +1,7 @@
 // The DH of offices and higher education in one or several groups from a study file (AMB-486 and AMB-488). All files are invented.
 import { expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
-import { change, electricOffice, officeFile } from './rsee-office-file.js'
+import { airGeneration, airPipes, change, electricOffice, indoorUnit, officeFile } from './rsee-office-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const codes = notes => notes.map(({ code }) => code)
@@ -72,6 +72,35 @@ it('has no Cep for any group when the equipment of one is not calculated', () =>
   // Heaters that are always connected share one season, which is not calculated for offices (Eqs. 839 and 840).
   const joined = importRseeOfficeGroups(equipped(0.25, 0.75).replace('<Index>5</Index><Generateur', '<Index>5</Index><Idraccord_Reseau_Gen>1</Idraccord_Reseau_Gen><Generateur'))
   expect(joined.groups.map(({ withoutCep }) => codes(withoutCep))).toEqual([['OFFICE_HEATING'], ['OFFICE_HEATING']])
+})
+
+/** The same, where the last group is cooled by indoor units on 38 % of its floor and has the common electric heaters on 60 %. */
+const withUnits = (...pairs) => {
+  const file = change(equipped(0.25, 0.75), ['<Generation_Collection>', '<Generation_Collection>' + airGeneration], ...airPipes), at = file.lastIndexOf('<Groupe>')
+  return change(file.slice(0, at) + change(file.slice(at).replace(/<Emetteur>(?:(?!<\/Emetteur>).)*<\/Emetteur>/s, indoorUnit(0.38)), ['<Is_Climatise>0<', '<Is_Climatise>1<'], ['<Type_Pgrm_Ch>2</Type_Pgrm_Ch>', '<Type_Pgrm_Ch>2</Type_Pgrm_Ch><Type_Pgrm_Fr>2</Type_Pgrm_Fr>']), ...pairs)
+}
+
+it('reads indoor units in one group beside heaters that also heat a group without cooling (AMB-494 and AMB-495)', async () => {
+  const { groups, envelope } = importRseeOfficeGroups(withUnits()), [warm, cooled] = groups
+  expect(groups.map(({ withoutCep, blockers }) => [...withoutCep, ...blockers])).toEqual([[], []])
+  expect(groups.map(({ declaration }) => declaration.building.zones[0].isCooled)).toEqual([false, true])
+  expect(envelope.declaration.building.zones[0].isCooled).toBe(true)
+  expect(codes(cooled.mapped)).toEqual(expect.arrayContaining(['OFFICE_AIR_UNITS', 'SHARED_PLANT']))
+  expect(codes(cooled.approximated)).toContain('ROOMS_WITHOUT_EMITTER')
+  expect(codes(warm.approximated)).not.toContain('COOLING_SWITCHED_OFF')
+  const { heating, heatingEmitter } = cooled.declaration.officeEquipment
+  expect(heatingEmitter).toBeUndefined()
+  expect(heating).toMatchObject({ kind: 'REVERSIBLE_AIR_TO_AIR', machine: { identicalMachines: 1, heating: { performance: { cop: [[4]], absorbedPowerW: [[1500]], nominalHeatingPowerAt7W: 6000 } }, cooling: { performance: { eer: [[2.9]] }, nominalCoolingPowerW: 6380 } },
+    units: [{ heating: { servedAreaRatio: 0.38, spatialClass: 'B2' }, cooling: { servedAreaRatio: 0.38 }, fans: { control: 'STOPS_WITHOUT_NEED', highSpeedW: 40, lowSpeedW: 5, middleSpeedM3PerHour: 400 } }],
+    heaters: [{ servedAreaRatio: 0.6, nominalPowerW: 6000, sharedAs: 'heaters-5' }] })
+  const climate = teachingClimate(siteOf(warm.declaration)), report = await simulateGroups(groups.map(({ declaration }) => compileBioclimatic(declaration, climate)), { indicators: ['dh', 'finalEnergy', 'cep'] })
+  expect(report.cep.value).toBeGreaterThan(0)
+  expect(report.groups.map(({ office }) => office.finalEnergy.detail.uses.cooling > 0)).toEqual([false, true])
+}, 90000)
+
+it.each([['fans by hand', ['<Gest_vcv>3<', '<Gest_vcv>1<']], ['units on water', ['<Type_2nd>0<', '<Type_2nd>1<']], ['ducts to the machine', ['<Source_Amont_Air>1<', '<Source_Amont_Air>2<']]])('has no Cep with %s', (_, pair) => {
+  const { groups } = importRseeOfficeGroups(withUnits(pair))
+  expect(codes(groups[1].withoutCep)).toEqual(['OFFICE_HEATING', 'OFFICE_COOLING'])
 })
 
 it('says that a length beside the code of the default is not used', () => {

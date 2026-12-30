@@ -68,7 +68,7 @@ export function requireOfficeEnergy(actual: Building, { heating, hotWater, venti
   const group = requireOffice(actual, 'Cep');
   if (heating === undefined || hotWater === undefined) throw new Error('The Cep of offices needs their heating and their hot water.');
   const cooling = 'cooling' in heating ? heating.cooling : undefined, cooled = actual.zones[0].isCooled;
-  if (cooled && cooling === undefined) throw new Error("The Cep of cooled offices is calculated only for machines of the kind 'AIR_TO_WATER' or 'AIR_TO_WATER_CIRCUITS' with their cooling: give officeEquipment.heating.cooling.");
+  if (cooled && cooling === undefined) throw new Error("The Cep of cooled offices is calculated only for machines of the kind 'AIR_TO_WATER', 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' with their cooling: give officeEquipment.heating.cooling.");
   if (!cooled && cooling !== undefined) throw new Error('officeEquipment.heating.cooling cools the offices, but the building says that they are not cooled (isCooled).');
   if ((heating.kind === 'AIR_TO_WATER') !== (hotWater.kind === 'TANK_OF_THE_MACHINE')) throw new Error("A machine of the kind 'AIR_TO_WATER' also makes the hot water, and no other does: give officeEquipment.hotWater of the kind 'TANK_OF_THE_MACHINE' beside it.");
   requireCoilCircuits(unit === 'NONE' ? {} : unit, heating);
@@ -152,7 +152,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
       occupiedCoolingSetpoint: celsiusToKelvin(timetable.coolingC), pm1Closures: openings.protectedBays.map(bay => integrator.getThCProtectedRprot(endHour, groupId, bay)) });
     const previousAir = createBbioInternalAirState(kelvinToCelsius(thermal.air), bbioCalculatedWater(humidity)), externalAir = createWeatherExternalAirState(climate);
     const now = { hour: endHour, externalAir, previousAir, previousOperativeC: kelvinToCelsius(operative), inUse: use.isVentilated(dayOfYear, hourOfDay), legalHour: hourOfDay,
-      heatingSeason: authorized, coolingSeason: cold.unitInSeason, activeCooling: cold.authorized };
+      heatingSeason: authorized, coolingSeason: cold.unitInSeason, activeCooling: cold.authorized, isCooled: heaters.cooling !== undefined };
     const supplied = ventilation.advance(now, sharedAs === undefined ? undefined : yield* groupsOfUnit(sharedAs, ventilation.onUnit(now)!));
     const airHour = { hour: endHour, climate, externalAir, previousAir, ventilation: supplied, throughWindowsKgPerS: opened?.massFlowKgPerS ?? 0 }, air = rooms.enteringAir(airHour, yield* airOfHour(rooms.requestAir(airHour)));
     const heating = calculateThCHeatingStep({ groupId, endHour, inertia, previous: thermal, externalTemperature: outdoor,
@@ -165,7 +165,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
     let moisture: DhMoistureHourResult | undefined;
     const { airUnitWh, airUnitColdWh } = coilsOf(supplied);
     const drawn = yield* hotWaterHour(water, endHour, climate, { mean: heating.meanTemperatures.air, end: heating.finalState.air }, tank, { heating: authorized, cooling: cold.authorized });
-    const all = yield* askOfHeaters(heaters.sharedAs, { askedWh: heating.emitterEnergyRequest, on: authorized }, heating.finalState.air);
+    const all = yield* askOfHeaters(heaters, { askedWh: heating.emitterEnergyRequest, on: authorized }, heating.finalState.air);
     const heat = heaters.advance({ endHour, askedWh: heating.emitterEnergyRequest, airUnitWh, airUnitColdWh, authorized,
       arriving: arrives(timetable, iteration), airDensity: previousAir.density, dry(rooms) { const dried = calculateDryingOfRooms(waterOfAir, rooms); moisture = dried; return dried.ofRooms; },
       restarting: restart.active, outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.meanTemperatures.air),

@@ -88,8 +88,8 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Check.* Two alike parts of 30 and 70 % on one unit have the energy of the whole, for every use. No study has checked the Cep of several groups.
   - *Doubt:* small. *Effect:* none known.
 - **AMB-492 · Electric heaters and tanks for several groups of offices or higher education** (§8.4.2, Eqs. 839 to 841, pp. 554 and 555, §8.17.3, Eqs. 988 to 1004 and 1014 to 1016, pp. 666 to 672, §9.8, Eqs. 1762 to 1765, p. 1085, §9.24, p. 1294, and Eqs. 1961 and 2362). Each group describes the same equipment under one name (`sharedAs`), with its own emitters, taps and pipes.
-  - *What it uses* goes by what each group asks for in the hour. When none asks, and only something is left from before or lost, it goes by floor area (Eqs. 990 to 998).
-  - *What it cannot give* in an hour is asked again in the next one by the whole, as Eqs. 1014 to 1016 have it for the generation.
+  - *What it uses* goes by what each group asks for in the hour. When none asks, and only something is left from before or lost, it goes by the floor area that the heaters serve (Eqs. 890 and 990 to 998).
+  - *What it cannot give* in an hour is a shortfall that the whole makes up in the next one, as Eqs. 1014 to 1016 have it for the generation.
   - *The heat that a tank loses* in the heated volume warms the groups by floor area. That of the pipes to the taps stays in the group of the taps.
   - *Seasons.* Each group keeps its own when valves can cut the generation off from it (Eq. 841). A generation that is always connected joins the seasons (Eqs. 839 and 840). That is refused for offices.
   - *A building without hot water* has the tanks of §9.24 once, for the area of all groups together. The sheet is about the building, so either all groups have no hot water or none.
@@ -98,10 +98,17 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *In a study file* a generation belongs to all groups whose emitters or taps lead to it. When one group has equipment that is not calculated, no group has a Cep.
   - *Check.* Two alike parts of 30 and 70 % on common equipment have the DH, the energy and the Cep of the whole.
   - *Doubt:* small. No study has checked it.
-- **AMB-493 · Lifts and solar panels of a zone of offices or higher education in several groups** (§10.1, Eqs. 2279 to 2309, pp. 1305 to 1308, §13.2.3, p. 1371, and §13.4.3, Eqs. 2519, 2527 to 2529 and 2536, pp. 1392 to 1394). All groups name the same lifts and panels.
+- **AMB-493 · Lifts and solar panels of a zone of offices or higher education in several groups** (§10.1, Eqs. 2279 to 2309, pp. 1305 to 1308, §13.2.3, p. 1371, and §13.4.3, Eqs. 2519, 2527 to 2529 and 2536, pp. 1392 to 1394). All groups name the same lifts and panels. What the panels make covers the uses of all groups.
   - *Lifts* serve the people of the whole zone. The text gives them to a zone and not to a group. Each group carries its part by floor area, as flats do (AMB-233). The Cep of the zone does not depend on this choice.
   - *Panels* cover the same fraction of every use of the building in an hour (AMB-224). So each group gets its part by the electricity that it uses, or by floor area in an hour in which nobody uses any.
   - *Doubt:* small.
+- **AMB-495 · Groups with and without cooling in one zone of offices or higher education** (Eqs. 410, 411, 762 and 765, §8.4.2, Eqs. 839 to 841, pp. 554 and 555, and §13.3.3, Eqs. 2493 to 2496). Each study says for its own group whether it is cooled.
+  - *Why.* The text gives the cooling (`i_clim`) and its season to a group. No sentence asks that a zone is cooled as a whole.
+  - *A shared ventilation unit* has the cooling season of its cooled groups. Only when none is cooled does it take the season that they would have. Extra ventilation has the settings of summer when all groups are in their season, and a group without cooling then counts with the season that it would have.
+  - *The lump sum for cooling* belongs to a group without cooling. A cooled group has none.
+  - *In a study file* every group has its own code (`Is_Climatise`). The Bbio of the whole takes the zone as cooled when one group is, as before.
+  - *Homes* still need the same answer in all groups.
+  - *Doubt:* small, and medium for the settings of extra ventilation, because Eqs. 762 and 765 can be read to give a group without cooling no season at all. *Effect:* only on units with evaporative cooling or extra ventilation. No study has checked it.
 - **AMB-233 · Consumption of several groups that share the air of a zone** (§8.4, Eqs. 839–841, pp. 554 and 555, §8.17.3, Eqs. 988–1007, pp. 666–670, §10.1, Eqs. 2279–2309, pp. 1305–1308, and §13.2.3, Eqs. 2412–2426, pp. 1371 and 1372). `simulateGroups` also gives the final energy, Cep and Cep,nr of a zone whose groups have their own electric heaters and water heaters, or one gas boiler or heat pump for all of them.
   - *Air.* Nothing in §5.6 depends on the calculation, so each hour of Th-C has the balance of AMB-230: one pressure for the zone, then the groups that give air, the Hall, and those that receive it.
   - *Sums.* Each group has its Cep over its own area. That of the zone is the amounts of all groups over the sum of their areas (Eq. 2414).

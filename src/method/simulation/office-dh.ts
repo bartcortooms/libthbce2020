@@ -26,6 +26,7 @@ import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattsPerKelvin, type Kelvin, type Length } from '../utils/units.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
+import { emittersOfUnits } from './office-air-units.js';
 import { emittersOfCircuits } from './office-circuits.js';
 import { emitterOf, type OfficeHeating } from './office-heating.js';
 import type { OfficeLift } from './office-lifts.js';
@@ -53,7 +54,7 @@ export interface OfficeHeatedFloor {
 /** What summer comfort needs beside the building of the Bbio. The lamps stand with the rooms. */
 export interface OfficeEquipment {
   readonly ventilation: OfficeVentilation;
-  /** Omit where `heating` describes its own emitters: machines of the kind 'AIR_TO_WATER_CIRCUITS'. */
+  /** Omit where `heating` describes its own emitters: machines of the kinds 'AIR_TO_WATER_CIRCUITS' and 'REVERSIBLE_AIR_TO_AIR'. */
   readonly heatingEmitter?: OfficeHeatingEmitter | OfficeHeatedFloor;
   /** Heat stored over a week and over the year (§5.21.3.3). That over a day belongs to the group. */
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
@@ -96,6 +97,7 @@ const NO_HEAT = { convective: watts(0), radiative: watts(0) };
 /** How the heat reaches the rooms, from the emitters of the heating or from `heatingEmitter`. */
 function emitterOfOffices({ heating, heatingEmitter }: Pick<OfficeEquipment, 'heating' | 'heatingEmitter'>) {
   if (heating?.kind === 'AIR_TO_WATER_CIRCUITS') return emittersOfCircuits(heating);
+  if (heating?.kind === 'REVERSIBLE_AIR_TO_AIR') return emittersOfUnits(heating);
   if (heatingEmitter === undefined) throw new Error('officeEquipment.heatingEmitter: say how the heating gives its heat to the rooms.');
   return emitterOf(heatingEmitter);
 }

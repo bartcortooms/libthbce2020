@@ -428,3 +428,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-491 | Schools with a permit from before 1 May 2026 | [Teaching](teaching.md#cep-of-teaching) |
 | AMB-492 | Electric heaters and tanks for several groups of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-493 | Lifts and solar panels of a zone of offices or higher education in several groups | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-494 | Offices with indoor units that heat and cool | [Offices](offices.md#cep-of-offices) |
+| AMB-495 | Groups with and without cooling in one zone of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |

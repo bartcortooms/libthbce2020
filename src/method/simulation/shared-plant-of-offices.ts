@@ -24,9 +24,9 @@ export interface PlantOfOfficesRequest { readonly together: { readonly of: 'TANK
 export function* askTogether(of: 'TANKS' | 'HEATERS', name: string, own: AskOfGroup, airK: Kelvin): Generator<PlantOfOfficesRequest, AskOfGroup, unknown> {
   return (yield { together: { of, name, own, airK } }) as AskOfGroup;
 }
-/** What all groups on the heaters of this name ask, for the hour of the heating. Nothing for heaters of one group. */
-export function* askOfHeaters(sharedAs: string | undefined, own: AskOfGroup, airK: Kelvin): Generator<PlantOfOfficesRequest, { readonly all?: AskOfGroup }, unknown> {
-  return sharedAs === undefined ? {} : { all: yield* askTogether('HEATERS', sharedAs, own, airK) };
+/** What all groups on the heaters of this name ask, for the hour of the heating. Nothing for heaters of one group. `sharedPart` is the part of the heat of these rooms that they give, all of it when it is absent. */
+export function* askOfHeaters({ sharedAs, sharedPart = 1 }: { readonly sharedAs?: string; readonly sharedPart?: number }, own: AskOfGroup, airK: Kelvin): Generator<PlantOfOfficesRequest, { readonly all?: AskOfGroup }, unknown> {
+  return sharedAs === undefined ? {} : { all: yield* askTogether('HEATERS', sharedAs, { ...own, askedWh: sharedPart * own.askedWh }, airK) };
 }
 export const allTogether = (asks: readonly AskOfGroup[]): AskOfGroup => ({ askedWh: asks.reduce((sum, { askedWh }) => sum + askedWh, 0), on: asks.some(({ on }) => on) });
 

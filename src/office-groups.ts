@@ -9,7 +9,8 @@ import { bioclimaticDeclaration, planOf, type Study } from './study.js'
 import { yearsTogether } from './years-together.js'
 import { UsageType } from './method/core/building/types.js'
 import { assumedOfficeTanks, type OfficeElectricTanks } from './method/simulation/office-hot-water.js'
-import type { OfficeElectricHeating } from './method/simulation/office-heating.js'
+import type { OfficeHeating } from './method/simulation/office-heating.js'
+import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { AmongGroups } from './method/simulation/shared-plant-of-offices.js'
 import type { OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
 import { runGroupsOfZone } from './method/simulation/shared-zone-dh.js'
@@ -26,7 +27,6 @@ const once: readonly (readonly [path: string, of: (study: BioclimaticDeclaration
   ['building', ({ building }) => [building.id, building.location], 'The groups belong to one building, in one place.'],
   ['building.zones[0].id', study => zoneOf(study).id, 'The groups belong to one zone. Give its id in each study.'],
   ['building.zones[0].usage', study => zoneOf(study).usage, 'A zone has one use (Annexe III Tableau 4).'],
-  ['building.zones[0].isCooled', study => zoneOf(study).isCooled, 'A zone is cooled or not as a whole (Annexe III Tableau 4).'],
   ['building.zones[0].infiltrationGeometry', study => zoneOf(study).infiltrationGeometry, 'A zone has one height (Annexe III p. 143).'],
   ['building.envelope.q4PaSurf', ({ building }) => [building.envelope.q4PaSurf, building.zones[0]!.effectiveQ4PaSurf], 'A zone has one air permeability (Annexe III Tableau 21).'],
   ['officeEquipment', ({ officeEquipment: own }) => [own?.floorAboveGround, own?.windExposure, own?.comfortProfile ?? 'published'], 'A zone has one floor height, one exposure to wind and one way of calculating.'],
@@ -63,12 +63,12 @@ function checkSharedUnits(declared: readonly BioclimaticDeclaration[]) {
 }
 
 const nameOfTanks = ({ officeEquipment: own }: BioclimaticDeclaration) => own?.hotWater?.kind === 'ELECTRIC_TANKS' ? own.hotWater.sharedAs : undefined
-const nameOfHeaters = ({ officeEquipment: own }: BioclimaticDeclaration) => own?.heating?.kind === 'ELECTRIC' ? own.heating.sharedAs : undefined
+const heatersOf = ({ officeEquipment: own }: BioclimaticDeclaration) => sharedHeatersOf(own?.heating as OfficeHeating | undefined), nameOfHeaters = (study: BioclimaticDeclaration) => heatersOf(study)?.name
 /** AMB-492: the groups of common tanks describe the same tanks, each with its own taps and pipes. Those of common heaters give the same power. */
 const plants = [
   { path: 'hotWater', name: nameOfTanks, common: ({ officeEquipment: own }: BioclimaticDeclaration) => { const tanks = own!.hotWater as OfficeElectricTanks; return { ...tanks, taps: undefined, needAreaM2: undefined, pipes: tanks.pipes?.temperatureC } },
     message: 'The groups of common tanks describe the same tanks, with water that leaves them at the same temperature. Only their taps and the rest of their pipes are their own.' },
-  { path: 'heating', name: nameOfHeaters, common: ({ officeEquipment: own }: BioclimaticDeclaration) => (own!.heating as OfficeElectricHeating).nominalPowerW, message: 'The groups of common heaters give the same power: that of all of them together.' }
+  { path: 'heating', name: nameOfHeaters, common: (study: BioclimaticDeclaration) => heatersOf(study)!.nominalPowerW, message: 'The groups of common heaters give the same power: that of all of them together.' }
 ] as const
 function checkSharedPlants(declared: readonly BioclimaticDeclaration[]) {
   for (const { path, name, common, message } of plants) declared.forEach((study, i) => {
@@ -105,7 +105,7 @@ function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boole
   const areas = declared.map(study => groupOf(study).area as number), sum = (on: (k: number) => boolean) => areas.reduce((total, area, k) => on(k) ? total + area : total, 0)
   const on = (names: readonly (string | undefined)[], i: number) => names[i] === undefined ? areas[i]! : sum(k => names[k] === names[i])
   const tanks = declared.map(study => study.officeEquipment?.hotWater?.kind === 'NONE_IN_THE_PROJECT' ? 'assumed' : nameOfTanks(study)), heaters = declared.map(nameOfHeaters), uses = declared.map((): number[] => [])
-  return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: on(heaters, i), ...(withPanels && { panels: { own: uses[i]!, others: uses.filter((_uses, k) => k !== i) } }) }))
+  return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: heaters[i] === undefined ? areas[i]! : areas.reduce((total, area, k) => heaters[k] === heaters[i] ? total + area * heatersOf(declared[k]!)!.part : total, 0), ...(withPanels && { panels: { own: uses[i]!, others: uses.filter((_uses, k) => k !== i) } }) }))
 }
 
 /** @internal The years of all groups of a zone of offices, hour by hour. Each has its own DH, and the air of the others where the balance of the zone brings it. */
