@@ -13,7 +13,7 @@ import { readHomes, type WinterSide } from './rsee-coils.js'
 import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
 import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
-import { directSubstationForSummer, directSubstationOf } from './rsee-direct-substation.js'
+import { directSubstationForSummer, waterSubstationOf } from './rsee-direct-substation.js'
 import { generationsOf } from './rsee-equipment.js'
 import { fansOf, placed } from './rsee-fans.js'
 import { reachesFurther } from './rsee-sunspace.js'
@@ -50,7 +50,7 @@ const wording = {
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water storage with its volume, its loss coefficient and the pipes in the heated volume.',
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
-  HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
+  HOT_WATER_LOOP: 'Hot-water loop between what heats the water and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
   CEILING_FANS_READ: 'Ceiling fans, with their control, number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
   SUBSTATION_WITHOUT_TANK: 'Substation of a heat network that heats the water of all homes at the moment of use, with the hot-water pipes in the heated volume. The substation warms no room (Annexe III Eq. 1480).',
@@ -67,7 +67,7 @@ const wording = {
   HOT_WATER_REPRESENTED: 'The machine which heats the water is represented by an outdoor-air one which holds the stored water at 55 °C day and night. DH depends on the heat the tanks and the pipes lose indoors, which come from the file.',
   ELECTRIC_TANK_REPRESENTED: 'The element of a tank that electricity alone heats is represented by an outdoor-air machine which is at least as strong. The thermostat and its hours come from the file (AMB-236).',
   ELECTRIC_TANK_DEFAULT: 'The file says that the loss of the tank is the default, and that it is an electric tank which stands or lies. It is the one of that row of Tableau 282 (Annexe III p. 1091), also when a heat pump warms the tank. If the file writes another loss beside it, that number is not used. The published format does not explain its numbers: 1 for a tank that lies and 2 for one that stands is our reading (AMB-236 and AMB-311).',
-  SUBSTATION_RADIATORS_REPRESENTED: 'The radiators on the heat network are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
+  SUBSTATION_RADIATORS_REPRESENTED: 'What heats the rooms is represented by radiators on the heat network with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   BOILERS_OF_BOTH_ZONES: 'One record holds the gas boilers of all homes of both zones, one in each. The method lets equal boilers of one generation each do an equal part of its work (Annexe III Eq. 1081), so the homes of both zones have the same part, and what the boilers lose warms the rooms by floor area (AMB-370).',
   UNLIKE_HOMES: 'Homes of one group with different equipment: gas boilers of several sorts, or boilers in some homes and electric heaters with electric tanks in others. The group has one temperature. Each emitter gives its part of the heat by the floor area that it serves (Annexe III Eqs. 797 and 810), and each generation works for its own emitters and taps (AMB-372).',
@@ -112,7 +112,7 @@ const wording = {
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
   INERTIA_VALUES: 'Sequential or annual inertia which is missing, stores heat through an exchange area of zero, or has a code that Annexe III §5.21.3.3 does not know beside another capacity than the sequential one. The codes 3 and 4 are read only beside the values of the annual classes light and medium of the Th-Bat rules (AMB-284).',
-  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank, or from the substation of a heat network which also heats all homes.',
+  HOT_WATER_SYSTEM: 'Hot water which does not come from heat-pump tanks in the heated volume, alone or with an electric element, or from electric tanks there, each with its own taps, or from tanks behind a hot-water loop, or from one gas condensing boiler there which also heats the home and has no tank, or from the substation of a heat network without a tank, with or without a loop.',
   HOT_WATER_LOOP_VALUES: 'A hot-water loop with an electric heater in it, without a length of its pipes or any value for their loss, or beside another network for the same homes.',
   BOILER_VALUES: 'Powers, efficiencies, losses or auxiliaries of the gas boiler, or values of the substation of a heat network without a tank, which are missing or in a form which is not carried.',
   HOT_WATER_VALUES: 'Hot-water taps, pipes or a tank which are missing or contradict each other. Or pipes to the taps that run outside the heated volume from a boiler in the home. Or an electric tank with a default loss for which we cannot read whether it stands or lies: the default depends on that, and the published format does not explain the code (AMB-236).'
@@ -459,7 +459,7 @@ function hotWaterOf(reading: Reading, id: string, groupId: string) {
     return { boiler: true, component: taps && unlikeForSummer(reading, unlike, taps, id, groupId) }
   }
   const { records, mapped, approximated, blockers, homes } = reading
-  const boiler = boilerOfHomes(records, generationsOf(records), homes, reading.sharing), taps = tapsOf(reading, id, groupId), substation = directSubstationOf(records)
+  const boiler = boilerOfHomes(records, generationsOf(records), homes, reading.sharing), taps = tapsOf(reading, id, groupId), substation = waterSubstationOf(records)
   if (substation) return { boiler: true, network: true, component: taps && directSubstationForSummer(reading, substation, { emitter: taps.emitter, pipes: pipesOf(taps.records, homes) }, id, groupId) }
   const own = records.number(boiler?.generation, 'Index')
   if (!boiler || !generationsBehindTaps(reading).every(number => number !== undefined && number === own)) {

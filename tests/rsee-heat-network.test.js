@@ -1,8 +1,8 @@
 // AMB-252: the substation of a heat network in a study file, with its tank, shared pipes and loop. The files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { alike } from '../dist/rsee-row.js'
-import { codes, component, onNetwork, onNetworkWithoutTank, onOneBoiler, flatsInTwoParts } from './rsee-homes.js'
+import { codes, component, flatsInTwoParts, leaves, onFirstPlant, onNetwork, onNetworkWithoutTank, onOneBoiler, replaced, together } from './rsee-homes.js'
 
 const imported = given => { const found = importRseeEnergy(onNetwork(4, given)); expect(codes(found.blockers)).toEqual([]); return found }
 const blockersOf = given => codes(importRseeEnergy(onNetwork(4, given)).blockers)
@@ -115,6 +115,74 @@ describe('a substation without a tank (AMB-337)', () => {
     const climate = teachingClimate(siteOf(zones[0].declaration)), report = await simulateZones(zones.map(zone => compileDeclaration(zone.declaration, climate)), { indicators: ['dh', 'cep', 'finalEnergy'] })
     expect([report.cep.status, ...report.zones.map(zone => zone.dh.status)]).toEqual(['computed', 'computed', 'computed'])
   }, 120000)
+})
+
+describe('a substation without a tank behind a hot-water loop (AMB-437)', () => {
+  // 60 m of loop in the heated volume and 10 m outside it, 0.2 W/(m·K), and a pump of 40 W.
+  const looped = (xml, more = {}) => replaced(xml, /<Distribution_Intergroupe_ECS>.*?<\/Distribution_Intergroupe_ECS>/s, `<Distribution_Intergroupe_ECS>${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 1,
+    l_vc_prim_bcl_e: 60, l_hvc_prim_bcl_e: 10, u_prim_e: 0.2, Is_Rechauf_Bcl_e: 0, type_gest_circ_e: 0, p_circ_prim_e: 40, Id_Gen: 7, Id_Et: 7, ...more })}</Distribution_Intergroupe_ECS>`)
+  const zonesOn = (inside, more) => onOneBoiler(looped(onNetworkWithoutTank(2, { inside }), more), onNetworkWithoutTank(3, { crossed: false, inside }))
+  const loopOf = declaration => component(declaration, 'boiler').hotWater.declaration.primaryNetwork, site = declaration => teachingClimate(siteOf(declaration))
+  // Eqs. 1742 to 1744: water at 53 °C comes back at 48. 0.2 × 60 × (50.5 − 20) = 366 W for the whole building.
+  const year = 8760, inHeated = 0.2 * 60 * 30.5
+
+  it.each([[false], [true]])('is read for one group, and the rooms get the same from it (substation inside: %s)', async inside => {
+    const { summer, declaration, mapped, blockers } = importRseeEnergy(looped(onNetworkWithoutTank(4, { inside })))
+    expect([codes(summer.blockers), codes(blockers)]).toEqual([[], []])
+    expect(codes(mapped)).toEqual(expect.arrayContaining(['HOT_WATER_LOOP', 'SUBSTATION_WITHOUT_TANK']))
+    const whole = { kind: 'LOOP', homes: 4, heatedLength: 60, outsideLength: 10, linearLossWPerMK: 0.2, pumpPowerW: 40 }
+    expect([loopOf(summer.declaration), loopOf(declaration)]).toEqual([expect.objectContaining(whole), expect.objectContaining(whole)])
+    const [alone, both] = await Promise.all([[summer.declaration, ['dh']], [declaration, ['dh', 'cep']]].map(([one, indicators]) => simulate(compileDeclaration(one, site(one)), { indicators, hours: 'all' })))
+    expect(alone.dh.value).toBeCloseTo(both.dh.value, 2)
+    const lost = both.hours.energy.map(hour => hour.hotWaterLoop)
+    for (const hour of lost) if (Math.abs(hour.insideLossWh - inHeated / 4) > 1e-9 || Math.abs(hour.pumpWh - 10) > 1e-9) throw new Error('loop of an hour')
+    // More heat from the loop in the rooms gives a higher DH, and the network gives the water and all losses.
+    const without = importRseeEnergy(onNetworkWithoutTank(4, { inside })), plain = await simulate(compileDeclaration(without.declaration, site(declaration)), { indicators: ['dh', 'cep'], hours: 'all' })
+    expect(both.dh.value).toBeGreaterThan(plain.dh.value)
+    const heatOf = report => report.hours.energy.reduce((sum, hour) => sum + hour.services.ecs.suppliedWh, 0)
+    // The pipes in the homes lose a little less in warmer rooms (Eq. 1732).
+    expect((heatOf(both) - heatOf(plain)) / lost.reduce((sum, hour) => sum + hour.insideLossWh + hour.outsideLossWh, 0)).toBeCloseTo(1, 2)
+  }, 120000)
+
+  it.each([[false], [true]])('may serve two zones or two groups, each with its part by floor area (substation inside: %s)', async inside => {
+    const { zones } = importRseeZones(zonesOn(inside)), groupsOfZones = importRseeGroups(zonesOn(inside)).zones.flatMap(({ energy }) => energy)
+    for (const { summer, blockers } of [...zones, ...groupsOfZones]) expect([codes(summer.blockers), codes(blockers)]).toEqual([[], []])
+    // Eq. 1737: 200 and 300 m². The mean home has 60 / 5 = 12 m in the heated volume in both.
+    for (const own of [zones, groupsOfZones]) expect(own.map(({ summer }) => loopOf(summer.declaration)).map(({ homes, heatedLength, outsideLength }) => [homes, heatedLength, outsideLength].map(Math.round))).toEqual([[2, 24, 4], [3, 36, 6]])
+    expect(codes(zones[0].summer.approximated)).toContain('LOOP_OF_BUILDINGS')
+    const climate = site(zones[0].declaration), report = await simulateZones(zones.map(({ declaration }) => compileDeclaration(declaration, climate)), { indicators: ['dh', 'cep'], hours: 'all' })
+    expect(report.cep.status).toBe('computed')
+    const [first, second] = report.zones.map(zone => zone.hours.energy.reduce((sum, hour) => sum + hour.hotWaterLoop.insideLossWh, 0))
+    expect(2 * first + 3 * second).toBeCloseTo(inHeated * year, 2)
+    // DH alone gives each zone the same as the calculation of both.
+    for (const [i, { summer }] of zones.entries()) expect((await simulate(compileDeclaration(summer.declaration, climate), { indicators: ['dh'] })).dh.value).toBeCloseTo(report.zones[i].dh.value, 2)
+
+    const [pair] = importRseeGroups(onFirstPlant(together(looped(onNetworkWithoutTank(2, { inside })), onNetworkWithoutTank(3, { inside })))).zones
+    for (const { summer, blockers } of pair.energy) expect([codes(summer.blockers), codes(blockers)]).toEqual([[], []])
+    expect((await simulateGroups(pair.energy.map(({ declaration }) => compileDeclaration(declaration, climate)), { indicators: ['dh', 'cep'], ...pair.options })).cep.status).toBe('computed')
+  }, 240000)
+
+  it('may heat the water alone: DH does not depend on what heats the rooms, and Cep is refused (AMB-438)', async () => {
+    // A second substation, for the rooms alone, and the first for hot water alone.
+    const apart = xml => replaced(replaced(replaced(xml, /<Id_Fou_Gen>4</, '<Id_Fou_Gen>3<'), '</Generation_Collection>', `<Generation>${leaves({ Index: 8, Id_Bat: 0, Pos_Gen: 1 })}<Generateur_Collection><Generateur_Reseau_Fourniture>${
+      leaves({ Index: 1, Rdim: 1, Id_Fou_Gen: 1, P_Ess: 64, Reseau_Chaleur: 1, Isolation_Du_Reseau: 2 })}</Generateur_Reseau_Fourniture></Generateur_Collection></Generation></Generation_Collection>`),
+    /(<Distribution_Intergroupe_Chaud>.*?<Id_Gen>)7</s, (_, before) => before + '8<')
+    const dh = async ({ declaration }) => (await simulate(compileDeclaration(declaration, site(declaration)), { indicators: ['dh'] })).dh.value
+    for (const build of [xml => looped(xml), xml => xml]) {
+      const own = importRseeEnergy(apart(build(onNetworkWithoutTank(4)))), one = importRseeEnergy(build(onNetworkWithoutTank(4)))
+      expect([codes(own.summer.blockers), own.declaration, codes(own.blockers).includes('HOT_WATER_NETWORK')]).toEqual([[], undefined, true])
+      expect(await dh(own.summer)).toBeCloseTo(await dh(one.summer), 9)
+    }
+    for (const { summer } of importRseeZones(apart(zonesOn(true))).zones) expect(codes(summer.blockers)).toEqual([])
+    for (const { summer } of importRseeGroups(apart(zonesOn(true))).zones.flatMap(({ energy }) => energy)) expect(codes(summer.blockers)).toEqual([])
+  }, 120000)
+
+  it('is refused with an electric heater in the loop, without the loss of its pipes, and beside another machine', () => {
+    for (const more of [{ Is_Rechauf_Bcl_e: 1 }, { u_prim_e: '' }, { l_vc_prim_bcl_e: 0, l_hvc_prim_bcl_e: 0 }]) expect(codes(importRseeEnergy(looped(onNetworkWithoutTank(4), more)).summer.blockers), JSON.stringify(more)).toContain('HOT_WATER_LOOP_VALUES')
+    const boilerInside = zonesOn(true).replaceAll('Generateur_Reseau_Fourniture>', 'Generateur_Combustion>')
+    expect(codes(importRseeZones(boilerInside).zones[0].summer.blockers)).toContain('ZONES_SHARE_GENERATION')
+    expect(codes(importRseeGroups(boilerInside).zones[0].energy[0].summer.blockers)).toEqual(['SHARED_GENERATION_ELSEWHERE'])
+  })
 })
 
 describe('the radiators of homes', () => {

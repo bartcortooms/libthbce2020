@@ -42,6 +42,7 @@ import { emittersBySort, factorOf, sharingBy } from './rsee-shared-plant.js'
 import { heatersAndWaterOf } from './rsee-heaters.js'
 import { airHeatingOf, onlyHeatsAir } from './rsee-air-heating.js'
 import { asOneCircuit, electricBeside, electricKindsOf, type ElectricBeside } from './rsee-mixed-emitters.js'
+import { waterSubstationOf } from './rsee-direct-substation.js'
 import { describedBoiler, sharedBoilerForYear, sharedBoilerOf, type SharedBoiler } from './rsee-shared-boiler.js'
 import { describedPump, sharedPumpForYear, sharedPumpOf, type SharedPump } from './rsee-shared-pump.js'
 import { hasStove, stoveAndWaterOf } from './rsee-stove.js'
@@ -249,7 +250,7 @@ function surroundings({ records, approximated, blockers }: Reading, shared: bool
   if (besideExtraction(records)) blockers.add('SEVERAL_KINDS_OF_VENTILATION')
   const pipes = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.child(item, 'Distribution_Groupe_ECS')), links = pipes.map(item => records.number(item, 'Id_Dist_Primaire'))
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
-  if (!shared && branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
+  if (!shared && (branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS')) || waterSubstationOf(records))) blockers.add('HOT_WATER_NETWORK')
   const lamps = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   if (lamps.some(item => (records.number(item, 'Pecl_tot') ?? 1) !== 1)) approximated.add('LIGHTING_POWER')
 }
