@@ -53,9 +53,23 @@ An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['d
 - `officeEquipment.heatingEmitter`, `slowInertia`, `floorAboveGround` and `windExposure`.
 - `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3).
 
-Only hours with people count, against the limit of category 1 at every hour: homes have a lower one at night (§13.5, Eqs. 2543 to 2551). An office with cooling is calculated as if it had none (§13.5.3.1). One zone with one group is supported, without ceiling fans. Offices in several groups have a Bbio only, through `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)). `officeEquipment.automaticWindows` lists the windows that a control opens by the default settings of the text (AMB-394). `officeEquipment.hotWater` describes electric tanks in the rooms, the tank of a machine that also heats them, or `NONE_IN_THE_PROJECT` for the small ones that the text then assumes (AMB-396 and AMB-397). Their heat warms the rooms. Without the field it is not counted (AMB-390). Most rules [closest to official results](official-results.md) were found in homes, so they are refused here. `officeEquipment.comfortProfile: 'closest'` takes the one that offices support too, for the sun on walls and roofs.
+Only hours with people count, against the limit of category 1 at every hour: homes have a lower one at night (§13.5, Eqs. 2543 to 2551). An office with cooling is calculated as if it had none (§13.5.3.1). A study has one zone with one group, without ceiling fans. [Several groups](#offices-in-several-groups) have a study each. `officeEquipment.automaticWindows` lists the windows that a control opens by the default settings of the text (AMB-394). `officeEquipment.hotWater` describes electric tanks in the rooms, the tank of a machine that also heats them, or `NONE_IN_THE_PROJECT` for the small ones that the text then assumes (AMB-396 and AMB-397). Their heat warms the rooms. Without the field it is not counted (AMB-390). Most rules [closest to official results](official-results.md) were found in homes, so they are refused here. `officeEquipment.comfortProfile: 'closest'` takes the one that offices support too, for the sun on walls and roofs.
 
 The same invented office of the specification has a DH too. With the readings of the specification every hour of the year agrees, and the sum to six decimals: 420.314 °C·h. With those of the library, and without the heat of its hot water, it differs by 2 %. [The choices](interpretations/offices.md#dh-of-offices) are AMB-385 to AMB-395. Five files of four real projects were [compared](validation.md#offices-dh-predicted-first).
+
+### Offices in several groups
+
+Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
+
+- **Bbio** is that of the whole zone: one declaration with all groups and `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)).
+- **DH** is that of each group. Declare a study for each, with the group as the only one of the zone and its own surfaces, rooms and `officeEquipment`. `simulateGroups` runs them together, as it does for [homes](collective.md#groups-that-share-their-air) ([AMB-481](interpretations/zones.md)):
+
+```js
+const { groups } = await simulateGroups([sunny, shaded].map(offices => compileBioclimatic(offices, climate)))
+groups.map(({ dh, limits }) => [dh.value, limits.dh])
+```
+
+What the zone has once must be the same in each study: its id, `infiltrationGeometry`, permeability, cooling, floor height, exposure to wind and permit. One ventilation unit for several groups is not calculated yet, and neither is their Cep.
 
 ### Energy and Cep
 

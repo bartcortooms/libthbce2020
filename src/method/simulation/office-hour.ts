@@ -18,7 +18,7 @@ import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { metersPerSecond, watts, wattsPerKelvin, type Length, type WattsPerKelvin } from '../utils/units.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import type { ModuleIntegrator, SolarGainResult } from './module-integrator.js';
-import { balanceAlone } from './shared-zone-dh.js';
+import { balanceAlone, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
 
 /** Refuses a building that these years cannot take. `optics` is the calculation whose light and heat through slats are needed. */
 export function requireOffice(building: Building, name: 'DH' | 'Cep' = 'DH'): ThermalGroup {
@@ -87,18 +87,20 @@ export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis:
       massW: watts(solar.diffuseLongwave + routed.massRadiativePower + water.radiative * perWatt.massRadiativePower) };
   };
 
-  /** The balance of the air of the rooms (§6.7), with what enters and the heat that it carries. */
-  const balanceAir = ({ hour, climate, externalAir, previousAir, ventilation, throughWindowsKgPerS }: OfficeAirHour) => {
-    const { pressure } = balanceAlone({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets: 'none',
-      siteAltitude: building.location.altitude, floorAboveGround: equipment.floorAboveGround, externalAir, windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
-      groups: [{ geometry, previous: { groupId, endHour: hour - 1, air: previousAir }, mechanical: ventilation.mechanical }] } });
+  /** What the balance of the air of the zone needs from these rooms (§§5.6 and 6.7). */
+  const requestAir = ({ hour, climate, externalAir, previousAir, ventilation }: OfficeAirHour): AirBalanceRequest => ({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets: 'none',
+    siteAltitude: building.location.altitude, floorAboveGround: equipment.floorAboveGround, externalAir, windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
+    groups: [{ geometry, previous: { groupId, endHour: hour - 1, air: previousAir }, mechanical: ventilation.mechanical }] } });
+
+  /** The air that enters after that balance, also from the other groups of the zone, and the heat that it carries. */
+  const enteringAir = ({ climate, externalAir, ventilation, throughWindowsKgPerS }: OfficeAirHour, { pressure, fromGroups = [] }: AirOfHour) => {
     const flow = pressure.groups[0];
     // Eq. 256: air that people let in for freshness and against heat is the larger of the two, not their sum.
     const throughWindows = Math.max(throughWindowsKgPerS, ventilation.airingKgPerS);
     const inlets = [
       ...(ventilation.mechanical.kind === 'explicit' ? [{ id: 'supply', massFlowKgPerS: flow.supplyMassFlow, air: ventilation.mechanical.supplyAir }] : []),
       ...flow.components.filter(part => part.massFlow > 0).map(part => ({ id: part.id, massFlowKgPerS: part.massFlow, air: externalAir })),
-      ...(throughWindows > 0 ? [{ id: 'windows', massFlowKgPerS: throughWindows, air: externalAir }] : [])];
+      ...(throughWindows > 0 ? [{ id: 'windows', massFlowKgPerS: throughWindows, air: externalAir }] : []), ...fromGroups];
     let heatCapacityFlow = 0, enteringAirCorrectionW = 0;
     for (const inlet of inlets) {
       const capacity = inlet.massFlowKgPerS * (VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT + VENTILATION_CONSTANTS.WATER_VAPOR_SPECIFIC_HEAT * inlet.air.humidityRatio);
@@ -108,5 +110,7 @@ export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis:
     return { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS: pressure.massBalanceResidual,
       moist: inlets.map(inlet => ({ id: inlet.id, massFlowKgPerS: inlet.massFlowKgPerS, humidityKgPerKg: inlet.air.humidityRatio })) };
   };
-  return { massSource, routeGains, balanceAir };
+  /** Both, for a group that is alone in its zone. */
+  const balanceAir = (hour: OfficeAirHour) => enteringAir(hour, balanceAlone(requestAir(hour)));
+  return { massSource, routeGains, requestAir, enteringAir, balanceAir };
 }
