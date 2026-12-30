@@ -189,7 +189,10 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'bureaux, circulations, salles de cours, bibliothèque, amphithéâtres, salles informatiques, salles de réunion, sanitaires',
       'offices, circulation, classrooms, library, lecture halls, computer rooms, meeting rooms, toilets'
     ),
-    noCep: cepNotYet('de l’enseignement supérieur', 'of higher education'),
+    noCep: L(
+      'L’Atelier ne calcule pas encore le Cep d’un bâtiment d’enseignement supérieur à partir d’une étude. Dans la seule étude que nous avons comparée, notre bibliothèque de calcul le donne à moins de 1 % de celui du fichier.',
+      'The Atelier does not calculate the Cep of a building for higher education from a study yet. In the only study that we compared, our calculation library gives it within 1% of that of the file.'
+    ),
     // docs/validation.md, "A building for higher education, Bbio predicted first" and "… DH predicted first".
     compared: {
       bbio: {

@@ -458,6 +458,29 @@ The DH of both groups of `rset-am` was predicted on 30 December 2026, with a ran
 - **The result does not test the shared unit.** A unit for each group would change our DH by less than 1 % ([AMB-486](interpretations/zones.md)).
 - **It was not blind in every way.** The Bbio of this file was known. The one who opened the results had seen some needs calculated with equipment by accident, and told the one who made the prediction so, but not the values.
 
+### A building for higher education, Cep predicted first
+
+The Cep of `rset-am` was predicted on 30 December 2026, with a range for the zone, each group and each use, before it was read. The hash of the prediction starts with `3253c30f`. We knew the Bbio and the DH of this building. One of us had seen some needs calculated with equipment by accident, and told the one who made the prediction so, without the values. An electric heater, a hot water tank, a lift, solar panels and a ventilation unit serve both groups. The large group also has three sets of indoor units on one machine that heats and cools. The table has ours as published against the file.
+
+| Figure | Against the file | Prediction |
+| --- | ---: | --- |
+| Heating | −2 % | Met |
+| Cooling | +7 % | Met |
+| Hot water | −2 % | Met |
+| Lamps | +2 % | Met |
+| Fans, with those of the indoor units | −1 % | Met |
+| Pumps | none, as in the file | Met |
+| Lift | 0 % | Met |
+| Cep and Cep,nr of the zone | +0.2 % | Met |
+| Small group, before the panels and without the lift | +1 % | |
+| Large group, before the panels and without the lift | +1 % | |
+
+- **The figures of the groups count other things.** The file gives a Cep for each group too. At first ours was 11 % higher in the small group and 2 % lower in the large one. The figures of the file are the sum of heating, cooling, hot water, lamps and fans before the panels, and leave out the lift. The text does not give a group more: lifts belong to a zone (Eq. 2513), and panels are deducted for a building and its zones (Eqs. 2535 and 2536). Ours carry [a part of both](interpretations/zones.md) (AMB-493). Compared in the same way, both agree. The ranges were set for the other figures, so their results are not called met.
+- **Three doubtful readings fit.** We took the code of the default length of the hot water pipes and not the length beside it, which would have made the Cep 8 % too high (AMB-194). We also took the code of the outlets controlled by the number of people (AMB-488) and the fans of the indoor units.
+- **Cooling is the largest difference.** The lump sum of the small group is higher because our DH is too high there. In the large group cooling is 5 % too high before the panels.
+- **What it does not show.** It is one building, with one machine and one kind of plant. Its power at rest is entered, so the default of the text is not tested, and that of cooling is the same as that of heating. It does not show how the use of the shared heaters and tank should be divided, because no other way was calculated. Schools and offices in several groups remain unchecked.
+- No rule was added.
+
 ### Offices, DH predicted first
 
 The DH of the same five files was calculated and predicted on 29 December 2026, with a range for each, before a result was read. The ranges were wide, because no DH of an office had been compared before. The closest calculation has one rule here, the winter solar factor on walls and roofs. The table has ours against the file.
