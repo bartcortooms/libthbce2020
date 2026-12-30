@@ -1,25 +1,40 @@
-// What the page says of a building of offices alone, from a study. Its Bbio and its DH are calculated, and were compared
-// with few studies: that is said beside its figures. Its Cep is not calculated.
+// What the page says of a building of offices alone, from a study. Its figures were compared with few studies: that is said
+// beside them. Its Cep is calculated where the library knows all of its equipment.
+import { hasOfficeCep } from './compile.ts'
 import { isOffice, saidOf } from './home-words.ts'
 import { isDeclaration } from './house-kind.ts'
 import { L } from './i18n.ts'
-import type { Figure, Inputs } from './types.ts'
+import type { Declared, Figure, Inputs } from './types.ts'
 
-let last: { json: string; office: boolean } | undefined
-/** Whether these settings hold a declaration of offices. A text that cannot be read holds none. */
-export function holdsOffice(inputs: Pick<Inputs, 'example' | 'json'> | undefined) {
-  if (!inputs || !isDeclaration(inputs)) return false
+interface Held {
+  office: boolean
+  /** Its declaration has the equipment that Cep needs. */
+  cep: boolean
+}
+let last: (Held & { json: string }) | undefined
+function held(inputs: Pick<Inputs, 'example' | 'json'> | undefined): Held {
+  if (!inputs || !isDeclaration(inputs)) return { office: false, cep: false }
   const { json } = inputs
   if (last?.json !== json) {
-    let office = false
+    let office = false,
+      cep = false
     try {
-      office = isOffice(JSON.parse(json))
+      const house = JSON.parse(json) as Declared
+      office = isOffice(house)
+      cep = office && hasOfficeCep(house)
     } catch {
       // What is wrong with it is said where it is written.
     }
-    last = { json, office }
+    last = { json, office, cep }
   }
-  return last.office
+  return last
+}
+/** Whether these settings hold a declaration of offices. A text that cannot be read holds none. */
+export const holdsOffice = (inputs: Pick<Inputs, 'example' | 'json'> | undefined) => held(inputs).office
+/** Whether they are offices of which some equipment is not calculated, so that they have no Cep. */
+export const officeLacksCep = (inputs: Pick<Inputs, 'example' | 'json'> | undefined) => {
+  const { office, cep } = held(inputs)
+  return office && !cep
 }
 /** The words for the building of these settings, in the sentences that call every home a house. */
 export const buildingWords = (inputs: Pick<Inputs, 'example' | 'json'> | undefined) =>
@@ -28,35 +43,54 @@ export const buildingWords = (inputs: Pick<Inputs, 'example' | 'json'> | undefin
 /** Why a declaration of offices has no DH, or no Cep. */
 export const notOfOffices = (fig: Figure) =>
   fig === 'cep'
-    ? L('Nous ne calculons pas encore le Cep des bureaux.', 'We do not calculate the Cep of offices yet.')
+    ? L(
+        'Cette déclaration de bureaux n’a pas tous les équipements que le Cep demande.',
+        'This declaration of offices does not have all the equipment that Cep needs.'
+      )
     : L(
         'Cette déclaration de bureaux n’a pas les équipements que le DH demande.',
         'This declaration of offices does not have the equipment that DH needs.'
       )
-// The four studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first" and "Offices, DH
-// predicted first".
-/** Beside the figures: on how little our Bbio of offices rests. */
+/** Which rules their Cep follows, whatever the choice for the other two figures. */
+export const cepByText = () =>
+  L(
+    'Le Cep des bureaux suit seulement le texte publié : il n’a pas encore de règles proches de l’officiel.',
+    'The Cep of offices follows the published text only: it has no rules close to official yet.'
+  )
+// The four studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
+// predicted first", "An office, Cep predicted first" and "More offices, Cep predicted first".
+/** Beside the figures: on how little those of offices rest. */
 export const comparedWith = (fig: Figure = 'bbio') =>
-  fig === 'dh'
+  fig === 'cep'
     ? L(
-        'Nous n’avons comparé notre DH qu’avec quatre études de bureaux. Dans l’une d’entre elles, un écart de 13 % reste inexpliqué.',
-        'We have compared our DH with only four studies of offices. In one of them, a difference of 13% remains unexplained.'
+        'Nous n’avons comparé notre Cep qu’avec trois études de bureaux. Dans l’une d’entre elles, sur un réseau de chaleur, un écart de 8 % reste inexpliqué.',
+        'We have compared our Cep with only three studies of offices. In one of them, on a heat network, a difference of 8% remains unexplained.'
       )
-    : L(
-        'Nous n’avons comparé notre calcul qu’avec quatre études de bureaux. Dans deux d’entre elles, des écarts d’éclairage, de chauffage ou de froid restent inexpliqués.',
-        'We have compared our calculation with only four studies of offices. In two of them, differences in light, heating or cooling remain unexplained.'
-      )
+    : fig === 'dh'
+      ? L(
+          'Nous n’avons comparé notre DH qu’avec quatre études de bureaux. Dans l’une d’entre elles, un écart de 13 % reste inexpliqué.',
+          'We have compared our DH with only four studies of offices. In one of them, a difference of 13% remains unexplained.'
+        )
+      : L(
+          'Nous n’avons comparé notre calcul qu’avec quatre études de bureaux. Dans deux d’entre elles, des écarts d’éclairage, de chauffage ou de froid restent inexpliqués.',
+          'We have compared our calculation with only four studies of offices. In two of them, differences in light, heating or cooling remain unexplained.'
+        )
 /** The same with its amounts, where one asks why there are two figures. */
 export const howFar = (fig: Figure = 'bbio') =>
-  fig === 'dh'
+  fig === 'cep'
     ? L(
-        'Avec la météo officielle et les règles proches de l’officiel, notre DH est égal à celui d’une des quatre études, 9 % au-dessous dans une autre et 13 % au-dessus dans une troisième. Dans la quatrième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 45 %.',
-        'With the official weather and the rules close to official, our DH equals that of one of the four studies, is 9% below it in another and 13% above it in a third. The fourth has almost no DH, in our calculation as in its files. By the text the largest difference is 45%.'
+        'Avec la météo officielle, notre Cep est 3 % au-dessus de celui d’une des trois études, 4 % au-dessus dans une autre et 8 % au-dessous dans la troisième. Dans celle-ci, nous comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus.',
+        'With the official weather, our Cep is 3% above that of one of the three studies, 4% above it in another and 8% below it in the third. In that one we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it.'
       )
-    : L(
-        'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 6 % au-dessus de celui des quatre études. Dans les deux aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 18 % et de 21 %. Dans l’une des deux, notre chauffage est 7 % plus bas.',
-        'With the official weather and the rules close to official, our Bbio is 0 to 6% above that of the four studies. In the two with unexplained differences, our light is about 20% above that of the file, and our cooling 18% and 21%. In one of the two our heating is 7% lower.'
-      )
+    : fig === 'dh'
+      ? L(
+          'Avec la météo officielle et les règles proches de l’officiel, notre DH est égal à celui d’une des quatre études, 9 % au-dessous dans une autre et 13 % au-dessus dans une troisième. Dans la quatrième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 45 %.',
+          'With the official weather and the rules close to official, our DH equals that of one of the four studies, is 9% below it in another and 13% above it in a third. The fourth has almost no DH, in our calculation as in its files. By the text the largest difference is 45%.'
+        )
+      : L(
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 6 % au-dessus de celui des quatre études. Dans les deux aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 18 % et de 21 %. Dans l’une des deux, notre chauffage est 7 % plus bas.',
+          'With the official weather and the rules close to official, our Bbio is 0 to 6% above that of the four studies. In the two with unexplained differences, our light is about 20% above that of the file, and our cooling 18% and 21%. In one of the two our heating is 7% lower.'
+        )
 /** Beside the DH: which hours count, against which limit, and what is left out. All of it differs from homes, or could be thought to. */
 export const howDhCounts = (cooled: boolean) =>
   L(

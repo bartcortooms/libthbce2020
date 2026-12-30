@@ -19,7 +19,7 @@ import {
   study as homesFile,
   unventilated
 } from '../tests/rsee-homes.js'
-import { change, cooledOffice, officeFile } from '../tests/rsee-office-file.js'
+import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYear } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -461,13 +461,13 @@ describe('The files', () => {
   // the list can open.
   const ofOthers =
     /maison d’exemple|example house|^Décrire une autre maison$|^Describe another house$|une maison enregistrée|a saved house/
-  for (const [size, language] of [
-    [widths[0], 'fr'],
-    [widths[2], 'en']
+  for (const [size, language, file] of [
+    [widths[0], 'fr', withYear(networkOffice())],
+    [widths[2], 'en', electricOffice]
   ])
     it(
-      `${size[0]} px, ${language}: offices have a Bbio and a DH, no Cep and no word of homes`,
-      { timeout: 240000 },
+      `${size[0]} px, ${language}: offices have a Bbio, a DH and a Cep, and no word of homes`,
+      { timeout: 360000 },
       async () => {
         const { page, errors, close } = await visit(size, language),
           ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i,
@@ -485,7 +485,7 @@ describe('The files', () => {
         await page.locator('#open-file').setInputFiles({
           name: 'bureaux.xml',
           mimeType: 'text/xml',
-          buffer: Buffer.from(officeFile)
+          buffer: Buffer.from(file)
         })
         await page.locator('#sheet [data-key="go-on"]').waitFor()
         await homes('what was read')
@@ -511,7 +511,7 @@ describe('The files', () => {
         await toImage()
         await calculated(page)
         // This file has no DH: the tab says so, and the one bar is ours.
-        expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^\d+$/)])
+        expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^[\d,]+$/)])
         expect(await page.locator('.homes').innerText()).toMatch(
           {
             fr: /heures de la journée où il y a du monde\..*quatre études de bureaux/,
@@ -532,16 +532,39 @@ describe('The files', () => {
           await toImage()
         }
         await page.locator('#tab-cep').click()
-        // No figure and no ceiling: words only.
-        expect(await page.locator('#tab-cep').innerText()).not.toMatch(/\d/)
-        expect(await page.locator('#image').innerText()).toMatch(
+        await toImage()
+        await calculated(page)
+        // On the network Cep and Cep,nr part: the study and ours for each. The other file has no Cep, and the one bar is ours.
+        expect(await page.locator('.twoBar').count()).toBe(file === electricOffice ? 1 : 4)
+        expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /Nous ne calculons pas encore le Cep des bureaux/,
-            en: /We do not calculate the Cep of offices yet/
+            fr: /trois études de bureaux.*suit seulement le texte publié/,
+            en: /three studies of offices.*follows the published text only/
           }[language]
         )
-        await sound(page, 'cep of offices')
-        await homes('cep')
+        for (const zoom of zooms[language]) {
+          await zoomTo(page, zoom)
+          await calculated(page)
+          for (const which of ['image', 'calc']) {
+            await (which === 'calc' ? view(page, which) : toImage())
+            await sound(page, `cep of offices, ${zoom}, ${which}`)
+            await homes(`cep, ${zoom}, ${which}`)
+          }
+          await toImage()
+        }
+        // The allowance names the DH that it follows from, which is not the one in the tab.
+        // The ceilings are said to stand above only where the file has them.
+        await zoomTo(page, zooms[language][0])
+        await view(page, 'calc')
+        expect((await allWords(page)).join(' ')).toMatch({ fr: /DH selon le texte/, en: /DH by the text/ }[language])
+        expect((await allWords(page)).join(' ')).toMatch(
+          file === electricOffice ? /the file does not give that of Cep/ : /Ceux de l’étude sont au-dessus/
+        )
+        await toImage()
+        await page.locator('[data-key="rules-why"]').click()
+        await expect
+          .poll(() => page.locator('#rules').innerText())
+          .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
         expect(errors).toEqual([])
         await close()
       }
@@ -572,6 +595,10 @@ describe('The files', () => {
       await page.locator('#rules li').first().waitFor()
       expect(await page.locator('#rules').innerText()).toMatch(/facteur solaire/)
       await sound(page, 'dh of cooled offices')
+      // Their Cep is that of the file alone, with the equipment that is not calculated.
+      await page.locator('#tab-cep').click()
+      expect(await page.locator('#image').innerText()).toMatch(/Notre calcul ne donne pas de Cep[^]*climatisation/)
+      await sound(page, 'cep of cooled offices')
       await open(change(officeFile, ['<Epsilon>0.8<', '<Epsilon>0<']))
       expect(await page.locator('#tab-bbio').innerText()).toMatch(/\d/)
       expect(await page.locator('#image').innerText()).toMatch(/Notre calcul ne donne pas de DH[^]*échangeur/)

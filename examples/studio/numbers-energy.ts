@@ -1,6 +1,7 @@
 // The calculation behind the pictures of Cep.
 import { rulesNote } from './rules.ts'
-import { flatsOf, hasCarPark, wholeOf } from './home-words.ts'
+import { cepByText } from './offices.ts'
+import { flatsOf, hasCarPark, isOffice, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
@@ -20,13 +21,19 @@ import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
-import { isStudy } from './rsee.ts'
+import { isStudy, ofStudy } from './rsee.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
 import type { Ceiling, Months, Span } from './accounts.ts'
 import type { Cell } from './ledger.ts'
 import type { Flows } from './energy.ts'
-import type { AirWaterHeatingHour, EnergyHour, EnergyService, StorageHour } from '../../dist/index.js'
+import type {
+  AirWaterHeatingHour,
+  BioclimaticDeclaration,
+  EnergyHour,
+  EnergyService,
+  StorageHour
+} from '../../dist/index.js'
 import type { Child } from './dom.ts'
 
 const carrierNames = () => ({
@@ -72,6 +79,10 @@ function sharedLight(house: unknown) {
     ? L('avec les halls, les escaliers et le parking', 'with halls, stairs and the car park')
     : L('avec les halls et les escaliers', 'with halls and stairs')
 }
+/** The light and the fans of the car parks count in the Cep of offices. */
+const parksOfOffices = (house: unknown) =>
+  (house as Partial<BioclimaticDeclaration>).officeEquipment?.carParks !== undefined &&
+  L('avec les parkings et locaux à vélos', 'with car parks and bicycle stores')
 function purchases(
   run: EnergyRun,
   before: EnergyRun | undefined,
@@ -83,7 +94,7 @@ function purchases(
     hour = span && !span.months && span.to - span.from === 1,
     names = { ...useNames(run.house), allowance: L('Forfait d’été', 'Summer allowance') },
     carriers = carrierNames(),
-    shared = flatsOf(run.house) !== undefined && sharedLight(run.house)
+    shared = flatsOf(run.house) !== undefined ? sharedLight(run.house) : parksOfOffices(run.house)
   const both = now.apart || old?.apart,
     folded = Boolean(both && old),
     hide = both || old ? '.hideS' : '',
@@ -174,7 +185,8 @@ function purchases(
           run.report.cep.detail.coolingForfait?.finalKwhPerM2 > 0 &&
           L('Le forfait d’été se calcule sur l’année. ', 'The summer allowance is calculated over the year. '),
         rounded(),
-        rulesNote()
+        // The Cep of offices follows the text with both choices.
+        isOffice(run.house) ? rulesNote() && ' ' + cepByText() : rulesNote()
       ]
     }
   )
@@ -190,14 +202,21 @@ function ceilings(run: EnergyRun) {
       'div',
       h('h3', L('Ses plafonds', 'Its ceilings')),
       isStudy(run.inputs)
-        ? p(
-            'Nous ne les calculons pas pour une étude. Ceux de l’étude sont au-dessus, avec ses chiffres.',
-            'We do not calculate them for a study. Those of the study are above, with its figures.'
-          )
-        : p(
-            'Ils ne se calculent pas pour cette déclaration : il leur faut une date de permis et la description complète du logement.',
-            'They cannot be calculated for this declaration: they need a permit date and the full description of the dwelling.'
-          )
+        ? ofStudy(run.inputs)?.cepMax === undefined
+          ? p(
+              'Nous ne les calculons pas pour une étude, et le fichier ne donne pas celui du Cep.',
+              'We do not calculate them for a study, and the file does not give that of Cep.'
+            )
+          : p(
+              'Nous ne les calculons pas pour une étude. Ceux de l’étude sont au-dessus, avec ses chiffres.',
+              'We do not calculate them for a study. Those of the study are above, with its figures.'
+            )
+        : isOffice(run.house)
+          ? p('Nous ne les calculons pas pour des bureaux.', 'We do not calculate them for offices.')
+          : p(
+              'Ils ne se calculent pas pour cette déclaration : il leur faut une date de permis et la description complète du logement.',
+              'They cannot be calculated for this declaration: they need a permit date and the full description of the dwelling.'
+            )
     )
   const names = modulationNames((max as Ceiling[])[0].area),
     share = (item: Ceiling, id: string) => item.parts.find(part => part.id === id)?.share ?? 0,
@@ -513,13 +532,20 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
       garageTank(run),
       fold(
         'excluded',
-        L('Et les autres appareils du logement ?', 'And the other appliances of the dwelling?'),
+        isOffice(run.house)
+          ? L('Et les autres appareils des bureaux ?', 'And the other appliances of the offices?')
+          : L('Et les autres appareils du logement ?', 'And the other appliances of the dwelling?'),
         '',
         () =>
-          p(
-            'Four, réfrigérateur, écrans et le reste ne sont comptés ni ici ni dans le Cep. Leur chaleur, elle, l’est : elle entre dans les occupants et appareils du Bbio.',
-            'The oven, fridge, screens and the rest are counted neither here nor in Cep. Their heat is: it is part of the people and appliances of Bbio.'
-          )
+          isOffice(run.house)
+            ? p(
+                'Ordinateurs, imprimantes et le reste ne sont comptés ni ici ni dans le Cep. Leur chaleur, elle, l’est : elle entre dans les occupants et appareils du Bbio.',
+                'Computers, printers and the rest are counted neither here nor in Cep. Their heat is: it is part of the people and appliances of Bbio.'
+              )
+            : p(
+                'Four, réfrigérateur, écrans et le reste ne sont comptés ni ici ni dans le Cep. Leur chaleur, elle, l’est : elle entre dans les occupants et appareils du Bbio.',
+                'The oven, fridge, screens and the rest are counted neither here nor in Cep. Their heat is: it is part of the people and appliances of Bbio.'
+              )
       )
     ]
   )

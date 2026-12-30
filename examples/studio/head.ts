@@ -1,5 +1,5 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
-import { buildingWords, holdsOffice } from './offices.ts'
+import { buildingWords, holdsOffice, officeLacksCep } from './offices.ts'
 import { isOffice, notCalculated, wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
@@ -652,13 +652,13 @@ const partOfTab = () => {
 /** Why a tab has no figure. */
 const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
-    ? key === 'cep' && holdsOffice(state.inputs)
-      ? L('Pas dans ce fichier, ni calculé pour des bureaux', 'Not in this file, nor calculated for offices')
+    ? key === 'cep' && officeLacksCep(state.inputs)
+      ? L('Pas dans ce fichier, ni calculé pour ces bureaux', 'Not in this file, nor calculated for these offices')
       : L('Pas dans ce fichier', 'Not in this file')
     : state.broken !== undefined
       ? L('Pas de chiffre', 'No figure')
       : key === 'cep' && run && isOffice(run.house)
-        ? L('Pas calculé pour des bureaux', 'Not calculated for offices')
+        ? L('Pas calculé pour ces bureaux', 'Not calculated for these offices')
         : run?.shell
           ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
           : item || run

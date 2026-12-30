@@ -114,7 +114,7 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
   if (options.heatBudget === true && !requested.includes('bbio')) throw new RangeError('The heat budget requires bbio.')
   const { onIndicator } = options
   if (onIndicator !== undefined && typeof onIndicator !== 'function') throw new TypeError('onIndicator must be a function.')
-  const { observations, finish } = record(options, requested)
+  const { observations, office, finish } = record(options, requested)
   joinZone(observations, shared)
   if (onIndicator) observations.onOutcome = (which, { limits, ...results }) =>
     onIndicator(structuredClone({ limits, ...early({ [which]: results[which] }) }))
@@ -136,17 +136,17 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
       ...measures(result) }), ...reportedVentilation(result, request), ...finish(result) }
   }
 
-  return { ...metadata, ...await runBioclimatic(state, study, requested, weather, observations, finish) }
+  return { ...metadata, ...await runBioclimatic(state, study, requested, weather, { observations, office, finish }) }
 }
 
 type RunOfStudy = ReturnType<typeof record>
 type EnvelopeState = Extract<ReturnType<typeof planOf>, { kind: 'bioclimatic' }>
 /** Calculates one indicator of offices. A Cep needs both years, and each year runs once. */
-function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: EnvelopeState, study: Study, weather: ReturnType<typeof weatherFor>, observations: RunOfStudy['observations'],
+function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: EnvelopeState, study: Study, weather: ReturnType<typeof weatherFor>, { observations, office: onHour }: RunOfStudy,
   assumptions: EnvelopeState['input']['assumptions']) {
   let dh: ReturnType<typeof evaluateOfficeDh> | undefined, energy: ReturnType<typeof evaluateOfficeEnergy> | undefined
   const summer = () => dh ??= observations.diagnostics.run(() => evaluateOfficeDh(office, building, study.preflight.dh, weather, observations.dh, assumptions))
-  const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions))
+  const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions, onHour))
   const offices: RawOffice = {}
   const add = async (key: Exclude<Indicator, 'bbio'>, raw: RawIndicators): Promise<void> => {
     if (key === 'dh') {
@@ -165,14 +165,14 @@ function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: En
       offices[key] = (await evaluateOfficeCep(used, comfort, building, highestDegreeHours(office, input.dhFiling), assumptions))[key]
     }
   }
-  return { add, results: () => Object.keys(offices).length ? { office: officeMeasures(offices) } : {} }
+  return { add, results: () => Object.keys(offices).length ? { office: officeMeasures(offices) } : {}, energyIsThere: async () => (await energy)?.status === 'computed' }
 }
 /** The Bbio of an envelope, and the DH, the energy and the Cep of offices with declared equipment. */
 async function runBioclimatic(state: EnvelopeState, study: Study, requested: readonly Indicator[],
-  weather: ReturnType<typeof weatherFor>, observations: RunOfStudy['observations'], finish: RunOfStudy['finish']): Promise<Omit<Report, 'id' | 'version' | 'climate'>> {
-  const raw: RawIndicators = {}
+  weather: ReturnType<typeof weatherFor>, recording: RunOfStudy): Promise<Omit<Report, 'id' | 'version' | 'climate'>> {
+  const { observations, finish } = recording, raw: RawIndicators = {}
   const assumptions = structuredClone(state.input.assumptions)
-  const ofOffice = state.office && officeYears(state.office, state, study, weather, observations, assumptions)
+  const ofOffice = state.office && officeYears(state.office, state, study, weather, recording, assumptions)
   for (const key of requested) {
     if (key !== 'bbio' && ofOffice) {
       await ofOffice.add(key, raw)
@@ -194,5 +194,5 @@ async function runBioclimatic(state: EnvelopeState, study: Study, requested: rea
   const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
     ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
   return { assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
-    limits, ...structuredClone({ ...measures(raw), ...ofOffice?.results() }), ...finish(raw) }
+    limits, ...structuredClone({ ...measures(raw), ...ofOffice?.results() }), ...finish(raw, await ofOffice?.energyIsThere()) }
 }
