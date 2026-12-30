@@ -55,6 +55,7 @@ The [guide](../extract-heat-pump.md) shows how to declare one. It is a machine i
   - *Why.* The lines that give the value for the calculation name all three.
   - *The other reading.* The list above them has 0.9 behind justified and 0.8 behind declared, and nothing behind certified. Section 8.23 corrects justified values only.
   - *Doubt: high.*
+  - *What one study says.* In `rset-aa`, with certified values, our electricity for heating is 9 % above the file. Without the 0.9 for a certified ratio it is 0.5 % above, and with the 0.05 left out too it is about the same, so the study does not tell these two apart. This was found after the result was read, and no other study has such a machine. The calculation is not changed yet.
   - *Once for the year.* The library checks that the machine uses more at full load than at rest (Eq. 1282) for the whole table when the study is compiled, not in each hour. A machine that fails only at a temperature that never comes is refused too.
 - **AMB-377 · Power at rest of a heat pump on extracted air** (pp. 1470 and 1471). A justified share counts 1.1 times and a declared one 1.2 times. For a machine that adds outdoor air it is a share of the power at the reference point of the mixture.
   - *Why.* Page 1471 prints 0.9 and 0.8, which would reward less proof. Sections 8.23 (p. 808) and 16.5 (p. 1446) have 1.1 for a justified share. The mixture holds for most of the heating season.
