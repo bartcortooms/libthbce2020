@@ -50,6 +50,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Steps of the standby* (Eq. 2303). The printed terms of dP1 and dP2 are a power times a share, without a time. The share is taken of the standstill by day or by night. A step that never comes then changes nothing.
   - *Nights* (Eqs. 2296 and 2297). Every zone here is of flats, with nights of 8 hours. A night is not longer than the whole standstill.
   - *People* (Eq. 2280). The most people in a flat at one moment are its adults of Eqs. 33 to 36, because at night all are at home.
+  - *Trips* (Table 310). A person makes 1582.4 a year, or 1600 with a permit from before 1 May 2026 (AMB-491).
   - *Mean load.* 0.2 of the full load, as Eqs. 2283 and 2284 print, which is the mean of Table 317 in one direction.
   - *Balance* (Table 314). It can be left at its default, although p. 1304 lists it among the values that have none. The table can serve for nothing else. For a hydraulic lift −1.2 is compulsory.
   - *Not calculated.* A lift between two levels only, because Table 309 starts at two floors above the lowest stop. A lift in a house, because Table 310 has no trips for it. Light and ventilation of the shaft are not counted (p. 1295).

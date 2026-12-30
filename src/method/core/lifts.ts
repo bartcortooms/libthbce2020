@@ -46,8 +46,6 @@ export class LiftDeclarationError extends Error {
 const gravity = 9.81, doors = 1188, emptyCabin = 1.2, person = 75, waitingDoors = 13, friction = 0.45, meanTrip = 1.1, motorFactor = 0.9
 /** Table 316, p. 1303, in W: controls, display on one floor, buttons and display in the cabin, alarm. The other two are 0. */
 const controls = 75, display = 2, cabin = 5, alarm = 10
-/** Table 310, p. 1300: trips that one person in a flat makes in a year. */
-const tripsPerPerson = 1582.4
 /** Tables 311, 313 and 314, p. 1302. A hydraulic lift has no counterweight: −1.2 makes its mass 0. */
 const machines: Readonly<Record<LiftKind, { readonly efficiency: number, readonly inertia: number, readonly balance: number }>> = {
   GEARED: { efficiency: 0.6, inertia: 6, balance: 0.5 },
@@ -64,9 +62,9 @@ const nightS = 8 * daysInYear * secondsInHour
 /** Eq. 2295: 12 hours of every day, 48 of every weekend and 24 of nine other days count as night where nobody lives. The three add up as printed (AMB-421). */
 export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * secondsInHour
 /** Table 310, pp. 1300 and 1301: trips that one person makes in a year, by the use of the zone. */
-export const TRIPS_OF_USE = { [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608 } as const
-/** The same in the editions before 2026, for schools. Offices (1700) and flats (1600) had other numbers too, which are not used (AMB-491). */
-const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.PRIMARY_EDUCATION]: 800, [UsageType.SECONDARY_EDUCATION_DAY]: 1200 }
+export const TRIPS_OF_USE = { [UsageType.COLLECTIVE_HOUSING]: 1582.4, [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608 } as const
+/** The same in the editions before that of 19 March 2026 (AMB-491). Higher education came with the new one. */
+const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.COLLECTIVE_HOUSING]: 1600, [UsageType.OFFICE]: 1700, [UsageType.PRIMARY_EDUCATION]: 800, [UsageType.SECONDARY_EDUCATION_DAY]: 1200 }
 export const tripsOf = (usage: keyof typeof TRIPS_OF_USE, edition?: AnnexEdition): number => (edition === 'BEFORE_MAY_2026' ? TRIPS_BEFORE_2026[usage] : undefined) ?? TRIPS_OF_USE[usage]
 export const TRIPS_IN_OFFICES = TRIPS_OF_USE[UsageType.OFFICE]
 
@@ -168,8 +166,9 @@ export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movem
   return { hour: (iteration: number): LiftHour => ({ liftsWh: stillWh + movingWh * movementAt(iteration) / ofYear }) }
 }
 
-/** The lifts for one home of a zone, hour by hour (Eqs. 2279 to 2310). */
-export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string) {
+/** The lifts for one home of a zone, hour by hour (Eqs. 2279 to 2310). `edition` sets the trips, and without it they are those of 2026. */
+export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string, edition?: AnnexEdition) {
+  const tripsPerPerson = tripsOf(UsageType.COLLECTIVE_HOUSING, edition)
   requireValue(Array.isArray(zones) && new Set(zones.map((zone: LiftZone) => zone?.id)).size === zones.length, '.zones', 'Describe each zone with a lift once.')
   zones.forEach((zone: LiftZone, index) => requireValue(Number.isInteger(zone?.numberOfDwellings) && zone.numberOfDwellings > 0 && positive(zone.averageDwellingArea),
     `.zones[${index}]`, 'Give the number of flats and their mean area, as in the dwellingInfo of the zone.'))

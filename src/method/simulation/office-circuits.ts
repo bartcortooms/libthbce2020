@@ -82,11 +82,11 @@ const warms = (emitter: OfficeRoomEmitter): emitter is WarmFanCoil | OfficeFloor
 const cools = (emitter: OfficeRoomEmitter): emitter is ColdFanCoil => isFanCoil(emitter) && emitter.cooling !== undefined;
 
 /** What does not depend on the class or the number of units (p. 531). */
-const plain = { servedAreaRatio: 1, servedEnergyRatio: 1, localFans: 'NONE', backLoss: 'NONE', complementaryEmitters: 'NONE', servedAreasM2: [1] } as const;
+export const PLAIN_AIR_UNIT = { servedAreaRatio: 1, servedEnergyRatio: 1, localFans: 'NONE', backLoss: 'NONE', complementaryEmitters: 'NONE', servedAreasM2: [1] } as const;
 function partOf(emitter: WarmFanCoil | OfficeFloorOfPart | OfficeElectricOfPart): EmittersOfPartsInput['emitters'][number] {
   if (emitter.kind === 'FAN_COIL') {
     const { servedAreaRatio, spatialClass, temporalControl } = emitter.heating;
-    return { servedAreaRatio, emitter: { kind: 'SINGLE_NON_DUCTED_AIR', spatialClass, ceilingBand: emitter.ceilingBand, temporalControl, presenceDetection: 'NONE', ...plain } };
+    return { servedAreaRatio, emitter: { kind: 'SINGLE_NON_DUCTED_AIR', spatialClass, ceilingBand: emitter.ceilingBand, temporalControl, presenceDetection: 'NONE', ...PLAIN_AIR_UNIT } };
   }
   if (emitter.kind === 'HEATED_FLOOR') return { servedAreaRatio: emitter.servedAreaRatio, emitter: emitterOf(emitter) };
   const { kind: _kind, servedAreaRatio, nominalPowerW: _power, ...electric } = emitter;
@@ -100,8 +100,8 @@ export function emittersOfCircuits({ emitters }: Pick<OfficeAirWaterCircuits, 'e
 
 const refuse = (field: string, message: string): never => { throw new Error(`officeEquipment.heating.${field}: ${message}`); };
 /** Fan coils that cool alike are one emitter, whatever their parts. Others are refused. */
-function coldEmitterOf(units: readonly ColdFanCoil[]): ThCSingleAirCoolingEmitterInput {
-  const all = units.map(({ ceilingBand, cooling }) => ({ kind: 'SINGLE_NON_DUCTED_AIR_COOLING', spatialClass: 'B', ceilingBand, temporalControl: cooling.temporalControl, ...plain } as const));
+export function coldEmitterOf(units: readonly { readonly ceilingBand: DhEmitterCeilingBand; readonly cooling: { readonly temporalControl: ThCCoolingTemporalControl } }[]): ThCSingleAirCoolingEmitterInput {
+  const all = units.map(({ ceilingBand, cooling }) => ({ kind: 'SINGLE_NON_DUCTED_AIR_COOLING', spatialClass: 'B', ceilingBand, temporalControl: cooling.temporalControl, ...PLAIN_AIR_UNIT } as const));
   const [first] = all, like = JSON.stringify(first);
   if (!first) return refuse('emitters', 'cooling needs at least one fan coil that cools.');
   if (all.some(one => JSON.stringify(one) !== like)) refuse('emitters', 'fan coils that cool with another control or under another ceiling are not calculated together.');
@@ -204,16 +204,20 @@ function prepareColdSide({ emitters, commonPipes = {}, airUnit, bufferFactor = 1
 }
 
 const speedNames = { HIGH: ['highSpeedW', 'highSpeedM3PerHour'], MIDDLE: ['middleSpeedW', 'middleSpeedM3PerHour'], LOW: ['lowSpeedW', 'lowSpeedM3PerHour'], VERY_LOW: ['veryLowSpeedW', undefined], STOPPED: [undefined, undefined] } as const;
+type Flows = 'highSpeedM3PerHour' | 'middleSpeedM3PerHour' | 'lowSpeedM3PerHour';
+/** Units without fans of their own use no electricity here. */
+interface UnitWithFans { readonly fans?: Omit<OfficeCoilFans, Flows> & Partial<Pick<OfficeCoilFans, Flows>>; readonly heating?: unknown; readonly cooling?: unknown }
 /** The fans of every emitter. All units share the need by the floor that they serve, so that of the group decides on the speed (Eqs. 811 to 816). */
-function prepareFans(units: readonly OfficeFanCoil[], areaM2: number) {
+export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
   let speeds: readonly IndoorFanSpeed[] = units.map(() => 'STOPPED');
   return ({ arriving, authorized, restarting, cooling }: OfficeHeatingNeed, heatWh: number) => {
     const cold = wattHours(cooling?.askedWh ?? 0);
     speeds = units.map(({ fans, heating, cooling: cooled }, i) => {
+      if (fans === undefined) return 'STOPPED';
       const needs = { areaM2, heat: wattHours(heatWh), cold, heatingAuthorized: authorized && heating !== undefined, coolingAuthorized: cooling?.authorized === true && cooled !== undefined, restarting: restarting || cooling?.restarting === true };
       return fans.control === 'BY_HAND' ? fanSpeedByHand(needs, arriving, speeds[i]!) : indoorFanSpeed({ ...fans, control: fans.control }, needs);
     });
-    const read = (i: number, which: 0 | 1) => { const name = speedNames[speeds[i]!][which]; return name === undefined ? 0 : units[i]!.fans[name] ?? 0; };
+    const read = (i: number, which: 0 | 1) => { const name = speedNames[speeds[i]!][which]; return name === undefined ? 0 : units[i]!.fans?.[name] ?? 0; };
     return { electricityWh: units.reduce((sum, _unit, i) => sum + read(i, 0), 0), airM3PerHour: units.map((_unit, i) => read(i, 1)) };
   };
 }
