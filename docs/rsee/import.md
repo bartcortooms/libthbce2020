@@ -128,9 +128,9 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 - The highest DH allowed is there when the file has the date of the permit and the category of external constraint.
 - The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
 
-### Higher education
+### Teaching
 
-A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way, for its Bbio only. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Schools (usages 4 and 5) are refused.
+A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way, for its Bbio only. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
 
 ### Homes and offices in one building
 

@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-Only the Bbio is calculated, for three uses: primary schools (4), secondary schools (5), and buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »). **No study has checked the two kinds of schools.** Teaching has no DH and no Cep yet. `importRsee` opens study files of use 7, not yet those of schools.
+Only the Bbio is calculated, for three uses: primary schools (4), secondary schools (5), and buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »). **No study has checked the two kinds of schools.** Teaching has no DH and no Cep yet. `importRsee` opens study files of all three.
 
 ## Bbio of teaching
 

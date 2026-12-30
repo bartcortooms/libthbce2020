@@ -12,6 +12,7 @@ import type { OfficeDhFiling } from './office-dh.js'
 import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
+import { roomsOf, saidOf } from './rsee-office.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
 import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
@@ -336,7 +337,8 @@ function filingOf({ records }: Reading, simulation: XmlNode): OfficeDhFiling | u
  */
 export function importRseeOffice(xml: string, options: RseeImportOptions = {}): RseeOfficeImport {
   const envelope = importRsee(xml, options)
-  if (envelope.report.building.usage !== 3) refuse('UNSUPPORTED_ELEMENT', (envelope.report.building.usage === 7 ? 'This building is for higher education. Only its Bbio is calculated, which importRsee reads.' : 'This building has homes.') + ' importRseeOffice reads offices, and importRseeSummer the DH of homes.')
+  const rooms = roomsOf(envelope.report.building.usage)
+  if (rooms !== 3) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '. Only its Bbio is calculated, which importRsee reads.' : 'This building has homes.') + ' importRseeOffice reads offices, and importRseeSummer the DH of homes.')
   if (envelope.declaration.building.zones[0]!.groups.length > 1) {
     const blockers = new OfficeLines()
     blockers.add('OFFICE_GROUPS', envelope.declaration.building.zones[0]!.groups.length)

@@ -7,6 +7,7 @@
 // calculation of a house, each under a note code with a stated effect. A name found in neither
 // place is reported as unrecognised. A field the importer starts or stops reading therefore
 // moves by itself, and a field nobody has examined can only end up in the unrecognised list.
+import { roomsOf, saidOf } from './rsee-office.js'
 import type { XmlNode } from './rsee-xml.js'
 
 export type RseeNeed = 'heating' | 'cooling' | 'lighting'
@@ -120,6 +121,8 @@ export const effects = {
   // AMB-363: 50 lux instead of 500 gives less light and more heating.
   // AMB-470: no study of offices with several groups has been compared.
   OFFICE_GROUPS_NOT_COMPARED: unknown,
+  // AMB-471: no study of a school has been compared.
+  SCHOOL_NOT_COMPARED: unknown,
   // AMB-471: one study of higher education has been compared, for its Bbio.
   TEACHING_ONE_STUDY: unknown,
   OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown,
@@ -278,7 +281,10 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
 
 const notAnOperandWithRooms = (use: string) => 'Fields which are not operands of the Th-B calculation of ' + use + ': the number of occupants, the noise class of the group (each bay has its own), summer cross-ventilation (fixed by Annexe III Tableau 43), the way the opening height was chosen and the type of opening of a bay.'
 /** The fields that decide nothing, in the words for the use of the building. */
-const notAnOperandOf = (usage: number, ofHouses: string) => usage === 3 ? notAnOperandWithRooms('offices') : usage === 7 ? notAnOperandWithRooms('higher education') : usage === 2 ? notAnOperandOfFlats : ofHouses
+const notAnOperandOf = (usage: number, ofHouses: string) => {
+  const rooms = roomsOf(usage)
+  return rooms ? notAnOperandWithRooms(saidOf(rooms)) : usage === 2 ? notAnOperandOfFlats : ofHouses
+}
 
 /** For flats Tableau 43 leaves the summer cross-ventilation to the project, and the importer reads it. */
 const notAnOperandOfFlats = 'Fields which are not operands of the Th-B calculation of flats: ' + notOperands

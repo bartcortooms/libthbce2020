@@ -1,4 +1,4 @@
-// The zone of a building of offices or higher education in a study file. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
+// The zone of a building of offices or teaching in a study file. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
 // conventional air flows, so nothing here speaks of homes. The surfaces and windows are read as for every other building.
 import { lightShareSlack, type RoomLightingInput, type RoomLightingLocalType } from './method/core/lighting/room-lighting.js'
 import { getTertiaryConventionalFlows, type TertiaryVentilationUsage } from './method/core/ventilation/conventional-ventilation-flows.js'
@@ -6,25 +6,31 @@ import type { XmlNode } from './rsee-xml.js'
 import type { ImportedZone, ZoneContext } from './rsee.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, sharedAirOf, windBandOf } from './rsee.js'
 
-/** The uses of Annexe III Tableau 4 that have rooms and that are calculated: offices and higher education. */
-export type UseOfRooms = 3 | 7
-export const roomsOf = (usage: number | undefined): UseOfRooms | undefined => usage === 3 || usage === 7 ? usage : undefined
+/** The uses of Annexe III Tableau 4 that have rooms and that are calculated: offices, primary schools, secondary schools and higher education. */
+export type UseOfRooms = 3 | 4 | 5 | 7
+export const roomsOf = (usage: number | undefined): UseOfRooms | undefined => usage === 3 || usage === 4 || usage === 5 || usage === 7 ? usage : undefined
 
 interface Use {
-  /** In the notes: whose rooms or areas they are. */
   readonly said: string
   /** The name of a zone or group. */
   readonly name: string
   /** The field of a lighting record that numbers its room, and the rooms in that order: the one of the conventional scenarios (chapter 15, AMB-473). */
   readonly field: string
-  readonly rooms: readonly RoomLightingLocalType[]
+  readonly rooms: readonly (RoomLightingLocalType | undefined)[]
   readonly flows: TertiaryVentilationUsage
 }
 const uses: Record<UseOfRooms, Use> = {
   3: { said: 'offices', name: 'Offices', field: 'Locaux_Bureau', rooms: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], flows: 'office' },
+  4: { said: 'primary schools', name: 'School', field: 'Locaux_Enseignement_Primaire',
+    // The format has no number 4 here.
+    rooms: ['OFFICE', 'CIRCULATION', 'CLASSROOM', 'MEETING_ROOM', undefined, 'REST_ROOM', 'SANITARY'], flows: 'primary_education' },
+  5: { said: 'secondary schools', name: 'School', field: 'Locaux_Secondaire_Jour',
+    rooms: ['OFFICE', 'CIRCULATION', 'CLASSROOM', 'MEETING_ROOM', 'LIBRARY', 'STAFF_ROOM', 'COMPUTER_ROOM', 'MULTIPURPOSE_ROOM', 'SANITARY'], flows: 'secondary_education' },
   7: { said: 'higher education', name: 'Teaching', field: 'Locaux_Universite',
     rooms: ['OFFICE', 'CIRCULATION', 'CLASSROOM', 'LIBRARY', 'LECTURE_HALL', 'COMPUTER_ROOM', 'MEETING_ROOM', 'SANITARY'], flows: 'higher_education' }
 }
+/** In the notes: whose rooms or areas they are. */
+export const saidOf = (usage: UseOfRooms): string => uses[usage].said
 const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets',
   CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries',
   REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms' }
@@ -38,8 +44,8 @@ function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin }: Zo
   const collection = ledger.child(group, 'Eclairage_Collection'), records = ledger.children(collection, 'Eclairage')
   if (!records.length) refuse('INVALID_FILE', 'The file has no lighting records for a group (Groupe/Eclairage_Collection). Its light depends on the rooms in them (Annexe III §7.1.3.6).')
   const locals = records.map((record, i) => {
-    const type = use.rooms[choiceOf(ledger, record, use.field, use.rooms.map((_, code) => code), 'Eclairage')!]
-    if (!type) refuse('UNSUPPORTED_ELEMENT', 'Eclairage/' + use.field + ' of a lighting record is not one of the rooms 0 to ' + (use.rooms.length - 1) + ' of ' + use.said + ' (Annexe III Tableau 78).')
+    const type = use.rooms[choiceOf(ledger, record, use.field, use.rooms.flatMap((room, code) => room ? [code] : []), 'Eclairage')!]
+    if (!type) refuse('UNSUPPORTED_ELEMENT', 'Eclairage/' + use.field + ' of a lighting record is not one of the rooms ' + use.rooms.flatMap((room, code) => room ? [code] : []).join(', ') + ' of ' + use.said + ' (Annexe III Tableau 78).')
     return { id: id + '-room-' + (i + 1), type, areaRatio: numberOf(ledger, record, 'Rat_local', 'Eclairage'), daylightAccessRatio: numberOf(ledger, record, 'Ratio_ecl_nat', 'Eclairage') }
   })
   // The other fields of a record are the lamps of the project and its choices for other uses.
@@ -49,7 +55,7 @@ function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin }: Zo
   }
   const total = locals.reduce((sum, { areaRatio }) => sum + areaRatio, 0), complete = Math.abs(total - 1) <= Number.EPSILON * locals.length
   if (!(total > 0) || total > 1 + lightShareSlack) refuse('INVALID_FILE', 'The rooms of the lighting records cover ' + rounded(100 * total, 2) + ' % of the floor (the sum of Eclairage/Rat_local). Rooms cannot cover more than all of it (Annexe III §7.1.3.6).')
-  const shares = use.rooms.map(type => ({ type, share: locals.reduce((sum, local) => sum + (local.type === type ? local.areaRatio : 0), 0) })).filter(({ share }) => share > 0)
+  const shares = use.rooms.flatMap(type => type ? [type] : []).map(type => ({ type, share: locals.reduce((sum, local) => sum + (local.type === type ? local.areaRatio : 0), 0) })).filter(({ share }) => share > 0)
   mapped.append('OFFICE_ROOMS', label + 'The rooms of the lighting records, by their part of the floor: ' + shares.map(({ type, share }) => kinds[type] + ' ' + rounded(100 * share) + ' %').join(', ') +
     '. Daylight reaches ' + rounded(100 * locals.reduce((sum, local) => sum + local.areaRatio * local.daylightAccessRatio, 0)) + ' % of the floor. Bbio is calculated with conventional lamps and controls, so those of the project do not count (Annexe III §7.1.3.1, p. 481).', locals.length)
   if (!complete) approximated.append('LIGHT_SHARES', label + 'The parts of the floor in the lighting records add up to ' + rounded(100 * total, 6) + ' % and not to 100 %. Each is used as written, so ' +
@@ -81,7 +87,7 @@ function importGroupWithRooms(node: XmlNode, groupId: string, zoneId: string, co
     roomLighting: lightingOf(node, context, { id: label ? groupId : id, label, use }) } }
 }
 
-/** The one zone of a building of offices or higher education with its groups, with the same outline as a zone of homes. Several groups share its air (AMB-470). */
+/** The one zone of a building of offices or teaching with its groups, with the same outline as a zone of homes. Several groups share its air (AMB-470). */
 export function importZoneWithRooms(zone: XmlNode, nodes: readonly XmlNode[], usage: UseOfRooms, context: ZoneContext): ImportedZone {
   const { ledger, mapped, approximated, id } = context, zoneId = id + '-zone', several = nodes.length > 1, use = uses[usage]
   if (several && nodes.some(node => choiceOf(ledger, node, 'Is_Hall', [0, 1]) === 1)) {
@@ -93,6 +99,7 @@ export function importZoneWithRooms(zone: XmlNode, nodes: readonly XmlNode[], us
     ? 'It moves no air between the groups, because the indoor pressure is that at the floor of the zone (AMB-170).' : 'For the rest it is a common offset with no effect on a single group.'))
   if (choiceOf(ledger, zone, 'Is_Traversant', [0, 1]) === 0) approximated.add('WINTER_TRAVERSANCE', 'The file says that air does not cross the ' + (usage === 3 ? 'offices' : 'building') + ' in winter. The method fixes that it does (Annexe III Tableau 22), which is what the declaration carries.')
   const sharedAir = several ? sharedAirOf(groups.map(({ group }) => ({ group, isHall: false, hygieneFlow: 0 })), zoneId, base, context, '') : undefined
+  if (usage === 4 || usage === 5) approximated.add('SCHOOL_NOT_COMPARED', 'No result of a school has been compared with this calculation yet. The numbers of its rooms are read in the order of the conventional scenarios, which no file has confirmed (AMB-471 and AMB-473).')
   if (usage === 7) approximated.add('TEACHING_ONE_STUDY', 'The Bbio of only one building for higher education has been compared with this calculation (AMB-471).')
   if (several && usage === 3) approximated.add('OFFICE_GROUPS_NOT_COMPARED', 'The offices have ' + nodes.length + ' groups that share the air of their zone. No result of offices with several groups has been compared with this calculation yet (AMB-470).', nodes.length)
   return { shab: groups.reduce((sum, { group }) => sum + group.area, 0), groupIds: groups.map(({ group }) => group.id), q4s: groups.map(own => own.q4), crossing: 1, sharedAir,

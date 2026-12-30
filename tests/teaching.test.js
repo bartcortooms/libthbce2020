@@ -182,6 +182,34 @@ it('reads a building of higher education from a study file', () => {
   expect(JSON.stringify([report.mapped, report.approximated, report.dropped])).not.toMatch(/\boffices?\b|\bhomes?\b/i)
 })
 
+/** The same building as a school. Each entry of `numbers` is the room for the number of an office room. */
+const schoolFile = (usage, field, numbers, flow, permit = '2022-07-01') => syntheticRsee({ buildings: [{ usage: 3, exact: true }] })
+  .replace('<Usage>3<', `<Usage>${usage}<`).replace(/<Locaux_Bureau>(\d)<\/Locaux_Bureau>/g, (_, office) => `<${field}>${numbers[office]}</${field}>`)
+  .replace('<Qv_occ_BBIO>400<', `<Qv_occ_BBIO>${flow}<`).replace('</Simu>', `<Date_depot_PC>${permit}</Date_depot_PC></Simu>`)
+const primary = (numbers = [2, 5, 1, 6], permit) => schoolFile(PRIMARY, 'Locaux_Enseignement_Primaire', numbers, 720, permit)
+const secondary = (numbers = [2, 4, 5, 7]) => schoolFile(SECONDARY, 'Locaux_Secondaire_Jour', numbers, 470)
+const roomsIn = text => importRsee(text).declaration.building.zones[0].groups[0].roomLighting.locals.map(({ type }) => type)
+
+it('reads a school from a study file, with the numbers of the rooms in the order of chapter 15 (AMB-473)', () => {
+  expect(roomsIn(primary())).toEqual(['CLASSROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'])
+  expect(roomsIn(primary([0, 3, 1, 6]))).toEqual(['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'])
+  expect(roomsIn(secondary())).toEqual(['CLASSROOM', 'LIBRARY', 'STAFF_ROOM', 'MULTIPURPOSE_ROOM'])
+  expect(roomsIn(secondary([0, 3, 6, 8]))).toEqual(['OFFICE', 'MEETING_ROOM', 'COMPUTER_ROOM', 'SANITARY'])
+  for (const text of [primary(), secondary()]) {
+    const { report } = importRsee(text)
+    // The airflow of the file is that of Tableau 56-1: 7.2 and 4.7 m³/h for each m².
+    expect(codes(report.mapped)).toContain('OFFICE_AIRFLOW')
+    expect(codes(report.approximated)).toContain('SCHOOL_NOT_COMPARED')
+    expect(report.unrecognised).toEqual([])
+    expect(JSON.stringify([report.mapped, report.approximated, report.dropped])).not.toMatch(/\boffices\b|\bhomes?\b/i)
+    expect(refusal(text, importRseeOffice).message).toMatch(/schools/)
+    expect(refusal(text, importRseeSummer).code).toBe('NOT_A_HOUSE')
+  }
+  // The format has no number 4 in primary schools and none above 8 in secondary schools.
+  for (const text of [primary([2, 4, 1, 6]), primary([2, 7, 1, 6]), secondary([2, 9, 1, 8])]) expect(refusal(text).code).toBe('UNSUPPORTED_ELEMENT')
+  expect(refusal(primary(undefined, '2022-06-30')).message).toMatch(/1 July 2022/)
+})
+
 it('has a Bbio with the light of its rooms', async () => {
   const { bbio, hours } = await simulate(study(declaration), { hours: 'all' }), lit = hours.bbio.map(({ groups: [group] }) => group.lightingW / 100)
   // Eq. 782 and Tableau 78 without daylight: 2 W/m² for 100 lux, times C1. 0.5 × 6 × 0.90 + 0.125 × 6 × 0.75 + 0.25 × 2 × 0.55 + 0.125 × 4 × 0.65.
@@ -212,7 +240,7 @@ it('has a Bbio for schools', async () => {
 
 it('refuses what is not calculated for teaching', async () => {
   const other = (from, to) => { expect(file).toContain(from); return file.replace(from, to) }
-  expect(refusal(other('<Usage>7<', '<Usage>4<'))).toMatchObject({ code: 'NOT_A_HOUSE', message: expect.stringMatching(/school/) })
+  expect(refusal(other('<Usage>7<', '<Usage>8<')).code).toBe('NOT_A_HOUSE')
   expect(refusal(other('2026-07-06', '2026-04-30')).code).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(other('<Locaux_Universite>4<', '<Locaux_Universite>8<')).code).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(file, importRseeOffice).code).toBe('UNSUPPORTED_ELEMENT')

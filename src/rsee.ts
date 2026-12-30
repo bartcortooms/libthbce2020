@@ -19,7 +19,7 @@ import { isPermitDate, residentialEdition, uses2026Envelope } from './method/cor
 import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnrecognised, type RseeVerdict } from './rsee-account.js'
 import { ceilingsOf, worksOf, type RseeCeilings } from './rsee-ceilings.js'
 import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
-import { importZoneWithRooms, roomsOf, type UseOfRooms } from './rsee-office.js'
+import { importZoneWithRooms, roomsOf, saidOf, type UseOfRooms } from './rsee-office.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
@@ -43,7 +43,7 @@ export class RseeImportError extends Error {
 export interface RseeBuilding {
   /** Zero-based position in the file, the value to pass as `building`. */
   readonly position: number
-  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing, 3 offices and 7 higher education. */
+  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools and 7 higher education. */
   readonly usages: readonly number[]
   readonly zones: number
   readonly groups: number
@@ -51,7 +51,7 @@ export interface RseeBuilding {
   readonly dwellings: number
   /** Sum of the groups' habitable areas in m². */
   readonly shabM2: number
-  /** The same of their useful areas, for offices and higher education. */
+  /** The same of their useful areas, for offices and teaching. */
   readonly usefulM2?: number
   readonly importable: boolean
   readonly refusal?: { readonly code: RseeRefusal, readonly message: string }
@@ -105,7 +105,7 @@ export interface RseeFileResults {
 export interface RseeImportReport {
   readonly engineVersion: string
   readonly building: { readonly position: number, readonly of: number, /** Homes calculated together. */ readonly dwellings: number
-    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing, 3 offices and 7 higher education. */ readonly usage: 1 | 2 | 3 | 7 }
+    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools and 7 higher education. */ readonly usage: 1 | 2 | UseOfRooms }
   /** Read from the file and carried by the declaration as written. */
   readonly mapped: readonly RseeNote[]
   /** Carried with a stated simplification. */
@@ -124,7 +124,7 @@ export interface RseeImportReport {
   /** What a comparison with the file's own results can mean, derived from the lists above. */
   readonly verdict: RseeVerdict
   readonly fileResults?: RseeFileResults
-  /** The maxima of the building by our own calculation, with the facts they follow from. Absent from the report of one zone or group, for offices and for higher education. */
+  /** The maxima of the building by our own calculation, with the facts they follow from. Absent from the report of one zone or group, for offices and for teaching. */
   readonly ceilings?: RseeCeilings
 }
 
@@ -318,13 +318,11 @@ export const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledge
 
 /** Why a building cannot be imported, by its uses and by how it is divided. `groups` and `homes` are counted for each zone. */
 function refusalOf(label: string, usages: readonly number[], groups: readonly number[], homes: readonly number[]): RseeBuilding['refusal'] {
-  const zones = usages.length, rooms = usages.every(usage => usage === 3) || usages.every(usage => usage === 7)
+  const zones = usages.length, rooms = roomsOf(usages[0]) !== undefined && usages.every(usage => usage === usages[0])
   if (!rooms && usages.includes(3) && usages.every(usage => usage === 1 || usage === 2 || usage === 3)) return { code: 'NOT_A_HOUSE', message: label + ' has homes and offices (usage ' + usages.join(', ') +
     '). importRseeParts reads them as two parts: the Bbio of the building and the DH of each part. The other importers read one use.' }
-  if (usages.some(usage => usage === 4 || usage === 5)) return { code: 'NOT_A_HOUSE', message: label + ' is a school (usage ' + usages.join(', ') +
-    '). Schools are not calculated yet: of teaching only higher education (usage 7) is (AMB-471).' }
   if (!rooms && usages.some(usage => usage !== 1 && usage !== 2)) return { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
-    '. Only these are imported: single-family houses (usage 1), flats (usage 2), and a building of offices alone (usage 3) or of higher education alone (usage 7).' }
+    '. Only these are imported: single-family houses (usage 1), flats (usage 2), and a building with one of these uses alone: offices (usage 3), a primary school (4), a secondary school (5) or higher education (7).' }
   if (zones !== 1 && !(zones === 2 && usages.every(usage => usage === 2))) return { code: 'SEVERAL_ZONES', message: label + ' has ' + zones + ' zones. One zone is imported, or two zones of flats.' }
   if (groups.includes(0)) return { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
   if (rooms) return undefined
@@ -338,7 +336,7 @@ function describe(ledger: Ledger, building: XmlNode, position: number): RseeBuil
   const usages = zones.map(zone => optionalOf(ledger, zone, 'Usage') ?? NaN)
   const homes = zones.map(zone => optionalOf(ledger, zone, 'NB_logement') ?? 0), dwellings = homes.reduce((sum, count) => sum + count, 0)
   const shabM2 = groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SHAB') ?? 0), 0)
-  const usefulM2 = usages.some(usage => usage === 3 || usage === 7) ? groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SU') ?? 0), 0) : undefined
+  const usefulM2 = usages.some(usage => roomsOf(usage)) ? groups.reduce((sum, group) => sum + (optionalOf(ledger, group, 'SU') ?? 0), 0) : undefined
   const refusal = refusalOf('Building ' + (position + 1), usages, zones.map(zone => groupsOf(ledger, zone).length), homes)
   return { position, usages, zones: zones.length, groups: groups.length, dwellings, shabM2, ...(usefulM2 === undefined ? {} : { usefulM2 }),
     importable: refusal === undefined, ...(refusal ? { refusal } : {}) }
@@ -486,7 +484,7 @@ const compass: Record<number, string> = { 0: 'S', 45: 'SW', 90: 'W', 135: 'NW', 
 const orientation = (alpha: number) => (compass[alphaOf(alpha)] ?? alphaOf(alpha)) as Envelope['walls'][number]['orientation']
 
 /**
- * Import one single-family house, or one building of offices or higher education, of an RSEE (or of a bare RE2020 engine input) as an
+ * Import one single-family house, or one building of offices or teaching, of an RSEE (or of a bare RE2020 engine input) as an
  * envelope-only study. Homes described together are imported as a whole, with each thermal group of their zone. Installed equipment is not imported. Throws RseeImportError when the
  * file or the chosen building is outside what can be carried faithfully.
  */
@@ -508,8 +506,9 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
 /** @internal For what reads the equipment of homes. That of offices is read by importRseeOffice. */
 export function importHousing(xml: string, options: RseeImportOptions = {}): RseeImport {
   const read = importRsee(xml, options)
-  if (read.report.building.usage === 7) refuse('NOT_A_HOUSE', 'This building is for higher education, and this reads homes. importRsee reads what its Bbio needs. Nothing else of it is calculated.')
-  if (read.report.building.usage === 3) refuse('NOT_A_HOUSE', 'This building has offices, and this reads homes. importRsee reads what the Bbio of offices needs, and importRseeOffice what their DH needs too. Their Cep is not calculated.')
+  const { usage } = read.report.building
+  if (usage === 4 || usage === 5 || usage === 7) refuse('NOT_A_HOUSE', 'This building is for ' + saidOf(usage) + ', and this reads homes. importRsee reads what its Bbio needs. Nothing else of it is calculated.')
+  if (usage === 3) refuse('NOT_A_HOUSE', 'This building has offices, and this reads homes. importRsee reads what the Bbio of offices needs, and importRseeOffice what their DH needs too. Their Cep is not calculated.')
   return read
 }
 
@@ -528,6 +527,12 @@ function checkSupplied({ eclimAutoLux, tophLimHighC, tophLimLowC, vventlimAutoMs
   if (temperaturesAssumed !== undefined && temperaturesAssumed !== true) throw new RangeError('automaticProtection.temperaturesAssumed is true or left out.')
 }
 
+const schools = { date: '2022-07-01', said: '1 July 2022', source: 'décret 2021-1004, AMB-479' }
+/** The first permits under the regulation. For offices the import looks only at the year. */
+const firstPermits: { readonly [usage in UseOfRooms]?: { readonly date: string, readonly said: string, readonly source: string } } = {
+  4: schools, 5: schools, 7: { date: '2026-05-01', said: '1 May 2026', source: 'décret 2026-16, AMB-474' }
+}
+
 /** Where the building stands. The file gives a department and an altitude class, nothing else. */
 function siteOf({ simulation }: Source, ledger: Ledger, rooms: UseOfRooms | undefined, options: RseeImportOptions, { mapped, approximated, defaults }: Record<'mapped' | 'approximated' | 'defaults', Notes>) {
   const departmentCode = department(ledger, simulation)
@@ -538,8 +543,9 @@ function siteOf({ simulation }: Source, ledger: Ledger, rooms: UseOfRooms | unde
   mapped.add('SITE', 'Department ' + departmentCode + ', hence climate zone ' + climateZone + '.')
   approximated.add('ALTITUDE_CLASS', 'The file gives an altitude class only (' + ['up to 400 m', 'above 400 m up to 800 m', 'above 800 m'][altitudeClass] +
     '). The declaration uses ' + altitude + ' m, the height the method corrects that class to.')
-  if (rooms === 7 && !(isPermitDate(permit) && permit >= '2026-05-01')) {
-    refuse('UNSUPPORTED_ELEMENT', 'The file gives no permit date from 1 May 2026. From that day the regulation applies to higher education (décret 2026-16, AMB-474).')
+  const first = rooms && firstPermits[rooms]
+  if (first && !(isPermitDate(permit) && permit >= first.date)) {
+    refuse('UNSUPPORTED_ELEMENT', 'The file gives no permit date from ' + first.said + '. From that day the regulation applies to ' + saidOf(rooms) + ' (' + first.source + ').')
   }
   if (rooms === 3 && Number(permit?.match(/\d{4}/)?.[0]) > 2025) {
     refuse('UNSUPPORTED_ELEMENT', 'The permit of these offices is from 2026 or later. The light of meeting rooms is known here from the editions before 2026 only (Annexe III Tableau 78, AMB-363).')
