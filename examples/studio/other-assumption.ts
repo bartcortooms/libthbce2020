@@ -256,6 +256,13 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
       'Thermal bridges without an orientation get the sun of a horizontal surface. The text spreads them over four façades.'
     )
   )
+  const horizon = rule(
+    [...envelope.walls, ...envelope.roofs].some(hasHorizon),
+    L(
+      'L’horizon ne fait de l’ombre qu’aux fenêtres et aux ponts thermiques. Dans le texte, il en fait aussi aux murs et au toit.',
+      'The horizon shades only the windows and the thermal bridges. In the text it also shades walls and roof.'
+    )
+  )
   if (fig === 'bbio')
     return [
       ...betweenStoreys(zones),
@@ -268,6 +275,7 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
       ),
       ...openings(zones),
       ...sun,
+      ...horizon,
       ...rule(
         underSlope(study.building),
         L(
@@ -283,23 +291,16 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
         'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'
       )
     ]
-  const { walls, roofs } = envelope,
-    ofWalls = L(
-      'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
-      'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
-    )
+  const ofWalls = L(
+    'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
+    'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
+  )
   // The other rules were found in homes, and the DH of offices does not take them (dhOfOffices in the register).
   if (zones.every(({ usage }) => usage === UsageType.OFFICE)) return [ofWalls]
   return [
     ofWalls,
     ...sun,
-    ...rule(
-      [...walls, ...roofs].some(hasHorizon),
-      L(
-        'L’horizon ne fait de l’ombre qu’aux fenêtres. Dans le texte, il en fait aussi aux murs et au toit.',
-        'The horizon shades the windows only. In the text it also shades walls and roof.'
-      )
-    ),
+    ...horizon,
     ...rule(
       envelope.windows.some(({ pmType }) => pmType !== undefined),
       L(

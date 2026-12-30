@@ -237,6 +237,8 @@ pub struct Facet {
     pub beta: f64,
     /// A thermal bridge without a direction: a quarter to each cardinal point, or all of it horizontal (rule BRIDGE_HORIZONTAL_SUN).
     pub around: bool,
+    /// Any thermal bridge. It keeps its horizon under the rule NO_HORIZON_ON_WALLS.
+    pub bridge: bool,
     pub masks: Masks,
 }
 
@@ -249,14 +251,19 @@ pub fn heat_on_facets(rules: &Rules, suns: &mut Suns, climate: &Climate, facets:
         None => views.push((v, a)),
     };
     for f in facets {
+        let masks = if rules.wall_horizon == WallHorizon::Closest && !f.bridge {
+            Masks { horizon: None, leaves: Vec::new(), ..f.masks.clone() }
+        } else {
+            f.masks.clone()
+        };
         if !f.around {
             sky += f.sky / 25.0 * 5.5 * plane(0.0, f.beta).cos_b.max(0.0);
-            add(View::new(f.alpha, f.beta, &f.masks), f.sun);
+            add(View::new(f.alpha, f.beta, &masks), f.sun);
         } else if rules.bridge_sun == BridgeSun::Closest {
-            add(View::new(0.0, 0.0, &f.masks), f.sun);
+            add(View::new(0.0, 0.0, &masks), f.sun);
         } else {
             for a in [0.0, 90.0, 180.0, 270.0] {
-                add(View::new(a, 90.0, &f.masks), f.sun / 4.0);
+                add(View::new(a, 90.0, &masks), f.sun / 4.0);
             }
         }
     }

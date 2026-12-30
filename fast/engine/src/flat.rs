@@ -16,7 +16,7 @@ use crate::year::*;
 use std::rc::Rc;
 
 /// Changes with every change of the layout.
-pub const VERSION: f64 = 16.0;
+pub const VERSION: f64 = 17.0;
 /// Values of one hour of the weather and of one hour of the answer.
 pub const WEATHER: usize = 11;
 pub const LOOK: usize = 20;
@@ -140,7 +140,7 @@ impl Flat {
         };
         let facets = r.many(10_000, |r| {
             let [sun, sky, alpha, beta] = r.list()?;
-            Ok(Facet { sun, sky, alpha, beta, around: r.flag()?, masks: mask(r)? })
+            Ok(Facet { sun, sky, alpha, beta, around: r.flag()?, bridge: r.flag()?, masks: mask(r)? })
         })?;
         let windows = r.many(10_000, |r| {
             let [area, alpha, beta, u_sp, u_ap] = r.list()?;

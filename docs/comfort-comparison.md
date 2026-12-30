@@ -51,6 +51,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | --- | --- | --- | --- |
 | Bbio | `windows-all-year` | `WINDOWS_ALL_YEAR` | Yes |
 | Bbio | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
+| Bbio | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | Bbio | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
@@ -77,6 +78,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
 | Cep | `no-hall-light` | `NO_HALL_LIGHT` | Yes |
+| Cep | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | No |
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
@@ -111,7 +113,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `OPAQUE_WINTER_FACTOR` | Ordinary opaque surfaces keep the winter solar factor Sf-c all year. | The summer factor Sf-e applies during the adaptive comfort period. §5.17.3.3, equations 289–292 | Opaque surfaces in the sun |
 | `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, equation 244 | Windows that open |
 | `WINDOWS_ON_RETURN` | In the first hour in which somebody is home again, the windows are half open if the room cools down, within the two lines of figure 62. If it does not cool down, they start from shut. This holds outside the heating season. | They always start from shut, because an absence shuts them. The text has no other rule for the return. §5.13.3.1, figure 62, and §5.13.3.1.2, equation 245 | Windows that open |
-| `NO_HORIZON_ON_WALLS` | The horizon shades windows alone. Walls and roofs get the sun as if it were free. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
+| `NO_HORIZON_ON_WALLS` | The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
 | `SHUTTER_DAY_ENDS_AT_21_UTC` | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | The highest temperature is that of the day before, and the day ends at midnight. §5.9.3.2.1, equation 175 | Shutters and blinds after a hot day |
 | `BRIDGE_HORIZONTAL_SUN` | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, equation 298 | Thermal bridges declared without an orientation |
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451). | The pressure balance converts the volumes with densities that depend on humidity. §5.6, equations 131–133 and 154–157 | Fixed double-flow ventilation |

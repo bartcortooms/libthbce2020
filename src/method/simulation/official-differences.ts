@@ -89,14 +89,14 @@ export const officialDifferences = {
     effect: 'Less than 0.001 points. In real buildings at most 0.5 %, up or down'
   },
   NO_HORIZON_ON_WALLS: {
-    subject: 'Shade of the horizon on walls and roofs, DH',
+    subject: 'Shade of the horizon on walls and roofs',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The horizon shades windows alone. Walls and roofs get the sun as if it were free.',
+    changes: 'The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free.',
     published: 'The horizon shades windows, walls, roofs and thermal bridges.',
     source: 'Annexe III §3.2.1, p. 34',
     appliesTo: 'Walls and roofs with a horizon that gives shade',
-    words: { dh: 'no-horizon-on-walls' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'It fits the sun on the walls of one block of flats exactly and holds in a second. The effect on DH is small, and DH does not come closer with it on average.',
+    words: { bbio: 'no-horizon-on-walls', dh: 'no-horizon-on-walls', cep: 'no-horizon-on-walls' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    evidence: 'It fits the sun on the walls of one block of flats exactly and holds in a second. Somebody else calculated that sun again from hourly results, for four groups in two blocks of flats ([issue 453](https://github.com/bartcortooms/libthbce2020/issues/453)). Without the horizon it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and with it in 23 to 40 %. The sun on thermal bridges is right with the horizon in 99.3 % of the hours or more. Our studies do not decide it. In 49 buildings the Bbio changes by at most 0.6 points of a percent. Their heating comes a little closer on average, and the Bbio moves a little further below the files. DH does not come closer on average either. For Cep nothing hourly is compared, and its closest calculation keeps the horizon: in our studies 18 of 47 values come closer without it and 29 move away.',
     effect: 'None: it has a free horizon'
   },
   SHUTTER_DAY_ENDS_AT_21_UTC: {
@@ -118,7 +118,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.18.3, equation 298',
     appliesTo: 'Thermal bridges declared without an orientation',
     words: { bbio: 'bridge-sun', dh: 'bridge-sun' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
-    evidence: 'Isolated in the Bbio. In DH it holds in studies that had no part in finding it.',
+    evidence: 'Isolated in the Bbio. In DH it holds in studies that had no part in finding it. Somebody else calculated the sun on the bridges again from hourly results, for two groups in one block of flats in zone H3 with 34 simplified bridges of 163 and 5 of 46 ([issue 456](https://github.com/bartcortooms/libthbce2020/issues/456)). With the rule it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and by the text in 3 to 4 %. These bridges have no horizon in the file, and the same solar factor in winter and summer. So it does not test the shade on such a bridge, nor which factor counts in summer.',
     effect: 'Bbio 2.4 points higher, DH 4 % higher'
   },
   DOUBLE_FLOW_AIR_MASS: {
