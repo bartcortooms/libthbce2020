@@ -19,10 +19,11 @@ import {
   study as homesFile,
   unventilated
 } from '../tests/rsee-homes.js'
-import { equippedFile, roomsFile } from '../tests/rsee-teaching-file.js'
+import { besideEachOther, equippedFile, roomsFile } from '../tests/rsee-teaching-file.js'
 import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYear } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
+import { taught, withUnits } from '../tests/rsee-office-groups-file.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
@@ -630,11 +631,9 @@ describe('The files', () => {
         for (const fig of ['dh', 'cep']) {
           await page.locator('#tab-' + fig).click()
           expect(await page.locator('#image .reasons').innerText()).toMatch(
-            fig === 'cep'
-              ? { fr: /pas encore le Cep d/, en: /not calculate the Cep of/ }[language]
-              : usage === 4 || usage === 5
-                ? { fr: /que le Bbio/, en: /only calculates the Bbio/ }[language]
-                : { fr: /inertie/, en: /inertia/ }[language]
+            usage === 4 || usage === 5
+              ? { fr: /que le Bbio/, en: /only calculates the Bbio/ }[language]
+              : { fr: /inertie/, en: /inertia/ }[language]
           )
           await sound(page, fig + ' of use ' + usage)
           await own(fig)
@@ -714,7 +713,7 @@ describe('The files', () => {
         await toImage()
         await page.locator('#tab-cep').click()
         expect(await page.locator('#image .reasons').innerText()).toMatch(
-          { fr: /pas encore le Cep d/, en: /not calculate the Cep of/ }[language]
+          { fr: /chauffage d’un tel bâtiment/, en: /heating of such a building/ }[language]
         )
         await sound(page, 'cep of use ' + usage)
         await own('cep')
@@ -725,6 +724,102 @@ describe('The files', () => {
         await calculated(page)
         expect(await chosen(0)).toBe('true')
         expect(await values()).toEqual(before)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const [size, language, usage] of [
+    [widths[0], 'fr', 7],
+    [widths[0], 'en', 3],
+    [widths[2], 'fr', 3],
+    [widths[2], 'en', 7]
+  ])
+    it(
+      `${size[0]} px, ${language}: the groups of a building of use ${usage} have one Cep, that of the building`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i,
+          offices = /\b(des|les|ces) bureaux\b|\b(the|these|of) offices\b/i,
+          file = withYear(withUnits())
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({
+          name: 'etude.xml',
+          mimeType: 'text/xml',
+          buffer: Buffer.from(usage === 7 ? taught(file) : file)
+        })
+        await page.locator('#sheet [data-key="go-on"]').click()
+        await calculated(page)
+        await page.locator('#tab-cep').click()
+        // Those of the study beside ours, for Cep and for Cep,nr.
+        const values = await page.locator('.twoBar > b').allInnerTexts()
+        expect([values[0], values[2]]).toEqual(language === 'fr' ? ['70,0', '65,0'] : ['70.0', '65.0'])
+        for (const value of [values[1], values[3]]) expect(value).toMatch(/^\d/)
+        expect(await page.locator('.partSwitch').count()).toBe(0)
+        expect(await page.locator('.homes').first().innerText()).toMatch(
+          { fr: /2 groupes.*Cep est celui du bâtiment entier/, en: /2 groups.*Cep is that of the whole building/ }[
+            language
+          ]
+        )
+        for (const zoom of zooms[language]) {
+          await zoomTo(page, zoom)
+          await calculated(page)
+          for (const which of ['image', 'calc']) {
+            if (which === 'calc' || (await page.locator('[data-key="view-image"]').isVisible())) await view(page, which)
+            const where = `cep of use ${usage}, ${zoom}, ${which}`
+            await sound(page, where)
+            expect(
+              (await allWords(page)).filter(
+                text =>
+                  (ofHomes.test(text) || (usage !== 3 && offices.test(text))) &&
+                  !ofOthers.test(text) &&
+                  !/Home is the whole year|only above 4 m in a house/.test(text)
+              ),
+              where
+            ).toEqual([])
+          }
+          if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
+        }
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(
+      `${size[0]} px, ${language}: a school with its canteen and its sports hall has a Bbio for each, and nothing else`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          file = besideEachOther(roomsFile(5, 1, '2026-07-06'), roomsFile(26), roomsFile(25)),
+          seen = new Set()
+        await toFiles(page)
+        await page
+          .locator('#open-file')
+          .setInputFiles({ name: 'ecole.xml', mimeType: 'text/xml', buffer: Buffer.from(file) })
+        await page.locator('#sheet [data-key="go-on"]').click()
+        await calculated(page)
+        for (const use of ['canteen', 'sports-hall', 'secondary-school']) {
+          await page.locator('#tab-bbio').click()
+          await page.locator(`[data-key="use-${use}"]`).click()
+          await calculated(page)
+          expect(await page.locator(`[data-key="use-${use}"]`).getAttribute('aria-pressed')).toBe('true')
+          await sound(page, 'bbio of ' + use)
+          seen.add((await page.locator('.twoBar > b').allInnerTexts()).join())
+          for (const fig of ['dh', 'cep']) {
+            await page.locator('#tab-' + fig).click()
+            expect(await page.locator('#image .reasons').innerText()).toMatch(
+              {
+                fr: /que le Bbio d’un bâtiment qui réunit ces usages/,
+                en: /only calculate the Bbio of a building with/
+              }[language]
+            )
+            await sound(page, `${fig} of ${use}`)
+          }
+        }
+        expect(seen.size).toBe(3)
         expect(errors).toEqual([])
         await close()
       }

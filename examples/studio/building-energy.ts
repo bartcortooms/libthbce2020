@@ -102,7 +102,8 @@ const isWhole = <Item extends { readonly status: string }>(
 export function amountsOf(
   { cep, cepNr, finalEnergy }: Pick<ZonesReport, 'cep' | 'cepNr' | 'finalEnergy'>,
   members: readonly Member[],
-  common: boolean
+  /** Whether one plant serves all members, or their machines where these are already named. */
+  made: boolean | Machines
 ): Amounts {
   const measures = {
     cep: members.map(({ report }) => report.cep),
@@ -136,7 +137,10 @@ export function amountsOf(
         areas
       )
     },
-    finalEnergy: { ...finalEnergy, detail: { annual, machines: machinesOf(years, common) } }
+    finalEnergy: {
+      ...finalEnergy,
+      detail: { annual, machines: typeof made === 'object' ? made : machinesOf(years, made) }
+    }
   } as unknown as Amounts
 }
 /** What makes the heat, when the energy of a year is that of a whole building. Nothing for a home, or an average one. */
@@ -147,10 +151,17 @@ export const machinesIn = ({ report }: Pick<EnergyRun, 'report'>) =>
 /** A temperature has no sum. What a ground or a cooled floor does is told of one home alone. */
 const unsummed = /^(out|inside|tank|ground.+|floor.+)$/
 /** The curves of a building: those of its members, added up. */
-export function energyOf(members: readonly Member[]): EnergyCurves {
+export const energyOf = (members: readonly Member[]): EnergyCurves =>
+  curvesTogether(
+    members.map(({ report, homes }) => [
+      curvesOf({ bbio: [], comfort: [], energy: report.hours.energy }).energy!,
+      homes
+    ])
+  )
+/** The curves of each part, as many times as it counts. */
+export function curvesTogether(list: readonly (readonly [energy: EnergyCurves, homes: number])[]): EnergyCurves {
   const total: Record<string, Series> = {}
-  for (const { report, homes } of members) {
-    const energy = curvesOf({ bbio: [], comfort: [], energy: report.hours.energy }).energy!
+  for (const [energy, homes] of list) {
     total.out ??= energy.out
     for (const [name, values] of Object.entries(energy) as [string, Series][]) {
       if (unsummed.test(name)) continue

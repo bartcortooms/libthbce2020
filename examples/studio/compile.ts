@@ -4,7 +4,7 @@ import { compile, compileBioclimatic, compileDeclaration, compileShape, isShaped
 import type { BioclimaticDeclaration, Climate, DesignInput, House, Study, StudyDeclaration } from '../../dist/index.js'
 import { isInParts, prepareParts } from './parts.ts'
 import { useOf, withoutBeside } from './uses.ts'
-import { whyNoCep } from './use-words.ts'
+import { whyBbioOnly } from './use-words.ts'
 import type { Declared } from './types.ts'
 
 /** An expanded declaration has component lists in place of a drawable geometry, and a building in place of a compact site. */
@@ -15,11 +15,13 @@ const isInstalled = (house: Declared): house is StudyDeclaration =>
 /** Offices or another building without homes, with the equipment that its DH needs: its own, or that of each of its groups. */
 export const hasOfficeDh = (house: Declared) =>
   (isInParts(house) ? house.parts : [house]).some(own => Boolean((own as BioclimaticDeclaration)?.officeEquipment))
-/** Offices with all the equipment that their Cep needs too: the reader gives no heating otherwise. Beside homes they have no Cep of their own (AMB-463), and other uses have none yet. */
-export const hasOfficeCep = (house: Declared) => {
-  const { heating, hotWater } = (house as BioclimaticDeclaration)?.officeEquipment ?? {}
-  return Boolean(heating && hotWater) && !useOf(house) && !whyNoCep(house)
-}
+/** A building without homes with all the equipment that its Cep needs too, in each of its groups: the reader gives no heating otherwise. Beside homes offices have no Cep of their own (AMB-463), and some uses have none yet. */
+export const hasOfficeCep = (house: Declared) =>
+  !useOf(house) &&
+  (isInParts(house) ? house.parts : [house]).every(own => {
+    const { heating, hotWater } = (own as BioclimaticDeclaration)?.officeEquipment ?? {}
+    return Boolean(heating && hotWater) && !whyBbioOnly(own)
+  })
 /** An expanded envelope without equipment. */
 export const isExpanded = (house: Declared): house is BioclimaticDeclaration =>
   isListed(house) && !isInstalled(house) && !isInParts(house)

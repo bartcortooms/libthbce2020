@@ -39,7 +39,7 @@ import { listOf, useNames, useOf, usesOf } from './uses.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
-import { hasOfficeDh } from './compile.ts'
+import { hasOfficeCep, hasOfficeDh } from './compile.ts'
 import { toTable, viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
 import { plantOf } from './plant-year.ts'
@@ -47,7 +47,10 @@ import type { Unavailable } from './reasons.ts'
 import type { Run, ShownRun } from './types.ts'
 
 /** A building whose parts, or whose plant with that of others, could not be calculated together: it has no Cep. */
-const lacksCep = (run: Run | undefined) => Boolean(run && (run.parts ?? plantOf(run.house)) && !available(run, 'cep'))
+const lacksCep = (run: Run | undefined) =>
+  Boolean(run && (run.parts ?? plantOf(run.house)) && !available(run, 'cep')) &&
+  // Of a building without homes the missing equipment is the reason.
+  !(withoutHomes(run!.house) && !hasOfficeCep(run!.house))
 const withoutCep = ({ house }: Run) =>
   h(
     'div.absent',

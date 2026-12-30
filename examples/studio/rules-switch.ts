@@ -54,7 +54,7 @@ function inside() {
     if (fig === 'cep' || hasDhByText(run.house))
       return h(
         'p',
-        (fig === 'cep' ? cepByText() : dhByText()) +
+        (fig === 'cep' ? cepByText(run.house) : dhByText()) +
           // Where the choice lowers the summer year as well, the figure can change by that alone.
           (less
             ? L(' Ici ce choix ne change que la météo d’été. ', ' Here this choice changes only the summer weather. ') +
