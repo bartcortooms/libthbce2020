@@ -61,7 +61,8 @@ import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaratio
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
-import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
+import { emittersOfPumps, prepareHeatPumpsOfGroup, recoveredFromOtherPumps } from './unlike-heat-pumps.js';
+import { recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
@@ -1131,8 +1132,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       !['SINGLE_HYDRONIC_UNDERFLOOR', 'SINGLE_HYDRONIC_RADIATOR', 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER'].includes(input.emitter.kind))) {
     throw new Error('Shared HP Th-D requires one effectively noncooled house or flat, matching actual hydronic (floor or radiator) and ECS group.');
   }
-  const sharedAssembly = shared ? prepareResidentialSharedHpStorageHour(input.sharedHp, { group, usage: actualZone.usage },
-      { groupId: group.id, generationId: circuitResolution!.circuit.generationId, emitter: hydronicMember(input.emitter), hydraulic: circuitResolution!.circuit }) : undefined;
+  const sharedAssembly = shared ? prepareHeatPumpsOfGroup(input.sharedHp, { group, usage: actualZone.usage },
+      { groupId: group.id, generationId: circuitResolution!.circuit.generationId, emitter: hydronicMember(input.emitter), hydraulic: circuitResolution!.circuit }, undefined, { location: actualBuilding.location, altitude: input.siteAltitude }) : undefined;
   // REQ-083/088/089: two independent machines retain their installed products; §13.5 disables only cooling.
   const independentAirCooling = airToAirDeclaration?.kind === 'AIR_OUTDOOR_RECYCLED_AIR_HEATING' &&
     airEmitter && coolingContext.actual.installation?.kind === 'INDEPENDENT_COOLING_ONLY';
@@ -1194,7 +1195,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const heatingBackup = captureHeatingOnlyRadiatorBackup(heatingOnly, !floor, 'heatingBackup');
     if (ecs !== undefined) requireHeatingOnlyRadiatorBackup(heatingBackup, machine, ecs, 'heatingBackup');
   }
-  const airOfHeatPump = prepareAirOfHeatPump(shared ? input.sharedHp.heatPump : undefined, input.system as DhInstalledVentilation);
+  const airOfHeatPump = prepareAirOfHeatPump(shared ? input.sharedHp : undefined, input.system as DhInstalledVentilation);
   const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
   const cetAssembly = cetTank ? prepareWaterHeatersHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
@@ -1485,7 +1486,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       setpoint: forcing.control.coolingSetpointKelvin, hydraulic: circuitResolution!.circuit });
     const plant = recording?.plant;
     const pumpDemand = !shared ? undefined : (beside: PlantBeside | undefined, known?: SharedDemand) => calculateSharedHpThDUnderfloorDemandHour({
-      thermal, emitter: input.emitter, heatingSetpoint: forcing.control.heatingSetpointKelvin,
+      thermal, emitter: emittersOfPumps(input.sharedHp, input.emitter), heatingSetpoint: forcing.control.heatingSetpointKelvin,
       effectiveHeatingAuthorized: forcing.heatingAuthorized,
       hydraulic: circuitResolution!.circuit, generationControl: input.generationControl,
       ...(groundCooling === undefined ? {} : { groundCooling }),
@@ -1565,7 +1566,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const sharedHour = shared ? sharedAssembly!.evaluate({ endHour: hour,
       previous: sharedPrevious!.storage, coldWaterBasis: 'SITE_CORRECTED',
       coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
-      outdoorAirC: forcing.climate.temperature, heatingDemand: hydraulicDemand!, beside, ...airOfHeatPump(previousAir, forcing.climate.temperature),
+      outdoorAirC: forcing.climate.temperature, heatingDemand: hydraulicDemand!, beside, requestWh: hydraulicDemand!.emission.emitterEnergyRequest, ...airOfHeatPump(previousAir, forcing.climate.temperature),
       heatingAuthorized: forcing.heatingAuthorized, ecsServiceAuthorized: true,
       ambientDispatch: { kind: 'TH_D_ISOLATED_SHARED_HP',
         effectiveHeatingAuthorized: forcing.heatingAuthorized } }) : undefined;
@@ -1620,7 +1621,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       endHour: hour, storage: sharedHour.checkpoint,
       heating: { ...hydraulicDemand!.nextHeatingStateBeforeGeneration,
         // REQ-093 Eq1034: the cascade's last remainder (the heat pump's without a declared backup).
-        generationCarry: sharedHour.service.heatingCarry },
+        generationCarry: sharedHour.carryOfFirst ?? sharedHour.service.heatingCarry },
     };
     const heatSources: ComfortHeatSources | undefined = !inLedger(forcing.iteration) ? undefined : {
       previousMass: previous.mass, inlets, hotWater: recoveredHeat, coldPipes, generator: generationRecovery,
@@ -1640,7 +1641,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       ...(heatingOnlyDemand === undefined ? {} : { heatingOnlyDemand, nextHeatingOnlyCheckpoint: heatingOnlyDemand.nextHeatingStateBeforeGeneration,
         seasonHeatingOnlyNeed: heatingOnlyDemand.seasonUngatedGeneratorEntryNeed }),
       ...(sharedHour === undefined ? {} : { sharedHp: sharedHour, hydraulicDemand,
-        seasonUngatedGeneratorEntryNeed: hydraulicDemand!.seasonUngatedGeneratorEntryNeed,
+        seasonUngatedGeneratorEntryNeed: wattHours(hydraulicDemand!.seasonUngatedGeneratorEntryNeed + (sharedAssembly!.freshOfOthers?.(roomsAsk(hydraulicDemand!.historyTrial), forcing.climate.temperature, false) ?? 0)),
         nextSharedCheckpoint }),
       ...(directHour === undefined ? {} : { directJouleTank: directHour,
         nextDirectJouleTankCheckpoint: directHour.checkpoint }),
@@ -1737,12 +1738,10 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // occurrence stays at the first scenario cell and loss uses trial air.
   // The indirect-tank branch instead consumes its declared hour0 stored state;
   // both branches freeze these recovery predecessors across startup trials.
-  const initialRecovery = (state: S): DhRecoveredWaterHeat => shared ? {
-    convective: watts(tankOfHome(initialSharedCheckpoint!.storage).recoveredForNextHour.convective +
-      initialSharedCheckpoint!.storage.secondaryRecoveredForNextHour.convective),
-    radiative: watts(tankOfHome(initialSharedCheckpoint!.storage).recoveredForNextHour.radiative +
-      initialSharedCheckpoint!.storage.secondaryRecoveredForNextHour.radiative),
-  } : directTank ? (() => {
+  const initialRecovery = (state: S): DhRecoveredWaterHeat => shared ? (() => {
+    const { storage } = initialSharedCheckpoint!, parts = [tankOfHome(storage).recoveredForNextHour, storage.secondaryRecoveredForNextHour, recoveredFromOtherPumps(storage)];
+    return { convective: watts(parts[0]!.convective + parts[1]!.convective + parts[2]!.convective), radiative: watts(parts[0]!.radiative + parts[1]!.radiative + parts[2]!.radiative) };
+  })() : directTank ? (() => {
     const secondary = calculateDhStorageSecondaryDistributionHour(directAssembly!.preparedSecondary, {
       hour: 1, groupId: group.id, meanAirTemperature: state.air,
       drawOccurred: firstForcing.waterDraw,

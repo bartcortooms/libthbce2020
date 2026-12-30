@@ -3,9 +3,10 @@ import type { HeatingEmitterTypologyContext } from '../core/generation/heating-e
 import { calculateResidentialUnderfloorHeatingDemandHour,
   type ResidentialUnderfloorHeatingDemandInput } from './residential-underfloor-heating-hour.js';
 import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
-import { prepareResidentialSharedHpStorageHour, type ResidentialSharedHpStorageSystem, type SharedHpHypotheses,
-  recoveredFromColdPipes, type ResidentialSharedHpStorageHourInput, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
+import { type ResidentialSharedHpStorageSystem, type SharedHpHypotheses,
+  recoveredFromColdPipes, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { recoveredFromBoiler } from './boiler-behind-heat-pump.js';
+import { emittersOfPumps, prepareHeatPumpsOfGroup, recoveredFromOtherPumps, type HeatPumpsOfGroupHourInput, type SiteOfCircuits } from './unlike-heat-pumps.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
@@ -30,7 +31,7 @@ type HeatingCurrent = Omit<ResidentialUnderfloorHeatingDemandInput, 'thermal' | 
   };
 };
 export interface ResidentialSharedHpConnectedHourInput extends
-  Omit<ResidentialSharedHpStorageHourInput, 'previous' | 'heatingDemand' | 'heatingAuthorized'> {
+  Omit<HeatPumpsOfGroupHourInput, 'previous' | 'heatingDemand' | 'heatingAuthorized' | 'requestWh'> {
   readonly previous: ResidentialSharedHpConnectedCheckpoint;
   readonly heatingDemand: HeatingCurrent;
   /** The set temperature of the scenario for cooling. Needed by a house whose floor is cooled with the ground. */
@@ -44,9 +45,9 @@ function storageRecovery(checkpoint: ResidentialSharedHpStorageCheckpoint): { co
   if (![tank?.convective, tank?.radiative, secondary?.convective, secondary?.radiative].every(Number.isFinite)) {
     throw new Error('Connected shared HP hour requires finite prior tank and secondary recovery.');
   }
-  const cold = recoveredFromColdPipes(checkpoint), boiler = recoveredFromBoiler(checkpoint);
-  const convective = tank.convective + secondary.convective + cold.convective + boiler.convective;
-  const radiative = tank.radiative + secondary.radiative + cold.radiative + boiler.radiative;
+  const cold = recoveredFromColdPipes(checkpoint), boiler = recoveredFromBoiler(checkpoint), others = recoveredFromOtherPumps(checkpoint);
+  const convective = tank.convective + secondary.convective + cold.convective + boiler.convective + others.convective;
+  const radiative = tank.radiative + secondary.radiative + cold.radiative + boiler.radiative + others.radiative;
   if (!Number.isFinite(convective) || !Number.isFinite(radiative)) {
     throw new Error('Connected shared HP hour combined prior storage recovery must remain finite.');
   }
@@ -84,7 +85,7 @@ function electricMember(emitter: HeatingCurrent['emitter'], fresh: WattHours | u
 }
 
 /** The heating service and its electricity over both generations. Everything about hot water stays the heat pump's. */
-function withElectricEmitter(hour: ReturnType<ReturnType<typeof prepareResidentialSharedHpStorageHour>['evaluate']>,
+function withElectricEmitter(hour: ReturnType<ReturnType<typeof prepareHeatPumpsOfGroup>['evaluate']>,
   electric: ReturnType<typeof advanceElectricEmitter> | undefined) {
   if (electric === undefined) return {};
   const { service, electricity } = hour;
@@ -102,8 +103,8 @@ function withElectricEmitter(hour: ReturnType<ReturnType<typeof prepareResidenti
  * Each hour advances both predecessor states through one REQ-065 calculation.
  */
 export function prepareResidentialSharedHpConnectedHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
-  hypotheses?: SharedHpHypotheses) {
-  const assembly = prepareResidentialSharedHpStorageHour(system, context, heatingContext, hypotheses);
+  hypotheses?: SharedHpHypotheses, site?: SiteOfCircuits) {
+  const assembly = prepareHeatPumpsOfGroup(system, context, heatingContext, hypotheses, site);
   const initialCheckpoint = (firstGenerationAmbient: Kelvin, heating: HeatingPredecessor, emitter: HeatingCurrent['emitter']):
     ResidentialSharedHpConnectedCheckpoint => {
     if (!heating || heating.endHour !== 0 || heating.thermal?.endHour !== 0 ||
@@ -144,12 +145,14 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
       throw new Error('Connected shared HP hour requires assessed base forcing before delayed storage recovery.');
     }
     const groundCooling = coolingOffer(input);
-    return { priorStorageRecovery, routed, demand: calculateResidentialUnderfloorHeatingDemandHour({ ...heating, beside: input.beside,
+    const demand = calculateResidentialUnderfloorHeatingDemandHour({ ...heating, emitter: emittersOfPumps(system, heating.emitter), beside: input.beside,
       previous: previous.heating,
       thermal: { ...thermal, previous: previous.heating.thermal, ...(groundCooling === undefined ? {} : { groundCooling }),
         baseFluxes: { ...before,
           φi: watts(before.φi + priorStorageRecovery.convective),
-          φs: watts(before.φs + routed.surface), φmq: watts(before.φmq + routed.mass) } } }, known) };
+          φs: watts(before.φs + routed.surface), φmq: watts(before.φmq + routed.mass) } } }, known);
+    const { emitterEnergyRequest: requestWh, meanTemperatures } = demand.heating, fresh = assembly.freshOfOthers?.({ requestWh, meanAir: meanTemperatures.air }, input.outdoorAirC, heating.relaunch);
+    return { priorStorageRecovery, routed, demand: fresh === undefined ? demand : { ...demand, seasonFreshHeatingNeed: wattHours(demand.seasonFreshHeatingNeed + fresh) } };
   };
   /** What the home asks of the heat pump, before it gives anything. */
   const ask = (input: ResidentialSharedHpConnectedHourInput, before?: { readonly demand: { readonly heating: HeatingOfHour } }) => {
@@ -161,9 +164,10 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     const hour = assembly.evaluate({ endHour: input.endHour, previous: previous.storage,
       coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater, outdoorAirC: input.outdoorAirC,
       heatingDemand: demand, heatingAuthorized: thermal.effectiveHeatingAuthorized,
-      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch, beside: input.beside, ...(input.extractedAir && { extractedAir: input.extractedAir }) });
+      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch, beside: input.beside, requestWh: demand.heating.emitterEnergyRequest,
+      ...(input.extractedAir && { extractedAir: input.extractedAir }), ...(input.extractedAirOfOthers && { extractedAirOfOthers: input.extractedAirOfOthers }) });
     const successor: HeatingPredecessor = { ...demand.nextHeatingStateBeforeGeneration,
-      generationCarry: hour.service.heatingCarry };
+      generationCarry: hour.carryOfFirst ?? hour.service.heatingCarry };
     const electric = electricMember(heating.emitter, demand.electricFreshRequest, thermal.effectiveHeatingAuthorized, previous);
     const checkpoint: ResidentialSharedHpConnectedCheckpoint = Object.freeze({ endHour: input.endHour,
       storage: hour.checkpoint, heating: Object.freeze(successor),

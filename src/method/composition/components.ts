@@ -55,6 +55,7 @@ import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
 import { pipeOutsideIssue } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
 import { boilerBehindHeatPumpIssue } from '../simulation/boiler-behind-heat-pump.js';
+import { unlikePumpsIssue, type OtherHeatPumps } from '../simulation/unlike-heat-pumps.js';
 import { homesOnHeatPumpIssue } from '../simulation/homes-on-heat-pump.js';
 import { eachWaterHeater, waterHeatersIssue } from '../simulation/water-heaters-hour.js';
 import { assessThermodynamicWaterHeaterDeclaration, requireJouleTankLoss } from './stored-hot-water-declarations.js';
@@ -681,8 +682,9 @@ function requireExtraction(sources: readonly Parameters<typeof extractedAirIssue
 }
 
 /** AMB-374. The same for a heat pump on extracted air that heats the rooms and the water. */
-function requireExtractionForHeatPump({ system: { heatPump } }: SharedAirWaterHeatPumpComponent, { VENTILATION: ventilation }: Peers): void {
-  if (heatPump.kind === 'SHARED_EXTRACTED_AIR_WATER' && 'system' in ventilation) requireExtraction([heatPump.extractedAir], ventilation.system as Parameters<typeof extractedAirIssue>[0], 'HEATING');
+function requireExtractionForHeatPump({ system: { heatPump: first, unlikeHomes } }: SharedAirWaterHeatPumpComponent, { VENTILATION: ventilation }: Peers): void {
+  const airs = [first, ...(unlikeHomes?.heatPumps ?? []).map(item => item.system.heatPump)].flatMap(heatPump => heatPump.kind === 'SHARED_EXTRACTED_AIR_WATER' ? [heatPump.extractedAir] : []);
+  if (airs.length && 'system' in ventilation) requireExtraction(airs, ventilation.system as Parameters<typeof extractedAirIssue>[0], 'HEATING');
 }
 
 /**
@@ -894,7 +896,7 @@ function requireSharedHpSiteDeclarations(component: SharedHpComponent, path: str
  * Triple service requires a heating floor, a type 0 tank and no heating backup (REQ-074/094/093).
  */
 function requireSharedHpMachine(component: SharedHpComponent, group: GroupContext, path: string, keys: readonly string[],
-  reversible: boolean): void {
+  reversible: boolean, /** Only for one of several sorts: how many homes have it, and the part of the floor. */ part = component.system?.unlikeHomes && { homes: component.system.tanks ?? 1, area: component.system.unlikeHomes.servedAreaRatio }): void {
   const stray = Object.keys(component).filter(key => !keys.includes(key));
   requireComposition(stray.length === 0, 'INVALID_DECLARATION', stray.map(key => `${path}.${key}`),
     'Undeclared shared heat-pump key; nothing installed is ignored.');
@@ -940,9 +942,9 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
     [`${path}.system.heatingBackup`], 'The Joule heating backup (REQ-093) is admitted on the heating-only double-service ' +
     'shared route only; the reversible triple-service route (REQ-074) does not carry it in this slice.');
   requireGroundPump(component.system.heatPump, `${path}.system.heatPump`, reversible, component.hydraulic);
-  requireExtractAirPump(component.system.heatPump, `${path}.system.heatPump`, { reversible, homeAreaM2: group.groupArea / (group.dwellings ?? 1),
+  requireExtractAirPump(component.system.heatPump, `${path}.system.heatPump`, { reversible, homeAreaM2: part === undefined ? group.groupArea / (group.dwellings ?? 1) : group.groupArea * part.area / part.homes,
     hasBackup: storage.productionType !== 0 || component.system.heatingBackup !== undefined || component.system.boilerBackup !== undefined });
-  requireHomesOnHeatPump(component, path, reversible);
+  requireHomesOnHeatPump(component, path, reversible, part !== undefined || component.system.unlikeHomes !== undefined);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
   const behind = boilerBehindHeatPumpIssue(component.system);
@@ -952,12 +954,27 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
     component.unheatedBufferFactor <= 1, 'INVALID_DECLARATION', [`${path}.unheatedBufferFactor`],
   'The group circuit\'s unheated-buffer factor b lies in [0, 1].');
 }
-const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup'];
+/** One of the other sorts as a heat pump of its own. */
+const asComponent = (component: SharedAirWaterHeatPumpComponent, { system, emitter, hydraulic, generationControl, unheatedBufferFactor }: OtherHeatPumps): SharedAirWaterHeatPumpComponent =>
+  ({ id: component.id, kind: component.kind, distribution: component.distribution, start: component.start, system, emitter, hydraulic, generationControl, unheatedBufferFactor });
+const OTHER_PUMP_KEYS = ['servedAreaRatio', 'servesOutlets', 'system', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor'];
+const othersOf = (component: SharedAirWaterHeatPumpComponent, path: string) => (component.system.unlikeHomes?.heatPumps ?? []).map((other, i) => ({ other, own: asComponent(component, other), at: `${path}.system.unlikeHomes.heatPumps[${i}]` }));
+/** AMB-431: the division of the group, and every other sort with the checks of the first. */
+function requireUnlikePumps(component: SharedAirWaterHeatPumpComponent, group: GroupContext, path: string): void {
+  const issue = unlikePumpsIssue(component.system, component.emitter);
+  requireComposition(issue === undefined, 'INVALID_DECLARATION', [`${path}.system.unlikeHomes${issue?.at ?? ''}`], issue?.message ?? '');
+  for (const { other, own, at } of othersOf(component, path)) {
+    const stray = Object.keys(other).filter(key => !OTHER_PUMP_KEYS.includes(key));
+    requireComposition(stray.length === 0, 'INVALID_DECLARATION', stray.map(key => `${at}.${key}`), 'Unknown field for a heat pump of other homes.');
+    requireSharedHpMachine(own, group, at, SHARED_HP_KEYS, false, { homes: other.system.tanks ?? 1, area: other.servedAreaRatio });
+  }
+}
+const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'unlikeHomes'];
 /** AMB-226 and AMB-195: the homes, the equal tanks and the loop behind them. */
-function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean): void {
+function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean, oneEach: boolean): void {
   const stray = Object.keys(system).filter(key => !SHARED_HP_SYSTEM_KEYS.includes(key));
   requireComposition(stray.length === 0, 'INVALID_DECLARATION', stray.map(key => `${path}.system.${key}`), 'Unknown field for a shared heat pump.');
-  const issue = homesOnHeatPumpIssue(system, reversible), { primaryNetwork, distributionTemperature, outsidePipe } = system.secondary ?? {}, outside = pipeOutsideIssue(outsidePipe);
+  const issue = homesOnHeatPumpIssue(system, reversible, oneEach), { primaryNetwork, distributionTemperature, outsidePipe } = system.secondary ?? {}, outside = pipeOutsideIssue(outsidePipe);
   requireComposition(outside === undefined, 'INVALID_DECLARATION', [`${path}.system.secondary.outsidePipe${outside?.at ?? ''}`], outside?.message ?? '');
   requireComposition(issue === undefined, 'INVALID_DECLARATION', [`${path}.system.${issue?.at}`], issue?.message ?? '');
   const loop = hotWaterLoopIssue(primaryNetwork, distributionTemperature);
@@ -996,16 +1013,20 @@ const sharedAirWaterHeatPump = defineComponent<SharedAirWaterHeatPumpComponent>(
     ...(component.system.heatingBackup === undefined ? [] : [component.system.heatingBackup]),
     ...(component.emitter.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' ? [component.emitter.electric.generator] : []),
     ...(component.system.storage.productionType !== 0
-      ? [{ generatorId: component.system.storage.backup.generatorId, generationId: component.system.storage.generationId }] : [])],
+      ? [{ generatorId: component.system.storage.backup.generatorId, generationId: component.system.storage.generationId }] : []),
+    ...(component.system.unlikeHomes?.heatPumps ?? []).flatMap(({ system: { heatPump, heatingBackup, storage } }) => [heatPump, ...(heatingBackup === undefined ? [] : [heatingBackup]),
+      ...(storage.productionType !== 0 ? [{ generatorId: storage.backup.generatorId, generationId: storage.generationId }] : [])])],
   validate(component, group, path) {
     // REQ-074's reversible triple-service machine (with its cooling link) is its own kind, never read here.
     requireComposition(!Object.hasOwn(component, 'cooling'), 'UNSUPPORTED_COMPOSITION', [`${path}.cooling`],
       'This component is the double-service heat pump (heating and hot water); the reversible triple service is REVERSIBLE_SHARED_AIR_WATER_HEAT_PUMP.');
     requireSharedHpMachine(component, group, path, SHARED_HP_KEYS, false);
+    requireUnlikePumps(component, group, path);
   },
   validateDh(component, path, mode) {
     requireSharedHpDhStart(component, path);
     requireSharedHpSiteDeclarations(component, path, mode);
+    for (const { own, at } of othersOf(component, path)) requireSharedHpSiteDeclarations(own, at, mode);
   },
   validateThc(component, path, mode) {
     const start = requireThcStart(component.start?.thc, path);

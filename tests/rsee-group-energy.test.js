@@ -1,7 +1,7 @@
 // The Cep of homes which a study file describes as several thermal groups of one zone (AMB-233). The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeGroups, simulate, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, joined, onFirstPlant, onOneBoiler, replaced, sharedGas, sharedPump, tied, together, withPanels } from './rsee-homes.js'
+import { codes, component, onFirstPlant, replaced, sharedGas, sharedPump, tied, together, withPanels } from './rsee-homes.js'
 
 const near = (found, wanted, name, precision = 1e-5) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const only = (xml, options) => { const { zones } = importRseeGroups(xml, options); expect(zones).toHaveLength(1); return zones[0] }
@@ -130,13 +130,17 @@ describe('houses on one generation that also heats their rooms (AMB-234)', () =>
 
 describe('what stands in the way of Cep', () => {
   it('is named, and DH stays', () => {
-    const panelled = importRseeGroups(withPanels(together(tied(2), tied(1)))).zones[0]
+    const houses = xml => replaced(replaced(xml, /<Usage>2</g, '<Usage>1<'), /<nb_lgt_gr_em_e>\d+<\/nb_lgt_gr_em_e>/g, '')
+    const panelled = importRseeGroups(withPanels(houses(together(tied(2), tied(1))))).zones[0]
     expect(panelled.energy.map(({ blockers }) => codes(blockers))).toEqual([['ELECTRICITY_PRODUCTION'], ['ELECTRICITY_PRODUCTION']])
     expect(panelled.groups.every(({ declaration }) => declaration !== undefined)).toBe(true)
-    // Tanks for the water of both groups that are not one for each flat, without a common heating.
-    for (const tanks of [1, 3, 5]) for (const found of blockersOf(together(tied(2), tied(2), { tanks }))) expect(found).toContain('ZONES_SHARE_PLANT')
-    expect(blockersOf(joined(tied(2), tied(1, { crossed: false })))).toEqual([['GROUPS_IN_TWO_ZONES'], ['GROUPS_IN_TWO_ZONES']])
-    for (const found of blockersOf(onOneBoiler(sharedGas(2), sharedGas(3, { crossed: false })))) expect(found).toContain('GROUPS_IN_TWO_ZONES')
+  })
+
+  it('is nothing for tanks of all flats, also when they are not one for each: every group has its part by floor area (AMB-347)', () => {
+    for (const tanks of [1, 3, 5]) for (const { blockers, declaration } of only(together(tied(2), tied(2), { tanks })).energy) {
+      expect(codes(blockers)).toEqual([])
+      expect(component(declaration, 'hot-water').system).toMatchObject({ tanksPerHome: tanks / 4, partOfTanks: true })
+    }
   })
 
   it('is not there for one group: the study is that of importRseeEnergy', () => {

@@ -79,7 +79,18 @@ if (energy.every(group => group.declaration)) {
 }
 ```
 
-Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. Houses on heat pumps in one generation share them by what each asks. A water heater for each house, counted in one generation, stays that of each house ([AMB-234](../interpretations/shared-boilers.md)). A plant that serves some groups and not all, or another common plant, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels (`ELECTRICITY_PRODUCTION`) and a second zone in the building (`GROUPS_IN_TWO_ZONES`). DH stays in all these cases when `groups` has it.
+Each group may have its own heaters and water heaters. Electric heaters may also be common, and so may the gas boilers or heat pumps that `importRseeZones` reads for two zones, with their pipes and loop. Houses on heat pumps in one generation share them by what each asks. A water heater for each house, counted in one generation, stays that of each house ([AMB-234](../interpretations/shared-boilers.md)). A plant that serves some groups and not all, or another common plant, is a blocker (`ZONES_SHARE_PLANT`). So are solar panels on a row of houses (`ELECTRICITY_PRODUCTION`). DH stays in all these cases when `groups` has it.
+
+A building of flats can have two zones with several groups in one or both. `zones` then has an entry for each zone, and `simulateZonesOfGroups` calculates them together ([AMB-430](../interpretations/zones.md)):
+
+```js
+const { zones } = importRseeGroups(xml)
+if (zones.every(({ energy }) => energy.every(group => group.declaration))) {
+  const climate = teachingClimate(siteOf(zones[0].energy[0].declaration))
+  const report = await simulateZonesOfGroups(zones.map(({ energy, options }) => ({ groups: energy.map(group => compileDeclaration(group.declaration, climate)), ...options })), { indicators: ['dh', 'cep'] })
+  report.cep.value // the building
+}
+```
 
 ### Two zones of flats
 

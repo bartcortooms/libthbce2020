@@ -253,7 +253,10 @@ export function maker(run: EnergyRun) {
     return waterPump
       ? L('Pompes et radiateurs', 'Heat pumps and heaters')
       : L('Pompe, radiateurs, ballon', 'Heat pump, heaters, tank')
-  if (heating === 'HEAT_PUMP_DOUBLE_SERVICE') return L('Pompe à chaleur', 'Heat pump')
+  if (heating === 'HEAT_PUMP_DOUBLE_SERVICE')
+    return run.report.finalEnergy.detail.annual.sortsOfHomes
+      ? L('Pompes à chaleur', 'Heat pumps')
+      : L('Pompe à chaleur', 'Heat pump')
   if (pump)
     return waterPump ? L('Pompes à chaleur', 'Heat pumps') : L('Pompe à chaleur et ballon', 'Heat pump and tank')
   if (/GAS/.test(heating!)) return boilersOf(run, /BOILER/.test(water!))

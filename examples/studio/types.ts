@@ -453,6 +453,7 @@ export interface OpenedStudy extends Supplied {
   parts?: readonly { last: RseeImport; equipment: StudyEquipment }[] | undefined
   /** What the groups of a zone have together: see parts.ts. */
   together?: InParts['together']
+  zones?: InParts['zones']
   json: string
   /** What the visitor supplied for the houses of this file, also when this one has no use for it. */
   answer?: Supplied | undefined

@@ -1,11 +1,11 @@
 // The year of a building in parts: Bbio of the building, DH of each part, and Cep of the building where all parts
 // have the equipment for it. It is calculated in the worker.
-import { simulate, simulateGroups, simulateZones } from '../../dist/index.js'
+import { simulate, simulateGroups, simulateZones, simulateZonesOfGroups } from '../../dist/index.js'
 import { haveOnePlant } from '../../dist/common-plant.js'
 import { amountsOf, energyOf, homesIn } from './building-energy.ts'
 import { curvesOf } from './curves.ts'
 import { computed } from './figures.ts'
-import { divisionOf, highest, prepareParts } from './parts.ts'
+import { divisionOf, highest, partsInZones, prepareParts } from './parts.ts'
 import { yearOnPlant } from './plant-year.ts'
 import type {
   Climate,
@@ -73,6 +73,13 @@ async function together(
       })
       return { ...whole, reports: groups }
     },
+    ofGroupsInZones = async () => {
+      const { zones, ...whole } = await simulateZonesOfGroups(
+        partsInZones(house).map((own, z) => ({ groups: own.map(part => parts[part]), ...house.zones?.[z] })),
+        { ...asked, ...(progress ? { onProgress: progress } : {}) }
+      )
+      return { ...whole, reports: zones.flatMap(({ groups }) => groups) }
+    },
     ofZones = async () => {
       const { zones, ...whole } = await simulateZones(parts, {
         ...asked,
@@ -84,7 +91,11 @@ async function together(
       })
       return { ...whole, reports: zones }
     },
-    { reports, ...whole } = await (divisionOf(house) === 'groups' ? ofGroups() : ofZones()),
+    { reports, ...whole } = await (divisionOf(house) === 'zones'
+      ? ofZones()
+      : house.building.zones.length > 1
+        ? ofGroupsInZones()
+        : ofGroups()),
     declared = house.parts as readonly StudyDeclaration[],
     // Of houses described together each year is that of a mean one.
     members = reports.map((report, i) => ({ report, homes: house.together?.houses?.[i] ?? homesIn(declared[i]) }))

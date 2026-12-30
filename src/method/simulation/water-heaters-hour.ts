@@ -3,6 +3,8 @@
  * taps, is calculated as one tank with its own machine and state (Eq. 1952) and counts as often as it stands there (Eqs. 1960 to 1962).
  * The usual single water heater goes straight to its own calculation.
  */
+import type { HeatPumpsOfGroupHourInput } from './unlike-heat-pumps.js';
+import type { ResidentialSharedHpStorageSystem } from './residential-shared-hp-storage-hour.js';
 import type { EcsHeatedLengthContext, DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { calculateDhStorageSecondaryDistributionHour } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -236,10 +238,17 @@ export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | u
 }
 
 /** The same for a heat pump on extracted air that also heats the rooms (§16.7), with the density of the rooms for the outdoor air which it adds. */
-export function prepareAirOfHeatPump(heatPump: SharedHeatPumpDeclaration | undefined, ventilation: DhInstalledVentilation) {
-  const air = heatPump?.kind === 'SHARED_EXTRACTED_AIR_WATER' ? prepareExtractedAir(ventilation, heatPump.extractedAir) : undefined;
-  return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): { readonly extractedAir?: AirAtExtractHeatPump } => air === undefined ? {}
-    : { extractedAir: { ...air({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }), roomDensityKgPerM3: rooms.density } };
+export function prepareAirOfHeatPump(system: Pick<ResidentialSharedHpStorageSystem, 'heatPump' | 'unlikeHomes'> | undefined, ventilation: DhInstalledVentilation) {
+  const airOf = (heatPump: SharedHeatPumpDeclaration | undefined) => {
+    const air = heatPump?.kind === 'SHARED_EXTRACTED_AIR_WATER' ? prepareExtractedAir(ventilation, heatPump.extractedAir) : undefined;
+    return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): AirAtExtractHeatPump | undefined => air === undefined ? undefined
+      : { ...air({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }), roomDensityKgPerM3: rooms.density };
+  };
+  const first = airOf(system?.heatPump), others = system?.unlikeHomes?.heatPumps.map(item => airOf(item.system.heatPump));
+  return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): Pick<HeatPumpsOfGroupHourInput, 'extractedAir' | 'extractedAirOfOthers'> => {
+    const extractedAir = first(rooms, outdoorC);
+    return { ...(extractedAir === undefined ? {} : { extractedAir }), ...(others === undefined ? {} : { extractedAirOfOthers: others.map(own => own(rooms, outdoorC)) }) };
+  };
 }
 
 /** The tanks of each sort in the order of the declaration: that of the first, then the others. */

@@ -35,7 +35,8 @@ const areaOf = ({ building }: StudyDeclaration) => building.zones[0]!.groups[0]!
 /** @internal What a study uses beside its rooms and water, for its consumption. */
 export const usesOf = ({ installation }: StudyDeclaration) => (installation.house as { thc?: { installedUses?: { lifts?: unknown, carParks?: unknown }, seasonalNetworkConnections?: { connection?: string } } }).thc
 
-const panelsIn = ({ installation }: StudyDeclaration) => installation.components.find(component => component.kind === 'BUILDING_PHOTOVOLTAIC')?.installation
+/** @internal The solar panels of a study. */
+export const panelsIn = ({ installation }: StudyDeclaration) => installation.components.find(component => component.kind === 'BUILDING_PHOTOVOLTAIC')?.installation
 /** Checks the solar panels of the building (AMB-224). Those that no service names are refused with their zone. */
 function panelsOfBoth(declarations: readonly [StudyDeclaration, StudyDeclaration]): boolean {
   const [one, other] = declarations.map(panelsIn), homes = flatsOf(declarations[0]) + flatsOf(declarations[1]), at = 'installation.services.LOCAL_PRODUCTION'
@@ -173,7 +174,7 @@ export async function yearsSideBySide({ studies, declarations, seasons, panels, 
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
     const season = seasonsTogether(seasons), besides = studies.map((_, i): BesideOthers =>
       ({ ...season.of(i), ...panels(i, usesBeside(i)), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }) }))
-    const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesTogether, group: {}, beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
+    const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesTogether, groupOf: () => ({}), beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
     return { zones, own: season.own }
   }
@@ -182,9 +183,9 @@ export async function yearsSideBySide({ studies, declarations, seasons, panels, 
 }
 
 /** @internal Amounts of the zones over the area of the building (Annexe III Eqs. 2377, 2414 and 2415): the mean of the values per m², by area. */
-export function together<Unit extends string>(measures: readonly (Measure<unknown, Unit> | undefined)[], parts: readonly number[]): BuildingMeasure<Unit> | undefined {
+export function together<Unit extends string>(measures: readonly (BuildingMeasure<Unit> | undefined)[], parts: readonly number[]): BuildingMeasure<Unit> | undefined {
   const refused = measures.find(item => item !== undefined && item.status !== 'computed')
-  if (refused) return refused as Exclude<Measure<unknown, Unit>, { status: 'computed' }>
+  if (refused) return refused
   let value = 0, unit: Unit | undefined
   for (const [i, item] of measures.entries()) {
     if (item?.status !== 'computed') return undefined

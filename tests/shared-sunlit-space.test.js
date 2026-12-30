@@ -1,6 +1,6 @@
 // A sunlit space that touches both zones of a building or several groups (AMB-371), and gas boilers of the homes of both zones in one record (AMB-370).
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { compileDeclaration, importRsee, inspectRsee, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRsee, inspectRsee, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, simulateZonesOfGroups, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateSolarizedBufferHour, prepareSolarizedBuffer, sourceSolarizedBufferStart } from '../dist/method/core/building/solarized-buffer.js'
 import { spacesBeside } from '../dist/shared-spaces.js'
 import { maker } from '../examples/studio/energy.ts'
@@ -110,6 +110,13 @@ describe('a sunlit space that touches both zones', () => {
     it('also stands beside one plant for both', async () => {
       const { zones } = await run(zonesIn(besideHall(oneRecord(flats(2), still(flats(3)), 5))).map(({ declaration }) => declaration)), alone = await simulate(compiled([importRseeEnergy(besideHall(flats(5))).declaration])[0], { indicators: figures })
       for (const zone of zones) for (const key of figures) near(zone[key].value, alone[key].value, key, 1e-5)
+    }, 120000)
+    it('also stands beside several groups of one of the zones (AMB-430)', async () => {
+      const { zones } = importRseeGroups(besideHall(joined(flats(2), together(still(flats(1)), still(flats(2)))))), all = zones.flatMap(({ energy }) => energy)
+      for (const { blockers } of all) expect(codes(blockers)).toEqual([])
+      const [first, second, third] = compiled(all.map(({ declaration }) => declaration)), cut = await simulateZonesOfGroups([{ groups: [first] }, { groups: [second, third] }], { indicators: figures })
+      const whole = await run(zonesIn(besideHall(joined(flats(2), still(flats(3))))).map(({ declaration }) => declaration))
+      for (const [z, { groups }] of cut.zones.entries()) for (const group of groups) for (const key of figures) near(group[key].value, whole.zones[z][key].value, key, 1e-5)
     }, 120000)
     it('changes the zone beside it', async () => {
       // The first zone keeps its homes and gets better insulated neighbours. Only the hall lies between them, and it is a little warmer or colder for that.

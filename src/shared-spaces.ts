@@ -18,8 +18,8 @@ function conductanceOf(study: Study): SpacesBeside {
 }
 
 /** @internal Checks the sunlit spaces that touch several of these studies, and gives each study what it needs of the others. Nothing for a study that shares none. */
-export function spacesBeside(studies: readonly Study[], declared: readonly StudyDeclaration[], word: 'zones' | 'groups', houses?: readonly number[]): readonly (SpacesBeside | undefined)[] {
-  const groups = declared.map(groupsOf), at = (i: number, id: string) => `${word}[${i}].building.solarizedBuffers[${spacesOf(declared[i]!).findIndex(space => space.id === id)}]`
+export function spacesBeside(studies: readonly Study[], declared: readonly StudyDeclaration[], word: 'zones' | 'groups' | ((i: number) => string), houses?: readonly number[]): readonly (SpacesBeside | undefined)[] {
+  const groups = declared.map(groupsOf), at = (i: number, id: string) => `${typeof word === 'string' ? `${word}[${i}]` : word(i)}.building.solarizedBuffers[${spacesOf(declared[i]!).findIndex(space => space.id === id)}]`
   const touching = new Map<string, number[]>()
   declared.forEach((study, i) => { for (const { id } of spacesOf(study)) touching.set(id, [...touching.get(id) ?? [], i]) })
   const shared = [...touching].filter(([id, members]) => members.length > 1 || spacesOf(declared[members[0]!]!).some(space => space.id === id && space.linkedGroupIds.length > 1))
