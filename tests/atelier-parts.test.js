@@ -58,7 +58,10 @@ import {
   joined,
   onFirstPlant,
   sharedPump,
-  unventilated
+  unventilated,
+  extractPumps,
+  onExtract,
+  together
 } from './rsee-homes.js'
 
 const inBoth = say =>
@@ -221,6 +224,14 @@ describe('A study of flats in two parts', () => {
     expect(isInParts(JSON.parse(study.json))).toBe(false)
     expect(study.equipment.blocked.dh.map(({ code }) => code)).toEqual(['SEVERAL_GROUPS'])
     expect(reasonsFor(study, 'dh').map(({ short }) => short)).toEqual(['des logements en plusieurs groupes'])
+  })
+  it('names what stands in the way of Cep in each group of two zones', () => {
+    const xml = onExtract(joined(extractPumps(1, 1, { crossed: false }), together(extractPumps(2), extractPumps(1)))),
+      study = readHouse(xml, inspectRsee(xml).buildings, 0)
+    expect(study.equipment.blocked.dh.map(({ code }) => code)).toEqual(['SEVERAL_GROUPS'])
+    const why = study.equipment.blocked.cep.map(({ code }) => code)
+    expect(why).toContain('GROUPS_IN_TWO_ZONES')
+    expect(why).not.toContain('SEVERAL_GROUPS')
   })
   it('gives every reason once, and none that the page has overcome', () => {
     const study = opened(),

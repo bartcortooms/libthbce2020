@@ -11,6 +11,7 @@ import type { DhStorageTemperatures } from '../core/thermal-model/dh-joule-stora
 import type { WaterHeaterHour } from './water-heaters-hour.js';
 import { kelvinToCelsius, type Celsius, type Kelvin, type WattHours } from '../utils/units.js';
 import type { HeatingNeed, ResidentialThCHour, ThCElectricityUses } from './annual-thc.js';
+import type { ExtractedAirSourceHour } from '../core/generation/extract-air-heat-pump.js';
 import type { GroundSourceHour } from './ground-source-hour.js';
 import type { AirWaterHeatingHour } from './air-water-heating-hour.js';
 export type { AirWaterHeatingHour } from './air-water-heating-hour.js';
@@ -131,6 +132,8 @@ export interface EnergyHour {
   readonly coolingWater?: CoolingWaterHour;
   /** Only with a ground-source heat pump: the ground, and its pump, which is already inside `electricityWh`. */
   readonly groundSource?: GroundSourceHour;
+  /** Only with a heat pump on extracted air that also heats the rooms (AMB-374): that air behind the fan, the air at the machine and the part of outdoor air in it. */
+  readonly extractedAirSource?: ExtractedAirSourceHour;
   /** The electric emitter beside radiators on a shared heat pump, already inside `services.heating` and `electricityWh.heating`. */
   /** The house's share of the car parks of its project, already inside the lighting and the ventilation of `electricityWh`. */
   readonly carParks?: { readonly lightingWh: number; readonly ventilationWh: number };
@@ -226,6 +229,7 @@ function radiatorsHour({ radiatorsWithComputers: hour }: ResidentialThCHour): Pi
 type ExecutedStorage = {
   readonly ambient: Kelvin;
   readonly groundSource?: GroundSourceHour;
+  readonly extractedAirSource?: ExtractedAirSourceHour;
   readonly tank: {
     readonly suppliedBaseHeat: WattHours;
     readonly conservationResidual: WattHours;
@@ -288,8 +292,9 @@ const heatersOf = ({ thermodynamicWaterHeater }: ResidentialThCHour) => thermody
 const loopOf = ({ hotWaterLoop, sharedHeatingPipes }: ResidentialThCHour) => ({ ...(hotWaterLoop === undefined ? {} : { hotWaterLoop: { ...hotWaterLoop } }),
   ...(sharedHeatingPipes === undefined ? {} : { sharedHeatingPipes: { ...sharedHeatingPipes } }) });
 
-const groundOf = (storage: { readonly groundSource?: GroundSourceHour } | undefined) =>
-  storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } };
+const groundOf = (storage: { readonly groundSource?: GroundSourceHour; readonly extractedAirSource?: ExtractedAirSourceHour } | undefined) => ({
+  ...(storage?.groundSource === undefined ? {} : { groundSource: { ...storage.groundSource } }),
+  ...(storage?.extractedAirSource === undefined ? {} : { extractedAirSource: { ...storage.extractedAirSource } }) });
 
 const fansOf = ({ ceilingFan, cooling }: ResidentialThCHour): Pick<EnergyHour, 'ceilingFans' | 'indoorUnits'> => ({
   ...(ceilingFan === undefined ? {} : { ceilingFans: { electricityWh: ceilingFan.motorElectricity } }),

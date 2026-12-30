@@ -43,6 +43,13 @@ const computersOf = (energy: readonly EnergyHour[]) =>
     computers: curve(energy, ({ radiatorsWithComputers: r }) => r!.suppliedWh - r!.consumedWh)
   }
 
+/** The air of the ventilation where a heat pump for the rooms and the water takes all its heat from it. */
+const extractedAirOf = (energy: readonly EnergyHour[]) =>
+  energy[0].extractedAirSource &&
+  energy.every(row => !row.extractedAirSource?.outdoorShare) && {
+    extractedAir: curve(energy, row => row.extractedAirSource!.sourceC)
+  }
+
 export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'>): Curves {
   const out: Curves = {}
   if (bbio.length) {
@@ -164,7 +171,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
         })
       })
     }
-    Object.assign(flows, computersOf(energy))
+    Object.assign(flows, computersOf(energy), extractedAirOf(energy))
     if (first.photovoltaic)
       Object.assign(flows, {
         produced: e(r => r.photovoltaic!.productionWh),

@@ -90,6 +90,7 @@ Coverage depends on the envelope, installed products, control declarations and e
 | [What changes when the heat comes from the ground?](ground-heat-pump.md) | How does the same house do on air and on ground? |
 | [A heated floor and a separate split cooler](floor-cooling.md) | Can heating pipes and cooling equipment coexist? |
 | [How much electricity does the cylinder use?](floor-cet.md) | What changes if the water heater has no backup element? |
+| [Heating with the air that ventilation removes](extract-heat-pump.md) | What does a heat pump on extracted air do in a flat or a house? |
 | [Hot water from the air that ventilation removes](extract-water.md) | Can the water heater use the air that ventilation removes? |
 | [How much gas goes to hot water?](gas-water.md) | How much gas goes to the taps, with a combi and with a separate water heater? |
 | [How much hot water can the sun heat?](solar-water.md) | What does a solar water heater bring, and what does it lose? |

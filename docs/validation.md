@@ -295,6 +295,25 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
 - **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
+### Heat pumps on extracted air in seven groups, DH predicted first
+
+A housing file of `rset-aa` has 12 homes in two zones, with one zone in six groups. Each home has a [heat pump on extracted air](extract-heat-pump.md) with a tank. Its DH was predicted on 30 December 2026, before that in the file was read. No rule was found on it. The table has ours against the file.
+
+| Group | With the closest rules | As published | Predicted for the closest rules | |
+| --- | ---: | ---: | --- | --- |
+| 1 | +3.2 % | +14.7 % | within 5 %, 60 % | Met |
+| 2 | +2.6 % | +1.2 % | within 5 %, 60 % | Met |
+| 3 | +2.5 % | +18.4 % | within 5 %, 60 % | Met |
+| 4 | +1.3 % | +21.6 % | within 5 %, 60 % | Met |
+| 5 | +1.3 % | +2.0 % | within 5 %, 60 % | Met |
+| 6 | −3.4 % | −3.7 % | within 5 %, 60 % | Met |
+| 7, the second zone | −0.3 % | +16.0 % | within 5 %, 60 % | Met |
+| Median of the seven | 2.5 % | 14.7 % | at most 3 %, 55 % | Met |
+
+- **DH says little of the heat pump.** It only depends on what the tank loses indoors.
+- **Cep is not calculated.** The homes stand in several groups of two zones, and one group has two sorts of heat pumps. So this chapter of the method has not been compared with a study yet. The Cep of the file was seen when its DH was read, so a later comparison is not blind.
+- **Automatic shutters without settings** are in this file too, with 20,000 lux, 26 and 25 °C assumed.
+
 ### Offices, Bbio predicted first
 
 The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file.

@@ -161,7 +161,7 @@ export function prepareResidentialSharedHpConnectedHour(system: ResidentialShare
     const hour = assembly.evaluate({ endHour: input.endHour, previous: previous.storage,
       coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater, outdoorAirC: input.outdoorAirC,
       heatingDemand: demand, heatingAuthorized: thermal.effectiveHeatingAuthorized,
-      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch, beside: input.beside });
+      ecsServiceAuthorized: input.ecsServiceAuthorized, ambientDispatch: input.ambientDispatch, beside: input.beside, ...(input.extractedAir && { extractedAir: input.extractedAir }) });
     const successor: HeatingPredecessor = { ...demand.nextHeatingStateBeforeGeneration,
       generationCarry: hour.service.heatingCarry };
     const electric = electricMember(heating.emitter, demand.electricFreshRequest, thermal.effectiveHeatingAuthorized, previous);

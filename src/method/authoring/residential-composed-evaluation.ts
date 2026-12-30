@@ -87,7 +87,7 @@ function composeStages(request: ResidentialComposedEvaluationRequest, getHome: (
     const building = getHome(), zone = building.zones[0], group = zone.groups[0];
     requireInput(zone.groups.length === 1, 'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.zones[0].groups'],
       'An equipment installation must serve exactly one real residential group.');
-    return compileInstallationGraph(request.installation, { zoneId: zone.id, groupId: group.id, groupArea: group.area,
+    return compileInstallationGraph(request.installation, { zoneId: zone.id, groupId: group.id, groupArea: group.area, dwellings: zone.dwellingInfo?.numberOfDwellings,
       groupVolume: group.volume, location: request.building.location,
       dwellingReferenceSurface: { partId: building.id, declaration: building.regulatoryReferenceSurface } });
   });

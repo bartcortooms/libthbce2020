@@ -243,6 +243,7 @@ export type EnergyCurves = Record<
       | 'ground'
       | 'groundPump'
       | 'groundWater'
+      | 'extractedAir'
       | 'floorCold'
       | 'floorPumps'
       | 'produced'

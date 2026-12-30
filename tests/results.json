@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "results": {
     "electric": {
       "bbio": 109.66494,
@@ -154,6 +154,13 @@
       "finalEnergy": 2264.7339,
       "cep": 78.438,
       "cepNr": 78.438
+    },
+    "extract-heat-pump": {
+      "bbio": 109.66494,
+      "dh": 1769.72502,
+      "finalEnergy": 3713.65101,
+      "cep": 122.28681,
+      "cepNr": 122.28681
     },
     "ground-cooling": {
       "bbio": 109.66494,

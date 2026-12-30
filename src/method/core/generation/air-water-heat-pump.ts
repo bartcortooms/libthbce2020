@@ -102,8 +102,8 @@ export type { SourceCompleteMeasuredHeatingPerformance, HeatingPerformanceComple
 
 export interface PreparedAirWaterHeatPump extends Omit<AirWaterHeatPumpProduct, 'performanceStatus' | 'kind'> {
   readonly [preparedBrand]: true;
-  readonly kind: AirWaterHeatPumpProduct['kind'] | 'GROUND_SOURCE_WATER_HEATING';
-  /** The printed table that this machine is read from. Its columns are air, or the ground for a ground-source machine. */
+  readonly kind: AirWaterHeatPumpProduct['kind'] | 'GROUND_SOURCE_WATER_HEATING' | 'EXTRACTED_AIR_WATER_HEATING';
+  /** The printed table that this machine is read from. Its columns are outdoor air, the ground, or extracted air alone or mixed. */
   readonly matrixSpec: HeatingMatrixSpec;
   readonly usefulCop: readonly (readonly number[])[];
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
