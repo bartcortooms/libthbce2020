@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, withoutHomes } from './use-words.ts'
+import { whyBbioAlone, withoutHomes, wordsOfUsage } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -1502,6 +1502,7 @@ const why: Partial<Record<Code, () => Line>> = {
       'This study was opened with a version of the page that did not calculate the Cep of offices. Open its file again.'
     )
   ],
+  OFFICE_GROUPS: () => [L('des bureaux en plusieurs groupes', 'offices in several groups'), wordsOfUsage(3)!.noYear],
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
