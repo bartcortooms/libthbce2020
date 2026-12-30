@@ -332,6 +332,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-364 | Windows when people come home, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
 | AMB-365 | The horizon and walls, closest to official results | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-366 | Air between the storeys of a home, closest to official results | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-367 | What the tanks in the homes of several groups lose | [Heat pump and solar water heaters](water-heaters.md#water-heater-on-extracted-air) |
 | AMB-368 | The altitude correction of the outdoor humidity has no lower limit | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
 | AMB-370 | The gas boilers of the homes of two zones in one record | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-371 | A sunlit unheated space beside several zones or groups, for DH and Cep | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |

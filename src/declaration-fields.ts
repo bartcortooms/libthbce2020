@@ -27,7 +27,7 @@ export const declarationFields: readonly FieldNode[] = [
   {"variants":[{"kinds":["ACTUAL"],"names":"kind transferCoefficient source relativeHeight","nested":{}},{"kinds":["SOURCE_CONVENTIONAL_6V"],"names":"kind relativeHeight","nested":{}}]},
   {"variants":[{"names":"baseSensorZone programming","nested":{"hysteresis":24}}]},
   {"variants":[{"names":"status kelvin","nested":{}},{"names":"status","nested":{}}]},
-  {"variants":[{"kinds":["HEATED_VOLUME"],"names":"kind","nested":{}},{"kinds":["OUTSIDE_HEATED_VOLUME"],"names":"kind bufferThermalCoefficient","nested":{}}]},
+  {"variants":[{"kinds":["HEATED_VOLUME"],"names":"kind lossShare","nested":{}},{"kinds":["OUTSIDE_HEATED_VOLUME"],"names":"kind bufferThermalCoefficient","nested":{}}]},
   {"variants":[{"names":"source basis relativeHeight programming nominalPowerW zone sensorZone","nested":{"hysteresis":27,"heatedFraction":28}}]},
   {"variants":[{"names":"status kelvin","nested":{}},{"names":"status","nested":{}}]},
   {"variants":[{"names":"status fraction","nested":{}},{"names":"status","nested":{}}]},

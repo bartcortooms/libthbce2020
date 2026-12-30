@@ -101,7 +101,7 @@ function staleAirOf({ upstreamSource, extractedAir: source }, system) {
 /** A tank with a heat pump of its own, on the outdoor air or on that of the ventilation. */
 function heatPumpTank(system, context) {
   const { tank, generator } = system
-  refuse(system.others?.length > 0 || (system.tanksPerHome ?? 1) !== 1 || system.partOfTanks !== undefined, 'EQUIPMENT', 'several water heaters')
+  refuse(system.others?.length > 0 || (system.tanksPerHome ?? 1) !== 1 || system.partOfTanks !== undefined || system.tank.position.lossShare !== undefined, 'EQUIPMENT', 'several water heaters')
   refuse(generator.kind === 'DIRECT_JOULE', 'EQUIPMENT', 'a tank that an electric element alone heats, declared as a sort of water heater')
   refuse(!['EXTERIOR_AIR', 'EXTRACT_AIR'].includes(generator.upstreamSource) || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater with ducts or on the air of a room')
   refuse(generator.compressorControl !== 'ON_OFF', 'EQUIPMENT', 'a heat pump water heater with a variable compressor')
@@ -143,6 +143,7 @@ function boilerWater({ generator, tank, homes = 1, unlikeHomes, ecsOperatingWate
 
 /** The tank of a heat pump that also heats the rooms. */
 function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, context) {
+  refuse(tank.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   const storage = lib.prepareIndirectHpStorage(tank)
   // The library gives the place of the tank itself in place of that of the assembly.
   const location = tank.position.kind === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : { bufferThermalCoefficient: tank.position.bufferThermalCoefficient }

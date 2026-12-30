@@ -206,6 +206,9 @@ function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generation
   return { hydraulic, unheatedBufferFactor: space, generationControl: { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highest, generatorMaximumC: highest } }
 }
 
+/** The part of the tank's loss that counts for its group (AMB-367). */
+const lossShareIn = ({ position }: Record<string, unknown>) => { const { lossShare } = (position ?? {}) as { lossShare?: number }; return lossShare === undefined ? {} : { lossShare } }
+
 /** The tank of the Th-D study with the control and the element which that study does not need. */
 function tankOf(reading: Reading, { tank }: Plant, names: Names, carried: Record<string, unknown>) {
   const control = tankControlOf(reading, tank, names.id)
@@ -216,7 +219,7 @@ function tankOf(reading: Reading, { tank }: Plant, names: Names, carried: Record
   return {
     ...(element ? { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: element }
       : { kind: 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK', productionType: 0, backup: 'NONE' }),
-    storageService: 'ECS_ONLY', position: { kind: 'HEATED_VOLUME' }, connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature, ...wallsOf(carried),
+    storageService: 'ECS_ONLY', position: { kind: 'HEATED_VOLUME', ...lossShareIn(carried) }, connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER', maximumTemperature, ...wallsOf(carried),
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight }, controller,
     assemblyId, tankId, groupId: names.groupId, generationId: names.generationId, generatorId: names.generatorId
   }
