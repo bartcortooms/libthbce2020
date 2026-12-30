@@ -262,6 +262,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **`rset-ak` is new.** Nothing of its results was known, so its six figures are the cleanest test here.
 - **`rset-aj`: only the Cep was unknown.** We expected it within 3 %, with even odds. The heat that the heaters give agrees within 0.3 %. The electricity for it is 4 % too low, so what is left lies in how these radiators turn electricity into heat, or in how they share the demand with the ordinary heaters (AMB-333). The published calculation has too little heating in this building, as in others without [air between storeys](#air-between-storeys).
 - **`rset-e` has no Cep to compare.** Its results count no hot water, although the file describes the taps (AMB-338). We had predicted a Cep with hot water and found this afterwards, so that prediction failed. The heating is 3 % lower here in one zone and 1 % higher in the other.
+- **Its DH misses for the same reason.** Hot-water pipes warm the rooms, and a file that counts no hot water has no such heat. Without the pipes in the heated rooms, our DH is 0.1 and 0.8 % above the file instead of 3 and 4 %, and the heating of the building 0.2 % below it instead of 3 %. We looked at this after we had seen the difference, so it is an explanation and not a test. One detail does not fit: the heating of the small zone falls from 1 % above the file to 1 % below, where we expected it to rise. The calculation keeps the pipes, and both values stay in the [count](official-results.md#dh).
 
 ### A glazed hall between two zones, predicted first
 
@@ -277,7 +278,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **The hall counts.** Had it been calculated as the outdoors, Bbio would be 3 % and Cep 1.6 % above the file.
 - **As published the DH of the second zone hangs on small things.** A study for DH alone represents the heating by another. The rooms are then a little warmer in winter, windows open differently in June, and DH is 5.6 % above the file in place of 1.6 %. With the closest rules the two studies agree within 0.1 %.
-- **What is left:** both DH are low with the closest rules, and we do not know why.
+- **What is left:** both DH are low with the closest rules, and we do not know why. Since version 0.20.0 ([AMB-047](interpretations/heat-balance.md#heat-storage)) they are 2.5 and 3.0 % below the file, and 11.7 and 6.5 % above as published.
 
 ### Homes with different equipment in one group, predicted first
 
@@ -317,6 +318,8 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | With the closest rules | +0.8 % | +2.0 % | −0.3 % | +0.9 % | +1.7 % | −4.1 % | −1.8 % | 1.7 % |
 | As published | +14.2 % | +0.7 % | +15.9 % | +19.7 % | +1.3 % | −5.3 % | +13.8 % | 13.8 % |
 
+- **Groups 6 and 7 store heat over two weeks.** Since version 0.20.0 the mean behind that storage has 24 temperatures instead of 25 ([AMB-047](interpretations/heat-balance.md#heat-storage)). With the closest rules they are now 1.5 % below the file and 0.1 % above. The second group is the furthest, at +2.5 %.
+
 - **The tanks lose by floor area** since then too ([AMB-367](interpretations/water-heaters.md)). That moves the heat of a tank by at most 1.4 % here, because the homes that share a generation are nearly of one size. Cep and its uses stay as in the table below.
 - **DH says little of the heat pump.** It only depends on what the tank loses indoors.
 - **Cep was compared later, and not blind.** The total in the file was seen when its DH was read. The uses of energy were predicted on 30 December 2026, before they were read:
@@ -343,7 +346,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | As published | +10.7 % | higher than the file, 85 % | Met |
 | Which is nearer | the closest rules | the closest rules, 85 % | Met |
 
-**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH is now 2.2 % below the file. As published it stays 10.7 % above. The counts have the new figure.
+**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH was then 2.2 % below the file, and 10.7 % above as published. This building stores heat over two weeks, and since version 0.20.0 ([AMB-047](interpretations/heat-balance.md#heat-storage)) DH is 0.6 % below with the closest rules. The counts have the new figure.
 
 **This does not prove how the balanced unit is read.** The unit changes the DH of this building by about 1 % only, and its heat exchanger by 2 %. The result says that the building as a whole is read well enough. A study with such a unit in each home is still needed ([AMB-432](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)).
 
