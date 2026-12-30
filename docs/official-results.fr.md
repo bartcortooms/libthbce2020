@@ -83,10 +83,10 @@ Deux autres règles viennent d’une seule étude, mais une autre personne les a
 - **Une confirmation extérieure.** Une autre personne a comparé cette règle à des résultats horaires, pour deux immeubles de logements en zone H3 absents de nos études ([ticket 412](https://github.com/bartcortooms/libthbce2020/issues/412)). En été, la règle correspond à chacune des 14 014 heures lues, contre 89 à 96,5 % pour celle du texte. L’hiver et les autres zones n’ont pas été vérifiés ainsi.
 - **Ce qui manque.** Une source écrite pour ces valeurs.
 
-### 13. La lumière des salles de réunion de bureaux (Bbio)
+### 13. La lumière des salles de réunion de bureaux (Bbio, DH)
 
 - **Le texte.** Depuis l’arrêté du 19 mars 2026, le tableau 78 imprime 50 lux pour une salle de réunion de bureaux. Les éditions précédentes imprimaient 500 lux.
-- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Nous suivons quand même le texte pour un permis déposé à partir du 1er mai 2026, et le résultat le signale ([AMB-363](interpretations/offices.md), en anglais).
+- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Le calcul selon le texte suit quand même les 50 lux pour un permis déposé à partir du 1er mai 2026, et le résultat le signale. Le calcul au plus proche garde 500 lux pour toutes les dates : toutes les études de bureaux que nous avons comparées ont un permis plus ancien ([AMB-363](interpretations/offices.md), en anglais).
 - **Ce qui manque.** Une étude de bureaux avec un permis déposé depuis cette date, ou une correction du texte.
 
 ## Les cas peu représentés
@@ -130,7 +130,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 
 ## La liste complète
 
-« Élevée » et « moyenne » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
+« Élevée », « moyenne » et « faible » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
 
 ### Bbio, parfois aussi DH et Cep
 
@@ -141,6 +141,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Air entre les niveaux d’un logement** (Bbio, DH, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée : confirmée heure par heure pour six groupes, dans des zones de plus de 14 m ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)) |
 | **Soleil sur les ponts thermiques sans orientation** (Bbio, DH), §5.18.3, éq. 298 <!-- BRIDGE_HORIZONTAL_SUN --> | Longueur répartie entre quatre façades. | Toute la longueur reçoit le soleil d’une surface horizontale. | Élevée : confirmée heure par heure pour deux groupes d’un seul immeuble, en Bbio et en DH, pour des ponts sans horizon et aux facteurs d’hiver et d’été égaux ([ticket 456](https://github.com/bartcortooms/libthbce2020/issues/456)) |
 | **Lumière du jour dans les locaux, quand elle n’atteint pas toute la surface** (Bbio), §7.1.3.4, éq. 784, p. 483 et 484, et §7.1.3.6.6, p. 495 <!-- ROOM_DAYLIGHT_DIVIDED_TWICE --> | La lumière des fenêtres est divisée une fois par la surface qu’elle atteint. Une phrase de la page 484 imprime une seconde division, mais ses unités ne sont pas cohérentes. | Elle est divisée une seconde fois par la part de surface atteinte, puis multipliée par la part du local. | Moyenne : l’éclairage de trois études de bureaux passe de 18 à 22 % trop haut à moins de 3 % d’écart sur l’année, et se rapproche des fichiers chaque mois. Dans trois autres études, il est à moins de 1 %. Mais leurs résultats étaient connus, et rien dans le texte n’explique la part du local |
+| **Lumière des salles de réunion de bureaux** (Bbio, DH), §7.1.3.6.3, tableau 78 <!-- MEETING_ROOM_AT_500_LUX --> | 500 lux pour un permis d’avant le 1er mai 2026, puis 50 lux. | 500 lux, quelle que soit la date du permis. | Faible : aucune étude avec un permis depuis cette date n’a été comparée. Les 50 lux sont probablement une coquille |
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
 | **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne, compatible avec six groupes contrôlés par une autre personne |
 | **BSO automatiques : isolation de la fenêtre** (Bbio, DH), §5.10.3.5.2, éq. 211 <!-- BLIND_KEEPS_U_VALUE --> | Le store baissé améliore le coefficient U de la fenêtre. | Le store ne change pas le U. | Moyenne : une seule étude, et les résultats horaires d’un groupe |

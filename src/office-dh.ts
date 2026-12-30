@@ -95,7 +95,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
   const { comfortProfile = 'published' } = equipment
   if (comfortProfile !== 'published' && officeDhProfile(comfortProfile) === undefined) {
-    invalid('officeEquipment.comfortProfile', "The DH of offices takes 'published', 'closest' or 'hypotheses:opaque-sun'. The other rules were found in homes.")
+    invalid('officeEquipment.comfortProfile', "The DH of offices takes 'published', 'closest', or 'hypotheses:' with opaque-sun or meeting-room-light. The other rules were found in homes.")
   }
   const issue = equipmentIssue(equipment, zone.usage)
   const energyUnsupported = officeEnergyIssues(equipment, building)

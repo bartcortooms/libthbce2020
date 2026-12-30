@@ -199,6 +199,6 @@ async function runBioclimatic(state: EnvelopeState, study: Study, requested: rea
   }
   const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
     ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
-  return { assumptions: withLightOfMeetingRooms(withRevealsUncounted(assumptions, state.input.building), state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
+  return { assumptions: withLightOfMeetingRooms(withRevealsUncounted(assumptions, state.input.building), state.input.building, state.input.bbio.comparisonProfile), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone({ ...measures(raw), ...ofOffice?.results() }), ...finish(raw, await ofOffice?.energyIsThere()) }
 }

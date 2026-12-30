@@ -468,8 +468,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   MEETING_ROOM_50_LUX: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L(
-      '50 lux, comme l’imprime la méthode depuis mai 2026 ; probablement une coquille pour 500',
-      '50 lux, as the method prints since May 2026; probably a misprint for 500'
+      '50 lux selon le texte depuis mai 2026, probablement une coquille ; 500 dans le calcul proche de l’officiel',
+      '50 lux by the text since May 2026, probably a misprint; 500 in the calculation close to official'
     )
   ],
   PASSING_ROOM_BAY: () => [

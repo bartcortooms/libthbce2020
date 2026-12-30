@@ -44,7 +44,7 @@ describe('the register of differences with official results', () => {
     expect(rulesOfProfile('dh', 'hypotheses:fans+opaque-sun')).toEqual(['OPAQUE_WINTER_FACTOR', 'FANS_AT_SETPOINT'])
     for (const name of ['published', 'hypotheses:', 'hypotheses:fans+fans', 'hypotheses:fans+', 'fans', 'hypotheses:no-hall-light', 'constructor', undefined, 3])
       expect(rulesOfProfile('dh', name), String(name)).toBeUndefined()
-    expect(profileWords('bbio')).toEqual(['windows-all-year', 'windows-on-return', 'no-horizon-on-walls', 'bridge-sun', 'air-between-storeys', 'roof-by-slope', 'room-daylight', 'blind-u-value', 'shutter-limits', 'cooling-start', 'opening-height', 'buffer-windows'])
+    expect(profileWords('bbio')).toEqual(['windows-all-year', 'windows-on-return', 'no-horizon-on-walls', 'bridge-sun', 'air-between-storeys', 'roof-by-slope', 'room-daylight', 'meeting-room-light', 'blind-u-value', 'shutter-limits', 'cooling-start', 'opening-height', 'buffer-windows'])
   })
 
   it('gives the same result by the short name and by the words', async () => {

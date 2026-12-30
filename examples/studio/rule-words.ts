@@ -218,6 +218,19 @@ const noHorizonOnWalls = ({ building: { envelope } }: Ruled) =>
       'The horizon shades only the windows and the thermal bridges. In the text it also shades walls and roof.'
     )
   )
+const meetingRooms = ({ building: { zones } }: Ruled) =>
+  rule(
+    groupsOf(zones).some(
+      ({ usage, group: { roomLighting } }) =>
+        usage === UsageType.OFFICE &&
+        roomLighting?.edition === 'FROM_MAY_2026' &&
+        roomLighting.locals.some(({ type }) => type === 'MEETING_ROOM')
+    ),
+    L(
+      'Une salle de réunion demande 500 lux, comme avant mai 2026. Le texte en imprime 50 depuis, probablement par erreur.',
+      'A meeting room needs 500 lux, as before May 2026. The text prints 50 since then, probably by mistake.'
+    )
+  )
 /** Rooms that daylight does not reach altogether, beside others that it does. A sports hall keeps the text. */
 const hasRoomsInTheDark = ({ building: { zones } }: Ruled) =>
   groupsOf(zones).some(({ usage, group: { roomLighting } }) => {
@@ -270,6 +283,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'Where daylight reaches only some of the rooms, those that it lights get more of it. The text shares the light among them only once.'
         )
       ),
+    MEETING_ROOM_AT_500_LUX: meetingRooms,
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     ROOF_BY_SLOPE: study =>
       rule(
@@ -334,6 +348,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'In summer automatic Venetian blinds work as for Bbio, with slats at 45° or following the sun. In the text the slats are closed, and people lower more blinds in the sun.'
         )
       ),
+    MEETING_ROOM_AT_500_LUX: meetingRooms,
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated
