@@ -245,7 +245,7 @@ it('refuses what is not calculated for teaching', async () => {
   expect(refusal(other('<Locaux_Universite>4<', '<Locaux_Universite>8<')).code).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(file, importRseeOffice).code).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(file, importRseeSummer).code).toBe('NOT_A_HOUSE')
-  expect(refusal({ ...declaration, officeEquipment: {} }, study).message).toMatch(/Only a study of offices/)
+  expect(refusal({ ...declaration, officeEquipment: {} }, study).message).toMatch(/officeEquipment.ventilation/)
   const lamp = globalThis.structuredClone(declaration)
   lamp.building.zones[0].groups[0].roomLighting.locals[0].type = 'KITCHEN'
   expect(refusal(lamp, study).message).toMatch(/KITCHEN/)

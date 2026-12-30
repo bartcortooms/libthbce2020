@@ -37,7 +37,12 @@ const wording = {
   OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
+  SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
   // Carried with a stated simplification.
+  CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
+  RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
+  TEACHING_DH_NOT_COMPARED: 'No DH of a building for higher education has been compared with this calculation yet (AMB-485).',
+  NO_CEP_OF_GROUPS: 'The Cep is calculated only for offices in one group, not for several groups or for higher education.',
   OFFICE_COOLING_CELLS: 'The file gives values for the cooling of the machine at other temperatures than those that it says to have chosen. The values are used at the temperatures where they stand, and the others follow from them by the default ratios (Annexe III §8.23.3.5.1 and Tableau 195, AMB-418).',
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
@@ -46,7 +51,7 @@ const wording = {
   OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines that only heat, a heat network, one machine for a floor and the taps or machines on outdoor air with water circuits, humidified air, escalators, solar panels without all their values, or hot water that is not calculated. They have no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
   OUTDOOR_PLANT: 'Equipment outside the heated volume, for which the file names no unheated space. It is taken to stand outdoors (AMB-223, AMB-330).',
-  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
+  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or serves several groups, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
   WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, or warms it without saying at which temperatures. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
@@ -63,7 +68,8 @@ const wording = {
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
   OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
-  OFFICE_GROUPS: 'Offices in several groups that share their air. Only their Bbio is calculated.',
+  OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several, for the DH of each.',
+  SHARED_EXTRACTION: 'A system that only draws air out of several groups. Its fan cannot be divided among them yet.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation that is not one balanced unit with a fixed flow, systems that only draw air out or airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
@@ -92,10 +98,11 @@ export interface RseeOfficeImport {
 }
 
 class OfficeLines extends NoteLines<OfficeCode> { constructor() { super(wording) } }
-interface Reading { readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines, readonly withoutCep: OfficeLines }
+/** `inGroups` for a group of `importRseeOfficeGroups`: its zone may have others, and it has no Cep. */
+interface Reading { readonly inGroups?: true, readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines, readonly withoutCep: OfficeLines }
 
 /** The lamps of each room, in the order of the rooms of the envelope import. */
-function lampsOf({ records, mapped, blockers }: Reading, rooms: RoomLightingInput): RoomLightingInput {
+function lampsOf({ records, mapped, blockers }: Reading, usage: number, rooms: RoomLightingInput): RoomLightingInput {
   const found = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   const code = (record: XmlNode | undefined, name: string) => [0, 1, 2, 3, 4].find(value => value === (records.number(record, name) ?? 0))
   const locals = rooms.locals.map((room, i) => {
@@ -106,8 +113,8 @@ function lampsOf({ records, mapped, blockers }: Reading, rooms: RoomLightingInpu
     }
     const lamps: OfficeLamps = { powerWPerM2: power, controlPowerWPerM2: records.amount(record, 'Pecl_aux') ?? 0, presenceControl: presence as PresenceControl, daylightControl: daylight as DaylightControl,
       separateDaylightControl: records.number(record, 'Fr_Grad_Ecl') === 2,
-      // The file has W/m² for 100 lux.
-      ...(room.type === 'OFFICE' ? { desk: { illuminanceLux: records.amount(record, 'Eiproj') ?? 0, wattsPerM2PerLux: (records.amount(record, 'Eff_ecl_immo_projet') ?? 0) / 100 } } : {}) }
+      // The file has W/m² for 100 lux. Lamps on desks count in offices alone (§7.1.3.2.3).
+      ...(usage === 3 && room.type === 'OFFICE' ? { desk: { illuminanceLux: records.amount(record, 'Eiproj') ?? 0, wattsPerM2PerLux: (records.amount(record, 'Eff_ecl_immo_projet') ?? 0) / 100 } } : {}) }
     return { ...room, lamps }
   })
   mapped.add('OFFICE_LAMPS', locals.length)
@@ -117,11 +124,15 @@ function lampsOf({ records, mapped, blockers }: Reading, rooms: RoomLightingInpu
 type Direction = 'rep' | 'souf'
 const controls = ['NONE', 'PRESENCE', 'COUNT_OR_CO2'] as const, controlFactors = [1, 0.9, 0.8] as const
 
-/** Tableau 57: the code, or the factor that the file writes. They may not contradict each other. */
-function controlOf(records: Records, mouth: XmlNode) {
+/** Tableau 57: the code, or the factor that the file writes. A code beside the factor 1 counts, and the report says so (AMB-488). Other contradictions are refused. */
+function controlOf({ records, approximated }: Reading, mouth: XmlNode) {
   const code = records.number(mouth, 'Type_Regul_Non_Res') ?? 0, control = controls[code], written = records.amount(mouth, 'Cndbnr_Value')
   if (control === undefined) return undefined
   if (!written || written === controlFactors[code]) return control
+  if (written === 1) {
+    approximated.add('CONTROL_CONTRADICTED')
+    return control
+  }
   return code === 0 && written <= 1 ? written : undefined
 }
 
@@ -133,8 +144,8 @@ function shareInside(records: Records, mouths: readonly XmlNode[], areas: readon
 }
 
 /** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
-function sideOf({ records, approximated }: Reading, mouths: readonly XmlNode[], direction: Direction): OfficeAirSide | undefined {
-  const [first] = mouths
+function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Direction): OfficeAirSide | undefined {
+  const [first] = mouths, { records, approximated } = reading
   if (!first) return undefined
   const shared = (name: string) => mouths.every(mouth => records.amount(mouth, name) === records.amount(first, name)) ? records.amount(first, name) : undefined
   const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], resistance = shared('R_' + direction)
@@ -142,7 +153,7 @@ function sideOf({ records, approximated }: Reading, mouths: readonly XmlNode[], 
   const share = shareInside(records, mouths, areas)
   if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {
-    const flowInUse = records.amount(mouth, `Qv_${direction}_occ`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_inocc`), excess = overrunOf(records, mouth), control = controlOf(records, mouth)
+    const flowInUse = records.amount(mouth, `Qv_${direction}_occ`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_inocc`), excess = overrunOf(records, mouth), control = controlOf(reading, mouth)
     const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
     if (!plain || flowInUse === undefined || flowWhenEmpty === undefined || !excess || control === undefined) return undefined
     const extraFlow = records.amount(mouth, `Qspec_${direction}_rafnoc`) ?? 0
@@ -258,16 +269,22 @@ function ventilationOf(reading: Reading): OfficeVentilation | undefined {
   const { records, mapped, approximated, blockers } = reading
   const mouths = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), used = new Set(mouths.map(mouth => records.number(mouth, 'Id_Systeme_Mecanique')))
   const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => used.has(records.number(system, 'Index')))
+  const elsewhere = new Set(records.list(records.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== records.group)
+    .flatMap(group => records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(mouth => records.number(mouth, 'Id_Systeme_Mecanique'))))
+  const isShared = (system: XmlNode) => elsewhere.has(records.number(system, 'Index'))
   if (!isKnownVentilation(records, systems, mouths)) return void blockers.add('OFFICE_VENTILATION_SYSTEM')
   const mouthsOf = (system: XmlNode) => (direction: Direction) => mouths.filter(mouth => records.number(mouth, 'Id_Systeme_Mecanique') === records.number(system, 'Index') &&
     (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
   const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1, balanced = systems.find(isBalanced)
-  const unit = balanced ? unitOf(reading, balanced, mouthsOf(balanced)) : 'NONE', airingByHand = airingOf(reading)
+  if (systems.some(system => !isBalanced(system) && isShared(system))) return void blockers.add('SHARED_EXTRACTION')
+  const own = balanced ? unitOf(reading, balanced, mouthsOf(balanced)) : 'NONE', airingByHand = airingOf(reading)
   const extractOnly = systems.filter(system => !isBalanced(system)).map((system, i) => {
     const side = sideOf(reading, mouthsOf(system)('rep'), 'rep')
     if (!records.off(system, 'Is_Rafnoc')) approximated.add('EXTRACTION_KEEPS_ITS_FLOW')
     return side && { ...withoutExtra(side), id: 'extraction-' + (i + 1), fan: { ...fanOf(records, system, 'rep'), extraW: 0 } }
   })
+  const unit = own && own !== 'NONE' && isShared(balanced!) ? { sharedAs: 'unit-' + records.number(balanced, 'Index'), ...own } : own
+  if (unit && unit !== 'NONE' && unit.sharedAs) mapped.add('SHARED_UNIT')
   if (!unit || !airingByHand || extractOnly.includes(undefined)) return void blockers.add('OFFICE_VENTILATION_VALUES')
   mapped.add('OFFICE_VENTILATION', systems.length)
   approximated.add('OFFICE_CODES')
@@ -285,7 +302,12 @@ function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipme
 const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS' } as const
 const isGaps = (found: OfficeEnergyEquipment | readonly OfficeEnergyGap[]): found is readonly OfficeEnergyGap[] => Array.isArray(found)
 /** The heaters of the file with all that Cep needs, or the heater that stands for them in DH. */
-function heatingOf({ records, mapped, approximated, withoutCep }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {
+function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {
+  if (inGroups) {
+    approximated.add('HEATING_REPRESENTED')
+    approximated.add('NO_CEP_OF_GROUPS')
+    return { heatingEmitter }
+  }
   const found = officeEnergyOf(records, others, code => approximated.add(code))
   if (isGaps(found)) {
     for (const gap of found) withoutCep.add(gap)
@@ -304,10 +326,13 @@ function heatingOf({ records, mapped, approximated, withoutCep }: Reading, other
 /** AMB-393: the heater that stands for what the file has. */
 const heatingEmitter: OfficeHeatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
 
-function compareEnvelope({ declaration, report }: RseeImport, { records, approximated, blockers }: Reading) {
+const runOption = 'Simu/Option_Sensibilite='
+function compareEnvelope({ declaration, report }: RseeImport, { records, approximated, blockers, inGroups }: Reading) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code as string, line.count]))
   if (['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION'].some(code => lines.has(code))) blockers.add('OFFICE_PROTECTION')
-  if (report.unrecognised.length) blockers.add('OFFICE_CONTENT', report.unrecognised.length)
+  const unread = report.unrecognised.filter(({ name }) => !inGroups || !name.startsWith(runOption))
+  if (unread.length < report.unrecognised.length) approximated.add('RUN_OPTION')
+  if (unread.length) blockers.add('OFFICE_CONTENT', unread.length)
   if (records.list(records.group, 'Brasseur_Air_Collection', 'Brasseur_Air').some(fan => !records.off(fan, 'Nb'))) blockers.add('OFFICE_CEILING_FANS')
   if (declaration.building.zones[0]!.isCooled) approximated.add('COOLING_SWITCHED_OFF')
 }
@@ -345,14 +370,20 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
     return { envelope, mapped: [], approximated: [], blockers: blockers.list(), withoutCep: [] }
   }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
-  const reading: Reading = { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
+  return studyOf(envelope, source.simulation, new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!))
+}
+
+/** One group with its equipment, beside its envelope. Hot water of several groups is not divided among them. */
+function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, inGroups?: { readonly several: boolean }): RseeOfficeImport {
+  const reading: Reading = { records, ...(inGroups ? { inGroups: true } : {}), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
   const shared = { mapped: new Lines(), approximated: new Lines(), blockers: new Lines() }
   compareEnvelope(envelope, reading)
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
-  const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.roomLighting!)
-  const written = officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
+  const ventilation = ventilationOf(reading), lighting = lampsOf(reading, building.zones[0]!.usage, group.roomLighting!)
+  const written = inGroups?.several ? 'UNKNOWN' as const : officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
+  if (building.zones[0]!.usage === 7) reading.approximated.add('TEACHING_DH_NOT_COMPARED')
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
     bay.hasSecondPM = false
@@ -365,11 +396,49 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const report = { envelope, mapped: lists('mapped'), approximated: lists('approximated'), blockers: lists('blockers'), withoutCep: [] as readonly RseeOfficeNote[] }
   if (report.blockers.length || !ventilation || !inertia) return report
 
-  const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, source.simulation)
+  const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, simulation)
   const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { roomLighting: lighting })
   return { ...report, withoutCep: reading.withoutCep.list(), declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
     { inputPath: 'officeEquipment', basis: 'SOURCE_DECLARATION', source: 'RSEE thermal input, engine version ' + envelope.report.engineVersion, description: 'Lamps, ventilation, hot water, heaters and inertia as declared in the study file.' },
     ...(equipment.heating ? [] : [{ inputPath: 'officeEquipment.heatingEmitter', basis: 'CALLER_ASSUMPTION', source: 'AMB-393', description: wording.HEATING_REPRESENTED }])] } as unknown as BioclimaticDeclaration }
+}
+
+export interface RseeOfficeGroupsImport {
+  /** The envelope of the whole building, for its Bbio. */
+  readonly envelope: RseeImport
+  /** Each group in the order of the file, with its study for the DH. When one of them has a blocker, none has a DH, because they share their air. */
+  readonly groups: readonly RseeOfficeImport[]
+}
+
+/** The envelope of one group as that of a whole building. */
+function envelopeOfGroup(whole: RseeImport, place: number): RseeImport {
+  const { declaration, report } = whole, { building, bbio } = declaration, zone = building.zones[0]!, group = zone.groups[place]!, { envelope: surfaces } = building
+  if (zone.groups.length === 1) return whole
+  const own = <T extends { groupId?: string }>(items: readonly T[]) => items.filter(item => item.groupId === group.id)
+  const { sharedZoneBbio, ...rest } = bbio, [air] = [sharedZoneBbio!].flat()
+  const alone = {
+    ...declaration, id: group.id + '-study',
+    assumptions: declaration.assumptions.filter(({ inputPath }) => !inputPath.startsWith('bbio.sharedZoneBbio') || inputPath.endsWith(`.initialHumidity[${place}].humidity`))
+      .map(item => item.inputPath.startsWith('bbio.sharedZoneBbio') ? { ...item, inputPath: 'bbio.initialHumidity[0].humidity' } : item),
+    building: { ...building, regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group.area }, zones: [{ ...zone, groups: [group] }],
+      envelope: { ...surfaces, walls: own(surfaces.walls), windows: own(surfaces.windows), floors: own(surfaces.floors), roofs: own(surfaces.roofs),
+        linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).includes(group.id)) } },
+    bbio: { ...rest, initialHumidity: own(air!.initialHumidity) }
+  } as unknown as BioclimaticDeclaration
+  const said = { ...report }
+  delete said.fileResults
+  return { declaration: globalThis.structuredClone(alone), report: said }
+}
+
+/**
+ * Import a building of offices or for higher education in one or several groups, for the DH of each. Give the declarations of all groups together to
+ * `simulateGroups`: they share the air of their zone, and perhaps a ventilation unit. The envelope is the one of `importRsee`, and the same options apply.
+ */
+export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
+  const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
+  if (rooms !== 3 && rooms !== 7) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '.' : 'This building has homes.') + ' importRseeOfficeGroups reads offices and higher education.')
+  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
+  return { envelope, groups: nodes.map((group, i) => studyOf(envelopeOfGroup(envelope, i), source.simulation, new Records(source.input, node, zone, group), { several: nodes.length > 1 })) }
 }
