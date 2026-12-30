@@ -112,7 +112,7 @@ Coverage depends on the envelope, installed products, control declarations and e
 | [Choices for equipment, air exchange and reporting](choices-equipment.md) | The same for equipment and reports |
 | [Interpretations](interpretations/README.md) | Which page explains an AMB number, and which pages are there by subject? |
 | [Which readings do official results fit?](readings-and-results.md) | What do official results say about the doubts of the specification? |
-| [Errors in the text of Th-BCE 2020](errors-in-the-text.md) | Which errors in the printed method matter most, and what do we calculate instead? |
+| [Errors in the text of Th-BCE 2020](errors-in-the-text.md) | Which errors in the printed method and its weather data matter most, and what do we calculate instead? |
 | [Erreurs dans le texte de la méthode Th-BCE 2020](errors-in-the-text.fr.md) | The same in French |
 | [The official texts behind the calculation](sources.md) | Which texts and editions are used, and where can I read them? |
 
