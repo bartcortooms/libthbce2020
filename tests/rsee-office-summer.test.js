@@ -37,6 +37,18 @@ it('reads the ventilation', () => {
   expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'OFFICE_ENERGY_NOT_COUNTED', 'HOT_WATER_ASSUMED', 'SHUTTER_SOLAR_FACTORS']))
 })
 
+it('takes ducts of one unit with other shares in the heated volume as one, by their area (AMB-420)', () => {
+  const [mouth] = file.match(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<Type_Bouche_Conduit>1<.*?<\/Bouche_Conduit>/)
+  const other = mouth.replace('<Ratfuitevc>0.75<', '<Ratfuitevc>0<').replace(/<A_cond_souf>[^<]*</, '<A_cond_souf>5<')
+  const { declaration, blockers } = read([mouth, mouth + other])
+  expect(codes(blockers)).toEqual([])
+  // 20 m² with 0.75 inside and 5 m² with nothing inside: 15 of 25 m².
+  expect(declaration.officeEquipment.ventilation.unit.supply.ducts).toMatchObject({ areaM2: 25, shareInHeatedVolume: 0.6 })
+  // Without areas the ducts cannot be weighed.
+  const bare = text => text.replace(/<A_cond_souf>[^<]*</, '<A_cond_souf>0<')
+  expect(codes(read([mouth, bare(mouth) + bare(other)]).blockers)).toContain('OFFICE_VENTILATION_VALUES')
+})
+
 it('has the DH and the Bbio of the envelope import, without or with cooling', async () => {
   const { declaration, envelope } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
   const { bbio, dh } = await simulate(compileBioclimatic(declaration, climate), { indicators: ['bbio', 'dh'] })
@@ -160,11 +172,16 @@ describe('the hot water', () => {
     const { dh } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh'] })
     expect(dh.status).toBe('computed')
   }, 90000)
-  it.each([['a heat pump', {}, [element, 'Source_Ballon_Base_Thermodynamique_Elec'], ['/' + element, '/Source_Ballon_Base_Thermodynamique_Elec']], ['tanks outside the heated rooms', {}, ['<Index>5</Index><Pos_Gen>1<', '<Index>5</Index><Pos_Gen>0<']],
-    ['taps of a part of the group', { Rat_em_e: 0.5 }]])('is not counted from %s', (_, own, ...pairs) => {
+  it.each([['a heat pump', {}, [element, 'Source_Ballon_Base_Thermodynamique_Elec'], ['/' + element, '/Source_Ballon_Base_Thermodynamique_Elec']], ['taps of a part of the group', { Rat_em_e: 0.5 }]])('is not counted from %s', (_, own, ...pairs) => {
     const { declaration, approximated } = withTanks(own, ...pairs)
     expect(declaration.officeEquipment).not.toHaveProperty('hotWater')
     expect(codes(approximated)).toContain('HOT_WATER_NOT_COUNTED')
+  })
+  it('comes from tanks outside the heated rooms, outdoors when the file names no space', () => {
+    const placed = own => withTanks({}, ['<Index>5</Index><Pos_Gen>1</Pos_Gen>', `<Index>5</Index><Pos_Gen>0</Pos_Gen><Id_Et>${own}</Id_Et>`])
+    expect(placed(0).declaration.officeEquipment.hotWater).toMatchObject({ kind: 'ELECTRIC_TANKS', outsideBufferFactor: 1 })
+    expect(codes(placed(0).approximated)).toContain('OUTDOOR_PLANT')
+    expect(placed(987).declaration.officeEquipment).not.toHaveProperty('hotWater')
   })
   it('is refused where it contradicts itself', () => {
     const { declaration } = importRseeOffice(file), { building } = declaration, large = globalThis.structuredClone(declaration)

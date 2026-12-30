@@ -33,6 +33,8 @@ export interface OfficeElectricTanks {
   readonly kind: 'ELECTRIC_TANKS';
   /** Tanks that are the same. Each serves an equal part of the taps. */
   readonly count: number;
+  /** b of the space around tanks that stand outside the heated rooms, 1 outdoors. Such tanks warm no room, and their pipes begin at the rooms. Omit for tanks in the rooms. */
+  readonly outsideBufferFactor?: number;
   readonly volumeL: number;
   readonly loss: { readonly status: 'CERTIFIED' | 'JUSTIFIED'; readonly wattsPerKelvin: number } | { readonly status: 'DEFAULT'; readonly orientation: 'HORIZONTAL' | 'VERTICAL' };
   /** W, of one tank. */
@@ -110,16 +112,16 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
   }
   if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS' or 'TANK_OF_THE_MACHINE'.");
   const tanks = declared.kind === 'NONE_IN_THE_PROJECT' ? assumedOfficeTanks(group.area, declared.storeyAreasM2) : declared;
-  const { count, pipes, taps, needAreaM2 = group.area } = tanks;
+  const { count, pipes, taps, outsideBufferFactor: b, needAreaM2 = group.area } = tanks;
   if (!Number.isSafeInteger(count) || count < 1) throw new Error('Declare how many electric tanks there are.');
   if (!positive(needAreaM2)) throw new Error('The area for the need of hot water must be above 0.');
   const length = lengthOf(pipes, group.area);
   const groupId = group.id, generationId = 'hot-water', assemblyId = 'tank', networkId = 'taps', emitterId = 'taps';
   const kernel = prepareElectricTankHour({
-    kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', assemblyId, backup: 'NONE', location: 'HEATED_VOLUME', controller: tanks.controller,
+    kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', assemblyId, backup: 'NONE', location: b === undefined ? 'HEATED_VOLUME' : { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: b, source: 'officeEquipment.hotWater' }, controller: tanks.controller,
     emitter: { kind: 'OFFICE_ECS_EMITTER', emitterId, groupId, generationId, secondaryNetworkId: networkId, servedArea: squareMeters(needAreaM2 / count), ...taps },
     secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId, networkId, storageAssemblyId: assemblyId, heatedPipeLength: meters(length / count),
-      pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: 'NONE', primaryNetwork: 'NONE',
+      pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: b === undefined ? 'NONE' : { length: meters(0) }, primaryNetwork: 'NONE',
       greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND' },
     tank: storageOf(tanks, { groupId, generationId, tankId: 'tank' }),
     generator: { kind: 'DIRECT_JOULE', generatorId: 'element', generationId, groupId, service: 'ECS', nominalPower: watts(tanks.nominalPowerW) }
@@ -131,7 +133,7 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
     advance(endHour, climate, meanAirTemperature, previous) {
       if (climate.coldWaterTemperature === undefined) throw new Error('The hot water of offices needs the temperature of the cold water of every hour.');
       const { demand, secondary, service, machine, plan, checkpoint, recoveredForNextHour } = kernel.evaluate({ endHour, previous: previous.tank as DhDirectJouleTankCheckpoint, coldWaterBasis: 'SITE_CORRECTED',
-        coldWater: { endHour, temperature: climate.coldWaterTemperature }, meanAirTemperature });
+        coldWater: { endHour, temperature: climate.coldWaterTemperature }, meanAirTemperature, outdoorAirC: climate.temperature });
       return { atTapsWh: count * demand.energyDemand, drawnFromTanksWh: count * service.drawDelivered, notServedWh: count * service.drawCarry, pipeLossWh: count * secondary.pipeLoss,
         tankLossWh: count * plan.standingLoss, electricityWh: count * machine.consumedEnergy, givenWh: count * machine.consumedEnergy, hotWaterTime: 0, next: { tank: checkpoint, recovered: ofAll(recoveredForNextHour) } };
     }
