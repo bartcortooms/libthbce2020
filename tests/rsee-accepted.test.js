@@ -1,6 +1,6 @@
 // Study files that were refused for a detail that decides nothing, or that the text settles (AMB-440 to AMB-444). All files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRsee, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileBioclimatic, compileDeclaration, importRsee, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { codes, replaced, study } from './rsee-homes.js'
 
 const flats = () => study(4, { usage: 2 })
@@ -35,4 +35,32 @@ describe('a flat window with a horizon (AMB-440)', () => {
     close(same, first)
     expect(other[0]).not.toBeCloseTo(first[0], 8)
   }, 60000)
+})
+
+describe('a surface of 0 m² (AMB-441)', () => {
+  /** A copy of the first wall or window, on the other side of the building. */
+  const withMore = (tag, field, size, unusual = '') => replaced(flats(), new RegExp(`<${tag}>.*?</${tag}>`, 's'),
+    text => text + replaced(replaced(text, new RegExp(`<${field}>[^<]*<`), `<${field}>${size}<`), /<Alpha>[^<]*</, '<Alpha>270<').replace(`</${tag}>`, `${unusual}</${tag}>`))
+  const surfaces = [['wall', 'Paroi_Opaque', 'Ak'], ['window', 'Baie', 'Ab']]
+
+  it.each(surfaces)('is left out with a note: a %s', (_, tag, field) => {
+    const plain = importRsee(flats()), { declaration, report } = importRsee(withMore(tag, field, 0))
+    expect(report.dropped.find(({ code }) => code === 'NO_AREA')).toMatchObject({ count: 1, effect: 'none' })
+    expect(report.unrecognised).toEqual([])
+    expect(codes(plain.report.dropped)).not.toContain('NO_AREA')
+    const { walls, windows } = declaration.building.envelope, usual = plain.declaration.building.envelope
+    expect([walls.length, windows.length]).toEqual([usual.walls.length, usual.windows.length])
+    expect(codes(importRseeEnergy(withMore(tag, field, 0)).blockers)).toEqual([])
+  })
+
+  it.each(surfaces)('changes nothing, as a %s of almost 0 m² shows', async (_, tag, field) => {
+    const [none, little] = [await results(withMore(tag, field, 0)), await results(withMore(tag, field, 1e-9))]
+    expect(none).toEqual(await results(flats()))
+    little.forEach((value, i) => expect(Math.abs(value / none[i] - 1)).toBeLessThan(1e-5))
+  }, 60000)
+
+  it('is not a negative area, which is still an error', async () => {
+    const { declaration } = importRsee(withMore('Paroi_Opaque', 'Ak', -1)), { bbio } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['bbio'] })
+    expect(bbio.status).not.toBe('computed')
+  })
 })

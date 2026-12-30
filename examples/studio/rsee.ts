@@ -89,6 +89,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Fenêtres à plat avec un horizon qui n’est pas le même tout autour : ses 36 secteurs se comptent à partir de l’orientation que le fichier donne à la fenêtre, comme pour les toits plats (annexe III, figure 10 et p. 233, note 2, AMB-440).',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
+  NO_AREA: () =>
+    'Murs, toitures, planchers ou fenêtres de 0 m². Ils ne perdent pas de chaleur et ne laissent entrer ni soleil, ni lumière, ni air : les laisser de côté ne change aucun résultat (AMB-441).',
   BUFFER_SURFACES: () => 'Parois donnant sur un local non chauffé, avec son coefficient de réduction b et sans soleil.',
   BAYS: () =>
     'Baies : surface, orientation, inclinaison, U (annexe III, éq. 207 entre 30° et 60°), facteurs solaires d’hiver et d’été, transmission lumineuse, part ouvrable et classe de bruit.',

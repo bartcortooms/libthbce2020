@@ -943,11 +943,21 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
 
   const farMasks = (item: XmlNode, what: string, sunlit = true, bay = false) => farMasksOf(context, item, what, sunlit, bay)
 
+  /** A surface of 0 m² loses no heat and lets no sun, light or air in, so it is left out whole (AMB-441). */
+  const without = (item: XmlNode, name: string, where: string) => {
+    if (number(item, name, where) !== 0) return false
+    dropped.add('NO_AREA', 'Walls, roofs, floors or windows of 0 m². They lose no heat and let no sun, light or air in, so leaving them out changes no result (AMB-441).', 1)
+    ledger.cover(item)
+    return true
+  }
+
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
-  let buffered = 0
+  let buffered = 0, opaque = 0
   surfaces.forEach((item, i) => {
     const where = 'Paroi_Opaque[' + (i + 1) + ']'
+    if (without(item, 'Ak', where)) return
+    opaque++
     const beta = number(item, 'Beta', where), kind = number(item, 'Type_Paroi_Inclk', where)
     const buffer = bufferOf(item, where)
     if (choice(item, 'Is_Vegetalise', [0, 1]) === 1) {
@@ -973,7 +983,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     else if (kind === 3 && beta === 180) envelope.floors.push({ ...common, type: 'EXTERIOR' } as never)
     else refuse('UNSUPPORTED_ELEMENT', where + ' has heat-flow class ' + kind + ' with tilt ' + beta + '°, a combination which is not imported.')
   })
-  mapped.add('OPAQUE', 'Walls, roofs and floors with their area, orientation, tilt, U-value and summer and winter solar factors. A floor on the ground is carried by its equivalent U, as the file does.', surfaces.length)
+  mapped.add('OPAQUE', 'Walls, roofs and floors with their area, orientation, tilt, U-value and summer and winter solar factors. A floor on the ground is carried by its equivalent U, as the file does.', opaque)
   if (buffered) mapped.add('BUFFER_SURFACES', 'Surfaces facing an unheated space, with its reduction factor b and no sun.', buffered)
 
   // Bays.
@@ -1021,6 +1031,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
   }
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
+    if (without(item, 'Ab', where)) return
     const read = (name: string) => number(item, name, where)
     const beta = read('Beta'), area = read('Ab'), alpha = read('Alpha')
     if (!(beta >= 0 && beta <= 90)) refuse('UNSUPPORTED_ELEMENT', where + ' has tilt ' + beta + '°. Bays between 0° and 90° are imported.')

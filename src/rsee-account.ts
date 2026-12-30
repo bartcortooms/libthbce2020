@@ -29,6 +29,8 @@ const known = (direction: RseeDirection): Classified => ({ effect: 'direction-kn
 export const effects = {
   // Read and carried as written.
   SITE: none, TWO_ZONES: none, ZONES_JOINED: none, GROUP: none, SEVERAL_DWELLINGS: none, SEVERAL_GROUPS: none, HALL_GROUP: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none, AUTOMATIC_VENETIAN_BLINDS: none,
+  // AMB-441: every loss, gain, leak and opening of a surface is in proportion to its area.
+  NO_AREA: none,
   NEAR_MASKS: none, BRIDGES: none, SUNLIT_SPACE: none,
   // AMB-246: the file has no usable airflow, or its indicator says that there are no blinds beside factors with them. The other reading is possible.
   SUNLIT_SPACE_AIR: unknown, SUNLIT_SPACE_BLINDS: unknown,
