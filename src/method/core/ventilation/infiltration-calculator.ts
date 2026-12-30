@@ -24,6 +24,7 @@
  * AMB-039. Residential Th-B supplies the Eq. 132 predecessor before Eqs. 137,
  * 156 and 167. The dry approximation is separate and cannot initialize humidity.
  */
+import { hasRooms } from '../internal-gains/use-scenarios.js';
 import { Building, UsageType } from '../building/types.js';
 import type { ThermalGroup } from '../types.js';
 import {
@@ -509,8 +510,7 @@ export function resolveWinterInfiltrationTraversance(usage: UsageType, declared:
     }
     return declared;
   }
-  if (usage !== UsageType.SINGLE_FAMILY_HOUSE && usage !== UsageType.PRIMARY_EDUCATION &&
-      usage !== UsageType.SECONDARY_EDUCATION_DAY && usage !== UsageType.OFFICE) {
+  if (usage !== UsageType.SINGLE_FAMILY_HOUSE && !hasRooms(usage)) {
     throw new Error(`Table 22 winter traversance is not supported for usage ${String(usage)}.`);
   }
   if (declared === false) {

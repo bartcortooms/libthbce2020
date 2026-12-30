@@ -236,7 +236,11 @@ describe('machines for all flats of a study file', () => {
     const { declaration, approximated } = zero(xml => xml)
     expect(component(declaration, 'air-units').generator.idleRatio).toEqual({ status: 'CERTIFIED', ratio: 0 })
     expect(codes(approximated)).toContain('AUXILIARY_ZERO')
-    expect(codes(zero(xml => replaced(xml, '<Statut_Taux_Fr>2<', '<Statut_Taux_Fr>0<')).blockers)).toEqual(['HEAT_PUMP_VALUES'])
+    // With status 0 for cooling too, the 0 is still taken as written, with the doubt of AMB-090 in the report (AMB-476).
+    const other = zero(xml => replaced(xml, '<Statut_Taux_Fr>2<', '<Statut_Taux_Fr>0<'))
+    expect(other.blockers).toEqual([])
+    expect(component(other.declaration, 'air-units').generator.idleRatio).toEqual({ status: 'CERTIFIED', ratio: 0 })
+    expect(codes(other.approximated)).toContain('AUXILIARY_STATUS')
   })
 
   it('are refused where the text or the library leaves something open', () => {

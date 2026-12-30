@@ -20,6 +20,13 @@ const run = (study, indicators) => simulate(compileDeclaration(study, teachingCl
 describe('reading the installation of a study file', () => {
   const { declaration, blockers, approximated, mapped } = importRseeEnergy(xml)
 
+  it('takes a power at rest of 0 as written (AMB-476)', () => {
+    const zero = importRseeEnergy(xml.replace('<Taux_Ch>0.015<', '<Taux_Ch>0<'))
+    expect(zero.blockers).toEqual([])
+    expect(codes(zero.approximated)).toContain('AUXILIARY_STATUS')
+    expect(pumpOf(zero.declaration).system.heatPump.heating.idleRatio).toEqual({ status: 'CERTIFIED', ratio: 0 })
+  })
+
   it('carries the heat pump, its circuit, the electric emitter and the tank as written', () => {
     expect(blockers).toEqual([])
     expect(codes(mapped)).toEqual(expect.arrayContaining(['HEAT_PUMP', 'RADIATORS', 'ELECTRIC_EMITTER', 'HEATING_BACKUP', 'TANK', 'VENTILATION']))

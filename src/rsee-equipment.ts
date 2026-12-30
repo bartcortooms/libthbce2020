@@ -62,7 +62,7 @@ export const wording = {
   COOLING_NOT_USED: 'The machine can cool, but the file says that the building has no air conditioning. It then only heats the rooms and the water (AMB-306).',
   AUXILIARY_DEFAULT: 'The file marks the auxiliary power of the air-to-air machine as the default, and also gives a share. The default of 2 % is used, not that share (AMB-273). If the machine also cools, the calculation closest to official results takes the power at rest of the cooling mode in cooling (AMB-318).',
   AUXILIARY_ZERO: 'The file gives the heat pump a certified auxiliary power of 0, so no standby electricity is counted by the text. Its cooling mode uses code 2 for a default, so 0 is not read as a default (AMB-263). In cooling, the calculation closest to official results does count standby electricity, that of the cooling mode (AMB-318).',
-  AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090).',
+  AUXILIARY_STATUS: 'Status 0 of the auxiliary power of the heat pump is read as a certified value (Annexe III §8.23.3.6.1), although one nomenclature table gives 0 for the default (AMB-090). A share of 0 beside it then means no electricity at rest, where the default would count 2 % of the power (AMB-476).',
   SHARED_ELECTRIC_GENERATOR: 'The electric emitter has a generation which the file attaches to another building. An electric generator consumes what it supplies (Annexe III Eqs. 1065 to 1070), so the house gets one of its own, with the whole power of the shared one.',
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method still heats the whole group, and lets the emitters that are there give all the heat (Annexe III Eq. 797, p. 520, AMB-258).',
   TANK_SHARE_ZERO: 'The file gives the electric element or the boiler behind the heat pump a share of 0 of the hot-water tank. That would leave the upper part of the tank without water, so the tank is calculated with four equal layers (AMB-275).',
@@ -263,8 +263,8 @@ export function waterCompressorIn(records: Records, machine: XmlNode) {
 export function auxiliariesOf({ records, approximated }: Reading, machine: XmlNode, mode: Mode) {
   const status = records.number(machine, 'Statut_Taux' + mode), ratio = records.amount(machine, 'Taux' + mode)
   if (status === 3 || (status === 2 && !positive(ratio))) return { status: 'SOURCE_DEFAULT' }
-  // The test of a water heater can count the auxiliaries already. Its share is then 0 (Eq. 2251).
-  if (!statuses[status ?? -1] || ratio === undefined || (ratio === 0 && mode !== '')) return undefined
+  // An entered share can be 0: the text lets it be from 0 to 1 (§8.23.3.6.1, p. 808, AMB-476).
+  if (!statuses[status ?? -1] || ratio === undefined) return undefined
   if (status === 0) approximated.add('AUXILIARY_STATUS')
   return { status: statuses[status!], ratio }
 }

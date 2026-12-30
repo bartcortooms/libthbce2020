@@ -14,7 +14,7 @@ it('reads the installed lamps of each room', () => {
   expect(new Set(codes(mapped))).toEqual(new Set(['OFFICE_LAMPS', 'OFFICE_VENTILATION', 'EXTRA_VENTILATION', 'EVAPORATIVE_COOLING', 'AIRING_BY_HAND', 'INERTIA']))
   const lamps = { powerWPerM2: 9, controlPowerWPerM2: 0, presenceControl: 1, daylightControl: 1, separateDaylightControl: false }
   // 2 W/m² for 100 lux is 0.02 for one.
-  expect(declaration.building.zones[0].groups[0].bureauxLighting.locals.map(room => room.lamps))
+  expect(declaration.building.zones[0].groups[0].roomLighting.locals.map(room => room.lamps))
     .toEqual([{ ...lamps, separateDaylightControl: true, desk: { illuminanceLux: 500, wattsPerM2PerLux: 0.02 } }, lamps, lamps, lamps])
 })
 

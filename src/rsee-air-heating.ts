@@ -69,8 +69,7 @@ export function emitterOf({ unit, kinds, share }: UnitsAndHeaters, power: number
 /** The machine as one of each home. Tableau 154 holds below 100 kW. */
 function generatorOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Names, mode: typeof modes.heatingOnly | typeof modes.heatingBesideWater) {
   const { records, approximated, blockers } = reading, read = modeOf(records, machine, mode), idleRatio = auxiliariesOf(reading, machine, mode.end)
-  // A share of 0 would be a machine without any standby. The text gives that only for water heaters.
-  if (!read || !idleRatio || idleRatio.ratio === 0 || read.power >= 1e5) return void blockers.add('HEAT_PUMP_VALUES')
+  if (!read || !idleRatio || read.power >= 1e5) return void blockers.add('HEAT_PUMP_VALUES')
   if (!fitsEmitters(reading, machine, mode.end, [3, 4])) return undefined
   if (read.block.compressor.emitterTypology === 3) approximated.add('AIR_UNIT_CLASS')
   return { kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', groupId, generationId, generatorId, service: 'HEATING', category: 'NON_REVERSIBLE_HEATING', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR',

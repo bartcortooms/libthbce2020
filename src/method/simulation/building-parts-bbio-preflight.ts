@@ -299,12 +299,14 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       .map(item => item.reference.surface.value);
     // The owned usage selects the contract; the residential method checks every
     // declared claim and binds original SHAB/NL before any child is constructed.
+    const { thresholdUsage } = reference.usage;
+    requireInput(thresholdUsage !== undefined, `Part '${part.id}' has a usage without a maximum of Bbio in the tables of parts.`);
     const threshold = reference.usage.residential
       ? limits.calculateResidentialForBuildingPart(
         part.id, part.building, part.regulatoryInput as ResidentialBbioPartInput, sameUsageAreas)
       : limits.calculateForBuildingPart({
         ...(part.regulatoryInput as ExistingNonresidentialBbioPartInput),
-        buildingUsage: reference.usage.thresholdUsage,
+        buildingUsage: thresholdUsage,
         climateZone: input.location.climateZone,
         altitude: input.location.altitude,
         surfaceRef: reference.surface.value,

@@ -7,7 +7,7 @@
  * base flows. For peak flow, replace the reduced kitchen flow with the Article 3
  * grand débit. FAQ RE2020-006 weights that pair with Dugd = 14 h/week.
  *
- * For offices and primary or secondary schools, Th-BCE 2020 Annexe III
+ * For offices, schools and universities, Th-BCE 2020 Annexe III
  * §6.2.3.1.3 « Cas du Bbio », Eqs. 399, 402, 405 and 408 with Table 56-1, gives the
  * occupied maximum and unoccupied minimum flows as functions of SREF.
  */
@@ -252,7 +252,7 @@ export function residentialOutletPeakFlow(rooms: ResidentialDwellingWetRoomInven
 // ---------------------------------------------------------------------------
 
 /** Tertiary usages with in-method conventional Bbio flows (§6.2.3.1.3). */
-export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education';
+export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education' | 'higher_education';
 
 export interface TertiaryConventionalFlows {
   /** Occupied (Ivent = vrai) flow q_max (m³/h) — Eqs 399 and 402. */
@@ -274,6 +274,7 @@ const TERTIARY_FLOW_COEFFS: Record<
   office: { occupiedRate: 4.0, unoccupiedRate: 0.42 }, // Table 56-1
   primary_education: { occupiedRate: 7.2, unoccupiedRate: 0.38 }, // Table 56-1
   secondary_education: { occupiedRate: 4.7, unoccupiedRate: 0.38 }, // Table 56-1
+  higher_education: { occupiedRate: 7.4, unoccupiedRate: 0.6 }, // Table 56-1
 };
 
 /**
@@ -290,8 +291,8 @@ export function getTertiaryConventionalFlows(
   if (!(usage in TERTIARY_FLOW_COEFFS)) {
     throw new Error(
       `No conventional Bbio ventilation flow for tertiary usage '${usage}': ` +
-        `Annexe III §6.2.3.1.3 (Eqs 399, 402, 405 and 408) defines flows only for bureaux, ` +
-        `enseignement primaire, and enseignement secondaire.`
+        `Annexe III §6.2.3.1.3 (Eqs 399, 402, 405 and 408) has flows here only for bureaux, ` +
+        `enseignement primaire, secondaire and universitaire.`
     );
   }
   if (!(sref > 0) || !isFinite(sref)) {

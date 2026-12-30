@@ -1,7 +1,7 @@
 // Offices in several groups that share the air of their zone, in Bbio (AMB-470).
 import { beforeAll, expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, simulate, siteOf, teachingClimate } from '../dist/index.js'
-import { officeBbioVentilationFlows } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
+import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const { declaration: alone } = importRsee(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }))
@@ -40,7 +40,7 @@ it('gives the needs of one group when alike offices are divided in two', () => {
 
 it('has the airflow of each group by its own area, and at least 60 m³/h', () => {
   // Tableau 56-1: 4 and 0.42 m³/h per m². Hour 34 of the year is 10 h on Tuesday 2 January, and hour 3 is in the night.
-  const flow = (area, hour) => officeBbioVentilationFlows('a', area, 2, hour).supply
+  const flow = (area, hour) => bbioVentilationFlowsWithRooms(3, 'a', area, 2, hour).supply
   expect(flow(700, 10)).toBeCloseTo(2800, 6)
   expect(flow(700, 3)).toBeCloseTo(294, 6)
   expect(flow(100, 3)).toBeCloseTo(60, 6)
@@ -64,4 +64,15 @@ it('refuses what it does not calculate, and says what to declare', () => {
   expect(refusal({ ...two, bbio: { initialization } })).toMatch(/sharedZoneBbio/)
   expect(refusal({ ...one, bbio: { ...one.bbio, sharedZoneBbio: two.bbio.sharedZoneBbio } })).toMatch(/only for that/)
   expect(refusal({ ...two, officeEquipment: { ventilation: { unit: 'NONE' } } })).toMatch(/have a Bbio only/)
+})
+
+it('still reads the rooms under their name up to version 0.19', async () => {
+  const saved = zoneOf([scaled(10, 'a')]), [group] = saved.building.zones[0].groups
+  group.bureauxLighting = group.roomLighting
+  expect(() => compileBioclimatic(saved, teachingClimate(siteOf(saved)))).toThrow(/bureauxLighting/)
+  delete group.roomLighting
+  saved.assumptions.push({ inputPath: 'building.zones[0].groups[0].bureauxLighting', basis: 'CALLER_ASSUMPTION', source: 'test', description: 'rooms' })
+  expect((await year(saved)).bbio.value).toBe(whole.bbio.value)
+  // The declaration of the caller stays as it was.
+  expect(group).toHaveProperty('bureauxLighting')
 })

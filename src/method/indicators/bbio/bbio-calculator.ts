@@ -223,7 +223,7 @@ export class BbioCalculator {
     return this.applyCompliance(result, referenceContext.usage.thresholdUsage);
   }
 
-  private applyCompliance(result: BbioResult, usage: RegulatoryInput['buildingUsage']): BbioResult {
+  private applyCompliance(result: BbioResult, usage: RegulatoryInput['buildingUsage'] | undefined): BbioResult {
     const { totalBbio, referenceSurface } = result;
 
     // A caller-supplied threshold yields a separately identified numeric comparison.
@@ -235,6 +235,7 @@ export class BbioCalculator {
 
     // Add regulatory compliance check if regulatory input provided
     if (this.config.regulatoryInput) {
+      if (usage === undefined) throw new Error('This usage has no maximum in the tables of the Bbio comparison. Leave out regulatoryInput.');
       const regulatoryInput: RegulatoryInput = {
         buildingUsage: usage,
         climateZone: ClimateZone[this.config.regulatoryInput.climateZone],

@@ -1,7 +1,7 @@
 import type { OpeningStackHeightInput } from './ventilation/opening-stack-height.js';
 import type { Meters } from '../utils/units.js';
 import type { WindowToUnheatedSpace } from './ventilation/opening-hypotheses.js';
-import type { BureauxLightingInput } from './lighting/bureaux-lighting.js';
+import type { RoomLightingInput } from './lighting/room-lighting.js';
 import type { RegulatoryReferenceSurfaceBasis, RegulatoryReferenceSurfaceProvenance } from './building/types.js';
 /**
  * Core type definitions for Th-BCE 2020 implementation
@@ -213,7 +213,7 @@ export interface ThermalGroup {
    * Required for offices, omitted for the conventional habitation path.
    * These project area/daylight shares never borrow the ch.15 gain ratios.
    */
-  bureauxLighting?: BureauxLightingInput;
+  roomLighting?: RoomLightingInput;
 }
 
 /**
