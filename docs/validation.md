@@ -413,13 +413,35 @@ We then looked at the light month by month in all five studies, with the rooms o
 - **One formula comes close to all five, but we found no text for it.** In a hardly lit room it counts the light as if 100 lux were there already: no lamps in a hall that needs 100 lux, and half in toilets that need 200. The light is then within 2 % of the file in four studies and 4 % too low in `rset-g`. In the Cep of `rset-n` and `rset-g` the same formula takes away about twice too much.
 - **The texts say otherwise.** Annexe III (pp. 486 to 497) and the method of 2012 let the lamps burn in full in a room without daylight. The report of expert group GE7 says nothing about it. We found no step that we skip.
 
-So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it. Since then [a building for higher education](#a-building-for-higher-education-bbio-predicted-first) speaks against it.
+So no rule was added then. That formula was found after the results were read, and [a building for higher education](#a-building-for-higher-education-bbio-predicted-first) speaks against it. It is given up: the next section has a better one.
+
+#### Daylight that is divided twice
+
+A sentence on p. 484 divides the daylight by the floor that it reaches a second time, although each of its parts was divided already. The units do not close, so the calculation by the text keeps one division ([AMB-510](interpretations/offices.md#bbio-of-offices)). On 30 December 2026 we tried what the second division does. We wrote down first which way each study should move, but we knew the results of all of them. This shows how well a rule describes them and is no test of it.
+
+The rule divides the illuminance once more by the share of the floor that daylight reaches, and multiplies it by the share of the room itself. The steps for rooms with little daylight follow as published. The table has the Bbio with the closest rules against the file, without this rule and with it.
+
+| Study | Floor with daylight | Light | Heating | Cooling | Bbio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `rset-ao` | 44 % | +22 → 0 % | −5 → −2 % | +6 → +1 % | +10 → −1 % |
+| `rset-n` | 53 % | +20 → 0 % | −2 → −1 % | +9 → +7 % | +5 → 0 % |
+| `rset-g`, two files | 60 % | +18 → −3 % | −7 → −5 % | +21 → +18 % | +6 → −2 % |
+| `rset-aa` | 94 % | +1 → 0 % | −2 → −2 % | −1 → −1 % | 0 → −1 % |
+| `rset-an` | 100 % | −1 → −1 % | −1 → −1 % | +3 → +3 % | 0 → 0 % |
+| `rset-am`, higher education | | +2 → −1 % | −4 → −3 % | +13 → +12 % | +0.2 → −0.6 % |
+
+- **The three studies with too much light come close, in every month.** The twelve months of `rset-n` and `rset-ao` are each within about 0.01 kWh/m² of the file.
+- **The other two hardly move.** The Bbio of `rset-aa` goes from 0.1 to 0.9 % below its file, while its light comes closer.
+- **Higher education agrees.** The light and the Bbio of [`rset-am`](#a-building-for-higher-education-bbio-predicted-first) stay within 1 or 2 % of the file. We did not read its results again. The second figures in its row are the first ones with the change in our own results, so they may be 0.5 % off.
+- **The second division alone does not fit.** Without the share of the room the light is 10 % too low in `rset-g` and 12 % in `rset-ao`. In place of the steps of p. 495 the rule takes away far too much. So we need a factor that no page has, and we do not know why it is there.
+- **What stays unexplained** is the cooling of `rset-g`, 18 % too high, and its heating, 5 % too low.
+- **It is one of the closest rules for the Bbio only.** The calculation by the text does not change, nor do the DH and the Cep.
 
 The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the light of its Bbio by month, a script also showed us the light of its Cep, so the prediction of [that Cep](#an-office-with-fan-coils-and-a-lift-cep-predicted-first) was not blind for light.
 
 ### A building for higher education, Bbio predicted first
 
-`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The table has ours against the file.
+`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The table has ours against the file, before the rule for [daylight that is divided twice](#daylight-that-is-divided-twice).
 
 | Figure | Closest | As published | Prediction for the file |
 | --- | ---: | ---: | --- |
@@ -628,7 +650,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Offices without hot water, §9.24 | Assumes small electric tanks, as printed ([AMB-397](interpretations/offices.md#cep-of-offices)) | Cep of an office without hot water: higher here, by 5 % in the one study | Suspected from [one study](#an-office-cep-predicted-first). Its file counts no electricity for hot water |
 | Offices whose machine cools water too: its power at rest in cooling, §8.23.3.6.1, p. 808 | Takes that of heating, by default 2 % of what the machine absorbs in heating, as printed. The rule for homes ([AMB-318](interpretations/air-to-air.md)) takes 1 % of what it absorbs in cooling | Electricity for cooling and Cep of an office: higher here | Open. The rule for homes could explain a part of the cooling of [`rset-ao`](#an-office-with-fan-coils-and-a-lift-cep-predicted-first), but does not help [`rset-an`](#an-office-with-one-machine-cep-predicted-first). So the rule is not used for offices |
 | Offices on a heat network, §§8.7 to 8.12 | Calculates the pipes, the coil and their heat in the rooms as printed ([AMB-412](interpretations/offices.md#cep-of-offices)) | Heat of the network and Cep of an office: lower here | Suspected from [one study](#more-offices-cep-predicted-first). Its heating need is a little lower here too |
-| Rooms of offices that daylight does not reach, or hardly, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495) | Light in the Bbio and the Cep: higher here | Suspected from [three studies](#a-fifth-office-and-light-where-daylight-hardly-reaches), by 18 to 22 % of the light in the Bbio. The excess hardly changes with the season. The formula that fits it has no text behind it |
+| Rooms of offices that daylight does not reach, or hardly, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495), and divides the daylight of the other rooms once ([AMB-510](interpretations/offices.md#bbio-of-offices)) | Light in the Bbio and the Cep: higher here | Suspected from [three studies](#a-fifth-office-and-light-where-daylight-hardly-reaches), by 18 to 22 % of the light in the Bbio. [Daylight that is divided twice](#daylight-that-is-divided-twice) explains it, but only half of that rule has a sentence in the text |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Hot water of a gas or wood boiler outside the heating season, §8.19.3.3, Eqs. 1090 and 1092–1098 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Fuel for hot water: 2 to 5 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in four studies they fit a boiler at full load for a part of the hour, whose loss for the rest counts as it is ([AMB-381](interpretations/boilers.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](interpretations/shared-heat-pumps.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |

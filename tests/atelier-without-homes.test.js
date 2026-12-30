@@ -301,16 +301,20 @@ it('has the differences that the comparison of the DH of higher education gave',
   for (const words of [few, far]) expect(words.match(/\d+/g)).toEqual(now)
 })
 it('has the figures that the comparison of one study of higher education gave', () => {
-  const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
-      '### A building for higher education, Bbio predicted first'
-    )[1],
-    closest = name => table.match(new RegExp(`\\| ${name} \\| ([−+])(\\d+(?:\\.\\d+)?) %`)).slice(1),
+  // The row of the table: light, heating, cooling and Bbio, each before and with the rule for daylight.
+  const row = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').match(
+      /\| `rset-am`, higher education \|.*/
+    )[0],
+    [light, heating, cooling, bbio] = [...row.matchAll(/→ ([−+])(\d+(?:\.\d+)?) %/g)].map(([, sign, value]) => [
+      sign,
+      value
+    ]),
     [, words] = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'bbio').far)
-  expect(['Bbio', 'Heating', 'Cooling', 'Light'].map(closest)).toEqual([
-    ['+', words.match(/Bbio is ([\d.]+)% above/)[1]],
+  expect(words).toMatch(/Bbio and our light are within about 1%/)
+  for (const [, value] of [light, bbio]) expect(Number(value)).toBeLessThanOrEqual(1)
+  expect([heating, cooling]).toEqual([
     ['−', words.match(/heating is (\d+)% lower/)[1]],
-    ['+', words.match(/cooling (\d+)% higher/)[1]],
-    ['+', words.match(/light (\d+)% higher/)[1]]
+    ['+', words.match(/cooling (\d+)% higher/)[1]]
   ])
 })
 it('does not show a DH or a Cep of 0 without a ceiling as a result', () => {

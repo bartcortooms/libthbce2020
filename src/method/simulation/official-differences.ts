@@ -25,7 +25,7 @@ export interface OfficialDifference {
   /** Set when the DH of offices may take the rule too. The others were found in homes and are refused there. */
   readonly dhOfOffices?: true;
   /** How sure we are that official results follow it. `UNTESTED`: it only shows how much a rule weighs. */
-  readonly confidence: 'HIGH' | 'MEDIUM' | 'UNTESTED';
+  readonly confidence: 'HIGH' | 'MEDIUM' | 'LOW' | 'UNTESTED';
   readonly evidence: string;
   /** On the electric example house with the teaching climate, where nothing else is said. */
   readonly effect: string;
@@ -175,6 +175,28 @@ export const officialDifferences = {
     words: { bbio: 'roof-by-slope', dh: 'roof-by-slope', cep: 'roof-by-slope' }, closest: ['bbio'], confidence: 'MEDIUM',
     evidence: 'It brings the heating of the buildings with such a roof to within 0.5 % of their files. Buildings with a flatter one fit the published rule. There are few with slopes well above 10°.',
     effect: 'None: its roof is flat'
+  },
+  ROOM_DAYLIGHT_DIVIDED_TWICE: {
+    subject: 'Daylight in rooms, where it does not reach the whole floor, Bbio',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The daylight is divided a second time by the share of the floor that it reaches, and multiplied by the share of the room itself. The steps for rooms with little daylight follow as published.',
+    published: 'The light of the windows is divided once by the floor that daylight reaches. A sentence on p. 484 prints a second division, but its units do not close and the formula after it has one. Nothing multiplies by the share of the room.',
+    source: 'Annexe III §7.1.3.4, equation 784, pp. 483 and 484, and §7.1.3.6.6, p. 495',
+    appliesTo: 'Offices, teaching and canteens with rooms that daylight does not reach altogether',
+    words: { bbio: 'room-daylight' }, closest: ['bbio'], confidence: 'MEDIUM',
+    evidence: 'In three studies of offices daylight reaches 44 to 60 % of the floor, and our light was 18 to 22 % too high. With the rule it is within 3 % over the year and closer in every month, and their Bbio is within 2 % where it was 5 to 10 % too high. In two others it reaches 94 % and all of the floor, and the light is within 1 %. In the one study of higher education it goes from 2 % too high to about 1 % too low. The results of all six were known before we tried it, so none is a test. The second division alone, as printed, takes away too much: the light is then 10 and 12 % too low in two studies.',
+    effect: 'None: homes have no rooms in this sense'
+  },
+  MEETING_ROOM_AT_500_LUX: {
+    subject: 'Light of meeting rooms in offices, Bbio and DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A meeting room needs 500 lux whatever the date of the permit, as in the editions before 2026.',
+    published: 'It needs 500 lux for a permit before 1 May 2026, and 50 lux from that day on.',
+    source: 'Annexe III §7.1.3.6.3, table 78, p. 488',
+    appliesTo: 'Offices with a meeting room and a permit from 1 May 2026',
+    words: { bbio: 'meeting-room-light', dh: 'meeting-room-light' }, closest: ['bbio', 'dh'], dhOfOffices: true, confidence: 'LOW',
+    evidence: 'No result shows it. All studies of offices that we compared have an earlier permit, and those with a meeting room fit 500 lux. The 50 lux are probably a misprint, so we keep 500 until a study with a newer permit shows otherwise.',
+    effect: 'None: it has no meeting rooms'
   },
   BLIND_KEEPS_U_VALUE: {
     subject: 'Heat through windows with an automatic Venetian blind',

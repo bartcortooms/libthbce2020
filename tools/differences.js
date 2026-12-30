@@ -9,7 +9,7 @@ import { officialDifferences, profileWords } from '../dist/index.js'
 const docs = fileURLToPath(new URL('../docs/', import.meta.url))
 const all = Object.entries(officialDifferences), names = { bbio: 'Bbio', dh: 'DH', cep: 'Cep' }
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map(cells => `| ${cells.join(' | ')} |`).join('\n')
-const sure = { HIGH: 'High', MEDIUM: 'Medium' }
+const sure = { HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' }
 const taken = ({ closest, words }) => closest.length ? closest.map(key => names[key]).join(', ') : Object.keys(words).length ? 'No' : 'Not yet'
 
 const blocks = {
