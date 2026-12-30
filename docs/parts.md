@@ -55,9 +55,9 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Energy and Cep
 
-An office with electric heaters and without cooling also has a final energy, a Cep and a Cep,nr. They need two more parts:
+An office with electric heaters or air-to-air machines and without cooling also has a final energy, a Cep and a Cep,nr. They need two more parts:
 
-- `officeEquipment.heating`: `{ kind: 'ELECTRIC', nominalPowerW, restart }`. `restart` says what starts the heating again before people come back: `FIXED_CLOCK`, `CLOCK_WITH_ROOM_CONTROL` or `OPTIMIZER` (Tableau 92).
+- `officeEquipment.heating`: `{ kind: 'ELECTRIC', nominalPowerW, restart }`. `restart` says what starts the heating again before people come back: `FIXED_CLOCK`, `CLOCK_WITH_ROOM_CONTROL` or `OPTIMIZER` (Tableau 92). Or `{ kind: 'AIR_TO_AIR', machine, fans, restart }` for machines on outdoor air that only heat. `machine` has their number, performance, compressor, limits and power at rest, as in a home. `fans` has the power of the fans of the indoor units, if it is not in that of the machine. `heatingEmitter` then describes the units, with `convectionCategory: 'AIR_HEATING'` (AMB-411).
 - `officeEquipment.hotWater`, as above.
 
 `officeEquipment.carParks` adds the light and the fans of car parks and bicycle parks, by the share of the floor area (§§10.3 and 10.4).
@@ -68,9 +68,9 @@ const { cep, finalEnergy } = report.office
 console.log(cep.value, cep.detail.finalKWhPerM2, cep.detail.coolingLumpSum, finalEnergy.detail.monthly)
 ```
 
-The results stand in `report.office`, because offices have other parts than homes. `report.cep` and the others are those of homes, and say so. Appliances are counted apart, outside Cep. Cooling, windows that open automatically, heat pumps, boilers, heat networks and solar panels are refused for now, and so are rules [closest to official results](official-results.md), because no result of offices supports them yet.
+The results stand in `report.office`, because offices have other parts than homes. `report.cep` and the others are those of homes, and say so. Appliances are counted apart, outside Cep. Cooling, windows that open automatically, other heat pumps, boilers, heat networks and solar panels are refused for now, and so are rules [closest to official results](official-results.md), because no result of offices supports them yet.
 
-The invented office of the specification has 66.396 kWhep/m² with the readings of the specification, the same to three decimals. [The choices](interpretations/offices.md#cep-of-offices) are AMB-396 to AMB-399.
+The invented office of the specification has 66.396 kWhep/m² with the readings of the specification, the same to three decimals. [The choices](interpretations/offices.md#cep-of-offices) are AMB-396 to AMB-399, AMB-410 and AMB-411.
 
 ## Declare the boundary
 

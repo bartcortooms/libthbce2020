@@ -17,7 +17,7 @@ import { calculateOfficeDhYear, type OfficeEquipment } from './method/simulation
 import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
 import { CalculationMode } from './method/utils/constants.js'
 import { CarParkDeclarationError, prepareCarParks } from './method/core/car-park.js'
-import type { OfficeElectricHeating } from './method/simulation/office-thc.js'
+import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
 import { officeEnergyIssues } from './office-energy.js'
 import type { Admission } from './study.js'
 
@@ -73,7 +73,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }))
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D'))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
-  if (equipment.heating !== undefined) requireHeaters(equipment.heating)
+  if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group)
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
   if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
   const { comfortProfile = 'published' } = equipment
@@ -90,11 +90,18 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   }
 }
 
-function requireHeaters(heating: OfficeElectricHeating) {
-  requireKeys(heating, ['kind', 'nominalPowerW', 'restart'], 'officeEquipment.heating')
-  if (heating.kind !== 'ELECTRIC') invalid('officeEquipment.heating.kind', "Only 'ELECTRIC' heaters are calculated for offices yet.")
-  if (!Number.isFinite(heating.nominalPowerW) || heating.nominalPowerW <= 0) invalid('officeEquipment.heating.nominalPowerW', 'Give the power of all heaters together in W.')
-  if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid('officeEquipment.heating.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
+function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatingEmitter'], group: Parameters<typeof prepareOfficeHeating>[2]) {
+  const path = 'officeEquipment.heating'
+  if (heating.kind === 'ELECTRIC') {
+    requireKeys(heating, ['kind', 'nominalPowerW', 'restart'], path)
+    if (!Number.isFinite(heating.nominalPowerW) || heating.nominalPowerW <= 0) invalid(path + '.nominalPowerW', 'Give the power of all heaters together in W.')
+  } else if (heating.kind === 'AIR_TO_AIR') {
+    requireKeys(heating, ['kind', 'machine', 'fans', 'restart'], path)
+    requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance'], path + '.machine')
+    if (heating.fans !== undefined) requireKeys(heating.fans, ['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'], path + '.fans')
+    checked('heating', () => prepareOfficeHeating(heating, emitter, group))
+  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters or by an 'AIR_TO_AIR' machine. Nothing else is calculated for them yet.")
+  if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid(path + '.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
 }
 
 function maximumOf(filing: OfficeDhFiling | undefined, building: Building, airConditioned: boolean): Pick<OfficeDhPlan, 'maximum'> {

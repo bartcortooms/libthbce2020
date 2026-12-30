@@ -76,4 +76,10 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Doubt: medium. Effect:* none for an office below 1150 °C·h.
 - **AMB-410 · Heaters of offices in a study file** (`importRseeOffice`; §8.1.3, Tableaux 82, 85 and 87, and §8.5, Tableau 92). Electric heaters are read as those of homes: the class of the emitter gives how the temperature differs in the room, and status 2 of the regulation gives the default of the text. The field with a number of its own beside the class (`Delta_Temp_vs_ch`) is not used. A file with anything else whose energy is not calculated has a DH and no Cep.
   - *Why.* The table gives one value for each class, and in homes the results agree with it.
-  - *Doubt: small to medium.* One study of an office has class B3, which is 0.2 K, with 1.8 K in that field. That is the default of the regulation, in the wrong place. *Effect:* large if it counted, about a fifth more heating.
+  - *Evidence.* One study of an office has class B3, which is 0.2 K, with 1.8 K in that field. That is the default of the regulation, in the wrong place. Its heating is within 2.4 % of the [file](../validation.md#an-office-cep-predicted-first), and would be about a fifth higher if the field counted.
+  - *Doubt:* small.
+- **AMB-411 · Machines that warm the air of offices** (§8.23.3, Eqs. 1283 to 1336, and §8.1.3.8, Eqs. 811 to 816, pp. 524 to 527). Air-to-air machines that never cool heat all rooms. The machine is that of a home (AMB-278), and several of the same share the heat equally (Eq. 1295). The fans of the indoor units are those of AMB-262: high speed in a restart, middle speed above 20 Wh/m² in the hour, low speed below, and stopped without a need. They count as ventilation, and all their electricity warms the air of the next hour.
+  - *Why.* The sheets are the same for every use.
+  - *Fans with a power of their own* count beside the power of the machine. The test of a unit without ducts counts them in the power of the machine (§8.26.1). A file that enters both is taken at its word.
+  - *How the cold coil is controlled* and the air that passes it only matter for cooling. A file may leave them out here.
+  - *Doubt:* small for the machine, medium for fans that a file may count twice. *Effect:* in one office such fans take 0.75 kWh/m² a year, 2 % of its Cep.

@@ -26,7 +26,7 @@ import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattsPerKelvin, type Length } from '../utils/units.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
-import type { OfficeElectricHeating } from './office-thc.js';
+import type { OfficeHeating } from './office-heating.js';
 import { prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { CarParkInstallation } from '../core/car-park.js';
 import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
@@ -51,7 +51,7 @@ export interface OfficeEquipment {
   /** Electric tanks for hot water, or none in the project. They give heat to the rooms. Omit for no such heat (AMB-390). */
   readonly hotWater?: OfficeHotWater;
   /** What heats the rooms. Only Cep needs it: DH counts no hour with heating. */
-  readonly heating?: OfficeElectricHeating;
+  readonly heating?: OfficeHeating;
   /** Car parks and bicycle parks of the project. Their light and fans count in Cep, by the share of the floor area (§§10.3 and 10.4). Omit for none. */
   readonly carParks?: CarParkInstallation;
   /** Omit for a start at 19 °C with the humidity of the outdoor air (AMB-391). It has no effect left in summer. */

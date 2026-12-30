@@ -1,5 +1,5 @@
 // The equipment of offices in a study file: the lamps, the ventilation, the hot water and the slow inertia which their DH depends on, beside the envelope of `importRsee`,
-// and the electric heaters and car parks that their Cep needs too.
+// and the heating and car parks that their Cep needs too.
 //
 // What the file does not settle, or this library does not calculate, is a blocker with a code, and then there is no declaration.
 // Other heating, cooling and panels give a note, and then the study has a DH and no Cep.
@@ -27,12 +27,13 @@ const wording = {
   OFFICE_HOT_WATER: 'Hot water from electric tanks in the heated rooms. Its tanks and pipes warm them (Annexe III §9.5 to §9.10, AMB-396).',
   AIRING_BY_HAND: 'Fresh air through windows that people open, for the rooms without a system (Annexe III §6.2.3).',
   OFFICE_HEATERS: 'Electric heaters, with their regulation and what starts them again after a night or a weekend (Annexe III §8.1, §8.5 and §8.18, AMB-398, AMB-410).',
+  OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
   // Carried with a stated simplification.
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
-  OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating by something else than electric heaters, cooling, treated air, extra ventilation, windows that open automatically, lifts or solar panels, or hot water that is not calculated. They have no Cep.',
+  OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating by something else than electric heaters or air-to-air machines, cooling, treated air, extra ventilation, windows that open automatically, lifts or solar panels, or hot water that is not calculated. They have no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks in the heated rooms, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
@@ -236,7 +237,7 @@ function heatingOf({ records, mapped, approximated }: Reading, others: Pick<Offi
     approximated.add('OFFICE_ENERGY_NOT_COUNTED')
     return { heatingEmitter }
   }
-  mapped.add('OFFICE_HEATERS')
+  mapped.add(found.heating?.kind === 'AIR_TO_AIR' ? 'OFFICE_AIR_MACHINES' : 'OFFICE_HEATERS')
   if (found.carParks) mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
   return found
 }

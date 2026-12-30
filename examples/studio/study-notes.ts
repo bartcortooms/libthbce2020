@@ -283,10 +283,12 @@ const read: Partial<Record<Code, string>> = {
     'L’eau chaude de ballons électriques dans le volume chauffé. Les ballons et leurs tuyaux chauffent les locaux (annexe III, § 9.5 à 9.10, AMB-396).',
   OFFICE_HEATERS:
     'Des émetteurs électriques, avec leur régulation et ce qui les relance après une nuit ou un week-end (annexe III, § 8.1, 8.5 et 8.18, AMB-398, AMB-410).',
+  OFFICE_AIR_MACHINES:
+    'Des machines air/air qui ne font que chauffer, avec les ventilateurs de leurs unités intérieures (annexe III, § 8.23.3 et 8.1.3.8, AMB-411). Le statut de la puissance des auxiliaires est lu comme dans les logements (AMB-090).',
   OFFICE_CAR_PARKS:
     'L’éclairage et les ventilateurs des parkings et des locaux à vélos, au prorata de la surface (annexe III, § 10.3 et 10.4).',
   OFFICE_ENERGY_NOT_COUNTED:
-    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage autre que des émetteurs électriques, une climatisation, un air traité, une surventilation, des fenêtres automatiques, des ascenseurs ou des panneaux solaires, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
+    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage autre que des émetteurs électriques ou des machines air/air, une climatisation, un air traité, une surventilation, des fenêtres automatiques, des ascenseurs ou des panneaux solaires, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
   HOT_WATER_ASSUMED:
     'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED:

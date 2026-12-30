@@ -204,6 +204,34 @@ describe('the energy', () => {
     expect(officeEquipment.heatingEmitter.temporalControl).toBe('TOTAL_SHUTOFF')
     expect(notes).toEqual(expect.arrayContaining(['HEATING_REPRESENTED', 'OFFICE_ENERGY_NOT_COUNTED']))
   })
+  describe('from machines that warm the air', () => {
+    const machine = '<Generateur_Thermodynamique_Elec_NonReversible><Rdim>2</Rdim><Id_FouGen_Mod>1</Id_FouGen_Mod><Sys_Thermo_Ch>2</Sys_Thermo_Ch><Id_Source_Amont>1</Id_Source_Amont><Statut_Donnee>1</Statut_Donnee>' +
+      '<Theta_Aval_Air_Exterieur_Air_Recycle>1</Theta_Aval_Air_Exterieur_Air_Recycle><Theta_Amont_Air_Exterieur_Air_Recycle>1</Theta_Amont_Air_Exterieur_Air_Recycle>' +
+      ['Performance', 'Pabs', 'COR'].map((name, i) => `<${name}>0 0 0 0 0 ;0 0 0 0 0 ;0 0 0 0 0 ;0 0 0 ${[4, 1.5, 1][i]} 0 ;0 0 0 0 0</${name}>`).join('') +
+      '<Valeur_Declaree_Defaut>1</Valeur_Declaree_Defaut><Fonctionnement_Compresseur>1</Fonctionnement_Compresseur><Statut_Fonctionnement_Continu>2</Statut_Fonctionnement_Continu><Statut_Taux>2</Statut_Taux><Typo_Emetteur>4</Typo_Emetteur></Generateur_Thermodynamique_Elec_NonReversible>'
+    const unit = '<Typologie_Emetteur_Chaud>1</Typologie_Emetteur_Chaud><Classe_Variation_Spatiale_Chaud>5</Classe_Variation_Spatiale_Chaud>', heater = '<Typologie_Emetteur_Chaud>2</Typologie_Emetteur_Chaud><Classe_Variation_Spatiale_Chaud>4</Classe_Variation_Spatiale_Chaud>'
+    const fan = watts => `<Gest_vcv>3</Gest_vcv><P_VCV_gv>${watts}</P_VCV_gv><P_VCV_mv>${watts / 2}</P_VCV_mv><P_VCV_pv>${watts / 4}</P_VCV_pv>`
+    const withMachines = (...pairs) => importRseeOffice(change(electricOffice, ['<Generateur_Effet_Joule><Rdim>3</Rdim><Pmax>2</Pmax><Id_Fou_Gen>1</Id_Fou_Gen></Generateur_Effet_Joule>', machine],
+      ['<Index>5</Index>', '<Index>5</Index><Type_Gestion_Chaud_Gen>2</Type_Gestion_Chaud_Gen><Source_Amont_Collection><Source_Amont><Index>1</Index><Id_Fl_Amont>2</Id_Fl_Amont><Source_Amont_Air>1</Source_Amont_Air></Source_Amont></Source_Amont_Collection>'],
+      [heater, unit + fan(400)], [heater, unit + fan(200)], ...pairs))
+    it('has the machine and the power of all fans', async () => {
+      const { declaration, mapped } = withMachines(), { heating, heatingEmitter } = declaration.officeEquipment
+      expect(codes(mapped)).toContain('OFFICE_AIR_MACHINES')
+      expect(codes(mapped)).not.toContain('OFFICE_HEATERS')
+      expect(heating).toEqual({ kind: 'AIR_TO_AIR', restart: 'CLOCK_WITH_ROOM_CONTROL', fans: { control: 'STOPS_WITHOUT_NEED', highSpeedW: 600, middleSpeedW: 300, lowSpeedW: 150 },
+        machine: { identicalMachines: 2, idleRatio: { status: 'SOURCE_DEFAULT' }, limits: { selector: 'NONE' }, compressor: { kind: 'VARIABLE', emitterTypology: 4, continuous: { status: 'SOURCE_DEFAULT' } },
+          performance: { kind: 'MEASURED_CELLS', outdoorAirTemperaturesC: [7], indoorAirTemperaturesC: [20], cop: [[4]], absorbedPowerW: [[1500]], performanceStatus: [['CERTIFIED']], nominalHeatingPowerAt7W: 6000 } } })
+      expect(heatingEmitter).toMatchObject({ convectionCategory: 'AIR_HEATING', spatialClass: 'C' })
+      const { office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep'] })
+      expect(office.cep.status).toBe('computed')
+    }, 90000)
+    it.each([['fans that people set by hand', ['<Gest_vcv>3<', '<Gest_vcv>1<']], ['a machine that takes air from ducts', ['<Source_Amont_Air>1<', '<Pvent_Gaine>50</Pvent_Gaine><Source_Amont_Air>1<']], ['a machine of 120 kW', [' 1.5 0', ' 30 0']],
+      ['generators that heat no room', ['<Generation><Index>5<', '<Generation><Index>99</Index><Generateur_Collection><Generateur_Effet_Joule/></Generateur_Collection></Generation><Generation><Index>5<']], ['water at a constant temperature', ['<Type_Gestion_Chaud_Gen>2<', '<Type_Gestion_Chaud_Gen>1<']]])('is not calculated with %s', (_, ...pairs) => {
+      const { declaration, approximated } = withMachines(...pairs)
+      expect(declaration.officeEquipment).not.toHaveProperty('heating')
+      expect(codes(approximated)).toContain('OFFICE_ENERGY_NOT_COUNTED')
+    })
+  })
   it('takes the regulation of the heaters from the file', () => {
     expect(equipment(['<Couple_Regulateur_Emetteur_Chaud>1<', '<Couple_Regulateur_Emetteur_Chaud>0<'], ['<Couple_Regulateur_Emetteur_Chaud>1<', '<Couple_Regulateur_Emetteur_Chaud>0<'], ['<Type_Pgrm_Ch>2<', '<Type_Pgrm_Ch>3<']))
       .toMatchObject({ heating: { restart: 'OPTIMIZER' }, heatingEmitter: { temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'NO_TOTAL_SHUTOFF' } } })
