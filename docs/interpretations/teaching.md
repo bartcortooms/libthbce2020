@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared. They have no Cep yet. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
+The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared. No study has checked their Cep. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
 
 ## Bbio of teaching
 

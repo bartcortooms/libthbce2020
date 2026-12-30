@@ -11,6 +11,8 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
 - **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
 - **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
+- **Cep of higher education and schools.** Uses 4, 5 and 7 have a final energy, Cep and Cep,nr. No study has checked them. (AMB-489)
+- **Cep of offices and higher education in several groups,** each with its own heaters and tank, also on one ventilation unit. No study has checked it. (AMB-490)
 
 ### Declarations and interface
 
