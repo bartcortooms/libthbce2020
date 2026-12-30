@@ -55,11 +55,14 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
+| Bbio | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
+| Bbio | `meeting-room-light` | `MEETING_ROOM_AT_500_LUX` | Yes |
 | Bbio | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | Bbio | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | Bbio | `cooling-start` | `COOLING_START_THRESHOLD` | Yes |
 | Bbio | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
+| Bbio | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
 | DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
@@ -68,12 +71,14 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
+| DH | `meeting-room-light` | `MEETING_ROOM_AT_500_LUX` | Yes |
 | DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
 | DH | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
+| DH | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
 | DH | `slow-storage` | `SLOW_STORAGE_STANDS_STILL` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
@@ -87,6 +92,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
 | Cep | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
+| Cep | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
 | Cep | `hot-water-at-full-load` | `HOT_WATER_AT_FULL_LOAD` | Yes |
@@ -121,6 +127,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `TANK_ROOM_20C` | The room around the tank is at 20 °C for the heat that the tank loses (equation 1770). | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). §8.17.3.5.8 | A separate heat-pump water heater on outdoor air |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
+| `ROOM_DAYLIGHT_DIVIDED_TWICE` | The daylight is divided a second time by the share of the floor that it reaches, and multiplied by the share of the room itself. The steps for rooms with little daylight follow as published. | The light of the windows is divided once by the floor that daylight reaches. A sentence on p. 484 prints a second division, but its units do not close and the formula after it has one. Nothing multiplies by the share of the room. §7.1.3.4, equation 784, pp. 483 and 484, and §7.1.3.6.6, p. 495 | Offices, teaching and canteens with rooms that daylight does not reach altogether |
+| `MEETING_ROOM_AT_500_LUX` | A meeting room needs 500 lux whatever the date of the permit, as in the editions before 2026. | It needs 500 lux for a permit before 1 May 2026, and 50 lux from that day on. §7.1.3.6.3, table 78, p. 488 | Offices with a meeting room and a permit from 1 May 2026 |
 | `BLIND_KEEPS_U_VALUE` | The blind does not change the U-value of its window, also when it is down. | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. §5.10.3.5.2, equation 211, p. 232 | Automatic Venetian blinds |
 | `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
 | `ASSUMED_SHUTTER_LIMITS` | The room counts as warm above 25 °C and as cool below 24 °C, by the temperature of two hours before. Between the two it counts as warm while the temperature falls, and as cool while it rises. | The text has no value for the two limits, so the caller assumes them. The control goes by the temperature of the hour before. Between the limits the room stays what it last was, warm or cool. §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193 | Automatic shutters and roller blinds whose temperature limits are assumed |
@@ -131,7 +139,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `WINDOWS_FOLLOW_NIGHT` | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). §5.13.3.1, figure 62 | Windows that open |
 | `HOUSE_HEIGHT_AS_ENTERED` | A house keeps the opening height of its study file, also at 4 m or less. | The height is 1.5 m, unless it is above 4 m in each dwelling. §5.13.3.2.3, p. 266 | Houses in a study file with an opening height of 4 m or less, other than 1.5 m |
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
-| `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 fill up with the temperature of hour 336 of the year, and have only that from 28 January. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes that store more heat over the year than over two weeks, such as those on a floor against the ground |
+| `WIND_SECTOR_LIMIT` | A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first. | It counts in the sector that starts there: a sector has its lower limit and not its upper one. §5.13.3.2.6, equation 253, pp. 269 and 270 | Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it |
+| `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes that store more heat over the year than over two weeks, such as those on a floor against the ground |
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
 | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |

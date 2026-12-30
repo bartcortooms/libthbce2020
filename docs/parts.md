@@ -110,7 +110,7 @@ The invented office of the specification has 66.396 kWhep/m² with the readings 
 
 ## Without a maximum, or closest to official results
 
-Leave `regulatoryInput` out of every part to calculate the Bbio without a maximum. The report then has no `rawMaxBbio`, `reportedMaxBbio` or `atOrBelowBbioLimit`. [`importRseeParts`](rsee/import.md#homes-and-offices-in-one-building) gives such a declaration from a study file. With `bbio.comparisonProfile: 'closest'` in every part, the Bbio follows the rules [closest to official results](official-results.md). `comparison` in the report then says so.
+Leave `regulatoryInput` out of every part to calculate the Bbio without a maximum. The report then has no `rawMaxBbio`, `reportedMaxBbio` or `atOrBelowBbioLimit`. [`importRseeParts`](rsee/import.md#homes-and-offices-in-one-building) and [`importRseeUses`](rsee/import.md#several-uses-in-one-building) give such a declaration from a study file. With `bbio.comparisonProfile: 'closest'` in every part, the Bbio follows the rules [closest to official results](official-results.md). `comparison` in the report then says so.
 
 ## Declare the boundary
 
@@ -128,5 +128,5 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
   | School canteens (26 and 27) | `permitDepositDate` | from 1 May 2026 ([AMB-484](interpretations/teaching.md)) |
   | Sports halls (25) | `permitDepositDate` | from 1 May 2026 ([AMB-503](interpretations/sports-halls.md)) |
 
-- The date also decides the light of the meeting rooms of offices: 500 lux before 1 May 2026, and 50 lux from that day, which is probably a misprint ([AMB-363](interpretations/offices.md)). The report then says so among the `assumptions` of the part. A declaration without a date can name the edition itself, with `edition` in `roomLighting`.
+- The date also decides the light of the meeting rooms of offices: 500 lux before 1 May 2026, and 50 lux from that day, which is probably a misprint ([AMB-363](interpretations/offices.md)). The rules closest to official results keep 500 lux. The report then says so among the `assumptions` of the part. A declaration without a date can name the edition itself, with `edition` in `roomLighting`.
 - No study has checked [schools and their canteens](interpretations/teaching.md) (AMB-471, AMB-483) or [sports halls](interpretations/sports-halls.md) (AMB-500), nor several uses in one building. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.

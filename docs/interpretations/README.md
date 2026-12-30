@@ -436,3 +436,8 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-501 | Which rooms a window lights | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
 | AMB-502 | Roof windows spread evenly over a hall | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
 | AMB-503 | Highest Bbio of sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-504 | Kinds of rooms of sports halls and canteens in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
+| AMB-505 | Which rooms a window lights in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
+| AMB-506 | Several uses in one building of a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
+| AMB-510 | Daylight of a room in a group that it does not reach altogether | [Offices](offices.md#bbio-of-offices) |
+| AMB-520 | A window on the limit of two wind sectors | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |

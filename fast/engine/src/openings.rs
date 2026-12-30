@@ -185,13 +185,36 @@ pub fn open_area(rouv_b: f64, aouvmax_b: f64, rprot: f64, passage: f64) -> f64 {
     if behind == 0.0 { 0.0 } else { (rouv_b * aouvmax_b / behind).min(1.0) * behind }
 }
 
-/// The two ways of p. 270 to put a direction in one of four groups. None for a window in the roof.
-pub fn quadrants(alpha: f64, beta: f64) -> Option<(usize, usize)> {
-    if beta < 60.0 {
-        return None;
+/// A direction this near to a limit stands on it, in degrees. The library has the same figure.
+const ON_THE_LIMIT: f64 = 1e-4;
+
+/// The two ways of p. 270 to put a direction in one of four groups, for the windows of one group of rooms.
+pub struct Quadrants {
+    limit_before: bool,
+    /// Counted from the first window, so that façades at right angles keep the order of the sum and so its last digits.
+    shift: Option<[usize; 2]>,
+}
+impl Quadrants {
+    pub fn new(rules: &Rules) -> Self {
+        Quadrants { limit_before: rules.wind_sector_limit == WindSectorLimit::Closest, shift: None }
     }
-    let a = alpha.rem_euclid(360.0);
-    Some((((a + 45.0).rem_euclid(360.0) / 90.0) as usize, (a / 90.0) as usize))
+    /// None for a window in the roof.
+    pub fn of(&mut self, alpha: f64, beta: f64) -> Option<(usize, usize)> {
+        if beta < 60.0 {
+            return None;
+        }
+        let at = |alpha: f64| {
+            let a = alpha.rem_euclid(360.0);
+            [((a + 45.0).rem_euclid(360.0) / 90.0) as usize, (a / 90.0) as usize]
+        };
+        let after = at(alpha);
+        if !self.limit_before {
+            return Some((after[0], after[1]));
+        }
+        let before = at(alpha - ON_THE_LIMIT);
+        let shift = self.shift.get_or_insert([0, 1].map(|k| (after[k] + 4 - before[k]) % 4));
+        Some(((before[0] + shift[0]) % 4, (before[1] + shift[1]) % 4))
+    }
 }
 
 /// Component `window-airflow`, pp. 265 to 271, for a house, which air can cross. The areas are those of

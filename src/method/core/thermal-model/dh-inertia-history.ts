@@ -5,9 +5,8 @@ import { requireDhTemperature } from './dh-inertia.js';
 
 export type DhAdditionalInertiaKind = 'sequential' | 'annual';
 /**
- * AMB-319: the yearly mass follows a mean over 336 places. Once they are full, every hour moves all values one place to the front, the last
- * place keeps its value, and the new temperature goes to place 14, not to the last one. So 14 places have the last 14 hours, and the other
- * 322 fill up with the temperature of hour 336 of the year. The two-week mass keeps its own mean.
+ * AMB-319: the yearly mass follows a mean over 336 hours in which only the last 14 hours move. The other 322 stay those of hours 15 to
+ * 336 of the year. The two-week mass keeps its own mean.
  */
 export type SlowStorageStandsStill = 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL';
 const MOVING_HOURS = 14;
@@ -51,9 +50,8 @@ export class DhAdditionalInertiaHistory {
   private lastEndHour = 0;
   private readonly dailyMassC: number[];
   private readonly standsStill: boolean;
-  /** AMB-319: the sum of places 15 to 336, °C, and the temperature of hour 336, which stays in the last one. */
+  /** AMB-319: the sum of the hours that stay in the mean, °C. */
   private keptC = 0;
-  private lastPlaceC = 0;
 
   constructor(input: { readonly groupId: string; readonly initialDailyMass: Kelvin; readonly rule?: SlowStorageStandsStill | undefined }) {
     if (!input || typeof input.groupId !== 'string' || !input.groupId.trim()) {
@@ -92,23 +90,11 @@ export class DhAdditionalInertiaHistory {
     return celsiusToKelvin(celsius(meanC));
   }
 
-  /** AMB-319. In places 1 to 14 the hours from 337 replace the hours 1 to 14, one by one. */
+  /** AMB-319. The hours 337 to 350 replace the hours 1 to 14, so until then this is a mean over the last 336 hours. */
   private meanThatStandsStill(divisor: number): Kelvin {
-    const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
-    const recent = Math.min(this.lastEndHour - divisor, MOVING_HOURS);
-    // The history has the hours up to the last one, so hour n stands n − lastEndHour − 1 from its end.
-    const first = this.dailyMassC.length - 1 - this.lastEndHour;
-    const front = [...this.dailyMassC.slice(first + recent + 1, first + MOVING_HOURS + 1), ...(recent ? this.dailyMassC.slice(-recent) : [])];
-    return celsiusToKelvin(celsius((this.keptC + sum(front)) / divisor));
-  }
-
-  /** AMB-319: places 15 to 336 fill up, and then lose their first value each hour and repeat the last. */
-  private fillPlaces(endHour: number, temperatureC: number): void {
-    const places = HISTORY_DIVISORS.annual, kept = places - MOVING_HOURS;
-    if (endHour > MOVING_HOURS && endHour <= places) this.keptC += temperatureC;
-    if (endHour === places) this.lastPlaceC = temperatureC;
-    // The value that leaves is 322 hours old. From hour 658 on it is that of hour 336 itself.
-    if (endHour > places && endHour - kept < places) this.keptC += this.lastPlaceC - this.dailyMassC[this.dailyMassC.length - 1 - kept];
+    const last = (hours: number) => this.dailyMassC.slice(-hours).reduce((sum, value) => sum + value, 0);
+    const sumC = this.lastEndHour < divisor + MOVING_HOURS ? last(divisor) : this.keptC + last(MOVING_HOURS);
+    return celsiusToKelvin(celsius(sumC / divisor));
   }
 
   /** Commit exactly one actual endpoint after successful thermal/emission evaluation. */
@@ -122,7 +108,7 @@ export class DhAdditionalInertiaHistory {
     // expected hour and history available for a corrected accepted endpoint.
     this.dailyMassC.push(temperatureC);
     if (this.dailyMassC.length > HISTORY_DIVISORS.annual + 1) this.dailyMassC.shift();
-    this.fillPlaces(endpoint.endHour, temperatureC);
+    if (endpoint.endHour > MOVING_HOURS && endpoint.endHour <= HISTORY_DIVISORS.annual) this.keptC += temperatureC;
     this.lastEndHour = endpoint.endHour;
   }
 }

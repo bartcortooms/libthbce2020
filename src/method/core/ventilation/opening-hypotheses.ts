@@ -6,10 +6,13 @@ export interface OpeningHypotheses {
   readonly heightAsEntered: boolean;
   /** WINDOWS_TO_UNHEATED_SPACES: these windows count in the open area. */
   readonly bufferWindows: boolean;
+  /** WIND_SECTOR_LIMIT: a direction on the limit of two wind sectors belongs to the sector before it, and not to the one after. */
+  readonly limitInSectorBefore: boolean;
 }
-/** The two rules, as one of the calculations has them. */
-export const openingHypotheses = (uses: (id: 'HOUSE_HEIGHT_AS_ENTERED' | 'WINDOWS_TO_UNHEATED_SPACES') => boolean): OpeningHypotheses =>
-  ({ heightAsEntered: uses('HOUSE_HEIGHT_AS_ENTERED'), bufferWindows: uses('WINDOWS_TO_UNHEATED_SPACES') });
+/** The three rules, as one of the calculations has them. */
+export const openingHypotheses = (uses: (id: 'HOUSE_HEIGHT_AS_ENTERED' | 'WINDOWS_TO_UNHEATED_SPACES' | 'WIND_SECTOR_LIMIT') => boolean): OpeningHypotheses =>
+  ({ heightAsEntered: uses('HOUSE_HEIGHT_AS_ENTERED'), bufferWindows: uses('WINDOWS_TO_UNHEATED_SPACES'),
+    limitInSectorBefore: uses('WIND_SECTOR_LIMIT') });
 
 /**
  * A window of a study file that opens towards an unheated space. The published method leaves it out of the open area

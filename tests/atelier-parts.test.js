@@ -497,6 +497,18 @@ it('names what a file says of its windows only where the text leaves it out', ()
   }
 })
 
+it('names the wind sectors only where a window on a limit can change them', () => {
+  const study = (usage, directions, group = {}) => ({
+    installations: [{ components: [], house: {} }],
+    building: { zones: [{ usage, isCooled: true, groups: [{ id: 'g', ...group }] }], envelope: { walls: [], roofs: [], linearThermalBridges: [], windows: directions.map(orientation => ({ groupId: 'g', area: 1, inclination: 90, aouvMaxFraction: 0.5, orientation })) } }
+  })
+  const crossed = { surventilationTraversant: true }, not = { surventilationTraversant: false }
+  // A house at right angles, one with a slanting window, one with no window on a limit, and flats that air crosses or not.
+  const cases = [[1, ['S', 'W', 'N', 'E']], [1, ['S', 'W', 20]], [1, [10, 100, 30]], [1, ['S', 'SW']], [2, ['S', 20], crossed], [2, ['S', 20], not], [3, ['S', 20]]]
+  for (const fig of ['bbio', 'dh', 'cep'])
+    expect(cases.map(each => rulesFor(fig, study(...each)).some(line => /limite de deux secteurs|limit between two sectors/.test(line))), fig).toEqual([false, true, false, true, true, false, false])
+})
+
 it('names a rule only where the building has what it applies to', () => {
   const surface = (horizon, more = {}) => ({ groupId: 'g', area: 50, inclination: 0, declaredEffectiveBoundary: { azimuthalMasks: horizon ? [{ kind: 'permanent', horizon }] : [] }, ...more })
   const study = ({ components = [], walls = [], roofs = [], windows = [], winterTraversant = true } = {}) => ({

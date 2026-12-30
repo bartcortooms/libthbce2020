@@ -194,6 +194,10 @@ export function computeRouvThetaOpManualThB(params: {
   return Math.min(ceil, Math.max(prevRatio, floor));
 }
 
+/** A direction this near to a limit stands on it: a calculated angle of 45° can come out as 45.00001. The fast calculation has the same figure. */
+const ON_THE_LIMIT_DEG = 1e-4;
+const sectorAt = (degrees: number): number => Math.floor((((degrees % 360) + 360) % 360) / 90) % 4;
+
 /**
  * Sors(h) — Eq. 252/253: equivalent cross-ventilation area. Openings are
  * grouped by orientation into four 90°-wide sectors; the computation is done
@@ -203,9 +207,12 @@ export function computeRouvThetaOpManualThB(params: {
  *
  * @param openings azimuth in degrees FROM NORTH (0=N, 90=E, ...), tilt in
  *   degrees (90 = vertical), area = equivalent opening area Aouv_b (m²).
+ * @param limitInSectorBefore our own hypothesis WIND_SECTOR_LIMIT (AMB-520),
+ *   for a comparison only: ref−45 < azimuth ≤ ref+45.
  */
 export function computeSors(
-  openings: Array<{ azimuthDeg: number; tiltDeg: number; areaM2: number }>
+  openings: Array<{ azimuthDeg: number; tiltDeg: number; areaM2: number }>,
+  limitInSectorBefore = false
 ): number {
   for (const [index, opening] of openings.entries()) {
     requireFiniteNonNegative(`openings[${index}].areaM2`, opening.areaM2);
@@ -226,6 +233,7 @@ export function computeSors(
 
   const sorsForGrid = (offsetDeg: number): number => {
     const sectors = [0, 0, 0, 0];
+    let shift: number | undefined;
     for (const o of openings) {
       // 🔧 AMB-031. Follow the prose and Eq. 252, which group β ≥ 60° and
       // treat roof bays as leeward. Eq. 253 prints β < 60°, which would
@@ -233,8 +241,14 @@ export function computeSors(
       if (o.tiltDeg < 60) continue; // roof bays: conventionally leeward
       if (o.areaM2 === 0) continue;
       // Sector n such that azimuth ∈ [ref−45, ref+45) with ref = offset + n·90
-      const rel = (((o.azimuthDeg - offsetDeg + 45) % 360) + 360) % 360;
-      const n = Math.floor(rel / 90) % 4;
+      const past = o.azimuthDeg - offsetDeg + 45;
+      let n = sectorAt(past);
+      if (limitInSectorBefore) {
+        // Counted from the first window, so that façades at right angles keep the order of the sum and so its last digits.
+        const before = sectorAt(past - ON_THE_LIMIT_DEG);
+        shift ??= n - before;
+        n = (before + shift + 4) % 4;
+      }
       sectors[n] += o.areaM2;
     }
     let sum = 0;

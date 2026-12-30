@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, withoutHomes } from './use-words.ts'
+import { whyBbioAlone, whyBbioOnly, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -444,6 +444,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilation conventionnelle', 'Conventional ventilation'),
     L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
   ],
+  HALL_WITHOUT_DAYLIGHT: () => [
+    L('Lumière du jour dans le gymnase', 'Daylight in the sports hall'),
+    L('aucune, d’après les fenêtres du fichier', 'none, by the windows of the file')
+  ],
   LIGHT_SHARES: () => [
     L('Parts de surface des locaux éclairés', 'Parts of the floor in the lighting records'),
     L('prises telles quelles, sans atteindre exactement 100 %', 'taken as written, not exactly 100 % together')
@@ -470,8 +474,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   MEETING_ROOM_50_LUX: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L(
-      '50 lux, comme l’imprime la méthode depuis mai 2026 ; probablement une coquille pour 500',
-      '50 lux, as the method prints since May 2026; probably a misprint for 500'
+      '50 lux selon le texte depuis mai 2026, probablement une coquille ; 500 dans le calcul proche de l’officiel',
+      '50 lux by the text since May 2026, probably a misprint; 500 in the calculation close to official'
     )
   ],
   PASSING_ROOM_BAY: () => [
@@ -1015,6 +1019,8 @@ const silent = new Set([
   // What was compared stands beside the figures.
   'OFFICE_GROUPS_NOT_COMPARED',
   'SCHOOL_NOT_COMPARED',
+  'CANTEEN_NOT_COMPARED',
+  'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY'
 ])
@@ -1772,13 +1778,19 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     ]
+  const onlyBbio = (long: string) => [
+    { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
+  ]
+  // A group alone does not know that it has others beside it.
+  const only = whyBbioOnly(study.last.declaration)
+  if (only) return onlyBbio(only)
   if (study.parts) {
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
   }
   // Said again in the language of the page.
   const alone = whyBbioAlone(study.last.declaration)
-  if (alone) return [{ short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long: alone }]
+  if (alone) return onlyBbio(alone)
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(note => {

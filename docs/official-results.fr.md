@@ -55,7 +55,7 @@ Elles décrivent bien l’étude où nous les avons trouvées, mais aucune autre
 Deux autres règles viennent d’une seule étude, mais une autre personne les a depuis comparées à des résultats horaires d’autres immeubles :
 
 - **Les brise-soleil orientables (BSO) automatiques** ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). La position du store, l’angle de 45° et le U inchangé de la fenêtre sont confirmés, pour un groupe de logements en zone H3 à lames fixes. La hauteur du soleil reste à comprendre (point 5).
-- **La chaleur stockée sur l’année** ([ticket 447](https://github.com/bartcortooms/libthbce2020/issues/447)). La moyenne presque immobile est confirmée pour six groupes, avec les heures exactes qu’elle garde. Aucun de ces groupes ne stocke de chaleur sur l’année : l’effet sur le DH ne repose toujours que sur notre étude.
+- **La chaleur stockée sur l’année** ([ticket 447](https://github.com/bartcortooms/libthbce2020/issues/447)). La moyenne presque immobile est confirmée, mais pas les heures qu’elle garde. Le ticket lit une liste de températures, et cette liste n’est pas la moyenne que suit la masse. Aucun de ses six groupes ne stocke de chaleur sur l’année. Dans le seul bâtiment que nous avons comparé et qui en stocke, les 322 températures gardées sont celles des heures 15 à 336, à toutes les heures comparées. Les versions 0.17.0 à 0.20.0 suivaient le ticket. C’est corrigé, et le DH de ces logements change.
 
 ### 9. Les pompes à chaleur sur l’air extrait et les parkings fermés (Cep)
 
@@ -83,10 +83,10 @@ Deux autres règles viennent d’une seule étude, mais une autre personne les a
 - **Une confirmation extérieure.** Une autre personne a comparé cette règle à des résultats horaires, pour deux immeubles de logements en zone H3 absents de nos études ([ticket 412](https://github.com/bartcortooms/libthbce2020/issues/412)). En été, la règle correspond à chacune des 14 014 heures lues, contre 89 à 96,5 % pour celle du texte. L’hiver et les autres zones n’ont pas été vérifiés ainsi.
 - **Ce qui manque.** Une source écrite pour ces valeurs.
 
-### 13. La lumière des salles de réunion de bureaux (Bbio)
+### 13. La lumière des salles de réunion de bureaux (Bbio, DH)
 
 - **Le texte.** Depuis l’arrêté du 19 mars 2026, le tableau 78 imprime 50 lux pour une salle de réunion de bureaux. Les éditions précédentes imprimaient 500 lux.
-- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Nous suivons quand même le texte pour un permis déposé à partir du 1er mai 2026, et le résultat le signale ([AMB-363](interpretations/offices.md), en anglais).
+- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Le calcul selon le texte suit quand même les 50 lux pour un permis déposé à partir du 1er mai 2026, et le résultat le signale. Le calcul au plus proche garde 500 lux pour toutes les dates : toutes les études de bureaux que nous avons comparées ont un permis plus ancien ([AMB-363](interpretations/offices.md), en anglais).
 - **Ce qui manque.** Une étude de bureaux avec un permis déposé depuis cette date, ou une correction du texte.
 
 ## Les cas peu représentés
@@ -110,7 +110,7 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
 | **DH**, 107 valeurs | Selon le texte | 7 | | 18 | 31 | 48 % |
-| | Au plus proche | 73 | | 103 | 107 | 4 % |
+| | Au plus proche | 72 | | 103 | 107 | 4 % |
 | **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
 | | Au plus proche | 66 | 71 | 71 | 71 | 7 % |
 
@@ -122,7 +122,7 @@ Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet
 
 Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de quatre au plus, celui à moins de 3 % d’une seule valeur, et celui à moins de 5 % pas du tout. L’écart le plus grand au plus proche, 3,8 %, est dans `rset-e`. Son fichier ne compte pas d’eau chaude, donc pas la chaleur de ses tuyaux dans les logements. [Sans cette chaleur](validation.md#three-more-studies-predicted-first) (en anglais), ses deux valeurs sont à moins de 1 %. La plupart des écarts de plus de 1 % ont une autre cause : 29 sur 34 dépassent [ce que de très petits changements font au même bâtiment](small-changes.md#how-much-dh-moves-in-real-studies) (en anglais).
 
-Jusqu’à la version 0.19.0, une moyenne sur 24 heures était calculée comme l’équation l’imprime : 25 températures divisées par 24. Elle commande la chaleur que le bâtiment stocke sur deux semaines, ce qui compte dans 23 des 107 valeurs. La bibliothèque prend maintenant 24 températures ([AMB-047](interpretations/heat-balance.md#heat-storage), en anglais). Cela suit le mot « moyenne » du texte et des résultats horaires [comparés par un tiers](https://github.com/bartcortooms/libthbce2020/issues/447). Au plus proche, 73 valeurs sont à moins de 1 %, contre 60 avant. Selon le texte, les nombres baissent d’une valeur.
+Jusqu’à la version 0.19.0, une moyenne sur 24 heures était calculée comme l’équation l’imprime : 25 températures divisées par 24. Elle commande la chaleur que le bâtiment stocke sur deux semaines, ce qui compte dans 23 des 107 valeurs. La bibliothèque prend maintenant 24 températures ([AMB-047](interpretations/heat-balance.md#heat-storage), en anglais). Cela suit le mot « moyenne » du texte. C’est aussi exact à toutes les heures que nous avons comparées, dans trois groupes de deux bâtiments. Au plus proche, 73 valeurs sont à moins de 1 %, contre 60 avant. Selon le texte, les nombres baissent d’une valeur.
 
 Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
@@ -130,7 +130,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 
 ## La liste complète
 
-« Élevée » et « moyenne » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
+« Élevée », « moyenne » et « faible » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
 
 ### Bbio, parfois aussi DH et Cep
 
@@ -140,12 +140,15 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Fenêtres au retour des occupants** (Bbio), §5.13.3.1, figure 62, et §5.13.3.1.2, éq. 245 <!-- WINDOWS_ON_RETURN --> | Elles repartent toujours de la position fermée : l’absence les a fermées. | À la première heure occupée après une absence, elles sont à moitié ouvertes si la température intérieure baisse, dans les limites des deux lignes de la figure. Sinon, elles repartent de la position fermée. Hors saison de chauffage seulement. | Moyenne : trouvée par une autre personne dans trois immeubles, peu visible dans nos études |
 | **Air entre les niveaux d’un logement** (Bbio, DH, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée : confirmée heure par heure pour six groupes, dans des zones de plus de 14 m ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)) |
 | **Soleil sur les ponts thermiques sans orientation** (Bbio, DH), §5.18.3, éq. 298 <!-- BRIDGE_HORIZONTAL_SUN --> | Longueur répartie entre quatre façades. | Toute la longueur reçoit le soleil d’une surface horizontale. | Élevée : confirmée heure par heure pour deux groupes d’un seul immeuble, en Bbio et en DH, pour des ponts sans horizon et aux facteurs d’hiver et d’été égaux ([ticket 456](https://github.com/bartcortooms/libthbce2020/issues/456)) |
+| **Lumière du jour dans les locaux, quand elle n’atteint pas toute la surface** (Bbio), §7.1.3.4, éq. 784, p. 483 et 484, et §7.1.3.6.6, p. 495 <!-- ROOM_DAYLIGHT_DIVIDED_TWICE --> | La lumière des fenêtres est divisée une fois par la surface qu’elle atteint. Une phrase de la page 484 imprime une seconde division, mais ses unités ne sont pas cohérentes. | Elle est divisée une seconde fois par la part de surface atteinte, puis multipliée par la part du local. | Moyenne : l’éclairage de trois études de bureaux passe de 18 à 22 % trop haut à moins de 3 % d’écart sur l’année, et se rapproche des fichiers chaque mois. Dans trois autres études, il est à 1 % près. Mais leurs résultats étaient connus, et rien dans le texte n’explique la part du local |
+| **Lumière des salles de réunion de bureaux** (Bbio, DH), §7.1.3.6.3, tableau 78 <!-- MEETING_ROOM_AT_500_LUX --> | 500 lux pour un permis d’avant le 1er mai 2026, puis 50 lux. | 500 lux, quelle que soit la date du permis. | Faible : aucune étude avec un permis depuis cette date n’a été comparée. Les 50 lux sont probablement une coquille |
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
 | **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne, compatible avec six groupes contrôlés par une autre personne |
 | **BSO automatiques : isolation de la fenêtre** (Bbio, DH), §5.10.3.5.2, éq. 211 <!-- BLIND_KEEPS_U_VALUE --> | Le store baissé améliore le coefficient U de la fenêtre. | Le store ne change pas le U. | Moyenne : une seule étude, et les résultats horaires d’un groupe |
 | **Volets automatiques sans réglages dans le fichier** (Bbio, DH, Cep), §5.9.2, tableau 33, et §5.9.3.2.8, figure 31 <!-- ASSUMED_SHUTTER_LIMITS --> | Aucune valeur pour les deux seuils. La gestion suit la température de l’heure précédente. Entre les seuils, le local reste dans son dernier état, chaud ou froid. | Seuils de 25 et 24 °C, et température relevée deux heures plus tôt. Entre les seuils, le local compte comme chaud quand la température baisse, et comme froid quand elle monte. | Élevée pour le DH, confirmée heure par heure en été dans deux autres immeubles |
 | **Hauteur d’ouverture en maison individuelle** (Bbio, DH, Cep), §5.13.3.2.3 <!-- HOUSE_HEIGHT_AS_ENTERED --> | 1,5 m, sauf si elle dépasse 4 m. | La hauteur saisie est gardée, même à 4 m ou moins. | Moyenne |
 | **Fenêtres donnant sur un local non chauffé** (Bbio, DH, Cep), §5.13.1 <!-- WINDOWS_TO_UNHEATED_SPACES --> | Elles ne servent pas à aérer contre la chaleur. | Elles comptent comme si elles donnaient sur l’extérieur. | Moyenne : une seule étude |
+| **Fenêtre à la limite de deux secteurs de vent** (Bbio, DH, Cep), §5.13.3.2.6, éq. 253 <!-- WIND_SECTOR_LIMIT --> | Elle compte dans le secteur qui commence à cette limite. | Elle compte dans le secteur qui s’y termine. | Élevée : signalée par un tiers pour un bâtiment ([ticket 500](https://github.com/bartcortooms/libthbce2020/issues/500)). Dans un deuxième, elle suit toutes les heures comparées pour les DH et toutes sauf une pour le Bbio, alors que le texte n’en suit presque aucune parmi celles où les deux diffèrent. Dans un troisième, elle suit 95 % des heures comparées, et le texte une seule. Pour le Cep, le calcul de l’air est le même, mais il n’a pas été comparé à part |
 
 ### DH
 
@@ -157,7 +160,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Fenêtres ouvertes à la main après des jours chauds**, §5.13.3.1, éq. 242 et 243 <!-- WINDOWS_AT_SETPOINT --> | Les températures d’ouverture montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **BSO automatiques : position des lames**, §5.10.3.6.2 et §5.9.3.6, tableau 34 <!-- BLIND_AS_IN_BBIO --> | Lames fermées, à 90°. | Comme pour le Bbio : lames à 45° quand le store est baissé. | Moyenne : une seule étude, et les résultats horaires d’un groupe |
-| **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent. Les 322 autres prennent peu à peu la température de la 336ᵉ heure de l’année, et n’ont plus que celle-ci dès le 28 janvier. | Moyenne : une seule étude pour le DH, et les résultats horaires de six groupes pour la moyenne |
+| **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent. Les 322 autres restent celles des heures 15 à 336 de l’année. | Moyenne : une seule étude. La moyenne y est exacte à toutes les heures comparées |
 | **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment de nos études, et deux immeubles en zone H3 contrôlés par une autre personne, où ces températures ne bougent pas ([ticket 442](https://github.com/bartcortooms/libthbce2020/issues/442)). L’effet sur la marche ne se voit que dans l’un des deux, le jour, avec une commande à la main. L’autre a des thermostats et ne tourne que la nuit : seules les températures le montrent ([ticket 455](https://github.com/bartcortooms/libthbce2020/issues/455)). Une commande tout automatique a un démarrage fixe dans les deux cas |
 
 ### Cep
