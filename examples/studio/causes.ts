@@ -245,8 +245,8 @@ function unbought(key: Setting, A: Flows, B: Flows) {
   if (B.houseAir >= 500 && Math.abs(A.houseAir - B.houseAir) > 100_000)
     out.push(
       L(
-        `Le chauffe-eau prend **${n(B.houseAir / 1000, 0)} kWh** à l’air que la ventilation sort de la maison, que le Cep ne compte pas.`,
-        `The water heater takes **${n(B.houseAir / 1000, 0)} kWh** from the air that the ventilation takes out of the house, which Cep does not count.`
+        `La machine prend **${n(B.houseAir / 1000, 0)} kWh** à l’air que la ventilation sort de la maison, que le Cep ne compte pas.`,
+        `The machine takes **${n(B.houseAir / 1000, 0)} kWh** from the air that the ventilation takes out of the house, which Cep does not count.`
       )
     )
   out.push(fromOutside(A, B, collected))

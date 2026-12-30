@@ -66,7 +66,7 @@ import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes,
 import { prepareDhDirectJouleTankHour,
   type DhDirectJouleTankSystem, type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
-import { prepareExtractedAirOf, prepareWaterHeatersHour, tanksOfCheckpoint } from './water-heaters-hour.js';
+import { prepareAirOfHeatPump, prepareExtractedAirOf, prepareWaterHeatersHour, tanksOfCheckpoint } from './water-heaters-hour.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { calculateSharedHpThDUnderfloorDemandHour,
   type SharedHpThDUnderfloorPredecessor } from './residential-shared-hp-thd-demand-hour.js';
@@ -1194,6 +1194,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const heatingBackup = captureHeatingOnlyRadiatorBackup(heatingOnly, !floor, 'heatingBackup');
     if (ecs !== undefined) requireHeatingOnlyRadiatorBackup(heatingBackup, machine, ecs, 'heatingBackup');
   }
+  const airOfHeatPump = prepareAirOfHeatPump(shared ? input.sharedHp.heatPump : undefined, input.system as DhInstalledVentilation);
   const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
   const cetAssembly = cetTank ? prepareWaterHeatersHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
@@ -1564,7 +1565,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const sharedHour = shared ? sharedAssembly!.evaluate({ endHour: hour,
       previous: sharedPrevious!.storage, coldWaterBasis: 'SITE_CORRECTED',
       coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
-      outdoorAirC: forcing.climate.temperature, heatingDemand: hydraulicDemand!, beside,
+      outdoorAirC: forcing.climate.temperature, heatingDemand: hydraulicDemand!, beside, ...airOfHeatPump(previousAir, forcing.climate.temperature),
       heatingAuthorized: forcing.heatingAuthorized, ecsServiceAuthorized: true,
       ambientDispatch: { kind: 'TH_D_ISOLATED_SHARED_HP',
         effectiveHeatingAuthorized: forcing.heatingAuthorized } }) : undefined;

@@ -326,3 +326,18 @@ export function unlikeFlats({ boiler = {}, tank = {}, pipes = 8, electric = true
   const water = (index, generation) => `<Distribution_Intergroupe_ECS>${leaves({ Index: index, Type_Reseau_Intergroupe_ECS: 0, l_vc_prim_bcl_e: 0, Id_Gen: generation })}</Distribution_Intergroupe_ECS>`
   return replaced(xml, '</Distribution_Intergroupe_ECS_Collection>', water(4, 8) + (electric ? water(5, 20) : '') + '</Distribution_Intergroupe_ECS_Collection>')
 }
+
+const extractRecord = { Index: 1, Rdim: 1, Id_Source_Amont: 1, Sys_Thermo_ds: 6, Idpriorite_Ch: 1, Statut_Donnee_Ch: 1, Theta_Aval_Air_Extrait_Eau_Ch: 2, Theta_Amont_Air_Extrait_Eau_Ch: 1,
+  Performance_Ch: table(5, 5, [1, 3, 3.6], [2, 3, 3]), Pabs_Ch: table(5, 5, [1, 3, 1.5], [2, 3, 1.6]), COR_Ch: table(5, 5, [1, 3, 1], [2, 3, 2]), Lim_Theta_Ch: 0,
+  Statut_Donnee_Ecs: 1, Theta_Aval_Air_Extrait_Eau_Ecs: 1, Theta_Amont_Air_Extrait_Eau_Ecs: 1, Performance_Ecs: table(7, 6, [4, 3, 2.9]), Pabs_Ecs: table(7, 6, [4, 3, 0.8]), COR_Ecs: table(7, 6, [4, 3, 1]), Lim_Theta_Ecs: 0,
+  Statut_Fonct_Part_Ch: 1, Fonctionnement_Compresseur_Ch: 1, Statut_Fonctionnement_Continu_Ch: 0, LRcontmin_Ch: 0.3, CCP_LRcontmin_Ch: 1.2, Statut_Taux_Ch: 1, Taux_Ch: 0.01, Typo_Emetteur_Ch: 2 }
+/** The same file with a heat pump on extracted air, on the extraction of the homes, in place of one on outdoor air. */
+export function onExtract(xml, { machine = {}, air = {} } = {}) {
+  const name = 'T5_Nibe_PAC_AirExtrait_Eau', of = /<Source_Ballon_Base_Thermodynamique_Elec_DoubleService>.*?<\/Source_Ballon_Base_Thermodynamique_Elec_DoubleService>/gs
+  const changed = replaced(replaced(xml, of, `<${name}>${leaves({ ...extractRecord, ...machine })}</${name}>`), /<Source_Amont><Index>1<.*?<\/Source_Amont>/gs,
+    `<Source_Amont>${leaves({ Index: 1, Id_Fl_Amont: 2, Source_Amont_Air: 3, Id_SF_Extraction: 1, Tair_Lim: -99, ...air })}</Source_Amont>`)
+  return changed.includes('<R_rep>') ? changed : replaced(changed, /<Classe_Etancheite>/g, '<R_rep>0.6</R_rep><Classe_Etancheite>')
+}
+/** Flats with a heat pump and a tank each. */
+const ownPlant = count => ({ tank: { nb_assembl: count }, generation: { Id_Bat: 1, Pos_Gen: 1, Id_Et: 0 }, pipes: { Type_Prim: 0, Lvc_Prim: 0, Lhvc_Prim: 0, Pcirc_Prim_Ch: 0 }, loop: { Type_Reseau_Intergroupe_ECS: 0 }, machine: { Rdim: 1 } })
+export const extractPumps = (count, tanks = count, options = {}) => sharedPump(count, { ...ownPlant(tanks), ...options })

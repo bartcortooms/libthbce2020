@@ -86,7 +86,7 @@ export function extractedAirIssue(system: DhInstalledVentilation, source: Pick<E
   const others = system.kind === 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? system.otherSystems ?? [] : [];
   const names = [system, ...others].map(unit => unit.systemId);
   if (systemId === undefined) return names.length === 1 ? ownUnit && ownUnitIssue(system, ownUnit)
-    : { at: 'systemId', message: `Name the extraction system that feeds the water heater: ${names.join(', ')}.` };
+    : { at: 'systemId', message: `Name the extraction system that feeds the machine: ${names.join(', ')}.` };
   return names.includes(systemId) ? undefined
     : { at: 'systemId', message: `The dwelling has no extraction system ${systemId}. It has: ${names.join(', ')}.` };
 }
@@ -111,7 +111,7 @@ function ownUnitIssue(system: DhResidentialExtractionSystem, ownUnit: Extraction
  * The air of the whole unit, which every machine on it gets (AMB-213): Eq. 1453 (p. 929) divides it by `Rdim` only, the equal machines of one
  * generator, and here a generator has one. One function per year, because the flows and the fan are weekly means (Eqs. 403 and 641).
  */
-export function prepareExtractedAir(system: DhInstalledVentilation, source: ExtractedAirSource): (conditions: ExtractedAirConditions) => ExtractedAirHour {
+export function prepareExtractedAir(system: DhInstalledVentilation, source: Omit<ExtractedAirSource, 'lowestOutletC'>): (conditions: ExtractedAirConditions) => ExtractedAirHour {
   const issue = extractedAirIssue(system, source);
   if (issue !== undefined) throw new Error(issue.message);
   const home = source.ownUnit ?? extractionPathOf(system as DhResidentialExtractionSystem, source), { timesMeanHome: times = 1 } = source;
