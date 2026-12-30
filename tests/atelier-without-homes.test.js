@@ -117,7 +117,10 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
           ? [expect.stringMatching(/que le Bbio/), expect.stringMatching(/only calculates the Bbio/)]
           : fig === 'dh'
             ? [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
-            : [expect.stringMatching(/pas encore le Cep d/), expect.stringMatching(/not calculate the Cep of .* yet/)]
+            : [
+                expect.stringMatching(/pas encore le Cep d/),
+                expect.stringMatching(/not calculate the Cep of .* from a study yet/)
+              ]
       )
   })
   it('says what it is and on how little the figure rests', () => {
@@ -276,10 +279,9 @@ it('has the differences that the comparison of the DH of higher education gave',
   const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
       '### A building for higher education, DH predicted first'
     )[1],
-    row = name => table.match(new RegExp(`\\| ${name}, as published \\| \\+(\\d+) % \\| \\+(\\d+) %`)).slice(1),
+    now = table.match(/as published is now (\d+) and (\d+) % too high/).slice(1),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'dh'))[1]
-  expect(far.match(/\d+/g)).toEqual([...row('DH'), ...row('Hours above the limit')])
-  expect(few.match(/\d+/g)).toEqual(row('DH'))
+  for (const words of [few, far]) expect(words.match(/\d+/g)).toEqual(now)
 })
 it('has the figures that the comparison of one study of higher education gave', () => {
   const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(

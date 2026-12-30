@@ -316,7 +316,7 @@ const read: Partial<Record<Code, string>> = {
   RUN_OPTION:
     'Le fichier demande à son logiciel une option (Simu/Option_Sensibilite) que ni le format publié ni l’annexe III n’expliquent. Elle n’est pas utilisée (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
-  NO_CEP_OF_GROUPS: 'Le Cep de ce bâtiment n’est pas encore calculé.',
+  NO_CEP_OF_GROUPS: 'Le Cep de ce bâtiment n’est pas encore calculé à partir d’une étude.',
   OFFICE_LIFTS_COUNTED:
     'Les ascenseurs du bâtiment, avec les trajets des personnes qui y travaillent (annexe III, § 10.1, AMB-421).',
   FROST_COIL:
@@ -345,7 +345,7 @@ const readInEnglish: Partial<Record<Code, string>> = {
   DUCT_AREA_DEFAULT:
     'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default of the text (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   COOLING_SWITCHED_OFF: 'There is cooling. DH is calculated as if it were off (Annexe III §13.5.3.1).',
-  NO_CEP_OF_GROUPS: 'The Cep of this building is not calculated yet.',
+  NO_CEP_OF_GROUPS: 'The Cep of this building is not calculated from a study yet.',
   CAR_PARK:
     'The car parks of the project: their light, and their fans when they have any. The building carries its part by floor area (Annexe III §§10.3 and 10.4).',
   HEATING_REPRESENTED:
@@ -453,14 +453,6 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   RUN_OPTION: () => [
     L('Une option du logiciel de l’étude', 'An option of the program of the study'),
     L('non prise en compte : la méthode ne l’explique pas', 'not used: the method does not explain it')
-  ],
-  TEACHING_DH_ONE_STUDY: () => [
-    L('Confort d’été', 'Summer comfort'),
-    L('comparé à une seule étude d’enseignement supérieur', 'compared with only one study of higher education')
-  ],
-  NO_CEP_OF_GROUPS: () => [
-    L('Consommation', 'Energy use'),
-    L('calculée seulement pour des bureaux en un seul groupe', 'calculated only for offices in one group')
   ],
   CONTROL_CONTRADICTED: () => [
     L('Débit d’air de certaines bouches', 'Airflow of some outlets'),
@@ -983,17 +975,6 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   DUCT_AREA_DEFAULT: () => [
     L('Surface des conduits', 'Area of the ducts'),
     L('0,05 m² par m³/h, le défaut du texte', '0.05 m² for each m³/h, the default of the text')
-  ],
-  CONTROL_CONTRADICTED: () => [
-    L('Commande des bouches d’air', 'Control of the air outlets'),
-    L(
-      'le fichier se contredit : le code compte, pas le facteur 1',
-      'the file contradicts itself: the code counts, not the factor 1'
-    )
-  ],
-  RUN_OPTION: () => [
-    L('Option du logiciel de l’étude', 'Option of the program of the study'),
-    L('non expliquée, donc pas utilisée', 'not explained, so not used')
   ],
   WINTER_AIR_TREATMENT: () => [
     L('Air neuf traité en hiver', 'Fresh air treated in winter'),
@@ -1685,13 +1666,6 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
     )
   ],
-  SHARED_EXTRACTION: () => [
-    L('une extraction pour plusieurs groupes', 'an extraction for several groups'),
-    L(
-      'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Nous ne savons pas encore partager son ventilateur entre eux.',
-      'A system that only draws air out serves several groups. We cannot divide its fan among them yet.'
-    )
-  ],
   OFFICE_CEILING_FANS: () => [
     L('des brasseurs d’air', 'ceiling fans'),
     L(
@@ -1787,7 +1761,7 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
     ]
   // A group alone does not know that it has others beside it.
   const none = fig === 'cep' ? whyNoCep(study.last.declaration) : undefined
-  if (none) return [{ short: L('nous ne le calculons pas encore', 'we do not calculate it yet'), long: none }]
+  if (none) return [{ short: L('pas encore à partir d’une étude', 'not from a study yet'), long: none }]
   if (study.parts) {
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)

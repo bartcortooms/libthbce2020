@@ -24,8 +24,8 @@ Part of [Open a study exported by an RE2020 tool](../rsee.md).
 
 - **DH** is there for [higher education and for offices in several groups](import.md#dh-in-several-groups-and-in-higher-education), read with `importRseeOfficeGroups`. Each group has its own, beside that of the file, with the same switch over the picture as groups of homes. When something of one group cannot be calculated, none has a DH, because they share their air. The page then says what is missing. The DH of higher education follows the text with both choices of the rules ([AMB-485](../interpretations/teaching.md#dh-of-teaching)), and the page says so.
 - **Schools** have no DH of ours, because the equipment of their files is not read yet.
-- **Cep** is that of the study, when it has one. The page says that we do not calculate it for these buildings yet.
-- **How little this rests on** stands beside each figure. We compared [the Bbio](../validation.md#a-building-for-higher-education-bbio-predicted-first) and [the DH](../validation.md#a-building-for-higher-education-dh-predicted-first) of one study of higher education, where our DH is 8 and 14 % too high, and none of schools or of offices in several groups.
+- **Cep** is that of the study, when it has one. The page says that we do not calculate it from a study for these buildings yet.
+- **How little this rests on** stands beside each figure. We compared [the Bbio](../validation.md#a-building-for-higher-education-bbio-predicted-first) and [the DH](../validation.md#a-building-for-higher-education-dh-predicted-first) of one study of higher education, where our DH is 8 and 15 % too high, and none of schools or of offices in several groups.
 
 **A building with [homes and offices](import.md#homes-and-offices-in-one-building)** shows one of them at a time, with the switch over the picture that other buildings in parts have: “Logements · Homes” and “Bureaux · Offices”. Each has its own pictures, calculation and DH. On a file with several such buildings the list beside the picture still chooses the building.
 

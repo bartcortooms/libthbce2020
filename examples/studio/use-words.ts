@@ -42,7 +42,10 @@ const envelopeAlone = (use: string, inEnglish: string) =>
     `Of a study ${inEnglish} the Atelier only calculates the Bbio so far. It does not read the equipment that DH and Cep depend on yet.`
   )
 const cepNotYet = (use: string, inEnglish: string) =>
-  L(`Nous ne calculons pas encore le Cep ${use}.`, `We do not calculate the Cep ${inEnglish} yet.`)
+  L(
+    `Nous ne calculons pas encore le Cep ${use} à partir d’une étude.`,
+    `We do not calculate the Cep ${inEnglish} from a study yet.`
+  )
 /** No study of either kind of school was compared, and no file has shown how the kinds of rooms are numbered (AMB-471 and AMB-473). */
 const noSchool = (): Compared => ({
   few: L(
@@ -171,12 +174,12 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Il est 8 % au-dessus du sien dans un groupe et 14 % dans l’autre, et ces écarts restent inexpliqués.',
-          'We have compared our DH with only one study of higher education. Ours is 8% higher in one group and 14% in the other, and these differences remain unexplained.'
+          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Il est 8 % au-dessus du sien dans un groupe et 15 % dans l’autre, et ces écarts restent inexpliqués.',
+          'We have compared our DH with only one study of higher education. Ours is 8% higher in one group and 15% in the other, and these differences remain unexplained.'
         ),
         far: L(
-          'Avec la météo officielle, notre DH est 8 % au-dessus de celui de cette étude dans un groupe et 14 % dans l’autre. Nous y comptons 17 et 16 % d’heures trop chaudes en plus. Ces écarts restent inexpliqués.',
-          'With the official weather, our DH is 8% above that of this study in one group and 14% in the other. We count 17 and 16% more hours that are too hot. These differences remain unexplained.'
+          'Avec la météo officielle, notre DH est 8 % au-dessus de celui de cette étude dans un groupe et 15 % dans l’autre. Ces écarts restent inexpliqués.',
+          'With the official weather, our DH is 8% above that of this study in one group and 15% in the other. These differences remain unexplained.'
         )
       }
     }
