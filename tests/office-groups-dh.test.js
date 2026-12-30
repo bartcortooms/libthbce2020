@@ -4,7 +4,8 @@ import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate }
 import { equipment, groupId, office } from './office-of-the-specification.js'
 
 const surfaces = ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']
-const withoutTank = { ...equipment, hotWater: undefined }, weather = teachingClimate(siteOf(office))
+const without = (declared, ...names) => Object.fromEntries(Object.entries(declared).filter(([name]) => !names.includes(name)))
+const withoutTank = without(equipment, 'hotWater'), weather = teachingClimate(siteOf(office))
 /** The offices of the specification `factor` times as large, as one group. Everything that belongs to them grows with them. */
 function group(id, factor = 1, change = {}) {
   const { building, bbio, ...rest } = globalThis.structuredClone(office), [{ groups: [own], ...zone }] = building.zones
@@ -96,5 +97,5 @@ it('refuses what it does not calculate, and says what to declare', async () => {
   expect(await refusal([a, group('b', 0.5, { zone: { infiltrationGeometry: { ...infiltrationGeometry, hZone: 9 } } })])).toMatch(/one height/)
   expect(await refusal([a, group('b', 0.5, { equipment: { floorAboveGround: 3 } })])).toMatch(/one floor height/)
   expect(await refusal([a, { ...b, dhFiling: { ...b.dhFiling, category: 2 } }])).toMatch(/one category/)
-  expect(await refusal([a, { ...b, officeEquipment: undefined, dhFiling: undefined }])).toMatch(/with their officeEquipment/)
+  expect(await refusal([a, without(b, 'officeEquipment', 'dhFiling')])).toMatch(/with their officeEquipment/)
 })
