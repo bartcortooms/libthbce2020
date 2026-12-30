@@ -1,7 +1,7 @@
 /** The uses that have rooms, an own timetable and the airflows of Tableau 56-1: offices, teaching and school canteens. Homes are not among them. */
 import { UsageType } from '../building/types.js';
 import { getBureauxThBCoolingSetpoint, getBureauxThBHeatingSetpoint } from '../thermal-model/bureaux-thb-setpoint.js';
-import { BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK, BUREAUX_REFERENCE_WEEK_OCCUPIED_HOURS, BUREAUX_SETPOINTS, getBureauxHotWaterFactors, getBureauxInternalGainsPerM2, getBureauxLightingIndicator,
+import { BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK, BUREAUX_OCCUPANT_HEAT_W, BUREAUX_REFERENCE_WEEK_OCCUPIED_HOURS, BUREAUX_SETPOINTS, getBureauxHotWaterFactors, getBureauxInternalGainsPerM2, getBureauxLightingIndicator, getBureauxMovement, getBureauxSetpointScenario,
   getBureauxVentilationIndicator, getBureauxZoneOccupancy } from './bureaux-scenario.js';
 import { USE_4, USE_5, USE_7, USE_26, USE_27 } from './teaching-timetables.js';
 import { scenarioOf, type UseScenario } from './use-timetables.js';
@@ -13,6 +13,10 @@ const offices: UseScenario = {
   isOccupied: (day, hour) => getBureauxZoneOccupancy(day, hour),
   heatingSetpoint: (day, hour) => getBureauxThBHeatingSetpoint(day, hour),
   coolingSetpoint: (day, hour) => getBureauxThBCoolingSetpoint(day, hour),
+  heatingState: (day, hour) => getBureauxSetpointScenario(day, hour),
+  coolingState: (day, hour) => getBureauxSetpointScenario(day, hour),
+  people: (day, hour) => getBureauxInternalGainsPerM2(day, hour).occupantsWPerM2 / BUREAUX_OCCUPANT_HEAT_W,
+  movement: (day, hour) => getBureauxMovement(day, hour),
   isVentilated: (day, hour) => getBureauxVentilationIndicator(day, hour),
   lighting: (day, hour) => getBureauxLightingIndicator(day, hour),
   gains: (day, hour) => getBureauxInternalGainsPerM2(day, hour),

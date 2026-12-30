@@ -8,162 +8,177 @@ import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';
 
 // The 24 hours of a day. The first is the one from 0 to 1 h, legal time.
-const day1 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+const day1 = [0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0, 0, 0, 0.05, 0, 0, 0, 0.3, 0, 0, 0, 0, 0, 0, 0];
 const day2 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day3 = [-1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
-const day4 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1];
-const day5 = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-const day6 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1];
-const day7 = [0, 0, 0, 0, 0, 0, 0, 0, 0.013888888888888888, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.0317460317460317, 0.013888888888888888, 0, 0, 0, 0, 0, 0, 0];
-const day8 = [0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0];
-const day9 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day10 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day11 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0];
-const day12 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0];
-const day13 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0];
-const day14 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
-const day15 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day16 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08333333333333333, 0.08333333333333333, 0, 0, 0, 0, 0, 0];
-const day17 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08333333333333333, 0.08333333333333333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day18 = [0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0];
-const day19 = [0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day20 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day21 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day22 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0];
-const day23 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day24 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day25 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 1, 1, 1, 1, 1, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0, 0];
-const day26 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0];
-const day27 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day28 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.25, 0.5, 1, 1, 1, 1, 1, 0.5, 0.5, 0.25, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
-const day29 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.25, 0.5, 0.5, 0.25, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
-const day30 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
-const day31 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
-const day32 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day33 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0];
-const day34 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day35 = [0, 0, 0, 0, 0, 0, 0, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0305, 0, 0, 0, 0, 0];
-const day36 = [0, 0, 0, 0, 0, 0, 0, 0.0138, 0.0138, 0.0138, 0.0138, 0.0305, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day37 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0];
-const day38 = [0, 0, 0, 0, 0, 0, 0, 0.57, 0.57, 0.57, 0.57, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day39 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 0.55, 0.55, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day40 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 0.55, 0.55, 0.55, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day41 = [0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0];
-const day42 = [0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day43 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day44 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.25, 0.5, 0.5, 0.5, 0.25, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
-const day45 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 1, 1, 0.57, 0, 0, 0, 0, 0];
-const day46 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day47 = [0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0];
-const day48 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
-const day49 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.25, 0.5, 0.5, 0.5, 0.25, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
-const day50 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
-const day51 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0];
-const day52 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day53 = [-1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day54 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-const day55 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0, 0, 0, 0.12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day56 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day57 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-const day58 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0];
-const day59 = [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
-const day60 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
-const day61 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, -1, -1, -1, -1, -1];
-const day62 = [0, 0, 0, 0, 0, 0, 0, 0, 0.04, 0, 0, 0, 0.06, 0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0, 0];
-const day63 = [0, 0, 0, 0, 0, 0.25, 0.25, 0, 0, 0, 0.25, 0.8, 0.5, 0, 0, 0.25, 0.25, 0.25, 0.25, 0, 0, 0, 0, 0];
-const day64 = [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
-const day65 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0];
-const day66 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0];
+const day3 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+const day4 = [-1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+const day5 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1];
+const day6 = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+const day7 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1];
+const day8 = [0, 0, 0, 0, 0, 0, 0, 0, 0.013888888888888888, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.031746031746031744, 0.0317460317460317, 0.013888888888888888, 0, 0, 0, 0, 0, 0, 0];
+const day9 = [0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0];
+const day10 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day11 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day12 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0];
+const day13 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0];
+const day14 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0];
+const day15 = [0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.05, 0.05, 0.05, 0.05, 0.3, 0.1, 0.05, 0.05, 0.3, 0, 0, 0, 0, 0, 0];
+const day16 = [0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0, 0.05, 0.05, 0.05, 0.3, 0.1, 0.05, 0.05, 0.3, 0, 0, 0, 0, 0, 0];
+const day17 = [0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0, 0.05, 0.05, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day18 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day19 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day20 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08333333333333333, 0.08333333333333333, 0, 0, 0, 0, 0, 0];
+const day21 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08333333333333333, 0.08333333333333333, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day22 = [0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0];
+const day23 = [0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day24 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day25 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day26 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0];
+const day27 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day28 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day29 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 1, 1, 1, 1, 1, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0, 0];
+const day30 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0];
+const day31 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day32 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.25, 0.5, 1, 1, 1, 1, 1, 0.5, 0.5, 0.25, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
+const day33 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.25, 0.5, 0.5, 0.25, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
+const day34 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
+const day35 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day36 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day37 = [0, 0, 0, 0, 0, 0, 0, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0, 0, 0, 0, 0];
+const day38 = [0, 0, 0, 0, 0, 0, 0, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0.5076923076923077, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day39 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day40 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day41 = [0, 0, 0, 0, 0, 0, 0, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0138, 0.0305, 0, 0, 0, 0, 0];
+const day42 = [0, 0, 0, 0, 0, 0, 0, 0.0138, 0.0138, 0.0138, 0.0138, 0.0305, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day43 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0];
+const day44 = [0, 0, 0, 0, 0, 0, 0, 0.57, 0.57, 0.57, 0.57, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day45 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 0.55, 0.55, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day46 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 0.55, 0.55, 0.55, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day47 = [0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0];
+const day48 = [0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day49 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day50 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.25, 0.5, 0.5, 0.5, 0.25, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day51 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 1, 1, 0.57, 0, 0, 0, 0, 0];
+const day52 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day53 = [0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0];
+const day54 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
+const day55 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.25, 0.5, 0.5, 0.5, 0.25, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
+const day56 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
+const day57 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0];
+const day58 = [0, 0, 0, 0, 0, 0, 0, 0, 0.05, 0.05, 0.05, 0.4, 0.4, 0.4, 0.05, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day59 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day60 = [-1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day61 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+const day62 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0, 0, 0, 0.12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day63 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day64 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day65 = [0, 0, 0, 0, 0, 0, 0.05, 0.3, 0.05, 0.05, 0.05, 0.4, 0.4, 0.4, 0.05, 0.05, 0.05, 0.1, 0.4, 0.3, 0.1, 0.05, 0, 0];
+const day66 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0];
+const day67 = [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day68 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day69 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, -1, -1, -1, -1, -1];
+const day70 = [0, 0, 0, 0, 0, 0, 0, 0, 0.04, 0, 0, 0, 0.06, 0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0, 0];
+const day71 = [0, 0, 0, 0, 0, 0.25, 0.25, 0, 0, 0, 0.25, 0.8, 0.5, 0, 0, 0.25, 0.25, 0.25, 0.25, 0, 0, 0, 0, 0];
+const day72 = [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day73 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0];
+const day74 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0];
 // The factor of each week: a line for each week of a month, a column for each month.
 const year1 = [
-  [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
-  [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0],
-  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
-];
-const year2 = [
-  [-1, -1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1],
-  [1, -1, 1, -1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, -1, 1, 1, 1, 1, 1, 1, 1, -1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, -1],
-  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
-];
-const year3 = [
-  [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
-  [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0],
-  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
-];
-const year4 = [
   [0, 0, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 0, 1],
   [1, 0, 1, 0, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 0, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 0, 1, 0],
   [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
 ];
+const year2 = [
+  [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+  [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year3 = [
+  [-1, -1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1],
+  [1, -1, 1, -1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, -1, 1, 1, 1, 1, 1, 1, 1, -1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, -1],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year4 = [
+  [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+  [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
 const year5 = [
+  [0, 0, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 0, 1, 0, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 0, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 0, 1, 0],
+  [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
+];
+const year6 = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
 ];
-const year6 = [
+const year7 = [
   [1.2, 1.2, 1.2, 1, 1, 1, 0.5, 0.5, 1, 1, 1.2, 1.2],
   [1.2, 1.2, 1.2, 1, 1, 1, 0.5, 0.5, 1, 1, 1.2, 1.2],
   [1.2, 1.2, 1.2, 1, 1, 1, 0.5, 0.5, 1, 1, 1.2, 1.2],
   [1.2, 1.2, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1.2, 1.2],
   [null, null, 1, null, 1, null, null, 1, null, null, 1.2, null],
 ];
-const year7 = [
+const year8 = [
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 0.5],
   [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
 ];
-const year8 = [
+const year9 = [
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
   [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
 ];
-const year9 = [
+const year10 = [
   [0, 1, 1, 1, 1, 1, 0.5, 0.5, 0, 1, 1, 1],
   [1, 0, 1, 0, 1, 1, 0.5, 0.5, 0, 1, 1, 1],
   [1, 1, 1, 0, 1, 0, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 0, 0.5, 0.5, 1, 1, 1, 0],
   [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
 ];
-const year10 = [
+const year11 = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year12 = [
   [0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1],
   [1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1],
   [1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0],
   [null, null, 1, null, 1, null, null, 0, null, null, 1, null],
 ];
-const year11 = [
+const year13 = [
   [-1, -1, 1, 1, 1, 1, -1, -1, 1, 1, 1, 1],
   [1, -1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1],
   [1, 1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, -1, -1, 1, -1, 1, -1],
   [null, null, 1, null, 1, null, null, -1, null, null, 1, null],
 ];
-const year12 = [
+const year14 = [
   [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0],
-  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
-];
-const year13 = [
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
   [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
 ];
 
@@ -173,32 +188,33 @@ export const USE_4: UseTimetables =
   {
     heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
     cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
-    occupancy: { week: [day1, day1, day1, day1, day1, day2, day2], year: year1 },
-    heatingState: { week: [day3, day1, day1, day1, day4, day5, day5], year: year2 },
-    coolingState: { week: [day3, day1, day1, day1, day6, day5, day5], year: year2 },
-    ventilation: { week: [day1, day1, day1, day1, day1, day2, day2], year: year3 },
-    lighting: { week: [day1, day1, day1, day1, day1, day2, day2], year: year3 },
+    movement: { week: [day1, day1, day1, day1, day1, day2, day2], year: year1 },
+    occupancy: { week: [day3, day3, day3, day3, day3, day2, day2], year: year2 },
+    heatingState: { week: [day4, day3, day3, day3, day5, day6, day6], year: year3 },
+    coolingState: { week: [day4, day3, day3, day3, day7, day6, day6], year: year3 },
+    ventilation: { week: [day3, day3, day3, day3, day3, day2, day2], year: year4 },
+    lighting: { week: [day3, day3, day3, day3, day3, day2, day2], year: year4 },
     hotWaterLitresPerM2AndWeek: 0.2,
-    hotWater: { week: [day7, day7, day2, day7, day7, day2, day2], year: year4 },
+    hotWater: { week: [day8, day8, day2, day8, day8, day2, day2], year: year1 },
     rooms: [
       { name: 'Bureau standard', ratLocal: 0.1, noccNomPerM2: 0.067, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day8, day8, day8, day8, day8, day2, day2], year: year4 },
-        qMaxProcWPerM2: 16, equipment: { week: [day9, day9, day9, day9, day9, day10, day10], year: year4 } },
+        occupants: { week: [day9, day9, day9, day9, day9, day2, day2], year: year1 },
+        qMaxProcWPerM2: 16, equipment: { week: [day10, day10, day10, day10, day10, day11, day11], year: year1 } },
       { name: 'Circulation Accueil', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day1, day1, day1, day1, day1, day2, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day1, day1, day1, day1, day1, day2, day2], year: year4 } },
+        occupants: { week: [day3, day3, day3, day3, day3, day2, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day3, day3, day3, day3, day3, day2, day2], year: year1 } },
       { name: 'Salle de classe', ratLocal: 0.55, noccNomPerM2: 0.66, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day11, day11, day2, day11, day11, day2, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day1, day1, day2, day1, day1, day2, day2], year: year4 } },
+        occupants: { week: [day12, day12, day2, day12, day12, day2, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day3, day3, day2, day3, day3, day2, day2], year: year1 } },
       { name: 'Salle de réunion', ratLocal: 0.05, noccNomPerM2: 0.42, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day12, day12, day2, day12, day12, day2, day2], year: year4 },
-        qMaxProcWPerM2: 10, equipment: { week: [day12, day12, day2, day12, day12, day2, day2], year: year4 } },
+        occupants: { week: [day13, day13, day2, day13, day13, day2, day2], year: year1 },
+        qMaxProcWPerM2: 10, equipment: { week: [day13, day13, day2, day13, day13, day2, day2], year: year1 } },
       { name: 'Salle de repos', ratLocal: 0.15, noccNomPerM2: 0.66, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day13, day13, day2, day13, day13, day2, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day13, day13, day2, day13, day13, day2, day2], year: year4 } },
+        occupants: { week: [day14, day14, day2, day14, day14, day2, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day14, day14, day2, day14, day14, day2, day2], year: year1 } },
       { name: 'Sanitaires vestiaires', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day1, day1, day1, day1, day1, day2, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day1, day1, day1, day1, day1, day2, day2], year: year4 } },
+        occupants: { week: [day3, day3, day3, day3, day3, day2, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day3, day3, day3, day3, day3, day2, day2], year: year1 } },
     ]
   };
 
@@ -208,41 +224,42 @@ export const USE_5: UseTimetables =
   {
     heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
     cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
-    occupancy: { week: [day14, day14, day14, day14, day14, day15, day2], year: year3 },
-    heatingState: { week: [day14, day14, day14, day14, day14, day15, day2], year: year2 },
-    coolingState: { week: [day14, day14, day14, day14, day14, day15, day2], year: year2 },
-    ventilation: { week: [day14, day14, day14, day14, day14, day15, day2], year: year3 },
-    lighting: { week: [day14, day14, day14, day14, day14, day15, day2], year: year3 },
+    movement: { week: [day15, day16, day16, day16, day16, day17, day2], year: year5 },
+    occupancy: { week: [day18, day18, day18, day18, day18, day19, day2], year: year4 },
+    heatingState: { week: [day18, day18, day18, day18, day18, day19, day2], year: year3 },
+    coolingState: { week: [day18, day18, day18, day18, day18, day19, day2], year: year3 },
+    ventilation: { week: [day18, day18, day18, day18, day18, day19, day2], year: year4 },
+    lighting: { week: [day18, day18, day18, day18, day18, day19, day2], year: year4 },
     hotWaterLitresPerM2AndWeek: 0.2,
-    hotWater: { week: [day16, day16, day16, day16, day16, day17, day2], year: year4 },
+    hotWater: { week: [day20, day20, day20, day20, day20, day21, day2], year: year1 },
     rooms: [
       { name: 'Bureau standard', ratLocal: 0.1, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day18, day18, day18, day18, day18, day19, day2], year: year4 },
-        qMaxProcWPerM2: 16, equipment: { week: [day20, day20, day20, day20, day20, day21, day10], year: year4 } },
+        occupants: { week: [day22, day22, day22, day22, day22, day23, day2], year: year1 },
+        qMaxProcWPerM2: 16, equipment: { week: [day24, day24, day24, day24, day24, day25, day11], year: year1 } },
       { name: 'Circulation Accueil', ratLocal: 0.2, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day14, day14, day14, day14, day14, day15, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day14, day14, day14, day14, day14, day15, day2], year: year4 } },
+        occupants: { week: [day18, day18, day18, day18, day18, day19, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day19, day2], year: year1 } },
       { name: 'Salle de classe', ratLocal: 0.25, noccNomPerM2: 0.67, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day22, day22, day22, day22, day22, day23, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day14, day14, day14, day14, day14, day15, day2], year: year4 } },
+        occupants: { week: [day26, day26, day26, day26, day26, day27, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day19, day2], year: year1 } },
       { name: 'Salle de réunion', ratLocal: 0.1, noccNomPerM2: 0.42, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day12, day12, day12, day12, day12, day24, day2], year: year4 },
-        qMaxProcWPerM2: 10, equipment: { week: [day12, day12, day12, day12, day12, day24, day2], year: year4 } },
+        occupants: { week: [day13, day13, day13, day13, day13, day28, day2], year: year1 },
+        qMaxProcWPerM2: 10, equipment: { week: [day13, day13, day13, day13, day13, day28, day2], year: year1 } },
       { name: 'Centre de documentation', ratLocal: 0.05, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day25, day25, day25, day25, day25, day23, day2], year: year4 },
-        qMaxProcWPerM2: 5, equipment: { week: [day20, day20, day20, day20, day20, day21, day10], year: year4 } },
+        occupants: { week: [day29, day29, day29, day29, day29, day27, day2], year: year1 },
+        qMaxProcWPerM2: 5, equipment: { week: [day24, day24, day24, day24, day24, day25, day11], year: year1 } },
       { name: 'Salle des professeurs', ratLocal: 0.05, noccNomPerM2: 0.67, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day26, day26, day26, day26, day26, day27, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day14, day14, day14, day14, day14, day15, day2], year: year4 } },
+        occupants: { week: [day30, day30, day30, day30, day30, day31, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day19, day2], year: year1 } },
       { name: 'Salle d\'enseignement informatique', ratLocal: 0.05, noccNomPerM2: 0.335, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day25, day25, day25, day25, day25, day23, day2], year: year4 },
-        qMaxProcWPerM2: 25.795, equipment: { week: [day28, day28, day28, day28, day28, day29, day30], year: year4 } },
+        occupants: { week: [day29, day29, day29, day29, day29, day27, day2], year: year1 },
+        qMaxProcWPerM2: 25.795, equipment: { week: [day32, day32, day32, day32, day32, day33, day34], year: year1 } },
       { name: 'Salle de conférence Salle polyvalente', ratLocal: 0.15, noccNomPerM2: 0.33, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day12, day12, day12, day12, day12, day24, day2], year: year4 },
-        qMaxProcWPerM2: 10, equipment: { week: [day31, day31, day31, day31, day31, day32, day2], year: year4 } },
+        occupants: { week: [day13, day13, day13, day13, day13, day28, day2], year: year1 },
+        qMaxProcWPerM2: 10, equipment: { week: [day35, day35, day35, day35, day35, day36, day2], year: year1 } },
       { name: 'Sanitaires collectifs', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day14, day14, day14, day14, day14, day15, day2], year: year4 },
-        qMaxProcWPerM2: 0, equipment: { week: [day14, day14, day14, day14, day14, day15, day2], year: year4 } },
+        occupants: { week: [day18, day18, day18, day18, day18, day19, day2], year: year1 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day19, day2], year: year1 } },
     ]
   };
 
@@ -252,41 +269,42 @@ export const USE_7: UseTimetables =
   {
     heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
     cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
-    occupancy: { week: [day33, day33, day33, day33, day33, day34, day2], year: year5 },
-    heatingState: { week: [day33, day33, day33, day33, day33, day34, day2], year: year5 },
-    coolingState: { week: [day33, day33, day33, day33, day33, day34, day2], year: year5 },
-    ventilation: { week: [day33, day33, day33, day33, day33, day34, day2], year: year5 },
-    lighting: { week: [day33, day33, day33, day33, day33, day34, day2], year: year5 },
+    movement: { week: [day37, day37, day37, day37, day37, day38, day2], year: year6 },
+    occupancy: { week: [day39, day39, day39, day39, day39, day40, day2], year: year6 },
+    heatingState: { week: [day39, day39, day39, day39, day39, day40, day2], year: year6 },
+    coolingState: { week: [day39, day39, day39, day39, day39, day40, day2], year: year6 },
+    ventilation: { week: [day39, day39, day39, day39, day39, day40, day2], year: year6 },
+    lighting: { week: [day39, day39, day39, day39, day39, day40, day2], year: year6 },
     hotWaterLitresPerM2AndWeek: 0.2,
-    hotWater: { week: [day35, day35, day35, day35, day35, day36, day2], year: year6 },
+    hotWater: { week: [day41, day41, day41, day41, day41, day42, day2], year: year7 },
     rooms: [
       { name: 'Bureau standard', ratLocal: 0.1, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day37, day37, day37, day37, day37, day38, day2], year: year7 },
-        qMaxProcWPerM2: 16, equipment: { week: [day39, day39, day39, day39, day39, day40, day10], year: year7 } },
+        occupants: { week: [day43, day43, day43, day43, day43, day44, day2], year: year8 },
+        qMaxProcWPerM2: 16, equipment: { week: [day45, day45, day45, day45, day45, day46, day11], year: year8 } },
       { name: 'Circulation Accueil', ratLocal: 0.15, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day33, day33, day33, day33, day33, day34, day2], year: year8 },
-        qMaxProcWPerM2: 0, equipment: { week: [day33, day33, day33, day33, day33, day34, day2], year: year8 } },
+        occupants: { week: [day39, day39, day39, day39, day39, day40, day2], year: year9 },
+        qMaxProcWPerM2: 0, equipment: { week: [day39, day39, day39, day39, day39, day40, day2], year: year9 } },
       { name: 'Salle de classe', ratLocal: 0.25, noccNomPerM2: 0.67, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day41, day41, day41, day41, day41, day42, day2], year: year9 },
-        qMaxProcWPerM2: 0.5, equipment: { week: [day41, day41, day41, day41, day41, day42, day2], year: year9 } },
+        occupants: { week: [day47, day47, day47, day47, day47, day48, day2], year: year10 },
+        qMaxProcWPerM2: 0.5, equipment: { week: [day47, day47, day47, day47, day47, day48, day2], year: year10 } },
       { name: 'Centre de documentation', ratLocal: 0.05, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day41, day41, day41, day41, day41, day42, day2], year: year8 },
-        qMaxProcWPerM2: 5, equipment: { week: [day43, day43, day43, day43, day43, day44, day10], year: year8 } },
+        occupants: { week: [day47, day47, day47, day47, day47, day48, day2], year: year9 },
+        qMaxProcWPerM2: 5, equipment: { week: [day49, day49, day49, day49, day49, day50, day11], year: year9 } },
       { name: 'Salle de conférence Amphithéâtre', ratLocal: 0.15, noccNomPerM2: 0.33, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day45, day45, day45, day45, day45, day46, day2], year: year9 },
-        qMaxProcWPerM2: 10, equipment: { week: [day45, day45, day45, day45, day45, day46, day2], year: year9 } },
+        occupants: { week: [day51, day51, day51, day51, day51, day52, day2], year: year10 },
+        qMaxProcWPerM2: 10, equipment: { week: [day51, day51, day51, day51, day51, day52, day2], year: year10 } },
       { name: 'Salle d\'enseignement informatique', ratLocal: 0.05, noccNomPerM2: 0.335, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day47, day47, day47, day47, day47, day42, day2], year: year9 },
-        qMaxProcWPerM2: 25.795, equipment: { week: [day48, day48, day48, day48, day48, day49, day50], year: year9 } },
+        occupants: { week: [day53, day53, day53, day53, day53, day48, day2], year: year10 },
+        qMaxProcWPerM2: 25.795, equipment: { week: [day54, day54, day54, day54, day54, day55, day56], year: year10 } },
       { name: 'Salle de réunion', ratLocal: 0.05, noccNomPerM2: 0.42, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day51, day51, day51, day51, day51, day23, day2], year: year7 },
-        qMaxProcWPerM2: 10, equipment: { week: [day51, day51, day51, day51, day51, day23, day2], year: year7 } },
+        occupants: { week: [day57, day57, day57, day57, day57, day27, day2], year: year8 },
+        qMaxProcWPerM2: 10, equipment: { week: [day57, day57, day57, day57, day57, day27, day2], year: year8 } },
       { name: 'Sanitaires collectifs', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day33, day33, day33, day33, day33, day34, day2], year: year8 },
-        qMaxProcWPerM2: 0, equipment: { week: [day33, day33, day33, day33, day33, day34, day2], year: year8 } },
+        occupants: { week: [day39, day39, day39, day39, day39, day40, day2], year: year9 },
+        qMaxProcWPerM2: 0, equipment: { week: [day39, day39, day39, day39, day39, day40, day2], year: year9 } },
       { name: 'Local service', ratLocal: 0.15, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day41, day41, day41, day41, day41, day42, day2], year: year9 },
-        qMaxProcWPerM2: 0, equipment: { week: [day41, day41, day41, day41, day41, day42, day2], year: year9 } },
+        occupants: { week: [day47, day47, day47, day47, day47, day48, day2], year: year10 },
+        qMaxProcWPerM2: 0, equipment: { week: [day47, day47, day47, day47, day47, day48, day2], year: year10 } },
     ]
   };
 
@@ -296,23 +314,24 @@ export const USE_26: UseTimetables =
   {
     heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
     cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
-    occupancy: { week: [day52, day52, day52, day52, day52, day2, day2], year: year10 },
-    heatingState: { week: [day53, day52, day52, day52, day54, day5, day5], year: year11 },
-    coolingState: { week: [day53, day52, day52, day52, day54, day5, day5], year: year11 },
-    ventilation: { week: [day52, day52, day52, day52, day52, day2, day2], year: year10 },
-    lighting: { week: [day52, day52, day52, day52, day52, day2, day2], year: year10 },
+    movement: { week: [day58, day58, day58, day58, day58, day2, day2], year: year11 },
+    occupancy: { week: [day59, day59, day59, day59, day59, day2, day2], year: year12 },
+    heatingState: { week: [day60, day59, day59, day59, day61, day6, day6], year: year13 },
+    coolingState: { week: [day60, day59, day59, day59, day61, day6, day6], year: year13 },
+    ventilation: { week: [day59, day59, day59, day59, day59, day2, day2], year: year12 },
+    lighting: { week: [day59, day59, day59, day59, day59, day2, day2], year: year12 },
     hotWaterLitresPerM2AndWeek: 4.5,
-    hotWater: { week: [day55, day55, day55, day55, day55, day2, day2], year: year10 },
+    hotWater: { week: [day62, day62, day62, day62, day62, day2, day2], year: year12 },
     rooms: [
       { name: 'Salle restaurant', ratLocal: 0.7, noccNomPerM2: 0.77, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day56, day56, day56, day56, day56, day2, day2], year: year12 },
-        qMaxProcWPerM2: 0, equipment: { week: [day57, day57, day57, day57, day57, day2, day2], year: year12 } },
+        occupants: { week: [day63, day63, day63, day63, day63, day2, day2], year: year14 },
+        qMaxProcWPerM2: 0, equipment: { week: [day64, day64, day64, day64, day64, day2, day2], year: year14 } },
       { name: 'Cuisine', ratLocal: 0.2, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day52, day52, day52, day52, day52, day2, day2], year: year12 },
-        qMaxProcWPerM2: 0, equipment: { week: [day52, day52, day52, day52, day52, day2, day2], year: year12 } },
+        occupants: { week: [day59, day59, day59, day59, day59, day2, day2], year: year14 },
+        qMaxProcWPerM2: 0, equipment: { week: [day59, day59, day59, day59, day59, day2, day2], year: year14 } },
       { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day52, day52, day52, day52, day52, day2, day2], year: year13 },
-        qMaxProcWPerM2: 0, equipment: { week: [day52, day52, day52, day52, day52, day2, day2], year: year13 } },
+        occupants: { week: [day59, day59, day59, day59, day59, day2, day2], year: year11 },
+        qMaxProcWPerM2: 0, equipment: { week: [day59, day59, day59, day59, day59, day2, day2], year: year11 } },
     ]
   };
 
@@ -322,22 +341,23 @@ export const USE_27: UseTimetables =
   {
     heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
     cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
-    occupancy: { week: [day58, day58, day58, day58, day58, day2, day2], year: year10 },
-    heatingState: { week: [day59, day60, day60, day60, day61, day5, day5], year: year11 },
-    coolingState: { week: [day59, day60, day60, day60, day61, day5, day5], year: year11 },
-    ventilation: { week: [day60, day60, day60, day60, day60, day2, day2], year: year10 },
-    lighting: { week: [day60, day60, day60, day60, day60, day2, day2], year: year10 },
+    movement: { week: [day65, day65, day65, day65, day65, day2, day2], year: year6 },
+    occupancy: { week: [day66, day66, day66, day66, day66, day2, day2], year: year12 },
+    heatingState: { week: [day67, day68, day68, day68, day69, day6, day6], year: year13 },
+    coolingState: { week: [day67, day68, day68, day68, day69, day6, day6], year: year13 },
+    ventilation: { week: [day68, day68, day68, day68, day68, day2, day2], year: year12 },
+    lighting: { week: [day68, day68, day68, day68, day68, day2, day2], year: year12 },
     hotWaterLitresPerM2AndWeek: 9.8,
-    hotWater: { week: [day62, day62, day62, day62, day62, day2, day2], year: year10 },
+    hotWater: { week: [day70, day70, day70, day70, day70, day2, day2], year: year12 },
     rooms: [
       { name: 'Salle restaurant', ratLocal: 0.7, noccNomPerM2: 0.77, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day63, day63, day63, day63, day63, day2, day2], year: year10 },
-        qMaxProcWPerM2: 0, equipment: { week: [day64, day64, day64, day64, day64, day2, day2], year: year10 } },
+        occupants: { week: [day71, day71, day71, day71, day71, day2, day2], year: year12 },
+        qMaxProcWPerM2: 0, equipment: { week: [day72, day72, day72, day72, day72, day2, day2], year: year12 } },
       { name: 'Cuisine', ratLocal: 0.2, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day65, day65, day65, day65, day65, day2, day2], year: year10 },
-        qMaxProcWPerM2: 0, equipment: { week: [day65, day65, day65, day65, day65, day2, day2], year: year10 } },
+        occupants: { week: [day73, day73, day73, day73, day73, day2, day2], year: year12 },
+        qMaxProcWPerM2: 0, equipment: { week: [day73, day73, day73, day73, day73, day2, day2], year: year12 } },
       { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
-        occupants: { week: [day66, day66, day66, day66, day66, day2, day2], year: year10 },
-        qMaxProcWPerM2: 0, equipment: { week: [day66, day66, day66, day66, day66, day2, day2], year: year10 } },
+        occupants: { week: [day74, day74, day74, day74, day74, day2, day2], year: year12 },
+        qMaxProcWPerM2: 0, equipment: { week: [day74, day74, day74, day74, day74, day2, day2], year: year12 } },
     ]
   };

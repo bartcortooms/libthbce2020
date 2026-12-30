@@ -40,10 +40,10 @@ describe('the lump sum for cooling', () => {
   const electricityWh = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0 }
   const cepOf = more => calculateOfficeCep({ electricityWh, usefulAreaM2: 200, degreeHours: 0, highestDegreeHours: 1150, climateZone: 'H1b', altitude: 100, ...more })
   const groups = vectors('cooling-lump-sum').flatMap(({ id, given, expect: wanted }) => !Array.isArray(given.Usage_number) || !Array.isArray(wanted?.Cef_fr_elec_refroidissement) ? []
-    : given.Usage_number.flatMap((use, i) => use === '3' && !given.Groupe_is_climatise[i] && ![400, 800].includes(given.Alt) ? [[`${id} ${i + 1}`, given, i, wanted.Cef_fr_elec_refroidissement[i]]] : []))
+    : given.Usage_number.flatMap((use, i) => ['3', '4', '5', '7'].includes(use) && !given.Groupe_is_climatise[i] && ![400, 800].includes(given.Alt) ? [[`${id} ${i + 1}, use ${use}`, given, i, wanted.Cef_fr_elec_refroidissement[i]]] : []))
   it('has the cases of the specification', () => expect(groups.length).toBeGreaterThan(0))
   it.each(groups)('%s', (_, given, i, wanted) => {
-    expect(cepOf({ degreeHours: given.DH[i], highestDegreeHours: given.Seuil_haut[i], climateZone: given.zone_climatique, altitude: given.Alt }).coolingLumpSum.finalKWhPerM2).toBeCloseTo(wanted, 9)
+    expect(cepOf({ usage: Number(given.Usage_number[i]), degreeHours: given.DH[i], highestDegreeHours: given.Seuil_haut[i], climateZone: given.zone_climatique, altitude: given.Alt }).coolingLumpSum.finalKWhPerM2).toBeCloseTo(wanted, 9)
   })
 
   it('grows from 350 °C·h to the highest DH allowed', () => {
@@ -60,6 +60,7 @@ describe('the lump sum for cooling', () => {
     expect(highestDegreeHours({}, undefined)).toBe(1150)
     expect(highestDegreeHours({ maximum: { dhMaxRaw: 2600 } }, { category: 2 })).toBe(2600)
     expect(highestDegreeHours({}, { category: 3 })).toBe(Infinity)
+    expect([4, 5, 7].map(usage => highestDegreeHours({}, undefined, usage))).toEqual([900, 900, 900])
   })
 
   it('stands beside the electricity of the uses, at 2.3 for each kWh', () => {

@@ -423,3 +423,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-486 | One ventilation unit for several groups of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-487 | Highest DH of teaching | [Teaching](teaching.md#dh-of-teaching) |
 | AMB-488 | What contradicts itself or is not explained in a study file of offices or teaching | [Offices](offices.md#dh-of-offices) |
+| AMB-489 | Cep of teaching | [Teaching](teaching.md#cep-of-teaching) |
+| AMB-490 | Consumption of several groups of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |

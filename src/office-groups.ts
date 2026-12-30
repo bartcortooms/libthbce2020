@@ -1,5 +1,7 @@
-// The summer comfort of offices or higher education in several groups that share the air of one zone (AMB-481).
-import type { GroupsOptions, GroupsReport } from './groups.js'
+// The summer comfort and the consumption of offices or higher education in several groups that share the air of one zone (AMB-481, AMB-490).
+import { checkIndicators, type GroupsOptions, type GroupsReport } from './groups.js'
+import type { OfficeResults } from './report.js'
+import { together } from './zones.js'
 import type { BioclimaticDeclaration } from './house.js'
 import { check, same } from './common-plant.js'
 import { version } from './simulate.js'
@@ -55,16 +57,33 @@ function checkSharedUnits(declared: readonly BioclimaticDeclaration[]) {
   })
 }
 
+/** AMB-490: what the consumption of several groups still leaves out. Each group has heaters and tanks of its own. */
+function checkConsumption(declared: readonly BioclimaticDeclaration[]) {
+  if (declared.length === 1) return
+  declared.forEach(({ officeEquipment: own }, i) => {
+    const path = `groups[${i}].officeEquipment`
+    check(own?.lifts === undefined, path + '.lifts', 'The lifts of several groups are not calculated yet.')
+    check(own?.photovoltaic === undefined, path + '.photovoltaic', 'The solar panels of several groups are not calculated yet.')
+    check(own?.hotWater?.kind !== 'NONE_IN_THE_PROJECT', path + '.hotWater', 'The text assumes one tank for a building without hot water, and its part for each of several groups is not calculated yet.')
+    check(same(own?.carParks, declared[0]!.officeEquipment?.carParks), path + '.carParks', 'All groups name the same car parks. Each carries its part by floor area.')
+  })
+}
+
 /** @internal The years of all groups of a zone of offices, hour by hour. Each has its own DH, and the air of the others where the balance of the zone brings it. */
 export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions): Promise<GroupsReport> {
-  check(same(indicators, ['dh']), 'indicators', 'Offices and higher education in several groups have a DH only. Their consumption is not calculated yet.')
+  checkIndicators(indicators)
   check(hall === undefined, 'hall', 'A group with rooms as the hall is not calculated. Leave this out, and a hall without walls or volume mixes the air.')
   check(houses === undefined, 'houses', 'Offices and higher education have no houses.')
   const declared = declarationsOf(studies)
+  if (indicators.some(key => key !== 'dh')) checkConsumption(declared)
   const groups = await yearsTogether(studies, { ...options, indicators }, { word: 'group', ids: declared.map(study => groupOf(study).id), homes: declared.map(() => 1), run: years => runGroupsOfZone(years),
     // All are in the same hour, so the first tells how far they are.
     groupOf: () => ({}), beside: () => ({}), progressOf: i => i === 0 ? onProgress : undefined })
-  return { version, climate: groups[0]!.climate, areaM2: declared.reduce((sum, study) => sum + (groupOf(study).area as number), 0), homes: 0,
+  const areas = declared.map(study => groupOf(study).area as number), areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)
+  const of = <Key extends 'finalEnergy' | 'cep' | 'cepNr'>(key: Key) => groups.map(({ office, [key]: refused }) => office?.[key] ?? refused) as readonly OfficeResults[Key][]
+  // Each group has its Cep over its own area. That of the zone is the amounts of all over all areas (Annexe III Eqs. 2412 to 2414 and 2494 to 2496).
+  const whole = { finalEnergy: together(of('finalEnergy'), areas.map(() => 1)), cep: together(of('cep'), parts), cepNr: together(of('cepNr'), parts) }
+  return { version, climate: groups[0]!.climate, areaM2, homes: 0, ...Object.fromEntries(Object.entries(whole).filter(([, measure]) => measure !== undefined)),
     // Of the ceilings, only that of DH belongs to a group (Annexe III p. 1379).
     groups: groups.map(({ limits: { dh }, ...report }) => ({ ...report, limits: dh === undefined ? {} : { dh } })) }
 }

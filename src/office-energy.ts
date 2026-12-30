@@ -1,16 +1,18 @@
-// The energy use and the Cep of an office in a study.
+// The energy use and the Cep of an office or a building for teaching in a study.
 import type { OfficeDhFiling, OfficeDhPlan, OfficeDhValue } from './office-dh.js'
 import type { PreparedClimateSource } from './climate.js'
 import type { Admission } from './study.js'
 import { prepareCarParks } from './method/core/car-park.js'
 import { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
-import { UsageType, type Building } from './method/core/building/types.js'
 import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIndicatorOutcome, ResidentialUnsupportedReason }
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
-import { calculateOfficeCep, OFFICE_HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
-import { calculateOfficeEnergyYear, requireOfficeEnergy } from './method/simulation/office-thc.js'
+import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
+import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyYear } from './method/simulation/office-thc.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
+import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
+import { UsageType, type Building } from './method/core/building/types.js'
+import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.js'
 
 /** kWh of electricity bought by use, for the whole group, without the lump sum for the cooling of offices that have none. The light and the fans have those of the car parks in them. */
 export interface OfficeEnergyUse {
@@ -86,8 +88,9 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 export function officeEnergyIssues(equipment: OfficeEquipment, building: Building): readonly ResidentialUnsupportedReason[] | undefined {
   const refuse = (inputPath: string, text: string): readonly ResidentialUnsupportedReason[] => [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [inputPath], message: text }]
   const { unit } = equipment.ventilation
-  if (building.zones[0]?.usage !== UsageType.OFFICE) return refuse('building', 'The energy and the Cep of teaching are not calculated yet.')
-  if (unit !== 'NONE' && unit.sharedAs !== undefined) return refuse('officeEquipment.ventilation.unit.sharedAs', 'The energy of a ventilation unit that several groups share is not calculated yet.')
+  if (unit !== 'NONE' && unit.sharedAs !== undefined && (unit.preheating ?? unit.frostProtection ?? unit.precooling) !== undefined) {
+    return refuse('officeEquipment.ventilation.unit', 'The energy of a shared ventilation unit is not calculated when a coil warms or cools its air. No group alone gives it the water.')
+  }
   if ((equipment.comfortProfile ?? 'published') !== 'published') {
     return refuse('officeEquipment.comfortProfile', 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.')
   }
@@ -101,11 +104,13 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
 
 /** The year of the equipment, with the light and the fans of the car parks. */
 export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
-  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
+  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void, together?: (year: GroupYear<OfficeEnergyYear>) => OfficeEnergyYear | Promise<OfficeEnergyYear>): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(({ code, path, message: text }) => ({ code, inputPaths: [path], message: text })) as unknown as [ResidentialUnsupportedReason] }
   }
-  const found = await outcome((): OfficeEnergyDetail => {
+  const { unit } = equipment.ventilation, runYear = together ?? yearAlone
+  if (together === undefined && unit !== 'NONE' && unit.sharedAs !== undefined) return { status: 'unsupported', reasons: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.ventilation.unit.sharedAs'], message: 'This group shares its ventilation unit with others. simulateGroups calculates them together, for offices and higher education.' }] }
+  const found = await outcome(async (): Promise<OfficeEnergyDetail> => {
     const year = preparedWeather({ building }, weather, 'thc'), group = building.zones[0]!.groups[0]!
     const parks = equipment.carParks && prepareCarParks(equipment.carParks, group.area)
     const panels = equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic)
@@ -114,7 +119,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     const { isCooled } = building.zones[0]!
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
-    calculateOfficeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }) => {
+    await runYear(officeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
@@ -135,7 +140,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       networkHeatKWh += networkHeat / 1000
       onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh + suppliedAirAskedWh, heatingGivenWh,
         coolingAskedWh: coolingAskedWh + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered })
-    })
+    }))
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
       ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment) }
@@ -144,8 +149,8 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
 }
 
 /** The DH above which the lump sum stays the same: the highest that the regulation allows (AMB-399). */
-export const highestDegreeHours = ({ maximum }: Pick<OfficeDhPlan, 'maximum'>, filing: OfficeDhFiling | undefined): number =>
-  maximum !== undefined ? maximum.dhMaxRaw : filing?.category === 3 ? Infinity : OFFICE_HIGHEST_DH
+export const highestDegreeHours = ({ maximum }: Pick<OfficeDhPlan, 'maximum'>, filing: OfficeDhFiling | undefined, usage: UseWithSummer = UsageType.OFFICE): number =>
+  maximum !== undefined ? maximum.dhMaxRaw : filing?.category === 3 ? Infinity : HIGHEST_DH[usage]
 
 /** Both indicators, from the energy and from the DH, which decides on the lump sum for cooling. */
 export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<OfficeEnergyDetail>, dh: ResidentialIndicatorOutcome<OfficeDhValue>, building: Building, highest: number,
@@ -153,7 +158,7 @@ export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<Offi
   if (energy.status !== 'computed') return { cep: energy, cepNr: energy }
   if (dh.status !== 'computed') return { cep: dh, cepNr: dh }
   const { uses, officeEquipment, networkHeatKWh } = energy.value, { location } = building
-  const found = await outcome(() => calculateOfficeCep({ usefulAreaM2: building.zones[0]!.groups[0]!.area, cooled: building.zones[0]!.isCooled, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
+  const found = await outcome(() => calculateOfficeCep({ usage: building.zones[0]!.usage as UseWithSummer, usefulAreaM2: building.zones[0]!.groups[0]!.area, cooled: building.zones[0]!.isCooled, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
     electricityWh: { heating: uses.heating * 1000, cooling: uses.cooling * 1000, hotWater: uses.hotWater * 1000, lighting: uses.lighting * 1000, ventilation: uses.ventilation * 1000, pumps: uses.pumps * 1000, lifts: uses.lifts * 1000 },
     ...(officeEquipment.heating?.kind === 'HEAT_NETWORK' && networkHeatKWh !== undefined && { networkHeat: { boughtWh: networkHeatKWh * 1000, renewableShare: officeEquipment.heating.substation.renewableShare } }),
     climateZone: location.climateZone as Parameters<typeof calculateOfficeCep>[0]['climateZone'], altitude: location.altitude }))
