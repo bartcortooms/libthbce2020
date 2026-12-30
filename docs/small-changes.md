@@ -66,8 +66,8 @@ The spread is what these few changes showed. Others could show more.
 
 ## What to do with it
 
-- **Comparing two houses.** A difference of a few °C·h of DH, or of less than 1 %, says nothing by itself. Look at the hours: if the two differ on a few days only, a limit was crossed.
-- **Checking one house.** Calculate it a few times with a floor area that differs by 0.1 %. If the results stay together, a small difference means what it says. If they spread, the spread is how sure the figure is.
+- **Comparing two houses.** A small difference in DH is real in most houses, and nothing but a jump in some. In four of five values above, tiny changes moved DH by 1 % at most. To know which house you have, do the check below. Or look at the hours: if the two houses differ on a few days only, a limit was crossed.
+- **Checking one house.** Calculate it a few times with U-values that differ by 0.1 %. If the results stay together, a small difference means what it says. If they spread, the spread is how sure the figure is.
 - **Close to a ceiling.** A result just under a ceiling is not safely under it. That is true of any calculation with this method, and not only of ours.
 - **Comparing us with another program.** Two programs that follow the same text can still differ in such a house, because they round differently or read one detail in another way. A rule can only be judged on values that stay put, or on hourly results. So we do not change a rule for one house that moved. Nor is a jump an excuse: [most of our differences](#how-much-dh-moves-in-real-studies) are larger than what a tiny change does.
 
