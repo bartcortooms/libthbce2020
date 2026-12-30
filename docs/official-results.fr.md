@@ -109,18 +109,20 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
-| **DH**, 107 valeurs | Selon le texte | 8 | | 19 | 32 | 48 % |
-| | Au plus proche | 60 | | 100 | 105 | 6 % |
+| **DH**, 107 valeurs | Selon le texte | 7 | | 18 | 31 | 48 % |
+| | Au plus proche | 73 | | 103 | 107 | 4 % |
 | **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
-| | Au plus proche | 66 | 70 | 71 | 71 | 7 % |
+| | Au plus proche | 66 | 71 | 71 | 71 | 7 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
-L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 2,0 %.
+L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 1,9 %.
 
 Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet. Une seule valeur, celle de `rset-f`, vient du calcul du DH seul, car nous ne calculons pas son Cep.
 
-Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de sept au plus, et ceux à moins de 3 et 5 % d’une seule valeur. L’écart le plus grand, dans un bâtiment de `rset-y`, est l’un de ces cas : le calcul y donne de 118 à 131 °C·h, et le fichier 123,7. La plupart des écarts de plus de 1 % ont une autre cause : 41 sur 47 dépassent [ce que de très petits changements font au même bâtiment](small-changes.md#how-much-dh-moves-in-real-studies) (en anglais).
+Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de quatre au plus, celui à moins de 3 % d’une seule valeur, et celui à moins de 5 % pas du tout. L’écart le plus grand au plus proche, 3,8 %, est dans `rset-e`. Son fichier ne compte pas d’eau chaude, donc pas la chaleur de ses tuyaux dans les logements. [Sans cette chaleur](validation.md#three-more-studies-predicted-first) (en anglais), ses deux valeurs sont à moins de 1 %. La plupart des écarts de plus de 1 % ont une autre cause : 29 sur 34 dépassent [ce que de très petits changements font au même bâtiment](small-changes.md#how-much-dh-moves-in-real-studies) (en anglais).
+
+Jusqu’à la version 0.19.0, une moyenne sur 24 heures était calculée comme l’équation l’imprime : 25 températures divisées par 24. Elle commande la chaleur que le bâtiment stocke sur deux semaines, ce qui compte dans 23 des 107 valeurs. La bibliothèque prend maintenant 24 températures ([AMB-047](interpretations/heat-balance.md#heat-storage), en anglais). Cela suit le mot « moyenne » du texte et des résultats horaires [comparés par un tiers](https://github.com/bartcortooms/libthbce2020/issues/447). Au plus proche, 73 valeurs sont à moins de 1 %, contre 60 avant. Selon le texte, les nombres baissent d’une valeur.
 
 Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
