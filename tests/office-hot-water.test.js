@@ -66,7 +66,7 @@ describe('the tanks', () => {
   const climate = { coldWaterTemperature: 12 }, room = 293.15
   const run = (declared, hours, area = 480) => {
     const water = prepareOfficeHotWater(declared, { id: 'g', area }, 'TH_C'), found = []
-    let state = water.start
+    let state = water.start()
     for (let endHour = 1; endHour <= hours; endHour++) {
       const hour = water.advance(endHour, climate, room, state)
       found.push(hour)

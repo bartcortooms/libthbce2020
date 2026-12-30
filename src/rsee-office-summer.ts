@@ -29,6 +29,7 @@ const wording = {
   OFFICE_HEATERS: 'Electric heaters, with their regulation and what starts them again after a night or a weekend (Annexe III §8.1, §8.5 and §8.18, AMB-398, AMB-410).',
   OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
   OFFICE_HEAT_NETWORK: 'A heat network: the substation, the pipes and pumps of the radiators, and the coil that warms the supplied air (Annexe III §8.7 to §8.12 and §8.28, AMB-251 and AMB-412).',
+  OFFICE_MACHINE: 'One machine on outdoor air that warms the water of a floor and that of the taps, and cools the floor in summer if the offices are cooled (Annexe III §8.7 to §8.10, §8.23.3 and §9.14, AMB-415 to AMB-419).',
   OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
@@ -254,7 +255,7 @@ function hotWaterOf({ records, mapped, approximated }: Reading, areaM2: number):
   return { hotWater }
 }
 
-const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK' } as const
+const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', AIR_TO_WATER: 'OFFICE_MACHINE' } as const
 const isGaps = (found: OfficeEnergyEquipment | readonly OfficeEnergyGap[]): found is readonly OfficeEnergyGap[] => Array.isArray(found)
 /** The heaters of the file with all that Cep needs, or the heater that stands for them in DH. */
 function heatingOf({ records, mapped, approximated, withoutCep }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {

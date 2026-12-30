@@ -4,11 +4,13 @@
  */
 import { type Celsius, type WattHours, type Watts, wattHours } from '../../utils/units.js';
 import { authorisations, modeOutputs, type StandbyOfCoolingMode, type ThermodynamicSeasonType } from './air-to-air-cooling.js';
-import { calculateAirWaterHeatPumpHour, type PreparedAirWaterHeatPump } from './air-water-heat-pump.js';
+import type { PreparedAirWaterHeatPump } from './air-water-heat-pump.js';
 import {
   calculateThermodynamicHourCore, pivotCell, prepareContinuousControl, prepareCoolingMatrix, prepareIdlePower, validateOperatingLimits,
   type CompressorControl, type ConventionalCoolingPerformance, type IdleRatioInput, type MeasuredPerformanceStatus,
 } from './heating-thermodynamic-matrix.js';
+import { timeLeftForRooms } from './one-machine-for-rooms-and-water.js';
+import { calculateAllocatedAirWaterHeating } from './shared-air-water-heat-pump.js';
 import { WATER_COOLING_MATRIX } from './water-cooling-matrix.js';
 
 /** The measured part of the table (Tableau 195). The rest follows from the default ratios. */
@@ -60,21 +62,24 @@ export interface ReversibleWaterRequest {
   readonly heatingWaterC: Celsius;
   readonly coolingWh: WattHours;
   readonly coolingWaterC: Celsius;
+  /** The part of the hour in which the machine made hot water at full load. Omit for a machine without hot water. */
+  readonly hotWaterTime?: number;
 }
 /**
  * One hour, in which cold comes first: a machine that is asked for cold gives no heat (p. 667). The power at rest is common to both modes and counts
  * once: under cooling in the cooling season, and under heating in the heating season, also in a mixed season if no cold was given (AMB-163).
+ * After hot water the rooms have the time that is left (Eqs. 1293, 1294, 1325 and 1326, AMB-300 to AMB-302).
  */
-export function reversibleWaterHour(machine: PreparedReversibleWaterMachine, { endHour, seasonType, outdoorAirC, heatingWh, heatingWaterC, coolingWh, coolingWaterC }: ReversibleWaterRequest) {
+export function reversibleWaterHour(machine: PreparedReversibleWaterMachine, { endHour, seasonType, outdoorAirC, heatingWh, heatingWaterC, coolingWh, coolingWaterC, hotWaterTime }: ReversibleWaterRequest) {
   if (!(coolingWh >= 0 && Number.isFinite(coolingWh))) throw new Error(`${LABEL}: the cold that is asked must be 0 or more.`);
-  const season = authorisations(seasonType), coolingCalled = season.cooling && coolingWh > 0;
+  const season = authorisations(seasonType), coolingCalled = season.cooling && coolingWh > 0, left = timeLeftForRooms(hotWaterTime);
   const cold = calculateThermodynamicHourCore({ mode: 'COOLING', spec: WATER_COOLING_MATRIX, usefulPerformance: machine.table.usefulEer, absorbedPowerW: machine.table.absorbedPowerW,
     control: machine.control, compressor: machine.compressor, limits: machine.limits, identicalMachines: machine.identicalMachines, requestedEnergyIncludingCarry: coolingWh,
-    upstreamC: outdoorAirC, downstreamC: coolingWaterC, availableFraction: 1, authorized: season.cooling, idleShare: seasonType === 'COOLING' ? 1 : 0 });
+    upstreamC: outdoorAirC, downstreamC: coolingWaterC, availableFraction: left.cooling, authorized: season.cooling, idleShare: seasonType === 'COOLING' ? left.heating : 0 });
   const cooling = modeOutputs('COOLING', cold, coolingWh, machine.identicalMachines, outdoorAirC, coolingWaterC, season.cooling);
   const { generatorId, generationId, groupId } = machine.heating;
-  const heating = calculateAirWaterHeatPumpHour(machine.heating, { generatorId, generationId, groupId, service: 'HEATING', endHour, requestedEnergyIncludingCarry: heatingWh,
-    outdoorAirC, operatingWaterC: heatingWaterC, availableFraction: coolingCalled ? 0 : 1, authorized: season.heating && cooling.suppliedEnergy === 0 });
+  const heating = calculateAllocatedAirWaterHeating(machine.heating, { generatorId, generationId, groupId, service: 'HEATING', endHour, requestedEnergyIncludingCarry: heatingWh,
+    outdoorAirC, operatingWaterC: heatingWaterC, availableFraction: coolingCalled ? 0 : left.heating, authorized: season.heating && cooling.suppliedEnergy === 0 });
   return Object.freeze({ endHour, seasonType, coolingCalled, heating, cooling, consumedEnergy: wattHours(heating.consumedEnergy + cooling.consumedEnergy) });
 }
 

@@ -56,6 +56,8 @@ export interface SharedAirWaterHeatPumpHourRequest {
   readonly outdoorAirC: Celsius;
   /** True when this shared machine is dispatched only for ECS in this hour. */
   readonly ecsOnly: boolean;
+  /** The rooms are in a season of theirs, and another call calculates what the machine does for them. It then counts the power at rest too (p. 819). */
+  readonly roomsApart?: true;
   /** Our hypothesis HOT_WATER_TIME_PER_MACHINE: the time of hot water leaves this many times as much out of the heating. Once in the published method (Eq. 1293). */
   readonly hotWaterTimeCounted?: number;
   readonly ecs: {
@@ -210,7 +212,7 @@ export function calculateSharedAirWaterHeatPumpHour(
     throw new Error('Shared air/water heat pump ECS request requires an actual storageAssemblyId.');
   }
   if (typeof request.ecsOnly !== 'boolean' || typeof request.ecs.authorized !== 'boolean' ||
-      typeof request.heating.authorized !== 'boolean' || request.ecsOnly === request.heating.authorized) {
+      typeof request.heating.authorized !== 'boolean' || request.ecsOnly === (request.heating.authorized || request.roomsApart === true)) {
     throw new Error('Shared air/water heat pump requires coherent explicit ecsOnly and heating authorization.');
   }
   finite('outdoorAirC', request.outdoorAirC, -50, 100);
