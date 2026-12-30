@@ -18,6 +18,7 @@ import type { ResidentialStandaloneGasHotWaterThCConfiguration } from './residen
 type ResidentialStandaloneNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'ecs'>;
 import type { calculateInstantaneousNaturalGasWaterHeaterHour } from '../core/generation/instantaneous-natural-gas-water-heater.js';
 import { recoveredFromColdPipes } from './residential-shared-hp-storage-hour.js';
+import { owedByOtherPumps, recoveredFromOtherPumps } from './unlike-heat-pumps.js';
 import { addedSorts, countOtherHomes, owedToOtherHomes, type SortOfHomesEnergy } from './unlike-homes.js';
 import { accountOf, addedAccount, boughtBy, type SharedGasRadiatorHeatingInstallation } from './shared-gas-radiator-heating.js';
 type ResidentialSharedNaturalGasAnnualEnergy = ResidentialFuelAnnualEnergy<'NATURAL_GAS', 'heating' | 'ecs'>;
@@ -1859,15 +1860,14 @@ function sharedRecovery(previous: ResidentialSharedThCState) {
   const hydraulic = previous.connected.heating.recoveredHydraulicHeat;
   const tank = tankOfHome(previous.connected.storage).recoveredForNextHour;
   const secondary = previous.connected.storage.secondaryRecoveredForNextHour;
-  const cold = recoveredFromColdPipes(previous.connected.storage), boiler = recoveredFromBoiler(previous.connected.storage);
-  return { convective: hydraulic.convective + tank.convective + secondary.convective + cold.convective + boiler.convective,
-    radiative: hydraulic.radiative + tank.radiative + secondary.radiative + cold.radiative + boiler.radiative };
+  const cold = recoveredFromColdPipes(previous.connected.storage), boiler = recoveredFromBoiler(previous.connected.storage), others = recoveredFromOtherPumps(previous.connected.storage);
+  return { convective: hydraulic.convective + tank.convective + secondary.convective + cold.convective + boiler.convective + others.convective,
+    radiative: hydraulic.radiative + tank.radiative + secondary.radiative + cold.radiative + boiler.radiative + others.radiative };
 }
 function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, { heatingBackup, boilerBackup }: ResidentialSharedThCAnnualInput['sharedSystem'], withFan: boolean): ThCPeriodEnergy {
-  const electric = previous.connected.electric;
-  const period = beginPeriodFromOpening(startHour, electric === undefined ? previous.connected.heating.generationCarry
-    : wattHours(previous.connected.heating.generationCarry + electric.remainingEnergy),
-    tankOfHome(previous.connected.storage).unservedDrawCarry, sharedRecovery(previous), true);
+  const electric = previous.connected.electric, owed = owedByOtherPumps(previous.connected.storage);
+  const period = beginPeriodFromOpening(startHour, wattHours(previous.connected.heating.generationCarry + owed.heating + (electric?.remainingEnergy ?? 0)),
+    wattHours(tankOfHome(previous.connected.storage).unservedDrawCarry + owed.ecs), sharedRecovery(previous), true);
   if (electric !== undefined) period.electricEmitter = { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) };
   const fanPeriod = withFan ? { ...period, ceilingFan: { motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } } : period;
   if (boilerBackup !== undefined) {
@@ -1899,7 +1899,8 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
     throw error;
   }
   const start = sequence.checkpoint().state, grossEcsDemand = prepareDhMiEcsDemand(input.sharedSystem.emitter);
-  const airWater = trace?.onHour === undefined ? undefined
+  // The detail of one machine. With heat pumps of several sorts there is no such one (AMB-431).
+  const airWater = trace?.onHour === undefined || input.sharedSystem.unlikeHomes !== undefined ? undefined
     : prepareAirWaterHeatingTrace(input.sharedSystem.heatPump.heating, input.hydraulic.flowControl);
   const hourly: ResidentialThCHour[] = [];
   const finalLookaheads: Array<{ endHour: number; selectors: readonly (-1 | 0 | 1)[] }> = [];
@@ -1971,6 +1972,7 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
       ...(connected.electricEmitter === undefined ? {} : { electricEmitter: { fresh: connected.electricEmitter.fresh,
         requested: connected.electricEmitter.requested, supplied: connected.electricEmitter.supplied,
         consumed: connected.electricEmitter.consumed, remaining: connected.electricEmitter.remaining } }),
+      ...(connected.sortsOfHomes === undefined ? {} : { sortsOfHomes: connected.sortsOfHomes }),
       thermal: result.heating.finalState, operativeTemperature: result.heating.operativeTemperature,
       humidity: result.moisture.endpoint.humidity, effectiveHeatingAuthorized: result.effectiveHeating.authorized,
       restartHeatingTarget: result.relaunch.target, undersizing: result.undersizing };
