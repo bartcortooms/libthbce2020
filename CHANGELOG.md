@@ -22,10 +22,18 @@ Results of a declaration that 0.18.0 accepts change in two cases only, both in t
 - **Compared with four study files of three projects**, after a prediction. Cep is 3 % and 4 % above the file in two, and 17 % below it in the two files of the third. Trees that our import left out were a part of the cause. With them it is 8 % below. The rest has no known cause.
 - **The DH of offices** counts the heat of electric hot-water tanks and their pipes. (AMB-390, AMB-396)
 - **Trees on the horizon in a study file** are read with the season of their leaves, for homes and offices. They were left out with a note. The calculation closest to official results keeps their shade on walls and roofs. (AMB-414, AMB-365)
+- **Study files that were refused for a detail** now open, as reported to us from other studies. No study that opened before changes.
+  - A flat window may have a horizon that is not the same all round. It counts from the direction in the file. (AMB-440)
+  - Walls and windows of 0 m² are left out. (AMB-441)
+  - An opening height above 15 m counts as 15 m where the text lets it be entered, and nowhere else. (AMB-442)
+  - Ceiling fans may have 0 or nothing as the part of the floor area in use. (AMB-443)
+  - An engine input written for hourly results may have its extra settings at 0. (AMB-445)
+- **Ceiling fans** may serve all rooms in use, exactly 60 % of the floor area of a house by day or 40 % at night. This was refused. (AMB-444)
 
 ### Declarations and interface
 
-- **`simulate` gives the energy of offices** in `report.office`, with `finalEnergy`, `cep` and `cepNr`. `importRseeOffice` reads the equipment for it. The Atelier does not show it yet.
+- **`simulate` gives the energy of offices** in `report.office`, with `finalEnergy`, `cep` and `cepNr`. `importRseeOffice` reads the equipment for it, and says in `withoutCep` why a file gives no Cep. `hours.office` has the hours.
+- **The Atelier shows the Cep and Cep,nr of an office study** beside those of the file, with its uses of energy, over the year and down to one hour. Where equipment is not calculated, it says which. This Cep follows the published text with both choices of rules.
 - **The RSEE export** writes trees with the season of their leaves.
 - **`position.lossShare`** of a tank in the heated volume is the part of its loss that counts for its group, 1 when left out. The fast calculation refuses it.
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.

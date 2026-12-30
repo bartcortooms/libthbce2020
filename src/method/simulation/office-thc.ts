@@ -34,6 +34,8 @@ export interface OfficeEnergyHour {
   readonly restarting: boolean;
   readonly heatingAskedWh: number;
   readonly heatingGivenWh: number;
+  /** What the coil of the ventilation unit asks for the supplied air. It is not in `heatingAskedWh`. */
+  readonly suppliedAirAskedWh: number;
   readonly hotWater: ReturnType<ReturnType<typeof prepareOfficeHotWater>['advance']>;
   readonly unitRuns: boolean;
   readonly end: { readonly airC: number; readonly massC: number; readonly operativeC: number };
@@ -115,7 +117,7 @@ export function calculateOfficeEnergyYear({ building: actual, weather, equipment
     pipeHeat = heat.recovered;
     const uses: OfficeUses = { heating: heat.consumedWh, hotWater: drawn.electricityWh, lighting: gains.lampsW, ventilation: supplied.fansW + heat.fansWh, pumps: heat.pumpsWh, networkHeat: heat.networkWh, appliances: gains.appliancesW };
     for (const use of Object.keys(total) as (keyof OfficeUses)[]) total[use] += uses[use];
-    onHour?.({ hour: endHour, uses, heatingSeason: own.heatingAuthorized, restarting: restart.active, heatingAskedWh: heating.emitterEnergyRequest, heatingGivenWh: heat.suppliedWh, hotWater: drawn, unitRuns: supplied.unit !== undefined && supplied.unit.blown.fan > 0,
+    onHour?.({ hour: endHour, uses, heatingSeason: own.heatingAuthorized, restarting: restart.active, heatingAskedWh: heating.emitterEnergyRequest, heatingGivenWh: heat.suppliedWh, suppliedAirAskedWh: supplied.unit?.preheatingW ?? 0, hotWater: drawn, unitRuns: supplied.unit !== undefined && supplied.unit.blown.fan > 0,
       end: { airC: kelvinToCelsius(thermal.air), massC: kelvinToCelsius(thermal.mass), operativeC: kelvinToCelsius(operative) } });
   }
   return total;

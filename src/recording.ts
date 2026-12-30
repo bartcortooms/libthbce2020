@@ -8,6 +8,7 @@ import { SimulationDiagnostics } from './method/validation/invariants/invariant-
 import { energyTotals, type EnergyTotals, type Indicator, type RawIndicators } from './report.js'
 import { comfortMonth, type MonthlyComfort } from './monthly-comfort.js'
 import { budgetRecorder } from './budget.js'
+import type { OfficeEnergyRow } from './office-energy.js'
 
 export interface HourlyResults {
   readonly bbio: readonly BbioHour[]
@@ -17,6 +18,8 @@ export interface HourlyResults {
   readonly ledger: readonly LedgerEntry[]
   /** The Th-D account of the same hours. Present when a ledger is requested along with dh. */
   readonly comfortLedger?: readonly ComfortLedgerEntry[]
+  /** The energy of offices, whose `energy` stays empty. Present when it was calculated. */
+  readonly office?: readonly OfficeEnergyRow[]
 }
 
 export interface MonthlyResults {
@@ -85,7 +88,7 @@ export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }
   if (onProgress !== undefined && typeof onProgress !== 'function') throw new TypeError('onProgress must be a function.')
 
   const discomfort = Array.from({ length: 12 }, comfortMonth)
-  const thermal: BbioHour[] = [], comfort: ComfortHour[] = [], energy: EnergyHour[] = [], flows: LedgerEntry[] = []
+  const thermal: BbioHour[] = [], comfort: ComfortHour[] = [], energy: EnergyHour[] = [], offices: OfficeEnergyRow[] = [], flows: LedgerEntry[] = []
   const comfortFlows: ComfortLedgerEntry[] | undefined = ledger && requested.includes('dh') ? [] : undefined
   const counts = { bbio: 0, dh: 0, thc: 0 }
   let observerFailure: { cause: unknown } | undefined
@@ -135,14 +138,21 @@ export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }
     }
   }
 
-  function finish(results: RawIndicators) {
+  /** The year of the energy of offices. */
+  const office = (row: OfficeEnergyRow) => {
+    visit('thc', row.hour)
+    if (wants(row.hour)) offices.push(row)
+  }
+
+  /** `ofOffices` says that the year of the energy of offices is complete. */
+  function finish(results: RawIndicators, ofOffices = false) {
     if (observerFailure) throw observerFailure.cause
     const needs = results.bbio?.status === 'computed' ? results.bbio.value.needsOutputs.building.monthly : undefined
     const hasDh = results.dh?.status === 'computed'
     const final = results.finalEnergy?.status === 'computed' ? results.finalEnergy.value.monthly : undefined
     const hasPrimary = results.cep?.status === 'computed' || results.cepNr?.status === 'computed'
     if ((needs && (needs.length !== 12 || (observations.bbio.onHour && counts.bbio !== 8760))) || ((hasDh || hasPrimary) && counts.dh !== 8760) ||
-        ((final || hasPrimary) && observations.thc?.onHour && counts.thc !== 8760)) {
+        ((final || hasPrimary) && observations.thc?.onHour && counts.thc !== 8760) || (ofOffices && counts.thc !== 8760)) {
       throw new Error('An annual calculation returned an incomplete series.')
     }
     if (final && (final.length !== 12 || final.some((period, index) => period.month !== index + 1))) {
@@ -161,10 +171,11 @@ export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }
     const selected: HourlyResults = {
       bbio: needs ? thermal : [], ledger: needs ? flows : [],
       comfort: hasDh || hasPrimary ? comfort : [], energy: final || hasPrimary ? energy : [],
+      ...(ofOffices && capture ? { office: offices } : {}),
       ...(comfortFlows ? { comfortLedger: hasDh ? comfortFlows : [] } : {})
     }
     return { hours: selected, months, diagnostics: observations.diagnostics.report(),
       ...(budget && needs ? { heatBudget: budget.finish() } : {}) }
   }
-  return { observations, finish }
+  return { observations, office, finish }
 }

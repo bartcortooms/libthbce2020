@@ -8,7 +8,7 @@ export { residentialEdition, type ResidentialEdition } from './method/core/regul
 export type { BbioFiling } from './bbio-limit.js'
 export type { House } from './house.js'
 export type { OfficeDhFiling, OfficeDhValue } from './office-dh.js'
-export type { OfficeCepValue, OfficeEnergyDetail, OfficeEnergyUse } from './office-energy.js'
+export type { OfficeCepValue, OfficeEnergyDetail, OfficeEnergyRow, OfficeEnergyUse } from './office-energy.js'
 export type { OfficeCoolingLumpSum, OfficeUse, OfficeUseValues } from './method/indicators/cep/office-cep.js'
 export type { OfficeAirMachineHeating, OfficeElectricHeating, OfficeHeating } from './method/simulation/office-heating.js'
 export type { OfficeNetworkHeating, OfficePipes, OfficeWaterCircuit } from './method/simulation/office-heat-network.js'

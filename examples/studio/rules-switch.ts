@@ -6,7 +6,7 @@ import { el } from './dom.ts'
 import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
 import { isOffice } from './home-words.ts'
-import { notOfOffices } from './offices.ts'
+import { cepByText, notOfOffices } from './offices.ts'
 import { figureOf, otherAssumption } from './other-assumption.ts'
 import { rulesFor, type Ruled } from './rule-words.ts'
 import { rules } from './rules.ts'
@@ -14,7 +14,7 @@ import { phone } from './screen.ts'
 import { isInParts } from './parts.ts'
 import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
-import { isExpanded, prepare } from './compile.ts'
+import { hasOfficeCep, isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
 import type { Run } from './types.ts'
@@ -44,7 +44,13 @@ function inside() {
   const run = shown(),
     { fig } = state
   if (!run) return null
-  if (fig === 'cep' && isOffice(run.house)) return h('p', notOfOffices(fig))
+  if (fig === 'cep' && isOffice(run.house))
+    return h(
+      'p',
+      hasOfficeCep(run.house)
+        ? cepByText() + L(' Ce choix ne le change donc pas.', ' So this choice does not change it.')
+        : notOfOffices(fig)
+    )
   let list: readonly string[]
   try {
     list = rulesFor(fig, ruledOf((run.whole ?? run).house))

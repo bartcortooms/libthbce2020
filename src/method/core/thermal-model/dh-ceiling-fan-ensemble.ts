@@ -1,5 +1,5 @@
 /** REQ-055/078, AMB-106: any number of actual types with their own rooms and control, one physical MI group. */
-import { prepareDhCeilingFan, fanActivityRatio, fanCoverageRefusal, type DhFanControl, type DhFanRoom, type DhCeilingFanSystem, type DhCeilingFanState,
+import { prepareDhCeilingFan, exceeds, fanActivityRatio, fanCoverageRefusal, type DhFanControl, type DhFanRoom, type DhCeilingFanSystem, type DhCeilingFanState,
   type DhCeilingFanGates, type DhCeilingFanGeometry, type DhCeilingFanHourInput, type DhCeilingFanHourResult } from './dh-ceiling-fan.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { squareMeters, meters, cubicMetersPerHour, watts, wattHours, kelvin, kelvinDifference } from '../../utils/units.js';
@@ -181,7 +181,7 @@ function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], usage: Fan
   });
   const roomArea = (type: DhEnsembleRoomFan) => type.servedRooms.reduce((sum, room) => sum + room.area, 0);
   // ✅ Table256 Agr and §8.32.3.2.1/.3: disjoint useful room areas are subsets of the same actual group area.
-  if (types.reduce((sum, type) => sum + roomArea(type), 0) > area)
+  if (exceeds(types.reduce((sum, type) => sum + roomArea(type), 0), area))
     fail(`${path}.ownership`, 'Disjoint room useful areas on the group basis cannot exceed the actual group useful area.');
   // ✅ §8.32.3.2.3, p. 997: sum over the types of one activity, after the limit of 15 m² per fan as printed (AMB-106).
   // No unprinted whole-ensemble coverage cap is added.
@@ -189,7 +189,7 @@ function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], usage: Fan
     const coverage = types.filter(type => type.period === period)
       .reduce((sum, type) => sum + Math.min(15 * type.count, roomArea(type)), 0) / area;
     const ratio = fanActivityRatio(usage, period);
-    if (coverage >= ratio) fail(path, fanCoverageRefusal(period, coverage, ratio));
+    if (exceeds(coverage, ratio)) fail(path, fanCoverageRefusal(period, coverage, ratio));
   }
 }
 
@@ -200,7 +200,7 @@ function capturedHomes(value: unknown, usage: FanUsage, path: string): number {
 }
 
 /**
- * @source ✅ §8.32.1, §8.32.3.2.3/Table257: actual rooms/types and strict activity sums.
+ * @source ✅ §8.32.1, §8.32.3.2.3/Table257: actual rooms/types and activity sums (AMB-444).
  * `typePaths` names the types as their author declared them, for the refusals.
  */
 export function captureDhCeilingFanEnsemble(value: unknown, home: Omit<DhCeilingFanGeometry, 'airConditioned'>,

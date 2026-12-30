@@ -300,10 +300,9 @@ function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
     common = commonOf(text, position, options, alone.zones)
   return partsOf(text, position, common?.own ?? alone, common)
 }
-const officesWithoutCep: EquipmentNote = { code: 'OFFICES', message: 'The Cep of offices is not calculated.' }
 const glazedSpace: EquipmentNote = {
   code: 'OFFICE_GLAZED_SPACE',
-  message: 'The DH of offices does not support a glazed buffer space yet.'
+  message: 'The DH and the Cep of offices do not support a glazed buffer space yet.'
 }
 /** Offices as they are read, when their year of DH can be calculated. */
 function officeOf(text: string, options: RseeEnergyOptions) {
@@ -318,28 +317,38 @@ function officeOf(text: string, options: RseeEnergyOptions) {
   }
   return { read, declaration: undefined }
 }
-/** The equipment that the DH of offices needs. The library calculates no Cep of them. */
-function equipmentOfOffice(text: string, options: RseeEnergyOptions): StudyEquipment {
-  const { read, declaration } = officeOf(text, options),
+/** Why there is no Cep: the equipment that is not calculated, by its codes. */
+function withoutCepOf({ read, declaration }: ReturnType<typeof officeOf>): readonly EquipmentNote[] {
+  if (!declaration || read.withoutCep.length) return read.withoutCep
+  const { thc } = prepare(declaration, teachingClimate(siteOf(declaration))).preflight
+  return thc.status === 'ready' ? [] : [refused]
+}
+/** The equipment that the DH of offices needs, and their Cep where all of it is calculated. */
+function equipmentOfOffice(text: string, position: number, options: RseeEnergyOptions): StudyEquipment {
+  const own = officeOf(text, options),
+    { read, declaration } = own,
     glazed = read.envelope.declaration.building.solarizedBuffers?.length,
     // Shutters that only wait for settings are a question to the visitor, as in homes.
-    waits =
-      !declaration &&
-      !options.automaticProtection &&
-      officeOf(text, { ...options, automaticProtection: assumedShutters }).declaration !== undefined,
+    supposed =
+      declaration || options.automaticProtection
+        ? undefined
+        : officeOf(text, { ...options, automaticProtection: assumedShutters }),
+    waits = supposed?.declaration !== undefined,
     dh: StudyEquipment['blocked']['dh'] = declaration
       ? []
       : waits
         ? [{ code: 'AUTOMATIC_SETTINGS', message: 'The automatic shutters have no settings.' }]
         : read.blockers.length
           ? read.blockers
-          : [glazed ? glazedSpace : refused]
+          : [glazed ? glazedSpace : refused],
+    [input = text] = records(text, 'Entree_Projet')
   return {
     declaration,
-    blocked: { dh, cep: [officesWithoutCep] },
+    // Without a DH there is no Cep: the summer allowance follows from it.
+    blocked: { dh, cep: [...dh, ...withoutCepOf(waits ? supposed! : own)] },
     mapped: read.mapped,
     approximated: read.approximated,
-    machines: [],
+    machines: machinesOf(input, position),
     dated: true
   }
 }
@@ -373,7 +382,7 @@ export function readHouse(
     parts = hasParts(last.declaration) ? pieces : undefined,
     shared = groups?.shared,
     equipment = isOffice(last.declaration)
-      ? equipmentOfOffice(text, options)
+      ? equipmentOfOffice(text, position, options)
       : pieces
         ? together(pieces)
         : wholeOf(text, position, options),

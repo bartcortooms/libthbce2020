@@ -12,7 +12,7 @@ import type { OfficeDhFiling } from './office-dh.js'
 import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
-import { officeEnergyOf, type OfficeEnergyEquipment } from './rsee-office-energy.js'
+import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
 import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
 import { leakageClasses, overrunOf } from './rsee-ventilation.js'
@@ -45,6 +45,16 @@ const wording = {
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
   AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
+  // No Cep.
+  OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines that only heat, or of radiators on a heat network, or with values that are missing.',
+  OFFICE_PREHEATING: 'A coil that warms the supplied air, without the substation of a heat network behind it or without its temperatures.',
+  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey.',
+  OFFICE_COOLING: 'Cooling of the rooms or of the supplied air.',
+  OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air, protects its exchanger from frost with heat, or warms the air again after the exchanger.',
+  OFFICE_LIFTS: 'Lifts or escalators.',
+  OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
+  OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
+  OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation that is not one balanced unit with a fixed flow, systems that only draw air out or airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
@@ -67,12 +77,14 @@ export interface RseeOfficeImport {
   readonly declaration?: BioclimaticDeclaration
   readonly mapped: readonly RseeOfficeNote[]
   readonly approximated: readonly RseeOfficeNote[]
+  /** The equipment for which no Cep is calculated. Empty when the declaration has all that a Cep needs, or when `blockers` holds anything. */
+  readonly withoutCep: readonly RseeOfficeNote[]
   /** Why no DH can be calculated for the declarations of this file. */
   readonly blockers: readonly RseeOfficeNote[]
 }
 
 class OfficeLines extends NoteLines<OfficeCode> { constructor() { super(wording) } }
-interface Reading { readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines }
+interface Reading { readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines, readonly withoutCep: OfficeLines }
 
 /** The lamps of each room, in the order of the rooms of the envelope import. */
 function lampsOf({ records, mapped, blockers }: Reading, rooms: BureauxLightingInput): BureauxLightingInput {
@@ -243,10 +255,12 @@ function hotWaterOf({ records, mapped, approximated }: Reading, areaM2: number):
 }
 
 const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK' } as const
+const isGaps = (found: OfficeEnergyEquipment | readonly OfficeEnergyGap[]): found is readonly OfficeEnergyGap[] => Array.isArray(found)
 /** The heaters of the file with all that Cep needs, or the heater that stands for them in DH. */
-function heatingOf({ records, mapped, approximated }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {
+function heatingOf({ records, mapped, approximated, withoutCep }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {
   const found = officeEnergyOf(records, others)
-  if (!found) {
+  if (isGaps(found)) {
+    for (const gap of found) withoutCep.add(gap)
     approximated.add('HEATING_REPRESENTED')
     approximated.add('OFFICE_ENERGY_NOT_COUNTED')
     return { heatingEmitter }
@@ -296,7 +310,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const envelope = importRsee(xml, options)
   if (envelope.report.building.usage !== 3) refuse('UNSUPPORTED_ELEMENT', 'This building has homes. importRseeOffice reads offices, and importRseeSummer the DH of homes.')
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
-  const reading: Reading = { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines() }
+  const reading: Reading = { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
   const shared = { mapped: new Lines(), approximated: new Lines(), blockers: new Lines() }
   compareEnvelope(envelope, reading)
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
@@ -312,14 +326,14 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
     shared.approximated.add('SHUTTER_SOLAR_FACTORS')
   }
   const lists = (kind: keyof typeof shared) => [...reading[kind].list(), ...shared[kind].list()]
-  const report = { envelope, mapped: lists('mapped'), approximated: lists('approximated'), blockers: lists('blockers') }
+  const report = { envelope, mapped: lists('mapped'), approximated: lists('approximated'), blockers: lists('blockers'), withoutCep: [] as readonly RseeOfficeNote[] }
   if (report.blockers.length || !ventilation || !inertia) return report
 
   const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, source.simulation)
   const officeEquipment = { ventilation, ...heating, ...hotWater, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { bureauxLighting: lighting })
-  return { ...report, declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
+  return { ...report, withoutCep: reading.withoutCep.list(), declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
     { inputPath: 'officeEquipment', basis: 'SOURCE_DECLARATION', source: 'RSEE thermal input, engine version ' + envelope.report.engineVersion, description: 'Lamps, ventilation, hot water, heaters and inertia as declared in the study file.' },
     ...(heating.heating ? [] : [{ inputPath: 'officeEquipment.heatingEmitter', basis: 'CALLER_ASSUMPTION', source: 'AMB-393', description: wording.HEATING_REPRESENTED }])] } as unknown as BioclimaticDeclaration }
 }

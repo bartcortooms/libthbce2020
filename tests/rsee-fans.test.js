@@ -42,6 +42,27 @@ describe('the ceiling fans of a study file', () => {
     expect(dh.value).not.toBe(before.dh.value)
   }, 60000)
 
+  // AMB-443: Table 257 has the part in use for every building.
+  it.each([['0', () => '<Rat_Us>0<'], ['nothing', () => '<Rat_Us><'], ['no such field', () => '<Other_Name>0<']])('take the part in use of the text when the file has %s', (_, written) => {
+    const usual = withFans(flats(), {}), without = importRseeSummer(replaced(usual, /<Rat_Us>[^<]*</, written).replace('<Other_Name>0</Rat_Us>', ''))
+    expect(codes(without.blockers)).toEqual([])
+    expect(without.declaration).toEqual(importRseeSummer(usual).declaration)
+    expect(without.approximated.find(({ code }) => code === 'CEILING_FAN_SHARE')).toMatchObject({ count: 1 })
+    expect(codes(importRseeSummer(usual).approximated)).not.toContain('CEILING_FAN_SHARE')
+  })
+
+  // AMB-444: « ne peut être supérieure à la surface occupée » (p. 997).
+  it('may hang in all rooms in use, and in no more', () => {
+    const refused = (xml, ...fans) => codes(importRseeSummer(withFans(xml, ...fans)).blockers).includes('CEILING_FANS'), night = { Us: 0, Rat_Us: 0.36, Nb: 40 }, day = { Nb: 40 }
+    expect([0.3599, 0.36, 0.3601].map(share => refused(flats(), { ...night, Rat_surf: share }))).toEqual([false, false, true])
+    expect([0.54, 0.5401].map(share => refused(flats(), { ...day, Rat_surf: share }))).toEqual([false, true])
+    // Both at once, and in two types whose parts add up: 0.1 + 0.26 and 0.12 + 0.24 are not exactly 0.36 in a computer.
+    expect(refused(flats(), { ...day, Rat_surf: 0.54 }, { ...night, Rat_surf: 0.36 })).toBe(false)
+    for (const [one, other] of [[0.1, 0.26], [0.12, 0.24], [0.07, 0.29]]) expect(refused(flats(), { ...night, Rat_surf: one }, { ...night, Rat_surf: other })).toBe(false)
+    // Houses: 40 % at night, whatever the number of houses that share the fans.
+    for (const homes of [1, 3, 7]) expect([0.4, 0.401].map(share => refused(study(homes), { Us: 0, Rat_Us: 0.4, Nb: 10 * homes, Rat_surf: share }))).toEqual([false, true])
+  })
+
   it('are divided among houses, which have shares of their own', () => {
     const { homes, types: [type] } = fansIn(importRseeSummer(withFans(study(2), { Rat_Us: 0.6 })))
     expect([homes, type.count]).toEqual([undefined, 2])

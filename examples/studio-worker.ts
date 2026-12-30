@@ -8,10 +8,11 @@ import {
   teachingClimate
 } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
-import { hasOfficeDh, prepare } from './studio/compile.ts'
+import { hasOfficeCep, hasOfficeDh, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
+import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
 import type { Amounts } from './studio/building-energy.ts'
 import { curvesOf } from './studio/curves.ts'
 import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
@@ -19,21 +20,14 @@ import { makeUpOf } from './studio/make-up.ts'
 import { legal } from './studio/tools.ts'
 import { ceilingsKey } from './studio/ceilings-key.ts'
 import type { FastCalculator } from '../fast/index.js'
-import type {
-  Indicator,
-  Climate,
-  ClimateInput,
-  ClimateCsv,
-  ClimateLocation,
-  HourlyResults,
-  Progress
-} from '../dist/index.js'
+import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
 import type { Quick } from './studio/quick.ts'
 import type {
   AnnualReport,
   AnyFigure,
   Curves,
   Declared,
+  Figure,
   Figures,
   HourRecord,
   Order,
@@ -95,6 +89,47 @@ async function addPlant(
   return year?.curves ?? {}
 }
 
+/**
+ * The year of offices. Their Cep follows the text alone, whatever the rules of the other two figures: no results of offices
+ * support other rules for it yet. The summer allowance in it then rests on the DH by the text.
+ */
+async function yearOfOffices(
+  house: Declared,
+  climate: Climate,
+  rules: Rules,
+  figs: readonly Figure[],
+  tell?: { progress: (progress: Progress) => void; early: (figures: Figures) => void }
+) {
+  const study = prepare(house, climate),
+    own = figs.filter(fig => fig !== 'cep'),
+    first =
+      own.length > 0
+        ? await simulate(assume(study, rules), {
+            indicators: own,
+            ...(tell && { hours: 'all', heatBudget: true, heatBudgetDays: legalDays, onProgress: tell.progress })
+          })
+        : undefined
+  if (!figs.includes('cep')) return { report: first!, hours: first!.hours, curves: {} }
+  if (first) tell?.early(figuresOf(first))
+  const second = await simulate(study, {
+    indicators: ['finalEnergy', 'cep', 'cepNr'],
+    ...(tell && {
+      hours: 'all',
+      // The year of the allowance follows that of the energy. The page is told of one.
+      onProgress: ({ mode, completed, total }: Progress) =>
+        tell.progress({ mode: 'thc', completed: (completed + (mode === 'dh' ? total : 0)) / 2, total })
+    })
+  })
+  const energy = energyOfOffices(second.hours)
+  return {
+    report: { ...(first ?? second), ...amountsOfOffices(second) } as AnnualReport,
+    hours: first?.hours ?? second.hours,
+    curves: energy ? { energy } : {}
+  }
+}
+/** The figures of offices for which their declaration has the equipment. */
+const ofOffices = (house: Declared): Figure[] => (hasOfficeCep(house) ? mains : ['bbio', 'dh'])
+
 // ---- The fast calculation: figures alone, for what stands beside a choice
 let engine: Uint8Array<ArrayBuffer> | undefined, fast: FastCalculator | undefined
 /** The ceilings need no year. A climate without that of Bbio has the library stop after them. */
@@ -152,9 +187,6 @@ async function quickFigures({ engine: given, list }: Extract<Order, { type: 'qui
   return found
 }
 
-/** Without a choice an envelope gets its Bbio, and a house all three. Offices have no Cep. */
-const allOf = (house: Declared): { indicators?: Indicator[] } =>
-  hasOfficeDh(house) ? { indicators: ['bbio', 'dh'] } : {}
 /** An annual run of a candidate change: figures and ceilings only, no hourly records. */
 async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Order, { type: 'probe' }>) {
   const climate = await climateFor(siteOf(house), thBC, thD),
@@ -167,10 +199,12 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
     })
     return withParts(figuresOfRun({ report, parts }), report)
   }
-  const report = await simulate(
-    assume(prepare(house, climate), rules),
-    fig ? { indicators: indicators[fig] } : allOf(house)
-  )
+  if (hasOfficeDh(house)) {
+    const { report } = await yearOfOffices(house, climate, rules, fig ? [fig] : ofOffices(house))
+    return withParts(figuresOf(report), report)
+  }
+  // Without a choice an envelope gets its Bbio, and a house all three.
+  const report = await simulate(assume(prepare(house, climate), rules), fig ? { indicators: indicators[fig] } : {})
   if ((fig ?? 'cep') === 'cep') await addPlant(report, house, climate, rules)
   return withParts(figuresOf(report), report)
 }
@@ -228,9 +262,16 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
         parts: year.parts
       })
     }
+    if (hasOfficeDh(house)) {
+      const year = await yearOfOffices(house, climate, data.rules, ofOffices(house), { progress: onProgress, early })
+      hours = year.hours
+      summers = []
+      const report: AnnualReport & { hours?: HourlyResults } = { ...year.report }
+      delete report.hours
+      return send(data.run, { shell: false, report, curves: { ...curvesOf(hours!), ...year.curves } })
+    }
     const study = assume(prepare(house, climate), data.rules)
     const { hours: rows, ...report } = await simulate(study, {
-      ...allOf(house),
       hours: 'all',
       heatBudget: true,
       heatBudgetDays: legalDays,
@@ -245,7 +286,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       figures: amounts => early(figuresOf({ ...report, ...amounts }))
     })
     send(data.run, {
-      shell: study.kind === 'bioclimatic' && !hasOfficeDh(house),
+      shell: study.kind === 'bioclimatic',
       report,
       curves: { ...curvesOf(rows), ...energy }
     })

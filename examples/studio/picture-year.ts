@@ -348,7 +348,7 @@ function ofOthers(run: EnergyRun) {
 }
 /** A building has large amounts, and its study speaks of its figures: the title gives the amount. */
 const energyTitle = (run: EnergyRun, f: Flows, when: string) =>
-  isAddedUp(run.house)
+  isAddedUp(run.house) || isOffice(run.house)
     ? kwh(f.bought / 1000) + L(' achetés ', ' bought ') + when
     : L('Énergie achetée, par usage', 'Energy bought, by use')
 export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narrow: boolean, W: number) {
