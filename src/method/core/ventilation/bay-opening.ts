@@ -168,7 +168,7 @@ export function computeRouvThetaOpManualThB(params: {
   occupied: boolean;
   thetaIifrC: number;
   isHeatingSeasonWithoutCooling: boolean;
-  /** Our hypothesis WINDOWS_ALL_YEAR: how far above the cooling setpoint a window is fully open in the heating season. Eq. 243 has 1 °C, also for the lines on which it shuts. */
+  /** Our hypothesis WINDOWS_ALL_YEAR: how far above the cooling setpoint a window is fully open in the heating season. Eq. 243 has 1 °C, also for the lines on which it shuts (AMB-530). */
   heatingSeasonRiseC?: number;
   /** Our hypothesis WINDOWS_ON_RETURN (AMB-364): people come home to a room that cools down. */
   returnToCoolingRoom?: boolean;

@@ -43,7 +43,7 @@ export interface WindowHypotheses {
   readonly followNight: boolean;
   /** WINDOWS_ON_RETURN: equation 345 of the 2012 method, and a memory that runs on while nobody is there. */
   readonly onReturn: boolean;
-  /** WINDOWS_IN_HEATING_SEASON: fully open 1 °C lower than Eq. 243 has it, and by everybody. */
+  /** WINDOWS_IN_HEATING_SEASON: fully open 1 °C lower than Eq. 243 has it, and by everybody (AMB-530). */
   readonly heatingSeason: boolean;
 }
 
