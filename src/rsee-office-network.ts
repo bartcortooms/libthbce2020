@@ -8,11 +8,11 @@ import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
 import { substationValues } from './rsee-shared-boiler.js'
 import type { XmlNode } from './rsee-xml.js'
 
-const names = { id: 'office', groupId: 'office', generationId: 'office', generatorId: 'office', buildingId: 'office', zoneId: 'office' }
+export const names = { id: 'office', groupId: 'office', generationId: 'office', generatorId: 'office', buildingId: 'office', zoneId: 'office' }
 type Read = NonNullable<ReturnType<typeof circuitOf>>
 
 /** The words of a circuit in a home, for an office. */
-function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
+export function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
   const { flowControl, temperatureControl, pumpControl, nominalEmitterDropK: designDropK, nominalFlowM3PerHour, groupPumpPowerW: pumpPowerW } = hydraulic
   const { residualFlowM3PerHour } = hydraulic as { residualFlowM3PerHour?: number }
   return { flowControl, temperatureControl, pumpControl, designDropK, nominalFlowM3PerHour, ...(residualFlowM3PerHour === undefined ? {} : { residualFlowM3PerHour }), pumpPowerW } as unknown as OfficeWaterCircuit

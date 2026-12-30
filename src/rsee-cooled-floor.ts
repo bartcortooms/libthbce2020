@@ -45,7 +45,7 @@ function tooUnequal(records: Records, floors: readonly XmlNode[]): boolean {
   return Math.max(...parts) - Math.min(...parts) > 1e-4
 }
 /** The circuit of one home. `homes` is the number that the record describes together. */
-function circuitOf(records: Records, floors: readonly XmlNode[], homes: number): CoolingWithWater['circuit'] | undefined {
+export function circuitOf(records: Records, floors: readonly XmlNode[], homes: number): CoolingWithWater['circuit'] | undefined {
   const [first] = floors, circuit = records.child(first, 'Distribution_Groupe_Froid')
   if (!circuit || records.number(circuit, 'Type_2nd') !== 1) return undefined
   const flowControl = flows[records.number(circuit, 'Mode_Reg_Debit_Fr') ?? 0], written = pumps[records.number(circuit, 'Gest_Circ_2nd_Fr') ?? -1], temperatureControl = waterOf(records, circuit)
@@ -59,7 +59,7 @@ function circuitOf(records: Records, floors: readonly XmlNode[], homes: number):
 }
 
 /** The pipes between the machines and the homes, `NONE`, or undefined where values are missing. */
-function commonPipesOf(reading: Reading, floor: XmlNode, generation: XmlNode, shared: boolean): CoolingWithWater['commonPipes'] | 'NONE' | undefined {
+export function commonPipesOf(reading: Reading, floor: XmlNode, generation: XmlNode, shared: boolean): CoolingWithWater['commonPipes'] | 'NONE' | undefined {
   const { records } = reading, link = records.number(records.child(floor, 'Distribution_Groupe_Froid'), 'Id_Dist_1re')
   const branch = records.list(records.input, 'Distribution_Intergroupe_Froid_Collection', 'Distribution_Intergroupe_Froid').find(item => link !== undefined && records.number(item, 'Index') === link)
   if (!branch || records.number(branch, 'Id_Gen') !== records.number(generation, 'Index')) return undefined
