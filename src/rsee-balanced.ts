@@ -32,6 +32,12 @@ const partsOfOutlet = ['Qspec_rep_rafnoc', 'Qspec_souf_rafnoc', 'Qv_souf_CH', 'Q
 export const worksInWinter = (records: Records) => records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
   .some(unit => isBalanced(records, unit) && !records.off(unit, 'Is_Prechaud', 'Is_ChaudHR', 'Is_Antigel', 'Type_Humidification'))
 
+/** AMB-434: whether a balanced unit stands beside extraction. */
+export function besideExtraction(records: Records): boolean {
+  const units = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique'), balanced = units.filter(unit => isBalanced(records, unit))
+  return balanced.length > 0 && balanced.length < units.length
+}
+
 /** p. 346, idstatut_echangeur: 0 declared by the maker, 1 justified and 2 certified. */
 const statuses = ['DECLARED', 'JUSTIFIED', 'CERTIFIED'] as const
 

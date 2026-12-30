@@ -73,6 +73,7 @@ const wording = {
   HOMES_ON_TAPS: 'The numbers of homes on the taps do not add up to those of the building. Each record of taps keeps its own number, as in Annexe III §9.6.3.2.2.2: a home can have several (AMB-187).',
   BALANCED_CODES: 'The file does not document its codes for balanced ventilation. An outlet with code 1 blows air in, and the efficiency of the exchanger is declared, justified or certified for 0, 1 and 2, as Annexe III p. 346 prints it. Ducts outside the heated volume are in the unheated space that the file names for the unit, or else in the open air. No real study with such a unit in each home has been set beside our results yet (AMB-432).',
   BALANCED_UNITS_OF_HOMES: 'Balanced ventilation units with different airflows, ducts or fans, all with the same heat exchanger. Every home has their mean, which is very close to the sum of all but not the same (AMB-432).',
+  BALANCED_BESIDE_EXTRACTION: 'Flats with extraction, and balanced ventilation for other rooms of the same group, such as a common room. The method has one air temperature for the whole group, so the airflows of both add up (AMB-434).',
   AIR_UNIT_IN_WINTER: 'The balanced ventilation has a coil that warms the fresh air or protects the exchanger from frost, or a humidifier. This is not counted for DH, because it stops with the heating (AMB-433).',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   BOILER_LEFT_OUT: 'A gas boiler behind the heat pumps stands among the heated rooms. DH by itself has the losses of the tanks, whose water stays at 55 °C, and leaves out those of the boiler. A study with Cep has both, as the plant works (AMB-307).',
@@ -98,7 +99,7 @@ const wording = {
   CEILING_FANS: 'Ceiling fans that this calculation does not take: for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with settings or other values missing (Annexe III §8.32).',
   SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups of several houses, which are not calculated together. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
-  VENTILATION_SYSTEM: 'Ventilation which is neither mechanical extraction nor balanced ventilation for all rooms: both beside each other, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
+  VENTILATION_SYSTEM: 'Ventilation which is neither mechanical extraction nor balanced ventilation: both beside each other in one home or in houses, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   BALANCED_PART: 'Balanced ventilation with a part that is not calculated for homes: extra ventilation against heat, cooling of the fresh air, a ground heat exchanger, a heat exchanger described in detail, a coil at an outlet, air inlets beside it, or one unit for several groups.',
   BALANCED_VALUES: 'Airflows, ducts, fans or a heat exchanger of balanced ventilation which are missing or contradict each other, or units whose heat exchangers, duct airtightness, insulation or surroundings differ.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
@@ -154,9 +155,12 @@ const otherAir = ({ records: { zone, group }, records }: Reading) =>
   records.any(group, 'Aeration_Collection', 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') ||
   records.any(zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection')
 
+/** Some or all of the ventilation units of a group, with their outlets. */
+interface Circuits { readonly mouths: readonly XmlNode[], readonly systems: readonly XmlNode[] }
+
 /** The outlets and extract units of the group, or undefined after naming what is in the way. */
-function circuitsOf(reading: Reading) {
-  const { records, blockers, homes } = reading, mouths = mouthsIn(reading), systems = unitsIn(reading)
+function circuitsOf(reading: Reading, { mouths, systems }: Circuits) {
+  const { records, blockers, homes } = reading
   if (otherAir(reading) || !mouths.length || !systems.length ||
       !systems.every(system => records.off(system, 'Type_Ventilation_Mecanique', 'Is_Rafnoc', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) ||
       !mouths.every(mouth => records.off(mouth, 'Type_Bouche_Conduit', 'Qv_souf_pointe', 'Qv_souf_base', 'Qv_souf_CH', 'A_cond_souf', 'Qspec_rep_rafnoc', 'Qspec_souf_rafnoc'))) {
@@ -182,8 +186,8 @@ function extractOfOne(reading: Reading, mouth: XmlNode, system: XmlNode, part: n
 }
 
 /** The extraction of the mean home, or undefined after naming what is in the way. */
-function extractOf(reading: Reading) {
-  const { records, blockers, homes, flats, shab } = reading, circuits = circuitsOf(reading)
+function extractOf(reading: Reading, own: Circuits) {
+  const { records, blockers, homes, flats, shab } = reading, circuits = circuitsOf(reading, own)
   if (!circuits) return undefined
   const { mouths, systems } = circuits, [mouth] = mouths, [system] = systems
   const simple = systems.length === 1 && (mouths.length === 1 || (mouths.length === homes && alike(mouths)))
@@ -261,9 +265,9 @@ function inletsOf(reading: Reading, groupId: string) {
 const file = 'RSEE thermal input'
 
 /** The balanced ventilation of all homes as that of their mean home (AMB-432), or undefined after naming what is in the way. */
-function balancedOf(reading: Reading, id: string, groupId: string, airInlets: ReturnType<typeof inletsOf>) {
-  const { records, mapped, approximated, blockers, homes, flats, shab } = reading, units = unitsIn(reading), usage = usageOf(reading), systemId = id + '-balanced'
-  const found = airInlets === 'NONE' ? balancedUnitsOf(records, units, mouthsIn(reading), { homes, flats, area: shab * homes }) : 'PART'
+function balancedOf(reading: Reading, id: string, groupId: string, airInlets: ReturnType<typeof inletsOf>, { mouths, systems: units }: Circuits, beside?: object) {
+  const { records, mapped, approximated, blockers, homes, flats, shab } = reading, usage = usageOf(reading), systemId = id + '-balanced'
+  const found = airInlets === 'NONE' || beside ? balancedUnitsOf(records, units, mouths, { homes, flats, area: shab * homes }) : 'PART'
   if (typeof found === 'string') return void blockers.add(found === 'PART' ? 'BALANCED_PART' : 'BALANCED_VALUES')
   mapped.add('BALANCED_VENTILATION', units.length)
   approximated.add('BALANCED_CODES')
@@ -274,13 +278,24 @@ function balancedOf(reading: Reading, id: string, groupId: string, airInlets: Re
   if (worksInWinter(records)) approximated.add('AIR_UNIT_IN_WINTER')
   const owner = { groupId, systemId, usage }
   return { id: 'ventilation', kind: 'FIXED_DOUBLE_FLOW_VENTILATION', airInlets,
-    system: { ...found.system, ...owner, supply: { ...owner, mouthId: systemId + '-supply', ...found.system.supply }, extract: { ...owner, mouthId: systemId + '-extract', ...found.system.extract } } }
+    system: { ...found.system, ...owner, supply: { ...owner, mouthId: systemId + '-supply', ...found.system.supply }, extract: { ...owner, mouthId: systemId + '-extract', ...found.system.extract }, ...(beside ? { besideExtraction: beside } : {}) } }
 }
 
 function ventilationOf(reading: Reading, id: string, groupId: string) {
-  const { mapped, approximated } = reading, airInlets = inletsOf(reading, groupId), units = unitsIn(reading)
-  if (units.length && units.every(unit => isBalanced(reading.records, unit)) && !otherAir(reading)) return balancedOf(reading, id, groupId, airInlets)
-  const extract = extractOf(reading)
+  const { records, approximated, homes, flats } = reading, airInlets = inletsOf(reading, groupId), systems = unitsIn(reading), mouths = mouthsIn(reading), balanced = systems.filter(unit => isBalanced(records, unit))
+  if (!balanced.length || otherAir(reading) || (balanced.length < systems.length && !(flats && homes > 1))) return extractionOf(reading, id, groupId, airInlets, { mouths, systems })
+  if (balanced.length === systems.length) return balancedOf(reading, id, groupId, airInlets, { mouths, systems })
+  // AMB-434: flats with extraction, and balanced ventilation for other rooms of the group.
+  const links = new Set(balanced.map(unit => records.number(unit, 'Index'))), ofUnit = (mouth: XmlNode) => links.has(records.number(mouth, 'Id_Systeme_Mecanique'))
+  const extraction = extractionOf(reading, id, groupId, airInlets, { mouths: mouths.filter(mouth => !ofUnit(mouth)), systems: systems.filter(unit => !balanced.includes(unit)) })
+  if (!extraction) return undefined
+  approximated.add('BALANCED_BESIDE_EXTRACTION', balanced.length)
+  return balancedOf(reading, id, groupId, airInlets, { mouths: mouths.filter(ofUnit), systems: balanced }, extraction.system)
+}
+
+/** Extraction alone, or the extraction beside a balanced unit. */
+function extractionOf(reading: Reading, id: string, groupId: string, airInlets: ReturnType<typeof inletsOf>, own: Circuits) {
+  const { mapped, approximated } = reading, extract = extractOf(reading, own)
   if (!extract) return undefined
   const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, hoursFrom, line } = extract
   mapped.add('VENTILATION')

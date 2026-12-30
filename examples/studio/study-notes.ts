@@ -204,6 +204,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier n’explique pas ses codes pour la ventilation double flux. Une bouche de code 1 souffle l’air, et l’efficacité de l’échangeur est déclarée, justifiée ou certifiée pour 0, 1 et 2, dans l’ordre de l’annexe III (p. 346). Les conduits hors du volume chauffé sont dans le local non chauffé que le fichier nomme pour le caisson, sinon à l’air libre. Aucune étude réelle avec une telle ventilation dans chaque logement n’a encore été comparée à nos résultats (AMB-432).',
   BALANCED_UNITS_OF_HOMES:
     'Des caissons double flux avec des débits, des conduits ou des ventilateurs différents, tous avec le même échangeur. Chaque logement reçoit leur moyenne, très proche de la somme de tous sans être la même (AMB-432).',
+  BALANCED_BESIDE_EXTRACTION:
+    'Des logements en simple extraction, et une ventilation double flux pour d’autres pièces du même groupe, comme une salle commune. La méthode n’a qu’une température d’air pour tout le groupe : les débits des deux s’additionnent (AMB-434).',
   AIR_UNIT_IN_WINTER:
     'La ventilation double flux a une batterie qui réchauffe l’air neuf ou protège l’échangeur du gel, ou un humidificateur. Cela n’est pas compté pour le DH, car tout s’arrête avec le chauffage (AMB-433).',
   VENTILATION_OF_MEAN_HOME:
@@ -703,6 +705,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Caissons double flux différents', 'Different balanced ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
   ],
+  BALANCED_BESIDE_EXTRACTION: () => [
+    L('Double flux à côté d’une extraction', 'Balanced ventilation beside extraction'),
+    L('débits additionnés dans le même groupe', 'airflows added in the same group')
+  ],
   AIR_UNIT_IN_WINTER: () => [
     L('Batterie de la ventilation double flux', 'Coil of the balanced ventilation'),
     L(
@@ -1118,8 +1124,8 @@ const why: Partial<Record<Code, () => Line>> = {
   VENTILATION_SYSTEM: () => [
     L('une ventilation non prise en charge', 'ventilation that is not supported'),
     L(
-      'La ventilation n’est ni une simple extraction mécanique ni un double flux pour toutes les pièces : les deux ensemble, ventilation naturelle ou hybride, surventilation nocturne, ouverture des fenêtres ou puits climatique.',
-      'The ventilation is neither one simple mechanical extraction nor balanced ventilation for all rooms: both together, natural or hybrid ventilation, night overventilation, window airing or a ground heat exchanger.'
+      'La ventilation n’est ni une simple extraction mécanique ni un double flux : les deux ensemble dans une maison, ventilation naturelle ou hybride, surventilation nocturne, ouverture des fenêtres ou puits climatique.',
+      'The ventilation is neither one simple mechanical extraction nor balanced ventilation: both together in a house, natural or hybrid ventilation, night overventilation, window airing or a ground heat exchanger.'
     )
   ],
   BALANCED_PART: () => [
@@ -1134,6 +1140,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Des débits, des conduits, des ventilateurs ou un échangeur manquent ou se contredisent, ou les échangeurs, l’étanchéité ou l’isolation des conduits ne sont pas les mêmes partout.',
       'Airflows, ducts, fans or a heat exchanger are missing or contradict each other, or the exchangers, the airtightness or the insulation of the ducts are not the same everywhere.'
+    )
+  ],
+  SEVERAL_KINDS_OF_VENTILATION: () => [
+    L('deux sortes de ventilation ensemble', 'two kinds of ventilation together'),
+    L(
+      'Une ventilation double flux et une simple extraction servent le même groupe. Nous savons les additionner pour le DH, pas encore pour le Cep.',
+      'Balanced ventilation and extraction serve the same group. We can add them for DH, not yet for Cep.'
     )
   ],
   AIR_UNIT_COIL: () => [

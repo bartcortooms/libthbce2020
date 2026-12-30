@@ -36,6 +36,7 @@ import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
+import type { DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -771,15 +772,19 @@ interface DhVentilationDriver<S extends DhExtractionStartupState, V extends { pr
   readonly nextState: (common: DhExtractionStartupState, ventilation: V) => S;
   readonly solveStartup: (seeds: readonly S[], evaluate: (state: Readonly<S>) => S) => DhStartupResult<S, R>;
 }
+const dryExtractKgPerS = ({ pressureMechanical }: Pick<DhSingleFlowExtractionHourResult, 'pressureMechanical'>, previousAir: HumidityAwareAirState<'internal'>) =>
+  -indoorDensityDryApproximation(previousAir.temperature) * pressureMechanical.extractFlow / 3600;
 function doubleFlowDriver(system: DhBlowingSystem): DhVentilationDriver<DhStationaryStartupState, DhBlowingHourResult, DhStationaryStartupResidual> {
   return {
     calculate: (context, previous) => calculateBlowingHour(system, { ...context,
       previousSupply: previousSupply(system, context.hour - 1, previous.previousSupplyDensity) }),
     // Hypothesis DOUBLE_FLOW_AIR_MASS: the signed §6.3 group masses (Eqs. 429, 451), excluding leaks outside the heated volume.
-    comparisonMassFlows: (kind, { groupId, systemMassFlows }) => ({
-      kind, groupId, supplyKgPerS: systemMassFlows.supplyGroupMassKgPerS,
-      extractKgPerS: systemMassFlows.extractGroupMassKgPerS,
-    }),
+    // Extraction beside the unit follows its own hypothesis, EXTRACT_AIR_DENSITY.
+    comparisonMassFlows: (kind, ventilation, previousAir) => {
+      const { groupId, systemMassFlows } = ventilation, { besideExtraction } = ventilation as Pick<DhDoubleFlowHourResult, 'besideExtraction'>;
+      return { kind, groupId, supplyKgPerS: systemMassFlows.supplyGroupMassKgPerS,
+        extractKgPerS: systemMassFlows.extractGroupMassKgPerS + (besideExtraction ? dryExtractKgPerS(besideExtraction, previousAir) : 0) };
+    },
     supplyInlets: (ventilation, massFlowKgPerS) => [{ id: 'DF-supply', path: 'mechanical-supply', massFlowKgPerS, air: ventilation.supplyAir }],
     nextState: (common, ventilation) => ({ ...common, previousSupplyDensity: ventilation.nextSupply.density }),
     solveStartup: solveDhStationaryStartup,
@@ -791,8 +796,7 @@ function extractionDriver(system: DhResidentialExtractionSystem): DhVentilationD
       hour: context.hour, groupId: context.groupId, previousGroup: context.previousGroup }),
     // Hypothesis EXTRACT_AIR_DENSITY: only the dry 19 °C temperature factor of Eq. 132 for fixed group extraction.
     comparisonMassFlows: (kind, { groupId, pressureMechanical }, previousAir) => ({
-      kind, groupId, supplyKgPerS: 0,
-      extractKgPerS: -indoorDensityDryApproximation(previousAir.temperature) * pressureMechanical.extractFlow / 3600,
+      kind, groupId, supplyKgPerS: 0, extractKgPerS: dryExtractKgPerS({ pressureMechanical }, previousAir),
     }),
     supplyInlets: () => [], // Actual absence of supply: no fabricated air state.
     nextState: common => common,

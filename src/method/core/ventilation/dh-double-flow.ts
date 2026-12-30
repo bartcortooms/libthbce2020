@@ -1,11 +1,12 @@
 /** REQ-051 and AMB-046. Type-1 residential double-flow ventilation in Th-D. */
 import {
-  type Celsius, type KilogramsPerCubicMeter, celsius,
+  type Celsius, type KilogramsPerCubicMeter, celsius, cubicMetersPerHour,
 } from '../../utils/units.js';
 import {
   type HumidityAwareAirState, createCtaDryAirState, createSupplyAirStateFromExternal,
 } from './air-state.js';
 import { requireZoneMoistAir } from './zone-airflow.js';
+import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from './dh-single-flow.js';
 import {
   calculateFixedResidentialMouth, type FixedResidentialMouthInput,
 } from './residential-installed-mouth.js';
@@ -46,6 +47,11 @@ export interface DhDoubleFlowSystem {
       readonly otherOutdoorThreshold: Celsius; readonly otherIndoorThreshold: Celsius;
     };
   };
+  /**
+   * AMB-434: extraction in the same group that works apart from this unit, as in flats with a balanced unit for a common room.
+   * The flows of all systems of a group add up (AMB-155). For Th-D only.
+   */
+  readonly besideExtraction?: DhResidentialExtractionSystem;
   /** These declarations must come from the actual system; missing is not absent. */
   readonly extras: {
     readonly climaticWell: 'NONE'; readonly hydraulicWell: 'NONE';
@@ -94,6 +100,15 @@ function fraction(value: number, label: string): number {
 function temperature(value: Celsius, label: string): number {
   if (!Number.isFinite(value)) throw new Error(`DH double-flow requires finite ${label}.`);
   return celsius(value);
+}
+
+/** The hour of the extraction beside the unit, when there is any. */
+function besideOf({ besideExtraction, groupId, systemId, usage }: DhDoubleFlowSystem, { hour, previousGroup }: DhDoubleFlowHourInput) {
+  if (besideExtraction === undefined) return undefined;
+  if (besideExtraction.groupId !== groupId || besideExtraction.usage !== usage || besideExtraction.systemId === systemId) {
+    throw new Error('Extraction beside a double-flow unit requires the same group and usage, and a name of its own.');
+  }
+  return calculateDhSingleFlowExtractionHour(besideExtraction, { hour, groupId, previousGroup });
 }
 
 /**
@@ -214,11 +229,15 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
     Math.exp(-supplyConductance / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS))); // Eq562
   const supplyAir = createSupplyAirStateFromExternal(supplyTemperature, input.externalAir); // Eqs514/563 and zone Eq133
   const nextSupply = createCtaDryAirState(supplyTemperature); // Eq564, distinct dry20C density
+  const beside = besideOf(system, input);
   return {
     groupId: system.groupId, systemId: system.systemId, hour: input.hour,
     supplyMouth: supply, extractMouth: extract,
     /** §5.6 Eqs156/157 consume these volumes with the role-specific moist states. */
-    pressureMechanical: { kind: 'explicit' as const, supplyFlow: supply.groupFlow, extractFlow: extract.groupFlow, supplyAir },
+    pressureMechanical: { kind: 'explicit' as const, supplyFlow: supply.groupFlow,
+      extractFlow: beside ? cubicMetersPerHour(extract.groupFlow + beside.pressureMechanical.extractFlow) : extract.groupFlow, supplyAir },
+    /** Absent without extraction beside the unit. */
+    ...(beside ? { besideExtraction: beside } : {}),
     supplyAir,
     nextSupply: { endHour: input.hour, densityConvention: 'annex-iii-6.3-dry-20c' as const, density: nextSupply.density },
     /** §6.3 diagnostics, not a replacement for §5.6 pressure stream conversion. */
@@ -228,7 +247,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
       afterExchangerTemperatureC: afterExchanger, afterSupplyFanTemperatureC: afterSupplyFan,
       rejectedTemperatureC: rejectedTemperature, extractConductanceWPerK: extractConductance,
       supplyConductanceWPerK: supplyConductance, efficiency, temperatureBypass,
-      supplyFanW, extractFanW, exchangerElectricityWh, fanElectricityWh: supplyFanW + extractFanW },
+      supplyFanW, extractFanW, exchangerElectricityWh, fanElectricityWh: supplyFanW + extractFanW + (beside?.diagnostics.fanElectricityWh ?? 0) },
   };
 }
 

@@ -1,7 +1,8 @@
 // Balanced ventilation in homes from a study file: what is read, one hour by hand, and what is refused. The files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeSummer, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeSummer, simulate, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateDhDoubleFlowHour } from '../dist/method/core/ventilation/dh-double-flow.js'
+import { calculateDhSingleFlowExtractionHour } from '../dist/method/core/ventilation/dh-single-flow.js'
 import { createInternalAirState, createWeatherExternalAirState } from '../dist/method/core/ventilation/air-state.js'
 import { compareCep } from '../fast/bridge/test/compare-cep.js'
 import { codes, component, extracted, flatsInGroups, leaves, replaced, run, study } from './rsee-homes.js'
@@ -153,5 +154,46 @@ describe('the balanced ventilation of several homes', () => {
     expect(fans.supplyBaseW).toBeCloseTo(40.5, 12)
     for (const [outlets, units] of [[alone, [unit(1), unit(2, { Epsilon: 0.8 })]], [[...pair(), ...pair({ Classe_Etancheite: 0 }, 2)], [unit(1), unit(2)]], [[...pair(), ...pair({ R_souf: 0.6 }, 2)], [unit(1), unit(2)]]])
       expect(codes(homes(2, outlets, units).summer.blockers)).toEqual(['BALANCED_VALUES'])
+  })
+})
+
+describe('a balanced unit for a common room beside the extraction of flats (AMB-434)', () => {
+  // The extraction of the invented flats, and a unit that blows 90 m³/h in and draws 60 out. All excesses are 1.1.
+  const linked = xml => replaced(xml, /<Qv_rep_pointe>/g, '<Id_Systeme_Mecanique>1</Id_Systeme_Mecanique><Qv_rep_pointe>')
+  const plain = { A_cond_souf: 1, A_cond_rep: 1, Ratfuitevc: 1, Classe_Etancheite: 2 }
+  const beside = (usage, unitMore = {}, drawn = 60, extra = '') => replaced(replaced(linked(study(2, { usage })), '</Bouche_Conduit_Collection>',
+    () => outlet(8, 'souf', 90, 90, plain, 2) + (drawn ? outlet(9, 'rep', drawn, drawn, plain, 2) : '') + extra + '</Bouche_Conduit_Collection>'), '</Ventilation_Mecanique_Collection>', () => unit(2, unitMore) + '</Ventilation_Mecanique_Collection>')
+
+  it('adds the airflows of both, for DH alone', async () => {
+    const read = importRseeEnergy(beside(2)), alone = systemOf(importRseeSummer(linked(study(2, { usage: 2 }))).declaration)
+    expect([codes(read.summer.blockers), codes(read.blockers), read.declaration]).toEqual([[], ['SEVERAL_KINDS_OF_VENTILATION'], undefined])
+    expect(codes(read.summer.approximated)).toContain('BALANCED_BESIDE_EXTRACTION')
+    const system = systemOf(read.summer.declaration)
+    expect(system.besideExtraction).toEqual(alone)
+    expect(component(read.summer.declaration, 'ventilation').airInlets).not.toBe('NONE')
+    expect([system.supply.baseFlow, system.extract.baseFlow]).toEqual([45, 30])
+    const at = { hour: 1, groupId: system.groupId, heatingAuthorized: false, externalAir: createWeatherExternalAirState({ hour: 1, temperature: 15, humidityRatio: 0.006 }),
+      previousGroup: { endHour: 0, air: createInternalAirState(25, 0.008) }, previousSupply: { endHour: 0, densityConvention: 'annex-iii-6.3-dry-20c', density: 1.2 } }
+    const both = calculateDhDoubleFlowHour(system, at), { besideExtraction, ...own } = system, single = calculateDhDoubleFlowHour(own, at), extraction = calculateDhSingleFlowExtractionHour(besideExtraction, at)
+    expect(both.pressureMechanical.extractFlow).toBeCloseTo(single.pressureMechanical.extractFlow + extraction.pressureMechanical.extractFlow, 12)
+    expect(both.pressureMechanical.supplyAir).toEqual(single.pressureMechanical.supplyAir)
+    expect(both.diagnostics.fanElectricityWh).toBeCloseTo(single.diagnostics.fanElectricityWh + extraction.diagnostics.fanElectricityWh, 12)
+  })
+
+  it('is the same as a unit that draws the air of both, when nothing exchanges heat', async () => {
+    // Without an exchanger the stale air warms nothing, so only its flow counts, wherever it leaves the group.
+    const { declaration } = importRseeSummer(beside(2, { Type_Echangeur: 0 })), whole = globalThis.structuredClone(declaration), system = systemOf(whole)
+    const { extractFlow } = calculateDhSingleFlowExtractionHour(system.besideExtraction, { hour: 1, groupId: system.groupId, previousGroup: { endHour: 0, air: createInternalAirState(25, 0.008) } }).pressureMechanical
+    delete system.besideExtraction
+    system.extract.baseFlow = system.extract.peakFlow += extractFlow / 1.1
+    const [two, one] = await Promise.all([declaration, whole].map(async item => (await simulate(compileDeclaration(item, teachingClimate(siteOf(item))), { indicators: ['dh'] })).dh))
+    expect(two.status).toBe('computed')
+    expect(two.value).toBeCloseTo(one.value, 6)
+  }, 60000)
+
+  it('is refused in houses, and when an outlet has no unit', () => {
+    expect(codes(importRseeSummer(beside(1)).blockers)).toEqual(['VENTILATION_SYSTEM'])
+    expect(codes(importRseeSummer(beside(2, {}, 60, outlet(10, 'rep', 20, 20, {}, 7))).blockers)).toEqual(['VENTILATION_VALUES'])
+    expect(codes(importRseeSummer(beside(2, {}, 0)).blockers)).toEqual(['BALANCED_VALUES'])
   })
 })
