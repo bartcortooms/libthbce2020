@@ -73,7 +73,7 @@ export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels' | 'spa
 
 /** One year of all studies side by side. */
 export async function yearsTogether(studies: readonly Study[], asked: Omit<SimulationOptions, 'onProgress'>, { groupOf, beside, progressOf, ...all }: Together & {
-  readonly groupOf: (i: number) => Pick<GroupOfZone, 'adultsPerM2' | 'flats'>, readonly beside: (i: number) => BesideOthers, readonly progressOf: (i: number) => SimulationOptions['onProgress'] }): Promise<Report[]> {
+  readonly groupOf: (i: number) => Pick<GroupOfZone, 'adultsPerM2' | 'flats' | 'office'>, readonly beside: (i: number) => BesideOthers, readonly progressOf: (i: number) => SimulationOptions['onProgress'] }): Promise<Report[]> {
   const dh = new Meeting<ResultOf<'dh'>>('Th-D', all), thc = new Meeting<ResultOf<'thc'>>('Th-C', all), officeDh = new Meeting<ResultOf<'officeDh'>>('Th-D', all), officeThc = new Meeting<ResultOf<'officeThc'>>('Th-C', all)
   return Promise.all(studies.map(async (study, i) => {
     try {

@@ -4,6 +4,7 @@ import type { OfficeBalancedUnit } from './method/core/ventilation/office-ventil
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { OfficeAirMachineHeating, OfficeHeating } from './method/simulation/office-heating.js'
 import { heaterIn } from './rsee-air-heating.js'
+import { officeAirUnitsOf } from './rsee-office-air-units.js'
 import { modeOf, modes } from './rsee-air-units.js'
 import { carParksOf } from './rsee-car-park.js'
 import { auxiliariesOf, generationOf, positive, type Reading } from './rsee-equipment.js'
@@ -57,10 +58,29 @@ function sourceOf(records: Records, all: readonly XmlNode[], emitters: readonly 
   return { generations, heating: heaters ?? (warmAir && generations.length === 1 ? machinesOf(records, generations[0]!, emitters, restart) : undefined) }
 }
 
-/** Nothing may stand in the file that is not calculated: generators without rooms could heat something else, such as the water of the tanks. */
-const isAll = (records: Records, generations: readonly XmlNode[]) => records.list(records.input, 'Generation_Collection', 'Generation').every(item => generations.includes(item) || !records.any(item, 'Generateur_Collection'))
+const allOf = (records: Records) => records.list(records.input, 'Generation_Collection', 'Generation'), emittersOf = (records: Records) => records.list(records.group, 'Emetteur_Collection', 'Emetteur')
+const behindRooms = (records: Records) => new Set(emittersOf(records).map(item => generationOf(records, item, allOf(records))))
+/** Nothing may stand in the file that is not calculated: generators without rooms could heat something else, such as the water of the tanks. The other groups of the zone have their own import. */
+function isAll(records: Records, generations: readonly XmlNode[]) {
+  const ofOthers = records.others().flatMap(other => [...behindRooms(other)])
+  return allOf(records).every(item => generations.includes(item) || ofOthers.includes(item) || !records.any(item, 'Generateur_Collection'))
+}
+/** AMB-492: the heating of a group whose generation also heats other groups. Only electric heaters are shared, and only where each group keeps its own season (Idraccord_Reseau_Gen 0, Eq. 841). */
+function amongGroups(records: Records, found: Heating, generations: readonly XmlNode[]): Heating | undefined {
+  // One generation may stand beside a machine of its own in the other group. Several are one plant, and then the other group has exactly these.
+  const sharing = records.others().map(behindRooms).filter(others => generations.some(item => others.has(item))), alike = generations.length === 1 || sharing.every(others => others.size === generations.length && generations.every(item => others.has(item)))
+  if (!sharing.length) return found
+  const { heating } = found, separate = generations.every(item => records.off(item, 'Idraccord_Reseau_Gen'))
+  return heating.kind === 'ELECTRIC' && alike && separate ? { ...found, heating: { ...heating, sharedAs: 'heaters-' + generations.map(item => records.number(item, 'Index')).join('-') } } : undefined
+}
 function circuitsOf(records: Records, note: NoteOfPlant): Heating | undefined {
   const found = officeCircuitsOf(records, restartOf(records), note)
+  return found && isAll(records, found.generations) ? amongGroups(records, { heating: found.heating }, found.generations) : undefined
+}
+
+/** AMB-494: indoor units of a reversible machine. Its heaters already say whether they serve other groups. */
+function airUnitsOf(records: Records): Heating | undefined {
+  const found = officeAirUnitsOf(records, restartOf(records), new Set(records.others().flatMap(other => [...behindRooms(other)])))
   return found && isAll(records, found.generations) ? { heating: found.heating } : undefined
 }
 
@@ -75,8 +95,10 @@ function heatersOf(records: Records, note: NoteOfPlant): Heating | undefined {
   const { convectionCategory, convectiveShare, spatialClass, ceilingBand, temporalControl } = first, warmAir = convectionCategory === 'AIR_HEATING' && (spatialClass === 'B2' || spatialClass === 'C')
   const heatingEmitter = { convectionCategory, ...(convectiveShare === undefined ? {} : { convectiveShare }), spatialClass, ceilingBand, temporalControl }
   const source = sourceOf(records, all, emitters, warmAir, restart, note)
-  return source?.heating && isAll(records, source.generations) ? { heating: source.heating, heatingEmitter: heatingEmitter as OfficeHeatingEmitter } : undefined
+  return source?.heating && isAll(records, source.generations) ? amongGroups(records, { heating: source.heating, heatingEmitter: heatingEmitter as OfficeHeatingEmitter }, source.generations) : undefined
 }
+
+const heatingOf = (records: Records, note: NoteOfPlant) => heatersOf(records, note) ?? circuitsOf(records, note) ?? airUnitsOf(records)
 
 /** What the Cep of offices does not count yet. Nothing may be left out of a Cep in silence. */
 export type OfficeEnergyGap = 'OFFICE_HEATING' | 'OFFICE_PREHEATING' | 'OFFICE_WATER' | 'OFFICE_COOLING' | 'OFFICE_AIR_TREATMENT' | 'OFFICE_LIFTS' | 'OFFICE_SOLAR_VALUES' | 'OFFICE_CAR_PARK_VALUES' | 'OFFICE_OTHER_PLANT'
@@ -100,12 +122,15 @@ function coilsOf(records: Records, unit: OfficeBalancedUnit | undefined, heating
   }
 }
 
+/** One machine for the rooms and the taps, of the only group of its zone. */
+const machineOf = (records: Records, note: NoteOfPlant) => records.others().length ? undefined : officeMachineOf(records, restartOf(records), note)
+
 /** Whether the rooms need no cooling, or have one that is calculated. */
 const coolsRooms = (records: Records, heating: OfficeHeating | undefined) => records.off(records.group, 'Is_Climatise') || (heating !== undefined && 'cooling' in heating && heating.cooling !== undefined)
 
 /** The rest of the equipment, or all that a Cep would miss. One machine for everything also has the hot water, which is then in the answer. */
 export function officeEnergyOf(records: Records, { hotWater, ventilation }: Pick<OfficeEquipment, 'hotWater'> & Partial<Pick<OfficeEquipment, 'ventilation'>>, note: NoteOfPlant): OfficeEnergyEquipment | readonly OfficeEnergyGap[] {
-  const machine = hotWater ? undefined : officeMachineOf(records, restartOf(records), note), heaters: (Heating & Pick<OfficeEquipment, 'hotWater'>) | undefined = machine ?? heatersOf(records, note) ?? circuitsOf(records, note)
+  const machine = hotWater ? undefined : machineOf(records, note), heaters: (Heating & Pick<OfficeEquipment, 'hotWater'>) | undefined = machine ?? heatingOf(records, note)
   const parks = carParksOf(records), none = { add() {} }, unit = ventilation && ventilation.unit !== 'NONE' ? ventilation.unit : undefined, coils = coilsOf(records, unit, heaters?.heating), lifts = liftsOfOffices(records)
   const photovoltaic = panelsOf({ records, mapped: none, approximated: none, blockers: none, flats: false, homes: 1 } as unknown as Reading, 1, true)
   const gaps: Record<OfficeEnergyGap, boolean> = {

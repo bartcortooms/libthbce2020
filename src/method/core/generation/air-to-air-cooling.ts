@@ -563,14 +563,18 @@ function otherMachineIssues(product: AirToAirReversibleGenerator): readonly Refu
   });
 }
 
+/** Tableau 216: indoor units are entered as air systems, class 4. Those of offices may be entered as fan coils, class 3 (AMB-278 and AMB-494). */
+export type ClassOfEmitters = 'AIR' | 'AIR_OR_FAN_COILS';
+const FAN_COIL_TYPOLOGY = 3;
+
 /** Fonc_compr and Typo_emetteur of one mode's compressor (air systems, Table 216 row 4). */
-function compressorScope(path: string, compressor: unknown, typologyName: string): Refusal | undefined {
+function compressorScope(path: string, compressor: unknown, typologyName: string, emitters: ClassOfEmitters): Refusal | undefined {
   if (!isRecord(compressor)) return undefined;
   if (compressor.kind !== 'ON_OFF' && compressor.kind !== 'VARIABLE') {
     return refuse(`${path}.kind`, compressor.kind === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
       'Declare Fonc_compr explicitly (ON_OFF = 2 or VARIABLE = 1); it has no conventional value.');
   }
-  if (compressor.emitterTypology !== AIR_AIR_EMITTER_TYPOLOGY) {
+  if (compressor.emitterTypology !== AIR_AIR_EMITTER_TYPOLOGY && !(emitters === 'AIR_OR_FAN_COILS' && compressor.emitterTypology === FAN_COIL_TYPOLOGY)) {
     return refuse(`${path}.emitterTypology`, compressor.emitterTypology === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION',
       `${typologyName} must be 4 « systèmes à air » for the declared air emitter (Table 216 Dfou0 = 2 min).`);
   }
@@ -581,7 +585,7 @@ function compressorScope(path: string, compressor: unknown, typologyName: string
  * Structural family admission, before any matrix arithmetic: every stray key at every level,
  * then the first scope refusal, then every missing required key. Nothing is defaulted.
  */
-function structuralIssues(value: unknown): readonly Refusal[] {
+function structuralIssues(value: unknown, emitters: ClassOfEmitters = 'AIR'): readonly Refusal[] {
   if (!isRecord(value)) return [refuse('', 'MISSING_INPUT', 'Supply the installed cooling generator declaration.')];
   const product = value;
   if (product.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING' && product.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE') {
@@ -633,8 +637,8 @@ function structuralIssues(value: unknown): readonly Refusal[] {
   if (reversible) {
     const heating = isRecord(product.heating) ? product.heating : undefined;
     const cooling = isRecord(product.cooling) ? product.cooling : undefined;
-    const compressorRefusal = compressorScope('.heating.compressor', heating?.compressor, 'Typo_emetteur_ch') ??
-      compressorScope('.cooling.compressor', cooling?.compressor, 'Typo_emetteur_fr');
+    const compressorRefusal = compressorScope('.heating.compressor', heating?.compressor, 'Typo_emetteur_ch', emitters) ??
+      compressorScope('.cooling.compressor', cooling?.compressor, 'Typo_emetteur_fr', emitters);
     if (compressorRefusal) return [compressorRefusal];
     // ✅ Fonc_compr is one generator parameter (nomenclature A 26957); both modes share its kind.
     if (isRecord(heating?.compressor) && isRecord(cooling?.compressor) && heating.compressor.kind !== cooling.compressor.kind) {
@@ -642,7 +646,7 @@ function structuralIssues(value: unknown): readonly Refusal[] {
         'Fonc_compr is one generator parameter; the cooling compressor kind must equal the heating one.')];
     }
   } else {
-    const compressorRefusal = compressorScope('.compressor', product.compressor, 'Typo_emetteur_fr');
+    const compressorRefusal = compressorScope('.compressor', product.compressor, 'Typo_emetteur_fr', emitters);
     if (compressorRefusal) return [compressorRefusal];
   }
   // A missing object is reported once at its own path, not again by its nested branch.
@@ -762,8 +766,8 @@ export function prepareAirToAirCooling(product: AirToAirCoolingGenerator): Prepa
 }
 
 /** REQ-088: validate an admitted reversible machine and preprocess both matrices once. */
-export function prepareAirToAirReversible(product: AirToAirReversibleGenerator, standby?: StandbyOfCoolingMode): PreparedAirToAirReversible {
-  const refused = structuralIssues(product);
+export function prepareAirToAirReversible(product: AirToAirReversibleGenerator, standby?: StandbyOfCoolingMode, emitters?: ClassOfEmitters): PreparedAirToAirReversible {
+  const refused = structuralIssues(product, emitters);
   if (refused.length > 0) throw refused[0];
   if (product.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE') throw new Error(`${LABEL} reversible preparation requires the reversible kind.`);
   return prepareAdmitted(product, standby) as PreparedAirToAirReversible;

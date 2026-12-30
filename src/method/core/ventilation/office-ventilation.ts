@@ -203,6 +203,8 @@ export interface OfficeVentilationHour {
   readonly coolingSeason: boolean;
   /** Whether machines may cool. False or absent in Th-D (p. 1396). */
   readonly activeCooling?: boolean;
+  /** i_clim of the group: beside a group with cooling, one without has no season for the unit (Eq. 410). */
+  readonly isCooled?: boolean;
 }
 
 type Side = ReturnType<typeof prepareSide>;
@@ -316,9 +318,9 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
     return outdoor < indoor && outdoor > outdoorAboveC && indoor > indoorAboveC;
   };
 
-  /** ✅ Eqs. 411, 762 and 765 and AMB-486: one group in its season is enough for the unit, but extra ventilation takes the settings of summer only when all are in theirs. */
+  /** ✅ Eqs. 410, 411, 762 and 765, AMB-486 and AMB-495: one group in its season is enough for the unit, but extra ventilation takes the settings of summer only when all are in theirs. */
   function hourOfUnit(machine: OfficeBalancedUnit, nows: readonly OfficeVentilationHour[]) {
-    const [first] = nows, operative = nows.map(now => now.previousOperativeC), heatingSeason = nows.some(now => now.heatingSeason), coolingSeason = nows.some(now => now.coolingSeason);
+    const [first] = nows, operative = nows.map(now => now.previousOperativeC), heatingSeason = nows.some(now => now.heatingSeason), cooled = nows.filter(now => now.isCooled === true), coolingSeason = (cooled.length ? cooled : nows).some(now => now.coolingSeason);
     const extra = machine.extraVentilation === 'NONE' ? { called: false, runs: false } : extraVentilationRuns(machine.extraVentilation,
       { externalAir: first.externalAir, legalHour: first.legalHour, coolingSeason: nows.every(now => now.coolingSeason), previousOperativeC: Math.max(...operative) }, called, Math.min(...operative));
     called = extra.called;
