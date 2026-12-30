@@ -80,7 +80,7 @@ export const tankAmbientConvention = <T extends string>(location: TankPlace, ind
   location === 'HEATED_VOLUME' ? indoors : 'AMB-116:OUTSIDE_HEATED_VOLUME_MIX' as const;
 
 /** Prepare the surroundings of one tank. The indoor temperature is that of a generation for hot water only (p. 670). */
-export function prepareTankPlace(location: TankPlace, secondary: TankSecondaryDeclaration, indoorC: number) {
+export function prepareTankPlace<T extends Omit<TankSecondaryDeclaration, 'drawSchedule'>>(location: TankPlace, secondary: T, indoorC: number) {
   const { outsidePipe } = secondary, issue = tankPlaceIssue(location, outsidePipe);
   if (issue !== undefined) throw new Error(`Hot water tank ${issue.field}: ${issue.message}`);
   const position = tankPosition(location), indoor = celsiusToKelvin(celsius(indoorC));

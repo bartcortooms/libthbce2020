@@ -20,6 +20,17 @@ export function residentialThCScenario(iteration: number) {
     heating: RESIDENTIAL_SETPOINTS.heating[period], cooling: RESIDENTIAL_SETPOINTS.cooling[period] };
 }
 
+/** What the season and the restart take from the timetable of a use. */
+export interface ThCTimetable {
+  readonly referenceWeekOccupiedHours: number;
+  readonly heatingC: Celsius;
+  readonly coolingC: Celsius;
+  /** The hour of the year, from 0. */
+  readonly at: (iteration: number) => Pick<ReturnType<typeof residentialThCScenario>, 'selector' | 'occupied'> & { readonly heating: Celsius; readonly cooling: Celsius };
+}
+const homes = (): ThCTimetable => ({ referenceWeekOccupiedHours: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
+  heatingC: RESIDENTIAL_SETPOINTS.heating.comfort, coolingC: RESIDENTIAL_SETPOINTS.cooling.comfort, at: residentialThCScenario });
+
 /**
  * One completed Th-C season hour. `qReqGenFrWh` (REQ-089) is present exactly for a cooled group:
  * the §4.6.3.2.4 magnitude of Q_req_gen_fr(h), fresh and effective, including the source-zero
@@ -56,9 +67,9 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private readonly effectiveByUtcDay: boolean[] = [];
   private readonly effectiveCoolingByUtcDay: boolean[] = [];
   private readonly cooling: ThCGroupCooling;
-  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce) {
-    super({ areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: referenceWeekOccupiedHours(UsageType.SINGLE_FAMILY_HOUSE),
-      heatingSetpointC: RESIDENTIAL_SETPOINTS.heating.comfort, coolingSetpointC: RESIDENTIAL_SETPOINTS.cooling.comfort });
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce, private readonly timetable = homes()) {
+    super({ areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: timetable.referenceWeekOccupiedHours,
+      heatingSetpointC: timetable.heatingC, coolingSetpointC: timetable.coolingC });
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
     this.cooling = cooling;
     if (!Array.isArray(history) || history.length !== endHour) throw new Error('Th-C season checkpoint must contain every completed hour.');
@@ -67,7 +78,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   protected override requiresSequentialHours() { return true; }
   /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
   protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
-  protected override getHourSetpoints(iteration: number) { return residentialThCScenario(iteration); }
+  protected override getHourSetpoints(iteration: number) { return this.timetable.at(iteration); }
   private changesNow(iteration: number): boolean { return iteration % 24 === 0 || this.hypothesis !== undefined; }
   /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart, so on the own season of the day before (AMB-207). A generation of two zones adds the season of the other (AMB-206). */
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
@@ -105,8 +116,8 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   }
   append(record: ThCCompletedSeasonHour) {
     if (!record || record.iteration !== this.history.length ||
-        record.occupied !== residentialThCScenario(record.iteration).occupied) {
-      throw new Error('Th-C season history must be contiguous and use the actual residential occupation.');
+        record.occupied !== this.timetable.at(record.iteration).occupied) {
+      throw new Error('Th-C season history must be contiguous and use the actual occupation.');
     }
     for (const value of [record.thetaOpZeroPowerC, record.qSysChWh]) if (!Number.isFinite(value)) throw new Error('Th-C season history needs finite operands.');
     if (record.qSysChWh < 0) throw new Error('Th-C fresh heating need cannot be negative.');
@@ -163,7 +174,7 @@ export function calculateThCHeatingRelaunch(input: {
   readonly outdoorTemperature: Celsius;
   readonly previous: { readonly endHour: number; readonly target: Celsius };
   readonly scenarioLookahead: readonly (-1 | 0 | 1)[];
-}) {
+}, timetable = homes()) {
   if (!input || !Number.isSafeInteger(input.endHour) || input.endHour < 1 || input.endHour > 8760 ||
       input.previous?.endHour !== input.endHour - 1 || !Number.isFinite(input.previous.target) ||
       !Array.isArray(input.scenarioLookahead) || input.scenarioLookahead.length !== 7 ||
@@ -173,11 +184,11 @@ export function calculateThCHeatingRelaunch(input: {
       !Number.isFinite(input.programming.exteriorBaseTemperature) || input.programming.exteriorBaseTemperature >= 15 ||
       !Number.isFinite(input.outdoorTemperature)) throw new Error('Th-C relaunch requires its actual programming type and exterior base below15°C.');
   for (let offset = 0; offset < 7 && input.endHour - 1 + offset < 8760; offset++) {
-    if (input.scenarioLookahead[offset] !== residentialThCScenario(input.endHour - 1 + offset).selector) {
-      throw new Error('Th-C relaunch lookahead contradicts the legal residential scenario.');
+    if (input.scenarioLookahead[offset] !== timetable.at(input.endHour - 1 + offset).selector) {
+      throw new Error('Th-C relaunch lookahead contradicts the legal scenario.');
     }
   }
-  const comfort = RESIDENTIAL_SETPOINTS.heating.comfort;
+  const comfort = timetable.heatingC;
   if (input.previous.target !== 0 && input.previous.target !== comfort) throw new Error('Th-C relaunch predecessor must be a printed0/comfort control target.');
   const selector = input.scenarioLookahead[0];
   let duration = 0;

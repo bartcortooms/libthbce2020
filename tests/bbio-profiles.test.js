@@ -43,8 +43,9 @@ describe('the Bbio comparison', () => {
     expect(share(before, half[0])).toBe(0)
   })
 
-  it('leaves the horizon out for walls and roofs, and keeps it for thermal bridges and windows (AMB-365)', async () => {
-    const example = prepare(exampleShell()), horizon = () => [{ kind: 'permanent', horizon: Array(36).fill(60) }]
+  it('leaves the horizon out for walls and roofs, and keeps it for thermal bridges, windows and trees (AMB-365)', async () => {
+    let leaves = {}
+    const example = prepare(exampleShell()), horizon = () => [{ kind: 'permanent', horizon: Array(36).fill(60), ...leaves }]
     /** The Bbio of the shell with a horizon of 60° on the named parts, which no sun of its site passes for long. */
     const run = async (parts, rule) => {
       const saved = JSON.parse(JSON.stringify(bioclimaticDeclaration(example))), { walls, roofs, windows, linearThermalBridges } = saved.building.envelope
@@ -64,6 +65,11 @@ describe('the Bbio comparison', () => {
       expect(await run([part], true)).toBeCloseTo(shaded, 9)
       expect(await run(['walls', part], true)).toBeCloseTo(shaded, 9)
     }
+    // Trees are a mask of their own in the text (§3.2.3.15).
+    leaves = { kind: 'deciduous', vegetationStart: 0, vegetationEnd: 8760 }
+    const behindTrees = await run(['walls'], false)
+    expect(behindTrees).not.toBeCloseTo(open, 3)
+    expect(await run(['walls'], true)).toBeCloseTo(behindTrees, 9)
   }, 60000)
 
   it('gives simplified bridges the sun of a horizontal surface, alone or with the windows', async () => {

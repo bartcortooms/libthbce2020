@@ -1,0 +1,62 @@
+// Offices on a heat network in a study file: the substation, the radiators with their pipes and pumps, and the coil of the ventilation unit (AMB-412).
+import type { OfficeNetworkHeating, OfficeWaterCircuit } from './method/simulation/office-heat-network.js'
+import { circuitOf } from './rsee-energy.js'
+import { branchOf } from './rsee-loop.js'
+import type { Reading } from './rsee-equipment.js'
+import type { Records } from './rsee-records.js'
+import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
+import { substationValues } from './rsee-shared-boiler.js'
+import type { XmlNode } from './rsee-xml.js'
+
+const names = { id: 'office', groupId: 'office', generationId: 'office', generatorId: 'office', buildingId: 'office', zoneId: 'office' }
+type Read = NonNullable<ReturnType<typeof circuitOf>>
+
+/** The words of a circuit in a home, for an office. */
+function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
+  const { flowControl, temperatureControl, pumpControl, nominalEmitterDropK: designDropK, nominalFlowM3PerHour, groupPumpPowerW: pumpPowerW } = hydraulic
+  const { residualFlowM3PerHour } = hydraulic as { residualFlowM3PerHour?: number }
+  return { flowControl, temperatureControl, pumpControl, designDropK, nominalFlowM3PerHour, ...(residualFlowM3PerHour === undefined ? {} : { residualFlowM3PerHour }), pumpPowerW } as unknown as OfficeWaterCircuit
+}
+
+/** The circuit of the coil that warms the supplied air, 'NONE' without such a coil, or undefined when its pipes or something else in it is not calculated. */
+function coilOf(reading: Reading, generation: XmlNode): OfficeWaterCircuit | 'NONE' | undefined {
+  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud'))
+  if (!systems.length) return 'NONE'
+  const circuits = systems.flatMap(system => records.list(system, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')), [circuit] = circuits
+  if (circuits.length !== 1 || !circuit || records.number(circuit, 'Type_2nd') !== 1 || records.number(circuit, 'Is_Prechaud') !== 1 || !records.off(circuit, 'Is_Antigel', 'Is_ChaudHR', 'Lvc', 'Lhvc') ||
+      records.number(circuit, 'Id_Gen') !== records.number(generation, 'Index')) return undefined
+  const read = circuitOf(reading, circuit, names)
+  return read && waterOf(read)
+}
+
+/** The only generator of the rooms, a substation for heating alone (Id_Fou_Gen 1). */
+function substationOf(reading: Reading, generation: XmlNode): Pick<OfficeNetworkHeating, 'substation' | 'bufferFactor'> | undefined {
+  const { records } = reading, [record, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? [], place = records.number(generation, 'Pos_Gen'), count = records.number(record, 'Rdim') ?? 0
+  if (record?.name !== 'Generateur_Reseau_Fourniture' || others.length || records.number(record, 'Id_Fou_Gen') !== 1 || !records.off(record, 'Reseau') || !Number.isInteger(count) || count < 1 ||
+      (place !== 0 && place !== 1) || records.number(generation, 'Type_Gestion_Chaud_Gen') !== 2) return undefined
+  const values = substationValues(records, record), bufferFactor = place === 1 ? 1 : factorOf(reading, generation)
+  if (!values || bufferFactor === undefined) return undefined
+  const { nominalPower: nominalPowerW, ...kind } = values
+  return { substation: { ...kind, count, nominalPowerW, location: place === 1 ? 'HEATED_VOLUME' : 'UNHEATED' }, ...(bufferFactor === 1 ? {} : { bufferFactor }) }
+}
+
+/** The circuit of the radiators with their pipes and the shared ones, or undefined when a value is missing. One b holds for the place of the substation and that of the pipes. */
+function radiatorsOf(reading: Reading, emitter: XmlNode, generation: XmlNode, bufferFactor: number): Pick<OfficeNetworkHeating, 'radiators' | 'sharedPipes'> | undefined {
+  const { records } = reading, node = records.child(emitter, 'Distribution_Groupe_Chaud'), read = node && records.number(node, 'Type_2nd') === 1 ? circuitOf(reading, node, names) : undefined
+  const shared = sharedPipesOf(reading, emitter, generation) as object | 'NONE' | undefined
+  if (!read || !shared || (read.hydraulic.network.unheatedLengthM && read.unheatedBufferFactor !== bufferFactor)) return undefined
+  const { heatedLengthM, heatedLinearUWattsPerMK, unheatedLengthM, unheatedLinearUWattsPerMK } = read.hydraulic.network
+  const pipes = heatedLengthM || unheatedLengthM ? { pipes: { heatedLengthM, heatedLinearUWattsPerMK, unheatedLengthM, unheatedLinearUWattsPerMK } } : {}
+  const sharedPipes = shared === 'NONE' ? {} : { sharedPipes: Object.fromEntries(Object.entries(shared).filter(([key]) => key !== 'kind' && key !== 'homes')) }
+  return { radiators: { ...waterOf(read), ...pipes }, ...sharedPipes } as unknown as Pick<OfficeNetworkHeating, 'radiators' | 'sharedPipes'>
+}
+
+/** What heats these radiators and the generation that it is, or undefined when something in it is not calculated. */
+export function networkOf(records: Records, generations: readonly XmlNode[], emitters: readonly XmlNode[], restart: OfficeNetworkHeating['restart']): { readonly heating: OfficeNetworkHeating, readonly generation: XmlNode } | undefined {
+  // The notes of the readers for homes are not those of an office.
+  const none = { add() {} }, reading = { records, homes: 1, mapped: none, approximated: none, blockers: none } as unknown as Reading, [emitter] = emitters
+  const branch = emitter && branchOf(records, emitter, records.building)?.branch, generation = branch && generations.find(item => records.number(item, 'Index') === records.number(branch, 'Id_Gen'))
+  if (emitters.length !== 1 || !emitter || !generation) return undefined
+  const substation = substationOf(reading, generation), radiators = substation && radiatorsOf(reading, emitter, generation, substation.bufferFactor ?? 1), coil = coilOf(reading, generation)
+  return substation && radiators && coil && { generation, heating: { kind: 'HEAT_NETWORK', restart, ...substation, ...radiators, ...(coil === 'NONE' ? {} : { airUnit: coil }) } }
+}

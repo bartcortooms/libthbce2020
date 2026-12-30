@@ -1,7 +1,8 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
-import { evaluateOfficeDh } from './office-dh.js'
-import { early, indicators, measures, type EarlyReport, type Indicator, type Report, type RawIndicators } from './report.js'
+import { evaluateOfficeDh, type OfficeDhPlan } from './office-dh.js'
+import { evaluateOfficeCep, evaluateOfficeEnergy, highestDegreeHours } from './office-energy.js'
+import { early, indicators, measures, officeMeasures, type EarlyReport, type Indicator, type Report, type RawIndicators, type RawOffice } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
 import { record, type Recording } from './recording.js'
 import { evaluateComposedResidential, prepareEvaluation, type EvaluationPlan, type GroupOfZone, type Observations } from './method/authoring/residential-composed-evaluation.js'
@@ -139,21 +140,48 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
 }
 
 type RunOfStudy = ReturnType<typeof record>
-/** The Bbio of an envelope, and the DH of offices with declared equipment. */
-async function runBioclimatic(state: Extract<ReturnType<typeof planOf>, { kind: 'bioclimatic' }>, study: Study, requested: readonly Indicator[],
+type EnvelopeState = Extract<ReturnType<typeof planOf>, { kind: 'bioclimatic' }>
+/** Calculates one indicator of offices. A Cep needs both years, and each year runs once. */
+function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: EnvelopeState, study: Study, weather: ReturnType<typeof weatherFor>, observations: RunOfStudy['observations'],
+  assumptions: EnvelopeState['input']['assumptions']) {
+  let dh: ReturnType<typeof evaluateOfficeDh> | undefined, energy: ReturnType<typeof evaluateOfficeEnergy> | undefined
+  const summer = () => dh ??= observations.diagnostics.run(() => evaluateOfficeDh(office, building, study.preflight.dh, weather, observations.dh, assumptions))
+  const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions))
+  const offices: RawOffice = {}
+  const add = async (key: Exclude<Indicator, 'bbio'>, raw: RawIndicators): Promise<void> => {
+    if (key === 'dh') {
+      raw.dh = await summer()
+      return
+    }
+    if (study.preflight.thc.status !== 'ready') {
+      const { reasons } = await year() as ResidentialUnsupported
+      raw[key] = { status: 'unsupported', reasons }
+      return
+    }
+    raw[key] = { status: 'unsupported', reasons: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['building'], message: `These are offices. Their result is \`office.${key}\` of the report.` }] }
+    if (key === 'finalEnergy') offices.finalEnergy = await year()
+    else {
+      const used = await year(), comfort = used.status === 'computed' ? await summer() : used
+      offices[key] = (await evaluateOfficeCep(used, comfort, building, highestDegreeHours(office, input.dhFiling), assumptions))[key]
+    }
+  }
+  return { add, results: () => Object.keys(offices).length ? { office: officeMeasures(offices) } : {} }
+}
+/** The Bbio of an envelope, and the DH, the energy and the Cep of offices with declared equipment. */
+async function runBioclimatic(state: EnvelopeState, study: Study, requested: readonly Indicator[],
   weather: ReturnType<typeof weatherFor>, observations: RunOfStudy['observations'], finish: RunOfStudy['finish']): Promise<Omit<Report, 'id' | 'version' | 'climate'>> {
   const raw: RawIndicators = {}
   const assumptions = structuredClone(state.input.assumptions)
+  const ofOffice = state.office && officeYears(state.office, state, study, weather, observations, assumptions)
   for (const key of requested) {
-    if (key === 'dh' && state.office) {
-      const { office } = state
-      raw.dh = await observations.diagnostics.run(() => evaluateOfficeDh(office, state.prepared.building, study.preflight.dh, weather, observations.dh, assumptions))
+    if (key !== 'bbio' && ofOffice) {
+      await ofOffice.add(key, raw)
       continue
     }
     if (key !== 'bbio') {
       const unavailable: ResidentialUnsupported = { status: 'unsupported', reasons: [{
         code: 'MISSING_INPUT', inputPaths: ['installation'],
-        message: state.office ? 'Final energy and Cep are not calculated for offices yet.' : 'A bioclimatic study has no installed equipment.'
+        message: 'A bioclimatic study has no installed equipment.'
       }] }
       raw[key] = unavailable
       continue
@@ -166,5 +194,5 @@ async function runBioclimatic(state: Extract<ReturnType<typeof planOf>, { kind: 
   const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
     ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
   return { assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
-    limits, ...structuredClone(measures(raw)), ...finish(raw) }
+    limits, ...structuredClone({ ...measures(raw), ...ofOffice?.results() }), ...finish(raw) }
 }

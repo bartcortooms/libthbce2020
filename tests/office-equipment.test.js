@@ -113,13 +113,13 @@ describe('a study', () => {
     const { bbio, dh } = await simulate(study)
     expect([bbio.status, dh]).toEqual(['computed', undefined])
   })
-  it('with equipment has DH beside its maximum, and says that Cep is not there', async () => {
-    const study = await compile({ dhFiling: { permitDepositDate: '2025-03-21', category: 1 } })
+  it('with equipment has DH beside its maximum, and says why Cep is not there', async () => {
+    const study = await compile({ officeEquipment: Object.fromEntries(Object.entries(equipment).filter(([name]) => name !== 'heating')), dhFiling: { permitDepositDate: '2025-03-21', category: 1 } })
     expect(study.preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported' } })
     const { dh, cep, limits } = await simulate(study, { indicators: ['dh', 'cep'] })
     expect(dh).toMatchObject({ status: 'computed', unit: '°C·h' })
     expect(limits.dh.value).toMatchObject({ dhMaxRaw: 1150, row: 'OFFICE_CATEGORY_1' })
-    expect(cep).toMatchObject({ status: 'unsupported', reasons: [{ message: 'Final energy and Cep are not calculated for offices yet.' }] })
+    expect(cep).toMatchObject({ status: 'unsupported', reasons: [{ message: 'The Cep of offices needs their heating and their hot water.' }] })
   }, 30000)
   it('of a cooled office is calculated without its cooling (§13.5.3.1)', async () => {
     const cooled = globalThis.structuredClone(office)

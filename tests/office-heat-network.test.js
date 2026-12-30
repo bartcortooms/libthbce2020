@@ -1,0 +1,100 @@
+// Offices on a heat network and under solar panels: hours worked out by hand, and the year of the invented office of the specification.
+import { readFileSync } from 'node:fs'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { createWeatherExternalAirState, createBbioInternalAirState } from '../dist/method/core/ventilation/air-state.js'
+import { preheatingOf, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+import { prepareOfficeHeating } from '../dist/method/simulation/office-heating.js'
+import { office, equipment, weather } from './office-of-the-specification.js'
+
+const radiators = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: 0.4 } }
+// Water that leaves at 60 °C and comes back at 50 °C, through pumps of variable speed.
+const circuit = (nominalFlowM3PerHour, pumpPowerW) => ({ flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 60 }, pumpControl: 'VARIABLE_CONSTANT_PRESSURE',
+  designDropK: 10, nominalFlowM3PerHour, residualFlowM3PerHour: 0, pumpPowerW })
+const forRooms = { kind: 'HEAT_NETWORK', restart: 'OPTIMIZER', radiators: circuit(2, 40),
+  substation: { network: 'LOW_TEMPERATURE_WATER', insulationClass: 1, count: 1, nominalPowerW: 90000, renewableShare: 0.8, location: 'HEATED_VOLUME' },
+  sharedPipes: { heatedLengthM: 100, heatedLinearUWattsPerMK: 0.3, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, bufferThermalCoefficient: 1, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', pumpPowerW: 300 } }
+const heating = { ...forRooms, airUnit: circuit(1, 70) }
+const prepare = own => prepareOfficeHeating({ ...heating, ...own }, radiators, { id: 'group-1', area: 250 }, { department: '45', altitude: 100 })
+const need = (endHour, askedWh, airUnitWh, own) => ({ endHour, askedWh, airUnitWh, authorized: true, restarting: false, outdoorC: 0, indoorC: 20, ...own })
+
+describe('one hour of the network', () => {
+  it('adds the pipes, the coil and the losses of the substation', () => {
+    const hour = prepare().advance(need(1, 5000, 3000))
+    // 100 m × 0.3 W/(m·K) × (55 − 20) K = 1050 Wh of the shared pipes.
+    expect(hour.suppliedWh).toBeCloseTo(9050, 6)
+    // B = 4.9 × 0.09^(1/3) = 2.195888 W/K, between 0.6 × 105 + 0.4 × 55 = 85 °C and 20 °C: 142.7327 Wh.
+    expect(hour.networkWh).toBeCloseTo(9192.7327, 3)
+    // 5000 and 3000 Wh over 11606.74 Wh/m³ are flows of 0.430784 and 0.258471 m³/h, to the power 2/3: 14.37297, 107.79727 and 28.40351 Wh.
+    expect(hour.pumpsWh).toBeCloseTo(150.57375, 4)
+    // The rooms get back 60 % of the shared pipes, and 30 % of the pumps of both circuits: 630 + 0.3 × 42.77648.
+    expect(hour.recovered.convective).toBeCloseTo((630 + 12.832944) / 2, 4)
+    expect(hour.recovered.radiative).toBeCloseTo(hour.recovered.convective, 9)
+  })
+  it('has the highest temperature of its water in a restart: 60 °C, that of the coil', () => {
+    const hour = prepare().advance(need(1, 5000, 3000, { restarting: true }))
+    // 0.6 × 105 + 0.4 × 60 = 87 °C.
+    expect(hour.networkWh - hour.suppliedWh).toBeCloseTo(2.195888 * 67, 3)
+  })
+  it('gives in the next hour what it could not give', () => {
+    const plant = prepare({ sharedPipes: undefined }), full = plant.advance(need(1, 90000, 10000)), next = plant.advance(need(2, 0, 0))
+    expect([full.suppliedWh, next.suppliedWh]).toEqual([90000, 10000])
+    expect(next.pumpsWh).toBe(0)
+  })
+  it('uses nothing outside the season', () => expect(prepare().advance(need(1, 0, 0, { authorized: false }))).toMatchObject({ suppliedWh: 0, networkWh: 0, pumpsWh: 0 }))
+  it('refuses a circuit that cannot be calculated', () => {
+    expect(() => prepare({ radiators: { ...circuit(0, 40) } })).toThrow()
+    expect(() => prepare({ bufferFactor: 2 })).toThrow(/bufferFactor/)
+  })
+})
+
+describe('the coil that warms the supplied air', () => {
+  const side = { terminals: [{ id: 'one', flowInUse: 1000, flowWhenEmpty: 1000, control: 'NONE', excess: 1 }], ducts: { leakageClass: 'C', areaM2: 0, shareInHeatedVolume: 1, resistanceM2KPerW: 1 } }, fan = { inUseW: 0, whenEmptyW: 0 }
+  const unit = { supply: side, extract: side, ductAmbientReductionFactor: 1, fans: { supply: fan, extract: fan }, exchanger: 'NONE', evaporativeCooling: 'NONE', extraVentilation: 'NONE', preheating: { outdoorBelowC: 15, supplyC: 18 } }
+  const run = (temperature, own) => prepareOfficeVentilation({ unit, extractOnly: [], airingByHand: 'NONE' }).advance({ hour: 1, externalAir: createWeatherExternalAirState({ temperature, humidityRatio: 0.004 }),
+    previousAir: createBbioInternalAirState(20, 0.006), previousOperativeC: 20, inUse: true, legalHour: 10, heatingSeason: true, coolingSeason: false, ...own }).unit
+  const cases = JSON.parse(readFileSync('spec/vectors/winter-treatment-of-an-air-unit.json', 'utf8')).cases.filter(({ given, readings, expect: wanted }) => given.Is_prechaud === '1' && !readings && Number.isFinite(wanted?.Q_prechaud))
+  it('has the cases of the specification', () => expect(cases.length).toBeGreaterThan(20))
+  it.each(cases.map(one => [one.id, one]))('%s', (_, { given, expect: wanted }) => {
+    expect(preheatingOf({ outdoorBelowC: given.T_ex_prechaud, supplyC: given.T_cons_prechaud }, given.theta_ext, given.Aut_ch === 1, given.i_rafnoc_active === 1, given.theta_souf2, given.q_m_sou_cond)).toBeCloseTo(wanted.Q_prechaud, 6)
+  })
+  it('brings the air to its temperature', () => {
+    // 1.2 kg/m³ × 1000 m³/h × 1006 J/(kg·K) × 13 K.
+    expect(run(5)).toMatchObject({ supplied: expect.closeTo(18, 9), preheatingW: expect.closeTo(1.2 * 1000 / 3600 * 1006 * 13, 3) })
+  })
+  it('is off in mild weather and outside the heating season', () => {
+    expect(run(15)).toMatchObject({ supplied: 15, preheatingW: 0 })
+    expect(run(5, { heatingSeason: false })).toMatchObject({ supplied: 5, preheatingW: 0 })
+  })
+})
+
+describe('the year of an office', () => {
+  const panels = { kind: 'BUILDING_PHOTOVOLTAIC', attribution: 'BUILDING_SUPPORTED', gridConnection: 'GRID_CONNECTED', buildingPermit: 'IN_BUILDING_PERMIT',
+    fields: [{ fieldId: 'roof', moduleKind: 'PHOTOVOLTAIC_MODULES', technology: 'MONOCRYSTALLINE_SILICON', moduleCount: 40, peakPower: { status: 'CERTIFIED', valueW: 400 }, temperatureCoefficient: { status: 'CERTIFIED', perKelvin: 0.004 },
+      noct: { status: 'CERTIFIED', valueC: 45 }, moduleSunlitAreaM2: 1.9, rearConfinement: 'FREE_BACK', tiltDeg: 10, azimuthDeg: 0, farMasks: { kind: 'NO_FAR_MASK', source: 'invented' },
+      inverter: { inverterId: 'one', acNominalPower: { kind: 'SOURCE_DEFAULT' }, efficiency: { kind: 'NO_INFORMATION' } } }] }
+  let climate, plain, covered
+  const run = async own => (await simulate(compileBioclimatic({ ...office, officeEquipment: { ...equipment, heatingEmitter: radiators, heating: forRooms, ...own } }, climate), { indicators: ['finalEnergy', 'cep', 'cepNr'] })).office
+  beforeAll(async () => {
+    climate = await loadClimate({ location: siteOf(office), thBC: { csv: weather(), source: 'spec/year/weather.json', id: 'invented' }, thD: { csv: weather({ hotSpell: true }), source: 'spec/year/house-dh.json', id: 'hot' } })
+    plain = await run()
+    covered = await run({ photovoltaic: panels })
+  }, 90000)
+  it('buys heat, and electricity for the pumps', () => {
+    const { uses, networkHeatKWh, heatingKWh } = plain.finalEnergy.detail, { networkHeatKWhPerM2, usefulAreaM2 } = plain.cep.detail
+    expect(uses.heating).toBe(0)
+    expect(uses.pumps).toBeGreaterThan(0)
+    expect(networkHeatKWh).toBeGreaterThan(heatingKWh)
+    expect(networkHeatKWhPerM2).toBeCloseTo(networkHeatKWh / usefulAreaM2, 9)
+    expect(plain.cep.value - plain.cepNr.value).toBeCloseTo(0.8 * networkHeatKWhPerM2, 9)
+  })
+  it('gets the same part of every use from its panels, and never more than they make', () => {
+    const { uses, appliancesKWh, photovoltaic: { producedKWh, exportedKWh, covered: own, coveredAppliancesKWh }, networkHeatKWh } = covered.finalEnergy.detail, before = plain.finalEnergy.detail
+    for (const use of Object.keys(uses)) expect(uses[use] + own[use], use).toBeCloseTo(before.uses[use], 6)
+    expect(appliancesKWh + coveredAppliancesKWh).toBeCloseTo(before.appliancesKWh, 6)
+    expect(Object.values(own).reduce((a, b) => a + b, coveredAppliancesKWh + exportedKWh)).toBeCloseTo(producedKWh, 6)
+    expect(networkHeatKWh).toBe(before.networkHeatKWh)
+    expect(exportedKWh).toBeGreaterThan(0)
+    expect(covered.cep.value).toBeLessThan(plain.cep.value)
+  })
+})

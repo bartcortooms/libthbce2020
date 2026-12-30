@@ -355,8 +355,17 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-393 | Heating and the winter side of the air unit in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-394 | Windows of offices that open automatically | [Offices](offices.md#dh-of-offices) |
 | AMB-395 | Extra ventilation of a system that only draws air out | [Offices](offices.md#dh-of-offices) |
+| AMB-396 | Hot water of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-397 | Offices without hot water | [Offices](offices.md#cep-of-offices) |
+| AMB-398 | The year of the energy of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-399 | Lump sum for cooling in offices | [Offices](offices.md#cep-of-offices) |
 | AMB-400 | Fans with a thermostat, or fully automatic | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-401 | Those two controls in a study file | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-402 | Start of these fans, closest to official results | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-410 | Heaters of offices in a study file | [Offices](offices.md#cep-of-offices) |
+| AMB-411 | Machines that warm the air of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-412 | Offices on a heat network | [Offices](offices.md#cep-of-offices) |
+| AMB-413 | Solar panels of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-414 | Trees on the horizon of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
 | AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |

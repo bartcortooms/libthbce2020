@@ -502,7 +502,7 @@ export class ModuleIntegrator {
   private readonly blindAsInBbio: boolean;
   /** Our hypothesis for automatic shutters whose temperature limits are assumed. False in the published method. */
   private readonly assumedShutterLimits: boolean;
-  /** AMB-365: walls, roofs and floors get the sun as if no horizon stood before them. */
+  /** AMB-365: walls, roofs and floors get the sun as if no horizon stood before them. Trees are a mask of their own (§3.2.3.15) and stay. */
   private readonly wallsWithoutHorizon: boolean;
   private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
   private readonly slatCoefficients = new Map<object, ReturnType<typeof prepareManualVenetianOptics>>();
@@ -1104,7 +1104,7 @@ export class ModuleIntegrator {
     return { declared, context, declaredEffective, physicalSolar: authoredSolar as ExteriorOpaqueSolarProperties, uKBeta,
       inSun: prepareMaskedSurface({ surface: { azimuth: (this.orientationToAzimuth(declared.orientation) * Math.PI) / 180, tilt },
         inclination: degrees(tilt * 180 / Math.PI),
-        azimuthalMasks: this.wallsWithoutHorizon ? [] : solar.azimuthalMasks, nearMasks: solar.nearMasks,
+        azimuthalMasks: this.wallsWithoutHorizon ? solar.azimuthalMasks.filter(({ kind }) => kind === 'deciduous') : solar.azimuthalMasks, nearMasks: solar.nearMasks,
         onHeadClearance: () => this.recordEq20Assumption(context) }, context) };
   }
 

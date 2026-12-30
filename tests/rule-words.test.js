@@ -59,6 +59,16 @@ it('has no word of homes for offices, in either language', () => {
   }
 })
 
+it('names the walls without a horizon for a horizon only, and not for trees, which still shade them', () => {
+  const study = built(exampleHouse('electric')), horizon = Array(36).fill(20)
+  const named = mask => {
+    const own = globalThis.structuredClone(study), { walls, roofs } = own.building.envelope
+    for (const { opaqueSolar } of [...walls, ...roofs]) if (opaqueSolar?.azimuthalMasks) opaqueSolar.azimuthalMasks = [mask]
+    return namedIn('bbio', ruled(own)).includes('NO_HORIZON_ON_WALLS')
+  }
+  expect([{ kind: 'permanent', horizon }, { kind: 'deciduous', horizon, vegetationStart: 2161, vegetationEnd: 6553 }].map(named)).toEqual([true, false])
+})
+
 describe('the rules of the equipment', () => {
   const water = ['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE', 'WOOD_BOILER_LOSS_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'STANDBY_OF_COOLING_MODE']
   const said = study => namedIn('cep', ruled(study)).filter(id => water.includes(id))

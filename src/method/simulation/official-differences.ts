@@ -91,7 +91,7 @@ export const officialDifferences = {
   NO_HORIZON_ON_WALLS: {
     subject: 'Shade of the horizon on walls and roofs',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free.',
+    changes: 'The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free. Trees that lose their leaves still shade them.',
     published: 'The horizon shades windows, walls, roofs and thermal bridges.',
     source: 'Annexe III §3.2.1, p. 34',
     appliesTo: 'Walls and roofs with a horizon that gives shade',

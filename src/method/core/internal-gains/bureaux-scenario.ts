@@ -505,6 +505,31 @@ export function getBureauxLightingIndicator(dayOfYear: number, hourOfDay: number
     : 0;
 }
 
+/**
+ * Weekly share of the hot water in each hour, days 1–5. Days 6 and 7 have none.
+ * @source ✅ Official scenarios workbook (29 April 2026), sheet BUR, table « ECS ». The 120 cells add up to 1; the stored decimals are kept.
+ */
+const WEEKDAY_HOT_WATER_ROW: readonly number[] = [
+  0, 0, 0, 0, 0, 0, 0, 0, 0.012, 2.5333333333333333e-2, 2.5333333333333333e-2, 2.5333333333333333e-2, 0.012, 0.012,
+  2.5333333333333333e-2, 2.5333333333333333e-2, 2.5333333333333333e-2, 0.012, 0, 0, 0, 0, 0, 0,
+];
+/** @source ✅ The same sheet: 0.5 in April week 2, in July and August, and in December week 4. */
+const HOT_WATER_ANNUAL: AnnualWeekFactorTable = [
+  [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 0.5],
+  [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
+];
+/** Litres at 40 °C per m² of useful area and week. @source ✅ Tableau 277 (p. 1053), offices, and the header of the same sheet. */
+export const BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK = 1.25;
+
+/** The two factors of the hot water of an hour (Eq. 46): p_ECS^a and p_ECS^s. */
+export function getBureauxHotWaterFactors(dayOfYear: number, hourOfDay: number): { readonly annual: number; readonly weekly: number } {
+  requireLegalScenarioHour(dayOfYear, hourOfDay, 'hot water');
+  return { annual: annualWeekFactor(HOT_WATER_ANNUAL, dayOfYear), weekly: getDayType(dayOfYear) < 5 ? WEEKDAY_HOT_WATER_ROW[hourOfDay] : 0 };
+}
+
 /** Internal gains of the Bureaux locals per m² of group useful area. */
 export interface BureauxInternalGainsPerM2 {
   /** Σ_l Rat_l · Nocc_nom^l · p_occ · t_occ^l · Q_max_occ^l (Eq. 38/39) — W/m². */
