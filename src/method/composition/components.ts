@@ -29,6 +29,7 @@ import { requireAirEmitterDeclaration, requireAirUnitWithHeatersDeclaration, req
 import { refuseMisplacedHeatingTypology, requireHeatingOutdoorSettings, requireHeatingTypology, requireIntegratedTankDeclaration,
   requireReversibleSharedHpCoolingLink, requireSharedHeatingBackupDeclaration, requireSharedHydronicGroupDeclaration }
   from './shared-hp-declarations.js';
+import { emittersOf, requireExtractAirPump } from './extract-air-pump-declaration.js';
 import { requireGroundPump } from './ground-pump-declaration.js';
 import { powerBesideComputers } from '../core/generation/radiators-with-computers.js';
 import { hydronicMember, resolveDhSingleJouleEmitter, type DhSingleUnderfloorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -93,6 +94,8 @@ export interface GroupContext {
   readonly zoneId: string;
   readonly groupId: string;
   readonly groupArea: number;
+  /** The homes in it, when they are flats of one building. */
+  readonly dwellings?: number;
   /** The group's volume (m³), read by the ceiling-fan geometry check (§8.32.1). */
   readonly groupVolume: number;
   /** The evaluated building's site, read by site-dependent component checks (§3.1.3 base temperature). */
@@ -667,11 +670,19 @@ function requireSameMachine({ system }: ThermodynamicWaterHeaterComponent, { HEA
 function requireExtractionForWaterHeater({ system }: ThermodynamicWaterHeaterComponent, { VENTILATION: ventilation }: Peers): void {
   if (!('system' in ventilation)) return;
   const sources = [system, ...system.others ?? []].flatMap(({ generator }) => isTankElement(generator) ? [] : generator.extractedAir ?? []);
-  const issue = sources.map(source => extractedAirIssue(ventilation.system as Parameters<typeof extractedAirIssue>[0], source)).find(found => found !== undefined);
+  requireExtraction(sources, ventilation.system as Parameters<typeof extractedAirIssue>[0], 'DOMESTIC_HOT_WATER');
+}
+function requireExtraction(sources: readonly Parameters<typeof extractedAirIssue>[1][], system: Parameters<typeof extractedAirIssue>[0], service: 'DOMESTIC_HOT_WATER' | 'HEATING'): void {
+  const issue = sources.map(source => extractedAirIssue(system, source)).find(found => found !== undefined);
   if (issue === undefined) return;
   const refusedVentilation = issue.at === 'ventilation';
   requireComposition(false, refusedVentilation ? 'UNSUPPORTED_COMPOSITION' : 'INVALID_DECLARATION',
-    [...(refusedVentilation ? ['installation.services.VENTILATION'] : []), 'installation.services.DOMESTIC_HOT_WATER'], issue.message);
+    [...(refusedVentilation ? ['installation.services.VENTILATION'] : []), `installation.services.${service}`], issue.message);
+}
+
+/** AMB-374. The same for a heat pump on extracted air that heats the rooms and the water. */
+function requireExtractionForHeatPump({ system: { heatPump } }: SharedAirWaterHeatPumpComponent, { VENTILATION: ventilation }: Peers): void {
+  if (heatPump.kind === 'SHARED_EXTRACTED_AIR_WATER' && 'system' in ventilation) requireExtraction([heatPump.extractedAir], ventilation.system as Parameters<typeof extractedAirIssue>[0], 'HEATING');
 }
 
 /**
@@ -873,7 +884,7 @@ function requireSharedHpSiteDeclarations(component: SharedHpComponent, path: str
       `${path}.hydraulic.temperatureControl.baseOutdoorC`, `${mode.housePath}.siteAltitude`);
   }
   // Admit site operands at their own paths before typology resolves the dependent hydraulic circuit.
-  requireHeatingTypology(component.system.heatPump.heating, component.emitter, component.hydraulic, mode.group.location, altitude,
+  requireHeatingTypology(emittersOf(component.system.heatPump.heating), component.emitter, component.hydraulic, mode.group.location, altitude,
     mode.group.groupId, { product: `${path}.system.heatPump.heating`, emitter: `${path}.emitter`, hydraulic: `${path}.hydraulic` });
   return altitude;
 }
@@ -909,7 +920,7 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireComposition(component.system.heatPump.groupId === group.groupId && component.hydraulic?.groupId === group.groupId,
     'INVALID_DECLARATION', [`${path}.system.heatPump.groupId`, `${path}.hydraulic.groupId`],
     'The heat pump and its group circuit serve the evaluated group.');
-  requireSharedHydronicGroupDeclaration(component.emitter, component.hydraulic, component.system.heatPump,
+  requireSharedHydronicGroupDeclaration(component.emitter, component.hydraulic, { heating: emittersOf(component.system.heatPump.heating) },
     { emitter: `${path}.emitter`, hydraulic: `${path}.hydraulic`, heatPump: `${path}.system.heatPump` });
   // REQ-096 scope: radiators serve the double-service house; the REQ-074 link stays with the floor that also cools.
   requireComposition(!reversible || emitterKind === 'SINGLE_HYDRONIC_UNDERFLOOR', 'UNSUPPORTED_COMPOSITION',
@@ -929,6 +940,8 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
     [`${path}.system.heatingBackup`], 'The Joule heating backup (REQ-093) is admitted on the heating-only double-service ' +
     'shared route only; the reversible triple-service route (REQ-074) does not carry it in this slice.');
   requireGroundPump(component.system.heatPump, `${path}.system.heatPump`, reversible, component.hydraulic);
+  requireExtractAirPump(component.system.heatPump, `${path}.system.heatPump`, { reversible, homeAreaM2: group.groupArea / (group.dwellings ?? 1),
+    hasBackup: storage.productionType !== 0 || component.system.heatingBackup !== undefined || component.system.boilerBackup !== undefined });
   requireHomesOnHeatPump(component, path, reversible);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
@@ -1020,11 +1033,15 @@ const sharedAirWaterHeatPump = defineComponent<SharedAirWaterHeatPumpComponent>(
       'The outdoor-reset law\'s θ_ext_base is the site exterior base temperature (department table and altitude, §3.1.3); it must equal the one declared for the heating programming.');
   },
   // One machine named by both services: each service places the same declarations.
-  placeDh: component => ({ emitter: component.emitter, sharedHp: component.system, hydraulic: component.hydraulic,
-    generationControl: component.generationControl, unheatedBufferFactor: component.unheatedBufferFactor,
-    initialHeatingCheckpoint: component.start.dh }),
+  placeDh: (component, _service, peers) => {
+    requireExtractionForHeatPump(component, peers);
+    return { emitter: component.emitter, sharedHp: component.system, hydraulic: component.hydraulic,
+      generationControl: component.generationControl, unheatedBufferFactor: component.unheatedBufferFactor,
+      initialHeatingCheckpoint: component.start.dh };
+  },
   placeThc: (component, _service, peers) => {
     requireComponentPair(peers, SHARED_HP_PAIR);
+    requireExtractionForHeatPump(component, peers);
     const start = requireThcStart(component.start.thc, 'component');
     return {
       fields: { emitter: component.emitter, heatingDistribution: component.distribution,

@@ -1,0 +1,85 @@
+// AMB-374 to AMB-379: the heat pump on extracted air of a study file. The files are invented.
+import { describe, expect, it } from 'vitest'
+import { compileDeclaration, importRseeEnergy, importRseeGroups, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { syntheticRsee } from './rsee-fixture.js'
+import { codes, component, extractPumps as flats, joined, onExtract, onFirstPlant, replaced, run, together } from './rsee-homes.js'
+
+const house = options => onExtract(syntheticRsee({ buildings: [{ exact: true, energy: true }] }), options)
+const pumpOf = ({ declaration }) => component(declaration, 'heat-pump').system.heatPump
+
+describe('a heat pump on extracted air in a study file', () => {
+  it('is carried with its values, and the way of its air', async () => {
+    const read = importRseeEnergy(house())
+    expect(codes(read.blockers)).toEqual([])
+    expect(codes(read.mapped)).toContain('EXTRACT_AIR_HEAT_PUMP')
+    expect(codes(read.mapped)).not.toContain('HEAT_PUMP')
+    expect(codes(read.approximated)).toContain('EXTRACT_AIR_WITHOUT_LIMIT')
+    expect(codes(read.approximated)).not.toContain('EXTRACTED_AIR_PATH')
+    // The rows are 32.5 and 42.5 °C of water, and the column is 20 °C of air. The file has kW.
+    expect(pumpOf(read)).toMatchObject({ kind: 'SHARED_EXTRACTED_AIR_WATER', extractedAir: { addsOutdoorAir: false, outsideDuctResistanceM2KPerW: 0.6, ductAmbientReductionFactor: 1 },
+      heating: { identicalMachines: 1, limits: { selector: 'NONE' }, idleRatio: { status: 'JUSTIFIED', ratio: 0.01 },
+        compressor: { kind: 'VARIABLE', continuous: { status: 'CERTIFIED', minimumLoadingRatio: 0.3, copRatioAtMinimum: 1.2 } },
+        performance: { kind: 'MEASURED', waterTemperaturesC: [32.5, 42.5], cop: [3.6, 3], absorbedPowerW: [1500, 1600], performanceStatus: ['CERTIFIED', 'JUSTIFIED'] } },
+      ecs: { performance: { kind: 'MEASURED', waterTemperaturesC: [45], cop: [2.9], absorbedPowerW: [800], performanceStatus: ['CERTIFIED'] } } })
+    expect(pumpOf(read).extractedAir).not.toHaveProperty('lowestOutletC')
+    const report = await run(read.declaration)
+    for (const key of ['dh', 'cep']) expect(report[key].status, JSON.stringify(report[key].reasons)).toBe('computed')
+    expect(report.hours.energy.every(({ extractedAirSource: { outdoorShare } }) => outdoorShare === 0)).toBe(true)
+  }, 60000)
+
+  it('may have no tests, limits of use, or a declared share at rest', () => {
+    const machine = { Statut_Donnee_Ch: 2, Statut_Val_Pivot_Ch: 1, Val_Cop_Ch: 3.2, Val_Pabs_Ch: 1.4, Statut_Donnee_Ecs: 2, Statut_Val_Pivot_Ecs: 2, Lim_Theta_Ch: 1, Theta_Min_Am_Ch: 5, Theta_Max_Av_Ch: 58, Statut_Fonct_Part_Ch: 2, Statut_Taux_Ch: 2, Taux_Ch: 0.03 }
+    const { heating, ecs } = pumpOf(importRseeEnergy(house({ machine })))
+    expect(heating).toMatchObject({ performance: { kind: 'DECLARED_COP', declaredCopPivot: 3.2, absorbedPowerPivotW: 1400 }, limits: { selector: 'EITHER', minimumSourceC: 5, maximumWaterC: 58 },
+      idleRatio: { status: 'DECLARED', ratio: 0.03 }, compressor: { continuous: { status: 'SOURCE_DEFAULT' } } })
+    expect(ecs.performance).toEqual({ kind: 'SOURCE_DEFAULT' })
+    expect(pumpOf(importRseeEnergy(house({ machine: { Statut_Taux_Ch: 3, Taux_Ch: 0 } }))).heating.idleRatio).toEqual({ status: 'SOURCE_DEFAULT' })
+  })
+
+  it('takes a share of 0 at rest as written, and says so (AMB-379)', () => {
+    const read = importRseeEnergy(house({ machine: { Statut_Taux_Ch: 0, Taux_Ch: 0 } }))
+    expect(pumpOf(read).heating.idleRatio).toEqual({ status: 'CERTIFIED', ratio: 0 })
+    expect(codes(read.approximated)).toContain('EXTRACT_AIR_PUMP_AT_REST')
+  })
+
+  it.each([
+    ['tests at another temperature of the air', { machine: { Theta_Amont_Air_Extrait_Eau_Ch: 2 } }, 'HEAT_PUMP_VALUES'],
+    ['a missing test', { machine: { Theta_Aval_Air_Extrait_Eau_Ch: 3 } }, 'HEAT_PUMP_VALUES'],
+    ['a compressor that only stops and starts', { machine: { Fonctionnement_Compresseur_Ch: 2 } }, 'HEAT_PUMP_VALUES'],
+    ['a fan of its own', { air: { Pvent_Gaine: 30 } }, 'HEAT_PUMP_VALUES'],
+    ['a unit that does not exist', { air: { Id_SF_Extraction: 9 } }, 'HEAT_PUMP_VALUES'],
+    ['outdoor air in the mixture', { air: { Source_Amont_Air: 4 } }, 'HEATING_SYSTEM']
+  ])('is refused with %s', (_, options, code) => {
+    const read = importRseeEnergy(house(options))
+    expect(codes(read.blockers)).toEqual([code])
+    expect(read.declaration).toBeUndefined()
+    expect(read.summer.declaration).toBeDefined()
+  })
+
+  it('stands in each flat, with the machines of its own flats for each group (AMB-379)', async () => {
+    const alone = importRseeEnergy(onExtract(flats(2)))
+    expect(codes(alone.blockers)).toEqual([])
+    expect(pumpOf(alone).heating.identicalMachines).toBe(1)
+    const only = xml => { const { zones } = importRseeGroups(xml); expect(zones).toHaveLength(1); return zones[0] }
+    const counted = only(onExtract(onFirstPlant(together(flats(2, 3), flats(1, 3))))), apart = only(onExtract(together(flats(2), flats(1))))
+    for (const { energy } of [counted, apart]) expect(energy.map(({ blockers }) => codes(blockers))).toEqual([[], []])
+    for (const { approximated } of counted.energy) expect(codes(approximated)).toContain('WATER_HEATERS_BY_HOMES')
+    const cepOf = async ({ energy, options }) => {
+      const climate = teachingClimate(siteOf(energy[0].declaration))
+      return (await simulateGroups(energy.map(({ declaration }) => compileDeclaration(declaration, climate)), { indicators: ['cep'], ...options })).cep.value
+    }
+    expect(await cepOf(counted)).toBeCloseTo(await cepOf(apart), 9)
+    // One tank too few: the file does not say who has none.
+    for (const { blockers } of only(onExtract(onFirstPlant(together(flats(2, 2), flats(1, 2))))).energy) expect(codes(blockers)).toContain('ZONES_SHARE_PLANT')
+  }, 120000)
+
+  it('is named when two sorts stand in one group, and when groups stand in two zones', () => {
+    const two = onExtract(together(flats(2), flats(1, 1, { crossed: false })))
+    // Both groups as one: the second group's radiators, taps and outlets in the first.
+    const inside = (text, name) => [...text.matchAll(new RegExp(`<${name}>(.*?)</${name}>`, 'gs'))].map(([, found]) => found), groups = inside(two, 'Groupe')
+    let one = replaced(two, `<Groupe>${groups[1]}</Groupe>`, '')
+    for (const name of ['Emetteur_Collection', 'Emetteur_ECS_Collection', 'Bouche_Conduit_Collection']) one = replaced(one, `</${name}>`, () => inside(groups[1], name)[0] + `</${name}>`)
+    expect(codes(importRseeEnergy(one).blockers)).toContain('UNLIKE_HEAT_PUMPS')
+    expect(importRseeGroups(onExtract(joined(flats(2), flats(1, 1, { crossed: false })))).zones.flatMap(({ energy }) => energy.map(({ blockers }) => codes(blockers)))).toEqual([['GROUPS_IN_TWO_ZONES'], ['GROUPS_IN_TWO_ZONES']])
+  })
+})

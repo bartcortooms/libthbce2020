@@ -136,24 +136,25 @@ function unitFeeding(records: Records, air: XmlNode) {
  * The machine cools the air of its unit down to a limit. The heat which the ducts of that unit lose follows their area and insulation,
  * which are added up only when all have the same class and resistance.
  */
-function ductsAlike(records: Records, air: XmlNode) {
+export function ductsAlike(records: Records, air: XmlNode) {
   const own = unitFeeding(records, air), { mouths } = own.unit ? own : unitElsewhere(records, records.number(air, 'Id_SF_Extraction')) ?? own, same = (name: string) => new Set(mouths.map(item => records.number(item, name))).size <= 1
   return same('Classe_Etancheite') && same('R_rep')
 }
 
 /** The ducts of the unit outside the heated volume with the space around them, and the lowest temperature behind the machine. */
-function ductsAround(records: Records, air: XmlNode, unit: XmlNode, mouths: readonly XmlNode[]) {
+function ductsAround(records: Records, air: XmlNode, unit: XmlNode, mouths: readonly XmlNode[], limited: boolean) {
   const resistance = records.amount(mouths[0], 'R_rep'), lowest = records.number(air, 'Tair_Lim'), space = records.number(unit, 'Id_Et') ?? 0
   const b = space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
     .find(item => records.number(item, 'Index') === space), 'b_et_ns')
-  return resistance === undefined || lowest === undefined || b === undefined ? undefined : { outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, lowestOutletC: lowest }
+  return resistance === undefined || (limited && lowest === undefined) || b === undefined ? undefined
+    : { outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, ...(limited ? { lowestOutletC: lowest } : {}) }
 }
 
 /** The same from a unit of other flats of the building: that of another zone or group (AMB-286). */
-function airOfOtherHomes({ records, approximated, flats }: Reading, air: XmlNode) {
-  const found = flats ? unitElsewhere(records, records.number(air, 'Id_SF_Extraction')) : undefined, from = found && airElsewhere(records, found), ducts = found && ductsAround(records, air, found.unit, found.mouths)
+function airOfOtherHomes({ records, approximated, flats }: Reading, air: XmlNode, limited: boolean) {
+  const found = flats ? unitElsewhere(records, records.number(air, 'Id_SF_Extraction')) : undefined, from = found && airElsewhere(records, found), ducts = found && ductsAround(records, air, found.unit, found.mouths, limited)
   if (!found || !from || !ducts) return undefined
-  approximated.add('EXTRACTED_AIR_PATH')
+  if (limited) approximated.add('EXTRACTED_AIR_PATH')
   approximated.add('EXTRACTED_AIR_ELSEWHERE')
   return { ownUnit: { unitId: `extraction-${records.number(found.unit, 'Index')}`, ...from.path }, ...(from.homes > 1 ? { timesMeanHome: from.homes } : {}), ...ducts }
 }
@@ -163,10 +164,10 @@ function airOfOtherHomes({ records, approximated, flats }: Reading, air: XmlNode
  * its air (AMB-213). The declaration has the air divided by all homes. A unit of flats is one machine for all of them, so its whole air is that
  * many times as much. In a row every house has a unit of its own, and a record that serves several houses stands for as many equal units.
  */
-function extractedAirOf(reading: Reading, air: XmlNode) {
+export function extractedAirOf(reading: Reading, air: XmlNode, /** Whether the machine has a lowest temperature of the air behind it. */ limited = true) {
   const { records, approximated, homes, flats, area } = reading, { unit, mouths, all, alone } = unitFeeding(records, air)
-  if (!unit) return airOfOtherHomes(reading, air)
-  const ducts = ductsAround(records, air, unit, mouths)
+  if (!unit) return airOfOtherHomes(reading, air, limited)
+  const ducts = ductsAround(records, air, unit, mouths, limited)
   if (!ducts) return undefined
   // The default ducts of houses are shared by normal flow over all outlets (AMB-155).
   const flowOf = (items: readonly XmlNode[]) => items.reduce((sum, item) => sum + (records.amount(item, 'Qv_rep_base') ?? Number.NaN), 0)
@@ -174,7 +175,7 @@ function extractedAirOf(reading: Reading, air: XmlNode) {
   if (!alone && !own) return undefined
   // One outlet for each house says how many houses are on this record. Otherwise they are counted by its part of the air.
   const houses = all.length === homes ? mouths.length : homes * flowOf(mouths) / flowOf(all), timesMeanHome = flats ? homes : alone ? 1 : homes / houses
-  approximated.add('EXTRACTED_AIR_PATH')
+  if (limited) approximated.add('EXTRACTED_AIR_PATH')
   return { ...(own ? { ownUnit: { unitId: `extraction-${records.number(unit, 'Index')}`, ...pathOfMeanExtract(own, flats) } } : {}), ...(timesMeanHome > 1 ? { timesMeanHome } : {}),
     ...ducts }
 }

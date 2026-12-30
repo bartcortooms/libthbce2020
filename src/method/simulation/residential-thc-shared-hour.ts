@@ -55,6 +55,7 @@ import type { ThCSingleAirCoolingEmitterInput } from '../core/thermal-model/thc-
 import { assessResidentialCooledCheckpoint, assessThCCooledGroupBlock, closeCooledGroupHour, openCooledGroupHour, thcBayHeatingSeasonWithoutCooling,
   ThCCooledGroupDeclarationError, type ResidentialThCCoolingState, type ThCCooledGroupDeclaration } from './residential-thc-hour.js';
 
+import { prepareAirOfHeatPump } from './water-heaters-hour.js';
 import { captureThCSeasonalNetworkConnections, type ResidentialThCSeasonalNetworkConnections } from './thc-seasonal-network-scope.js';
 
 export interface ResidentialSharedThCConfiguration {
@@ -366,6 +367,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         : `Shared Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
+  const airOfHeatPump = prepareAirOfHeatPump(input.sharedSystem.heatPump, input.system);
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
     { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic },
     { refilledCold: usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
@@ -533,7 +535,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         φmq: watts(solar.diffuseLongwave + routed.massRadiativePower),
         φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation };
       const asking = { endHour: hour, previous: state.connected, coldWaterBasis: 'SITE_CORRECTED',
-        coldWater: { endHour: hour, temperature: coldWaterTemperature }, outdoorAirC: climate.temperature,
+        coldWater: { endHour: hour, temperature: coldWaterTemperature }, outdoorAirC: climate.temperature, ...airOfHeatPump(previousAir, climate.temperature),
         ecsServiceAuthorized: true, ambientDispatch: { kind: 'TH_C', generationHeatingSeason: effectiveHeating.authorized },
         coolingSetpoint: celsiusToKelvin(control.cooling),
         heatingDemand: { thermal: { groupId: group.id, endHour: hour, inertia: inertiaDeclaration,

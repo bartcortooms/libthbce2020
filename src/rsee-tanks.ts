@@ -1,5 +1,5 @@
 // The hot-water tanks of a study file that heat pumps or electric elements heat, for Th-D: one for each home, or several sorts in one group (AMB-193).
-import { generationsOf, hysteresisOf, positive, programmes, zone } from './rsee-equipment.js'
+import { extractPump, generationsOf, hysteresisOf, positive, programmes, zone } from './rsee-equipment.js'
 import { studyLoopOf, type StudyLoop } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
 import { gasCondensing } from './rsee-shared-boiler.js'
@@ -78,7 +78,7 @@ const boilerBehind = (records: Records, tank: XmlNode) => {
 /** Whether a heat pump, alone or with an electric element, or a heat network heats this tank in the heated volume. A substation warms no room (Eq. 1480), so DH only sees its tank. */
 function carried(records: Records, generation: XmlNode, tank: XmlNode) {
   const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], production = records.number(tank, 'Type_prod_stockage'), count = records.number(tank, 'nb_assembl') ?? 0
-  return sources.length === 1 && (sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') || sources[0]!.name === 'Source_Ballon_Base_Reseau_Fourniture') && (production === 0 || production === 1 || (production === 2 && boilerBehind(records, tank))) &&
+  return sources.length === 1 && (sources[0]!.name.startsWith('Source_Ballon_Base_Thermodynamique_Elec') || sources[0]!.name === extractPump || sources[0]!.name === 'Source_Ballon_Base_Reseau_Fourniture') && (production === 0 || production === 1 || (production === 2 && boilerBehind(records, tank))) &&
     records.number(tank, 'Id_Fou_Sto') === 3 && Number.isInteger(count) && count >= 1 && records.number(generation, 'Pos_Gen') === 1
 }
 

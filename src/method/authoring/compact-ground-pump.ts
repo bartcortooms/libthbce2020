@@ -9,6 +9,7 @@ import { GROUND_TABLES, GroundPerformanceInputError, prepareGroundTables, type G
 import type { GroundHeatingMode, GroundHotWaterMode, SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
 import { isRecord, named, type NeedWithExpertReason } from './compact-input.js';
+import { extractAirPumpAssumptions, extractAirPumpDeclaration, isExtractAirPump, validateExtractAirPump, type CompactExtractAirHeatPump } from './compact-extract-air-pump.js';
 import { productRecord, validateCompressorAndIdle } from './compact-pump.js';
 import type { CompactAssembledInput, CompactAuthoringReason, CompactGeometry, CompactResidentialInput, CompactSharedHeatPumpInput, CompactSharedRadiatorInput,
   HpTechnical } from './compact-residential.js';
@@ -26,16 +27,24 @@ export interface CompactGroundHeatPump {
 
 const RADIATORS = 'SHARED_GROUND_WATER_HP_RADIATOR_INDIRECT_TANK';
 const FLOOR = 'SHARED_GROUND_WATER_HP_UNDERFLOOR_INDIRECT_TANK';
+const EXTRACT_RADIATORS = 'SHARED_EXTRACTED_AIR_WATER_HP_RADIATOR_INDIRECT_TANK';
+const EXTRACT_FLOOR = 'SHARED_EXTRACTED_AIR_WATER_HP_UNDERFLOOR_INDIRECT_TANK';
+const ON_RADIATORS = 'SHARED_AIR_WATER_HP_RADIATOR_INDIRECT_TANK', ON_FLOOR = 'SHARED_AIR_WATER_HP_UNDERFLOOR_INDIRECT_TANK';
 /** The same layout with a machine on outdoor air. */
-const ON_AIR = { [RADIATORS]: 'SHARED_AIR_WATER_HP_RADIATOR_INDIRECT_TANK', [FLOOR]: 'SHARED_AIR_WATER_HP_UNDERFLOOR_INDIRECT_TANK' } as const;
+const ON_AIR = { [RADIATORS]: ON_RADIATORS, [FLOOR]: ON_FLOOR, [EXTRACT_RADIATORS]: ON_RADIATORS, [EXTRACT_FLOOR]: ON_FLOOR } as const;
+type Layout = keyof typeof ON_AIR;
 
-type OnGround<T extends { installation: object }, K extends string> = Omit<T, 'installation'> & {
-  installation: Omit<T['installation'], 'kind' | 'hp'> & { kind: K; hp: CompactGroundHeatPump } };
+type On<Pump, T extends { installation: object }, K extends Layout> = Omit<T, 'installation'> & {
+  installation: Omit<T['installation'], 'kind' | 'hp'> & { kind: K; hp: Pump } };
+type OnGround<T extends { installation: object }, K extends Layout> = On<CompactGroundHeatPump, T, K>;
 /** Ground-source heat pump with radiators, an indirect hot-water tank and optional electric backups. */
 export type CompactGroundRadiatorInput<G extends CompactGeometry = CompactGeometry> = OnGround<CompactSharedRadiatorInput<G>, typeof RADIATORS>;
 /** The same with a heated floor. */
 export type CompactGroundFloorInput<G extends CompactGeometry = CompactGeometry> = OnGround<CompactSharedHeatPumpInput<G>, typeof FLOOR>;
-export type CompactGroundInput = CompactGroundRadiatorInput | CompactGroundFloorInput;
+/** Heat pump on the air of the ventilation, with radiators or a heated floor and an indirect hot-water tank (§16.6). */
+export type CompactExtractAirRadiatorInput<G extends CompactGeometry = CompactGeometry> = On<CompactExtractAirHeatPump, CompactSharedRadiatorInput<G>, typeof EXTRACT_RADIATORS>;
+export type CompactExtractAirFloorInput<G extends CompactGeometry = CompactGeometry> = On<CompactExtractAirHeatPump, CompactSharedHeatPumpInput<G>, typeof EXTRACT_FLOOR>;
+export type CompactGroundInput = CompactGroundRadiatorInput | CompactGroundFloorInput | CompactExtractAirRadiatorInput | CompactExtractAirFloorInput;
 
 const isGroundPump = (hp: unknown): hp is CompactGroundHeatPump => isRecord(hp) && Object.hasOwn(hp, 'groundSource');
 
@@ -44,15 +53,17 @@ export function layoutOfSharedPump(input: CompactResidentialInput): { readonly i
   // The caller has checked that the installation is a record of its own. Its fields are not checked yet.
   const installation = Object.getOwnPropertyDescriptor(input, 'installation')!.value as object;
   const read = (name: string): unknown => Object.getOwnPropertyDescriptor(installation, name)?.value;
-  const kind = read('kind'), onGround = kind === RADIATORS || kind === FLOOR;
-  const hasGround = isGroundPump(read('hp'));
+  const kind = read('kind'), onGround = kind === RADIATORS || kind === FLOOR, onExtract = kind === EXTRACT_RADIATORS || kind === EXTRACT_FLOOR;
+  const hasGround = isGroundPump(read('hp')), hasExtract = isExtractAirPump(read('hp'));
+  if (onExtract !== hasExtract) return { reason: onExtract ? { inputPath: 'installation.hp.extractedAir', code: 'MISSING_FACT', message: 'Describe the way of the extracted air to this heat pump.' }
+    : { inputPath: 'installation.hp.extractedAir', code: 'CONFLICTING_DECLARATION', message: `This kind of installation has no heat pump on extracted air. Choose ${EXTRACT_RADIATORS} or ${EXTRACT_FLOOR}.` } };
   if (onGround && !hasGround) return { reason: { inputPath: 'installation.hp.groundSource', code: 'MISSING_FACT',
     message: 'Declare the pipes in the ground from which this heat pump takes its heat.' } };
   if (!onGround && hasGround) return { reason: { inputPath: 'installation.hp.groundSource', code: 'CONFLICTING_DECLARATION',
     message: `This kind of installation has no heat pump on the ground. Choose ${RADIATORS} or ${FLOOR}.` } };
-  if (!onGround) return { input: input as CompactAssembledInput };
+  if (!onGround && !onExtract) return { input: input as CompactAssembledInput };
   const renamed = Object.create(Object.getPrototypeOf(installation) as object | null, { ...Object.getOwnPropertyDescriptors(installation),
-    kind: { value: ON_AIR[kind], enumerable: true, writable: true, configurable: true } }) as object;
+    kind: { value: ON_AIR[kind as Layout], enumerable: true, writable: true, configurable: true } }) as object;
   return { input: Object.create(Object.getPrototypeOf(input) as object | null, { ...Object.getOwnPropertyDescriptors(input),
     installation: { value: renamed, enumerable: true, writable: true, configurable: true } }) as CompactAssembledInput };
 }
@@ -76,9 +87,9 @@ function check(need: NeedWithExpertReason, path: string, run: () => void): void 
   }
 }
 
-/** Check the machine and its source. Returns false for a heat pump on outdoor air, which has checks of its own. */
+/** Check the machine and its source. The same for one on extracted air. Returns false for a heat pump on outdoor air, which has checks of its own. */
 export function validateGroundPump(value: unknown, need: NeedWithExpertReason): boolean {
-  if (!isGroundPump(value)) return false;
+  if (!isGroundPump(value)) return validateExtractAirPump(value, need);
   const path = 'installation.hp', closed = productRecord(need);
   const hp = closed(value, path, ['heating', 'ecs', 'groundSource', 'source', 'basis'], ['groundCooling']);
   if (hp === undefined) return true;
@@ -120,16 +131,18 @@ export function validateGroundCoolingOfHouse({ installation }: CompactSharedHeat
 }
 
 /** Give the machine its names in the study. */
-export function sharedPumpDeclaration(hp: HpTechnical | CompactGroundHeatPump,
+export function sharedPumpDeclaration(hp: HpTechnical | CompactGroundHeatPump | CompactExtractAirHeatPump,
   owner: Pick<SharedAirWaterHeatPumpDeclaration, 'groupId' | 'generationId' | 'generatorId'>): SharedHeatPumpDeclaration {
+  if (isExtractAirPump(hp)) return extractAirPumpDeclaration(hp, owner);
   return isGroundPump(hp)
     ? { kind: 'SHARED_GROUND_WATER', ...owner, heating: { ...hp.heating, ...owner, service: 'HEATING' }, ecs: hp.ecs, groundSource: hp.groundSource,
       ...(hp.groundCooling === undefined ? {} : { groundCooling: hp.groundCooling }) }
     : { kind: 'SHARED_AIR_OUTDOOR_WATER', ...owner, heating: { ...hp.heating, ...owner, service: 'HEATING' }, ecs: hp.ecs };
 }
 
-/** What the report says about the ground and about what is left out. Nothing for a heat pump on outdoor air. */
-export function groundPumpAssumptions(hp: HpTechnical | CompactGroundHeatPump, systemPath: string): readonly (readonly [string, string, string])[] {
+/** What the report says about the ground or the extracted air and about what is left out. Nothing for a heat pump on outdoor air. */
+export function groundPumpAssumptions(hp: HpTechnical | CompactGroundHeatPump | CompactExtractAirHeatPump, systemPath: string): readonly (readonly [string, string, string])[] {
+  if (isExtractAirPump(hp)) return extractAirPumpAssumptions(hp, systemPath);
   if (!isGroundPump(hp)) return [];
   const path = `${systemPath}.heatPump`;
   return [

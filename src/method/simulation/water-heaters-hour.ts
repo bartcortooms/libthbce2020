@@ -7,6 +7,8 @@ import type { EcsHeatedLengthContext, DhRecoveredWaterHeat } from '../core/therm
 import { calculateDhStorageSecondaryDistributionHour } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { hotWaterLoopIssue, loopsTogether, type HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
+import type { AirAtExtractHeatPump } from '../core/generation/extract-air-heat-pump.js';
+import type { SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
@@ -231,6 +233,13 @@ export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | u
     const each = machines.map(airOfUnit => airOfUnit?.({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }));
     return isPlain(system!) ? { extractedAir: each[0]! } : { extractedAirOfEach: each };
   };
+}
+
+/** The same for a heat pump on extracted air that also heats the rooms (§16.7), with the density of the rooms for the outdoor air which it adds. */
+export function prepareAirOfHeatPump(heatPump: SharedHeatPumpDeclaration | undefined, ventilation: DhInstalledVentilation) {
+  const air = heatPump?.kind === 'SHARED_EXTRACTED_AIR_WATER' ? prepareExtractedAir(ventilation, heatPump.extractedAir) : undefined;
+  return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): { readonly extractedAir?: AirAtExtractHeatPump } => air === undefined ? {}
+    : { extractedAir: { ...air({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }), roomDensityKgPerM3: rooms.density } };
 }
 
 /** The tanks of each sort in the order of the declaration: that of the first, then the others. */

@@ -11,6 +11,7 @@ The interpretations are on pages by subject. [Interpretations](interpretations/R
 | Subject | Page |
 | --- | --- |
 | <a id="space-heating-and-shared-heat-pumps"></a>Space heating and shared heat pumps | [Heat pumps on water and on the ground](interpretations/heat-pumps.md), [Radiators, electric heaters and heating pipes](interpretations/emitters.md), [Air-to-air heat pumps and cooling](interpretations/air-to-air.md), [Flats, rows of houses, shared areas and lifts](interpretations/flats.md), [Heat pump and solar water heaters](interpretations/water-heaters.md), [Hot water tanks and pipes](interpretations/hot-water.md), [Boilers and stoves of a home](interpretations/boilers.md) |
+| A heat pump on extracted air | [Heat pumps on water and on the ground](interpretations/heat-pumps.md#a-heat-pump-on-extracted-air) |
 | <a id="a-heat-pump-on-the-ground"></a>A heat pump on the ground | [Heat pumps on water and on the ground](interpretations/heat-pumps.md#a-heat-pump-on-the-ground) |
 | <a id="domestic-hot-water-and-storage"></a>Domestic hot water and storage | [Hot water tanks and pipes](interpretations/hot-water.md#domestic-hot-water-and-storage), [Heat pump and solar water heaters](interpretations/water-heaters.md) |
 | <a id="water-heater-on-extracted-air"></a>Water heater on extracted air | [Heat pump and solar water heaters](interpretations/water-heaters.md#water-heater-on-extracted-air) |

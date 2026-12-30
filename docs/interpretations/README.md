@@ -336,6 +336,12 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-371 | A sunlit unheated space beside several zones or groups, for DH and Cep | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-372 | Homes of one group with different equipment | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-373 | A negative temperature coefficient of solar panels in a study file | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
+| AMB-374 | Tests of a heat pump on extracted air | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-375 | No limit on the heat of the extracted air | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-376 | Part load of a heat pump on extracted air | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-377 | Power at rest of a heat pump on extracted air | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-378 | Outdoor air in the mixture | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-379 | A heat pump on extracted air in a study file | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
 | AMB-380 | How much water leaves two tanks in one step, closest to official results | [Shared heat pumps](shared-heat-pumps.md#a-boiler-behind-the-heat-pump) |
 | AMB-381 | Fuel of a boiler at rest, and hot water of a wood boiler, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-385 | Heat of the installed lamps | [Offices](offices.md#dh-of-offices) |

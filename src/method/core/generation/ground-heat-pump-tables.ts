@@ -40,13 +40,15 @@ export interface GroundTables {
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
 }
 
-const HEATING_WATER = {
+/** @internal The rows of sheets 8.23 and 16.6 have the same factors. */
+export const HEATING_WATER = {
   downstreamC: [23.5, 32.5, 42.5, 51, 60], rowOrder: [32.5, 42.5, 51, 23.5, 60], pivotRow: 1,
   // ✅ Tables 163/164 and 172/173: 51 °C is a share of 42.5 °C, and 60 °C a share of 51 °C.
   copDownstream: [1.1, 1, 0.8, 0.8 * 0.8, 0.8 * 0.8 * 0.8],
   powerDownstream: [1.09, 1, 0.9, 0.9 * 0.915, 0.9 * 0.915 * 0.91]
 } as const;
-const HOT_WATER = {
+/** @internal */
+export const HOT_WATER = {
   downstreamC: [5, 15, 25, 35, 45, 55, 65], rowOrder: [45, 35, 25, 55, 15, 65, 5], pivotRow: 4,
   copDownstream: [1.8, 1.6, 1.4, 1.2, 1, 0.8, 0.6], powerDownstream: [1.4, 1.3, 1.2, 1.1, 1, 0.9, 0.8]
 } as const;
@@ -61,9 +63,17 @@ const REFRIGERANT_IN_SOIL = {
 } as const;
 
 type Rows = typeof HEATING_WATER | typeof HOT_WATER;
-type Columns = typeof WATER_CIRCUIT | typeof REFRIGERANT_IN_SOIL;
+/** The columns of a printed table: the temperatures of the source, with the ratios to the column of the pivot. */
+interface Columns {
+  readonly upstreamC: readonly number[];
+  readonly columnOrder: readonly number[];
+  readonly pivotColumn: number;
+  readonly copUpstream: readonly number[];
+  readonly powerUpstream: readonly number[];
+}
 
-function table(label: string, figure: string, copTable: string, valUtilMax: number, rows: Rows, columns: Columns): GroundTable {
+/** @internal */
+export function table(label: string, figure: string, copTable: string, valUtilMax: number, rows: Rows, columns: Columns): GroundTable {
   return Object.freeze({
     mode: 'HEATING', label, figure, copTable, valUtilMax, defaultPivotCop: 0.8 * valUtilMax,
     upstreamC: columns.upstreamC, downstreamC: rows.downstreamC, upstreamAxisKey: 'sourceTemperaturesC', downstreamAxisKey: 'waterTemperaturesC',

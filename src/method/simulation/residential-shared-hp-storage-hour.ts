@@ -11,7 +11,8 @@ import { prepareIndirectHpStorage,
   type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { SmallHeatPumpInFrost } from '../core/generation/air-water-heat-pump.js';
 import { calculateSharedAirWaterHeatPumpHour, sampleSharedEcsFullLoadPoint } from '../core/generation/shared-air-water-heat-pump.js';
-import { prepareSharedHeatPump, type SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
+import { sourceOfExtractHeatPump, type AirAtExtractHeatPump, type SourceOfExtractHeatPump } from '../core/generation/extract-air-heat-pump.js';
+import { prepareSharedHeatPump, type PreparedSharedHeatPump, type SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { ColdPipes, GroundCoolingHour, GroundCoolingOffer } from '../core/generation/ground-cooling.js';
 import { dispatchGroundHour, nominalHeatingPower, offerOfGround, type GroundSourceHour, type GroundSourceState } from './ground-source-hour.js';
@@ -48,7 +49,7 @@ export interface ResidentialSharedHpStorageSystem extends HomesOnHeatPump {
   readonly secondary: Omit<DhStorageSecondaryDistributionDeclaration, 'primaryNetwork' | 'outsidePipe'> & { readonly primaryNetwork: 'NONE' | HotWaterLoop;
     /** AMB-266: the part of these pipes outside the heated volume. */ readonly outsidePipe: 'NONE' | HotWaterPipeOutside };
   readonly storage: IndirectHpStorageSystem;
-  /** On outdoor air, or on the ground with its own source. */
+  /** On outdoor air, on the ground with its own source, or on the air of the ventilation. */
   readonly heatPump: SharedHeatPumpDeclaration;
   /** REQ-093: optional direct Joule heating backup, called after the heat pump in the §8.17 cascade. */
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
@@ -82,6 +83,8 @@ export interface ResidentialSharedHpStorageHourInput {
   readonly heatingDemand: SharedHpHeatingDemand;
   readonly heatingAuthorized: boolean;
   readonly ecsServiceAuthorized: boolean;
+  /** Only for a machine on extracted air (§16.7): that air in this hour. */
+  readonly extractedAir?: AirAtExtractHeatPump;
   /** AMB-220: the other zone on the same plant. */
   readonly beside?: PlantBeside | undefined;
   /** Th-C uses its generation season; Th-D uses the adopted effective-hour isolated bridge. */
@@ -135,6 +138,16 @@ export interface SharedHpHypotheses {
   readonly secondTankDraw?: DrawByTheSecondTank | undefined;
 }
 
+type OnExtractedAir = Pick<PreparedSharedHeatPump, 'machine' | 'mixture' | 'extractedAir'>;
+/** §16.7: the air that this machine gets in the hour, with its table for that air. Undefined for any other machine. */
+function onExtractedAir({ machine, mixture, extractedAir }: OnExtractedAir, air: AirAtExtractHeatPump | undefined, outdoorAirC: Celsius):
+  (SourceOfExtractHeatPump & { readonly machine: PreparedSharedHeatPump['machine'] }) | undefined {
+  if (extractedAir === undefined) return undefined;
+  if (air === undefined) throw new Error('A heat pump on extracted air needs the air of the ventilation in each hour.');
+  const source = sourceOfExtractHeatPump(extractedAir.addsOutdoorAir, air, outdoorAirC);
+  return { ...source, machine: source.matrix === 'mixed' ? mixture! : machine };
+}
+
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
 export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
   { refilledCold, timePerMachine = false, frost, oneLine, fullLoad, secondTankDraw }: SharedHpHypotheses = {}) {
@@ -147,7 +160,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   }
   const storage = prepareIndirectHpStorage(system.storage, secondTankDraw), shared = prepareHomesOnHeatPump(system), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
   const boiler = prepareBoilerBehindHeatPump(system, tanks, { oneLine, fullLoad });
-  const { machine: heatPump, ground, cooling, typology } = prepareSharedHeatPump(system.heatPump, heatingContext, frost);
+  const pump = prepareSharedHeatPump(system.heatPump, heatingContext, frost), { machine: heatPump, ground, cooling, typology } = pump;
   // Each of the equal tanks has its own machines, so only those count together.
   const hotWaterTime = timePerMachine ? { hotWaterTimeCounted: heatPump.heating.identicalMachines / tanks } : {};
   const machinePowerW = cooling === undefined ? 0 : nominalHeatingPower(heatPump);
@@ -263,13 +276,13 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       drawOccurred, freshDrawRequest: freshDraw });
     // A machine on the ground works with the temperature of the ground. The tank and the season keep the outdoor air.
     const groundHour = dispatchGroundHour(ground, input.endHour, input.previous.ground, machinePowerW);
-    const upstreamC = groundHour === undefined ? input.outdoorAirC : groundHour.sourceC;
+    const airSource = onExtractedAir(pump, input.extractedAir, input.outdoorAirC), upstreamC = (groundHour ?? airSource)?.sourceC ?? input.outdoorAirC, atWork = airSource?.machine ?? heatPump;
     // 🔧 AMB-060: sample this same prepared ECS product once at the uncorrected view/current upstream.
     // Pmax includes actual point limits, but no authorization or reduced heating availability.
-    const uncorrectedEcsPoint = sampleSharedEcsFullLoadPoint(heatPump, upstreamC, plan.exchangerViewC);
+    const uncorrectedEcsPoint = sampleSharedEcsFullLoadPoint(atWork, upstreamC, plan.exchangerViewC);
     const chargeTemperature = storage.chargeTemperature(plan,
       watts(uncorrectedEcsPoint.availableFullLoadPowerPerMachine / tanks), uncorrectedEcsPoint.identicalMachines);
-    const wholeMachine = calculateSharedAirWaterHeatPumpHour(heatPump, {
+    const wholeMachine = calculateSharedAirWaterHeatPumpHour(atWork, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
       endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !plantHeats, ...hotWaterTime,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
@@ -323,7 +336,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
       generatorId: storage.generatorId, assemblyId: storage.assemblyId,
       ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }), ...(gas === undefined ? {} : { boilerBackup: gas.generation }),
-      ...(groundSource === undefined ? {} : { groundSource: groundSource.hour }), tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
+      ...(groundSource === undefined ? {} : { groundSource: groundSource.hour }), ...(airSource === undefined ? {} : { extractedAirSource: { extractedC: airSource.extractedC, sourceC: airSource.sourceC, outdoorShare: airSource.outdoorShare } }), tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
       electricity: Object.freeze({ heating: withGroundPump(heatingElectricity, groundSource?.hour.pumpHeatingWh),
         ecs: withGroundPump(tank.integratedBackup === undefined ? machine.ecs.consumedEnergy
           : wattHours(machine.ecs.consumedEnergy + tank.integratedBackup.consumedEnergy), groundSource?.hour.pumpEcsWh), distributionAuxiliary: withCoolingPumps(input.heatingDemand.distributionAuxiliaryElectricity, groundSource?.hour) }),

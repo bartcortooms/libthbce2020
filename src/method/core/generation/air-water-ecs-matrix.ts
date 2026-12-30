@@ -129,7 +129,7 @@ const OUTDOOR_AIR_CELLS = (label: string): MatrixSpecBase => ({ label, figure: '
 const EXTRACTED_AIR_TABLE: PivotTable = { pivotColumn: ECS_EXTRACTED_AIR_PIVOT_COLUMN, maximumCop: 3.2, defaultCop: 2.56,
   copBySource: [.7, .8, .9, 1, 1.1, 1.2], powerBySource: [.85, .90, .95, 1, 1.05, 1.10] };
 export interface PreparedAirWaterHeatPumpEcsProduct extends Omit<AirWaterHeatPumpEcsProduct, 'performanceStatus' | 'kind'> {
-  readonly kind: AirWaterHeatPumpEcsProduct['kind'] | 'GROUND_SOURCE_WATER_ECS';
+  readonly kind: AirWaterHeatPumpEcsProduct['kind'] | 'GROUND_SOURCE_WATER_ECS' | 'EXTRACTED_AIR_WATER_ECS';
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
   readonly inputPerformanceKind: 'FULL_MEASURED' | 'SOURCE_DEFAULT_COP' | 'DECLARED_COP' | 'MEASURED_PIVOT' | 'MEASURED_CELLS';
 }

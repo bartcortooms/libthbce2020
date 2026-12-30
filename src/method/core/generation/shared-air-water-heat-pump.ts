@@ -42,7 +42,7 @@ export function resolveSharedHeatingEmitterTypology(input: SharedAirWaterHeatPum
 
 export interface PreparedSharedAirWaterHeatPump extends Omit<SharedAirWaterHeatPumpProduct, 'kind' | 'heating' | 'ecs'> {
   readonly [preparedBrand]: true;
-  readonly kind: SharedAirWaterHeatPumpProduct['kind'] | 'SHARED_GROUND_WATER';
+  readonly kind: SharedAirWaterHeatPumpProduct['kind'] | 'SHARED_GROUND_WATER' | 'SHARED_EXTRACTED_AIR_WATER';
   readonly heating: PreparedAirWaterHeatPump;
   readonly ecs: PreparedAirWaterHeatPumpEcsProduct;
   readonly usefulEcsCop: readonly (readonly number[])[];

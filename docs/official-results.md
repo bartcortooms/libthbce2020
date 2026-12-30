@@ -107,16 +107,16 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 99 values of 73 buildings in 26 studies on 29 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
+We compared 106 values of 74 buildings in 27 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-| 99 values of 26 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 106 values of 27 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 5 | 17 | 29 | 49 % |
-| With the rules for DH | 60 | 91 | 98 | 5 % |
+| Published | 5 | 19 | 32 | 49 % |
+| With the rules for DH | 61 | 96 | 105 | 5 % |
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
 
-**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). With the rules for DH one zone is 1.1 % below the file and the other 0.4 % above it, and as published 49 % below. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year. One of the two zones is among the 99 values, and the other is below 100 °C·h.
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). With the rules for DH one zone is 1.1 % below the file and the other 0.4 % above it, and as published 49 % below. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year. One of the two zones is among the 106 values, and the other is below 100 °C·h.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 

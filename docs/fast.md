@@ -100,7 +100,7 @@ For the DH and the Cep it knows this equipment:
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger.
 - **Solar panels** on the house, for the Cep.
 
-Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different equipment in one group, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, and solar collectors behind distant obstacles are refused.
+Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different equipment in one group, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
 The tank of a heat pump that stays below 55 °C for more than a week gives a result with `coldTank` (AMB-290).
 

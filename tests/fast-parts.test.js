@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractHeatPump, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -98,6 +99,11 @@ describe('a solar water heater', () => {
     water.controller = { programming: 'NIGHT_ONLY', hysteresis: { status: 'DECLARED', kelvin: 4 } }
     return exampleOf(house)
   })
+})
+
+it('refuses a heat pump on extracted air, for DH and for Cep', async () => {
+  const house = exampleExtractHeatPump(), study = compile(house, teachingClimate(siteOf(house))), fast = await loadFast()
+  for (const indicator of ['dh', 'cep']) expect(fast[indicator](study)).toMatchObject({ refused: 'EQUIPMENT' })
 })
 
 describe('a heat pump on the ground', () => {
