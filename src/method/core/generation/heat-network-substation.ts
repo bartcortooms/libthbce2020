@@ -5,7 +5,7 @@ import { wattHours, watts, type Celsius, type WattHours, type Watts } from '../.
 /** Table 247: the heat carrier of the network. */
 export type HeatNetworkKind = 'LOW_TEMPERATURE_WATER' | 'HIGH_TEMPERATURE_WATER' | 'LOW_PRESSURE_STEAM' | 'HIGH_PRESSURE_STEAM';
 /** What sets the losses and the limit of `count` equal substations. */
-export interface SubstationValues extends Pick<HeatNetworkSubstationDeclaration, 'network' | 'insulationClass' | 'count' | 'nominalPower'> {}
+export type SubstationValues = Pick<HeatNetworkSubstationDeclaration, 'network' | 'insulationClass' | 'count' | 'nominalPower'>;
 /** One of `count` equal substations, for the rooms and for hot water, or for the rooms alone when hot water has its own. */
 export interface HeatNetworkSubstationDeclaration {
   readonly kind: 'HEAT_NETWORK_SUBSTATION';
