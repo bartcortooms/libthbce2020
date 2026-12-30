@@ -13,6 +13,7 @@ import {
   simulateBuildings,
   simulateGroups,
   simulateZones,
+  simulateZonesOfGroups,
   siteOf,
   teachingClimate,
   withComfortProfile
@@ -24,7 +25,7 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { readOpening, writeYear } from '../examples/studio/opening.ts'
 import { defaults } from '../examples/studio/model.ts'
 import { ofStudy, resultsOf } from '../examples/studio/rsee.ts'
-import { shownIn, wholeOf } from '../examples/studio/home-words.ts'
+import { partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { go, partHere, state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
@@ -47,7 +48,6 @@ import { yearOfParts } from '../examples/studio/parts-year.ts'
 import { yearOnPlant } from '../examples/studio/plant-year.ts'
 import { cepOfPicture } from './atelier-energy.js'
 import { zonesOnOneBoiler } from './flats-fixture.js'
-import { zonedFlats } from './rsee-fixture.js'
 import {
   automatic,
   flatsInGroups,
@@ -55,10 +55,10 @@ import {
   inTwoBuildings,
   joined,
   onFirstPlant,
+  onPlantOf,
+  sharedGas,
   sharedPump,
   unventilated,
-  extractPumps,
-  onExtract,
   together
 } from './rsee-homes.js'
 
@@ -214,23 +214,6 @@ describe('A study of flats in two parts', () => {
       keepRules('closest')
     }
   })
-  it('gives no part a DH where a zone has several groups, each with its own', () => {
-    const { holding, first, second } = zonedFlats(),
-      xml = holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&')),
-      study = readHouse(xml, inspectRsee(xml).buildings, 0)
-    expect(study.parts).toBeUndefined()
-    expect(isInParts(JSON.parse(study.json))).toBe(false)
-    expect(study.equipment.blocked.dh.map(({ code }) => code)).toEqual(['SEVERAL_GROUPS'])
-    expect(reasonsFor(study, 'dh').map(({ short }) => short)).toEqual(['des logements en plusieurs groupes'])
-  })
-  it('names what stands in the way of Cep in each group of two zones', () => {
-    const xml = onExtract(joined(extractPumps(1, 1, { crossed: false }), together(extractPumps(2), extractPumps(1)))),
-      study = readHouse(xml, inspectRsee(xml).buildings, 0)
-    expect(study.equipment.blocked.dh.map(({ code }) => code)).toEqual(['SEVERAL_GROUPS'])
-    const why = study.equipment.blocked.cep.map(({ code }) => code)
-    expect(why).toContain('GROUPS_IN_TWO_ZONES')
-    expect(why).not.toContain('SEVERAL_GROUPS')
-  })
   it('gives every reason once, and none that the page has overcome', () => {
     const study = opened(),
       long = reasonsFor(study, 'cep').map(item => item.long)
@@ -327,6 +310,59 @@ describe('A study of flats in several groups', () => {
     const run = { inputs: {}, files: {}, house, shell: false, report, curves: {}, parts }
     expect(yearOfPart(run, 1).house).toMatchObject({ part: 1, division: 'groups' })
     expect(inBoth(() => wholeOf(yearOfPart(run, 1).house).the)).toEqual(['le groupe 2', 'group 2'])
+  }, 180000)
+})
+
+describe('A study of flats in two zones with several groups', () => {
+  // Air crosses the flats of the second zone in winter, and a boiler serves all.
+  const xml = onPlantOf(
+      joined(sharedGas(2, { crossed: false }), together(sharedGas(1), sharedGas(2))),
+      0,
+      100,
+      200
+    ),
+    study = readHouse(xml, inspectRsee(xml).buildings, 0),
+    house = JSON.parse(study.json)
+  it('has each group in the order of its file, and says which ones air crosses', () => {
+    expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+    expect(house.parts.map(({ building }) => building.zones[0].dwellingInfo.numberOfDwellings)).toEqual([2, 1, 2])
+    expect(prepare(house, teachingClimate(siteOf(house))).kind).toBe('bioclimatic')
+    expect(inBoth(() => text(partsWords(study)))).toEqual([
+      'Un bâtiment de 5 logements, en 3 groupes. Ces groupes sont ceux de l’étude. Chacun a ses températures et son DH, qui est celui d’un logement moyen. En hiver, l’air traverse les logements des groupes 2 et 3, et pas ceux du groupe 1.',
+      'A building of 5 flats, in 3 groups. The groups are those of the study. Each has its own temperatures and its own DH, which is that of an average home. In winter, air crosses the flats of groups 2 and 3, and not those of group 1.'
+    ])
+    // The pictures of Bbio count the groups in the same way.
+    const { zones } = study.last.declaration.building
+    expect(zones.flatMap(({ groups }) => groups.map(({ id }) => partName(study.last.declaration, id)))).toEqual([
+      'Zone 1',
+      'Zone 2, Groupe 2',
+      'Zone 2, Groupe 3'
+    ])
+    expect(partNames(2, 'groups').title).toBe('Groupe 3')
+  })
+  it('has the DH of each group and the Cep of the building in its year', async () => {
+    const climate = teachingClimate(siteOf(house)),
+      [{ report, parts, energy: curves }, wanted] = await Promise.all([
+        yearOfParts(house, climate, {
+          figs: ['bbio', 'dh', 'cep'],
+          days: Array.from({ length: 8760 }, (_, hour) => Math.floor(hour / 24))
+        }),
+        simulateZonesOfGroups(
+          importRseeGroups(xml).zones.map(({ energy, options }) => ({
+            groups: energy.map(({ declaration }) => compileDeclaration(declaration, climate)),
+            ...options
+          })),
+          { indicators: ['dh', 'finalEnergy', 'cep'] }
+        )
+      ])
+    expect(parts.map(part => part.report.dh.value)).toEqual(
+      wanted.zones.flatMap(({ groups }) => groups.map(({ dh }) => dh.value))
+    )
+    expect(report.cep.value).toBe(wanted.cep.value)
+    expect(cepOfPicture({ house, report, curves })).toEqual({
+      cep: expect.closeTo(report.cep.value, 3),
+      cepNr: expect.closeTo(report.cepNr.value, 3)
+    })
   }, 180000)
 })
 

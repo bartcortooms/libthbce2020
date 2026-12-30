@@ -91,7 +91,7 @@ const wording = {
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats or with a control that cannot be read, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans that this calculation does not take: for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with settings or other values missing (Annexe III §8.32).',
-  SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups that are not calculated together: those of two zones of which one has several groups, or groups of several houses. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
+  SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups of several houses, which are not calculated together. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',

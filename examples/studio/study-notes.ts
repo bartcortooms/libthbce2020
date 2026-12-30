@@ -1001,8 +1001,8 @@ const why: Partial<Record<Code, () => Line>> = {
   SEVERAL_GROUPS: () => [
     L('des logements en plusieurs groupes', 'homes in several groups'),
     L(
-      'Le bâtiment a deux zones, dont une en plusieurs groupes, chacun avec ses températures. Cette page calcule leur Bbio, mais pas leur DH.',
-      'The building has two zones, and one of them has several groups, each with its own temperatures. This page calculates their Bbio, but not their DH.'
+      'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio de plusieurs groupes dans deux zones. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that only calculated the Bbio of several groups in two zones. Open its file again.'
     )
   ],
   SHARED_GENERATION_ELSEWHERE: () => [
@@ -1010,13 +1010,6 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert aussi une autre zone. Ses pertes dépendent des deux, et nous calculons chaque zone à part.',
       'A tank, a boiler or another machine among the heated rooms also serves another zone. Its losses depend on both, and we calculate each zone by itself.'
-    )
-  ],
-  GROUPS_IN_TWO_ZONES: () => [
-    L('plusieurs groupes dans un bâtiment à deux zones', 'several groups in a building with two zones'),
-    L(
-      'Le bâtiment a deux zones, dont une en plusieurs groupes. Nous ne calculons la consommation de plusieurs groupes que dans une seule zone.',
-      'The building has two zones, and one of them has several groups. We only calculate the consumption of several groups in one zone.'
     )
   ],
   HOMES_OF_GROUPS: () => [
@@ -1073,10 +1066,10 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   SUNLIT_SPACE_SHARED: () => [
-    L('une véranda commune à plusieurs groupes ou zones', 'a veranda shared by several groups or zones'),
+    L('une véranda commune à plusieurs maisons', 'a veranda shared by several houses'),
     L(
-      'Une véranda ou un autre espace vitré non chauffé touche plusieurs maisons, ou deux zones dont une a plusieurs groupes. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
-      'A veranda or another glazed unheated space touches several houses, or two zones of which one has several groups. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
+      'Une véranda ou un autre espace vitré non chauffé touche plusieurs maisons. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
+      'A veranda or another glazed unheated space touches several houses. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
     )
   ],
   UNRECOGNISED_CONTENT: () => [

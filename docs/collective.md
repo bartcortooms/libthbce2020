@@ -177,6 +177,16 @@ A glazed hall or another sunlit unheated space can touch both zones too, or seve
 
 Each zone changes the heat that the other needs, so their years run side by side, and in every hour each knows what the other asks.
 
+### For several groups in two zones
+
+When a zone has several groups, give the studies of each zone as [groups that share their air](#groups-that-share-their-air). `simulateZonesOfGroups` runs all of them side by side. A plant can serve every group of the building or every group of one zone, and `homes` counts the flats that it serves.
+
+```js
+const { zones, cep } = await simulateZonesOfGroups([{ groups: [first] }, { groups: [second, third] }], { indicators: ['dh', 'cep'] })
+```
+
+`zones` has for each zone what `simulateGroups` gives, with the DH of each group. `cep` is that of the building ([AMB-430](interpretations/zones.md)).
+
 ### For several buildings
 
 One boiler can also serve several buildings. Give each building its own `id` and a study for each of its zones, one or two. Describe the boiler in the same words everywhere, with the same `generationId`, and give the flats of all buildings as `homes`. The number of flats behind pipes or a loop says whom they serve: all buildings, one building or one zone. The boiler stands outside the heated volume.

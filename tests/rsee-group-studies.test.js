@@ -103,9 +103,12 @@ describe('equipment that serves several groups', () => {
     expect(groups.map(({ fans }) => fans.extractBaseW)).toEqual([expect.closeTo(20 * 120 / 180 / 2, 10), expect.closeTo(20 * 60 / 180, 10)])
   })
 
-  it('refuses a machine among the heated rooms that serves another zone too', () => {
+  it('refuses a boiler among the heated rooms that serves another zone too', () => {
     const xml = replaced(joined(tied(2), tied(1, { crossed: false })), /<Id_Dist_Primaire>101</g, '<Id_Dist_Primaire>1<')
-    for (const { groups } of importRseeGroups(xml).zones) expect(codes(groups[0].blockers)).toEqual(['SHARED_GENERATION_ELSEWHERE'])
+    for (const { groups } of importRseeGroups(xml).zones) expect(codes(groups[0].blockers)).toEqual(['HOT_WATER_SYSTEM'])
+    // A tank with a boiler among the rooms loses by the use of both zones.
+    const burnt = replaced(xml, /Source_Ballon_Appoint_Effet_Joule>/g, 'Source_Ballon_Appoint_Combustion>').replace(/<\/Production_Stockage_ECS_Collection>/g, '$&<Generateur_Collection><Generateur_Combustion><Index>1</Index></Generateur_Combustion></Generateur_Collection>')
+    for (const { groups } of importRseeGroups(burnt).zones) expect(codes(groups[0].blockers)).toEqual(['SHARED_GENERATION_ELSEWHERE'])
   })
 })
 

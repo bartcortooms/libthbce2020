@@ -86,6 +86,11 @@ export function haveOnePlant(declarations: readonly StudyDeclaration[]): boolean
   const [first, ...others] = declarations.map(study => study.installation.components.find(isPlant))
   return first !== undefined && others.every(plant => plant !== undefined && plant.kind === first.kind && generationOf(plant) === generationOf(first))
 }
+/** The generation of the common plant of a study, if it has a machine that can be one. */
+export function plantGenerationOf({ installation }: StudyDeclaration): string | undefined {
+  const plant = installation.components.find(isPlant)
+  return plant && generationOf(plant)
+}
 /** The homes that the plant of a study says it serves, if it says so. */
 export function homesOnPlant({ installation }: StudyDeclaration): number | undefined {
   const plant = installation.components.find(isPlant)
@@ -141,8 +146,8 @@ function airGenerationsOf({ installation }: StudyDeclaration) {
     ({ path: where, generationId, homes, words: { generatorId, identicalMachines, idleRatio, heating, cooling, others } }))
 }
 /** Checks every generation of indoor units that serves several groups, and says whether there is one (AMB-271). */
-export function checkAirMachines(declarations: readonly StudyDeclaration[], homes: readonly number[]): boolean {
-  const all = declarations.flatMap((study, i) => airGenerationsOf(study).map(generation => ({ ...generation, i, where: `${GROUPS.pathOf(i)}.${generation.path}` })))
+export function checkAirMachines(declarations: readonly StudyDeclaration[], homes: readonly number[], pathOf = GROUPS.pathOf): boolean {
+  const all = declarations.flatMap((study, i) => airGenerationsOf(study).map(generation => ({ ...generation, i, where: `${pathOf(i)}.${generation.path}` })))
   for (const { generationId, homes: served, where, words } of all) {
     const members = all.filter(other => other.generationId === generationId), count = members.reduce((sum, { i }) => sum + homes[i]!, 0), [first] = members as [typeof all[number]]
     check(members.length === 1 ? served === undefined : served === count, `${where}.homes`, members.length === 1 ? 'This generation serves one group only. Leave out its homes.' : `The groups on this generation have ${count} homes. Give this number in each.`)

@@ -73,13 +73,13 @@ describe('a heat pump on extracted air in a study file', () => {
     for (const { blockers } of only(onExtract(onFirstPlant(together(flats(2, 2), flats(1, 2))))).energy) expect(codes(blockers)).toContain('ZONES_SHARE_PLANT')
   }, 120000)
 
-  it('is named when two sorts stand in one group, and when groups stand in two zones', () => {
+  it('is named when two sorts stand in one group, and not when they stand in two zones', () => {
     const two = onExtract(together(flats(2), flats(1, 1, { crossed: false })))
     // Both groups as one: the second group's radiators, taps and outlets in the first.
     const inside = (text, name) => [...text.matchAll(new RegExp(`<${name}>(.*?)</${name}>`, 'gs'))].map(([, found]) => found), groups = inside(two, 'Groupe')
     let one = replaced(two, `<Groupe>${groups[1]}</Groupe>`, '')
     for (const name of ['Emetteur_Collection', 'Emetteur_ECS_Collection', 'Bouche_Conduit_Collection']) one = replaced(one, `</${name}>`, () => inside(groups[1], name)[0] + `</${name}>`)
     expect(codes(importRseeEnergy(one).blockers)).toContain('UNLIKE_HEAT_PUMPS')
-    expect(importRseeGroups(onExtract(joined(flats(2), flats(1, 1, { crossed: false })))).zones.flatMap(({ energy }) => energy.map(({ blockers }) => codes(blockers)))).toEqual([['GROUPS_IN_TWO_ZONES'], ['GROUPS_IN_TWO_ZONES']])
+    expect(importRseeGroups(onExtract(joined(flats(2), flats(1, 1, { crossed: false })))).zones.flatMap(({ energy }) => energy.map(({ blockers }) => codes(blockers)))).toEqual([[], []])
   })
 })

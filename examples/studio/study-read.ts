@@ -154,8 +154,9 @@ export function jsonOf({
   last,
   equipment,
   parts,
-  together
-}: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together'>) {
+  together,
+  zones
+}: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together' | 'zones'>) {
   // Only homes are read in parts.
   const own = parts?.map(part => (part.equipment.declaration as StudyDeclaration | undefined) ?? null),
     onePlant = equipment?.onePlant && { onePlant: equipment.onePlant }
@@ -165,6 +166,7 @@ export function jsonOf({
         ...last.declaration,
         parts: own,
         ...(together ? { together } : {}),
+        ...(zones ? { zones } : {}),
         ...onePlant
       } satisfies InParts)
     : JSON.stringify(
@@ -189,24 +191,27 @@ const withoutEquipment = (group: RseeEnergyImport) => {
   return bare
 }
 /**
- * Each group of the only zone with its equipment. They share their air, so what stands in the way of one stands in the way
- * of all. For the same reason all have the equipment of the year, or all have that of DH alone.
+ * Each group of the building with its equipment. Those of a zone share their air, and those of two zones can share a plant, so
+ * what stands in the way of one stands in the way of all. For the same reason all have the equipment of the year, or all have that of DH alone.
  */
 function groupsOf(text: string, position: number, options: RseeEnergyOptions) {
-  const [{ energy, options: shared }] = importRseeGroups(text, options).zones,
+  const { zones } = importRseeGroups(text, options),
+    energy = zones.flatMap(zone => zone.energy),
     readAs = (list: typeof energy) => list.map(group => equipmentOf(text, position, group)),
     read = readAs(energy),
     blocked = {
       dh: once(read.flatMap(group => group.blocked.dh)),
       cep: once(read.flatMap(group => group.blocked.cep))
     },
-    held = blocked.cep.length ? readAs(energy.map(withoutEquipment)) : read
+    held = blocked.cep.length ? readAs(energy.map(withoutEquipment)) : read,
+    shared: Pick<OpenedStudy, 'together' | 'zones'> =
+      zones.length > 1 ? { zones: zones.map(zone => zone.options) } : { together: zones[0].options }
   return {
     parts: held.map((equipment, i) => ({
       last: energy[i].summer.envelope,
       equipment: { ...equipment, declaration: blocked.dh.length ? undefined : equipment.declaration, blocked }
     })),
-    together: shared
+    shared
   }
 }
 const once = (notes: readonly EquipmentNote[]) =>
@@ -293,22 +298,7 @@ const commonOf = (text: string, position: number, options: RseeEnergyOptions, al
 function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeZones(text, options),
     common = commonOf(text, position, options, alone.zones)
-  return ofGroups(text, options, partsOf(text, position, common?.own ?? alone, common))
-}
-/** Of two zones with several groups in one the page has no DH or Cep. What stands in the way of Cep is what the import says of each group. */
-function ofGroups(text: string, options: RseeEnergyOptions, parts: ReturnType<typeof partsOf>) {
-  const inGroups = ({ code }: EquipmentNote) => code === 'SEVERAL_GROUPS'
-  if (!parts.some(({ equipment }) => equipment.blocked.cep.some(inGroups))) return parts
-  const read = once(
-    importRseeGroups(text, options).zones.flatMap(({ energy }) => energy.flatMap(({ blockers }) => blockers))
-  )
-  return parts.map(part => ({
-    ...part,
-    equipment: {
-      ...part.equipment,
-      blocked: { ...part.equipment.blocked, cep: read.length ? read : part.equipment.blocked.cep }
-    }
-  }))
+  return partsOf(text, position, common?.own ?? alone, common)
 }
 const officesWithoutCep: EquipmentNote = { code: 'OFFICES', message: 'The Cep of offices is not calculated.' }
 /** What the import leaves out in every study of offices (AMB-390). */
@@ -379,14 +369,14 @@ export function readHouse(
       ...(permit ? { permitDepositDate: permit } : {})
     },
     last = calculable(importRsee(text, options)),
-    zones = last.declaration.building.zones.length > 1 ? zonesOf(text, position, options) : undefined,
     groups =
       divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)
         ? groupsOf(text, position, options)
         : undefined,
-    parts = groups?.parts ?? (hasParts(last.declaration) ? zones : undefined),
-    shared = groups?.together,
-    pieces = parts ?? zones,
+    pieces =
+      groups?.parts ?? (last.declaration.building.zones.length > 1 ? zonesOf(text, position, options) : undefined),
+    parts = hasParts(last.declaration) ? pieces : undefined,
+    shared = groups?.shared,
     equipment = isOffice(last.declaration)
       ? equipmentOfOffice(text, options)
       : pieces
@@ -400,10 +390,10 @@ export function readHouse(
         last,
         equipment,
         answer,
-        json: jsonOf({ last, equipment, parts, together: shared })
+        json: jsonOf({ last, equipment, parts, ...shared })
       },
       ...(parts ? { parts } : {}),
-      ...(shared ? { together: shared } : {})
+      ...shared
     },
     automatic = shuttersOf(last)
   // An answer that was given for another house of the file is only named where this one rests on it.
