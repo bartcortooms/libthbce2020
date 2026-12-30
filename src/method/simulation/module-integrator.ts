@@ -92,15 +92,15 @@ import {
 import {
   getBureauxInternalGainsPerM2,
   getBureauxLightingIndicator,
-  getBureauxVentilationIndicator,
 } from '../core/internal-gains/bureaux-scenario.js';
 import {
   getThBSeasonSetpointsForUsage,
   isZoneOccupiedForUsage,
   occupancyForShutters,
   requireConventionalScenarioUsage,
+  isResidentialUsage,
 } from '../core/internal-gains/conventional-scenario.js';
-import { getTertiaryConventionalFlows } from '../core/ventilation/conventional-ventilation-flows.js';
+import { hasOfficeBbioVentilation, officeBbioVentilationFlows } from '../core/ventilation/tertiary-bbio-ventilation.js';
 import { VentilationCalculator, VentilationResults } from '../core/ventilation/index.js';
 import {
   createSupplyAirStateFromExternal,
@@ -2442,16 +2442,8 @@ export class ModuleIntegrator {
       );
     }
 
-    if (zone.usage === UsageType.OFFICE) {
-      const ivent = getBureauxVentilationIndicator(dayOfYear, hourOfDay);
-      const flows = getTertiaryConventionalFlows('office', this.groupReferenceSurfaceM2(group));
-      const regulated = cubicMetersPerHour(ivent ? flows.qMaxOccupied : flows.qMinUnoccupied);
-      return {
-        systemId: 'conventional-bureaux-th-b',
-        groupId: group.id,
-        supply: regulated, // Eq. 402 / 408 (Isouf = 1 bouche)
-        extract: regulated, // Eq. 399 / 405 (Isouf = 0 bouche)
-      };
+    if (hasOfficeBbioVentilation(zone.usage)) {
+      return officeBbioVentilationFlows(group.id, this.groupReferenceSurfaceM2(group), dayOfYear, hourOfDay);
     }
 
     const tertiaryUsage: TertiaryVentilationUsage | null =
@@ -2792,9 +2784,9 @@ export class ModuleIntegrator {
   ): readonly SingletonBbioOpeningResult[] {
     const lastHour = this.lastSharedZoneOpeningHour.get(zone.id);
     if (this.mode !== CalculationMode.TH_B || !this.building.zones.includes(zone) || zone.groups.length < 2 ||
-        (zone.usage !== UsageType.SINGLE_FAMILY_HOUSE && zone.usage !== UsageType.COLLECTIVE_HOUSING) ||
+        (!isResidentialUsage(zone.usage) && !hasOfficeBbioVentilation(zone.usage)) ||
         hour !== (lastHour === undefined ? 0 : lastHour + 1)) {
-      throw new Error('Shared-zone Bbio opening production requires one complete residential zone and contiguous actual hours from0.');
+      throw new Error('Shared-zone Bbio opening production requires one complete zone of homes or offices and contiguous actual hours from0.');
     }
     const inputs = this.prepareNaturalOpeningInputs();
     const owners = new Set<string>();

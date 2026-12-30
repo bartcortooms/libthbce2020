@@ -69,6 +69,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
     if (dhFiling !== undefined) invalid('dhFiling', 'Declare officeEquipment too. Without it there is no DH to compare.')
     return undefined
   }
+  if (building.zones[0]!.groups.length > 1) invalid('officeEquipment', 'Offices in several groups have a Bbio only. Leave out officeEquipment and dhFiling.')
   requireKeys(officeEquipment, keys, 'officeEquipment')
   const equipment = officeEquipment as unknown as OfficeEquipment, zone = building.zones[0]!, group = zone.groups[0]!
   checked('ventilation', () => prepareOfficeVentilation(equipment.ventilation))

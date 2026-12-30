@@ -403,3 +403,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-462 | Equipment that serves homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-463 | No Cep of the building or of its offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-464 | No highest Bbio from the file | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-470 | Groups of offices that share their air | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |

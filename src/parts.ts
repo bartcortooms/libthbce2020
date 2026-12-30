@@ -131,7 +131,7 @@ function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: nu
   const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
   requireAllAroundSpaces(owned, false)
   requireOpenAirVenetians(owned)
-  return { id, building: owned, ...raw.bbio!, ...(office ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(regulatoryInput === undefined ? {} : { regulatoryInput: regulatoryInput as NonNullable<BbioBuildingPart['regulatoryInput']> }) }
+  return { id, building: owned, ...raw.bbio!, ...(office && !sharedZoneBbio ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(regulatoryInput === undefined ? {} : { regulatoryInput: regulatoryInput as NonNullable<BbioBuildingPart['regulatoryInput']> }) }
 }
 
 /** Small detached reporting data. The internal result also carries the authored model, the live climate and the daylight series. */
