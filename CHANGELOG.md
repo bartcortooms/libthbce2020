@@ -14,6 +14,8 @@ Results of a declaration that 0.18.0 accepts do not change.
 ### Declarations and interface
 
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.
+- **The Atelier** names every rule of the calculation closest to official results under « Ce qui change », where it can change something in the building. Seven were missing, among them those for boilers, for two hot-water tanks and for windows when people come back.
+- **A building in two zones or several groups** now also gets the rules for its equipment in that list.
 - **The Atelier** names what stands in the way of the Cep of a building with several groups in two zones, and says when homes of one group have different heat pumps.
 
 ## 0.18.0
