@@ -1,4 +1,4 @@
-"""Writes the timetables of teaching and of school canteens from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
+"""Writes the timetables of teaching, school canteens and sports halls from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
 
 Get the workbook yourself: docs/sources.md has its address. Then, in this folder's parent:
 
@@ -10,7 +10,7 @@ import sys
 
 import openpyxl
 
-SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7"}
+SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN"}
 FIRST_ROOM, ROWS_OF_ROOM = 141, 76
 
 days, years = {}, {}
@@ -23,6 +23,8 @@ def named(store, prefix, value):
 def number(value):
     if value is None:
         return "null"
+    if value == "0;5":
+        value = 0.5  # Text in cell J394 of GYM_MUN. The other rooms have the number 0.5 there (AMB-500).
     return repr(int(value)) if value == int(value) else repr(float(value))
 
 
@@ -49,7 +51,7 @@ def read(sheet):
     for row, start in ((11, "Mobilit"), (29, "Occupation"), (47, "Chauffage"), (65, "Refroidissement"), (83, "Ventilation"), (101, "Eclairage"), (122, "Besoins d'ECS")):
         label(row, 1, start)
     setpoints = [[number(at(row, column)) for row in (7, 8, 9)] for column in (3, 4)]
-    print(f"  // Sheet {sheet.title}: {at(5, 3)}")
+    print(f"  // Sheet {sheet.title}: {str(at(5, 3)).strip()}")
     print("  {")
     for name, (normal, short, long) in zip(("heating", "cooling"), setpoints):
         print(f"    {name}: {{ normal: celsius({normal}), reducedShort: celsius({short}), reducedLong: celsius({long}) }},")
@@ -98,10 +100,10 @@ for use, sheet in SHEETS.items():
     print(";\n")
 sys.stdout = out
 print("""/**
- * The conventional timetables of teaching (uses 4, 5 and 7) and of school canteens (26 and 27) of Annexe III Tableau 4 (p. 57). Written by
+ * The conventional timetables of teaching (uses 4, 5 and 7), of school canteens (26 and 27) and of sports halls (25) of Annexe III Tableau 4 (p. 57). Written by
  * tools/timetables.py. Do not edit.
- * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC, ENS_SUP, RES_SCO_1RJ_5J7 and RES_SCO_3RJ_5J7,
- * with the decimals that it stores. No study has checked uses 4, 5, 26 and 27, and the import refuses them (AMB-471, AMB-483).
+ * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC, ENS_SUP, RES_SCO_1RJ_5J7, RES_SCO_3RJ_5J7
+ * and GYM_MUN, with the decimals that it stores. No study has checked uses 4, 5 and 25 to 27 (AMB-471, AMB-483, AMB-500).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';

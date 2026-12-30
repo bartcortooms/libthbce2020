@@ -24,6 +24,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 - [Shared heat pumps](shared-heat-pumps.md)
 - [Shutters and blinds](shutters.md)
 - [Solar panels](solar-panels.md)
+- [Sports halls](sports-halls.md)
 - [Teaching](teaching.md)
 - [Walls, ground and unheated spaces](walls.md)
 - [Windows, daylight and what shades them](windows.md)
@@ -425,3 +426,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-488 | What contradicts itself or is not explained in a study file of offices or teaching | [Offices](offices.md#dh-of-offices) |
 | AMB-489 | Cep of teaching | [Teaching](teaching.md#cep-of-teaching) |
 | AMB-490 | Consumption of several groups of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-500 | Sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-501 | Which rooms a window lights | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-502 | Roof windows spread evenly over a hall | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-503 | Highest Bbio of sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |

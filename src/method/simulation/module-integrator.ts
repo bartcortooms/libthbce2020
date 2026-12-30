@@ -10,8 +10,9 @@ import { usesEnergyRule, type EnergyComparisonProfile } from './energy-compariso
 import { shutterTemperatures } from '../core/solar/assumed-shutter-limits.js';
 import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
+import { addFluxes, groupDaylight, noFluxes, requireWindowLights } from '../core/lighting/window-rooms.js';
 import {
-  daylitAreaRatio, roomLightingBaseWPerM2,
+  isLargeRoom, roomLightingBaseWPerM2,
   roomLightingControlledWPerM2, validateRoomLighting,
   type RoomLightingInput,
 } from '../core/lighting/room-lighting.js';
@@ -177,8 +178,6 @@ import {
 } from '../core/lighting/bare-bay-light-transmission.js';
 import {
   luminousFluxes,
-  einatFromFluxes,
-  K_VN,
   c2Residential,
   computeC2AePae,
   ctrlEclEinat,
@@ -589,6 +588,7 @@ export class ModuleIntegrator {
     this.bareLightTransmissionsByWindow =
       this.resolveBareLightTransmissionsByWindow(building);
     this.validateRevealNearMasksByWindow(building);
+    requireWindowLights(building);
 
     // Annexe III §1.3.2 / §4.3.3: Th-B is the regulatory SREF boundary.
     if (this.mode === CalculationMode.TH_B) {
@@ -1250,12 +1250,9 @@ export class ModuleIntegrator {
         let groupFtvc = 0; // W
         // REQ-028: luminous fluxes FIt1/FIt2/FIt3 (lumen) accumulated over
         // the group's baies (Tableau 76 architecture: baies compute fluxes,
-        // éclairage consumes them). All baies are Type_baie = 2 (VN) — no
-        // grand-volume local exists for the residential usages the engine
-        // models (§7.1.3.3 / Tableau 78).
-        let groupFlt1 = 0;
-        let groupFlt2 = 0;
-        let groupFlt3 = 0;
+        // éclairage consumes them), by Type_baie. It is 2 (VN) for every
+        // baie but those of a sports hall (AMB-501).
+        const lightFluxes = noFluxes();
 
         // Get windows for this group from building envelope
         const { windows: groupWindows, opaque: groupOpaqueSurfaces, sunToNodes } = this.surfacesOf(group);
@@ -1562,7 +1559,7 @@ export class ModuleIntegrator {
           // ------------------------------------------------------------
           // REQ-028: luminous fluxes FIt1/FIt2/FIt3 transmitted to the
           // group by this baie (§5.10.3.8.2 Eq. 231–234), accumulated per
-          // group per Type_baie (all Type 2 here) for the Einat chain.
+          // group per Type_baie for the Einat chain.
           // ------------------------------------------------------------
           const bareLightTransmissions = this.bareLightTransmissionsByWindow.get(window);
           if (buffer === undefined && bareLightTransmissions === undefined) {
@@ -1602,9 +1599,7 @@ export class ModuleIntegrator {
             efp: illuminance.diffuse,
             errp: illuminance.reflected,
           });
-          groupFlt1 += fluxes.fit1;
-          groupFlt2 += fluxes.fit2;
-          groupFlt3 += fluxes.fit3;
+          addFluxes(lightFluxes, window.lights, fluxes);
 
           let gains: WindowSolarGains;
 
@@ -1837,7 +1832,7 @@ export class ModuleIntegrator {
         }
 
         // ------------------------------------------------------------
-        // REQ-028: group Einat(2) (Eq. 784) and CTRLecl_einat
+        // REQ-028: group Einat (Eqs. 783 and 784) and CTRLecl_einat
         // ------------------------------------------------------------
         // §7.1.3.3: Aeclnat2 = Σ_l A_gr·Ratio_local,l·Ratioecl_nat,l — the
         // residential convention is a single local with Ratio_local = 1 and
@@ -1851,19 +1846,16 @@ export class ModuleIntegrator {
           zone.usage === UsageType.COLLECTIVE_HOUSING;
         const roomLighting = hasRooms(zone.usage)
           ? this.requireRoomLighting(group, zone.usage) : undefined;
-        const daylitRatio = roomLighting !== undefined
-          ? daylitAreaRatio(roomLighting, zone.usage, `Group '${group.id}'`) : RESIDENTIAL_RATIO_ECL_NAT;
-        const aeclnat2 = groupWindows.length > 0 ? getRawValue(group.area) * daylitRatio : 0;
-        const einat2 = einatFromFluxes(
-          { fit1: groupFlt1, fit2: groupFlt2, fit3: groupFlt3 }, aeclnat2, K_VN
-        );
+        const daylight = groupDaylight(lightFluxes, getRawValue(group.area), groupWindows.length > 0, roomLighting !== undefined
+          ? { input: roomLighting, usage: zone.usage, context: `Group '${group.id}'` } : RESIDENTIAL_RATIO_ECL_NAT);
+        const einat2 = daylight.others;
         if (roomLighting !== undefined) {
           // §7.1.3.6: local C2 branches precede the power sum. Only the
           // final reporting factor is weighted by unattenuated lighting power.
           const context = `Group '${group.id}'`;
           const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, zone.usage, context);
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
-          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, einat2, context)
+          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context)
             : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context);
           pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
@@ -1881,7 +1873,7 @@ export class ModuleIntegrator {
             updateDaylightAutonomy(counters, {
               iecl: useScenario(zone.usage).lighting(dayOfYear, hourOfDay),
               jourAstro: getRawValue(weather.solarElevation) > 0,
-              einatTotal: einat2,
+              einatTotal: daylight.large + einat2, // Eq. 785
             });
           }
         } else if (isResidentialZone) {
@@ -2207,13 +2199,13 @@ export class ModuleIntegrator {
         // so receiving-area reporting matches the hourly flux chain.
         const lightingLocals = hasRooms(zone.usage)
           ? this.requireRoomLighting(group, zone.usage).locals.map(local => ({
-            ratioLocal: local.areaRatio, ratioEclNat: hasWindows ? local.daylightAccessRatio : 0,
+            ratioLocal: local.areaRatio, ratioEclNat: hasWindows ? local.daylightAccessRatio : 0, large: isLargeRoom(local.type),
           }))
-          : [{ ratioLocal: 1, ratioEclNat: hasWindows ? RESIDENTIAL_RATIO_ECL_NAT : 0 }];
-        const daylitRatio = lightingLocals.reduce((sum, local) => sum + local.ratioLocal * local.ratioEclNat, 0);
+          : [{ ratioLocal: 1, ratioEclNat: hasWindows ? RESIDENTIAL_RATIO_ECL_NAT : 0, large: false }];
+        const daylitM2 = (large: boolean) => getRawValue(group.area) * lightingLocals.reduce((sum, local) => local.large === large ? sum + local.ratioLocal * local.ratioEclNat : sum, 0);
         const access = daylightAccessRates({
-          aeclnat01M2: 0, aeclnat0M2: 0,
-          aeclnat2M2: getRawValue(group.area) * daylitRatio,
+          aeclnat01M2: daylitM2(true), aeclnat0M2: 0,
+          aeclnat2M2: daylitM2(false),
           aGrM2: getRawValue(group.area), locals: lightingLocals,
         });
         reports.push({
