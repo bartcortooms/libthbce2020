@@ -26,7 +26,19 @@ export function indoorFanSpeed(fans: IndoorUnitFans, needs: IndoorFanNeeds): Ind
     if (fans.control === 'STOPS_WITHOUT_NEED') return 'STOPPED';
     return fans.veryLowSpeedW === undefined ? 'LOW' : 'VERY_LOW';
   }
-  return Math.max(needs.heat, needs.cold) > needs.areaM2 * MIDDLE_SPEED_WH_PER_M2 ? 'MIDDLE' : 'LOW';
+  return speedForNeed(needs);
+}
+/** Eq. 812: at exactly 20 Wh/m² the speed is still low. */
+const speedForNeed = ({ heat, cold, areaM2 }: Pick<IndoorFanNeeds, 'heat' | 'cold' | 'areaM2'>): IndoorFanSpeed => Math.max(heat, cold) > areaM2 * MIDDLE_SPEED_WH_PER_M2 ? 'MIDDLE' : 'LOW';
+
+/**
+ * Eqs. 811 and 812 for fans that people set by hand: they choose the speed for the need of the hour in which they arrive, and then leave it, also at night.
+ * After a restart it stays high until people next arrive in an hour without one. A season that opens finds the fans off (AMB-424).
+ */
+export function fanSpeedByHand(needs: IndoorFanNeeds, arriving: boolean, before: IndoorFanSpeed): IndoorFanSpeed {
+  if (!needs.heatingAuthorized && !needs.coolingAuthorized) return 'STOPPED';
+  if (needs.restarting) return 'HIGH';
+  return arriving ? speedForNeed(needs) : before;
 }
 
 /** Eqs. 812 and 813: the electricity of the hour. All of it warms the air of the rooms in the next one (Tableau 324, p. 1336). */

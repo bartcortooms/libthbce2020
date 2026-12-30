@@ -4,9 +4,9 @@
  * @source ✅ Annexe III §6.2.3 (pp. 331–341, Eqs. 383–431, Tables 57–60), §6.3 (pp. 360–386), §6.12 (pp. 461–469, Eqs. 758–779), §6.7 (pp. 429–431).
  * Readings: AMB-386 to AMB-389.
  */
-import { celsius, cubicMetersPerHour, type CubicMetersPerHour } from '../../utils/units.js';
-import { createCtaDryAirState, createSupplyAirStateFromExternal, type HumidityAwareAirState } from './air-state.js';
-import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C } from './evaporative-cooling.js';
+import { celsius, cubicMetersPerHour, kilogramsPerKilogram, type CubicMetersPerHour } from '../../utils/units.js';
+import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, type HumidityAwareAirState } from './air-state.js';
+import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, saturatedKgPerKg } from './evaporative-cooling.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
 import { VENTILATION_CONSTANTS } from './types.js';
 
@@ -81,6 +81,13 @@ export interface OfficeBalancedUnit {
   readonly extraVentilation: 'NONE' | OfficeExtraVentilation;
   /** A coil that warms the air behind the exchanger in the heating season, when it is colder outdoors than `outdoorBelowC` (§6.3.3.4.9.1). Omit for none. */
   readonly preheating?: { readonly outdoorBelowC: number; readonly supplyC: number };
+  /** A coil that warms the fresh air before the exchanger in the heating season, so that the stale air leaves it no colder than this (Eqs. 506 to 511, Table 62). Omit for none. */
+  readonly frostProtection?: { readonly staleAirAboveC: number };
+  /**
+   * A cold coil behind the supply fan, used in the cooling season when it is warmer outdoors than `outdoorAboveC` (§6.3.3.4.10). `coilWaterC` is the design
+   * temperature of its water, `theta_dim_fr`: the surface of the coil is 2 K warmer. It works in Th-C only, and not during extra ventilation. Omit for none.
+   */
+  readonly precooling?: { readonly outdoorAboveC: number; readonly supplyC: number; readonly coilWaterC: number };
 }
 
 export interface OfficeExtraction extends OfficeAirSide { readonly id: string; readonly fan: OfficeFan }
@@ -189,6 +196,15 @@ export interface OfficeVentilationHour {
   readonly heatingSeason: boolean;
   /** Aut_fr,pro of the group: for a unit without cooled groups it is the season of its passive cooling (Eq. 411). */
   readonly coolingSeason: boolean;
+  /** Whether machines may cool. False or absent in Th-D (p. 1396). */
+  readonly activeCooling?: boolean;
+}
+
+function requireCoils({ exchanger, preheating, frostProtection, precooling }: OfficeBalancedUnit) {
+  if (preheating !== undefined && ![preheating?.outdoorBelowC, preheating?.supplyC].every(Number.isFinite)) throw new Error('Office ventilation: preheating needs outdoorBelowC and supplyC.');
+  if (frostProtection !== undefined && (exchanger === 'NONE' || !Number.isFinite(frostProtection?.staleAirAboveC))) throw new Error('Office ventilation: frostProtection needs an exchanger and staleAirAboveC.');
+  if (precooling !== undefined && ![precooling?.outdoorAboveC, precooling?.supplyC, precooling?.coilWaterC].every(Number.isFinite)) throw new Error('Office ventilation: precooling needs outdoorAboveC, supplyC and coilWaterC.');
+  if (precooling !== undefined && precooling.supplyC < precooling.coilWaterC + COIL_ABOVE_WATER_K) throw new Error('Office ventilation: a coil cannot cool the air below its own temperature, which is 2 K above precooling.coilWaterC (Eq. 539).');
 }
 
 /** ✅ Eqs. 762–774 and AMB-387: whether extra ventilation runs in this hour. The call of the rooms is remembered while the clock or the air outdoors keep it off. */
@@ -210,6 +226,23 @@ export function preheatingOf(preheating: OfficeBalancedUnit['preheating'], outdo
   return CP * kgPerS * Math.max(0, preheating.supplyC - suppliedC);
 }
 
+/** ✅ Eqs. 506, 507 and 510: the temperature of the fresh air where it enters the exchanger. Colder air would cool the stale air below its limit. */
+export function behindFrostCoil(protection: OfficeBalancedUnit['frostProtection'], outdoorC: number, heatingSeason: boolean, staleC: number, efficiency: number): number {
+  if (protection === undefined || !heatingSeason || efficiency <= 0) return outdoorC;
+  return Math.max(outdoorC, staleC + (protection.staleAirAboveC - staleC) / efficiency);
+}
+
+/** ✅ p. 383: the surface of the cold coil is this much warmer than its water (Eq. 539). Eq. 545 gives the heat of evaporation. */
+const COIL_ABOVE_WATER_K = 2, EVAPORATION_J_PER_KG = 2_501_000;
+/** ✅ Eqs. 538 to 548 and AMB-425: what the cold coil does to the air that comes from the supply fan. `coldW` is 0 or more. */
+export function precoolingOf(precooling: OfficeBalancedUnit['precooling'], air: { readonly outdoorC: number; readonly on: boolean; readonly suppliedC: number; readonly humidity: number; readonly kgPerS: number }) {
+  const { outdoorC, on, suppliedC, humidity, kgPerS } = air;
+  if (precooling === undefined || !on || outdoorC <= precooling.outdoorAboveC) return { suppliedC, humidity, coldW: 0 };
+  const coilC = precooling.coilWaterC + COIL_ABOVE_WATER_K, past = suppliedC > coilC ? Math.min(1, (precooling.supplyC - coilC) / (suppliedC - coilC)) : 1;
+  const cooledC = Math.min(suppliedC, precooling.supplyC), dried = Math.min(saturatedKgPerKg(coilC) - humidity, 0) * (1 - past);
+  return { suppliedC: cooledC, humidity: humidity + dried, coldW: kgPerS * (CP * (suppliedC - cooledC) - EVAPORATION_J_PER_KG * dried) };
+}
+
 /** The ventilation of one group through the year: `advance` takes the hours in order. */
 export function prepareOfficeVentilation(declaration: OfficeVentilation) {
   if (!declaration || !Array.isArray(declaration.extractOnly)) throw new Error('Office ventilation needs unit, extractOnly and airingByHand.');
@@ -223,7 +256,7 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
     requireFan(unit.fans?.supply, 'supply'); requireFan(unit.fans.extract, 'extract');
     requireAmount(unit.ductAmbientReductionFactor, 'ductAmbientReductionFactor', 1);
     if (unit.evaporativeCooling !== 'NONE' && !Number.isFinite(unit.evaporativeCooling?.roomsAboveC)) throw new Error('Office ventilation: evaporativeCooling needs roomsAboveC.');
-    if (unit.preheating !== undefined && ![unit.preheating?.outdoorBelowC, unit.preheating?.supplyC].every(Number.isFinite)) throw new Error('Office ventilation: preheating needs outdoorBelowC and supplyC.');
+    requireCoils(unit);
     if (unit.extraVentilation === 'NONE') {
       if (supply.hasExtra || extract.hasExtra) throw new Error('Office ventilation: extraFlow needs extraVentilation.');
     } else {
@@ -266,16 +299,19 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
       if (evaporates) stale = coolByEvaporation(stale, now.previousAir.humidityRatio).temperatureC;
     }
     const used = past || drawn.fan === 0 ? 0 : efficiency;
-    let preheating = 0, supplied = outdoor + used * (stale - outdoor); // Eq. 512
+    const fresh = behindFrostCoil(machine.frostProtection, outdoor, now.heatingSeason, stale, used);
+    let preheating = 0, frost = 0, cold = 0, humidity: number = now.externalAir.humidityRatio, supplied = fresh + used * (stale - fresh); // Eq. 512
     if (blown.fan > 0) {
       const kgPerS = supplyDensity * blown.fan / 3600; // Eq. 420
+      frost = CP * kgPerS * (fresh - outdoor); // Eqs. 508 and 511
       supplied += FAN_HEAT_FRACTION * supplyW / (CP * kgPerS); // Eq. 519
       preheating = preheatingOf(machine.preheating, outdoor, now.heatingSeason, extra.runs, supplied, kgPerS);
       supplied += preheating / (CP * kgPerS);
+      ({ suppliedC: supplied, humidity, coldW: cold } = precoolingOf(machine.precooling, { outdoorC: outdoor, on: now.activeCooling === true && !extra.runs, suppliedC: supplied, humidity, kgPerS }));
       supplied = around + (supplied - around) * Math.exp(-supply.conductance / (CP * kgPerS)); // Eq. 562
     }
     supplyDensity = createCtaDryAirState(celsius(supplied)).density; // Eq. 564
-    return { blown, drawn, supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra.runs, evaporates, preheatingW: preheating,
+    return { blown, drawn, supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra.runs, evaporates, preheatingW: preheating, frostW: frost, precoolingW: cold, humidity,
       electricityW: supplyW + extractW + (past || machine.exchanger === 'NONE' || drawn.fan === 0 ? 0 : machine.exchanger.electricalPowerW) };
   }
 
@@ -290,7 +326,7 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
       const mechanical: { readonly kind: 'extraction-only'; readonly extractFlow: CubicMetersPerHour } |
         { readonly kind: 'explicit'; readonly supplyFlow: CubicMetersPerHour; readonly supplyAir: HumidityAwareAirState<'supply'>; readonly extractFlow: CubicMetersPerHour } =
         machine === undefined || supplyFlow === 0 ? { kind: 'extraction-only', extractFlow }
-          : { kind: 'explicit', extractFlow, supplyFlow: cubicMetersPerHour(supplyFlow), supplyAir: createSupplyAirStateFromExternal(celsius(machine.supplied), now.externalAir) };
+          : { kind: 'explicit', extractFlow, supplyFlow: cubicMetersPerHour(supplyFlow), supplyAir: machine.precoolingW > 0 ? createSupplyAirState(celsius(machine.supplied), kilogramsPerKilogram(machine.humidity)) : createSupplyAirStateFromExternal(celsius(machine.supplied), now.externalAir) };
       return { mechanical, unit: machine,
         /** Eqs. 162 and 413: outdoor air through windows that people open for fresh air, kg/s. */
         airingKgPerS: airingByHand === 'NONE' ? 0 : now.externalAir.density * AIRING_FACTOR * (now.inUse ? airingByHand.flowInUse : airingByHand.flowWhenEmpty) / 3600,

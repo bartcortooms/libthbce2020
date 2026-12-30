@@ -9,7 +9,10 @@ Each version says what it changes in **calculated results** and in **declaration
 Results of a declaration that 0.19.0 accepts do not change. The DH of an office study can change where the file has the machine below.
 
 - **Offices with one machine for heating, cooling and hot water** have a Cep, as published, from a declaration and from a study file: an air-to-water machine that warms and cools a floor and warms a tank, with or without an electric element. (AMB-415 to AMB-419)
-- **Compared with one study file**, after a prediction. Cep is 2.5 % above the file. Hot water is 44 % too high, cooling 15 % too high and heating 5 % too low. No rule was made for it.
+- **Offices with fan coils, floors and electric heaters on several circuits of water** have a Cep, as published: machines on outdoor air that heat and cool, common pipes, and coils that warm, cool or keep frost from the ventilation unit. (AMB-422 to AMB-425)
+- **Compared with one study file with such circuits and a lift**, after a prediction. Cep is 11 % above the file as published: light is 31 % too high, heating 17 % and cooling 14 %. Hot water, fans, pumps and the lift agree within 3 %, or within the rounding of the file. No rule was made for it.
+- **Lifts of offices** count in their Cep. (AMB-421)
+- **The office with one machine was compared with one study file**, after a prediction. Cep is 2.5 % above the file. Hot water is 44 % too high, cooling 15 % too high and heating 5 % too low. No rule was made for it.
 - **The DH of offices** counts the heat of the pipes and the tank of that machine. In that study DH rises by 0.7 %.
 - **Hot water from a heat network without a tank, through a loop**, is read from a study file for DH and Cep, also for two zones or several groups. For DH the substation may heat the water alone. No real study with this has been compared yet. (AMB-437, AMB-438)
 - **An office study that names a kind of humidifier** without humidifying in winter now has a Cep. This was refused.
@@ -21,7 +24,8 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 ### Declarations and interface
 
 - **`officeEquipment`** takes that machine with its floor, cooling and tank. `importRseeOffice` reads them.
-- **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the four offices that we compared.
+- **`officeEquipment.heating`** takes the kind `AIR_TO_WATER_CIRCUITS`, which describes its own emitters: leave out `heatingEmitter` beside it. `officeEquipment.lifts` and the coils `frostProtection` and `precooling` of the ventilation unit are new, and `lifts` is a use in the energy and the Cep of offices. `importRseeOffice` reads them too.
+- **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the five offices that we compared.
 - **Homes and offices in one building of a study file**: `importRseeParts` reads them as two parts. It gives the Bbio of the building and the DH of each part, and says why when equipment that serves both leaves no DH. There is no Cep yet, and the Atelier does not open such a building. None of our studies describes one, so this was not compared with official results. (AMB-460 to AMB-464)
 - **`simulateBbioParts`** also takes two zones of flats in one part, parts without `regulatoryInput` (the report then has no maximum) and the rules closest to official results. It now refuses what `simulate` refuses: a Venetian blind beside an unheated space, and a sunlit space that also touches rooms outside the part.
 - **Offices declared as a part of a building** (`scope.kind: 'building-part'`) are accepted by `compileBioclimatic`. They have a Bbio and a DH, and no Cep (AMB-463).

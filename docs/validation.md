@@ -412,7 +412,7 @@ We then looked at the light month by month in all five studies, with the rooms o
 
 So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it.
 
-The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. Its Cep is not calculated yet. While we read the light of its Bbio by month, a script also showed us the light of its Cep. A later prediction of that light is therefore not blind.
+The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the light of its Bbio by month, a script also showed us the light of its Cep, so the prediction of [that Cep](#an-office-with-fan-coils-and-a-lift-cep-predicted-first) was not blind for light.
 
 ### Offices, DH predicted first
 
@@ -506,6 +506,28 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **Heating is another cause.** What the rooms need is 6 % too low over the year. It agrees in April and May. Most of the difference is in January and February, by 9 %, and in October 12 % of a small need is missing. In the Bbio heating is 1 % off, so the cause lies in what only the Cep has, such as the ventilation unit, the floor or the restart after a night. We do not know which.
 - **Cep is closer than its parts.** Too much hot water and cooling stands against too little heating.
 
+### An office with fan coils and a lift, Cep predicted first
+
+`rset-ao` is the first office with fan coils, a coil against frost, a cold coil for the supplied air and a lift. Two machines on outdoor air heat and cool. Its Cep was predicted on 30 December 2026, with a range for each use, before its energy results were read. The file has 73.6 kWhep/m², ours as published is 81.8 and our best guess was 75.
+
+| Figure | As published, against the file | Prediction |
+| --- | ---: | --- |
+| Heating | +17 % | Met |
+| Cooling | +14 % | Met |
+| Hot water | within 2 % | Met |
+| Lamps | +31 % | Not blind, no range |
+| Fans, with those of the fan coils | −2 % | Met |
+| Pumps | within the rounding of the file | Met |
+| Lift | −1 % | Met |
+| Cep and Cep,nr | +11 % | Met |
+
+- **It was not fully blind.** We knew the light of this Cep by month, and made no prediction of it. We also knew the Bbio and the DH of this study. The one of us who opened the results had seen its heating, cooling and light by accident. The one who made the prediction knew that three needs had been seen, and that light was one of them, but not their values.
+- **The ranges were wide**, so that they were met says little. The parts tell more.
+- **The rooms ask for nearly the same.** Their heat is 6.7 kWh/m² here and 6.8 in the file, and their cold 9.1 and 9.5, close in every month. Too much light hides a part of the heat that is missing.
+- **So the difference in heating and cooling lies behind the rooms**: in the coils of the ventilation unit, the pipes or the machines. The file has the electricity of the machines, but not the heat and cold that they give. We do not know the cause yet.
+- **Light is the largest part**, 3.8 of the 8.2 points. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
+- No rule was added.
+
 ## Imported study files
 
 [Importing a study](rsee/compare.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.
@@ -535,6 +557,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Automatic Venetian blinds in summer, Th-D, §§5.9.3.6 and 5.10.3.6.2, Figure 46 and Table 34 | Keeps Figure 46 for the automatic share, with closed slats in every hour ([AMB-212](interpretations/shutters.md)). With the summer rows of the season above, such a blind is nearly always down by day | DH lower here than in the files of the one study that we could compare, in all four of its buildings, by 12 to 19 % with windows 1.5 m high. The files leave out the light and wind limits, so ours are assumed | Likely, from one study and from the hourly results of one group in another building ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)): slats at 45° and no share of people by Table 34 (`BLIND_AS_IN_BBIO` in the [register](official-results.md#the-differences)). The pages were read again by someone who did not know of the difference, with the same result as here |
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |
 | Offices without hot water, §9.24 | Assumes small electric tanks, as printed ([AMB-397](interpretations/offices.md#cep-of-offices)) | Cep of an office without hot water: higher here, by 5 % in the one study | Suspected from [one study](#an-office-cep-predicted-first). Its file counts no electricity for hot water |
+| Offices whose machine cools water too: its power at rest in cooling, §8.23.3.6.1, p. 808 | Takes that of heating, by default 2 % of what the machine absorbs in heating, as printed. The rule for homes ([AMB-318](interpretations/air-to-air.md)) takes 1 % of what it absorbs in cooling | Electricity for cooling and Cep of an office: higher here | Open. In [one study](#an-office-with-fan-coils-and-a-lift-cep-predicted-first) the rule for homes brings the electricity for cooling from 14 % to 2 % above the file. In [another](#an-office-with-one-machine-cep-predicted-first), whose share at rest in heating is certified, it goes from 15 % to 23 % above it. So the rule is not used for offices |
 | Offices on a heat network, §§8.7 to 8.12 | Calculates the pipes, the coil and their heat in the rooms as printed ([AMB-412](interpretations/offices.md#cep-of-offices)) | Heat of the network and Cep of an office: lower here | Suspected from [one study](#more-offices-cep-predicted-first). Its heating need is a little lower here too |
 | Rooms of offices that daylight does not reach, or hardly, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495) | Light in the Bbio and the Cep: higher here | Suspected from [three studies](#a-fifth-office-and-light-where-daylight-hardly-reaches), by 18 to 22 % of the light in the Bbio. The excess hardly changes with the season. The formula that fits it has no text behind it |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |

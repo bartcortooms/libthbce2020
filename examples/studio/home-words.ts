@@ -69,8 +69,10 @@ const sharedUses = (house: unknown) => {
   return declared?.installation?.house?.thc?.installedUses
 }
 export const hasCarPark = (house: unknown) => sharedUses(house)?.parkingLighting === 'CAR_PARK'
-/** Cep counts the lift of a block of flats. The page draws it with the fans and the pumps, and says so. */
-export const hasLift = (house: unknown) => sharedUses(house)?.occupantMobility === 'LIFTS'
+/** Cep counts the lift of a block of flats and of offices. The page draws it with the fans and the pumps, and says so. */
+export const hasLift = (house: unknown) =>
+  sharedUses(house)?.occupantMobility === 'LIFTS' ||
+  Boolean((house as { officeEquipment?: { lifts?: readonly unknown[] } } | undefined)?.officeEquipment?.lifts?.length)
 
 export interface HomeWords {
   the: string

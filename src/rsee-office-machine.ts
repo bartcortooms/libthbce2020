@@ -6,7 +6,7 @@ import { circuitOf as coolingCircuitOf, commonPipesOf } from './rsee-cooled-floo
 import { circuitOf } from './rsee-energy.js'
 import { auxiliariesOf, auxiliariesOfCooling, compressorIn, limitsOf, positive, tables, tankControlOf, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
 import { heatingPerformance, sharedPump, waterPerformance } from './rsee-heat-pump.js'
-import { names, waterOf } from './rsee-office-network.js'
+import { names, readingOfPlant, waterOf, type NoteOfPlant } from './rsee-office-network.js'
 import { tapsOf } from './rsee-office-water.js'
 import type { Records } from './rsee-records.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
@@ -15,8 +15,6 @@ import type { XmlNode } from './rsee-xml.js'
 
 export interface OfficeMachine { readonly heating: OfficeAirWaterMachine, readonly heatingEmitter: OfficeHeatedFloor, readonly hotWater: OfficeMachineTank }
 interface Plant { readonly generation: XmlNode, readonly machine: XmlNode, readonly tank: XmlNode, readonly floor: XmlNode, readonly cooled: boolean }
-/** What the reader says beside the values. */
-export type NoteOfMachine = (code: 'OFFICE_COOLING_CELLS') => void
 const reversible = 'Source_Ballon_Base_Thermodynamique_Elec_TripleService'
 
 /** Whether it heats rooms and a tank, and can cool if it has to. */
@@ -52,7 +50,7 @@ function floorOf(records: Records, { floor, cooled }: Plant): OfficeHeatedFloor 
 
 const lists = ['Performance_Fr', 'Pabs_Fr', 'COR_Fr'] as const, choices = ['Theta_Aval_Air_Eau_Fr', 'Theta_Amont_Air_Eau_Fr'] as const
 /** AMB-418: the machine with the choice of temperatures that its cells have, when the choice that the file writes has cells without values. */
-function withFilledCells(records: Records, machine: XmlNode, note: NoteOfMachine): XmlNode {
+function withFilledCells(records: Records, machine: XmlNode, note: NoteOfPlant): XmlNode {
   const cell = tables(records, machine, '_Fr', lists[0]), all = [0, 1, 2, 3, 4], { downstream, upstream } = modes.coolingWater.matrix.selections!
   const complete = (rows: readonly number[] = [], columns: readonly number[] = []) => rows.length > 0 && columns.length > 0 && rows.every(row => columns.every(column => cell(row, column)))
   const [aval, amont] = choices.map(name => (records.number(machine, name) ?? 0) - 1) as [number, number]
@@ -65,7 +63,7 @@ function withFilledCells(records: Records, machine: XmlNode, note: NoteOfMachine
 }
 
 /** The circuit of the cold water has the place of the warm one, inside or around the machine. */
-function coolingOf(reading: Reading, { generation, machine, floor }: Plant, note: NoteOfMachine): OfficeFloorCooling | undefined {
+function coolingOf(reading: Reading, { generation, machine, floor }: Plant, note: NoteOfPlant): OfficeFloorCooling | undefined {
   const { records } = reading, mode = modeOf(records, withFilledCells(records, machine, note), modes.coolingWaterBesideTank), programming = coolingProgrammeOf(reading, generation), temporalControl = temporalControlOf(records, floor, 'Froid')
   const circuit = coolingCircuitOf(records, [floor], 1), [warm, cold] = ['Chaud', 'Froid'].map(side => records.number(records.child(floor, 'Distribution_Groupe_' + side), 'Id_Et'))
   if (!mode || ![1, 3].includes(mode.block.compressor.emitterTypology) || !programming || !temporalControl || !circuit || commonPipesOf(reading, floor, generation, false) !== 'NONE' || (circuit.unheatedLengthM > 0 && warm !== cold)) return undefined
@@ -111,12 +109,13 @@ function warmCircuitOf(reading: Reading, { generation, floor }: Plant, { locatio
 }
 
 /** The floor, the machine and its tank, or undefined when the file has something else or a value that is not calculated. */
-export function officeMachineOf(records: Records, restart: OfficeAirWaterMachine['restart'] | undefined, note: NoteOfMachine): OfficeMachine | undefined {
-  // The notes of the readers for homes are not those of an office.
-  const none = { add() {} }, reading = { records, homes: 1, mapped: none, approximated: none, blockers: none } as unknown as Reading, plant = plantOf(records), heatingEmitter = plant && floorOf(records, plant)
+export function officeMachineOf(records: Records, restart: OfficeAirWaterMachine['restart'] | undefined, note: NoteOfPlant): OfficeMachine | undefined {
+  const { reading, tell } = readingOfPlant(records), plant = plantOf(records), heatingEmitter = plant && floorOf(records, plant)
   if (!plant || !heatingEmitter || !restart) return undefined
   const machine = machineOf(reading, plant.machine), hotWater = tankOf(reading, plant), cooling = plant.cooled ? coolingOf(reading, plant, note) : 'NONE', place = placeOf(reading, plant.generation)
   if (!machine || !hotWater || !cooling || !place) return undefined
   const floor = warmCircuitOf(reading, plant, place, cooling !== 'NONE' && cooling.circuit.unheatedLengthM > 0)
-  return floor && { heatingEmitter, hotWater, heating: { kind: 'AIR_TO_WATER', restart, machine, ...place, floor, ...(cooling === 'NONE' ? {} : { cooling }) } }
+  if (!floor) return undefined
+  tell(note)
+  return { heatingEmitter, hotWater, heating: { kind: 'AIR_TO_WATER', restart, machine, ...place, floor, ...(cooling === 'NONE' ? {} : { cooling }) } }
 }

@@ -530,6 +530,26 @@ export function getBureauxHotWaterFactors(dayOfYear: number, hourOfDay: number):
   return { annual: annualWeekFactor(HOT_WATER_ANNUAL, dayOfYear), weekly: getDayType(dayOfYear) < 5 ? WEEKDAY_HOT_WATER_ROW[hourOfDay] : 0 };
 }
 
+/**
+ * How much people of offices move about in each hour, days 1–5. Days 6 and 7 have none.
+ * @source ✅ The same sheet, table « Mobilité », with 0.5 in April week 2, in August and in December week 4.
+ */
+const WEEKDAY_MOVEMENT_ROW: readonly number[] = [
+  0, 0, 0, 0, 0, 0, 0, 0.2, 0.5, 0.4, 0.2, 0.2, 0.5, 0.4, 0.2, 0.2, 0.2, 0.3, 0.1, 0, 0, 0, 0, 0,
+];
+const MOVEMENT_ANNUAL: AnnualWeekFactorTable = [
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0.5],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+/** Eq. 31, Uk: the use of lifts in an hour, p_mob^a × p_mob^s. */
+export function getBureauxMovement(dayOfYear: number, hourOfDay: number): number {
+  requireLegalScenarioHour(dayOfYear, hourOfDay, 'mobility');
+  return annualWeekFactor(MOVEMENT_ANNUAL, dayOfYear) * (getDayType(dayOfYear) < 5 ? WEEKDAY_MOVEMENT_ROW[hourOfDay] : 0);
+}
+
 /** Internal gains of the Bureaux locals per m² of group useful area. */
 export interface BureauxInternalGainsPerM2 {
   /** Σ_l Rat_l · Nocc_nom^l · p_occ · t_occ^l · Q_max_occ^l (Eq. 38/39) — W/m². */

@@ -732,6 +732,24 @@ function resolveEmittersOfUnlikeHomes({ radiators, servedAreaRatio, others }: Em
     presenceCorrection: kelvinDifference(0), backLossFraction: 0 };
 }
 
+/**
+ * Emitters of any kind that heat their own part of the rooms (Eqs. 796 to 799, AMB-422). The parts need not add up to 1: they count as shares of their sum.
+ */
+export interface EmittersOfPartsInput {
+  readonly kind: 'EMITTERS_OF_PARTS';
+  readonly emitters: readonly { readonly servedAreaRatio: number; readonly emitter: DhSingleHeatingEmitterInput }[];
+}
+/** The equivalent emitter, and the part of each in the heat that the group asks for. A floor that loses heat at its back is asked for more (Eqs. 795 and 810). */
+export function resolveEmittersOfParts({ emitters }: EmittersOfPartsInput): { readonly equivalent: DhSingleJouleEmitter; /** Rat_eff (Eq. 797). */ readonly shares: readonly number[]; readonly ofRequest: readonly number[] } {
+  if (!emitters.length || emitters.some(({ servedAreaRatio: part }) => !Number.isFinite(part) || part <= 0)) throw new Error('Each emitter heats a part of the floor area above 0.');
+  const total = emitters.reduce((sum, { servedAreaRatio }) => sum + servedAreaRatio, 0), shares = emitters.map(({ servedAreaRatio }) => servedAreaRatio / total);
+  const own = emitters.map(({ emitter }) => resolveDhSingleHeatingEmitter(emitter)), weigh = (of: (emitter: DhSingleJouleEmitter) => number) => own.reduce((sum, emitter, i) => sum + shares[i]! * of(emitter), 0);
+  const asked = own.map(({ backLossFraction }, i) => shares[i]! / (1 - backLossFraction)), toGive = asked.reduce((sum, part) => sum + part, 0);
+  return { shares, ofRequest: asked.map(part => part / toGive), equivalent: { convectiveFraction: weigh(emitter => emitter.convectiveFraction), sensorAirFraction: weigh(emitter => emitter.sensorAirFraction),
+    spatialVariation: kelvinDifference(weigh(emitter => emitter.spatialVariation)), temporalVariation: kelvinDifference(weigh(emitter => emitter.temporalVariation)),
+    presenceCorrection: kelvinDifference(weigh(emitter => emitter.presenceCorrection)), backLossFraction: 1 - 1 / toGive } };
+}
+
 /** Eq. 810: what the heat asked of the group becomes at each emitter. Without an electric emitter all of it is hydronic. With unlike homes it is the part of the first boiler. */
 export function shareGroupHeating(emitter: DhWaterGroupEmitterInput, request: WattHours): {
   readonly hydronic: WattHours; readonly electric?: WattHours;
@@ -743,7 +761,8 @@ export function shareGroupHeating(emitter: DhWaterGroupEmitterInput, request: Wa
     electric: partitionGroupEnergy(request, electric, 'electricEmitter.freshDemand') };
 }
 
-export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput): DhSingleJouleEmitter {
+export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput | EmittersOfPartsInput): DhSingleJouleEmitter {
+  if (input?.kind === 'EMITTERS_OF_PARTS') return resolveEmittersOfParts(input).equivalent;
   if (ofUnlikeHomes(input)) return resolveEmittersOfUnlikeHomes(input);
   if (withElectric(input)) return resolveRadiatorsWithElectricEmission(input).equivalent;
   if (isAirUnitWithHeaters(input)) return resolveAirUnitWithHeaters(input).equivalent;
@@ -759,7 +778,7 @@ export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput
 interface DhSingleEmitterHeatingStepBase {
   readonly thermal: Omit<DhGroupThermalStepInput,
     'heatingEmission' | 'emitterConvectiveFraction' | 'sensorAirFraction'>;
-  readonly emitter: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput;
+  readonly emitter: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput | EmittersOfPartsInput;
   readonly heatingSetpoint: Kelvin;
   /** Genuine effective generation-season authorization (§8.1.3.6), not Th-B season state. */
   readonly effectiveHeatingAuthorized: boolean;

@@ -289,7 +289,7 @@ const read: Partial<Record<Code, string>> = {
   COOLING_SWITCHED_OFF:
     'Les bureaux sont climatisés. Le DH se calcule comme s’ils ne l’étaient pas (annexe III, § 13.5.3.1).',
   WINTER_AIR_TREATMENT:
-    'En hiver, la centrale de ventilation humidifie l’air neuf, le chauffe sans dire à quelles températures, ou protège son échangeur du gel. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
+    'En hiver, la centrale de ventilation humidifie l’air neuf, ou le chauffe sans dire à quelles températures. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
   SUPPLY_COOLING_OFF:
     'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
   AUTOMATIC_WINDOWS:
@@ -306,6 +306,12 @@ const read: Partial<Record<Code, string>> = {
     'Un réseau de chaleur : la sous-station, les canalisations et les pompes des radiateurs, et la batterie qui préchauffe l’air soufflé (annexe III, § 8.7 à 8.12 et 8.28, AMB-251 et AMB-412).',
   OFFICE_MACHINE:
     'Une seule machine sur l’air extérieur chauffe l’eau d’un plancher et l’eau chaude, et rafraîchit le plancher l’été si les bureaux sont climatisés (annexe III, § 8.7 à 8.10, 8.23.3 et 9.14, AMB-415 à AMB-419).',
+  OFFICE_CIRCUITS:
+    'Des machines sur l’air extérieur qui chauffent et rafraîchissent l’eau des ventilo-convecteurs, des planchers et de la centrale de ventilation, avec leurs canalisations et leurs pompes, et des émetteurs électriques à côté (annexe III, § 8.1.3, 8.7 à 8.12 et 8.23, AMB-422 à AMB-425).',
+  OFFICE_LIFTS_COUNTED:
+    'Les ascenseurs du bâtiment, avec les trajets des personnes qui y travaillent (annexe III, § 10.1, AMB-421).',
+  FROST_COIL:
+    'La batterie qui réchauffe l’air neuf avant l’échangeur pour que celui-ci ne gèle pas (annexe III, § 6.3.3.4.6.4, AMB-425).',
   OFFICE_COOLING_CELLS:
     'Le fichier donne les valeurs de froid de la machine à d’autres températures que celles qu’il dit avoir choisies. Elles servent aux températures où elles se trouvent. Les autres s’en déduisent par les rapports par défaut (annexe III, § 8.23.3.5.1 et tableau 195, AMB-418).',
   OFFICE_PANELS:
@@ -315,7 +321,7 @@ const read: Partial<Record<Code, string>> = {
   OFFICE_CAR_PARKS:
     'L’éclairage et les ventilateurs des parkings et des locaux à vélos, au prorata de la surface (annexe III, § 10.3 et 10.4).',
   OFFICE_ENERGY_NOT_COUNTED:
-    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage ou une climatisation autres que des émetteurs électriques, des machines air/air qui ne font que chauffer, un réseau de chaleur ou une machine pour un plancher et l’eau chaude, un air refroidi, humidifié ou protégé du gel, des ascenseurs, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
+    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage ou une climatisation autres que des émetteurs électriques, des machines air/air qui ne font que chauffer, un réseau de chaleur, une machine pour un plancher et l’eau chaude ou des machines à circuits d’eau, un air humidifié, un escalier mécanique, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
   HOT_WATER_ASSUMED:
     'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED:
@@ -1481,15 +1487,15 @@ const why: Partial<Record<Code, () => Line>> = {
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
-      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air qui ne font que chauffer, des radiateurs sur un réseau de chaleur, ou une seule machine sur l’air extérieur pour un plancher et l’eau chaude, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
-      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines that only heat, radiators on a heat network, or one machine on outdoor air for a floor and the hot water, if all of their values are in the file. Here the heating is different, or values are missing.'
+      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air qui ne font que chauffer, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines that only heat, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
     )
   ],
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur, avec ses températures et son circuit d’eau dans le fichier.',
-      'A coil warms the supplied air. We can only calculate it on a heat network, with its temperatures and its water circuit in the file.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier.',
+      'A coil warms the supplied air. We can only calculate it on a heat network or on machines with water circuits, with its temperatures and its water circuit in the file.'
     )
   ],
   OFFICE_WATER: () => [
@@ -1502,22 +1508,22 @@ const why: Partial<Record<Code, () => Line>> = {
   OFFICE_COOLING: () => [
     L('la climatisation', 'the cooling'),
     L(
-      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher, avec la machine qui le chauffe et qui fait l’eau chaude.',
-      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor, by the machine that heats it and makes the hot water.'
+      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher ou de ventilo-convecteurs, et celui de l’air soufflé, avec les machines sur l’air extérieur qui les chauffent aussi.',
+      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor or of fan coils, and that of the supplied air, by machines on outdoor air that also heat them.'
     )
   ],
   OFFICE_AIR_TREATMENT: () => [
     L('le traitement de l’air soufflé', 'the treatment of the supplied air'),
     L(
-      'La ventilation humidifie l’air, protège son échangeur du gel ou réchauffe l’air après lui. Nous ne calculons pas encore cette énergie.',
-      'The ventilation humidifies the air, protects its exchanger from frost or warms the air after it. We do not calculate that energy yet.'
+      'La ventilation humidifie l’air, ou le chauffe pour protéger son échangeur du gel sans circuit d’eau que nous sachions calculer.',
+      'The ventilation humidifies the air, or warms it to protect its exchanger from frost without a water circuit that we can calculate.'
     )
   ],
   OFFICE_LIFTS: () => [
-    L('des ascenseurs ou des escaliers mécaniques', 'lifts or escalators'),
+    L('un ascenseur ou un escalier mécanique', 'a lift or an escalator'),
     L(
-      'Des ascenseurs ou des escaliers mécaniques, dont nous ne calculons pas encore l’énergie dans des bureaux.',
-      'Lifts or escalators, whose energy we do not calculate in offices yet.'
+      'Un escalier mécanique, dont nous ne calculons pas encore l’énergie, ou un ascenseur dont une valeur manque.',
+      'An escalator, whose energy we do not calculate yet, or a lift with a value that is missing.'
     )
   ],
   OFFICE_SOLAR_VALUES: () => [

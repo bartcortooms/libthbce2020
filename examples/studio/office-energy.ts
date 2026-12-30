@@ -14,7 +14,9 @@ const postsOf = (uses: OfficeUses, times = 1) => ({
   cooling: times * uses.cooling,
   lighting: times * uses.lighting,
   ventilationAuxiliary: times * uses.ventilation,
-  distributionAuxiliary: times * uses.pumps
+  distributionAuxiliary: times * uses.pumps,
+  // Offices without a lift show no line for it.
+  ...(uses.lifts > 0 && { occupantMobility: times * uses.lifts })
 })
 
 /** What makes the heat of offices. The hot water comes from electric tanks of its own, or from the machine of the rooms. */
@@ -24,7 +26,7 @@ export interface OfficeMachines extends Machines {
 }
 function machinesOf({ officeEquipment: { heating, hotWater } }: OfficeEnergyDetail): OfficeMachines {
   const { kind } = heating!,
-    several = heating!.kind === 'AIR_TO_AIR' ? heating!.machine.identicalMachines : undefined
+    several = 'machine' in heating! && 'identicalMachines' in heating.machine ? heating.machine.identicalMachines : 0
   return {
     common: true,
     heating: [/^AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
@@ -114,7 +116,7 @@ const read: Record<Use, (uses: OfficeUses) => number> = {
   water: uses => uses.hotWater,
   cooling: uses => uses.cooling,
   light: uses => uses.lighting,
-  fans: uses => uses.ventilation + uses.pumps
+  fans: uses => uses.ventilation + uses.pumps + uses.lifts
 }
 /** What the pictures of Cep read from the hours of offices. */
 export function energyOfOffices({ office: rows }: Pick<HourlyResults, 'office'>): EnergyCurves | undefined {
