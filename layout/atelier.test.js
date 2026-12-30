@@ -623,6 +623,13 @@ describe('The files', () => {
           { fr: /Le Cep est celui du bâtiment entier/, en: /Cep is that of the whole building/ }[language]
         )
         await sound(page, 'no cep')
+        // After a reload the file is gone: its figures stay, and the other part waits for it.
+        await page.locator('#tab-bbio').click()
+        await page.reload()
+        await calculated(page)
+        expect(await bars()).toEqual(homes)
+        expect(await page.locator('[data-key="use-offices"]').isDisabled()).toBe(true)
+        await sound(page, 'after a reload')
         await open(onOneHeater)
         expect((await bars()).length).toBe(3)
         await page.locator('#tab-dh').click()
