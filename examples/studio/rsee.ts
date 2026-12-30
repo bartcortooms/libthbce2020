@@ -2,7 +2,6 @@
 // house of it becomes a declaration, and the import report says what was kept.
 import { cepByText, howDhCounts } from './offices.ts'
 import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
-import { hasOfficeCep } from './compile.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
@@ -23,7 +22,7 @@ import { describe, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
-import { assumedBlinds, isMixed, readHouse, readNext, withMixed } from './study-read.ts'
+import { assumedBlinds, isMixed, readHouse, readNext, standingOf, withMixed } from './study-read.ts'
 import { areaOfPart, bbioOfBuilding, besideOf, useNames, useOf } from './uses.ts'
 import type { CalculatedBbio, Use } from './uses.ts'
 import type {
@@ -474,7 +473,11 @@ const unknownLine = (item: RseeUnrecognised) =>
   unknownNames[item.kind](item.name) + (item.count > 1 ? ' (× ' + item.count + ')' : '')
 
 /** All that the import says, line by line: the envelope with its effect on the Bbio, then the equipment. */
-export function reportBox({ last: { report, declaration }, equipment }: OpenedStudy) {
+export function reportBox(study: OpenedStudy) {
+  const {
+    last: { report, declaration },
+    equipment
+  } = study
   const line = (text: string, item: Effect) =>
     h('li', text, ' ', h('span.effect', { 'data-effect': item.effect }, effectOf(item)))
   const group = (id: string, title: string, items: Child[]) =>
@@ -509,7 +512,7 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
       ? [
           h(
             'h4',
-            withoutHomes(declaration) && !(equipment.declaration && hasOfficeCep(equipment.declaration))
+            withoutHomes(declaration) && standingOf(study, 'cep') === 'blocked'
               ? L('Les équipements, pour le DH', 'The equipment, for DH')
               : L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')
           ),
@@ -774,9 +777,12 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
                 `The file has ${groups} groups, each with its own temperatures. The picture shows them together. `
               )
             : '',
+          groups && fig === 'cep'
+            ? L('Le Cep est celui du bâtiment entier. ', 'Cep is that of the whole building. ')
+            : '',
           fig === 'dh' ? howDhCounts(study.last.declaration) + ' ' : '',
           comparedOf(study.last.declaration, fig)?.few,
-          fig === 'cep' ? ' ' + cepByText() : ''
+          fig === 'cep' ? ' ' + cepByText(study.last.declaration) : ''
         )
   const count = homesIn(study),
     flats = flatsOf(study.last.declaration)

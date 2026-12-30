@@ -50,7 +50,7 @@ function inside() {
     if (fig === 'cep' || hasDhByText(run.house))
       return h(
         'p',
-        (fig === 'cep' ? cepByText() : dhByText()) +
+        (fig === 'cep' ? cepByText(run.house) : dhByText()) +
           L(' Ce choix ne le change donc pas.', ' So this choice does not change it.')
       )
   }

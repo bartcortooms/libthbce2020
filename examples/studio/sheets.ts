@@ -98,7 +98,7 @@ function aboutThisUse() {
       // Of offices in groups the same is said of two figures.
       ...new Set(told.flatMap(({ few, far }) => [few, far ?? []].flat())),
       ...(hasDhByText(house) && comparedOf(house, 'dh') ? [dhByText()] : []),
-      ...(comparedOf(house, 'cep') ? [cepByText()] : [])
+      ...(comparedOf(house, 'cep') ? [cepByText(house)] : [])
     ].join(' ')
   )
 }

@@ -15,7 +15,7 @@ import {
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { requireOffice } from '../../dist/method/simulation/office-hour.js'
-import { whyBbioAlone, whyNoCep, withoutHomes } from './use-words.ts'
+import { whyBbioAlone, withoutHomes } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
@@ -378,7 +378,7 @@ function equipmentOfOffice(
 }
 /**
  * The groups of offices, or higher education in one group or several, with what their DH needs. The groups share their air, so what
- * stands in the way of one stands in the way of all. They have no Cep.
+ * stands in the way of one stands in the way of all. They also share what makes their Cep.
  */
 function officeGroupsOf(text: string, position: number, options: RseeEnergyOptions, last: OpenedStudy['last']) {
   const known = new Map<string, ReturnType<typeof importRseeOfficeGroups>>(),
@@ -394,7 +394,10 @@ function officeGroupsOf(text: string, position: number, options: RseeEnergyOptio
       equipment: equipmentOfOffice(text, position, options, own => read(own)[i])
     })),
     dh = once(all.flatMap(({ equipment }) => equipment.blocked.dh)),
-    cep: EquipmentNote[] = [{ code: 'USE_WITHOUT_CEP', message: whyNoCep(last.declaration)! }]
+    gaps = once(all.flatMap(({ equipment }) => equipment.blocked.cep)),
+    // A group is also refused because of the equipment of another, which is then named.
+    named = gaps.filter(note => note !== refused),
+    cep = named.length ? named : gaps
   return all.map(part => ({
     ...part,
     equipment: {
@@ -534,7 +537,6 @@ function readWhole(text: string, position: number, options: RseeEnergyOptions): 
     alone = whyBbioAlone(last.declaration)
   if (alone) return { last, equipment: bbioAlone(alone) }
   if (withoutHomes(last.declaration)) {
-    if (!whyNoCep(last.declaration)) return { last, equipment: equipmentOfOffice(text, position, options) }
     const parts = officeGroupsOf(text, position, options, last)
     return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
   }

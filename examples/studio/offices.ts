@@ -5,7 +5,7 @@ import { saidOf } from './home-words.ts'
 import { isDeclaration } from './house-kind.ts'
 import { L } from './i18n.ts'
 import { rulesNote } from './rules.ts'
-import { hasDhByText, useWords, whyBbioAlone, whyNoCep, withoutHomes } from './use-words.ts'
+import { hasDhByText, useWords, whyBbioAlone, withoutHomes } from './use-words.ts'
 import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Declared, Figure, Inputs } from './types.ts'
 
@@ -46,8 +46,7 @@ export const hasBbioAlone = (inputs: Holding) => whyBbioAlone(held(inputs).house
 export const buildingWords = (inputs: Holding) => saidOf(holdsNoHomes(inputs) ? 'building' : 'homes')
 
 /** Why a declaration without homes has no DH, or no Cep. */
-export const noYearHere = (house: unknown, fig: Figure) =>
-  whyBbioAlone(house) ?? (fig === 'cep' ? whyNoCep(house) : undefined) ?? withoutEquipment(house, fig)
+export const noYearHere = (house: unknown, fig: Figure) => whyBbioAlone(house) ?? withoutEquipment(house, fig)
 function withoutEquipment(house: unknown, fig: Figure) {
   const { of } = useWords(house)!
   return fig === 'cep'
@@ -61,11 +60,15 @@ function withoutEquipment(house: unknown, fig: Figure) {
       )
 }
 /** Which rules their Cep follows, whatever the choice for the other two figures. */
-export const cepByText = () =>
-  L(
-    'Le Cep des bureaux suit seulement le texte publié : il n’a pas encore de règles proches de l’officiel.',
-    'The Cep of offices follows the published text only: it has no rules close to official yet.'
+export const cepByText = (house: unknown) => {
+  const [of, inEnglish] = hasDhByText(house)
+    ? ['des bâtiments d’enseignement', 'buildings for teaching']
+    : ['des bureaux', 'offices']
+  return L(
+    `Le Cep ${of} suit seulement le texte publié : il n’a pas encore de règles proches de l’officiel.`,
+    `The Cep of ${inEnglish} follows the published text only: it has no rules close to official yet.`
   )
+}
 /** Which rules the DH of teaching follows, whatever the choice. */
 export const dhByText = () =>
   L(
