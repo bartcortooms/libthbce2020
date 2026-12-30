@@ -9,6 +9,8 @@ Each version says what it changes in **calculated results** and in **declaration
 Results of a declaration that 0.19.0 accepts do not change. The DH of an office study can change where the file has the machine below.
 
 - **Offices with one machine for heating, cooling and hot water** have a Cep, as published, from a declaration and from a study file: an air-to-water machine that warms and cools a floor and warms a tank, with or without an electric element. (AMB-415 to AMB-419)
+- **Offices with fan coils, floors and electric heaters on several circuits of water** have a Cep, as published: machines on outdoor air that heat and cool, common pipes, and coils that warm, cool or keep frost from the ventilation unit. No real study has tested this yet. (AMB-422 to AMB-425)
+- **Lifts of offices** count in their Cep. (AMB-421)
 - **Compared with one study file**, after a prediction. Cep is 2.5 % above the file. Hot water is 44 % too high, cooling 15 % too high and heating 5 % too low. No rule was made for it.
 - **The DH of offices** counts the heat of the pipes and the tank of that machine. In that study DH rises by 0.7 %.
 - **Hot water from a heat network without a tank, through a loop**, is read from a study file for DH and Cep, also for two zones or several groups. For DH the substation may heat the water alone. No real study with this has been compared yet. (AMB-437, AMB-438)
@@ -21,6 +23,7 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 ### Declarations and interface
 
 - **`officeEquipment`** takes that machine with its floor, cooling and tank. `importRseeOffice` reads them.
+- **`officeEquipment.heating`** takes the kind `AIR_TO_WATER_CIRCUITS`, which describes its own emitters: leave out `heatingEmitter` beside it. `officeEquipment.lifts` and the coils `frostProtection` and `precooling` of the ventilation unit are new, and `lifts` is a use in the energy and the Cep of offices. `importRseeOffice` reads them too.
 - **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the four offices that we compared.
 - **A study file is no longer refused** for the noise class of a window that does not open (AMB-446), for `0.0` where only 0 is accepted (AMB-447), or for a tilt at most half a degree outside its range, such as a floor at 179.9° (AMB-448). The report of the import says so for the first and the last. A wall that really leans outwards is still refused.
 

@@ -46,13 +46,17 @@ function tooUnequal(records: Records, floors: readonly XmlNode[]): boolean {
 }
 /** The circuit of one home. `homes` is the number that the record describes together. */
 export function circuitOf(records: Records, floors: readonly XmlNode[], homes: number): CoolingWithWater['circuit'] | undefined {
-  const [first] = floors, circuit = records.child(first, 'Distribution_Groupe_Froid')
+  const [first] = floors, circuit = records.child(first, 'Distribution_Groupe_Froid'), read = coldWaterOf(records, circuit, homes)
+  return read?.flowControl === 'VARIABLE' && read.pumpPowerW + read.residualFlowM3PerHour > 0 && tooUnequal(records, floors) ? undefined : read
+}
+/** What one record of cold water says, for one of the homes. */
+export function coldWaterOf(records: Records, circuit: XmlNode | undefined, homes = 1): CoolingWithWater['circuit'] | undefined {
   if (!circuit || records.number(circuit, 'Type_2nd') !== 1) return undefined
   const flowControl = flows[records.number(circuit, 'Mode_Reg_Debit_Fr') ?? 0], written = pumps[records.number(circuit, 'Gest_Circ_2nd_Fr') ?? -1], temperatureControl = waterOf(records, circuit)
   const [flow, power] = ['Qnom_Fr', 'Pcirculateur_Fr'].map(name => records.amount(circuit, name)), difference = records.number(circuit, 'Delta_Theta_Em_Dim_Fr')
   const residual = flowControl === 'VARIABLE' ? records.amount(circuit, 'Q2nd_Resid') ?? 0 : 0, pipes = lengths(records, circuit, homes, 'Lvc', 'Lhvc', ['Umoyen_Vc_Fr', 'Umoyen_Hvc_Fr'])
   if (!flowControl || !written || !temperatureControl || !pipes || !positive(flow) || power === undefined || difference === undefined || !(difference < 0)) return undefined
-  if (flowControl === 'VARIABLE' && power + residual > 0 && tooUnequal(records, floors)) return undefined
+
   // As with heating: a pump cannot change its speed with a flow that is constant.
   const pumpControl = written.startsWith('VARIABLE') && flowControl !== 'VARIABLE' ? 'CONSTANT_SPEED' : written
   return { flowControl, temperatureControl, nominalDifferenceK: difference, nominalFlowM3PerHour: flow / homes, residualFlowM3PerHour: residual / homes, pumpControl, pumpPowerW: power / homes, ...pipes }

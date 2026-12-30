@@ -18,7 +18,9 @@ import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, ty
 import { PhotovoltaicDeclarationError, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
 import { CalculationMode } from './method/utils/constants.js'
 import { CarParkDeclarationError, prepareCarParks } from './method/core/car-park.js'
+import type { OfficeAirWaterCircuits, OfficeRoomEmitter } from './method/simulation/office-circuits.js'
 import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
+import { prepareLiftsOfOffices } from './method/simulation/office-lifts.js'
 import { officeEnergyIssues } from './office-energy.js'
 import type { Admission } from './study.js'
 
@@ -46,7 +48,7 @@ export interface OfficeDhPlan {
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'start'] satisfies (keyof OfficeEquipment)[]
+const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'start'] satisfies (keyof OfficeEquipment)[]
 
 /** Refuses a part of the equipment by its path when its own check does. */
 function checked(part: keyof OfficeEquipment, check: () => unknown) {
@@ -72,6 +74,10 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   checked('ventilation', () => prepareOfficeVentilation(equipment.ventilation))
   checked('slowInertia', () => resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }))
+  if ((equipment.heatingEmitter === undefined) !== (equipment.heating?.kind === 'AIR_TO_WATER_CIRCUITS')) {
+    invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' describes its own emitters, and then this field must be absent.")
+  }
+  checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area))
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
@@ -93,6 +99,44 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
 }
 
 const circuit = ['flowControl', 'temperatureControl', 'pumpControl', 'designDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpPowerW']
+const lengths = ['heatedLengthM', 'heatedLinearUWattsPerMK', 'unheatedLengthM', 'unheatedLinearUWattsPerMK']
+const coldCircuit = ['flowControl', 'temperatureControl', 'nominalDifferenceK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpControl', 'pumpPowerW', ...lengths]
+const fans = ['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW', 'highSpeedM3PerHour', 'middleSpeedM3PerHour', 'lowSpeedM3PerHour']
+
+function requireEmitterKeys(emitter: OfficeRoomEmitter, path: string) {
+  if (emitter?.kind === 'FAN_COIL') {
+    requireKeys(emitter, ['kind', 'ceilingBand', 'fans', 'heating', 'cooling'], path)
+    requireKeys(emitter.fans, fans, path + '.fans')
+    if (emitter.heating !== undefined) {
+      requireKeys(emitter.heating, ['servedAreaRatio', 'spatialClass', 'temporalControl', 'circuit', 'commonPipes'], path + '.heating')
+      requireKeys(emitter.heating.circuit, [...circuit, 'pipes'], path + '.heating.circuit')
+    }
+    if (emitter.cooling !== undefined) {
+      requireKeys(emitter.cooling, ['servedAreaRatio', 'temporalControl', 'circuit', 'commonPipes'], path + '.cooling')
+      requireKeys(emitter.cooling.circuit, coldCircuit, path + '.cooling.circuit')
+    }
+  } else if (emitter?.kind === 'HEATED_FLOOR') {
+    requireKeys(emitter, ['kind', 'servedAreaRatio', 'ceilingBand', 'temporalControl', 'backLossFraction', 'circuit', 'commonPipes'], path)
+    requireKeys(emitter.circuit, [...circuit, 'pipes'], path + '.circuit')
+  } else if (emitter?.kind === 'ELECTRIC') {
+    requireKeys(emitter, ['kind', 'servedAreaRatio', 'nominalPowerW', 'convectionCategory', 'convectiveShare', 'spatialClass', 'ceilingBand', 'temporalControl'], path)
+  } else invalid(path + '.kind', "An emitter is a 'FAN_COIL', a 'HEATED_FLOOR' or 'ELECTRIC'.")
+}
+
+function requireCircuitKeys(heating: OfficeAirWaterCircuits, path: string) {
+  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'bufferFactor', 'emitters', 'commonPipes', 'airUnit'], path)
+  requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance'], path + '.machine')
+  if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart'], path + '.cooling')
+  if (!Array.isArray(heating.emitters)) invalid(path + '.emitters', 'List the emitters of the rooms.')
+  heating.emitters.forEach((emitter, i) => requireEmitterKeys(emitter, `${path}.emitters[${i}]`))
+  if (heating.commonPipes !== undefined) requireKeys(heating.commonPipes, ['warm', 'cold'], path + '.commonPipes')
+  for (const side of ['warm', 'cold'] as const) heating.commonPipes?.[side]?.forEach((pipes, i) => requireKeys(pipes, ['id', ...lengths, 'pumpControl', 'pumpPowerW'], `${path}.commonPipes.${side}[${i}]`))
+  if (heating.airUnit === undefined) return
+  requireKeys(heating.airUnit, ['warm', 'cold'], path + '.airUnit')
+  if (heating.airUnit.warm !== undefined) requireKeys(heating.airUnit.warm, [...circuit, 'pipes'], path + '.airUnit.warm')
+  if (heating.airUnit.cold !== undefined) requireKeys(heating.airUnit.cold, coldCircuit, path + '.airUnit.cold')
+}
+
 function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatingEmitter'], group: Parameters<typeof prepareOfficeHeating>[2], site: Building['location']) {
   const path = 'officeEquipment.heating'
   if (heating.kind === 'ELECTRIC') {
@@ -114,7 +158,10 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
     requireKeys(heating.floor, [...circuit, 'pipes'], path + '.floor')
     if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart', 'temporalControl', 'circuit'], path + '.cooling')
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
-  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR' or 'AIR_TO_WATER' machine or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
+  } else if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
+    requireCircuitKeys(heating, path)
+    checked('heating', () => prepareOfficeHeating(heating, undefined, group, site))
+  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR' or 'AIR_TO_WATER' machine, machines with 'AIR_TO_WATER_CIRCUITS' or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
   if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid(path + '.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
 }
 

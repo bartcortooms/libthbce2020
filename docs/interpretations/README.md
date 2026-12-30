@@ -375,6 +375,11 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-418 | Cooling cells of a study file that contradict its choice of temperatures | [Offices](offices.md#cep-of-offices) |
 | AMB-419 | Water above 100 °C in a restart | [Offices](offices.md#cep-of-offices) |
 | AMB-420 | Ducts of one unit in and out of the heated volume | [Offices](offices.md#cep-of-offices) |
+| AMB-421 | Lifts of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-422 | Emitters of several kinds in one group of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-423 | Several circuits of water behind one generation of machines | [Offices](offices.md#cep-of-offices) |
+| AMB-424 | Fans of fan coils that people set by hand, and the water that the coils take out of the air | [Offices](offices.md#cep-of-offices) |
+| AMB-425 | Coils of water in the ventilation unit of offices | [Offices](offices.md#cep-of-offices) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
 | AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
 | AMB-432 | Balanced ventilation in each home of a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |

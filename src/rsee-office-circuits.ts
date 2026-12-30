@@ -1,0 +1,180 @@
+// Offices with fan coils, heated floors and electric heaters on several circuits in a study file, behind machines on outdoor air, with the coils of the ventilation unit (AMB-422 to AMB-425).
+import type { OfficeAirWaterCircuits, OfficeCommonPipes, OfficeElectricOfPart, OfficeFanCoil, OfficeFloorOfPart, OfficeRoomEmitter, OfficeWarmCircuit } from './method/simulation/office-circuits.js'
+import type { CoolingCircuit } from './method/core/thermal-model/cooling-pipes.js'
+import { coolingProgrammeOf, modeOf, modes } from './rsee-air-units.js'
+import { coldWaterOf, commonPipesOf } from './rsee-cooled-floor.js'
+import { circuitOf } from './rsee-energy.js'
+import { auxiliariesOf, auxiliariesOfCooling, compressorIn, generationOf, limitsOf, positive, spatialClasses, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
+import { heatingPerformance } from './rsee-heat-pump.js'
+import { kindOf, powerOf } from './rsee-heaters.js'
+import { named } from './rsee-heating-pump.js'
+import { branchOf } from './rsee-loop.js'
+import { names, readingOfPlant, waterOf, type NoteOfPlant } from './rsee-office-network.js'
+import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
+import type { XmlNode } from './rsee-xml.js'
+
+type Side = 'Chaud' | 'Froid'
+/** What the readers of the parts add: common pipes by their id, and b of every pipe outside the rooms. */
+interface Plant { readonly reading: Reading, readonly generation: XmlNode, readonly warm: Map<string, OfficeCommonPipes>, readonly cold: Map<string, OfficeCommonPipes>, readonly factors: Set<number | undefined> }
+
+const machineName = 'Generateur_Thermodynamique_Elec_Autre'
+const fields = (pipes: { readonly heatedLengthM: number, readonly heatedLinearUWattsPerMK: number, readonly unheatedLengthM: number, readonly unheatedLinearUWattsPerMK: number }) =>
+  ({ heatedLengthM: pipes.heatedLengthM, heatedLinearUWattsPerMK: pipes.heatedLinearUWattsPerMK, unheatedLengthM: pipes.unheatedLengthM, unheatedLinearUWattsPerMK: pipes.unheatedLinearUWattsPerMK })
+
+/** A pipe outside the rooms has the b of its own record. One b must hold for all of them and for the machines. */
+function noteFactor({ reading, factors }: Plant, node: XmlNode, { unheatedLengthM }: { readonly unheatedLengthM: number }) {
+  if (unheatedLengthM > 0) factors.add(factorOf(reading, node))
+}
+
+function warmCircuitOf(plant: Plant, node: XmlNode | undefined): OfficeWarmCircuit | undefined {
+  const { records } = plant.reading, read = node && records.number(node, 'Type_2nd') === 1 ? circuitOf(plant.reading, node, names) : undefined
+  if (!read || !node) return undefined
+  const pipes = fields(read.hydraulic.network)
+  noteFactor(plant, node, pipes)
+  return { ...waterOf(read), ...(pipes.heatedLengthM || pipes.unheatedLengthM ? { pipes } : {}) } as OfficeWarmCircuit
+}
+function coldCircuitOf(plant: Plant, node: XmlNode | undefined): CoolingCircuit | undefined {
+  const circuit = coldWaterOf(plant.reading.records, node)
+  if (circuit) noteFactor(plant, node!, circuit)
+  return circuit
+}
+
+/** The pipes that the circuit shares with others: their id, nothing for none, or undefined when they are not read or lead to another generation. */
+function commonOf(plant: Plant, emitter: XmlNode, side: Side): { readonly commonPipes?: string } | undefined {
+  const { reading, generation } = plant, link = reading.records.number(reading.records.child(emitter, 'Distribution_Groupe_' + side), 'Id_Dist_1re')
+  const found = side === 'Chaud' ? sharedPipesOf(reading, emitter, generation) as OfficeCommonPipes & { bufferThermalCoefficient: number } | 'NONE' | undefined : commonPipesOf(reading, emitter, generation, true)
+  if (!found || found === 'NONE') return found && {}
+  const id = (side === 'Chaud' ? 'warm-' : 'cold-') + link, { pumpControl, pumpPowerW } = found
+  if (found.unheatedLengthM > 0) plant.factors.add('bufferFactor' in found ? found.bufferFactor : found.bufferThermalCoefficient)
+  plant[side === 'Chaud' ? 'warm' : 'cold'].set(id, { id, ...fields(found), pumpControl, pumpPowerW })
+  return { commonPipes: id }
+}
+
+const controls = [undefined, 'BY_HAND', 'NEVER_STOPS', 'STOPS_WITHOUT_NEED'] as const
+/** The fans of an emitter, whose power and air count for all its units (AMB-262), with a modulated coil. */
+function fansOf({ reading: { records } }: Plant, unit: XmlNode, cools: boolean): OfficeFanCoil['fans'] | undefined {
+  const amount = (name: string) => records.amount(unit, name) ?? NaN, control = controls[records.number(unit, 'Gest_vcv') ?? 0], slow = control === 'NEVER_STOPS' && records.number(unit, 'I_spv') === 1
+  const speeds = { highSpeedW: amount('P_VCV_gv'), middleSpeedW: amount('P_VCV_mv'), lowSpeedW: amount('P_VCV_pv'), ...(slow ? { veryLowSpeedW: amount('P_VCV_spv') } : {}),
+    highSpeedM3PerHour: amount('Q_v_recirc_GV'), middleSpeedM3PerHour: amount('Q_v_recirc_MV'), lowSpeedM3PerHour: amount('Q_v_recirc_PV') }
+  return control && Object.values(speeds).every(positive) && (!cools || records.number(unit, 'Id_Regul_Batt') === 0) ? { control, ...speeds } : undefined
+}
+
+function warmSideOf(plant: Plant, unit: XmlNode): OfficeFanCoil['heating'] {
+  const { records } = plant.reading, spatialClass = spatialClasses[(records.number(unit, 'Classe_Variation_Spatiale_Chaud') ?? 0) - 1], temporalControl = temporalControlOf(records, unit, 'Chaud')
+  const servedAreaRatio = records.number(unit, 'Rat_s_ch'), circuit = warmCircuitOf(plant, records.child(unit, 'Distribution_Groupe_Chaud')), common = commonOf(plant, unit, 'Chaud')
+  if ((spatialClass !== 'B2' && spatialClass !== 'C') || !temporalControl || !positive(servedAreaRatio) || !circuit || !common || records.number(unit, 'Typologie_Emetteur_Chaud') !== 1 || records.number(unit, 'Rat_t_ch') !== 1) return undefined
+  return { servedAreaRatio, spatialClass, temporalControl: temporalControl as NonNullable<OfficeFanCoil['heating']>['temporalControl'], circuit, ...common }
+}
+function coldSideOf(plant: Plant, unit: XmlNode): OfficeFanCoil['cooling'] {
+  const { records } = plant.reading, temporalControl = temporalControlOf(records, unit, 'Froid'), servedAreaRatio = records.number(unit, 'Rat_s_fr')
+  const circuit = coldCircuitOf(plant, records.child(unit, 'Distribution_Groupe_Froid')), common = commonOf(plant, unit, 'Froid')
+  if (!temporalControl || !positive(servedAreaRatio) || !circuit || !common || records.number(unit, 'Typologie_Emetteur_Froid') !== 1 || records.number(unit, 'Classe_Variation_Spatiale_Froid') !== 2 || records.number(unit, 'Rat_t_fr') !== 1) return undefined
+  return { servedAreaRatio, temporalControl: temporalControl as NonNullable<OfficeFanCoil['cooling']>['temporalControl'], circuit, ...common }
+}
+function fanCoilOf(plant: Plant, unit: XmlNode): OfficeFanCoil | undefined {
+  const { records } = plant.reading, heats = records.number(unit, 'Is_emetteur_chaud') === 1, cools = records.number(unit, 'Is_emetteur_froid') === 1
+  const fans = fansOf(plant, unit, cools), heating = heats ? warmSideOf(plant, unit) : undefined, cooling = cools ? coldSideOf(plant, unit) : undefined
+  if (!fans || (heats && !heating) || (cools && !cooling) || !records.off(unit, 'Per_dos')) return undefined
+  return { kind: 'FAN_COIL', ceilingBand: 'BELOW_4', fans, ...(heating && { heating }), ...(cooling && { cooling }) }
+}
+
+/** Row 3 of Tableau 85, of class A. */
+function floorOf(plant: Plant, floor: XmlNode): OfficeFloorOfPart | undefined {
+  const { records } = plant.reading, temporalControl = temporalControlOf(records, floor, 'Chaud'), backLossFraction = records.amount(floor, 'Per_dos') ?? 0, servedAreaRatio = records.number(floor, 'Rat_s_ch')
+  const usual = ['Is_emetteur_chaud', 'Classe_Variation_Spatiale_Chaud', 'Rat_t_ch'].every(name => records.number(floor, name) === 1) && records.off(floor, 'Is_emetteur_froid', 'Gest_vcv')
+  const circuit = warmCircuitOf(plant, records.child(floor, 'Distribution_Groupe_Chaud')), common = commonOf(plant, floor, 'Chaud')
+  if (!usual || !temporalControl || !positive(servedAreaRatio) || backLossFraction >= 1 || !circuit || !common) return undefined
+  return { kind: 'HEATED_FLOOR', servedAreaRatio, ceilingBand: 'BELOW_4', temporalControl, backLossFraction, circuit, ...common } as OfficeFloorOfPart
+}
+
+/** Electric heaters with a generation that heats nothing else. */
+function electricOf({ reading: { records } }: Plant, emitter: XmlNode, source: XmlNode, shared: boolean): OfficeElectricOfPart | undefined {
+  const kind = kindOf(records, emitter), power = powerOf(records, source)
+  if (!kind || !power || shared || kind.presenceDetection !== 'NONE' || !records.off(emitter, 'Is_emetteur_froid', 'Gest_vcv')) return undefined
+  const { convectionCategory, convectiveShare, spatialClass, ceilingBand, temporalControl, servedAreaRatio } = kind
+  return { kind: 'ELECTRIC', servedAreaRatio, nominalPowerW: 1000 * power, convectionCategory, ...(convectiveShare === undefined ? {} : { convectiveShare }), spatialClass, ceilingBand, temporalControl } as OfficeElectricOfPart
+}
+
+/** All emitters, or undefined when one is not read. */
+function emittersOf(plant: Plant, emitters: readonly XmlNode[], all: readonly XmlNode[]): { readonly emitters: readonly OfficeRoomEmitter[], readonly sources: readonly XmlNode[] } | undefined {
+  const { records } = plant.reading, sources: XmlNode[] = []
+  const read = emitters.map((emitter): OfficeRoomEmitter | undefined => {
+    if (!records.off(emitter, 'Carac_Haut_Plafond', 'detection_presence')) return undefined
+    const source = generationOf(records, emitter, all), kind = records.number(emitter, 'Typologie_Emetteur_Chaud')
+    if (source && source !== plant.generation) {
+      sources.push(source)
+      return electricOf(plant, emitter, source, sources.filter(item => item === source).length > 1)
+    }
+    return records.off(emitter, 'Gest_vcv') ? kind === 3 ? floorOf(plant, emitter) : undefined : fanCoilOf(plant, emitter)
+  })
+  return read.every(emitter => emitter !== undefined) ? { emitters: read, sources } : undefined
+}
+
+/** The circuits of the coils of the unit, 'NONE' without any, or undefined when a coil has no circuit of its own on these machines. */
+function airUnitOf(plant: Plant): NonNullable<OfficeAirWaterCircuits['airUnit']> | 'NONE' | undefined {
+  const { reading: { records }, generation } = plant, own = (circuit: XmlNode) => records.number(circuit, 'Id_Gen') === records.number(generation, 'Index')
+  const units = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(unit => !records.off(unit, 'Is_Prechaud', 'Is_Antigel', 'Is_Prefroid')), [unit] = units
+  if (!unit) return 'NONE'
+  const warmed = ['Is_Prechaud', 'Is_Antigel'].filter(name => !records.off(unit, name)), cooled = !records.off(unit, 'Is_Prefroid')
+  const circuits = records.list(unit, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud'), [node] = circuits, coldNode = records.child(unit, 'Distribution_CTA_Froid')
+  // One circuit of warm water serves both coils that warm the air.
+  const serves = circuits.length === 1 && node && own(node) && records.off(node, 'Is_ChaudHR') && ['Is_Prechaud', 'Is_Antigel'].every(name => warmed.includes(name) === (records.number(node, name) === 1))
+  const warm = warmed.length && serves ? warmCircuitOf(plant, node) : undefined, cold = cooled && coldNode && own(coldNode) ? coldCircuitOf(plant, coldNode) : undefined
+  if (units.length !== 1 || (warmed.length > 0 && !warm) || (cooled && !cold)) return undefined
+  return { ...(warm && { warm }), ...(cold && { cold }) }
+}
+
+/** The sources of heat and of cold are outdoor air without ducts. */
+function isOnOutdoorAir({ reading: { records }, generation }: Plant, machine: XmlNode, ends: readonly string[]) {
+  const sources = records.list(generation, 'Source_Amont_Collection', 'Source_Amont')
+  return ends.every(end => {
+    const link = records.number(machine, 'Id_Source_Amont' + end), air = sources.find(item => link !== undefined && records.number(item, 'Index') === link)
+    return records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1 && records.off(air, 'Pvent_Gaine')
+  })
+}
+
+function coolingOf({ reading, generation }: Plant, machine: XmlNode): OfficeAirWaterCircuits['cooling'] {
+  const mode = modeOf(reading.records, machine, modes.coolingWater), programming = coolingProgrammeOf(reading, generation)
+  if (!mode || !programming) return undefined
+  // The reader calls the side of the rooms indoor air. Here it is water.
+  const { indoorAirTemperaturesC: meanWaterTemperaturesC, ...performance } = mode.performance as Record<string, unknown>
+  return { restart: programming.kind, machine: { nominalCoolingPowerW: mode.power, performance: { ...performance, ...(meanWaterTemperaturesC ? { meanWaterTemperaturesC } : {}) }, ...auxiliariesOfCooling(reading, machine), ...mode.block } } as unknown as OfficeAirWaterCircuits['cooling']
+}
+
+/** The one record of machines in the generation. The reversible ones have number 1 of Tableau 146. */
+function machineIn(plant: Plant, cooled: boolean): XmlNode | undefined {
+  const { reading: { records }, generation } = plant, [machine, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? []
+  const known = machine?.name === machineName && !others.length && !tanksOf(records, generation).length && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2 && records.number(machine, 'Sys_Thermo') === 1
+  return known && isOnOutdoorAir(plant, machine, cooled ? ['_Ch', '_Fr'] : ['_Ch']) ? machine : undefined
+}
+/** The machines, which are all alike. */
+function machinesOf(plant: Plant, cooled: boolean): Pick<OfficeAirWaterCircuits, 'machine' | 'cooling'> | undefined {
+  const { reading } = plant, { records } = reading, machine = machineIn(plant, cooled), count = records.number(machine, 'Rdim')
+  if (!machine || !positive(count) || !Number.isInteger(count)) return undefined
+  const written = named(machine), heating = heatingPerformance(records, written), idleRatio = auxiliariesOf(reading, machine, '_Ch'), compressor = compressorIn(records, machine, '_Ch', 'Valeur_Declaree_Defaut_Ch'), limits = limitsOf(records, written, '_Ch')
+  const cooling = cooled ? coolingOf(plant, machine) : undefined
+  if (!heating || !idleRatio || !compressor || !limits || (cooled && !cooling)) return undefined
+  return { machine: { identicalMachines: count, idleRatio, compressor, limits, ...heating } as unknown as OfficeAirWaterCircuits['machine'], ...(cooling && { cooling }) }
+}
+
+/** The generation that warms the water of the first emitter with a circuit. */
+function generationOfWater(records: Reading['records'], emitters: readonly XmlNode[], all: readonly XmlNode[]) {
+  const branch = emitters.filter(item => records.number(records.child(item, 'Distribution_Groupe_Chaud'), 'Type_2nd') === 1).map(item => branchOf(records, item, records.building)?.branch).find(item => item !== undefined)
+  return branch && all.find(item => records.number(item, 'Index') === records.number(branch, 'Id_Gen'))
+}
+
+/** What heats and cools these rooms and the generations that it is, or undefined when something in it is not calculated. */
+export function officeCircuitsOf(records: Reading['records'], restart: OfficeAirWaterCircuits['restart'] | undefined, note: NoteOfPlant): { readonly heating: OfficeAirWaterCircuits, readonly generations: readonly XmlNode[] } | undefined {
+  const { reading, tell } = readingOfPlant(records)
+  const all = records.list(records.input, 'Generation_Collection', 'Generation'), nodes = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), generation = generationOfWater(records, nodes, all)
+  // The machines stand outside the heated rooms (AMB-423).
+  if (!generation || !restart || records.number(generation, 'Pos_Gen') !== 0) return undefined
+  const plant: Plant = { reading, generation, warm: new Map(), cold: new Map(), factors: new Set([factorOf(reading, generation)]) }, cooled = !records.off(records.group, 'Is_Climatise')
+
+  const machines = machinesOf(plant, cooled), read = machines && emittersOf(plant, nodes, all), airUnit = read && airUnitOf(plant), [bufferFactor] = plant.factors
+  if (!machines || !read || !airUnit || plant.factors.size !== 1 || bufferFactor === undefined || cooled !== read.emitters.some(emitter => emitter.kind === 'FAN_COIL' && emitter.cooling)) return undefined
+  tell(note)
+  const commonPipes = { ...(plant.warm.size ? { warm: [...plant.warm.values()] } : {}), ...(plant.cold.size ? { cold: [...plant.cold.values()] } : {}) }
+  return { generations: [generation, ...read.sources], heating: { kind: 'AIR_TO_WATER_CIRCUITS', restart, ...machines, ...(bufferFactor === 1 ? {} : { bufferFactor }), emitters: read.emitters,
+    ...(Object.keys(commonPipes).length ? { commonPipes } : {}), ...(airUnit === 'NONE' ? {} : { airUnit }) } }
+}

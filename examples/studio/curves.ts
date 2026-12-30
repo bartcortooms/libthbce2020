@@ -206,9 +206,10 @@ export function correctedFelt({ drift }: SummerCurves) {
 export const waterHeatersOf = (run: Run) =>
   (run as Partial<EnergyRun>).report?.finalEnergy?.detail?.annual.thermodynamicWaterHeater?.heaters
 
-/** Whether a coil on a heat network warms the supplied air of these offices. */
+/** Whether a coil with water from the plant warms the supplied air of these offices. */
 const warmsAir = (house: unknown) => {
   const heating = (house as Partial<BioclimaticDeclaration> | undefined)?.officeEquipment?.heating
+  if (heating?.kind === 'AIR_TO_WATER_CIRCUITS') return heating.airUnit?.warm !== undefined
   return heating?.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined
 }
 /** Every series that can be laid out over the year, by figure: [key, name, unit, scale, what to look at]. */
