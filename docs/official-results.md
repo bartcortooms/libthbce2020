@@ -116,7 +116,7 @@ We compared 107 values of 75 buildings in 27 studies on 30 December 2026. A buil
 | Published | 8 | 19 | 32 | 48 % |
 | With the rules for DH | 60 | 100 | 105 | 6 % |
 
-**The count within 1 % is not firm.** In some buildings DH hangs on rounding. When one U-value changes by at most one part in ten million, that count goes up or down by a few values, seven at most in our trials ([AMB-217](interpretations/openings.md#when-a-window-opens)). The counts within 3 and 5 % move by one. The furthest, a building of `rset-y`, is one of these: its DH lies between 118 and 131 °C·h, and the file has 123.7.
+**The count within 1 % is not firm.** In some buildings DH hangs on rounding. When one U-value changes by at most one part in ten million, that count goes up or down by a few values, seven at most in our trials ([AMB-217](interpretations/openings.md#when-a-window-opens)). The counts within 3 and 5 % move by one. The furthest, a building of `rset-y`, is one of these: its DH lies between 118 and 131 °C·h, and the file has 123.7. Most of the differences over 1 % are not of this kind: 41 of the 47 are larger than [what tiny changes do to the same building](small-changes.md#how-much-dh-moves-in-real-studies).
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. Now 37 of the values have such shutters. With the rule `shutter-limits` 25 of them are within 1 % and 36 within 3 %. One had a part in finding it.
 

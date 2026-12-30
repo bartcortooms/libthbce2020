@@ -114,7 +114,7 @@ L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à c
 
 Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet. Une seule valeur, celle de `rset-f`, vient du calcul du DH seul, car nous ne calculons pas son Cep.
 
-Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de sept au plus, et ceux à moins de 3 et 5 % d’une seule valeur. L’écart le plus grand, dans un bâtiment de `rset-y`, est l’un de ces cas : le calcul y donne de 118 à 131 °C·h, et le fichier 123,7.
+Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de sept au plus, et ceux à moins de 3 et 5 % d’une seule valeur. L’écart le plus grand, dans un bâtiment de `rset-y`, est l’un de ces cas : le calcul y donne de 118 à 131 °C·h, et le fichier 123,7. La plupart des écarts de plus de 1 % ont une autre cause : 41 sur 47 dépassent [ce que de très petits changements font au même bâtiment](small-changes.md#how-much-dh-moves-in-real-studies) (en anglais).
 
 Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 

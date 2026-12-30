@@ -63,8 +63,8 @@ export const cepByText = () =>
 export const comparedWith = (fig: Figure = 'bbio') =>
   fig === 'cep'
     ? L(
-        'Nous n’avons comparé notre Cep qu’avec quatre études de bureaux. Dans l’une d’entre elles, sur un réseau de chaleur, un écart de 8 % reste inexpliqué.',
-        'We have compared our Cep with only four studies of offices. In one of them, on a heat network, a difference of 8% remains unexplained.'
+        'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Dans deux d’entre elles, des écarts de 8 et 11 % restent inexpliqués.',
+        'We have compared our Cep with only five studies of offices. In two of them, differences of 8 and 11% remain unexplained.'
       )
     : fig === 'dh'
       ? L(
@@ -79,8 +79,8 @@ export const comparedWith = (fig: Figure = 'bbio') =>
 export const howFar = (fig: Figure = 'bbio') =>
   fig === 'cep'
     ? L(
-        'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de trois des quatre études. L’une des trois a du froid : nous y comptons 44 % d’eau chaude et 15 % de froid en plus, et 5 % de chauffage en moins. Dans la quatrième, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus.',
-        'With the official weather, our Cep is 3 to 4% above that of three of the four studies. One of the three has cooling: there we count 44% more hot water, 15% more cooling and 5% less heating. In the fourth our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it.'
+        'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de trois des cinq études. L’une des trois a du froid : nous y comptons 44 % d’eau chaude et 15 % de froid en plus, et 5 % de chauffage en moins. Dans la quatrième, sur un réseau de chaleur, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus. Dans la cinquième, avec des ventilo-convecteurs, il est 11 % au-dessus : nous y comptons 31 % d’éclairage, 17 % de chauffage et 14 % de froid en plus.',
+        'With the official weather, our Cep is 3 to 4% above that of three of the five studies. One of the three has cooling: there we count 44% more hot water, 15% more cooling and 5% less heating. In the fourth, on a heat network, our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it. In the fifth, with fan coils, it is 11% above: there we count 31% more light, 17% more heating and 14% more cooling.'
       )
     : fig === 'dh'
       ? L(
