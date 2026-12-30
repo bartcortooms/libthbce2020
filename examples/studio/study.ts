@@ -557,7 +557,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
             )
           )
         : null,
-      h('li', h('b', L('La météo. ', 'The weather. ')), reasonOfWeather(study)),
+      h('li', h('b', L('La météo. ', 'The weather. ')), reasonOfWeather(study, fig)),
       h(
         'li',
         h('b', L('La lecture du fichier. ', 'Reading the file. ')),

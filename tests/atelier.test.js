@@ -118,6 +118,7 @@ import {
   buildingName,
   homesTogether,
   openStudy,
+  reasonOfWeather,
   statement,
   studySize,
   withResults,
@@ -2756,6 +2757,46 @@ describe('What an opened study can be compared for', () => {
       const [sans, without] = words(complete)
       expect(sans).toContain('sans les comparer')
       expect(without).toContain('Not to be compared yet')
+    }
+  })
+})
+
+describe('How much the weather of the page moves a figure', () => {
+  const study = (climateZone, example = false) => ({ example, last: { report: { verdict: { complete: true, differences: [], weather: { climateZone } } } } })
+  /** What the page says about the weather, in French and in English. */
+  const said = (fig, opened, inputs = {}) => {
+    const before = state.inputs
+    vi.stubGlobal('document', { documentElement: {} })
+    try {
+      state.inputs = { ...before, climate: 'open', future: 'now', ...inputs }
+      return ['fr', 'en'].map(code => (setLanguage(code), reasonOfWeather(opened, fig)))
+    } finally {
+      state.inputs = before
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
+  }
+  const zoneNames = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
+  const sizes = { bbio: () => '11 %', dh: zone => ({ H1c: '31 à 109 %', H2d: '10 à 28 %' })[zone] ?? '18 %', cep: () => '9 %' }
+
+  it.each(['bbio', 'dh', 'cep'])('goes with %s and with the zone', fig => {
+    for (const zone of zoneNames) {
+      const [fr, en] = said(fig, study(zone)), size = sizes[fig](zone)
+      expect(fr, zone).toContain(size)
+      expect(en, zone).toContain(size.replace('à', 'to'))
+      expect(fr.match(/\d+ %/g), zone).toHaveLength(1)
+      expect(fr.includes('augmente beaucoup'), zone).toBe(fig === 'dh' && zone === 'H1c')
+      expect(fr.includes('réduit les DH'), zone).toBe(fig === 'dh' && zone === 'H2d')
+      // No Cep went above its maximum because of it.
+      expect(fr.includes('Ne jugez donc pas'), zone).toBe(fig !== 'cep')
+      expect(en.includes('do not judge'), zone).toBe(fig !== 'cep')
+    }
+  })
+
+  it('is not said of another weather, nor of the study that the page wrote', () => {
+    for (const fig of ['bbio', 'dh', 'cep']) for (const zone of ['H1c', 'H2b']) {
+      const others = [said(fig, study(zone), { climate: 'csv' }), said(fig, study(zone), { future: '2c' }), said(fig, study(zone, true)), said(fig, study(zone, true), { future: '2c' })]
+      for (const words of others.flat()) expect(words).not.toMatch(/\d %|Ne jugez|do not judge/)
     }
   })
 })

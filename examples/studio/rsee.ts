@@ -571,6 +571,53 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
 }
 
 /**
+ * How much our open year alone moved each figure, in the studies that were calculated with it and with the
+ * conventional year of their zone, by the closest rules and by the text. DH moves far more in two zones. A DH under 1 °C·h is left out: the page
+ * shows it as 0.
+ */
+export function shiftOfWeather(fig: Figure, zone: string) {
+  const dh: Record<string, () => string> = {
+    H1c: () =>
+      L(
+        'Dans cette zone, elle augmente beaucoup les DH : de 31 à 109 % dans les six études que nous avons comparées.',
+        'In this zone it raises DH a lot: by 31 to 109 % in the six studies that we compared.'
+      ),
+    H2d: () =>
+      L(
+        'Dans cette zone, elle réduit les DH : de 10 à 28 % dans les deux études que nous avons comparées.',
+        'In this zone it lowers DH: by 10 to 28 % in the two studies that we compared.'
+      )
+  }
+  const moved = {
+    bbio: () =>
+      L(
+        'À elle seule, elle a changé le Bbio de 11 % au plus dans les études que nous avons comparées.',
+        'By itself it changed the Bbio by at most 11 % in the studies that we compared.'
+      ),
+    dh:
+      dh[zone] ??
+      (() =>
+        L(
+          'À elle seule, elle a changé les DH de 18 % au plus dans les études que nous avons comparées dans les zones autres que H1c et H2d.',
+          'By itself it changed DH by at most 18 % in the studies that we compared in zones other than H1c and H2d.'
+        )),
+    cep: () =>
+      L(
+        'À elle seule, elle a changé le Cep de 9 % au plus dans les études que nous avons comparées.',
+        'By itself it changed the Cep by at most 9 % in the studies that we compared.'
+      )
+  }[fig]()
+  // Among those studies this year put some Bbio and DH above their maximum, and no Cep.
+  return fig === 'cep'
+    ? moved
+    : moved +
+        L(
+          ' Ne jugez donc pas le respect du maximum avec cette météo.',
+          ' So do not judge with this weather whether the maximum is met.'
+        )
+}
+
+/**
  * What the two columns can be compared for. Nothing in a weather file says which zone or year it is, so with the
  * visitor's own file (`own`, its name) the statement stays conditional.
  */
@@ -721,14 +768,15 @@ export async function openStudy(
 }
 
 const inFuture = () => state.inputs.climate === 'open' && state.inputs.future !== 'now'
-/** What the weather does to the comparison. That of the example study is known: the page wrote it. */
-export const reasonOfWeather = ({ last, example }: OpenedStudy) =>
+/** What the weather does to the comparison of a figure. That of the example study is known: the page wrote it. */
+export const reasonOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
   example && !ownWeather() && !inFuture()
     ? L(
         'Cet exemple a été écrit par l’Atelier. Ses deux chiffres viennent du même calcul, sous la même météo. Avec une vraie étude, la météo serait une autre.',
         'This example was written by the Atelier. Its two figures come from the same calculation, with the same weather. With a real study the weather would be another one.'
       )
-    : statement(last.report, ownWeather(), inFuture())
+    : statement(last.report, ownWeather(), inFuture()) +
+      (example || ownWeather() || inFuture() ? '' : ' ' + shiftOfWeather(fig, last.report.verdict.weather.climateZone))
 export const readTitle = () => L('Ce qui a été lu dans l’étude', 'What was read from the study')
 /** Homes which a study describes together, and so 1 for one house. */
 const homesIn = ({ last }: OpenedStudy) =>
