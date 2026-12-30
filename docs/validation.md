@@ -292,7 +292,8 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
-- **What is left.** DH is below 100 °C·h, where a few degree-hours are a large share. We do not know why the panels make more here, nor why the electricity for hot water is lower.
+- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
+- **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
 ### Offices, Bbio predicted first
 
