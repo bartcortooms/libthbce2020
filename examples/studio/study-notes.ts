@@ -430,7 +430,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('non comptées dans le Bbio', 'not counted in Bbio')
   ],
   CEILING_FANS: () => [L('Brasseurs d’air', 'Ceiling fans'), L('non comptés dans le Bbio', 'not counted in the Bbio')],
-  DECIDUOUS_MASK: () => [L('Arbres devant le bâtiment', 'Trees before the building'), L('non comptés', 'not counted')],
+  DECIDUOUS_MASK: () => [
+    L('Arbres devant le bâtiment', 'Trees before the building'),
+    L('sans saison de feuilles lisible, non comptés', 'without a readable season of leaves, not counted')
+  ],
   FAR_VERTICAL_MASK: () => [
     L('Bâtiment en face', 'Building opposite'),
     L('son ombre n’est pas comptée', 'its shade is not counted')

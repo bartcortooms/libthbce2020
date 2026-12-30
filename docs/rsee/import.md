@@ -161,7 +161,7 @@ if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', m
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
 | Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](dh-cep.md#automatic-shutters) |
 | Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
-| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)) |
+| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)). Trees keep their season of leaves (AMB-414) |
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |
@@ -169,7 +169,7 @@ if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', m
 | Automatic Venetian blinds | Kept with the light and wind limits of their control, from the file or supplied, and with slats that follow the sun or stand at 45° ([AMB-212](../interpretations/shutters.md)). Limits that nobody gives are [assumed](dh-cep.md#automatic-shutters) |
 | Tables of slats on other bays | Unused. Many files fill them for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10) |
 | A second protection | Dropped. The bay is carried without it |
-| Deciduous and vertical distant masks, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
+| Vertical distant masks, trees without a usable season of leaves, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
 | Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
 | Air inlets | Left out of Bbio, as for a described house ([AMB-165](../interpretations/openings.md)). They count in DH and Cep. The reading is ours: an engine which keeps them in Bbio finds a higher heating need |
 | Ceiling fans | Dropped from Bbio, with an effect which is not established. [DH and Cep](dh-cep.md#import-what-summer-comfort-depends-on) have them |
@@ -216,7 +216,7 @@ The class follows from what the method and this calculation consume. When that c
 | `AUTOMATIC_PROTECTION`: automatic shutters carried as manual | Heating higher, cooling higher |
 | `VENETIAN_SETTINGS`: automatic Venetian blinds whose clock or limits cannot be used, carried as worked by hand | Heating higher, cooling higher |
 | `VENETIAN_BLIND`: automatic Venetian blinds left out, because their clock or limits cannot be used and the file has no slats at 45° | Cooling higher |
-| `DECIDUOUS_MASK`, `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
+| `DECIDUOUS_MASK` (trees without a usable season of leaves, AMB-414), `FAR_VERTICAL_MASK`, `OPAQUE_NEAR_MASK`: masks left out | Heating lower, cooling higher |
 
 Direction unknown: green surfaces, bays facing an unheated space, supplied controller settings, assumed limits of Venetian blinds (`VENETIAN_LIMITS_ASSUMED`), a closure matrix written in the file, automatic window opening, Venetian blinds whose slats cannot be read (`VENETIAN_SLATS`), a second or unknown protection, ceiling fans, an airtightness marked as default or as measured before remaining works (`PERMEABILITY_FLAGS`), a mean of several values of airtightness in one zone (`AIRTIGHTNESS_MEAN`), a thermal bridge to an unheated space which the file does not have (`BRIDGE_SPACE_MISSING`), a sunlit space without a usable airflow (`SUNLIT_SPACE_AIR`) or with factors for blinds that it does not have (`SUNLIT_SPACE_BLINDS`), an opening ratio marked as a default (`OPENING_RATIO_DEFAULT`), bays of rooms with passing occupancy (`PASSING_ROOM_BAY`) and the starting state (`INITIAL_STATE`).
 

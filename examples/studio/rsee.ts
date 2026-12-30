@@ -83,7 +83,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   ),
   PERMEABILITY_SAMPLING: () =>
     'Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3).',
-  FAR_MASKS: () => 'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III).',
+  FAR_MASKS: () =>
+    'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III). Les arbres font de l’ombre tant qu’ils ont des feuilles.',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
   BUFFER_SURFACES: () => 'Parois donnant sur un local non chauffé, avec son coefficient de réduction b et sans soleil.',
@@ -177,7 +178,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   NEUTRAL_VALUES: () =>
     'Options laissées à la valeur qui ne change rien ici : un local ordinaire pour l’éclairage naturel, un groupe qui n’est pas un hall, une perméabilité saisie sans travaux restant à faire, un ratio d’ouverture saisi.',
   DECIDUOUS_MASK: () =>
-    'Masques lointains de végétation caduque : les champs de saison ne sont pas lus. Ces parois reçoivent plus de soleil.',
+    'Arbres à l’horizon dont la saison des feuilles est vide, passe le nouvel an ou est illisible. Ces parois reçoivent plus de soleil.',
   FAR_VERTICAL_MASK: () =>
     'Masques lointains verticaux (un bâtiment en vis-à-vis, par sa distance et sa hauteur). Ces parois reçoivent plus de soleil.',
   VENETIAN_BLIND: () =>

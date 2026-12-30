@@ -75,6 +75,22 @@ it('changes little with the readings of the library', () => {
   expect(Math.abs(sum(own) / sum(year) - 1)).toBeLessThan(0.001)
 })
 
+it('runs the extra ventilation and the evaporative cooling of offices without cooling in the warm season (Eq. 411)', () => {
+  const { unit } = equipment.ventilation, settings = { startHour: 21, endHour: 7, startsAboveC: 23, stopsBelowC: 20, smallestDifferenceK: 2, outdoorAboveC: 8 }
+  const more = side => ({ ...side, terminals: side.terminals.map(terminal => ({ ...terminal, extraFlow: 2 * terminal.flowInUse })) })
+  const run = changes => { const found = []; return { uses: calculateOfficeEnergyYear({ ...input, equipment: { ...equipment, ventilation: { ...equipment.ventilation, unit: { ...unit, ...changes } } } }, hour => found.push(hour)), found } }
+  const [supply, extract] = [unit.fans.supply, unit.fans.extract].map(fan => ({ ...fan, extraW: 400 }))
+  const airy = run({ supply: more(unit.supply), extract: more(unit.extract), fans: { supply, extract }, extraVentilation: { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings } })
+  const damp = run({ evaporativeCooling: { roomsAboveC: 24 } })
+  const july = found => found.slice(4344, 5088).reduce((sum, { end }) => sum + end.operativeC, 0) / 744
+  expect(airy.uses.ventilation).toBeGreaterThan(year.ventilation)
+  for (const { found } of [airy, damp]) expect(july(found)).toBeLessThan(july(hours) - 0.1)
+  // In January neither works. (The larger flow gives larger ducts by default, so only the fans can be compared.)
+  const january = found => found.slice(0, 744).reduce((sum, { uses }) => sum + uses.ventilation, 0)
+  expect(january(airy.found)).toBeCloseTo(january(hours), 6)
+  expect(damp.found[743].end).toEqual(hours[743].end)
+}, 60000)
+
 describe('the report', () => {
   let report
   beforeAll(async () => { report = await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] }) }, 60000)

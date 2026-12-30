@@ -366,3 +366,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-411 | Machines that warm the air of offices | [Offices](offices.md#cep-of-offices) |
 | AMB-412 | Offices on a heat network | [Offices](offices.md#cep-of-offices) |
 | AMB-413 | Solar panels of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-414 | Trees on the horizon of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
