@@ -11,7 +11,7 @@ Part of [Open a study exported by an RE2020 tool](../rsee.md).
 | `RSET/Sortie_Projet` | The results of that engine, by building, zone and group | Bbio, DH, Cep and Cep,nr with their ceilings, needs by month and loss coefficients are read |
 | `RSEnv` | Life-cycle analysis | Not read |
 
-An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The Atelier therefore draws the surfaces of an imported house unfolded and does not guess its shape, the house cannot be reshaped, and a compact `Shell` cannot represent it.
+An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. One written for hourly results has extra fields, which are accepted at the values that change nothing ([AMB-445](../interpretations/results.md)). The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The Atelier therefore draws the surfaces of an imported house unfolded and does not guess its shape, the house cannot be reshaped, and a compact `Shell` cannot represent it.
 
 Real study files usually hold several buildings and name people. They are private documents: keep them out of repositories and issue reports. The importer never copies a name, a description or an address. It numbers the elements in file order.
 
