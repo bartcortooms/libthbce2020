@@ -145,7 +145,9 @@ type EnvelopeState = Extract<ReturnType<typeof planOf>, { kind: 'bioclimatic' }>
 function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: EnvelopeState, study: Study, weather: ReturnType<typeof weatherFor>, { observations, office: onHour }: RunOfStudy,
   assumptions: EnvelopeState['input']['assumptions']) {
   let dh: ReturnType<typeof evaluateOfficeDh> | undefined, energy: ReturnType<typeof evaluateOfficeEnergy> | undefined
-  const summer = () => dh ??= observations.diagnostics.run(() => evaluateOfficeDh(office, building, study.preflight.dh, weather, observations.dh, assumptions))
+  const { groupOfZone, diagnostics } = observations
+  const summer = () => dh ??= diagnostics.run(() => evaluateOfficeDh(office, building, study.preflight.dh, weather, observations.dh, assumptions,
+    groupOfZone && (year => groupOfZone.officeDh({ year, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) }))))
   const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions, onHour))
   const offices: RawOffice = {}
   const add = async (key: Exclude<Indicator, 'bbio'>, raw: RawIndicators): Promise<void> => {

@@ -23,7 +23,7 @@ import type { InfiltrationScreeningDeclaration } from '../core/ventilation/infil
 import { prepareOfficeVentilation, type OfficeVentilation, type OfficeVentilationResult } from '../core/ventilation/office-ventilation.js';
 import { createGroupDhAccumulator, type GroupDhHour } from '../indicators/dh/index.js';
 import { CalculationMode } from '../utils/constants.js';
-import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattsPerKelvin, type Length } from '../utils/units.js';
+import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattsPerKelvin, type Kelvin, type Length } from '../utils/units.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { emittersOfCircuits } from './office-circuits.js';
@@ -34,6 +34,7 @@ import type { BuildingPhotovoltaicInstallation } from '../core/generation/photov
 import type { CarParkInstallation } from '../core/car-park.js';
 import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
 import { ModuleIntegrator } from './module-integrator.js';
+import { airOfHour, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutCooling } from './office-hour.js';
 
 /** How the heating gives its heat to the rooms (Annexe III §8.1, Tables 82, 85 and 87). Its generator does not count in DH. */
@@ -100,8 +101,15 @@ const firstSlowNode = (parameters: DhAdditionalInertiaParameters, kind: DhAdditi
   parameters.capacityDifference === 0 && parameters.conductanceDifference === 0 ? { kind: 'INACTIVE' }
     : { kind: 'ACTIVE', previousTemperature: DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, historyMean: initialDhAdditionalInertiaHistoryMean(kind) };
 
-export function calculateOfficeDhYear({ building: actual, weather, equipment }: OfficeDhInput,
-  recording?: Pick<ComfortRecording, 'observeBays'> & { readonly onHour?: (hour: OfficeHour) => void }) {
+type OfficeDhRecording = Pick<ComfortRecording, 'observeBays'> & { readonly onHour?: (hour: OfficeHour) => void };
+/** The count of the year, and the air of the rooms at its end, which other groups of the zone may need. */
+export interface OfficeDhYear { readonly count: ReturnType<ReturnType<typeof createGroupDhAccumulator>['finish']>; readonly endAir: Kelvin }
+
+/** The year of offices that are the only group of their zone. */
+export const calculateOfficeDhYear = (input: OfficeDhInput, recording?: OfficeDhRecording) => yearAlone(officeDhYear(input, recording)).count;
+
+/** The year of one group of offices. It stops in every hour at the balance of the air of its zone (AMB-481). */
+export function* officeDhYear({ building: actual, weather, equipment }: OfficeDhInput, recording?: OfficeDhRecording): GroupYear<OfficeDhYear> {
   const group = requireOffice(actual), groupId = group.id, building = withoutCooling(actual), zone = building.zones[0];
   const inertia: DhGroupInertiaInput = { ...equipment.slowInertia, area: group.area,
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } };
@@ -155,7 +163,8 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment }: 
       pm1Closures: openings.protectedBays.map(bay => integrator.getDhProtectedRprot(endHour, groupId, bay)) });
     const air = ventilation.advance({ hour: endHour, externalAir, previousAir, previousOperativeC: kelvinToCelsius(operative), inUse: getBureauxVentilationIndicator(dayOfYear, hourOfDay),
       legalHour: hourOfDay, heatingSeason: authorization.heatingAuthorized, coolingSeason: authorization.coolingAuthorized });
-    const { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS, moist } = rooms.balanceAir({ hour: endHour, climate, externalAir, previousAir, ventilation: air, throughWindowsKgPerS: openingExchange?.massFlowKgPerS ?? 0 });
+    const airHour = { hour: endHour, climate, externalAir, previousAir, ventilation: air, throughWindowsKgPerS: openingExchange?.massFlowKgPerS ?? 0 }, balance = yield* airOfHour(rooms.requestAir(airHour));
+    const { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS, moist } = rooms.enteringAir(airHour, balance);
     const heating = calculateDhSingleEmitterHeatingStep({ emitter, heatingSetpoint: control.heatingSetpointKelvin, restart: { kind: 'NOT_APPLICABLE_TH_D' }, effectiveHeatingAuthorized: authorization.heatingAuthorized,
       thermal: { mode: SimulationMode.TH_D, groupId, endHour, airConditioning: 'DISABLED', inertia, previousDailyState: { endHour: iteration, ...state }, sequential: slow.sequential, annual: slow.annual,
         externalTemperature: outdoor, externalConductances: { Hgei: wattsPerKelvin(heatCapacityFlow), Hges: gains.Hges, ...rooms.massSource },
@@ -174,7 +183,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment }: 
     const contribution = accumulator.add(dh), need = heating.ungatedEmitterEnergyRequest;
     season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: need });
     recording?.onHour?.({ ventilation: air, row: comfortHour({ ...gains, legalHour: hourOfDay, openingExchange },
-      { injectedRecoveredHeat: gains.other, heating, moisture, airflow: flow, heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: residualKgPerS }, dh, contribution, need, undefined) });
+      { injectedRecoveredHeat: gains.other, heating, moisture, airflow: flow, heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: residualKgPerS, ...(balance.fromGroups && { fromGroups: balance.fromGroups }) }, dh, contribution, need, undefined) });
   }
-  return accumulator.finish();
+  return { count: accumulator.finish(), endAir: state.air };
 }
