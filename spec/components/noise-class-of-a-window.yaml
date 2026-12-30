@@ -642,7 +642,9 @@ readings:
     because: >
       The line says that BR1 means little exposure, with such rooms as an exception in brackets. It may mean that they get BR1 even where it is noisy, that they never get it, or that classes are not for them. It does not say so, and no table or step of the sheet names
       such rooms. The table on p. 225 marks these windows, and this sheet does not mention the mark.
-    in_2012: The table on p. 238 lists expo_BR as a number from 1 to 3 and does not say how it is found. A search of the text finds no sheet on it.
+    in_2012: >
+      The table on p. 238 lists expo_BR as a number from 1 to 3 and does not say how it is found. The mark for such rooms served only the reference temperature Tic (p. 293), which no longer exists. The order of 26 October 2010 (article 21) sets the greatest solar factors
+      of windows under three heads: BR1 without rooms where people only pass through, BR2 and BR3 without them, and windows of such rooms. The words in brackets probably come from there, where they limit a requirement and not the class.
     status: No official answer known.
     doubt:
       level: medium
