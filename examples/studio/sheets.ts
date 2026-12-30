@@ -41,7 +41,7 @@ const glossary: Panel = () => [
   h(
     'dl.glossary',
     termKeys.map(term => {
-      const entry = define(term)!
+      const entry = define(term, holdsOffice(state.inputs))!
       return [h('dt#term-' + term, entry.title), h('dd', entry.body)]
     })
   )
@@ -91,7 +91,11 @@ const aboutOffices = () =>
         L('Ces comparaisons portent sur des logements. ', 'Those comparisons are of homes. '),
         comparedWith(),
         ' ',
-        howFar()
+        howFar(),
+        ' ',
+        comparedWith('dh'),
+        ' ',
+        howFar('dh')
       )
     : null
 function origin() {
@@ -261,7 +265,7 @@ export function closeTerm(back?: boolean) {
   if (back) opener?.focus()
 }
 function showTerm(button: HTMLElement) {
-  const entry = define(button.dataset.term!),
+  const entry = define(button.dataset.term!, holdsOffice(state.inputs)),
     again = bubble && opener === button
   closeTerm()
   if (!entry || again) return

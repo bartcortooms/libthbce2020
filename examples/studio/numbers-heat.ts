@@ -1,6 +1,6 @@
 // The calculation behind the pictures of DH.
 import { rulesNote } from './rules.ts'
-import { wholeOf } from './home-words.ts'
+import { isOffice, supposedEmpty, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -113,7 +113,11 @@ function ceiling(run: HeatRun) {
   return table(L('Face au plafond', 'Against the ceiling'), null, [
     row([
       label(L('Plafond (DH max)', 'Ceiling (DH max)'), {
-        note: kind && L('logement de catégorie ' + kind, 'category ' + kind + ' dwelling')
+        note:
+          kind &&
+          (isOffice(run.house)
+            ? L('bureaux de catégorie ' + kind, 'offices of category ' + kind)
+            : L('logement de catégorie ' + kind, 'category ' + kind + ' dwelling'))
       }),
       [fixed(limits.dh, 1), '.res']
     ]),
@@ -287,6 +291,28 @@ export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
   )
 }
 
+/** Why an hour counts or not, and between which temperatures its limit stands. That of offices has no rule for the night. */
+function hourWords(house: Run['house'], day: boolean, counted: boolean, row: HourRecord['comfort'] | undefined) {
+  const empty = supposedEmpty(house),
+    office = isOffice(house),
+    byDay = L('de 7 h à 23 h, entre 26 et 28 °C', 'from 07:00 to 23:00, between 26 and 28 °C'),
+    atNight = L('la nuit, toujours 26 °C', 'at night, always 26 °C')
+  const why = counted
+    ? office
+      ? L('bureaux occupés, saison chaude', 'offices in use, warm season')
+      : L('logement occupé, saison chaude', 'dwelling occupied, warm season')
+    : !row
+      ? empty + L(', ou hors saison', ', or out of season')
+      : !row.adaptiveComfortPeriod
+        ? L('hors de la saison chaude', 'outside the warm season')
+        : empty
+  return {
+    why,
+    limits: office
+      ? L('À toute heure, entre 26 et 28 °C', 'At any hour, between 26 and 28 °C')
+      : label(upper(day ? byDay : atNight), { note: day ? atNight : byDay })
+  }
+}
 export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: number, record: HourRecord | undefined) {
   const v = (key: keyof SummerCurves) => run.curves.summer[key][hour],
     felt = v('felt'),
@@ -303,13 +329,7 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
     fans = limit - v('rawLimit'),
     degrees = (value: number) => [[fixed(value), unit('°C')], '.res'],
     c = record?.comfort
-  const why = counted
-    ? L('logement occupé, saison chaude', 'dwelling occupied, warm season')
-    : !c
-      ? L('logement supposé vide, ou hors saison', 'dwelling assumed empty, or out of season')
-      : !c.adaptiveComfortPeriod
-        ? L('hors de la saison chaude', 'outside the warm season')
-        : L('logement supposé vide', 'dwelling assumed empty')
+  const { why, limits } = hourWords(run.house, day, counted, c)
   const sum = `(${fixed(v('air'))} + ${fixed(v('walls'))}) ÷ 2`
   return page(
     L(
@@ -379,19 +399,7 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
         [
           row([L('Dehors, moyenne des jours précédents', 'Outside, mean of the previous days'), degrees(v('rolling'))]),
           row([`${fixed(0.33)} × ${fixed(v('rolling'))} + ${n(20.8, 1)}`, degrees(adaptive)]),
-          row([
-            label(
-              day
-                ? L('De 7 h à 23 h, entre 26 et 28 °C', 'From 07:00 to 23:00, between 26 and 28 °C')
-                : L('La nuit, toujours 26 °C', 'At night, always 26 °C'),
-              {
-                note: day
-                  ? L('la nuit, toujours 26 °C', 'at night, always 26 °C')
-                  : L('de 7 h à 23 h, entre 26 et 28 °C', 'from 07:00 to 23:00, between 26 and 28 °C')
-              }
-            ),
-            degrees(v('rawLimit'))
-          ]),
+          row([limits, degrees(v('rawLimit'))]),
           Math.abs(fans) > 0.005
             ? row([
                 L('Avec les brasseurs d’air', 'With the ceiling fans'),

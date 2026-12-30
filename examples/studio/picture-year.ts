@@ -1,5 +1,5 @@
 // A figure seen as a whole year: the heat balance on the house, the hot hours of the summer, the energy bought.
-import { flatsOf, isAddedUp, wholeOf } from './home-words.ts'
+import { flatsOf, isAddedUp, isOffice, wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n, upper } from './i18n.ts'
 import { go, shown, state, yearBefore } from './store.ts'
@@ -168,7 +168,8 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
 function between(run: HeatRun) {
   const { value } = run.report.dh,
     { limits, over } = figuresOf(run.report)
-  if (limits.dh === undefined || over.dh || value <= allowanceFrom) return ''
+  // That threshold is one of homes.
+  if (isOffice(run.house) || limits.dh === undefined || over.dh || value <= allowanceFrom) return ''
   const allowance = (run.report.cep as Partial<Computed<'cep'>> | undefined)?.detail?.coolingForfait
   return allowance?.finalKwhPerM2
     ? L(

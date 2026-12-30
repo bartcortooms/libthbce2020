@@ -1,6 +1,6 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { comparedWith } from './offices.ts'
+import { comparedWith, howDhCounts } from './offices.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse, isOffice } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
@@ -457,7 +457,12 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
     group('mapped', L('Repris du fichier', 'Read from the file'), lines(report.mapped)),
     equipment
       ? [
-          h('h4', L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')),
+          h(
+            'h4',
+            isOffice(declaration)
+              ? L('Les équipements, pour le DH', 'The equipment, for DH')
+              : L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')
+          ),
           group('own-near', L('Approché ou supposé', 'Approximated or assumed'), plain(equipment.approximated)),
           group('own-mapped', L('Repris du fichier', 'Read from the file'), plain(equipment.mapped))
         ]
@@ -674,7 +679,15 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
 /** Said beside the figures of a study when they are not those of one home: of several together, or of offices. `drawn` is whether a picture of ours stands there. */
 export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) => {
   if (isOffice(study.last.declaration))
-    return fig === 'bbio' ? h('p.homes', h('b', L('Des bureaux.', 'Offices.')), ' ', comparedWith()) : null
+    return fig === 'cep' || (fig === 'dh' && !drawn)
+      ? null
+      : h(
+          'p.homes',
+          h('b', L('Des bureaux.', 'Offices.')),
+          ' ',
+          fig === 'dh' ? howDhCounts(study.last.declaration.building.zones.some(({ isCooled }) => isCooled)) + ' ' : '',
+          comparedWith(fig)
+        )
   const count = homesIn(study),
     flats = flatsOf(study.last.declaration)
   if (count < 2) return null
@@ -797,7 +810,7 @@ export const buildingName = ({ position, shabM2, usefulM2, usages, dwellings }: 
 /** What a building of a file is, for the list that asks which one to open. */
 export const kindOf = ({ usages, dwellings }: RseeBuilding) =>
   usages[0] === 3
-    ? L('bureaux, Bbio seulement', 'offices, Bbio only')
+    ? L('bureaux', 'offices')
     : usages[0] === 2
       ? L('logements collectifs', 'flats')
       : dwellings > 1

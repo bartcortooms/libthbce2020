@@ -330,8 +330,53 @@ const entries = {
   }
 }
 
+/** The same words where the entry above speaks of a home, and the building on screen holds offices. */
+const ofOffices: Record<string, Record<Language, string[]>> = {
+  thb: {
+    fr: [
+      'Th-B',
+      'Le calcul des besoins. Le bâtiment est simulé avec des équipements conventionnels parfaits : seuls l’enveloppe, l’orientation, l’inertie et le climat comptent. Il produit le Bbio. Des bureaux sans climatisation peuvent donc avoir un besoin de froid.'
+    ],
+    en: [
+      'Th-B',
+      'The needs calculation. The building is simulated with perfect conventional equipment: only the envelope, orientation, thermal mass and climate matter. It yields Bbio. Offices without cooling can therefore have a cooling need.'
+    ]
+  },
+  thd: {
+    fr: [
+      'Th-D',
+      'Le calcul de l’inconfort d’été. Il utilise une année météo distincte, avec une séquence caniculaire, et suit la température ressentie dans des bureaux sans climatisation, ou dont la climatisation est éteinte. Il produit les degrés-heures DH.'
+    ],
+    en: [
+      'Th-D',
+      'The summer discomfort calculation. It uses a separate weather year that includes a heat wave, and follows the felt temperature in offices without cooling, or with their cooling switched off. It yields the degree-hours DH.'
+    ]
+  },
+  dh: {
+    fr: [
+      'DH · degrés-heures d’inconfort',
+      'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Le DH le plus haut permis dépend de la catégorie des bureaux, de leur climat et de leur climatisation. Des bureaux de catégorie 3 n’en ont pas.'
+    ],
+    en: [
+      'DH · discomfort degree-hours',
+      'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the category of the offices, their climate and their cooling. Offices of category 3 have none.'
+    ]
+  },
+  setpoint: {
+    fr: [
+      'Consigne',
+      'La température à laquelle le calcul tient les bureaux. Pour le Bbio, le chauffage les ramène à cette température en hiver quand il y a du monde, à une température plus basse quand ils sont vides, et le froid les empêche de dépasser une limite en été.'
+    ],
+    en: [
+      'Setpoint',
+      'The temperature at which the calculation holds the offices. For Bbio, heating brings them back to it in winter when they are in use, to a lower one when they are empty, and cooling keeps them from exceeding a limit in summer.'
+    ]
+  }
+}
+
 export const termKeys = Object.keys(entries)
-export function define(key: string) {
-  const entry = (entries as Record<string, Record<Language, string[]>>)[key]?.[language()]
+export function define(key: string, offices = false) {
+  const own = offices ? ofOffices[key] : undefined,
+    entry = (own ?? (entries as Record<string, Record<Language, string[]>>)[key])?.[language()]
   return entry ? { title: entry[0], body: rich(entry[1]) } : undefined
 }

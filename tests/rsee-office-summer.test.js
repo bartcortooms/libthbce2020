@@ -1,28 +1,10 @@
 // The summer comfort of offices from a study file. The invented office has a balanced unit with a clock, extraction for the toilets and windows for fresh air.
 import { describe, expect, it } from 'vitest'
-import { compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
+import { change, officeFile as file } from './rsee-office-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
-const leaves = values => Object.entries(values).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
-const outlet = values => `<Bouche_Conduit>${leaves({ Cdep: 1, Classe_Etancheite: 1, Ratfuitevc: 0.75, Type_Regul_Non_Res: 0, Cndbnr_Value: 1, ...values })}</Bouche_Conduit>`
-const outlets = '<Bouche_Conduit_Collection>' +
-  outlet({ Index: 1, Type_Bouche_Conduit: 0, A_cond_rep: 20, R_rep: 0.6, Qv_rep_occ: 400, Qv_rep_inocc: 0, Type_Regul_Non_Res: 2, Cndbnr_Value: 0.8, Qspec_rep_rafnoc: 800, Id_Systeme_Mecanique: 1 }) +
-  outlet({ Index: 2, Type_Bouche_Conduit: 1, A_cond_souf: 20, R_souf: 0.6, Qv_souf_occ: 400, Qv_souf_inocc: 0, Type_Regul_Non_Res: 2, Cndbnr_Value: 0.8, Qspec_souf_rafnoc: 800, Id_Systeme_Mecanique: 1 }) +
-  outlet({ Index: 3, Type_Bouche_Conduit: 0, Cdep: 0, Classe_Etancheite: 3, R_rep: 0.6, Qv_rep_occ: 30, Qv_rep_inocc: 30, Id_Systeme_Mecanique: 2 }) + '</Bouche_Conduit_Collection>'
-const systems = '<Ventilation_Mecanique>' + leaves({ Index: 1, Type_Ventilation_Mecanique: 1, Type_Echangeur: 1, Certificat_Efficacite_Echangeur: 1, Epsilon: 0.8, P_elec_ech: 10, Is_ByPass: 1,
-  T_ext_bp_hiver: 14, T_int_bp_hiver: 24, T_ext_bp_ete: 12, T_int_bp_ete: 22, Type_Humidification_Ete: 2, Theta_i_base: 24, Is_Prechaud: 1, Pvent_souf_occ: 100, Pvent_souf_inocc: 0, Pvent_rep_occ: 90, Pvent_rep_inocc: 0,
-  Is_Rafnoc: 2, Param_Rafnoc_MiSaison: '22 6 24 22 5 15', Param_Rafnoc_Ete: '21 8 23 20 2 12', Pvent_rafnoc_souf: 200, Pvent_rafnoc_rep: 180 }) + '</Ventilation_Mecanique><Ventilation_Mecanique>' +
-  leaves({ Index: 2, Type_Ventilation_Mecanique: 0, Pvent_rep_occ: 12, Pvent_rep_inocc: 11 }) + '</Ventilation_Mecanique>'
-
-const change = (text, ...pairs) => pairs.reduce((now, [from, to]) => {
-  expect(now).toContain(from)
-  return now.replace(from, to)
-}, text)
-const file = change(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }),
-  ['<Ventilation_Mecanique><Index>1</Index></Ventilation_Mecanique>', systems],
-  ['<Type_Inertie_Sequentielle>3<', '<Ams_surf>2</Ams_surf><Cms_surf>0</Cms_surf><Type_Inertie_Annuelle>0</Type_Inertie_Annuelle><Ama_surf>1</Ama_surf><Cma_surf>300</Cma_surf><Type_Inertie_Sequentielle>3<'],
-  ['</Eclairage_Collection>', '</Eclairage_Collection><Aeration_Collection><Aeration><Qv_occ>50</Qv_occ><Qv_inocc>0</Qv_inocc></Aeration></Aeration_Collection>' + outlets])
 const read = (...pairs) => importRseeOffice(change(file, ...pairs))
 const codes = notes => notes.map(({ code }) => code)
 
@@ -127,6 +109,10 @@ describe('windows that open automatically (AMB-394)', () => {
 describe('the rule closest to official results', () => {
   const { declaration } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
   const run = async changes => (await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate), { indicators: ['dh'] })).dh
+  it('comes with the closest rules of a study, and leaves the study itself as it was', () => {
+    const study = compileBioclimatic(declaration, climate), profileOf = each => bioclimaticDeclaration(each).officeEquipment.comfortProfile
+    expect([profileOf(closestToOfficialResults(study)), profileOf(study)]).toEqual(['closest', undefined])
+  })
   it('is the sun on walls and roofs alone', async () => {
     const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:opaque-sun' })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })

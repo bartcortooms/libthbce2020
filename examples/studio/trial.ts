@@ -1,6 +1,6 @@
 // The last change: what it did to the figure on screen, why, in which steps, and where it is kept. It counts already, so
 // nothing is asked.
-import { buildingWords, holdsOffice, onlyBbio } from './offices.ts'
+import { buildingWords, holdsOffice, notOfOffices } from './offices.ts'
 import { el } from './dom.ts'
 import { h } from './live.ts'
 import { L, fixed, rich, upper } from './i18n.ts'
@@ -138,7 +138,7 @@ const without = () =>
   h(
     'p.cause',
     holdsOffice(state.inputs)
-      ? onlyBbio()
+      ? notOfOffices(state.fig)
       : L(
           'L’une des deux maisons n’a pas ce chiffre : sans équipements, seul le Bbio se calcule.',
           'One of the two houses does not have this figure: without equipment only Bbio is calculated.'

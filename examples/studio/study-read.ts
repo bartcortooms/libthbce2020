@@ -5,17 +5,20 @@ import {
   importRseeBuildings,
   importRseeEnergy,
   importRseeGroups,
+  importRseeOffice,
   importRseeZones,
   siteOf,
   teachingClimate
 } from '../../dist/index.js'
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
+import { requireOffice } from '../../dist/method/simulation/office-dh.js'
 import { isOffice } from './home-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
 import type {
+  BioclimaticDeclaration,
   RseeAutomaticProtection,
   RseeBuilding,
   RseeEnergyImport,
@@ -105,7 +108,7 @@ function machinesOf(input: string, position: number): Machine[] {
 
 // ---- The house as it is calculated
 /** The declaration when the calculation takes it. What is refused here would leave the page without a year. */
-function usable(declaration: StudyDeclaration | undefined) {
+function usable<Own extends StudyDeclaration | BioclimaticDeclaration>(declaration: Own | undefined) {
   if (!declaration) return
   try {
     prepare(declaration, teachingClimate(siteOf(declaration)))
@@ -152,7 +155,8 @@ export function jsonOf({
   parts,
   together
 }: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together'>) {
-  const own = parts?.map(part => part.equipment.declaration ?? null),
+  // Only homes are read in parts.
+  const own = parts?.map(part => (part.equipment.declaration as StudyDeclaration | undefined) ?? null),
     onePlant = equipment?.onePlant && { onePlant: equipment.onePlant }
   // It holds the building and each of its parts, so it is written without room between the lines.
   return own?.some(Boolean)
@@ -290,15 +294,53 @@ function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
     common = commonOf(text, position, options, alone.zones)
   return partsOf(text, position, common?.own ?? alone, common)
 }
-/** The library calculates the Bbio of offices alone, and its other imports refuse them. */
-const officesOnlyBbio: EquipmentNote = { code: 'OFFICES', message: 'Of offices only the Bbio is calculated.' }
-const withoutFigures: StudyEquipment = {
-  declaration: undefined,
-  blocked: { dh: [officesOnlyBbio], cep: [officesOnlyBbio] },
-  mapped: [],
-  approximated: [],
-  machines: [],
-  dated: true
+const officesWithoutCep: EquipmentNote = { code: 'OFFICES', message: 'The Cep of offices is not calculated.' }
+/** What the import leaves out in every study of offices (AMB-390). */
+const waterHeatLeftOut: EquipmentNote = {
+  code: 'OFFICE_WATER_HEAT',
+  message: 'The heat that hot water gives off in the rooms is not counted in DH (AMB-390).'
+}
+const glazedSpace: EquipmentNote = {
+  code: 'OFFICE_GLAZED_SPACE',
+  message: 'The DH of offices does not support a glazed buffer space yet.'
+}
+/** Offices as they are read, when their year of DH can be calculated. */
+function officeOf(text: string, options: RseeEnergyOptions) {
+  const read = importRseeOffice(text, options)
+  try {
+    if (read.declaration && usable(read.declaration)) {
+      requireOffice(read.declaration.building as unknown as Parameters<typeof requireOffice>[0])
+      return { read, declaration: read.declaration }
+    }
+  } catch {
+    // What stops the year is said below.
+  }
+  return { read, declaration: undefined }
+}
+/** The equipment that the DH of offices needs. The library calculates no Cep of them. */
+function equipmentOfOffice(text: string, options: RseeEnergyOptions): StudyEquipment {
+  const { read, declaration } = officeOf(text, options),
+    glazed = read.envelope.declaration.building.solarizedBuffers?.length,
+    // Shutters that only wait for settings are a question to the visitor, as in homes.
+    waits =
+      !declaration &&
+      !options.automaticProtection &&
+      officeOf(text, { ...options, automaticProtection: assumedShutters }).declaration !== undefined,
+    dh: StudyEquipment['blocked']['dh'] = declaration
+      ? []
+      : waits
+        ? [{ code: 'AUTOMATIC_SETTINGS', message: 'The automatic shutters have no settings.' }]
+        : read.blockers.length
+          ? read.blockers
+          : [glazed ? glazedSpace : refused]
+  return {
+    declaration,
+    blocked: { dh, cep: [officesWithoutCep] },
+    mapped: read.mapped,
+    approximated: [...read.approximated, waterHeatLeftOut],
+    machines: [],
+    dated: true
+  }
 }
 function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeEnergy(text, options),
@@ -330,7 +372,7 @@ export function readHouse(
     shared = groups?.together,
     pieces = parts ?? zones,
     equipment = isOffice(last.declaration)
-      ? withoutFigures
+      ? equipmentOfOffice(text, options)
       : pieces
         ? together(pieces)
         : wholeOf(text, position, options),

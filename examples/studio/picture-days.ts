@@ -1,5 +1,5 @@
 // A figure seen hour by hour, over three days or as many as were chosen up to a week.
-import { wholeOf } from './home-words.ts'
+import { supposedEmpty, wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -103,8 +103,8 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
           ? L(`${n(add, 0)} °C·h d’inconfort`, `${n(add, 0)} °C·h of discomfort`) + within
           : L('Aucun inconfort compté', 'No discomfort counted') + within,
         L(
-          `${range}, année avec canicule. L’orange est ce que le DH additionne${was !== undefined ? ` : ${n(was, 0)} °C·h avant le changement` : ''}. En gris, les heures non comptées : logement supposé vide, ou hors saison.`,
-          `${range}, heatwave year. Orange is what DH adds up${was !== undefined ? `: ${n(was, 0)} °C·h before the change` : ''}. Grey hours are not counted: dwelling assumed empty, or out of season.`
+          `${range}, année avec canicule. L’orange est ce que le DH additionne${was !== undefined ? ` : ${n(was, 0)} °C·h avant le changement` : ''}. En gris, les heures non comptées : ${supposedEmpty(run.house)}, ou hors saison.`,
+          `${range}, heatwave year. Orange is what DH adds up${was !== undefined ? `: ${n(was, 0)} °C·h before the change` : ''}. Grey hours are not counted: ${supposedEmpty(run.house)}, or out of season.`
         )
       ),
       h('div.frame', chart(heatLanes(s.summer, b?.summer, narrow, true)))

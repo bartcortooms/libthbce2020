@@ -3,7 +3,7 @@
 import { buildingWords } from './offices.ts'
 import { saidOf } from './home-words.ts'
 import { describedBy } from './own.ts'
-import { L, lower, n, signed } from './i18n.ts'
+import { L, lower, n, signed, upper } from './i18n.ts'
 import { annual, sourceOf } from './energy.ts'
 import type { Flows } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
@@ -127,7 +127,8 @@ export const atNight = (hour: number) => {
 function ofSummer(key: Setting, a: HeatRun, b: HeatRun) {
   const A = a.curves.summer,
     B = b.curves.summer,
-    out = elsewhere(key)
+    home = buildingWords(b.inputs),
+    out = elsewhere(key, home)
   const total = (series: Series, keep: (hour: number) => boolean) =>
     series.reduce((sum, x, hour) => (keep(hour) ? sum + x : sum), 0)
   if (sunny.includes(key) || key === 'glass') {
@@ -157,7 +158,12 @@ function ofSummer(key: Setting, a: HeatRun, b: HeatRun) {
     out.push(L('Au plus chaud, on ressent ', 'At the hottest it feels like ') + instead(y, x, '°C', 1) + '.')
   if (Math.abs(p - q) > 0.02 * Math.max(p, q))
     out.push(
-      L('La maison est trop chaude pendant ', 'The house is too hot for ') + instead(q, p, L('heures', 'hours')) + '.'
+      upper(home.the) +
+        (home.e
+          ? L(' est trop chaude pendant ', ' is too hot for ')
+          : L(' est trop chaud pendant ', ' is too hot for ')) +
+        instead(q, p, L('heures', 'hours')) +
+        '.'
     )
   return out.length
     ? out
