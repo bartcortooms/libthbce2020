@@ -17,6 +17,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Two paths* are ignored: `Simu/Repertoire_meteo` and `Zone/FullPathScenario`. A path can hold the name of a person or a project, so the report never quotes it.
   - *`Simu/Theta_2nd_e`* is θ2nd-e, the temperature of the hot-water pipes in the homes. The 53 °C is not our own assumption: Table 278 (p. 1069) prints it. The text also says that the user enters it (p. 1070), and Table 271 (p. 1044) prints 48 °C. The library always takes 53, so only 53 is accepted.
   - *Any other value* stays unrecognised. The report names the field with its value, and DH and Cep are not calculated. *Doubt:* small.
+- **AMB-447 · Numbers in a field with one accepted value.** Some fields of a study file are accepted only with the value that changes nothing, such as 0. They are compared as numbers, so `0.0` and `0,0` are 0. A text is compared as it stands, and an empty field is not 0. *Doubt:* none.
 
 ## Ceilings
 

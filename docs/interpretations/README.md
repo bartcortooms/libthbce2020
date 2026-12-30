@@ -390,3 +390,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-443 | Fans without a part of the floor area in use | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-444 | Fans in every room in use | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-445 | An engine input written for hourly results | [Results and ceilings](results.md#results) |
+| AMB-446 | The noise class of a window that does not open, in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-447 | Numbers in a field with one accepted value | [Results and ceilings](results.md#results) |
+| AMB-448 | A tilt just beyond vertical or horizontal in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |

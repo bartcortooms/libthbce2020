@@ -22,6 +22,7 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 
 - **`officeEquipment`** takes that machine with its floor, cooling and tank. `importRseeOffice` reads them.
 - **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the four offices that we compared.
+- **A study file is no longer refused** for the noise class of a window that does not open (AMB-446), for `0.0` where only 0 is accepted (AMB-447), or for a tilt at most half a degree outside its range, such as a floor at 179.9° (AMB-448). The report of the import says so for the first and the last. A wall that really leans outwards is still refused.
 
 ## 0.19.0
 
