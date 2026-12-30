@@ -3,7 +3,7 @@
 import { isShell } from '../../dist/index.js'
 import { mark, rules } from './rules.ts'
 import { createWorker } from '../studio-worker-factory.ts'
-import { hasOfficeDh, isExpanded } from './compile.ts'
+import { hasOfficeCep, hasOfficeDh, isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
 import { figuresOfRun, mains } from './figures.ts'
 import { makeUpOf } from './make-up.ts'
@@ -115,6 +115,8 @@ const passes: [mode: Progress['mode'], figure: Figure][] = [
   ['dh', 'dh'],
   ['thc', 'cep']
 ]
+const passesOf = (house: Run['house'], shell: boolean) =>
+  passes.slice(0, shell ? 1 : hasOfficeDh(house) && !hasOfficeCep(house) ? 2 : 3)
 function engine(): Worker {
   if (worker) return worker
   worker = createWorker()
@@ -125,7 +127,7 @@ function engine(): Worker {
     if (data.type === 'progress' && !job?.silent) {
       const { order, shell, house } = job as AskedJob,
         [years, total] = order.part ?? [0, 1],
-        under = passes.slice(0, shell ? 1 : hasOfficeDh(house) ? 2 : 3),
+        under = passesOf(house, shell),
         at = under.findIndex(([mode]) => mode === data.mode) + data.completed / data.total
       tell.progress(
         (years + Math.min(1, at / under.length)) / total,

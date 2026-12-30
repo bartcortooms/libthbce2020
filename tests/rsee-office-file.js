@@ -39,3 +39,33 @@ export const electricOffice = change(office(),
     '<Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_Chaud><Index>3</Index><Id_Gen>5</Id_Gen></Distribution_Intergroupe_Chaud></Distribution_Intergroupe_Chaud_Collection>' +
     `<Parking_Collection><Parking>${leaves({ Net: 1, Npl: 6, Type_Parking: 0, Type_Usage: 1, IsParamEclHdDefaut: 0, Type_PlagDse: 0, PlagDse: '0 23', Type_PlagDwe: 0, PlagDwe: '0 23', Ex: 1, IsParamEclPuisDefaut: 0, Pec_ins: 0.05, Vent: 0 })}</Parking></Parking_Collection>` +
     '<Batiment_Collection>'])
+
+const machine = '<Generateur_Thermodynamique_Elec_NonReversible><Rdim>2</Rdim><Id_FouGen_Mod>1</Id_FouGen_Mod><Sys_Thermo_Ch>2</Sys_Thermo_Ch><Id_Source_Amont>1</Id_Source_Amont><Statut_Donnee>1</Statut_Donnee>' +
+  '<Theta_Aval_Air_Exterieur_Air_Recycle>1</Theta_Aval_Air_Exterieur_Air_Recycle><Theta_Amont_Air_Exterieur_Air_Recycle>1</Theta_Amont_Air_Exterieur_Air_Recycle>' +
+  ['Performance', 'Pabs', 'COR'].map((name, i) => `<${name}>0 0 0 0 0 ;0 0 0 0 0 ;0 0 0 0 0 ;0 0 0 ${[4, 1.5, 1][i]} 0 ;0 0 0 0 0</${name}>`).join('') +
+  '<Valeur_Declaree_Defaut>1</Valeur_Declaree_Defaut><Fonctionnement_Compresseur>1</Fonctionnement_Compresseur><Statut_Fonctionnement_Continu>2</Statut_Fonctionnement_Continu><Statut_Taux>2</Statut_Taux><Typo_Emetteur>4</Typo_Emetteur></Generateur_Thermodynamique_Elec_NonReversible>'
+const airUnit = '<Typologie_Emetteur_Chaud>1</Typologie_Emetteur_Chaud><Classe_Variation_Spatiale_Chaud>5</Classe_Variation_Spatiale_Chaud>', wallHeater = '<Typologie_Emetteur_Chaud>2</Typologie_Emetteur_Chaud><Classe_Variation_Spatiale_Chaud>4</Classe_Variation_Spatiale_Chaud>'
+const fan = watts => `<Gest_vcv>3</Gest_vcv><P_VCV_gv>${watts}</P_VCV_gv><P_VCV_mv>${watts / 2}</P_VCV_mv><P_VCV_pv>${watts / 4}</P_VCV_pv>`
+/** They are warmed by machines that blow warm air. */
+export const machineOffice = (...pairs) => change(electricOffice, ['<Generateur_Effet_Joule><Rdim>3</Rdim><Pmax>2</Pmax><Id_Fou_Gen>1</Id_Fou_Gen></Generateur_Effet_Joule>', machine],
+  ['<Index>5</Index>', '<Index>5</Index><Type_Gestion_Chaud_Gen>2</Type_Gestion_Chaud_Gen><Source_Amont_Collection><Source_Amont><Index>1</Index><Id_Fl_Amont>2</Id_Fl_Amont><Source_Amont_Air>1</Source_Amont_Air></Source_Amont></Source_Amont_Collection>'],
+  [wallHeater, airUnit + fan(400)], [wallHeater, airUnit + fan(200)], ...pairs)
+
+const water = { Type_2nd: 1, Lvc: 0, Lhvc: 0, Q2nd_Resid: 0.2, Gest_2nd_Ch: 1, Mode_Reg_Debit_Ch: 3, Theta_Dep_Dim_Ch: 60, Theta_Ret_Dim_Ch: 0, Delta_Theta_Em_Dim_Ch: 10, Umoyen_Vc_Ch: 0, Umoyen_Hvc_Ch: 0, Gest_Circ_2nd_Ch: 2 }
+const electricity = '<Generateur_Effet_Joule><Rdim>3</Rdim><Pmax>2</Pmax><Id_Fou_Gen>1</Id_Fou_Gen></Generateur_Effet_Joule>'
+const substation = `<Generateur_Reseau_Fourniture>${leaves({ Rdim: 1, Reseau: 0, Id_Fou_Gen: 1, P_Ess: 60, Reseau_Chaleur: 0, Isolation_Du_Reseau: 2 })}</Generateur_Reseau_Fourniture>`
+export const coil = `<Distribution_CTA_Chaud_Collection><Distribution_CTA_Chaud>${leaves({ ...water, Id_Gen: 5, Is_Prechaud: 1, Qnom_Ch: 1, Pcirculateur_Ch: 30 })}</Distribution_CTA_Chaud></Distribution_CTA_Chaud_Collection>`
+const panel = leaves({ Nb_capteurs_PV: 20, Type_Techno_Capteur: 0, Valeur_Declaree_Defaut: 3, Pc: 300, Mu: 0.004, NOCT: 45, Type_Confinement: 0, Alpha: 0, Beta: 10, S: 1.7 })
+const panels = `<PV_install_Collection><PV_install><Onduleur_PV_Collection><Onduleur_PV>${leaves({ Type_CourbeRend: 2, ValeurRefCourbe: '0.7 0.8 0.9 0.91 0.92 0.93 0.94', Valeur_Declaree_Defaut_Pac_Onduleur: 1, Pac_Onduleur: 5000 })}` +
+  `<Capteur_PV_Collection><Capteur_PV>${panel}</Capteur_PV></Capteur_PV_Collection></Onduleur_PV></Onduleur_PV_Collection></PV_install></PV_install_Collection>`
+const twoHeaters = /(<Emetteur>(?:(?!<\/Emetteur>).)*<\/Emetteur>)<Emetteur>(?:(?!<\/Emetteur>).)*<\/Emetteur>/s
+/** They are on a heat network, with solar panels and warmed fresh air. */
+export const networkOffice = (...pairs) => change(electricOffice.replace(twoHeaters, '$1'), [electricity, substation], ['<Index>5</Index>', '<Index>5</Index><Pos_Gen>1</Pos_Gen><Type_Gestion_Chaud_Gen>2</Type_Gestion_Chaud_Gen>'],
+  ['<Id_Dist_1re>3</Id_Dist_1re>', `<Id_Dist_1re>3</Id_Dist_1re>${leaves({ ...water, Qnom_Ch: 2, Pcirculateur_Ch: 20 })}`],
+  ['<Id_Gen>5</Id_Gen>', `<Id_Gen>5</Id_Gen>${leaves({ Type_Prim: 1, Lvc_Prim: 80, Lhvc_Prim: 0, Umoyen_Vc_Prim_Ch: 0.3, Umoyen_Hvc_Prim_Ch: 0, Gest_Circ_Prim_Ch: 2, Pcirc_Prim_Ch: 100 })}`],
+  ['<Batiment_Collection><Batiment>', `<Batiment_Collection><Batiment><RatENR_rdch>0.7</RatENR_rdch>${panels}`],
+  ['<Is_Prechaud>0<', `<T_ex_prechaud>14</T_ex_prechaud><T_cons_prechaud>18</T_cons_prechaud>${coil}<Is_Prechaud>1<`], ['<Is_Rafnoc>0<', '<Is_Rafnoc>4<'], ['<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'], ...pairs)
+
+/** The same file with what a study found for the year: Cep and Cep,nr with their ceilings, and DH. */
+export const withYear = (text, values = {}) => change(text, ['</Sortie_Projet>', `<Sortie_Batiment_C_Collection><Sortie_Batiment_C><Index>1</Index>${
+  leaves({ O_Cep_annuel: 70, O_Cep_Max: 90, O_Cep_nr_annuel: 65, O_Cep_nr_Max: 80, ...values })}</Sortie_Batiment_C></Sortie_Batiment_C_Collection></Sortie_Projet>`])

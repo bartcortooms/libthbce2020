@@ -1,0 +1,97 @@
+// The year of offices in the Atelier: what its worker gives the pictures and the accounts of their Cep.
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { compileBioclimatic, importRseeOffice, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { cepAccount } from '../examples/studio/accounts.ts'
+import { annual, maker } from '../examples/studio/energy.ts'
+import { available } from '../examples/studio/figures.ts'
+import { partsOf } from '../examples/studio/sum.ts'
+import { change, electricOffice, machineOffice, networkOffice, officeFile } from './rsee-office-file.js'
+
+const said = []
+beforeAll(async () => {
+  // As a browser does it: the curves are handed over, and none of them twice.
+  vi.stubGlobal('self', {
+    postMessage: (message, transfer) => said.push(globalThis.structuredClone(message, transfer && { transfer }))
+  })
+  await import('../examples/studio-worker.ts')
+})
+const ask = async order => {
+  said.length = 0
+  await globalThis.self.onmessage({ data: { run: 1, ...order } })
+  return said.at(-1)
+}
+const declared = file => importRseeOffice(file).declaration
+/** What the library gives, by the text. */
+const byText = async house =>
+  (
+    await simulate(compileBioclimatic(house, teachingClimate(siteOf(house))), {
+      indicators: ['dh', 'finalEnergy', 'cep', 'cepNr']
+    })
+  ).office
+
+describe.each([
+  ['electric heaters', electricOffice, 'Radiateurs et ballon'],
+  ['air-to-air machines', machineOffice(), 'Pompes à chaleur et ballon'],
+  ['a heat network and panels', networkOffice(), 'Échangeur et ballon']
+])('Offices with %s', (_, file, called) => {
+  it('have the Cep of the text with both rules, and pictures that add up to it', { timeout: 120000 }, async () => {
+    const house = declared(file),
+      { cep, cepNr, finalEnergy } = await byText(house),
+      runs = []
+    for (const rules of ['closest', 'text']) {
+      const answer = await ask({ type: 'run', house, rules })
+      expect(answer.type).toBe('result')
+      runs.push({ inputs: {}, house, ...answer })
+    }
+    const [closest, text] = runs
+    // The rules change the other two figures alone.
+    expect(closest.report.dh.value).not.toBe(text.report.dh.value)
+    for (const run of runs) {
+      expect(available(run, 'cep')).toBe(true)
+      expect([run.report.cep.value, run.report.cepNr.value]).toEqual([cep.value, cepNr.value])
+      const account = cepAccount(run),
+        sum = partsOf(run, 'cep').reduce((total, [size]) => total + size, 0)
+      expect(account.total).toBeCloseTo(cep.value, 6)
+      expect(account.nr).toBeCloseTo(cepNr.value, 6)
+      expect(Math.abs(sum - cep.value)).toBeLessThan(0.2)
+      expect(maker(run)).toBe(called)
+      // All hours together buy what the year does. The summer allowance is no purchase.
+      const hours = cepAccount(run, { from: 0, to: 8760 }),
+        allowance = account.rows.find(({ use }) => use === 'allowance')?.points ?? 0
+      expect(hours.total).toBeCloseTo(cep.value - allowance, 3)
+      expect(hours.kwh).toBeCloseTo(finalEnergy.value + (finalEnergy.detail.networkHeatKWh ?? 0), 2)
+      const flows = annual(run)
+      expect(flows.given / 1000).toBeCloseTo(finalEnergy.detail.heatingKWh, 2)
+      expect(flows.pv?.counted / 1000 || 0).toBeCloseTo(
+        Object.values(finalEnergy.detail.photovoltaic?.covered ?? {}).reduce((total, kWh) => total + kWh, 0),
+        2
+      )
+    }
+  })
+  it('have the same figures in a probe, whole or of Cep alone', { timeout: 120000 }, async () => {
+    const house = declared(file),
+      { cep, cepNr } = await byText(house)
+    for (const fig of [undefined, 'cep']) {
+      const { figures } = await ask({ type: 'probe', house, fig, rules: 'closest' })
+      expect([figures.values.cep, figures.values.cepNr]).toEqual([cep.value, cepNr.value])
+      expect(figures.values.bbio === undefined).toBe(fig === 'cep')
+    }
+  })
+})
+it('gives the first two figures before the energy, and one progress that never goes back', async () => {
+  await ask({ type: 'run', house: declared(electricOffice), rules: 'closest' })
+  const kinds = said.map(({ type }) => type),
+    early = said.find(({ type }) => type === 'early')
+  expect(Object.keys(early.figures.values)).toEqual(['bbio', 'dh'])
+  const steps = said.filter(({ type }) => type === 'progress'),
+    order = ['bbio', 'dh', 'thc'],
+    at = steps.map(({ mode, completed }) => order.indexOf(mode) + completed / 8760)
+  expect(at).toEqual(at.toSorted((a, b) => a - b))
+  expect(at.at(-1)).toBe(3)
+  expect(kinds.lastIndexOf('early')).toBeLessThan(kinds.lastIndexOf('progress'))
+}, 60000)
+it('gives offices whose heating is not calculated a Bbio and a DH', async () => {
+  const house = declared(change(officeFile, ['<Is_Climatise>0<', '<Is_Climatise>1<'])),
+    run = { house, ...(await ask({ type: 'run', house, rules: 'closest' })) }
+  expect([available(run, 'dh'), available(run, 'cep')]).toEqual([true, false])
+}, 60000)

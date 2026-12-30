@@ -1,6 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { comparedWith, howDhCounts } from './offices.ts'
+import { cepByText, comparedWith, howDhCounts } from './offices.ts'
+import { hasOfficeCep } from './compile.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse, isOffice } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
@@ -460,7 +461,7 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
       ? [
           h(
             'h4',
-            isOffice(declaration)
+            isOffice(declaration) && !(equipment.declaration && hasOfficeCep(equipment.declaration))
               ? L('Les équipements, pour le DH', 'The equipment, for DH')
               : L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')
           ),
@@ -680,14 +681,15 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
 /** Said beside the figures of a study when they are not those of one home: of several together, or of offices. `drawn` is whether a picture of ours stands there. */
 export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) => {
   if (isOffice(study.last.declaration))
-    return fig === 'cep' || (fig === 'dh' && !drawn)
+    return fig !== 'bbio' && !drawn
       ? null
       : h(
           'p.homes',
           h('b', L('Des bureaux.', 'Offices.')),
           ' ',
           fig === 'dh' ? howDhCounts(study.last.declaration.building.zones.some(({ isCooled }) => isCooled)) + ' ' : '',
-          comparedWith(fig)
+          comparedWith(fig),
+          fig === 'cep' ? ' ' + cepByText() : ''
         )
   const count = homesIn(study),
     flats = flatsOf(study.last.declaration)

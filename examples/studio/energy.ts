@@ -5,6 +5,8 @@ import { tookHouseAir } from './extract-water.ts'
 import { L } from './i18n.ts'
 import { uses, waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
+import { makerOfOffices } from './office-energy.ts'
+import type { OfficeMachines } from './office-energy.ts'
 import { rowsIn, sum, sumOfMonths } from './tools.ts'
 import type { Machines } from './building-energy.ts'
 import type { Part } from './budget.ts'
@@ -216,7 +218,9 @@ export function hourly(run: EnergyRun, hour: number) {
 }
 
 /** The same of a whole building. A plant that all homes share is one machine. Otherwise each part has its own. */
-function makerOf({ common, heating, water, heaters }: Machines, gas: boolean) {
+function makerOf(machines: Machines, gas: boolean) {
+  if ('offices' in machines) return makerOfOffices(machines as OfficeMachines)
+  const { common, heating, water, heaters } = machines
   const all = (kind: RegExp) => [...heating, ...water].every(name => kind.test(name))
   if (common) {
     if (all(/NETWORK/)) return L('Échangeur commun', 'Shared heat exchanger')

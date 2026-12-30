@@ -1,7 +1,6 @@
 // The import of a study in words: what was read of the equipment, what was made otherwise or supposed, with its value,
 // and why a figure cannot be calculated. The codes are those of the library. A code without words here has its own message.
 import { L, n } from './i18n.ts'
-import { notOfOffices } from './offices.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
@@ -460,9 +459,12 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('non comptés', 'not counted')
   ],
   SECOND_PROTECTION: () => [L('Second volet ou store', 'Second shutter or blind'), L('non compté', 'not counted')],
-  INITIAL_STATE: () => [
+  INITIAL_STATE: ({ last }) => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
-    L('murs à 18 °C', 'walls at 18 °C')
+    // The years of the equipment of offices start at 19 °C (AMB-391).
+    isOffice(last.declaration)
+      ? L('murs à 18 °C pour le Bbio, à 19 °C ensuite', 'walls at 18 °C for Bbio, at 19 °C for the others')
+      : L('murs à 18 °C', 'walls at 18 °C')
   ],
   // The equipment.
   HOT_WATER_REPRESENTED: () => [
@@ -850,7 +852,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('heures lues comme première et dernière', 'hours read as a first and a last')
   ],
   LIGHTING_POWER: () => [L('Éclairage', 'Lighting'), L('1 W/m², fixé par la méthode', '1 W/m², fixed by the method')],
-  // The DH of offices.
+  // The equipment of offices.
   OFFICE_CODES: () => [
     L('Lampes, bouches et conduits', 'Lamps, outlets and ducts'),
     L('codes du fichier lus dans l’ordre des tableaux', 'codes of the file read in the order of the tables')
@@ -884,7 +886,7 @@ const silent = new Set([
   'SUPPLY_COOLING_OFF',
   'OFFICE_ENERGY_NOT_COUNTED'
 ])
-/** Of offices these only stand for the conventional building of Bbio. DH has what is installed. */
+/** Of offices these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
 const conventional = new Set(['OFFICE_AIRFLOW_DIFFERS', 'MEETING_ROOM_LIGHT', 'AUTOMATIC_OPENING'])
 /** What every figure rests on, whether the file gives the date of the permit or the visitor. It is said once. */
 const laterPermit = ({ last, equipment }: OpenedStudy) =>
@@ -1333,7 +1335,76 @@ const why: Partial<Record<Code, () => Line>> = {
       'A car park is shared by the areas of the project, and some are missing.'
     )
   ],
-  OFFICES: () => [L('pas encore pour des bureaux', 'not yet for offices'), notOfOffices('cep')],
+  OFFICES: () => [
+    L('les équipements n’ont pas été lus', 'the equipment was not read'),
+    L(
+      'Cette étude a été ouverte avec une version de la page qui ne calculait pas le Cep des bureaux. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that did not calculate the Cep of offices. Open its file again.'
+    )
+  ],
+  OFFICE_HEATING: () => [
+    L('le chauffage', 'the heating'),
+    L(
+      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air qui ne font que chauffer, ou des radiateurs sur un réseau de chaleur, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines that only heat, or radiators on a heat network, if all of their values are in the file. Here the heating is different, or values are missing.'
+    )
+  ],
+  OFFICE_PREHEATING: () => [
+    L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
+    L(
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur, avec ses températures et son circuit d’eau dans le fichier.',
+      'A coil warms the supplied air. We can only calculate it on a heat network, with its temperatures and its water circuit in the file.'
+    )
+  ],
+  OFFICE_WATER: () => [
+    L('l’eau chaude', 'the hot water'),
+    L(
+      'Pour l’eau chaude de bureaux, nous savons calculer des ballons électriques dans le volume chauffé, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, ou des valeurs manquent.',
+      'For the hot water of offices we can calculate electric tanks in the heated volume, if all of their values are in the file. Here it comes from other equipment, or values are missing.'
+    )
+  ],
+  OFFICE_COOLING: () => [
+    L('la climatisation', 'the cooling'),
+    L(
+      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Nous ne calculons pas encore l’énergie du froid dans des bureaux.',
+      'These offices have cooling, or their ventilation cools the air. We do not calculate the energy of cooling in offices yet.'
+    )
+  ],
+  OFFICE_AIR_TREATMENT: () => [
+    L('le traitement de l’air soufflé', 'the treatment of the supplied air'),
+    L(
+      'La ventilation humidifie l’air, protège son échangeur du gel ou réchauffe l’air après lui. Nous ne calculons pas encore cette énergie.',
+      'The ventilation humidifies the air, protects its exchanger from frost or warms the air after it. We do not calculate that energy yet.'
+    )
+  ],
+  OFFICE_LIFTS: () => [
+    L('des ascenseurs ou des escaliers mécaniques', 'lifts or escalators'),
+    L(
+      'Des ascenseurs ou des escaliers mécaniques, dont nous ne calculons pas encore l’énergie dans des bureaux.',
+      'Lifts or escalators, whose energy we do not calculate in offices yet.'
+    )
+  ],
+  OFFICE_SOLAR_VALUES: () => [
+    L('des valeurs des panneaux solaires', 'values of the solar panels'),
+    L(
+      'Des panneaux solaires dont une valeur manque ou n’est pas reconnue.',
+      'Solar panels with a value that is missing or not recognised.'
+    )
+  ],
+  OFFICE_CAR_PARK_VALUES: () => [
+    L('des valeurs des parkings', 'values of the car parks'),
+    L(
+      'Des parkings dont une valeur manque ou n’est pas reconnue.',
+      'Car parks with a value that is missing or not recognised.'
+    )
+  ],
+  OFFICE_OTHER_PLANT: () => [
+    L('une autre production d’énergie', 'another plant'),
+    L(
+      'Le fichier décrit une production d’énergie d’une autre sorte (PCAD), que nous ne calculons pas.',
+      'The file describes a plant of another sort (PCAD), which we do not calculate.'
+    )
+  ],
   OFFICE_LAMP_VALUES: () => [
     L('des valeurs de l’éclairage', 'values of the lamps'),
     L(
@@ -1344,8 +1415,8 @@ const why: Partial<Record<Code, () => Line>> = {
   OFFICE_VENTILATION_SYSTEM: () => [
     L('la ventilation des bureaux', 'the ventilation of the offices'),
     L(
-      'Pour le DH de bureaux, nous savons calculer une centrale double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
-      'For the DH of offices we can calculate one balanced unit with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+      'Pour des bureaux, nous savons calculer une centrale double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'For offices we can calculate one balanced unit with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
     )
   ],
   OFFICE_VENTILATION_VALUES: () => [
@@ -1379,15 +1450,15 @@ const why: Partial<Record<Code, () => Line>> = {
   OFFICE_CONTENT: () => [
     L('un contenu non reconnu', 'content that is not recognised'),
     L(
-      'L’entrée thermique contient des éléments que nous ne reconnaissons pas. Ils pourraient changer le DH.',
-      'The thermal input holds elements that we do not recognise. They could change DH.'
+      'L’entrée thermique contient des éléments que nous ne reconnaissons pas. Ils pourraient changer le DH et le Cep.',
+      'The thermal input holds elements that we do not recognise. They could change DH and Cep.'
     )
   ],
   OFFICE_GLAZED_SPACE: () => [
     L('un espace vitré non chauffé', 'an unheated glazed space'),
     L(
-      'Les bureaux donnent sur un espace vitré non chauffé, que nous ne calculons pas encore pour leur DH.',
-      'The offices adjoin an unheated glazed space, which we do not calculate for their DH yet.'
+      'Les bureaux donnent sur un espace vitré non chauffé, que nous ne calculons pas encore.',
+      'The offices adjoin an unheated glazed space, which we do not calculate yet.'
     )
   ],
   EQUIPMENT_VALUES: () => [
@@ -1471,6 +1542,17 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     const [short, long] = why[code]?.() ?? [message, message]
+    if (code === 'OFFICE_HEATING') {
+      const heating = study
+        .equipment!.machines.filter(machine => !machine.startsWith('water-') && machine !== 'solar')
+        .map(machine => machineNames[machine]())
+      return heating.length
+        ? {
+            short: short + ` (${listed(heating)})`,
+            long: L(`Le fichier décrit ${listed(heating)}. `, `The file describes ${listed(heating)}. `) + long
+          }
+        : { short, long }
+    }
     if (!known || !plant.includes(code)) return { short, long }
     const { machines } = study.equipment!,
       foreign = listed(machines.filter(machine => !readable.includes(machine)).map(machine => machineNames[machine]())),

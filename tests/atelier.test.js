@@ -41,7 +41,7 @@ import {
   waterBy,
   waterWord
 } from '../examples/studio/equipment.ts'
-import { prepare } from '../examples/studio/compile.ts'
+import { hasOfficeCep, prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, beyondStove, hasHygro } from '../examples/studio/fitted.ts'
 import { wetRooms } from '../examples/studio/rooms.ts'
@@ -125,8 +125,25 @@ import {
   resultsOf
 } from '../examples/studio/rsee.ts'
 import { flatsOf, hasCarPark, hasLift, inParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
-import { cooled, extracted, extractPumps, study as homesFile, heatedByGas, onExtract, twoWaterHeaters, withStove } from './rsee-homes.js'
-import { change as replacing, cooledOffice, officeFile } from './rsee-office-file.js'
+import {
+  cooled,
+  extracted,
+  extractPumps,
+  study as homesFile,
+  heatedByGas,
+  onExtract,
+  twoWaterHeaters,
+  withStove
+} from './rsee-homes.js'
+import {
+  change as replacing,
+  cooledOffice,
+  electricOffice,
+  machineOffice,
+  networkOffice,
+  officeFile,
+  withYear
+} from './rsee-office-file.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { withoutSettings } from '../examples/studio/study-step.ts'
 import {
@@ -1310,7 +1327,10 @@ describe('Atelier pictures add up to the figure beside them', () => {
         total(Object.values(f.used)),
         3
       )
-      expect(f.air + f.ground + f.fumes + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(f.given + f.water + f.spent, 3)
+      expect(f.air + f.ground + f.fumes + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(
+        f.given + f.water + f.spent,
+        3
+      )
       expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
     })
 
@@ -2529,14 +2549,20 @@ describe('What a study asks and what stops its figures', () => {
     const later = file.replace('<Simu>', '<Simu><Date_depot_PC>2026-02-01</Date_depot_PC>')
     expect(await refusal(later)).toMatch(/permis de ces bureaux/)
   })
-  it('gives the DH of offices whose equipment it reads, and never their Cep', () => {
+  it('gives the DH of offices whose equipment it reads, and says which of it has no Cep', () => {
     const study = opened(officeFile),
       { officeEquipment } = JSON.parse(study.json)
     expect(figures(study)).toEqual(['ready', 'ready', 'blocked'])
     expect(officeEquipment.ventilation).toBeDefined()
     expect(inBoth(() => reasonsFor(study, 'cep').map(({ long }) => long))).toEqual([
-      ['Nous ne calculons pas encore le Cep des bureaux.'],
-      ['We do not calculate the Cep of offices yet.']
+      [
+        expect.stringMatching(/^Pour le chauffage de bureaux, nous savons calculer/),
+        expect.stringMatching(/^Une batterie réchauffe l’air soufflé/)
+      ],
+      [
+        expect.stringMatching(/^For the heating of offices we can calculate/),
+        expect.stringMatching(/^A coil warms the supplied air/)
+      ]
     ])
     // What only stands for the conventional building of Bbio is not said of DH, and nothing is said of Cep.
     const told = otherwise(opened(cooledOffice)),
@@ -2545,6 +2571,37 @@ describe('What a study asks and what stops its figures', () => {
     expect(of('HOT_WATER_ASSUMED')).toContain('dh')
     // The text itself switches the cooling off.
     expect(of('COOLING_SWITCHED_OFF')).toBeUndefined()
+  })
+  it('gives offices a Cep when all of their equipment is calculated, and names what is not', () => {
+    for (const file of [electricOffice, machineOffice(), networkOffice()]) {
+      const study = opened(file)
+      expect(figures(study)).toEqual(['ready', 'ready', 'ready'])
+      expect(reasonsFor(study, 'cep')).toEqual([])
+      expect(hasOfficeCep(JSON.parse(study.json))).toBe(true)
+    }
+    const read = resultsOf(opened(withYear(networkOffice())))
+    expect(read).toMatchObject({ cep: 70, cepMax: 90, cepNr: 65, cepNrMax: 80 })
+    // The machine that the file names, in the row and in full. Cooling is a reason of its own.
+    const boiler = opened(
+        replacing(
+          electricOffice,
+          ['<Generateur_Effet_Joule>', '<Generateur_Combustion>'],
+          ['</Generateur_Effet_Joule>', '</Generateur_Combustion>'],
+          ['<Is_Climatise>0<', '<Is_Climatise>1<']
+        )
+      ),
+      [heating, cooling, ...others] = reasonsFor(boiler, 'cep')
+    expect(figures(boiler)).toEqual(['ready', 'ready', 'blocked'])
+    expect(heating.short).toBe('le chauffage (une chaudière)')
+    expect(heating.long).toMatch(/^Le fichier décrit une chaudière\. Pour le chauffage de bureaux/)
+    expect(cooling.short).toBe('la climatisation')
+    expect(others).toEqual([])
+  })
+  it('asks to open offices again that an earlier version of the page read without their Cep', () => {
+    // Opened when the page gave no Cep of offices, a study says so.
+    const old = opened(electricOffice),
+      kept = { ...old, equipment: { ...old.equipment, blocked: { dh: [], cep: [{ code: 'OFFICES', message: '' }] } } }
+    expect(reasonsFor(kept, 'cep')[0].long).toMatch(/Ouvrez de nouveau son fichier/)
   })
   it('says what stops the DH of offices, and keeps their Bbio', () => {
     const automatic = own => [

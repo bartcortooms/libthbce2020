@@ -1,6 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
-import { buildingWords, holdsOffice, notOfOffices } from './offices.ts'
+import { buildingWords, holdsOffice, notOfOffices, officeLacksCep } from './offices.ts'
 import { isOffice, notCalculated, wholeOf } from './home-words.ts'
 import { columnsNow } from './comparison.ts'
 import { renderComparison } from './comparison-view.ts'
@@ -96,7 +96,7 @@ const toEarlier = () => {
 }
 const waitingWords = () =>
   state.notice ||
-  (holdsOffice(state.inputs)
+  (officeLacksCep(state.inputs)
     ? L(
         '8 760 heures, deux calculs : le premier demande quelques secondes.',
         '8,760 hours, two calculations: the first one takes a few seconds.'
@@ -134,7 +134,14 @@ function steady(root: HTMLElement) {
 function judgesHere() {
   const figures = shown() && figuresOf(shown()!.report),
     key = state.fig === 'cep' && figures && asOne(figures) ? tightest(figures, 'cep').key : state.fig
-  return h('p.judgesHere', L('Le ', ''), h('b', names()[key].short), ' ', judges()[key].join(''), '.')
+  return h(
+    'p.judgesHere',
+    L('Le ', ''),
+    h('b', names()[key].short),
+    ' ',
+    judges(holdsOffice(state.inputs))[key].join(''),
+    '.'
+  )
 }
 /** On a phone what is said of a picture is one step away, under its sum: the picture and what it adds up to come first. */
 function wordsAway(root: HTMLElement) {
