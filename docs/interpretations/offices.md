@@ -116,19 +116,30 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-421 · Lifts of offices** (§10.1, Eqs. 2274 to 2310, pp. 1304 to 1308, and the timetable of offices for `N_mouvement`). The lifts of the building count in Cep. Each person makes 1731.9 trips a year, spread over the hours by the timetable of movement of the official workbook. The people are the most that are in the offices at one moment. Twelve hours of every day, 48 of every weekend and 24 of nine other days count as night, added as printed (Eq. 2295).
   - *Why.* It is the calculation of the lifts of flats (AMB-204) with the numbers that the text gives for offices. Several lifts share the trips by their load.
   - *Not calculated.* Escalators, and lifts that also serve other uses.
+  - *Effect.* The one study with a lift has 2.7 kWh/m² for it, and so do we. Nearly all of it is the default power at rest.
+  - *Doubt:* small for the rest, and untested for the trips, which take almost nothing there.
 - **AMB-422 · Emitters of several kinds in one group of offices** (§8.1.3, Eqs. 795 to 799 and 810, pp. 517 to 524). Fan coils, heated floors and electric heaters each heat a part of the floor. The group is calculated with one equivalent emitter, the mean of all by their parts. The parts count as shares of their sum, also where a file writes parts that make 0.99 or less.
   - *Heat of each.* It is that of its part, and more for a floor that loses heat at its back.
   - *Cold.* Fan coils that cool with the same control and under the same ceiling are one emitter. Others are refused.
+  - *Effect.* With fan coils alone and no floor or electric heater, the electricity for heating of `rset-ao` is 3 % lower.
+  - *Doubt:* small for the parts. The [heating of that study](../validation.md#an-office-with-fan-coils-and-a-lift-cep-predicted-first) is 17 % too high, and the cause is not known.
 - **AMB-423 · Several circuits of water behind one generation of machines** (§8.7 to §8.10, and §8.23). Each emitter has its own circuit with its flow, temperatures, pump and pipes. Circuits may share common pipes, with a pump of their own. The machines follow the highest mean temperature of the warm circuits and the lowest of the cold ones that run.
   - *One thing at a time.* A machine that is asked for cold gives no heat in that hour (AMB-415). The heat stays for the next one.
   - *Place.* The machines and all pipes outside the rooms have one b. Machines in the rooms, or pipes in spaces with another b, are refused.
   - *Season.* What the group asks of its generations, with the losses of the pipes and the coils of the ventilation unit, decides on the season of the equipment.
+  - *Effect.* Without the pipes outside the rooms, the electricity for heating of `rset-ao` is 2 % lower and that for cooling 0.3 %.
+  - *Doubt:* medium. In that study the electricity for cooling is 14 % too high, while the rooms ask for 4 % too little cold. So the machines or the pipes may be the cause.
 - **AMB-424 · Fans of fan coils that people set by hand, and the water that the coils take out of the air** (§8.1.3.8, Eqs. 811 to 823, pp. 525 to 528, and §8.3.3, Eqs. 829 to 838). People choose the speed in the hour in which they arrive, by the need of that hour. Then they leave it, also at night. In a restart the fan runs at its high speed.
   - *After a restart.* The text says nothing else than that the speed is kept. So a fan that ran at high speed until people arrived keeps that speed all day, if the restart still runs in the hour of their arrival.
   - *Start of a season.* The fans were off, and stay off until people arrive or a restart begins.
   - *Coil.* The coil is as cold as the need asks, but not colder than the mean of its water at the design point (Eqs. 817 and 818). Each coil dries the air of its own part of the rooms (AMB-270).
+  - *Effect.* Small. Fans that stop without need, or that never stop, change the Cep of `rset-ao` by 0.1 %, and its heating and cooling by less than 1 %.
+  - *Doubt:* medium for the speed after a restart, which no study can show at this size.
 - **AMB-425 · Coils of water in the ventilation unit of offices** (§6.3.3.4.6.4, Eqs. 506 to 511; §6.3.3.4.10, Eqs. 538 to 548, pp. 383 and 384; §8.11 and §8.12, pp. 609 to 622). One coil keeps frost out of the heat exchanger in the heating season, one warms the supplied air (AMB-412), and one cools it in the cooling season.
   - *Cold coil.* Its surface is 2 K warmer than the design temperature of its water that the file gives (`Theta_dim_fr`). Eq. 545 as printed gives no cold for the lower temperature of the air, only for the water that it loses. We count both, as Eq. 544 changes both.
+  - *Other reading of Eq. 545:* as printed, only the cold that takes water out of the air counts, and the lower temperature costs nothing. In `rset-ao` this lowers the electricity for cooling by 0.2 % and Cep by 0.04, so the file cannot tell which one is right.
   - *In DH.* The cold coil is off, as all cooling (p. 1396). The coil against frost works in the heating season only.
   - *Exchanger.* Its efficiency has no flows in it (AMB-435).
   - *Pipes.* Those that lead to the unit have 20 °C around them inside the building when they are warm and 26 °C when they are cold (Tableau 105 and p. 622). The rooms get 60 % of what they lose there, as from other pipes that groups share (§11.1.3.2, p. 1338, and p. 616). The text does not name these pipes in its sum of recovered losses.
+  - *Effect.* In `rset-ao` the coil against frost adds 0.8 % to the electricity for heating, and the cold coil 0.3 % to that for cooling.
+  - *Doubt:* medium for Eq. 545 and for the pipes, small for the rest.

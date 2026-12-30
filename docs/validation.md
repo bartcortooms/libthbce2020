@@ -412,7 +412,7 @@ We then looked at the light month by month in all five studies, with the rooms o
 
 So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it.
 
-The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. Its Cep is not calculated yet. While we read the light of its Bbio by month, a script also showed us the light of its Cep. A later prediction of that light is therefore not blind.
+The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the light of its Bbio by month, a script also showed us the light of its Cep, so the prediction of [that Cep](#an-office-with-fan-coils-and-a-lift-cep-predicted-first) was not blind for light.
 
 ### Offices, DH predicted first
 
@@ -505,6 +505,28 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **Cooling differs in June only.** The cooling need of July, August and September agrees within the rounding of the file. In June it is twice as high here, so our season of cooling starts earlier. In the Bbio of this study cooling also starts too early, in May, and the rules closest to official for the Bbio take most of that away. They come from homes and are not used for the Cep.
 - **Heating is another cause.** What the rooms need is 6 % too low over the year. It agrees in April and May. Most of the difference is in January and February, by 9 %, and in October 12 % of a small need is missing. In the Bbio heating is 1 % off, so the cause lies in what only the Cep has, such as the ventilation unit, the floor or the restart after a night. We do not know which.
 - **Cep is closer than its parts.** Too much hot water and cooling stands against too little heating.
+
+### An office with fan coils and a lift, Cep predicted first
+
+`rset-ao` is the first office with fan coils, a coil against frost, a cold coil for the supplied air and a lift. Two machines on outdoor air heat and cool. Its Cep was predicted on 30 December 2026, with a range for each use, before its energy results were read. The file has 73.6 kWhep/m², ours as published is 81.8 and our best guess was 75.
+
+| Figure | As published, against the file | Prediction |
+| --- | ---: | --- |
+| Heating | +17 % | Met |
+| Cooling | +14 % | Met |
+| Hot water | within 2 % | Met |
+| Lamps | +31 % | Not blind, no range |
+| Fans, with those of the fan coils | −2 % | Met |
+| Pumps | within the rounding of the file | Met |
+| Lift | −1 % | Met |
+| Cep and Cep,nr | +11 % | Met |
+
+- **It was not fully blind.** We knew the light of this Cep by month, and made no prediction of it. We also knew the Bbio and the DH of this study. The one of us who opened the results had seen its heating, cooling and light by accident. The one who made the prediction knew that three needs had been seen, and that light was one of them, but not their values.
+- **The ranges were wide**, so that they were met says little. The parts tell more.
+- **Heating is the main lead.** The rooms ask for 10.8 kWh/m² of heat here and for 6.8 in the file. In January, February and December ours is about one and a half times as high, and in March the file has almost none. Too much light should make it lower, not higher. The electricity differs by less than the heat. We do not know the cause yet.
+- **Cooling differs in the machine and not in the rooms.** The rooms ask for 4 % less cold here, close in every month. The electricity for it is 14 % higher.
+- **Light is the largest part**, 3.8 of the 8.2 points. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
+- No rule was added.
 
 ## Imported study files
 
