@@ -2,9 +2,20 @@
 
 **[Français](errors-in-the-text.fr.md)** · English
 
-These are 15 places where the printed method, Annexe III of the arrêté du 4 août 2021, cannot be right as it stands. **We read them as errors. We know of no official answer on any of them.** The reasons come from the text alone: another equation, a unit, a table, the sentence beside it, or the method of 2012. Places that can reasonably be read in two ways are [doubts](../spec/DOUBTS.md), and are not here.
+This page has one error in the [weather data](#an-error-in-the-weather-of-zone-h1c) and 15 in the text. The 15 are places where the printed method, Annexe III of the arrêté du 4 août 2021, cannot be right as it stands. **We read them as errors. We know of no official answer on any of them.** The reasons come from the text alone: another equation, a unit, a table, the sentence beside it, or the method of 2012. Places that can reasonably be read in two ways are [doubts](../spec/DOUBTS.md), and are not here.
 
 To check one, open the [ministry's PDF](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf) ([edition used](sources.md#the-order-of-4-august-2021-and-its-annexes)). Its page numbers are those printed at the foot of the page.
+
+## An error in the weather of zone H1c
+
+This one is in the data and not in the text. **It has a larger effect on real studies than anything else on this page.** The temperatures of the conventional summer comfort year (Th-D) of zone H1c are 1.095 °C too low, in every hour of the year.
+
+- **What the text asks.** The files give the temperature at sea level (Te0, §3.1), and the method then takes away 0.005 °C per metre of altitude (p. 32).
+- **What the file has.** The station of H1c is at 219 m, and 219 × 0.005 = 1.095. The temperatures seem to have stayed at the altitude of the station. In the seven other zones the Th-D year equals the Th-BC year outside the heatwave. In H1c it has the same humidity, sun, sky and wind, but each temperature is lower by exactly this amount. During the heatwave it is lower by the same amount than the open record of Météo-France at that station, brought to sea level.
+- **Its effect.** We calculated 33 DH values of six real studies in H1c again with 1.095 °C more. All rise, by 131 to 423 °C·h, with a median of 232 °C·h or 67 %. Sixteen of the 33 go from below 350 °C·h to above it, where the Cep of a building without cooling starts to rise. None of the homes passes its maximum of 1,250. The two values of a building for higher education would pass their maximum of 900.
+- **Official results contain it.** With the file as it is, 31 of the 33 values are within 5 % of those in the studies. With the correction none is. So we calculate with the file as published.
+
+Measured on 30 December 2026 with the rules [closest to official results](official-results.md). We deduce the cause from the numbers, and know of no official answer.
 
 ## Errors with a measured effect
 
