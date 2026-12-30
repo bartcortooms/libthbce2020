@@ -41,7 +41,7 @@ const wording = {
   // Carried with a stated simplification.
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
-  TEACHING_DH_NOT_COMPARED: 'No DH of a building for higher education has been compared with this calculation yet (AMB-485).',
+  TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
   NO_CEP_OF_GROUPS: 'The Cep is calculated only for offices in one group, not for several groups or for higher education.',
   OFFICE_COOLING_CELLS: 'The file gives values for the cooling of the machine at other temperatures than those that it says to have chosen. The values are used at the temperatures where they stand, and the others follow from them by the default ratios (Annexe III §8.23.3.5.1 and Tableau 195, AMB-418).',
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
@@ -383,7 +383,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, in
   const ventilation = ventilationOf(reading), lighting = lampsOf(reading, building.zones[0]!.usage, group.roomLighting!)
   const written = inGroups?.several ? 'UNKNOWN' as const : officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
-  if (building.zones[0]!.usage === 7) reading.approximated.add('TEACHING_DH_NOT_COMPARED')
+  if (building.zones[0]!.usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
     bay.hasSecondPM = false

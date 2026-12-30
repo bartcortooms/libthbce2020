@@ -434,6 +434,25 @@ The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the lig
 
 One building says little about other buildings of this use. It has no library, lecture hall or computer room, and schools (uses 4 and 5) have not been compared at all.
 
+### A building for higher education, DH predicted first
+
+The DH of both groups of `rset-am` was predicted on 30 December 2026, with a range for each, before it was read. The two groups share the air of their zone and one ventilation unit. The table has ours against the file.
+
+| Figure | Small group | Large group | Prediction |
+| --- | ---: | ---: | --- |
+| DH, as published | +8 % | +14 % | |
+| DH, our best guess for the file | +4 % | +8 % | Met |
+| DH, with the winter solar factor on walls and roofs | +4 % | +6 % | |
+| Hours above the limit, as published | +17 % | +16 % | Met |
+| Highest DH allowed | 0 % | 0 % | Met |
+
+- **Our DH is too high, as in most offices.** No cause is known for what remains, and no rule was changed.
+- **The winter solar factor helps here too.** This is weak support, because it is one building. The closest rules stay refused for teaching ([AMB-485](interpretations/teaching.md#dh-of-teaching)).
+- **The file contradicts itself about some outlets of the large group.** They have the code of a control by the number of people, and beside it the factor 1 of outlets without one. We chose the code before the DH was read ([AMB-488](interpretations/offices.md)). The factor 1 would lower our DH by about 2 % there. That is less than the other differences, so the result does not decide it, and we keep the code.
+- **The opening height is 8.75 m, as entered.** With 1.5 m the DH would be 34 and 47 % too high. In the Bbio the entered height came closer too ([AMB-442](interpretations/openings.md)).
+- **The result does not test the shared unit.** A unit for each group would change our DH by less than 1 % ([AMB-486](interpretations/zones.md)).
+- **It was not blind in every way.** The Bbio of this file was known. The one who opened the results had seen some needs calculated with equipment by accident, and told the one who made the prediction so, but not the values.
+
 ### Offices, DH predicted first
 
 The DH of the same five files was calculated and predicted on 29 December 2026, with a range for each, before a result was read. The ranges were wide, because no DH of an office had been compared before. The closest calculation has one rule here, the winter solar factor on walls and roofs. The table has ours against the file.

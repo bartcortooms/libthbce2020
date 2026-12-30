@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)). **No study has checked schools and canteens, nor the DH of any of these uses.** They have no Cep yet. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
+The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared. They have no Cep yet. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
 
 ## Bbio of teaching
 
@@ -46,15 +46,15 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
 
 ## DH of teaching
 
-- **AMB-485 · DH of teaching** (§13.5, §4.1.3 and chapter 15, §7.1.3, §9.6.3.3 and §9.24). Uses 4, 5 and 7 have the DH of [offices](offices.md#dh-of-offices), with installed equipment declared in the same `officeEquipment`. The rules are the same and the numbers are those of their own use. No study has checked it.
+- **AMB-485 · DH of teaching** (§13.5, §4.1.3 and chapter 15, §7.1.3, §9.6.3.3 and §9.24). Uses 4, 5 and 7 have the DH of [offices](offices.md#dh-of-offices), with installed equipment declared in the same `officeEquipment`. The rules are the same and the numbers are those of their own use. The DH of [one study](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 has been compared, and none of a school.
   - *What is their own:* the hours with people, air and light, the heat and water of people and equipment, the lamps (C1 of Tableau 78 for each way to switch them), the way people work blinds and windows, and the hot water.
   - *Several groups.* `simulateGroups` takes offices (use 3) and higher education (use 7), also with one ventilation unit for all (AMB-486). It refuses schools (uses 4 and 5), whose DH is calculated for a zone with one group. Canteens (uses 26 and 27) have no DH at all.
   - *Hot water.* The workbook gives 0.2 L of water at 40 °C per m² and week in all three uses, against 1.25 in offices. No part of it is for showers (Table 274). An hour with a draw loses two cold plugs in primary schools and three in secondary schools and use 7 (Table 279). A project without hot water gets the electric heaters of §9.24, as in offices.
   - *Oddities of the workbook,* kept as they are. In use 7 the shares of the hours add up to 0.9972 of a week, not 1. Its hot water counts 1.2 times from November to March, except in the fourth week of March, and half in July and August.
   - *Lamps on desks* count only in offices of an office building (§7.1.3.2.3, p. 481). In a school the installed power is that of the project.
   - *Rest rooms of primary schools.* The factor for a switch alone is 0.60 as printed in 2026, although it is 0.75 with a clock. The edition of 2021 had 0.80 (AMB-478).
-  - *Closest rules* are refused. No result of teaching shows that a program differs from the text here.
-  - *Doubt: medium* until a study has checked it. The rules have been compared for offices, the numbers of these uses have not.
+  - *Closest rules* are refused. The one study comes closer with the winter solar factor on walls and roofs, as offices do, but one building is weak support.
+  - *Doubt: medium* for use 7, whose one study has a DH 8 and 14 % below ours, and more for schools, whose numbers no study has checked.
 - **AMB-487 · Highest DH of teaching** (annex to article R. 172-4, chapter III, IV 4 and 7). In °C·h:
 
   | Use | Category 1 | Category 1, air-conditioned, in H2d or H3 | Category 2 | Permits from |

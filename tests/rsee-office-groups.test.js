@@ -39,10 +39,10 @@ it('reads offices in one group as importRseeOffice does, without what a Cep need
   expect(declaration.building).toEqual(alone.building)
 })
 
-it('declares no lamps on desks in higher education, and says that no DH of it was compared', async () => {
+it('declares no lamps on desks in higher education, and says that one DH of it was compared', async () => {
   const { groups: [{ declaration, approximated }] } = importRseeOfficeGroups(taught(officeFile).replace('<Locaux_Universite>6<', '<Locaux_Universite>0<'))
   expect(declaration.building.zones[0].groups[0].roomLighting.locals.filter(({ lamps }) => lamps.desk !== undefined)).toEqual([])
-  expect(codes(approximated)).toContain('TEACHING_DH_NOT_COMPARED')
+  expect(codes(approximated)).toContain('TEACHING_DH_ONE_STUDY')
   const { dh } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh'] })
   expect(dh.status).toBe('computed')
 }, 60000)

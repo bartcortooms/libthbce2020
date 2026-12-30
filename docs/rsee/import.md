@@ -142,7 +142,7 @@ const studies = groups.map(({ declaration }) => compileBioclimatic(declaration, 
 const { groups: [first] } = await simulateGroups(studies)
 ```
 
-`envelope` is that of the whole building, for its Bbio. Each group has its own `declaration`, `mapped`, `approximated` and `blockers`. When one group has blockers, none has a DH, because they share their air. One balanced ventilation unit can serve several groups ([AMB-486](../interpretations/zones.md)). A system that only draws air out of several groups is refused (`SHARED_EXTRACTION`). Hot water is not counted when there are several groups. There is no Cep. Schools and canteens are refused. No DH of higher education has been compared yet, and the note `TEACHING_DH_NOT_COMPARED` says so. What contradicts itself in a file is named ([AMB-488](../interpretations/offices.md)).
+`envelope` is that of the whole building, for its Bbio. Each group has its own `declaration`, `mapped`, `approximated` and `blockers`. When one group has blockers, none has a DH, because they share their air. One balanced ventilation unit can serve several groups ([AMB-486](../interpretations/zones.md)). A system that only draws air out of several groups is refused (`SHARED_EXTRACTION`). Hot water is not counted when there are several groups. There is no Cep. Schools and canteens are refused. The note `TEACHING_DH_ONE_STUDY` says that the DH of only [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) for higher education has been compared. What contradicts itself in a file is named ([AMB-488](../interpretations/offices.md)).
 
 ### Homes and offices in one building
 
