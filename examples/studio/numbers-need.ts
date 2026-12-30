@@ -9,6 +9,7 @@ import type { VNode } from 'preact'
 import { L, n, fixed, signed, percent, p, sci, months, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { ofStudy } from './rsee.ts'
+import { useOf } from './uses.ts'
 import { bbioAccount, ceilingOf, isShort, nodeAccount, spanOf } from './accounts.ts'
 import { tally, over, lineName, pathNames } from './budget.ts'
 import { figuresOf } from './figures.ts'
@@ -64,12 +65,17 @@ function ceiling(run: NeedRun, before: NeedRun | undefined) {
     return h(
       'div',
       h('h3', L('Son plafond', 'Its ceiling')),
-      isOffice(run.house)
-        ? ceilingOfOffices()
-        : p(
-            'Il ne se calcule pas pour cette déclaration : il lui faut une date de permis et la description complète du logement.',
-            'It cannot be calculated for this declaration: it needs a permit date and the full description of the dwelling.'
+      useOf(run.house)
+        ? p(
+            'Le plafond du Bbio est celui du bâtiment entier, logements et bureaux ensemble. Nous ne le calculons pas. Celui du haut de la page, s’il y est, vient du fichier.',
+            'The Bbio ceiling is that of the whole building, homes and offices together. We do not calculate it. The one at the top of the page, when there is one, comes from the file.'
           )
+        : isOffice(run.house)
+          ? ceilingOfOffices()
+          : p(
+              'Il ne se calcule pas pour cette déclaration : il lui faut une date de permis et la description complète du logement.',
+              'It cannot be calculated for this declaration: it needs a permit date and the full description of the dwelling.'
+            )
     )
   const names = modulationNames(max.area),
     moved = max.parts.filter(part => Math.abs(part.share) > 1e-9),

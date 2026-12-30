@@ -33,7 +33,8 @@ import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.
 import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
 import { isOurs, lacksPart, partPicture, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
-import { partSwitch } from './study-parts.ts'
+import { partSwitch, useSwitch } from './study-parts.ts'
+import { useNames, useOf } from './uses.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
@@ -222,6 +223,7 @@ function firstYear(root: HTMLElement) {
     root,
     houseTabs() && topRow(),
     studyLead(),
+    useSwitch(),
     partSwitch(),
     h(
       'div.absent.first',
@@ -277,13 +279,14 @@ function drawStage() {
   const study = studyOnScreen()
   if (study && state.fig !== 'bbio' && !isOurs(state.fig)) {
     leave()
-    fill(root, studyPicture(state.fig))
+    // Cep is that of the whole building, whichever part is on screen.
+    fill(root, state.fig === 'dh' ? useSwitch() : null, studyPicture(state.fig))
     steady(root)
     return renderYear()
   }
   if (study && lacksPart()) {
     leave()
-    fill(root, topRow(), studyLead(), partSwitch(), partPicture())
+    fill(root, topRow(), studyLead(), useSwitch(), partSwitch(), partPicture())
     steady(root)
     return renderYear()
   }
@@ -301,7 +304,7 @@ function drawStage() {
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), partSwitch(), absent(run))
+    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), useSwitch(), partSwitch(), absent(run))
     fitTabs()
     return renderYear(run)
   }
@@ -380,6 +383,16 @@ function gone() {
     )
   )
 }
+/** A study says over its picture that it shows one part of a building. Its declaration alone, from a saved file, says it here. */
+export function ofOnePart({ house }: Pick<Run, 'house'>) {
+  const use = useOf(house)
+  return use && state.fig === 'bbio'
+    ? L(
+        `Le Bbio du bâtiment réunit les logements et les bureaux. L’image montre seulement ${useNames(use).the}.`,
+        `The Bbio of the building is that of homes and offices together. The picture shows only ${useNames(use).the}.`
+      )
+    : ''
+}
 /** All that the page says and shows of a figure, from the switch down to what stands under the picture. */
 function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) {
   const [first] = parts as Element[]
@@ -400,6 +413,7 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
   if (answer) for (const node of first.querySelectorAll('h2, p:not(.ours)')) node.remove()
   // What a difference also includes is said under the picture it is read in.
   const under = [
+    study ? '' : ofOnePart(run),
     ...(other ? caveats(other, run) : []),
     drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
   ].filter(Boolean)
@@ -408,6 +422,7 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
     ...drawn(answer),
     changeOver(),
     studyLead(),
+    useSwitch(),
     partSwitch(),
     parts,
     state.near ? adds(run as ShownRun) : null,
