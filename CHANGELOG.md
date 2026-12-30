@@ -9,13 +9,17 @@ Each version says what it changes in **calculated results** and in **declaration
 Results of a declaration that 0.20.0 accepts do not change.
 
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
+- **Sports halls** of towns and schools (use 25) have a Bbio, alone or as a part of a school, and `sportsHallBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-500 to AMB-503)
 - **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
 - **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
 - **Cep of higher education and schools.** Uses 4, 5 and 7 have a final energy, Cep and Cep,nr. No study has checked them. (AMB-489)
 - **Cep of offices and higher education in several groups,** each with its own heaters and tank, also on one ventilation unit. No study has checked it. (AMB-490)
+- **Schools with a permit from before 1 May 2026** keep the lump sum for cooling, the lift trips and the lamp factor of the earlier edition. (AMB-491)
 
 ### Declarations and interface
 
+- **`lights`** on each window of a sports hall says whether it lights the hall (`LARGE_ROOM`, or `LARGE_ROOM_EVENLY` for roof windows that are spread evenly) or the `OTHER_ROOMS`, because the two share no daylight. Other uses do not have this field. (AMB-501 and AMB-502)
+- **The unheated space around the ducts of offices** is read from the study. It was taken as outdoors, so the DH and Cep of an office study that names such a space change. A space that is missing from the file is named.
 - **`importRsee` reads offices in several groups** that share their air, for their Bbio. They were refused. (AMB-470)
 - **DH of higher education and of offices in several groups from a study file.** `importRseeOfficeGroups` reads each group with its equipment, also with one ventilation unit for all. The DH of one building for higher education was predicted and then compared: ours is 8 and 15 % above the file in its two groups. (AMB-488)
 - **`importRseeOffice`** reads an outlet with the code of a control by presence or by the number of people beside the factor 1. The code counts, and the report says so. Such a file was refused. (AMB-488)

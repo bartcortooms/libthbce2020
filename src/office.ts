@@ -6,6 +6,7 @@ import { EnvelopeImpl } from './method/core/building/envelope.js'
 import { UsageType, type Building } from './method/core/building/types.js'
 import { hasRooms, hasSummer } from './method/core/internal-gains/use-scenarios.js'
 import { validateRoomLighting } from './method/core/lighting/room-lighting.js'
+import { wrongWindowLights } from './method/core/lighting/window-rooms.js'
 
 export type OfficeRequest = Pick<ResidentialHouseRequest, 'building' | 'bbio'>
 
@@ -20,7 +21,7 @@ export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>)
 export const hasDhWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasSummer(zone.usage))
 
-/** Offices, teaching and school canteens. */
+/** Offices, teaching, school canteens and sports halls. */
 export const isBuildingWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasRooms(zone.usage))
 
@@ -53,32 +54,36 @@ export function readSavedRooms(declaration: { building: { zones: readonly unknow
 function checkGroup(group: Building['zones'][number]['groups'][number], usage: UsageType, path: string) {
   check(group && Number.isFinite(group.area) && group.area > 0 && Number.isFinite(group.volume) && group.volume > 0,
     path, 'Supply positive group area and volume.')
-  check(group.residentialBbioVentilationSystems === undefined, path, 'Offices, teaching and canteens have no ventilation of dwellings.')
+  check(group.residentialBbioVentilationSystems === undefined, path, 'Offices, teaching, canteens and sports halls have no ventilation of dwellings.')
   validateRoomLighting(group.roomLighting, usage, path)
 }
 
 /**
- * Offices, teaching or a school canteen: usages 3, 4, 5, 7, 26 and 27 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
- * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools and their canteens (AMB-471, AMB-483). One zone, with one group
+ * Offices, teaching, a school canteen or a sports hall: usages 3, 4, 5, 7, 25, 26 and 27 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
+ * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, their canteens and sports halls (AMB-471, AMB-483, AMB-500). One zone, with one group
  * or with several that share its air (AMB-470).
  */
 export function buildingWithRooms({ building, bbio }: OfficeRequest, path: string): Building {
   const zone = building.zones[0]!
-  check(building.zones.length === 1 && Array.isArray(zone.groups) && zone.groups.length > 0, path, 'Offices, teaching or a canteen are one zone with at least one complete group.')
+  check(building.zones.length === 1 && Array.isArray(zone.groups) && zone.groups.length > 0, path, 'Offices, teaching, a canteen or a sports hall are one zone with at least one complete group.')
   check(!Array.isArray(bbio?.sharedZoneBbio) && (bbio?.sharedZoneBbio !== undefined) === (zone.groups.length > 1), path,
     'Declare bbio.sharedZoneBbio for a zone of several groups, and only for that.')
   const air = bbio?.sharedZoneBbio as { readonly hall?: unknown, readonly airInlets?: unknown } | undefined
-  check(!air || (air.hall === 'FICTITIOUS' && air.airInlets === 'NONE'), path, "The groups of offices, of teaching or of a canteen share their air through a Hall without volume. Declare hall 'FICTITIOUS' and airInlets 'NONE' (AMB-470).")
+  check(!air || (air.hall === 'FICTITIOUS' && air.airInlets === 'NONE'), path, "The groups of offices, of teaching, of a canteen or of a sports hall share their air through a Hall without volume. Declare hall 'FICTITIOUS' and airInlets 'NONE' (AMB-470).")
   check(typeof zone.isHeated === 'boolean' && typeof zone.isCooled === 'boolean', path,
     'Declare actual isHeated and isCooled flags.')
   for (const group of zone.groups) checkGroup(group, zone.usage, path)
   check(!('area' in zone) && !('volume' in zone), path, 'Zone area and volume come from the group.')
-  check(zone.dwellingInfo === undefined, path, 'Offices, teaching and canteens have no dwellings.')
+  check(zone.dwellingInfo === undefined, path, 'Offices, teaching, canteens and sports halls have no dwellings.')
   check(zone.infiltrationGeometry?.winterTraversant === true && zone.infiltrationGeometry.pressureHeightBand !== undefined,
     path, 'Supply infiltrationGeometry with hZone, winterTraversant and pressureHeightBand.')
   for (const key of ['walls', 'windows', 'floors', 'roofs', 'linearThermalBridges', 'pointThermalBridges'] as const) {
     check(Array.isArray(building.envelope?.[key]), path + '.building.envelope.' + key,
       'Declare each envelope collection, including empty arrays.')
+  }
+  for (const group of zone.groups) {
+    const wrong = wrongWindowLights(building.envelope.windows, group, zone.usage)
+    check(!wrong, `${path}.building.envelope.windows[${wrong?.index}].lights`, wrong?.message ?? '')
   }
   const { zones, envelope, ...metadata } = building
   const shell = Object.assign(new EnvelopeImpl(envelope, building.id), envelope)

@@ -1,22 +1,24 @@
 import { check } from './office.js'
 import type { ResidentialAssumption } from './method/authoring/residential-evaluation-types.js'
 import { UsageType } from './method/core/building/types.js'
-import { LIGHT_OF_2026, type RoomLightEdition, type RoomLightingInput } from './method/core/lighting/room-lighting.js'
+import { USES_WITH_LIGHT_BY_EDITION, type RoomLightingInput } from './method/core/lighting/room-lighting.js'
+import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 
 interface Rooms { readonly zones: readonly { readonly usage: UsageType, readonly groups: readonly { roomLighting?: RoomLightingInput }[] }[] }
 
-/** AMB-363. The date of the permit says which edition of Tableau 78 holds for the rooms of offices. Without a date the declaration can say it itself. */
+/** AMB-363 and AMB-491. The date of the permit says which edition of Tableau 78 holds for the rooms of offices and of primary schools. Without a date the declaration can say it itself. */
 export function useLightOfPermit(building: Rooms, filing: { readonly permitDepositDate?: string } | undefined, path: string): void {
   const permitDepositDate = filing?.permitDepositDate
   if (permitDepositDate === undefined || !Array.isArray(building?.zones)) return
-  const edition: RoomLightEdition = permitDepositDate < LIGHT_OF_2026 ? 'BEFORE_MAY_2026' : 'FROM_MAY_2026'
+  const edition = annexEditionOf(permitDepositDate)
   for (const { usage, groups } of building.zones) {
-    if (usage !== UsageType.OFFICE || !Array.isArray(groups)) continue
+    if (!USES_WITH_LIGHT_BY_EDITION.has(usage) || !Array.isArray(groups)) continue
     for (const group of groups) {
       if (group.roomLighting === undefined) continue
       check(group.roomLighting.edition === undefined || group.roomLighting.edition === edition, path + '.zones[0].groups.roomLighting.edition',
         'The date of the permit asks for ' + edition + '. Leave the edition out, or give the one of that date.')
-      if (edition === 'FROM_MAY_2026') group.roomLighting = { ...group.roomLighting, edition }
+      // Without an edition offices have the numbers of before, and schools those of 2026.
+      if ((edition === 'FROM_MAY_2026') === (usage === UsageType.OFFICE)) group.roomLighting = { ...group.roomLighting, edition }
     }
   }
 }

@@ -32,6 +32,15 @@ export function resolveSurventilationTraversant(
       }
       return true;
 
+    case UsageType.SPORTS_FACILITY:
+      if (authoredValue !== undefined) {
+        throw new Error(
+          `Invalid authored surventilationTraversant for ${context}, usage ${usage}: ` +
+            `Table 43 conventionally fixes sports facilities to true; omit the authored field.`
+        );
+      }
+      return true;
+
     case UsageType.COLLECTIVE_HOUSING:
       if (typeof authoredValue !== 'boolean') {
         throw new Error(

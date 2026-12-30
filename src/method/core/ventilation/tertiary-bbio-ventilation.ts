@@ -7,7 +7,7 @@ import type { ResidentialBbioVentilationFlows } from './types.js';
 
 const rowOfTable: Record<UseWithRooms, TertiaryVentilationUsage> = {
   [UsageType.OFFICE]: 'office', [UsageType.PRIMARY_EDUCATION]: 'primary_education', [UsageType.SECONDARY_EDUCATION_DAY]: 'secondary_education',
-  [UsageType.HIGHER_EDUCATION]: 'higher_education', [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 'school_canteen', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 'school_canteen'
+  [UsageType.HIGHER_EDUCATION]: 'higher_education', [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 'school_canteen', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 'school_canteen', [UsageType.SPORTS_FACILITY]: 'sports_facility'
 };
 
 /**
