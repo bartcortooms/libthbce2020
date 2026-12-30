@@ -1,20 +1,24 @@
 /**
- * Cep and Cep,nr of offices: the energy of the regulated uses for each m² of useful area, in primary energy.
+ * Cep and Cep,nr of offices and teaching: the energy of the regulated uses for each m² of useful area, in primary energy.
  * @source ✅ Annexe III §13.2.3.5 (Eqs. 2412 to 2491) and §13.3.3 (Eq. 2493 to 2496, Tables 334 to 336).
  */
+import { UsageType } from '../../core/building/types.js';
+import type { UseWithSummer } from '../../core/internal-gains/use-scenarios.js';
 import type { ClimateZone } from '../../core/regulatory/types.js';
 import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, LOW_DH, NETWORK_HEAT_PRIMARY_FACTOR } from './residential-carrier-cep.js';
 
-/** ✅ Table 335, line of the offices: primary kWh/m² for each °C·h. */
-const PRIMARY_PER_DEGREE_HOUR = 0.009;
-/** ✅ Annexe R.172-4, Chapter III.IV.3: the highest DH of offices in category 1, which stands for a study that declares none (AMB-399). */
-export const OFFICE_HIGHEST_DH = 1150;
+/** ✅ Table 335, pp. 1383 and 1384: primary kWh/m² for each °C·h. The table without a number above it is struck out (AMB-489). */
+const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_EDUCATION]: 0.016, [UsageType.SECONDARY_EDUCATION_DAY]: 0.009, [UsageType.HIGHER_EDUCATION]: 0.009 } as const;
+/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489). */
+export const HIGHEST_DH: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: 1150, [UsageType.PRIMARY_EDUCATION]: 900, [UsageType.SECONDARY_EDUCATION_DAY]: 900, [UsageType.HIGHER_EDUCATION]: 900 };
 
 export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps', 'lifts'] as const;
 export type OfficeUse = typeof OFFICE_USES[number];
 export type OfficeUseValues = Readonly<Record<OfficeUse, number>>;
 
 export interface OfficeCepInput {
+  /** Omit for offices. */
+  readonly usage?: UseWithSummer;
   /** Wh of electricity bought in the year. */
   readonly electricityWh: Omit<OfficeUseValues, 'lifts'> & { /** Omit in a building without lifts. */ readonly lifts?: number };
   /** Heat from a network for the rooms, with the losses of the substation, and the renewable and recovered part of it (Table 333). */
@@ -53,11 +57,11 @@ export interface OfficeCep {
   readonly cepNr: number;
 }
 
-function lumpSum({ cooled = false, degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
-  const found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour: PRIMARY_PER_DEGREE_HOUR };
+function lumpSum({ usage = UsageType.OFFICE, cooled = false, degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
+  const primaryPerDegreeHour = PRIMARY_PER_DEGREE_HOUR[usage], found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour };
   if (cooled || degreeHours <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
   const factor = climateAltitudeFactor(climateZone, altitude);
-  return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: PRIMARY_PER_DEGREE_HOUR * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };
+  return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: primaryPerDegreeHour * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };
 }
 
 /** Cep and Cep,nr of offices. */

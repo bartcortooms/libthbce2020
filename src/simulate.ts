@@ -2,6 +2,7 @@ import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
 import { evaluateOfficeDh, type OfficeDhPlan } from './office-dh.js'
 import { withLightOfMeetingRooms } from './room-light.js'
+import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.js'
 import { evaluateOfficeCep, evaluateOfficeEnergy, highestDegreeHours } from './office-energy.js'
 import { early, indicators, measures, officeMeasures, type EarlyReport, type Indicator, type Report, type RawIndicators, type RawOffice } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
@@ -149,7 +150,8 @@ function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: En
   const { groupOfZone, diagnostics } = observations
   const summer = () => dh ??= diagnostics.run(() => evaluateOfficeDh(office, building, study.preflight.dh, weather, observations.dh, assumptions,
     groupOfZone && (year => groupOfZone.officeDh({ year, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) }))))
-  const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions, onHour))
+  const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions, onHour,
+    groupOfZone && (energyYear => groupOfZone.officeThc({ year: energyYear, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) }))))
   const offices: RawOffice = {}
   const add = async (key: Exclude<Indicator, 'bbio'>, raw: RawIndicators): Promise<void> => {
     if (key === 'dh') {
@@ -161,11 +163,11 @@ function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: En
       raw[key] = { status: 'unsupported', reasons }
       return
     }
-    raw[key] = { status: 'unsupported', reasons: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['building'], message: `These are offices. Their result is \`office.${key}\` of the report.` }] }
+    raw[key] = { status: 'unsupported', reasons: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['building'], message: `This is not a home. Its result is \`office.${key}\` of the report.` }] }
     if (key === 'finalEnergy') offices.finalEnergy = await year()
     else {
       const used = await year(), comfort = used.status === 'computed' ? await summer() : used
-      offices[key] = (await evaluateOfficeCep(used, comfort, building, highestDegreeHours(office, input.dhFiling), assumptions))[key]
+      offices[key] = (await evaluateOfficeCep(used, comfort, building, highestDegreeHours(office, input.dhFiling, building.zones[0]!.usage as UseWithSummer), assumptions))[key]
     }
   }
   return { add, results: () => Object.keys(offices).length ? { office: officeMeasures(offices) } : {}, energyIsThere: async () => (await energy)?.status === 'computed' }

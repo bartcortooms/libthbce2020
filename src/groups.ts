@@ -23,7 +23,7 @@ export interface GroupsReport extends Pick<Report, 'version' | 'climate'> {
   readonly homes: number
   /** The report of each group, in the order in which they were given. Its study is one part of a zone, and not a building of its own. */
   readonly groups: readonly Report[]
-  /** The consumption of all homes of the zone. That of each group is in its report. */
+  /** The consumption of the whole zone. That of each group is in its report. */
   readonly finalEnergy?: BuildingMeasure<'kWh/year'>
   readonly cep?: BuildingMeasure<'kWhep/m²/year'>
   readonly cepNr?: BuildingMeasure<'kWhep/m²/year'>
@@ -102,7 +102,7 @@ export function zoneOfGroups(studies: readonly Study[], { hall, houses }: Pick<G
  * Calculate the thermal groups of a zone of homes, from one study for each group: the summer comfort of each, and the consumption of all together. Air passes
  * between them in every hour, through the hall (Annexe III pp. 133 and 134). Each study declares its group as the only one of the zone, with its own
  * homes and the equipment of its mean home. Without `indicators`, only DH is calculated. Bbio is that of the whole zone, in a study of its own.
- * The groups can also be offices with their `officeEquipment`. They have a DH only.
+ * The groups can also be offices or higher education with their `officeEquipment`. Each has its consumption in `office` of its report.
  */
 export async function simulateGroups(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions = {}): Promise<GroupsReport> {
   if (haveOffices(studies)) return simulateOfficeGroups(studies, { ...options, ...(hall && { hall }), ...(houses && { houses }) })
