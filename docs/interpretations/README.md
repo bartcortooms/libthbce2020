@@ -371,6 +371,11 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-414 | Trees on the horizon of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
 | AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-432 | Balanced ventilation in each home of a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-433 | The winter side of balanced ventilation that is not calculated | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-434 | Balanced ventilation beside extraction in one group | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-435 | Electric coils in the balanced ventilation of homes | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-436 | The electric coils of balanced ventilation in a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
 | AMB-440 | The horizon of a flat window | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-441 | A surface of 0 m² in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-442 | An opening height above 15 m in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
