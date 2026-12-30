@@ -84,8 +84,8 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   | C1 of a switch alone in a rest room of a primary school | 0.80 | 0.60 |
 
   - *Where the old numbers come from.* The struck-out table of p. 1383, and the edition of August 2021. The consolidated text marks the new ones as changes of 2026. We have not seen the editions of 2022 and 2023 themselves.
-  - *The day.* It is that of the other changes of this order (AMB-363).
+  - *The day.* It is that of the other changes of this order (AMB-363). Annexe III itself gives no day, and Légifrance does not let a program read the article of the order.
   - *What is the same in both:* the other lamps of schools, the light that each room needs, the 0.2 L of hot water per m² and week, the cold plugs, the part for showers, the hours of a lift that count as night, and the lump sum of primary schools. So are the timetables of the zone in chapter 15 of 2021 and in the workbook: movement, people, heating, cooling, air, light and hot water, apart from rounding.
   - *Offices and flats* had other trips too: 1700 and 1600, now 1731.9 and 1582.4. The library uses the new numbers for every permit. A lift makes at most 1.9 % more trips in offices and 1.1 % fewer in flats than with the old ones.
   - *Effect:* for a secondary school with much summer discomfort, up to 0.007 × 550 = 3.9 kWh of primary energy per m² in the Cep, before the factor for the place. The others change little.
-  - *Doubt:* small for the numbers, small for the day.
+  - *Doubt:* small for the numbers, medium for the day until somebody reads that article.
