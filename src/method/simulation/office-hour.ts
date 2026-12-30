@@ -1,10 +1,10 @@
-/** The parts of an hour that DH (Th-D) and the use of energy (Th-C) of offices share: where the gains go, the balance of air and the water of the people. */
-import { UsageType, type Building, type Window } from '../core/building/types.js';
+/** The parts of an hour that DH (Th-D) and the use of energy (Th-C) of offices and teaching share: where the gains go, the balance of air and the water of the people. */
+import { UsageType, type Building, type Window, type Zone } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import type { WeatherData } from '../core/climate/types.js';
-import { getBureauxInternalGainsPerM2 } from '../core/internal-gains/bureaux-scenario.js';
+import { hasSummer, useScenario } from '../core/internal-gains/use-scenarios.js';
 import { deriveInternalGainRoutingGeometry, routeInternalRadiativeGains } from '../core/internal-gains/internal-gain-routing.js';
-import { requireOfficeLamps } from '../core/lighting/office-lamps.js';
+import { requireLamps } from '../core/lighting/office-lamps.js';
 import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { buildGroupEnvelopeTransmission } from '../core/thermal-model/envelope-transmission-adapter.js';
 import { HeatTransferCalculator } from '../core/thermal-model/heat-transfer.js';
@@ -20,11 +20,13 @@ import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import type { ModuleIntegrator, SolarGainResult } from './module-integrator.js';
 import { balanceAlone, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
 
+const isCalculated = (zone: Zone | undefined, name: 'DH' | 'Cep') => zone?.isHeated === true && (name === 'DH' ? hasSummer(zone.usage) : zone.usage === UsageType.OFFICE);
+
 /** Refuses a building that these years cannot take. `optics` is the calculation whose light and heat through slats are needed. */
 export function requireOffice(building: Building, name: 'DH' | 'Cep' = 'DH'): ThermalGroup {
   const zone = building.zones[0], group = zone?.groups[0], optics = name === 'DH' ? 'manualVenetianOpticsThD' : 'manualVenetianOpticsThC';
-  if (building.zones.length !== 1 || zone.groups.length !== 1 || zone.usage !== UsageType.OFFICE || !zone.isHeated) {
-    throw new Error(`The ${name} of offices needs one heated zone of offices with one group.`);
+  if (building.zones.length !== 1 || zone.groups.length !== 1 || !isCalculated(zone, name)) {
+    throw new Error(name === 'DH' ? 'The DH needs one heated zone of offices or teaching with one group.' : 'The Cep of offices needs one heated zone of offices with one group.');
   }
   if (building.solarizedBuffers?.length) throw new Error(`The ${name} of offices does not support a glazed buffer space yet.`);
   for (const bay of building.envelope.windows) {
@@ -32,7 +34,7 @@ export function requireOffice(building: Building, name: 'DH' | 'Cep' = 'DH'): Th
       throw new Error(`The ${name} of offices needs window '${bay.id}' without a second protection, and its shutter or blind with a complete control.`);
     }
   }
-  for (const local of group.roomLighting?.locals ?? []) requireOfficeLamps(local, `Group '${group.id}'`);
+  for (const local of group.roomLighting?.locals ?? []) requireLamps(local, zone.usage, `Group '${group.id}'`);
   return group;
 }
 
@@ -51,8 +53,8 @@ export function openingWindows(windows: readonly Window[], groupId: string) {
 }
 
 /** Eqs. 829 and 38: water from people and appliances, kg/s. */
-export function moistureOf(group: ThermalGroup, dayOfYear: number, hourOfDay: number): number {
-  const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = getBureauxInternalGainsPerM2(dayOfYear, hourOfDay);
+export function moistureOf({ usage }: Pick<Zone, 'usage'>, group: ThermalGroup, dayOfYear: number, hourOfDay: number): number {
+  const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = useScenario(usage).gains(dayOfYear, hourOfDay);
   return (occupantMoistureKgPerHPerM2 + equipmentMoistureKgPerHPerM2) * group.area / 3600;
 }
 

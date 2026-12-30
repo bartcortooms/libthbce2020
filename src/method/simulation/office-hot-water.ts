@@ -1,5 +1,5 @@
 /**
- * Hot water of one group of offices from electric tanks in the rooms: the energy that they use, and the heat that they and their pipes give to the rooms.
+ * Hot water of one group of offices or teaching from electric tanks in the rooms: the energy that they use, and the heat that they and their pipes give to the rooms.
  * The tank of a machine that also heats the rooms is in office-one-machine.ts.
  * @source ✅ Annexe III §9.5 to §9.10 (pp. 1045 to 1156) and §11.1, with the sheet for buildings without hot water, §9.24 (p. 1294).
  * The tank is that of homes. What differs is the need per m², the timetable, the part for showers and the number of cold plugs.
@@ -7,6 +7,8 @@
  */
 import type { ThermalGroup } from '../core/types.js';
 import type { WeatherData } from '../core/climate/types.js';
+import { UsageType } from '../core/building/types.js';
+import { hasSummer, type UseWithSummer } from '../core/internal-gains/use-scenarios.js';
 import type { EcsOutlets } from '../core/thermal-model/dh-ecs-demand.js';
 import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { hotWaterLitres, type DhDirectJouleStorageSystem } from '../core/thermal-model/dh-joule-storage.js';
@@ -23,7 +25,17 @@ export interface OfficeHotWaterPipes {
   readonly internalDiameterM: number;
   readonly temperatureC: number;
 }
-/** What the text assumes for offices without hot water (§9.24.3): electric tanks of 15 L with economical mixer taps. */
+/** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. Offices have 2. */
+const COLD_PLUGS: Partial<Record<UsageType, 2 | 3>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3 };
+/** What the pipes and taps of a use need beside those of offices. */
+export interface WaterOfUse { readonly emitter: { readonly usage?: UseWithSummer }; readonly network: { readonly coldPlugsPerHour?: 2 | 3 } }
+export function waterOfUse(usage: UsageType): WaterOfUse {
+  if (!hasSummer(usage)) throw new Error('The hot water of this use is not calculated here.');
+  const plugs = COLD_PLUGS[usage];
+  return plugs === undefined ? { emitter: {}, network: {} } : { emitter: { usage }, network: { coldPlugsPerHour: plugs } };
+}
+
+/** What the text assumes for offices and teaching without hot water (§9.24.3): electric tanks of 15 L with economical mixer taps. */
 export interface AssumedOfficeHotWater {
   readonly kind: 'NONE_IN_THE_PROJECT';
   /** Useful area of each storey, m². It gives the number of tanks above 750 m². Omit it below. */
@@ -105,10 +117,11 @@ function lengthOf(pipes: OfficeHotWaterPipes | undefined, areaM2: number): numbe
 }
 
 /** Prepares the hot water of a group. The heat of an hour reaches the rooms in the next one (§11.1.1). */
-export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating): PreparedOfficeHotWater {
+export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE): PreparedOfficeHotWater {
+  const ofUse = waterOfUse(usage);
   if (declared?.kind === 'TANK_OF_THE_MACHINE') {
     if (heating?.kind !== 'AIR_TO_WATER') throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER'.");
-    return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area));
+    return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area), ofUse);
   }
   if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS' or 'TANK_OF_THE_MACHINE'.");
   const tanks = declared.kind === 'NONE_IN_THE_PROJECT' ? assumedOfficeTanks(group.area, declared.storeyAreasM2) : declared;
@@ -119,10 +132,10 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
   const groupId = group.id, generationId = 'hot-water', assemblyId = 'tank', networkId = 'taps', emitterId = 'taps';
   const kernel = prepareElectricTankHour({
     kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', assemblyId, backup: 'NONE', location: b === undefined ? 'HEATED_VOLUME' : { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: b, source: 'officeEquipment.hotWater' }, controller: tanks.controller,
-    emitter: { kind: 'OFFICE_ECS_EMITTER', emitterId, groupId, generationId, secondaryNetworkId: networkId, servedArea: squareMeters(needAreaM2 / count), ...taps },
+    emitter: { kind: 'OFFICE_ECS_EMITTER', emitterId, groupId, generationId, secondaryNetworkId: networkId, servedArea: squareMeters(needAreaM2 / count), ...taps, ...ofUse.emitter },
     secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId, networkId, storageAssemblyId: assemblyId, heatedPipeLength: meters(length / count),
       pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: b === undefined ? 'NONE' : { length: meters(0) }, primaryNetwork: 'NONE',
-      greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND' },
+      greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...ofUse.network },
     tank: storageOf(tanks, { groupId, generationId, tankId: 'tank' }),
     generator: { kind: 'DIRECT_JOULE', generatorId: 'element', generationId, groupId, service: 'ECS', nominalPower: watts(tanks.nominalPowerW) }
   }, mode);

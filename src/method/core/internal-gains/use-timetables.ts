@@ -36,6 +36,9 @@ export interface UseTimetables {
   readonly coolingState: Timetable;
   readonly ventilation: Timetable;
   readonly lighting: Timetable;
+  /** Litres at 40 °C (Tableau 277), and the part of a week that each hour draws. */
+  readonly hotWaterLitresPerM2AndWeek: number;
+  readonly hotWater: Timetable;
   readonly rooms: readonly ConventionalRoom[];
 }
 
@@ -47,7 +50,7 @@ export interface UseGainsPerM2 {
   readonly equipmentMoistureKgPerHPerM2: number;
 }
 
-/** What Bbio asks of a use, by legal day (1 to 366) and legal hour (0 to 23), as `scenarioTime` gives them. */
+/** What the timetable of a use gives, by legal day (1 to 366) and legal hour (0 to 23), as `scenarioTime` gives them. */
 export interface UseScenario {
   /** Nb_h_occ_ref, Eq. 66: the hours with people in a week. */
   readonly occupiedHoursOfWeek: () => number;
@@ -63,6 +66,10 @@ export interface UseScenario {
   readonly lighting: (day: number, hour: number) => 0 | 1;
   /** Eqs. 38 to 43. */
   readonly gains: (day: number, hour: number) => UseGainsPerM2;
+  /** Litres at 40 °C per m² of useful area and week (Tableau 277). */
+  readonly hotWaterLitresPerM2AndWeek: number;
+  /** p_ECS^a and p_ECS^s, Eq. 46. */
+  readonly hotWaterFactors: (day: number, hour: number) => { readonly annual: number; readonly weekly: number };
 }
 
 /** The factor of the week and the cell of the hour. After the 52 weeks of the conventional year the first factor is 1, as for offices. */
@@ -92,6 +99,8 @@ export function scenarioOf(use: UseTimetables): UseScenario {
     coolingSetpoint: (day, hour) => setpointAt(use.coolingState, use.cooling, day, hour),
     isVentilated: (day, hour) => product(use.ventilation, day, hour) === 1,
     lighting: (day, hour) => product(use.lighting, day, hour) === 1 ? 1 : 0,
+    hotWaterLitresPerM2AndWeek: use.hotWaterLitresPerM2AndWeek,
+    hotWaterFactors: (day, hour) => { const [annual, weekly] = factorsAt(use.hotWater, day, hour); return { annual, weekly }; },
     gains: (day, hour) => {
       const present = isOccupied(day, hour) ? 1 : 0;
       let occupantsWPerM2 = 0, equipmentWPerM2 = 0, occupantMoistureKgPerHPerM2 = 0;

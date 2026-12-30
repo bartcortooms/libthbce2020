@@ -46,7 +46,7 @@ A primary school has usage 4 and a secondary school usage 5. Their Bbio works in
 
 ### Summer comfort
 
-An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
+An office with `officeEquipment` also has a DH, and so has a school or a building for higher education, with its own [numbers and maximum](interpretations/teaching.md#dh-of-teaching). Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
 
 - `lamps` in every room of `roomLighting`: the installed power and the controls (§7.1.3.2).
 - `officeEquipment.ventilation`: a balanced unit or none, systems that only draw air out, and airing by hand (§6.2.3, §6.3 and §6.12).
@@ -59,6 +59,8 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
+`simulateGroups` gives the DH of several groups for offices (use 3) and for higher education (use 7). It refuses schools (uses 4 and 5), whose DH is calculated for a zone with one group, and canteens (uses 26 and 27), which have a Bbio only.
+
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 
 - **Bbio** is that of the whole zone: one declaration with all groups and `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)).
@@ -69,7 +71,7 @@ const { groups } = await simulateGroups([sunny, shaded].map(offices => compileBi
 groups.map(({ dh, limits }) => [dh.value, limits.dh])
 ```
 
-What the zone has once must be the same in each study: its id, `infiltrationGeometry`, permeability, cooling, floor height, exposure to wind and permit. One ventilation unit for several groups is not calculated yet, and neither is their Cep.
+What the zone has once must be the same in each study: its id, `infiltrationGeometry`, use, permeability, cooling, floor height, exposure to wind and permit. Groups on one ventilation unit each declare it with the same `sharedAs`, the same machine and the fans of the whole unit, and with their own outlets and ducts ([AMB-486](interpretations/zones.md)). Their Cep is not calculated yet.
 
 ### Energy and Cep
 

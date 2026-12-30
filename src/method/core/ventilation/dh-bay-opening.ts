@@ -1,6 +1,7 @@
 /** REQ-027: bounded manual DH bay geometry and exterior transport. */
 import type { UsageWithBlinds } from '../solar/gpm-families.js';
-import { type Building, type NoiseZone, type Window, type ProtectedPmAirPassageClass, Orientation, UsageType } from '../building/types.js';
+import { type Building, type NoiseZone, type Window, type ProtectedPmAirPassageClass, Orientation } from '../building/types.js';
+import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { orientationToRepositoryAzimuth } from '../solar/orientation-conventions.js';
@@ -164,8 +165,8 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
   previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] } | undefined,
   actualCooled: boolean, hypotheses?: WindowHypotheses, openings?: OpeningHypotheses, automatic: readonly string[] = []) {
   if (building.zones.length !== 1 ||
-      ![UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE].includes(building.zones[0].usage) ||
-      building.zones[0].groups.length !== 1) throw new Error('DH bay openings require one identified group of a home or an office.');
+      !(isHome(building.zones[0].usage) || hasSummer(building.zones[0].usage)) ||
+      building.zones[0].groups.length !== 1) throw new Error('DH bay openings require one identified group of a home, an office or teaching.');
   const zone = building.zones[0];
   const group = zone.groups[0];
   const groupId = group.id, bufferWindows = bufferWindowsOf(group, openings);

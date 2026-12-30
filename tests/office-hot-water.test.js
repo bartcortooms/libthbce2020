@@ -1,14 +1,14 @@
-// The hot water of offices: the test cases of spec/ for its parts, and a week and a year worked out by hand.
+// The hot water of offices and teaching: the test cases of spec/ for its parts, and a week and a year worked out by hand.
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { prepareOfficeEcsDemand } from '../dist/method/core/thermal-model/dh-ecs-demand.js'
 import { calculateDhStorageSecondaryDistributionHour } from '../dist/method/core/thermal-model/dh-domestic-hot-water.js'
-import { assumedOfficeTanks, prepareOfficeHotWater } from '../dist/method/simulation/office-hot-water.js'
+import { assumedOfficeTanks, prepareOfficeHotWater, waterOfUse } from '../dist/method/simulation/office-hot-water.js'
 
 const read = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8'))
-/** Our readings only, for use 3 (offices). Cases that the specification refuses are left out where the library does not have the input. */
-const casesOf = name => read(name).cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && ['3', 'office'].includes(given.Usage_number ?? given.Usage_zone))
+/** Our readings only, for use 3 (offices) or the uses given. Cases that the specification refuses are left out where the library does not have the input. */
+const casesOf = (name, uses = ['3', 'office']) => read(name).cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && uses.includes(given.Usage_number ?? given.Usage_zone))
 const near = (found, wanted) => wanted === undefined || expect(Math.abs(found - wanted)).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(wanted)))
 
 const saving = { mixingShares: { ordinary: 0, economic: 1, timed: 0 }, applianceClass: 'SHOWERS_ONLY' }
@@ -41,6 +41,33 @@ describe('the need for hot water', () => {
     // Eleven of the 52 weeks count half: one in April, four in July, five in August, one in December. Day 365 is a Monday.
     expect(litres.reduce((a, b) => a + b)).toBeCloseTo(555.75 * (52 - 5.5 + 0.2), 6)
     expect(litres.filter(value => value > 0)).toHaveLength(10 * (52 * 5 + 1))
+  })
+})
+
+describe('the hot water of teaching', () => {
+  const uses = ['4', '5', '7'], tapsOf = (usage, servedArea, outlets = saving) => prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: 'taps', groupId: 'g', generationId: 'w', secondaryNetworkId: 'n', servedArea, usage, ...outlets })
+  it.each(casesOf('hot-water-taps', ['other']).filter(({ given: g }) => g.part_melangeur.every((share, i) => Math.abs(share + g.part_mitigeur[i] + g.part_temporisateur[i] - 1) < 1e-9)))('has the savings of the taps, and none by the kind of bath: $id', ({ given, expect: wanted }) => given.App_ecs.forEach((appliance, i) => {
+    const mixingShares = { ordinary: given.part_melangeur[i], economic: given.part_mitigeur[i], timed: given.part_temporisateur[i] }
+    const found = tapsOf(7, 100, { mixingShares, applianceClass: appliance === 'large-bath' ? 'LARGE_BATH' : 'SHOWERS_ONLY' })
+    near(found.applianceCorrection, wanted.corr_app?.[i])
+    near(found.correction, wanted.corr_e?.[i])
+  }))
+  it.each(casesOf('hot-water-needs-of-other-uses', uses))('has the litres of the areas: $id', ({ given, expect: wanted }) => given.Nu_em.forEach((area, i) => {
+    if (area > 0) near(tapsOf(Number(given.Usage_number), area).nominalWeeklyMixed40Litres, wanted.V_uw_hebdo[i])
+  }))
+  it.each(uses)('has the week of the timetable in use %s', use => {
+    // 0.2 L/m² × 1000 m² × (1 − 0.05) in a full week. Hours 3361 to 3528 are the week from Monday 21 May.
+    // The shares of the hours of use 7 add up to 0.9972 in the workbook: five days of 0.1823 and a Saturday of 0.0857.
+    const demand = tapsOf(Number(use), 1000), litres = Array.from({ length: 168 }, (_, i) => at(demand, 3361 + i, 12).mixedWater40Litres)
+    expect(litres.reduce((a, b) => a + b)).toBeCloseTo(use === '7' ? 190 * 0.9972 : 190, 6)
+    expect(litres.slice(144).every(value => value === 0)).toBe(true)
+  })
+  it.each(casesOf('hot-water-pipes-of-a-group', uses))('has the cold plugs of the use: $id', ({ given, expect: wanted }) => {
+    const { network } = waterOfUse(Number(given.Usage_number))
+    const found = calculateDhStorageSecondaryDistributionHour({ kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId: 'g', networkId: 'n', storageAssemblyId: 't', heatedPipeLength: 0.05 * given.A_gr_em[0],
+      pipeInternalDiameter: given.D_int_2nd_e[0], identicalNetworks: 1, distributionTemperature: given.theta_2nd_e[0], outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...network },
+    { hour: 2, groupId: 'g', meanAirTemperature: given.theta_i + 273.15, drawOccurred: given.Q_w_em[0] !== 0, previousDraw: { endHour: 1, occurred: given.Q_w_em_1[0] !== 0 } })
+    near(found.pipeLoss, wanted.phi_pertes_vc_2nd_e[0])
   })
 })
 

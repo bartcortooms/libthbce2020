@@ -196,7 +196,7 @@ it('has a Bbio for schools', async () => {
 it('refuses what is not calculated for teaching', async () => {
   const file = syntheticRsee({ buildings: [{ usage: 3, exact: true }] })
   for (const use of [PRIMARY, SECONDARY, HIGHER]) expect(refusal(file.replace('<Usage>3<', `<Usage>${use}<`), importRsee).code).toBe('NOT_A_HOUSE')
-  expect(refusal({ ...declaration, officeEquipment: {} }).message).toMatch(/Only a study of offices/)
+  expect(refusal({ ...declaration, officeEquipment: {} }).message).toMatch(/officeEquipment.ventilation/)
   const lamp = globalThis.structuredClone(declaration)
   lamp.building.zones[0].groups[0].roomLighting.locals[0].type = 'KITCHEN'
   expect(refusal(lamp).message).toMatch(/KITCHEN/)
