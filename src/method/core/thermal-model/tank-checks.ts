@@ -32,6 +32,12 @@ export const INITIAL_WATER_C = 50;
  * No physical operand, certified product, source-mandated identifier or default is supplied by this spelling.
  */
 export const SHARED_LABEL = 'Indirect HP storage';
+/** The part of the loss of a tank that the rooms receive as warm air, and as much again as radiation: half of 60 % (Eqs. 2362 to 2365), times the share of the group (AMB-367). */
+export function recoveredLossShare({ kind, lossShare = 1 }: { readonly kind: 'HEATED_VOLUME'; readonly lossShare?: number } | { readonly kind: 'OUTSIDE_HEATED_VOLUME'; readonly lossShare?: never }): number {
+  if (kind !== 'HEATED_VOLUME') return 0;
+  if (!Number.isFinite(lossShare) || lossShare <= 0) throw new Error('position.lossShare is the part of the loss of the tank that counts for its group: a number above 0.');
+  return .3 * lossShare;
+}
 /**
  * Eq. 1815 asks what the tank lacks below its setpoint and what it loses, and Eq. 1786 puts in just that. A full charge therefore ends at the setpoint.
  * Rounding can leave it 1e-13 K below, and then Eq. 1813 would start another charge an hour later.

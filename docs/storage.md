@@ -68,6 +68,8 @@ const primaryNetwork = {
 
 `tanksPerHome` of the water heater says how many tanks stand there: 2/20 for two tanks. The water leaves at 53 °C and returns at 48 °C, so this loop loses 0.2 × 120 × (50.5 − 20) = 732 W inside, in every hour. The rooms get 60 % of that back. Each hour and each period then has `hotWaterLoop`, for one home:
 
+When one generation serves several groups, `tank.position.lossShare` says how much of the loss counts for the rooms of this group: the part of the group in the floor area, times all tanks, divided by its own. Leave it out for a home by itself ([AMB-367](interpretations/water-heaters.md)).
+
 | Field | Meaning |
 | --- | --- |
 | `insideLossWh`, `outsideLossWh` | The heat lost in the heated rooms and outside them. Both are already in the loss of the pipes (`ecsPipeLossWh`). |

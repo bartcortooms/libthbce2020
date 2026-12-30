@@ -65,7 +65,7 @@ The [guide](../extract-heat-pump.md) shows how to declare one. It is a machine i
   - *Why.* The formulas leave out both temperatures, and p. 1458 gives them to the mixture in words. A flow below zero is impossible.
   - *Hot water.* The two tables for hot water follow the same rule. The text prints them without one.
 - **AMB-379 · A heat pump on extracted air in a study file** (§16.6, p. 1448). `importRseeEnergy` reads a machine with extracted air alone, in one home or in each home of a group.
-  - *One generation for several groups.* When it counts one tank and one machine for each home, every group gets those of its own homes, as [AMB-286](water-heaters.md) does for water heaters. The chapter describes a machine that stands in one home.
+  - *One generation for several groups.* When it counts one tank and one machine for each home, every group gets those of its own homes, as [AMB-286](water-heaters.md) does for water heaters. What the tanks lose is shared by floor area (AMB-367). The chapter describes a machine that stands in one home.
   - *Its size.* The limit of 200 m² without a second heater is for each home and not for the building.
   - *At rest.* A certified share of 0 is taken as written, with the note `EXTRACT_AIR_PUMP_AT_REST`. The text allows 0. The other reading is that nobody filled it in, and then the default is 2 %.
   - *The mixture is refused.* We have no file that shows where its second table stands.

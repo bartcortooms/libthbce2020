@@ -63,10 +63,11 @@ Deux autres règles viennent d’une seule étude, mais une autre personne les a
 - **L’éclairage d’un parking de bureaux fermé.** Selon l’équation 2353, il fonctionne à pleine puissance aux heures de fermeture. Dans la même étude, les résultats correspondent à un parking éteint.
 - **Ce qui manque.** Une deuxième étude, ou des résultats horaires, pour chacun des deux points. Nous n’avons tiré aucune règle d’une seule étude.
 
-### 10. Les mouvements d’air entre les niveaux d’un logement (Bbio, Cep)
+### 10. Les mouvements d’air entre les niveaux d’un logement (Bbio, DH, Cep)
 
 - **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
 - **Une confirmation extérieure.** Une autre personne a recalculé les débits d’air à partir de résultats horaires, pour six groupes dans trois immeubles de logements ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)). Avec notre règle, l’air de l’année est juste à 0,5 % près en Bbio, et à 0,2 % près en Cep et en DH. Avec le texte, il est de 4 à 65 % trop bas. Toutes ces zones dépassent 14 m.
+- **Pour les DH aussi, depuis la version 0.19.0.** La raison est cette confirmation heure par heure. Nos bâtiments d’au moins 10 m de haut vont dans le même sens. Le nombre de valeurs proches, lui, ne change presque pas : ce n’est pas un argument. Dans les zones plus basses, les DH ne se rapprochent pas des fichiers, et personne n’y a comparé les heures ([AMB-366](interpretations/openings.md), en anglais).
 - **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur. Il reste aussi à vérifier la règle dans une maison, et son début à 3 m.
 
 ### 11. Le début du refroidissement (Bbio)
@@ -102,18 +103,22 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
-| **DH**, 106 valeurs | Selon le texte | 5 | | 19 | 32 | 49 % |
-| | Au plus proche | 61 | | 96 | 105 | 5 % |
+| **DH**, 106 valeurs | Selon le texte | 8 | | 19 | 32 | 48 % |
+| | Au plus proche | 60 | | 99 | 104 | 6 % |
 | **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
 | | Au plus proche | 66 | 70 | 71 | 71 | 7 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
-L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 2,1 %.
+L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 2,0 %.
+
+Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet.
+
+Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de sept au plus, et ceux à moins de 3 et 5 % d’une seule valeur. L’écart le plus grand, dans un bâtiment de `rset-y`, est l’un de ces cas : le calcul y donne de 118 à 131 °C·h, et le fichier 123,7.
 
 Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
-Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. [Trois autres études](validation.md#three-more-studies-predicted-first) sont arrivées ensuite comme tests à l’aveugle : les deux bâtiments de `rset-ak` sont à moins de 1 % pour le Bbio, les DH et le Cep, le Cep de `rset-aj` est 2,1 % trop bas, et les DH de `rset-e` sont 3 et 4 % trop élevés. Un immeuble aux [planchers rafraîchis](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) a suivi : son Cep était 0,4 % trop haut, et il est 0,2 % trop bas depuis la correction des [heures des ventilateurs](validation.md#hours-of-the-fans). Quelques études restent aussi gardées à part.
+Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. [Trois autres études](validation.md#three-more-studies-predicted-first) sont arrivées ensuite comme tests à l’aveugle : les deux bâtiments de `rset-ak` sont à moins de 1 % pour le Bbio, les DH et le Cep, le Cep de `rset-aj` était 2,1 % trop bas, et les DH de `rset-e` sont 3 et 4 % trop élevés. Un immeuble aux [planchers rafraîchis](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) a suivi : son Cep était 0,4 % trop haut, et il est 0,2 % trop bas depuis la correction des [heures des ventilateurs](validation.md#hours-of-the-fans). Quelques études restent aussi gardées à part.
 
 ## La liste complète
 
@@ -125,7 +130,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | --- | --- | --- | --- |
 | **Fenêtres ouvertes à la main** (Bbio), §5.13.3.1.2, éq. 244 <!-- WINDOWS_ALL_YEAR --> | Fermées tant que le refroidissement n’est pas autorisé. | Ouvertes toute l’année contre la chaleur. En saison de chauffage, elles commencent à s’ouvrir à 25 °C et sont grandes ouvertes à 26 °C. | Élevée, confirmée par une autre personne à 97 % des heures dans trois immeubles, hors saison de chauffage |
 | **Fenêtres au retour des occupants** (Bbio), §5.13.3.1, figure 62, et §5.13.3.1.2, éq. 245 <!-- WINDOWS_ON_RETURN --> | Elles repartent toujours de la position fermée : l’absence les a fermées. | À la première heure occupée après une absence, elles sont à moitié ouvertes si la température intérieure baisse, dans les limites des deux lignes de la figure. Sinon, elles repartent de la position fermée. Hors saison de chauffage seulement. | Moyenne : trouvée par une autre personne dans trois immeubles, peu visible dans nos études |
-| **Air entre les niveaux d’un logement** (Bbio, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée : confirmée heure par heure pour six groupes, dans des zones de plus de 14 m ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)) |
+| **Air entre les niveaux d’un logement** (Bbio, DH, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée : confirmée heure par heure pour six groupes, dans des zones de plus de 14 m ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)) |
 | **Soleil sur les ponts thermiques sans orientation** (Bbio, DH), §5.18.3, éq. 298 <!-- BRIDGE_HORIZONTAL_SUN --> | Longueur répartie entre quatre façades. | Toute la longueur reçoit le soleil d’une surface horizontale. | Élevée : confirmée heure par heure pour deux groupes d’un seul immeuble, en Bbio et en DH, pour des ponts sans horizon et aux facteurs d’hiver et d’été égaux ([ticket 456](https://github.com/bartcortooms/libthbce2020/issues/456)) |
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
 | **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne, compatible avec six groupes contrôlés par une autre personne |

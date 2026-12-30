@@ -15,7 +15,7 @@ export interface Taps { readonly homes: number, readonly areaShare: number, read
 export interface GroupTaps { readonly records: readonly Taps[], readonly emitter: object, readonly meanEmitter: object }
 
 /** One sort of tank: its record, how many equal ones there are, and the places of the taps that it serves. */
-interface Tank { readonly values: object, /** Of a tank that electricity alone heats: its thermostat and the power of its element, W. */ readonly electric?: Electric, readonly count: number, /** The tanks also serve other homes, and `count` is the part of these. */ readonly part?: true, readonly serves: readonly number[] }
+interface Tank { readonly values: object, /** Of a tank that electricity alone heats: its thermostat and the power of its element, W. */ readonly electric?: Electric, readonly count: number, /** The tanks also serve other homes, and `count` is the part of these. */ readonly part?: true, /** What the tanks lose for these homes, divided by what `count` tanks lose (AMB-367). */ readonly lossShare?: number, readonly serves: readonly number[] }
 interface Electric { readonly power: number, readonly maximumTemperature: number, readonly relativeHeight: number, readonly controller: object }
 export interface Tanks { readonly sorts: readonly Tank[], /** One tank for each home, all the same. */ readonly usual: boolean
   /** The hot water goes round in a loop, and the tanks may stand outside the heated volume (AMB-195). */ readonly loop?: StudyLoop, readonly outside?: boolean }
@@ -148,8 +148,9 @@ export function tanksOf(reading: Reading): Tanks | undefined {
   if (!usual && (serves.some(places => !places.length) || serves.flat().length !== behind.length)) return void blockers.add('HOT_WATER_SYSTEM')
   const read = found.map(({ tank }) => sortIn(reading, tank))
   if (read.includes(undefined)) return undefined
+  const lossOf = (generation: XmlNode) => { const lossShare = reading.lossShareOf?.(generation); return lossShare === undefined ? {} : { lossShare } }
   if (shared) approximated.add('TANKS_OF_GROUPS', parts.filter(part => part < 1).length)
-  return { usual, sorts: found.map(({ count }, i) => ({ ...read[i]!, count: count * parts[i]!, ...(parts[i]! < 1 ? { part: true } : {}), serves: serves[i]! })) }
+  return { usual, sorts: found.map(({ count, generation }, i) => ({ ...read[i]!, ...lossOf(generation), count: count * parts[i]!, ...(parts[i]! < 1 ? { part: true } : {}), serves: serves[i]! })) }
 }
 
 /** The names of one sort. The first keeps those of a single tank. */
@@ -166,7 +167,7 @@ export function pipesOf(taps: readonly Taps[], homes: number) {
 }
 
 /** One sort as Th-D uses it. The machine is represented, and `homesPerTank` keeps it strong enough. */
-export function sortOf({ values, electric }: Pick<Tank, 'values' | 'electric'>, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
+export function sortOf({ values, electric, lossShare }: Pick<Tank, 'values' | 'electric' | 'lossShare'>, taps: readonly Taps[], homes: number, homesPerTank: number, name: string, groupId: string) {
   const assemblyId = name + '-tank-assembly', generationId = name + '-water-generation', generatorId = name + '-water-machine', networkId = name + '-water-network'
   return {
     assemblyId, location: 'HEATED_VOLUME', backup: 'NONE',
@@ -174,7 +175,7 @@ export function sortOf({ values, electric }: Pick<Tank, 'values' | 'electric'>, 
     secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', ...pipesOf(taps, homes), groupId, networkId, storageAssemblyId: assemblyId },
     tank: { kind: 'BASE_ONLY_THERMODYNAMIC_WATER_HEATER_TANK', generatorId, generationId, groupId, assemblyId, tankId: name + '-tank', productionType: 0,
       storageService: 'ECS_ONLY', backup: 'NONE', connection: 'INTEGRATED_CONDENSER', maximumTemperature: electric?.maximumTemperature ?? 363.15, condenser: { relativeHeight: electric?.relativeHeight ?? 0 },
-      controller: electric?.controller ?? { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME' }, ...values },
+      controller: electric?.controller ?? { baseSensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }, position: { kind: 'HEATED_VOLUME', ...(lossShare === undefined ? {} : { lossShare }) }, ...values },
     // 1 kW at the pivot point keeps up with one household, so that the tank stays at its setpoint. In place of an element it is at least as strong as that.
     generator: { kind: 'EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', generatorId, generationId, groupId, service: 'ECS', upstreamSource: 'EXTERIOR_AIR',
       ducting: 'NON_DUCTED', identicalMachines: 1, idleRatio: { status: 'SOURCE_DEFAULT' }, compressorControl: 'ON_OFF', seasonalOperation: 'ALL_YEAR',

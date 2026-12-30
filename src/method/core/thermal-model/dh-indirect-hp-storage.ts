@@ -5,7 +5,7 @@
  */
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from './indirect-tank-joule-backup.js';
 import { prepareTankBoilerBackup, type TankBackupHeat, type TankBoilerBackup } from './tank-boiler-backup.js';
-import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, storageChecks, withoutRounding } from './tank-checks.js';
+import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, recoveredLossShare, storageChecks, withoutRounding } from './tank-checks.js';
 import { prepareTwoTanks, type DrawByTheSecondTank, type SecondTank } from './two-tanks.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKelvin,
@@ -97,7 +97,9 @@ interface IndirectHpStorageBase extends IndirectHpStorageOwner {
       { readonly status: 'SOURCE_DEFAULT_2K' };
   };
   /** Tank/base sit at their generation position, §9.14.3.1.3. */
-  readonly position: { readonly kind: 'HEATED_VOLUME' } |
+  readonly position: { readonly kind: 'HEATED_VOLUME'
+    /** AMB-367: the part of what this tank loses that counts for the rooms of its group. It is 1 unless its generation also serves other groups (Eqs. 988 and 2362), and can then be more. */
+    readonly lossShare?: number } |
     { readonly kind: 'OUTSIDE_HEATED_VOLUME'; readonly bufferThermalCoefficient: number };
 }
 /** A measured loss needs raw UA; the elected source default forbids one. */
@@ -278,7 +280,7 @@ export function prepareIndirectHpStorage(system: IndirectHpStorageSystem, second
     for (const key of Object.keys(system)) if (!keys.includes(key)) throw new Error(`Indirect HP type1 tank.${key} is not declarable; setpoints are fixed at55°C.`);
     if (!system.controller || !system.chargeExchanger || !system.position) throw new Error('Indirect HP type1 tank requires controller, exchanger and position.');
     for (const [path, value, allowed] of [
-      ['position', system.position, system.position.kind === 'HEATED_VOLUME' ? ['kind'] : ['kind', 'bufferThermalCoefficient']],
+      ['position', system.position, system.position.kind === 'HEATED_VOLUME' ? ['kind', 'lossShare'] : ['kind', 'bufferThermalCoefficient']],
       ['controller.hysteresis', system.controller.hysteresis, system.controller.hysteresis?.status === 'ENTERED' ? ['status', 'kelvin'] : ['status']],
     ] as const) {
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`Indirect HP type1 ${path} requires a declaration.`);
@@ -353,7 +355,7 @@ export function prepareThermodynamicWaterHeaterStorage(system: ThermodynamicWate
     throw new CetTankFieldError(key, 'is not declarable.');
   for (const [path, value, keys] of [
     ['condenser', system.condenser, ['relativeHeight']], ['position', system.position,
-      system.position?.kind === 'OUTSIDE_HEATED_VOLUME' ? ['kind', 'bufferThermalCoefficient'] : ['kind']],
+      system.position?.kind === 'OUTSIDE_HEATED_VOLUME' ? ['kind', 'bufferThermalCoefficient'] : system.position?.lossShare === undefined ? ['kind'] : ['kind', 'lossShare']],
     ['controller', system.controller, ['baseSensorZone', 'programming', 'hysteresis']],
     ['controller.hysteresis', system.controller?.hysteresis,
       system.controller?.hysteresis?.status === 'ENTERED' ? ['status', 'kelvin'] : ['status']],
@@ -458,6 +460,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     throw new Error(`${label} requires actual generation position.`);
   }
   const position = Object.freeze({ ...system.position });
+  const recoveredEach = recoveredLossShare(position);
   if (system.position.kind === 'OUTSIDE_HEATED_VOLUME') indirectHpStorageAmbient(system as IndirectHpStorageSystem, {
     heatingAuthorized: false, coolingAuthorized: false, outdoorAirC: celsius(20),
   });
@@ -471,8 +474,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const initial = celsiusToKelvin(celsius(INITIAL_WATER_C));
     const initialLoss = finite(zoneLossUas[sensor! - 1] * (initial - ambient), 'startup sensor standing loss');
     // AMB-316: the tank was already at 50 °C in the hour before the year. The tank behind a gas boiler does not use this heat.
-    const recovered = finite(position.kind === 'HEATED_VOLUME' ?
-      .3 * standingLossCoefficient * (initial - ambient) : 0, 'startup recoverable standing loss');
+    const recovered = finite(recoveredEach === 0 ? 0 : recoveredEach * standingLossCoefficient * (initial - ambient), 'startup recoverable standing loss');
     return Object.freeze({ ...owner, endHour: 0, temperatures: fourTemperatures([initial, initial, initial, initial]),
       olderSensorTemperature: initial, ...(backup === null ? {} : { olderBackupSensorTemperature: initial }), previousSensorLoss: watts(initialLoss), unservedDrawCarry: wattHours(0),
       previousDrawOccurred: false, reportEventCount: 0,
@@ -648,7 +650,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
     const reportEventCount = plan.unservedDrawEnergy > 0 ? plan.previous.reportEventCount + 1 : plan.previous.reportEventCount;
     const belowSetpointHours = final.temperatures[3] < setpoint ?
       plan.previous.belowSetpointHours + 1 : 0;
-    const recovery = position.kind === 'HEATED_VOLUME' ? .3 * plan.standingLoss : 0;
+    const recovery = recoveredEach === 0 ? 0 : recoveredEach * plan.standingLoss;
     const checkpoint: IndirectHpStorageCheckpoint = Object.freeze({ ...owner, endHour: plan.endHour,
       temperatures: final.temperatures, olderSensorTemperature: plan.previousTemperatures[sensor! - 1],
       previousSensorLoss: plan.standingLossByZone[sensor! - 1],

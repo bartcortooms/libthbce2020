@@ -66,7 +66,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | DH | `vent-air` | `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` | No |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
-| DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | No |
+| DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
@@ -161,7 +161,7 @@ What stays as published:
 
 A house can be hotter than the air outside on a spring day before the cooling season, with its windows shut. `WINDOWS_ALL_YEAR` shows how much of its Bbio depends on that. `BRIDGE_HORIZONTAL_SUN` gives the bridges more sun when it is high, so usually more cooling and less heating. DH and Cep keep their calculation. The two effects do not add up exactly: run both together too.
 
-`AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep has the same rule, [below](#the-same-for-cep).
+`AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep and DH have the same rule. DH moves in either direction: more air cools the rooms at night and warms them on a hot day.
 
 `WINDOWS_ON_RETURN` is about one hour a day: the one in which people come home. It lets in a little more air when the rooms are cooling down, and changes little ([AMB-364](interpretations/openings.md)). It applies at any time outside the heating season, but without `WINDOWS_ALL_YEAR` the windows stay shut on days without the authorisation to cool.
 
