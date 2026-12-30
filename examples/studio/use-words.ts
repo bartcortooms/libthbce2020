@@ -103,12 +103,12 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     compared: {
       bbio: {
         few: L(
-          'Nous n’avons comparé notre calcul qu’avec cinq études de bureaux. Dans trois d’entre elles, des écarts d’éclairage, de chauffage ou de froid restent inexpliqués.',
-          'We have compared our calculation with only five studies of offices. In three of them, differences in light, heating or cooling remain unexplained.'
+          'Nous n’avons comparé notre calcul qu’avec cinq études de bureaux. Dans l’une d’entre elles, un écart de froid de 18 % reste inexpliqué.',
+          'We have compared our calculation with only five studies of offices. In one of them, a difference of 18% in cooling remains unexplained.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 10 % au-dessus de celui des cinq études. Dans les trois aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 8 à 21 %. Notre chauffage y est de 2 à 7 % plus bas.',
-          'With the official weather and the rules close to official, our Bbio is 0 to 10% above that of the five studies. In the three with unexplained differences, our light is about 20% above that of the file, and our cooling 8 to 21%. Our heating is 2 to 7% lower there.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est à moins de 2 % de celui des cinq études, et notre éclairage à moins de 3 %. Notre chauffage est jusqu’à 5 % plus bas, et notre froid jusqu’à 18 % plus haut. La règle sur la lumière du jour a été retenue après la lecture de leurs résultats. Selon le texte, l’éclairage de trois études est environ 20 % trop haut.',
+          'With the official weather and the rules close to official, our Bbio is within 2% of that of the five studies, and our light within 3%. Our heating is up to 5% lower, and our cooling up to 18% higher. The rule for daylight was taken after their results were read. By the text, the light of three studies is about 20% too high.'
         )
       },
       dh: {
@@ -189,7 +189,10 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'bureaux, circulations, salles de cours, bibliothèque, amphithéâtres, salles informatiques, salles de réunion, sanitaires',
       'offices, circulation, classrooms, library, lecture halls, computer rooms, meeting rooms, toilets'
     ),
-    noCep: cepNotYet('de l’enseignement supérieur', 'of higher education'),
+    noCep: L(
+      'L’Atelier ne calcule pas encore le Cep d’un bâtiment d’enseignement supérieur à partir d’une étude. Dans la seule étude que nous avons comparée, notre bibliothèque de calcul le donne à moins de 1 % de celui du fichier.',
+      'The Atelier does not calculate the Cep of a building for higher education from a study yet. In the only study that we compared, our calculation library gives it within 1% of that of the file.'
+    ),
     // docs/validation.md, "A building for higher education, Bbio predicted first" and "… DH predicted first".
     compared: {
       bbio: {
@@ -198,8 +201,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our calculation with only one study of higher education. The Bbio is almost equal there, partly by chance: the heating is too low and the cooling too high.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est 0,2 % au-dessus de celui de cette étude. Notre chauffage y est 4 % plus bas, notre froid 13 % plus haut et notre éclairage 2 % plus haut.',
-          'With the official weather and the rules close to official, our Bbio is 0.2% above that of this study. Our heating is 4% lower there, our cooling 13% higher and our light 2% higher.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio et notre éclairage sont à environ 1 % de ceux de cette étude. Notre chauffage y est 3 % plus bas et notre froid 12 % plus haut.',
+          'With the official weather and the rules close to official, our Bbio and our light are within about 1% of those of this study. Our heating is 3% lower there and our cooling 12% higher.'
         )
       },
       dh: {

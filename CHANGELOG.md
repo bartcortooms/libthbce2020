@@ -6,17 +6,21 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.20.0 accepts do not change, except the Cep of flats and offices with a lift and a permit from before 1 May 2026. Their lifts make 1600 and 1700 trips a year instead of 1582.4 and 1731.9. Cep changes by about 0.01 kWhep/m² in flats and 0.02 in the one office that we compared.
+Results of a declaration that 0.20.0 accepts change in three cases. The first is the DH closest to official results of homes that store more heat over the year than over two weeks. The second is the Bbio closest to official results of offices with rooms that daylight does not reach, or with a meeting room and a permit from 1 May 2026, whose DH can change too. The third is the Cep of flats and offices with a lift and a permit from before 1 May 2026. Their lifts make 1600 and 1700 trips a year instead of 1582.4 and 1731.9. Cep changes by about 0.01 kWhep/m² in flats and 0.02 in the one office that we compared.
 
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
 - **Sports halls** of towns and schools (use 25) have a Bbio, alone or as a part of a school, and `sportsHallBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-500 to AMB-503)
 - **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
 - **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
-- **Cep of higher education and schools.** Uses 4, 5 and 7 have a final energy, Cep and Cep,nr. No study has checked them. (AMB-489)
+- **Cep of higher education and schools.** Uses 4, 5 and 7 have a final energy, Cep and Cep,nr. No study of a school has checked them. (AMB-489)
 - **Cep of offices and higher education in several groups,** each with its own heaters and tank, also on one ventilation unit. No study has checked it. (AMB-490)
 - **Schools with a permit from before 1 May 2026** keep the lump sum for cooling, the lift trips and the lamp factor of the earlier edition. (AMB-491)
 - **Groups of offices or higher education that share electric heaters, a tank, lifts or solar panels** have a DH and a Cep. (AMB-492 and AMB-493)
 - **Offices with reversible machines and indoor units,** in one or several sets and beside electric heaters, have a Cep. One group of a zone can be cooled and another not. (AMB-494 and AMB-495)
+- **Heat stored over the year, closest to official results.** The mean that this storage follows keeps the temperatures of hours 15 to 336 again. Versions 0.17.0 to 0.20.0 kept the temperature of hour 336 instead, after a report that read another list of temperatures than that mean. This was our mistake: we had not tested it on a home with such storage. In the one study that has it, DH goes from 183.6 to 181.4 °C·h in one zone and stays at 95 in the other. (AMB-319)
+- **Daylight in rooms, closest to official results.** Where daylight reaches only part of the floor of offices, teaching or canteens, the Bbio divides it a second time, as one sentence of the text prints. In three studies of offices our light was 18 to 22 % too high and is now within 3 %. The Bbio by the text does not change. (AMB-510)
+- **Meeting rooms of offices, closest to official results,** keep 500 lux for every permit date, in the Bbio and the DH. By the text they have 50 lux from 1 May 2026, which is probably a misprint. No study with such a permit has been compared. (AMB-363)
+- **The Cep of a building for higher education** was predicted and then compared with its study: within 1 % of the file, with cooling 7 % too high.
 
 ### Declarations and interface
 

@@ -15,12 +15,9 @@ pub struct Storage {
     at: usize,
     sum_24: f64,
     sum_336: f64,
-    /// Rule SLOW_STORAGE_STANDS_STILL: how many temperatures came in, the sum of those of hours 15 to 336, and what it gains
-    /// when these places fill up with the temperature of hour 336.
+    /// Rule SLOW_STORAGE_STANDS_STILL: how many temperatures came in, and the sum of those of hours 15 to 336, which stay.
     count: usize,
     kept: f64,
-    gain: f64,
-    last_place: f64,
 }
 
 /// Classes of Table 54 (p. 313): capacity of the two-week mass per m², `None` for an unknown class.
@@ -65,14 +62,12 @@ impl Storage {
             sum_336: 0.0,
             count: 0,
             kept: 0.0,
-            gain: 0.0,
-            last_place: 0.0,
         })
     }
 
     /// From conductances in W/K and what the slow masses hold beyond the faster ones, J/K.
     pub fn of(h_seq: f64, h_ann: f64, more_seq: f64, more_ann: f64) -> Storage {
-        Storage { h_seq, h_ann, rate_ms: more_seq / 3600.0, rate_ma: more_ann / 3600.0, ms: 18.0, ma: 18.0, ring: vec![0.0; 337], at: 0, sum_24: 0.0, sum_336: 0.0, count: 0, kept: 0.0, gain: 0.0, last_place: 0.0 }
+        Storage { h_seq, h_ann, rate_ms: more_seq / 3600.0, rate_ma: more_ann / 3600.0, ms: 18.0, ma: 18.0, ring: vec![0.0; 337], at: 0, sum_24: 0.0, sum_336: 0.0, count: 0, kept: 0.0 }
     }
 
     /// Sets the state, with the past of the daily mass, the most recent hour first.
@@ -98,10 +93,10 @@ impl Storage {
         } else if rules.slow_storage == SlowStorage::Published {
             (self.sum_336 + all) / 336.0
         } else if h <= 350 {
-            (self.sum_336 + self.gain) / 336.0
+            // The hours 337 to 350 take the place of hours 1 to 14.
+            self.sum_336 / 336.0
         } else {
-            // A new temperature goes to place 14.
-            (self.kept + self.gain + (1..=14).map(|k| self.ring[(self.at + n - k) % n]).sum::<f64>()) / 336.0
+            (self.kept + (1..=14).map(|k| self.ring[(self.at + n - k) % n]).sum::<f64>()) / 336.0
         };
         let (drive_s, drive_a) = if rules.slow_drive == SlowDrive::Figure { (weeks, day) } else { (day, weeks) };
         let step = |t: &mut f64, link: f64, rate: f64, drive: f64| {
@@ -122,13 +117,6 @@ impl Storage {
         // The first one is the temperature before hour 1.
         if (15..=336).contains(&self.count) {
             self.kept += mq;
-        }
-        if self.count == 336 {
-            self.last_place = mq;
-        }
-        // Places 15 to 336 lose the temperature of 322 hours ago and repeat the last one, until all have that of hour 336.
-        if (337..=657).contains(&self.count) {
-            self.gain += self.last_place - self.ring[(self.at + n - 322) % n];
         }
         self.count += 1;
         self.sum_24 += mq - self.ring[(self.at + n - 24) % n];

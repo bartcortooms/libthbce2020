@@ -305,7 +305,7 @@ describe('a school with its canteen and its sports hall', () => {
           [expect.stringMatching(/^Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages/)],
           [expect.stringMatching(/^We only calculate the Bbio of a building with these uses together/)]
         ])
-      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/pas encore le Cep de l’enseignement supérieur/)
+      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/pas encore le Cep d’un bâtiment d’enseignement supérieur/)
     }
   )
 

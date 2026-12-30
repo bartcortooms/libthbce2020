@@ -173,7 +173,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   MEETING_ROOM_LIGHT: () =>
     'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Pour un permis déposé à partir du 1er mai 2026, le texte imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
   MEETING_ROOM_50_LUX: () =>
-    'Les salles de réunion ont 50 lux, comme l’imprime l’annexe III depuis le 1er mai 2026 (tableau 78, p. 488). C’est probablement une coquille pour 500 lux, la valeur des éditions précédentes : avec 500 lux, il y aurait plus d’éclairage et moins de chauffage (AMB-363).',
+    'Les salles de réunion ont 50 lux, comme l’imprime l’annexe III depuis le 1er mai 2026 (tableau 78, p. 488). C’est probablement une coquille pour 500 lux, la valeur des éditions précédentes : avec 500 lux, il y aurait plus d’éclairage et moins de chauffage. Le calcul au plus proche des résultats officiels garde 500 lux (AMB-363).',
   PASSING_ROOM_BAY: () =>
     'Baies de locaux à occupation passagère, comme une cage d’escalier (Loc_Occ_Pass 1, un oui ou non dans ce format : le tableau 35 de l’annexe III le numérote à l’inverse). Aucune règle qui l’utilise n’est portée.',
   BUFFER_BAY: () =>
