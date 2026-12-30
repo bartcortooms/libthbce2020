@@ -1,4 +1,4 @@
-import { UsageType } from '../core/building/types.js';
+import { hasRooms } from '../core/internal-gains/use-scenarios.js';
 import type { ConventionalScenarioUsage } from '../core/internal-gains/conventional-scenario.js';
 import { getRawValue, wattHours, wattHoursToKilowattHours, watts } from '../utils/units.js';
 import type { IntegratedVentilation } from './module-integrator.js';
@@ -80,7 +80,7 @@ export class BbioAnnualTotals {
       eq382MaxWPerK: priorMax,
     } = this.annualVentilationAccumulation;
     if (priorEq382WPerK !== undefined && eq382WPerK !== priorEq382WPerK) {
-      if (this.scenarioUsage !== UsageType.OFFICE) {
+      if (!hasRooms(this.scenarioUsage)) {
         throw new Error(
           `C_VEN_BBIO Eq. 382 Hvent changed during the run: ${priorEq382WPerK} W/K before hour ${hour}, ` +
             `${eq382WPerK} W/K at hour ${hour}.`
@@ -94,7 +94,7 @@ export class BbioAnnualTotals {
         eq382WPerK !== priorMax
       ) {
         throw new Error(
-          `C_VEN_BBIO Eq. 382 Hvent took a third value during a Bureaux run: ${priorMin} and ` +
+          `C_VEN_BBIO Eq. 382 Hvent took a third value during a run with rooms: ${priorMin} and ` +
             `${priorMax} W/K observed before hour ${hour}, ${eq382WPerK} W/K at hour ${hour}. The ` +
             'Ivent-selected §6.2.3.1.3 flow admits exactly two values (Eqs 400–402).'
         );

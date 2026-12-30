@@ -4,7 +4,7 @@ import { occupancyForShutters } from '../dist/method/core/internal-gains/convent
 import { computeAutoRprot, computeAutoVenetianRprot, computeManualRprot } from '../dist/method/core/solar/gpm-control.js'
 import { secondBlindLimit } from '../dist/method/core/solar/gpm-families.js'
 
-const OFFICE = 3
+const OFFICE = 3, TEACHING = 7
 // The four rows of a season: winter, between seasons, summer after a day below 26.5 °C, and after a day from 26.5 °C.
 const ROWS = [['winter', 20], ['mid', 20], ['summer', 26.4], ['summer', 26.5]]
 const KEYS = ['winter', 'mid', 'summer_below', 'summer_below']
@@ -17,21 +17,27 @@ const closesAt = ratio => [20000, 30000, 40000, 50000, 60000, 70000, 80000, 1000
 const row = (ratio, night, ecl2) => [percent(ratio(FAINT, false)), closesAt(lux => ratio(lux, false)), percent(ratio(FAINT, true)), ecl2, percent(night)]
 const common = { usage: OFFICE, storeIsExterior: false, poccZ: 0.5 }
 
-function byHand (pmType, motorized) {
+function byHand (pmType, motorized, usage = OFFICE) {
   const at = (season, max, etpLux, hasSecondPM, ioccGpm = 1) =>
-    computeManualRprot({ ...common, pmType, motorized, hasSecondPM, etpLux, ioccGpm, saisonGpm: season, prevDayMaxOperativeC: max })
+    computeManualRprot({ ...common, usage, pmType, motorized, hasSecondPM, etpLux, ioccGpm, saisonGpm: season, prevDayMaxOperativeC: max })
   return {
     occupied: ROWS.map(([season, max], i) => row((lux, second) => at(season, max, lux, second).rprotOccupiedShare, at(season, max, 0, false).rprotOccupiedShare,
-      secondBlindLimit(OFFICE, { pmType, gpmControl: 'manual', pmMotorized: motorized }, KEYS[i]))),
+      secondBlindLimit(usage, { pmType, gpmControl: 'manual', pmMotorized: motorized }, KEYS[i]))),
     empty: ROWS.map(([season, max]) => [0, -1].map(ioccGpm => percent(at(season, max, FAINT, false, ioccGpm).rprotUnoccupiedShare)))
   }
 }
 
-function overruled (pmType, detecPres) {
-  const at = (season, max, etpLux, hasSecondPM) => computeAutoRprot({ ...common, pmType, detecPres, hasSecondPM, typeHorl: 1, etpLux, ioccZone: true, saisonGpm: season,
+function overruled (pmType, detecPres, usage = OFFICE) {
+  const at = (season, max, etpLux, hasSecondPM) => computeAutoRprot({ ...common, usage, pmType, detecPres, hasSecondPM, typeHorl: 1, etpLux, ioccZone: true, saisonGpm: season,
     prevDayMaxOperativeC: max, prevHourOperativeC: 20, pderogZ: 0.25, eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 }).rprotDerogationShare
   return ROWS.map(([season, max], i) => row((lux, second) => at(season, max, lux, second), at(season, max, 0, false),
-    secondBlindLimit(OFFICE, { pmType, gpmControl: 'auto', pmDetecPres: detecPres }, KEYS[i])))
+    secondBlindLimit(usage, { pmType, gpmControl: 'auto', pmDetecPres: detecPres }, KEYS[i])))
+}
+
+function venetians (usage) {
+  const at = (saisonGpm, etpLux, ioccGpm) => computeManualRprot({ pmType: 'store_venitien', mode: 0, usage, hasSecondPM: false, etpLux, ioccGpm, saisonGpm, storeIsExterior: false })
+  return ['winter', 'mid', 'summer'].map(season => [at(season, 14999, 1).rprotOccupiedShare, at(season, 15000, 1).rprotOccupiedShare, at(season, 0, 1).rprotOccupiedShare,
+    at(season, 20000, 0).rprotUnoccupiedShare, at(season, 0, -1).rprotUnoccupiedShare].map(percent))
 }
 
 describe('shutters and blinds of offices (Annexe III §5.9.3.3)', () => {
@@ -62,10 +68,7 @@ describe('shutters and blinds of offices (Annexe III §5.9.3.3)', () => {
   })
 
   it('has the Venetian blinds of Figure 42', () => {
-    const at = (saisonGpm, etpLux, ioccGpm) => computeManualRprot({ pmType: 'store_venitien', mode: 0, usage: OFFICE, hasSecondPM: false, etpLux, ioccGpm, saisonGpm, storeIsExterior: false })
-    const rows = ['winter', 'mid', 'summer'].map(season => [at(season, 14999, 1).rprotOccupiedShare, at(season, 15000, 1).rprotOccupiedShare, at(season, 0, 1).rprotOccupiedShare,
-      at(season, 20000, 0).rprotUnoccupiedShare, at(season, 0, -1).rprotUnoccupiedShare].map(percent))
-    expect(rows).toEqual([[20, 60, 20, 40, 40], [10, 40, 10, 20, 20], [20, 70, 20, 40, 40]])
+    expect(venetians(OFFICE)).toEqual([[20, 60, 20, 40, 40], [10, 40, 10, 20, 20], [20, 70, 20, 40, 40]])
   })
 
   it('opens automatic shutters and blinds in summer nights (Figures 45 and 47)', () => {
@@ -81,8 +84,32 @@ describe('shutters and blinds of offices (Annexe III §5.9.3.3)', () => {
     }
   })
 
+  it('has the shutters and blinds of teaching (Figures 37, 40 and 43, pp. 198, 201 and 203)', () => {
+    expect(overruled('volet', false, TEACHING)).toEqual([[5, 80000, 5, 80000, 20], [5, 100000, 5, 80000, 20], [15, 80000, 30, 20000, 20], [20, 60000, 30, 20000, 20]])
+    expect(overruled('volet', true, TEACHING)).toEqual([[5, 80000, 5, 80000, 20], [5, 100000, 5, 80000, 20], [15, 70000, 30, 20000, 20], [20, 50000, 30, 20000, 20]])
+    expect(byHand('volet', false, TEACHING)).toEqual({
+      occupied: [[10, 80000, 10, 60000, 90], [10, 100000, 10, 80000, 90], [10, 80000, 20, 40000, 90], [15, 60000, 20, 40000, 90]],
+      empty: [[10, 60], [10, 60], [20, 60], [30, 60]]
+    })
+    expect(byHand('volet', true, TEACHING)).toEqual({
+      occupied: [[5, 80000, 5, 60000, 90], [5, 100000, 5, 80000, 90], [15, 80000, 30, 30000, 90], [20, 60000, 30, 30000, 90]],
+      empty: [[10, 90], [10, 90], [30, 90], [40, 90]]
+    })
+    expect(overruled('store_enroulable', false, TEACHING)).toEqual([[10, 60000, 10, 80000, 15], [10, 80000, 20, 80000, 15], [25, 30000, 45, 20000, 15], [30, 30000, 50, 20000, 15]])
+    expect(overruled('store_enroulable', true, TEACHING)).toEqual([[10, 60000, 10, 80000, 10], [10, 80000, 20, 80000, 10], [25, 20000, 45, 20000, 10], [30, 20000, 50, 20000, 10]])
+    expect(byHand('store_enroulable', false, TEACHING)).toEqual({
+      occupied: [[15, 60000, 10, 60000, 10], [15, 80000, 15, 80000, 10], [20, 40000, 35, 40000, 10], [25, 40000, 40, 40000, 10]],
+      empty: [[15, 10], [15, 10], [25, 10], [30, 10]]
+    })
+    expect(byHand('store_enroulable', true, TEACHING)).toEqual({
+      occupied: [[10, 60000, 10, 60000, 10], [10, 80000, 20, 80000, 10], [25, 30000, 45, 30000, 10], [30, 30000, 50, 30000, 10]],
+      empty: [[10, 10], [10, 10], [30, 10], [40, 10]]
+    })
+    expect(venetians(TEACHING)).toEqual([[20, 60, 20, 40, 90], [10, 40, 10, 20, 90], [20, 70, 20, 40, 90]])
+  })
+
   it('refuses a use whose tables it does not have', () => {
-    expect(() => computeManualRprot({ ...common, usage: 4, pmType: 'volet', motorized: false, hasSecondPM: false, etpLux: 0, ioccGpm: 1, saisonGpm: 'winter' })).toThrow(/usage 4/)
+    expect(() => computeManualRprot({ ...common, usage: 8, pmType: 'volet', motorized: false, hasSecondPM: false, etpLux: 0, ioccGpm: 1, saisonGpm: 'winter' })).toThrow(/usage 8/)
   })
 
   it('counts an empty office as empty at night, also in the evening light and at weekends (Eqs. 50 to 53)', () => {

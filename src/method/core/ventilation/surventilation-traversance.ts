@@ -44,6 +44,7 @@ export function resolveSurventilationTraversant(
 
     case UsageType.PRIMARY_EDUCATION:
     case UsageType.SECONDARY_EDUCATION_DAY:
+    case UsageType.HIGHER_EDUCATION:
     case UsageType.OFFICE:
       if (authoredValue !== undefined) {
         throw new Error(

@@ -1,12 +1,12 @@
 /** What the use of a zone fixes for the groups that share its air in Bbio: their conventional ventilation and the water that people give off. */
 import { UsageType, type Building, type Zone } from '../core/building/types.js';
-import { getBureauxInternalGainsPerM2 } from '../core/internal-gains/bureaux-scenario.js';
 import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
 import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
+import { hasRooms, useScenario } from '../core/internal-gains/use-scenarios.js';
 import type { ThermalGroup } from '../core/types.js';
 import { resolveAuthoredResidentialBbioVentilationFlows } from '../core/ventilation/residential-bbio-ventilation.js';
-import { officeBbioVentilationFlows } from '../core/ventilation/tertiary-bbio-ventilation.js';
+import { bbioVentilationFlowsWithRooms } from '../core/ventilation/tertiary-bbio-ventilation.js';
 import type { ResidentialBbioVentilationFlows } from '../core/ventilation/types.js';
 import { resolveBbioGroupReferenceSurfaces } from './bbio-needs.js';
 
@@ -33,13 +33,15 @@ export function homesSharingAir(zone: Zone, require: (condition: boolean, messag
   };
 }
 
-/** AMB-470. Offices: the flows of Tableau 56-1 for the useful area of each group, and the people of the timetable of offices (Eqs. 40 and 43). */
-export function officesSharingAir(building: Building): ZoneConventions {
+/** AMB-470. Offices and teaching: the flows of Tableau 56-1 for the useful area of each group, and the people of the timetable of the use (Eqs. 40 and 43). */
+export function roomsSharingAir(building: Building): ZoneConventions {
+  const { usage } = building.zones[0];
+  if (!hasRooms(usage)) throw new Error(`Usage ${String(usage)} has no rooms.`);
   const areas = resolveBbioGroupReferenceSurfaces(building);
   return {
-    flowsOf: (group, day, hour) => officeBbioVentilationFlows(group.id, areas.get(group.id)!.value, day, hour),
+    flowsOf: (group, day, hour) => bbioVentilationFlowsWithRooms(usage, group.id, areas.get(group.id)!.value, day, hour),
     waterKgPerSPerM2: (day, hour) => {
-      const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = getBureauxInternalGainsPerM2(day, hour);
+      const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = useScenario(usage).gains(day, hour);
       return (occupantMoistureKgPerHPerM2 + equipmentMoistureKgPerHPerM2) / 3600;
     }
   };

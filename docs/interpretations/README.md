@@ -24,6 +24,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 - [Shared heat pumps](shared-heat-pumps.md)
 - [Shutters and blinds](shutters.md)
 - [Solar panels](solar-panels.md)
+- [Teaching](teaching.md)
 - [Walls, ground and unheated spaces](walls.md)
 - [Windows, daylight and what shades them](windows.md)
 - [Zones and groups that share their air](zones.md)
@@ -41,7 +42,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-013 | The annual balance uses assembled U-values directly | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
 | AMB-015 | A response below 0.001 K can still define a valid power demand | [Heat balance, people and heat storage](heat-balance.md#temperatures-radiation-and-heating-power) |
 | AMB-018 | For one to seven main rooms, start with the higher of the reduced kitchen plus wet-room … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
-| AMB-019 | The office ventilation schedule in chapter 15 sets supply and extract to 4 × S when … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
+| AMB-019 | The ventilation schedule in chapter 15 sets supply and extract of offices to 4 × S when … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
 | AMB-021 | The slab calculation uses the interior area A and exposed perimeter P to form B′ = 2A/P, … | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
 | AMB-022 | For the unheated attic table method, supply the ventilation coefficient Uv,ue explicitly … | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
 | AMB-023 | Each openable exterior bay's opening coefficient is zero when unoccupied and 0.3 during … | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
@@ -404,3 +405,10 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-463 | No Cep of the building or of its offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-464 | No highest Bbio from the file | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-470 | Groups of offices that share their air | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
+| AMB-471 | Timetables of teaching | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-472 | Rounded shares of rooms in offices | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-473 | Kinds of rooms in a study file | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-474 | Highest Bbio of higher education | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-475 | Shutters and blinds of teaching | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-476 | A power at rest of exactly 0 in a study file | [Heat pumps on water and on the ground](heat-pumps.md#values-of-a-heat-pump-in-a-study-file) |
+| AMB-477 | Light in passage rooms and toilets with hardly any daylight | [Teaching](teaching.md#bbio-of-teaching) |

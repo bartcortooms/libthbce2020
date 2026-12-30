@@ -199,7 +199,7 @@ export class BbioMaxCalculator {
     'building.zones', 'The complete residential part requires its one owned source zone; do not split or duplicate it.');
     const reference = resolveBuildingRegulatoryReferenceSurface(building);
     const usage = reference.usage.thresholdUsage;
-    requireResidential(reference.usage.residential && reference.surface.basis === 'SHAB' &&
+    requireResidential(usage !== undefined && reference.usage.residential && reference.surface.basis === 'SHAB' &&
       reference.surface.scope.kind === scope.kind &&
       (reference.surface.scope.kind === 'whole-building' || reference.surface.scope.partId === partId),
     'building.regulatoryReferenceSurface', 'Residential Bbio requires the explicit habitable SHAB for this exact building or part.');

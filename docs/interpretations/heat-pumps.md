@@ -21,6 +21,9 @@ Section and equation numbers are those of Annexe III unless another source is na
 ## Values of a heat pump in a study file
 
 - **AMB-090 · Status of the auxiliary power in a study file** (§8.23.3.6.1, Eqs. 1277 and 1278). A study file gives the auxiliary power of a heat pump as a share, *Taux*, with a status. The calculation text reads 0 as certified, 1 as justified and 2 as the default of 0.02. The Titre V nomenclature that has the field name `Statut_Taux_Ch` also gives 0 for certified. One other table (§8.23.2) gives 0 for the default. `importRseeEnergy` follows the first two and says so. On the synthetic house of the tests, with a certified share of 0.015, the default would raise Cep by 2 %.
+- **AMB-476 · A power at rest of exactly 0 in a study file** (§8.23.3.6.1, Eqs. 1277 to 1279, p. 808). A certified or justified share of 0 is taken as written, for every heat pump. The machine then uses nothing while it waits.
+  - *Why.* The text lets the share be anything from 0 to 1 and multiplies it as it stands.
+  - *Doubt: medium. Effect:* as in AMB-090. A 0 with status 0 can also be a field that nobody filled in, and then the default of 2 % counts. The report says that status 0 is read as certified.
 - **AMB-178 · Emitter class 3 of a heat pump on radiators** (Tableau 216, p. 809). The start-up loss of a machine depends on the emitters: 19 minutes for radiators (class 2) and 6 for light ones (class 3). The table also calls class 3 the default for a water circuit. So a declaration or a study file may enter 3 for any water circuit, and the value is used as entered. Another class that does not fit the installed emitter is refused in a declaration, and for an air conditioner in a study file (`EMITTER_CLASS`). On the radiators of a study file it is corrected (AMB-287).
 
 ## A heat pump on the ground

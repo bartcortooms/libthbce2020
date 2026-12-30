@@ -6,7 +6,7 @@ import { calculateBbioMoistureHour, type BbioMoisturePrevious,
 import { createBbioInternalAirState, createInternalAirState } from '../core/ventilation/air-state.js';
 import type { GroupAirEndpoint } from '../core/ventilation/zone-airflow.js';
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
-import { getBureauxInternalGainsPerM2 } from '../core/internal-gains/bureaux-scenario.js';
+import { hasRooms, useScenario } from '../core/internal-gains/use-scenarios.js';
 import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
 import { getOccupantMoistureOutputPerAdultEquiv } from '../core/internal-gains/schedule-matrices.js';
 import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
@@ -59,10 +59,11 @@ type MoistureOfPeople = (dayOfYear: number, hourOfDay: number) => number;
 
 /** ✅ Eq. 40, §4.1.3.6.4: the water that the people of a zone give off, in kg/h per m² of the group. */
 function moistureOfPeople(zone: Zone): MoistureOfPeople {
-  if (zone.usage === UsageType.OFFICE) {
-    // Eq. 43 adds what else gives off water. It is 0 in each room of the office of ch. 15.
+  if (hasRooms(zone.usage)) {
+    // Eq. 43 adds what else gives off water. It is 0 in each room of offices and of teaching in ch. 15.
+    const { gains } = useScenario(zone.usage);
     return (day, hour) => {
-      const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = getBureauxInternalGainsPerM2(day, hour);
+      const { occupantMoistureKgPerHPerM2, equipmentMoistureKgPerHPerM2 } = gains(day, hour);
       return occupantMoistureKgPerHPerM2 + equipmentMoistureKgPerHPerM2;
     };
   }

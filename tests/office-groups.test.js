@@ -1,7 +1,7 @@
 // Offices in several groups that share the air of their zone, in Bbio (AMB-470).
 import { beforeAll, expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, simulate, siteOf, teachingClimate } from '../dist/index.js'
-import { officeBbioVentilationFlows } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
+import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const { declaration: alone } = importRsee(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }))
@@ -40,7 +40,7 @@ it('gives the needs of one group when alike offices are divided in two', () => {
 
 it('has the airflow of each group by its own area, and at least 60 m³/h', () => {
   // Tableau 56-1: 4 and 0.42 m³/h per m². Hour 34 of the year is 10 h on Tuesday 2 January, and hour 3 is in the night.
-  const flow = (area, hour) => officeBbioVentilationFlows('a', area, 2, hour).supply
+  const flow = (area, hour) => bbioVentilationFlowsWithRooms(3, 'a', area, 2, hour).supply
   expect(flow(700, 10)).toBeCloseTo(2800, 6)
   expect(flow(700, 3)).toBeCloseTo(294, 6)
   expect(flow(100, 3)).toBeCloseTo(60, 6)

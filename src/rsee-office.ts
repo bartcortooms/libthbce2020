@@ -1,14 +1,14 @@
 // The zone of an office building in a study file. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
 // conventional air flows, so nothing here speaks of homes. The surfaces and windows are read as for every other building.
-import { lightShareSlack, type RoomLightingInput, type RoomLightingLocalType } from './method/core/lighting/room-lighting.js'
+import { lightShareSlack, type RoomLightingInput, type OfficeRoomType } from './method/core/lighting/room-lighting.js'
 import { getTertiaryConventionalFlows } from './method/core/ventilation/conventional-ventilation-flows.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { ImportedZone, ZoneContext } from './rsee.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, windBandOf } from './rsee.js'
 
 /** `Locaux_Bureau` of a lighting record, in the order of the office rooms in Annexe III Tableau 78. */
-const roomTypes: readonly RoomLightingLocalType[] = ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY']
-const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets' }
+const roomTypes: readonly OfficeRoomType[] = ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY']
+const kinds: Record<OfficeRoomType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** The rooms of a group, each with its part of the floor and the part of that with daylight (§7.1.3.6). Their lamps are conventional in Th-B (§7.1.3.1). */

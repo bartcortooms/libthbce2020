@@ -100,6 +100,7 @@ An application that writes a `BioclimaticDeclaration` or `StudyDeclaration` itse
 | `dryAirDensity(temperatureC)` | Density in kg/m³, for the `previousSupplyDensityKgPerM3` start of a double flow | Annexe III §6.3 | `temperatureC` |
 | `houseCeilings(facts)` | Bbio, Cep, Cep,nr and Ic énergie maxima of a single house | [Permit dates and limits](editions.md#ceilings-without-a-simulation) | `ceilings` |
 | `flatCeilings(facts)` | The same maxima of a building of flats | [Ceilings of flats](editions.md#ceilings-of-flats) | `ceilings` |
+| `higherEducationBbioCeiling(facts)` | The Bbio maximum of a building for higher education | [AMB-474](interpretations/teaching.md) | `ceilings` |
 
 `departmentClimateZones` is the table behind `climateZoneFor`: the zone of each of the 96 metropolitan departments, by code.
 

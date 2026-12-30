@@ -40,6 +40,8 @@ An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 
 
 The calculation was checked against [an invented office](../spec/year/buildings/office-with-electric-radiators.json) of the specification, which was written from the text alone. With the same readings, heating, cooling, lighting and every month agree to eight decimals. With the readings of the library Bbio is 0.3 % higher.
 
+A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. It has no DH and no Cep.
+
 ### Summer comfort
 
 An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
