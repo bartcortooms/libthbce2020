@@ -333,6 +333,20 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 - **Heating: after the need.** What the rooms need agrees within 0.5 % for the building, with groups from 11 % below to 5 % above the file. For the same need the machines use 6 to 14 % more electricity here. The hot water of the same machines agrees within 2 % in six of the seven groups and is 4 % low in the other, so it is not in what both services share. A likely cause is a doubt that was recorded before: we lower the COP at part load by a tenth, also when it is certified ([AMB-376](interpretations/heat-pumps.md#a-heat-pump-on-extracted-air)). Without that, heating is within 0.5 % of the file. This was tried after the result was read, so it proves nothing by itself, and the calculation was not changed. It is the first comparison of this chapter of the method, with one study.
 - **Automatic shutters without settings** are in this file too, with 20,000 lux, 26 and 25 °C assumed.
 
+### Extraction and a balanced unit in one group, DH predicted first
+
+`rset-f` is a building of flats in one group. The flats have humidity-controlled extraction, and a common room has a balanced ventilation unit with a heat exchanger ([AMB-434](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)). Its Bbio was compared before. Its DH was predicted on 30 December 2026, before that in the file was read. No rule was found on it. Cep is not calculated.
+
+| DH | Against the file | Predicted | |
+| --- | ---: | --- | --- |
+| With the closest rules | −2.1 % | within 5 %, 70 %; within 10 %, 90 % | Met |
+| As published | +10.7 % | higher than the file, 85 % | Met |
+| Which is nearer | the closest rules | the closest rules, 85 % | Met |
+
+**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH is now 2.2 % below the file. As published it stays 10.7 % above. The counts have the new figure.
+
+**This does not prove how the balanced unit is read.** The unit changes the DH of this building by about 1 % only, and its heat exchanger by 2 %. The result says that the building as a whole is read well enough. A study with such a unit in each home is still needed ([AMB-432](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)).
+
 ### Offices, Bbio predicted first
 
 The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file, as predicted.
@@ -510,7 +524,7 @@ The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
 
-The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep, and holds 106 values. The counts below are older and stay as they were on their day.
+The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep, but for `rset-f`, and holds 107 values. The counts below are older and stay as they were on their day.
 
 Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both.
 

@@ -14,7 +14,8 @@ export interface FixedResidentialMouthInput {
   /** Independent authored operands. Unequal values need an admitted control law. */
   readonly baseFlow: CubicMetersPerHour;
   readonly peakFlow: CubicMetersPerHour;
-  readonly overrun: 'UNCERTIFIED' | 'CERTIFIED_AUTOREGULATING';
+  /** A line of Table 58. The third line gives the value of the evaluation of the system, here for balanced ventilation only. */
+  readonly overrun: 'UNCERTIFIED' | 'CERTIFIED_AUTOREGULATING' | { readonly evaluated: number };
   readonly leakageClass: 'A' | 'B' | 'C' | 'DEFAULT';
   readonly ducts:
     | {
@@ -83,6 +84,15 @@ function nonnegative(value: number, name: string): number {
   return value;
 }
 
+/** ✅ Table 58, p. 338. The line must be selected explicitly, even for zero flow. */
+function overrunFactorOf({ overrun, systemKind }: FixedResidentialMouthInput): number {
+  if (overrun === 'UNCERTIFIED') return 1.30;
+  if (overrun === 'CERTIFIED_AUTOREGULATING') return 1.15;
+  // AMB-432. Extraction with an evaluation has a declaration of its own (REQ-061).
+  if (systemKind === 'DOUBLE_FLOW' && Number.isFinite(overrun?.evaluated) && overrun.evaluated > 0) return overrun.evaluated;
+  throw new Error('Installed residential mouth requires an explicit supported Table58 certification branch.');
+}
+
 /**
  * @source ✅ Corrected §6.2 Eqs387–390,403–405,412–413,419–421,428–431,
  *   AMB-053: declared Ratfuitevc on the default-area branch (Eqs428–435 and the Eq395 exterior area),
@@ -97,13 +107,7 @@ export function calculateFixedResidentialMouth(input: FixedResidentialMouthInput
   if (base !== peak && beside === undefined) {
     throw new Error('Variable residential mouth flow remains unsupported: Eq403 versus Eqs404/405 control selection is unresolved; provide independently authored equal base/peak flows.');
   }
-  let overrunFactor: number;
-  // ✅ Table58 branches must be selected explicitly, even for zero flow.
-  switch (input.overrun) {
-    case 'UNCERTIFIED': overrunFactor = 1.30; break;
-    case 'CERTIFIED_AUTOREGULATING': overrunFactor = 1.15; break;
-    default: throw new Error('Installed residential mouth requires an explicit supported Table58 certification branch.');
-  }
+  const overrunFactor = overrunFactorOf(input);
   if (beside === undefined) return calculateResidentialMouthNetwork(input, base, peak, overrunFactor);
   const { ductShare, peakHoursPerWeek: hours } = beside;
   if (!(ductShare > 0 && ductShare <= 1)) throw new Error('A network beside others takes a share of the default ducts above 0 and at most 1.');

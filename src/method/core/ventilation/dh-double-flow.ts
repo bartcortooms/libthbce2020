@@ -1,11 +1,12 @@
 /** REQ-051 and AMB-046. Type-1 residential double-flow ventilation in Th-D. */
 import {
-  type Celsius, type KilogramsPerCubicMeter, celsius,
+  type Celsius, type KilogramsPerCubicMeter, celsius, cubicMetersPerHour,
 } from '../../utils/units.js';
 import {
   type HumidityAwareAirState, createCtaDryAirState, createSupplyAirStateFromExternal,
 } from './air-state.js';
 import { requireZoneMoistAir } from './zone-airflow.js';
+import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from './dh-single-flow.js';
 import {
   calculateFixedResidentialMouth, type FixedResidentialMouthInput,
 } from './residential-installed-mouth.js';
@@ -14,6 +15,15 @@ export interface DhDoubleFlowMouth extends FixedResidentialMouthInput {
   readonly systemKind: 'DOUBLE_FLOW';
   /** §6.3 Eq395, resistance of duct outside heated volume, m².K/W. Zero is valid. */
   readonly outsideDuctResistanceM2KPerW: number;
+}
+
+/** AMB-435: an electric coil behind the supply fan. In the heating season it warms the air to `supplyC`, when it is colder outdoors than `outdoorBelowC` (§6.3.3.4.9.1, pp. 380 and 381). */
+export interface ElectricPreheating {
+  readonly kind: 'ELECTRIC_COIL';
+  /** Table61 T_ex_prechaud, °C. */
+  readonly outdoorBelowC: number;
+  /** Table61 T_cons_prechaud, °C, zero or more. */
+  readonly supplyC: number;
 }
 
 export interface DhDoubleFlowSystem {
@@ -36,9 +46,12 @@ export interface DhDoubleFlowSystem {
     readonly efficiencyStatus: 'CERTIFIED' | 'JUSTIFIED' | 'DECLARED';
     readonly efficiency: number;
     readonly electricalPowerW: number;
-    /** Is_antigel = 0 (Table61). §6.3.3.4.6.4, headed « (Is_antigel = 1) », is then not executed (REQ-051). */
-    readonly frostProtection: 'NONE';
-    /** Table61 θs,ech,rep,LIM as declared; Eq506 consumes it only under Is_antigel = 1, which is unsupported. */
+    /**
+     * 'NONE' is Is_antigel = 0 (Table61). §6.3.3.4.6.4, headed « (Is_antigel = 1) », is then not executed (REQ-051).
+     * 'ELECTRIC_COIL' warms the fresh air before the exchanger in the heating season, when the stale air would leave it below `exhaustFrostLimit` (AMB-435).
+     */
+    readonly frostProtection: 'NONE' | 'ELECTRIC_COIL';
+    /** Table61 θs,ech,rep,LIM as declared; Eq506 consumes it only under Is_antigel = 1. */
     readonly exhaustFrostLimit: Celsius;
     readonly bypass: { readonly kind: 'NONE' } | {
       readonly kind: 'TEMPERATURE_CONTROLLED';
@@ -46,10 +59,15 @@ export interface DhDoubleFlowSystem {
       readonly otherOutdoorThreshold: Celsius; readonly otherIndoorThreshold: Celsius;
     };
   };
+  /**
+   * AMB-434: extraction in the same group that works apart from this unit, as in flats with a balanced unit for a common room.
+   * The flows of all systems of a group add up (AMB-155). For Th-D only.
+   */
+  readonly besideExtraction?: DhResidentialExtractionSystem;
   /** These declarations must come from the actual system; missing is not absent. */
   readonly extras: {
     readonly climaticWell: 'NONE'; readonly hydraulicWell: 'NONE';
-    readonly preheating: 'NONE'; readonly precooling: 'NONE';
+    readonly preheating: 'NONE' | ElectricPreheating; readonly precooling: 'NONE';
     readonly winterHumidification: 'NONE'; readonly summerHumidification: 'NONE';
     readonly mechanicalOverventilation: 'NONE'; readonly recirculation: 'NONE';
   };
@@ -96,6 +114,43 @@ function temperature(value: Celsius, label: string): number {
   return celsius(value);
 }
 
+/** ✅ Eqs. 506 to 511 (p. 379): the heat of the coil against frost, W. It needs an exchanger that works, and rests outside the heating season. */
+function frostCoilW({ frostProtection, exhaustFrostLimit }: DhDoubleFlowSystem['exchanger'], heatingSeason: boolean, efficiency: number, outdoorC: number, staleC: number, kgPerS: number): number {
+  if (frostProtection === 'NONE' || !heatingSeason || efficiency === 0) return 0;
+  const coldestC = staleC + (exhaustFrostLimit - staleC) / efficiency; // Eq. 506
+  return AIR_HEAT_CAPACITY * kgPerS * Math.max(0, coldestC - outdoorC); // Eq. 508
+}
+
+/** ✅ Eqs. 522 to 525 (p. 381): the heat of the coil behind the supply fan, W. */
+function preheatingW(preheating: 'NONE' | ElectricPreheating, heatingSeason: boolean, outdoorC: number, fanC: number, kgPerS: number): number {
+  if (preheating === 'NONE' || !heatingSeason || outdoorC >= preheating.outdoorBelowC) return 0;
+  return AIR_HEAT_CAPACITY * kgPerS * Math.max(0, preheating.supplyC - fanC);
+}
+
+/** What the electric coils of a unit use in an hour, Wh. */
+export interface VentilationCoilsHour { readonly frostWh: number; readonly preheatingWh: number }
+const hasCoil = ({ exchanger, extras }: DhDoubleFlowSystem) => exchanger.frostProtection !== 'NONE' || extras.preheating !== 'NONE';
+
+function requireCoils({ exchanger, extras }: DhDoubleFlowSystem): void {
+  if (exchanger?.kind !== 'SIMPLIFIED' || (exchanger.frostProtection !== 'NONE' && exchanger.frostProtection !== 'ELECTRIC_COIL')) {
+    throw new Error('DH double-flow supports an explicit simplified exchanger, without frost protection or with an electric coil for it.');
+  }
+  const preheating = extras?.preheating;
+  if (preheating === 'NONE') return;
+  if (preheating?.kind !== 'ELECTRIC_COIL' || !Number.isFinite(preheating.outdoorBelowC) || !Number.isFinite(preheating.supplyC) || preheating.supplyC < 0) {
+    throw new Error("DH double-flow preheating must be 'NONE' or an ELECTRIC_COIL with outdoorBelowC and a supplyC of zero or more.");
+  }
+}
+
+/** The hour of the extraction beside the unit, when there is any. */
+function besideOf({ besideExtraction, groupId, systemId, usage }: DhDoubleFlowSystem, { hour, previousGroup }: DhDoubleFlowHourInput) {
+  if (besideExtraction === undefined) return undefined;
+  if (besideExtraction.groupId !== groupId || besideExtraction.usage !== usage || besideExtraction.systemId === systemId) {
+    throw new Error('Extraction beside a double-flow unit requires the same group and usage, and a name of its own.');
+  }
+  return calculateDhSingleFlowExtractionHour(besideExtraction, { hour, groupId, previousGroup });
+}
+
 /**
  * @source ✅ Annexe III §6.3 Eqs390–398,420,429,443,451,469–475,
  * 487,494–498,512–520,557–564; contextual Th-D applicability AMB-046.
@@ -113,7 +168,8 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
       typeof input.heatingAuthorized !== 'boolean') {
     throw new Error('DH double-flow requires matching group, hour, preceding endpoints and explicit heating authorization.');
   }
-  for (const key of ['climaticWell', 'hydraulicWell', 'preheating', 'precooling', 'winterHumidification',
+  requireCoils(system);
+  for (const key of ['climaticWell', 'hydraulicWell', 'precooling', 'winterHumidification',
     'summerHumidification', 'mechanicalOverventilation', 'recirculation'] as const) {
     if (system.extras?.[key] !== 'NONE') throw new Error(`DH double-flow ${key} must be explicitly absent in this family.`);
   }
@@ -145,9 +201,6 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
   const supplyFanW = ((168 - fans.peakHoursPerWeek) * fans.supplyBaseW + fans.peakHoursPerWeek * fans.supplyPeakW) / 168;
   const extractFanW = ((168 - fans.peakHoursPerWeek) * fans.extractBaseW + fans.peakHoursPerWeek * fans.extractPeakW) / 168;
   const exchanger = system.exchanger;
-  if (!exchanger || exchanger.kind !== 'SIMPLIFIED' || exchanger.frostProtection !== 'NONE') {
-    throw new Error('DH double-flow supports an explicit simplified exchanger without active frost protection.');
-  }
   const declaredEfficiency = fraction(exchanger.efficiency, 'exchanger efficiency');
   finiteNonnegative(exchanger.electricalPowerW, 'exchanger electrical power');
   let efficiency: number;
@@ -157,7 +210,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
     case 'DECLARED': efficiency = Math.min(.8 * declaredEfficiency, .5); break; // Eq398
     default: throw new Error('DH double-flow requires explicit exchanger efficiency status.');
   }
-  // Table 61 bounds θs,ech,rep,LIM to [−10, 10] °C even though only the unsupported
+  // Table 61 bounds θs,ech,rep,LIM to [−10, 10] °C even though only the
   // Is_antigel = 1 branch uses the value in §6.3.3.4.6.4 (REQ-051).
   const frostLimit = temperature(exchanger.exhaustFrostLimit, 'declared exhaust frost limit');
   if (frostLimit < EXHAUST_FROST_LIMIT_MIN_C || frostLimit > EXHAUST_FROST_LIMIT_MAX_C) {
@@ -203,22 +256,32 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
   // No indirect humidification: Eqs484/485 keep this state unchanged.
   // AMB-168, REQ-051. Section 6.3.3.4.6.4 is headed « Prise en compte de la
   // sécurité antigel de l'échangeur (Is_antigel = 1) » and « L'algorithme n'est appelé qu'au cours
-  // de la saison de chauffage effective ». This family is Is_antigel = 0, so the section, including
+  // de la saison de chauffage effective ». Without a coil (Is_antigel = 0) the section, including
   // its « Si Is_antigel=0 … ε(h)=0 (509) » branch, is not executed: no frost bypass, no Eq506 threshold.
-  const afterExchanger = outdoor + efficiency * (returnAfterFan - outdoor); // Eq512
-  const rejectedTemperature = returnAfterFan - efficiency * (returnAfterFan - outdoor); // Eq513
+  const frostHeatW = frostCoilW(exchanger, input.heatingAuthorized, efficiency, outdoor, returnAfterFan, supplyFanMassKgPerS);
+  const entering = outdoor + frostHeatW / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq507
+  const afterExchanger = entering + efficiency * (returnAfterFan - entering); // Eq512
+  const rejectedTemperature = returnAfterFan - efficiency * (returnAfterFan - entering); // Eq513
   const afterSupplyFan = afterExchanger + FAN_HEAT_FRACTION * supplyFanW /
     (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq519
-  // No preconditioning/humidification: Eqs517/518,557/558,560/561.
-  const supplyTemperature = celsius(ambient + (afterSupplyFan - ambient) *
+  // No humidification or cooling: Eqs517/518,557/558,560/561.
+  const preheatW = preheatingW(system.extras.preheating, input.heatingAuthorized, outdoor, afterSupplyFan, supplyFanMassKgPerS);
+  const behindCoil = afterSupplyFan + preheatW / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq522
+  const supplyTemperature = celsius(ambient + (behindCoil - ambient) *
     Math.exp(-supplyConductance / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS))); // Eq562
   const supplyAir = createSupplyAirStateFromExternal(supplyTemperature, input.externalAir); // Eqs514/563 and zone Eq133
   const nextSupply = createCtaDryAirState(supplyTemperature); // Eq564, distinct dry20C density
+  const beside = besideOf(system, input);
   return {
     groupId: system.groupId, systemId: system.systemId, hour: input.hour,
     supplyMouth: supply, extractMouth: extract,
     /** §5.6 Eqs156/157 consume these volumes with the role-specific moist states. */
-    pressureMechanical: { kind: 'explicit' as const, supplyFlow: supply.groupFlow, extractFlow: extract.groupFlow, supplyAir },
+    pressureMechanical: { kind: 'explicit' as const, supplyFlow: supply.groupFlow,
+      extractFlow: beside ? cubicMetersPerHour(extract.groupFlow + beside.pressureMechanical.extractFlow) : extract.groupFlow, supplyAir },
+    /** Absent without extraction beside the unit. */
+    ...(beside ? { besideExtraction: beside } : {}),
+    /** The electricity of the coils in this hour, Wh, which all becomes heat. Absent without any. */
+    ...(hasCoil(system) ? { coils: { frostWh: frostHeatW, preheatingWh: preheatW } } : {}),
     supplyAir,
     nextSupply: { endHour: input.hour, densityConvention: 'annex-iii-6.3-dry-20c' as const, density: nextSupply.density },
     /** §6.3 diagnostics, not a replacement for §5.6 pressure stream conversion. */
@@ -228,7 +291,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
       afterExchangerTemperatureC: afterExchanger, afterSupplyFanTemperatureC: afterSupplyFan,
       rejectedTemperatureC: rejectedTemperature, extractConductanceWPerK: extractConductance,
       supplyConductanceWPerK: supplyConductance, efficiency, temperatureBypass,
-      supplyFanW, extractFanW, exchangerElectricityWh, fanElectricityWh: supplyFanW + extractFanW },
+      supplyFanW, extractFanW, exchangerElectricityWh, fanElectricityWh: supplyFanW + extractFanW + (beside?.diagnostics.fanElectricityWh ?? 0) },
   };
 }
 

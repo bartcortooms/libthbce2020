@@ -1716,7 +1716,8 @@ function defineVentilation<K extends VentilationKind>(kind: K) {
       }
     },
     validateDh: () => undefined,
-    validateThc: () => undefined,
+    validateThc: (component, path) => requireComposition(!('besideExtraction' in component.system && component.system.besideExtraction), 'UNSUPPORTED_COMPOSITION',
+      [`${path}.system.besideExtraction`], 'Extraction beside a balanced unit is calculated for DH only.'),
     placeDh: component => ventilationFields(component),
     placeThc: component => ({ fields: ventilationFields(component), state: {} }),
   });

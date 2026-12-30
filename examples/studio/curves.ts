@@ -43,6 +43,12 @@ const computersOf = (energy: readonly EnergyHour[]) =>
     computers: curve(energy, ({ radiatorsWithComputers: r }) => r!.suppliedWh - r!.consumedWh)
   }
 
+/** Heat of the electric coils in balanced ventilation (AMB-435), in Wh. */
+export const coilHeatOf = ({ ventilationCoils: coils }: Pick<EnergyHour, 'ventilationCoils'>) =>
+  coils ? coils.frostWh + coils.preheatingWh : 0
+const freshAirOf = (energy: readonly EnergyHour[]) =>
+  energy[0].ventilationCoils && { freshAir: curve(energy, coilHeatOf) }
+
 /** The air of the ventilation where a heat pump for the rooms and the water takes all its heat from it. */
 const extractedAirOf = (energy: readonly EnergyHour[]) =>
   energy[0].extractedAirSource &&
@@ -134,7 +140,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       carried: e(r => r.services.heating.requestedWh - r.services.heating.freshWh),
       owed: e(r => r.services.heating.remainingWh),
       useful: e(r => r.usefulHeatingWh),
-      given: e(r => r.services.heating.suppliedWh),
+      given: e(r => r.services.heating.suppliedWh + coilHeatOf(r)),
       drawn: e(r => r.ecsWaterWh),
       waterGiven: e(r => (r.storage ? r.storage.suppliedChargeWh : r.services.ecs.suppliedWh))
     }
@@ -171,7 +177,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
         })
       })
     }
-    Object.assign(flows, computersOf(energy), extractedAirOf(energy))
+    Object.assign(flows, computersOf(energy), extractedAirOf(energy), freshAirOf(energy))
     if (first.photovoltaic)
       Object.assign(flows, {
         produced: e(r => r.photovoltaic!.productionWh),

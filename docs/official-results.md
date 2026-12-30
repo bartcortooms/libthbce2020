@@ -107,20 +107,20 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 106 values of 74 buildings in 26 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
+We compared 107 values of 75 buildings in 27 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-**DH is that of the study for DH and Cep**, with the real heating and hot water. All 106 values have one. Before version 0.19.0 this table had them from the study for [DH alone](rsee/dh-cep.md).
+**DH is that of the study for DH and Cep**, with the real heating and hot water. One of the 107 values, that of `rset-f`, comes from the study for DH alone, because its Cep is not calculated. Before version 0.19.0 this table had them from the study for [DH alone](rsee/dh-cep.md).
 
-| 106 values of 26 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 107 values of 27 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 8 | 19 | 32 | 48 % |
-| With the rules for DH | 60 | 99 | 104 | 6 % |
+| With the rules for DH | 60 | 100 | 105 | 6 % |
 
 **The count within 1 % is not firm.** In some buildings DH hangs on rounding. When one U-value changes by at most one part in ten million, that count goes up or down by a few values, seven at most in our trials ([AMB-217](interpretations/openings.md#when-a-window-opens)). The counts within 3 and 5 % move by one. The furthest, a building of `rset-y`, is one of these: its DH lies between 118 and 131 °C·h, and the file has 123.7.
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. Now 37 of the values have such shutters. With the rule `shutter-limits` 25 of them are within 1 % and 36 within 3 %. One had a part in finding it.
 
-**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). One of its two zones is among the 106 values: 0.7 % above the file with the rules for DH, and 48 % below it as published. The other is below 100 °C·h, with 95 here and 90 in the file. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year.
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). One of its two zones is among the 107 values: 0.7 % above the file with the rules for DH, and 48 % below it as published. The other is below 100 °C·h, with 95 here and 90 in the file. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 

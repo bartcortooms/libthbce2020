@@ -16,6 +16,7 @@ const UNIT = new Set(['kind', 'systemId', 'groupId', 'usage', 'supply', 'extract
 /** A unit that also blows air in, with a heat exchanger. The library works out an hour of it, and most of that is the same in every hour. */
 function balancedOf(system, density) {
   for (const name of Object.keys(system)) refuse(!UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
+  refuse(system.exchanger.frostProtection !== 'NONE' || system.extras.preheating !== 'NONE', 'VENTILATION', 'a coil in balanced ventilation')
   const { exchanger, groupId, ductAmbientReductionFactor } = system, { bypass } = exchanger
   const { supplyMouth, extractMouth, diagnostics } = lib.calculateDhDoubleFlowHour({ ...system, exchanger: { ...exchanger, bypass: { kind: 'NONE' } } }, {
     hour: 1, groupId, heatingAuthorized: true,

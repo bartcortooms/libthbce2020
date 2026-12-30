@@ -1,6 +1,6 @@
 // The heat pump on extracted air of a study file that heats the rooms and a tank for hot water in each home (Annexe III §16.6, AMB-379).
 import { auxiliariesOf, continuousIn, extractPump, limitsOf, pivotOf, statuses, tables, type Mode, type Names, type Reading } from './rsee-equipment.js'
-import { ductsAlike, extractedAirOf } from './rsee-heaters.js'
+import { extractedAirOf, refusedAir } from './rsee-heaters.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -63,7 +63,8 @@ export function extractPumpOf(reading: Reading, generation: XmlNode, machine: Xm
   const { records, mapped, approximated, blockers } = reading, owner = { groupId, generationId, generatorId }, source = airOf(records, generation, machine)!
   const heating = performanceOf(records, machine, '_Ch'), water = performanceOf(records, machine, '_Ecs'), limits = limitsIn(records, machine, '_Ch'), waterLimits = limitsIn(records, machine, '_Ecs')
   const compressor = compressorOf(records, machine), idleRatio = idleOf(reading, machine), air = extractedAirOf(reading, source, false)
-  if (!ductsAlike(records, source)) return void blockers.add('EXTRACTED_AIR_UNITS')
+  const refused = refusedAir(records, source)
+  if (refused) return void blockers.add(refused)
   if (!heating || !water || !limits || !waterLimits || !compressor || !idleRatio || !air || !records.off(source, 'Pvent_Gaine')) return void blockers.add('HEAT_PUMP_VALUES')
   mapped.add('EXTRACT_AIR_HEAT_PUMP')
   approximated.add('EXTRACT_AIR_WITHOUT_LIMIT')

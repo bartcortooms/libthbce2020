@@ -7,7 +7,7 @@ import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
 import { figuresOf } from './figures.ts'
-import { waterHeatersOf } from './curves.ts'
+import { coilHeatOf, waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
 import { annual, useNames } from './energy.ts'
 import { temperature, css, inkOn } from './color.ts'
@@ -406,7 +406,7 @@ function solarWater(run: EnergyRun) {
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
 function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
-    way = f.given - f.useful - back,
+    way = f.given - f.useful - f.freshAir - back,
     gained = f.given - f.used.heating,
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return () => [
@@ -419,6 +419,12 @@ function heatingPath(run: EnergyRun, f: Flows) {
       undefined,
       [
         row([L('Demandé par les pièces', 'Asked for by the rooms'), kwh(f.useful)]),
+        f.freshAir >= 500
+          ? row([
+              L('Donné à l’air neuf par la ventilation', 'Given to the fresh air by the ventilation'),
+              kwh(f.freshAir)
+            ])
+          : null,
         back >= 500 ? row([L('Perdu sous le plancher chauffant', 'Lost under the heated floor'), kwh(back)]) : null,
         Math.abs(way) >= 500 ? row([L('Perdu en route', 'Lost on the way'), kwh(way)]) : null,
         totalRow([L('Fourni par les appareils', 'Supplied by the equipment'), kwh(f.given)]),
@@ -592,7 +598,8 @@ function equipment(record: EnergyHour) {
       (record.electricityWh?.heating ?? 0) +
       (record.gasWh?.heating ?? 0) +
       (record.woodWh?.heating ?? 0) +
-      (record.networkHeatWh?.heating ?? 0)
+      (record.networkHeatWh?.heating ?? 0) -
+      coilHeatOf(record)
   const water = hp?.ecsRuntimeFraction ?? 0,
     heat = hp?.compressorRuntimeFraction ?? 0,
     minutes = (share: number) => n(60 * share, 0) + ' min'
@@ -630,6 +637,12 @@ function equipment(record: EnergyHour) {
         row([L('Demandé', 'Asked for'), wh(cooling.freshWh)]),
         L('Fourni par l’appareil', 'Supplied by the unit')
       ),
+    coilHeatOf(record) >= 0.5
+      ? p(
+          `La batterie électrique de la ventilation donne en plus **${n(coilHeatOf(record), 0)} Wh** à l’air neuf.`,
+          `The electric coil in the ventilation gives another **${n(coilHeatOf(record), 0)} Wh** to the fresh air.`
+        )
+      : null,
     hp
       ? h(
           'div',
