@@ -128,7 +128,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Place.* The machines and all pipes outside the rooms have one b. Machines in the rooms, or pipes in spaces with another b, are refused.
   - *Season.* What the group asks of its generations, with the losses of the pipes and the coils of the ventilation unit, decides on the season of the equipment.
   - *Effect.* Without the pipes outside the rooms, the electricity for heating of `rset-ao` is 2 % lower and that for cooling 0.3 %.
-  - *Doubt:* medium. In that study the electricity for cooling is 14 % too high, while the rooms ask for 4 % too little cold. So the machines or the pipes may be the cause.
+  - *Doubt:* medium. In that study the electricity for cooling is 14 % too high, while the rooms, with the very small cold coil, ask for 4 % too little cold. So the machines or the pipes may be the cause.
 - **AMB-424 · Fans of fan coils that people set by hand, and the water that the coils take out of the air** (§8.1.3.8, Eqs. 811 to 823, pp. 525 to 528, and §8.3.3, Eqs. 829 to 838). People choose the speed in the hour in which they arrive, by the need of that hour. Then they leave it, also at night. In a restart the fan runs at its high speed.
   - *After a restart.* The text says nothing else than that the speed is kept. So a fan that ran at high speed until people arrived keeps that speed all day, if the restart still runs in the hour of their arrival.
   - *Start of a season.* The fans were off, and stay off until people arrive or a restart begins.
