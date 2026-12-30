@@ -84,10 +84,10 @@ Deux autres règles viennent d’une seule étude, mais une autre personne les a
 - **Une confirmation extérieure.** Une autre personne a comparé cette règle à des résultats horaires, pour deux immeubles de logements en zone H3 absents de nos études ([ticket 412](https://github.com/bartcortooms/libthbce2020/issues/412)). En été, la règle correspond à chacune des 14 014 heures lues, contre 89 à 96,5 % pour celle du texte. L’hiver et les autres zones n’ont pas été vérifiés ainsi.
 - **Ce qui manque.** Une source écrite pour ces valeurs.
 
-### 13. La lumière des salles de réunion de bureaux (Bbio)
+### 13. La lumière des salles de réunion de bureaux (Bbio, DH)
 
 - **Le texte.** Depuis l’arrêté du 19 mars 2026, le tableau 78 imprime 50 lux pour une salle de réunion de bureaux. Les éditions précédentes imprimaient 500 lux.
-- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Nous suivons quand même le texte pour un permis déposé à partir du 1er mai 2026, et le résultat le signale ([AMB-363](interpretations/offices.md), en anglais).
+- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Le calcul selon le texte suit quand même les 50 lux pour un permis déposé à partir du 1er mai 2026, et le résultat le signale. Le calcul au plus proche garde 500 lux pour toutes les dates : toutes les études de bureaux que nous avons comparées ont un permis plus ancien ([AMB-363](interpretations/offices.md), en anglais).
 - **Ce qui manque.** Une étude de bureaux avec un permis déposé depuis cette date, ou une correction du texte.
 
 ## Les cas peu représentés
@@ -111,7 +111,7 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 74 | 76 | | 76 | 1,3 % |
 | **DH**, 107 valeurs | Selon le texte | 7 | | 18 | 31 | 48 % |
-| | Au plus proche | 80 | | 103 | 106 | 7 % |
+| | Au plus proche | 79 | | 103 | 106 | 7 % |
 | **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
 | | Au plus proche | 66 | 71 | 71 | 71 | 7 % |
 
@@ -125,7 +125,7 @@ Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certa
 
 Jusqu’à la version 0.19.0, une moyenne sur 24 heures était calculée comme l’équation l’imprime : 25 températures divisées par 24. Elle commande la chaleur que le bâtiment stocke sur deux semaines, ce qui compte dans 23 des 107 valeurs. La bibliothèque prend maintenant 24 températures ([AMB-047](interpretations/heat-balance.md#heat-storage), en anglais). Cela suit le mot « moyenne » du texte. C’est aussi exact à toutes les heures que nous avons comparées, dans trois groupes de deux bâtiments. Au plus proche, le nombre de valeurs à moins de 1 % est alors passé de 60 à 73. Selon le texte, les nombres ont baissé d’une valeur.
 
-Depuis la version 0.21.0, les fenêtres suivent mieux les résultats officiels : au retour des occupants, pendant leur absence et en saison de chauffage. Ces règles sont exactes à toutes les heures que nous avons comparées. Sur les 107 DH, 54 se rapprochent du fichier et 39 s’en éloignent. L’écart moyen passe de 0,85 à 0,77 %, et 80 valeurs sont à moins de 1 %, contre 73. Une valeur de `rset-y` s’éloigne beaucoup, de 0,2 à 7,3 % de trop. Tout se joue sur trois jours d’août : une nuit, juste avant, notre température est fausse de quelques dixièmes de degré, avec les anciennes règles comme avec les nouvelles, et les fenêtres s’ouvrent alors autrement. Le Bbio change d’au plus 0,4 % et le Cep d’au plus 0,3 %. Leur écart moyen ne diminue pas.
+Depuis la version 0.21.0, les fenêtres suivent mieux les résultats officiels : au retour des occupants, pendant leur absence et en saison de chauffage. Ces règles sont exactes à toutes les heures que nous avons comparées. Avec les deux autres règles de cette version pour le DH, sur les secteurs de vent et sur la chaleur stockée sur l’année, 54 des 107 DH se rapprochent du fichier et 40 s’en éloignent. L’écart moyen passe de 0,85 à 0,78 %, et 79 valeurs sont à moins de 1 %, contre 73. Un DH de `rset-ad` s’éloigne, de 0,2 à 1,5 % de moins que le fichier, à cause de la règle sur les secteurs de vent. Une valeur de `rset-y` s’éloigne beaucoup, de 0,2 à 7,3 % de trop. Tout se joue sur trois jours d’août : une nuit, juste avant, notre température est fausse de quelques dixièmes de degré, avec les anciennes règles comme avec les nouvelles, et les fenêtres s’ouvrent alors autrement. Le DH de `rset-j`, trop petit pour être compté, passe de 74 à 88 °C·h, contre 75 dans le fichier. Un simple arrondi le déplaçait déjà entre ces deux valeurs. Le Bbio change d’au plus 0,4 % et le Cep d’au plus 0,3 %. Leur écart moyen ne diminue pas.
 
 Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
@@ -133,7 +133,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 
 ## La liste complète
 
-« Élevée » et « moyenne » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
+« Élevée », « moyenne » et « faible » disent à quel point nous sommes sûrs de la règle déduite. Le détail des preuves est dans la [version anglaise](official-results.md#the-differences).
 
 ### Bbio, parfois aussi DH et Cep
 
@@ -143,12 +143,15 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Fenêtres au retour des occupants** (Bbio, DH, Cep), §5.13.3.1, figure 62, et §5.13.3.1.2, éq. 245 <!-- WINDOWS_ON_RETURN --> | Le texte ne dit rien du retour. En Bbio, elles repartent fermées. En DH et en Cep, nous gardons la position d’avant l’absence. | Si la température intérieure baisse, elles sont à moitié ouvertes dès 23 °C et grandes ouvertes dès 25 °C. En dessous de 23 °C, elles ne s’ouvrent pas davantage. En DH et en Cep, leur position continue d’évoluer pendant l’absence. | Élevée : règle exacte à toutes les heures comparées (Bbio dans trois bâtiments, DH dans sept, Cep dans un). C’est la règle de la méthode de 2012 |
 | **Air entre les niveaux d’un logement** (Bbio, DH, Cep), §5.6.3.1.4, éq. 138 <!-- AIR_BETWEEN_STOREYS --> | Aucun passage. Les hauteurs sont comptées dans les 3 premiers mètres. | L’air circule dès 3 m de hauteur de zone. Les fuites des murs se placent au quart et aux trois quarts de la hauteur, celle du toit au sommet. | Élevée : confirmée heure par heure pour six groupes, dans des zones de plus de 14 m ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)) |
 | **Soleil sur les ponts thermiques sans orientation** (Bbio, DH), §5.18.3, éq. 298 <!-- BRIDGE_HORIZONTAL_SUN --> | Longueur répartie entre quatre façades. | Toute la longueur reçoit le soleil d’une surface horizontale. | Élevée : confirmée heure par heure pour deux groupes d’un seul immeuble, en Bbio et en DH, pour des ponts sans horizon et aux facteurs d’hiver et d’été égaux ([ticket 456](https://github.com/bartcortooms/libthbce2020/issues/456)) |
+| **Lumière du jour dans les locaux, quand elle n’atteint pas toute la surface** (Bbio), §7.1.3.4, éq. 784, p. 483 et 484, et §7.1.3.6.6, p. 495 <!-- ROOM_DAYLIGHT_DIVIDED_TWICE --> | La lumière des fenêtres est divisée une fois par la surface qu’elle atteint. Une phrase de la page 484 imprime une seconde division, mais ses unités ne sont pas cohérentes. | Elle est divisée une seconde fois par la part de surface atteinte, puis multipliée par la part du local. | Moyenne : l’éclairage de trois études de bureaux passe de 18 à 22 % trop haut à moins de 3 % d’écart sur l’année, et se rapproche des fichiers chaque mois. Dans trois autres études, il est à 1 % près. Mais leurs résultats étaient connus, et rien dans le texte n’explique la part du local |
+| **Lumière des salles de réunion de bureaux** (Bbio, DH), §7.1.3.6.3, tableau 78 <!-- MEETING_ROOM_AT_500_LUX --> | 500 lux pour un permis d’avant le 1er mai 2026, puis 50 lux. | 500 lux, quelle que soit la date du permis. | Faible : aucune étude avec un permis depuis cette date n’a été comparée. Les 50 lux sont probablement une coquille |
 | **Vent sur un toit incliné** (Bbio), §5.6.3.1.3, tableau 23 <!-- ROOF_BY_SLOPE --> | Tout toit compte comme un toit plat. | La pression dépend de la pente moyenne, avec des paliers à 10° et à 30°. | Moyenne |
 | **Début du refroidissement** (Bbio), §4.6.2, tableau 8, et §4.6.3.2 <!-- COOLING_START_THRESHOLD --> | À partir de 40 °C·h d’excès de chaleur. | À partir de 50 °C·h sur quatre semaines. Cette valeur vient d’un ajustement, pas du texte. | Moyenne, compatible avec six groupes contrôlés par une autre personne |
 | **BSO automatiques : isolation de la fenêtre** (Bbio, DH), §5.10.3.5.2, éq. 211 <!-- BLIND_KEEPS_U_VALUE --> | Le store baissé améliore le coefficient U de la fenêtre. | Le store ne change pas le U. | Élevée : exacte à toutes les heures comparées, pour deux groupes d’un bâtiment, et confirmée par une autre personne pour un groupe |
 | **Volets automatiques sans réglages dans le fichier** (Bbio, DH, Cep), §5.9.2, tableau 33, et §5.9.3.2.8, figure 31 <!-- ASSUMED_SHUTTER_LIMITS --> | Aucune valeur pour les deux seuils. La gestion suit la température de l’heure précédente. Entre les seuils, le local reste dans son dernier état, chaud ou froid. | Seuils de 25 et 24 °C, et température relevée deux heures plus tôt. Entre les seuils, le local compte comme chaud quand la température baisse, et comme froid quand elle monte. | Élevée pour le DH, confirmée heure par heure en été dans deux autres immeubles |
 | **Hauteur d’ouverture en maison individuelle** (Bbio, DH, Cep), §5.13.3.2.3 <!-- HOUSE_HEIGHT_AS_ENTERED --> | 1,5 m, sauf si elle dépasse 4 m. | La hauteur saisie est gardée, même à 4 m ou moins. | Moyenne |
 | **Fenêtres donnant sur un local non chauffé** (Bbio, DH, Cep), §5.13.1 <!-- WINDOWS_TO_UNHEATED_SPACES --> | Elles ne servent pas à aérer contre la chaleur. | Elles comptent comme si elles donnaient sur l’extérieur. | Moyenne : une seule étude |
+| **Fenêtre à la limite de deux secteurs de vent** (Bbio, DH, Cep), §5.13.3.2.6, éq. 253 <!-- WIND_SECTOR_LIMIT --> | Elle compte dans le secteur qui commence à cette limite. | Elle compte dans le secteur qui s’y termine. | Élevée : signalée par un tiers pour un bâtiment ([ticket 500](https://github.com/bartcortooms/libthbce2020/issues/500)). Dans un deuxième, elle suit toutes les heures comparées pour les DH et toutes sauf une pour le Bbio, alors que le texte n’en suit presque aucune parmi celles où les deux diffèrent. Dans un troisième, elle suit 95 % des heures comparées, et le texte une seule. Pour le Cep, le calcul de l’air est le même, mais il n’a pas été comparé à part |
 
 ### DH
 

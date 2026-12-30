@@ -122,6 +122,7 @@ rules! {
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
+    wind_sector_limit: WindSectorLimit = "WIND_SECTOR_LIMIT" { Published = "published", Closest = "closest" }
     wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
     // The same, for the summer comfort. The rules for windows are also for the energy use, but for the setpoint.
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }

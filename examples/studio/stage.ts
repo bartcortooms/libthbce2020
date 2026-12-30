@@ -35,7 +35,7 @@ import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
 import { isOurs, lacksPart, partPicture, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { partSwitch, useSwitch } from './study-parts.ts'
-import { useNames, useOf } from './uses.ts'
+import { listOf, useNames, useOf, usesOf } from './uses.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
@@ -394,8 +394,8 @@ export function ofOnePart({ house }: Pick<Run, 'house'>) {
   const use = useOf(house)
   return use && state.fig === 'bbio'
     ? L(
-        `Le Bbio du bâtiment réunit les logements et les bureaux. L’image montre seulement ${useNames(use).the}.`,
-        `The Bbio of the building is that of homes and offices together. The picture shows only ${useNames(use).the}.`
+        `Le Bbio du bâtiment réunit ${listOf(usesOf(house).map(own => useNames(own).the))}. L’image montre seulement ${useNames(use).the}.`,
+        `The Bbio of the building is that of ${listOf(usesOf(house).map(own => useNames(own).the))} together. The picture shows only ${useNames(use).the}.`
       )
     : ''
 }

@@ -19,6 +19,6 @@ export const asPublished: Readonly<Record<Figure, Counts>> = {
 /** With the rules that official results seem to follow. */
 export const closest: Readonly<Record<Figure, Counts>> = {
   bbio: { of: 76, within1: 74, within2: 76, within5: 76 },
-  dh: { of: 107, within1: 80, within3: 103, within5: 106 },
+  dh: { of: 107, within1: 79, within3: 103, within5: 106 },
   cep: { of: 72, within1: 66, within2: 71, within3: 71, within5: 71 }
 }

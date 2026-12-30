@@ -2,9 +2,20 @@
 
 Français · **[English](errors-in-the-text.md)**
 
-Voici 15 endroits où la méthode publiée, l’annexe III de l’arrêté du 4 août 2021, ne peut pas être juste telle qu’elle est imprimée. **Nous les lisons comme des erreurs. À notre connaissance, aucune réponse officielle n’existe sur ces points.** Les raisons viennent du seul texte : une autre équation, une unité, un tableau, la phrase voisine ou la méthode de 2012. Les passages que l’on peut raisonnablement lire de deux façons sont des [doutes](../spec/DOUBTS.md) (en anglais) et ne figurent pas ici.
+Cette page contient une erreur dans les [données météo](#une-erreur-dans-la-météo-de-la-zone-h1c) et 15 dans le texte. Ces 15 sont des endroits où la méthode publiée, l’annexe III de l’arrêté du 4 août 2021, ne peut pas être juste telle qu’elle est imprimée. **Nous les lisons comme des erreurs. À notre connaissance, aucune réponse officielle n’existe sur ces points.** Les raisons viennent du seul texte : une autre équation, une unité, un tableau, la phrase voisine ou la méthode de 2012. Les passages que l’on peut raisonnablement lire de deux façons sont des [doutes](../spec/DOUBTS.md) (en anglais) et ne figurent pas ici.
 
 Pour vérifier, ouvrez le [PDF du ministère](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf) ([édition utilisée](sources.md#the-order-of-4-august-2021-and-its-annexes)). Les numéros de page sont ceux imprimés en bas de page.
+
+## Une erreur dans la météo de la zone H1c
+
+Celle-ci est dans les données, pas dans le texte. **Son effet sur de vraies études est plus grand que celui de tout le reste de cette page.** Les températures de l’année conventionnelle de confort d’été (Th-D) de la zone H1c sont trop basses de 1,095 °C, à toutes les heures de l’année.
+
+- **Ce que demande le texte.** Les fichiers donnent la température au niveau de la mer (Te0, §3.1). La méthode retire ensuite 0,005 °C par mètre d’altitude (p. 32).
+- **Ce que contient le fichier.** La station de H1c est à 219 m, et 219 × 0,005 = 1,095. Les températures semblent être restées à l’altitude de la station. Dans les sept autres zones, l’année Th-D est égale à l’année Th-BC en dehors de la canicule. En H1c, l’humidité, le soleil, le ciel et le vent sont les mêmes, mais chaque température est plus basse d’exactement cette valeur. Pendant la canicule, l’écart est le même avec les mesures ouvertes de Météo-France à cette station, ramenées au niveau de la mer.
+- **Son effet.** Nous avons recalculé 33 valeurs de DH de six vraies études en H1c avec 1,095 °C de plus. Toutes augmentent, de 131 à 423 °C·h, avec une médiane de 232 °C·h, soit 67 %. Seize des 33 passent au-dessus de 350 °C·h, seuil à partir duquel le Cep d’un bâtiment sans climatisation augmente. Aucun logement ne dépasse son maximum de 1 250. Les deux valeurs d’un bâtiment d’enseignement supérieur dépasseraient leur maximum de 900.
+- **Les résultats officiels la contiennent.** Avec le fichier tel quel, 31 des 33 valeurs sont à moins de 5 % de celles des études. Avec la correction, aucune ne l’est. Nous calculons donc avec le fichier tel qu’il est publié.
+
+Mesures du 30 décembre 2026, avec les règles [les plus proches des résultats officiels](official-results.fr.md). Nous déduisons la cause des chiffres et ne connaissons aucune réponse officielle.
 
 ## Erreurs dont l’effet est mesuré
 

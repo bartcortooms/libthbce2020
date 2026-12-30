@@ -135,12 +135,17 @@ async function yearOfOffices(
     curves: energy ? { energy } : {}
   }
 }
-/** Puts the Bbio of a building with homes and offices in the report of the part on screen: the other part takes a year of Bbio too. */
+/** Puts the Bbio of a building with several uses in the report of the part on screen: each other part takes a year of Bbio too. */
 async function addBeside(report: AnnualReport, house: Declared, climate: Climate, rules: Rules) {
   const beside = besideOf(house)
   if (!beside || !computed(report.bbio)) return
-  const { bbio } = await simulate(assume(prepare(beside.declaration, climate), rules), { indicators: ['bbio'] })
-  if (computed(bbio)) report.ofBuilding = bbioOfBuilding([report.bbio, bbio])
+  const all = [report.bbio]
+  for (const { declaration } of beside) {
+    const { bbio } = await simulate(assume(prepare(declaration, climate), rules), { indicators: ['bbio'] })
+    if (!computed(bbio)) return
+    all.push(bbio)
+  }
+  report.ofBuilding = bbioOfBuilding(all)
 }
 /** The figures of offices for which their declaration has the equipment. */
 const ofOffices = (house: Declared): Figure[] => (hasOfficeCep(house) ? mains : ['bbio', 'dh'])

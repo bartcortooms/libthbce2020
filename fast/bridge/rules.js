@@ -13,6 +13,9 @@ export const supported = {
   COOLING_START_THRESHOLD: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  WIND_SECTOR_LIMIT: 'engine',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
+  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses are calculated (NOT_A_HOUSE)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a house with one is refused (VENETIAN_BLIND)'
 }
 
@@ -31,8 +34,10 @@ export const supportedDh = {
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  WIND_SECTOR_LIMIT: 'engine',
   FANS_AT_SETPOINT: 'engine',
   SLOW_STORAGE_STANDS_STILL: 'engine',
+  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses are calculated (NOT_A_HOUSE)',
   BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
 }
@@ -47,6 +52,7 @@ export const supportedCep = {
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
+  WIND_SECTOR_LIMIT: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
   TANK_ROOM_20C: 'engine',
   HOT_WATER_AT_FULL_LOAD: 'engine',

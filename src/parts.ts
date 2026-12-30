@@ -180,7 +180,7 @@ function reportOf({ parts, ceiling, ...building }: BuildingPartsBbioResult, data
         totalBbio, components, weightedComponents, annualEnergy, thermalBridgeRatio,
         ...(threshold && { regulatoryInput, baseMaxBbio: threshold.details.baseValue, rawMaxBbio: threshold.value,
           exactMaxBbio: threshold.exactThreshold, coefficients: threshold.coefficients }),
-        assumptions: withLightOfMeetingRooms(declaration.assumptions, declaration.building), engineeringAssumptions: simulation.engineeringAssumptions }
+        assumptions: withLightOfMeetingRooms(declaration.assumptions, declaration.building, profile), engineeringAssumptions: simulation.engineeringAssumptions }
     })
   }) as BbioPartsReport | BbioPartsNeedsReport
 }

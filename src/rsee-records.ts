@@ -20,6 +20,10 @@ export class NoteLines<Code extends string> {
 export class Records {
   private readonly ledger = new Ledger()
   constructor(readonly input: XmlNode, readonly building: XmlNode, readonly zone: XmlNode, readonly group: XmlNode) {}
+  /** The same reader for the other groups of the zone. */
+  others(): readonly Records[] {
+    return this.list(this.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== this.group).map(group => new Records(this.input, this.building, this.zone, group))
+  }
   text(node: XmlNode | undefined, name: string) { return node && this.ledger.text(node, name) }
   number(node: XmlNode | undefined, name: string) { return node && optionalOf(this.ledger, node, name) }
   /** The value of a field which must hold a number of zero or more. */

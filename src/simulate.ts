@@ -150,9 +150,9 @@ function officeYears(office: OfficeDhPlan, { input, prepared: { building } }: En
   let dh: ReturnType<typeof evaluateOfficeDh> | undefined, energy: ReturnType<typeof evaluateOfficeEnergy> | undefined
   const { groupOfZone, diagnostics } = observations, edition = annexEditionOf(input.dhFiling?.permitDepositDate)
   const summer = () => dh ??= diagnostics.run(() => evaluateOfficeDh(office, building, study.preflight.dh, weather, observations.dh, assumptions,
-    groupOfZone && (year => groupOfZone.officeDh({ year, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) }))))
+    groupOfZone && { ...(groupOfZone.office && { among: groupOfZone.office }), run: year => groupOfZone.officeDh({ year, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) }) }))
   const year = () => energy ??= observations.diagnostics.run(() => evaluateOfficeEnergy(office.equipment, building, study.preflight.thc, weather, assumptions, onHour,
-    groupOfZone && (energyYear => groupOfZone.officeThc({ year: energyYear, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) })), edition))
+    groupOfZone && { ...(groupOfZone.office && { among: groupOfZone.office }), run: energyYear => groupOfZone.officeThc({ year: energyYear, endAir: ({ endAir }) => endAir, within: body => diagnostics.run(body) }) }, edition))
   const offices: RawOffice = {}
   const add = async (key: Exclude<Indicator, 'bbio'>, raw: RawIndicators): Promise<void> => {
     if (key === 'dh') {
@@ -199,6 +199,6 @@ async function runBioclimatic(state: EnvelopeState, study: Study, requested: rea
   }
   const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
     ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
-  return { assumptions: withLightOfMeetingRooms(withRevealsUncounted(assumptions, state.input.building), state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
+  return { assumptions: withLightOfMeetingRooms(withRevealsUncounted(assumptions, state.input.building), state.input.building, state.input.bbio.comparisonProfile), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone({ ...measures(raw), ...ofOffice?.results() }), ...finish(raw, await ofOffice?.energyIsThere()) }
 }

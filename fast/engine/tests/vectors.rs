@@ -185,6 +185,7 @@ fn opening(g: &G, r: &Rules) -> Out {
 fn airflow(g: &G, r: &Rules) -> Out {
     only(g.w("Usage_number") == "1", "another use than a house")?;
     let (mut total, mut a1, mut a2, mut each) = (0.0, [0.0; 4], [0.0; 4], vec![]);
+    let mut sectors = Quadrants::new(r);
     let kinds = g.words("Typo_PM");
     only(["Rouv_b", "Aouvmax_b", "Rprot", "Typo_PM", "alpha_b", "beta_b"].iter().all(|k| g.len(k) == kinds.len()), "lists of different length: not possible in the engine")?;
     for i in 0..g.len("Rouv_b") {
@@ -192,7 +193,7 @@ fn airflow(g: &G, r: &Rules) -> Out {
         let a = open_area(g.l("Rouv_b")[i], g.l("Aouvmax_b")[i], g.l("Rprot")[i], passage);
         each.push(a);
         total += a;
-        if let Some((p, q)) = quadrants(g.l("alpha_b")[i], g.l("beta_b")[i]) {
+        if let Some((p, q)) = sectors.of(g.l("alpha_b")[i], g.l("beta_b")[i]) {
             a1[p] += a;
             a2[q] += a;
         }
