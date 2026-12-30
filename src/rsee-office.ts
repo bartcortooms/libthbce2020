@@ -4,6 +4,7 @@ import { lightShareSlack, type RoomLightingInput, type OfficeRoomType } from './
 import { getTertiaryConventionalFlows } from './method/core/ventilation/conventional-ventilation-flows.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { ImportedZone, ZoneContext } from './rsee.js'
+import { MEETING_ROOMS_AT_50_LUX } from './room-light.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, windBandOf } from './rsee.js'
 
 /** `Locaux_Bureau` of a lighting record, in the order of the office rooms in Annexe III Tableau 78. */
@@ -12,7 +13,7 @@ const kinds: Record<OfficeRoomType, string> = { OFFICE: 'offices', MEETING_ROOM:
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** The rooms of a group, each with its part of the floor and the part of that with daylight (§7.1.3.6). Their lamps are conventional in Th-B (§7.1.3.1). */
-function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin, id }: ZoneContext): RoomLightingInput {
+function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin, id, permitFromMay2026 }: ZoneContext): RoomLightingInput {
   const collection = ledger.child(group, 'Eclairage_Collection'), records = ledger.children(collection, 'Eclairage')
   if (!records.length) refuse('INVALID_FILE', 'The file has no lighting records for the group of offices (Groupe/Eclairage_Collection). Its light depends on the rooms in them (Annexe III §7.1.3.6).')
   const locals = records.map((record, i) => {
@@ -32,8 +33,12 @@ function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin, id }
     '. Daylight reaches ' + rounded(100 * locals.reduce((sum, local) => sum + local.areaRatio * local.daylightAccessRatio, 0)) + ' % of the floor. Bbio is calculated with conventional lamps and controls, so those of the project do not count (Annexe III §7.1.3.1, p. 481).', locals.length)
   if (!complete) approximated.add('LIGHT_SHARES', 'The parts of the floor in the lighting records add up to ' + rounded(100 * total, 6) + ' % and not to 100 %. Each is used as written, so ' +
     (total < 1 ? 'the rest of the floor has no lamps' : 'a little more floor is lit than there is') + '. The method adds up the rooms and does not say what to do with a difference (Annexe III Eq. 787, AMB-362).')
-  if (shares.some(({ type }) => type === 'MEETING_ROOM')) approximated.add('MEETING_ROOM_LIGHT', 'Meeting rooms are lit at 500 lux, as in the editions of Annexe III before 2026. The edition of 2026 prints 50 lux (Tableau 78), which gives less light and more heating (AMB-363).')
-  return complete ? { kind: 'COMPLETE_GROUP_AREA', locals } : { kind: 'DECLARED_LOCAL_COLLECTION', evidenceRef: origin, locals }
+  if (shares.some(({ type }) => type === 'MEETING_ROOM')) {
+    if (permitFromMay2026) approximated.add('MEETING_ROOM_50_LUX', MEETING_ROOMS_AT_50_LUX)
+    else approximated.add('MEETING_ROOM_LIGHT', 'Meeting rooms are lit at 500 lux, as in the editions of Annexe III before 2026. For a permit from 1 May 2026 the text prints 50 lux (Tableau 78), which gives less light and more heating (AMB-363).')
+  }
+  const edition = permitFromMay2026 ? { edition: 'FROM_MAY_2026' as const } : {}
+  return complete ? { kind: 'COMPLETE_GROUP_AREA', ...edition, locals } : { kind: 'DECLARED_LOCAL_COLLECTION', ...edition, evidenceRef: origin, locals }
 }
 
 /** Bbio takes the flows of the method (§6.2.3.1.3 and Tableau 56-1, p. 334). A file has its own fields for them, which can hold something else (AMB-361). */

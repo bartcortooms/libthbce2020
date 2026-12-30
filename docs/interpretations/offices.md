@@ -20,7 +20,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Why.* The published text holds until it is corrected, also where it looks wrong.
   - *Doubt: high.* 50 lux is probably a misprint for 500. The meeting rooms of every other use have 300 or 500 lux, and nothing in the order speaks of a change. The same table has another likely slip in the row of a rest room in a primary school.
   - *Effect: large where there are many meeting rooms.* In the Bbio their lamps have 1 W/m² instead of 10 (Eq. 782), so the need for light is lower. In the DH and the Cep the lamps are those of the project. There the value counts only where a control follows the daylight.
-  - Every result with such a room says so. The note `MEETING_ROOM_LIGHT` does the same in an import.
+  - Every result with such a room says so. In an import the notes `MEETING_ROOM_LIGHT` (500 lux) and `MEETING_ROOM_50_LUX` do the same.
 - **AMB-482 · Lamps in a room that needs less than 100 lux** (§7.1.3.6.6, Tableau 79, pp. 493 to 497). This happens in the meeting rooms of AMB-363. The points of the curve then stand in the wrong order: the one at 100 lux comes after the one at the light that the room needs. The library follows the words of p. 493. The lamps are on up to the light that the room needs. Above it a dimmer goes to its lowest power, up to twice that light, and the other control switches the lamps off.
   - *The other reading* keeps the lamps fully on up to 100 lux.
   - *Doubt:* medium. The table was not made for such rooms.

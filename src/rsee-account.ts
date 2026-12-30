@@ -117,8 +117,8 @@ export const effects = {
   // Tableau 35 lists the variable. No rule using it is carried.
   PASSING_ROOM_BAY: unknown,
   // The rooms and the flows of offices. AMB-361: another airflow in the file than that of the method. AMB-362: parts of the floor as written.
-  // AMB-363: 50 lux instead of 500 gives less light and more heating.
-  OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown,
+  // AMB-363: 50 lux instead of 500 gives less light and more heating. The other value may hold, for a permit before or after 1 May 2026.
+  OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown, MEETING_ROOM_50_LUX: unknown,
   // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
   COORDINATES: none,
   // Eq. 365 and Eq. 834 leave the first hour unspecified: the two calculations may start apart.
