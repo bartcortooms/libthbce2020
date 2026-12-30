@@ -69,7 +69,7 @@ In real studies the official calculation seems to depart from the published text
 - Both are our own calculations, and the page says so there. The accounts say it too where values follow a rule that is not in the text.
 - The browser remembers the choice. A saved file or a link does not hold it, so another reader can see other figures for the same house. A file or link from before this choice existed is best compared with **By the text**: the page calculated that way then. Its figures can still differ, because a file holds the settings and not the results, and a [later version](../../CHANGELOG.md) can calculate them better.
 
-`rules.ts` holds the choice, `rules-switch.ts` draws it and `other-assumption.ts` has the words for each rule.
+`rules.ts` holds the choice, `rules-switch.ts` draws it, `other-assumption.ts` calculates the other figure and `rule-words.ts` has the sentence for each rule. A [test](../../tests/rule-words.test.js) fails when a rule of the register has none.
 
 ## The house that opens
 

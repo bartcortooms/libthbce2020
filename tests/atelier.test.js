@@ -111,7 +111,7 @@ import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../example
 import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
-import { rulesFor } from '../examples/studio/other-assumption.ts'
+import { rulesFor } from '../examples/studio/rule-words.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import {
   buildingName,
