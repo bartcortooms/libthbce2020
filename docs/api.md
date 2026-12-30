@@ -49,6 +49,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) and their [Cep](parts.md#energy-and-cep) too |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
 | `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent residential and office parts](parts.md) with one zone inventory and separate reference areas |
+| RSEE study file with homes and offices in one building | `importRseeParts(xml)`, then `simulateBbioParts` | [The Bbio of the building and the DH of each part](rsee/import.md#homes-and-offices-in-one-building) |
 | Two studies of flats, one for each zone | `simulateZones([first, second])` | [One building in two zones](rsee/import.md#two-zones-of-flats), from `importRseeZones(xml)` or your own declarations |
 | Several buildings of flats on one plant | `simulateBuildings([[first], [second]])` | [The Cep of each building](collective.md#for-several-buildings), from `importRseeBuildings(xml)` or your own declarations |
 | A study for each thermal group of one zone | `simulateGroups([first, second])` | [The DH and Cep of homes that differ](collective.md#groups-that-share-their-air) and share the air of their zone, from `importRseeGroups(xml)` or your own declarations |

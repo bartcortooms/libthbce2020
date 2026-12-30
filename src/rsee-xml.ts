@@ -82,3 +82,11 @@ export const childrenOf = (node: XmlNode | undefined, name: string): XmlNode[] =
   node ? node.children.filter(item => item.name === name) : []
 /** Trimmed text of a direct child, or undefined when the element is absent. */
 export const textOf = (node: XmlNode, name: string): string | undefined => child(node, name)?.text.trim()
+
+const escaped = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** The text of an element, which `parseXml` reads back as the same element. */
+export function writeXml({ name, attributes, text, children }: XmlNode): string {
+  const said = Object.entries(attributes).map(([key, value]) => ' ' + key + '="' + escaped(value).replace(/"/g, '&quot;') + '"').join('')
+  return '<' + name + said + '>' + escaped(text) + children.map(writeXml).join('') + '</' + name + '>'
+}

@@ -59,7 +59,7 @@ export type { ComfortLedgerEntry, ComfortLedgerComponent } from './method/simula
 export type { SimulationDiagnosticReport } from './method/validation/invariants/invariant-violation-log.js'
 export { explain, explainBalance, explainComfort, type Explanation } from './explain.js'
 export { compare, comfortProfileOf, bbioProfileOf, energyProfileOf, distancesToMaxima, type Change, type Comparison } from './comparison.js'
-export { exampleBbioParts, simulateBbioParts, type BbioPartDeclaration, type BbioPartsDeclaration, type BbioPartsReport } from './parts.js'
+export { exampleBbioParts, simulateBbioParts, type BbioPartDeclaration, type BbioPartsDeclaration, type BbioPartsNeedsReport, type BbioPartsReport, type BbioPartsWithoutLimit, type BbioPartWithoutLimit } from './parts.js'
 export { simulateZones, type BuildingMeasure, type ZonesOptions, type ZonesReport } from './zones.js'
 export { simulateBuildings, type BuildingsReport } from './buildings.js'
 export { simulateGroups, type GroupsOptions, type GroupsReport } from './groups.js'
@@ -88,6 +88,7 @@ export { importRsee, inspectRsee, rseeResults, RseeImportError, type RseeImport,
   type RseeNote, type RseeFileResults, type RseeGroupResults, type RseeInventory, type RseeBuilding, type RseeRefusal, type RseeEffect, type RseeDirection, type RseeNeed,
   type RseeCeilings, type RseeMissingFact, type RseeUnrecognised, type RseeCoverage, type RseeVerdict, type RseeDifference } from './rsee.js'
 export { importRseeSummer, type RseeSummerImport, type RseeSummerNote, type RseeSummerCode } from './rsee-summer.js'
+export { importRseeParts, type RseePartsCode, type RseePartsImport, type RseePartsNote, type RseeZoneOfHomes } from './rsee-parts.js'
 export { importRseeOffice, type RseeOfficeImport, type RseeOfficeNote, type RseeOfficeCode } from './rsee-office-summer.js'
 export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type RseeEnergyNote, type RseeEnergyCode } from './rsee-energy.js'
 export { importRseeBuildings, importRseeZones, type RseeBuildingsImport, type RseeZonesImport } from './rsee-zones.js'
