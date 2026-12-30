@@ -7,6 +7,7 @@ import {
   importRseeGroups,
   importRseeOffice,
   importRseeParts,
+  importRseeUses,
   importRseeZones,
   siteOf,
   teachingClimate
@@ -19,7 +20,7 @@ import { whyBbioAlone } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
-import { besideOf, useOf } from './uses.ts'
+import { besideOf, inOrder, isHomesAndOffices, useOf, useOfUsage } from './uses.ts'
 import type {
   BioclimaticDeclaration,
   RseeAutomaticProtection,
@@ -29,6 +30,7 @@ import type {
   RseeOfficeImport,
   RseePartsImport,
   RseeSummerImport,
+  RseeUsesImport,
   RseeZonesImport,
   StudyDeclaration
 } from '../../dist/index.js'
@@ -382,20 +384,25 @@ function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   return common && zone ? servedOf(text, position, zone, common) : equipmentOf(text, position, alone)
 }
 
-// ---- A building with homes and offices: one of them at a time (AMB-460)
+// ---- A building with several uses: one of them at a time (AMB-460 and AMB-506)
 type Results = NonNullable<RseePartsImport['fileResults']>
-/** The usage code of offices (Annexe III, Tableau 4). */
-const officeUsage = 3
-/** Whether a building has homes and offices, and nothing else. */
-export const isMixed = ({ usages }: RseeBuilding) =>
-  usages.includes(officeUsage) &&
-  usages.some(usage => usage !== officeUsage) &&
-  usages.every(usage => usage >= 1 && usage <= 3)
+/** The uses of a building, each once. */
+export const usesIn = ({ usages }: RseeBuilding) => inOrder(usages.map(useOfUsage))
+/** Whether a building has several uses, all of which the page knows. */
+export const isMixed = (building: RseeBuilding) =>
+  usesIn(building).length > 1 && building.usages.every(usage => useOfUsage(usage) !== undefined)
 /** What the file says of the building, with the DH of the zones or groups of one part. */
-function resultsOfUse({ fileResults: file }: RseePartsImport, { usages }: RseeBuilding, use: Use): Results | undefined {
+function resultsOfUse(
+  { fileResults: file }: Pick<RseePartsImport, 'fileResults'>,
+  { usages }: RseeBuilding,
+  use: Use
+): Results | undefined {
   if (!file) return
-  const { zones, groups, ...building } = file,
-    isOwn = (zone: number) => (usages[zone] === officeUsage) === (use === 'offices'),
+  // A DH that the file gives without its zone cannot be placed in one of the uses.
+  const { zones, groups, ...building } = { ...file }
+  delete building.dh
+  delete building.dhMax
+  const isOwn = (zone: number) => useOfUsage(usages[zone]) === use,
     // The library names the groups of all zones as soon as one zone has several.
     own: readonly { dh?: number; dhMax?: number }[] = groups
       ? groups.filter(({ zone }) => isOwn(zone))
@@ -453,20 +460,50 @@ function homesOf(text: string, position: number, read: RseePartsImport, last: Op
 }
 const withResults = (last: OpenedStudy['last'], fileResults: Results | undefined): OpenedStudy['last'] =>
   fileResults ? { ...last, report: { ...last.report, fileResults } } : last
-/** The homes or the offices of a building that has both, as a building of its own. */
-function readUse(text: string, building: RseeBuilding, options: RseeEnergyOptions, use: Use) {
-  const read = importRseeParts(text, options),
-    other = use === 'homes' ? 'offices' : 'homes',
-    { envelope } = read[use],
-    beside: Beside = { use: other, declaration: read[other].envelope.declaration },
-    last = withResults(
+/** One part of a building as a building of its own, with the others beside it. Each is calculated, for the Bbio of the building. */
+function partOf(
+  read: Pick<RseePartsImport, 'fileResults'>,
+  building: RseeBuilding,
+  { use, envelope }: RseeUsesImport['uses'][number],
+  others: RseeUsesImport['uses']
+) {
+  const beside: Beside[] = others.map(other => ({ use: other.use, declaration: other.envelope.declaration }))
+  for (const other of others) calculable(other.envelope)
+  return calculable(
+    withResults(
       { ...envelope, declaration: { ...envelope.declaration, beside } as typeof envelope.declaration },
       resultsOfUse(read, building, use)
-    ),
+    )
+  )
+}
+/** One use of a building that has several. Only of homes beside offices more than the Bbio is calculated. */
+function readUse(text: string, building: RseeBuilding, options: RseeEnergyOptions, chosen: Use | undefined) {
+  const uses = usesIn(building),
+    use = chosen && uses.includes(chosen) ? chosen : uses[0]
+  if (isHomesAndOffices(uses)) return readHomesOrOffices(text, building, options, use as 'homes' | 'offices')
+  const read = importRseeUses(text, options),
+    own = read.uses.find(item => item.use === use)!,
+    last = partOf(
+      read,
+      building,
+      own,
+      read.uses.filter(item => item !== own)
+    )
+  return { last, equipment: bbioAlone(whyBbioAlone(last.declaration)!) }
+}
+/** The homes or the offices of a building that has both, as a building of its own. */
+function readHomesOrOffices(
+  text: string,
+  building: RseeBuilding,
+  options: RseeEnergyOptions,
+  use: 'homes' | 'offices'
+) {
+  const read = importRseeParts(text, options),
+    other = use === 'homes' ? 'offices' : 'homes',
+    last = partOf(read, building, { use, envelope: read[use].envelope }, [
+      { use: other, envelope: read[other].envelope }
+    ]),
     dated = true
-  // Each part is calculated, and so is the other for the Bbio of the building.
-  calculable(read[other].envelope)
-  calculable(last)
   if (use === 'homes') return { last, ...homesOf(text, building.position, read, last, dated) }
   if (read.blockers.length) return { last, equipment: sharedByBoth(read, dated) }
   // Without a common machine the file always gives the equipment of the offices, or what stands in its way.
@@ -474,14 +511,15 @@ function readUse(text: string, building: RseeBuilding, options: RseeEnergyOption
   const equipment = equipmentOfOffice(text, building.position, options, reader)
   return { last, equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] } }
 }
-/** The buildings of a file with those that `importRseeParts` reads among the ones that open. */
+/** The buildings of a file with those of several uses that the library reads among the ones that open. */
 export const withMixed = (text: string, buildings: readonly RseeBuilding[]): readonly RseeBuilding[] =>
   buildings.map(building => {
     if (building.importable || !isMixed(building)) return building
     const rest = { ...building }
     delete rest.refusal
     try {
-      importRseeParts(text, { building: building.position })
+      const read = isHomesAndOffices(usesIn(building)) ? importRseeParts : importRseeUses
+      read(text, { building: building.position })
       return { ...rest, importable: true }
     } catch (error) {
       const { code, message } = error as Error & { code?: NonNullable<RseeBuilding['refusal']>['code'] }
@@ -522,7 +560,7 @@ interface ReadBuilding extends Pick<OpenedStudy, 'last' | 'parts'> {
   shared?: Pick<OpenedStudy, 'together' | 'zones'> | undefined
 }
 /**
- * One building of a study file, with what the visitor supplied. Of a building with homes and offices `use` says which of them.
+ * One building of a study file, with what the visitor supplied. Of a building with several uses `use` says which of them, and otherwise the first.
  * Throws when it cannot be read.
  */
 export function readHouse(
@@ -530,7 +568,7 @@ export function readHouse(
   buildings: readonly RseeBuilding[],
   position: number,
   answer: Supplied = {},
-  use: Use = 'homes'
+  use?: Use
 ): OpenedStudy {
   const { settings, permit } = answer,
     options = {

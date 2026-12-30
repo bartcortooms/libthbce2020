@@ -110,7 +110,7 @@ The invented office of the specification has 66.396 kWhep/m² with the readings 
 
 ## Without a maximum, or closest to official results
 
-Leave `regulatoryInput` out of every part to calculate the Bbio without a maximum. The report then has no `rawMaxBbio`, `reportedMaxBbio` or `atOrBelowBbioLimit`. [`importRseeParts`](rsee/import.md#homes-and-offices-in-one-building) gives such a declaration from a study file. With `bbio.comparisonProfile: 'closest'` in every part, the Bbio follows the rules [closest to official results](official-results.md). `comparison` in the report then says so.
+Leave `regulatoryInput` out of every part to calculate the Bbio without a maximum. The report then has no `rawMaxBbio`, `reportedMaxBbio` or `atOrBelowBbioLimit`. [`importRseeParts`](rsee/import.md#homes-and-offices-in-one-building) and [`importRseeUses`](rsee/import.md#several-uses-in-one-building) give such a declaration from a study file. With `bbio.comparisonProfile: 'closest'` in every part, the Bbio follows the rules [closest to official results](official-results.md). `comparison` in the report then says so.
 
 ## Declare the boundary
 

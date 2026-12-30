@@ -7,7 +7,7 @@ import { placeOf } from './study-figures.ts'
 import { onScreen } from './house-list.ts'
 import { go, partHere, shown, state } from './store.ts'
 import { takeBuilding } from './rsee.ts'
-import { useNames, useOf, uses } from './uses.ts'
+import { useNames, useOf, usesOf } from './uses.ts'
 import type { Use } from './uses.ts'
 import { hasNews, standingOf } from './study-read.ts'
 import {
@@ -69,7 +69,7 @@ export function partSwitch() {
   )
 }
 
-/** The choice over the pictures of a building with homes and offices. The other one is read from the file again. */
+/** The choice over the pictures of a building with several uses. Another one is read from the file again. */
 export function useSwitch() {
   const { study } = onScreen(),
     now = study && study.json === state.inputs.json ? useOf(study.last.declaration) : undefined
@@ -80,7 +80,7 @@ export function useSwitch() {
       // As with another building: the step comes first only where this part has something new to ask or to tell.
       if (hasNews(onScreen().study!)) go({ sheet: 'study' })
     }
-  const choices = uses.map(use =>
+  const choices = usesOf(study!.last.declaration).map(use =>
     h(
       'button',
       {
@@ -101,8 +101,8 @@ export function useSwitch() {
       : h(
           'small',
           L(
-            ' La page a été rechargée. Ouvrez de nouveau le fichier pour voir l’autre partie.',
-            ' The page was reloaded. Open the file again to see the other part.'
+            ' La page a été rechargée. Ouvrez de nouveau le fichier pour voir une autre partie.',
+            ' The page was reloaded. Open the file again to see another part.'
           )
         )
   )

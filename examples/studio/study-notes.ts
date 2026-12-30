@@ -413,6 +413,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilation conventionnelle', 'Conventional ventilation'),
     L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
   ],
+  HALL_WITHOUT_DAYLIGHT: () => [
+    L('Lumière du jour dans le gymnase', 'Daylight in the sports hall'),
+    L('aucune, d’après les fenêtres du fichier', 'none, by the windows of the file')
+  ],
   LIGHT_SHARES: () => [
     L('Parts de surface des locaux éclairés', 'Parts of the floor in the lighting records'),
     L('prises telles quelles, sans atteindre exactement 100 %', 'taken as written, not exactly 100 % together')
@@ -990,6 +994,8 @@ const silent = new Set([
   // What was compared stands beside the figures.
   'OFFICE_GROUPS_NOT_COMPARED',
   'SCHOOL_NOT_COMPARED',
+  'CANTEEN_NOT_COMPARED',
+  'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY'
 ])
 /** Without homes these only stand for the conventional building of Bbio. DH and Cep have what is installed. */

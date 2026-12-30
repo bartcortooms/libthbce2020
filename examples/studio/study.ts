@@ -149,7 +149,7 @@ const points = ({ heating, cooling, lighting }: Record<'heating' | 'cooling' | '
   cooling,
   lighting
 ]
-/** The Bbio of a building with homes and offices: that of the study, ours, and then our own of the part on screen. */
+/** The Bbio of a building with several uses: that of the study, ours, and then our own of the part on screen. */
 function barsOfUse({ last }: OpenedStudy, use: Use, file: RseeFileResults, run: Run | undefined, late: string): Bar[] {
   const { values, limits } = printed(file),
     whole = run?.report.ofBuilding,

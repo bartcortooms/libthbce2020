@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for municipal and school sports halls (use 25). **No study has checked them.** They have no DH and no Cep here, and `importRsee` does not open their files: a sports hall is declared, by itself or as another [part](../parts.md#sports-halls) of a school. Private sports buildings (28) and changing rooms alone (18) are uses of their own, and not here yet.
+The Bbio is calculated for municipal and school sports halls (use 25). **No study has checked them.** They have no DH and no Cep here. A sports hall is declared, by itself or as another [part](../parts.md#sports-halls) of a school, or read from a [study file](../rsee/import.md#canteens-and-sports-halls). Private sports buildings (28) and changing rooms alone (18) are uses of their own, and not here yet.
 
 ## Bbio of sports halls
 
@@ -24,3 +24,22 @@ The Bbio is calculated for municipal and school sports halls (use 25). **No stud
   - *Doubt: medium* for roofs with a slope. *Effect:* with the same light through the windows, the floor gets about 1.7 times as much from evenly spread ones. With the limit of p. 230, a hall under a sloping roof would count less daylight and more light from lamps.
 - **AMB-503 · Highest Bbio of sports halls** (annex to article R. 172-4, II.I, III.I and III.I.25). `sportsHallBbioCeiling` gives 94 points with the term for the place. In zones H2d and H3 below 400 m that term adds 55 %. Area, noise and the category of external constraints change nothing. The use is in the annex from 1 May 2026 on and not in the one before, so there is no maximum for an earlier permit.
   - *Doubt:* none for the values.
+
+## Sports halls and canteens in a study file
+
+We have seen no study file with a sports hall or a canteen. What follows rests on the published format and on the text. The tests use invented files.
+
+- **AMB-504 · Kinds of rooms of sports halls and canteens in a study file** (chapter 15 and Tableau 78). A lighting record has a number for the kind of room, which the format does not explain. We read it in the order of chapter 15, as for teaching ([AMB-473](teaching.md)). Any other number is refused.
+  - *Sports halls* (`Locaux_Gymnase_municipal_scolaire`, 0 to 4): circulation, sports hall, service room, toilets and changing rooms, showers. The format has another field for private sports buildings.
+  - *Canteens* (0 to 2): dining room, kitchen, service room. Tableau 78 has the same order. The format has no field with the word school. `Locaux_Restaurant_1_Repas_5_7` has the name of the timetable of use 26, one meal a day on five days, and `Locaux_Restaurant_3_Repas_jour_5_7` that of use 27. Use 14, a restaurant with one meal a day, has the same rooms.
+  - *Another order is possible for sports halls.* In Tableau 78 the hall comes first and circulation second, so 0 and 1 change places. The one file for higher education that we have seen follows chapter 15. As a check, a file is refused when it asks for more light (`Eiproj`) in circulation than in the hall, because the text gives the hall three times as much.
+  - *Doubt:* small for canteens, medium for sports halls until a real file has shown its numbers. *Effect:* large if the order is wrong, because the hall is most of the building.
+- **AMB-505 · Which rooms a window lights in a study file** (Tableau 35, pp. 229, 230 and 242). `Baie/Type_volume` and `Baie/Type_Baie` have the names and the codes of Tableau 35, and the format allows exactly those numbers. Type_volume 1 is another room, and the text then sets Type_baie to 2 whatever was entered, so we do not read it. With Type_volume 0 the window belongs to the hall: Type_Baie 0 is `LARGE_ROOM` and 1 is `LARGE_ROOM_EVENLY` (AMB-501 and AMB-502).
+  - *Refused:* a missing or unknown Type_volume, and a window of the hall whose Type_Baie is missing or 2. So is what a declaration refuses, such as a wall window that lights the hall evenly.
+  - *A hall that no window lights* is read as written, with the note `HALL_WITHOUT_DAYLIGHT`. It can be true, but also a field that somebody left at its default.
+  - *Misprint.* Page 229 says « Vol-local = 1 » for a large volume, the reverse of Type_volume in Tableau 35 and on p. 242. We follow the last two, which speak of the window.
+  - *Doubt:* small.
+- **AMB-506 · Several uses in one building of a study file** (§4.2.3, p. 65, §5.5, p. 161, and Eqs. 2375 to 2378). `importRseeUses` reads each use as if it were alone, and `simulateBbioParts` adds their needs up over all floor areas, as for homes beside offices ([AMB-460](zones.md)). Each use is one zone, and homes can be two zones of flats.
+  - *Refused:* several zones of one use beside other uses, a sunlit space that touches two uses (AMB-461), and any use that is not calculated. The date of the permit has to suit every part, so a school of 2023 with a canteen is refused: the rules for canteens began on 1 May 2026.
+  - *No DH and no Cep.* They depend on equipment that the uses may share (AMB-462 and AMB-463).
+  - *Doubt:* small for the sum, the same as for homes and offices.

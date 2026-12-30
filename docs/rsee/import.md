@@ -35,7 +35,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings. Or a wall, roof, floor or bay that names an unheated space which the building does not have |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
-| `NOT_A_HOUSE` | Another use than housing or offices, or [offices beside homes in one building](#homes-and-offices-in-one-building), which `importRseeParts` reads. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices, which `importRseeOffice` reads |
+| `NOT_A_HOUSE` | A use that is not calculated, or several uses in one building: [`importRseeParts`](#homes-and-offices-in-one-building) reads homes beside offices, and [`importRseeUses`](#several-uses-in-one-building) any others. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices, which `importRseeOffice` reads |
 | `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
 | `UNSUPPORTED_ELEMENT` | A sunlit buffer space with outside blinds and no wind limit, with a wall tilted beyond 90°, or beside a Venetian blind or a thermal bridge without orientation ([AMB-246](../interpretations/walls.md)), an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
@@ -132,6 +132,14 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 
 A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way for its Bbio, and [with its equipment](#dh-in-several-groups-and-in-higher-education) for its DH. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
 
+### Canteens and sports halls
+
+School canteens with one meal a day (usage 26) or three (27), and municipal and school sports halls (25), are read for their Bbio in the same way as schools. The permit has to be from 1 May 2026. **We have seen no real file with these uses.** The import follows the published format and is tested with invented files. The notes `CANTEEN_NOT_COMPARED` and `SPORTS_HALL_NOT_COMPARED` say so.
+
+- The rooms are read as [AMB-504](../interpretations/sports-halls.md) says. A number that the format does not have is refused, with the name of its field.
+- Each window of a sports hall lights the hall or the other rooms. `Baie/Type_volume` and `Baie/Type_Baie` say which ([AMB-505](../interpretations/sports-halls.md)). A file without a usable value is refused. When no window lights the hall, the note `HALL_WITHOUT_DAYLIGHT` says so.
+- Private sports buildings (28), changing rooms alone (18) and other restaurants are refused.
+
 ### DH in several groups and in higher education
 
 `importRseeOfficeGroups` reads a building of offices (usage 3) or for higher education (usage 7) with what the DH of each group needs. It takes one group or several:
@@ -163,6 +171,18 @@ if (offices.summer?.declaration) await simulate(compileBioclimatic(offices.summe
 - A sunlit space that touches both is refused.
 - `fileResults` has the results of the whole building in the file.
 - [The Atelier](atelier.md#in-the-atelier) shows the homes and the offices one at a time, beside the Bbio of the building.
+
+### Several uses in one building
+
+`importRseeUses` reads a building with several uses, such as a school with its canteen and its sports hall, for the Bbio of the building and of each part ([AMB-506](../interpretations/sports-halls.md)). The uses can be homes, offices, schools, higher education, canteens and sports halls, with one zone each, or two zones of flats:
+
+```js
+const { bbio, uses, fileResults } = importRseeUses(xml, { building: 0 })
+const { totalBbio, parts } = await simulateBbioParts(bbio, teachingClimate(siteOf(bbio.parts[0].declaration)))
+console.log(fileResults?.bbio, totalBbio, uses.map(({ use }) => use)) // for example secondary-school, canteen, sports-hall
+```
+
+`uses` has the envelope and the report of each part, as `importRsee` gives them. There is no DH, no Cep and no highest Bbio, and `notCalculated` says so. For the DH of homes beside offices use [`importRseeParts`](#homes-and-offices-in-one-building). Several zones of one use beside other uses are refused.
 
 ### Several buildings on one plant
 

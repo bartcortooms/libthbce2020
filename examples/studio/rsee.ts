@@ -16,15 +16,15 @@ import {
 import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import { fold } from './controls.ts'
-import { L, fixed, n } from './i18n.ts'
+import { L, fixed, n, upper } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { onScreen } from './house-list.ts'
 import { describe, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
-import { assumedBlinds, isMixed, readHouse, readNext, withMixed } from './study-read.ts'
-import { areaOfPart, bbioOfBuilding, besideOf, useNames, useOf } from './uses.ts'
+import { assumedBlinds, isMixed, readHouse, readNext, usesIn, withMixed } from './study-read.ts'
+import { amongUses, areaOfPart, bbioOfBuilding, besideOf, listOf, useNames, useOf, usesOf } from './uses.ts'
 import type { CalculatedBbio, Use } from './uses.ts'
 import type {
   BioclimaticDeclaration,
@@ -149,6 +149,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a les mêmes débits.',
   OFFICE_AIRFLOW_DIFFERS: () =>
     'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a d’autres débits, qui ne sont pas utilisés (AMB-361).',
+  HALL_WINDOWS: () =>
+    'Ce que chaque fenêtre d’un gymnase éclaire, d’après le fichier : la salle de sport, de façon uniforme ou non, ou les autres locaux. La lumière du jour ne passe pas de l’une aux autres (annexe III, tableau 35 et éq. 783 et 784, AMB-501 et AMB-505).',
+  HALL_WITHOUT_DAYLIGHT: () =>
+    'Une salle de sport qu’aucune fenêtre n’éclaire, d’après le fichier. Ses lampes restent donc allumées tant qu’il y a du monde. Si elle a des fenêtres, le fichier les a mal rangées et ce Bbio est trop haut (AMB-505).',
   LIGHT_SHARES: () =>
     'La somme des parts de surface des locaux éclairés n’est pas exactement 100 %. Chaque part est prise telle quelle. La méthode additionne les locaux et ne dit pas quoi faire d’un écart (annexe III, éq. 787, AMB-362).',
   // The comparisons with other studies are told in the words that stand beside the figures.
@@ -157,6 +161,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SCHOOL_NOT_COMPARED: building =>
     (comparedOf({ building }, 'bbio')?.few ?? '') +
     ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a encore confirmé (AMB-471 et AMB-473).',
+  CANTEEN_NOT_COMPARED: building =>
+    (comparedOf({ building }, 'bbio')?.few ?? '') +
+    ' Aucun fichier n’a donc confirmé les numéros de ses locaux (AMB-483 et AMB-504).',
+  SPORTS_HALL_NOT_COMPARED: building =>
+    (comparedOf({ building }, 'bbio')?.few ?? '') +
+    ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a donc confirmé (AMB-500 et AMB-504).',
   MEETING_ROOM_LIGHT: () =>
     'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Pour un permis déposé à partir du 1er mai 2026, le texte imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
   CONTROL_CONTRADICTED: () =>
@@ -234,8 +244,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit des bureaux, une école, un collège, un lycée ou un bâtiment d’enseignement supérieur en une seule zone. Dans le même bâtiment que des logements, il lit seulement des bureaux, en une zone.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It reads offices, a school or a building for higher education in one zone. In the same building as homes it only reads offices, in one zone.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, une cantine scolaire ou un gymnase municipal ou scolaire. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a school canteen, or a municipal or school sports hall. One building can have several of these uses and homes, with one zone for each use.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -268,12 +278,52 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
+    /touches several uses/,
+    () => [
+      L('véranda commune à plusieurs usages', 'veranda shared by several uses'),
+      L(
+        'Une véranda ou un autre espace vitré touche plusieurs usages du bâtiment. Sa température dépend de tous à chaque heure, et nous les calculons l’un après l’autre.',
+        'A veranda or another glazed space touches several uses of the building. Its temperature depends on all of them in every hour, and we calculate one after the other.'
+      )
+    ]
+  ],
+  [
+    /several zones of the same use/,
+    () => [
+      L('plusieurs zones pour un même usage', 'several zones for one use'),
+      L(
+        'Le fichier partage un même usage de ce bâtiment en plusieurs zones. À côté d’autres usages, nous ne savons lire qu’une zone par usage, ou deux de logements collectifs.',
+        'The file divides one use of this building into several zones. Beside other uses we can only read one zone for each use, or two of flats.'
+      )
+    ]
+  ],
+  [
+    /decides which rooms the window lights|windows of a sports hall and its rooms contradict/,
+    () => [
+      L('fenêtres du gymnase non rangées', 'windows of the sports hall not sorted'),
+      L(
+        'Le fichier ne dit pas, ou dit d’une façon qui ne peut pas être juste, si une fenêtre du gymnase éclaire la salle de sport ou les autres locaux. Le calcul de l’éclairage en a besoin.',
+        'The file does not say whether a window of the sports hall lights the hall or the other rooms, or says it in a way that cannot be right. The calculation of light needs it.'
+      )
+    ]
+  ],
+  [
+    /numbers of the rooms cannot be read as here/,
+    () => [
+      L('locaux du gymnase numérotés autrement', 'rooms of the sports hall numbered in another way'),
+      L(
+        'Le fichier demande plus de lumière dans les circulations que dans la salle de sport. Il numérote donc sans doute ses locaux dans un autre ordre que celui que nous lisons.',
+        'The file asks for more light in the circulation than in the sports hall. So it probably numbers its rooms in another order than the one we read.'
+      )
+    ]
+  ],
+  [
     /gives no permit date from/,
     () => [
       L('permis d’avant la RE2020 pour cet usage', 'permit from before RE2020 for this use'),
       L(
-        'La RE2020 s’applique aux écoles, collèges et lycées dont le permis est demandé à partir du 1er juillet 2022, et à l’enseignement supérieur à partir du 1er mai 2026. Le fichier donne une date antérieure, ou n’en donne pas.',
-        'RE2020 applies to schools whose permit was asked for from 1 July 2022, and to higher education from 1 May 2026. The file gives an earlier date, or none.'
+        'La RE2020 s’applique aux écoles, collèges et lycées dont le permis est demandé à partir du 1er juillet 2022, et à l’enseignement supérieur, aux cantines scolaires et aux gymnases municipaux ou scolaires à partir du 1er mai 2026. Le fichier donne une date antérieure, ou n’en donne pas.',
+        'RE2020 applies to schools whose permit was asked for from 1 July 2022, and to higher education, school canteens, and municipal and school sports halls from 1 May 2026. The file gives an earlier date, or none.'
       )
     ]
   ],
@@ -727,14 +777,14 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
           ))
   )
 }
-/** Of a building with homes and offices: what the figures of the study are of, and what is on screen. */
+/** Of a building with several uses: what the figures of the study are of, and what is on screen. */
 function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
   const { building } = study.last.declaration,
     offices = use === 'offices',
     some = drawn || resultsOf(study).dh !== undefined
   return h(
     'p.homes',
-    h('b', L('Des logements et des bureaux dans un même bâtiment.', 'Homes and offices in one building.')),
+    h('b', upper(amongUses(usesOf(study.last.declaration))) + L(' dans un même bâtiment.', ' in one building.')),
     ' ',
     fig === 'bbio'
       ? L(
@@ -813,17 +863,12 @@ export const studySize = (study: OpenedStudy) => {
   const { location } = study.last.declaration.building,
     beside = besideOf(study.last.declaration)
   if (beside) {
-    const own = areaOfPart(study.last.declaration),
-      other = areaOfPart(beside.declaration),
-      [homes, offices] = beside.use === 'offices' ? [own, other] : [other, own]
-    return (
-      L(
-        `${n(homes, 0)} m² de logements et ${n(offices, 0)} m² de bureaux`,
-        `${n(homes, 0)} m² of homes and ${n(offices, 0)} m² of offices`
-      ) +
-      ', zone ' +
-      location.climateZone
-    )
+    const own = { use: useOf(study.last.declaration)!, declaration: study.last.declaration },
+      areas = usesOf(study.last.declaration).map(use => {
+        const { declaration } = [own, ...beside].find(part => part.use === use)!
+        return n(areaOfPart(declaration), 0) + ' m² ' + useNames(use).ofArea
+      })
+    return listOf(areas) + ', zone ' + location.climateZone
   }
   const count = homesIn(study),
     flats = flatsOf(study.last.declaration) !== undefined
@@ -919,7 +964,7 @@ const sizeIn = ({ shabM2, usefulM2, usages, dwellings }: RseeBuilding) =>
 /** What a building of a file is, for the list that asks which one to open. */
 export function kindOf(building: RseeBuilding) {
   const { usages, dwellings } = building
-  if (isMixed(building)) return L('logements et bureaux', 'homes and offices')
+  if (isMixed(building)) return listOf(usesIn(building).map(use => useNames(use).title.toLowerCase()))
   const words = wordsOfUsage(usages[0])
   if (words) return words.kind
   if (usages[0] === 2) return L('logements collectifs', 'flats')
