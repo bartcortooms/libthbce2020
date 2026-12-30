@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared. No study has checked their Cep. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
+The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared, and [its Cep](../validation.md#a-building-for-higher-education-cep-predicted-first) agrees with the file. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
 
 ## Bbio of teaching
 
@@ -73,7 +73,7 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   - *Lifts.* One person makes 804 trips a year in primary schools, 1206 in secondary schools and 1608 in higher education. The hours follow the timetable of movement of the workbook. The people are the most at one moment. The hours that count as night are those of every building that is not for homes.
   - *Lump sum for cooling.* 0.016 kWh of primary energy per m² for each °C·h above 350 in primary schools, and 0.009 in the other two. Page 1383 also prints a shorter table without a number, which is struck out. It gave secondary schools 0.016. We take Tableau 335 for permits from 1 May 2026, and the shorter table before (AMB-491).
   - *Highest DH for that sum* without a `dhFiling`: 900 °C·h, that of category 1 (AMB-487), as offices take theirs (AMB-399).
-  - *Doubt: medium,* because no study has checked it.
+  - *Doubt: small* for use 7, where the Cep of [the one study](../validation.md#a-building-for-higher-education-cep-predicted-first) agrees within 1 %, and *medium* for schools, which no study has checked.
 - **AMB-491 · Schools, and lifts, with a permit from before 1 May 2026** (Tableau 78, p. 488, Tableau 310, p. 1300, and §13.3.3, p. 1383). The order of 19 March 2026 changed some numbers of uses 4 and 5, which the regulation has covered since 1 July 2022. The date in `dhFiling` says which edition holds. Without a date it is that of 2026. The order also changed the trips in the lifts of offices and flats, and there the date of the permit decides too. For flats that is `permitDepositDate`.
 
   | | Before 1 May 2026 | From that day on |
