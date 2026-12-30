@@ -428,10 +428,11 @@ The rule divides the illuminance once more by the share of the floor that daylig
 | `rset-g`, two files | 60 % | +18 → −3 % | −7 → −5 % | +21 → +18 % | +6 → −2 % |
 | `rset-aa` | 94 % | +1 → 0 % | −2 → −2 % | −1 → −1 % | 0 → −1 % |
 | `rset-an` | 100 % | −1 → −1 % | −1 → −1 % | +3 → +3 % | 0 → 0 % |
+| `rset-am`, higher education | | +2 → −1 % | −4 → −3 % | +13 → +12 % | +0.2 → −0.6 % |
 
 - **The three studies with too much light come close, in every month.** The twelve months of `rset-n` and `rset-ao` are each within about 0.01 kWh/m² of the file.
 - **The other two hardly move.** The Bbio of `rset-aa` goes from 0.1 to 0.9 % below its file, while its light comes closer.
-- **Higher education agrees.** The light of [`rset-am`](#a-building-for-higher-education-bbio-predicted-first) was 2 % too high and is within 1 %, and so is its Bbio.
+- **Higher education agrees.** The light and the Bbio of [`rset-am`](#a-building-for-higher-education-bbio-predicted-first) stay within 1 or 2 % of the file. We did not read its results again. The second figures in its row are the first ones with the change in our own results, so they may be 0.5 % off.
 - **The second division alone does not fit.** Without the share of the room the light is 10 % too low in `rset-g` and 12 % in `rset-ao`. In place of the steps of p. 495 the rule takes away far too much. So we need a factor that no page has, and we do not know why it is there.
 - **What stays unexplained** is the cooling of `rset-g`, 18 % too high, and its heating, 5 % too low.
 - **It is one of the closest rules for the Bbio only.** The calculation by the text does not change, nor do the DH and the Cep.
@@ -440,7 +441,7 @@ The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the lig
 
 ### A building for higher education, Bbio predicted first
 
-`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The table has ours against the file.
+`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The table has ours against the file, before the rule for [daylight that is divided twice](#daylight-that-is-divided-twice).
 
 | Figure | Closest | As published | Prediction for the file |
 | --- | ---: | ---: | --- |

@@ -198,8 +198,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our calculation with only one study of higher education. The Bbio is almost equal there, partly by chance: the heating is too low and the cooling too high.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est à moins de 1 % de celui de cette étude, et notre éclairage aussi. Notre chauffage y est 3 % plus bas et notre froid 12 % plus haut.',
-          'With the official weather and the rules close to official, our Bbio is within 1% of that of this study, and so is our light. Our heating is 3% lower there and our cooling 12% higher.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio et notre éclairage sont à environ 1 % de ceux de cette étude. Notre chauffage y est 3 % plus bas et notre froid 12 % plus haut.',
+          'With the official weather and the rules close to official, our Bbio and our light are within about 1% of those of this study. Our heating is 3% lower there and our cooling 12% higher.'
         )
       },
       dh: {
