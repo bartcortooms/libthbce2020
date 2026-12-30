@@ -51,18 +51,18 @@ We took the 107 values of DH that we [compare with studies](official-results.md#
 
 | Spread of DH | Published rules | Closest rules |
 | --- | ---: | ---: |
-| Up to 0.5 % | 61 | 70 |
-| 0.5 to 1 % | 24 | 17 |
-| 1 to 3 % | 16 | 15 |
-| More than 3 % | 6 | 5 |
+| Up to 0.5 % | 62 | 70 |
+| 0.5 to 1 % | 20 | 16 |
+| 1 to 3 % | 17 | 18 |
+| More than 3 % | 8 | 3 |
 | Half of the values stay within | 0.4 % | 0.3 % |
-| The furthest | 19 % | 10 % |
+| The furthest | 11 % | 7 % |
 
-So DH is steady in most buildings. A few jump, and the closest rules do not prevent it: three values move by more than 3 % with both sets of rules, three only with the published ones and two only with the closest. The two furthest are in the buildings of `rset-y`.
+So DH is steady in most buildings. A few jump, and the closest rules do not prevent it: three values move by more than 3 % with both sets of rules, and five more with the published ones only. The two furthest are in the buildings of `rset-y`.
 
-**Jumps do not explain most of our differences.** With the closest rules, 47 of the 107 values are more than 1 % from their file. In 41 of them the difference is larger than the spread. In the other six a jump could be the cause, but that is no proof: if the spreads are dealt to the buildings at random, about five fit as well. The 41 need another cause, in the rules, in the reading of the files or in what the files do not say. In some studies nearly all values differ in the same direction, which jumps would not do. By the published rules, 98 of the 99 differences over 1 % are larger than the spread.
+**Jumps do not explain most of our differences.** With the closest rules, 34 of the 107 values are more than 1 % from their file. In 29 of them the difference is larger than the spread. In the other five a jump could be the cause, but that is no proof: if the spreads are dealt to the buildings at random, about three fit as well. The 29 need another cause, in the rules, in the reading of the files or in what the files do not say. In some studies nearly all values differ in the same direction, which jumps would not do. By the published rules, 98 of the 100 differences over 1 % are larger than the spread.
 
-The spread is what these few changes showed. Others could show more.
+The spread is what these few changes showed. Others could show more. The figures are those of version 0.20.0. One cause had shown before: heat stored over two weeks followed a wrong mean ([AMB-047](interpretations/heat-balance.md#heat-storage)), and 47 values were then more than 1 % away.
 
 ## What to do with it
 

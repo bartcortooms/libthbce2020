@@ -52,11 +52,3 @@ export const coldStart = (real, readings) => ({ ...real, prepareOfficeHotWater: 
   const water = real.prepareOfficeHotWater(...given)
   return readings.ofTheSpecification ? { ...water, start: first => ({ ...water.start(first), recovered: { convective: 0, radiative: 0 } }) } : water
 } })
-
-/** The mean that drives the two-week mass has 24 temperatures (Eq. 353, `hours-in-the-means`). AMB-047 adds the printed 25 and divides by 24. */
-export const hoursInTheMeans = (real, readings) => ({ ...real, DhAdditionalInertiaHistory: class extends real.DhAdditionalInertiaHistory {
-  getHistoryMean(kind, endHour) {
-    const hours = kind === 'annual' ? 336 : 24, mean = super.getHistoryMean(kind, endHour)
-    return endHour <= hours || !readings.ofTheSpecification ? mean : mean - this.dailyMassC.at(-hours - 1) / hours
-  }
-} })

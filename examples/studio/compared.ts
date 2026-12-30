@@ -13,12 +13,12 @@ type Figure = 'bbio' | 'dh' | 'cep'
 
 export const asPublished: Readonly<Record<Figure, Counts>> = {
   bbio: { of: 76, within1: 32, within2: 42, within5: 55 },
-  dh: { of: 107, within1: 8, within3: 19, within5: 32 },
+  dh: { of: 107, within1: 7, within3: 18, within5: 31 },
   cep: { of: 72, within1: 22, within2: 38, within3: 49, within5: 63 }
 }
 /** With the rules that official results seem to follow. */
 export const closest: Readonly<Record<Figure, Counts>> = {
   bbio: { of: 76, within1: 73, within2: 76, within5: 76 },
-  dh: { of: 107, within1: 60, within3: 100, within5: 105 },
-  cep: { of: 72, within1: 66, within2: 70, within3: 71, within5: 71 }
+  dh: { of: 107, within1: 73, within3: 103, within5: 107 },
+  cep: { of: 72, within1: 66, within2: 71, within3: 71, within5: 71 }
 }
