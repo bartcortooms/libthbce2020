@@ -2,7 +2,8 @@
 // The rules are our own hypotheses (docs/official-results.md).
 import { L } from './i18n.ts'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
-import { UsageType } from '../../dist/method/core/building/types.js'
+import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
+import { Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { officialDifferences } from '../../dist/method/simulation/official-differences.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
@@ -110,6 +111,8 @@ type Zones = Building['zones']
 const isOfOffices = ({ usage }: Zones[number]) => usage === UsageType.OFFICE
 const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
+/** Uses that air always crosses through open windows (Annexe III, Tableau 43). In flats the group says it. */
+const crossedUses: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.SPORTS_FACILITY])
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
     // Where there are no homes the text lets it pass as well.
@@ -183,6 +186,39 @@ const heightOfFile = ({ building: { zones } }: Ruled) =>
     L(
       'La hauteur entre le bas et le haut des fenêtres ouvertes est celle du fichier. Dans le texte, elle est de 1,5 m jusqu’à 4 m.',
       'The height from the bottom to the top of the open windows is that of the file. In the text it is 1.5 m up to 4 m.'
+    )
+  )
+/** Whether a direction stands on a limit of a wind sector, as near as the calculation looks. */
+const onSectorLimit = (direction: number) => Math.abs(direction / 45 - Math.round(direction / 45)) * 45 < 1e-4
+/** A group that air crosses, with a window on the limit of two wind sectors and one that does not stand at right angles to it. */
+const sectorLimit = ({ building: { zones, envelope } }: Ruled) =>
+  rule(
+    groupsOf(zones).some(({ usage, group }) => {
+      const crossed = usage === UsageType.COLLECTIVE_HOUSING ? group.surventilationTraversant : crossedUses.has(usage)
+      if (!crossed) return false
+      const directions = [
+        ...envelope.windows,
+        ...(group.windowsToUnheatedSpaces ?? []).map(each => ({ ...each, groupId: group.id, type: undefined }))
+      ].flatMap(({ groupId, type, aouvMaxFraction, inclination, orientation }) =>
+        groupId === group.id &&
+        type !== 'door' &&
+        aouvMaxFraction! > 0 &&
+        inclination >= 60 &&
+        orientation !== Orientation.HORIZONTAL
+          ? [
+              orientationToRepositoryAzimuth(
+                orientation as Parameters<typeof orientationToRepositoryAzimuth>[0]
+              ) as number
+            ]
+          : []
+      )
+      return directions
+        .filter(onSectorLimit)
+        .some(limit => directions.some(other => Math.abs(Math.sin((2 * (other - limit) * Math.PI) / 180)) > 1e-5))
+    }),
+    L(
+      'Pour le vent, une fenêtre orientée juste à la limite de deux secteurs compte avec les fenêtres de l’autre secteur que dans le texte.',
+      'For the wind, a window that faces exactly the limit between two sectors counts with the windows of the other sector than in the text.'
     )
   )
 const towardsUnheated = ({ building: { zones } }: Ruled) =>
@@ -266,7 +302,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         )
       ),
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
-    WINDOWS_TO_UNHEATED_SPACES: towardsUnheated
+    WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
+    WIND_SECTOR_LIMIT: sectorLimit
   },
   dh: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -322,7 +359,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
-    WINDOWS_TO_UNHEATED_SPACES: towardsUnheated
+    WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
+    WIND_SECTOR_LIMIT: sectorLimit
   },
   cep: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -446,7 +484,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
-    WINDOWS_TO_UNHEATED_SPACES: towardsUnheated
+    WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
+    WIND_SECTOR_LIMIT: sectorLimit
   }
 }
 /** The rules that change something in this building, each with what the text says. */

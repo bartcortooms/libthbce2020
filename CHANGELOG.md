@@ -6,8 +6,9 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.20.0 accepts do not change.
+Results of a declaration that 0.20.0 accepts do not change, with one exception: the first point changes some, and only with the rules closest to official results.
 
+- **Closest to official results** has one more rule for Bbio, DH and Cep (`wind-sector-limit`). A window whose direction stands exactly on the limit of two wind sectors counts in the sector that ends there. It matters where air crosses the home and the façades do not all stand at right angles. The published calculation does not change. It moves the DH of two of our studies, one of them further from its file: 72 of 107 values are within 1 %, where it was 73. (AMB-520)
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
 - **Sports halls** of towns and schools (use 25) have a Bbio, alone or as a part of a school, and `sportsHallBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-500 to AMB-503)
 - **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)

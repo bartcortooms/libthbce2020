@@ -6,6 +6,7 @@ import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
+import { turnWindows } from './turned-windows.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
@@ -103,7 +104,7 @@ describe('a rule of the Cep by itself', () => {
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id])).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
-    const published = await random(houses[ids[0]] ?? 24, 'extract', kinds[word]), study = withEnergyProfile(published, 'hypotheses:' + word)
+    const published = await random(houses[ids[0]] ?? 24, 'extract', kinds[word], word === 'wind-sector-limit' ? turnWindows : undefined), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
     expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').sort())
     await agree(study)

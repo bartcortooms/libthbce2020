@@ -286,6 +286,17 @@ export const officialDifferences = {
     evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. No other study that we can read has such windows.',
     effect: 'None: it has none'
   },
+  WIND_SECTOR_LIMIT: {
+    subject: 'Wind through a home: a window on the limit of two sectors',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first.',
+    published: 'It counts in the sector that starts there: a sector has its lower limit and not its upper one.',
+    source: 'Annexe III §5.13.3.2.6, equation 253, pp. 269 and 270',
+    appliesTo: 'Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it',
+    words: { bbio: 'wind-sector-limit', dh: 'wind-sector-limit', cep: 'wind-sector-limit' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    evidence: 'Reported by somebody else for one building, from hourly results of a group of flats in zone H3 with windows at 270° ([issue 500](https://github.com/bartcortooms/libthbce2020/issues/500)). In a second building, rset-u, the rule fits the air through the windows in every hour that we compared in DH, and in all but one in the Bbio. The text fits in almost none of the hours in which the two differ. In a third, rset-ad, the rule fits 95 % of the hours that we could compare in DH, and the text one hour, although the DH of the year gets further from the file: 1.5 % below, where it was 0.2 %. Cep takes the rule because it calculates this air in the same way. It was not compared by itself.',
+    effect: 'None: its walls stand at right angles'
+  },
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',
