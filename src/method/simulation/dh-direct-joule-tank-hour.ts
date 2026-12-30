@@ -6,11 +6,12 @@ import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/gen
 import { prepareDhMiEcsDemand, prepareOfficeEcsDemand, type DhMiEcsDemandEmitter, type OfficeEcsEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
+import { pipeOutsideIssue, withPipeOutside, type HotWaterPipeOutside } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { prepareTankPlace, tankAmbientConvention, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
 import { withoutRounding } from '../core/thermal-model/tank-checks.js';
 import { prepareDhDirectJouleStorage, type DhDirectJouleStorageSystem, type DhStorageCheckpoint,
   type DhStorageTemperatures } from '../core/thermal-model/dh-joule-storage.js';
-import { type Celsius, type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, kelvin, watts, wattHours } from '../utils/units.js';
+import { type Celsius, type Kelvin, type WattHours, type Watts, celsius, celsiusToKelvin, kelvin, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
 
 /** A tank for hot water that an electric element heats alone, or with the sun. */
 export type DhDirectJouleTankSystem = ElectricTankSystem | SolarTankSystem;
@@ -18,6 +19,8 @@ export type DhDirectJouleTankSystem = ElectricTankSystem | SolarTankSystem;
 export type OfficeElectricTankSystem = Omit<ElectricTankSystem, 'emitter' | 'secondary'> & {
   readonly emitter: OfficeEcsEmitter;
   readonly secondary: Omit<TankSecondaryDeclaration, 'drawSchedule'> & { readonly drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND' };
+  /** Pipes to the taps that run outside the heated volume, with the number of cold plugs of the use (Eq. 1733). Also for a tank in the rooms. */
+  readonly pipesOutside?: HotWaterPipeOutside & { readonly coldPlugsPerHour: number };
 };
 export interface ElectricTankSystem {
   readonly kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK';
@@ -60,6 +63,8 @@ export interface DhDirectJouleTankHourInput {
   readonly meanAirTemperature: Kelvin;
   /** Needed only for a tank outside the heated volume. */
   readonly outdoorAirC?: Celsius;
+  /** Wh that all groups on a common tank draw in this hour, with the losses of their pipes: `drawOf` of each, added up (AMB-492). Omit for a tank of one group. */
+  readonly drawOfAllWh?: number;
   /** Only solar collectors need the weather. */
   readonly climate?: WeatherData;
 }
@@ -155,6 +160,8 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   }
   const hysteresisK = hyst.status === 'SOURCE_DEFAULT_2K' ? 2 : finite(hyst.kelvin, 'declared hysteresis');
   if (hysteresisK < 0 || hysteresisK > 20) throw new Error('Direct Joule tank hysteresis must be within Table284 0..20K.');
+  const pipesOutside = 'pipesOutside' in system ? system.pipesOutside : undefined, wrongPipes = pipesOutside && pipeOutsideIssue({ length: pipesOutside.length, bufferThermalCoefficient: pipesOutside.bufferThermalCoefficient });
+  if (wrongPipes) throw new Error(`Hot water pipes outside${wrongPipes.at}: ${wrongPipes.message}`);
   const recoveredShare = place.heatsRooms ? .3 : 0; // Eq. 1961: Idpos_gen.
   const setpoint = celsiusToKelvin(celsius(DIRECT_JOULE_ECS_SETPOINT_C));
   const initialWater = celsiusToKelvin(celsius(FIRST_WATER_C));
@@ -183,6 +190,20 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
         radiative: watts(firstRecovery) }), origin: 'AMB-062:CONVENTIONAL_START' as const });
   };
 
+  /** What the taps and pipes of the group take in an hour, without what was left over from before. */
+  const drawOf = (input: Omit<DhDirectJouleTankHourInput, 'drawOfAllWh' | 'climate'>) => {
+    const { endHour, previous, coldWaterBasis, coldWater, meanAirTemperature, outdoorAirC } = input;
+    const demand = emitter.evaluate({ groupId: tank.groupId, emitterId: emitter.emitterId, endHour, coldWaterBasis, coldWater }), drawOccurred = demand.energyDemand > 0;
+    const inside = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
+      hour: endHour, groupId: tank.groupId, meanAirTemperature,
+      drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
+    }), meanAirTemperature, outdoorAirC);
+    const { bufferThermalCoefficient: b = 0 } = pipesOutside ?? {}, roomsC = kelvinToCelsius(meanAirTemperature);
+    if (pipesOutside && (typeof outdoorAirC !== 'number' || !Number.isFinite(outdoorAirC))) throw new Error('Hot water pipes outside the heated volume require the outdoor temperature of the hour.');
+    const pipes = pipesOutside ? withPipeOutside(inside, secondary, pipesOutside.length, b * outdoorAirC! + (1 - b) * roomsC, pipesOutside.coldPlugsPerHour) : inside;
+    return { demand, drawOccurred, secondaryHour: pipes, freshDraw: finite(demand.energyDemand + pipes.pipeLoss, 'fresh draw including secondary') };
+  };
+
   const evaluate = (input: DhDirectJouleTankHourInput) => {
     const previous = input?.previous;
     if (!previous || previous.assemblyId !== assemblyId || previous.groupId !== tank.groupId ||
@@ -202,15 +223,9 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
         !Number.isFinite(previous.tankRecoveredForNextHour.radiative)) {
       throw new Error('Direct Joule tank requires complete prior controller and recovery state.');
     }
-    const demand = emitter.evaluate({ groupId: tank.groupId, emitterId: emitter.emitterId,
-      endHour: input.endHour, coldWaterBasis: input.coldWaterBasis, coldWater: input.coldWater });
-    const drawOccurred = demand.energyDemand > 0;
+    const { demand, drawOccurred, secondaryHour, freshDraw: ownDraw } = drawOf(input);
     const ambient = place.ambient(input.outdoorAirC);
-    const secondaryHour = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
-      hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
-      drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
-    }), input.meanAirTemperature, input.outdoorAirC);
-    const freshDraw = finite(demand.energyDemand + secondaryHour.pipeLoss, 'fresh draw including secondary');
+    const freshDraw = input.drawOfAllWh === undefined ? ownDraw : nonnegative(input.drawOfAllWh, 'draw of all groups');
     const requestedDraw = nonnegative(finite(freshDraw + previous.unservedDrawCarry, 'draw request including carry'),
       'draw request including carry');
     const plan = tank.planHour({ tankId: tank.tankId, groupId: tank.groupId, generationId: tank.generationId,
@@ -269,7 +284,7 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
     ...(lengthResolution.provenance === undefined ? {} : { heatedPipeLengthProvenance: lengthResolution.provenance }),
     preparedSecondary: secondary,
     tankId: tank.tankId, emitterId: emitter.emitterId,
-    secondaryNetworkId: secondary.networkId, initialCheckpoint, evaluate,
+    secondaryNetworkId: secondary.networkId, initialCheckpoint, evaluate, drawOf,
     ambientConvention: tankAmbientConvention(system.location, mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
     controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const });
 }

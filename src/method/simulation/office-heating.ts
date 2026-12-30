@@ -15,6 +15,7 @@ import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temp
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { prepareCircuitsForRooms, type OfficeAirWaterCircuits } from './office-circuits.js';
 import { prepareOfficeNetworkHeating, type OfficeNetworkHeating } from './office-heat-network.js';
+import { nameOf, partOf, type AmongGroups, type AskOfGroup } from './shared-plant-of-offices.js';
 import { prepareMachineForRooms, type OfficeAirWaterMachine } from './office-one-machine.js';
 import type { ThCCoolingEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
 import { indoorFanElectricity } from './thc-indoor-fans.js';
@@ -25,7 +26,9 @@ type Restart = { readonly restart: ThCHeatingProgramming['kind'] };
 /** The electric heaters of the rooms. How they give their heat stands in `heatingEmitter`. */
 export interface OfficeElectricHeating extends Restart {
   readonly kind: 'ELECTRIC';
-  /** W, of all heaters together. */
+  /** The name of one electric generation that also heats other groups of the zone. Each group then gives the same power, and keeps its own season (AMB-492). */
+  readonly sharedAs?: string;
+  /** W, of all heaters together, in all groups that share them. */
   readonly nominalPowerW: number;
 }
 /** Machines on outdoor air that warm the air of all rooms and never cool. `heatingEmitter` then describes their indoor units, which blow warm air. */
@@ -59,6 +62,8 @@ export interface OfficeHeatingNeed {
   readonly cooling?: { readonly askedWh: number; readonly authorized: boolean; readonly restarting: boolean } | undefined;
   /** The part of this hour in which the machine made hot water. 0 where something else makes it. */
   readonly hotWaterTime: number;
+  /** What all groups on common heaters ask in this hour, this one too. */
+  readonly all?: AskOfGroup;
 }
 export interface OfficeHeatingHour {
   readonly suppliedWh: number;
@@ -75,6 +80,8 @@ export interface OfficeHeatingHour {
 export interface PreparedOfficeHeating {
   readonly emitter: DhSingleHeatingEmitterInput | EmittersOfPartsInput;
   readonly cooling?: { readonly emitter: ThCCoolingEmitterInput; readonly programming: ThCCoolingProgramming };
+  /** The name of heaters that serve several groups. */
+  readonly sharedAs?: string;
   advance(need: OfficeHeatingNeed): OfficeHeatingHour;
 }
 
@@ -89,14 +96,18 @@ export const emitterOf = (emitter: OfficeHeatingEmitter | OfficeHeatedFloor): Dh
   : { kind: 'SINGLE_HYDRONIC_UNDERFLOOR', floorInertia: 'LOW_INERTIA', ceilingBand: emitter.ceilingBand, temporalControl: emitter.temporalControl, ...alone,
     backLoss: { boundary: 'EXTERIOR_OR_UNHEATED', internalResistanceM2KPerW: emitter.backLossFraction, equivalentFloorUValueWPerM2K: 1 } };
 
-function electric(heating: OfficeElectricHeating, emitter: OfficeHeatingEmitter, groupId: string): PreparedOfficeHeating {
+function electric(heating: OfficeElectricHeating, emitter: OfficeHeatingEmitter, groupId: string, areaShare: number): PreparedOfficeHeating {
+  const sharedAs = nameOf(heating.sharedAs, 'officeEquipment.heating');
   const generator: DirectJouleGenerator = { kind: 'DIRECT_JOULE', ...ids, groupId, service: 'HEATING', nominalPower: watts(heating.nominalPowerW) };
   let state = electricGenerationStart(generator);
-  return { emitter: emitterOf(emitter),
-    advance({ endHour, askedWh, authorized }) {
-      const hour = advanceElectricGeneration(generator, { endHour, freshRequest: askedWh, authorized, previous: state });
+  return { emitter: emitterOf(emitter), ...(sharedAs !== undefined && { sharedAs }),
+    advance({ endHour, askedWh, authorized, all }) {
+      if ((sharedAs === undefined) !== (all === undefined)) throw new Error('Heaters with sharedAs need what all of their groups ask in the same hour.');
+      // Every group follows the whole generation and takes its part of it (Eqs. 996 and 1484).
+      const hour = advanceElectricGeneration(generator, { endHour, freshRequest: all === undefined ? askedWh : wattHours(all.askedWh), authorized: all?.on ?? authorized, previous: state });
+      const part = all === undefined ? 1 : partOf(askedWh, all.askedWh, areaShare);
       state = hour.next;
-      return { suppliedWh: hour.supplied, consumedWh: hour.consumed, fansWh: 0, freshHeatWh: askedWh, ...withoutWater };
+      return { suppliedWh: part * hour.supplied, consumedWh: part * hour.consumed, fansWh: 0, freshHeatWh: askedWh, ...withoutWater };
     } };
 }
 
@@ -131,10 +142,10 @@ function airMachines({ machine, fans }: OfficeAirMachineHeating, emitter: Office
     } };
 }
 
-export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
+export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, among?: AmongGroups): PreparedOfficeHeating {
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') return prepareCircuitsForRooms(heating, { id, area }, site);
   if (emitter === undefined) throw new Error('officeEquipment.heatingEmitter: say how the heating gives its heat to the rooms.');
   if (heating.kind === 'AIR_TO_WATER') return prepareMachineForRooms(heating, emitter, id, site);
   if (heating.kind !== 'HEAT_NETWORK' && 'kind' in emitter) throw new Error("A heated floor needs warm water: its heating has the kind 'AIR_TO_WATER'.");
-  return heating.kind === 'HEAT_NETWORK' ? prepareOfficeNetworkHeating(heating, emitter, id, site) : heating.kind === 'ELECTRIC' ? electric(heating, emitter as OfficeHeatingEmitter, id) : airMachines(heating, emitter as OfficeHeatingEmitter, id, area);
+  return heating.kind === 'HEAT_NETWORK' ? prepareOfficeNetworkHeating(heating, emitter, id, site) : heating.kind === 'ELECTRIC' ? electric(heating, emitter as OfficeHeatingEmitter, id, among === undefined ? 1 : area / among.onHeatersM2) : airMachines(heating, emitter as OfficeHeatingEmitter, id, area);
 }

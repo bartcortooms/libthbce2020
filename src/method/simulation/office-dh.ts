@@ -29,11 +29,12 @@ import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { emittersOfCircuits } from './office-circuits.js';
 import { emitterOf, type OfficeHeating } from './office-heating.js';
 import type { OfficeLift } from './office-lifts.js';
-import { prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
+import { hotWaterHour, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
 import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
 import { ModuleIntegrator } from './module-integrator.js';
+import type { AmongGroups } from './shared-plant-of-offices.js';
 import { airOfHour, groupsOfUnit, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutCooling } from './office-hour.js';
 
@@ -83,6 +84,8 @@ export interface OfficeDhInput {
   readonly building: Building;
   readonly weather: AnnualWeatherData;
   readonly equipment: OfficeEquipment;
+  /** What the group shares with the others of its zone. */
+  readonly among?: AmongGroups;
 }
 export interface OfficeHour { readonly row: ComfortHour; readonly ventilation: OfficeVentilationResult }
 
@@ -109,7 +112,7 @@ export interface OfficeDhYear { readonly count: ReturnType<ReturnType<typeof cre
 export const calculateOfficeDhYear = (input: OfficeDhInput, recording?: OfficeDhRecording) => yearAlone(officeDhYear(input, recording)).count;
 
 /** The year of one group of offices. It stops in every hour at the balance of the air of its zone (AMB-481). */
-export function* officeDhYear({ building: actual, weather, equipment }: OfficeDhInput, recording?: OfficeDhRecording): GroupYear<OfficeDhYear> {
+export function* officeDhYear({ building: actual, weather, equipment, among }: OfficeDhInput, recording?: OfficeDhRecording): GroupYear<OfficeDhYear> {
   const group = requireOffice(actual), groupId = group.id, building = withoutCooling(actual), zone = building.zones[0];
   const inertia: DhGroupInertiaInput = { ...equipment.slowInertia, area: group.area,
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } };
@@ -124,7 +127,7 @@ export function* officeDhYear({ building: actual, weather, equipment }: OfficeDh
   const ventilation = prepareOfficeVentilation(equipment.ventilation), { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs, use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment);
 
-  const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage);
+  const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, among);
   let water = hotWater?.start(weather.getHour(0));
 
   const from = equipment.start ?? { airC: START_C, surfaceC: START_C, massC: START_C, operativeC: START_C, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) };
@@ -176,7 +179,7 @@ export function* officeDhYear({ building: actual, weather, equipment }: OfficeDh
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
     operative = heating.operativeTemperature;
-    water = water && hotWater?.advance(endHour, climate, heating.thermal.meanTemperatures.air, water, { heating: authorization.heatingAuthorized, cooling: false }).next;
+    if (hotWater && water) water = (yield* hotWaterHour(hotWater, endHour, climate, { mean: heating.thermal.meanTemperatures.air, end: state.air }, water, { heating: authorization.heatingAuthorized, cooling: false })).next;
     slowHistory.push({ groupId, endHour, dailyMass: state.mass });
     if (endHour < weather.data.length) slow = { sequential: nextSlowNode(heating.thermal.sequential, 'sequential', endHour + 1), annual: nextSlowNode(heating.thermal.annual, 'annual', endHour + 1) };
     const dh: GroupDhHour = { endHour, operativeTemperature: operative, correctedComfortTemperature: control.rawComfortTemperatureKelvin,

@@ -73,7 +73,7 @@ groups.map(({ dh, limits }) => [dh.value, limits.dh])
 
 What the zone has once must be the same in each study: its id, `infiltrationGeometry`, use, permeability, cooling, floor height, exposure to wind and permit. Groups on one ventilation unit each declare it with the same `sharedAs`, the same machine and the fans of the whole unit, and with their own outlets and ducts ([AMB-486](interpretations/zones.md)).
 
-Ask for `cep`, `cepNr` or `finalEnergy` to get the consumption too ([AMB-490](interpretations/zones.md)). Each group has its own in `office` of its report, and `cep`, `cepNr` and `finalEnergy` of the whole are those of the zone. For this, every group has heaters and a tank of its own. Lifts and solar panels of several groups, and a shared unit whose air a coil warms or cools, are refused for now.
+Ask for `cep`, `cepNr` or `finalEnergy` to get the consumption too ([AMB-490](interpretations/zones.md)). Each group has its own in `office` of its report, and `cep`, `cepNr` and `finalEnergy` of the whole are those of the zone. Electric heaters and electric tanks can serve several groups. Each group then declares them with the same `sharedAs`, with the power or the tanks of the whole and its own taps and pipes ([AMB-492](interpretations/zones.md)). All groups name the same lifts and solar panels, and the same car parks ([AMB-493](interpretations/zones.md)). A shared unit whose air a coil warms or cools is refused for now.
 
 ### Energy and Cep
 

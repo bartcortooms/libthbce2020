@@ -9,7 +9,7 @@ import type { TankSecondaryHour } from './tank-place.js';
 /** `Lhvc_2nd-e` in metres, and `b_therm` of the space that the pipe runs through: 1 outdoors, 0 as warm as the rooms. */
 export interface HotWaterPipeOutside { readonly length: Length; readonly bufferThermalCoefficient: number }
 
-/** Annexe III Table 279 (p. 1072): cold plugs in an hour with a draw, in a house or a flat. */
+/** Annexe III Table 279 (p. 1072): cold plugs in an hour with a draw, in a house or a flat. Offices have 2. */
 const COLD_PLUGS = 3;
 const WATER_WH_PER_LITRE_K = 1.163;
 
@@ -25,9 +25,9 @@ export function pipeOutsideIssue(pipe: unknown): { readonly at: string; readonly
 
 /** Add the loss of that pipe to the hour of the pipes in the rooms (Eq. 1734). None of it warms the rooms. */
 export function withPipeOutside(hour: DhDomesticHotWaterHourResult, pipes: Pick<DhStorageSecondaryDistributionDeclaration, 'pipeInternalDiameter' | 'distributionTemperature' | 'identicalNetworks'>,
-  length: Length, aroundC: Celsius | number): TankSecondaryHour {
+  length: Length, aroundC: Celsius | number, coldPlugs = COLD_PLUGS): TankSecondaryHour {
   const litres = length * Math.PI * pipes.pipeInternalDiameter ** 2 / 4 * 1000;
-  const loss = WATER_WH_PER_LITRE_K * litres * Math.max(0, pipes.distributionTemperature - aroundC) * COLD_PLUGS * hour.successiveDrawFactor * pipes.identicalNetworks;
+  const loss = WATER_WH_PER_LITRE_K * litres * Math.max(0, pipes.distributionTemperature - aroundC) * coldPlugs * hour.successiveDrawFactor * pipes.identicalNetworks;
   if (!Number.isFinite(loss)) throw new Error('The loss of the hot water pipe outside the heated volume must be finite.');
   return { ...hour, pipeLoss: wattHours(hour.pipeLoss + loss), unrecoveredLoss: wattHours(hour.unrecoveredLoss + loss), outsidePipeLoss: wattHours(loss) };
 }

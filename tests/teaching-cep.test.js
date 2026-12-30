@@ -8,26 +8,10 @@ import { liftYear, OFFICE_LIFT_NIGHT_S, tripsOf } from '../dist/method/core/lift
 import { calculateOfficeCep } from '../dist/method/indicators/cep/office-cep.js'
 import { prepareLiftsOfOffices } from '../dist/method/simulation/office-lifts.js'
 import { officeTimetable } from '../dist/method/simulation/office-thc.js'
-import { equipment, groupId, office } from './office-of-the-specification.js'
+import { office } from './office-of-the-specification.js'
+import { part } from './part-of-offices.js'
 
-const copy = value => globalThis.structuredClone(value), weather = teachingClimate(siteOf(office)), all = ['dh', 'finalEnergy', 'cep', 'cepNr']
-const kinds = { 3: undefined, 4: ['CLASSROOM', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'CIRCULATION', 'SANITARY'], 7: ['CLASSROOM', 'LECTURE_HALL', 'CIRCULATION', 'SANITARY'] }
-const surfaces = ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']
-/** The offices of the specification in this use, `factor` times as large with heaters and a tank `factor` times as large. The fans of a shared unit stay those of the whole. */
-function part(usage, { id = groupId, factor = 1, sharedAs, change = {} } = {}) {
-  const { building, bbio, ...rest } = copy(office), [{ groups: [own], ...zone }] = building.zones, { hotWater, ...others } = copy(equipment)
-  if (kinds[usage]) own.roomLighting.locals.forEach((room, i) => { room.type = kinds[usage][i]; delete room.lamps.desk })
-  const { unit } = others.ventilation, side = ({ terminals, ducts }) => ({ ducts, terminals: terminals.map(one => ({ ...one, flowInUse: factor * one.flowInUse })) })
-  others.ventilation.unit = { ...unit, supply: side(unit.supply), extract: side(unit.extract), ...(sharedAs ? { sharedAs } : {}), ...change.unit }
-  others.heating.nominalPowerW *= factor
-  const tank = { ...hotWater, volumeL: factor * hotWater.volumeL, nominalPowerW: factor * hotWater.nominalPowerW, loss: { status: 'CERTIFIED', wattsPerKelvin: factor }, pipes: { ...hotWater.pipes, lengthM: 20 * factor } }
-  const piece = item => ({ ...item, ...(item.groupId ? { groupId: id } : { groupIds: [id] }), ...(item.area ? { area: factor * item.area } : { length: factor * item.length }) })
-  return { ...rest, dhFiling: { permitDepositDate: '2026-06-01', category: 1 }, officeEquipment: { ...others, hotWater: tank, ...change.equipment },
-    bbio: { ...bbio, initialHumidity: bbio.initialHumidity.map(start => ({ ...start, groupId: id })) },
-    building: { ...building, regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: factor * building.regulatoryReferenceSurface.value },
-      envelope: { ...building.envelope, ...Object.fromEntries(surfaces.map(name => [name, building.envelope[name].map(piece)])) },
-      zones: [{ ...zone, usage, groups: [{ ...own, id, area: factor * own.area, volume: factor * own.volume }] }] } }
-}
+const weather = teachingClimate(siteOf(office)), all = ['dh', 'finalEnergy', 'cep', 'cepNr']
 const study = declaration => compileBioclimatic(declaration, weather), together = (declarations, options) => simulateGroups(declarations.map(study), options)
 const uses = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps', 'lifts']
 
@@ -139,10 +123,8 @@ it('weighs the Cep of unlike groups by their floor area (Eqs. 2412 to 2414)', as
   expect(report.finalEnergy.value).toBeCloseTo(report.groups.reduce((sum, { office: { finalEnergy } }) => sum + finalEnergy.value, 0), 6)
 }, 90000)
 
-it('refuses what several groups do not share yet, for their consumption and not for their DH', async () => {
-  const lifts = [{ id: 'a', kind: 'GEARLESS', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 0.5, standby: 'DEFAULT' }], pair = change => ['a', 'b'].map(id => part(7, { id, factor: 0.5, change }))
-  await expect(together(pair({ equipment: { lifts } }), { indicators: ['cep'] })).rejects.toThrow(/lifts of several groups/)
-  await expect(together(pair({ equipment: { hotWater: { kind: 'NONE_IN_THE_PROJECT' } } }), { indicators: ['cep'] })).rejects.toThrow(/one tank for a building/)
+it('refuses what several groups cannot have, for their consumption and not for their DH', async () => {
+  const pair = change => ['a', 'b'].map(id => part(7, { id, factor: 0.5, change }))
   await expect(together(pair({}), { indicators: ['bbio'] })).rejects.toThrow(/Select from dh/)
   const coil = ['a', 'b'].map(id => part(7, { id, factor: 0.5, sharedAs: 'unit', change: { unit: { preheating: { outdoorBelowC: 15, supplyC: 18 } } } }))
   const { groups, cep } = await together(coil, { indicators: ['finalEnergy', 'cep'] })

@@ -1,5 +1,6 @@
 // The energy use and the Cep of an office or a building for teaching in a study.
-import type { OfficeDhFiling, OfficeDhPlan, OfficeDhValue } from './office-dh.js'
+import { sharedPart, type OfficeDhFiling, type OfficeDhPlan, type OfficeDhValue } from './office-dh.js'
+import { partOf, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
 import type { PreparedClimateSource } from './climate.js'
 import type { Admission } from './study.js'
 import { prepareCarParks } from './method/core/car-park.js'
@@ -8,7 +9,7 @@ import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIn
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
 import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
-import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyYear } from './method/simulation/office-thc.js'
+import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyHour, type OfficeEnergyYear } from './method/simulation/office-thc.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
 import { UsageType, type Building } from './method/core/building/types.js'
@@ -83,6 +84,8 @@ export interface OfficeCepValue extends Pick<OfficeCep, 'usefulAreaM2' | 'finalK
   readonly officeEquipment: OfficeEquipment
 }
 
+/** Wh of electricity for all uses with the appliances (Eq. 2519). */
+const allUsesOf = (uses: OfficeUseValues, appliances: number) => OFFICE_USES.reduce((sum, use) => sum + uses[use], appliances)
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
 
 /** Why the energy of these offices is not calculated, or nothing. Their DH may still be there. */
@@ -105,12 +108,12 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
 
 /** The year of the equipment, with the light and the fans of the car parks. */
 export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
-  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void, together?: (year: GroupYear<OfficeEnergyYear>) => OfficeEnergyYear | Promise<OfficeEnergyYear>, edition?: AnnexEdition): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
+  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void, together?: BesideGroups<GroupYear<OfficeEnergyYear>, OfficeEnergyYear>, edition?: AnnexEdition): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(({ code, path, message: text }) => ({ code, inputPaths: [path], message: text })) as unknown as [ResidentialUnsupportedReason] }
   }
-  const { unit } = equipment.ventilation, runYear = together ?? yearAlone
-  if (together === undefined && unit !== 'NONE' && unit.sharedAs !== undefined) return { status: 'unsupported', reasons: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.ventilation.unit.sharedAs'], message: 'This group shares its ventilation unit with others. simulateGroups calculates them together, for offices and higher education.' }] }
+  const { run: runYear, among } = together ?? { run: yearAlone<OfficeEnergyYear> }, shared = together === undefined ? sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating']) : undefined
+  if (shared) return { status: 'unsupported', reasons: [shared] }
   const found = await outcome(async (): Promise<OfficeEnergyDetail> => {
     const year = preparedWeather({ building }, weather, 'thc'), group = building.zones[0]!.groups[0]!
     const parks = equipment.carParks && prepareCarParks(equipment.carParks, group.area)
@@ -120,12 +123,15 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     const { isCooled } = building.zones[0]!
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
-    await runYear(officeEnergyYear({ building, weather: year.data, equipment, ...(edition && { edition }) }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }) => {
+    /** `othersWh` is what the other groups under the same panels use in the hour. */
+    const count = ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }: OfficeEnergyHour, othersWh: number) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
-      const row = year.data.getHour(hour - 1), producedWh = panels?.reduce((sum, field) => sum + calculatePhotovoltaicFieldHour(field, hour - 1, row).production, 0) ?? 0
-      const allWh = OFFICE_USES.reduce((sum, use) => sum + used[use], appliances), covered = allWh > 0 ? Math.min(producedWh, allWh) / allWh : 0
+      const row = year.data.getHour(hour - 1), allPanelsWh = panels?.reduce((sum, field) => sum + calculatePhotovoltaicFieldHour(field, hour - 1, row).production, 0) ?? 0
+      const allWh = allUsesOf(used, appliances), usedByAll = allWh + othersWh, covered = usedByAll > 0 ? Math.min(allPanelsWh, usedByAll) / usedByAll : 0
+      // AMB-493: a group has its part of what the panels make by what it uses, or by floor area when nobody uses anything.
+      const producedWh = among?.panels ? allPanelsWh * partOf(allWh, usedByAll, group.area / among.zoneAreaM2) : allPanelsWh
       ofPanels.producedKWh += producedWh / 1000
       ofPanels.exportedKWh += (producedWh - covered * allWh) / 1000
       ofPanels.coveredAppliancesKWh += covered * appliances / 1000
@@ -141,7 +147,16 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       networkHeatKWh += networkHeat / 1000
       onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh + suppliedAirAskedWh, heatingGivenWh,
         coolingAskedWh: coolingAskedWh + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered })
+    }
+    const common = panels && among?.panels, waiting: OfficeEnergyHour[] = []
+    await runYear(officeEnergyYear({ building, weather: year.data, equipment, ...(edition && { edition }), ...(among && { among }) }, hour => {
+      if (common === undefined) return count(hour, 0)
+      // What the others use in the hour is known when all years have ended. The panels change nothing in those years.
+      const { lightingWh, ventilationWh } = parks?.hour(hour.hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
+      common.own.push(allUsesOf(hour.uses, hour.uses.appliances) + lightingWh + ventilationWh)
+      waiting.push(hour)
     }))
+    waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + uses[i]!, 0)) })
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
       ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment) }

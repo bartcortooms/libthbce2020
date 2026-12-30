@@ -14,16 +14,19 @@ import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot
 import { hotWaterLitres, type DhDirectJouleStorageSystem } from '../core/thermal-model/dh-joule-storage.js';
 import { celsius, celsiusToKelvin, meters, squareMeters, watts, wattsPerKelvin, type Kelvin } from '../utils/units.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { askTogether, nameOf, partOf, type AmongGroups, type AskOfGroup, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
 import type { OfficeHeating } from './office-heating.js';
 import { prepareMachineTank, type OfficeMachineTank, type RoomSeasons } from './office-one-machine.js';
 import { prepareElectricTankHour, type DhDirectJouleTankCheckpoint, type ElectricTankSystem } from './dh-direct-joule-tank-hour.js';
 
-/** The pipes from the tanks to the taps, all of them in the heated rooms. */
+/** The pipes from the tanks to the taps. */
 export interface OfficeHotWaterPipes {
-  /** Metres, of all pipes together. `DEFAULT` is 0.05 m per m² of useful area (Eq. 1729). */
+  /** Metres in the heated rooms, of all pipes together. `DEFAULT` is 0.05 m per m² of useful area (Eq. 1729). */
   readonly lengthM: number | 'DEFAULT';
   readonly internalDiameterM: number;
   readonly temperatureC: number;
+  /** Pipes outside the heated volume, in metres of all together and as wide as the others, with b of the space around them, 1 outdoors (AMB-266). Omit when there are none. */
+  readonly outside?: { readonly lengthM: number; readonly bufferFactor: number };
 }
 /** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. Offices have 2. */
 const COLD_PLUGS: Partial<Record<UsageType, 2 | 3>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3 };
@@ -38,11 +41,13 @@ export function waterOfUse(usage: UsageType): WaterOfUse {
 /** What the text assumes for offices and teaching without hot water (§9.24.3): electric tanks of 15 L with economical mixer taps. */
 export interface AssumedOfficeHotWater {
   readonly kind: 'NONE_IN_THE_PROJECT';
-  /** Useful area of each storey, m². It gives the number of tanks above 750 m². Omit it below. */
+  /** Useful area of each storey, m², of the whole zone when it has several groups. It gives the number of tanks above 750 m². Omit it below. */
   readonly storeyAreasM2?: readonly number[];
 }
 export interface OfficeElectricTanks {
   readonly kind: 'ELECTRIC_TANKS';
+  /** The name of tanks that serve several groups of the zone. Each group then describes the same tanks, with its own taps and pipes (AMB-492). */
+  readonly sharedAs?: string;
   /** Tanks that are the same. Each serves an equal part of the taps. */
   readonly count: number;
   /** b of the space around tanks that stand outside the heated rooms, 1 outdoors. Such tanks warm no room, and their pipes begin at the rooms. Omit for tanks in the rooms. */
@@ -63,7 +68,7 @@ export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | Offic
 /** ✅ §9.24.3 (p. 1294): one tank up to 750 m², above it one for every slice of 750 m² that begins on a storey. */
 const SLICE_M2 = 750;
 /** ✅ Eq. 1729: metres of pipe per m² of useful area in uses that are not housing. */
-const PIPE_M_PER_M2 = 0.05;
+export const PIPE_M_PER_M2 = 0.05;
 /** The sheet gives no power, no diameter and no temperature. 2 kW warms 15 L in half an hour, so it does not matter. 53 °C is the default of p. 1071. AMB-397. */
 const ASSUMED = { powerW: 2000, pipes: { lengthM: 'DEFAULT', internalDiameterM: 0.012, temperatureC: 53 } } as const;
 
@@ -72,7 +77,7 @@ const positive = (value: unknown) => typeof value === 'number' && Number.isFinit
 export function assumedOfficeTanks(areaM2: number, storeyAreasM2?: readonly number[]): OfficeElectricTanks {
   if (storeyAreasM2 !== undefined && (!Array.isArray(storeyAreasM2) || !storeyAreasM2.length || !storeyAreasM2.every(positive) ||
       Math.abs(storeyAreasM2.reduce((a, b) => a + b, 0) - areaM2) > 0.01 * areaM2)) {
-    throw new Error('Declare the useful area of each storey, in m². Together they are the useful area of the group.');
+    throw new Error('Declare the useful area of each storey, in m². Together they are the useful area of the group, or of all groups of the zone.');
   }
   if (areaM2 > SLICE_M2 && storeyAreasM2 === undefined) throw new Error('Offices of more than 750 m² without hot water need storeyAreasM2, for the number of tanks (Annexe III §9.24.3).');
   const count = areaM2 <= SLICE_M2 ? 1 : storeyAreasM2!.reduce((sum, area) => sum + Math.ceil(area / SLICE_M2), 0);
@@ -99,9 +104,11 @@ export interface OfficeHotWaterHour {
 }
 
 export interface PreparedOfficeHotWater {
+  /** Tanks that serve several groups: their name, and what this group draws from them in an hour. The answer of all groups goes to `advance`. */
+  readonly shared?: { readonly name: string; ask(endHour: number, climate: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState): AskOfGroup };
   start(firstHour: WeatherData): OfficeHotWaterState;
   /** `rooms` is the season of a machine that also serves the rooms. */
-  advance(endHour: number, climate: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState, rooms: RoomSeasons): OfficeHotWaterHour;
+  advance(endHour: number, climate: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState, rooms: RoomSeasons, all?: AskOfGroup): OfficeHotWaterHour;
 }
 
 function storageOf(tank: OfficeElectricTanks, owner: { readonly groupId: string; readonly generationId: string; readonly tankId: string }): DhDirectJouleStorageSystem {
@@ -116,15 +123,34 @@ function lengthOf(pipes: OfficeHotWaterPipes | undefined, areaM2: number): numbe
   return length;
 }
 
+/** The pipes outside the heated volume of one tank out of `count`, with the cold plugs of the use. */
+function outsideOf({ outside }: OfficeHotWaterPipes, count: number, { coldPlugsPerHour = 2 }: WaterOfUse['network']) {
+  if (outside === undefined) return {};
+  return { pipesOutside: { length: meters(outside.lengthM / count), bufferThermalCoefficient: outside.bufferFactor, coldPlugsPerHour } };
+}
+/** The tanks of the group. Those that the text assumes serve the whole zone (§9.24.3). */
+function tanksOf(declared: AssumedOfficeHotWater | OfficeElectricTanks, areaM2: number, among: AmongGroups | undefined): OfficeElectricTanks {
+  if (declared.kind === 'ELECTRIC_TANKS') return declared;
+  const zoneAreaM2 = among?.zoneAreaM2 ?? areaM2;
+  return { ...assumedOfficeTanks(zoneAreaM2, declared.storeyAreasM2), ...(zoneAreaM2 > areaM2 && { sharedAs: 'assumed' }) };
+}
+
+/** The hot water of an hour, when the air of the rooms is known. Common tanks wait for what the other groups draw from them (AMB-492). */
+export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHour: number, climate: WeatherData, air: { readonly mean: Kelvin; readonly end: Kelvin }, previous: OfficeHotWaterState, rooms: RoomSeasons):
+  Generator<PlantOfOfficesRequest, OfficeHotWaterHour, unknown> {
+  const all = shared && (yield* askTogether('TANKS', shared.name, shared.ask(endHour, climate, air.mean, previous), air.end));
+  return advance(endHour, climate, air.mean, previous, rooms, all);
+}
+
 /** Prepares the hot water of a group. The heat of an hour reaches the rooms in the next one (§11.1.1). */
-export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE): PreparedOfficeHotWater {
+export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE, among?: AmongGroups): PreparedOfficeHotWater {
   const ofUse = waterOfUse(usage);
   if (declared?.kind === 'TANK_OF_THE_MACHINE') {
     if (heating?.kind !== 'AIR_TO_WATER') throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER'.");
     return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area), ofUse);
   }
   if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS' or 'TANK_OF_THE_MACHINE'.");
-  const tanks = declared.kind === 'NONE_IN_THE_PROJECT' ? assumedOfficeTanks(group.area, declared.storeyAreasM2) : declared;
+  const tanks = tanksOf(declared, group.area, among), name = nameOf(tanks.sharedAs, 'officeEquipment.hotWater');
   const { count, pipes, taps, outsideBufferFactor: b, needAreaM2 = group.area } = tanks;
   if (!Number.isSafeInteger(count) || count < 1) throw new Error('Declare how many electric tanks there are.');
   if (!positive(needAreaM2)) throw new Error('The area for the need of hot water must be above 0.');
@@ -135,20 +161,32 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
     emitter: { kind: 'OFFICE_ECS_EMITTER', emitterId, groupId, generationId, secondaryNetworkId: networkId, servedArea: squareMeters(needAreaM2 / count), ...taps, ...ofUse.emitter },
     secondary: { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId, networkId, storageAssemblyId: assemblyId, heatedPipeLength: meters(length / count),
       pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: b === undefined ? 'NONE' : { length: meters(0) }, primaryNetwork: 'NONE',
-      greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...ofUse.network },
+      greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...ofUse.network }, ...outsideOf(pipes, count, ofUse.network),
     tank: storageOf(tanks, { groupId, generationId, tankId: 'tank' }),
     generator: { kind: 'DIRECT_JOULE', generatorId: 'element', generationId, groupId, service: 'ECS', nominalPower: watts(tanks.nominalPowerW) }
   }, mode);
+  // Eq. 2362: what common tanks lose warms the groups by floor area.
+  const areaShare = name === undefined || among === undefined ? 1 : group.area / among.onTanksM2;
   const ofAll = (heat: DhRecoveredWaterHeat): DhRecoveredWaterHeat => ({ convective: watts(count * heat.convective), radiative: watts(count * heat.radiative) });
+  const partOfTank = ({ convective, radiative }: DhRecoveredWaterHeat): DhRecoveredWaterHeat => ({ convective: watts(areaShare * convective), radiative: watts(areaShare * radiative) });
+  const plus = (one: DhRecoveredWaterHeat, other: DhRecoveredWaterHeat): DhRecoveredWaterHeat => ({ convective: watts(one.convective + other.convective), radiative: watts(one.radiative + other.radiative) });
   const first = kernel.initialCheckpoint();
+  const inputOf = (endHour: number, { coldWaterTemperature, temperature: outdoorAirC }: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState) => {
+    if (coldWaterTemperature === undefined) throw new Error('The hot water of offices needs the temperature of the cold water of every hour.');
+    return { endHour, previous: previous.tank as DhDirectJouleTankCheckpoint, coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour, temperature: coldWaterTemperature }, meanAirTemperature, outdoorAirC } as const;
+  };
   return {
-    start: () => ({ tank: first, recovered: ofAll(first.tankRecoveredForNextHour) }),
-    advance(endHour, climate, meanAirTemperature, previous) {
-      if (climate.coldWaterTemperature === undefined) throw new Error('The hot water of offices needs the temperature of the cold water of every hour.');
-      const { demand, secondary, service, machine, plan, checkpoint, recoveredForNextHour } = kernel.evaluate({ endHour, previous: previous.tank as DhDirectJouleTankCheckpoint, coldWaterBasis: 'SITE_CORRECTED',
-        coldWater: { endHour, temperature: climate.coldWaterTemperature }, meanAirTemperature, outdoorAirC: climate.temperature });
-      return { atTapsWh: count * demand.energyDemand, drawnFromTanksWh: count * service.drawDelivered, notServedWh: count * service.drawCarry, pipeLossWh: count * secondary.pipeLoss,
-        tankLossWh: count * plan.standingLoss, electricityWh: count * machine.consumedEnergy, givenWh: count * machine.consumedEnergy, hotWaterTime: 0, next: { tank: checkpoint, recovered: ofAll(recoveredForNextHour) } };
+    ...(name !== undefined && { shared: { name, ask: (...hour: Parameters<typeof inputOf>) => ({ askedWh: count * kernel.drawOf(inputOf(...hour)).freshDraw, on: true }) } }),
+    start: () => ({ tank: first, recovered: ofAll(partOfTank(first.tankRecoveredForNextHour)) }),
+    advance(endHour, climate, meanAirTemperature, previous, _rooms, all) {
+      if ((name === undefined) !== (all === undefined)) throw new Error('Tanks with sharedAs need the draws of all of their groups in the same hour.');
+      const input = inputOf(endHour, climate, meanAirTemperature, previous);
+      // Every group follows the whole tank, with the draws of all, and takes its part of it.
+      const { demand, secondary, plan, machine, checkpoint, recoveredForNextHour } = kernel.evaluate(all === undefined ? input : { ...input, drawOfAllWh: all.askedWh / count });
+      const part = all === undefined ? 1 : partOf(count * (demand.energyDemand + secondary.pipeLoss), all.askedWh, areaShare);
+      const recovered = all === undefined ? recoveredForNextHour : plus(partOfTank(checkpoint.tankRecoveredForNextHour), secondary.recoveredForNextHour);
+      return { atTapsWh: count * demand.energyDemand, drawnFromTanksWh: part * count * plan.deliveredEnergy, notServedWh: part * count * plan.remainingDemand, pipeLossWh: count * secondary.pipeLoss,
+        tankLossWh: areaShare * count * plan.standingLoss, electricityWh: part * count * machine.consumedEnergy, givenWh: part * count * machine.consumedEnergy, hotWaterTime: 0, next: { tank: checkpoint, recovered: ofAll(recovered) } };
     }
   };
 }
