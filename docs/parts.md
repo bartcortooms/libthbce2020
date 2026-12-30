@@ -42,7 +42,7 @@ The calculation was checked against [an invented office](../spec/year/buildings/
 
 A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. It has no DH and no Cep.
 
-A primary school has usage 4 and a secondary school usage 5. Their Bbio works in the same way, but no study has checked it yet. The rooms of a primary school are `CLASSROOM`, `OFFICE`, `MEETING_ROOM`, `REST_ROOM`, `CIRCULATION` and `SANITARY`. A secondary school has no `REST_ROOM`, and also `COMPUTER_ROOM`, `MULTIPURPOSE_ROOM`, `LIBRARY` and `STAFF_ROOM` ([AMB-478 to AMB-480](interpretations/teaching.md)). Teaching cannot be a part beside homes in `simulateBbioParts`.
+A primary school has usage 4 and a secondary school usage 5. Their Bbio works in the same way, but no study has checked it yet. The rooms of a primary school are `CLASSROOM`, `OFFICE`, `MEETING_ROOM`, `REST_ROOM`, `CIRCULATION` and `SANITARY`. A secondary school has no `REST_ROOM`, and also `COMPUTER_ROOM`, `MULTIPURPOSE_ROOM`, `LIBRARY` and `STAFF_ROOM` ([AMB-478 to AMB-480](interpretations/teaching.md)). Teaching can also be a [part of a building](#declare-the-boundary) in `simulateBbioParts`.
 
 ### Summer comfort
 
@@ -53,9 +53,23 @@ An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['d
 - `officeEquipment.heatingEmitter`, `slowInertia`, `floorAboveGround` and `windExposure`.
 - `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3).
 
-Only hours with people count, against the limit of category 1 at every hour: homes have a lower one at night (§13.5, Eqs. 2543 to 2551). An office with cooling is calculated as if it had none (§13.5.3.1). One zone with one group is supported, without ceiling fans. Offices in several groups have a Bbio only, through `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)). `officeEquipment.automaticWindows` lists the windows that a control opens by the default settings of the text (AMB-394). `officeEquipment.hotWater` describes electric tanks in the rooms, the tank of a machine that also heats them, or `NONE_IN_THE_PROJECT` for the small ones that the text then assumes (AMB-396 and AMB-397). Their heat warms the rooms. Without the field it is not counted (AMB-390). Most rules [closest to official results](official-results.md) were found in homes, so they are refused here. `officeEquipment.comfortProfile: 'closest'` takes the one that offices support too, for the sun on walls and roofs.
+Only hours with people count, against the limit of category 1 at every hour: homes have a lower one at night (§13.5, Eqs. 2543 to 2551). An office with cooling is calculated as if it had none (§13.5.3.1). A study has one zone with one group, without ceiling fans. [Several groups](#offices-in-several-groups) have a study each. `officeEquipment.automaticWindows` lists the windows that a control opens by the default settings of the text (AMB-394). `officeEquipment.hotWater` describes electric tanks in the rooms, the tank of a machine that also heats them, or `NONE_IN_THE_PROJECT` for the small ones that the text then assumes (AMB-396 and AMB-397). Their heat warms the rooms. Without the field it is not counted (AMB-390). Most rules [closest to official results](official-results.md) were found in homes, so they are refused here. `officeEquipment.comfortProfile: 'closest'` takes the one that offices support too, for the sun on walls and roofs.
 
 The same invented office of the specification has a DH too. With the readings of the specification every hour of the year agrees, and the sum to six decimals: 420.314 °C·h. With those of the library, and without the heat of its hot water, it differs by 2 %. [The choices](interpretations/offices.md#dh-of-offices) are AMB-385 to AMB-395. Five files of four real projects were [compared](validation.md#offices-dh-predicted-first).
+
+### Offices in several groups
+
+Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
+
+- **Bbio** is that of the whole zone: one declaration with all groups and `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)).
+- **DH** is that of each group. Declare a study for each, with the group as the only one of the zone and its own surfaces, rooms and `officeEquipment`. `simulateGroups` runs them together, as it does for [homes](collective.md#groups-that-share-their-air) ([AMB-481](interpretations/zones.md)):
+
+```js
+const { groups } = await simulateGroups([sunny, shaded].map(offices => compileBioclimatic(offices, climate)))
+groups.map(({ dh, limits }) => [dh.value, limits.dh])
+```
+
+What the zone has once must be the same in each study: its id, `infiltrationGeometry`, permeability, cooling, floor height, exposure to wind and permit. One ventilation unit for several groups is not calculated yet, and neither is their Cep.
 
 ### Energy and Cep
 
@@ -83,6 +97,16 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.
-- Use at most one part of housing and one of offices. A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
-- An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. An office requires, for each group, local lighting areas and daylight access, a permit year and an independently established Chapter V category.
-- Confirm that each use is in scope on the actual filing date. All parts must use the same permit year. The office route accepts 2022–2025, using the pre-2026 Table 78 lighting convention. In particular, the later consolidation differs on the meeting room illuminance. A post-2025 office or mixed calculation is refused. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.
+- Use at most one part of housing, and one of each other use: offices (use 3), a primary school (4), a secondary school (5) and higher education (7). A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
+- An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. A part with offices or teaching requires, for each group, local lighting areas and daylight access.
+- Confirm that each use is in scope on the actual filing date. All parts must use the same permit year, and the same date where they give one.
+- What `regulatoryInput` of a part needs for its maximum:
+
+  | Use | Fields | Maximum |
+  | --- | --- | --- |
+  | Offices | `constraintCategory`, with `permitDepositDate`, or `permitYear` up to 2025 | from 1 July 2022 |
+  | Schools (4 and 5) | `permitDepositDate` | from 1 July 2022 ([AMB-479](interpretations/teaching.md)) |
+  | Higher education (7) | `permitDepositDate` and `constraintCategory` | from 1 May 2026 ([AMB-474](interpretations/teaching.md)) |
+
+- The date also decides the light of the meeting rooms of offices: 500 lux before 1 May 2026, and 50 lux from that day, which is probably a misprint ([AMB-363](interpretations/offices.md)). The report then says so among the `assumptions` of the part. A declaration without a date can name the edition itself, with `edition` in `roomLighting`.
+- No study has checked [schools](interpretations/teaching.md) (AMB-471), nor several uses in one building. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.

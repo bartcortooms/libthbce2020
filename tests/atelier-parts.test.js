@@ -28,6 +28,7 @@ import { ofStudy, resultsOf } from '../examples/studio/rsee.ts'
 import { partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { go, partHere, state } from '../examples/studio/store.ts'
+import { read as readHouseAgain, write as writeHouse } from '../examples/studio/session.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
 import { headlineOf, titleOfParts } from '../examples/studio/study-figures.ts'
 import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
@@ -341,6 +342,14 @@ describe('A study of flats in two zones with several groups', () => {
       'Zone 2, Groupe 3'
     ])
     expect(partNames(2, 'groups').title).toBe('Groupe 3')
+  })
+  it('is the same study after a reload of the page', () => {
+    const inputs = { ...defaults, example: 'custom', json: study.json },
+      kept = writeHouse({ id: 7, origin: 'study', name: 'zones.xml', inputs, study }, { fig: 'dh', near: 0, period: 'year' }),
+      again = readHouseAgain(JSON.parse(JSON.stringify(kept)))
+    expect(house.zones.length).toBe(2)
+    expect(JSON.parse(again.study.json)).toEqual(house)
+    expect(again.study.json).toBe(again.inputs.json)
   })
   it('has the DH of each group and the Cep of the building in its year', async () => {
     const climate = teachingClimate(siteOf(house)),

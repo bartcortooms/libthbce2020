@@ -1,11 +1,5 @@
 // Where the library reads a rule in another way than the specification, and both say so. A test of a whole year takes the readings of the specification with these, in vi.mock.
 
-/** A meeting room has the 50 lux of Tableau 78 (AMB-363), below the 100 lux where dimmed lamps begin. */
-export const dimmedLamps = real => ({
-  ...real,
-  c2Generic: (light, grad, reference) => reference === 50 && grad === 2 ? light <= 50 ? 1 : light <= 100 ? 0.15 : 0 : real.c2Generic(light, grad, reference)
-})
-
 /** A warm hour counts half of its excess towards the start of the cooling season, and four weeks go from 9 h to 9 h (AMB-036, AMB-037), as in office-year.test.js. */
 export function seasons(real, readings) {
   const nineOClock = hour => hour - hour % 24 + (hour >= 1896 && hour < 7032 ? 7 : 8)

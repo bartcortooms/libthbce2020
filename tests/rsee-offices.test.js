@@ -16,6 +16,19 @@ const refusal = (text, read = importRsee) => {
 }
 const bbioOf = ({ declaration }) => simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { hours: 'all' })
 
+it('gives meeting rooms the light of the edition that holds for the permit (AMB-363)', async () => {
+  const dated = date => importRsee(file.replace('</Simu>', `<Date_depot_PC>${date}</Date_depot_PC></Simu>`))
+  const editionOf = ({ declaration }) => declaration.building.zones[0].groups[0].roomLighting.edition
+  const light = ({ report }) => codes(report.approximated).filter(code => code.startsWith('MEETING_ROOM'))
+  const [january, april, may] = ['2026-01-15', '2026-04-30', '2026-05-01'].map(dated)
+  expect([january, april, may].map(editionOf)).toEqual([undefined, undefined, 'FROM_MAY_2026'])
+  expect([january, april, may].map(light)).toEqual([['MEETING_ROOM_LIGHT'], ['MEETING_ROOM_LIGHT'], ['MEETING_ROOM_50_LUX']])
+  const [before, after] = [await bbioOf(april), await bbioOf(may)]
+  expect(before.bbio.value).toBe((await bbioOf(importRsee(file))).bbio.value)
+  expect(after.bbio.detail.components.lightingNeeds).toBeLessThan(before.bbio.detail.components.lightingNeeds)
+  expect(after.assumptions.some(({ source }) => source === 'AMB-363')).toBe(true)
+}, 90000)
+
 it('reads the useful area, the rooms and nothing of a home', () => {
   const { declaration: { building }, report } = importRsee(file)
   expect(inspectRsee(file).buildings[0]).toMatchObject({ importable: true, usages: [3], dwellings: 0, usefulM2: 100 })
@@ -68,7 +81,6 @@ it('refuses what it cannot read, with a code', () => {
   expect(refusal(change(['<Locaux_Bureau>0<', '<Locaux_Bureau>7<']))).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(change(['<SU>100<', '<SU>0<']))).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(file.replace(/<Eclairage_Collection>.*<\/Eclairage_Collection>/s, ''))).toBe('INVALID_FILE')
-  expect(refusal(file.replace('</Simu>', '<Date_depot_PC>2026-01-15</Date_depot_PC></Simu>'))).toBe('UNSUPPORTED_ELEMENT')
   const [zone] = file.match(/<Zone>.*<\/Zone>/s)
   expect(refusal(file.replace(zone, () => zone + zone))).toBe('SEVERAL_ZONES')
   // A home beside the offices is a building of two uses.

@@ -158,7 +158,9 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     (comparedOf({ building }, 'bbio')?.few ?? '') +
     ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a encore confirmé (AMB-471 et AMB-473).',
   MEETING_ROOM_LIGHT: () =>
-    'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Celle de 2026 imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
+    'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Pour un permis déposé à partir du 1er mai 2026, le texte imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
+  MEETING_ROOM_50_LUX: () =>
+    'Les salles de réunion ont 50 lux, comme l’imprime l’annexe III depuis le 1er mai 2026 (tableau 78, p. 488). C’est probablement une coquille pour 500 lux, la valeur des éditions précédentes : avec 500 lux, il y aurait plus d’éclairage et moins de chauffage (AMB-363).',
   PASSING_ROOM_BAY: () =>
     'Baies de locaux à occupation passagère, comme une cage d’escalier (Loc_Occ_Pass 1, un oui ou non dans ce format : le tableau 35 de l’annexe III le numérote à l’inverse). Aucune règle qui l’utilise n’est portée.',
   BUFFER_BAY: () =>
@@ -260,16 +262,6 @@ const byMessage: [test: RegExp, words: Refusal][] = [
       L(
         'Une véranda ou un autre espace vitré touche les logements et les bureaux. Sa température dépend des deux à chaque heure, et nous les calculons l’un après l’autre.',
         'A veranda or another glazed space touches the homes and the offices. Its temperature depends on both in every hour, and we calculate one after the other.'
-      )
-    ]
-  ],
-  [
-    /permit of these offices is from 2026/,
-    () => [
-      L('bureaux au permis de 2026 ou après', 'offices with a permit from 2026 or later'),
-      L(
-        'Le permis de ces bureaux date de 2026 ou après. Nous ne savons pas quel éclairage la méthode donne alors aux salles de réunion : 500 lux avant 2026, 50 lux dans l’édition de 2026.',
-        'The permit of these offices is from 2026 or later. We do not know how much light the method then gives to meeting rooms: 500 lux before 2026, 50 lux in the edition of 2026.'
       )
     ]
   ],

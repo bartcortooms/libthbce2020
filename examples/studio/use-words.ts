@@ -36,8 +36,8 @@ interface UseWords {
 }
 const notYet = (use: string, inEnglish: string) =>
   L(
-    `Nous ne calculons encore que le Bbio ${use}. Le DH et le Cep demandent des règles que nous n’avons pas encore écrites pour cet usage.`,
-    `We only calculate the Bbio ${inEnglish} so far. DH and Cep need rules that we have not written for this use yet.`
+    `Nous ne calculons encore que le Bbio ${use}. Le DH et le Cep suivent d’autres règles, qui ne sont pas encore dans le calcul.`,
+    `We only calculate the Bbio ${inEnglish} so far. DH and Cep follow other rules, which are not in the calculation yet.`
   )
 /** No study of either kind of school was compared, and no file has shown how the kinds of rooms are numbered (AMB-471 and AMB-473). */
 const noSchool = (): Compared => ({
@@ -61,8 +61,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     occupied: L('bureaux occupés', 'offices in use'),
     rooms: L('bureaux, salles de réunion, circulations, sanitaires', 'offices, meeting rooms, circulation, toilets'),
     noYear: L(
-      'Ces bureaux ont plusieurs groupes, chacun avec ses températures, qui partagent leur air. Nous ne savons encore calculer que leur Bbio.',
-      'These offices have several groups, each with its own temperatures, that share their air. We can only calculate their Bbio so far.'
+      'Ces bureaux ont plusieurs groupes, chacun avec ses températures, qui partagent leur air. L’Atelier ne calcule encore que leur Bbio.',
+      'These offices have several groups, each with its own temperatures, that share their air. The Atelier only calculates their Bbio so far.'
     ),
     // The studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
     // predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".

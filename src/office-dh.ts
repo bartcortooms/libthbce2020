@@ -13,7 +13,7 @@ import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js
 import { prepareOfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
-import { calculateOfficeDhYear, type OfficeEquipment } from './method/simulation/office-dh.js'
+import { officeDhYear, type OfficeDhYear, type OfficeEquipment } from './method/simulation/office-dh.js'
 import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
 import { PhotovoltaicDeclarationError, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
 import { CalculationMode } from './method/utils/constants.js'
@@ -23,6 +23,7 @@ import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/of
 import { prepareLiftsOfOffices } from './method/simulation/office-lifts.js'
 import { officeEnergyIssues } from './office-energy.js'
 import type { Admission } from './study.js'
+import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
 
 /** What sets the highest DH allowed (annexe à l'article R.172-4, chapter III.IV.3). */
 export interface OfficeDhFiling {
@@ -69,7 +70,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
     if (dhFiling !== undefined) invalid('dhFiling', 'Declare officeEquipment too. Without it there is no DH to compare.')
     return undefined
   }
-  if (building.zones[0]!.groups.length > 1) invalid('officeEquipment', 'Offices in several groups have a Bbio only. Leave out officeEquipment and dhFiling.')
+  if (building.zones[0]!.groups.length > 1) invalid('officeEquipment', 'Offices in several groups have a Bbio only when they are declared together. For their DH, declare a study for each group with its own equipment, and give them to simulateGroups.')
   requireKeys(officeEquipment, keys, 'officeEquipment')
   const equipment = officeEquipment as unknown as OfficeEquipment, zone = building.zones[0]!, group = zone.groups[0]!
   checked('ventilation', () => prepareOfficeVentilation(equipment.ventilation))
@@ -186,14 +187,15 @@ function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCal
 }
 
 export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
-  recording: ComfortRecording | undefined, assumptions: readonly ResidentialAssumption[]): Promise<ResidentialIndicatorOutcome<OfficeDhValue>> {
+  recording: ComfortRecording | undefined, assumptions: readonly ResidentialAssumption[],
+  runYear: (year: GroupYear<OfficeDhYear>) => OfficeDhYear | Promise<OfficeDhYear> = yearAlone): Promise<ResidentialIndicatorOutcome<OfficeDhValue>> {
   if (unsupported !== undefined) return { status: 'unsupported', reasons: [...unsupported] }
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(issue => ({ code: 'MISSING_INPUT', inputPaths: [issue.path], message: issue.message })) }
   }
-  const found = await outcome((): OfficeDhValue => {
+  const found = await outcome(async (): Promise<OfficeDhValue> => {
     const year = preparedWeather({ building }, weather, 'dh')
-    const value = calculateOfficeDhYear({ building, weather: year.data, equipment }, { ...(recording?.observeBays && { observeBays: recording.observeBays }), onHour: ({ row }) => recording?.onHour?.(row) })
+    const { count: value } = await runYear(officeDhYear({ building, weather: year.data, equipment }, { ...(recording?.observeBays && { observeBays: recording.observeBays }), onHour: ({ row }) => recording?.onHour?.(row) }))
     return { unit: '°C·h', groupId: value.groupId, degreeHours: value.degreeHours, hoursAtOrAboveComfort: value.hoursAtOrAboveComfort,
       hoursAtOrAboveComfortPlusOneDegree: value.hoursAtOrAboveComfortPlusOneDegree, hoursAtOrAboveComfortPlusTwoDegrees: value.hoursAtOrAboveComfortPlusTwoDegrees,
       calculationBasis: basisOf(equipment, building), weather: { ...year.provenance, scenario: 'Th-D' },

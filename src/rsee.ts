@@ -528,7 +528,7 @@ function checkSupplied({ eclimAutoLux, tophLimHighC, tophLimLowC, vventlimAutoMs
 }
 
 const schools = { date: '2022-07-01', said: '1 July 2022', source: 'décret 2021-1004, AMB-479' }
-/** The first permits under the regulation. For offices the import looks only at the year. */
+/** The first permits under the regulation. Offices are read without looking at theirs. */
 const firstPermits: { readonly [usage in UseOfRooms]?: { readonly date: string, readonly said: string, readonly source: string } } = {
   4: schools, 5: schools, 7: { date: '2026-05-01', said: '1 May 2026', source: 'décret 2026-16, AMB-474' }
 }
@@ -547,16 +547,13 @@ function siteOf({ simulation }: Source, ledger: Ledger, rooms: UseOfRooms | unde
   if (first && !(isPermitDate(permit) && permit >= first.date)) {
     refuse('UNSUPPORTED_ELEMENT', 'The file gives no permit date from ' + first.said + '. From that day the regulation applies to ' + saidOf(rooms) + ' (' + first.source + ').')
   }
-  if (rooms === 3 && Number(permit?.match(/\d{4}/)?.[0]) > 2025) {
-    refuse('UNSUPPORTED_ELEMENT', 'The permit of these offices is from 2026 or later. The light of meeting rooms is known here from the editions before 2026 only (Annexe III Tableau 78, AMB-363).')
-  }
   if (isLaterPermit(permit)) approximated.add('LATER_PERMIT', laterPermit)
   const station = stations[climateZone]!
   if (!options.site) {
     defaults.add('COORDINATES', 'No coordinates in the file. Used ' + station[1] + '°, ' + station[2] + '° (' + station[0] + ', the station of zone ' +
       climateZone + ') and UTC+1. They place the sun of a teaching climate only.')
   }
-  return { departmentCode, climateZone, altitude, site: options.site ?? { latitude: station[1], longitude: station[2] }, timeZone: options.site?.timeZone ?? 1 }
+  return { permitFromMay2026: isLaterPermit(permit), departmentCode, climateZone, altitude, site: options.site ?? { latitude: station[1], longitude: station[2] }, timeZone: options.site?.timeZone ?? 1 }
 }
 
 function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, options: RseeImportOptions = {}): RseeImport {
@@ -571,7 +568,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const textOf = (item: XmlNode, name: string) => ledger.text(item, name)
   const id = options.id ?? 'rsee-building-' + (position + 1)
 
-  const { departmentCode, climateZone, altitude, site, timeZone } = siteOf(source, ledger, rooms, options, { mapped, approximated, defaults })
+  const { departmentCode, climateZone, altitude, site, timeZone, permitFromMay2026 } = siteOf(source, ledger, rooms, options, { mapped, approximated, defaults })
 
   // Unheated spaces: a static reduction factor b on the surfaces which face them.
   const buffers = new Map<number, number>()
@@ -602,7 +599,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
     windExposure: 'average' } as unknown as Envelope
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   if (source.joined.has(node)) noteJoined(mapped)
-  const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, rooms, origin, id })
+  const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, rooms, permitFromMay2026, origin, id })
   const sunlit = sunlitPart(sunspaces.values(), ledger)
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
@@ -686,6 +683,8 @@ export interface ZoneContext {
   readonly flats: boolean
   /** The use, when it is one with rooms of its own. Absent for homes. */
   readonly rooms: UseOfRooms | undefined
+  /** The rooms of offices then have the light of that edition (AMB-363). */
+  readonly permitFromMay2026: boolean
   readonly origin: string
   /** The identifiers of the zone start with it. */
   readonly id: string

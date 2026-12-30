@@ -44,7 +44,7 @@ The page starts from pictures and plain sentences. Each choice shows the value t
 
 ### What the library covers
 
-The supported end-to-end route is an ordinary metropolitan French single-family house with an explicitly declared installation. [Equal flats](collective.md#summer-comfort-and-energy-of-equal-flats) with their own equipment work the same way. Th-B can also run independently for houses, a declared collective zone, offices and separate building parts. The office exercise uses the 2022–2025 lighting convention.
+The supported end-to-end route is an ordinary metropolitan French single-family house with an explicitly declared installation. [Equal flats](collective.md#summer-comfort-and-energy-of-equal-flats) with their own equipment work the same way. Th-B can also run independently for houses, a declared collective zone, offices and separate building parts. The office exercise uses the lighting convention of permits before May 2026.
 
 Coverage depends on the envelope, installed products, control declarations and edition. The [validation notes](validation.md) identify known discrepancies and the limits of the evidence. Lifecycle carbon and the preparation of a regulatory filing are outside this thermal library.
 

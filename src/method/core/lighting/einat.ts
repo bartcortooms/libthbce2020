@@ -559,13 +559,9 @@ export function c2Generic(einat: number, gradEcl: GradEcl, eiRef?: number): numb
         );
       }
       if (gradEcl !== 3 && eiRef < EI_MIN_LUX) {
-        // Points B(Ei_min;1) and E/D(EiRef;·) would be unordered, breaking
-        // the piecewise interpolation. Tableau 78 has no EiRef below the
-        // Ei_min = 100 lux convention, so such an input is a caller bug.
-        throw new Error(
-          `c2Generic: Grad_ecl=${gradEcl} requires EiRef,l ≥ Ei_min (${EI_MIN_LUX} lux, ` +
-            `§7.1.3.6.6 convention); got ${eiRef}. Tableau 78 defines no value below it.`
-        );
+        // AMB-482. Points B(100;1) and E or D(EiRef;·) are in the wrong order here, so no curve goes through them. The words of p. 493 hold.
+        if (einat <= eiRef) return 1;
+        return gradEcl === 2 && einat <= 2 * eiRef ? PART_RESID_GRAD : 0;
       }
       if (gradEcl === 2) {
         return interpolateC2(

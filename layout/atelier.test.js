@@ -630,7 +630,7 @@ describe('The files', () => {
         for (const fig of ['dh', 'cep']) {
           await page.locator('#tab-' + fig).click()
           expect(await page.locator('#image .reasons').innerText()).toMatch(
-            { fr: /que (le|leur) Bbio/, en: /only calculate (the|their) Bbio/ }[language]
+            { fr: /que (le|leur) Bbio/, en: /only calculates? (the|their) Bbio/ }[language]
           )
           await sound(page, fig + ' of use ' + usage)
           await own(fig)
@@ -683,6 +683,10 @@ describe('The files', () => {
         const offices = await bars()
         expect(offices.slice(0, 2)).toEqual(homes.slice(0, 2))
         expect(offices[2]).not.toBe(homes[2])
+        // Our DH of these offices is above its ceiling and that of the study is not: the line under the headline says whose it is.
+        expect(await page.locator('body').innerText()).toMatch(
+          { fr: /Notre calcul, dépassement · DH/, en: /Our calculation, excess · DH/ }[language]
+        )
         await sound(page, 'bbio of the offices')
         await view(page, 'calc')
         await sound(page, 'bbio of the offices, calculation')

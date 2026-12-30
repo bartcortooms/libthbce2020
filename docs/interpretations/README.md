@@ -415,3 +415,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-478 | Rooms of schools and their light | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-479 | Highest Bbio of schools | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-480 | Schools in July and August | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-481 | DH of offices in several groups | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-482 | Lamps in a room that needs less than 100 lux | [Offices](offices.md#bbio-of-offices) |

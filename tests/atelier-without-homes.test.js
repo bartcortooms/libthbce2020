@@ -97,7 +97,10 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
             .map(({ long }) => long)
             .join()
         )
-      ).toEqual([expect.stringMatching(/que (le|leur) Bbio/), expect.stringMatching(/only calculate (the|their) Bbio/)])
+      ).toEqual([
+        expect.stringMatching(/que (le|leur) Bbio/),
+        expect.stringMatching(/only calculates? (the|their) Bbio/)
+      ])
   })
   it('says what it is and on how little the figure rests', () => {
     const [fr, en] = inBoth(() => wordsOf(homesTogether(study, 'bbio', true)).replace(/\s+/g, ' '))
