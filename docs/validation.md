@@ -446,6 +446,25 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **The panels of `rset-g` agree within 1 %**, in what they make, what the offices use themselves and what is exported.
 - **The lump sum for cooling of `rset-n` follows its DH**, which is 8 % too high here as published.
 
+### An office with one machine, Cep predicted first
+
+`rset-an` is the first office with cooling. One air-to-water machine warms and cools its floor and warms its hot water. Its Cep was predicted on 30 December 2026, with a range for each use, before its energy results were read. We already knew its Bbio and its DH. The table has ours as published against the file.
+
+| Figure | Against the file | Prediction |
+| --- | ---: | --- |
+| Heating | −5 % | Met |
+| Cooling | +15 % | Met |
+| Hot water | +44 % | Met, because its range was wide |
+| Lamps | +1 % | Met |
+| Fans | 0 % | Met |
+| Pumps | within the rounding of the file | Met |
+| Cep and Cep,nr | +2.5 % | Met |
+
+- **Hot water is the first lead.** Our calculation lets the electric element warm 99 % of the tank, the share in the file. With half of it, the default of the text, the hot water would be within 1 % of the file. We had named this case beforehand, with 7 %. We read the text and the format again and found no error in our reading ([AMB-417](interpretations/offices.md#cep-of-offices)). A smaller loss of the tank would fit nearly as well, so nothing was changed.
+- **Cooling differs in June only.** The cooling need of July, August and September agrees within the rounding of the file. In June it is twice as high here, so our season of cooling starts earlier. In the Bbio of this study cooling also starts too early, in May, and the rules closest to official for the Bbio take most of that away. They come from homes and are not used for the Cep.
+- **Heating is another cause.** What the rooms need is 6 % too low over the year. It agrees in April and May. Most of the difference is in January and February, by 9 %, and in October 12 % of a small need is missing. In the Bbio heating is 1 % off, so the cause lies in what only the Cep has, such as the ventilation unit, the floor or the restart after a night. We do not know which.
+- **Cep is closer than its parts.** Too much hot water and cooling stands against too little heating.
+
 ## Imported study files
 
 [Importing a study](rsee/compare.md#comparing-with-the-results-in-a-file) lets you compare this library with the results stored in a study file, using conventional weather held locally. For ordinary houses without automatic shutters the two are close. Houses with automatic shutters differ more: their files hold no controller settings, so the shutters are imported as manual ones unless the settings are supplied. The import report says for each file whether every input of the Th-B calculation was read, and otherwise what is computed differently and in which direction.

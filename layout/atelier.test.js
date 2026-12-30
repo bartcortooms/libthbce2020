@@ -538,8 +538,8 @@ describe('The files', () => {
         expect(await page.locator('.twoBar').count()).toBe(file === electricOffice ? 1 : 4)
         expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /trois études de bureaux.*suit seulement le texte publié/,
-            en: /three studies of offices.*follows the published text only/
+            fr: /quatre études de bureaux.*suit seulement le texte publié/,
+            en: /four studies of offices.*follows the published text only/
           }[language]
         )
         for (const zoom of zooms[language]) {

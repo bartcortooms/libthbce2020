@@ -58,13 +58,13 @@ export const cepByText = () =>
     'The Cep of offices follows the published text only: it has no rules close to official yet.'
   )
 // The four studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
-// predicted first", "An office, Cep predicted first" and "More offices, Cep predicted first".
+// predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".
 /** Beside the figures: on how little those of offices rest. */
 export const comparedWith = (fig: Figure = 'bbio') =>
   fig === 'cep'
     ? L(
-        'Nous n’avons comparé notre Cep qu’avec trois études de bureaux. Dans l’une d’entre elles, sur un réseau de chaleur, un écart de 8 % reste inexpliqué.',
-        'We have compared our Cep with only three studies of offices. In one of them, on a heat network, a difference of 8% remains unexplained.'
+        'Nous n’avons comparé notre Cep qu’avec quatre études de bureaux. Dans l’une d’entre elles, sur un réseau de chaleur, un écart de 8 % reste inexpliqué.',
+        'We have compared our Cep with only four studies of offices. In one of them, on a heat network, a difference of 8% remains unexplained.'
       )
     : fig === 'dh'
       ? L(
@@ -79,8 +79,8 @@ export const comparedWith = (fig: Figure = 'bbio') =>
 export const howFar = (fig: Figure = 'bbio') =>
   fig === 'cep'
     ? L(
-        'Avec la météo officielle, notre Cep est 3 % au-dessus de celui d’une des trois études, 4 % au-dessus dans une autre et 8 % au-dessous dans la troisième. Dans celle-ci, nous comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus.',
-        'With the official weather, our Cep is 3% above that of one of the three studies, 4% above it in another and 8% below it in the third. In that one we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it.'
+        'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de trois des quatre études. L’une des trois a du froid : nous y comptons 44 % d’eau chaude et 15 % de froid en plus, et 5 % de chauffage en moins. Dans la quatrième, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus.',
+        'With the official weather, our Cep is 3 to 4% above that of three of the four studies. One of the three has cooling: there we count 44% more hot water, 15% more cooling and 5% less heating. In the fourth our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it.'
       )
     : fig === 'dh'
       ? L(
