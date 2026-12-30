@@ -11,6 +11,7 @@ import { digits, names, tightest, tooClose } from './figures.ts'
 import { fixed, L } from './i18n.ts'
 import { direction } from './lessons.ts'
 import { h } from './live.ts'
+import { loweredToday, notLowered } from './lowered-weather.ts'
 import { declare } from './model.ts'
 import type { Figures, Judged, MakeUp, Setting } from './types.ts'
 
@@ -22,6 +23,13 @@ export interface Row {
   cells: Child[]
   class?: string
 }
+
+/** By how much the page lowers the summer of today in some of these columns. */
+const loweredHere = (columns: Column[]) =>
+  Math.max(0, ...columns.filter(({ why }) => !why).map(({ inputs }) => loweredToday(inputs)))
+/** Whether the columns set a summer of today that is lowered beside one of a warmer climate, which is not. */
+const mixed = (columns: Column[]) =>
+  new Set(columns.filter(({ why }) => !why).map(({ inputs }) => inputs.future === 'now')).size > 1
 
 // ---- The results
 /** The bar of a result. All of a row have one scale, so that they can be compared by eye. */
@@ -51,6 +59,7 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
     having = all.filter(item => item?.values[key] !== undefined) as Figures[]
   if (!having.length && all.every(Boolean)) return
   const top = 1.12 * Math.max(...having.flatMap(item => [item.values[key]!, judge(item, key, joint).limit ?? 0]), 1e-9),
+    by = loweredHere(columns),
     least = Math.min(...having.map(({ values }) => values[key]!)),
     // With two columns the difference says it.
     marks =
@@ -64,7 +73,8 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
       // Of a building in parts the table has one DH.
       key === 'dh' && having.some(({ dhOf }) => dhOf)
         ? h('small', L('de la partie la plus haute', 'of the highest part'))
-        : null
+        : null,
+      key === 'dh' && by && mixed(columns) ? h('small', L('climat futur ', 'future climate ') + notLowered(by)) : null
     ],
     cells: columns.map((column, i) => {
       const figures = all[i],
@@ -121,7 +131,7 @@ type Read = (makeUp: MakeUp, column: Column) => number | 'later' | undefined
 function amounts(
   columns: Column[],
   key: string,
-  label: string,
+  label: Child,
   {
     places = 0,
     plain = false,
@@ -198,6 +208,7 @@ export function makeUps(columns: Column[]): Group[] {
       const [a, b] = two.map(warmerFigures)
       return Boolean(a && b && tooClose('dh', a, b))
     },
+    by = loweredHere(columns),
     named = useNames(columns[0] && declare(columns[0].inputs)),
     group = (key: string, title: string, unit: string, rows: (Row | undefined)[]) => ({
       ...{ key, title, unit },
@@ -214,7 +225,7 @@ export function makeUps(columns: Column[]): Group[] {
       amounts(
         columns,
         'warmer',
-        L('DH vers 2050, à +2,7 °C', 'DH around 2050, at +2.7 °C'),
+        [L('DH vers 2050, à +2,7 °C', 'DH around 2050, at +2.7 °C'), by ? h('small', notLowered(by)) : null],
         { unsure },
         (_, column) => {
           const figures = warmerFigures(column)

@@ -1,6 +1,6 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
 import { rules } from './rules.ts'
-import { loweredIn } from './lowered-weather.ts'
+import { loweredToday } from './lowered-weather.ts'
 import { isExample } from './example-house.ts'
 import { placedFans, typicalFan } from './fans.ts'
 import { hasColour } from './colours.ts'
@@ -166,10 +166,10 @@ const darkWords = () =>
     : '')
 /** Where the page lowers its summer year of today, a warmer climate differs by that too. */
 const onlyToday = (inputs: Inputs) =>
-  loweredIn(shown()?.report.climate.location.zone ?? inputs.zone, { ...inputs, future: 'now' })
+  loweredToday(inputs)
     ? L(
-        ' Ici, seules les températures d’été d’aujourd’hui sont abaissées. Une part de l’écart de DH vient de là.',
-        ' Here only the summer temperatures of today are lowered. A part of the difference in DH comes from that.'
+        ' Ici, seules les températures d’été d’aujourd’hui sont abaissées. Une part de l’écart de DH vient de là, et non du climat.',
+        ' Here only the summer temperatures of today are lowered. A part of the difference in DH comes from that, and not from the climate.'
       )
     : ''
 /** What a setting is, for those who meet it here for the first time. */

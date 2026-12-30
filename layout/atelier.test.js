@@ -1575,8 +1575,17 @@ describe('The two calculations', () => {
         await calculateBy(page, 'closest')
         expect(await figures(page)).toEqual(near)
         expect(await note.count()).toBe(1)
+        // The step to a warmer climate says that a part of it is not the climate.
         await page.locator('#tab-bbio').click()
         expect(await note.count()).toBe(0)
+        await page.locator('#tab-dh').click()
+        if (isPhone(size[0])) await openSettings(page)
+        await choose(page, 'future', 2)
+        await page
+          .locator('.because p')
+          .filter({ hasText: /seul l’été d’aujourd’hui est abaissé de|only the summer of today is lowered by/ })
+          .first()
+          .waitFor()
         expect(errors).toEqual([])
         await close()
       }

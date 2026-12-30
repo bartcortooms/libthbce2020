@@ -1,9 +1,11 @@
 // The variants of a house in the Atelier: what one stores, what becomes of it when the house changes, how it is written and
 // what a comparison concludes. No year is calculated here: the figures are given.
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { example } from '../examples/studio/example-house.ts'
-import { describedInputs } from '../examples/studio/model.ts'
+import { defaults, describedInputs } from '../examples/studio/model.ts'
 import { read, write } from '../examples/studio/own.ts'
+import { makeUps, results } from '../examples/studio/comparison-rows.ts'
+import { stepWords } from '../examples/studio/lowered-weather.ts'
 import { columnsNow, comparable, comparisonProbes, concluded } from '../examples/studio/comparison.ts'
 import { begin, record, undo } from '../examples/studio/history.ts'
 import { adopt, holdsWork, markSaved, openHouses, show } from '../examples/studio/house-list.ts'
@@ -361,5 +363,32 @@ describe('What a comparison concludes', () => {
       ['dh', undefined],
       ['dh', undefined]
     ])
+  })
+  it('says in H1c that a warmer climate is not lowered as the summer of today is', () => {
+    vi.stubGlobal('Node', class {})
+    onTestFinished(() => vi.unstubAllGlobals())
+    const words = node => Array.isArray(node) ? node.map(words).join('') : typeof node === 'object' && node ? words(node.props.children) : (node ?? '') + ''
+    const column = patch => ({ inputs: { ...defaults, ...patch }, files: {}, changes: [] }),
+      row = columns => words(makeUps(columns).flatMap(({ rows }) => rows).find(({ key }) => key === 'warmer').label),
+      note = 'sans l’abaissement de 1,095 °C'
+    expect(row([column({ zone: 'H1c' }), column({ zone: 'H1c', q4: 0.3 })])).toContain(note)
+    expect(row([column({ zone: 'H2b' }), column({ zone: 'H2b', q4: 0.3 })])).not.toContain('abaissement')
+    // Beside each other, a year of today and one of a warmer climate.
+    const dh = (zone, future) => {
+      const columns = [column({ zone }), column({ zone, future })]
+      for (const { inputs } of columns) remember(inputs, figures(50, 300, 40), {})
+      return words(results(columns, 'dh', false, false).label)
+    }
+    expect(dh('H1c', '27c')).toContain('climat futur ' + note)
+    expect(dh('H1c', 'now')).not.toContain('abaissement')
+    expect(dh('H2b', '27c')).not.toContain('abaissement')
+  })
+  it('says of a step to a warmer climate in H1c what is not the climate, by the rules of each year', () => {
+    const run = (zone, future, rules = 'closest') => ({ inputs: { ...defaults, zone, future }, rules, report: { climate: { location: { zone } } } }),
+      step = (zone, from, to, rules) => stepWords(run(zone, from, rules), run(zone, to, rules))
+    expect(step('H1c', 'now', '27c')).toContain('seul l’été d’aujourd’hui est abaissé de 1,095 °C')
+    expect(step('H1c', '27c', 'now')).toBe(step('H1c', 'now', '27c'))
+    for (const other of [step('H1c', '2c', '4c'), step('H1c', 'now', 'now'), step('H2b', 'now', '27c'), step('H1c', 'now', '27c', 'text')])
+      expect(other).toBe('')
   })
 })

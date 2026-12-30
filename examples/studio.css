@@ -288,7 +288,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .columnHead { display: grid; gap: 3px; justify-items: start; } .columnName { font-size: var(--t-text); font-weight: 600; text-align: left; line-height: 1.25; overflow-wrap: anywhere; } .columnHead .portrait { width: 58px; height: 38px; }
 .columnTools { display: flex; align-items: center; gap: 6px; font-size: var(--t-mark); font-weight: 400; } .columnTools .close { position: static; width: 24px; height: 24px; display: grid; place-items: center; font-size: var(--t-mark); }
 .comparison .naming { padding: 0; } .comparison .naming input { width: 100%; } .why { display: block; font-weight: 400; color: var(--soft); }
-.result th b { display: block; font-weight: 600; color: var(--ink); } .result th small { color: var(--faint); font-size: var(--t-mark); }
+.comparison th small { display: block; color: var(--faint); font-size: var(--t-mark); font-weight: 400; } .result th b { display: block; font-weight: 600; color: var(--ink); } .result th small { color: var(--faint); font-size: var(--t-mark); }
 .amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-variant-numeric: tabular-nums; } .result .amount b { font-size: 21px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
 .gap { font-size: var(--t-small); color: var(--faint); } .gap.less { color: var(--good); } .gap.more { color: var(--over); } .said { display: flex; flex-wrap: wrap; gap: 0 7px; color: var(--soft); font-size: var(--t-mark); } .least { color: var(--good); font-weight: 600; }
 .comparison td b { font-weight: 500; color: var(--ink); } .comparison .same { color: var(--faint); } .waiting { color: var(--faint); }

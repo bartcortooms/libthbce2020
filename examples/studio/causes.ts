@@ -11,6 +11,7 @@ import { digits, figuresOf, mains, names, visible } from './figures.ts'
 import { equipmentKeys } from './equipment.ts'
 import { cepParts, hoursTooHot, lessonFor, needs, peak, through } from './lessons.ts'
 import { legal, monthOfDay } from './tools.ts'
+import { stepWords } from './lowered-weather.ts'
 import type { EquipmentKey } from './equipment.ts'
 import type { FullRun, Look } from './lessons.ts'
 import type { Path } from './budget.ts'
@@ -347,9 +348,17 @@ function unmoved(key: Setting, fig: Figure) {
 export interface Cause {
   words: string
   look?: Look | undefined
+  /** What the page itself adds to the change. It is in the words too, and stands beside the steps where those are folded. */
+  also?: string
 }
-/** The cause of a change of `key` on one figure. When the figure stays, where the change is seen instead. */
+/** The cause of a change of `key` on one figure, with what the page itself adds to it. */
 export function causeOf(key: Setting, a: Run, b: Run, fig: Figure): Cause {
+  const cause = ownCause(key, a, b, fig),
+    also = fig === 'bbio' ? '' : stepWords(a, b)
+  return also ? { ...cause, words: cause.words + ' ' + also, also } : cause
+}
+/** When the figure stays, where the change is seen instead. */
+function ownCause(key: Setting, a: Run, b: Run, fig: Figure): Cause {
   const lesson = lessonFor(key, fig, a, b)
   if (lesson) return { words: lesson.why(a as FullRun, b as FullRun), look: lesson.look }
   const before = figuresOf(a.report).values,
