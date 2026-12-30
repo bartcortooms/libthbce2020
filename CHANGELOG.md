@@ -2,6 +2,20 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.19.0
+
+### Calculated results
+
+Results of a declaration that 0.18.0 accepts do not change.
+
+- **A heat pump on extracted air** that heats the rooms and the hot water of one home is calculated for DH and Cep, with or without outdoor air in the mixture (Annexe III §§16.6 and 16.7). No study has tested its Cep yet. (AMB-374 to AMB-378)
+- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 4 % in its seven groups with the closest rules. Its Cep is still refused. (AMB-379)
+
+### Declarations and interface
+
+- **`exampleExtractHeatPump()`** gives an example of a house with such a machine.
+- **The Atelier** names what stands in the way of the Cep of a building with several groups in two zones, and says when homes of one group have different heat pumps.
+
 ## 0.18.0
 
 ### Calculated results
