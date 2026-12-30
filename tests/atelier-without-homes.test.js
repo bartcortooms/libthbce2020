@@ -103,6 +103,7 @@ const ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\
     ]
   ]
 
+const canteens = ['des cantines scolaires', 'of school canteens']
 describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french, english) => {
   const xml = roomsFile(usage, groups),
     study = opened(xml),
@@ -114,6 +115,8 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, false, false])
     // Of schools no equipment is read. That of the others is, and here values of it are missing.
     const isSchool = usage === 4 || usage === 5
+    // Of canteens and sports halls the DH and the Cep are not in the calculation at all.
+    const of = { 25: ['des gymnases', 'of sports halls'], 26: canteens, 27: canteens }[usage]
     for (const fig of ['dh', 'cep'])
       expect(
         inBoth(() =>
@@ -122,14 +125,19 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
             .join()
         )
       ).toEqual(
-        isSchool && fig === 'dh'
-          ? [expect.stringMatching(/que le Bbio/), expect.stringMatching(/only calculates the Bbio/)]
-          : fig === 'dh'
-            ? [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
-            : [
-                expect.stringMatching(/pas encore le Cep d/),
-                expect.stringMatching(/not calculate the Cep of .* from a study yet/)
-              ]
+        of
+          ? [
+              expect.stringMatching(`^Nous ne calculons encore que le Bbio ${of[0]}\\. Le DH et le Cep`),
+              expect.stringMatching(`^We only calculate the Bbio ${of[1]} so far\\. DH and Cep`)
+            ]
+          : isSchool && fig === 'dh'
+            ? [expect.stringMatching(/que le Bbio/), expect.stringMatching(/only calculates the Bbio/)]
+            : fig === 'dh'
+              ? [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
+              : [
+                  expect.stringMatching(/pas encore le Cep d/),
+                  expect.stringMatching(/not calculate the Cep of .* from a study yet/)
+                ]
       )
   })
   it('says what it is and on how little the figure rests', () => {
@@ -147,7 +155,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     show(study)
     expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
       true,
-      usage === 4 || usage === 5,
+      ![3, 7].includes(usage),
       true
     ])
     expect(shapeOfStudy(house)).toMatchObject({ block: true, homes: 1 })
