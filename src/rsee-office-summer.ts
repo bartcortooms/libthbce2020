@@ -16,7 +16,7 @@ import { roomsOf, saidOf } from './rsee-office.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
 import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
-import { leakageClasses, overrunOf } from './rsee-ventilation.js'
+import { coldAroundDucts, leakageClasses, missingSpaces, overrunOf } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 
 const wording = {
@@ -82,7 +82,9 @@ const wording = {
 type OfficeCode = keyof typeof wording
 export type RseeOfficeCode = OfficeCode | RseeSummerCode
 /** One line of the report. `count` is the number of file records concerned, when that says something. */
-export interface RseeOfficeNote { readonly code: RseeOfficeCode, readonly message: string, readonly count?: number }
+export interface RseeOfficeNote { readonly code: RseeOfficeCode, readonly message: string, readonly count?: number,
+  /** The numbers of the unheated spaces that are missing, for `VENTILATION_SPACE_MISSING`. */
+  readonly spaces?: readonly number[] }
 
 export interface RseeOfficeImport {
   /** The envelope import of the same offices, with its own report. */
@@ -234,12 +236,13 @@ function noteAirTreatment({ records, mapped, approximated }: Reading, system: Xm
 
 function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Direction) => readonly XmlNode[]): OfficeBalancedUnit | undefined {
   const { records } = reading, supply = sideOf(reading, mouthsOf('souf'), 'souf'), extract = sideOf(reading, mouthsOf('rep'), 'rep')
-  const exchanger = exchangerOf(records, system), extraVentilation = extraVentilationOf(records, system)
+  const exchanger = exchangerOf(records, system), extraVentilation = extraVentilationOf(records, system), ductAmbientReductionFactor = coldAroundDucts(records, system)
   const evaporates = records.number(system, 'Type_Humidification_Ete') === 2, roomsAboveC = records.number(system, 'Theta_i_base')
+  if (ductAmbientReductionFactor === undefined || ductAmbientReductionFactor > 1) return undefined
   if (!supply || !extract || !exchanger || !extraVentilation || (evaporates && roomsAboveC === undefined)) return undefined
   noteAirTreatment(reading, system)
   const plain = extraVentilation === 'NONE' ? withoutExtra : (side: OfficeAirSide) => side
-  return { supply: plain(supply), extract: plain(extract), ductAmbientReductionFactor: 1, exchanger, extraVentilation,
+  return { supply: plain(supply), extract: plain(extract), ductAmbientReductionFactor, exchanger, extraVentilation,
     fans: { supply: fanOf(records, system, 'souf'), extract: fanOf(records, system, 'rep') }, evaporativeCooling: evaporates ? { roomsAboveC: roomsAboveC! } : 'NONE', ...coilsOf(records, system) }
 }
 
@@ -265,7 +268,8 @@ function airingOf({ records, mapped }: Reading): OfficeVentilation['airingByHand
   return { flowInUse, flowWhenEmpty }
 }
 
-function ventilationOf(reading: Reading): OfficeVentilation | undefined {
+/** `common` takes the reasons that homes have too. */
+function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | undefined {
   const { records, mapped, approximated, blockers } = reading
   const mouths = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), used = new Set(mouths.map(mouth => records.number(mouth, 'Id_Systeme_Mecanique')))
   const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => used.has(records.number(system, 'Index')))
@@ -277,6 +281,8 @@ function ventilationOf(reading: Reading): OfficeVentilation | undefined {
     (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
   const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1, balanced = systems.find(isBalanced)
   if (systems.some(system => !isBalanced(system) && isShared(system))) return void blockers.add('SHARED_EXTRACTION')
+  const missing = missingSpaces(records, balanced ? [balanced] : [])
+  if (missing.length) return void common.add('VENTILATION_SPACE_MISSING', undefined, missing)
   const own = balanced ? unitOf(reading, balanced, mouthsOf(balanced)) : 'NONE', airingByHand = airingOf(reading)
   const extractOnly = systems.filter(system => !isBalanced(system)).map((system, i) => {
     const side = sideOf(reading, mouthsOf(system)('rep'), 'rep')
@@ -380,7 +386,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, in
   compareEnvelope(envelope, reading)
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
-  const ventilation = ventilationOf(reading), lighting = lampsOf(reading, building.zones[0]!.usage, group.roomLighting!)
+  const ventilation = ventilationOf(reading, shared.blockers), lighting = lampsOf(reading, building.zones[0]!.usage, group.roomLighting!)
   const written = inGroups?.several ? 'UNKNOWN' as const : officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
   if (building.zones[0]!.usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')

@@ -74,6 +74,27 @@ it('goes on where the altitude makes the air of the rooms drier than dry (AMB-36
   expect(lowest).toBeGreaterThan(-0.00225)
 }, 90000)
 
+describe('the ducts of a unit outside the heated rooms', () => {
+  // The invented building has an unheated space with number 7 and b 0.8.
+  const near = space => ['<Type_Ventilation_Mecanique>1<', `<Id_Et>${space}</Id_Et><Type_Ventilation_Mecanique>1<`], factorOf = ({ declaration }) => declaration.officeEquipment.ventilation.unit.ductAmbientReductionFactor
+
+  it('stand in the unheated space that the unit names, or outdoors when it names none', async () => {
+    const [outdoors, sheltered] = [read(near(0)), read(near(7))]
+    expect([outdoors, sheltered].map(factorOf)).toEqual([1, 0.8])
+    const run = async ({ declaration }) => (await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh'] })).dh.value
+    expect(await run(sheltered)).not.toBe(await run(outdoors))
+  }, 90000)
+
+  it('stop the calculation when the building does not have that space, or when it is sunlit', () => {
+    const lost = read(near(99))
+    expect(lost.declaration).toBeUndefined()
+    expect(lost.blockers).toEqual([expect.objectContaining({ code: 'VENTILATION_SPACE_MISSING', spaces: [99] })])
+    const sunlit = read(near(99), ['</Espace_Tampon_Collection>', '<Espace_Tampon_Solarise><Index>99</Index></Espace_Tampon_Solarise></Espace_Tampon_Collection>'])
+    expect(sunlit.declaration).toBeUndefined()
+    expect(codes(sunlit.blockers)).toContain('OFFICE_VENTILATION_VALUES')
+  })
+})
+
 describe('what stands in the way', () => {
   it.each([
     ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<']],
