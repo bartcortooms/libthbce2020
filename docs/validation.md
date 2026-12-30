@@ -412,6 +412,8 @@ We then looked at the light month by month in all five studies, with the rooms o
 
 So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it.
 
+The DH and the Cep of `rset-ao` are not calculated yet. While we read the light of its Bbio by month, a script also showed us the light of its Cep. A later prediction of that light is therefore not blind.
+
 ### Offices, DH predicted first
 
 The DH of the same five files was calculated and predicted on 29 December 2026, with a range for each, before a result was read. The ranges were wide, because no DH of an office had been compared before. The closest calculation has one rule here, the winter solar factor on walls and roofs. The table has ours against the file.
