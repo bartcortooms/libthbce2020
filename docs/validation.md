@@ -355,7 +355,7 @@ The DH of the same five files was calculated and predicted on 29 December 2026, 
 
 ### An office, Cep predicted first
 
-The [Cep of offices](parts.md#energy-and-cep) is calculated with electric heaters only, which leaves one of the four studies: `rset-aa`. Every use and its range was written down on 30 December 2026, before its energy results were read. There are no closest rules for the Cep of offices.
+The [Cep of offices](parts.md#energy-and-cep) could then be calculated with electric heaters only, which left one of the four studies: `rset-aa`. Every use and its range was written down on 30 December 2026, before its energy results were read. There are no closest rules for the Cep of offices.
 
 | Figure | As published, against the file | Prediction |
 | --- | ---: | --- |
