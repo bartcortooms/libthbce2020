@@ -56,8 +56,8 @@ interface Side { readonly zones: readonly XmlNode[], readonly generations: Reado
 const numbers = (values: Iterable<number | undefined>) => new Set([...values].filter(value => value !== undefined))
 const common = <T>(one: ReadonlySet<T>, other: ReadonlySet<T>) => [...one].filter(item => other.has(item))
 
-/** The unheated spaces that the surfaces of a zone name. */
-function spacesBeside(node: XmlNode): number[] {
+/** @internal The unheated spaces that the surfaces of a zone name. */
+export function spacesBeside(node: XmlNode): number[] {
   return node.children.flatMap(item => item.name === 'Id_Et' ? [Number(item.text)] : spacesBeside(item))
 }
 
@@ -106,11 +106,11 @@ function fileOf({ input, building, homes, offices, elsewhere, ledger }: Site, us
   return writeXml(left({ ...input, children: input.children.map(kept) }))
 }
 
-/** The maxima of one part, read without the rest of the file, are not those of the building (AMB-464). */
-const plain = (read: RseeImport): RseeImport => ({ ...read, report: withoutCeilings(read.report) })
+/** @internal The maxima of one part, read without the rest of the file, are not those of the building (AMB-464). */
+export const plain = (read: RseeImport): RseeImport => ({ ...read, report: withoutCeilings(read.report) })
 
-/** The envelope of a part for `simulateBbioParts`, which knows its floor area as that of a part. */
-function bbioPartOf({ declaration: { id, building, bbio, assumptions } }: RseeImport, partId: string) {
+/** @internal The envelope of a part for `simulateBbioParts`, which knows its floor area as that of a part. */
+export function bbioPartOf({ declaration: { id, building, bbio, assumptions } }: RseeImport, partId: string): BbioPartsWithoutLimit['parts'][number] {
   return { id: partId, declaration: { id, bbio, assumptions, building: ofPart(building, partId) } }
 }
 const ofPart = (building: BioclimaticDeclaration['building'], partId: string) =>

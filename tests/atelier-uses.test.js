@@ -1,4 +1,4 @@
-// A building with homes and offices in the Atelier: one of them at a time, with the Bbio of both together. Every study is invented.
+// A building with several uses in the Atelier: one of them at a time, with the Bbio of all together. Every study is invented.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   closestToOfficialResults,
@@ -6,6 +6,7 @@ import {
   importRseeOffice,
   importRseeParts,
   importRseeSummer,
+  importRseeUses,
   inspectRsee,
   simulate,
   simulateBbioParts,
@@ -23,9 +24,10 @@ import { state } from '../examples/studio/store.ts'
 import { studyTitle } from '../examples/studio/study.ts'
 import { reasonsFor } from '../examples/studio/study-notes.ts'
 import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/studio/study-read.ts'
-import { besideOf, useOf } from '../examples/studio/uses.ts'
+import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
 import { besideOffices, besideTwoZones, flats, mixed, offices, onOneHeater, withResults } from './rsee-mixed-file.js'
+import { besideEachOther, equippedFile, roomsFile } from './rsee-teaching-file.js'
 
 const said = [],
   worker = { postMessage: message => said.push(globalThis.structuredClone(message)) }
@@ -55,6 +57,11 @@ const inBoth = say =>
       vi.unstubAllGlobals()
     }
   })
+/** With a permit from the day that the canteens and sports halls have rules. */
+const dated = xml =>
+  xml
+    .replace(/<Date_depot_PC>.*?<\/Date_depot_PC>/, '')
+    .replace('</Simu>', '<Date_depot_PC>2026-07-06</Date_depot_PC></Simu>')
 /** The words of a piece of the page. */
 const wordsOf = node =>
   node === null || node === undefined || typeof node === 'boolean'
@@ -72,7 +79,7 @@ describe('a building with homes and offices', () => {
     const homes = await openStudy(file, () => expect.unreachable('One building needs no choice.')),
       work = opened(file, 'offices')
     expect([homes, work].map(({ last }) => useOf(last.declaration))).toEqual(['homes', 'offices'])
-    expect(besideOf(homes.last.declaration).declaration).toEqual(importRseeParts(file).offices.envelope.declaration)
+    expect(besideOf(homes.last.declaration)[0].declaration).toEqual(importRseeParts(file).offices.envelope.declaration)
     // Bbio and Cep are those of the building, DH is of the part.
     expect([homes, work].map(resultsOf)).toMatchObject([
       { bbio: 72, bbioMax: 75, dh: 900, dhMax: 1250, cep: 70 },
@@ -224,5 +231,86 @@ describe('a building with homes and offices', () => {
     expect(useOf(opened(two, 'homes', 1).last.declaration)).toBeUndefined()
     const sunlit = besideOffices(flats).replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     await expect(openStudy(sunlit, () => {})).rejects.toThrow(/Une véranda ou un autre espace vitré touche/)
+  })
+})
+
+describe('a school with its canteen and its sports hall', () => {
+  const whole = besideEachOther(roomsFile(5, 1, '2026-07-06'), roomsFile(26), roomsFile(25)),
+    uses = ['secondary-school', 'canteen', 'sports-hall']
+
+  it('opens with a choice of its parts, each with its own Bbio beside that of the building', async () => {
+    const first = await openStudy(whole, () => expect.unreachable('One building needs no choice.')),
+      { bbio } = importRseeUses(whole),
+      climate = teachingClimate(siteOf(bbio.parts[0].declaration)),
+      closest = bbio.parts.map(({ declaration, ...part }) => ({
+        ...part,
+        declaration: { ...declaration, bbio: { ...declaration.bbio, comparisonProfile: 'closest' } }
+      })),
+      report = await simulateBbioParts({ ...bbio, parts: closest }, climate)
+    expect(useOf(first.last.declaration)).toBe('secondary-school')
+    for (const [i, use] of uses.entries()) {
+      const study = opened(whole, use),
+        run = await yearOf(study)
+      expect([useOf(study.last.declaration), usesOf(study.last.declaration)]).toEqual([use, uses])
+      expect(run.report.bbio.value).toBeCloseTo(report.parts[i].totalBbio, 9)
+      expect(run.report.ofBuilding.value).toBeCloseTo(report.totalBbio, 9)
+      expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'blocked', 'blocked'])
+      expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
+        [expect.stringMatching(/que le Bbio d’un bâtiment qui réunit ces usages/)],
+        [expect.stringMatching(/only calculate the Bbio of a building with these uses/)]
+      ])
+    }
+  }, 240000)
+
+  it('names its parts, and no home', () => {
+    const study = opened(whole, 'sports-hall'),
+      [building] = study.buildings
+    expect(inBoth(() => wordsOf(homesTogether(study, 'bbio', true)))).toEqual([
+      'Un collège ou un lycée, une cantine et un gymnase dans un même bâtiment. Le Bbio de l’étude est celui du bâtiment entier. L’image montre seulement le gymnase. Nous n’avons encore comparé aucune étude de ce genre.',
+      'A secondary school, a canteen and a sports hall in one building. The Bbio of the study is that of the whole building. The picture shows only the sports hall. We have not compared any study of this kind yet.'
+    ])
+    expect(studySize(study).replace(/\s/g, ' ')).toMatch(
+      /^100 m² de collège ou de lycée, 100 m² de cantine et 100 m² de gymnase, zone H/
+    )
+    expect(buildingName(building)).toBe('Bâtiment 1 · collège ou lycée, cantine et gymnase')
+    // This file has one DH and three parts, so none of them may take it.
+    expect(whole).toContain('<O_NbDegresHeures>')
+    expect(resultsOf(study)).toMatchObject({ bbio: 72, bbioMax: 75 })
+    expect(resultsOf(study)).not.toHaveProperty('dh')
+  })
+
+  it('opens homes beside a canteen, and says why another building does not', async () => {
+    const beside = besideEachOther(dated(flats), roomsFile(26)),
+      homes = opened(beside)
+    expect(useOf(homes.last.declaration)).toBe('homes')
+    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(homes, fig))).toEqual(['ready', 'blocked', 'blocked'])
+    await expect(openStudy(besideEachOther(whole, roomsFile(26)), () => {})).rejects.toThrow(/une zone par usage/)
+    await expect(
+      openStudy(whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise'), () => {})
+    ).rejects.toThrow(/touche plusieurs usages/)
+    await expect(openStudy(whole.replace('<Usage>25<', '<Usage>28<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
+  })
+
+  it.each([1, 2])(
+    'takes the DH of higher education in %i group(s) away when it stands beside another use, and says why',
+    groups => {
+      const higher = equippedFile(7, groups === 1 ? [1] : [0.4, 0.6]),
+        alone = opened(higher),
+        together = opened(besideEachOther(higher, roomsFile(26)), 'higher-education')
+      expect(['dh', 'cep'].map(fig => standingOf(alone, fig))).toEqual(['ready', 'blocked'])
+      expect(['dh', 'cep'].map(fig => standingOf(together, fig))).toEqual(['blocked', 'blocked'])
+      expect(together.parts).toBeUndefined()
+      for (const fig of ['dh', 'cep'])
+        expect(inBoth(() => reasonsFor(together, fig).map(({ long }) => long))).toEqual([
+          [expect.stringMatching(/^Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages/)],
+          [expect.stringMatching(/^We only calculate the Bbio of a building with these uses together/)]
+        ])
+      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/pas encore le Cep de l’enseignement supérieur/)
+    }
+  )
+
+  it('still reads the other part of a declaration that was saved without a list', () => {
+    const { declaration } = opened(mixed).last
+    expect(usesOf({ ...declaration, beside: besideOf(declaration)[0] })).toEqual(['homes', 'offices'])
   })
 })

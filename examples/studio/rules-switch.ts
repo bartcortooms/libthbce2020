@@ -57,9 +57,13 @@ function inside() {
   let list: readonly string[]
   try {
     const { house } = run.whole ?? run,
-      // The Bbio of homes and offices in one building follows the rules of both.
+      // The Bbio of a building with several uses follows the rules of each.
       beside = fig === 'bbio' ? besideOf(house) : undefined
-    list = [...new Set([house, ...(beside ? [beside.declaration] : [])].flatMap(each => rulesFor(fig, ruledOf(each))))]
+    list = [
+      ...new Set(
+        [house, ...(beside ?? []).map(({ declaration }) => declaration)].flatMap(each => rulesFor(fig, ruledOf(each)))
+      )
+    ]
   } catch {
     // Without its list the figures still say what the choice changes.
     list = []
