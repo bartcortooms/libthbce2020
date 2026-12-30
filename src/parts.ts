@@ -3,7 +3,7 @@ import { climateZoneFor, siteOf, type BioclimaticDeclaration, type Declaration }
 import { exampleShell } from './houses.js'
 import { authorBioclimatic } from './shell.js'
 import { HouseInputError } from './input.js'
-import { check, officeBuilding, readSavedOffice, type OfficeRequest } from './office.js'
+import { buildingWithRooms, check, readSavedOffice, readSavedRooms, type OfficeRequest } from './office.js'
 import { authorResidentialBuilding, requireAllAroundSpaces, requireOpenAirVenetians } from './method/authoring/residential-evaluation-house.js'
 import { requirePlainInstallationData } from './method/composition/compose-residential.js'
 import { InstallationCompositionError } from './method/composition/components.js'
@@ -123,12 +123,13 @@ function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: nu
     'A shared zone owns all humidity starts inside sharedZoneBbio.')
   check(bbio.comparisonProfile === undefined || isBbioComparisonProfile(bbio.comparisonProfile),
     path + '.declaration.bbio.comparisonProfile', unknownBbioProfile(bbio.comparisonProfile))
+  readSavedRooms(declaration)
   readSavedOffice(building.zones[0])
   const office = building.zones[0].usage === UsageType.OFFICE
   if (regulatoryInput !== undefined) checkLimitInput(regulatoryInput, office, path)
   const raw = declaration as unknown as Request
   const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
-  const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
+  const owned = office ? buildingWithRooms(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
   requireAllAroundSpaces(owned, false)
   requireOpenAirVenetians(owned)
   return { id, building: owned, ...raw.bbio!, ...(office && !sharedZoneBbio ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(regulatoryInput === undefined ? {} : { regulatoryInput: regulatoryInput as NonNullable<BbioBuildingPart['regulatoryInput']> }) }
@@ -246,7 +247,7 @@ export function exampleBbioParts(): BbioPartsDeclaration {
         groups: [{
           id: groupId, name: 'Workplaces', zoneId: 'office-zone', area: 80, volume: 200, height: 2.5,
           inertiaClass: 3, openingStackHeight: { kind: 'GENERAL' },
-          bureauxLighting: { kind: 'COMPLETE_GROUP_AREA', locals: [
+          roomLighting: { kind: 'COMPLETE_GROUP_AREA', locals: [
             { id: 'desks', type: 'OFFICE', areaRatio: 0.6, daylightAccessRatio: 1 },
             { id: 'meeting', type: 'MEETING_ROOM', areaRatio: 0.1, daylightAccessRatio: 0.8 },
             { id: 'corridor', type: 'CIRCULATION', areaRatio: 0.25, daylightAccessRatio: 0.3 },

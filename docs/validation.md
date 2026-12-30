@@ -410,9 +410,29 @@ We then looked at the light month by month in all five studies, with the rooms o
 - **One formula comes close to all five, but we found no text for it.** In a hardly lit room it counts the light as if 100 lux were there already: no lamps in a hall that needs 100 lux, and half in toilets that need 200. The light is then within 2 % of the file in four studies and 4 % too low in `rset-g`. In the Cep of `rset-n` and `rset-g` the same formula takes away about twice too much.
 - **The texts say otherwise.** Annexe III (pp. 486 to 497) and the method of 2012 let the lamps burn in full in a room without daylight. The report of expert group GE7 says nothing about it. We found no step that we skip.
 
-So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it.
+So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it. Since then [a building for higher education](#a-building-for-higher-education-bbio-predicted-first) speaks against it.
 
 The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the light of its Bbio by month, a script also showed us the light of its Cep, so the prediction of [that Cep](#an-office-with-fan-coils-and-a-lift-cep-predicted-first) was not blind for light.
+
+### A building for higher education, Bbio predicted first
+
+`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The import does not open such files yet, so the page cannot show this one. The table has ours against the file.
+
+| Figure | Closest | As published | Prediction for the file |
+| --- | ---: | ---: | --- |
+| Bbio | +0.2 % | +1.5 % | Met |
+| Heating | −4 % | −4 % | Met |
+| Cooling | +13 % | +26 % | Met |
+| Light | +2 % | +2 % | Met |
+| Highest Bbio allowed | 0 % | 0 % | Met |
+
+- **Part of the good Bbio is chance.** Too little heating stands against too much cooling, in every month in which there is any. No cause is known, and no rule was changed for it.
+- **Both groups are close.** Their Bbio is 0.5 and 0.3 % above the file. The cooling is 8 % too high in the small group and 13 % in the large one. This is also the first check of [groups with rooms that share their air](interpretations/zones.md).
+- **The order of the kinds of rooms was chosen from the inputs.** The file has a number for each kind, which the format does not explain. The light that its records ask for fits one order and not the other ([AMB-473](interpretations/teaching.md#bbio-of-teaching)). We chose before the results were read. The other order gives a Bbio 5 % below the file and 11 % less light. So the light fits our choice, but it does not prove it: another error in the light could hide a wrong order.
+- **The opening height is 8.75 m, as entered** ([AMB-442](interpretations/openings.md)). With 1.5 m the cooling would be about 30 % too high. One building decides nothing here.
+- **Toilets with hardly any daylight count in full here.** That is not what [the offices](#a-fifth-office-and-light-where-daylight-hardly-reaches) seemed to say. They give 88 % of our light in the small group, whose light is 5 % above the file. The formula that came close to the five offices would take away almost half of it. So it is no general rule. The text has the same rule for toilets in both uses, and the difference stays open ([AMB-477](interpretations/teaching.md#bbio-of-teaching)).
+
+One building says little about other buildings of this use. It has no library, lecture hall or computer room, and schools (uses 4 and 5) have not been compared at all.
 
 ### Offices, DH predicted first
 

@@ -20,7 +20,7 @@ console.log(report.totalBbio, report.rawMaxBbio)
 console.table(report.needsOutputs.building.monthly.map(month => month.energyWh))
 ```
 
-Try changing the office daylight declaration. In `input.parts[1].declaration.building.zones[0].groups[0].bureauxLighting.locals[0]`, set `daylightAccessRatio` to 0.5. Run the study again with the same climate. Compare office lighting, heating and cooling. How much does less daylight change the lighting heat released into the room? The dwelling should stay unchanged.
+Try changing the office daylight declaration. In `input.parts[1].declaration.building.zones[0].groups[0].roomLighting.locals[0]`, set `daylightAccessRatio` to 0.5. Run the study again with the same climate. Compare office lighting, heating and cooling. How much does less daylight change the lighting heat released into the room? The dwelling should stay unchanged.
 
 ## Check the arithmetic
 
@@ -36,15 +36,17 @@ The sum of the unrounded months gives `totalBbio`. The two declared 2025 cases g
 
 ## Offices alone
 
-An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 the library wrote 16, which is a restaurant there. A saved part with 16 and `bureauxLighting` is still read as an office. A building of offices alone also works with `compileBioclimatic` and `simulate`, which give its needs and each hour, and `importRsee` reads one from a [study file](rsee/import.md#offices).
+An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 the library wrote 16, which is a restaurant there. A saved part with 16 and rooms is still read as an office. The rooms stood in `bureauxLighting` up to version 0.19.0, and that name is still read. A building of offices alone also works with `compileBioclimatic` and `simulate`, which give its needs and each hour, and `importRsee` reads one from a [study file](rsee/import.md#offices).
 
 The calculation was checked against [an invented office](../spec/year/buildings/office-with-electric-radiators.json) of the specification, which was written from the text alone. With the same readings, heating, cooling, lighting and every month agree to eight decimals. With the readings of the library Bbio is 0.3 % higher.
+
+A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. It has no DH and no Cep.
 
 ### Summer comfort
 
 An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
 
-- `lamps` in every room of `bureauxLighting`: the installed power and the controls (§7.1.3.2).
+- `lamps` in every room of `roomLighting`: the installed power and the controls (§7.1.3.2).
 - `officeEquipment.ventilation`: a balanced unit or none, systems that only draw air out, and airing by hand (§6.2.3, §6.3 and §6.12).
 - `officeEquipment.heatingEmitter`, `slowInertia`, `floorAboveGround` and `windExposure`.
 - `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3).
