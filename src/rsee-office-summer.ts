@@ -119,14 +119,22 @@ function controlOf(records: Records, mouth: XmlNode) {
   return code === 0 && written <= 1 ? written : undefined
 }
 
+/** Ratfuitevc of the ducts as one. Leaks and losses of a duct go with its area (Eqs. 428, 429 and 651), so the mean by area gives the same sums (AMB-420). */
+function shareInside(records: Records, mouths: readonly XmlNode[], areas: readonly number[]) {
+  const shares = mouths.map(mouth => records.amount(mouth, 'Ratfuitevc') ?? NaN), total = areas.reduce((sum, area) => sum + area, 0)
+  if (shares.every(share => share === shares[0])) return shares[0]! <= 1 ? shares[0] : undefined
+  return total > 0 && shares.every(share => share <= 1) ? shares.reduce((sum, share, i) => sum + share * areas[i]!, 0) / total : undefined
+}
+
 /** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
 function sideOf({ records, approximated }: Reading, mouths: readonly XmlNode[], direction: Direction): OfficeAirSide | undefined {
   const [first] = mouths
   if (!first) return undefined
   const shared = (name: string) => mouths.every(mouth => records.amount(mouth, name) === records.amount(first, name)) ? records.amount(first, name) : undefined
-  const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], share = shared('Ratfuitevc'), resistance = shared('R_' + direction)
+  const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], resistance = shared('R_' + direction)
   const areas = mouths.map(mouth => records.amount(mouth, 'A_cond_' + direction) ?? 0), withArea = areas.filter(area => area > 0).length
-  if (!leakageClass || share === undefined || share > 1 || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
+  const share = shareInside(records, mouths, areas)
+  if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {
     const flowInUse = records.amount(mouth, `Qv_${direction}_occ`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_inocc`), excess = overrunOf(records, mouth), control = controlOf(records, mouth)
     const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
