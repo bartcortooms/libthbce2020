@@ -27,7 +27,7 @@ import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
 import { besideOffices, besideTwoZones, flats, mixed, offices, onOneHeater, withResults } from './rsee-mixed-file.js'
-import { besideEachOther, roomsFile } from './rsee-teaching-file.js'
+import { besideEachOther, equippedFile, roomsFile } from './rsee-teaching-file.js'
 
 const said = [],
   worker = { postMessage: message => said.push(globalThis.structuredClone(message)) }
@@ -290,6 +290,24 @@ describe('a school with its canteen and its sports hall', () => {
     ).rejects.toThrow(/touche plusieurs usages/)
     await expect(openStudy(whole.replace('<Usage>25<', '<Usage>28<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
   })
+
+  it.each([1, 2])(
+    'takes the DH of higher education in %i group(s) away when it stands beside another use, and says why',
+    groups => {
+      const higher = equippedFile(7, groups === 1 ? [1] : [0.4, 0.6]),
+        alone = opened(higher),
+        together = opened(besideEachOther(higher, roomsFile(26)), 'higher-education')
+      expect(['dh', 'cep'].map(fig => standingOf(alone, fig))).toEqual(['ready', 'blocked'])
+      expect(['dh', 'cep'].map(fig => standingOf(together, fig))).toEqual(['blocked', 'blocked'])
+      expect(together.parts).toBeUndefined()
+      for (const fig of ['dh', 'cep'])
+        expect(inBoth(() => reasonsFor(together, fig).map(({ long }) => long))).toEqual([
+          [expect.stringMatching(/^Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages/)],
+          [expect.stringMatching(/^We only calculate the Bbio of a building with these uses together/)]
+        ])
+      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/pas encore le Cep de l’enseignement supérieur/)
+    }
+  )
 
   it('still reads the other part of a declaration that was saved without a list', () => {
     const { declaration } = opened(mixed).last

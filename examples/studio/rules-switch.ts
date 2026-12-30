@@ -5,9 +5,8 @@ import { h, part, show } from './live.ts'
 import { el } from './dom.ts'
 import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
-import { isOffice } from './home-words.ts'
-import { whyBbioAlone } from './use-words.ts'
-import { cepByText, noYearHere } from './offices.ts'
+import { hasDhByText, withoutHomes } from './use-words.ts'
+import { cepByText, dhByText, noYearHere } from './offices.ts'
 import { figureOf, otherAssumption } from './other-assumption.ts'
 import { rulesFor, type Ruled } from './rule-words.ts'
 import { rules } from './rules.ts'
@@ -15,7 +14,7 @@ import { phone } from './screen.ts'
 import { isInParts } from './parts.ts'
 import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
-import { hasOfficeCep, isExpanded, prepare } from './compile.ts'
+import { hasOfficeCep, hasOfficeDh, isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
 import { besideOf } from './uses.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
@@ -36,7 +35,7 @@ export function ruledOf(house: Run['house']): Ruled {
         ? {
             building: bioclimaticDeclaration(study).building,
             // The equipment of a building in parts is declared part by part.
-            installations: parts.flatMap(each => (each ? [each.installation] : []))
+            installations: parts.flatMap(each => (each && 'installation' in each ? [each.installation] : []))
           }
         : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
   lists.set(house, made)
@@ -46,14 +45,15 @@ function inside() {
   const run = shown(),
     { fig } = state
   if (!run) return null
-  if (fig !== 'bbio' && whyBbioAlone(run.house)) return h('p', whyBbioAlone(run.house))
-  if (fig === 'cep' && isOffice(run.house))
-    return h(
-      'p',
-      hasOfficeCep(run.house)
-        ? cepByText() + L(' Ce choix ne le change donc pas.', ' So this choice does not change it.')
-        : noYearHere(run.house, fig)
-    )
+  if (fig !== 'bbio' && withoutHomes(run.house)) {
+    if (!(fig === 'cep' ? hasOfficeCep : hasOfficeDh)(run.house)) return h('p', noYearHere(run.house, fig))
+    if (fig === 'cep' || hasDhByText(run.house))
+      return h(
+        'p',
+        (fig === 'cep' ? cepByText() : dhByText()) +
+          L(' Ce choix ne le change donc pas.', ' So this choice does not change it.')
+      )
+  }
   let list: readonly string[]
   try {
     const { house } = run.whole ?? run,

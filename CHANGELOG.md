@@ -14,16 +14,18 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
 - **Cep of higher education and schools.** Uses 4, 5 and 7 have a final energy, Cep and Cep,nr. No study has checked them. (AMB-489)
 - **Cep of offices and higher education in several groups,** each with its own heaters and tank, also on one ventilation unit. No study has checked it. (AMB-490)
+- **Schools with a permit from before 1 May 2026** keep the lump sum for cooling, the lift trips and the lamp factor of the earlier edition. (AMB-491)
 
 ### Declarations and interface
 
 - **`lights`** on each window of a sports hall says whether it lights the hall (`LARGE_ROOM`, or `LARGE_ROOM_EVENLY` for roof windows that are spread evenly) or the `OTHER_ROOMS`, because the two share no daylight. Other uses do not have this field. (AMB-501 and AMB-502)
+- **The unheated space around the ducts of offices** is read from the study. It was taken as outdoors, so the DH and Cep of an office study that names such a space change. A space that is missing from the file is named.
 - **`importRsee` reads offices in several groups** that share their air, for their Bbio. They were refused. (AMB-470)
 - **DH of higher education and of offices in several groups from a study file.** `importRseeOfficeGroups` reads each group with its equipment, also with one ventilation unit for all. The DH of one building for higher education was predicted and then compared: ours is 8 and 15 % above the file in its two groups. (AMB-488)
 - **`importRseeOffice`** reads an outlet with the code of a control by presence or by the number of people beside the factor 1. The code counts, and the report says so. Such a file was refused. (AMB-488)
 - **A study whose balanced ventilation unit names an unheated space that the file does not have** is still refused, and the reason now names that space (`VENTILATION_SPACE_MISSING`). Such a file was reported to us.
 - **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
-- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
+- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. For higher education and offices in several groups it also shows the DH of each group beside that of the study, or says why there is none. It says why it has no Cep of its own, and no DH of schools, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
 
 ## 0.20.0
 

@@ -1,15 +1,18 @@
 import {
+  bioclimaticDeclaration,
   closestToOfficialResults,
   explainBalance,
   explainComfort,
   loadClimate,
   simulate,
   siteOf,
-  teachingClimate
+  teachingClimate,
+  withBbioProfile
 } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
 import { hasOfficeCep, hasOfficeDh, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
+import { hasDhByText } from './studio/use-words.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
 import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
@@ -72,9 +75,13 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
   return lastClimate
 }
 
-/** The rules that come closest to official results, as far as we know them: docs/validation.md. */
-const assume = (study: ReturnType<typeof prepare>, rules: Rules) =>
-  rules === 'text' ? study : closestToOfficialResults(study)
+/** The rules that come closest to official results, as far as we know them: docs/validation.md. The DH of teaching has none (AMB-485). */
+const assume = (study: ReturnType<typeof prepare>, rules: Rules) => {
+  if (rules === 'text') return study
+  return study.kind === 'bioclimatic' && hasDhByText(bioclimaticDeclaration(study))
+    ? withBbioProfile(study, 'closest')
+    : closestToOfficialResults(study)
+}
 
 /** Puts the Cep of a house in its report where its plant serves other buildings too, and gives the curves of its picture. */
 async function addPlant(

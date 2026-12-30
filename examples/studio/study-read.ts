@@ -6,6 +6,7 @@ import {
   importRseeEnergy,
   importRseeGroups,
   importRseeOffice,
+  importRseeOfficeGroups,
   importRseeParts,
   importRseeUses,
   importRseeZones,
@@ -15,8 +16,7 @@ import {
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { requireOffice } from '../../dist/method/simulation/office-hour.js'
-import { isOffice } from './home-words.ts'
-import { whyBbioAlone } from './use-words.ts'
+import { whyBbioAlone, whyNoCep, withoutHomes } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
@@ -166,8 +166,9 @@ export function jsonOf({
   together,
   zones
 }: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together' | 'zones'>) {
-  // Only homes are read in parts.
-  const own = parts?.map(part => (part.equipment.declaration as StudyDeclaration | undefined) ?? null),
+  const own = parts?.map(
+      part => (part.equipment.declaration as StudyDeclaration | BioclimaticDeclaration | undefined) ?? null
+    ),
     beside = besideOf(last.declaration),
     more = {
       ...(equipment?.onePlant ? { onePlant: equipment.onePlant } : {}),
@@ -377,6 +378,34 @@ function equipmentOfOffice(
     dated: true
   }
 }
+/**
+ * The groups of offices, or higher education in one group or several, with what their DH needs. The groups share their air, so what
+ * stands in the way of one stands in the way of all. They have no Cep.
+ */
+function officeGroupsOf(text: string, position: number, options: RseeEnergyOptions, last: OpenedStudy['last']) {
+  const known = new Map<string, ReturnType<typeof importRseeOfficeGroups>>(),
+    read = (own: RseeEnergyOptions) => {
+      const key = JSON.stringify(own),
+        groups = known.get(key) ?? importRseeOfficeGroups(text, own)
+      known.set(key, groups)
+      return groups.groups
+    },
+    printed = last.report.fileResults?.groups,
+    all = read(options).map((group, i) => ({
+      last: withResults(group.envelope, printed?.[i]),
+      equipment: equipmentOfOffice(text, position, options, own => read(own)[i])
+    })),
+    dh = once(all.flatMap(({ equipment }) => equipment.blocked.dh)),
+    cep: EquipmentNote[] = [{ code: 'USE_WITHOUT_CEP', message: whyNoCep(last.declaration)! }]
+  return all.map(part => ({
+    ...part,
+    equipment: {
+      ...part.equipment,
+      declaration: dh.length ? undefined : part.equipment.declaration,
+      blocked: { dh, cep }
+    }
+  }))
+}
 function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeEnergy(text, options),
     common = commonOf(text, position, options, [alone]),
@@ -542,17 +571,18 @@ function readWhole(text: string, position: number, options: RseeEnergyOptions): 
   const last = calculable(importRsee(text, options)),
     alone = whyBbioAlone(last.declaration)
   if (alone) return { last, equipment: bbioAlone(alone) }
+  if (withoutHomes(last.declaration)) {
+    if (!whyNoCep(last.declaration)) return { last, equipment: equipmentOfOffice(text, position, options) }
+    const parts = officeGroupsOf(text, position, options, last)
+    return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
+  }
   const groups =
       divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)
         ? groupsOf(text, position, importRseeGroups(text, options).zones)
         : undefined,
     pieces =
       groups?.parts ?? (last.declaration.building.zones.length > 1 ? zonesOf(text, position, options) : undefined),
-    equipment = isOffice(last.declaration)
-      ? equipmentOfOffice(text, position, options)
-      : pieces
-        ? together(pieces)
-        : wholeOf(text, position, options)
+    equipment = pieces ? together(pieces) : wholeOf(text, position, options)
   return { last, equipment, parts: hasParts(last.declaration) ? pieces : undefined, shared: groups?.shared }
 }
 interface ReadBuilding extends Pick<OpenedStudy, 'last' | 'parts'> {

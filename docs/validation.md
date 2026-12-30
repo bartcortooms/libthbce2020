@@ -489,6 +489,7 @@ The DH of `rset-ao` was predicted on 30 December 2026, before its DH was read. T
 - **It was not fully blind.** A script had shown us the light of the Cep of this file, month by month. Another script had shown three of its needs (heating, cooling and light) to the one of us who later opened the results. The one who made the prediction knew that, but not the values.
 - **Two inputs were added before it**, both from the text. Supply and extract ducts with different shares in the heated volume count as one duct ([AMB-420](interpretations/offices.md#dh-of-offices)). A hot water tank outside the heated rooms warms them only through its pipes ([AMB-396](interpretations/offices.md#cep-of-offices)).
 - **The winter solar factor now has three of five studies behind it.** It takes away two thirds of the difference here.
+- **An input was overlooked, and read later.** The ventilation unit names an unheated space for its ducts outside the heated rooms. The import took them as outdoors. With the space, the DH as published is about 1 % lower, and the closest one stays the same within 0.1 %. The table keeps the figures of the prediction.
 - **The remaining 6 % have no known cause**, and no rule was added for them. Lamps that burn less would lower our DH, and [our light](#a-fifth-office-and-light-where-daylight-hardly-reaches) is too high here. But lamps 20 % weaker take away only about 2 %.
 
 ### An office, Cep predicted first
@@ -567,8 +568,9 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **It was not fully blind.** We knew the light of this Cep by month, and made no prediction of it. We also knew the Bbio and the DH of this study. The one of us who opened the results had seen its heating, cooling and light by accident. The one who made the prediction knew that three needs had been seen, and that light was one of them, but not their values.
 - **The ranges were wide**, so that they were met says little. The parts tell more.
 - **The rooms ask for nearly the same.** Their heat is 6.7 kWh/m² here and 6.8 in the file, and their cold 9.1 and 9.5, close in every month. Too much light hides a part of the heat that is missing.
-- **So the difference in heating and cooling lies behind the rooms**: in the coils of the ventilation unit, the pipes or the machines. The file has the electricity of the machines, but not the heat and cold that they give. We do not know the cause yet.
-- **Light is the largest part**, 3.8 of the 8.2 points. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
+- **So the difference in heating and cooling lies behind the rooms**: in the coils of the ventilation unit, the pipes or the machines. The file has the electricity of the machines, but not the heat and cold that they give.
+- **A part of the cause was an input that we had overlooked.** The unit names an unheated space for its ducts outside the heated rooms, and the import took them as outdoors. We found it in the code, not by looking for the difference. With the space, heating is within 2 % of the file, cooling is 20 % higher instead of 14 %, and Cep is 8 % higher instead of 11 %. The table keeps the figures of the prediction. The cause of the cooling is still unknown.
+- **Light is the largest part**, 3.8 of the 8.2 points of the prediction. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
 - No rule was added.
 
 ## Imported study files

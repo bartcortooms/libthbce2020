@@ -3,7 +3,7 @@
 import { cepByText, howDhCounts } from './offices.ts'
 import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
 import { hasOfficeCep } from './compile.ts'
-import { flatsOf, groupsIn, hasLift, inParts, isHouse, isOffice } from './home-words.ts'
+import { flatsOf, groupsIn, hasLift, inParts, isHouse } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
   bioclimaticDeclaration,
@@ -169,8 +169,6 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a donc confirmé (AMB-500 et AMB-504).',
   MEETING_ROOM_LIGHT: () =>
     'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Pour un permis déposé à partir du 1er mai 2026, le texte imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
-  CONTROL_CONTRADICTED: () =>
-    'Des bouches sont déclarées avec une régulation selon la présence ou le nombre d’occupants, et avec le coefficient 1 d’une bouche sans régulation. Nous suivons la régulation : le débit est de 0,9 ou 0,8 fois celui du projet. Avec le coefficient 1, il y aurait plus d’air neuf aux heures occupées (tableau 57, AMB-488).',
   MEETING_ROOM_50_LUX: () =>
     'Les salles de réunion ont 50 lux, comme l’imprime l’annexe III depuis le 1er mai 2026 (tableau 78, p. 488). C’est probablement une coquille pour 500 lux, la valeur des éditions précédentes : avec 500 lux, il y aurait plus d’éclairage et moins de chauffage (AMB-363).',
   PASSING_ROOM_BAY: () =>
@@ -532,7 +530,8 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
   const group = (id: string, title: string, items: Child[]) =>
     items.length ? fold('rsee-' + id, title + ' · ' + items.length, () => h('ul', items)) : null
   const lines = (notes: readonly RseeNote[]) => notes.map(note => line(sentence(note, declaration.building), note)),
-    plain = (notes: readonly { code: string; message: string }[]) => notes.map(note => h('li', noteWords(note)))
+    plain = (notes: readonly { code: string; message: string }[]) =>
+      notes.map(note => h('li', noteWords(note, declaration)))
   const { read, unused, unrecognised } = report.coverage
   return [
     h('h4', L('L’enveloppe', 'The envelope')),
@@ -560,7 +559,7 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
       ? [
           h(
             'h4',
-            isOffice(declaration) && !(equipment.declaration && hasOfficeCep(equipment.declaration))
+            withoutHomes(declaration) && !(equipment.declaration && hasOfficeCep(equipment.declaration))
               ? L('Les équipements, pour le DH', 'The equipment, for DH')
               : L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')
           ),
@@ -779,8 +778,7 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
 }
 /** Of a building with several uses: what the figures of the study are of, and what is on screen. */
 function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
-  const { building } = study.last.declaration,
-    offices = use === 'offices',
+  const offices = use === 'offices',
     some = drawn || resultsOf(study).dh !== undefined
   return h(
     'p.homes',
@@ -799,7 +797,7 @@ function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
                 `Each part has its own DH. This is that ${useNames(use).own}. `
               )
             : L('Chaque partie a son DH. ', 'Each part has its own DH. ')) +
-          (offices && some ? howDhCounts(building.zones.some(({ isCooled }) => isCooled)) + ' ' : ''),
+          (offices && some ? howDhCounts(study.last.declaration) + ' ' : ''),
     // Without a figure of ours there is nothing that could be compared.
     fig === 'cep' || (fig === 'dh' && !drawn)
       ? null
@@ -826,7 +824,7 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
                 `The file has ${groups} groups, each with its own temperatures. The picture shows them together. `
               )
             : '',
-          fig === 'dh' ? howDhCounts(study.last.declaration.building.zones.some(({ isCooled }) => isCooled)) + ' ' : '',
+          fig === 'dh' ? howDhCounts(study.last.declaration) + ' ' : '',
           comparedOf(study.last.declaration, fig)?.few,
           fig === 'cep' ? ' ' + cepByText() : ''
         )
