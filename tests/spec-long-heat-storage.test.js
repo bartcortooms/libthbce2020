@@ -79,13 +79,10 @@ describe('the heat stored over two weeks and over the year', () => {
 
   // The means do not depend on the resistances.
   for (const { id, given, intermediate } of all.filter(item => !item.readings && item.expect !== 'refused')) {
-    // A known difference: the library follows the reading as-printed of hours-in-the-means. It adds one more hour, the
-    // 25th or the 337th, and divides by 24 or 336 all the same. Its means are too high by that one term.
-    it(`has the means of ${id}, plus one printed term too many`, () => {
-      const extra = period => given.hour > period ? (given.theta_mq_past[period] ?? LEFT_OUT) / period : 0
+    it(`has the means of ${id}`, () => {
       const [day, weeks] = libraryMeans(given)
-      expect(day).toBeCloseTo(intermediate.theta_mq_24h + extra(24), 8)
-      expect(weeks).toBeCloseTo(intermediate.theta_mq_NBjseq + extra(336), 8)
+      expect(day).toBeCloseTo(intermediate.theta_mq_24h, 8)
+      expect(weeks).toBeCloseTo(intermediate.theta_mq_NBjseq, 8)
     })
   }
 
@@ -123,7 +120,14 @@ describe('the mean of the yearly mass that almost stands still (AMB-319)', () =>
 
   it('leaves the two-week mass and the printed mean alone', () => {
     for (const hour of [1, 25, 337, 1000, 1100]) expect(still[hour][0]).toBe(printed[hour][0])
-    expect(printed[337][1]).toBeCloseTo((50 + 14 * 10 + kept(0)) / 336, 9)
-    expect(printed[900][1]).toBeCloseTo(337 * 30 / 336, 9)
+    expect(printed[337][1]).toBeCloseTo((14 * 10 + kept(0)) / 336, 9)
+    expect(printed[900][1]).toBeCloseTo(30, 9)
+  })
+
+  // AMB-047. Hours 1 to 14 have 10 °C and hours 15 to 335 have 20: hour 25 gets the mean of hours 1 to 24, and a steady temperature is its own mean.
+  it('takes the mean of the last 24 hours, not 25 of them divided by 24', () => {
+    expect(printed[24][0]).toBe(18)
+    expect(printed[25][0]).toBeCloseTo((14 * 10 + 10 * 20) / 24, 9)
+    expect(printed[100][0]).toBeCloseTo(20, 9)
   })
 })

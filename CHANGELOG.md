@@ -2,12 +2,24 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.21.0
+
+### Calculated results
+
+Results of a declaration that 0.20.0 accepts do not change.
+
+- **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
+- **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
+- **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
+
 ## 0.20.0
 
 ### Calculated results
 
-Results of a declaration that 0.19.0 accepts do not change. The DH of an office study can change where the file has the machine below.
+Results of a declaration that 0.19.0 accepts change in one case: the DH of homes that store more heat over two weeks than over a day, with their Cep. The DH of an office study can also change where the file has the machine below.
 
+- **Heat stored over two weeks** now follows a mean of 24 temperatures, and not of 25 divided by 24 as the equation prints. DH was too low in homes that store more heat over two weeks than over a day. In our studies the DH closest to official results mostly rises by 0.5 to 3 % there, and a few values fall, by up to 6 %. Other homes in the same building can change a little, and Cep by up to 0.15 %. (AMB-047)
+- **Compared with real studies**, 73 of 107 values of DH are now within 1 %, where it was 60, and all are within 4 %.
 - **Offices with one machine for heating, cooling and hot water** have a Cep, as published, from a declaration and from a study file: an air-to-water machine that warms and cools a floor and warms a tank, with or without an electric element. (AMB-415 to AMB-419)
 - **Offices with fan coils, floors and electric heaters on several circuits of water** have a Cep, as published: machines on outdoor air that heat and cool, common pipes, and coils that warm, cool or keep frost from the ventilation unit. (AMB-422 to AMB-425)
 - **Compared with one study file with such circuits and a lift**, after a prediction. Cep is 11 % above the file as published: light is 31 % too high, heating 17 % and cooling 14 %. Hot water, fans, pumps and the lift agree within 3 %, or within the rounding of the file. No rule was made for it.
@@ -26,9 +38,6 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Compared with one study file of that use**, after a prediction. Bbio is 0.2 % above the file with the closest rules, partly by chance: heating is 4 % too low and cooling 13 % too high.
 - **Primary and secondary schools** (uses 4 and 5) have a Bbio from a declaration. No study has checked them yet. (AMB-478 to AMB-480)
 - **Teaching as a part of a building.** `simulateBbioParts` also takes primary and secondary schools and higher education, each with its own maximum by the date of the permit. Several uses in one building have not been compared with an official result.
-- **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
-- **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
-- **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
 - **Light of meeting rooms in offices.** For a permit from 1 May 2026 they have the 50 lux that the text prints, which is probably a misprint for 500, and the result says so. Offices with a permit from 2026 are no longer refused. (AMB-363, AMB-482)
 - **A certified or justified power at rest of exactly 0** in the heat pump of a study file is accepted, and the report names the doubt. (AMB-476)
 

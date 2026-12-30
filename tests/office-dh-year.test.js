@@ -17,7 +17,6 @@ vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original
 const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
 vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))
 vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
-vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async original => (await import('./readings-of-the-specification.js')).hoursInTheMeans(await original(), readings))
 
 const wanted = read('buildings/office-with-electric-radiators.json').calculations['Th-D']
 
