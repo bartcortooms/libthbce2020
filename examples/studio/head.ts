@@ -30,7 +30,7 @@ import { distancesToMaxima, type Report } from '../../dist/index.js'
 import { balance } from './losses.ts'
 import { periods } from './budget.ts'
 import { climateShort } from './climates.ts'
-import { ofStudy } from './rsee.ts'
+import { isStudy, ofStudy } from './rsee.ts'
 import { nearestPart } from './study-parts.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
@@ -321,7 +321,8 @@ function about() {
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
-function margins(run: Run | undefined) {
+/** Of a study the headline over them is that of its file, so they say that they are ours. */
+export function margins(run: Run | undefined) {
   if (!run) return
   const meta = names(),
     entries = (Object.entries(distancesToMaxima(run.report as Report)) as [Judged, Distance][])
@@ -334,11 +335,15 @@ function margins(run: Run | undefined) {
       ? '< ' + n(10 ** -precision, precision)
       : n(Math.abs(value), precision)
   const share = amount((100 * first.headroom) / first.maximum, 1) + L(' %', '%')
-  const label = first.above
-    ? L('Dépassement', 'Excess')
-    : entries.length > 1 && !phone()
-      ? L('Marge minimale', 'Least headroom')
-      : L('Marge', 'Headroom')
+  const label = isStudy(run.inputs)
+    ? first.above
+      ? L('Notre calcul, dépassement', 'Our calculation, excess')
+      : L('Notre calcul, marge', 'Our calculation, headroom')
+    : first.above
+      ? L('Dépassement', 'Excess')
+      : entries.length > 1 && !phone()
+        ? L('Marge minimale', 'Least headroom')
+        : L('Marge', 'Headroom')
   return {
     // A phone has room for the share only. The amounts are in the list it opens.
     label: phone()
@@ -454,7 +459,14 @@ function exact(before: Run | undefined, run: Run | undefined) {
       moved && run && drawnEnd(run.inputs) ? h('span', drawnEnd(run.inputs)) : null,
       moved,
       moved && room
-        ? h('b.lead', guess ? room.label : L('Marge sous chaque plafond', 'Headroom under each ceiling'))
+        ? h(
+            'b.lead',
+            guess
+              ? room.label
+              : isStudy(run!.inputs)
+                ? L('Marge de notre calcul sous chaque plafond', 'Headroom of our calculation under each ceiling')
+                : L('Marge sous chaque plafond', 'Headroom under each ceiling')
+          )
         : null,
       room?.lines
     )
