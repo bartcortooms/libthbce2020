@@ -42,6 +42,8 @@ The calculation was checked against [an invented office](../spec/year/buildings/
 
 A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. It has no DH and no Cep.
 
+A primary school has usage 4 and a secondary school usage 5. Their Bbio works in the same way, but no study has checked it yet. The rooms of a primary school are `CLASSROOM`, `OFFICE`, `MEETING_ROOM`, `REST_ROOM`, `CIRCULATION` and `SANITARY`. A secondary school has no `REST_ROOM`, and also `COMPUTER_ROOM`, `MULTIPURPOSE_ROOM`, `LIBRARY` and `STAFF_ROOM` ([AMB-478 to AMB-480](interpretations/teaching.md)). Teaching cannot be a part beside homes in `simulateBbioParts`.
+
 ### Summer comfort
 
 An office with `officeEquipment` also has a DH. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:

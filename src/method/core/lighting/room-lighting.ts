@@ -13,7 +13,7 @@ import type { OfficeLamps } from './office-lamps.js';
 
 export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
-export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY';
+export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM';
 
 export interface RoomLightingLocal {
   readonly id: string;
@@ -54,8 +54,10 @@ export const BUREAUX_LIGHTING_PARAMETERS = {
   SANITARY: { eiRefLux: 200, c1: 0.65 },
 } as const satisfies Record<OfficeRoomType, RoomParameters>;
 
-/** @source ✅ Annexe III of 2026, Tableau 78 (p. 488), rows of use 7: Eiref, and C1 for Gest_ecl=2, which §7.1.3.1 fixes for Bbio. */
-const HIGHER_EDUCATION_LIGHTING_PARAMETERS: Record<RoomLightingLocalType, RoomParameters> = {
+type RoomRows = Readonly<Partial<Record<RoomLightingLocalType, RoomParameters>>>;
+
+/** @source ✅ Annexe III of 2026, Tableau 78 (p. 488), rows of use 7: Eiref, and C1 for Gest_ecl=2, which §7.1.3.1 fixes for Bbio. A study file numbers these rooms in the order of chapter 15 (AMB-473). */
+const HIGHER_EDUCATION_LIGHTING_PARAMETERS: RoomRows = {
   CLASSROOM: { eiRefLux: 300, c1: 0.90 },
   LECTURE_HALL: { eiRefLux: 300, c1: 0.75 },
   COMPUTER_ROOM: { eiRefLux: 300, c1: 0.90 },
@@ -66,8 +68,34 @@ const HIGHER_EDUCATION_LIGHTING_PARAMETERS: Record<RoomLightingLocalType, RoomPa
   SANITARY: { eiRefLux: 200, c1: 0.65 },
 };
 
-const parametersByUse: Partial<Record<UsageType, Partial<Record<string, RoomParameters>>>> = {
-  [UsageType.OFFICE]: BUREAUX_LIGHTING_PARAMETERS, [UsageType.HIGHER_EDUCATION]: HIGHER_EDUCATION_LIGHTING_PARAMETERS
+/** @source ✅ Annexe III, Tableau 78 (p. 488), rows of use 4, for Gest_ecl=2. The editions of 2021 and 2026 have the same values here (AMB-478). */
+const PRIMARY_EDUCATION_LIGHTING_PARAMETERS: RoomRows = {
+  CLASSROOM: { eiRefLux: 300, c1: 0.90 },
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  MEETING_ROOM: { eiRefLux: 300, c1: 0.75 },
+  REST_ROOM: { eiRefLux: 300, c1: 0.75 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.55 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+};
+
+/** @source ✅ Annexe III, Tableau 78 (p. 488), rows of use 5, for Gest_ecl=2. MULTIPURPOSE_ROOM is « Salle de conférence / Salle polyvalente ». */
+const SECONDARY_EDUCATION_LIGHTING_PARAMETERS: RoomRows = {
+  CLASSROOM: { eiRefLux: 300, c1: 0.90 },
+  MEETING_ROOM: { eiRefLux: 300, c1: 0.75 },
+  COMPUTER_ROOM: { eiRefLux: 300, c1: 0.90 },
+  MULTIPURPOSE_ROOM: { eiRefLux: 300, c1: 0.75 },
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  LIBRARY: { eiRefLux: 500, c1: 0.75 },
+  STAFF_ROOM: { eiRefLux: 300, c1: 0.75 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.55 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+};
+
+const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
+  [UsageType.OFFICE]: BUREAUX_LIGHTING_PARAMETERS,
+  [UsageType.PRIMARY_EDUCATION]: PRIMARY_EDUCATION_LIGHTING_PARAMETERS,
+  [UsageType.SECONDARY_EDUCATION_DAY]: SECONDARY_EDUCATION_LIGHTING_PARAMETERS,
+  [UsageType.HIGHER_EDUCATION]: HIGHER_EDUCATION_LIGHTING_PARAMETERS,
 };
 
 function parametersOf({ id, type }: RoomLightingLocal, usage: UsageType, context: string): RoomParameters {

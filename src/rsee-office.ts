@@ -22,11 +22,12 @@ interface Use {
 }
 const uses: Record<UseOfRooms, Use> = {
   3: { said: 'offices', name: 'Offices', field: 'Locaux_Bureau', rooms: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], flows: 'office' },
-  7: { said: 'higher education', name: 'Teaching', field: 'Locaux_Universite', 
+  7: { said: 'higher education', name: 'Teaching', field: 'Locaux_Universite',
     rooms: ['OFFICE', 'CIRCULATION', 'CLASSROOM', 'LIBRARY', 'LECTURE_HALL', 'COMPUTER_ROOM', 'MEETING_ROOM', 'SANITARY'], flows: 'higher_education' }
 }
 const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets',
-  CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries' }
+  CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries',
+  REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** One group of a zone: `label` starts what the report says of it, and is empty for the only one. */

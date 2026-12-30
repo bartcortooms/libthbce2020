@@ -412,3 +412,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-475 | Shutters and blinds of teaching | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-476 | A power at rest of exactly 0 in a study file | [Heat pumps on water and on the ground](heat-pumps.md#values-of-a-heat-pump-in-a-study-file) |
 | AMB-477 | Light in passage rooms and toilets with hardly any daylight | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-478 | Rooms of schools and their light | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-479 | Highest Bbio of schools | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-480 | Schools in July and August | [Teaching](teaching.md#bbio-of-teaching) |
