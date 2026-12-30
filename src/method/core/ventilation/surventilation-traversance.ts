@@ -45,6 +45,8 @@ export function resolveSurventilationTraversant(
     case UsageType.PRIMARY_EDUCATION:
     case UsageType.SECONDARY_EDUCATION_DAY:
     case UsageType.HIGHER_EDUCATION:
+    case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
+    case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
     case UsageType.OFFICE:
       if (authoredValue !== undefined) {
         throw new Error(

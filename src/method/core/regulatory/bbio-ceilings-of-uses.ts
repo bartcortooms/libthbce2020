@@ -10,6 +10,7 @@ import type { AltitudeBand, BbioThresholdResult, ClimateZone } from './types.js'
 /** The day of the first permit with a maximum of Bbio, for each use that is not a home. ✅ Décrets 2022-305 and 2026-16. */
 export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
   [UsageType.OFFICE]: '2022-07-01', [UsageType.PRIMARY_EDUCATION]: '2022-07-01', [UsageType.SECONDARY_EDUCATION_DAY]: '2022-07-01', [UsageType.HIGHER_EDUCATION]: '2026-05-01',
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: '2026-05-01', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: '2026-05-01',
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
@@ -31,6 +32,23 @@ const ceilings: Partial<Record<UsageType, Ceiling>> = {
       '>800m': [0.5, 0.6, 0.5, 0.3, 0.4, 0.2, 0.25, 0.15],
     },
     noise: [0.1, 0.05, 0.1, 0.1, 0.15, 0.2, 0.1, 0.15],
+  },
+  // III.I.26 and III.I.27 (AMB-484).
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: {
+    mean: 76,
+    geography: {
+      '<400m': [0.15, 0.2, 0.15, -0.05, 0, -0.05, 0.1, 0.1],
+      '400-800m': [0.35, 0.4, 0.35, 0.2, 0.25, 0.1, 0.2, 0.1],
+      '>800m': [0.65, 0.65, 0.6, 0.5, 0.55, 0.35, 0.35, 0.25],
+    },
+  },
+  [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: {
+    mean: 116,
+    geography: {
+      '<400m': [0.1, 0.15, 0.15, -0.05, 0, -0.05, 0.1, 0.1],
+      '400-800m': [0.3, 0.35, 0.3, 0.15, 0.2, 0.1, 0.2, 0.1],
+      '>800m': [0.55, 0.55, 0.5, 0.45, 0.45, 0.3, 0.35, 0.2],
+    },
   },
 };
 

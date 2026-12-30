@@ -19,7 +19,7 @@ export interface RegulatoryUsageDefinition {
   usage: UsageType;
   label: string;
   surfaceBasis: RegulatoryReferenceSurfaceBasis;
-  /** Absent for a use whose maxima are not in these tables. For higher education, see `higherEducationBbioCeiling`. */
+  /** Absent for a use whose maxima are not in these tables. For higher education, see bbio-ceilings-of-uses.ts. */
   thresholdUsage?: BuildingUsage;
   residential: boolean;
 }
@@ -62,6 +62,18 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
   [UsageType.HIGHER_EDUCATION]: {
     usage: UsageType.HIGHER_EDUCATION,
     label: "enseignement universitaire, recherche et enseignements atypiques",
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: {
+    usage: UsageType.SCHOOL_CANTEEN_ONE_MEAL,
+    label: 'restaurant scolaire, 1 repas par jour',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: {
+    usage: UsageType.SCHOOL_CANTEEN_THREE_MEALS,
+    label: 'restaurant scolaire, 3 repas par jour',
     surfaceBasis: 'SU',
     residential: false,
   },

@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-Only the Bbio is calculated, for three uses: primary schools (4), secondary schools (5), and buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »). **No study has checked the two kinds of schools.** Teaching has no DH and no Cep yet. `importRsee` does not open a study file of these uses yet: the building is declared.
+Only the Bbio is calculated: for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). **No study has checked schools and canteens.** Teaching has no DH and no Cep yet. `importRsee` does not open a study file of these uses yet: the building is declared.
 
 ## Bbio of teaching
 
@@ -35,3 +35,11 @@ Only the Bbio is calculated, for three uses: primary schools (4), secondary scho
 - **AMB-480 · Schools in July and August** (§2.1.1.3 and chapter 15). The table of §2.1.1.3 (p. 23) says « occupé à 50 % ». The sheets put the half in the people and equipment of the rooms. The zone itself counts as occupied, so it has the full air, light and setpoints of a week of lessons. We follow the sheets.
   - *Why.* Eq. 49 knows only a zone with or without people, and the sheets are the detail of that table.
   - *Doubt:* small. *Effect:* on the needs of schools in those two months.
+- **AMB-483 · School canteens** (§4.1.3, chapter 15, Tableau 56-1, Tableau 78 and Figures 34, 37-1, 40-1 and 43-1). Uses 26 and 27 have timetables from the same [workbook](../sources.md) as teaching (AMB-471), the rows of their own in each table and the blinds of the family of restaurants. A canteen is a zone of its own, so beside a school it is another [part of the building](../parts.md#declare-the-boundary).
+  - *Rooms.* `RESTAURANT` is « Salle restaurant », `KITCHEN` « Cuisine » and `SERVICE_ROOM` « Local service ». The first two have C1 = 1, so no control lowers their light.
+  - *What the sheets leave out.* The kitchen has no people, and nothing gives heat or water there. The heat of cooking is not in the Bbio.
+  - *Holidays.* The canteen is closed all of July and August, when a school counts as half full (AMB-480). In the first week of November and the third of December the canteen has people while a primary school has none. We keep both as they are.
+  - *Three meals a day.* Air, light and setpoints run one hour ahead of the people, so in the last hour of each period people sit without light and with the least air. The printed table of chapter 15 says the same. From 15 to 16 h nobody is there, and blinds then have the state of an absence during the day (Eq. 52).
+  - *Doubt:* small for what is printed, medium for the whole until a study has checked it.
+- **AMB-484 · Highest Bbio of school canteens** (annex to article R. 172-4, II.I, III.I, III.I.26 and III.I.27). `schoolCanteenBbioCeiling` gives 76 points with one meal a day and 116 with three, with the term for the place. Area, noise and the category of external constraints change nothing. These uses are in the annex from 1 May 2026 on and not in the one before, so there is no maximum for an earlier permit.
+  - *Doubt:* none for the values.

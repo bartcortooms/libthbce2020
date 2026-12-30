@@ -262,3 +262,19 @@ export const STORE_ENROULABLE_DEROGATION_TEACHING: DerogationMatrices = overrule
 export const VENITIEN_MANUAL_TEACHING: VenetianRows = {
   winter: { ...VENITIEN_MANUAL_BUREAU.winter, inoccNight: 0.9 }, mid: { ...VENITIEN_MANUAL_BUREAU.mid, inoccNight: 0.9 }, summer: { ...VENITIEN_MANUAL_BUREAU.summer, inoccNight: 0.9 },
 };
+
+/*
+ * Restaurants (uses 13 to 16, 26 and 27): Figures 37-1 (p. 198), 40-1 (p. 201) and 43-1 (p. 204), new in the edition of 2026. They print what
+ * those of offices print, except the nights of shutters and of roller blinds by hand, the 150 000 lux of shutters and shutters in empty rooms.
+ */
+const at150000lux = { Eclman: bySeason(150000, 150000, 150000, 150000), nightRprot: 0.10 };
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 37-1 (p. 198): shutters of restaurants. */
+export const VOLET_MANUAL_RESTAURANT: ManualVoletMatrices = {
+  nonMotorized: { occ: { ...VOLET_MANUAL_BUREAU.nonMotorized.occ, ...at150000lux }, inocc: { RprotDay: bySeason(0.05, 0.10, 0.20, 0.40), nightRprot: 0.90 } },
+  motorized: { occ: { ...VOLET_MANUAL_BUREAU.motorized.occ, ...at150000lux }, inocc: { RprotDay: bySeason(0.05, 0.10, 0.20, 0.50), nightRprot: 0.90 } },
+};
+export const VOLET_DEROGATION_RESTAURANT: DerogationMatrices = {
+  sansDetecteur: { ...VOLET_DEROGATION_BUREAU.sansDetecteur, ...at150000lux }, avecDetecteur: { ...VOLET_DEROGATION_BUREAU.avecDetecteur, ...at150000lux },
+};
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 40-1 (p. 201): roller blinds of restaurants worked by hand. Night with people and without. */
+export const STORE_ENROULABLE_MANUAL_RESTAURANT: ManualVoletMatrices = withNights(STORE_ENROULABLE_MANUAL_BUREAU, [0.10, 0.80], [0.10, 0.90]);
