@@ -1,0 +1,100 @@
+// What the page says under « Ce qui change »: one sentence for each rule of the calculation closest to official results, where it applies.
+import { describe, expect, it, vi } from 'vitest'
+import * as library from 'libthbce2020'
+import { UsageType } from '../dist/method/core/building/types.js'
+import { officialDifferences } from '../dist/method/simulation/official-differences.js'
+import { setLanguage } from '../examples/studio/i18n.ts'
+import { rulesFor, saidOf } from '../examples/studio/rule-words.ts'
+import { addBoilerBehind, coolsToo, flatsOf, onWood, pumpIn } from './flats-fixture.js'
+import { cooled } from './rsee-homes.js'
+
+const { compile, declaration, exampleHouse, siteOf, teachingClimate } = library
+const figures = ['bbio', 'dh', 'cep']
+const built = house => declaration(compile(house, teachingClimate(siteOf(house))))
+const ruled = ({ building, installation }) => ({ building, installations: [installation] })
+/** The rules that name something in a study, by their name in the register. */
+const namedIn = (fig, study) => Object.entries(saidOf[fig]).flatMap(([id, words]) => typeof words === 'function' && words(study).length ? [id] : [])
+
+describe('the sentences and the register', () => {
+  it.each(figures)('%s: every rule of the closest calculation has a sentence, or names the rule whose sentence says it too', fig => {
+    const closest = Object.entries(officialDifferences).filter(([, rule]) => rule.closest.includes(fig)).map(([id]) => id)
+    // A rule that left the closest calculation leaves the list as well.
+    expect(Object.keys(saidOf[fig]).sort()).toEqual(closest.sort())
+    for (const words of Object.values(saidOf[fig])) if (typeof words !== 'function') expect(typeof saidOf[fig][words.saidWith]).toBe('function')
+  })
+
+  it('says what the text has instead, in both languages, in one line', () => {
+    const wood = onWood(flatsOf(built(library.exampleCombi()), 4), ({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
+    const lines = ['fr', 'en'].map(language => {
+      vi.stubGlobal('document', { documentElement: {} })
+      try {
+        setLanguage(language)
+        return figures.flatMap(fig => rulesFor(fig, ruled(wood)))
+      } finally {
+        setLanguage('fr')
+        vi.unstubAllGlobals()
+      }
+    })
+    expect(lines[0]).toHaveLength(lines[1].length)
+    lines[0].forEach((line, i) => expect(line).not.toBe(lines[1][i]))
+    for (const line of lines.flat()) expect(line.length, line).toBeLessThan(260)
+    for (const line of lines[0].filter(line => !/DH de plus de/.test(line))) expect(line).toMatch(/[Tt]exte/)
+  })
+})
+
+it('has no word of homes for offices, in either language', () => {
+  const { building, installations } = ruled(built(exampleHouse('electric')))
+  const offices = { installations, building: { ...building, zones: building.zones.map(zone => ({ ...zone, usage: UsageType.OFFICE })) } }
+  vi.stubGlobal('document', { documentElement: {} })
+  try {
+    for (const language of ['fr', 'en']) {
+      setLanguage(language)
+      const lines = ['bbio', 'dh'].flatMap(fig => rulesFor(fig, offices))
+      expect(lines.length).toBeGreaterThan(3)
+      expect(lines.join(' ')).not.toMatch(/\b(maisons?|logements?|houses?|homes?|flats?|dwellings?)\b/i)
+    }
+  } finally {
+    setLanguage('fr')
+    vi.unstubAllGlobals()
+  }
+})
+
+describe('the rules of the equipment', () => {
+  const water = ['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE', 'WOOD_BOILER_LOSS_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'STANDBY_OF_COOLING_MODE']
+  const said = study => namedIn('cep', ruled(study)).filter(id => water.includes(id))
+
+  it('names those of a boiler by what it heats and burns', () => {
+    const combi = built(library.exampleCombi()), pellets = onWood(flatsOf(built(library.exampleCombi()), 4))
+    expect(said(built(exampleHouse('electric')))).toEqual([])
+    // This boiler heats the rooms only.
+    expect(said(built(exampleHouse('gas')))).toEqual(['BOILER_ELECTRICITY_ON_ONE_LINE'])
+    expect(said(combi)).toEqual(['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE'])
+    expect(said(pellets)).toEqual(['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE'])
+    const unknown = onWood(flatsOf(combi, 4), ({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
+    expect(said(unknown)).toEqual(['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE', 'WOOD_BOILER_LOSS_OF_2012'])
+  })
+
+  it('names the draw from two tanks only when the second one is larger, and at most twice as large', () => {
+    const drawn = [99, 100, 101, 200, 201].filter(volume => {
+      const study = flatsOf(built(exampleHouse('air-water')), 4), pump = pumpIn(study)
+      addBoilerBehind(pump)
+      Object.assign(pump.system.storage, { volume: 100, backup: { ...pump.system.storage.backup, kind: 'SECOND_TANK_WITH_BOILER', volume } })
+      return said(study).includes('DRAW_BY_THE_SECOND_TANK')
+    })
+    expect(drawn).toEqual([101, 200])
+  })
+
+  it('names the power at rest of a machine that heats and cools', () => {
+    const water = built(library.exampleFloorCet()), air = library.importRseeEnergy(cooled()).declaration
+    expect([water, coolsToo(globalThis.structuredClone(water)), air].map(said)).toEqual([[], ['STANDBY_OF_COOLING_MODE'], ['STANDBY_OF_COOLING_MODE']])
+  })
+
+  it('names the heat stored over the year only where it is more than over two weeks', () => {
+    const study = built(exampleHouse('electric')), stored = annual => {
+      const own = globalThis.structuredClone(study)
+      Object.assign(own.installation.house.dh.inertia, { sequential: { type: 3 }, annual, annualExchangeAreaRatio: 1, sequentialExchangeAreaRatio: 1 })
+      return namedIn('dh', ruled(own)).includes('SLOW_STORAGE_STANDS_STILL')
+    }
+    expect([{ type: 1 }, { type: 0, capacityPerArea: 260 }, { type: 0, capacityPerArea: 2000 }].map(stored)).toEqual([false, false, true])
+  })
+})
