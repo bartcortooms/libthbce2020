@@ -10,7 +10,7 @@ import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { balancedUnitsOf, isBalanced, suppliedAtStart } from './rsee-balanced.js'
 import { readHomes, type WinterSide } from './rsee-coils.js'
-import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
+import { leakageClasses, lineOfAll, meanExtract, missingSpaces, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
 import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
 import { directSubstationForSummer, waterSubstationOf } from './rsee-direct-substation.js'
@@ -28,7 +28,9 @@ import type { StudyDeclaration } from './house.js'
 export type RseeSummerCode = keyof typeof wording
 
 /** One line of the report. `count` is the number of file records concerned, when that says something. */
-export interface RseeSummerNote { readonly code: RseeSummerCode, readonly message: string, readonly count?: number }
+export interface RseeSummerNote { readonly code: RseeSummerCode, readonly message: string, readonly count?: number,
+  /** The numbers of the unheated spaces that are missing, for `VENTILATION_SPACE_MISSING`. */
+  readonly spaces?: readonly number[] }
 
 export interface RseeSummerImport {
   /** The envelope import of the same house, with its own report. */
@@ -107,6 +109,7 @@ const wording = {
   VENTILATION_SYSTEM: 'Ventilation which is neither mechanical extraction nor balanced ventilation: both beside each other in one home or in houses, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   BALANCED_PART: 'Balanced ventilation with a part that is not calculated for homes: extra ventilation against heat, cooling of the fresh air, a ground heat exchanger, a heat exchanger described in detail, a coil at an outlet, air inlets beside it, or one unit for several groups.',
   BALANCED_VALUES: 'Airflows, ducts, fans or a heat exchanger of balanced ventilation which are missing or contradict each other, or units whose heat exchangers, duct airtightness, insulation or surroundings differ.',
+  VENTILATION_SPACE_MISSING: 'Balanced ventilation whose unit names an unheated space that the building does not have. How cold it is around the ducts outside the heated volume depends on that space, and nothing is assumed for it. Describe the space in the software that wrote the file, or correct its number (`Id_Et`).',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
@@ -282,6 +285,8 @@ function noteWinter({ records, mapped, approximated }: Reading, winter: WinterSi
 function balancedOf(reading: Reading, id: string, groupId: string, airInlets: ReturnType<typeof inletsOf>, { mouths, systems: units }: Circuits, beside?: object) {
   const { records, mapped, approximated, blockers, homes, flats, shab } = reading, usage = usageOf(reading), systemId = id + '-balanced'
   const found = airInlets === 'NONE' || beside ? balancedUnitsOf(records, units, mouths, { homes, flats, area: shab * homes }) : 'PART'
+  const missing = found === 'VALUES' ? missingSpaces(records, units) : []
+  if (missing.length) return void blockers.add('VENTILATION_SPACE_MISSING', undefined, missing)
   if (typeof found === 'string') return void blockers.add(found === 'PART' ? 'BALANCED_PART' : 'BALANCED_VALUES')
   mapped.add('BALANCED_VENTILATION', units.length)
   approximated.add('BALANCED_CODES')

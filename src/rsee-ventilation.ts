@@ -53,11 +53,19 @@ export function lineOfAll(overruns: readonly ReturnType<typeof overrunOf>[]): Ov
   return lines.size === 1 ? first : lines.has('EVALUATION') ? 'EVALUATION' : undefined
 }
 
+const spacesOf = (records: Records, kind: 'Non_Solarise' | 'Solarise') => records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_' + kind)
+
+/** @internal The unheated spaces that the units name and the building does not have, sunlit ones included. */
+export function missingSpaces(records: Records, units: readonly XmlNode[]): number[] {
+  const present = new Set([...spacesOf(records, 'Non_Solarise'), ...spacesOf(records, 'Solarise')].map(item => records.number(item, 'Index')))
+  const named = new Set(units.map(unit => records.number(unit, 'Id_Et') ?? 0))
+  return [...named].filter(space => space !== 0 && !present.has(space)).sort((a, b) => a - b)
+}
+
 /** @internal How cold it is around the ducts outside the heated volume, from 0 as in the rooms to 1 as outdoors: that of the unheated space of the unit, or 1 when the file names none. */
 export function coldAroundDucts(records: Records, unit: XmlNode): number | undefined {
   const space = records.number(unit, 'Id_Et') ?? 0
-  return space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
-    .find(item => records.number(item, 'Index') === space), 'b_et_ns')
+  return space === 0 ? 1 : records.amount(spacesOf(records, 'Non_Solarise').find(item => records.number(item, 'Index') === space), 'b_et_ns')
 }
 
 export interface Extract {

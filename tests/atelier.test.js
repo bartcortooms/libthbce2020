@@ -2232,6 +2232,18 @@ describe('What a study asks and what stops its figures', () => {
     expect(figures(bare).slice(1)).toEqual(['blocked', 'blocked'])
     expect(reasonsFor(bare, 'dh').length).toBeGreaterThan(0)
   })
+  it('names the unheated space that a ventilation unit refers to and the file does not have', () => {
+    const study = opened(syntheticRsee({ buildings: [{ exact: true, summer: true }] })),
+      stopped = spaces => {
+        const note = { code: 'VENTILATION_SPACE_MISSING', message: '', spaces }
+        return { ...study, equipment: { ...study.equipment, blocked: { dh: [note], cep: [note] } } }
+      }
+    const [french, english] = inBoth(() => reasonsFor(stopped([7]), 'dh'))
+    expect(french[0].long).toMatch(/au local non chauffé n° 7, que le bâtiment ne décrit pas/)
+    expect(english[0].long).toMatch(/to unheated space no\. 7, which the building does not describe/)
+    const [several] = inBoth(() => reasonsFor(stopped([7, 9]), 'cep'))
+    expect(several[0].long).toMatch(/aux locaux non chauffés n° 7, 9/)
+  })
   it('carries the answers of one house over to the next of the same file', () => {
     const file = (...buildings) => syntheticRsee({ buildings }).replaceAll('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
       warm = { exact: true, summer: true },

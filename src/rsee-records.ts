@@ -5,12 +5,14 @@ import type { XmlNode } from './rsee-xml.js'
 
 /** Lines of a report: one per code, with its fixed wording. */
 export class NoteLines<Code extends string> {
-  private readonly lines = new Map<Code, number | undefined>()
+  private readonly lines = new Map<Code, { readonly count?: number, readonly spaces?: readonly number[] }>()
   constructor(private readonly wording: Readonly<Record<Code, string>>) {}
-  add(code: Code, count?: number) { if (!this.lines.has(code)) this.lines.set(code, count) }
+  add(code: Code, count?: number, spaces?: readonly number[]) {
+    if (!this.lines.has(code)) this.lines.set(code, { ...(count === undefined ? {} : { count }), ...(spaces ? { spaces } : {}) })
+  }
   has(code: Code) { return this.lines.has(code) }
-  list(): { readonly code: Code, readonly message: string, readonly count?: number }[] {
-    return [...this.lines].map(([code, count]) => ({ code, message: this.wording[code], ...(count === undefined ? {} : { count }) }))
+  list(): { readonly code: Code, readonly message: string, readonly count?: number, readonly spaces?: readonly number[] }[] {
+    return [...this.lines].map(([code, more]) => ({ code, message: this.wording[code], ...more }))
   }
 }
 
