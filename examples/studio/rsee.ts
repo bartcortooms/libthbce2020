@@ -86,8 +86,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3).',
   FAR_MASKS: () =>
     'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III). Les arbres font de l’ombre tant qu’ils ont des feuilles.',
+  FLAT_BAY_HORIZON: () =>
+    'Fenêtres à plat avec un horizon qui n’est pas le même tout autour : ses 36 secteurs se comptent à partir de l’orientation que le fichier donne à la fenêtre, comme pour les toits plats (annexe III, figure 10 et p. 233, note 2, AMB-440).',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
+  NO_AREA: () =>
+    'Murs, toitures, planchers ou fenêtres de 0 m². Ils ne perdent pas de chaleur et ne laissent entrer ni soleil, ni lumière, ni air : les laisser de côté ne change aucun résultat (AMB-441).',
   BUFFER_SURFACES: () => 'Parois donnant sur un local non chauffé, avec son coefficient de réduction b et sans soleil.',
   BAYS: () =>
     'Baies : surface, orientation, inclinaison, U (annexe III, éq. 207 entre 30° et 60°), facteurs solaires d’hiver et d’été, transmission lumineuse, part ouvrable et classe de bruit.',
@@ -126,6 +130,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     zone =>
       `Perméabilité ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²). La méthode en veut une seule par zone (annexe III, tableau 21, p. 138). Quand les groupes d’une zone en ont plusieurs dans le fichier, c’est leur moyenne selon la surface des murs, toitures et fenêtres (éq. 2400, p. 1361, AMB-242).`
   ),
+  OPENING_HEIGHT_LIMIT: () =>
+    'La hauteur entre le bas de l’ouverture la plus basse et le haut de la plus haute dépasse 15 m dans le fichier. La méthode ne laisse pas saisir plus de 15 m (annexe III, § 5.13.3.2.3, p. 266) : c’est la valeur utilisée. Il s’agit de la hauteur dans un même logement, ou dans un même local de grande hauteur. Celle d’un bâtiment a pu être saisie par erreur (AMB-442).',
   PERMEABILITY_FLAGS: () =>
     'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>
@@ -168,6 +174,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   CEP_ONLY: () =>
     'Champs du calcul des consommations : facteurs d’énergie et réseaux, programmation des relances (annexe III, § 8.5.1 : consommations seulement), climatisation fictive, hauteur sous plafond des émetteurs.',
   RUN_OPTIONS: () => 'Options du calcul qui a écrit le fichier : les calculs demandés et ce qu’il a enregistré.',
+  RUN_SWITCHES: () =>
+    'Réglages d’un calcul avec résultats horaires, laissés à 0 : une autre source météo, une température de base, des scénarios propres et des valeurs propres d’inertie séquentielle et annuelle. Le fichier ne les explique pas. Nous lisons 0 comme non utilisé, et toute autre valeur est signalée comme non reconnue (AMB-445).',
+  RUN_PATHS: () =>
+    'Emplacements de fichiers sur l’ordinateur qui a fait le calcul : son dossier météo et un fichier de scénarios. Ils ne servent pas, et nous ne les affichons pas car ils peuvent contenir des noms (AMB-445).',
+  WATER_PIPE_TEMPERATURE: () =>
+    'Température des tuyaux d’eau chaude dans les logements : 53 °C. C’est la valeur du tableau 278 de l’annexe III (p. 1069), que le DH et le Cep utilisent ici de toute façon. Le Bbio n’en a pas besoin. Une autre température est signalée comme non reconnue (AMB-445).',
   NOT_AN_OPERAND: ({ zones: [{ usage }] }) =>
     usage === 3
       ? 'Champs qui n’entrent pas dans le calcul Th-B de bureaux : nombre d’occupants, classe de bruit du groupe (chaque baie a la sienne), caractère traversant d’été (fixé par le tableau 43 de l’annexe III), mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
@@ -331,10 +343,10 @@ const byMessage: [test: RegExp, words: Refusal][] = [
   [
     /Groupe\/Httf/,
     () => [
-      L('hauteur d’aération hors limites', 'airing height out of range'),
+      L('hauteur d’aération négative', 'negative airing height'),
       L(
-        'Le fichier donne pour l’aération par les fenêtres une hauteur que la méthode n’admet pas : elle va de 0 à 15 m, du bas de l’ouverture la plus basse au haut de la plus haute.',
-        'The file gives a height for airing through the windows that the method does not allow: it goes from 0 to 15 m, from the bottom of the lowest opening to the top of the highest.'
+        'Le fichier donne pour l’aération par les fenêtres une hauteur négative. C’est la hauteur du bas de l’ouverture la plus basse au haut de la plus haute.',
+        'The file gives a negative height for airing through the windows. It is the height from the bottom of the lowest opening to the top of the highest.'
       )
     ]
   ],

@@ -11,7 +11,7 @@ Part of [Open a study exported by an RE2020 tool](../rsee.md).
 | `RSET/Sortie_Projet` | The results of that engine, by building, zone and group | Bbio, DH, Cep and Cep,nr with their ceilings, needs by month and loss coefficients are read |
 | `RSEnv` | Life-cycle analysis | Not read |
 
-An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The Atelier therefore draws the surfaces of an imported house unfolded and does not guess its shape, the house cannot be reshaped, and a compact `Shell` cannot represent it.
+An engine input alone (root `Projet`) and an engine result alone (root `Sortie_Projet`) are accepted too. One written for hourly results has extra fields, which are accepted at the values that change nothing ([AMB-445](../interpretations/results.md)). The file describes the building as an inventory: each wall, roof, floor, bay and thermal bridge has an area or length, an orientation, a tilt and its thermal values. It holds no plan, no positions and no dimensions other than areas. The Atelier therefore draws the surfaces of an imported house unfolded and does not guess its shape, the house cannot be reshaped, and a compact `Shell` cannot represent it.
 
 Real study files usually hold several buildings and name people. They are private documents: keep them out of repositories and issue reports. The importer never copies a name, a description or an address. It numbers the elements in file order.
 
@@ -161,18 +161,18 @@ if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', m
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
 | Habitable area, volume, daily inertia, hygiene airflow of Th-B, zone height | Kept |
-| Opening height | Kept above 4 m in a house, and in flats where the file marks it as entered. Otherwise 1.5 m, as the method says. In a house the calculation closest to official results takes the height of the file ([AMB-238](../interpretations/openings.md)). Above 15 m the file is refused, because the method has no such height (p. 257) |
+| Opening height | Kept above 4 m in a house, and in flats where the file marks it as entered. Otherwise 1.5 m, as the method says. Above 15 m it counts as 15 m ([AMB-442](../interpretations/openings.md)). In a house the calculation closest to official results takes the height of the file ([AMB-238](../interpretations/openings.md)). |
 | Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](../interpretations/zones.md)) |
 | Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |
-| Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed. In the other direction, `exportRsee` writes a floor over a crawl space the same way |
+| Walls, roofs, floors | Kept: area, orientation, tilt, U and both solar factors. A slab on ground keeps the equivalent U the tool computed. One of 0 m² is left out, as a bay is ([AMB-441](../interpretations/walls.md)). In the other direction, `exportRsee` writes a floor over a crawl space the same way |
 | Surfaces and bridges to an unheated space | Kept, with the reduction factor b of the space and no sun |
 | A sunlit unheated space, such as a veranda | Kept, with its own temperature for each hour, and the walls, windows and bridges beside it with their sun through its glass. Without an airflow above 0 it has the default of the method. It may touch several groups or two zones ([AMB-246 and AMB-371](../interpretations/walls.md)) |
 | Bays | Kept: area, orientation, tilt, U, solar factors in winter and summer, light transmission, openable share, noise class. An openable share marked as a default is that of Tableau 44 for the type of opening ([AMB-179](../interpretations/openings.md)). The flag for bays of rooms with passing occupancy is reported and not applied |
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
 | Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](dh-cep.md#automatic-shutters) |
 | Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
-| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)). Trees keep their season of leaves (AMB-414) |
+| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)). For a flat window they count from its direction in the file, `Alpha` ([AMB-440](../interpretations/windows.md)). Trees keep their season of leaves (AMB-414) |
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |

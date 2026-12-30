@@ -24,6 +24,11 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Which windows count.* The text speaks of the lowest and the highest « ouvrant ». We take the windows that can open to the outside, those in a slope up to their upper edge. A fixed window does not count, nor does one behind a sunspace, because only openings to the outdoors do (§5.13.1, p. 255). One described house is one dwelling.
   - *A declared height* stays as it is. Where a shape or a [drawing](../drawing.md) has windows that contradict it, `assumptionWarnings` in the report gives the span and the height that the text asks for. Two heights above 4 m may differ by 5 cm. A [compact house](../houses.md) has only the area of its windows, so nothing can be compared there: with two storeys, declare the real height.
   - *Not certain.* The format that we have does not describe the flag. The table leaves a fixed part of a bay to the user, and a default cannot know it.
+- **AMB-442 · An opening height above 15 m in a study file** (§5.13.3.2.3, p. 266, and Table 41, p. 257). Such a file was refused.
+  - *What the text says.* In both exceptions the user enters the height « dans la limite de 15m maximum ». So 15 m limits the value itself, and is not only the range of the input table.
+  - *Where neither exception holds* the height is 1.5 m, whatever the file says. This is so for flats marked with `Def_Httf` 1. A height above 15 m there changes nothing, and is not a reason to refuse the file.
+  - *In a house, and in flats marked with 0,* 15 m is used, as in a described house. The note `OPENING_HEIGHT_LIMIT` says so.
+  - *The doubt.* « Dans la limite de » can also mean that a greater height is an error. The limit is then the same, but the file has no right value. No dwelling with one height above 15 m is likely, so the height of the building may have been entered. The value that was meant is then 1.5 m, and we cannot tell. *Doubt: medium.* The specification reads the limit in the same way.
 
 ## When a window opens
 

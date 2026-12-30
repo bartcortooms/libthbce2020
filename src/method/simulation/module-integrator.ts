@@ -875,7 +875,7 @@ export class ModuleIntegrator {
   private validateHorizonOrientation(orientation: EnvelopeOrientation, masks: readonly AzimuthalMask[], context: string): void {
     validateAzimuthalMasks(masks, context);
     if (orientation === Orientation.HORIZONTAL && masks.some(mask => mask.horizon.some(angle => angle !== mask.horizon[0]))) {
-      throw new Error(`${context}: nonuniform azimuthal masks require an explicit azimuth; HORIZONTAL supplies no horizon reference azimuth.`);
+      throw new Error(`${context}: a horizon that is not the same all round counts its sectors from the direction of the surface. Give this flat surface a direction in degrees or a compass point instead of HORIZONTAL (Annexe III p. 233, Note 2).`);
     }
   }
 
