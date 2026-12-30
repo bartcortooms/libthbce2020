@@ -1,11 +1,12 @@
-// The uses of a building without homes that the page shows, from a study: offices, schools and higher education. All that
+// The uses of a building without homes that the page shows, from a study: offices, schools, canteens, sports halls and higher education. All that
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
+import { besideOf, isHomesAndOffices, usesOf } from './uses.ts'
 import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
-export type UseWithoutHomes = 3 | 4 | 5 | 7
+export type UseWithoutHomes = 3 | 4 | 5 | 7 | 25 | 26 | 27
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -30,12 +31,19 @@ interface UseWords {
   occupied: string
   /** Its rooms, as the method names them. */
   rooms: string
+  /** Why it has its Bbio alone, whatever is declared. */
+  bbioOnly?: string
   /** Why a study of it has its Bbio alone. Nothing for the uses whose equipment is read. */
   noYear?: string
-  /** Why it has no Cep at all. Of offices only when they have several groups. */
-  noCep: string
+  /** Why it has no Cep at all. Of offices only when they have several groups. Nothing where `bbioOnly` says it. */
+  noCep?: string
   compared: Partial<Record<Figure, Compared>>
 }
+const notYet = (use: string, inEnglish: string) =>
+  L(
+    `Nous ne calculons encore que le Bbio ${use}. Le DH et le Cep suivent d’autres règles, qui ne sont pas encore dans le calcul.`,
+    `We only calculate the Bbio ${inEnglish} so far. DH and Cep follow other rules, which are not in the calculation yet.`
+  )
 const envelopeAlone = (use: string, inEnglish: string) =>
   L(
     `D’une étude ${use}, l’Atelier ne calcule encore que le Bbio. Il ne lit pas encore les équipements dont dépendent le DH et le Cep.`,
@@ -52,6 +60,28 @@ const noSchool = (): Compared => ({
     'Nous n’avons encore comparé notre calcul avec aucune étude d’école, de collège ou de lycée.',
     'We have not compared our calculation with any study of a school yet.'
   )
+})
+/** What both kinds of canteens have in common. No file has been seen at all (AMB-483 and AMB-504). */
+const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
+  ofArea: L('de cantine scolaire', 'of school canteen'),
+  ofOne: L('d’une cantine scolaire', 'of a school canteen'),
+  the: L('la cantine', 'the canteen'),
+  of: L('de la cantine', 'of the canteen'),
+  inside: L('dans la cantine', 'in the canteen'),
+  this: L('cette cantine', 'this canteen'),
+  assumedEmpty: L('cantine supposée vide', 'canteen assumed empty'),
+  empty: L('cantine vide', 'empty canteen'),
+  occupied: L('cantine occupée', 'canteen in use'),
+  rooms: L('salle de restaurant, cuisine, locaux de service', 'dining room, kitchen, service rooms'),
+  bbioOnly: notYet('des cantines scolaires', 'of school canteens'),
+  compared: {
+    bbio: {
+      few: L(
+        'Nous n’avons encore ouvert ni comparé aucune étude de cantine.',
+        'We have not opened or compared any study of a canteen yet.'
+      )
+    }
+  }
 })
 const words: Record<UseWithoutHomes, () => UseWords> = {
   3: () => ({
@@ -183,6 +213,42 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
         )
       }
     }
+  }),
+  26: () => ({
+    title: L('Une cantine scolaire.', 'A school canteen.'),
+    kind: L('cantine scolaire', 'school canteen'),
+    ...canteen()
+  }),
+  27: () => ({
+    title: L('Une cantine scolaire de trois repas par jour.', 'A school canteen with three meals a day.'),
+    kind: L('cantine scolaire, 3 repas par jour', 'school canteen, 3 meals a day'),
+    ...canteen()
+  }),
+  25: () => ({
+    title: L('Un gymnase.', 'A sports hall.'),
+    kind: L('gymnase', 'sports hall'),
+    ofArea: L('de gymnase', 'of sports hall'),
+    ofOne: L('d’un gymnase', 'of a sports hall'),
+    the: L('le gymnase', 'the sports hall'),
+    of: L('du gymnase', 'of the sports hall'),
+    inside: L('dans le gymnase', 'in the sports hall'),
+    this: L('ce gymnase', 'this sports hall'),
+    assumedEmpty: L('gymnase supposé vide', 'sports hall assumed empty'),
+    empty: L('gymnase vide', 'empty sports hall'),
+    occupied: L('gymnase occupé', 'sports hall in use'),
+    rooms: L(
+      'circulations, salle de sport, locaux de service, sanitaires et vestiaires, douches',
+      'circulation, sports hall, service rooms, toilets and changing rooms, showers'
+    ),
+    bbioOnly: notYet('des gymnases', 'of sports halls'),
+    compared: {
+      bbio: {
+        few: L(
+          'Nous n’avons encore ouvert ni comparé aucune étude de gymnase.',
+          'We have not opened or compared any study of a sports hall yet.'
+        )
+      }
+    }
   })
 }
 interface Zoned {
@@ -199,13 +265,22 @@ export const useWords = (house: unknown) => wordsOfUsage(zonesOf(house)?.[0]?.us
 export const withoutHomes = (house: unknown) => isKnown(zonesOf(house)?.[0]?.usage)
 const inGroups = (house: unknown) => zonesOf(house)?.some(({ groups }) => (groups?.length ?? 1) > 1) === true
 const isOffices = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
+/** Why a building has its Bbio alone, also when its equipment is declared: a canteen, a sports hall, or uses together of which no more is calculated (AMB-506). */
+export const whyBbioOnly = (house: unknown) =>
+  besideOf(house) && !isHomesAndOffices(usesOf(house))
+    ? L(
+        'Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages. Son DH et son Cep ne sont pas encore dans le calcul.',
+        'We only calculate the Bbio of a building with these uses together so far. Its DH and Cep are not in the calculation yet.'
+      )
+    : useWords(house)?.bbioOnly
 /** Why only the Bbio of a building can be calculated, whatever its study describes. Nothing when that depends on the equipment, or when it is declared. */
 export const whyBbioAlone = (house: unknown) =>
-  (house as Zoned | undefined)?.officeEquipment ? undefined : useWords(house)?.noYear
+  whyBbioOnly(house) ?? ((house as Zoned | undefined)?.officeEquipment ? undefined : useWords(house)?.noYear)
 /** Why a building without homes has no Cep, whatever its equipment is. Nothing when that depends on the equipment. */
-export const whyNoCep = (house: unknown) => (isOffices(house) && !inGroups(house) ? undefined : useWords(house)?.noCep)
+export const whyNoCep = (house: unknown) =>
+  whyBbioOnly(house) ?? (isOffices(house) && !inGroups(house) ? undefined : useWords(house)?.noCep)
 /** Whether its DH follows the published text with both choices of the rules (AMB-485). */
-export const hasDhByText = (house: unknown) => withoutHomes(house) && !isOffices(house)
+export const hasDhByText = (house: unknown) => withoutHomes(house) && !isOffices(house) && !whyBbioOnly(house)
 /** No study of offices in several groups was compared, for either figure (AMB-470 and AMB-481). */
 const noGroups = (): Compared => ({
   few: L(

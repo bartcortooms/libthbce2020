@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, whyNoCep, withoutHomes } from './use-words.ts'
+import { whyBbioAlone, whyBbioOnly, whyNoCep, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -437,6 +437,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   OFFICE_AIRFLOW_DIFFERS: () => [
     L('Ventilation conventionnelle', 'Conventional ventilation'),
     L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
+  ],
+  HALL_WITHOUT_DAYLIGHT: () => [
+    L('Lumière du jour dans le gymnase', 'Daylight in the sports hall'),
+    L('aucune, d’après les fenêtres du fichier', 'none, by the windows of the file')
   ],
   LIGHT_SHARES: () => [
     L('Parts de surface des locaux éclairés', 'Parts of the floor in the lighting records'),
@@ -1009,6 +1013,8 @@ const silent = new Set([
   // What was compared stands beside the figures.
   'OFFICE_GROUPS_NOT_COMPARED',
   'SCHOOL_NOT_COMPARED',
+  'CANTEEN_NOT_COMPARED',
+  'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY'
 ])
@@ -1759,6 +1765,11 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     ]
+  const onlyBbio = (long: string) => [
+    { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
+  ]
+  const only = whyBbioOnly(study.last.declaration)
+  if (only) return onlyBbio(only)
   // A group alone does not know that it has others beside it.
   const none = fig === 'cep' ? whyNoCep(study.last.declaration) : undefined
   if (none) return [{ short: L('pas encore à partir d’une étude', 'not from a study yet'), long: none }]
@@ -1768,7 +1779,7 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   }
   // Said again in the language of the page.
   const alone = whyBbioAlone(study.last.declaration)
-  if (alone) return [{ short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long: alone }]
+  if (alone) return onlyBbio(alone)
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(note => {
