@@ -4,7 +4,9 @@ import { wattHours, watts, type Celsius, type WattHours, type Watts } from '../.
 
 /** Table 247: the heat carrier of the network. */
 export type HeatNetworkKind = 'LOW_TEMPERATURE_WATER' | 'HIGH_TEMPERATURE_WATER' | 'LOW_PRESSURE_STEAM' | 'HIGH_PRESSURE_STEAM';
-/** One of `count` equal substations, for the rooms and for hot water. */
+/** What sets the losses and the limit of `count` equal substations. */
+export type SubstationValues = Pick<HeatNetworkSubstationDeclaration, 'network' | 'insulationClass' | 'count' | 'nominalPower'>;
+/** One of `count` equal substations, for the rooms and for hot water, or for the rooms alone when hot water has its own. */
 export interface HeatNetworkSubstationDeclaration {
   readonly kind: 'HEAT_NETWORK_SUBSTATION';
   readonly service: 'HEATING_AND_ECS';
@@ -18,6 +20,8 @@ export interface HeatNetworkSubstationDeclaration {
   /** `RatENR_rdch`: the renewable and recovered part of the heat of this network, from 0 to 1. Cep,nr leaves it out (Table 333). The method has no default. */
   readonly renewableShare: number;
   readonly location: 'HEATED_VOLUME' | 'UNHEATED';
+  /** AMB-497: the substation that heats the hot water alone, in the same place and on the same network of the street. The one above then heats the rooms alone. */
+  readonly hotWaterSubstation?: SubstationValues;
   readonly generatorId: string;
   readonly generationId: string;
   readonly groupId: string;
@@ -34,36 +38,53 @@ const PRIMARY: Readonly<Record<HeatNetworkKind, { readonly waterC: number; reado
   LOW_TEMPERATURE_WATER: { waterC: 105, weight: 0.6 }, HIGH_TEMPERATURE_WATER: { waterC: 150, weight: 0.4 },
   LOW_PRESSURE_STEAM: { waterC: 110, weight: 0.5 }, HIGH_PRESSURE_STEAM: { waterC: 180, weight: 0.4 } };
 
-const KEYS = ['kind', 'service', 'network', 'insulationClass', 'count', 'nominalPower', 'renewableShare', 'location', 'generatorId', 'generationId', 'groupId', 'source', 'basis'];
+const KEYS = ['kind', 'service', 'network', 'insulationClass', 'count', 'nominalPower', 'renewableShare', 'location', 'hotWaterSubstation', 'generatorId', 'generationId', 'groupId', 'source', 'basis'];
 const isText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 
+const valueChecks = (value: SubstationValues): readonly (readonly [boolean, string])[] => [
+  [Object.hasOwn(EXCHANGE, value.network), `network: give one of ${Object.keys(EXCHANGE).join(', ')}.`],
+  [[1, 2, 3, 4].includes(value.insulationClass), 'insulationClass: give the insulation class on the side of the building, 1 to 4.'],
+  [Number.isInteger(value.count) && value.count >= 1, 'count: give the number of equal substations, from 1 up.'],
+  [Number.isFinite(value.nominalPower) && value.nominalPower > 0, 'nominalPower: give the power of one substation in W.']
+];
+const VALUE_KEYS = ['network', 'insulationClass', 'count', 'nominalPower'];
+/** What is wrong with the substation for hot water alone. */
+function problemOfOther(value: SubstationValues | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'object' || value === null) return 'hotWaterSubstation: give its network, insulationClass, count and nominalPower.';
+  const unknown = Object.keys(value).find(key => !VALUE_KEYS.includes(key)), wrong = unknown === undefined ? valueChecks(value).find(([right]) => !right)?.[1] : `${unknown}: unknown field of a substation for hot water.`;
+  return wrong && `hotWaterSubstation.${wrong}`;
+}
 /** What is wrong with a declaration, field by field. */
 function problemOf(value: HeatNetworkSubstationDeclaration): string | undefined {
   const checks: readonly (readonly [boolean, string])[] = [
     [value.kind === 'HEAT_NETWORK_SUBSTATION', 'kind: this is a HEAT_NETWORK_SUBSTATION.'],
     [value.service === 'HEATING_AND_ECS', 'service: a substation heats the rooms and the hot water, HEATING_AND_ECS.'],
-    [Object.hasOwn(EXCHANGE, value.network), `network: give one of ${Object.keys(EXCHANGE).join(', ')}.`],
-    [[1, 2, 3, 4].includes(value.insulationClass), 'insulationClass: give the insulation class on the side of the building, 1 to 4.'],
-    [Number.isInteger(value.count) && value.count >= 1, 'count: give the number of equal substations, from 1 up.'],
-    [Number.isFinite(value.nominalPower) && value.nominalPower > 0, 'nominalPower: give the power of one substation in W.'],
+    ...valueChecks(value),
     [Number.isFinite(value.renewableShare) && value.renewableShare >= 0 && value.renewableShare <= 1,
       'renewableShare: give the renewable and recovered part of the heat of this network, from 0 to 1. The method has no default.'],
     [value.location === 'HEATED_VOLUME' || value.location === 'UNHEATED', 'location: give HEATED_VOLUME or UNHEATED.'],
     ...(['generatorId', 'generationId', 'groupId', 'source', 'basis'] as const).map(key => [isText(value[key]), `${key}: give a text.`] as const)
   ];
   const unknown = Object.keys(value).find(key => !KEYS.includes(key));
-  return unknown === undefined ? checks.find(([right]) => !right)?.[1] : `${unknown}: unknown field of a substation.`;
+  return unknown === undefined ? checks.find(([right]) => !right)?.[1] ?? problemOfOther(value.hotWaterSubstation) : `${unknown}: unknown field of a substation.`;
 }
 
 export function prepareHeatNetworkSubstation(raw: HeatNetworkSubstationDeclaration) {
   const declaration = captureOwnData(raw, 'substation'), problem = problemOf(declaration);
   if (problem !== undefined) throw new Error(`substation.${problem}`);
-  const { generatorId, generationId, groupId, network, insulationClass, nominalPower } = declaration;
-  // Eq. 1473 divides the power in kW by 1000, as printed.
-  const lossWPerK = EXCHANGE[network][insulationClass - 1]! * (nominalPower / 1000 / 1000) ** (1 / 3);
-  return Object.freeze({ generatorId, generationId, groupId, declaration, lossWPerK });
+  const { generatorId, generationId, groupId, hotWaterSubstation: other } = declaration;
+  const hotWater = other === undefined ? undefined : Object.freeze({ declaration: other, lossWPerK: lossOf(other) });
+  return Object.freeze({ generatorId, generationId, groupId, declaration, lossWPerK: lossOf(declaration), ...(hotWater && { hotWater }) });
 }
+/** H_ss in W/K. Eq. 1473 divides the power in kW by 1000, as printed. */
+const lossOf = ({ network, insulationClass, nominalPower }: SubstationValues) => EXCHANGE[network][insulationClass - 1]! * (nominalPower / 1000 / 1000) ** (1 / 3);
+/** The substation that heats the hot water: its own, or the one of the rooms. */
+export const forHotWater = (generator: HeatNetworkSubstationDeclaration): SubstationValues => generator.hotWaterSubstation ?? generator;
 export type PreparedHeatNetworkSubstation = ReturnType<typeof prepareHeatNetworkSubstation>;
+
+/** Equal substations with what each loses for a degree. */
+export interface EqualSubstations { readonly declaration: SubstationValues; readonly lossWPerK: number }
 
 export interface SubstationRequest {
   /** What is asked of all substations together, with what was left over. */
@@ -78,7 +99,7 @@ export interface SubstationRequest {
 }
 
 /** One use in one hour, for all equal substations (Eqs. 1467–1482). */
-export function substationHour({ declaration, lossWPerK }: PreparedHeatNetworkSubstation, { requestedEnergy, waterC, ambientC, availableFraction, losses }: SubstationRequest) {
+export function substationHour({ declaration, lossWPerK }: EqualSubstations, { requestedEnergy, waterC, ambientC, availableFraction, losses }: SubstationRequest) {
   const { count, nominalPower, network } = declaration, available = nominalPower * availableFraction, asked = requestedEnergy / count;
   const limited = asked > available, each = limited ? available : asked; // Eq. 1468
   const loadingRatio = available > 0 ? each / available : 0; // Eq. 1470

@@ -68,6 +68,8 @@ const read: Partial<Record<Code, string>> = {
     'Pompes à chaleur communes sur air extérieur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23 et 9.14).',
   BOILER_BEHIND_PUMP:
     'Chaudières gaz à condensation derrière les pompes à chaleur, pour le même ballon ou un second, et pour les radiateurs : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  HOT_WATER_SUBSTATION:
+    'Seconde sous-station du réseau de chaleur, pour l’eau chaude seule : nombre, puissance et pertes. Elle perd de la chaleur toute l’année, et la première ne chauffe que les pièces (annexe III, § 8.28).',
   SHARED_HEATING_PIPES:
     'Tuyaux de chauffage entre la production commune et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
   HEAT_PUMP:
@@ -1520,8 +1522,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   HOT_WATER_NETWORK: () => [
     L('un réseau d’eau chaude commun', 'a shared hot-water network'),
     L(
-      'L’eau chaude passe par une boucle ou un autre réseau commun, ou vient d’une sous-station qui ne chauffe pas les pièces. Pour le Cep d’une étude, nous ne calculons ce réseau que derrière des chaudières gaz ou à bois, une sous-station ou des pompes à chaleur qui donnent le chauffage et l’eau chaude de tout le bâtiment.',
-      'The hot water runs through a loop or another shared network, or comes from a substation that does not heat the rooms. For the Cep of a study we only calculate that network behind gas or wood boilers, a substation or heat pumps for the heating and hot water of the whole building.'
+      'L’eau chaude passe par une boucle ou un autre réseau commun, ou vient d’une sous-station qui ne chauffe pas les pièces. Pour le Cep d’une étude, nous ne calculons ce réseau que derrière des chaudières gaz ou à bois, un réseau de chaleur ou des pompes à chaleur qui donnent le chauffage et l’eau chaude de tout le bâtiment.',
+      'The hot water runs through a loop or another shared network, or comes from a substation that does not heat the rooms. For the Cep of a study we only calculate that network behind gas or wood boilers, a heat network or heat pumps for the heating and hot water of the whole building.'
     )
   ],
   HOT_WATER_PIPES_OUTSIDE: () => [

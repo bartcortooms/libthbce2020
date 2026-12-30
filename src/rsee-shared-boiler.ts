@@ -4,12 +4,15 @@ import { file, tankControlOf, type HotWater, type Names, type Reading, type Rsee
 import type { Records } from './rsee-records.js'
 import { factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
 import { directSubstationOf, waterOfSubstation } from './rsee-direct-substation.js'
+import { substationsApart } from './rsee-two-substations.js'
 import { burnsWood, fuelOf, woodBoilerValues } from './rsee-wood-boiler.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { HeatNetworkKind } from './method/core/generation/heat-network-substation.js'
 
 /** One generation with `count` equal boilers, or substations of a `network`, behind its equal tanks. */
-export interface SharedBoiler { readonly network: boolean, readonly wood: boolean, readonly generation: XmlNode, readonly record: XmlNode, /** Without one, a substation heats the water at the moment of use. */ readonly tank?: XmlNode, readonly count: number }
+export interface SharedBoiler { readonly network: boolean, readonly wood: boolean, readonly generation: XmlNode, readonly record: XmlNode, /** Without one, a substation heats the water at the moment of use. */ readonly tank?: XmlNode, readonly count: number
+  /** The generation with the substations for hot water alone. The one above then heats the rooms alone (AMB-497). */
+  readonly water?: { readonly generation: XmlNode, readonly record: XmlNode, readonly count: number } }
 
 /** Only a condensing gas boiler has more than 100 % at part load (AMB-188). Boilers of every fuel share this record, and their gas code can be 0 too (AMB-223). */
 const condenses = (records: Records, record: XmlNode) => records.number(record, 'Generateur') === 0 && records.number(record, 'Valeur_Certifiee_Defaut_R_Pint') !== 0 && (records.amount(record, 'R_Pint') ?? 0) > 100
@@ -38,7 +41,7 @@ export const substation = (records: Records, record: XmlNode) => {
 }
 
 /** The boilers or the substation, when they are all that heats the building and its water, through one sort of tank without a second source. A substation may do without a tank (AMB-337). */
-export const sharedBoilerOf = (records: Records): SharedBoiler | undefined => withTank(records) ?? directSubstationOf(records)
+export const sharedBoilerOf = (records: Records): SharedBoiler | undefined => withTank(records) ?? directSubstationOf(records) ?? substationsApart(records)
 
 function withTank(records: Records): SharedBoiler | undefined {
   const generation = generationBehind(records), tanks = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), [tank] = tanks
@@ -72,12 +75,14 @@ type Machine = NonNullable<ReturnType<typeof boilerForYear>>['installation']['ge
 /** What the file says of the machines, the codes of the report on them, and how they stand in the declaration. */
 interface Machines { readonly values: Parameters<typeof boilerForSummer>[0], readonly kept: RseeEnergyCode, readonly reading: readonly RseeEnergyCode[], readonly kind?: string, readonly generator: (machine: Machine, place: object) => object }
 
-function machinesOf(records: Records, { network, wood, generation, record, tank }: SharedBoiler): Machines | undefined {
+function machinesOf(records: Records, { network, wood, generation, record, tank, water }: SharedBoiler): Machines | undefined {
   if (network) {
-    const values = substationValues(records, record), kind = 'HEAT_NETWORK_SUBSTATION', ecsOperatingWaterC = tank ? at55 : waterOfSubstation(records, generation)
-    if (!values || ecsOperatingWaterC === undefined) return undefined
+    const values = substationValues(records, record), kind = 'HEAT_NETWORK_SUBSTATION', ecsOperatingWaterC = tank ? at55 : waterOfSubstation(records, water?.generation ?? generation)
+    const own = water && substationValues(records, water.record)
+    if (!values || ecsOperatingWaterC === undefined || (water && !own)) return undefined
+    const apart = water && own ? { hotWaterSubstation: { network: own.network, insulationClass: own.insulationClass, count: water.count, nominalPower: own.nominalPower } } : {}
     return { values: { ecsOperatingWaterC, generator: {} }, kept: 'HEAT_NETWORK', reading: ['HEAT_NETWORK_READING'], kind,
-      generator: ({ generatorId, generationId, groupId, source, basis }, place) => ({ kind, service: 'HEATING_AND_ECS', ...values, ...place, generatorId, generationId, groupId, source, basis }) }
+      generator: ({ generatorId, generationId, groupId, source, basis }, place) => ({ kind, service: 'HEATING_AND_ECS', ...values, ...place, ...apart, generatorId, generationId, groupId, source, basis }) }
   }
   if (wood) {
     const values = woodBoilerValues(records, generation, record), kind = 'WOOD_BOILER'
@@ -93,11 +98,14 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
   const { records, mapped, approximated, blockers } = reading, { generation, count } = shared, inside = records.number(generation, 'Pos_Gen') === 1, sharing = sharingBy(generation, reading.sharing)
   const machines = machinesOf(records, shared), plantId = sharing?.generationId ?? names.id + '-generation', storage = storageOf(reading, shared, names.id, plantId + '-tank', hotWater.system.tank), factor = inside ? 1 : factorOf(reading, generation)
   const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading)
+  // Zones or groups have both generations together, or neither.
+  if (shared.water && (sharing === undefined) !== (sharingBy(shared.water.generation, reading.sharing) === undefined)) return void blockers.add('SHARED_BOILER_VALUES')
   if (!machines || factor === undefined || pipes === undefined || primaryNetwork === undefined) return void blockers.add('SHARED_BOILER_VALUES')
   const { secondary, emitter: taps } = hotWater.system
   // Without its hot water, Th-D has said why.
   if (!storage || !secondary || !taps) return undefined
   mapped.add(machines.kept, count)
+  if (shared.water) mapped.add('HOT_WATER_SUBSTATION', shared.water.count)
   if (pipes !== 'NONE') mapped.add('SHARED_HEATING_PIPES')
   for (const code of machines.reading) approximated.add(code)
   if (storage !== 'NONE') approximated.add('CHARGE_EXCHANGER')
@@ -118,4 +126,4 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
 }
 
 /** What the assumptions of the study say of it. */
-export const describedBoiler = ({ network, wood, tank }: SharedBoiler) => `${network ? 'Substation of the heat network' : wood ? 'Wood boilers' : 'Gas boilers'}${tank ? ', tank' : ''}, shared pipes and radiators (${file})`
+export const describedBoiler = ({ network, wood, tank, water }: SharedBoiler) => `${network ? water ? 'Two substations of the heat network, one for the rooms and one for hot water' : 'Substation of the heat network' : wood ? 'Wood boilers' : 'Gas boilers'}${tank ? ', tank' : ''}, shared pipes and radiators (${file})`

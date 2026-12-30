@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { alike } from '../dist/rsee-row.js'
-import { codes, component, flatsInTwoParts, leaves, onFirstPlant, onNetwork, onNetworkWithoutTank, onOneBoiler, replaced, together } from './rsee-homes.js'
+import { codes, component, flatsInTwoParts, leaves, onFirstPlant, onNetwork, onNetworkWithoutTank, onOneBoiler, replaced, substationsApart, together } from './rsee-homes.js'
 
 const imported = given => { const found = importRseeEnergy(onNetwork(4, given)); expect(codes(found.blockers)).toEqual([]); return found }
 const blockersOf = given => codes(importRseeEnergy(onNetwork(4, given)).blockers)
@@ -162,11 +162,10 @@ describe('a substation without a tank behind a hot-water loop (AMB-437)', () => 
     expect((await simulateGroups(pair.energy.map(({ declaration }) => compileDeclaration(declaration, climate)), { indicators: ['dh', 'cep'], ...pair.options })).cep.status).toBe('computed')
   }, 240000)
 
-  it('may heat the water alone: DH does not depend on what heats the rooms, and Cep is refused (AMB-438)', async () => {
+  it('may heat the water alone: DH does not depend on what heats the rooms (AMB-438)', async () => {
     // A second substation, for the rooms alone, and the first for hot water alone.
-    const apart = xml => replaced(replaced(replaced(xml, /<Id_Fou_Gen>4</, '<Id_Fou_Gen>3<'), '</Generation_Collection>', `<Generation>${leaves({ Index: 8, Id_Bat: 0, Pos_Gen: 1 })}<Generateur_Collection><Generateur_Reseau_Fourniture>${
-      leaves({ Index: 1, Rdim: 1, Id_Fou_Gen: 1, P_Ess: 64, Reseau_Chaleur: 1, Isolation_Du_Reseau: 2 })}</Generateur_Reseau_Fourniture></Generateur_Collection></Generation></Generation_Collection>`),
-    /(<Distribution_Intergroupe_Chaud>.*?<Id_Gen>)7</s, (_, before) => before + '8<')
+    // Something unknown about the one for the rooms stops Cep, and not DH.
+    const apart = xml => substationsApart(xml, { rooms: { Id_Fou_Gen: 4 } })
     const dh = async ({ declaration }) => (await simulate(compileDeclaration(declaration, site(declaration)), { indicators: ['dh'] })).dh.value
     for (const build of [xml => looped(xml), xml => xml]) {
       const own = importRseeEnergy(apart(build(onNetworkWithoutTank(4)))), one = importRseeEnergy(build(onNetworkWithoutTank(4)))
