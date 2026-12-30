@@ -64,6 +64,7 @@ import { validateCeilingFanInstallation } from '../core/thermal-model/dh-ceiling
 import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanInstallation, type DhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { CarParkDeclarationError, prepareCarParks, type CarParkHour, type CarParkInstallation } from '../core/car-park.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
+import type { VentilationCoilsHour } from '../core/ventilation/dh-double-flow.js';
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
 import { usesEnergyRule } from './energy-comparison.js';
 import { commonPartsLight } from '../core/common-parts-light.js';
@@ -405,6 +406,8 @@ export interface ThCPeriodEnergy {
   carParks?: CarParkHour;
   /** The light of halls and stairs, already inside the lighting post. Only for flats. */
   commonParts?: { readonly lightingWh: number };
+  /** AMB-435: the electric coils of balanced ventilation, already inside the electricity for heating. */
+  ventilationCoils?: VentilationCoilsHour;
   /** The home's share of the lifts, which is the whole mobility post. */
   lifts?: LiftHour;
   /** AMB-195: the hot water loop. Its losses are inside `ecsPipeLoss` and its pump inside the distribution post. */
@@ -645,6 +648,8 @@ export interface ResidentialThCHour {
   readonly carParks?: CarParkHour;
   /** The light of halls and stairs, already inside `electricity.lighting`. Only for flats. */
   readonly commonParts?: { readonly lightingWh: number };
+  /** AMB-435: the electric coils of balanced ventilation, already inside `electricity.heating`. */
+  readonly ventilationCoils?: VentilationCoilsHour;
   /** The home's share of the lifts, which is the whole of `electricity.occupantMobility`. */
   readonly lifts?: LiftHour;
   /** AMB-195: present only with a hot water loop. */
@@ -813,7 +818,7 @@ function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInpu
     throw error;
   }
 }
-interface SharedUsesHour { readonly carParks?: CarParkHour; readonly lifts?: LiftHour; readonly commonParts?: { readonly lightingWh: number }; readonly hotWaterLoop?: HotWaterLoopHour; readonly sharedHeatingPipes?: SharedHeatingPipesHour }
+interface SharedUsesHour { readonly ventilationCoils?: VentilationCoilsHour; readonly carParks?: CarParkHour; readonly lifts?: LiftHour; readonly commonParts?: { readonly lightingWh: number }; readonly hotWaterLoop?: HotWaterLoopHour; readonly sharedHeatingPipes?: SharedHeatingPipesHour }
 /** What a home uses in the shared parts of its building or project. */
 function prepareSharedUses(input: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput, flatsOfZone?: FlatsOfZone) {
   const carParks = prepareHouseCarParks(input), light = prepareCommonPartsLight(input), lifts = prepareHomeLifts(input, flatsOfZone);
@@ -824,9 +829,16 @@ function prepareSharedUses(input: DirectFamilyThCAnnualInput | ResidentialShared
 /** What the pipes between a shared plant and the home lose. Their pump is still to be added for hot water only: the heating circuit has counted its own. */
 const pipesOfBuilding = ({ loop }: { readonly loop?: HotWaterLoopHour, readonly pipeLoss?: WattHours }, network: { readonly sharedPipes?: SharedHeatingPipesHour } | undefined): Pick<SharedUsesHour, 'hotWaterLoop' | 'sharedHeatingPipes'> => ({
   ...(loop === undefined ? {} : { hotWaterLoop: loop }), ...(network?.sharedPipes === undefined ? {} : { sharedHeatingPipes: network.sharedPipes }) });
+/** AMB-435: the coils in balanced ventilation, when it has any. */
+const coilsOf = (ventilation: object): Pick<SharedUsesHour, 'ventilationCoils'> => {
+  const { coils } = ventilation as { readonly coils?: VentilationCoilsHour };
+  return coils === undefined ? {} : { ventilationCoils: coils };
+};
 /** Eqs. 2510 and 2511: the light counts as lighting and the fans as ventilation. The lifts are the whole mobility post. Eqs. 1750 and 2505: the pump of a hot water loop counts as distribution. */
-function withSharedUses(electricity: ThCElectricityUses, { carParks, commonParts, hotWaterLoop, lifts }: SharedUsesHour): ThCElectricityUses {
-  const pumped = hotWaterLoop === undefined ? electricity : { ...electricity, distributionAuxiliary: wattHours(electricity.distributionAuxiliary + hotWaterLoop.pumpWh) };
+function withSharedUses(electricity: ThCElectricityUses, { carParks, commonParts, hotWaterLoop, lifts, ventilationCoils: coils }: SharedUsesHour): ThCElectricityUses {
+  // A coil is a generation of its own that heats with electricity (§8.11, Eq. 940, and §8.18).
+  const warmed = coils === undefined ? electricity : { ...electricity, heating: wattHours(electricity.heating + coils.frostWh + coils.preheatingWh) };
+  const pumped = hotWaterLoop === undefined ? warmed : { ...warmed, distributionAuxiliary: wattHours(electricity.distributionAuxiliary + hotWaterLoop.pumpWh) };
   const moved = lifts === undefined ? pumped : { ...pumped, occupantMobility: wattHours(lifts.liftsWh) };
   const lit = commonParts === undefined ? moved : { ...moved, lighting: wattHours(moved.lighting + commonParts.lightingWh) };
   return carParks === undefined ? lit : { ...lit, lighting: wattHours(lit.lighting + carParks.lightingWh),
@@ -835,7 +847,8 @@ function withSharedUses(electricity: ThCElectricityUses, { carParks, commonParts
 /** The pipes of the building in one more hour. */
 const addedPipes = (sum: HotWaterLoopHour | undefined, hour: HotWaterLoopHour): HotWaterLoopHour => ({
   insideLossWh: (sum?.insideLossWh ?? 0) + hour.insideLossWh, outsideLossWh: (sum?.outsideLossWh ?? 0) + hour.outsideLossWh, pumpWh: (sum?.pumpWh ?? 0) + hour.pumpWh });
-function accumulateSharedUses(period: ThCPeriodEnergy, { carParks, commonParts, lifts, hotWaterLoop, sharedHeatingPipes }: SharedUsesHour): void {
+function accumulateSharedUses(period: ThCPeriodEnergy, { carParks, commonParts, lifts, hotWaterLoop, sharedHeatingPipes, ventilationCoils: coils }: SharedUsesHour): void {
+  if (coils !== undefined) period.ventilationCoils = { frostWh: (period.ventilationCoils?.frostWh ?? 0) + coils.frostWh, preheatingWh: (period.ventilationCoils?.preheatingWh ?? 0) + coils.preheatingWh };
   if (hotWaterLoop !== undefined) period.hotWaterLoop = addedPipes(period.hotWaterLoop, hotWaterLoop);
   if (sharedHeatingPipes !== undefined) period.sharedHeatingPipes = addedPipes(period.sharedHeatingPipes, sharedHeatingPipes);
   accumulateCarParks(period, carParks);
@@ -1676,7 +1689,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     const coolingRow = cooledGroup === undefined ? undefined : coolingHourLedger(cooledGroup);
     // REQ-089: the cooling post is the cooling mode's Eq1327 Pabs_LR × Rdim (compressor + cycling + its Waux0);
     // a reversible machine books heating and cooling to separate posts, Waux0 once (A 30025–30028).
-    const sharedHour: SharedUsesHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding(result.water, (sharedGasHour ?? gasHour ?? waterHour)?.demand.network) };
+    const sharedHour: SharedUsesHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding(result.water, (sharedGasHour ?? gasHour ?? waterHour)?.demand.network), ...coilsOf(result.ventilation) };
     const electricity: ThCElectricityUses = withSharedUses({ ...result.electricity, heating: wattHours(result.electricity.heating + others.electricity.heating), ecs: wattHours(result.electricity.ecs + others.electricity.ecs),
       cooling: coolingRow === undefined ? wattHours(0) : coolingRow.consumed, distributionAuxiliary: boilerPump !== undefined ? boilerPump : gasHour !== undefined ? gasHour.demand.distributionAuxiliaryElectricity : waterHour === undefined ? wattHours(0) : wattHours(waterHour.demand.distributionAuxiliaryElectricity + (result.coolingWater?.pumpWh ?? 0)),
       occupantMobility: wattHours(0) }, sharedHour);
@@ -1930,7 +1943,7 @@ function* sharedYear(input: ResidentialSharedThCAnnualInput, trace?: EnergyTrace
     if ((cooledGroup === undefined) !== (cooled === undefined)) throw new Error('Shared Th-C cooled group hour must follow the declared cooled group.');
     const coolingRow = cooledGroup === undefined ? undefined : coolingHourLedger(cooledGroup);
     // REQ-089: the cooling post is the cooler's Eq1327 Pabs_LR × Rdim (compressor + cycling + its Waux0).
-    const sharedHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding(connected.secondary, connected.heatingDemand.network) };
+    const sharedHour = { ...sharedUses(endHour - 1), ...pipesOfBuilding(connected.secondary, connected.heatingDemand.network), ...coilsOf(result.ventilation) };
     const electricity: ThCElectricityUses = withSharedUses({ ...result.electricity,
       cooling: coolingRow === undefined ? wattHours(0) : coolingRow.consumed, occupantMobility: wattHours(0) }, sharedHour);
     const weatherHour = input.weather.data.getHour(endHour - 1);

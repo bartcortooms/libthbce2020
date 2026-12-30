@@ -42,6 +42,8 @@ export interface Flows {
   given: number
   water: number
   useful: number
+  /** What electric coils in the ventilation give to the fresh air. It is part of `given`. */
+  freshAir: number
   drawn: number
   hourly: boolean
   sources: Record<Carrier, number>
@@ -97,6 +99,7 @@ function assemble(read: Read, hourly: boolean, { onGround, onHouseAir, pumps, co
   const given = read('given'),
     water = read('waterGiven'),
     useful = read('useful'),
+    freshAir = read('freshAir'),
     drawn = read('drawn'),
     sunHeat = read('sunHeat')
   // Heat pumps give more heat than the energy they use: the rest comes from outside. A condensing boiler can do so too, by
@@ -115,6 +118,7 @@ function assemble(read: Read, hourly: boolean, { onGround, onHouseAir, pumps, co
     given,
     water,
     useful,
+    freshAir,
     drawn,
     sunHeat,
     hourly,
@@ -129,7 +133,7 @@ function assemble(read: Read, hourly: boolean, { onGround, onHouseAir, pumps, co
   } as Flows
   out.bought = out.sources.grid + out.sources.gas + out.sources.wood + out.sources.network
   // Over a year, the heat made and not used is lost. Within an hour the tank and the pipes may keep it for later.
-  out.pipes = hourly ? 0 : Math.max(0, given - useful)
+  out.pipes = hourly ? 0 : Math.max(0, given - useful - freshAir)
   out.tank = hourly ? 0 : Math.max(0, water - drawn)
   return out
 }

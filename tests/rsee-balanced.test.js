@@ -5,12 +5,12 @@ import { calculateDhDoubleFlowHour } from '../dist/method/core/ventilation/dh-do
 import { calculateDhSingleFlowExtractionHour } from '../dist/method/core/ventilation/dh-single-flow.js'
 import { createInternalAirState, createWeatherExternalAirState } from '../dist/method/core/ventilation/air-state.js'
 import { compareCep } from '../fast/bridge/test/compare-cep.js'
-import { codes, component, extracted, flatsInGroups, leaves, replaced, run, study } from './rsee-homes.js'
+import { codes, component, extracted, flatsInGroups, heatedByGas, heatersOf, leaves, onNetwork, replaced, run, sharedGas, sharedPump, study } from './rsee-homes.js'
 
 const exchanger = { Type_Echangeur: 1, Certificat_Efficacite_Echangeur: 2, Epsilon: 0.85, P_elec_ech: 3, Is_ByPass: 1, T_ext_bp_hiver: 12, T_int_bp_hiver: 23, T_ext_bp_ete: 14, T_int_bp_ete: 22 }
 const outlet = (index, side, base, peak, more = {}, unit = 1) => `<Bouche_Conduit>${leaves({ Index: index, Type_Bouche_Conduit: side === 'souf' ? 1 : 0, Cdep: 2, Cdep_Value: 1.1, ['valeur_surface_conduit_' + side]: 1, ['A_cond_' + side]: 8,
   Classe_Etancheite: 1, Ratfuitevc: 0.75, Type_Regul_Res: 0, ['R_' + side]: 1.2, [`Qv_${side}_base`]: base, [`Qv_${side}_pointe`]: peak, Id_Systeme_Mecanique: unit, ...more })}<Emetteur_Collection/></Bouche_Conduit>`
-const unit = (index, more = {}) => `<Ventilation_Mecanique>${leaves({ Index: index, Type_Ventilation_Mecanique: 1, ...exchanger, Pvent_base_souf: 20, Pvent_pointe_souf: 32, Pvent_base_rep: 18, Pvent_pointe_rep: 30, ...more })}</Ventilation_Mecanique>`
+const unit = (index, more = {}, networks = '') => `<Ventilation_Mecanique>${leaves({ Index: index, Type_Ventilation_Mecanique: 1, ...exchanger, Pvent_base_souf: 20, Pvent_pointe_souf: 32, Pvent_base_rep: 18, Pvent_pointe_rep: 30, ...more })}<Distribution_CTA_Chaud_Collection>${networks}</Distribution_CTA_Chaud_Collection></Ventilation_Mecanique>`
 /** A study with these outlets and units and without air inlets. */
 const aired = (xml, outlets, units) => [['Bouche_Conduit_Collection', outlets], ['Ventilation_Mecanique_Collection', units], ['Entree_Air_Collection', []]]
   .reduce((text, [name, inside]) => replaced(text, new RegExp(`<${name}>.*</${name}>`, 's'), `<${name}>${inside.join('')}</${name}>`), xml)
@@ -86,8 +86,9 @@ describe('the balanced ventilation of one house', () => {
     expect(notes.find(({ code }) => code === 'OVERRUN_LINE').count).toBe(2)
   })
 
-  it('leaves what works in winter out of DH, and refuses Cep (AMB-433)', async () => {
+  it('leaves the rest that works in winter out of DH, and refuses Cep (AMB-433)', async () => {
     const plain = (await run(importRseeSummer(house()).declaration)).dh.value
+    // A coil without its network is one of them: nothing says where its heat comes from.
     for (const part of ['Is_Prechaud', 'Is_Antigel', 'Is_ChaudHR', 'Type_Humidification']) {
       const read = importRseeEnergy(house({ [part]: 1 }))
       expect(codes(read.summer.approximated), part).toContain('AIR_UNIT_IN_WINTER')
@@ -116,6 +117,126 @@ describe('the balanced ventilation of one house', () => {
   })
 })
 
+describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => {
+  const both = { Is_Prechaud: 1, T_ex_prechaud: 15, T_cons_prechaud: 19, Is_Antigel: 1, T_sec_h_rep_LIM: 5 }
+  const network = (index, services, more = {}) => `<Distribution_CTA_Chaud>${leaves({ Index: index, Type_2nd: 0, Id_Gen: 9, Is_Prechaud: 0, Is_Antigel: 0, Is_ChaudHR: 0, ...services, ...more })}</Distribution_CTA_Chaud>`
+  const heater = heatersOf(9, 1, 2), withHeater = (xml, generation = heater) => replaced(xml, '</Generation_Collection>', generation + '</Generation_Collection>')
+  const coiled = (more = both, networks = network(1, { Is_Prechaud: 1, Is_Antigel: 1 }), generation = heater) => withHeater(aired(study(1), pair(), [unit(1, more, networks)]), generation)
+  const read = importRseeEnergy(coiled()), system = systemOf(read.declaration)
+  const hourOf = (outdoorC, { indoorC = 20, heatingAuthorized = true, of = system } = {}) => calculateDhDoubleFlowHour(of, { hour: 1, groupId: of.groupId, heatingAuthorized,
+    externalAir: createWeatherExternalAirState({ hour: 1, temperature: outdoorC, humidityRatio: 0.002 }), previousGroup: { endHour: 0, air: createInternalAirState(indoorC, 0.006) },
+    previousSupply: { endHour: 0, densityConvention: 'annex-iii-6.3-dry-20c', density: 1.2 } })
+
+  it('are read, and their generator is not taken for the heating of the rooms', () => {
+    expect([read.summer.blockers, read.blockers]).toEqual([[], []])
+    expect(codes(read.mapped)).toContain('ELECTRIC_AIR_COIL')
+    expect(codes(read.approximated)).not.toEqual(expect.arrayContaining(['AIR_UNIT_IN_WINTER']))
+    expect([system.exchanger.frostProtection, system.exchanger.exhaustFrostLimit, system.extras.preheating]).toEqual(['ELECTRIC_COIL', 5, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15, supplyC: 19 }])
+    const without = importRseeEnergy(house()).declaration.installation.components, own = read.declaration.installation.components
+    expect(own.filter(({ id }) => id !== 'ventilation')).toEqual(without.filter(({ id }) => id !== 'ventilation'))
+  })
+
+  it('warm the fresh air before and behind the exchanger, in an hour by hand', () => {
+    // −10 °C outdoors and 20 °C indoors, with the flows, ducts and fans of the hour by hand above.
+    const leak = 3600 * 0.009e-3 * 8 * 80 ** 0.667, flow = 1.1 * 92.5 + leak, perKelvin = 1006 * 1.2 * flow / 3600, ducts = Math.exp(-2 / 1.22 / perKelvin)
+    const stale = -10 + (20 - 30 * 0.25 * leak / flow + 10) * ducts + 0.8 * 19 / perKelvin
+    // Eq. 506: the exchanger takes 85 % of the difference, and the stale air may fall to 5 °C.
+    const coldest = stale - (stale - 5) / 0.85, behind = coldest + 0.85 * (stale - coldest) + 0.8 * 21 / perKelvin
+    const hour = hourOf(-10)
+    expect(coldest).toBeGreaterThan(1)
+    expect(hour.coils.frostWh).toBeCloseTo(perKelvin * (coldest + 10), 8)
+    expect(hour.coils.preheatingWh).toBeCloseTo(perKelvin * (19 - behind), 8)
+    expect(hour.supplyAir.temperature).toBeCloseTo(-10 + 29 * ducts, 9)
+    expect(hour.diagnostics.rejectedTemperatureC).toBeCloseTo(5, 10)
+  })
+
+  it('rest outside the heating season, in mild weather, and the first one while the bypass is open', () => {
+    const none = { frostWh: 0, preheatingWh: 0 }, plain = systemOf(importRseeEnergy(house()).declaration)
+    expect(hourOf(-10, { heatingAuthorized: false }).coils).toEqual(none)
+    expect(hourOf(-10, { heatingAuthorized: false }).supplyAir).toEqual(hourOf(-10, { heatingAuthorized: false, of: plain }).supplyAir)
+    // At 15 °C outdoors, not below it, the second coil is off (p. 381).
+    expect(hourOf(15, { indoorC: 18 }).coils).toEqual(none)
+    const open = hourOf(13, { indoorC: 24 })
+    expect([open.diagnostics.temperatureBypass, open.coils.frostWh]).toEqual([true, 0])
+    expect(open.coils.preheatingWh).toBeGreaterThan(0)
+    expect(hourOf(-10, { of: plain }).coils).toBeUndefined()
+  })
+
+  it('count as electricity for heating, and leave the heaters less to do', async () => {
+    const climate = teachingClimate(siteOf(read.declaration))
+    const [own, plain] = await Promise.all([read, importRseeEnergy(house())].map(({ declaration }) => simulate(compileDeclaration(declaration, climate), { indicators: ['dh', 'cep'], hours: 'all' })))
+    expect([own.dh.status, own.cep.status]).toEqual(['computed', 'computed'])
+    // An electric heater turns each Wh into heat, so what is left of the electricity for heating is that of the coils.
+    const coilsOf = ({ ventilationCoils: { frostWh, preheatingWh } }) => frostWh + preheatingWh, sum = (rows, of) => rows.reduce((total, row) => total + of(row), 0), rooms = row => row.services.heating.suppliedWh
+    for (const row of own.hours.energy) if (Math.abs(row.electricityWh.heating - rooms(row) - coilsOf(row)) > 1e-6) throw new Error('hour ' + row.hour)
+    const coils = sum(own.hours.energy, coilsOf), saved = sum(plain.hours.energy, rooms) - sum(own.hours.energy, rooms)
+    expect(coils).toBeGreaterThan(100000)
+    // The rooms need less from the heaters, but not by all of it: the air is also warm when they need nothing, and the ducts outside lose a part.
+    expect(saved).toBeGreaterThan(0.6 * coils)
+    expect(saved).toBeLessThan(coils)
+    expect(own.cep.value - plain.cep.value).toBeCloseTo(2.3 * (coils - saved) / 1000 / 100, 2)
+    // The coils rest in summer (AMB-433).
+    expect(own.dh.value).toBeCloseTo(plain.dh.value, 4)
+  }, 120000)
+
+  it('are the same with a unit for each home and with one for all', async () => {
+    const networks = network(1, { Is_Prechaud: 1, Is_Antigel: 1 })
+    const each = importRseeEnergy(withHeater(aired(study(2), [...pair(), ...pair({}, 2)], [unit(1, both, networks), unit(2, both, networks)])))
+    const all = importRseeEnergy(withHeater(aired(study(2), pair({ A_cond_souf: 16, A_cond_rep: 16 }, 1, 2), [unit(1, { ...both, Pvent_base_souf: 40, Pvent_pointe_souf: 64, Pvent_base_rep: 36, Pvent_pointe_rep: 60, P_elec_ech: 6 }, networks)])))
+    const [first, second] = await Promise.all([each, all].map(({ declaration }) => run(declaration)))
+    expect(second.cep.value).toBeCloseTo(first.cep.value, 6)
+    const unlike = importRseeEnergy(withHeater(aired(study(2), [...pair(), ...pair({}, 2)], [unit(1, both, networks), unit(2, { ...both, T_cons_prechaud: 17 }, networks)])))
+    expect([codes(unlike.summer.blockers), codes(unlike.blockers)]).toEqual([[], ['AIR_UNIT_COIL']])
+  }, 120000)
+
+  it.each([['gas boilers', () => heatedByGas(2), false], ['a shared boiler', () => sharedGas(2), false], ['a heat network', () => onNetwork(2), true], ['shared heat pumps', () => sharedPump(2), false]])('use electricity beside %s', async (_, xml, only) => {
+    const plant = networks => importRseeEnergy((networks ? withHeater : text => text)(aired(xml(), pair({ A_cond_souf: 16, A_cond_rep: 16 }, 1, 2), [unit(1, { ...(networks ? both : {}), Pvent_base_souf: 40 }, networks)])))
+    const found = [plant(network(1, { Is_Prechaud: 1, Is_Antigel: 1 })), plant('')]
+    expect(found.map(({ blockers }) => codes(blockers))).toEqual([[], []])
+    const [own, without] = await Promise.all(found.map(({ declaration }) => simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep'], hours: 'all' })))
+    const yearOf = (report, of) => report.hours.energy.reduce((total, row) => total + of(row), 0), coils = yearOf(own, ({ ventilationCoils: { frostWh, preheatingWh } }) => frostWh + preheatingWh), electricity = row => row.electricityWh.heating
+    expect(coils).toBeGreaterThan(100000)
+    // The network needs no electricity for its heat. Boilers and heat pumps use less than before, because the rooms ask for less.
+    if (only) expect(yearOf(own, electricity) - yearOf(without, electricity)).toBeCloseTo(coils, 3)
+    else expect([yearOf(own, electricity) > coils, yearOf(own, electricity) - coils < yearOf(without, electricity)]).toEqual([true, true])
+    expect(yearOf(own, row => row.usefulHeatingWh)).toBeLessThan(yearOf(without, row => row.usefulHeatingWh))
+  }, 120000)
+
+  it('may hang on the electric heaters of the rooms, or on a network each', () => {
+    const shared = importRseeEnergy(coiled(both, network(1, { Is_Prechaud: 1, Is_Antigel: 1 }, { Id_Gen: 1 }), ''))
+    expect(shared.declaration).toEqual(read.declaration)
+    expect(importRseeEnergy(coiled(both, network(1, { Is_Prechaud: 1 }) + network(2, { Is_Antigel: 1 }))).declaration).toEqual(read.declaration)
+  })
+
+  it('has a note for a frost limit of 0 °C, which may be no value', () => {
+    const zero = importRseeEnergy(coiled({ ...both, T_sec_h_rep_LIM: 0 }))
+    expect(codes(zero.approximated)).toContain('FROST_LIMIT_ZERO')
+    expect(systemOf(zero.declaration).exchanger.exhaustFrostLimit).toBe(0)
+    expect(codes(read.approximated)).not.toContain('FROST_LIMIT_ZERO')
+  })
+
+  it.each([
+    ['on hot water', both, [{ Type_2nd: 1 }]], ['on another machine', both, [{ Id_Gen: 20 }]], ['on a generation that is not there', both, [{ Id_Gen: 77 }]],
+    ['without its network', both, [{ Is_Antigel: 0 }]], ['on two networks', both, [{}, {}]], ['without a temperature to reach', { ...both, T_cons_prechaud: 0 }, [{}]],
+    ['without a frost limit', { ...both, T_sec_h_rep_LIM: '' }, [{}]], ['beside a humidifier', { ...both, Is_ChaudHR: 1, Type_Humidification: 1 }, [{}]]
+  ])('stop Cep and not DH %s', (_, more, networks) => {
+    const found = importRseeEnergy(coiled(more, networks.map((item, i) => network(i + 1, { Is_Prechaud: 1, Is_Antigel: 1 }, item)).join('')))
+    expect([codes(found.summer.blockers), codes(found.blockers).includes('AIR_UNIT_COIL'), found.declaration]).toEqual([[], true, undefined])
+    expect(codes(found.summer.approximated)).toContain('AIR_UNIT_IN_WINTER')
+  })
+
+  it('are refused by the fast calculation, which does not have them', async () => {
+    const { refused, library } = await compareCep(compileDeclaration(read.declaration, teachingClimate(siteOf(read.declaration))), 1e-6)
+    expect([library, refused]).toEqual([undefined, expect.stringContaining('coil')])
+  }, 60000)
+
+  it('refuse a declaration without their temperatures', () => {
+    for (const preheating of [undefined, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15 }, { kind: 'WATER_COIL', outdoorBelowC: 15, supplyC: 19 }, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15, supplyC: -1 }])
+      expect(() => hourOf(0, { of: { ...system, extras: { ...system.extras, preheating } } })).toThrow('preheating')
+    expect(() => hourOf(0, { of: { ...system, exchanger: { ...system.exchanger, frostProtection: 'BYPASS' } } })).toThrow('frost protection')
+  })
+})
+
 describe('the balanced ventilation of several homes', () => {
   const homes = (usage, outlets, units) => importRseeEnergy(aired(study(2, { usage }), outlets, units))
   const alone = [...pair(), ...pair({}, 2)]
@@ -132,15 +253,22 @@ describe('the balanced ventilation of several homes', () => {
   }, 120000)
 
   it('is calculated for groups with a unit each, and not for a unit of two groups (Eq. 472)', async () => {
-    const within = unitOf => {
+    const within = (unitOf, more, networks = '') => {
       let group = 0
       const outlets = flatsInGroups().replace(/<Bouche_Conduit_Collection>.*?<\/Bouche_Conduit_Collection>/gs, () => `<Bouche_Conduit_Collection>${pair({ Index: ++group, Id_Systeme_Mecanique: unitOf(group) }, unitOf(group)).join('')}</Bouche_Conduit_Collection>`)
-      return importRseeGroups(replaced(outlets.replace(/<Entree_Air_Collection>.*?<\/Entree_Air_Collection>/gs, ''), /<Ventilation_Mecanique_Collection>.*<\/Ventilation_Mecanique_Collection>/s,
-        `<Ventilation_Mecanique_Collection>${[...new Set([unitOf(1), unitOf(2)])].map(index => unit(index)).join('')}</Ventilation_Mecanique_Collection>`)).zones[0]
+      return importRseeGroups(replaced(replaced(outlets, '</Generation_Collection>', (networks && heatersOf(9, 1, 2)) + '</Generation_Collection>').replace(/<Entree_Air_Collection>.*?<\/Entree_Air_Collection>/gs, ''), /<Ventilation_Mecanique_Collection>.*<\/Ventilation_Mecanique_Collection>/s,
+        `<Ventilation_Mecanique_Collection>${[...new Set([unitOf(1), unitOf(2)])].map(index => unit(index, more, networks)).join('')}</Ventilation_Mecanique_Collection>`)).zones[0]
     }
     const apart = within(group => group), climate = teachingClimate(siteOf(apart.energy[0].declaration))
     const { groups, cep } = await simulateGroups(apart.energy.map(item => compileDeclaration(item.declaration, climate)), { indicators: ['dh', 'cep'], ...apart.options })
     expect([...groups.map(({ dh }) => dh.status), cep.status]).toEqual(['computed', 'computed', 'computed'])
+    // Electric coils of each group (AMB-435) hang on a generation of their own.
+    const coil = `<Distribution_CTA_Chaud>${leaves({ Index: 1, Type_2nd: 0, Id_Gen: 9, Is_Prechaud: 1, Is_Antigel: 0, Is_ChaudHR: 0 })}</Distribution_CTA_Chaud>`
+    const warmed = within(group => group, { Is_Prechaud: 1, T_ex_prechaud: 15, T_cons_prechaud: 19 }, coil)
+    expect(warmed.energy.map(item => codes(item.blockers))).toEqual([[], []])
+    const own = await simulateGroups(warmed.energy.map(item => compileDeclaration(item.declaration, climate)), { indicators: ['cep'], ...warmed.options })
+    expect(own.cep.status).toBe('computed')
+    expect(own.cep.value).not.toBe(cep.value)
     expect(within(() => 1).energy.map(({ summer }) => codes(summer.blockers))).toEqual([['BALANCED_PART'], ['BALANCED_PART']])
   }, 60000)
 

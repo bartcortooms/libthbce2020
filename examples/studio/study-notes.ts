@@ -43,6 +43,8 @@ const read: Partial<Record<Code, string>> = {
     'Ventilation par extraction : débits, coefficient de dépassement de son avis technique (annexe III, tableau 58) et conduits.',
   BALANCED_VENTILATION:
     'Ventilation double flux : débits extraits et soufflés, conduits, ventilateurs, échangeur et by-pass (annexe III, § 6.2.3 et 6.3).',
+  ELECTRIC_AIR_COIL:
+    'Batterie électrique de la ventilation double flux : elle réchauffe l’air neuf ou protège l’échangeur du gel, pendant la saison de chauffage (annexe III, § 6.3.3.4.6.4, 6.3.3.4.9.1 et 8.11). Son électricité compte dans le chauffage (AMB-435).',
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
   CEILING_FANS_READ:
@@ -207,7 +209,9 @@ const read: Partial<Record<Code, string>> = {
   BALANCED_BESIDE_EXTRACTION:
     'Des logements en simple extraction, et une ventilation double flux pour d’autres pièces du même groupe, comme une salle commune. La méthode n’a qu’une température d’air pour tout le groupe : les débits des deux s’additionnent (AMB-434).',
   AIR_UNIT_IN_WINTER:
-    'La ventilation double flux a une batterie qui réchauffe l’air neuf ou protège l’échangeur du gel, ou un humidificateur. Cela n’est pas compté pour le DH, car tout s’arrête avec le chauffage (AMB-433).',
+    'La ventilation double flux a une batterie à eau chaude, une batterie dont il manque des valeurs ou un humidificateur. Cela n’est pas compté pour le DH, car tout s’arrête avec le chauffage (AMB-433).',
+  FROST_LIMIT_ZERO:
+    'L’échangeur de la ventilation double flux est protégé du gel avec une température limite de 0 °C pour l’air rejeté. Dans le fichier, 0 peut aussi vouloir dire qu’aucune valeur n’est donnée. L’annexe III retient 5 °C par défaut pour les logements (tableau 62, p. 379), et la batterie consomme alors davantage (AMB-436).',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   ANNUAL_INERTIA_CLASS:
@@ -738,6 +742,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'not counted for DH, because it stops with the heating'
     )
   ],
+  FROST_LIMIT_ZERO: () => [
+    L('Protection de l’échangeur contre le gel', 'Protection of the heat exchanger from frost'),
+    L(
+      'limite de 0 °C lue dans le fichier ; 5 °C par défaut dans la méthode',
+      'limit of 0 °C read from the file; 5 °C is the default of the method'
+    )
+  ],
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
@@ -1184,8 +1195,8 @@ const why: Partial<Record<Code, () => Line>> = {
   AIR_UNIT_COIL: () => [
     L('une batterie dans la ventilation double flux', 'a coil in the balanced ventilation'),
     L(
-      'La ventilation double flux réchauffe l’air neuf, protège son échangeur du gel ou humidifie l’air en hiver. Nous ne savons pas encore calculer cette énergie pour des logements. Le DH n’en dépend pas.',
-      'The balanced ventilation warms the fresh air, protects its exchanger from frost or humidifies the air in winter. We cannot calculate that energy for homes yet. DH does not depend on it.'
+      'La ventilation double flux a une batterie à eau chaude ou un humidificateur, ou il manque des valeurs de sa batterie. Nous ne savons calculer que les batteries électriques pour des logements. Le DH n’en dépend pas.',
+      'The balanced ventilation has a coil on hot water or a humidifier, or values of its coil are missing. For homes we can calculate electric coils only. DH does not depend on it.'
     )
   ],
   VENTILATION_UNITS: () => [
