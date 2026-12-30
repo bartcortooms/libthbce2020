@@ -59,7 +59,7 @@ The files hold 26 buildings. Two projects are there twice, so 21 are different. 
 - **The Cep holds**, for the two projects that open. In the 12 rows of houses of `rset-m` it is within 0.4 %.
 - **The good Cep of `rset-q` hides two differences** that partly cancel out, as was found afterwards. Our heating is a little low, because Eq. 138 gives homes no air between storeys. We also count the [light of halls and stairs](interpretations/flats.md) (AMB-182), which its file does not print. A close Cep does not show that each use is right.
 - **The Bbio of `rset-q` does not.** The cause was found afterwards: the text gives homes no [air transfer between storeys](#air-between-storeys). These are flats in one tall zone. With our own hypothesis that air can move, both buildings are within 1 %. The text is explicit, so the calculation stays, and this remains a known difference.
-- **The DH of `rset-y` does not.** The main cause was found afterwards. Its file gives a class of slow heat storage for summer (sequential inertia) together with an exchange area that belongs to another class in the Th-Bat rules. The extra storage then does nothing. In those rules the class decides the area, and the import now takes that one ([AMB-099](interpretations/heat-balance.md)). With the windows of version 0.11.0 ([AMB-217](interpretations/openings.md)), DH is then 4 to 11 % higher here in the four zones. With our [hypotheses](comfort-comparison.md) for the sun and for windows it is within about 5 %. What is left has no known cause. It is not large for a DH this low: in degree-hours three of the four zones miss by as much as other studies do. DH here also hangs on one choice. People close their shutters more after a day of 26.5 °C or warmer indoors (Eq. 175). On the eve of the hottest days three of the zones are within 0.1 °C of that limit, and the other choice changes their DH by 8 to 10 %. In four other studies such a choice changes it by 1.5 % at most.
+- **The DH of `rset-y` does not.** The main cause was found afterwards. Its file gives a class of slow heat storage for summer (sequential inertia) together with an exchange area that belongs to another class in the Th-Bat rules. The extra storage then does nothing. In those rules the class decides the area, and the import now takes that one ([AMB-099](interpretations/heat-balance.md)). With the windows of version 0.11.0 ([AMB-217](interpretations/openings.md)), DH is then 4 to 11 % higher here in the four zones. With our [hypotheses](comfort-comparison.md) for the sun and for windows it is within about 5 %. Since version 0.20.0 the mean that this storage follows has 24 temperatures instead of 25 ([AMB-047](interpretations/heat-balance.md#heat-storage)), and with the closest rules all four zones are within 1.3 %. DH here also hangs on one choice. People close their shutters more after a day of 26.5 °C or warmer indoors (Eq. 175). On the eve of the hottest days three of the zones are within 0.1 °C of that limit, and the other choice changes their DH by 8 to 10 %. In four other studies such a choice changes it by 1.5 % at most.
 - **These two studies are now used to look for causes**, so they are no longer kept aside.
 - **What does not open:** a building beside a sunlit buffer space (`rset-i`, not tried again since such a space can be read), windows higher than the text allows (`rset-v`), and two buildings of `rset-q` with several groups in one zone. `rset-h` opens for Bbio only, and `rset-y` not for Cep.
 - **Assumed:** the permit date for every Cep, and the settings of the automatic shutters for three buildings of `rset-m`.
@@ -262,6 +262,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **`rset-ak` is new.** Nothing of its results was known, so its six figures are the cleanest test here.
 - **`rset-aj`: only the Cep was unknown.** We expected it within 3 %, with even odds. The heat that the heaters give agrees within 0.3 %. The electricity for it is 4 % too low, so what is left lies in how these radiators turn electricity into heat, or in how they share the demand with the ordinary heaters (AMB-333). The published calculation has too little heating in this building, as in others without [air between storeys](#air-between-storeys).
 - **`rset-e` has no Cep to compare.** Its results count no hot water, although the file describes the taps (AMB-338). We had predicted a Cep with hot water and found this afterwards, so that prediction failed. The heating is 3 % lower here in one zone and 1 % higher in the other.
+- **Its DH misses for the same reason.** Hot-water pipes warm the rooms, and a file that counts no hot water has no such heat. Without the pipes in the heated rooms, our DH is 0.1 and 0.8 % above the file instead of 3 and 4 %, and the heating of the building 0.2 % below it instead of 3 %. We looked at this after we had seen the difference, so it is an explanation and not a test. One detail does not fit: the heating of the small zone falls from 1 % above the file to 1 % below, where we expected it to rise. The calculation keeps the pipes, and both values stay in the [count](official-results.md#dh).
 
 ### A glazed hall between two zones, predicted first
 
@@ -277,7 +278,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **The hall counts.** Had it been calculated as the outdoors, Bbio would be 3 % and Cep 1.6 % above the file.
 - **As published the DH of the second zone hangs on small things.** A study for DH alone represents the heating by another. The rooms are then a little warmer in winter, windows open differently in June, and DH is 5.6 % above the file in place of 1.6 %. With the closest rules the two studies agree within 0.1 %.
-- **What is left:** both DH are low with the closest rules, and we do not know why.
+- **What is left:** both DH are low with the closest rules, and we do not know why. Since version 0.20.0 ([AMB-047](interpretations/heat-balance.md#heat-storage)) they are 2.5 and 3.0 % below the file, and 11.7 and 6.5 % above as published.
 
 ### Homes with different equipment in one group, predicted first
 
@@ -317,6 +318,8 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | With the closest rules | +0.8 % | +2.0 % | −0.3 % | +0.9 % | +1.7 % | −4.1 % | −1.8 % | 1.7 % |
 | As published | +14.2 % | +0.7 % | +15.9 % | +19.7 % | +1.3 % | −5.3 % | +13.8 % | 13.8 % |
 
+- **Groups 6 and 7 store heat over two weeks.** Since version 0.20.0 the mean behind that storage has 24 temperatures instead of 25 ([AMB-047](interpretations/heat-balance.md#heat-storage)). With the closest rules they are now 1.5 % below the file and 0.1 % above. The second group is the furthest, at +2.5 %.
+
 - **The tanks lose by floor area** since then too ([AMB-367](interpretations/water-heaters.md)). That moves the heat of a tank by at most 1.4 % here, because the homes that share a generation are nearly of one size. Cep and its uses stay as in the table below.
 - **DH says little of the heat pump.** It only depends on what the tank loses indoors.
 - **Cep was compared later, and not blind.** The total in the file was seen when its DH was read. The uses of energy were predicted on 30 December 2026, before they were read:
@@ -343,7 +346,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | As published | +10.7 % | higher than the file, 85 % | Met |
 | Which is nearer | the closest rules | the closest rules, 85 % | Met |
 
-**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH is now 2.2 % below the file. As published it stays 10.7 % above. The counts have the new figure.
+**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH was then 2.2 % below the file, and 10.7 % above as published. This building stores heat over two weeks, and since version 0.20.0 ([AMB-047](interpretations/heat-balance.md#heat-storage)) DH is 0.6 % below with the closest rules. The counts have the new figure.
 
 **This does not prove how the balanced unit is read.** The unit changes the DH of this building by about 1 % only, and its heat exchanger by 2 %. The result says that the building as a whole is read well enough. A study with such a unit in each home is still needed ([AMB-432](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)).
 
@@ -447,6 +450,7 @@ The DH of both groups of `rset-am` was predicted on 30 December 2026, with a ran
 | Highest DH allowed | 0 % | 0 % | Met |
 
 - **Our DH is too high, as in most offices.** No cause is known for what remains, and no rule was changed.
+- **Since then heat stored over two weeks follows a mean of 24 temperatures** ([AMB-047](interpretations/heat-balance.md#heat-storage)). This building stores heat that way. Its DH as published is now 8 and 15 % too high, and 4 and 6 % with the winter solar factor. The table has the figures of the prediction.
 - **The winter solar factor helps here too.** This is weak support, because it is one building. The closest rules stay refused for teaching ([AMB-485](interpretations/teaching.md#dh-of-teaching)).
 - **The file contradicts itself about some outlets of the large group.** They have the code of a control by the number of people, and beside it the factor 1 of outlets without one. We chose the code before the DH was read ([AMB-488](interpretations/offices.md)). The factor 1 would lower our DH by about 2 % there. That is less than the other differences, so the result does not decide it, and we keep the code.
 - **The opening height is 8.75 m, as entered.** With 1.5 m the DH would be 34 and 47 % too high. In the Bbio the entered height came closer too ([AMB-442](interpretations/openings.md)).

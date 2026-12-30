@@ -55,7 +55,7 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   - *Lamps on desks* count only in offices of an office building (§7.1.3.2.3, p. 481). In a school the installed power is that of the project.
   - *Rest rooms of primary schools.* The factor for a switch alone is 0.60 as printed in 2026, although it is 0.75 with a clock. The edition of 2021 had 0.80 (AMB-478).
   - *Closest rules* are refused. The one study comes closer with the winter solar factor on walls and roofs, as offices do, but one building is weak support.
-  - *Doubt: medium* for use 7, whose one study has a DH 8 and 14 % below ours, and more for schools, whose numbers no study has checked.
+  - *Doubt: medium* for use 7, where ours is 8 and 15 % above the one study, and more for schools, whose numbers no study has checked.
 - **AMB-487 · Highest DH of teaching** (annex to article R. 172-4, chapter III, IV 4 and 7). In °C·h:
 
   | Use | Category 1 | Category 1, air-conditioned, in H2d or H3 | Category 2 | Permits from |

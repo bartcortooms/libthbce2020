@@ -151,7 +151,6 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("window-opening.start-of-opening", "one-degree"),
     ("window-opening.exactly-at-the-limit", "shut"),
     ("window-airflow.height-of-the-draught", "always-1.5-m"),
-    ("long-heat-storage.hours-in-the-means", "as-printed"),
     ("group-heat-balance.start-of-the-summer-year", "steady-in-the-first-hour"),
     ("summer-comfort-limit.start-or-end-of-the-hour", "start"),
     ("ceiling-fans.start-or-end-of-the-hour", "start"),

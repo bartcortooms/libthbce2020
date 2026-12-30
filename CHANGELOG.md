@@ -2,12 +2,33 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.21.0
+
+### Calculated results
+
+Results of a declaration that 0.20.0 accepts do not change.
+
+- **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
+- **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
+- **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
+
+### Declarations and interface
+
+- **`importRsee` reads offices in several groups** that share their air, for their Bbio. They were refused. (AMB-470)
+- **DH of higher education and of offices in several groups from a study file.** `importRseeOfficeGroups` reads each group with its equipment, also with one ventilation unit for all. The DH of one building for higher education was predicted and then compared: ours is 8 and 15 % above the file in its two groups. (AMB-488)
+- **`importRseeOffice`** reads an outlet with the code of a control by presence or by the number of people beside the factor 1. The code counts, and the report says so. Such a file was refused. (AMB-488)
+- **A study whose balanced ventilation unit names an unheated space that the file does not have** is still refused, and the reason now names that space (`VENTILATION_SPACE_MISSING`). Such a file was reported to us.
+- **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
+- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
+
 ## 0.20.0
 
 ### Calculated results
 
-Results of a declaration that 0.19.0 accepts do not change. The DH of an office study can change where the file has the machine below.
+Results of a declaration that 0.19.0 accepts change in one case: the DH of homes that store more heat over two weeks than over a day, with their Cep. The DH of an office study can also change where the file has the machine below.
 
+- **Heat stored over two weeks** now follows a mean of 24 temperatures, and not of 25 divided by 24 as the equation prints. DH was too low in homes that store more heat over two weeks than over a day. In our studies the DH closest to official results mostly rises by 0.5 to 3 % there, and a few values fall, by up to 6 %. Other homes in the same building can change a little, and Cep by up to 0.15 %. (AMB-047)
+- **Compared with real studies**, 73 of 107 values of DH are now within 1 %, where it was 60, and all are within 4 %.
 - **Offices with one machine for heating, cooling and hot water** have a Cep, as published, from a declaration and from a study file: an air-to-water machine that warms and cools a floor and warms a tank, with or without an electric element. (AMB-415 to AMB-419)
 - **Offices with fan coils, floors and electric heaters on several circuits of water** have a Cep, as published: machines on outdoor air that heat and cool, common pipes, and coils that warm, cool or keep frost from the ventilation unit. (AMB-422 to AMB-425)
 - **Compared with one study file with such circuits and a lift**, after a prediction. Cep is 11 % above the file as published: light is 31 % too high, heating 17 % and cooling 14 %. Hot water, fans, pumps and the lift agree within 3 %, or within the rounding of the file. No rule was made for it.
@@ -26,9 +47,6 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Compared with one study file of that use**, after a prediction. Bbio is 0.2 % above the file with the closest rules, partly by chance: heating is 4 % too low and cooling 13 % too high.
 - **Primary and secondary schools** (uses 4 and 5) have a Bbio from a declaration. No study has checked them yet. (AMB-478 to AMB-480)
 - **Teaching as a part of a building.** `simulateBbioParts` also takes primary and secondary schools and higher education, each with its own maximum by the date of the permit. Several uses in one building have not been compared with an official result.
-- **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
-- **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
-- **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
 - **Light of meeting rooms in offices.** For a permit from 1 May 2026 they have the 50 lux that the text prints, which is probably a misprint for 500, and the result says so. Offices with a permit from 2026 are no longer refused. (AMB-363, AMB-482)
 - **A certified or justified power at rest of exactly 0** in the heat pump of a study file is accepted, and the report names the doubt. (AMB-476)
 
@@ -42,9 +60,7 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Homes and offices in one building of a study file**: `importRseeParts` reads them as two parts. It gives the Bbio of the building and the DH of each part, and says why when equipment that serves both leaves no DH. There is no Cep yet. None of our studies describes one, so this was not compared with official results. (AMB-460 to AMB-464)
 - **The Atelier opens such a building**: the Bbio of the whole beside that of the file, and then the homes or the offices with their own pictures, Bbio and DH. It says why there is no Cep, and that no such study has been compared yet.
 - **With a study open, the Atelier says that a margin or an excess under the headline is ours**: that headline is about the figures of the study. A study with groups in two zones keeps what the groups share when the page is reloaded.
-- **Offices with several groups** that share their air have a Bbio, through `bbio.sharedZoneBbio`. No official result of such offices has been compared yet. `importRsee` reads them from a study file. (AMB-470)
-- **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
-- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
+- **Offices with several groups** that share their air have a Bbio, through `bbio.sharedZoneBbio`. No official result of such offices has been compared yet, and a study file with them is still refused. (AMB-470)
 - **`simulateBbioParts`** also takes two zones of flats in one part, parts without `regulatoryInput` (the report then has no maximum) and the rules closest to official results. It now refuses what `simulate` refuses: a Venetian blind beside an unheated space, and a sunlit space that also touches rooms outside the part.
 - **Offices declared as a part of a building** (`scope.kind: 'building-part'`) are accepted by `compileBioclimatic`. They have a Bbio and a DH, and no Cep (AMB-463).
 - **A study file is no longer refused** for the noise class of a window that does not open (AMB-446), for `0.0` where only 0 is accepted (AMB-447), or for a tilt at most half a degree outside its range, such as a floor at 179.9° (AMB-448). The report of the import says so for the first and the last. A wall that really leans outwards is still refused.
