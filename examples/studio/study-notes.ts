@@ -421,6 +421,29 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
   ],
+  SHARED_UNIT: () => [
+    L('Centrale de ventilation', 'Ventilation unit'),
+    L('une seule pour plusieurs groupes, chacun avec ses conduits', 'one for several groups, each with its own ducts')
+  ],
+  RUN_OPTION: () => [
+    L('Une option du logiciel de l’étude', 'An option of the program of the study'),
+    L('non prise en compte : la méthode ne l’explique pas', 'not used: the method does not explain it')
+  ],
+  TEACHING_DH_ONE_STUDY: () => [
+    L('Confort d’été', 'Summer comfort'),
+    L('comparé à une seule étude d’enseignement supérieur', 'compared with only one study of higher education')
+  ],
+  NO_CEP_OF_GROUPS: () => [
+    L('Consommation', 'Energy use'),
+    L('calculée seulement pour des bureaux en un seul groupe', 'calculated only for offices in one group')
+  ],
+  CONTROL_CONTRADICTED: () => [
+    L('Débit d’air de certaines bouches', 'Airflow of some outlets'),
+    L(
+      'réduit selon la présence, comme le dit leur type ; le coefficient 1 écrit à côté dit le contraire',
+      'lowered by presence, as their type says; the factor 1 beside it says otherwise'
+    )
+  ],
   MEETING_ROOM_50_LUX: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L(
@@ -1592,6 +1615,13 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Des fenêtres s’ouvrent automatiquement selon des réglages propres. Nous ne calculons que les réglages par défaut de la méthode.',
       'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
+    )
+  ],
+  SHARED_EXTRACTION: () => [
+    L('une extraction pour plusieurs groupes', 'an extraction for several groups'),
+    L(
+      'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Nous ne savons pas encore partager son ventilateur entre eux.',
+      'A system that only draws air out serves several groups. We cannot divide its fan among them yet.'
     )
   ],
   OFFICE_CEILING_FANS: () => [

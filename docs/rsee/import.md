@@ -114,7 +114,7 @@ A file can print results that count no hot water although it describes taps. `fi
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone. `importRsee` reads what its Bbio needs. With several groups only the Bbio is calculated, the note `OFFICE_GROUPS_NOT_COMPARED` says that no such result was compared ([AMB-470](../interpretations/zones.md)), and `importRseeOffice` gives the blocker `OFFICE_GROUPS`. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone. `importRsee` reads what its Bbio needs. With several groups only the Bbio is calculated, the note `OFFICE_GROUPS_NOT_COMPARED` says that no such result was compared ([AMB-470](../interpretations/zones.md)), and `importRseeOffice` gives the blocker `OFFICE_GROUPS`. [Their DH](#dh-in-several-groups-and-in-higher-education) has a function of its own. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
@@ -130,7 +130,19 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 
 ### Teaching
 
-A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way, for its Bbio only. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
+A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way for its Bbio, and [with its equipment](#dh-in-several-groups-and-in-higher-education) for its DH. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
+
+### DH in several groups and in higher education
+
+`importRseeOfficeGroups` reads a building of offices (usage 3) or for higher education (usage 7) with what the DH of each group needs. It takes one group or several:
+
+```js
+const { envelope, groups } = importRseeOfficeGroups(xml)
+const studies = groups.map(({ declaration }) => compileBioclimatic(declaration, climate))
+const { groups: [first] } = await simulateGroups(studies)
+```
+
+`envelope` is that of the whole building, for its Bbio. Each group has its own `declaration`, `mapped`, `approximated` and `blockers`. When one group has blockers, none has a DH, because they share their air. One balanced ventilation unit can serve several groups ([AMB-486](../interpretations/zones.md)). A system that only draws air out of several groups is refused (`SHARED_EXTRACTION`). Hot water is not counted when there are several groups. There is no Cep. Schools and canteens are refused. The note `TEACHING_DH_ONE_STUDY` says that the DH of only [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) for higher education has been compared. What contradicts itself in a file is named ([AMB-488](../interpretations/offices.md)).
 
 ### Homes and offices in one building
 
