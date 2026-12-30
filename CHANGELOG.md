@@ -18,6 +18,9 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 
 - **`officeEquipment`** takes that machine with its floor, cooling and tank. `importRseeOffice` reads them.
 - **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the four offices that we compared.
+- **Homes and offices in one building of a study file**: `importRseeParts` reads them as two parts. It gives the Bbio of the building and the DH of each part, and says why when equipment that serves both leaves no DH. There is no Cep yet, and the Atelier does not open such a building. None of our studies describes one, so this was not compared with official results. (AMB-460 to AMB-464)
+- **`simulateBbioParts`** also takes two zones of flats in one part, parts without `regulatoryInput` (the report then has no maximum) and the rules closest to official results. It now refuses what `simulate` refuses: a Venetian blind beside an unheated space, and a sunlit space that also touches rooms outside the part.
+- **Offices declared as a part of a building** (`scope.kind: 'building-part'`) are accepted by `compileBioclimatic`. They have a Bbio and a DH, and no Cep (AMB-463).
 - **A study file is no longer refused** for the noise class of a window that does not open (AMB-446), for `0.0` where only 0 is accepted (AMB-447), or for a tilt at most half a degree outside its range, such as a floor at 179.9° (AMB-448). The report of the import says so for the first and the last. A wall that really leans outwards is still refused.
 
 ## 0.19.0
