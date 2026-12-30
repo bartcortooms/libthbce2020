@@ -421,6 +421,29 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
   ],
+  SHARED_UNIT: () => [
+    L('Centrale de ventilation', 'Ventilation unit'),
+    L('une seule pour plusieurs groupes, chacun avec ses conduits', 'one for several groups, each with its own ducts')
+  ],
+  RUN_OPTION: () => [
+    L('Une option du logiciel de l’étude', 'An option of the program of the study'),
+    L('non prise en compte : la méthode ne l’explique pas', 'not used: the method does not explain it')
+  ],
+  TEACHING_DH_ONE_STUDY: () => [
+    L('Confort d’été', 'Summer comfort'),
+    L('comparé à une seule étude d’enseignement supérieur', 'compared with only one study of higher education')
+  ],
+  NO_CEP_OF_GROUPS: () => [
+    L('Consommation', 'Energy use'),
+    L('calculée seulement pour des bureaux en un seul groupe', 'calculated only for offices in one group')
+  ],
+  CONTROL_CONTRADICTED: () => [
+    L('Débit d’air de certaines bouches', 'Airflow of some outlets'),
+    L(
+      'réduit selon la présence, comme le dit leur type ; le coefficient 1 écrit à côté dit le contraire',
+      'lowered by presence, as their type says; the factor 1 beside it says otherwise'
+    )
+  ],
   MEETING_ROOM_50_LUX: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L(
@@ -1124,7 +1147,7 @@ const wholePlant = () =>
     'Pour le Cep d’une étude, nous savons calculer neuf installations. Une pompe à chaleur air/eau, sur air extérieur ou extrait, qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon, aussi à côté de logements avec des radiateurs et des ballons électriques. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des chaudières à bois communes, placées et raccordées de la même façon. La sous-station d’un réseau de chaleur, pour les radiateurs et un ballon d’eau chaude. Des pompes à chaleur air/eau communes pour les radiateurs et un ballon d’eau chaude, seules, avec un appoint électrique, ou, hors du volume chauffé, avec des chaudières gaz à condensation. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
     'For the Cep of a study we can calculate nine installations. An air-to-water heat pump, on outdoor or extracted air, that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank, also beside homes with electric heaters and electric tanks. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Shared wood boilers, placed and connected in the same way. The substation of a heat network, for the radiators and a hot-water tank. Shared air-to-water heat pumps for the radiators and a hot-water tank, alone, with an electric backup, or, outside the heated volume, with gas condensing boilers. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
-const why: Partial<Record<Code, () => Line>> = {
+const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) => Line>> = {
   TWO_ZONES: () => [
     L('un bâtiment en deux zones', 'a building in two zones'),
     L(
@@ -1234,6 +1257,22 @@ const why: Partial<Record<Code, () => Line>> = {
       'Airflows, ducts, fans or a heat exchanger are missing or contradict each other, or the exchangers, the airtightness or the insulation of the ducts are not the same everywhere.'
     )
   ],
+  VENTILATION_SPACE_MISSING: ({ spaces = [] }) => {
+    const which = spaces.join(', '),
+      several = spaces.length > 1
+    return [
+      L('un local non chauffé absent du fichier', 'an unheated space that is not in the file'),
+      several
+        ? L(
+            `La ventilation double flux renvoie aux locaux non chauffés n° ${which}, que le bâtiment ne décrit pas. La température autour des conduits en dépend, et nous ne supposons aucune valeur. Il faut décrire ces locaux dans le logiciel d’origine, ou corriger leurs numéros (Id_Et).`,
+            `The balanced ventilation refers to unheated spaces no. ${which}, which the building does not describe. The temperature around the ducts depends on them, and we assume no value. Describe these spaces in the software that wrote the file, or correct their numbers (Id_Et).`
+          )
+        : L(
+            `La ventilation double flux renvoie au local non chauffé n° ${which}, que le bâtiment ne décrit pas. La température autour des conduits en dépend, et nous ne supposons aucune valeur. Il faut décrire ce local dans le logiciel d’origine, ou corriger son numéro (Id_Et).`,
+            `The balanced ventilation refers to unheated space no. ${which}, which the building does not describe. The temperature around the ducts depends on it, and we assume no value. Describe this space in the software that wrote the file, or correct its number (Id_Et).`
+          )
+    ]
+  },
   SEVERAL_KINDS_OF_VENTILATION: () => [
     L('deux sortes de ventilation ensemble', 'two kinds of ventilation together'),
     L(
@@ -1594,6 +1633,13 @@ const why: Partial<Record<Code, () => Line>> = {
       'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
     )
   ],
+  SHARED_EXTRACTION: () => [
+    L('une extraction pour plusieurs groupes', 'an extraction for several groups'),
+    L(
+      'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Nous ne savons pas encore partager son ventilateur entre eux.',
+      'A system that only draws air out serves several groups. We cannot divide its fan among them yet.'
+    )
+  ],
   OFFICE_CEILING_FANS: () => [
     L('des brasseurs d’air', 'ceiling fans'),
     L(
@@ -1696,7 +1742,8 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   if (alone) return [{ short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long: alone }]
   const found = obstacles(study, fig),
     known = machinesIn(study)
-  return found.map(({ code, message }) => {
+  return found.map(note => {
+    const { code, message } = note
     if (code === 'OFFICES' && fig === 'dh')
       return {
         short: L('les équipements n’ont pas été lus', 'the equipment was not read'),
@@ -1705,7 +1752,7 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
           'This study was opened with a version of the page that only calculated the Bbio of offices. Open its file again.'
         )
       }
-    const [short, long] = why[code]?.() ?? [message, message]
+    const [short, long] = why[code]?.(note) ?? [message, message]
     if (code === 'OFFICE_HEATING') {
       const heating = study
         .equipment!.machines.filter(machine => !machine.startsWith('water-') && machine !== 'solar')

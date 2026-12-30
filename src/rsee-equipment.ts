@@ -6,7 +6,9 @@ import type { RseeSummerCode, Sharing } from './rsee-summer.js'
 import type { Building } from './method/core/building/types.js'
 
 export type RseeEnergyCode = keyof typeof wording
-export interface RseeEnergyNote { readonly code: RseeEnergyCode | RseeSummerCode, readonly message: string, readonly count?: number }
+export interface RseeEnergyNote { readonly code: RseeEnergyCode | RseeSummerCode, readonly message: string, readonly count?: number,
+  /** The numbers of the unheated spaces that are missing, for `VENTILATION_SPACE_MISSING`. */
+  readonly spaces?: readonly number[] }
 
 export const wording = {
   // Carried as written.

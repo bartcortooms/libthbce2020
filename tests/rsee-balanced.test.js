@@ -66,7 +66,19 @@ describe('the balanced ventilation of one house', () => {
     expect(systemOf(declaration).ductAmbientReductionFactor).toBe(1)
     const [, space] = house().match(/<Espace_Tampon_Non_Solarise><Index>(\d+)</), [, factor] = house().match(/<b_et_ns>([\d.]+)</)
     expect(systemOf(importRseeSummer(house({ Id_Et: space })).declaration).ductAmbientReductionFactor).toBe(Number(factor))
-    expect(codes(importRseeSummer(house({ Id_Et: 99 })).blockers)).toEqual(['BALANCED_VALUES'])
+  })
+
+  it('is refused with the number of an unheated space that the building does not have, and nothing is assumed', () => {
+    const lost = house({ Id_Et: 99 }), summer = importRseeSummer(lost), energy = importRseeEnergy(lost)
+    for (const read of [summer, energy]) {
+      expect(read.declaration).toBeUndefined()
+      expect(read.blockers).toEqual([expect.objectContaining({ code: 'VENTILATION_SPACE_MISSING', spaces: [99] })])
+    }
+    const two = importRseeSummer(aired(study(2), [...pair({}, 1), ...pair({}, 2)], [unit(1, { Id_Et: 99 }), unit(2, { Id_Et: 98 })]))
+    expect(two.blockers.map(({ code, spaces }) => [code, spaces])).toEqual([['VENTILATION_SPACE_MISSING', [98, 99]]])
+    // A sunlit space with that number is there, but it has no fixed factor.
+    const sunlit = lost.replace('</Espace_Tampon_Collection>', '<Espace_Tampon_Solarise><Index>99</Index></Espace_Tampon_Solarise></Espace_Tampon_Collection>')
+    expect(codes(importRseeSummer(sunlit).blockers)).toEqual(['BALANCED_VALUES'])
   })
 
   it('does not feed a heat pump on extracted air', () => {
