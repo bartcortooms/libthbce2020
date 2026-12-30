@@ -8,7 +8,7 @@ libthbce2020 suit le texte publié de la méthode Th-BCE 2020. Quand on compare 
 
 ## Ce qui reste à comprendre
 
-Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons. Les premiers points n’ont pas d’explication. Pour les trois derniers, des résultats horaires confirment la règle dans quelques immeubles, et il manque surtout une source.
+Par ordre de priorité, selon l’effet sur les résultats et la fragilité de ce que nous savons. Les premiers points n’ont pas d’explication. Pour les points 10 à 12, des résultats horaires confirment la règle dans quelques immeubles, et il manque surtout une source. Le point 13 est une question sur le texte lui-même.
 
 ### 1. L’éclairage des circulations communes (Cep)
 
@@ -82,6 +82,12 @@ Deux autres règles viennent d’une seule étude, mais une autre personne les a
 - **Ce que nous savons.** Beaucoup de RSEE déclarent des volets automatiques sans donner leurs seuils, et le texte ne fixe pas de valeur. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %.
 - **Une confirmation extérieure.** Une autre personne a comparé cette règle à des résultats horaires, pour deux immeubles de logements en zone H3 absents de nos études ([ticket 412](https://github.com/bartcortooms/libthbce2020/issues/412)). En été, la règle correspond à chacune des 14 014 heures lues, contre 89 à 96,5 % pour celle du texte. L’hiver et les autres zones n’ont pas été vérifiés ainsi.
 - **Ce qui manque.** Une source écrite pour ces valeurs.
+
+### 13. La lumière des salles de réunion de bureaux (Bbio)
+
+- **Le texte.** Depuis l’arrêté du 19 mars 2026, le tableau 78 imprime 50 lux pour une salle de réunion de bureaux. Les éditions précédentes imprimaient 500 lux.
+- **Ce que nous savons.** Les salles de réunion des autres usages ont toutes 300 ou 500 lux, et rien dans l’arrêté n’explique ce changement. Cela ressemble à une coquille. Nous suivons quand même le texte pour un permis déposé à partir du 1er mai 2026, et le résultat le signale ([AMB-363](interpretations/offices.md), en anglais).
+- **Ce qui manque.** Une étude de bureaux avec un permis déposé depuis cette date, ou une correction du texte.
 
 ## Les cas peu représentés
 
