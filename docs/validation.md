@@ -353,7 +353,23 @@ The DH of the same five files was calculated and predicted on 29 December 2026, 
 - **The adaptive comfort period agrees to the hour** in all four studies, and so does the highest DH allowed.
 - **The horizon says nothing here.** Without its shade on walls and roofs, the Bbio of `rset-aa` and `rset-g` changes by at most 0.01 % and the DH of `rset-aa` by about 1 %. The other two studies do not change.
 
-The [Cep of offices](parts.md#energy-and-cep) is calculated with electric heaters only, and was not compared with a file yet.
+### An office, Cep predicted first
+
+The [Cep of offices](parts.md#energy-and-cep) is calculated with electric heaters only, which leaves one of the four studies: `rset-aa`. Every use and its range was written down on 30 December 2026, before its energy results were read. There are no closest rules for the Cep of offices.
+
+| Figure | As published, against the file | Prediction |
+| --- | ---: | --- |
+| Heating | −2.4 % | Met |
+| Lamps | −4 % | Met |
+| Light of the bicycle store | 0 % | Met |
+| Hot water | 3.0 kWh/m² of electricity, and none in the file | Missed, but named beforehand as the likeliest other case, with 35 % |
+| Cooling, fans and pumps | none, as in the file | Met |
+| Cep and Cep,nr | +2.6 % | Met |
+
+- **The hot water is the difference.** The study has no hot water. The text then assumes a small electric tank (§9.24, [AMB-397](interpretations/offices.md#cep-of-offices)), and the file counts none. The text is clear, so the tank stays. No other study here can show whether the official results always leave it out, so there is no rule for it.
+- **Cep comes close by chance.** The hot water, which is too much, outweighs heating and lamps, which are too little. Without hot water Cep would be 2.0 % below the file, with heating 1.7 % below it.
+- **Heating and lamps are both too low, and we do not know why.** In the Bbio of this study heating is 2 % too low as well, but its light is 2 % too high. The other readings that we tried raise the one and lower the other.
+- **One study says little.** Its fans take no power in the file, and it has no network, machine or cooling.
 
 ## Imported study files
 
@@ -383,6 +399,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Automatic shutters after a hot day, Th-D, §5.9.3.6, Table 34 | Keeps Figure 44 for the automatic share ([AMB-087](interpretations/shutters.md)). Applying the table to it would lower the DH by 4 to 7 % on our default house | DH: higher here than with the other reading | Open: the text can be read otherwise, no official answer known |
 | Automatic Venetian blinds in summer, Th-D, §§5.9.3.6 and 5.10.3.6.2, Figure 46 and Table 34 | Keeps Figure 46 for the automatic share, with closed slats in every hour ([AMB-212](interpretations/shutters.md)). With the summer rows of the season above, such a blind is nearly always down by day | DH lower here than in the files of the one study that we could compare, in all four of its buildings, by 12 to 19 % with windows 1.5 m high. The files leave out the light and wind limits, so ours are assumed | Likely, from one study and from the hourly results of one group in another building ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)): slats at 45° and no share of people by Table 34 (`BLIND_AS_IN_BBIO` in the [register](official-results.md#the-differences)). The pages were read again by someone who did not know of the difference, with the same result as here |
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |
+| Offices without hot water, §9.24 | Assumes small electric tanks, as printed ([AMB-397](interpretations/offices.md#cep-of-offices)) | Cep of an office without hot water: higher here, by 5 % in the one study | Suspected from [one study](#an-office-cep-predicted-first). Its file counts no electricity for hot water |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Hot water of a gas or wood boiler outside the heating season, §8.19.3.3, Eqs. 1090 and 1092–1098 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Fuel for hot water: 2 to 5 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in four studies they fit a boiler at full load for a part of the hour, whose loss for the rest counts as it is ([AMB-381](interpretations/boilers.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](interpretations/shared-heat-pumps.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
