@@ -1,8 +1,8 @@
-// The hot water of offices in a study file, as far as the library can calculate it: electric tanks in the heated rooms, or none at all.
+// The hot water of offices in a study file, as far as the library can calculate it: electric tanks, or none at all.
 import type { OfficeElectricTanks, OfficeHotWater } from './method/simulation/office-hot-water.js'
-import { hysteresisOf, programmes, tanksOf, zone, type Reading } from './rsee-equipment.js'
+import { hysteresisOf, programmes, tanksOf, zone } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
-import { factorOf } from './rsee-shared-plant.js'
+import { factorOf, type Surroundings } from './rsee-shared-plant.js'
 import { generationsBehindTaps, tankValues } from './rsee-tanks.js'
 import { appliances } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -24,24 +24,32 @@ function elementIn(records: Records, tank: XmlNode) {
   return alone && records.number(tank, 'Theta_Cons') === 55 ? records.amount(element, 'Pmax') : undefined
 }
 
+/** Nothing for tanks in the heated rooms, and b of the space around the others. */
+function placeOf(reading: Surroundings, generation: XmlNode): Pick<OfficeElectricTanks, 'outsideBufferFactor'> | undefined {
+  const place = reading.records.number(generation, 'Pos_Gen'), outsideBufferFactor = place === 0 ? factorOf(reading, generation) : undefined
+  if (place === 1) return {}
+  return outsideBufferFactor === undefined ? undefined : { outsideBufferFactor }
+}
+
 /** The tanks have heaters of their own, also in a generation that heats the rooms with something else. In the rooms the air around them has 23 °C (AMB-396). */
-function tanksIn(records: Records, generation: XmlNode | undefined): Omit<OfficeElectricTanks, 'taps' | 'pipes' | 'needAreaM2'> | undefined {
-  const [tank, ...others] = tanksOf(records, generation), power = tank && elementIn(records, tank)
-  const place = records.number(generation, 'Pos_Gen'), outside = place === 0 ? factorOf({ records, approximated: { add() {} } } as unknown as Reading, generation!) : undefined
-  if (!tank || !power || others.length || (place !== 1 && outside === undefined)) return undefined
+function tanksIn(reading: Surroundings, generation: XmlNode | undefined): Omit<OfficeElectricTanks, 'taps' | 'pipes' | 'needAreaM2'> | undefined {
+  const { records } = reading, [tank, ...others] = tanksOf(records, generation), power = tank && elementIn(records, tank)
+  if (!generation || !tank || !power || others.length) return undefined
   const walls = tankValues({ records }, tank, { electricAlone: true }), count = records.number(tank, 'nb_assembl'), maximumTemperatureC = records.amount(tank, 'Theta_Max')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensorZone = records.number(tank, 'z_reg_base')
   if (!walls?.standingLossCoefficient || !count || !Number.isInteger(count) || !maximumTemperatureC || !programming || !hysteresis || !zone(sensorZone)) return undefined
-  return { kind: 'ELECTRIC_TANKS', count, ...(outside === undefined ? {} : { outsideBufferFactor: outside }), volumeL: walls.volume, nominalPowerW: 1000 * power, maximumTemperatureC,
+  const place = placeOf(reading, generation)
+  return place && { kind: 'ELECTRIC_TANKS', count, ...place, volumeL: walls.volume, nominalPowerW: 1000 * power, maximumTemperatureC,
     loss: { status: walls.standingLossStatus === 'JUSTIFIED' ? 'JUSTIFIED' : 'CERTIFIED', wattsPerKelvin: walls.standingLossCoefficient },
     controller: { sensorZone: sensorZone as 1 | 2 | 3 | 4, programming, hysteresis: hysteresis.kelvin === undefined ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'DECLARED', kelvin: hysteresis.kelvin } } }
 }
 
 /** `UNKNOWN` when the file has hot water that is not calculated, or a large building without hot water, whose storeys the file does not give. */
-export function officeHotWaterOf(records: Records, areaM2: number): OfficeHotWater | 'UNKNOWN' {
+export function officeHotWaterOf(reading: Surroundings, areaM2: number): OfficeHotWater | 'UNKNOWN' {
+  const { records } = reading
   const [emitter, ...others] = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS')
   if (!emitter) return areaM2 <= 750 ? { kind: 'NONE_IN_THE_PROJECT' } : 'UNKNOWN'
   const [behind] = generationsBehindTaps({ records }), generation = records.list(records.input, 'Generation_Collection', 'Generation').find(item => behind !== undefined && records.number(item, 'Index') === behind)
-  const taps = others.length ? undefined : tapsOf(records, emitter), tanks = tanksIn(records, generation)
+  const taps = others.length ? undefined : tapsOf(records, emitter), tanks = tanksIn(reading, generation)
   return taps && tanks ? { ...tanks, ...taps } : 'UNKNOWN'
 }

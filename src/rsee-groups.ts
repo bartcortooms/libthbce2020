@@ -14,6 +14,7 @@ import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type R
 import { boilerOfHomes } from './rsee-boiler.js'
 import { extractPump, generationsOf, Lines as EnergyLines } from './rsee-equipment.js'
 import { powerOf } from './rsee-heaters.js'
+import { warmsNoRoom } from './rsee-direct-substation.js'
 import { machineAndTank } from './rsee-shared-pump.js'
 import { withSunspacesOf } from './rsee-sunspace.js'
 import { generationsBehindTaps, onlyHeatPump } from './rsee-tanks.js'
@@ -109,7 +110,7 @@ function placeOf(input: XmlNode, everywhere: readonly Place[], { building, zone,
     const inside = servedBy(generation).filter(place => place.building === building), total = sum(inside.map(({ area }) => area))
     return inside.some(place => place.group === group) ? inside.find(place => place.group === group)!.area / total : 1
   }
-  const inHeatedRooms = (generation: XmlNode) => records.number(generation, 'Pos_Gen') !== 0 && records.any(generation, 'Production_Stockage_ECS_Collection', 'Generateur_Collection')
+  const inHeatedRooms = (generation: XmlNode) => records.number(generation, 'Pos_Gen') !== 0 && !warmsNoRoom(records, generation) && records.any(generation, 'Production_Stockage_ECS_Collection', 'Generateur_Collection')
   const elsewhere = generations.some(item => reached.has(numberOf(item)) && inHeatedRooms(item) && servedBy(item).some(place => place.building !== building || (place.zone !== zone && !divides(item))))
   const kept = without(input, 'Generation_Collection', item => reached.has(numberOf(item)) || !servedBy(item).length)
   const alone = without(unitsOf(records, zone, group), 'Groupe_Collection', item => item === group)

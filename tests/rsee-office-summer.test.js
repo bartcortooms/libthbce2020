@@ -178,9 +178,10 @@ describe('the hot water', () => {
     expect(codes(approximated)).toContain('HOT_WATER_NOT_COUNTED')
   })
   it('comes from tanks outside the heated rooms, outdoors when the file names no space', () => {
-    const placed = own => withTanks({}, ['<Index>5</Index><Pos_Gen>1</Pos_Gen>', `<Index>5</Index><Pos_Gen>0</Pos_Gen><Id_Et>${own}</Id_Et>`]).declaration.officeEquipment
-    expect(placed(0).hotWater).toMatchObject({ kind: 'ELECTRIC_TANKS', outsideBufferFactor: 1 })
-    expect(placed(987)).not.toHaveProperty('hotWater')
+    const placed = own => withTanks({}, ['<Index>5</Index><Pos_Gen>1</Pos_Gen>', `<Index>5</Index><Pos_Gen>0</Pos_Gen><Id_Et>${own}</Id_Et>`])
+    expect(placed(0).declaration.officeEquipment.hotWater).toMatchObject({ kind: 'ELECTRIC_TANKS', outsideBufferFactor: 1 })
+    expect(codes(placed(0).approximated)).toContain('OUTDOOR_PLANT')
+    expect(placed(987).declaration.officeEquipment).not.toHaveProperty('hotWater')
   })
   it('is refused where it contradicts itself', () => {
     const { declaration } = importRseeOffice(file), { building } = declaration, large = globalThis.structuredClone(declaration)
