@@ -11,7 +11,7 @@ import type { AnnualReport, OpenedStudy, Part, Run } from './types.ts'
 
 /** Of two zones the first is always the one that air crosses in winter. Groups keep the order of their file. */
 export interface InParts extends BioclimaticDeclaration {
-  parts: readonly (StudyDeclaration | null)[]
+  parts: readonly (StudyDeclaration | BioclimaticDeclaration | null)[]
   /** What the groups of one zone have together besides their studies: see `simulateGroups`. */
   together?: Pick<GroupsOptions, 'hall' | 'houses'>
   /** The same for groups in two zones, for each zone: see `simulateZonesOfGroups`. */
@@ -76,7 +76,10 @@ export function prepareParts(house: InParts, climate: Climate): { whole: Study; 
     throw new Error('A building in two parts has one that air crosses, and then one that it does not.')
   return {
     whole: compileBioclimatic(envelope as BioclimaticDeclaration, climate),
-    parts: parts.map(part => (part ? compileDeclaration(part, climate) : undefined))
+    parts: parts.map(part => {
+      if (!part) return
+      return 'installation' in part ? compileDeclaration(part, climate) : compileBioclimatic(part, climate)
+    })
   }
 }
 

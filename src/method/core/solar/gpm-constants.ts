@@ -49,6 +49,7 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *   5  enseignement secondaire (jour)   Pocc 0,7  Pderog 0.4
  *   7  enseignement universitaire       Pocc 0,7  Pderog 0,4
  *   3  bureaux                          Pocc 0,5  Pderog 0.25
+ *  25  établissement sportif municipal ou scolaire  Pocc 0,9  Pderog 0
  *  26  restaurant scolaire, 1 repas     Pocc 0,9  Pderog 0,1
  *  27  restaurant scolaire, 3 repas     Pocc 0,9  Pderog 0,1
  * Any other usage fails fast: the table has 34 rows and none may be
@@ -67,6 +68,8 @@ export function figure34UsageParameters(usage: UsageType): { pocc: number; pdero
     case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
     case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
       return { pocc: 0.9, pderog: 0.1 };
+    case UsageType.SPORTS_FACILITY:
+      return { pocc: 0.9, pderog: 0 };
     case UsageType.OFFICE:
       return { pocc: 0.5, pderog: 0.25 };
     default:

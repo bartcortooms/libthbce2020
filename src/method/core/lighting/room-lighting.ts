@@ -1,5 +1,5 @@
 /**
- * Explicit normal-volume lighting locals of offices and teaching, Annexe III §7.1.
+ * Explicit lighting locals of offices, teaching, canteens and sports halls, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -15,7 +15,10 @@ import type { OfficeLamps } from './office-lamps.js';
 export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
 export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
-  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM';
+  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS';
+
+/** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building counts as a large volume. */
+export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL';
 
 export interface RoomLightingLocal {
   readonly id: string;
@@ -104,13 +107,26 @@ const SCHOOL_CANTEEN_LIGHTING_PARAMETERS: RoomRows = {
   SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
 };
 
+/** @source ✅ Annexe III of 2026, Tableau 78 (p. 490), rows of use 25. Chapter 15 calls the toilets « Sanitaires vestiaires » (AMB-500). */
+const SPORTS_FACILITY_LIGHTING_PARAMETERS: RoomRows = {
+  SPORTS_HALL: { eiRefLux: 300, c1: 0.85 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  SHOWERS: { eiRefLux: 200, c1: 0.65 },
+  SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
+};
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
+  [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.PRIMARY_EDUCATION]: PRIMARY_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.SECONDARY_EDUCATION_DAY]: SECONDARY_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.HIGHER_EDUCATION]: HIGHER_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: SCHOOL_CANTEEN_LIGHTING_PARAMETERS,
   [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: SCHOOL_CANTEEN_LIGHTING_PARAMETERS,
 };
+
+/** Whether a building of this use can have a room of large volume. */
+export const hasLargeRooms = (usage: UsageType): boolean => usage === UsageType.SPORTS_FACILITY;
 
 /** The light that the rooms of offices need (Eiref), by the edition that holds for the permit. */
 export const officeRoomsOf = (edition: RoomLightEdition | undefined): Readonly<Record<OfficeRoomType, RoomParameters>> =>
@@ -185,9 +201,10 @@ export function validateRoomLighting(
   }
 }
 
-export function daylitAreaRatio(input: RoomLightingInput, usage: UsageType, context: string): number {
+/** ✅ §7.1.3.3: the share of the group that daylight reaches, in its rooms of large volume (Aeclnat01 or Aeclnat0) or in the others (Aeclnat2). */
+export function daylitAreaRatio(input: RoomLightingInput, usage: UsageType, context: string, large: boolean): number {
   validateRoomLighting(input, usage, context);
-  return input.locals.reduce((sum, local) => sum + local.areaRatio * local.daylightAccessRatio, 0);
+  return input.locals.reduce((sum, local) => isLargeRoom(local.type) === large ? sum + local.areaRatio * local.daylightAccessRatio : sum, 0);
 }
 
 /** §7.1.3.1 Eq.782 and Table78 C1, before daylight/occupation control. */
@@ -200,23 +217,23 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
 }
 
 /**
- * §7.1.3.6 Eqs786/787: sum the locally controlled powers. Normal-volume
- * Einat(2) is shared; each local retains its §7.1.3.6.6 ratio branch.
+ * §7.1.3.6 Eqs786/787: sum the locally controlled powers. Rooms of large volume share Einat(0) + Einat(1), the
+ * others Einat(2). Each local retains its §7.1.3.6.6 ratio branch, which prints the same steps for both (pp. 494 and 495).
  * A passage room or toilet with hardly any daylight is lit in full for every use (AMB-477).
  * @source ✅ §7.1.3.1 « Sinon »: Grad_ecl=1, fr_Grad_Ecl=1, Pecl_aux=0.
  * The returned W/m² still needs ch.15 Iecl(h) and the owning group's area.
  */
 export function roomLightingControlledWPerM2(
-  input: RoomLightingInput, usage: UsageType, einat2: number, context: string
+  input: RoomLightingInput, usage: UsageType, daylight: { readonly large: number; readonly others: number }, context: string
 ): number {
   validateRoomLighting(input, usage, context);
-  if (!Number.isFinite(einat2) || einat2 < 0) {
-    throw new Error(`${context}: Einat(2) must be finite and nonnegative; received ${einat2}.`);
+  for (const einat of [daylight.large, daylight.others]) {
+    if (!Number.isFinite(einat) || einat < 0) throw new Error(`${context}: Einat must be finite and nonnegative; received ${einat}.`);
   }
   return input.locals.reduce((sum, local) => {
     const parameters = parametersOf(local, usage, context, input.edition);
     const c2Pair = computeC2AePae({
-      einat: einat2,
+      einat: isLargeRoom(local.type) ? daylight.large : daylight.others,
       ratioEclNat: local.daylightAccessRatio,
       frGradEcl: 1,
       c2: (e) => c2Generic(e, 1),

@@ -4,7 +4,9 @@ import { hasOfficeCep } from './compile.ts'
 import { saidOf } from './home-words.ts'
 import { isDeclaration } from './house-kind.ts'
 import { L } from './i18n.ts'
-import { whyBbioAlone, withoutHomes } from './use-words.ts'
+import { rulesNote } from './rules.ts'
+import { hasDhByText, useWords, whyBbioAlone, whyNoCep, withoutHomes } from './use-words.ts'
+import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Declared, Figure, Inputs } from './types.ts'
 
 interface Held {
@@ -44,32 +46,44 @@ export const hasBbioAlone = (inputs: Holding) => whyBbioAlone(held(inputs).house
 export const buildingWords = (inputs: Holding) => saidOf(holdsNoHomes(inputs) ? 'building' : 'homes')
 
 /** Why a declaration without homes has no DH, or no Cep. */
-export const noYearHere = (house: unknown, fig: Figure) => whyBbioAlone(house) ?? notOfOffices(fig)
-const notOfOffices = (fig: Figure) =>
-  fig === 'cep'
+export const noYearHere = (house: unknown, fig: Figure) =>
+  whyBbioAlone(house) ?? (fig === 'cep' ? whyNoCep(house) : undefined) ?? withoutEquipment(house, fig)
+function withoutEquipment(house: unknown, fig: Figure) {
+  const { of } = useWords(house)!
+  return fig === 'cep'
     ? L(
-        'Cette déclaration de bureaux n’a pas tous les équipements que le Cep demande.',
-        'This declaration of offices does not have all the equipment that Cep needs.'
+        `La déclaration ${of} n’a pas tous les équipements que le Cep demande.`,
+        `The declaration ${of} does not have all the equipment that Cep needs.`
       )
     : L(
-        'Cette déclaration de bureaux n’a pas les équipements que le DH demande.',
-        'This declaration of offices does not have the equipment that DH needs.'
+        `La déclaration ${of} n’a pas les équipements que le DH demande.`,
+        `The declaration ${of} does not have the equipment that DH needs.`
       )
+}
 /** Which rules their Cep follows, whatever the choice for the other two figures. */
 export const cepByText = () =>
   L(
     'Le Cep des bureaux suit seulement le texte publié : il n’a pas encore de règles proches de l’officiel.',
     'The Cep of offices follows the published text only: it has no rules close to official yet.'
   )
+/** Which rules the DH of teaching follows, whatever the choice. */
+export const dhByText = () =>
+  L(
+    'Le DH des bâtiments d’enseignement suit seulement le texte publié : aucun résultat n’appuie encore d’autres règles.',
+    'The DH of buildings for teaching follows the published text only: no results support other rules yet.'
+  )
+/** Under an account of DH whose equations are those of the text: whether some of what goes into them follows another rule. */
+export const dhRulesNote = (house: unknown) => (hasDhByText(house) ? rulesNote() && ' ' + dhByText() : rulesNote())
 /** Beside the DH: which hours count, against which limit, and what is left out. All of it differs from homes, or could be thought to. */
-export const howDhCounts = (cooled: boolean) =>
+export const howDhCounts = (house: Declared) =>
   L(
     'Seules comptent les heures de la journée où il y a du monde. La limite de confort suit le temps des jours d’avant, entre 26 et 28 °C.',
-    'Only the hours of the day with people in the offices count. The comfort limit follows the weather of the days before, between 26 and 28 °C.'
+    `Only the hours of the day with people ${useWords(house)!.inside} count. The comfort limit follows the weather of the days before, between 26 and 28 °C.`
   ) +
-  (cooled
+  ((house as BioclimaticDeclaration).building.zones.some(({ isCooled }) => isCooled)
     ? L(
-        ' Ces bureaux sont climatisés, mais le DH se calcule comme s’ils ne l’étaient pas.',
-        ' These offices have cooling, but DH is calculated as if they had none.'
+        ' Il y a une climatisation, mais le DH se calcule comme si elle était éteinte.',
+        ' There is cooling, but DH is calculated as if it were off.'
       )
-    : '')
+    : '') +
+  (hasDhByText(house) && rulesNote() ? ' ' + dhByText() : '')

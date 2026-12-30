@@ -66,7 +66,7 @@ export function isZoneOccupiedForUsage(
 /**
  * i_occ_gpm for shutters and blinds (Annexe III §4.1.3.6.12, Eqs. 50 to 53, p. 62): 1 somebody is there, 0 out during the day, −1 away
  * for the night or on holiday. Eq. 52 gives 0 to an absence from hour 7 or later until hour 22 or earlier of one day, with people before
- * and after it. A home has one on weekdays, and a canteen with three meals from 15 to 16 h (AMB-483). Offices, teaching and the other canteen
+ * and after it. A home has one on weekdays, and a canteen with three meals from 15 to 16 h (AMB-483). Offices, teaching, sports halls and the other canteen
  * have none: once empty, they stay so until the next morning at least (AMB-360).
  */
 export function occupancyForShutters(usage: UsageType, dayOfYear: number, hourOfDay: number): -1 | 0 | 1 {

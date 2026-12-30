@@ -88,3 +88,22 @@ export function schoolBbioCeiling(facts: SchoolBbioFacts): Ceiling<'points', { r
     return { maximum: project(exact), unit: 'points', base, coefficients: { geography, area: project(area) } }
   })
 }
+
+/** The facts of a municipal or school sports hall: use 25 of Annexe III Tableau 4. */
+export type SportsHallBbioFacts = Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'>
+
+/**
+ * ✅ Annexe à l'article R.172-4, II.I and III.I.25 (AMB-503): the highest Bbio allowed for a municipal or school sports hall. Like use 7 it came with
+ * décret 2026-16. Only the place counts.
+ */
+export function sportsHallBbioCeiling(facts: SportsHallBbioFacts): Ceiling<'points', { readonly geography: number }> {
+  return guarded(() => {
+    const input = snapshot(facts, 'ceilings')
+    requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude'], 'ceilings')
+    const { permitDepositDate, climateZone, altitude } = input
+    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Sports halls have a maximum from 1 May 2026.')
+    requirePlace(climateZone, altitude)
+    const { base, exact, geography } = bbioCeilingOfUse(UsageType.SPORTS_FACILITY, { climateZone, altitude })!
+    return { maximum: project(exact), unit: 'points', base, coefficients: { geography } }
+  })
+}

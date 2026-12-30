@@ -24,6 +24,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 - [Shared heat pumps](shared-heat-pumps.md)
 - [Shutters and blinds](shutters.md)
 - [Solar panels](solar-panels.md)
+- [Sports halls](sports-halls.md)
 - [Teaching](teaching.md)
 - [Walls, ground and unheated spaces](walls.md)
 - [Windows, daylight and what shades them](windows.md)
@@ -430,3 +431,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-493 | Lifts and solar panels of a zone of offices or higher education in several groups | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-494 | Offices with indoor units that heat and cool | [Offices](offices.md#cep-of-offices) |
 | AMB-495 | Groups with and without cooling in one zone of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-500 | Sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-501 | Which rooms a window lights | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-502 | Roof windows spread evenly over a hall | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-503 | Highest Bbio of sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |

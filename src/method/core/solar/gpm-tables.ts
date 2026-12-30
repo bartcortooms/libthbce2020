@@ -278,3 +278,21 @@ export const VOLET_DEROGATION_RESTAURANT: DerogationMatrices = {
 };
 /** @source ✅ Annexe III §5.9.3.3.1, Figure 40-1 (p. 201): roller blinds of restaurants worked by hand. Night with people and without. */
 export const STORE_ENROULABLE_MANUAL_RESTAURANT: ManualVoletMatrices = withNights(STORE_ENROULABLE_MANUAL_BUREAU, [0.10, 0.80], [0.10, 0.90]);
+
+/*
+ * « Autres usages » (uses 17, 18, 22 to 25 and 28 of Figure 34): Figures 37-3 (p. 199) and 40-3 (p. 202), new in the edition of 2026. Every row
+ * prints the same: 20 % closed by day whatever the season, 200 000 lux, and one ratio for all nights, 80 % for shutters and 20 % for roller blinds.
+ */
+const others = (nightRprot: number) => {
+  const occ: OccManualMatrix = { Rprot0: bySeason(0.20, 0.20, 0.20, 0.20), Eclman: bySeason(200000, 200000, 200000, 200000),
+    RprotWithPm2: bySeason(0.20, 0.20, 0.20, 0.20), nightRprot, Ecl2: secondBlind(200000, 200000, 200000) };
+  const row = { occ, inocc: { RprotDay: bySeason(0.20, 0.20, 0.20, 0.20), nightRprot } };
+  return { manual: { nonMotorized: row, motorized: row } satisfies ManualVoletMatrices, derogation: { sansDetecteur: occ, avecDetecteur: occ } satisfies DerogationMatrices };
+};
+const shuttersOfOthers = others(0.80), rollerBlindsOfOthers = others(0.20);
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 37-3 (p. 199): shutters of the other uses. */
+export const VOLET_MANUAL_OTHERS: ManualVoletMatrices = shuttersOfOthers.manual;
+export const VOLET_DEROGATION_OTHERS: DerogationMatrices = shuttersOfOthers.derogation;
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 40-3 (p. 202): roller blinds of the other uses. */
+export const STORE_ENROULABLE_MANUAL_OTHERS: ManualVoletMatrices = rollerBlindsOfOthers.manual;
+export const STORE_ENROULABLE_DEROGATION_OTHERS: DerogationMatrices = rollerBlindsOfOthers.derogation;
