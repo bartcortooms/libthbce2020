@@ -1,7 +1,7 @@
 // The calculation behind the pictures of DH.
-import { useWords } from './use-words.ts'
-import { rulesNote } from './rules.ts'
-import { isOffice, supposedEmpty, wholeOf } from './home-words.ts'
+import { useWords, withoutHomes } from './use-words.ts'
+import { dhRulesNote } from './offices.ts'
+import { supposedEmpty, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -196,7 +196,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
       `Of which ${n(d.hoursAtOrAboveComfortPlusOneDegree, 0)} h at 1 °C or more above the limit, and ${n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0)} h at 2 °C or more. Annexe III §13.5.2 and §13.5.3.7–8. `
     ) +
     rounded() +
-    rulesNote()
+    dhRulesNote(run.house)
   return page(
     period !== 'year' && account!.year > 0
       ? L(
@@ -286,16 +286,17 @@ export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
         name: dayLabel,
         total: theseDays(count),
         source:
-          L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + rulesNote()
+          L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') +
+          rounded() +
+          dhRulesNote(run.house)
       })
     ]
   )
 }
 
-/** Why an hour counts or not, and between which temperatures its limit stands. That of offices has no rule for the night. */
+/** Why an hour counts or not, and between which temperatures its limit stands. Without homes it has no rule for the night. */
 function hourWords(house: Run['house'], day: boolean, counted: boolean, row: HourRecord['comfort'] | undefined) {
   const empty = supposedEmpty(house),
-    office = isOffice(house),
     byDay = L('de 7 h à 23 h, entre 26 et 28 °C', 'from 07:00 to 23:00, between 26 and 28 °C'),
     atNight = L('la nuit, toujours 26 °C', 'at night, always 26 °C')
   const why = counted
@@ -307,7 +308,7 @@ function hourWords(house: Run['house'], day: boolean, counted: boolean, row: Hou
         : empty
   return {
     why,
-    limits: office
+    limits: withoutHomes(house)
       ? L('À toute heure, entre 26 et 28 °C', 'At any hour, between 26 and 28 °C')
       : label(upper(day ? byDay : atNight), { note: day ? atNight : byDay })
   }
@@ -389,7 +390,9 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
         {
           cls: 'steps',
           source:
-            L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + rulesNote()
+            L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') +
+            rounded() +
+            dhRulesNote(run.house)
         }
       ),
       table(

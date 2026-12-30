@@ -26,7 +26,8 @@ export function renderNumbers() {
   const root = accounts,
     run = shown(),
     { fig, near, hour } = state
-  if (!run) return
+  // The hours of a day can arrive when the figure on screen is one that this building does not have.
+  if (!run || !available(run, fig as Figure)) return
   const other = reference(),
     before = other && available(other, fig as Figure) ? other : undefined
   show(

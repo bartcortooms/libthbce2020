@@ -8,6 +8,8 @@ import { onScreen } from './house-list.ts'
 import { go, partHere, shown, state } from './store.ts'
 import { takeBuilding } from './rsee.ts'
 import { useNames, useOf, uses } from './uses.ts'
+import { howDhCounts } from './offices.ts'
+import { comparedOf, useWords, withoutHomes } from './use-words.ts'
 import type { Use } from './uses.ts'
 import { hasNews, standingOf } from './study-read.ts'
 import {
@@ -155,13 +157,10 @@ const homesIn = (study: OpenedStudy, part: Part) => zoneOf(study, part).dwelling
 /** « 2 logements, 200 m² », beside the name of a part. */
 export function sizeOfPart(study: OpenedStudy, part: Part) {
   const count = homesIn(study, part),
-    home = flatsOf(study.last.declaration) === undefined ? 'home' : 'flat'
-  return (
-    n(count, 0) +
-    L(count > 1 ? ' logements, ' : ' logement, ', count > 1 ? ` ${home}s, ` : ` ${home}, `) +
-    n(zoneOf(study, part).groups[0].area, 0) +
-    '\u00a0m²'
-  )
+    home = flatsOf(study.last.declaration) === undefined ? 'home' : 'flat',
+    area = n(zoneOf(study, part).groups[0].area, 0) + '\u00a0m²'
+  if (withoutHomes(study.last.declaration)) return area
+  return n(count, 0) + L(count > 1 ? ' logements, ' : ' logement, ', count > 1 ? ` ${home}s, ` : ` ${home}, `) + area
 }
 /** « des groupes 1 et 2 ». They follow each other, because the file has them zone by zone. */
 const groupsNamed = (parts: readonly Part[]) => {
@@ -220,8 +219,22 @@ export function plantWords({ equipment }: OpenedStudy) {
         `Its heating plant also serves ${others} other buildings of the file. We calculate them all together, and each keeps its own Cep.`
       )
 }
+/** The groups of a building without homes, and with our DH beside it how that counts and on how little it rests. */
+function groupsWithoutHomes({ last: { declaration }, parts, equipment }: OpenedStudy) {
+  const { title } = useWords(declaration)!,
+    count = parts!.length
+  return [
+    h('b', title.slice(0, -1) + L(`, en ${count} groupes.`, `, in ${count} groups.`)),
+    L(
+      ' Ces groupes sont ceux de l’étude. Chacun a ses températures et son DH. ',
+      ' The groups are those of the study. Each has its own temperatures and its own DH. '
+    ),
+    equipment?.blocked.dh.length ? '' : `${howDhCounts(declaration)} ${comparedOf(declaration, 'dh')?.few}`
+  ]
+}
 /** What the parts are, for who sees several figures of one building. */
 export function partsWords(study: OpenedStudy) {
+  if (withoutHomes(study.last.declaration)) return groupsWithoutHomes(study)
   if (divisionOf(study.last.declaration) === 'groups') return groupsWords(study)
   const [a, b] = [homesIn(study, 0), homesIn(study, 1)],
     all = flatsOf(study.last.declaration),
