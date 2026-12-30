@@ -7,66 +7,21 @@ import { planOf } from '../dist/study.js'
 import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
 import { calculateOfficeDhYear } from '../dist/method/simulation/office-dh.js'
 import { office, equipment, read, weather } from './office-of-the-specification.js'
-import hotWater from './office-hot-water-heat.json' with { type: 'json' }
 
 vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original =>
   (await import('./office-of-the-specification.js')).inventedTimetables(await original()))
 
 /**
- * The library reads some rules in another way than the specification, and both say so. The test takes the readings of the specification:
- * - A warm hour counts half of its excess towards the start of the cooling season, and four weeks go from 9 h to 9 h (AMB-036, AMB-037), as in office-year.test.js.
- * - The mean that drives the two-week mass has 24 temperatures (Eq. 353, `hours-in-the-means`). AMB-047 adds the printed 25 and divides by 24.
- * - A window opens over 2 °C, by the direction of the room temperature, and is still open at exactly the limit (AMB-217, AMB-166, AMB-162).
- * - An exchanger without a coil goes on in frost here (AMB-168). There it stops, which this DH does not notice.
- * - A meeting room has the 50 lux of Tableau 78 (AMB-363), below the 100 lux where dimmed lamps begin.
+ * The test takes the readings of the specification, which are in readings-of-the-specification.js. One is left out:
+ * an exchanger without a coil goes on in frost here (AMB-168). There it stops, which this DH does not notice.
  */
 const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
-vi.mock('../dist/method/core/lighting/einat.js', async original => {
-  const real = await original()
-  return { ...real, c2Generic: (light, grad, reference) => reference === 50 && grad === 2 ? light <= 50 ? 1 : light <= 100 ? 0.15 : 0 : real.c2Generic(light, grad, reference) }
-})
-vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => {
-  const real = await original()
-  const nineOClock = hour => hour - hour % 24 + (hour >= 1896 && hour < 7032 ? 7 : 8)
-  return { ...real, SeasonAuthorizationThB: class extends real.SeasonAuthorizationThB {
-    sum(values, from, to) {
-      if (!readings.ofTheSpecification) return super.sum(values, from, to)
-      return super.sum(values, to - from === 672 ? nineOClock(from) : from, to) * (values === this.dhFr ? 0.5 : 1)
-    }
-  } }
-})
-vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async original => {
-  const real = await original()
-  return { ...real, DhAdditionalInertiaHistory: class extends real.DhAdditionalInertiaHistory {
-    getHistoryMean(kind, endHour) {
-      const hours = kind === 'annual' ? 336 : 24, mean = super.getHistoryMean(kind, endHour)
-      return endHour <= hours || !readings.ofTheSpecification ? mean : mean - this.dailyMassC.at(-hours - 1) / hours
-    }
-  } }
-})
-vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => {
-  const real = await original(), between = x => Math.min(Math.max(x, 0), 1), earlier = new Map()
-  return { ...real, computeDhBayOpeningControl: input => {
-    if (!readings.ofTheSpecification) return real.computeDhBayOpeningControl(input)
-    const { bayId, legalHour, occupied, outdoorTemperature: outdoor } = input
-    const room = input.previousOperative.temperature, before = input.endHour === 1 ? room : earlier.get(bayId), given = input.previous.interval.lower
-    earlier.set(bayId, room)
-    const found = real.computeDhBayOpeningControl({ ...input, outdoorTemperature: outdoor === room + 3 ? outdoor - 1e-9 : outdoor })
-    const open = input.occupiedCoolingSetpoint + found.adaptiveOffset + (input.isHeatingSeasonWithoutCooling ? 1 : -1)
-    const ratio = !occupied || legalHour <= 7 || legalHour >= 23 ? given : room <= open - 3 ? 0 : room >= open ? 1
-      : before <= room ? Math.max(given, between((room - open + 2) / 2)) : Math.min(given, between(room - open + 3))
-    return { ...found, state: { ...found.state, interval: { lower: ratio, upper: ratio } },
-      openingArea: Math.min(found.multiplier * ratio * input.maximumOpeningArea, found.effectiveMaximumOpeningArea) }
-  } }
-})
+vi.mock('../dist/method/core/lighting/einat.js', async original => (await import('./readings-of-the-specification.js')).dimmedLamps(await original()))
+vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))
+vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
+vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async original => (await import('./readings-of-the-specification.js')).hoursInTheMeans(await original(), readings))
 
 const wanted = read('buildings/office-with-electric-radiators.json').calculations['Th-D']
-
-/** The heat of an hour comes from the hot water of the hour before. */
-const recovered = Array(8761).fill(hotWater.tankAloneW)
-recovered[0] = 0
-for (const [hour, ...values] of hotWater.draws) values.forEach((value, i) => { recovered[hour + i + 1] = value })
-const otherHeat = hour => ({ convective: recovered[hour], radiative: recovered[hour] })
 
 let climate, study
 beforeAll(async () => {
@@ -80,7 +35,7 @@ describe('with the readings of the specification', () => {
   let year
   beforeAll(() => {
     readings.ofTheSpecification = true
-    year = calculateOfficeDhYear({ building: planOf(study).prepared.building, weather: weatherFor(climate).dh.data, equipment, otherHeat }, { onHour: hour => hours.push(hour) })
+    year = calculateOfficeDhYear({ building: planOf(study).prepared.building, weather: weatherFor(climate).dh.data, equipment }, { onHour: hour => hours.push(hour) })
   }, 60000)
 
   it('has the DH of the specification', () => {
@@ -119,7 +74,7 @@ describe('with the readings of the specification', () => {
 })
 
 describe('with the readings of the library', () => {
-  it('differs by about 2 % in a whole study, which has no heat of hot water either', async () => {
+  it('differs by about 2 % in a whole study', async () => {
     readings.ofTheSpecification = false
     const report = await simulate(study, { indicators: ['dh'], hours: 'all' })
     const { value, detail } = report.dh

@@ -8,6 +8,7 @@ import type { HourlyResults, MonthlyResults } from './recording.js'
 import type { HeatBudget } from './budget.js'
 import type { ExtractionReport, SupplyReport } from './extractions.js'
 import type { OfficeDhValue } from './office-dh.js'
+import type { OfficeCepValue, OfficeEnergyDetail } from './office-energy.js'
 
 export const indicators = Object.freeze(['bbio', 'dh', 'finalEnergy', 'cep', 'cepNr'] as const)
 export type Indicator = typeof indicators[number]
@@ -73,6 +74,8 @@ export interface Report {
   readonly finalEnergy?: Measure<EnergyDetail, 'kWh/year'>
   readonly cep?: Measure<ResidentialCepValue, 'kWhep/m²/year'>
   readonly cepNr?: Measure<ResidentialCepValue, 'kWhep/m²/year'>
+  /** Only for offices whose equipment is declared: the energy and the Cep that were asked for. `finalEnergy`, `cep` and `cepNr` are those of homes, and point here. */
+  readonly office?: OfficeResults
   /** Flow and electricity of each installed extraction system. Absent without one, and when only Bbio is calculated. */
   readonly extractions?: readonly ExtractionReport[]
   /** Flow and electricity of ventilation that only blows air in. Such a house has no `extractions`. */
@@ -80,6 +83,12 @@ export interface Report {
   readonly months: readonly MonthlyResults[]
   readonly hours: HourlyResults
   readonly heatBudget?: HeatBudget
+}
+
+export interface OfficeResults {
+  readonly finalEnergy?: Measure<OfficeEnergyDetail, 'kWh/year'>
+  readonly cep?: Measure<OfficeCepValue, 'kWhep/m²/year'>
+  readonly cepNr?: Measure<OfficeCepValue, 'kWhep/m²/year'>
 }
 
 type Early<Unit extends string> = Unavailable | { readonly status: 'computed', readonly value: number, readonly unit: Unit }
@@ -129,6 +138,17 @@ function measure<A, T, Unit extends string>(result: ResidentialIndicatorOutcome<
   return { status: 'computed', value, unit, detail, assumptionsUsed: result.assumptionsUsed,
     ...(result.combination === undefined ? {} : { installation: result.combination.signature }) }
 }
+
+export interface RawOffice {
+  finalEnergy?: ResidentialIndicatorOutcome<OfficeEnergyDetail>
+  cep?: ResidentialIndicatorOutcome<OfficeCepValue>
+  cepNr?: ResidentialIndicatorOutcome<OfficeCepValue>
+}
+export const officeMeasures = ({ finalEnergy, cep, cepNr }: RawOffice): OfficeResults => ({
+  ...(finalEnergy && { finalEnergy: measure(finalEnergy, 'kWh/year', detail => detail, detail => detail.totalKWh) }),
+  ...(cep && { cep: measure(cep, 'kWhep/m²/year', detail => detail, detail => detail.total) }),
+  ...(cepNr && { cepNr: measure(cepNr, 'kWhep/m²/year', detail => detail, detail => detail.total) })
+})
 
 export type RawIndicators = Omit<Pick<ResidentialEvaluationResult, Indicator>, 'dh'> & { dh?: ResidentialIndicatorOutcome<ResidentialDhValue | OfficeDhValue> }
 

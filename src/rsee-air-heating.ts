@@ -20,7 +20,7 @@ import type { AirToAirHeatPumpComponent } from './method/composition/installatio
 const machineName = 'Generateur_Thermodynamique_Elec_NonReversible'
 
 /** The one machine of a generation, when it only heats, takes its heat from outdoor air without ducts and blows on the air of the rooms (Tableau 145). */
-function heaterIn(records: Records, generation: XmlNode | undefined) {
+export function heaterIn(records: Records, generation: XmlNode | undefined) {
   const machines = generation && records.child(generation, 'Generateur_Collection')?.children, [machine] = machines ?? []
   const is = (name: string, value: number) => records.number(machine, name) === value
   if (machines?.length !== 1 || machine!.name !== machineName || !is('Id_FouGen_Mod', 1) || !is('Sys_Thermo_Ch', 2)) return undefined

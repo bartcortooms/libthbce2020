@@ -252,7 +252,8 @@ pub fn heat_on_facets(rules: &Rules, suns: &mut Suns, climate: &Climate, facets:
     };
     for f in facets {
         let masks = if rules.wall_horizon == WallHorizon::Closest && !f.bridge {
-            Masks { horizon: None, leaves: Vec::new(), ..f.masks.clone() }
+            // Trees are a mask of their own (AMB-365).
+            Masks { horizon: None, ..f.masks.clone() }
         } else {
             f.masks.clone()
         };

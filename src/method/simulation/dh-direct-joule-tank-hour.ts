@@ -3,7 +3,7 @@ import type { WeatherData } from '../core/climate/types.js';
 import { prepareSolarTankHour, type SolarTankSystem } from './solar-tank-hour.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
-import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
+import { prepareDhMiEcsDemand, prepareOfficeEcsDemand, type DhMiEcsDemandEmitter, type OfficeEcsEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
 import { prepareTankPlace, tankAmbientConvention, type TankPlace, type TankSecondaryDeclaration } from '../core/thermal-model/tank-place.js';
@@ -14,6 +14,11 @@ import { type Celsius, type Kelvin, type WattHours, type Watts, celsius, celsius
 
 /** A tank for hot water that an electric element heats alone, or with the sun. */
 export type DhDirectJouleTankSystem = ElectricTankSystem | SolarTankSystem;
+/** The electric tank of an office, or one of several that are the same. Its pipes have a length in metres. */
+export type OfficeElectricTankSystem = Omit<ElectricTankSystem, 'emitter' | 'secondary'> & {
+  readonly emitter: OfficeEcsEmitter;
+  readonly secondary: Omit<TankSecondaryDeclaration, 'drawSchedule'> & { readonly drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND' };
+};
 export interface ElectricTankSystem {
   readonly kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK';
   readonly assemblyId: string;
@@ -107,16 +112,17 @@ export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode
   return system?.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? prepareSolarTankHour(system, mode, context) : prepareElectricTankHour(system, mode, context);
 }
 
-function prepareElectricTankHour(system: ElectricTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
+export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElectricTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
   if (!system || system.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK' ||
       system.backup !== 'NONE') {
     throw new Error('Direct Joule tank requires one separate ECS-only base generator without backup.');
   }
   const assemblyId = identity(system.assemblyId, 'assemblyId');
   const tank = prepareDhDirectJouleStorage(system.tank);
-  const emitter = prepareDhMiEcsDemand(system.emitter);
+  const emitter = system.emitter?.kind === 'OFFICE_ECS_EMITTER' ? prepareOfficeEcsDemand(system.emitter) : prepareDhMiEcsDemand(system.emitter);
+  if ((system.emitter.kind === 'OFFICE_ECS_EMITTER') !== (system.secondary?.drawSchedule === 'OFFICE_CONVENTIONAL_DEMAND')) throw new Error('Direct Joule tank requires taps and pipes with the timetable of one use.');
   const place = prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C);
-  const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
+  const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter.kind === 'OFFICE_ECS_EMITTER' ? undefined : system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
   const generator = system.generator;
   if (!secondary || secondary.kind !== 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS' ||

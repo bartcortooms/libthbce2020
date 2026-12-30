@@ -11,7 +11,7 @@ import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { assumedShutterLimits } from './method/core/solar/assumed-shutter-limits.js'
 import { assumedVenetianLimits, carryVenetian, venetianControl, venetianLimits, workedByHand } from './rsee-venetian.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
-import { meters, squareMeters } from './method/utils/units.js'
+import { hours, meters, squareMeters, type Hours } from './method/utils/units.js'
 import type { WindowToUnheatedSpace } from './method/core/ventilation/opening-hypotheses.js'
 import type { OpeningStackHeightInput } from './method/core/ventilation/opening-stack-height.js'
 import { climateZoneFor, type BioclimaticDeclaration } from './house.js'
@@ -473,7 +473,7 @@ function daySchedule(text: string | undefined) {
 
 type Building = BioclimaticDeclaration['building']
 type Envelope = Building['envelope']
-type AzimuthalMask = { kind: 'permanent', horizon: number[] }
+type AzimuthalMask = { kind: 'permanent', horizon: number[] } | { kind: 'deciduous', horizon: number[], vegetationStart: Hours, vegetationEnd: Hours }
 type NearMask = Envelope['windows'][number] extends { baySolar?: infer S } ? S extends { nearMasks: readonly (infer M)[] } ? M : never : never
 
 const alphaOf = (value: number) => ((value % 360) + 360) % 360
@@ -863,6 +863,16 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
 }
 
 /**
+ * AMB-414: the hours between which the trees of a horizon have leaves, or undefined when no such hours follow from the file. An hour that is left
+ * out has the conventional value of Annexe III Table 2 (p. 36). The hours of a leap year go to 8784, and those of the method to 8760.
+ */
+function leavesOf(ledger: Ledger, mask: XmlNode): { readonly vegetationStart: Hours, readonly vegetationEnd: Hours } | undefined {
+  const hourOf = (name: string, conventional: number) => { const text = ledger.text(mask, name); return text ? Number(text.replace(',', '.')) : conventional }
+  const from = hourOf('Debut_Vegetation', 2161), to = hourOf('Fin_Vegetation', 6553)
+  return from >= 0 && to <= 8784 && from < Math.min(to, 8760) ? { vegetationStart: hours(from), vegetationEnd: hours(Math.min(to, 8760)) } : undefined
+}
+
+/**
  * The masks of a surface. `sunlit` is false for a surface which receives no sun in the method (it
  * faces an unheated space, or it is a thermal bridge without geometry, Annexe III §5.18.3): its
  * masks have no role. `bay` is true for a bay, whose overhang and fins the caller reads.
@@ -881,16 +891,15 @@ function farMasksOf({ ledger, mapped, dropped }: Pick<ZoneContext, 'ledger' | 'm
       refuse('INVALID_FILE', 'A horizon mask on a ' + what + ' does not hold 36 heights between 0° and 90°.')
     }
     const leafy = choiceOf(ledger, mask, 'Vegetation', [0, 1], 'Masque_Lointain_Azimutal')
-    // A season of leaves is not carried. Nor is a mask whose kind is not recognised, which is reported by its value.
-    if (leafy !== 0) {
-      if (leafy === 1) dropped.add('DECIDUOUS_MASK', 'Horizon masks made of deciduous vegetation: the season fields are not read. More sun reaches these surfaces.', 1)
-      continue
-    }
-    if (horizon.every(angle => angle === 0)) continue
-    result.push({ kind: 'permanent', horizon })
+    const season = leafy === 1 ? leavesOf(ledger, mask) : undefined
+    // A mask whose kind is not recognised is reported by its value.
+    if (leafy === undefined || horizon.every(angle => angle === 0)) continue
+    if (leafy === 1 && !season) dropped.add('DECIDUOUS_MASK', 'Trees on the horizon whose season of leaves is empty, runs over the new year or cannot be read. More sun reaches these surfaces.', 1)
+    else if (season) result.push({ kind: 'deciduous', horizon, ...season })
+    else result.push({ kind: 'permanent', horizon })
   }
   // AMB-191: Figure 10 numbers the 36 sectors around the surface, and the file writes the 36 heights in that order.
-  if (result.length) mapped.add('FAR_MASKS', 'Horizon masks: the 36 heights of the sectors of Annexe III Figure 10.', result.length)
+  if (result.length) mapped.add('FAR_MASKS', 'Horizon masks: the 36 heights of the sectors of Annexe III Figure 10. Trees give shade while they have leaves.', result.length)
   const vertical = ledger.children(collection, 'Masque_Lointain_Vertical')
   for (const mask of vertical) ledger.cover(mask)
   if (vertical.length) dropped.add('FAR_VERTICAL_MASK', 'Distant vertical masks (a facing building given by distance and height). More sun reaches these surfaces.', vertical.length)

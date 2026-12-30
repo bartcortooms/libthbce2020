@@ -17,6 +17,7 @@ import { fansOf, placed } from './rsee-fans.js'
 import { reachesFurther } from './rsee-sunspace.js'
 import { generationsBehindTaps, pipesOf, tankComponent, tanksOf, type GroupTaps, type Taps } from './rsee-tanks.js'
 import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
+import type { DhEcsApplianceClass } from './method/core/thermal-model/dh-ecs-demand.js'
 import { meanHome } from './method/authoring/mean-home.js'
 import type { ResidentialBuildingDeclaration } from './method/authoring/residential-evaluation-types.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -339,7 +340,7 @@ export function inertiaOf({ records, mapped, approximated, blockers, shab }: Omi
 }
 
 /** `app_ecs` counts the four rows of Tableau 275 (p. 1047), not the three codes of p. 1044 (AMB-313). */
-const appliances: Record<number, string> = { 1: 'SHOWERS_ONLY', 2: 'SMALL_BATH', 3: 'STANDARD_OR_OTHER', 4: 'LARGE_BATH' }
+export const appliances: Partial<Record<number, DhEcsApplianceClass>> = { 1: 'SHOWERS_ONLY', 2: 'SMALL_BATH', 3: 'STANDARD_OR_OTHER', 4: 'LARGE_BATH' }
 
 /** @internal How many homes one record of taps serves: what the file says, or one when each home has its record. */
 export function homesOnTaps(records: Records, flats: boolean, emitters: readonly XmlNode[]): readonly number[] | undefined {

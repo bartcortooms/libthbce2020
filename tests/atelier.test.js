@@ -2542,7 +2542,7 @@ describe('What a study asks and what stops its figures', () => {
     const told = otherwise(opened(cooledOffice)),
       of = code => told.find(item => item.code === code)?.figures
     expect(of('AUTOMATIC_OPENING')).toEqual(['bbio'])
-    expect(of('OFFICE_WATER_HEAT')).toContain('dh')
+    expect(of('HOT_WATER_ASSUMED')).toContain('dh')
     // The text itself switches the cooling off.
     expect(of('COOLING_SWITCHED_OFF')).toBeUndefined()
   })

@@ -6,7 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.18.0 accepts change in one case only: the DH closest to official results of a home with a zone of 3 m or more in height, and its Cep through the cooling that a high DH adds. The published calculation gives the same. A study file with one generation of tanks for several groups can now be read as another declaration, and then both calculations change.
+Results of a declaration that 0.18.0 accepts change in two cases only, both in the results closest to official: a building with trees that lose their leaves before its walls or roof, and the DH of a home with a zone of 3 m or more in height, with its Cep through the cooling that a high DH adds. The published calculation gives the same. Study files with such trees, offices with hot water, and one generation of tanks for several groups are read differently, which can change both.
 
 - **Closest to official results** now lets air pass between the storeys of a home in DH too, from 3 m of zone height (`air-between-storeys`), as in Bbio and Cep. Hourly results of three tall blocks of flats that somebody else compared show it. In our studies DH moves between 1.4 % down and 4.9 % up, and Cep by at most 0.12 %. (AMB-366, [issue 452](https://github.com/bartcortooms/libthbce2020/issues/452))
 - **What the tanks of several groups lose** is shared by floor area, also when each home has its own tank. The import of a study file does this for DH and Cep. In one building DH rises by 2 % in one group and falls by 8 % in the other. (AMB-367)
@@ -15,9 +15,15 @@ Results of a declaration that 0.18.0 accepts change in one case only: the DH clo
 - **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 5 % in its seven groups with the closest rules. Its Cep is 7 % above the file with the closest rules, by the heating and by the light of a closed car park. No rule was made for it. (AMB-379)
 - **A building of flats in two zones with several groups** has a DH for each group and a Cep, from declarations and from a study file. (AMB-430)
 - **Homes of one group may have different heat pumps**, each home with its own machine and tank. Study files with them open for DH and Cep. (AMB-431)
+- **Offices have a Cep**, as published, from a declaration and from a study file: electric heaters, air-to-air machines that only heat, or a heat network, with electric hot water, lamps, fans, pumps, car parks and solar panels. (AMB-396 to AMB-399, AMB-410 to AMB-413)
+- **Compared with four study files of three projects**, after a prediction. Cep is 3 % and 4 % above the file in two, and 17 % below it in the two files of the third. Trees that our import left out were a part of the cause. With them it is 8 % below. The rest has no known cause.
+- **The DH of offices** counts the heat of electric hot-water tanks and their pipes. (AMB-390, AMB-396)
+- **Trees on the horizon in a study file** are read with the season of their leaves, for homes and offices. They were left out with a note. The calculation closest to official results keeps their shade on walls and roofs. (AMB-414, AMB-365)
 
 ### Declarations and interface
 
+- **`simulate` gives the energy of offices** in `report.office`, with `finalEnergy`, `cep` and `cepNr`. `importRseeOffice` reads the equipment for it. The Atelier does not show it yet.
+- **The RSEE export** writes trees with the season of their leaves.
 - **`position.lossShare`** of a tank in the heated volume is the part of its loss that counts for its group, 1 when left out. The fast calculation refuses it.
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.
 - **The Atelier** names every rule of the calculation closest to official results under « Ce qui change », where it can change something in the building. Seven were missing, among them those for boilers, for two hot-water tanks and for windows when people come back.

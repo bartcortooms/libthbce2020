@@ -1,0 +1,74 @@
+/**
+ * Cep and Cep,nr of offices: the energy of the regulated uses for each m² of useful area, in primary energy.
+ * @source ✅ Annexe III §13.2.3.5 (Eqs. 2412 to 2491) and §13.3.3 (Eq. 2493 to 2496, Tables 334 to 336).
+ */
+import type { ClimateZone } from '../../core/regulatory/types.js';
+import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, LOW_DH, NETWORK_HEAT_PRIMARY_FACTOR } from './residential-carrier-cep.js';
+
+/** ✅ Table 335, line of the offices: primary kWh/m² for each °C·h. */
+const PRIMARY_PER_DEGREE_HOUR = 0.009;
+/** ✅ Annexe R.172-4, Chapter III.IV.3: the highest DH of offices in category 1, which stands for a study that declares none (AMB-399). */
+export const OFFICE_HIGHEST_DH = 1150;
+
+export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps'] as const;
+export type OfficeUse = typeof OFFICE_USES[number];
+export type OfficeUseValues = Readonly<Record<OfficeUse, number>>;
+
+export interface OfficeCepInput {
+  /** Wh of electricity bought in the year. */
+  readonly electricityWh: OfficeUseValues;
+  /** Heat from a network for the rooms, with the losses of the substation, and the renewable and recovered part of it (Table 333). */
+  readonly networkHeat?: { readonly boughtWh: number; readonly renewableShare: number };
+  /** SU in m² (Eqs. 2412 and 2413). */
+  readonly usefulAreaM2: number;
+  readonly degreeHours: number;
+  /** Above this DH the lump sum stays the same. Infinity where the regulation has no maximum. */
+  readonly highestDegreeHours: number;
+  readonly climateZone: ClimateZone;
+  readonly altitude: number;
+}
+
+/** The cooling allowance (« forfait », §13.3.3, Eq. 2493): what people may use for a cooling that they install later. */
+export interface OfficeCoolingLumpSum {
+  readonly degreeHours: number;
+  readonly from: number;
+  readonly to: number;
+  readonly primaryPerDegreeHour: number;
+  /** Table 336. Undefined where the DH is too low to need it. */
+  readonly climateAltitudeFactor?: number;
+  /** kWh of electricity for each m². */
+  readonly finalKWhPerM2: number;
+}
+
+export interface OfficeCep {
+  readonly usefulAreaM2: number;
+  /** kWh of electricity for each m², with the lump sum in the cooling. */
+  readonly finalKWhPerM2: OfficeUseValues;
+  readonly coolingLumpSum: OfficeCoolingLumpSum;
+  /** kWh of heat from a network for each m². Absent without a network. */
+  readonly networkHeatKWhPerM2?: number;
+  readonly cep: number;
+  readonly cepNr: number;
+}
+
+function lumpSum({ degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
+  const found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour: PRIMARY_PER_DEGREE_HOUR };
+  if (degreeHours <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
+  const factor = climateAltitudeFactor(climateZone, altitude);
+  return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: PRIMARY_PER_DEGREE_HOUR * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };
+}
+
+/** Offices without cooling. One with cooling gets no lump sum (p. 1383), and its Cep is not calculated yet. */
+export function calculateOfficeCep(input: OfficeCepInput): OfficeCep {
+  const { usefulAreaM2, electricityWh, degreeHours, highestDegreeHours, networkHeat } = input;
+  if (!(usefulAreaM2 > 0) || !Number.isFinite(usefulAreaM2)) throw new Error('The Cep of offices needs their useful area.');
+  if (!(degreeHours >= 0) || !Number.isFinite(degreeHours) || !(highestDegreeHours >= LOW_DH)) throw new Error('The Cep of offices needs their DH and the highest DH.');
+  if (OFFICE_USES.some(use => !(electricityWh[use] >= 0) || !Number.isFinite(electricityWh[use]))) throw new Error('The energy of every use of offices must be finite and not negative.');
+  if (networkHeat && (!(networkHeat.boughtWh >= 0) || !Number.isFinite(networkHeat.boughtWh) || !(networkHeat.renewableShare >= 0 && networkHeat.renewableShare <= 1))) throw new Error('The heat of a network needs its amount and its renewable share, from 0 to 1.');
+  const coolingLumpSum = lumpSum(input), perM2 = (use: OfficeUse) => electricityWh[use] / 1000 / usefulAreaM2;
+  const finalKWhPerM2 = { heating: perM2('heating'), cooling: perM2('cooling') + coolingLumpSum.finalKWhPerM2, hotWater: perM2('hotWater'), lighting: perM2('lighting'), ventilation: perM2('ventilation'), pumps: perM2('pumps') };
+  const total = OFFICE_USES.reduce((sum, use) => sum + finalKWhPerM2[use], 0);
+  const networkHeatKWhPerM2 = networkHeat && networkHeat.boughtWh / 1000 / usefulAreaM2, heat = NETWORK_HEAT_PRIMARY_FACTOR * (networkHeatKWhPerM2 ?? 0);
+  return { usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }),
+    cep: ELECTRIC_PRIMARY_FACTOR * total + heat, cepNr: ELECTRIC_NONRENEWABLE_FACTOR * total + heat * (1 - (networkHeat?.renewableShare ?? 0)) };
+}
