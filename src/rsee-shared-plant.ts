@@ -33,11 +33,14 @@ export function generationBehind(records: Records, beside: readonly XmlNode[] = 
   return numbers.size === 1 && !own.includes(undefined) && !own.includes(found) && generations.every(item => item === found || own.includes(item)) ? found : undefined
 }
 
+/** What tells where equipment stands, and takes the note when the file does not say. */
+export interface Surroundings { readonly records: Reading['records'], readonly approximated: { add(code: 'OUTDOOR_PLANT'): void } }
+
 /**
  * b of the space around something outside the heated volume. When the file names no unheated space, it is outdoors: the factor corrects
  * the outdoor temperature only where there is such a space (Annexe III pp. 604 and 1080).
  */
-export function factorOf({ records, approximated }: Reading, node: XmlNode): number | undefined {
+export function factorOf({ records, approximated }: Surroundings, node: XmlNode): number | undefined {
   const link = records.number(node, 'Id_Et') ?? 0
   if (link === 0) {
     approximated.add('OUTDOOR_PLANT')

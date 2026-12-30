@@ -41,6 +41,7 @@ const wording = {
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method lets those that are there give all the heat of the offices (Annexe III Eqs. 797 and 798, AMB-258).',
   OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines that only heat, a heat network or one machine for a floor and the taps, air that is cooled, humidified or kept from freezing, lifts, solar panels without all their values, or hot water that is not calculated. They have no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
+  OUTDOOR_PLANT: 'Equipment outside the heated volume, for which the file names no unheated space. It is taken to stand outdoors (AMB-223, AMB-330).',
   HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
   WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, warms it without saying at which temperatures, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
@@ -323,7 +324,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
-  const written = officeHotWaterOf(reading.records, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
+  const written = officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {

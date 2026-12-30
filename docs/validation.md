@@ -443,7 +443,7 @@ The DH of `rset-ao` was predicted on 30 December 2026, before its DH was read. T
 | Our best guess for the file | 325 °C·h | +2.3 % |
 
 - **The prediction is met.** Its range was 240 to 420 °C·h. The highest DH allowed was predicted too.
-- **It was not fully blind.** A script had shown us the light of the Cep of this file, month by month. The person who opened the results had seen three heating or cooling needs of its DH and Cep calculations by accident. He told us so, but not what they were.
+- **It was not fully blind.** A script had shown us the light of the Cep of this file, month by month. Another script had shown three of its needs (heating, cooling and light) to the one of us who later opened the results. The one who made the prediction knew that, but not the values.
 - **Two inputs were added before it**, both from the text. Supply and extract ducts with different shares in the heated volume count as one duct ([AMB-420](interpretations/offices.md#dh-of-offices)). A hot water tank outside the heated rooms warms them only through its pipes ([AMB-396](interpretations/offices.md#cep-of-offices)).
 - **The winter solar factor now has three of five studies behind it.** It takes away two thirds of the difference here.
 - **The remaining 6 % have no known cause**, and no rule was added for them. Lamps that burn less would lower our DH, and [our light](#a-fifth-office-and-light-where-daylight-hardly-reaches) is too high here. But lamps 20 % weaker take away only about 2 %.
