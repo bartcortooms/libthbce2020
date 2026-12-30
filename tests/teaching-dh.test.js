@@ -89,15 +89,22 @@ describe('one ventilation unit for several groups', () => {
   }, 60000)
 
   /** Two groups on one unit for an hour, without leaks or losses of the ducts. */
-  function hourOf(indoors, { drawn = [300, 100], blown = [100, 300], fans = 0, extra, seasons = [true, true], outdoor = 10 } = {}) {
+  function hourOf(indoors, { drawn = [300, 100], blown = [100, 300], fans = 0, extra, seasons = [true, true], cooled = [false, false], evaporation = 'NONE', outdoor = 10 } = {}) {
     const ducts = { leakageClass: 'A', areaM2: 0, shareInHeatedVolume: 1, resistanceM2KPerW: 1 }, side = flow => ({ ducts, terminals: [{ id: 't', flowInUse: flow, flowWhenEmpty: 0, control: 'NONE', excess: 1, ...(extra ? { extraFlow: flow } : {}) }] })
     const fan = { inUseW: fans, whenEmptyW: 0, ...(extra ? { extraW: fans } : {}) }
     const years = indoors.map((_, i) => prepareOfficeVentilation({ extractOnly: [], airingByHand: 'NONE', unit: { sharedAs: 'unit', supply: side(blown[i]), extract: side(drawn[i]), ductAmbientReductionFactor: 1, fans: { supply: fan, extract: fan },
-      exchanger: { efficiency: 0.5, efficiencyStatus: 'CERTIFIED', electricalPowerW: 0, bypass: 'NONE' }, evaporativeCooling: 'NONE', extraVentilation: extra ?? 'NONE' } }))
-    const groups = years.map((year, i) => year.onUnit({ hour: 1, inUse: true, legalHour: 2, heatingSeason: false, coolingSeason: seasons[i], previousOperativeC: indoors[i],
+      exchanger: { efficiency: 0.5, efficiencyStatus: 'CERTIFIED', electricalPowerW: 0, bypass: 'NONE' }, evaporativeCooling: evaporation, extraVentilation: extra ?? 'NONE' } }))
+    const groups = years.map((year, i) => year.onUnit({ hour: 1, inUse: true, legalHour: 2, heatingSeason: false, coolingSeason: seasons[i], isCooled: cooled[i], previousOperativeC: indoors[i],
       externalAir: { temperature: outdoor, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 }, previousAir: { temperature: indoors[i], humidityRatio: 0.007, density: 1.2 } }))
     return years.map((year, own) => year.advance(groups[own].now, { groups, own }).unit)
   }
+
+  it('leaves the season of the unit to the groups with cooling, if there are any (Eqs. 410 and 411)', () => {
+    const evaporates = more => hourOf([30, 30], { evaporation: { roomsAboveC: 24 }, outdoor: 32, ...more })[0].evaporates
+    expect(evaporates({ seasons: [false, true] })).toBe(true)
+    expect(evaporates({ seasons: [false, true], cooled: [true, false] })).toBe(false)
+    expect(evaporates({ seasons: [true, false], cooled: [true, false] })).toBe(true)
+  })
 
   it('mixes the stale air by the mass that each group gives (Eq. 472)', () => {
     const kg = (flow, celsius) => flow / (celsius + 273.15), [warm, cool] = hourOf([30, 20])

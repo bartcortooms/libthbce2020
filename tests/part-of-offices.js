@@ -1,0 +1,21 @@
+// A part of the offices of the specification, in any use that has equipment. For the tests of several groups in one zone.
+import { equipment, groupId, office } from './office-of-the-specification.js'
+
+const copy = value => globalThis.structuredClone(value)
+const kinds = { 3: undefined, 4: ['CLASSROOM', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'CIRCULATION', 'SANITARY'], 7: ['CLASSROOM', 'LECTURE_HALL', 'CIRCULATION', 'SANITARY'] }
+const surfaces = ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']
+/** The offices of the specification in this use, `factor` times as large with heaters and a tank `factor` times as large. The fans of a shared unit stay those of the whole. */
+export function part(usage, { id = groupId, factor = 1, sharedAs, change = {} } = {}) {
+  const { building, bbio, ...rest } = copy(office), [{ groups: [own], ...zone }] = building.zones, { hotWater, ...others } = copy(equipment)
+  if (kinds[usage]) own.roomLighting.locals.forEach((room, i) => { room.type = kinds[usage][i]; delete room.lamps.desk })
+  const { unit } = others.ventilation, side = ({ terminals, ducts }) => ({ ducts, terminals: terminals.map(one => ({ ...one, flowInUse: factor * one.flowInUse })) })
+  others.ventilation.unit = { ...unit, supply: side(unit.supply), extract: side(unit.extract), ...(sharedAs ? { sharedAs } : {}), ...change.unit }
+  others.heating.nominalPowerW *= factor
+  const tank = { ...hotWater, volumeL: factor * hotWater.volumeL, nominalPowerW: factor * hotWater.nominalPowerW, loss: { status: 'CERTIFIED', wattsPerKelvin: factor }, pipes: { ...hotWater.pipes, lengthM: 20 * factor } }
+  const piece = item => ({ ...item, ...(item.groupId ? { groupId: id } : { groupIds: [id] }), ...(item.area ? { area: factor * item.area } : { length: factor * item.length }) })
+  return { ...rest, dhFiling: { permitDepositDate: '2026-06-01', category: 1 }, officeEquipment: { ...others, hotWater: tank, ...change.equipment },
+    bbio: { ...bbio, initialHumidity: bbio.initialHumidity.map(start => ({ ...start, groupId: id })) },
+    building: { ...building, regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: factor * building.regulatoryReferenceSurface.value },
+      envelope: { ...building.envelope, ...Object.fromEntries(surfaces.map(name => [name, building.envelope[name].map(piece)])) },
+      zones: [{ ...zone, usage, groups: [{ ...own, id, area: factor * own.area, volume: factor * own.volume }] }] } }
+}

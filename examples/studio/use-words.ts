@@ -123,12 +123,12 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       cep: {
         few: L(
-          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, des écarts de 8 et 11 % restent inexpliqués dans deux d’entre elles.',
-          'We have compared our Cep with only five studies of offices. Even with the official weather, differences of 8 and 11% remain unexplained in two of them.'
+          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, des écarts de 8 % restent inexpliqués dans deux d’entre elles.',
+          'We have compared our Cep with only five studies of offices. Even with the official weather, differences of 8% remain unexplained in two of them.'
         ),
         far: L(
-          'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de trois des cinq études. L’une des trois a du froid : nous y comptons 44 % d’eau chaude et 15 % de froid en plus, et 5 % de chauffage en moins. Dans la quatrième, sur un réseau de chaleur, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus. Dans la cinquième, avec des ventilo-convecteurs, il est 11 % au-dessus : nous y comptons 31 % d’éclairage, 17 % de chauffage et 14 % de froid en plus.',
-          'With the official weather, our Cep is 3 to 4% above that of three of the five studies. One of the three has cooling: there we count 44% more hot water, 15% more cooling and 5% less heating. In the fourth, on a heat network, our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it. In the fifth, with fan coils, it is 11% above: there we count 31% more light, 17% more heating and 14% more cooling.'
+          'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de deux des cinq études. Dans la troisième, qui a du froid, il est 2 % au-dessous : nous y comptons 6 % de chauffage en moins et 15 % de froid en plus. Dans la quatrième, sur un réseau de chaleur, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus. Dans la cinquième, avec des ventilo-convecteurs, il est 8 % au-dessus : nous y comptons 31 % d’éclairage et 20 % de froid en plus.',
+          'With the official weather, our Cep is 3 to 4% above that of two of the five studies. In the third, which has cooling, it is 2% below: there we count 6% less heating and 15% more cooling. In the fourth, on a heat network, our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it. In the fifth, with fan coils, it is 8% above: there we count 31% more light and 20% more cooling.'
         )
       }
     }
@@ -204,12 +204,12 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle, il est 8 % au-dessus du sien dans un groupe et 15 % dans l’autre, et ces écarts restent inexpliqués.',
-          'We have compared our DH with only one study of higher education. With the official weather, ours is 8% higher in one group and 15% in the other, and these differences remain unexplained.'
+          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle, il est 9 % au-dessus du sien dans un groupe et 16 % dans l’autre, et ces écarts restent inexpliqués.',
+          'We have compared our DH with only one study of higher education. With the official weather, ours is 9% higher in one group and 16% in the other, and these differences remain unexplained.'
         ),
         far: L(
-          'Avec la météo officielle, notre DH est 8 % au-dessus de celui de cette étude dans un groupe et 15 % dans l’autre. Ces écarts restent inexpliqués.',
-          'With the official weather, our DH is 8% above that of this study in one group and 15% in the other. These differences remain unexplained.'
+          'Avec la météo officielle, notre DH est 9 % au-dessus de celui de cette étude dans un groupe et 16 % dans l’autre. Ces écarts restent inexpliqués.',
+          'With the official weather, our DH is 9% above that of this study in one group and 16% in the other. These differences remain unexplained.'
         )
       }
     }

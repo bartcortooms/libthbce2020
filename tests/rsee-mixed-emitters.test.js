@@ -61,11 +61,23 @@ describe('electric heaters of two kinds beside the radiators', () => {
 describe('a tank whose second heater has a share of 0', () => {
   it('has four equal layers, and the report says so', () => {
     for (const backup of ['element', 'boiler']) {
-      const zero = read(sharedPump(4, { backup, tank: { f_aux: 0 } })), half = read(sharedPump(4, { backup, tank: { Statut_faux: 2 } }))
+      const zero = read(sharedPump(4, { backup, tank: { f_aux: 0 } })), half = read(sharedPump(4, { backup, tank: { Statut_faux: 0 } }))
       expect(codes(zero.approximated)).toContain('TANK_SHARE_ZERO')
       expect(codes(half.approximated)).not.toContain('TANK_SHARE_ZERO')
       expect(zero.declaration).toEqual(half.declaration)
     }
+  })
+
+  it('has the default of a half with the code 0, whatever number stands beside it (AMB-496)', () => {
+    const half = read(sharedPump(4, { backup: 'element' }))
+    for (const f_aux of [0, 0.5, 0.99, '']) {
+      const { declaration, approximated } = read(sharedPump(4, { backup: 'element', tank: { Statut_faux: 0, f_aux } }))
+      expect(JSON.stringify(declaration)).toContain('"heatedFraction":{"status":"SOURCE_DEFAULT_HALF"}')
+      expect(JSON.stringify(half.declaration)).toContain('"heatedFraction":{"status":"ENTERED","fraction":0.5}')
+      expect(codes(approximated)).not.toContain('TANK_SHARE_ZERO')
+    }
+    // The text has 2 for the default. The format of the file knows 0 and 1 only.
+    for (const Statut_faux of [2, '']) expect(blockersOf(sharedPump(4, { backup: 'element', tank: { Statut_faux } }))).toEqual(['TANK_CONTROL'])
   })
 
   it('is refused without a share, or with one below 0', () => {

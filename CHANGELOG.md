@@ -6,7 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.20.0 accepts do not change.
+Results of a declaration that 0.20.0 accepts do not change, except the Cep of flats and offices with a lift and a permit from before 1 May 2026. Their lifts make 1600 and 1700 trips a year instead of 1582.4 and 1731.9. Cep changes by about 0.01 kWhep/m² in flats and 0.02 in the one office that we compared.
 
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
 - **Sports halls** of towns and schools (use 25) have a Bbio, alone or as a part of a school, and `sportsHallBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-500 to AMB-503)
@@ -15,13 +15,15 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **Cep of higher education and schools.** Uses 4, 5 and 7 have a final energy, Cep and Cep,nr. No study has checked them. (AMB-489)
 - **Cep of offices and higher education in several groups,** each with its own heaters and tank, also on one ventilation unit. No study has checked it. (AMB-490)
 - **Schools with a permit from before 1 May 2026** keep the lump sum for cooling, the lift trips and the lamp factor of the earlier edition. (AMB-491)
+- **Groups of offices or higher education that share electric heaters, a tank, lifts or solar panels** have a DH and a Cep. (AMB-492 and AMB-493)
+- **Offices with reversible machines and indoor units,** in one or several sets and beside electric heaters, have a Cep. One group of a zone can be cooled and another not. (AMB-494 and AMB-495)
 
 ### Declarations and interface
 
 - **`lights`** on each window of a sports hall says whether it lights the hall (`LARGE_ROOM`, or `LARGE_ROOM_EVENLY` for roof windows that are spread evenly) or the `OTHER_ROOMS`, because the two share no daylight. Other uses do not have this field. (AMB-501 and AMB-502)
 - **The unheated space around the ducts of offices** is read from the study. It was taken as outdoors, so the DH and Cep of an office study that names such a space change. A space that is missing from the file is named.
 - **`importRsee` reads offices in several groups** that share their air, for their Bbio. They were refused. (AMB-470)
-- **DH of higher education and of offices in several groups from a study file.** `importRseeOfficeGroups` reads each group with its equipment, also with one ventilation unit for all. The DH of one building for higher education was predicted and then compared: ours is 8 and 15 % above the file in its two groups. (AMB-488)
+- **DH of higher education and of offices in several groups from a study file.** `importRseeOfficeGroups` reads each group with its equipment, also with one ventilation unit for all. The DH of one building for higher education was predicted and then compared: ours is now 9 and 16 % above the file in its two groups. (AMB-488)
 - **`importRseeOffice`** reads an outlet with the code of a control by presence or by the number of people beside the factor 1. The code counts, and the report says so. Such a file was refused. (AMB-488)
 - **A study whose balanced ventilation unit names an unheated space that the file does not have** is still refused, and the reason now names that space (`VENTILATION_SPACE_MISSING`). Such a file was reported to us.
 - **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
@@ -30,6 +32,8 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **`importRsee` reads school canteens and sports halls** (uses 25, 26 and 27) for their Bbio, with permits from 1 May 2026. We have seen no real file with these uses, and the numbers of the rooms of sports halls are uncertain. (AMB-504 and AMB-505)
 - **`importRseeUses` reads a building with several uses,** such as a school with its canteen and sports hall, for the Bbio of the building and of each part. (AMB-506)
 - **The Atelier opens canteens, sports halls and buildings with several uses** from a study, for their Bbio, with one part at a time in the picture. It says why their DH and Cep are missing.
+- **The share of a tank that its second heater warms** counts from a study file only when the file marks it as entered, and is one half otherwise. A share beside the code of the default was used before. One office changes: its hot water goes from 44 to 1 % above the file, and its Cep from 2.5 % above to 2 % below. (AMB-496)
+- **`importRseeOfficeGroups`** also reads what the Cep of each group needs, with heaters, tanks, lifts and panels that the groups share.
 
 ## 0.20.0
 
