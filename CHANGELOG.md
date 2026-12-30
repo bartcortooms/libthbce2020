@@ -23,12 +23,13 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 
 - **Buildings for higher education and research** (use 7) have a Bbio from a declaration. (AMB-471 to AMB-475)
 - **Compared with one study file of that use**, after a prediction. Bbio is 0.2 % above the file with the closest rules, partly by chance: heating is 4 % too low and cooling 13 % too high.
+- **Primary and secondary schools** (uses 4 and 5) have a Bbio from a declaration. No study has checked them yet. (AMB-478 to AMB-480)
 - **A certified or justified power at rest of exactly 0** in the heat pump of a study file is accepted, and the report names the doubt. (AMB-476)
 
 ### Declarations and interface
 
 - **`roomLighting`** is the new name of `bureauxLighting`, the rooms of a group. The old name is still read.
-- **`higherEducationBbioCeiling`** gives the highest Bbio of use 7. (AMB-474)
+- **`higherEducationBbioCeiling`** gives the highest Bbio of use 7, and **`schoolBbioCeiling`** that of schools. (AMB-474 and AMB-479)
 - **`officeEquipment`** takes that machine with its floor, cooling and tank. `importRseeOffice` reads them.
 - **`officeEquipment.heating`** takes the kind `AIR_TO_WATER_CIRCUITS`, which describes its own emitters: leave out `heatingEmitter` beside it. `officeEquipment.lifts` and the coils `frostProtection` and `precooling` of the ventilation unit are new, and `lifts` is a use in the energy and the Cep of offices. `importRseeOffice` reads them too.
 - **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the five offices that we compared.
