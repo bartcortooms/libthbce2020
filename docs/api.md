@@ -30,6 +30,7 @@ The example has 76 m² of reference floor area. With the synthetic climate it pr
 | --- | --- | --- |
 | `bbio` | Th-B heating, cooling and lighting needs with conventional equipment | points |
 | `dh` | Th-D summer discomfort during eligible occupied hours | °C·h |
+| `office` | Only for offices with declared equipment: their [final energy, Cep and Cep,nr](parts.md#energy-and-cep), in place of the next three | |
 | `finalEnergy` | Physical Th-C regulated imports across electricity, natural gas and wood after local production allocation | kWh/year |
 | `cep` | Primary energy with the applicable regulatory adjustments | kWhep/m²/year |
 | `cepNr` | Non-renewable primary energy | kWhep/m²/year |
@@ -45,7 +46,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | `Drawing` | `compile(drawing, climate)` | Physical levels, polygons, bays, adjacencies, junctions and products |
 | `ShapedHouse` | `compileShape(house, climate)` | [A house described by its outline, levels, roof, neighbours and windows](any-shape.md), with the equipment of a compact house |
 | `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
-| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) too |
+| `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) and their [Cep](parts.md#energy-and-cep) too |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
 | `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent residential and office parts](parts.md) with one zone inventory and separate reference areas |
 | Two studies of flats, one for each zone | `simulateZones([first, second])` | [One building in two zones](rsee/import.md#two-zones-of-flats), from `importRseeZones(xml)` or your own declarations |

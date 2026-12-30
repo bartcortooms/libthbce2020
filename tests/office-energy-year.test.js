@@ -1,0 +1,134 @@
+// The energy use of the invented office of the specification, in a whole year of Th-C with its own timetables, equipment and weather.
+// spec/tools/join.py calculates that year from the text alone.
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { weatherFor } from '../dist/climate.js'
+import { planOf } from '../dist/study.js'
+import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
+import { calculateOfficeEnergyYear } from '../dist/method/simulation/office-thc.js'
+import { office, equipment, read, weather } from './office-of-the-specification.js'
+
+vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original =>
+  (await import('./office-of-the-specification.js')).inventedTimetables(await original()))
+const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
+vi.mock('../dist/method/core/lighting/einat.js', async original => (await import('./readings-of-the-specification.js')).dimmedLamps(await original()))
+vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))
+vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
+vi.mock('../dist/method/core/ventilation/office-ventilation.js', async original => (await import('./readings-of-the-specification.js')).frost(await original(), readings))
+vi.mock('../dist/method/simulation/office-hot-water.js', async original => (await import('./readings-of-the-specification.js')).coldStart(await original(), readings))
+vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async original => (await import('./readings-of-the-specification.js')).hoursInTheMeans(await original(), readings))
+
+const wanted = read('buildings/office-with-electric-radiators.json').calculations['Th-C']
+const without = (from, key) => Object.fromEntries(Object.entries(from).filter(([name]) => name !== key))
+const hours = []
+let year, input, study
+beforeAll(async () => {
+  BUREAUX_LIGHTING_PARAMETERS.MEETING_ROOM.eiRefLux = 50
+  const climate = await loadClimate({ location: siteOf(office), thBC: { csv: weather(), source: 'spec/year/weather.json', id: 'invented' }, thD: { csv: weather({ hotSpell: true }), source: 'spec/year/house-dh.json', id: 'invented' } })
+  study = compileBioclimatic({ ...office, officeEquipment: equipment }, climate)
+  const { building } = planOf(study).prepared
+  input = { building, weather: weatherFor(climate).thc.data, equipment }
+  year = calculateOfficeEnergyYear(input, hour => hours.push(hour))
+}, 60000)
+
+const count = test => hours.filter(test).length, kWh = value => hours.reduce((sum, hour) => sum + value(hour), 0) / 1000
+
+it('has the hours and the sums of the specification', () => {
+  const found = {
+    'heating season': count(hour => hour.heatingSeason),
+    'hours of a restart': count(hour => hour.restarting),
+    'heating asked of the radiators, kWh': kWh(hour => hour.heatingAskedWh),
+    'heating given by the radiators, kWh': year.heating / 1000,
+    'hot water at the taps, kWh': kWh(hour => hour.hotWater.atTapsWh),
+    'hot water asked of the tank, kWh': kWh(hour => hour.hotWater.atTapsWh + hour.hotWater.pipeLossWh),
+    'hot water given by the tank, kWh': kWh(hour => hour.hotWater.drawnFromTanksWh),
+    'hours with hot water missing': count(hour => hour.hotWater.notServedWh > 0),
+    'losses of the tank, kWh': kWh(hour => hour.hotWater.tankLossWh),
+    'heat of the element, kWh': year.hotWater / 1000,
+    'electricity of the light, kWh': year.lighting / 1000,
+    'electricity of the appliances, kWh': year.appliances / 1000,
+    'heat of the appliances, kWh': year.appliances / 1000,
+    'hours of the unit': count(hour => hour.unitRuns),
+    'electricity of the fans, kWh': year.ventilation / 1000
+  }
+  expect(Object.keys(found)).toEqual(Object.keys(wanted.checks))
+  // 5 Wh of heating remain: frost() has two units, and each goes on with the density of its own air.
+  for (const [name, value] of Object.entries(wanted.checks)) expect(Math.abs(found[name] / value - 1), name).toBeLessThan(1e-6)
+})
+
+describe.each(Object.entries(wanted.hours))('the hour %s', (_, { h, expected }) => {
+  it('has the temperatures and the energy of the specification', () => {
+    const of = step => expected.find(one => one.step === step).results
+    const rooms = of('group-heat-balance@group/real-power'), { end, uses, hotWater } = hours[h - 1]
+    const pairs = { air: [end.airC, rooms.theta_i_end], mass: [end.massC, rooms.theta_mq_end],
+      heating: [uses.heating, of('joule-generator@radiators/heating').Q_fou], element: [uses.hotWater, of('joule-generator@element/hot-water').Q_cons],
+      taps: [hotWater.atTapsWh, of('hot-water-needs-of-other-uses@group').Q_w_gr], pipes: [hotWater.pipeLossWh, of('hot-water-pipes-of-a-group@group').phi_pertes_vc_2nd_e[0]] }
+    for (const [name, [found, value]] of Object.entries(pairs)) expect(found, name).toBeCloseTo(value, 6)
+  })
+})
+
+it('changes little with the readings of the library', () => {
+  readings.ofTheSpecification = false
+  const own = calculateOfficeEnergyYear(input)
+  readings.ofTheSpecification = true
+  const sum = uses => uses.heating + uses.hotWater + uses.lighting + uses.ventilation
+  expect(Math.abs(sum(own) / sum(year) - 1)).toBeLessThan(0.001)
+})
+
+describe('the report', () => {
+  let report
+  beforeAll(async () => { report = await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] }) }, 60000)
+
+  it('sends who asks for the figures of a home to those of the offices', () => {
+    for (const key of ['finalEnergy', 'cep', 'cepNr']) expect(report[key]).toMatchObject({ status: 'unsupported', reasons: [{ message: `These are offices. Their result is \`office.${key}\` of the report.` }] })
+    expect(study.preflight.thc.status).toBe('ready')
+  })
+
+  it('has twelve months that add up to the year', () => {
+    const { monthly, uses, totalKWh, appliancesKWh } = report.office.finalEnergy.detail
+    expect(monthly).toHaveLength(12)
+    for (const [use, value] of Object.entries(uses)) expect(monthly.reduce((sum, month) => sum + month.uses[use], 0), use).toBeCloseTo(value, 6)
+    expect(monthly.reduce((sum, month) => sum + month.appliancesKWh, 0)).toBeCloseTo(appliancesKWh, 6)
+    expect(Object.values(uses).reduce((a, b) => a + b)).toBeCloseTo(totalKWh, 9)
+    expect(monthly[6].uses.heating).toBe(0)
+  })
+
+  it('adds the light of a bicycle park by the share of the floor area', async () => {
+    // 100 W for every hour of the year, of which half belongs to these 480 m² of 960: 438 kWh.
+    const carParks = { projectReferenceAreaM2: 960, parks: [{ id: 'bicycles', position: 'INTERIOR', use: 'DWELLINGS', places: 9, levels: 1, lighting: { installedPowerW: 100, presenceDetection: 'NONE', whenClosed: 'ON' }, ventilation: 'NONE' }] }
+    const { office: { finalEnergy } } = await simulate(compileBioclimatic({ ...office, officeEquipment: { ...equipment, carParks } }, study.climate), { indicators: ['finalEnergy'] })
+    expect(finalEnergy.detail.carParks).toEqual({ lightingKWh: expect.closeTo(438, 6), ventilationKWh: 0 })
+    expect(finalEnergy.detail.uses.lighting - report.office.finalEnergy.detail.uses.lighting).toBeCloseTo(438, 6)
+    expect(finalEnergy.detail.uses.heating).toBe(report.office.finalEnergy.detail.uses.heating)
+  }, 60000)
+
+  it.each([
+    ['without heating', own => without(own, 'heating'), 'The Cep of offices needs their heating and their hot water.'],
+    ['without hot water', own => without(own, 'hotWater'), 'The Cep of offices needs their heating and their hot water.'],
+    ['with rules closest to official results', own => ({ ...own, comfortProfile: 'closest' }), 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.'],
+    ['with automatic windows', own => ({ ...own, automaticWindows: [office.building.envelope.windows.find(bay => bay.aouvMaxFraction > 0).id] }), 'The Cep of offices with windows that open automatically is not calculated yet.']
+  ])('is refused %s', async (_, change, message) => {
+    const refused = compileBioclimatic({ ...office, officeEquipment: change(equipment) }, study.climate)
+    expect(refused.preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported', issues: [{ message }] } })
+    const found = await simulate(refused, { indicators: ['cep', 'finalEnergy'] })
+    expect(found.office).toBeUndefined()
+    for (const key of ['cep', 'finalEnergy']) expect(found[key]).toMatchObject({ status: 'unsupported', reasons: [{ message }] })
+  })
+
+  it('refuses heaters that it does not know', () => {
+    for (const heating of [{ kind: 'GAS' }, { kind: 'ELECTRIC', nominalPowerW: 0, restart: 'OPTIMIZER' }, { kind: 'ELECTRIC', nominalPowerW: 100, restart: 'NEVER' }]) {
+      expect(() => compileBioclimatic({ ...office, officeEquipment: { ...equipment, heating } }, study.climate)).toThrow()
+    }
+  })
+
+  it('has the energy per m² and the Cep of the specification', () => {
+    const { finalEnergy, cep, cepNr } = report.office, sums = wanted.year['cep-of-a-building@building'], lump = wanted.year['cooling-lump-sum@building'].Cef_fr_elec_refroidissement_bat
+    const { usefulAreaM2, finalKWhPerM2: found } = cep.detail
+    expect(usefulAreaM2).toBe(sums.SREF)
+    for (const [use, name] of Object.entries({ heating: 'ch', hotWater: 'ecs', lighting: 'ecl', ventilation: 'auxvent', cooling: 'fr' })) expect(found[use], use).toBeCloseTo(sums[`O_Cef_imp_${name}_annuel`], 4)
+    expect(cep.detail.coolingLumpSum.finalKWhPerM2).toBeCloseTo(lump, 6)
+    expect(finalEnergy.detail.appliancesKWh / usefulAreaM2).toBeCloseTo(sums.O_Cef_imp_mobilier_annuel, 7)
+    expect(cep.value).toBeCloseTo(sums.O_Cep_annuel, 3)
+    expect(cepNr.value).toBeCloseTo(sums.O_Cepnr_annuel, 3)
+  })
+})

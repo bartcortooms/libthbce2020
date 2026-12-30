@@ -53,6 +53,25 @@ Only hours with people count, against the limit of category 1 at every hour: hom
 
 The same invented office of the specification has a DH too. With the readings of the specification every hour of the year agrees, and the sum to six decimals: 420.314 °C·h. With those of the library, and without the heat of its hot water, it differs by 2 %. [The choices](interpretations/offices.md#dh-of-offices) are AMB-385 to AMB-395. Five files of four real projects were [compared](validation.md#offices-dh-predicted-first).
 
+### Energy and Cep
+
+An office with electric heaters and without cooling also has a final energy, a Cep and a Cep,nr. They need two more parts:
+
+- `officeEquipment.heating`: `{ kind: 'ELECTRIC', nominalPowerW, restart }`. `restart` says what starts the heating again before people come back: `FIXED_CLOCK`, `CLOCK_WITH_ROOM_CONTROL` or `OPTIMIZER` (Tableau 92).
+- `officeEquipment.hotWater`, as above.
+
+`officeEquipment.carParks` adds the light and the fans of car parks and bicycle parks, by the share of the floor area (§§10.3 and 10.4).
+
+```js
+const report = await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] })
+const { cep, finalEnergy } = report.office
+console.log(cep.value, cep.detail.finalKWhPerM2, cep.detail.coolingLumpSum, finalEnergy.detail.monthly)
+```
+
+The results stand in `report.office`, because offices have other parts than homes. `report.cep` and the others are those of homes, and say so. Appliances are counted apart, outside Cep. Cooling, windows that open automatically, heat pumps, boilers, heat networks and solar panels are refused for now, and so are rules [closest to official results](official-results.md), because no result of offices supports them yet.
+
+The invented office of the specification has 66.396 kWhep/m² with the readings of the specification, the same to three decimals. [The choices](interpretations/offices.md#cep-of-offices) are AMB-396 to AMB-399.
+
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.

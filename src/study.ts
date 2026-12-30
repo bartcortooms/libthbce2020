@@ -269,7 +269,7 @@ export function withBbioProfile(study: Study, profile: BbioProfile): Study {
  * The same study with the rules that bring Bbio, DH and Cep closest to the study files we compared, as far as we know them.
  * It is a guess about those results, made of our own hypotheses. The published method stays the reference.
  * A study without equipment has no DH and no Cep, so only its Bbio changes. One for DH alone has no Cep. The DH of offices takes the one rule
- * that their studies support.
+ * that their studies support, and their Cep has none, so it is refused.
  */
 export function closestToOfficialResults(study: Study): Study {
   const bbio = withBbioProfile(study, 'closest')
@@ -365,7 +365,7 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
     const office = prepareOfficeDh(captured, prepared.building)
     const dh = office === undefined ? noEquipment : admission(office.unsupported === undefined ? {} : { issues: office.unsupported }, climate, 'dh')
     const study: Study = Object.freeze({ kind: 'bioclimatic', id: captured.id, climate,
-      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh, thc: noEquipment }) })
+      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh, thc: office === undefined ? noEquipment : admission(office.unsupported ?? office.energyUnsupported ? { issues: (office.unsupported ?? office.energyUnsupported)! } : {}, climate, 'thc') }) })
     const ceiling = captured.bbioFiling === undefined ? {} : { ceiling: prepareBbioLimit(prepared.building, captured.bbioFiling) }
     plans.set(study, { kind: 'bioclimatic', input: captured, prepared, ...ceiling, ...(office && { office }) })
     return study

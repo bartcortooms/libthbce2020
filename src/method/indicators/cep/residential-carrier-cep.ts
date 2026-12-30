@@ -35,7 +35,7 @@ export const WOOD_NONRENEWABLE_FACTOR = 0;
 export const NETWORK_HEAT_PRIMARY_FACTOR = 1;
 
 /** ✅ Annexe III §13.3.3.1 Eq2493/Tables334–336; admitted MI category1 R172-4 III-IV. */
-const LOW_DH = 350;
+export const LOW_DH = 350;
 const HIGH_DH = 1250;
 const MI_PRIMARY_PER_DH = .011;
 const modulation: Record<ClimateZone, readonly [number, number, number]> = {
@@ -77,6 +77,16 @@ export interface CoolingForfaitNotApplicable {
   readonly source: 'ANNEXE_III_13_3_1_AND_13_3_3_GROUPE_CLIMATISE';
 }
 
+/** Table 336, for every use. */
+export function climateAltitudeFactor(climateZone: ClimateZone, altitude: number): number {
+  // AMB-057: printed Table336 columns overlap exactly here; no applicable precedence is established.
+  if (altitude === 400 || altitude === 800) throw new ResidentialElectricCepInputError(
+    'CEP_SOURCE_BOUNDARY_UNRESOLVED', ['building.location.altitude'],
+    'Annexe III §13.3 Table336 overlaps at exactly 400m and 800m; positive cooling forfait needs an applicable precedence rule.');
+  const band = altitude < 400 ? 0 : altitude < 800 ? 1 : 2;
+  return modulation[climateZone][band];
+}
+
 /** Positive-forfait exact 400/800m cases have overlapping printed Table336 columns. */
 export function calculateResidentialCoolingForfait(dh: number, climateZone: ClimateZone, altitude: number): CoolingForfait {
   requireForfait(Number.isFinite(dh) && dh >= 0, ['dh.degreeHours'], 'Raw Th-D group DH must be nonnegative and finite.');
@@ -89,12 +99,7 @@ export function calculateResidentialCoolingForfait(dh: number, climateZone: Clim
     upperThreshold: HIGH_DH, primaryCoefficientPerDh: MI_PRIMARY_PER_DH,
     climateAltitudeModulation: 'NOT_REQUIRED_AT_OR_BELOW_350', finalKwhPerM2: 0,
     source: 'ANNEXE_III_13_3_3_1_EQ2493' };
-  // AMB-057: printed Table336 columns overlap exactly here; no applicable precedence is established.
-  if (altitude === 400 || altitude === 800) throw new ResidentialElectricCepInputError(
-    'CEP_SOURCE_BOUNDARY_UNRESOLVED', ['building.location.altitude'],
-    'Annexe III §13.3 Table336 overlaps at exactly 400m and 800m; positive cooling forfait needs an applicable precedence rule.');
-  const band = altitude < 400 ? 0 : altitude < 800 ? 1 : 2;
-  const climateAltitudeModulation = modulation[climateZone][band];
+  const climateAltitudeModulation = climateAltitudeFactor(climateZone, altitude);
   return { rawGroupDh: dh, cappedGroupDh, lowerThreshold: LOW_DH,
     upperThreshold: HIGH_DH, primaryCoefficientPerDh: MI_PRIMARY_PER_DH,
     climateAltitudeModulation,

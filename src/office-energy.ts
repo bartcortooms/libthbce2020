@@ -1,0 +1,107 @@
+// The energy use and the Cep of an office in a study.
+import type { OfficeDhFiling, OfficeDhPlan, OfficeDhValue } from './office-dh.js'
+import type { PreparedClimateSource } from './climate.js'
+import type { Admission } from './study.js'
+import { prepareCarParks } from './method/core/car-park.js'
+import type { Building } from './method/core/building/types.js'
+import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIndicatorOutcome, ResidentialUnsupportedReason }
+  from './method/authoring/residential-evaluation-types.js'
+import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
+import { calculateOfficeCep, OFFICE_HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
+import { calculateOfficeEnergyYear, requireOfficeEnergy } from './method/simulation/office-thc.js'
+import type { OfficeEquipment } from './method/simulation/office-dh.js'
+
+/** kWh of electricity by use, for the whole group, without the lump sum for cooling. The light and the fans have those of the car parks in them. */
+export interface OfficeEnergyUse {
+  readonly uses: OfficeUseValues
+  /** Computers and other appliances. They are no part of Cep. */
+  readonly appliancesKWh: number
+}
+/** The energy of offices in a year. All of it is bought, as electricity. */
+export interface OfficeEnergyDetail extends OfficeEnergyUse {
+  /** The sum of `uses`. */
+  readonly totalKWh: number
+  /** Heat that the heaters give to the rooms. */
+  readonly heatingKWh: number
+  readonly monthly: readonly (OfficeEnergyUse & { readonly month: number })[]
+  /** The part of the car parks in `uses`. Absent without car parks. */
+  readonly carParks?: { readonly lightingKWh: number, readonly ventilationKWh: number }
+  readonly weather: PreparedClimateSource & { readonly scenario: 'Th-BC' }
+  readonly officeEquipment: OfficeEquipment
+}
+
+/** The Cep or Cep,nr of offices. */
+export interface OfficeCepValue extends Pick<OfficeCep, 'usefulAreaM2' | 'finalKWhPerM2' | 'coolingLumpSum'> {
+  readonly indicator: 'CEP' | 'CEP_NR'
+  readonly unit: 'kWhep/m²/year'
+  readonly total: number
+  readonly officeEquipment: OfficeEquipment
+}
+
+const message = (error: unknown) => error instanceof Error ? error.message : String(error)
+
+/** Why the energy of these offices is not calculated, or nothing. Their DH may still be there. */
+export function officeEnergyIssues(equipment: OfficeEquipment, building: Building): readonly ResidentialUnsupportedReason[] | undefined {
+  const refuse = (inputPath: string, text: string): readonly ResidentialUnsupportedReason[] => [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [inputPath], message: text }]
+  if ((equipment.comfortProfile ?? 'published') !== 'published') {
+    return refuse('officeEquipment.comfortProfile', 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.')
+  }
+  try {
+    requireOfficeEnergy(building, equipment)
+    return undefined
+  } catch (error) {
+    return refuse('officeEquipment', message(error))
+  }
+}
+
+/** The year of the equipment, with the light and the fans of the car parks. */
+export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
+  assumptions: readonly ResidentialAssumption[]): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
+  if (preflight.status === 'unsupported') {
+    return { status: 'unsupported', reasons: preflight.issues.map(({ code, path, message: text }) => ({ code, inputPaths: [path], message: text })) as unknown as [ResidentialUnsupportedReason] }
+  }
+  const found = await outcome((): OfficeEnergyDetail => {
+    const year = preparedWeather({ building }, weather, 'thc'), group = building.zones[0]!.groups[0]!
+    const parks = equipment.carParks && prepareCarParks(equipment.carParks, group.area)
+    const none = () => ({ uses: { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0 }, appliancesKWh: 0 })
+    const annual = none(), months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...none() })), ofParks = { lightingKWh: 0, ventilationKWh: 0 }
+    let heatingKWh = 0
+    calculateOfficeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, ...uses }, heatingGivenWh }) => {
+      const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
+      const used = { ...uses, cooling: 0, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
+      for (const period of [annual, months[year.data.getHour(hour - 1).month - 1]!]) {
+        for (const use of OFFICE_USES) period.uses[use] += used[use] / 1000
+        period.appliancesKWh += appliances / 1000
+      }
+      ofParks.lightingKWh += park.lightingWh / 1000
+      ofParks.ventilationKWh += park.ventilationWh / 1000
+      heatingKWh += heatingGivenWh / 1000
+    })
+    const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
+    return { ...annual, totalKWh: total, heatingKWh, monthly: months, ...(parks && { carParks: ofParks }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment) }
+  })
+  return found.status !== 'computed' ? found : { ...found, assumptionsUsed: used(assumptions, 'thc') }
+}
+
+/** The DH above which the lump sum stays the same: the highest that the regulation allows (AMB-399). */
+export const highestDegreeHours = ({ maximum }: Pick<OfficeDhPlan, 'maximum'>, filing: OfficeDhFiling | undefined): number =>
+  maximum !== undefined ? maximum.dhMaxRaw : filing?.category === 3 ? Infinity : OFFICE_HIGHEST_DH
+
+/** Both indicators, from the energy and from the DH, which decides on the lump sum for cooling. */
+export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<OfficeEnergyDetail>, dh: ResidentialIndicatorOutcome<OfficeDhValue>, building: Building, highest: number,
+  assumptions: readonly ResidentialAssumption[]): Promise<Record<'cep' | 'cepNr', ResidentialIndicatorOutcome<OfficeCepValue>>> {
+  if (energy.status !== 'computed') return { cep: energy, cepNr: energy }
+  if (dh.status !== 'computed') return { cep: dh, cepNr: dh }
+  const { uses, officeEquipment } = energy.value, { location } = building
+  const found = await outcome(() => calculateOfficeCep({ usefulAreaM2: building.zones[0]!.groups[0]!.area, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
+    electricityWh: { heating: uses.heating * 1000, cooling: 0, hotWater: uses.hotWater * 1000, lighting: uses.lighting * 1000, ventilation: uses.ventilation * 1000 },
+    climateZone: location.climateZone as Parameters<typeof calculateOfficeCep>[0]['climateZone'], altitude: location.altitude }))
+  if (found.status !== 'computed') return { cep: found, cepNr: found }
+  const { usefulAreaM2, finalKWhPerM2, coolingLumpSum } = found.value
+  const value = (indicator: 'CEP' | 'CEP_NR', total: number): ResidentialIndicatorOutcome<OfficeCepValue> => ({ status: 'computed', assumptionsUsed: used(assumptions, 'thc|dh'),
+    value: { indicator, unit: 'kWhep/m²/year', total, usefulAreaM2, finalKWhPerM2, coolingLumpSum, officeEquipment } })
+  return { cep: value('CEP', found.value.cep), cepNr: value('CEP_NR', found.value.cepNr) }
+}
+
+const used = (assumptions: readonly ResidentialAssumption[], weather: string) => assumptions.filter(({ basis, inputPath }) => basis === 'CALLER_ASSUMPTION' &&
+  new RegExp(`^(building|officeEquipment|weather\\.(${weather}))(\\.|\\[|$)`).test(inputPath)).map(item => structuredClone(item))

@@ -334,7 +334,7 @@ The DH of the same five files was calculated and predicted on 29 December 2026, 
 - **The adaptive comfort period agrees to the hour** in all four studies, and so does the highest DH allowed.
 - **The horizon says nothing here.** Without its shade on walls and roofs, the Bbio of `rset-aa` and `rset-g` changes by at most 0.01 % and the DH of `rset-aa` by about 1 %. The other two studies do not change.
 
-The Cep of offices is not calculated.
+The [Cep of offices](parts.md#energy-and-cep) is calculated with electric heaters only, and was not compared with a file yet.
 
 ## Imported study files
 

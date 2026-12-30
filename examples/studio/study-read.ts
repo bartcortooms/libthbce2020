@@ -12,7 +12,7 @@ import {
 } from '../../dist/index.js'
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
-import { requireOffice } from '../../dist/method/simulation/office-dh.js'
+import { requireOffice } from '../../dist/method/simulation/office-hour.js'
 import { isOffice } from './home-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'

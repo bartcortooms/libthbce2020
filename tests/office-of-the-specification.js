@@ -137,6 +137,7 @@ export const equipment = {
     },
     extractOnly: [], airingByHand: 'NONE'
   },
+  heating: { kind: 'ELECTRIC', nominalPowerW: 24000, restart: 'OPTIMIZER' },
   // The heater that the text assumes, with the pipes of 14 mm that the specification invents.
   hotWater: { kind: 'ELECTRIC_TANKS', count: 1, volumeL: 15, loss: { status: 'DEFAULT', orientation: 'VERTICAL' }, nominalPowerW: 2000, maximumTemperatureC: 100,
     controller: { sensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'DECLARED', kelvin: 5 } },
