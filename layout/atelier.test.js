@@ -492,7 +492,7 @@ describe('The files', () => {
         await page.locator('#sheet [data-key="go-on"]').click()
         await calculated(page)
         expect(await page.locator('.homes').innerText()).toMatch(
-          { fr: /quatre études de bureaux/, en: /four studies of offices/ }[language]
+          { fr: /cinq études de bureaux/, en: /five studies of offices/ }[language]
         )
         await sound(page, 'bbio of offices')
         // Ours is above 100 here. The figures end with the bars, inside the margin.

@@ -389,6 +389,29 @@ Trees stand before all windows of `rset-g`. Its files give them leaves all year.
 
 The needs come much closer. The Bbio itself moves away, because its errors no longer hide each other: the light is still too high. No other study that we have has such trees.
 
+#### A fifth office, and light where daylight hardly reaches
+
+`rset-ao` holds new offices with laboratories, in one zone with one group. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The library had not been changed for it. The table has ours against the file.
+
+| Figure | Closest | As published | Prediction for the file |
+| --- | ---: | ---: | --- |
+| Bbio | +10 % | +13 % | Met |
+| Heating | −5 % | −5 % | Met |
+| Cooling | +8 % | +28 % | Met |
+| Light | +22 % | +26 % | Met, because its range was wide. None of our explanations gave the figure |
+
+Our own light is a miss, for the third time. Only 0.9 % of this floor has no daylight at all, but 40 % is a hall with a daylight share of 8 %. Annexe III lets the lamps burn in full up to a share of 20 % (p. 495). So the difference is not limited to rooms with a share of 0, as `rset-n` and `rset-g` had let us think.
+
+We then looked at the light month by month in all five studies, with the rooms of each file. No calculation was changed.
+
+- **The import is not the cause.** Rooms, shares and kinds stand in the files as we use them. Where daylight reaches every room, in `rset-an`, the light agrees in every month.
+- **The excess hardly changes with the season** in `rset-n` and `rset-g`: about as much in July as in January for each hour with people. In `rset-ao` it is there in every month too, with more in July, where our settings of the automatic blinds are assumed. So most of it lies in lamps that daylight does not touch, and not in the daylight that we calculate.
+- **It goes with the hardly lit rooms** (a share of 20 % or less). The halls among them seem to have almost no light in the files, and the toilets of `rset-n` half of ours.
+- **One formula comes close to all five, but we found no text for it.** In a hardly lit room it counts the light as if 100 lux were there already: no lamps in a hall that needs 100 lux, and half in toilets that need 200. The light is then within 2 % of the file in four studies and 4 % too low in `rset-g`. In the Cep of `rset-n` and `rset-g` the same formula takes away about twice too much.
+- **The texts say otherwise.** Annexe III (pp. 486 to 497) and the method of 2012 let the lamps burn in full in a room without daylight. The report of expert group GE7 says nothing about it. We found no step that we skip.
+
+So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it.
+
 ### Offices, DH predicted first
 
 The DH of the same five files was calculated and predicted on 29 December 2026, with a range for each, before a result was read. The ranges were wide, because no DH of an office had been compared before. The closest calculation has one rule here, the winter solar factor on walls and roofs. The table has ours against the file.
@@ -495,7 +518,7 @@ Each row is a place where this library is known or suspected to compute differen
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |
 | Offices without hot water, §9.24 | Assumes small electric tanks, as printed ([AMB-397](interpretations/offices.md#cep-of-offices)) | Cep of an office without hot water: higher here, by 5 % in the one study | Suspected from [one study](#an-office-cep-predicted-first). Its file counts no electricity for hot water |
 | Offices on a heat network, §§8.7 to 8.12 | Calculates the pipes, the coil and their heat in the rooms as printed ([AMB-412](interpretations/offices.md#cep-of-offices)) | Heat of the network and Cep of an office: lower here | Suspected from [one study](#more-offices-cep-predicted-first). Its heating need is a little lower here too |
-| Rooms of offices without daylight, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495) | Light in the Bbio and the Cep: higher here | Suspected from [two studies](#more-offices-cep-predicted-first), in which no one factor fits |
+| Rooms of offices that daylight does not reach, or hardly, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495) | Light in the Bbio and the Cep: higher here | Suspected from [three studies](#a-fifth-office-and-light-where-daylight-hardly-reaches), by 18 to 22 % of the light in the Bbio. The excess hardly changes with the season. The formula that fits it has no text behind it |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Hot water of a gas or wood boiler outside the heating season, §8.19.3.3, Eqs. 1090 and 1092–1098 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Fuel for hot water: 2 to 5 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in four studies they fit a boiler at full load for a part of the hour, whose loss for the rest counts as it is ([AMB-381](interpretations/boilers.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](interpretations/shared-heat-pumps.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |
