@@ -6,7 +6,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.20.0 accepts do not change, except the Cep of flats and offices with a lift and a permit from before 1 May 2026. Their lifts make 1600 and 1700 trips a year instead of 1582.4 and 1731.9. Cep changes by about 0.01 kWhep/m² in flats and 0.02 in the one office that we compared.
+Results of a declaration that 0.20.0 accepts change in two cases. One is the DH closest to official results of homes that store more heat over the year than over two weeks. The other is the Cep of flats and offices with a lift and a permit from before 1 May 2026. Their lifts make 1600 and 1700 trips a year instead of 1582.4 and 1731.9. Cep changes by about 0.01 kWhep/m² in flats and 0.02 in the one office that we compared.
 
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
 - **Sports halls** of towns and schools (use 25) have a Bbio, alone or as a part of a school, and `sportsHallBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-500 to AMB-503)
@@ -17,6 +17,7 @@ Results of a declaration that 0.20.0 accepts do not change, except the Cep of fl
 - **Schools with a permit from before 1 May 2026** keep the lump sum for cooling, the lift trips and the lamp factor of the earlier edition. (AMB-491)
 - **Groups of offices or higher education that share electric heaters, a tank, lifts or solar panels** have a DH and a Cep. (AMB-492 and AMB-493)
 - **Offices with reversible machines and indoor units,** in one or several sets and beside electric heaters, have a Cep. One group of a zone can be cooled and another not. (AMB-494 and AMB-495)
+- **Heat stored over the year, closest to official results.** The mean that this storage follows keeps the temperatures of hours 15 to 336 again. Versions 0.17.0 to 0.20.0 kept the temperature of hour 336 instead, after a report that read another list of temperatures than that mean. This was our mistake: we had not tested it on a home with such storage. In the one study that has it, DH goes from 183.6 to 181.4 °C·h in one zone and stays at 95 in the other. (AMB-319)
 
 ### Declarations and interface
 
