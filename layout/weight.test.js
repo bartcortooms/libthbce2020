@@ -41,8 +41,10 @@ it('holds once what the page and its worker share', () => {
     shared = script('studio-shared')
   expect(script('studio-worker').length).toBeLessThan(shared.length / 10)
   for (const part of [0.1, 0.5, 0.9]) {
-    const from = Math.round(shared.length * part)
-    expect(html.split(shared.slice(from, from + 300)).length - 1).toBe(1)
+    const from = Math.round(shared.length * part),
+      sample = shared.slice(from, from + 300)
+    // Two like functions of the library can hold the same 300 characters, so the shared code itself says how often to expect them.
+    expect(html.split(sample).length).toBe(shared.split(sample).length)
   }
 })
 
