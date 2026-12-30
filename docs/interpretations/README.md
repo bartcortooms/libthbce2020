@@ -369,6 +369,11 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-412 | Offices on a heat network | [Offices](offices.md#cep-of-offices) |
 | AMB-413 | Solar panels of offices | [Offices](offices.md#cep-of-offices) |
 | AMB-414 | Trees on the horizon of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-415 | One machine for the heating, cooling and hot water of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-416 | A floor that heats and cools offices | [Offices](offices.md#cep-of-offices) |
+| AMB-417 | The tank of that machine | [Offices](offices.md#cep-of-offices) |
+| AMB-418 | Cooling cells of a study file that contradict its choice of temperatures | [Offices](offices.md#cep-of-offices) |
+| AMB-419 | Water above 100 °C in a restart | [Offices](offices.md#cep-of-offices) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
 | AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
 | AMB-432 | Balanced ventilation in each home of a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |

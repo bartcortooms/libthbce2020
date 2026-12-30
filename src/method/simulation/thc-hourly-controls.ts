@@ -230,7 +230,7 @@ export const THC_COOLING_RELAUNCH_SENTINEL_C = 100;
  * Aut_fr,eff(j) = 1, else 100 °C. With p_fr(h) < 1: a clocked programme (Typepgrm_fr < 3) switches to
  * θiifr_+ when p_fr(h + Δt) = 1 and p_fr(h + Δt − 1) < 1 and then holds it; « Sans horloge » holds
  * θiifr_+ permanently (A 19603). With p_fr(h) = 1 the relaunch target is 100 °C (the comfort setpoint
- * applies directly). The residential p_fr(h) is the same Eq30 selector as p_ch(h) in this scenario.
+ * applies directly). p_fr(h) is the same Eq30 selector as p_ch(h) in every timetable here.
  * Eq800 then takes MIN(θiifr(h); θiifr_relance(h)): θiifr_relance is not θiifr.
  */
 export function calculateThCCoolingRelaunch(input: {
@@ -239,7 +239,7 @@ export function calculateThCCoolingRelaunch(input: {
   readonly effectiveCoolingAuthorized: boolean;
   readonly previous: { readonly endHour: number; readonly target: Celsius };
   readonly scenarioLookahead: readonly (-1 | 0 | 1)[];
-}) {
+}, timetable = homes()) {
   if (!input || !Number.isSafeInteger(input.endHour) || input.endHour < 1 || input.endHour > 8760 ||
       input.previous?.endHour !== input.endHour - 1 || !Number.isFinite(input.previous.target) ||
       !Array.isArray(input.scenarioLookahead) || input.scenarioLookahead.length !== 7 ||
@@ -251,11 +251,11 @@ export function calculateThCCoolingRelaunch(input: {
     throw new Error('Th-C cooling relaunch requires its declared Typepgrm_fr (FIXED_CLOCK, CLOCK_WITH_ROOM_CONTROL or NO_CLOCK).');
   }
   for (let offset = 0; offset < 7 && input.endHour - 1 + offset < 8760; offset++) {
-    if (input.scenarioLookahead[offset] !== residentialThCScenario(input.endHour - 1 + offset).selector) {
-      throw new Error('Th-C cooling relaunch lookahead contradicts the legal residential scenario.');
+    if (input.scenarioLookahead[offset] !== timetable.at(input.endHour - 1 + offset).selector) {
+      throw new Error('Th-C cooling relaunch lookahead contradicts the legal scenario.');
     }
   }
-  const comfort = RESIDENTIAL_SETPOINTS.cooling.comfort;
+  const comfort = timetable.coolingC;
   if (input.previous.target !== THC_COOLING_RELAUNCH_SENTINEL_C && input.previous.target !== comfort) {
     throw new Error('Th-C cooling relaunch predecessor must be the printed 100 °C sentinel or the comfort setpoint.');
   }

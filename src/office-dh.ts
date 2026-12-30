@@ -72,7 +72,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   checked('ventilation', () => prepareOfficeVentilation(equipment.ventilation))
   checked('slowInertia', () => resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }))
-  checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D'))
+  checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
@@ -92,6 +92,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   }
 }
 
+const circuit = ['flowControl', 'temperatureControl', 'pumpControl', 'designDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpPowerW']
 function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatingEmitter'], group: Parameters<typeof prepareOfficeHeating>[2], site: Building['location']) {
   const path = 'officeEquipment.heating'
   if (heating.kind === 'ELECTRIC') {
@@ -104,11 +105,16 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'HEAT_NETWORK') {
     requireKeys(heating, ['kind', 'restart', 'substation', 'radiators', 'sharedPipes', 'airUnit', 'bufferFactor'], path)
-    const circuit = ['flowControl', 'temperatureControl', 'pumpControl', 'designDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpPowerW']
     requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
     if (heating.airUnit !== undefined) requireKeys(heating.airUnit, circuit, path + '.airUnit')
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
-  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR' machine or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
+  } else if (heating.kind === 'AIR_TO_WATER') {
+    requireKeys(heating, ['kind', 'restart', 'machine', 'location', 'bufferFactor', 'floor', 'cooling'], path)
+    requireKeys(heating.machine, ['idleRatio', 'compressor', 'limits', 'performance', 'hotWater'], path + '.machine')
+    requireKeys(heating.floor, [...circuit, 'pipes'], path + '.floor')
+    if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart', 'temporalControl', 'circuit'], path + '.cooling')
+    checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
+  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR' or 'AIR_TO_WATER' machine or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
   if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid(path + '.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
 }
 

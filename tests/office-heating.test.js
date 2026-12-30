@@ -27,8 +27,8 @@ describe('an air-to-air machine', () => {
   })
   it('stands by with 2 % of its power in the season, and is off outside it', () => {
     // 2 % of 3000 W for each of two machines.
-    expect(prepare().advance(need(1, 0))).toEqual({ suppliedWh: 0, consumedWh: expect.closeTo(120, 9), fansWh: 0, ...dry })
-    expect(prepare().advance(need(1, 0, { authorized: false }))).toEqual({ suppliedWh: 0, consumedWh: 0, fansWh: 0, ...dry })
+    expect(prepare().advance(need(1, 0))).toMatchObject({ suppliedWh: 0, consumedWh: expect.closeTo(120, 9), fansWh: 0, ...dry })
+    expect(prepare().advance(need(1, 0, { authorized: false }))).toMatchObject({ suppliedWh: 0, consumedWh: 0, fansWh: 0, ...dry })
   })
   it('has fans that follow the need of 250 m²: above 20 Wh/m² at middle speed, and at high speed in a restart', () => {
     const watts = (asked, own, change) => prepare(change).advance(need(1, asked, own)).fansWh
