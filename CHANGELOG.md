@@ -6,8 +6,9 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.17.0 accepts do not change. The fast calculation gives the same, but refuses more.
+Results of a declaration that 0.17.0 accepts change in one case only: the Bbio closest to official results of a building with a horizon that shades its walls or roof. The published calculation gives the same. The fast calculation follows the library, and refuses more.
 
+- **Closest to official results** no longer shades walls, roofs and floors by the horizon in the Bbio (`no-horizon-on-walls`), as was already so in DH. In the housing studies that we compared Bbio changes by at most 0.6 %, on average by −0.08 %. This was reported to us from hourly results; our own studies do not settle it. (AMB-365, [issue 453](https://github.com/bartcortooms/libthbce2020/issues/453))
 - **Offices have a DH**, from a declaration and from a study file: installed lamps, ventilation on a clock, extra ventilation, water that evaporates in the stale air, airing by hand, windows that open automatically by the default settings of the text, and the highest DH allowed. Cep is not calculated for them. (AMB-385 to AMB-395)
 - **Closest to official results, DH of offices** has one rule: the winter solar factor on walls and roofs, as in homes. It rests on few files.
 - **Compared with five study files of four projects**, after a prediction. With that rule DH is within 1 % of the file in one project, 9 % below it in another and 13 % above it in a third. In the fourth there is almost no DH, as in its files. We know no cause for the 13 %.
@@ -18,6 +19,8 @@ Results of a declaration that 0.17.0 accepts do not change. The fast calculation
 
 ### Declarations and interface
 
+- **`no-horizon-on-walls`** can also be asked for in Bbio and Cep. The closest Cep does not take it.
+- **The Atelier** says that the horizon shades windows and thermal bridges in the calculation closest to official results. It named the windows alone.
 - **The Atelier shows the DH of an opened office study** beside that of the file, with its pictures and its calculation. When the equipment cannot be read it says why, and the Bbio stays. The Cep of offices is not calculated.
 - **`closestToOfficialResults`** also applies to the DH of offices, with its one rule.
 - **`simulateZones` and `simulateGroups` take a sunlit space that several zones or groups touch**, for DH and Cep.
