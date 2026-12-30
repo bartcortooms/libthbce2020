@@ -266,6 +266,10 @@ function finishOutput(surface: SquareMeters, monthly: readonly BbioNeedsPeriod[]
 }
 
 /** Validate reporting ownership, without reconstructing a role from physical properties. */
+/** The groups of homes share air through any Hall, those of offices only through one without volume (AMB-470). */
+const mayShareAir = (usage: UsageType, hall: SharedZoneBbioReportingRole['hall']): boolean =>
+  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || (usage === UsageType.OFFICE && hall === 'FICTITIOUS');
+
 function reportingRole(role: SharedZoneBbioReportingRole, building: Building, label: string): SharedZoneBbioReportingRole {
   requireValue(role !== null && typeof role === 'object' && !Array.isArray(role) &&
     Object.keys(role).every(key => ['zoneId', 'hall', 'hallGroupId'].includes(key)) &&
@@ -274,9 +278,9 @@ function reportingRole(role: SharedZoneBbioReportingRole, building: Building, la
   `${label} shared-zone role requires an explicit Hall kind and source-zone identity.`);
   const zone = building.zones.find(candidate => candidate.id === role.zoneId);
   requireValue((building.zones.length === 1 || role.hall !== 'NONE') && zone !== undefined &&
-    (zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
+    mayShareAir(zone.usage, role.hall) &&
     (role.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
-  `${label} shared-zone role must match its complete residential source zone and supported cardinality.`);
+  `${label} shared-zone role must match its complete source zone of homes or offices and supported cardinality.`);
   requireValue(zone.groups.every(group => typeof group.id === 'string' && group.id.trim() !== '' && group.zoneId === zone.id) &&
     new Set(zone.groups.map(group => group.id)).size === zone.groups.length,
   `${label} shared-zone role requires unique actual groups owned by its source zone.`);
