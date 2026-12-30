@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { weatherFor } from '../dist/climate.js'
 import { planOf } from '../dist/study.js'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
+import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { calculateOfficeDhYear } from '../dist/method/simulation/office-dh.js'
 import { office, equipment, read, weather } from './office-of-the-specification.js'
 

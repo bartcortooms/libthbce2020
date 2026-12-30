@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
+import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { installedLampPower, installedOfficeLampsWPerM2, OFFICE_LAMP_PRESENCE_FACTORS } from '../dist/method/core/lighting/office-lamps.js'
 import { coolByEvaporation } from '../dist/method/core/ventilation/evaporative-cooling.js'
 import { extraVentilationRuns, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'

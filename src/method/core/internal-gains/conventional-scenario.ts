@@ -13,29 +13,19 @@
 
 import { UsageType } from '../building/types.js';
 import {
-  getBureauxThBCoolingSetpoint,
-  getBureauxThBHeatingSetpoint,
-} from '../thermal-model/bureaux-thb-setpoint.js';
-import {
   getResidentialThBCoolingSetpoint,
   getResidentialThBHeatingSetpoint,
 } from '../thermal-model/residential-thb-heating-setpoint.js';
 import { RESIDENTIAL_SETPOINTS } from '../../utils/residential-setpoints.js';
 import type { Celsius } from '../../utils/units.js';
-import {
-  BUREAUX_REFERENCE_WEEK_OCCUPIED_HOURS,
-  BUREAUX_SETPOINTS,
-  getBureauxLightingIndicator,
-  getBureauxVentilationIndicator,
-  getBureauxZoneOccupancy,
-} from './bureaux-scenario.js';
+import { hasRooms, useScenario, type UseWithRooms } from './use-scenarios.js';
 import { getResidentialZoneOccupancy, isVacationDay, RESIDENTIAL_ZONE_OCCUPANCY_MATRIX } from './schedule-matrices.js';
 
 /** Usages whose ch. 15 conventional scenario is transcribed for Th-B. */
 export type ConventionalScenarioUsage =
   | UsageType.SINGLE_FAMILY_HOUSE
   | UsageType.COLLECTIVE_HOUSING
-  | UsageType.OFFICE;
+  | UseWithRooms;
 
 export function isResidentialUsage(usage: UsageType): boolean {
   return usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING;
@@ -50,19 +40,12 @@ export function requireConventionalScenarioUsage(
   usage: UsageType,
   context: string
 ): ConventionalScenarioUsage {
-  switch (usage) {
-    case UsageType.SINGLE_FAMILY_HOUSE:
-    case UsageType.COLLECTIVE_HOUSING:
-    case UsageType.OFFICE:
-      return usage;
-    default:
-      throw new Error(
-        `${context}: no Th-B conventional scenario is transcribed for usage ${String(usage)}. ` +
-          'Annexe III ch. 15 tabulates one scenario family per Tableau 4 usage; only the ' +
-          'habitation family (1, 2) and Bureaux (3) are implemented. Transcribe the usage’s ' +
-          'ch. 15 tables (REQ-039 pattern) before simulating it — do not borrow another family.'
-      );
-  }
+  if (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || hasRooms(usage)) return usage;
+  throw new Error(
+    `${context}: no Th-B conventional scenario is transcribed for usage ${String(usage)}. ` +
+      'Annexe III ch. 15 tabulates one scenario family per Tableau 4 usage. Transcribe the usage’s ' +
+      'ch. 15 tables (tools/timetables.py) before simulating it: do not borrow another family.'
+  );
 }
 
 /**
@@ -75,20 +58,21 @@ export function isZoneOccupiedForUsage(
   dayOfYear: number,
   hourOfDay: number
 ): boolean {
-  return usage === UsageType.OFFICE
-    ? getBureauxZoneOccupancy(dayOfYear, hourOfDay)
+  return hasRooms(usage)
+    ? useScenario(usage).isOccupied(dayOfYear, hourOfDay)
     : getResidentialZoneOccupancy(dayOfYear, hourOfDay);
 }
 
 /**
  * i_occ_gpm for shutters and blinds (Annexe III §4.1.3.6.12, Eqs. 50 to 53, p. 62): 1 somebody is there, 0 out during the day, −1 away
  * for the night or on holiday. Eq. 52 gives 0 to an absence from hour 7 or later until hour 22 or earlier of one day, with people before
- * and after it. A home has one on weekdays. An office has none: it is empty from the evening to the morning and at weekends (AMB-360).
+ * and after it. A home has one on weekdays. Offices and teaching have none: once empty, they
+ * stay so until the next morning at least (AMB-360).
  */
 export function occupancyForShutters(usage: UsageType, dayOfYear: number, hourOfDay: number): -1 | 0 | 1 {
   const known = requireConventionalScenarioUsage(usage, 'Shutters and blinds');
   if (isZoneOccupiedForUsage(known, dayOfYear, hourOfDay)) return 1;
-  return known === UsageType.OFFICE || isVacationDay(dayOfYear) ? -1 : 0;
+  return hasRooms(known) || isVacationDay(dayOfYear) ? -1 : 0;
 }
 
 /**
@@ -97,7 +81,7 @@ export function occupancyForShutters(usage: UsageType, dayOfYear: number, hourOf
  * 50 h for Bureaux (5 × 10).
  */
 export function referenceWeekOccupiedHours(usage: ConventionalScenarioUsage): number {
-  if (usage === UsageType.OFFICE) return BUREAUX_REFERENCE_WEEK_OCCUPIED_HOURS;
+  if (hasRooms(usage)) return useScenario(usage).occupiedHoursOfWeek();
   let hours = 0;
   for (const row of RESIDENTIAL_ZONE_OCCUPANCY_MATRIX) {
     for (const cell of row) hours += cell;
@@ -111,8 +95,8 @@ export function getThBHeatingSetpointForUsage(
   dayOfYear: number,
   hourOfDay: number
 ): Celsius {
-  return usage === UsageType.OFFICE
-    ? getBureauxThBHeatingSetpoint(dayOfYear, hourOfDay)
+  return hasRooms(usage)
+    ? useScenario(usage).heatingSetpoint(dayOfYear, hourOfDay)
     : getResidentialThBHeatingSetpoint(dayOfYear, hourOfDay);
 }
 
@@ -122,8 +106,8 @@ export function getThBCoolingSetpointForUsage(
   dayOfYear: number,
   hourOfDay: number
 ): Celsius {
-  return usage === UsageType.OFFICE
-    ? getBureauxThBCoolingSetpoint(dayOfYear, hourOfDay)
+  return hasRooms(usage)
+    ? useScenario(usage).coolingSetpoint(dayOfYear, hourOfDay)
     : getResidentialThBCoolingSetpoint(dayOfYear, hourOfDay);
 }
 
@@ -138,24 +122,9 @@ export function getThBSeasonSetpointsForUsage(usage: ConventionalScenarioUsage):
   heating: Celsius;
   cooling: Celsius;
 } {
-  return usage === UsageType.OFFICE
-    ? { heating: BUREAUX_SETPOINTS.heating.normal, cooling: BUREAUX_SETPOINTS.cooling.normal }
+  return hasRooms(usage)
+    ? useScenario(usage).normalSetpoints()
     : { heating: RESIDENTIAL_SETPOINTS.heating.comfort, cooling: RESIDENTIAL_SETPOINTS.cooling.comfort };
-}
-
-/**
- * Ventilation indicator I_vent (Eq. 45) — only defined here for Bureaux,
- * whose §6.2.3.1.3 Bbio flows are selected hourly by it (Eqs 400–402).
- * The residential Bbio flows are the Dugd-weighted g,s scalar (REQ-017)
- * and do not consume I_vent.
- */
-export function getBureauxIvent(dayOfYear: number, hourOfDay: number): boolean {
-  return getBureauxVentilationIndicator(dayOfYear, hourOfDay);
-}
-
-/** Lighting indicator I_ecl (Eq. 54) for Bureaux (§7.1.3.6.2 CTRLecl_occ gate). */
-export function getBureauxIecl(dayOfYear: number, hourOfDay: number): 0 | 1 {
-  return getBureauxLightingIndicator(dayOfYear, hourOfDay);
 }
 
 /**

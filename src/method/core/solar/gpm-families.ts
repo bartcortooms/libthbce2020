@@ -1,15 +1,17 @@
 /**
- * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196): the uses are sorted into families, and each family has its own tables for shutters and
- * blinds. The library has those of homes and of offices. Any other use is refused, not given the tables of a neighbour.
+ * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196, AMB-475 for teaching): the uses are sorted into families, and each family has its own tables for shutters and
+ * blinds. The library has those of homes, offices and teaching. Any other use is refused, not given the tables of a neighbour.
  */
 import { UsageType } from '../building/types.js';
-import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_MANUAL_BUREAU, STORE_ENROULABLE_MANUAL_HAB,
-  VENITIEN_MANUAL_BUREAU, VENITIEN_MANUAL_HAB, VOLET_DEROGATION_BUREAU, VOLET_DEROGATION_HAB, VOLET_MANUAL_BUREAU, VOLET_MANUAL_HAB,
+import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_DEROGATION_TEACHING, STORE_ENROULABLE_MANUAL_BUREAU,
+  STORE_ENROULABLE_MANUAL_HAB, STORE_ENROULABLE_MANUAL_TEACHING, VENITIEN_MANUAL_BUREAU, VENITIEN_MANUAL_HAB, VENITIEN_MANUAL_TEACHING,
+  VOLET_DEROGATION_BUREAU, VOLET_DEROGATION_HAB, VOLET_DEROGATION_TEACHING, VOLET_MANUAL_BUREAU, VOLET_MANUAL_HAB, VOLET_MANUAL_TEACHING,
   type DerogationMatrices, type ManualVoletMatrices, type NightBySeason, type SaisonKey, type VenetianRows } from './gpm-tables.js';
 import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE, AUTO_TERTIAIRE_VENITIEN, AUTO_TERTIAIRE_VOLET_STORE, type AutoMatrix } from './gpm-tables-auto.js';
 
+type Teaching = UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION;
 /** The uses whose family is transcribed. */
-export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE;
+export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching;
 
 type Night = number | NightBySeason;
 interface ProtectionTables { readonly manual: ManualVoletMatrices<Night>; readonly derogation: DerogationMatrices<Night> }
@@ -31,6 +33,11 @@ const offices: BlindFamily = {
   store_enroulable: { manual: STORE_ENROULABLE_MANUAL_BUREAU, derogation: STORE_ENROULABLE_DEROGATION_BUREAU },
   venetian: VENITIEN_MANUAL_BUREAU, automatic: AUTO_TERTIAIRE_VOLET_STORE, automaticVenetian: AUTO_TERTIAIRE_VENITIEN
 };
+/** Figures 45 and 47 hold for every building that is not of homes, hotels or lodgings. */
+const teaching: BlindFamily = {
+  ...offices, volet: { manual: VOLET_MANUAL_TEACHING, derogation: VOLET_DEROGATION_TEACHING },
+  store_enroulable: { manual: STORE_ENROULABLE_MANUAL_TEACHING, derogation: STORE_ENROULABLE_DEROGATION_TEACHING }, venetian: VENITIEN_MANUAL_TEACHING
+};
 
 export function blindFamilyOf(usage: UsageType): BlindFamily {
   switch (usage) {
@@ -39,6 +46,10 @@ export function blindFamilyOf(usage: UsageType): BlindFamily {
       return homes;
     case UsageType.OFFICE:
       return offices;
+    case UsageType.PRIMARY_EDUCATION:
+    case UsageType.SECONDARY_EDUCATION_DAY:
+    case UsageType.HIGHER_EDUCATION:
+      return teaching;
     default:
       throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);
   }

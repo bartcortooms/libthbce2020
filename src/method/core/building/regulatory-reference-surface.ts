@@ -19,7 +19,8 @@ export interface RegulatoryUsageDefinition {
   usage: UsageType;
   label: string;
   surfaceBasis: RegulatoryReferenceSurfaceBasis;
-  thresholdUsage: BuildingUsage;
+  /** Absent for a use whose maxima are not in these tables. For higher education, see `higherEducationBbioCeiling`. */
+  thresholdUsage?: BuildingUsage;
   residential: boolean;
 }
 
@@ -56,6 +57,12 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     label: 'enseignement secondaire (partie jour)',
     surfaceBasis: 'SU',
     thresholdUsage: BuildingUsage.ENSEIGNEMENT_SECONDAIRE,
+    residential: false,
+  },
+  [UsageType.HIGHER_EDUCATION]: {
+    usage: UsageType.HIGHER_EDUCATION,
+    label: "enseignement universitaire, recherche et enseignements atypiques",
+    surfaceBasis: 'SU',
     residential: false,
   },
   [UsageType.OFFICE]: {

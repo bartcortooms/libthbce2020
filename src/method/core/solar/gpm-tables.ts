@@ -239,3 +239,26 @@ export const VENITIEN_MANUAL_BUREAU: VenetianRows = {
   mid: { dayBelow: 0.1, dayAtOrAbove: 0.4, night: 0.1, inoccDay: 0.2, inoccNight: 0.2 },
   summer: { dayBelow: 0.2, dayAtOrAbove: 0.7, night: 0.2, inoccDay: 0.4, inoccNight: 0.4 },
 };
+
+/*
+ * Teaching (uses 4 to 7): Figures 37 (p. 198), 40 (p. 201) and 43 (p. 203) print by day what those of offices print. They differ at night, so
+ * only the nights stand here.
+ */
+const withNights = <A, B>({ nonMotorized, motorized }: ManualVoletMatrices<A>, byHand: readonly [B, B], withMotor: readonly [B, B]): ManualVoletMatrices<B> => ({
+  nonMotorized: { occ: { ...nonMotorized.occ, nightRprot: byHand[0] }, inocc: { ...nonMotorized.inocc, nightRprot: byHand[1] } },
+  motorized: { occ: { ...motorized.occ, nightRprot: withMotor[0] }, inocc: { ...motorized.inocc, nightRprot: withMotor[1] } },
+});
+const overruledAtNight = <A>({ sansDetecteur, avecDetecteur }: DerogationMatrices<A>, without: number, withDetector: number): DerogationMatrices => ({
+  sansDetecteur: { ...sansDetecteur, nightRprot: without }, avecDetecteur: { ...avecDetecteur, nightRprot: withDetector },
+});
+
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 37 (p. 198): shutters of teaching. Night with people and without, by hand and with a motor. */
+export const VOLET_MANUAL_TEACHING: ManualVoletMatrices = withNights(VOLET_MANUAL_BUREAU, [0.90, 0.60], [0.90, 0.90]);
+export const VOLET_DEROGATION_TEACHING: DerogationMatrices = overruledAtNight(VOLET_DEROGATION_BUREAU, 0.20, 0.20);
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 40 (p. 201): roller blinds of teaching. */
+export const STORE_ENROULABLE_MANUAL_TEACHING: ManualVoletMatrices = withNights(STORE_ENROULABLE_MANUAL_BUREAU, [0.10, 0.10], [0.10, 0.10]);
+export const STORE_ENROULABLE_DEROGATION_TEACHING: DerogationMatrices = overruledAtNight(STORE_ENROULABLE_DEROGATION_BUREAU, 0.15, 0.10);
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 43 (p. 203): Venetian blinds of teaching. */
+export const VENITIEN_MANUAL_TEACHING: VenetianRows = {
+  winter: { ...VENITIEN_MANUAL_BUREAU.winter, inoccNight: 0.9 }, mid: { ...VENITIEN_MANUAL_BUREAU.mid, inoccNight: 0.9 }, summer: { ...VENITIEN_MANUAL_BUREAU.summer, inoccNight: 0.9 },
+};

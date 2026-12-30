@@ -34,7 +34,7 @@ For an hourly [heat balance](../method.md), `Amq` is the equivalent daily mass e
 | AMB-029 | The library leaves minority-use assimilation under article 2 of the arrêté outside its scope. For a home and office, [declare separate parts](../parts.md) with complete balances and their own reference areas. |
 | AMB-005 | Residential Bbio requires an attributed hygiene flow for each supported group and system (§6.2). The residential declaration supplies one weekly weighted value for supply and extract in both periods, a modelling convention independent of the installed fan rates. |
 | AMB-018 | For one to seven main rooms, start with the higher of the reduced kitchen plus wet-room total and the dwelling minimum, then boost the kitchen for 14 h per week (arrêté du 24 mars 1982, articles 3–4, FAQ RE2020-006 and equation 403). A dwelling with one main room, a bathroom and a separate WC needs an independently established flow because the outlets may be shared. |
-| AMB-019 | The office ventilation schedule in chapter 15 sets supply and extract to `4 × S` when active and `max(60, 0.42 × S)` m³/h otherwise, where S is the group's useful reference area in m² (§6.2.3.1.3). School schedules are unsupported. |
+| AMB-019 | The ventilation schedule in chapter 15 sets supply and extract of offices to `4 × S` when active and `max(60, 0.42 × S)` m³/h otherwise, where S is the group's useful reference area in m² (§6.2.3.1.3). Higher education has `7.4 × S` and `max(60, 0.6 × S)` in the same way (Tableau 56-1, p. 334). |
 
 ## Heat storage
 

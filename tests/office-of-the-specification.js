@@ -108,7 +108,7 @@ export const office = {
       infiltrationGeometry: { hZone: house.h_zone, pressureHeightBand: 'BELOW_15_M', winterTraversant: true },
       groups: [{ id: groupId, name: 'Offices', zoneId: 'zone', area: house.A_gr, volume: house.V, height: house.V / house.A_gr, inertiaClass: 3,
         openingStackHeight: { kind: 'GENERAL' },
-        bureauxLighting: { kind: 'COMPLETE_GROUP_AREA', locals: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'].map((type, i) => ({ id: type, type,
+        roomLighting: { kind: 'COMPLETE_GROUP_AREA', locals: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'].map((type, i) => ({ id: type, type,
           areaRatio: [0.62, 0.12, 0.22, 0.04][i], daylightAccessRatio: [0.8, 0.7, 0.15, 0][i] })) } }] }]
   },
   bbio: { initialization: { mode: 'fixed', fixed: { air: 19, mass: 18 } }, initialHumidity: [{ groupId, endHour: 0, humidity: firstHumidity }] }
@@ -121,7 +121,7 @@ const lamps = [
   { powerWPerM2: 3, controlPowerWPerM2: 0.1, presenceControl: 3, daylightControl: 1, separateDaylightControl: false },
   { powerWPerM2: 4, controlPowerWPerM2: 0.1, presenceControl: 3, daylightControl: 0, separateDaylightControl: false }
 ]
-office.building.zones[0].groups[0].bureauxLighting.locals.forEach((room, i) => { room.lamps = lamps[i] })
+office.building.zones[0].groups[0].roomLighting.locals.forEach((room, i) => { room.lamps = lamps[i] })
 const terminal = (id, flowInUse, control = 'NONE') => ({ id, flowInUse, flowWhenEmpty: 0, control, excess: 'SELF_REGULATING' })
 const ducts = { leakageClass: 'DEFAULT', areaM2: 'DEFAULT', shareInHeatedVolume: 'DEFAULT', resistanceM2KPerW: 0.6 }
 export const equipment = {

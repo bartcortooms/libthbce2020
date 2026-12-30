@@ -35,7 +35,7 @@ function fansOf(records: Records, units: readonly XmlNode[]): OfficeAirMachineHe
 function machinesOf(records: Records, generation: XmlNode, units: readonly XmlNode[], restart: Restart): OfficeAirMachineHeating | undefined {
   const machine = heaterIn(records, generation), count = records.number(machine, 'Rdim'), read = machine && modeOf(records, machine, modes.heatingOnly)
   const idleRatio = machine && auxiliariesOf({ records, approximated: { add() {} } } as unknown as Reading, machine, ''), fans = fansOf(records, units)
-  const known = read && idleRatio && idleRatio.ratio !== 0 && fans && positive(count) && Number.isInteger(count) && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2
+  const known = read && idleRatio && fans && positive(count) && Number.isInteger(count) && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2
   // The ratios by temperature hold below 100 kW, for each machine (Tableau 154).
   if (!known || read.power >= 1e5 || ![3, 4].includes(read.block.compressor.emitterTypology)) return undefined
   const performance = { ...read.performance, nominalHeatingPowerAt7W: read.power }

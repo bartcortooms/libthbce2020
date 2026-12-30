@@ -3,6 +3,7 @@
  * between contrary printed expressions; this is not an official erratum.
  * Fixed 2/2/5 coefficients and actual physical producers remain prescribed.
  */
+import { hasRooms } from '../core/internal-gains/use-scenarios.js';
 import { UsageType, type Building, type RegulatoryReferenceSurfaceBasis } from '../core/building/types.js';
 import type { GroupRegulatoryReferenceSurface } from '../core/types.js';
 import { getRegulatoryUsageDefinition, referenceSurfaceSumAllowance,
@@ -266,9 +267,9 @@ function finishOutput(surface: SquareMeters, monthly: readonly BbioNeedsPeriod[]
 }
 
 /** Validate reporting ownership, without reconstructing a role from physical properties. */
-/** The groups of homes share air through any Hall, those of offices only through one without volume (AMB-470). */
+/** The groups of homes share air through any Hall, those of offices and teaching only through one without volume (AMB-470). */
 const mayShareAir = (usage: UsageType, hall: SharedZoneBbioReportingRole['hall']): boolean =>
-  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || (usage === UsageType.OFFICE && hall === 'FICTITIOUS');
+  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || (hasRooms(usage) && hall === 'FICTITIOUS');
 
 function reportingRole(role: SharedZoneBbioReportingRole, building: Building, label: string): SharedZoneBbioReportingRole {
   requireValue(role !== null && typeof role === 'object' && !Array.isArray(role) &&
@@ -280,7 +281,7 @@ function reportingRole(role: SharedZoneBbioReportingRole, building: Building, la
   requireValue((building.zones.length === 1 || role.hall !== 'NONE') && zone !== undefined &&
     mayShareAir(zone.usage, role.hall) &&
     (role.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
-  `${label} shared-zone role must match its complete source zone of homes or offices and supported cardinality.`);
+  `${label} shared-zone role must match its complete source zone and supported cardinality.`);
   requireValue(zone.groups.every(group => typeof group.id === 'string' && group.id.trim() !== '' && group.zoneId === zone.id) &&
     new Set(zone.groups.map(group => group.id)).size === zone.groups.length,
   `${label} shared-zone role requires unique actual groups owned by its source zone.`);

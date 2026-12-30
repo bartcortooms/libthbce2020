@@ -1,18 +1,18 @@
 // The zone of an office building in a study file. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
 // conventional air flows, so nothing here speaks of homes. The surfaces and windows are read as for every other building.
-import { lightShareSlack, type BureauxLightingInput, type BureauxLightingLocalType } from './method/core/lighting/bureaux-lighting.js'
+import { lightShareSlack, type RoomLightingInput, type OfficeRoomType } from './method/core/lighting/room-lighting.js'
 import { getTertiaryConventionalFlows } from './method/core/ventilation/conventional-ventilation-flows.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { ImportedZone, ZoneContext } from './rsee.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, windBandOf } from './rsee.js'
 
 /** `Locaux_Bureau` of a lighting record, in the order of the office rooms in Annexe III Tableau 78. */
-const roomTypes: readonly BureauxLightingLocalType[] = ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY']
-const kinds: Record<BureauxLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets' }
+const roomTypes: readonly OfficeRoomType[] = ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY']
+const kinds: Record<OfficeRoomType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** The rooms of a group, each with its part of the floor and the part of that with daylight (§7.1.3.6). Their lamps are conventional in Th-B (§7.1.3.1). */
-function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin, id }: ZoneContext): BureauxLightingInput {
+function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin, id }: ZoneContext): RoomLightingInput {
   const collection = ledger.child(group, 'Eclairage_Collection'), records = ledger.children(collection, 'Eclairage')
   if (!records.length) refuse('INVALID_FILE', 'The file has no lighting records for the group of offices (Groupe/Eclairage_Collection). Its light depends on the rooms in them (Annexe III §7.1.3.6).')
   const locals = records.map((record, i) => {
@@ -62,6 +62,6 @@ export function importOfficeZone(zone: XmlNode, group: XmlNode, context: ZoneCon
     zone: {
       id: zoneId, name: 'Offices', usage: 3, isHeated: true, isCooled: choiceOf(ledger, group, 'Is_Climatise', [0, 1]) === 1,
       infiltrationGeometry: { hZone, pressureHeightBand: windBandOf(base, hZone, true), winterTraversant: true },
-      groups: [{ id: groupId, name: 'Offices', zoneId, area, volume, ...inertia, openingStackHeight: opening.height, bureauxLighting: lightingOf(group, context) }]
+      groups: [{ id: groupId, name: 'Offices', zoneId, area, volume, ...inertia, openingStackHeight: opening.height, roomLighting: lightingOf(group, context) }]
     } }
 }

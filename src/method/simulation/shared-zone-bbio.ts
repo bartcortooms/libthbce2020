@@ -1,5 +1,5 @@
 /**
- * REQ-023 / AMB-039: explicit-start Th-B moisture and Eq167 pressure of the groups of one zone, of homes or of offices (AMB-470).
+ * REQ-023 / AMB-039: explicit-start Th-B moisture and Eq167 pressure of the groups of one zone, of homes, offices or teaching (AMB-470).
  * AMB-078 applies only to a fresh fictitious Hall. A real circulation group
  * has its own RC/water history; a singleton has no Hall or Th-D startup policy.
  */
@@ -27,13 +27,13 @@ import { hasAnalyticalNoExchange, hasNumericalHallResolution, requireZoneMoistAi
 import { prepareFictitiousHallTransferFromPreviousHumidity, type FictitiousHallTransfer, type HallDonorThermalEndpoint, type HallReceiverStream } from '../core/ventilation/fictitious-hall.js';
 import { resolveAuthoredResidentialBbioVentilationFlows, resolveResidentialBbioVentilationFlows } from '../core/ventilation/residential-bbio-ventilation.js';
 import { VentilationCalculator } from '../core/ventilation/ventilation-calculator.js';
-import { hasOfficeBbioVentilation } from '../core/ventilation/tertiary-bbio-ventilation.js';
+import { hasRooms } from '../core/internal-gains/use-scenarios.js';
 import { VENTILATION_CONSTANTS, type AirStream, type VentilationResults, type ResidentialBbioVentilationSystemInput, type ResidentialBbioVentilationFlows } from '../core/ventilation/types.js';
 import { toAirStateDiagnostic } from '../core/ventilation/air-state.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { celsius, cubicMetersPerHour, getRawValue, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin,
   type KilogramsPerKilogram, type Meters } from '../utils/units.js';
-import { officesSharingAir, homesSharingAir, type ZoneConventions } from './shared-zone-conventions.js';
+import { homesSharingAir, roomsSharingAir, type ZoneConventions } from './shared-zone-conventions.js';
 import type { IntegratedVentilation, SingletonBbioOpeningResult } from './module-integrator.js';
 import type { EngineeringAssumptionReport, NaturalVentilationOpeningTrace, NodeTemperatures } from './types.js';
 
@@ -206,10 +206,10 @@ export class SharedZoneBbioRuntime {
       'requires exactly one complete source zone with matching zoneId; splitting or relabelling zones is unsupported.');
     this.zone = building.zones[0];
     const zone = this.zone;
-    const offices = hasOfficeBbioVentilation(zone.usage);
-    requireSharedInput(!offices || (input.hall === 'FICTITIOUS' && input.airInlets === 'NONE'),
-      'groups of offices share their air through a FICTITIOUS Hall, without airInlets (AMB-470).');
-    requireSharedInput((offices || zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
+    const withRooms = hasRooms(zone.usage);
+    requireSharedInput(!withRooms || (input.hall === 'FICTITIOUS' && input.airInlets === 'NONE'),
+      'groups of offices or of teaching share their air through a FICTITIOUS Hall, without airInlets (AMB-470).');
+    requireSharedInput((withRooms || zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
       Array.isArray(zone.groups) && (input.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
       'NONE Hall requires exactly one ordinary group; FICTITIOUS or REAL Hall requires at least two.');
     this.hall = input.hall;
@@ -338,7 +338,7 @@ export class SharedZoneBbioRuntime {
       ids.add(group.id);
       if (group.id === this.hallGroupId) requireSharedInput(group.residentialBbioVentilationSystems === undefined,
         `real Hall '${group.id}' must declare conventional assignments only in hallVentilationSystems.`);
-      else if (!offices) resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems);
+      else if (!withRooms) resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems);
       this.totals.set(group.id, { groupId: group.id, heatingWh: 0, coolingWh: 0, lightingWh: 0 });
     }
     const requireBufferInterface = (id: string, groupId: string, declaredBufferId: string | undefined): void => {
@@ -416,7 +416,7 @@ export class SharedZoneBbioRuntime {
       'each initial humidity must be finite nonnegative kg/kg, uniquely owned and timestamped endHour0.');
       this.humidity.set(start.groupId, { groupId: start.groupId, endHour: 0, humidity: kilogramsPerKilogram(start.humidity) });
     }
-    this.conventions = offices ? officesSharingAir(building) : homesSharingAir(zone, requireSharedInput);
+    this.conventions = withRooms ? roomsSharingAir(building) : homesSharingAir(zone, requireSharedInput);
     this.floorAboveGround = input.floorAboveGround;
     this.siteAltitude = building.location.altitude;
     // REQ-023: Table21/Table31 and §13.1.3.3 Eq2393 identify the qualifying

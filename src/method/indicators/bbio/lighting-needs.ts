@@ -1,8 +1,8 @@
 /**
  * Lighting needs (Becl) calculation for the Bbio indicator.
  *
- * Bureaux (REQ-039): the same §7.1.3.6.2 procedure with the ch. 15 office
- * Iecl, the §7.1.3.1 Eq. 782 powers (2·Eréf/100 per Tableau 78 local) and
+ * Offices and teaching (REQ-039): the same §7.1.3.6.2 procedure with the ch. 15
+ * Iecl of the use, the §7.1.3.1 Eq. 782 powers (2·Eréf/100 per Tableau 78 local) and
  * the Tableau 78 C1 column for Gest_ecl = 2. Explicit project lighting
  * locals supply group-area and daylight fractions; their actual controlled
  * powers are summed before deriving the hourly power-weighted factor.
@@ -20,7 +20,7 @@
  * (Einat = 0, C2 = 1).
  */
 
-import { bureauxLightingBaseWPerM2, validateBureauxLighting } from '../../core/lighting/bureaux-lighting.js';
+import { roomLightingBaseWPerM2, validateRoomLighting } from '../../core/lighting/room-lighting.js';
 import { scenarioTime } from '../../core/calendar/conventional-calendar.js';
 import { Building, RegulatoryReferenceSurface } from '../../core/building/types.js';
 import { resolveBuildingRegulatoryReferenceSurface } from '../../core/building/regulatory-reference-surface.js';
@@ -42,9 +42,7 @@ import {
   CREC_ECL_CONV,
   CREC_ECL_RAD,
 } from '../../core/lighting/index.js';
-import {
-  getBureauxLightingIndicator,
-} from '../../core/internal-gains/bureaux-scenario.js';
+import { hasRooms, useScenario } from '../../core/internal-gains/use-scenarios.js';
 import { UsageType } from '../../core/building/types.js';
 
 export interface LightingResult {
@@ -56,7 +54,7 @@ export interface LightingResult {
 }
 
 /** Usage families with a transcribed Th-B lighting procedure. */
-type ThBLightingUsage = 'habitation' | 'bureaux';
+type ThBLightingUsage = 'habitation' | 'rooms';
 
 export class LightingNeedsCalculator {
   /** REQ-008: §7.1.3.6.2 / §7.1.3.7 fix the lighting conventions. */
@@ -91,13 +89,13 @@ export class LightingNeedsCalculator {
     const referenceContext = resolveBuildingRegulatoryReferenceSurface(building);
 
     // Th-B lighting procedures implemented: the habitation family
-    // (§7.1.3.6.2 conventions) and Bureaux (§7.1.3.1 Eq. 782 powers,
+    // (§7.1.3.6.2 conventions), offices and teaching (§7.1.3.1 Eq. 782 powers,
     // Tableau 78 C1, ch. 15 Iecl — REQ-039). Any other usage has neither its
     // ch. 15 Iecl scenario nor its Tableau 78 rows transcribed; returning
     // Becl = 0 for it would be a silent default, so it fails fast.
     const lightingUsage = this.resolveLightingUsage(referenceContext.usage.usage);
-    if (lightingUsage === 'bureaux') {
-      return this.calculateBureauxNeeds(building, referenceContext.surface, hourlyDaylightFactors);
+    if (lightingUsage === 'rooms') {
+      return this.calculateNeedsOfRooms(building, referenceContext.surface, hourlyDaylightFactors);
     }
 
     // REQ-028: the residential §7.1.3.6.2 curve stays in [0,1]. Validate
@@ -212,25 +210,26 @@ export class LightingNeedsCalculator {
   }
 
   /**
-   * Office locals contribute physical watts over group area (Eq.787).
+   * The rooms of offices and teaching contribute physical watts over group area (Eq.787).
    * The simulation supplies a factor weighted by those same unattenuated
    * powers, so summing before this multiplication is algebraically exact.
    * SREF normalises the resulting energy; it never creates lighting area.
    */
-  private calculateBureauxNeeds(
+  private calculateNeedsOfRooms(
     building: Building, referenceSurface: RegulatoryReferenceSurface, hourlyFactors?: number[]
   ): LightingResult {
     if (hourlyFactors === undefined) {
-      throw new Error('Office lighting requires the hourly power-weighted daylight factors from its explicit local calculation.');
+      throw new Error('Lighting by room requires the hourly power-weighted daylight factors from its explicit local calculation.');
     }
+    const { lighting } = useScenario(building.zones[0].usage);
     let baseW = 0;
     for (const zone of building.zones) {
       for (const group of zone.groups) {
-        const context = `Office group '${group.id}'`;
+        const context = `Group '${group.id}'`;
         const area = getRawValue(group.area);
         if (!Number.isFinite(area) || area <= 0) throw new Error(`${context}: lighting group area must be positive and finite.`);
-        validateBureauxLighting(group.bureauxLighting, context);
-        baseW += area * bureauxLightingBaseWPerM2(group.bureauxLighting, context);
+        validateRoomLighting(group.roomLighting, zone.usage, context);
+        baseW += area * roomLightingBaseWPerM2(group.roomLighting, zone.usage, context);
       }
     }
     const sref = getRawValue(referenceSurface.value);
@@ -239,9 +238,9 @@ export class LightingNeedsCalculator {
     let litHours = 0;
     for (let hour = 0; hour < 8760; hour++) {
       const time = scenarioTime(hour);
-      const iecl = getBureauxLightingIndicator(time.dayOfYear, time.hourOfDay);
+      const iecl = lighting(time.dayOfYear, time.hourOfDay);
       const factor = hourlyFactors[hour];
-      if (!Number.isFinite(factor) || factor < 0 || factor > 1) throw new Error(`Office hourly lighting factor ${hour} must be finite in [0,1].`);
+      if (!Number.isFinite(factor) || factor < 0 || factor > 1) throw new Error(`Hourly lighting factor ${hour} must be finite in [0,1].`);
       const powerW = baseW * iecl * factor;
       hourlyProfile.push(wattsPerSquareMeter(powerW / sref));
       annualWh += powerW;
@@ -255,19 +254,13 @@ export class LightingNeedsCalculator {
   }
 
   private resolveLightingUsage(usage: UsageType): ThBLightingUsage {
-    switch (usage) {
-      case UsageType.SINGLE_FAMILY_HOUSE:
-      case UsageType.COLLECTIVE_HOUSING:
-        return 'habitation';
-      case UsageType.OFFICE:
-        return 'bureaux';
-      default:
-        throw new Error(
-          `Th-B lighting needs (Becl) are not implemented for usage ${String(usage)}: its ch. 15 ` +
-            'Iecl scenario and Tableau 78 rows are not transcribed (only the habitation family ' +
-            'and Bureaux are — REQ-039). Refusing to report Becl = 0 for it (NO SILENT DEFAULTS).'
-        );
-    }
+    if (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) return 'habitation';
+    if (hasRooms(usage)) return 'rooms';
+    throw new Error(
+      `Th-B lighting needs (Becl) are not implemented for usage ${String(usage)}: its ch. 15 ` +
+        'Iecl scenario and Tableau 78 rows are not transcribed (REQ-039). ' +
+        'Refusing to report Becl = 0 for it (NO SILENT DEFAULTS).'
+    );
   }
 
   /**
