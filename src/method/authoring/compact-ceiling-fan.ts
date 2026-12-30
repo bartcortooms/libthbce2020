@@ -73,7 +73,7 @@ export function validateCompactCeilingFan(value: unknown): Array<{ inputPath: st
   }
   return reasons;
 }
-/** Native preparation enforces strict coverage, actual room geometry and independent product correction. */
+/** Native preparation enforces the coverage, actual room geometry and independent product correction. */
 function authorCompactCeilingFan(input: CompactCeilingFan, fanTypeId: string, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>): DhCeilingFanSystem {
   const fan: DhCeilingFanSystem = { kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId, groupId: geometry.groupId,
     usage: 'INDIVIDUAL_HOUSE', count: input.count, mounting: input.mounting, period: input.period, ...installedControl(input),

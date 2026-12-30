@@ -727,15 +727,23 @@ export function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, 
   return entered * 1.2
 }
 
+/** « dans la limite de 15m maximum » (Annexe III §5.13.3.2.3, p. 266), m. */
+const highestOpening = 15
+
 /**
  * The height of the open windows of a group (AMB-238). It is 1.5 m, except above 4 m in a house or in tall rooms (Annexe III §5.13.3.2.3, p. 266).
- * A file has no field for tall rooms: `Def_Httf` 0 says that the height was entered as an exception.
+ * A file has no field for tall rooms: `Def_Httf` 0 says that the height was entered as an exception. There 15 m is the most that counts (AMB-442).
  */
-export function openingHeightOf(group: XmlNode, { ledger, flats, offices }: ZoneContext): { height: OpeningStackHeightInput, said: string } {
+export function openingHeightOf(group: XmlNode, { ledger, flats, offices, approximated }: Pick<ZoneContext, 'ledger' | 'flats' | 'offices' | 'approximated'>): { height: OpeningStackHeightInput, said: string } {
   const written = numberOf(ledger, group, 'Httf', 'Groupe'), exception = choiceOf(ledger, group, 'Def_Httf', [0, 1]) === 0
-  if (!(written >= 0 && written <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + written + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
+  if (!(written >= 0)) refuse('INVALID_FILE', 'Groupe/Httf is ' + written + ' m. The height of the open windows cannot be negative (Annexe III Tableau 41, p. 257).')
   const notAHouse = flats || offices
-  if (written > 4 && (!notAHouse || exception)) return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(written) }, said: written + ' m' }
+  if (written > 4 && (!notAHouse || exception)) {
+    const counted = Math.min(written, highestOpening)
+    if (counted < written) approximated.add('OPENING_HEIGHT_LIMIT', 'The height between the bottom of the lowest and the top of the highest opening is above 15 m in the file. The method lets no more than 15 m be entered (Annexe III §5.13.3.2.3, p. 266), so 15 m is used. ' +
+      'It is the height within one dwelling, or within one tall room. The height of a building is not meant, and may have been entered by mistake (AMB-442).', 1)
+    return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(counted) }, said: counted + ' m' + (counted < written ? ' (the file has ' + written + ' m)' : '') }
+  }
   // The published calculation does not use the height of the file. The one closest to official results does, in a house.
   return { height: { kind: 'GENERAL', ...(notAHouse || written === 1.5 ? {} : { heightInFile: meters(written) }) }, said: '1.5 m' + (written === 1.5 ? '' : ' (the file has ' + written + ' m, which counts only above 4 m in a house or in tall rooms, Annexe III p. 266)') }
 }
@@ -943,11 +951,21 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
 
   const farMasks = (item: XmlNode, what: string, sunlit = true, bay = false) => farMasksOf(context, item, what, sunlit, bay)
 
+  /** A surface of 0 m² loses no heat and lets no sun, light or air in, so it is left out whole (AMB-441). */
+  const without = (item: XmlNode, name: string, where: string) => {
+    if (number(item, name, where) !== 0) return false
+    dropped.add('NO_AREA', 'Walls, roofs, floors or windows of 0 m². They lose no heat and let no sun, light or air in, so leaving them out changes no result (AMB-441).', 1)
+    ledger.cover(item)
+    return true
+  }
+
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
-  let buffered = 0
+  let buffered = 0, opaque = 0
   surfaces.forEach((item, i) => {
     const where = 'Paroi_Opaque[' + (i + 1) + ']'
+    if (without(item, 'Ak', where)) return
+    opaque++
     const beta = number(item, 'Beta', where), kind = number(item, 'Type_Paroi_Inclk', where)
     const buffer = bufferOf(item, where)
     if (choice(item, 'Is_Vegetalise', [0, 1]) === 1) {
@@ -973,7 +991,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     else if (kind === 3 && beta === 180) envelope.floors.push({ ...common, type: 'EXTERIOR' } as never)
     else refuse('UNSUPPORTED_ELEMENT', where + ' has heat-flow class ' + kind + ' with tilt ' + beta + '°, a combination which is not imported.')
   })
-  mapped.add('OPAQUE', 'Walls, roofs and floors with their area, orientation, tilt, U-value and summer and winter solar factors. A floor on the ground is carried by its equivalent U, as the file does.', surfaces.length)
+  mapped.add('OPAQUE', 'Walls, roofs and floors with their area, orientation, tilt, U-value and summer and winter solar factors. A floor on the ground is carried by its equivalent U, as the file does.', opaque)
   if (buffered) mapped.add('BUFFER_SURFACES', 'Surfaces facing an unheated space, with its reduction factor b and no sun.', buffered)
 
   // Bays.
@@ -1021,6 +1039,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
   }
   bays.forEach((item, i) => {
     const where = 'Baie[' + (i + 1) + ']'
+    if (without(item, 'Ab', where)) return
     const read = (name: string) => number(item, name, where)
     const beta = read('Beta'), area = read('Ab'), alpha = read('Alpha')
     if (!(beta >= 0 && beta <= 90)) refuse('UNSUPPORTED_ELEMENT', where + ' has tilt ' + beta + '°. Bays between 0° and 90° are imported.')
@@ -1112,14 +1131,17 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     }
     const exposure = read('Exp_BR')
     if (![1, 2, 3].includes(exposure)) refuse('INVALID_FILE', where + '/Exp_BR ' + exposure + ' is not a noise class 1, 2 or 3.')
+    // AMB-440: a horizon that is not the same all round has its sectors around the direction of the surface, also of a flat one (Annexe III p. 233, Note 2).
+    const horizons = farMasks(item, 'bay', true, true), turned = beta === 0 && horizons.some(({ horizon }) => horizon.some(height => height !== horizon[0]))
+    if (turned) mapped.add('FLAT_BAY_HORIZON', 'Flat windows with a horizon that is not the same all round: its 36 sectors count from the direction that the file gives the window (Alpha), as for flat roofs (Annexe III Figure 10 and p. 233, Note 2, AMB-440).', 1)
     envelope.windows.push({
       id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1), groupId, area, uValue: uBare,
-      orientation: beta === 0 ? 'H' : orientation(alpha), inclination: beta,
+      orientation: beta === 0 && !turned ? 'H' : orientation(alpha), inclination: beta,
       assembledSolarFactors: { c: { sw1: read('Sw1_sp_c'), sw2: read('Sw2_sp_c'), sw3: read('Sw3_sp_c') },
         e: { sw1: read('Sw1_sp_e'), sw2: read('Sw2_sp_e'), sw3: read('Sw3_sp_e') } },
       bareLight: { kind: 'declared-integrated', tliSp: read('Tli_sp'), tlidSp: read('Tlid_sp') },
       revealNearMask: { kind: 'none' },
-      baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: farMasks(item, 'bay', true, true), nearMasks, bSolar: 1 },
+      baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: horizons, nearMasks, bSolar: 1 },
       aouvMaxFraction: openShare, noiseZone: 'BR' + exposure, type: 'window', ...protection
     } as never)
   })

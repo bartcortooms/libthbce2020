@@ -231,6 +231,8 @@ const read: Partial<Record<Code, string>> = {
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   CEILING_FAN_CODES:
     'Le fichier n’explique pas ses codes pour le réglage des brasseurs d’air et pour le statut de leur débit et de leur puissance. Ils sont lus à partir de 0, dans l’ordre du § 8.32 de l’annexe III : 0 pour un réglage à la main, 1 pour un thermostat et 2 pour une commande tout automatique, et de 0 à 2 pour des valeurs certifiées, justifiées et déclarées. La hauteur des pièces concernées est la moyenne du groupe.',
+  CEILING_FAN_SHARE:
+    'Des brasseurs d’air pour lesquels le fichier donne 0, ou rien, comme part de la surface occupée (Rat_Us). Nous le lisons comme un champ non rempli : la valeur du tableau 257 de l’annexe III pour cet usage du bâtiment compte (AMB-443).',
   CEILING_FAN_CONTROLS:
     'Des brasseurs d’air ont un thermostat ou une commande tout automatique. Leurs trois écarts de température sont lus dans l’ordre du § 8.32.3.2.4 de l’annexe III : arrêt, vitesse maximale et démarrage. Les fichiers qui ont servi à vérifier cette lecture n’ont pas de tels brasseurs (AMB-401).',
   SHUTTER_SOLAR_FACTORS:
@@ -435,6 +437,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   AIRTIGHTNESS_MEAN: () => [
     L('Plusieurs valeurs d’étanchéité à l’air dans une zone', 'Several values of airtightness in one zone'),
     L('leur moyenne selon la surface des murs, toits et fenêtres', 'their mean by the area of walls, roofs and windows')
+  ],
+  OPENING_HEIGHT_LIMIT: () => [
+    L('Hauteur d’ouverture des fenêtres au-dessus de 15 m', 'Opening height of the windows above 15 m'),
+    L('15 m, la limite de la méthode', '15 m, the limit of the method')
   ],
   PERMEABILITY_FLAGS: () => [
     L('Étanchéité à l’air', 'Airtightness'),
@@ -804,6 +810,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'codes of the file read in the order of the text, mean height of the rooms'
     )
   ],
+  CEILING_FAN_SHARE: () => [
+    L('Part de la surface occupée, pour les brasseurs d’air', 'Part of the floor area in use, for the ceiling fans'),
+    L('absente du fichier, valeur du tableau 257', 'missing in the file, value of Table 257')
+  ],
   CEILING_FAN_CONTROLS: () => [
     L('Commande des brasseurs d’air', 'Control of the ceiling fans'),
     L(
@@ -1068,6 +1078,7 @@ const onlyCep = new Set<string>([
   'HEATER_ORDER',
   'CEILING_FAN_CODES',
   'SOLAR_PANEL_LOSS_SIGN',
+  'CEILING_FAN_SHARE',
   'CEILING_FAN_CONTROLS',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',

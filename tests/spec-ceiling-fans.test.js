@@ -96,16 +96,13 @@ function library (g, hour = g.Hleg) {
   }
 }
 
-const shareOf = (g, i) => ({ day: { 1: 0.6, 2: 0.54 }, night: { 1: 0.4, 2: 0.36 }, 'day-and-night': { 1: 1, 2: 1 } })[g.Us_p[i]][g.Usage_number]
-/** The library refuses rooms that are served completely. The specification allows them: see fans-in-every-occupied-room. */
-const complete = g => g.N_br_p.some((n, i) => Math.min(15 * n / g.A_gr, g.Rat_br_p_fourni[i]) >= shareOf(g, i))
 /** The library refuses a fan at full speed in the hour before if the night rules exclude it there. */
 const unreachable = g => g.position_previous.some((position, i) => position === 2 && g.Us_p[i] !== 'day' && (g.Us_p[i] === 'night' || g.Hleg <= 7 || g.Hleg >= 23))
 
 describe('the ceiling fans of a group', () => {
   // Th-D runs fans in the adaptive comfort period, and Th-C in a cooling season (AMB-049). The library has homes only, and takes the rules for the night from the use, so a home that does not count as lodging cannot be given to it.
   const homes = cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && USAGES[given.Usage_number] && ['Th-D', 'Th-C'].includes(given.calculation) && given.i_hebergement === 1)
-  const usual = homes.filter(({ given, expect: wanted }) => Object.keys(wanted).length > 0 && !complete(given) && !unreachable(given))
+  const usual = homes.filter(({ given, expect: wanted }) => Object.keys(wanted).length > 0 && !unreachable(given))
 
   it('compares enough cases', () => expect(usual.length).toBeGreaterThan(45))
   it('compares the energy calculation too', () => expect(usual.filter(({ given }) => given.calculation === 'Th-C').length).toBeGreaterThan(5))
@@ -132,12 +129,6 @@ describe('the ceiling fans of a group', () => {
   for (const { id, given, expect: wanted } of declarable) {
     it(`agrees on ${id} with the fans together in several rooms`, () => compare(together(given), wanted))
     if (given.Usage_number === '2') it(`agrees on ${id} with one of three flats`, () => compare(together(given, 3), wanted))
-  }
-
-  for (const { id, given } of homes.filter(item => complete(item.given))) {
-    it(`refuses rooms that are served completely, which the specification allows, on ${id}`, () => {
-      expect(() => library(given)).toThrow(/strict .* coverage/)
-    })
   }
 
   it('accepts rooms larger than the occupied area if there are few fans, which the specification refuses', () => {

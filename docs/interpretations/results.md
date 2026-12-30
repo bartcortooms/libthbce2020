@@ -12,6 +12,11 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Storage tanks.* Hot water that a tank did not deliver does not count, because p. 688 has tanks judged apart. The hourly balance still shows it.
   - *In the hourly results* `undersizing.heating` and `undersizing.ecs` give the count of the generation behind each service. They are equal if one generation serves both. Only warnings depend on it, no calculated result.
 - **AMB-338 · Results in a study file without hot water** (§9.6, Eq. 1682). A file can describe taps and print results that count no hot water: its need and the energy for it are both 0. This happens where the taps lead to a network that the file does not hold (AMB-337). Every home uses hot water, so our calculation counts it. The two Cep are then not comparable. `fileResults.withoutHotWater` and the note `FILE_WITHOUT_HOT_WATER` say so, and the Atelier sets no bar of ours beside the figure of the file. The other uses can still be compared one by one.
+- **AMB-445 · An engine input written for hourly results.** An engine input alone (root `Projet`) can hold fields that a whole study does not have. The import did not know them, so it gave no DH and no Cep. The format does not explain them.
+  - *Four switches at 0* are accepted: `Simu/Source_Meteo`, `Simu/Temp_base`, `Zone/OpenScenarii_Mode` and `Inertie/Use_Custom_Inerties_Sequentielle_Annuelle_ThBC`. By their names they turn on other weather, a base temperature, own schedules and own inertia. We read 0 as not used. For `Temp_base` this is the least sure, because 0 could be a temperature.
+  - *Two paths* are ignored: `Simu/Repertoire_meteo` and `Zone/FullPathScenario`. A path can hold the name of a person or a project, so the report never quotes it.
+  - *`Simu/Theta_2nd_e`* is θ2nd-e, the temperature of the hot-water pipes in the homes. The 53 °C is not our own assumption: Table 278 (p. 1069) prints it. The text also says that the user enters it (p. 1070), and Table 271 (p. 1044) prints 48 °C. The library always takes 53, so only 53 is accepted.
+  - *Any other value* stays unrecognised. The report names the field with its value, and DH and Cep are not calculated. *Doubt:* small.
 
 ## Ceilings
 

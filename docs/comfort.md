@@ -132,7 +132,7 @@ console.log(dh.value, cep.value)
 - **In Cep** the fans run in the warm season of a home without cooling. Their electricity counts with the ventilation, and `hours.energy` has it for each hour in `ceilingFans`. In a cooled home they stay off. (AMB-049)
 - **Leave out** the rooms without a fan. `day` or `night` may be left out too.
 - **Another day room**, such as a study, is an `ENCLOSED_DAY_ROOM`.
-- **The limits of the text for a house:** the rooms with fans cover less than 60 % of the floor area by day, and less than 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](interpretations/fans.md#ceiling-fans))
+- **The limits of the text for a house:** the rooms with fans cover at most 60 % of the floor area by day, and 40 % by night. A fan counts for 15 m² at most. A house beyond them is refused, with the page of the text. ([AMB-106](interpretations/fans.md#ceiling-fans))
 - **Flats:** in a `StudyDeclaration` the fans of all flats stand together in one `CEILING_FAN_ENSEMBLE`, with `usage: 'COLLECTIVE_HOUSING'` and `homes`, the number of flats. The limits are then 54 % and 36 %. (AMB-229)
 
 ## See where the heat of an hour comes from
