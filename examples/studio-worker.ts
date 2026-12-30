@@ -15,8 +15,9 @@ import { plantOf, yearOnPlant } from './studio/plant-year.ts'
 import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
 import type { Amounts } from './studio/building-energy.ts'
 import { curvesOf } from './studio/curves.ts'
-import { figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
+import { computed, figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
+import { bbioOfBuilding, besideOf } from './studio/uses.ts'
 import { legal } from './studio/tools.ts'
 import { ceilingsKey } from './studio/ceilings-key.ts'
 import type { FastCalculator } from '../fast/index.js'
@@ -127,6 +128,13 @@ async function yearOfOffices(
     curves: energy ? { energy } : {}
   }
 }
+/** Puts the Bbio of a building with homes and offices in the report of the part on screen: the other part takes a year of Bbio too. */
+async function addBeside(report: AnnualReport, house: Declared, climate: Climate, rules: Rules) {
+  const beside = besideOf(house)
+  if (!beside || !computed(report.bbio)) return
+  const { bbio } = await simulate(assume(prepare(beside.declaration, climate), rules), { indicators: ['bbio'] })
+  if (computed(bbio)) report.ofBuilding = bbioOfBuilding([report.bbio, bbio])
+}
 /** The figures of offices for which their declaration has the equipment. */
 const ofOffices = (house: Declared): Figure[] => (hasOfficeCep(house) ? mains : ['bbio', 'dh'])
 
@@ -197,16 +205,19 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
       figs: fig ? [fig] : mains,
       assume: study => assume(study, rules)
     })
+    await addBeside(report, house, climate, rules)
     return withParts(figuresOfRun({ report, parts }), report)
   }
   if (hasOfficeDh(house)) {
     const { report } = await yearOfOffices(house, climate, rules, fig ? [fig] : ofOffices(house))
-    return withParts(figuresOf(report), report)
+    await addBeside(report, house, climate, rules)
+    return withParts(figuresOfRun({ report }), report)
   }
   // Without a choice an envelope gets its Bbio, and a house all three.
   const report = await simulate(assume(prepare(house, climate), rules), fig ? { indicators: indicators[fig] } : {})
   if ((fig ?? 'cep') === 'cep') await addPlant(report, house, climate, rules)
-  return withParts(figuresOf(report), report)
+  await addBeside(report, house, climate, rules)
+  return withParts(figuresOfRun({ report }), report)
 }
 
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
@@ -243,7 +254,15 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     if (data.type !== 'run') throw new TypeError('Expected a run, a day, a probe or a quick request.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
-    const early = (figures: Figures) => self.postMessage({ type: 'early', run: data.run, figures }),
+    const early = (figures: Figures) => {
+        const { bbio, ...others } = figures.values
+        // The Bbio of a building is there once that of its other part is.
+        self.postMessage({
+          type: 'early',
+          run: data.run,
+          figures: besideOf(house) && bbio !== undefined ? { ...figures, values: others } : figures
+        })
+      },
       onProgress = (progress: Progress) => self.postMessage({ type: 'progress', run: data.run, ...progress })
     if (isInParts(house)) {
       const year = await yearOfParts(house, climate, {
@@ -255,6 +274,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       })
       hours = year.hours
       summers = year.summers
+      await addBeside(year.report, house, climate, data.rules)
       return send(data.run, {
         shell: false,
         report: year.report,
@@ -268,6 +288,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       summers = []
       const report: AnnualReport & { hours?: HourlyResults } = { ...year.report }
       delete report.hours
+      await addBeside(report, house, climate, data.rules)
       return send(data.run, { shell: false, report, curves: { ...curvesOf(hours!), ...year.curves } })
     }
     const study = assume(prepare(house, climate), data.rules)
@@ -285,6 +306,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       progress: onProgress,
       figures: amounts => early(figuresOf({ ...report, ...amounts }))
     })
+    await addBeside(report, house, climate, data.rules)
     send(data.run, {
       shell: study.kind === 'bioclimatic',
       report,

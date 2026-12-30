@@ -1307,6 +1307,41 @@ const why: Partial<Record<Code, () => Line>> = {
       'Values of the shared boilers, heat pumps or substations, of their pipes or of their hot-water loop are missing, or those pipes also serve another building.'
     )
   ],
+  SHARED_GENERATION: () => [
+    L('un équipement commun aux logements et aux bureaux', 'equipment shared by the homes and the offices'),
+    L(
+      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert les logements et les bureaux. Nous ne savons pas encore partager ses pertes entre eux : ni les uns ni les autres n’ont donc de DH ici. Le Bbio n’en dépend pas.',
+      'A boiler, a heat pump, a substation or a tank serves the homes and the offices. We cannot divide its losses between them yet, so neither has a DH here. Bbio does not depend on it.'
+    )
+  ],
+  SHARED_WITH_OTHER_BUILDING: () => [
+    L('un équipement commun à un autre bâtiment', 'equipment shared with another building'),
+    L(
+      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert ces bureaux et un autre bâtiment du fichier. Nous ne savons pas encore le calculer pour des bureaux. Le Bbio n’en dépend pas.',
+      'A boiler, a heat pump, a substation or a tank serves these offices and another building of the file. We cannot calculate that for offices yet. Bbio does not depend on it.'
+    )
+  ],
+  UNCLEAR_GENERATION: () => [
+    L('un équipement dont l’usage n’est pas dit', 'equipment whose use is not given'),
+    L(
+      'Le fichier ne dit pas ce que sert une chaudière, une pompe à chaleur ou un ballon du bâtiment : les logements, les bureaux ou les deux. Le DH dépend de ses pertes, le Bbio non.',
+      'The file does not say what a boiler, a heat pump or a tank of the building serves: the homes, the offices or both. DH depends on its losses, Bbio does not.'
+    )
+  ],
+  SHARED_VENTILATION: () => [
+    L('une ventilation commune aux logements et aux bureaux', 'ventilation shared by the homes and the offices'),
+    L(
+      'Une même ventilation sert les logements et les bureaux. Nous ne savons pas encore le calculer. Le Bbio n’en dépend pas.',
+      'One ventilation system serves the homes and the offices. We cannot calculate that yet. Bbio does not depend on it.'
+    )
+  ],
+  CEP_NOT_CALCULATED: () => [
+    L('des logements et des bureaux dans un même bâtiment', 'homes and offices in one building'),
+    L(
+      'Le Cep est celui du bâtiment entier, avec les ascenseurs, les parkings et les panneaux solaires communs aux logements et aux bureaux. Nous ne savons pas encore calculer les deux ensemble.',
+      'Cep is that of the whole building, with the lifts, car parks and solar panels that the homes and the offices share. We cannot calculate both together yet.'
+    )
+  ],
   OTHER_BUILDING: () => [
     L('un autre bâtiment sur la même production', 'another building on the same plant'),
     L(

@@ -3,6 +3,8 @@
 import { L, n, upper } from './i18n.ts'
 import { allowanceFrom, digits } from './figures.ts'
 import type { RseeFileResults } from '../../dist/index.js'
+import { useNames } from './uses.ts'
+import type { Use } from './uses.ts'
 import type { Division, Printed } from './parts.ts'
 import type { Figure, Figures, Judged } from './types.ts'
 
@@ -39,7 +41,12 @@ const stands = ({ value, limit }: Printed) =>
  * One sentence on every figure of the study that has a ceiling, or on what is missing. `parts` are the DH of a building in
  * parts, of which `file` has the one closest to its ceiling.
  */
-export function headlineOf(file: RseeFileResults, parts: readonly Printed[] = [], division: Division = 'zones') {
+export function headlineOf(
+  file: RseeFileResults,
+  parts: readonly Printed[] = [],
+  division: Division = 'zones',
+  use?: Use
+) {
   const { values, limits } = printed(file),
     one =
       division === 'groups'
@@ -47,7 +54,9 @@ export function headlineOf(file: RseeFileResults, parts: readonly Printed[] = []
         : L('le DH d’une partie', 'the DH of one part'),
     places = new Set(parts.map(stands)),
     apart = places.size > 1 || places.has(undefined),
-    nameOf = (key: Judged) => (key === 'dh' && apart ? one : shortNames[key]),
+    // Homes and offices in one building each have their own.
+    whole = use ? L('le DH ', 'the DH ') + useNames(use).own : shortNames.dh,
+    nameOf = (key: Judged) => (key === 'dh' ? (apart ? one : whole) : shortNames[key]),
     here = judged.filter(key => values[key] !== undefined),
     known = here.filter(key => limits[key] !== undefined)
   if (!here.length) return L('Cette étude ne contient pas de résultats', 'This study holds no results')

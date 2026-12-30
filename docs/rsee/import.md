@@ -150,7 +150,7 @@ if (offices.summer?.declaration) await simulate(compileBioclimatic(offices.summe
 - When a boiler, a tank or a ventilation system serves both, or the file does not say what it serves, `blockers` says so. There is then no DH, and still a Bbio.
 - A sunlit space that touches both is refused.
 - `fileResults` has the results of the whole building in the file.
-- The Atelier does not open such a building yet.
+- [The Atelier](atelier.md#in-the-atelier) shows the homes and the offices one at a time, beside the Bbio of the building.
 
 ### Several buildings on one plant
 

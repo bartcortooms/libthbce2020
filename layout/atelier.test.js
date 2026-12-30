@@ -21,6 +21,7 @@ import {
 } from '../tests/rsee-homes.js'
 import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYear } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
+import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
@@ -565,6 +566,77 @@ describe('The files', () => {
         await expect
           .poll(() => page.locator('#rules').innerText())
           .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [widths[0], 'en'],
+    [widths[2], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(
+      `${size[0]} px, ${language}: homes and offices in one building are shown one at a time, with the Bbio of both`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          open = async text => {
+            await toFiles(page)
+            await page
+              .locator('#open-file')
+              .setInputFiles({ name: 'mixte.xml', mimeType: 'text/xml', buffer: Buffer.from(text) })
+            await page.locator('#sheet [data-key="go-on"]').click()
+            await calculated(page)
+          },
+          bars = () => page.locator('.twoBar > b').allInnerTexts(),
+          to = async use => {
+            await page.locator(`[data-key="use-${use}"]`).click()
+            await calculated(page)
+            expect(await page.locator(`[data-key="use-${use}"]`).getAttribute('aria-pressed')).toBe('true')
+          }
+        await open(withResults(mixed))
+        // The study and ours for the building, then ours for the part on screen.
+        const homes = await bars()
+        expect(homes.length).toBe(3)
+        for (const value of homes) expect(value).toMatch(/^\d/)
+        expect(await page.locator('.homes').innerText()).toMatch(
+          { fr: /celui du bâtiment entier.*aucune étude/, en: /that of the whole building.*any study/ }[language]
+        )
+        await sound(page, 'bbio of the homes')
+        await to('offices')
+        const offices = await bars()
+        expect(offices.slice(0, 2)).toEqual(homes.slice(0, 2))
+        expect(offices[2]).not.toBe(homes[2])
+        await sound(page, 'bbio of the offices')
+        await view(page, 'calc')
+        await sound(page, 'bbio of the offices, calculation')
+        await page.locator('#tab-dh').click()
+        await calculated(page)
+        expect(await page.locator('#tab-dh').innerText()).toMatch(/640/)
+        await sound(page, 'dh of the offices')
+        await to('homes')
+        expect(await page.locator('#tab-dh').innerText()).toMatch(/900/)
+        await sound(page, 'dh of the homes')
+        await page.locator('#tab-cep').click()
+        expect(await page.locator('#image .reasons').innerText()).toMatch(
+          { fr: /Le Cep est celui du bâtiment entier/, en: /Cep is that of the whole building/ }[language]
+        )
+        await sound(page, 'no cep')
+        // After a reload the file is gone: its figures stay, and the other part waits for it.
+        await page.locator('#tab-bbio').click()
+        await page.reload()
+        await calculated(page)
+        expect(await bars()).toEqual(homes)
+        expect(await page.locator('[data-key="use-offices"]').isDisabled()).toBe(true)
+        await sound(page, 'after a reload')
+        await open(onOneHeater)
+        expect((await bars()).length).toBe(3)
+        await page.locator('#tab-dh').click()
+        expect(await page.locator('#image .reasons').innerText()).toMatch(
+          { fr: /sert les logements et les bureaux/, en: /serves the homes and the offices/ }[language]
+        )
+        await sound(page, 'no dh')
         expect(errors).toEqual([])
         await close()
       }

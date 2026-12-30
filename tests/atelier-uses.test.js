@@ -1,0 +1,228 @@
+// A building with homes and offices in the Atelier: one of them at a time, with the Bbio of both together. Every study is invented.
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  closestToOfficialResults,
+  compileBioclimatic,
+  importRseeOffice,
+  importRseeParts,
+  importRseeSummer,
+  inspectRsee,
+  simulate,
+  simulateBbioParts,
+  siteOf,
+  teachingClimate
+} from 'libthbce2020'
+import { available, computed, figuresOfRun } from '../examples/studio/figures.ts'
+import { setLanguage } from '../examples/studio/i18n.ts'
+import { wholeOf } from '../examples/studio/home-words.ts'
+import { adopt } from '../examples/studio/house-list.ts'
+import { defaults } from '../examples/studio/model.ts'
+import { buildingName, homesTogether, openStudy, resultsOf, studySize, takeBuilding } from '../examples/studio/rsee.ts'
+import { figureOf } from '../examples/studio/other-assumption.ts'
+import { state } from '../examples/studio/store.ts'
+import { studyTitle } from '../examples/studio/study.ts'
+import { reasonsFor } from '../examples/studio/study-notes.ts'
+import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/studio/study-read.ts'
+import { besideOf, useOf } from '../examples/studio/uses.ts'
+import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
+import { besideOffices, besideTwoZones, flats, mixed, offices, onOneHeater, withResults } from './rsee-mixed-file.js'
+
+const said = [],
+  worker = { postMessage: message => said.push(globalThis.structuredClone(message)) }
+beforeAll(async () => {
+  vi.stubGlobal('self', worker)
+  await import('../examples/studio-worker.ts')
+})
+const yearOf = async (study, rules = 'closest') => {
+  said.length = 0
+  vi.stubGlobal('self', worker)
+  const house = JSON.parse(study.json)
+  await worker.onmessage({ data: { type: 'run', run: 1, house, rules } })
+  const answer = said.at(-1)
+  expect(answer.type, answer.message).toBe('result')
+  return { inputs: {}, house, ...answer }
+}
+const opened = (xml, use, position = 0) => readHouse(xml, withMixed(xml, inspectRsee(xml).buildings), position, {}, use)
+const inBoth = say =>
+  ['fr', 'en'].map(code => {
+    vi.stubGlobal('document', { documentElement: {} })
+    vi.stubGlobal('Node', class {})
+    try {
+      setLanguage(code)
+      return say()
+    } finally {
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
+  })
+/** The words of a piece of the page. */
+const wordsOf = node =>
+  node === null || node === undefined || typeof node === 'boolean'
+    ? ''
+    : Array.isArray(node)
+      ? node.map(wordsOf).join('')
+      : typeof node === 'object'
+        ? wordsOf(node.props?.children)
+        : String(node)
+
+describe('a building with homes and offices', () => {
+  const file = withResults(mixed)
+
+  it('opens, and gives each part the results that belong to it', async () => {
+    const homes = await openStudy(file, () => expect.unreachable('One building needs no choice.')),
+      work = opened(file, 'offices')
+    expect([homes, work].map(({ last }) => useOf(last.declaration))).toEqual(['homes', 'offices'])
+    expect(besideOf(homes.last.declaration).declaration).toEqual(importRseeParts(file).offices.envelope.declaration)
+    // Bbio and Cep are those of the building, DH is of the part.
+    expect([homes, work].map(resultsOf)).toMatchObject([
+      { bbio: 72, bbioMax: 75, dh: 900, dhMax: 1250, cep: 70 },
+      { bbio: 72, bbioMax: 75, dh: 640, dhMax: 1150, cep: 70 }
+    ])
+    for (const study of [homes, work]) {
+      expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'blocked'])
+      expect(reasonsFor(study, 'cep').length).toBe(1)
+      expect(study.json).toBe(jsonOf(study))
+    }
+    expect(inBoth(() => reasonsFor(work, 'cep')[0].long)).toEqual([
+      expect.stringMatching(/^Le Cep est celui du bâtiment entier/),
+      expect.stringMatching(/^Cep is that of the whole building/)
+    ])
+    // The same part of the same file, with other answers.
+    expect(useOf(readNext(work, 0).last.declaration)).toBe('offices')
+  })
+
+  it('has the Bbio of the library for the building and for each part, and the DH of each part alone', async () => {
+    const climate = teachingClimate(siteOf(importRseeParts(mixed).homes.envelope.declaration)),
+      { bbio } = importRseeParts(mixed),
+      closest = {
+        ...bbio,
+        parts: bbio.parts.map(({ declaration, ...part }) => ({
+          ...part,
+          declaration: { ...declaration, bbio: { ...declaration.bbio, comparisonProfile: 'closest' } }
+        }))
+      },
+      // The machines for the hot water of a Cep also warm the rooms a little: here the homes have what DH needs, and no Cep.
+      alone = { homes: importRseeSummer(flats).declaration, offices: importRseeOffice(offices).declaration }
+    for (const [rules, declared] of [
+      ['closest', closest],
+      ['text', bbio]
+    ]) {
+      const whole = await simulateBbioParts(declared, climate)
+      for (const [i, use] of ['homes', 'offices'].entries()) {
+        const run = await yearOf(opened(mixed, use), rules),
+          { ofBuilding } = run.report,
+          { value, detail } = run.report.bbio
+        expect(value).toBeCloseTo(whole.parts[i].totalBbio, 9)
+        expect(ofBuilding.value).toBeCloseTo(whole.totalBbio, 9)
+        expect(ofBuilding.areaM2).toBe(whole.totalReferenceSurface)
+        const { heating, cooling, lighting } = ofBuilding.points
+        expect(heating + cooling + lighting).toBeCloseTo(whole.totalBbio, 9)
+        expect(2 * ofBuilding.kWhM2.heating).toBeCloseTo(heating, 9)
+        expect(detail.referenceSurface.value).toBeLessThan(ofBuilding.areaM2)
+        expect([available(run, 'dh'), available(run, 'cep')]).toEqual([true, false])
+        const own = await yearOf({ json: JSON.stringify(alone[use]) }, rules)
+        expect(run.report.dh.value).toBe(own.report.dh.value)
+        expect(own.report).not.toHaveProperty('ofBuilding')
+        // The ceiling of one part is not that of the building.
+        expect(run.report.limits?.bbio).toBeUndefined()
+      }
+    }
+  }, 240000)
+
+  it('gives the Bbio of the building in the tabs and by the other rules, and no other before it is there', async () => {
+    const study = opened(mixed),
+      run = await yearOf(study),
+      { value } = run.report.ofBuilding
+    const early = said.filter(({ type }) => type === 'early')
+    expect(early.length).toBeGreaterThan(0)
+    for (const { figures } of early) expect(figures.values).not.toHaveProperty('bbio')
+    expect([figuresOfRun(run).values.bbio, figureOf(run, 'bbio')]).toEqual([value, value])
+    expect(run.report.bbio.value).not.toBeCloseTo(value, 0)
+    await worker.onmessage({ data: { type: 'probe', house: run.house, fig: 'bbio', rules: 'closest' } })
+    expect(said.at(-1).figures.values.bbio).toBe(value)
+  }, 60000)
+
+  it('calls a part a part, and says whose the figures are', () => {
+    const [homes, work] = ['homes', 'offices'].map(use => opened(file, use))
+    expect(inBoth(() => [homes, work].map(({ last }) => wholeOf(last.declaration).the))).toEqual([
+      ['la partie logements', 'la partie bureaux'],
+      ['the part with homes', 'the part with offices']
+    ])
+    expect(inBoth(() => wordsOf(homesTogether(work, 'bbio', true)))).toEqual([
+      'Des logements et des bureaux dans un même bâtiment. Le Bbio de l’étude est celui du bâtiment entier. L’image montre seulement la partie bureaux. Nous n’avons encore comparé aucune étude de ce genre.',
+      'Homes and offices in one building. The Bbio of the study is that of the whole building. The picture shows only the part with offices. We have not compared any study of this kind yet.'
+    ])
+    expect(inBoth(() => wordsOf(homesTogether(homes, 'dh', true)))).toEqual([
+      expect.stringMatching(/Chaque partie a son DH\. Voici celui des logements\. Nous n’avons.*logement moyen/),
+      expect.stringMatching(/Each part has its own DH\. This is that of the homes\. We have not.*average flat/)
+    ])
+    expect(inBoth(() => wordsOf(homesTogether(work, 'cep', false)))[0]).toMatch(
+      /Le Cep est celui du bâtiment entier\.\s*$/
+    )
+    // Without a figure there is nothing that this could be the DH of.
+    expect(inBoth(() => wordsOf(homesTogether(opened(onOneHeater), 'dh', false)))[0].trim()).toBe(
+      'Des logements et des bureaux dans un même bâtiment. Chaque partie a son DH.'
+    )
+    expect(studySize(homes)).toBe(studySize(work))
+    expect(studySize(homes)).toMatch(/m² de logements et .* m² de bureaux, zone H/)
+    expect(buildingName(homes.buildings[0])).toBe('Bâtiment 1 · logements et bureaux')
+  })
+
+  it('goes from one part to the other in the page', () => {
+    const study = opened(file)
+    adopt({
+      ...{ name: 'mixte.xml', origin: 'study', content: '', study, files: {} },
+      inputs: { ...defaults, example: 'custom', json: study.json }
+    })
+    expect(studyTitle()).toBe('Dans l’étude, Bbio, le DH des logements, Cep et Cep,nr sont sous leurs plafonds')
+    takeBuilding(0, undefined, 'offices')
+    expect(state.inputs.json).toBe(opened(file, 'offices').json)
+    expect(studyTitle()).toMatch(/le DH des bureaux/)
+  })
+
+  it('keeps the Bbio and says why there is no DH when one heater serves both', async () => {
+    for (const use of ['homes', 'offices']) {
+      const study = opened(onOneHeater, use),
+        run = await yearOf(study)
+      expect(standingOf(study, 'dh')).toBe('blocked')
+      expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
+        [expect.stringMatching(/sert les logements et les bureaux\..*Le Bbio n’en dépend pas/)],
+        [expect.stringMatching(/serves the homes and the offices\..*Bbio does not depend on it/)]
+      ])
+      expect(computed(run.report.bbio)).toBe(true)
+      expect(run.report.ofBuilding.value).toBeGreaterThan(0)
+      expect(available(run, 'dh')).toBe(false)
+    }
+  }, 120000)
+
+  it('has a DH for each of two zones or groups of the homes', async () => {
+    for (const [xml, printed] of [
+      [besideTwoZones(flatsInTwoParts()), [1046, 1186]],
+      [besideTwoZones(flatsInGroups()), undefined]
+    ]) {
+      const study = opened(xml),
+        run = await yearOf(study),
+        whole = importRseeParts(xml)
+      expect(study.parts.length).toBe(whole.homes.zones.flatMap(({ groups }) => groups).length)
+      expect(run.parts.map(part => part.report.dh.status)).toEqual(study.parts.map(() => 'computed'))
+      if (printed)
+        expect(study.parts.map(({ last }) => last.report.fileResults.dh).toSorted((a, b) => a - b)).toEqual(printed)
+      const climate = teachingClimate(siteOf(whole.homes.envelope.declaration)),
+        homes = await simulate(
+          closestToOfficialResults(compileBioclimatic(whole.homes.envelope.declaration, climate)),
+          { indicators: ['bbio'] }
+        )
+      expect(run.report.bbio.value).toBeCloseTo(homes.bbio.value, 9)
+      expect(run.report.ofBuilding.areaM2).toBeGreaterThan(homes.bbio.detail.referenceSurface.value)
+    }
+  }, 240000)
+
+  it('stands beside other buildings of its file, and says why one does not open', async () => {
+    const two = inTwoBuildings(mixed, flats),
+      list = withMixed(two, inspectRsee(two).buildings)
+    expect(list.map(({ importable }) => importable)).toEqual([true, true])
+    expect(useOf(opened(two, 'homes', 1).last.declaration)).toBeUndefined()
+    const sunlit = besideOffices(flats).replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
+    await expect(openStudy(sunlit, () => {})).rejects.toThrow(/Une véranda ou un autre espace vitré touche/)
+  })
+})
