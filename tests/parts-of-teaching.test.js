@@ -1,8 +1,9 @@
 // Schools, higher education and offices as parts of one building, and the light of meeting rooms by the date of the permit. Everything is invented.
 import { describe, expect, it } from 'vitest'
-import { bioclimaticDeclaration, compileBioclimatic, exampleBbioParts, simulate, simulateBbioParts, siteOf, teachingClimate } from 'libthbce2020'
+import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, exampleBbioParts, simulate, simulateBbioParts, siteOf, teachingClimate } from 'libthbce2020'
 import { equipment, office } from './office-of-the-specification.js'
 import { c2Generic } from '../dist/method/core/lighting/einat.js'
+import { saidOf } from '../examples/studio/rule-words.ts'
 import { roomLightingBaseWPerM2 } from '../dist/method/core/lighting/room-lighting.js'
 
 const clone = value => globalThis.structuredClone(value)
@@ -113,4 +114,35 @@ describe('the light of meeting rooms in offices (AMB-363)', () => {
     expect(report.bbio.value).toBeCloseTo(may.totalBbio, 9)
     expect(report.assumptions.some(({ source }) => source === 'AMB-363')).toBe(true)
   }, 90000)
+
+  it('has 500 lux for every date under the rules closest to official results, in the Bbio and the DH', async () => {
+    // Lamps that dim with the daylight: in the DH the light that a room needs counts for these alone.
+    const studyOf = (permitDepositDate, change) => {
+      const own = clone(office), { roomLighting } = own.building.zones[0].groups[0]
+      for (const local of roomLighting.locals) if (local.type === 'MEETING_ROOM') local.lamps.daylightControl = 2
+      return change(compileBioclimatic({ ...own, officeEquipment: equipment, dhFiling: { permitDepositDate, category: 1 } }, teachingClimate(siteOf(own))))
+    }
+    const figures = async (date, change) => {
+      const { bbio, dh, assumptions } = await simulate(studyOf(date, change), { indicators: ['bbio', 'dh'] })
+      return { values: [bbio.value, dh.value], note: assumptions.find(({ source }) => source === 'AMB-363')?.description }
+    }
+    const [april, may] = [await figures('2026-04-30', closestToOfficialResults), await figures('2026-05-01', closestToOfficialResults)]
+    expect(may.values).toEqual(april.values)
+    expect(april.note).toBeUndefined()
+    expect(may.note).toMatch(/500 lux, by our rule/)
+    // By the text the date changes both.
+    const [before, after] = [await figures('2026-04-30', study => study), await figures('2026-05-01', study => study)]
+    expect(after.values[0]).not.toBe(before.values[0])
+    expect(after.values[1]).not.toBe(before.values[1])
+    expect(after.note).toMatch(/lit at 50 lux/)
+  }, 90000)
+
+  it('names the rule on the page only for offices with a meeting room and a permit from that day', () => {
+    const said = edition => {
+      const { building } = clone(work.declaration)
+      if (edition) building.zones[0].groups[0].roomLighting.edition = edition
+      return ['bbio', 'dh'].map(figure => saidOf[figure].MEETING_ROOM_AT_500_LUX({ building, installations: [] }).length)
+    }
+    expect([undefined, 'BEFORE_MAY_2026', 'FROM_MAY_2026'].map(said)).toEqual([[0, 0], [0, 0], [1, 1]])
+  })
 })

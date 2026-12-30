@@ -474,8 +474,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   MEETING_ROOM_50_LUX: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L(
-      '50 lux, comme l’imprime la méthode depuis mai 2026 ; probablement une coquille pour 500',
-      '50 lux, as the method prints since May 2026; probably a misprint for 500'
+      '50 lux selon le texte depuis mai 2026, probablement une coquille ; 500 dans le calcul proche de l’officiel',
+      '50 lux by the text since May 2026, probably a misprint; 500 in the calculation close to official'
     )
   ],
   PASSING_ROOM_BAY: () => [
@@ -1590,8 +1590,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
-      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air qui ne font que chauffer, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
-      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines that only heat, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
+      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
     )
   ],
   OFFICE_PREHEATING: () => [
@@ -1611,8 +1611,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_COOLING: () => [
     L('la climatisation', 'the cooling'),
     L(
-      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher ou de ventilo-convecteurs, et celui de l’air soufflé, avec les machines sur l’air extérieur qui les chauffent aussi.',
-      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor or of fan coils, and that of the supplied air, by machines on outdoor air that also heat them.'
+      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher, de ventilo-convecteurs ou d’unités intérieures, et celui de l’air soufflé, avec les machines sur l’air extérieur qui les chauffent aussi.',
+      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor, of fan coils or of indoor units, and that of the supplied air, by machines on outdoor air that also heat them.'
     )
   ],
   OFFICE_AIR_TREATMENT: () => [

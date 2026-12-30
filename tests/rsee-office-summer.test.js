@@ -146,10 +146,10 @@ describe('the rule closest to official results', () => {
     const study = compileBioclimatic(declaration, climate), profileOf = each => bioclimaticDeclaration(each).officeEquipment.comfortProfile
     expect([profileOf(closestToOfficialResults(study)), profileOf(study)]).toEqual(['closest', undefined])
   })
-  it('is the sun on walls and roofs alone', async () => {
+  it('is the sun on walls and roofs, and the light of meeting rooms where the permit is from May 2026', async () => {
     const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:opaque-sun' })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
-    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR']])
+    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'MEETING_ROOM_AT_500_LUX']])
     expect(closest.degreeHours).toBeLessThan(published.degreeHours)
     expect(named.degreeHours).toBe(closest.degreeHours)
   }, 60_000)

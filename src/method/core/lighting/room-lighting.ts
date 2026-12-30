@@ -217,6 +217,19 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
 }
 
 /**
+ * Our hypothesis ROOM_DAYLIGHT_DIVIDED_TWICE (AMB-510): what the daylight of a room is multiplied by. With s the share of the group that
+ * daylight reaches, Eq. 784 has divided by s once. This divides by s again, as a sentence of p. 484 prints, and takes the share of the room.
+ * Nothing changes where daylight reaches every room.
+ */
+export type RoomDaylight = 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE';
+function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, context: string, hypothesis: RoomDaylight | undefined): (local: RoomLightingLocal) => number {
+  // No study shows what it does where a hall and other rooms each have their own daylight.
+  if (hypothesis === undefined || hasLargeRooms(usage)) return () => 1;
+  const reached = daylitAreaRatio(input, usage, context, false);
+  return ({ daylightAccessRatio }) => reached > 0 ? daylightAccessRatio / reached : 1;
+}
+
+/**
  * §7.1.3.6 Eqs786/787: sum the locally controlled powers. Rooms of large volume share Einat(0) + Einat(1), the
  * others Einat(2). Each local retains its §7.1.3.6.6 ratio branch, which prints the same steps for both (pp. 494 and 495).
  * A passage room or toilet with hardly any daylight is lit in full for every use (AMB-477).
@@ -224,16 +237,17 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
  * The returned W/m² still needs ch.15 Iecl(h) and the owning group's area.
  */
 export function roomLightingControlledWPerM2(
-  input: RoomLightingInput, usage: UsageType, daylight: { readonly large: number; readonly others: number }, context: string
+  input: RoomLightingInput, usage: UsageType, daylight: { readonly large: number; readonly others: number }, context: string, hypothesis?: RoomDaylight
 ): number {
   validateRoomLighting(input, usage, context);
   for (const einat of [daylight.large, daylight.others]) {
     if (!Number.isFinite(einat) || einat < 0) throw new Error(`${context}: Einat must be finite and nonnegative; received ${einat}.`);
   }
+  const factorOf = roomDaylightFactor(input, usage, context, hypothesis);
   return input.locals.reduce((sum, local) => {
     const parameters = parametersOf(local, usage, context, input.edition);
     const c2Pair = computeC2AePae({
-      einat: isLargeRoom(local.type) ? daylight.large : daylight.others,
+      einat: (isLargeRoom(local.type) ? daylight.large : daylight.others) * factorOf(local),
       ratioEclNat: local.daylightAccessRatio,
       frGradEcl: 1,
       c2: (e) => c2Generic(e, 1),
