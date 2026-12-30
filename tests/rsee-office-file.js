@@ -27,3 +27,15 @@ export const cooledOffice = change(office({ full: { O_NbDegresHeures: 300, O_NbD
   ['<Is_Climatise>0<', '<Is_Climatise>1<'],
   ['</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'],
   ['<Has_Gestion_Auto_Ouverture>0<', '<Param_OuvBaie_Ete>0 0 0 0 0 0</Param_OuvBaie_Ete><Has_Gestion_Auto_Ouverture>1<'])
+
+const heater = values => `<Emetteur>${leaves({ Is_emetteur_chaud: 1, Typologie_Emetteur_Chaud: 2, Classe_Variation_Spatiale_Chaud: 4, Statut_Variation_Temporelle_Chaud: 2, Couple_Regulateur_Emetteur_Chaud: 1, Rat_s_ch: 1, Rat_t_ch: 1, ...values })}` +
+  '<Distribution_Groupe_Chaud><Id_Dist_1re>3</Id_Dist_1re></Distribution_Groupe_Chaud></Emetteur>'
+/** The same offices with electric heaters and a store for bicycles, and a unit that only moves air. All of their energy can be calculated. */
+export const electricOffice = change(office(),
+  ['<Type_Humidification_Ete>2<', '<Type_Humidification_Ete>0<'], ['<Is_Prechaud>1<', '<Is_Prechaud>0<'], ['<Is_Rafnoc>2<', '<Is_Rafnoc>0<'],
+  ['<Emetteur_Collection><Emetteur><Index>1</Index><Name>MARKER-emitter</Name></Emetteur>', `<Type_Pgrm_Ch>2</Type_Pgrm_Ch><Emetteur_Collection>${heater({ Rat_s_ch: 0.4 })}${heater({ Rat_s_ch: 0.6 })}`],
+  ['<Generation_Collection>', '<Generation_Collection><Generation><Index>5</Index><Generateur_Collection><Generateur_Effet_Joule><Rdim>3</Rdim><Pmax>2</Pmax><Id_Fou_Gen>1</Id_Fou_Gen></Generateur_Effet_Joule></Generateur_Collection></Generation>'],
+  ['<Batiment_Collection>',
+    '<Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_Chaud><Index>3</Index><Id_Gen>5</Id_Gen></Distribution_Intergroupe_Chaud></Distribution_Intergroupe_Chaud_Collection>' +
+    `<Parking_Collection><Parking>${leaves({ Net: 1, Npl: 6, Type_Parking: 0, Type_Usage: 1, IsParamEclHdDefaut: 0, Type_PlagDse: 0, PlagDse: '0 23', Type_PlagDwe: 0, PlagDwe: '0 23', Ex: 1, IsParamEclPuisDefaut: 0, Pec_ins: 0.05, Vent: 0 })}</Parking></Parking_Collection>` +
+    '<Batiment_Collection>'])

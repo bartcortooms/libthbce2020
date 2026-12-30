@@ -73,3 +73,6 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Why.* The sheet names the high threshold and gives no number. It says that a building above it does not comply (p. 1379), which describes the maximum DH. The guide of the ministries says the same.
   - *Other reading.* One 1250 °C·h for every use, as the library takes for homes. It fits the largest sum that Tableau 334 names. It would add 0.9 kWh of primary energy per m² at the most.
   - *Doubt: medium. Effect:* none for an office below 1150 °C·h.
+- **AMB-410 · Heaters of offices in a study file** (`importRseeOffice`; §8.1.3, Tableaux 82, 85 and 87, and §8.5, Tableau 92). Electric heaters are read as those of homes: the class of the emitter gives how the temperature differs in the room, and status 2 of the regulation gives the default of the text. The field with a number of its own beside the class (`Delta_Temp_vs_ch`) is not used. A file with anything else whose energy is not calculated has a DH and no Cep.
+  - *Why.* The table gives one value for each class, and in homes the results agree with it.
+  - *Doubt: small to medium.* One study of an office has class B3, which is 0.2 K, with 1.8 K in that field. That is the default of the regulation, in the wrong place. *Effect:* large if it counted, about a fifth more heating.

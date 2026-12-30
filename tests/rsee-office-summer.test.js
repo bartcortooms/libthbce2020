@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
-import { change, officeFile as file } from './rsee-office-file.js'
+import { change, electricOffice, officeFile as file } from './rsee-office-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const read = (...pairs) => importRseeOffice(change(file, ...pairs))
@@ -34,7 +34,7 @@ it('reads the ventilation', () => {
     airingByHand: { flowInUse: 50, flowWhenEmpty: 0 }
   })
   expect(slowInertia).toMatchObject({ sequential: { type: 3 }, annual: { type: 0, capacityPerArea: 300 }, sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 1 })
-  expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'HOT_WATER_ASSUMED', 'SHUTTER_SOLAR_FACTORS']))
+  expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'OFFICE_ENERGY_NOT_COUNTED', 'HOT_WATER_ASSUMED', 'SHUTTER_SOLAR_FACTORS']))
 })
 
 it('has the DH and the Bbio of the envelope import, without or with cooling', async () => {
@@ -171,5 +171,41 @@ describe('the hot water', () => {
     expect(() => compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, hotWater: { kind: 'BOILER' } } }, teachingClimate(siteOf(declaration)))).toThrow(/officeEquipment.hotWater/)
     large.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT', storeyAreasM2: [building.zones[0].groups[0].area / 3] }
     expect(() => compileBioclimatic(large, teachingClimate(siteOf(declaration)))).toThrow(/each storey/)
+  })
+})
+
+describe('the energy', () => {
+  const equipment = (...pairs) => importRseeOffice(change(electricOffice, ...pairs)).declaration.officeEquipment
+  it('comes from electric heaters and a store for bicycles', async () => {
+    const { declaration, mapped, approximated, blockers } = importRseeOffice(electricOffice)
+    expect(blockers).toEqual([])
+    expect(codes(mapped)).toEqual(expect.arrayContaining(['OFFICE_HEATERS', 'OFFICE_CAR_PARKS']))
+    expect(codes(approximated)).not.toContain('HEATING_REPRESENTED')
+    const { heating, heatingEmitter, carParks } = declaration.officeEquipment
+    expect(heating).toEqual({ kind: 'ELECTRIC', restart: 'CLOCK_WITH_ROOM_CONTROL', nominalPowerW: 6000 })
+    expect(heatingEmitter).toEqual({ convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' } })
+    expect(carParks.parks[0]).toMatchObject({ places: 6, lighting: { installedPowerW: 50, whenClosed: 'ON', presenceDetection: { weekdays: [[0, 24]] } }, ventilation: 'NONE' })
+    const { dh, office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'cep'] })
+    expect(dh.status).toBe('computed')
+    expect(office.cep.status).toBe('computed')
+    // The fans of the two systems, the heaters and the assumed tank all use electricity. This office gets warmer than the rules allow, so its lump sum for cooling is the largest: 0.009 × (1150 − 350) kWh of primary energy.
+    const { heating: heat, hotWater, lighting, ventilation, cooling } = office.cep.detail.finalKWhPerM2
+    for (const used of [heat, hotWater, lighting, ventilation]) expect(used).toBeGreaterThan(0)
+    expect(dh.value).toBeGreaterThan(1150)
+    expect(cooling).toBeCloseTo(7.2 / 2.3, 9)
+  }, 90000)
+  it.each([['a heat pump', ['<Generateur_Effet_Joule>', '<PAC>'], ['</Generateur_Effet_Joule>', '</PAC>']], ['pipes that lose heat', ['<Id_Gen>5<', '<Lvc_Prim>4</Lvc_Prim><Id_Gen>5<']],
+    ['heaters of two kinds', ['<Rat_s_ch>0.4<', '<detection_presence>1</detection_presence><Rat_s_ch>0.4<']], ['heaters for a part of the floor', ['<Rat_s_ch>0.4<', '<Rat_s_ch>0.2<']], ['no programme', ['<Type_Pgrm_Ch>2<', '<Type_Pgrm_Ch>0<']],
+    ['a coil that warms the fresh air', ['<Is_Prechaud>0<', '<Is_Prechaud>1<']], ['cooling', ['<Is_Climatise>0<', '<Is_Climatise>1<']], ['a car park without a power', ['<Pec_ins>0.05<', '<Pec_ins>0<']],
+    ['solar panels', ['<Parking_Collection>', '<PV_install_Collection><PV_install/></PV_install_Collection><Parking_Collection>']]])('is not calculated with %s, and the DH is', (_, ...pairs) => {
+    const { officeEquipment, notes } = (({ declaration, approximated }) => ({ officeEquipment: declaration.officeEquipment, notes: codes(approximated) }))(importRseeOffice(change(electricOffice, ...pairs)))
+    expect(officeEquipment).not.toHaveProperty('heating')
+    expect(officeEquipment).not.toHaveProperty('carParks')
+    expect(officeEquipment.heatingEmitter.temporalControl).toBe('TOTAL_SHUTOFF')
+    expect(notes).toEqual(expect.arrayContaining(['HEATING_REPRESENTED', 'OFFICE_ENERGY_NOT_COUNTED']))
+  })
+  it('takes the regulation of the heaters from the file', () => {
+    expect(equipment(['<Couple_Regulateur_Emetteur_Chaud>1<', '<Couple_Regulateur_Emetteur_Chaud>0<'], ['<Couple_Regulateur_Emetteur_Chaud>1<', '<Couple_Regulateur_Emetteur_Chaud>0<'], ['<Type_Pgrm_Ch>2<', '<Type_Pgrm_Ch>3<']))
+      .toMatchObject({ heating: { restart: 'OPTIMIZER' }, heatingEmitter: { temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'NO_TOTAL_SHUTOFF' } } })
   })
 })

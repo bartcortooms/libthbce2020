@@ -275,6 +275,12 @@ const read: Partial<Record<Code, string>> = {
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
   OFFICE_HOT_WATER:
     'L’eau chaude de ballons électriques dans le volume chauffé. Les ballons et leurs tuyaux chauffent les locaux (annexe III, § 9.5 à 9.10, AMB-396).',
+  OFFICE_HEATERS:
+    'Des émetteurs électriques, avec leur régulation et ce qui les relance après une nuit ou un week-end (annexe III, § 8.1, 8.5 et 8.18, AMB-398, AMB-410).',
+  OFFICE_CAR_PARKS:
+    'L’éclairage et les ventilateurs des parkings et des locaux à vélos, au prorata de la surface (annexe III, § 10.3 et 10.4).',
+  OFFICE_ENERGY_NOT_COUNTED:
+    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage autre que des émetteurs électriques, une climatisation, un air traité, une surventilation, des fenêtres automatiques, des ascenseurs ou des panneaux solaires, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
   HOT_WATER_ASSUMED:
     'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED:
@@ -834,7 +840,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ]
 }
 /** These change no figure that can be calculated: they stay in the whole report. */
-const silent = new Set(['HEATING_REPRESENTED', 'COOLING_REPRESENTED', 'COOLING_SWITCHED_OFF', 'SUPPLY_COOLING_OFF'])
+const silent = new Set([
+  'HEATING_REPRESENTED',
+  'COOLING_REPRESENTED',
+  'COOLING_SWITCHED_OFF',
+  'SUPPLY_COOLING_OFF',
+  'OFFICE_ENERGY_NOT_COUNTED'
+])
 /** Of offices these only stand for the conventional building of Bbio. DH has what is installed. */
 const conventional = new Set(['OFFICE_AIRFLOW_DIFFERS', 'MEETING_ROOM_LIGHT', 'AUTOMATIC_OPENING'])
 /** What every figure rests on, whether the file gives the date of the permit or the visitor. It is said once. */
