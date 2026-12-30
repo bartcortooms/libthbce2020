@@ -172,7 +172,7 @@ if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', m
 | Shutters and roller blinds | Kept: closed U, solar factors, light transmission, air-passage class, motorisation |
 | Automatically managed shutters and roller blinds | Kept when the controller settings are known: clock type, presence detector, illuminance and temperature limits. Otherwise approximated as manual motorised. See [Automatic shutters](dh-cep.md#automatic-shutters) |
 | Overhangs and side fins | Kept. An overhang takes the bay width from the fins of the same bay |
-| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)). Trees keep their season of leaves (AMB-414) |
+| Horizon masks | Kept: the 36 heights are those of the 36 sectors of Annexe III Figure 10 ([AMB-191](../interpretations/windows.md)). For a flat window they count from its direction in the file, `Alpha` ([AMB-440](../interpretations/windows.md)). Trees keep their season of leaves (AMB-414) |
 | Linear thermal bridges | Kept: length, ψ, solar factors, and orientation when given |
 | Bays to an unheated space | Approximated as a loss surface U × A × b |
 | Green roofs and walls, automatic window opening | Approximated: ordinary solar factor all year, opening by the occupants |

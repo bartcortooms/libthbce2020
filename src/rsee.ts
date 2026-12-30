@@ -1112,14 +1112,17 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     }
     const exposure = read('Exp_BR')
     if (![1, 2, 3].includes(exposure)) refuse('INVALID_FILE', where + '/Exp_BR ' + exposure + ' is not a noise class 1, 2 or 3.')
+    // AMB-440: a horizon that is not the same all round has its sectors around the direction of the surface, also of a flat one (Annexe III p. 233, Note 2).
+    const horizons = farMasks(item, 'bay', true, true), turned = beta === 0 && horizons.some(({ horizon }) => horizon.some(height => height !== horizon[0]))
+    if (turned) mapped.add('FLAT_BAY_HORIZON', 'Flat windows with a horizon that is not the same all round: its 36 sectors count from the direction that the file gives the window (Alpha), as for flat roofs (Annexe III Figure 10 and p. 233, Note 2, AMB-440).', 1)
     envelope.windows.push({
       id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1), groupId, area, uValue: uBare,
-      orientation: beta === 0 ? 'H' : orientation(alpha), inclination: beta,
+      orientation: beta === 0 && !turned ? 'H' : orientation(alpha), inclination: beta,
       assembledSolarFactors: { c: { sw1: read('Sw1_sp_c'), sw2: read('Sw2_sp_c'), sw3: read('Sw3_sp_c') },
         e: { sw1: read('Sw1_sp_e'), sw2: read('Sw2_sp_e'), sw3: read('Sw3_sp_e') } },
       bareLight: { kind: 'declared-integrated', tliSp: read('Tli_sp'), tlidSp: read('Tlid_sp') },
       revealNearMask: { kind: 'none' },
-      baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: farMasks(item, 'bay', true, true), nearMasks, bSolar: 1 },
+      baySolar: { exposure: 'EXTERIOR_AIR', azimuthalMasks: horizons, nearMasks, bSolar: 1 },
       aouvMaxFraction: openShare, noiseZone: 'BR' + exposure, type: 'window', ...protection
     } as never)
   })

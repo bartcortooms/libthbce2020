@@ -41,7 +41,7 @@ export const effects = {
   // AMB-232: the values are those of the file, so the file's engine used the same.
   LATER_PERMIT: none,
   // AMB-191: the 36 heights are those of the sectors of Figure 10.
-  FAR_MASKS: none,
+  FAR_MASKS: none, FLAT_BAY_HORIZON: none,
   // Eqs. 291–292 use the vegetated solar factor during the vegetation period. Its sign against the ordinary one is the file's.
   GREEN_SURFACE: unknown,
   // The sun, daylight and opening of such a bay in the buffer-space model are not carried.

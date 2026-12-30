@@ -85,6 +85,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3).',
   FAR_MASKS: () =>
     'Masques lointains : les 36 hauteurs des secteurs de la figure 10 (annexe III). Les arbres font de l’ombre tant qu’ils ont des feuilles.',
+  FLAT_BAY_HORIZON: () =>
+    'Fenêtres à plat avec un horizon qui n’est pas le même tout autour : ses 36 secteurs se comptent à partir de l’orientation que le fichier donne à la fenêtre, comme pour les toits plats (annexe III, figure 10 et p. 233, note 2, AMB-440).',
   OPAQUE: () =>
     'Murs, toitures et planchers : surface, orientation, inclinaison, U et facteurs solaires d’été et d’hiver. Un plancher sur terre-plein est porté par son U équivalent, comme dans le fichier.',
   BUFFER_SURFACES: () => 'Parois donnant sur un local non chauffé, avec son coefficient de réduction b et sans soleil.',
