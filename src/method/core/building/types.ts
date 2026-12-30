@@ -45,6 +45,8 @@ export enum UsageType {
   PRIMARY_EDUCATION = 4, // Enseignement primaire
   SECONDARY_EDUCATION_DAY = 5, // Enseignement secondaire (partie jour)
   HIGHER_EDUCATION = 7, // Bâtiments universitaires d'enseignement et de recherche, enseignements atypiques
+  SCHOOL_CANTEEN_ONE_MEAL = 26, // Restaurants scolaires, 1 repas par jour, 5 jours sur 7
+  SCHOOL_CANTEEN_THREE_MEALS = 27, // Restaurants scolaires, 3 repas par jour, 5 jours sur 7
   // Additional types exist in full regulation
 }
 

@@ -42,7 +42,7 @@ The calculation was checked against [an invented office](../spec/year/buildings/
 
 A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. It has no DH and no Cep.
 
-A primary school has usage 4 and a secondary school usage 5. Their Bbio works in the same way, but no study has checked it yet. The rooms of a primary school are `CLASSROOM`, `OFFICE`, `MEETING_ROOM`, `REST_ROOM`, `CIRCULATION` and `SANITARY`. A secondary school has no `REST_ROOM`, and also `COMPUTER_ROOM`, `MULTIPURPOSE_ROOM`, `LIBRARY` and `STAFF_ROOM` ([AMB-478 to AMB-480](interpretations/teaching.md)). Teaching can also be a [part of a building](#declare-the-boundary) in `simulateBbioParts`.
+A primary school has usage 4 and a secondary school usage 5. Their Bbio works in the same way, but no study has checked it yet. The rooms of a primary school are `CLASSROOM`, `OFFICE`, `MEETING_ROOM`, `REST_ROOM`, `CIRCULATION` and `SANITARY`. A secondary school has no `REST_ROOM`, and also `COMPUTER_ROOM`, `MULTIPURPOSE_ROOM`, `LIBRARY` and `STAFF_ROOM` ([AMB-478 to AMB-480](interpretations/teaching.md)). The canteen of a school has usage 26 with one meal a day and 27 with three. Its rooms are `RESTAURANT`, `KITCHEN` and `SERVICE_ROOM` ([AMB-483](interpretations/teaching.md)). Teaching can also be a [part of a building](#declare-the-boundary) in `simulateBbioParts`.
 
 ### Summer comfort
 
@@ -97,8 +97,8 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.
-- Use at most one part of housing, and one of each other use: offices (use 3), a primary school (4), a secondary school (5) and higher education (7). A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
-- An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. A part with offices or teaching requires, for each group, local lighting areas and daylight access.
+- Use at most one part of housing, and one of each other use: offices (use 3), a primary school (4), a secondary school (5), higher education (7) and a school canteen with one meal a day (26) or three (27). A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
+- An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. A part with offices, teaching or a canteen requires, for each group, local lighting areas and daylight access.
 - Confirm that each use is in scope on the actual filing date. All parts must use the same permit year, and the same date where they give one.
 - What `regulatoryInput` of a part needs for its maximum:
 
@@ -107,6 +107,7 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
   | Offices | `constraintCategory`, with `permitDepositDate`, or `permitYear` up to 2025 | from 1 July 2022 |
   | Schools (4 and 5) | `permitDepositDate` | from 1 July 2022 ([AMB-479](interpretations/teaching.md)) |
   | Higher education (7) | `permitDepositDate` and `constraintCategory` | from 1 May 2026 ([AMB-474](interpretations/teaching.md)) |
+  | School canteens (26 and 27) | `permitDepositDate` | from 1 May 2026 ([AMB-484](interpretations/teaching.md)) |
 
 - The date also decides the light of the meeting rooms of offices: 500 lux before 1 May 2026, and 50 lux from that day, which is probably a misprint ([AMB-363](interpretations/offices.md)). The report then says so among the `assumptions` of the part. A declaration without a date can name the edition itself, with `edition` in `roomLighting`.
-- No study has checked [schools](interpretations/teaching.md) (AMB-471), nor several uses in one building. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.
+- No study has checked [schools and their canteens](interpretations/teaching.md) (AMB-471, AMB-483), nor several uses in one building. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.

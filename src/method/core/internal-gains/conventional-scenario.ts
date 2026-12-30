@@ -66,13 +66,17 @@ export function isZoneOccupiedForUsage(
 /**
  * i_occ_gpm for shutters and blinds (Annexe III §4.1.3.6.12, Eqs. 50 to 53, p. 62): 1 somebody is there, 0 out during the day, −1 away
  * for the night or on holiday. Eq. 52 gives 0 to an absence from hour 7 or later until hour 22 or earlier of one day, with people before
- * and after it. A home has one on weekdays. Offices and teaching have none: once empty, they
- * stay so until the next morning at least (AMB-360).
+ * and after it. A home has one on weekdays, and a canteen with three meals from 15 to 16 h (AMB-483). Offices, teaching and the other canteen
+ * have none: once empty, they stay so until the next morning at least (AMB-360).
  */
 export function occupancyForShutters(usage: UsageType, dayOfYear: number, hourOfDay: number): -1 | 0 | 1 {
   const known = requireConventionalScenarioUsage(usage, 'Shutters and blinds');
   if (isZoneOccupiedForUsage(known, dayOfYear, hourOfDay)) return 1;
-  return hasRooms(known) || isVacationDay(dayOfYear) ? -1 : 0;
+  if (!hasRooms(known)) return isVacationDay(dayOfYear) ? -1 : 0;
+  const people = (hours: readonly number[]) => hours.some(hour => isZoneOccupiedForUsage(known, dayOfYear, hour));
+  const hours = Array.from({ length: 24 }, (_, hour) => hour);
+  // The text counts from 1: its hours 7 to 22 are 6 to 21 here. The hour before may be 5, and the one after 22.
+  return hourOfDay >= 6 && hourOfDay <= 21 && people(hours.slice(5, hourOfDay)) && people(hours.slice(hourOfDay + 1, 23)) ? 0 : -1;
 }
 
 /**

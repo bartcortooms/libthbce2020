@@ -1,7 +1,8 @@
 /**
- * The conventional timetables of teaching: uses 4, 5 and 7 of Annexe III Tableau 4 (p. 57). Written by tools/timetables.py. Do not edit.
- * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC and ENS_SUP, with the decimals that it stores.
- * No study has checked uses 4 and 5, and the import refuses them (AMB-471).
+ * The conventional timetables of teaching (uses 4, 5 and 7) and of school canteens (26 and 27) of Annexe III Tableau 4 (p. 57). Written by
+ * tools/timetables.py. Do not edit.
+ * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC, ENS_SUP, RES_SCO_1RJ_5J7 and RES_SCO_3RJ_5J7,
+ * with the decimals that it stores. No study has checked uses 4, 5, 26 and 27, and the import refuses them (AMB-471, AMB-483).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';
@@ -53,6 +54,19 @@ const day43 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.5, 1, 1, 1, 1,
 const day44 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.25, 0.5, 0.5, 0.5, 0.25, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
 const day45 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
 const day46 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.25, 0, 0, 0, 0, 0];
+const day47 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day48 = [-1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day49 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+const day50 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day51 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day52 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0];
+const day53 = [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day54 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day55 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, -1, -1, -1, -1, -1];
+const day56 = [0, 0, 0, 0, 0, 0.25, 0.25, 0, 0, 0, 0.25, 0.8, 0.5, 0, 0, 0.25, 0.25, 0.25, 0.25, 0, 0, 0, 0, 0];
+const day57 = [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day58 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0];
+const day59 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0];
 // The factor of each week: a line for each week of a month, a column for each month.
 const year1 = [
   [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
@@ -109,6 +123,34 @@ const year8 = [
   [1, 1, 1, 0, 1, 0, 0.5, 0.5, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 0, 0.5, 0.5, 1, 1, 1, 0],
   [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
+];
+const year9 = [
+  [0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1],
+  [1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1],
+  [1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0],
+  [null, null, 1, null, 1, null, null, 0, null, null, 1, null],
+];
+const year10 = [
+  [-1, -1, 1, 1, 1, 1, -1, -1, 1, 1, 1, 1],
+  [1, -1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1],
+  [1, 1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, -1, -1, 1, -1, 1, -1],
+  [null, null, 1, null, 1, null, null, -1, null, null, 1, null],
+];
+const year11 = [
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year12 = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
 ];
 
 /** Use 4 of Annexe III Tableau 4. */
@@ -225,5 +267,53 @@ export const USE_7: UseTimetables =
       { name: 'Local service', ratLocal: 0.15, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
         occupants: { week: [day36, day36, day36, day36, day36, day37, day2], year: year8 },
         qMaxProcWPerM2: 0, equipment: { week: [day36, day36, day36, day36, day36, day37, day2], year: year8 } },
+    ]
+  };
+
+/** Use 26 of Annexe III Tableau 4. */
+export const USE_26: UseTimetables =
+  // Sheet RES_SCO_1RJ_5J7: 26. Restaurants scolaires - 1 repas par jour, 5 jours sur 7
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    occupancy: { week: [day47, day47, day47, day47, day47, day2, day2], year: year9 },
+    heatingState: { week: [day48, day47, day47, day47, day49, day5, day5], year: year10 },
+    coolingState: { week: [day48, day47, day47, day47, day49, day5, day5], year: year10 },
+    ventilation: { week: [day47, day47, day47, day47, day47, day2, day2], year: year9 },
+    lighting: { week: [day47, day47, day47, day47, day47, day2, day2], year: year9 },
+    rooms: [
+      { name: 'Salle restaurant', ratLocal: 0.7, noccNomPerM2: 0.77, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day50, day50, day50, day50, day50, day2, day2], year: year11 },
+        qMaxProcWPerM2: 0, equipment: { week: [day51, day51, day51, day51, day51, day2, day2], year: year11 } },
+      { name: 'Cuisine', ratLocal: 0.2, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day47, day47, day47, day47, day47, day2, day2], year: year11 },
+        qMaxProcWPerM2: 0, equipment: { week: [day47, day47, day47, day47, day47, day2, day2], year: year11 } },
+      { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day47, day47, day47, day47, day47, day2, day2], year: year12 },
+        qMaxProcWPerM2: 0, equipment: { week: [day47, day47, day47, day47, day47, day2, day2], year: year12 } },
+    ]
+  };
+
+/** Use 27 of Annexe III Tableau 4. */
+export const USE_27: UseTimetables =
+  // Sheet RES_SCO_3RJ_5J7: 27. Restaurants scolaires - 3 repas par jour, 5 jours sur 7
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    occupancy: { week: [day52, day52, day52, day52, day52, day2, day2], year: year9 },
+    heatingState: { week: [day53, day54, day54, day54, day55, day5, day5], year: year10 },
+    coolingState: { week: [day53, day54, day54, day54, day55, day5, day5], year: year10 },
+    ventilation: { week: [day54, day54, day54, day54, day54, day2, day2], year: year9 },
+    lighting: { week: [day54, day54, day54, day54, day54, day2, day2], year: year9 },
+    rooms: [
+      { name: 'Salle restaurant', ratLocal: 0.7, noccNomPerM2: 0.77, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day56, day56, day56, day56, day56, day2, day2], year: year9 },
+        qMaxProcWPerM2: 0, equipment: { week: [day57, day57, day57, day57, day57, day2, day2], year: year9 } },
+      { name: 'Cuisine', ratLocal: 0.2, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day58, day58, day58, day58, day58, day2, day2], year: year9 },
+        qMaxProcWPerM2: 0, equipment: { week: [day58, day58, day58, day58, day58, day2, day2], year: year9 } },
+      { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day59, day59, day59, day59, day59, day2, day2], year: year9 },
+        qMaxProcWPerM2: 0, equipment: { week: [day59, day59, day59, day59, day59, day2, day2], year: year9 } },
     ]
   };

@@ -39,6 +39,28 @@ export function higherEducationBbioCeiling(facts: HigherEducationBbioFacts): Cei
   })
 }
 
+/** The facts of a school canteen with one meal a day (use 26) or three (use 27). */
+export interface SchoolCanteenBbioFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
+  usage: 26 | 27
+}
+
+/**
+ * ✅ Annexe à l'article R.172-4, II.I, III.I.26 and III.I.27 (AMB-484): the highest Bbio allowed for a school canteen. Like use 7 it came with
+ * décret 2026-16. Only the place counts.
+ */
+export function schoolCanteenBbioCeiling(facts: SchoolCanteenBbioFacts): Ceiling<'points', { readonly geography: number }> {
+  return guarded(() => {
+    const input = snapshot(facts, 'ceilings')
+    requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage'], 'ceilings')
+    const { permitDepositDate, climateZone, altitude, usage } = input
+    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. School canteens have a maximum from 1 May 2026.')
+    requirePlace(climateZone, altitude)
+    if (usage !== 26 && usage !== 27) invalid('ceilings.usage', 'Give usage 26 (one meal a day) or 27 (three meals a day).')
+    const { base, exact, geography } = bbioCeilingOfUse(usage, { climateZone, altitude })!
+    return { maximum: project(exact), unit: 'points', base, coefficients: { geography } }
+  })
+}
+
 /** The facts of a primary school (use 4) or a secondary school (use 5). */
 export interface SchoolBbioFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
   usage: 4 | 5
