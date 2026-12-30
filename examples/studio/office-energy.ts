@@ -17,7 +17,7 @@ const postsOf = (uses: OfficeUses, times = 1) => ({
   distributionAuxiliary: times * uses.pumps
 })
 
-/** What makes the heat of offices. The hot water always comes from electric tanks of its own. */
+/** What makes the heat of offices. The hot water comes from electric tanks of its own, or from the machine of the rooms. */
 export interface OfficeMachines extends Machines {
   /** How many machines warm the rooms, where they can be counted, and how many tanks there are. */
   offices: { heaters?: number; tanks: number }
@@ -27,8 +27,8 @@ function machinesOf({ officeEquipment: { heating, hotWater } }: OfficeEnergyDeta
     several = heating!.kind === 'AIR_TO_AIR' ? heating!.machine.identicalMachines : undefined
   return {
     common: true,
-    heating: [kind === 'AIR_TO_AIR' ? 'HEAT_PUMP' : kind],
-    water: ['ELECTRIC_TANKS'],
+    heating: [/^AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
+    water: [hotWater?.kind === 'TANK_OF_THE_MACHINE' ? 'HEAT_PUMP' : 'ELECTRIC_TANKS'],
     heaters: false,
     stored: true,
     offices: {
@@ -129,8 +129,7 @@ export function energyOfOffices({ office: rows }: Pick<HourlyResults, 'office'>)
       useful: e(row => row.heatingAskedWh),
       given: e(row => row.heatingGivenWh),
       drawn: e(row => row.hotWaterWh),
-      // The elements of the tanks turn all of their electricity into heat.
-      waterGiven: e(row => row.uses.hotWater),
+      waterGiven: e(row => row.hotWaterGivenWh),
       bought: e(
         ({ uses, coveredShare, networkHeatWh }) =>
           (1 - coveredShare) * Object.values(uses).reduce((sum, Wh) => sum + Wh, 0) + networkHeatWh

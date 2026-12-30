@@ -68,8 +68,8 @@ export const comparedWith = (fig: Figure = 'bbio') =>
       )
     : fig === 'dh'
       ? L(
-          'Nous n’avons comparé notre DH qu’avec quatre études de bureaux. Dans l’une d’entre elles, un écart de 13 % reste inexpliqué.',
-          'We have compared our DH with only four studies of offices. In one of them, a difference of 13% remains unexplained.'
+          'Nous n’avons comparé notre DH qu’avec quatre études de bureaux. Dans l’une d’entre elles, un écart de 14 % reste inexpliqué.',
+          'We have compared our DH with only four studies of offices. In one of them, a difference of 14% remains unexplained.'
         )
       : L(
           'Nous n’avons comparé notre calcul qu’avec quatre études de bureaux. Dans deux d’entre elles, des écarts d’éclairage, de chauffage ou de froid restent inexpliqués.',
@@ -84,8 +84,8 @@ export const howFar = (fig: Figure = 'bbio') =>
       )
     : fig === 'dh'
       ? L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre DH est égal à celui d’une des quatre études, 9 % au-dessous dans une autre et 13 % au-dessus dans une troisième. Dans la quatrième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 45 %.',
-          'With the official weather and the rules close to official, our DH equals that of one of the four studies, is 9% below it in another and 13% above it in a third. The fourth has almost no DH, in our calculation as in its files. By the text the largest difference is 45%.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre DH est égal à celui d’une des quatre études, 9 % au-dessous dans une autre et 14 % au-dessus dans une troisième. Dans la quatrième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
+          'With the official weather and the rules close to official, our DH equals that of one of the four studies, is 9% below it in another and 14% above it in a third. The fourth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
         )
       : L(
           'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est de 0 à 6 % au-dessus de celui des quatre études. Dans les deux aux écarts inexpliqués, notre éclairage dépasse celui du fichier d’environ 20 %, et notre froid de 18 % et de 21 %. Dans l’une des deux, notre chauffage est 7 % plus bas.',
