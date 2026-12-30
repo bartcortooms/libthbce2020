@@ -16,7 +16,7 @@ export function check(condition: unknown, path: string, message: string): assert
 export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone?.usage === UsageType.OFFICE)
 
-/** Offices, higher education, and also the two uses that `buildingWithRooms` refuses with its own words. */
+/** Offices and teaching. */
 export const isBuildingWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasRooms(zone.usage))
 
@@ -54,14 +54,13 @@ function checkGroup(group: Building['zones'][number]['groups'][number], usage: U
 }
 
 /**
- * Offices or higher education: usages 3 and 7 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and
- * the timetable of their use, so nothing of a dwelling belongs in them. One zone, with one group or with several that share its air (AMB-470).
+ * Offices or teaching: usages 3, 4, 5 and 7 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
+ * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, usages 4 and 5 (AMB-471). One zone, with one group
+ * or with several that share its air (AMB-470).
  */
 export function buildingWithRooms({ building, bbio }: OfficeRequest, path: string): Building {
   const zone = building.zones[0]!
   check(building.zones.length === 1 && Array.isArray(zone.groups) && zone.groups.length > 0, path, 'Offices or a building for teaching are one zone with at least one complete group.')
-  check(zone.usage !== UsageType.PRIMARY_EDUCATION && zone.usage !== UsageType.SECONDARY_EDUCATION_DAY, path,
-    'Schools (usages 4 and 5) are not calculated yet: no study has checked their timetables, and their rooms are missing (AMB-471).')
   check(!Array.isArray(bbio?.sharedZoneBbio) && (bbio?.sharedZoneBbio !== undefined) === (zone.groups.length > 1), path,
     'Declare bbio.sharedZoneBbio for a zone of several groups, and only for that.')
   const air = bbio?.sharedZoneBbio as { readonly hall?: unknown, readonly airInlets?: unknown } | undefined

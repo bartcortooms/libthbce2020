@@ -1,9 +1,11 @@
-// Teaching: use 7 of Annexe III Tableau 4 (higher education, research and unusual teaching), and the timetables of uses 4 and 5. Everything is invented.
+// Teaching: uses 4 and 5 (schools) and 7 (higher education, research and unusual teaching) of Annexe III Tableau 4. Everything is invented.
 import { expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
-import { compileBioclimatic, higherEducationBbioCeiling, importRsee, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { compileBioclimatic, higherEducationBbioCeiling, importRsee, schoolBbioCeiling, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { UsageType } from '../dist/method/core/building/types.js'
 import { occupancyForShutters } from '../dist/method/core/internal-gains/conventional-scenario.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
+import { roomLightingBaseWPerM2 } from '../dist/method/core/lighting/room-lighting.js'
 import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
@@ -59,13 +61,102 @@ it('has the airflow of Tableau 56-1', () => {
   expect(flow(50, 3)).toBe(60)
 })
 
-it('has holidays in schools, with the setpoint of a long absence (Tableau 5)', () => {
-  // January has 4 weeks in the conventional year, so day 38 is Wednesday of the second week of February: a holiday in uses 4 and 5.
+/** The first day of a week of the conventional year, whose months have 4 weeks, and 5 in March, May, August and November. Day 1 is a Monday. */
+const monday = week => 7 * (week - 1) + 1
+const at = (use, day, hour) => {
+  const { isOccupied, isVentilated, lighting, heatingSetpoint, coolingSetpoint, gains } = useScenario(use), { occupantsWPerM2, equipmentWPerM2 } = gains(day, hour)
+  return { people: isOccupied(day, hour), air: isVentilated(day, hour), light: lighting(day, hour), heating: heatingSetpoint(day, hour), cooling: coolingSetpoint(day, hour), occupantsWPerM2, equipmentWPerM2 }
+}
+
+it('has the school days of §2.1.1.3: 8 to 17 h in primary schools, 8 to 18 h and Saturday morning in secondary schools', () => {
+  expect(useScenario(PRIMARY).occupiedHoursOfWeek()).toBe(5 * 9)
+  expect(useScenario(SECONDARY).occupiedHoursOfWeek()).toBe(5 * 10 + 4)
+  const open = (use, day) => Array.from({ length: 24 }, (_, hour) => hour).filter(hour => useScenario(use).isOccupied(day, hour))
+  const from = (first, last) => Array.from({ length: last - first + 1 }, (_, index) => first + index)
+  for (let day = monday(10); day < monday(10) + 5; day++) {
+    expect(open(PRIMARY, day), String(day)).toEqual(from(8, 16))
+    expect(open(SECONDARY, day), String(day)).toEqual(from(8, 17))
+  }
+  expect([open(PRIMARY, monday(10) + 5), open(SECONDARY, monday(10) + 5)]).toEqual([[], from(8, 11)])
+  expect([open(PRIMARY, monday(11) - 1), open(SECONDARY, monday(11) - 1)]).toEqual([[], []])
+})
+
+it('has the heat of people and equipment in schools that follows by hand from the rooms of the scenario', () => {
+  const primary = useScenario(PRIMARY).gains, secondary = useScenario(SECONDARY).gains, day = monday(10)
+  // Share × people per m²: offices, classrooms and half in the meeting rooms at 10 h. From 13 to 16 h the rest rooms are in use too.
+  const morning = 0.1 * 0.067 + 0.55 * 0.66 + 0.05 * 0.42 * 0.5
+  expect(morning).toBeCloseTo(0.3802, 12)
+  expect(primary(day, 10).occupantsWPerM2).toBeCloseTo(90 * 0.3802, 10)
+  expect(primary(day, 14).occupantsWPerM2).toBeCloseTo(90 * (0.3802 + 0.15 * 0.66), 10)
+  expect(primary(day, 10).occupantMoistureKgPerHPerM2).toBeCloseTo(0.055 * 0.3802, 12)
+  // On Wednesday only the offices have people.
+  expect(primary(day + 2, 10).occupantsWPerM2).toBeCloseTo(90 * 0.0067, 10)
+  // Offices 1.6 and meeting rooms 0.25 W/m². At night 0.11111 of the offices.
+  expect(primary(day, 10).equipmentWPerM2).toBeCloseTo(1.85, 10)
+  expect(primary(day, 2).equipmentWPerM2).toBeCloseTo(1.6 * 0.11111, 10)
+  // Offices, classrooms, half in the meeting rooms, documentation, half in the staff room, computers, and half in the conference room.
+  expect(secondary(day, 10).occupantsWPerM2).toBeCloseTo(90 * (0.01 + 0.1675 + 0.021 + 0.005 + 0.01675 + 0.01675 + 0.02475), 10)
+  // 1.6 + 0.5 + 0.25 + 1.28975 + 1.5 W/m².
+  expect(secondary(day, 10).equipmentWPerM2).toBeCloseTo(5.13975, 10)
+})
+
+it('closes schools in the school holidays outside summer, with the setpoints of a long absence (§2.1.1.3 and Tableau 5)', () => {
+  // The first week of January, two in February, two in April, one from October into November and the last of December.
   for (const use of [PRIMARY, SECONDARY]) {
-    const { isOccupied, heatingSetpoint, coolingSetpoint, gains } = useScenario(use)
-    expect([isOccupied(38, 10), heatingSetpoint(38, 10), coolingSetpoint(38, 10)], use).toEqual([false, 7, 30])
-    expect(gains(38, 10).occupantsWPerM2).toBe(0)
-    expect([isOccupied(9, 10), heatingSetpoint(9, 10)], use).toEqual([true, 19])
+    for (const week of [1, 5, 6, 15, 16, 43, 44, 52]) {
+      expect(at(use, monday(week) + 1, 10), `${use} week ${week}`)
+        .toEqual({ people: false, air: false, light: 0, heating: 7, cooling: 30, occupantsWPerM2: 0, equipmentWPerM2: 0 })
+    }
+    // The weeks on either side are school weeks. Those of summer follow in the next test.
+    for (const week of [2, 4, 7, 14, 17, 42, 45, 50]) {
+      expect(at(use, monday(week) + 1, 10), `${use} week ${week}`).toMatchObject({ people: true, air: true, light: 1, heating: 19, cooling: 26 })
+    }
+  }
+})
+
+it('has half the people and equipment in July and August, with full air, light and setpoints (AMB-480)', () => {
+  for (const [use, people, equipment] of [[PRIMARY, 90 * 0.3802, 1.85], [SECONDARY, 90 * 0.26175, 5.13975]]) {
+    // Weeks 27 to 35 are July and August. June and September around them are full.
+    for (const [week, part] of [[26, 1], [27, 0.5], [31, 0.5], [35, 0.5], [36, 1]]) {
+      const found = at(use, monday(week), 10)
+      expect(found, `${use} week ${week}`).toMatchObject({ people: true, air: true, light: 1, heating: 19, cooling: 26 })
+      expect(found.occupantsWPerM2, `${use} week ${week}`).toBeCloseTo(part * people, 10)
+      expect(found.equipmentWPerM2, `${use} week ${week}`).toBeCloseTo(part * equipment, 10)
+    }
+    expect(bbioVentilationFlowsWithRooms(use, 'a', 1000, monday(31), 10).supply).toBe(bbioVentilationFlowsWithRooms(use, 'a', 1000, monday(26), 10).supply)
+  }
+})
+
+it('keeps the oddities in the sheets of schools (AMB-471)', () => {
+  // The third week of December.
+  expect(at(PRIMARY, monday(51), 10)).toMatchObject({ people: false, air: true, light: 1, heating: 7, cooling: 30, occupantsWPerM2: 0 })
+  expect(at(SECONDARY, monday(51), 10)).toMatchObject({ people: true, air: true, light: 1, heating: 7, cooling: 30 })
+  // Friday from 16 to 17 h.
+  expect(at(PRIMARY, monday(10) + 4, 16)).toMatchObject({ people: true, heating: 7, cooling: 26 })
+  expect(at(SECONDARY, monday(10) + 4, 16)).toMatchObject({ people: true, heating: 19, cooling: 26 })
+})
+
+it('has the airflow of schools in Tableau 56-1', () => {
+  const flow = (use, area, hour) => bbioVentilationFlowsWithRooms(use, 'a', area, monday(10), hour).supply
+  expect(flow(PRIMARY, 300, 10)).toBeCloseTo(7.2 * 300, 8)
+  expect(flow(SECONDARY, 300, 10)).toBeCloseTo(4.7 * 300, 8)
+  for (const use of [PRIMARY, SECONDARY]) {
+    expect(flow(use, 300, 3)).toBeCloseTo(0.38 * 300, 8)
+    expect(flow(use, 100, 3)).toBe(60)
+  }
+})
+
+it('has the light of each room of a school in Tableau 78 (AMB-478)', () => {
+  // Eq. 782: 2 W/m² for 100 lux, times C1 of a switch with a clock.
+  const rows = {
+    [PRIMARY]: { CLASSROOM: 6 * 0.9, OFFICE: 10 * 0.85, MEETING_ROOM: 6 * 0.75, REST_ROOM: 6 * 0.75, CIRCULATION: 2 * 0.55, SANITARY: 4 * 0.65 },
+    [SECONDARY]: { CLASSROOM: 6 * 0.9, MEETING_ROOM: 6 * 0.75, COMPUTER_ROOM: 6 * 0.9, MULTIPURPOSE_ROOM: 6 * 0.75, OFFICE: 10 * 0.85, LIBRARY: 10 * 0.75,
+      STAFF_ROOM: 6 * 0.75, CIRCULATION: 2 * 0.55, SANITARY: 4 * 0.65 }
+  }
+  const room = (use, type) => roomLightingBaseWPerM2({ kind: 'COMPLETE_GROUP_AREA', locals: [{ id: 'a', type, areaRatio: 1, daylightAccessRatio: 0 }] }, use, 'room')
+  for (const use of [PRIMARY, SECONDARY]) for (const [type, power] of Object.entries(rows[use])) expect(room(use, type), `${use} ${type}`).toBeCloseTo(power, 10)
+  for (const [use, type] of [[PRIMARY, 'LIBRARY'], [PRIMARY, 'STAFF_ROOM'], [SECONDARY, 'REST_ROOM'], [SECONDARY, 'LECTURE_HALL'], [HIGHER, 'STAFF_ROOM'], [UsageType.OFFICE, 'CLASSROOM']]) {
+    expect(() => room(use, type), `${use} ${type}`).toThrow(/unsupported lighting type/)
   }
 })
 
@@ -84,12 +175,27 @@ it('has a Bbio with the light of its rooms', async () => {
   expect(bbio.value).toBeCloseTo(2 * heatingNeeds + 2 * coolingNeeds + 5 * lightingNeeds, 9)
 }, 90000)
 
+it('has a Bbio for schools', async () => {
+  for (const [use, kind, power] of [[PRIMARY, 'REST_ROOM', 4.5], [SECONDARY, 'LIBRARY', 7.5]]) {
+    const school = globalThis.structuredClone(declaration), [zone] = school.building.zones
+    zone.usage = use
+    for (const local of zone.groups[0].roomLighting.locals) if (local.type === 'LECTURE_HALL') local.type = kind
+    const { bbio, hours } = await simulate(study(school), { hours: 'all' })
+    const lit = hours.bbio.map(({ groups: [group] }) => group.lightingW / 100), most = Math.max(...lit)
+    expect(most).toBeLessThanOrEqual(0.5 * 5.4 + 0.125 * power + 0.25 * 1.1 + 0.125 * 2.6 + 1e-9)
+    expect(most).toBeGreaterThan(3)
+    // The second Tuesday of February is in the holidays: no light at all.
+    const holiday = hours.bbio.flatMap(({ groups: [group] }, index) => Math.floor(index / 24) === monday(6) ? [group.lightingW] : [])
+    expect(holiday).toHaveLength(24)
+    expect(Math.max(...holiday)).toBe(0)
+    const { heatingNeeds, coolingNeeds, lightingNeeds } = bbio.detail.components
+    expect(bbio.value).toBeCloseTo(2 * heatingNeeds + 2 * coolingNeeds + 5 * lightingNeeds, 9)
+  }
+}, 90000)
+
 it('refuses what is not calculated for teaching', async () => {
   const file = syntheticRsee({ buildings: [{ usage: 3, exact: true }] })
-  for (const use of [PRIMARY, HIGHER]) expect(refusal(file.replace('<Usage>3<', `<Usage>${use}<`), importRsee).code).toBe('NOT_A_HOUSE')
-  const school = globalThis.structuredClone(declaration)
-  school.building.zones[0].usage = PRIMARY
-  expect(refusal(school).message).toMatch(/Schools \(usages 4 and 5\)/)
+  for (const use of [PRIMARY, SECONDARY, HIGHER]) expect(refusal(file.replace('<Usage>3<', `<Usage>${use}<`), importRsee).code).toBe('NOT_A_HOUSE')
   expect(refusal({ ...declaration, officeEquipment: {} }).message).toMatch(/Only a study of offices/)
   const lamp = globalThis.structuredClone(declaration)
   lamp.building.zones[0].groups[0].roomLighting.locals[0].type = 'KITCHEN'
@@ -106,4 +212,19 @@ it('has the highest Bbio of the regulation', () => {
   expect(at({ climateZone: 'H2c', category: 3 })).toBeCloseTo(146.4, 10)
   expect(() => at({ permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
   expect(() => at({ climateZone: 'H4' })).toThrow(/H1a/)
+})
+
+it('has the highest Bbio of schools', () => {
+  const at = (facts = {}) => schoolBbioCeiling({ permitDepositDate: '2022-07-01', climateZone: 'H1c', altitude: 0, usage: PRIMARY, referenceArea: 1500, ...facts }).maximum
+  // III.I: 68 points on average. III.I.4: + 0.25 in H1c, + 0.5 in H2d, + 0.3 in H2a above 800 m.
+  expect(at()).toBeCloseTo(85, 10)
+  expect(at({ climateZone: 'H2d', usage: SECONDARY })).toBeCloseTo(102, 10)
+  expect(at({ climateZone: 'H2a', altitude: 900 })).toBeCloseTo(88.4, 10)
+  // Primary: 35 − 0.05 S points up to 500 m², 20 − 0.02 S up to 1000 m². Secondary: 45 − 0.045 S up to 1000 m².
+  for (const [usage, referenceArea, more] of [[PRIMARY, 200, 25], [PRIMARY, 500, 10], [PRIMARY, 800, 4], [PRIMARY, 1000, 0], [SECONDARY, 200, 36], [SECONDARY, 600, 18], [SECONDARY, 1001, 0]]) {
+    expect(at({ usage, referenceArea }), `${usage} ${referenceArea}`).toBeCloseTo(85 + more, 10)
+  }
+  expect(() => at({ permitDepositDate: '2022-06-30' })).toThrow(/1 July 2022/)
+  expect(() => at({ usage: HIGHER })).toThrow(/usage 4/)
+  expect(() => at({ referenceArea: 0 })).toThrow(/useful area/)
 })
