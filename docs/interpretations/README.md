@@ -398,4 +398,9 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-446 | The noise class of a window that does not open, in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
 | AMB-447 | Numbers in a field with one accepted value | [Results and ceilings](results.md#results) |
 | AMB-448 | A tilt just beyond vertical or horizontal in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-460 | Homes and offices are calculated apart and added up | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-461 | Unheated spaces beside homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-462 | Equipment that serves homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-463 | No Cep of the building or of its offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-464 | No highest Bbio from the file | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-470 | Groups of offices that share their air | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |

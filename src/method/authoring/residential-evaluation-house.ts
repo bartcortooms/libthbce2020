@@ -12,7 +12,7 @@ import { EnvelopeImpl } from '../core/building/envelope.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { requireMiDwellingAreaIdentity } from '../core/internal-gains/occupancy-calculator.js';
 import type { SlabSoilConductivityDeclaration, SlabSoilConductivityProvenance } from '../core/building/slab-soil-conductivity.js';
-import { resolveBuildingRegulatoryReferenceSurface, RegulatoryReferenceSurfaceError } from '../core/building/regulatory-reference-surface.js';
+import { resolveBuildingRegulatoryReferenceSurface, resolveBuildingRegulatoryUsage, RegulatoryReferenceSurfaceError } from '../core/building/regulatory-reference-surface.js';
 import { BuildingUsage, NoiseZone } from '../core/regulatory/types.js';
 import { residentialEdition, uses2026Envelope } from '../core/regulatory/residential-edition.js';
 import { BbioMaxCalculator } from '../core/regulatory/calculators/bbio-max-calculator.js';
@@ -328,6 +328,19 @@ export function residentialEvaluationDraft(request: ResidentialHouseRequest, eng
     assumptionWarnings: residentialAssumptionWarnings(request), limits: {} };
 }
 
+/** The bays with Venetian blinds that Bbio supports. */
+export function requireOpenAirVenetians(building: Building): void {
+  // REQ-024: actual buffer ownership is explicit even when an inner bay retains EXTERIOR_AIR metadata.
+  for (const [index, bay] of building.envelope.windows.entries()) {
+    if (bay.pmType !== 'store_venitien') continue;
+    requireInput(bay.baySolar?.exposure === 'EXTERIOR_AIR' && bay.nonSolarizedBuffer === undefined &&
+      !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
+    'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.envelope.windows[${index}].baySolar.exposure`,
+      `building.envelope.windows[${index}].nonSolarizedBuffer`, 'building.solarizedBuffers'],
+    'Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
+  }
+}
+
 /** Bbio on conventional Th-B equipment; it never reads the installed equipment declarations. */
 export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'bbio' | 'building'>,
   getBuilding: () => Building) {
@@ -336,19 +349,11 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
     if (Array.isArray(declared)) requireInput(declared.every(zone => !(zone?.groups?.length >= 2) || sharedAirOf(declared, zone, sharedZoneBbio) !== undefined),
       'MISSING_INPUT', ['bbio.sharedZoneBbio'], 'Multiple real groups require the explicit shared-zone Bbio engineering boundary and every owned humidity start.');
     const building = getBuilding();
-    requireInput(building.regulatoryReferenceSurface?.scope?.kind !== 'building-part',
+    requireInput(building.regulatoryReferenceSurface?.scope?.kind !== 'building-part' || !resolveBuildingRegulatoryUsage(building).residential,
       'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.regulatoryReferenceSurface.scope'],
       'Residential named-part Bbio requires validated complete-parts execution; use runBbioForBuildingParts.');
     requireAllAroundSpaces(building, false);
-    // REQ-024: actual buffer ownership is explicit even when an inner bay retains EXTERIOR_AIR metadata.
-    for (const [index, bay] of building.envelope.windows.entries()) {
-      if (bay.pmType !== 'store_venitien') continue;
-      requireInput(bay.baySolar?.exposure === 'EXTERIOR_AIR' && bay.nonSolarizedBuffer === undefined &&
-        !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
-      'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.envelope.windows[${index}].baySolar.exposure`,
-        `building.envelope.windows[${index}].nonSolarizedBuffer`, 'building.solarizedBuffers'],
-      'Venetian Bbio supports actual exterior-air bays; buffer-facing optics remain separate.');
-    }
+    requireOpenAirVenetians(building);
     const { initialization, comparisonProfile } = request.bbio;
     requireInput(comparisonProfile === undefined || isBbioComparisonProfile(comparisonProfile),
       'INVALID_DECLARATION', ['bbio.comparisonProfile'], unknownBbioProfile(comparisonProfile));

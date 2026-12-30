@@ -130,6 +130,7 @@ export class BbioCalculator {
           config.climateData !== completePartsInput.climateData ||
           config.initialization !== owned.part.initialization ||
           config.sharedZoneBbio !== owned.part.sharedZoneBbio ||
+          config.comparisonProfile !== owned.part.comparisonProfile ||
           config.startHour !== 0 || config.endHour !== 8759 || config.timeStep !== 3600) {
         throw new BuildingPartsBbioInputError('Named-part Bbio results must belong to that exact validated part, weather and starts.');
       }

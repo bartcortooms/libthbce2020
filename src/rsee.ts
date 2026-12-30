@@ -319,6 +319,8 @@ export const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledge
 /** Why a building cannot be imported, by its uses and by how it is divided. `groups` and `homes` are counted for each zone. */
 function refusalOf(label: string, usages: readonly number[], groups: readonly number[], homes: readonly number[]): RseeBuilding['refusal'] {
   const zones = usages.length, offices = usages.every(usage => usage === 3)
+  if (!offices && usages.includes(3) && usages.every(usage => usage === 1 || usage === 2 || usage === 3)) return { code: 'NOT_A_HOUSE', message: label + ' has homes and offices (usage ' + usages.join(', ') +
+    '). importRseeParts reads them as two parts: the Bbio of the building and the DH of each part. The other importers read one use.' }
   if (!offices && usages.some(usage => usage !== 1 && usage !== 2)) return { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
     '. Only housing and offices are imported: single-family houses (usage 1), flats (usage 2) and a building of offices alone (usage 3).' }
   if (zones !== 1 && !(zones === 2 && usages.every(usage => usage === 2))) return { code: 'SEVERAL_ZONES', message: label + ' has ' + zones + ' zones. One zone is imported, or two zones of flats.' }
@@ -427,8 +429,8 @@ function results(output: Output, node: XmlNode): RseeFileResults {
   })
 }
 
-/** The output record of a building: by its Index when that is unambiguous, else by position. */
-function resultsOf(output: Output | undefined, index: string | undefined, position: number, joined: boolean): RseeFileResults | undefined {
+/** @internal The output record of a building: by its Index when that is unambiguous, else by position. */
+export function resultsOf(output: Output | undefined, index: string | undefined, position: number, joined: boolean): RseeFileResults | undefined {
   const all = outputChildren(output?.b, 'Sortie_Batiment_B')
   const matches = all.filter(item => outputText(item, 'Index') === index)
   const node = matches.length === 1 ? matches[0] : all[position]
