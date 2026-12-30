@@ -42,6 +42,15 @@ describe('the ceiling fans of a study file', () => {
     expect(dh.value).not.toBe(before.dh.value)
   }, 60000)
 
+  // AMB-443: Table 257 has the part in use for every building.
+  it.each([['0', () => '<Rat_Us>0<'], ['nothing', () => '<Rat_Us><'], ['no such field', () => '<Other_Name>0<']])('take the part in use of the text when the file has %s', (_, written) => {
+    const usual = withFans(flats(), {}), without = importRseeSummer(replaced(usual, /<Rat_Us>[^<]*</, written).replace('<Other_Name>0</Rat_Us>', ''))
+    expect(codes(without.blockers)).toEqual([])
+    expect(without.declaration).toEqual(importRseeSummer(usual).declaration)
+    expect(without.approximated.find(({ code }) => code === 'CEILING_FAN_SHARE')).toMatchObject({ count: 1 })
+    expect(codes(importRseeSummer(usual).approximated)).not.toContain('CEILING_FAN_SHARE')
+  })
+
   it('are divided among houses, which have shares of their own', () => {
     const { homes, types: [type] } = fansIn(importRseeSummer(withFans(study(2), { Rat_Us: 0.6 })))
     expect([homes, type.count]).toEqual([undefined, 2])

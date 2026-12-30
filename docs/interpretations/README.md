@@ -374,3 +374,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-440 | The horizon of a flat window | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-441 | A surface of 0 m² in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-442 | An opening height above 15 m in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-443 | Fans without a part of the floor area in use | [Ceiling fans](fans.md#ceiling-fans) |

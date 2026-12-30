@@ -30,6 +30,12 @@ function controlOf({ records }: Reading, fan: XmlNode) {
   }
 }
 
+/**
+ * AMB-443: Table 257 gives the part of the floor area in use by the use of the building, so a file has nothing to add. 0 cannot be meant,
+ * because Eq. 1660 divides by it: it stands for a field that nobody filled in.
+ */
+const withoutShare = ({ records }: Reading, fan: XmlNode) => !(records.text(fan, 'Rat_Us') ?? '').trim() || records.number(fan, 'Rat_Us') === 0
+
 interface Home { readonly groupId: string, readonly area: number, readonly volume: number }
 
 /** One type of fan. The file gives the part of the floor area of all rooms with such fans, and not each room. */
@@ -37,7 +43,8 @@ function typeOf(reading: Reading, fan: XmlNode, id: string, home: Home) {
   const { records, homes, flats } = reading, control = controlOf(reading, fan)
   const usage = flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE', period = periods[records.number(fan, 'Us') ?? -1], share = records.amount(fan, 'Rat_surf')
   const count = (records.amount(fan, 'Nb') ?? 0) / (flats ? 1 : homes)
-  if (!period || !share || !control || Math.abs((records.number(fan, 'Rat_Us') ?? 0) - inUse[usage][period]) > 1e-6) return undefined
+  if (!period || !share || !control) return undefined
+  if (!withoutShare(reading, fan) && !(Math.abs((records.number(fan, 'Rat_Us') ?? NaN) - inUse[usage][period]) <= 1e-6)) return undefined
   const source = 'RSEE thermal input: Brasseur_Air'
   return { kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: id, groupId: home.groupId, usage, count, mounting: 'CEILING_FIXED', period, ...control,
     servedRooms: [{ activity: period, id: id + '-rooms', groupId: home.groupId, area: share * home.area * (flats ? homes : 1), ceilingHeight: home.volume / home.area }],
@@ -60,6 +67,8 @@ export function fansOf(reading: Reading, id: string, home: Home, isCooled: boole
     home as unknown as Parameters<typeof captureDhCeilingFanEnsemble>[1])
     mapped.add('CEILING_FANS_READ', fans.length)
     approximated.add('CEILING_FAN_CODES')
+    const empty = fans.filter(node => withoutShare(reading, node)).length
+    if (empty) approximated.add('CEILING_FAN_SHARE', empty)
     if (fan.types.some(({ control }) => control !== 'MANUAL')) approximated.add('CEILING_FAN_CONTROLS')
     return { id: 'fans', kind: 'CEILING_FAN_ENSEMBLE', fan }
   } catch { return void blockers.add('CEILING_FANS') }
