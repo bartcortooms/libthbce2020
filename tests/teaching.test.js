@@ -84,7 +84,7 @@ it('reads a building of higher education from a study file', () => {
   expect(zone).toMatchObject({ usage: 7, isCooled: false })
   expect(group.roomLighting.locals.map(({ type, areaRatio }) => [type, areaRatio])).toEqual([['CLASSROOM', 0.5], ['LECTURE_HALL', 0.125], ['CIRCULATION', 0.25], ['SANITARY', 0.125]])
   expect(codes(report.mapped)).toContain('OFFICE_AIRFLOW')
-  expect(codes(report.approximated)).toContain('TEACHING_NOT_COMPARED')
+  expect(codes(report.approximated)).toContain('TEACHING_ONE_STUDY')
   expect(codes(report.approximated)).not.toContain('MEETING_ROOM_LIGHT')
   expect(report.unrecognised).toEqual([])
   expect(JSON.stringify([report.mapped, report.approximated, report.dropped])).not.toMatch(/\boffices?\b|\bhomes?\b/i)

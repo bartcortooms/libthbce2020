@@ -147,6 +147,7 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
 /**
  * §7.1.3.6 Eqs786/787: sum the locally controlled powers. Normal-volume
  * Einat(2) is shared; each local retains its §7.1.3.6.6 ratio branch.
+ * A passage room or toilet with hardly any daylight is lit in full for every use (AMB-477).
  * @source ✅ §7.1.3.1 « Sinon »: Grad_ecl=1, fr_Grad_Ecl=1, Pecl_aux=0.
  * The returned W/m² still needs ch.15 Iecl(h) and the owning group's area.
  */

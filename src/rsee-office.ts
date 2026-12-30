@@ -92,7 +92,7 @@ export function importZoneWithRooms(zone: XmlNode, nodes: readonly XmlNode[], us
     ? 'It moves no air between the groups, because the indoor pressure is that at the floor of the zone (AMB-170).' : 'For the rest it is a common offset with no effect on a single group.'))
   if (choiceOf(ledger, zone, 'Is_Traversant', [0, 1]) === 0) approximated.add('WINTER_TRAVERSANCE', 'The file says that air does not cross the ' + (usage === 3 ? 'offices' : 'building') + ' in winter. The method fixes that it does (Annexe III Tableau 22), which is what the declaration carries.')
   const sharedAir = several ? sharedAirOf(groups.map(({ group }) => ({ group, isHall: false, hygieneFlow: 0 })), zoneId, base, context, '') : undefined
-  if (usage === 7) approximated.add('TEACHING_NOT_COMPARED', 'No result of a building for higher education has been compared with this calculation yet (AMB-471).')
+  if (usage === 7) approximated.add('TEACHING_ONE_STUDY', 'The Bbio of only one building for higher education has been compared with this calculation (AMB-471).')
   if (several && usage === 3) approximated.add('OFFICE_GROUPS_NOT_COMPARED', 'The offices have ' + nodes.length + ' groups that share the air of their zone. No result of offices with several groups has been compared with this calculation yet (AMB-470).', nodes.length)
   return { shab: groups.reduce((sum, { group }) => sum + group.area, 0), groupIds: groups.map(({ group }) => group.id), q4s: groups.map(own => own.q4), crossing: 1, sharedAir,
     zone: {

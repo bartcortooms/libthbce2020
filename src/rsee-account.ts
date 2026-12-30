@@ -120,8 +120,8 @@ export const effects = {
   // AMB-363: 50 lux instead of 500 gives less light and more heating.
   // AMB-470: no study of offices with several groups has been compared.
   OFFICE_GROUPS_NOT_COMPARED: unknown,
-  // AMB-471: nor of higher education.
-  TEACHING_NOT_COMPARED: unknown,
+  // AMB-471: one study of higher education has been compared, for its Bbio.
+  TEACHING_ONE_STUDY: unknown,
   OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown,
   // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
   COORDINATES: none,

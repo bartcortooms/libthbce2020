@@ -130,7 +130,7 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 
 ### Higher education
 
-A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way, for its Bbio only. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_NOT_COMPARED` says that no result has been compared yet. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Schools (usages 4 and 5) are refused.
+A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way, for its Bbio only. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Schools (usages 4 and 5) are refused.
 
 ### Homes and offices in one building
 

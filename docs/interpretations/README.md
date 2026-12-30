@@ -410,3 +410,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-473 | Kinds of rooms in a study file | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-474 | Highest Bbio of higher education | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-475 | Shutters and blinds of teaching | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-476 | A power at rest of exactly 0 in a study file | [Heat pumps on water and on the ground](heat-pumps.md#values-of-a-heat-pump-in-a-study-file) |
+| AMB-477 | Light in passage rooms and toilets with hardly any daylight | [Teaching](teaching.md#bbio-of-teaching) |
