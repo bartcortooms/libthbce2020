@@ -503,10 +503,15 @@ describe('The files', () => {
         await homes('bbio, picture')
         await view(page, 'calc')
         await homes('bbio, calculation')
+        // The picture of a phone has no switch: that stands over the calculation.
+        const toImage = async () => {
+          if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
+        }
         await page.locator('#tab-dh').click()
-        await view(page, 'picture')
+        await toImage()
         await calculated(page)
-        expect(await page.locator('#tab-dh').innerText()).toMatch(/\d/)
+        // This file has no DH: the tab says so, and the one bar is ours.
+        expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^\d+$/)])
         expect(await page.locator('.homes').innerText()).toMatch(
           {
             fr: /heures de la journée où il y a du monde\..*quatre études de bureaux/,
@@ -518,13 +523,13 @@ describe('The files', () => {
         for (const zoom of zooms[language]) {
           await zoomTo(page, zoom)
           await calculated(page)
-          for (const which of ['picture', 'calc']) {
-            await view(page, which)
+          for (const which of ['image', 'calc']) {
+            await (which === 'calc' ? view(page, which) : toImage())
             await sound(page, `dh of offices, ${zoom}, ${which}`)
             await homes(`dh, ${zoom}, ${which}`)
             expect((await allWords(page)).filter(text => ofNight.test(text))).toEqual([])
           }
-          await view(page, 'picture')
+          await toImage()
         }
         await page.locator('#tab-cep').click()
         // No figure and no ceiling: words only.
@@ -564,6 +569,7 @@ describe('The files', () => {
       expect(await page.locator('#tab-dh').innerText()).toMatch(/1\s150/)
       // Both calculations are there, with the one rule that offices have.
       await page.locator('[data-key="rules-why"]').click()
+      await page.locator('#rules li').first().waitFor()
       expect(await page.locator('#rules').innerText()).toMatch(/facteur solaire/)
       await sound(page, 'dh of cooled offices')
       await open(change(officeFile, ['<Epsilon>0.8<', '<Epsilon>0<']))
