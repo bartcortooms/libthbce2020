@@ -127,10 +127,16 @@ export function fanActivityRatio(usage: DhCeilingFanSystem['usage'], period: DhC
   if (usage === 'COLLECTIVE_HOUSING') return period === 'DAY' ? .54 : .36;
   return period === 'DAY' ? .6 : .4;
 }
-/** ✅ §8.32.3.2.3, p. 997: the error that the text asks for. */
+/** Whether a share or an area is above its limit, by more than the last digits of a sum of decimal numbers. */
+export const exceeds = (value: number, limit: number): boolean => value > limit * (1 + 1e-9);
+
+/**
+ * ✅ §8.32.3.2.3, p. 997: the error that the text asks for. AMB-444: its sentence says that the rooms served « ne peut être supérieure » to those in
+ * use, so all of them may have fans. The formulas below it print « < ».
+ */
 export function fanCoverageRefusal(period: DhCeilingFanSystem['period'], coverage: number, ratio: number): string {
-  return `DH ceiling fan requires the printed strict ${period} coverage R < ${ratio}, and it is ${Number(coverage.toFixed(4))}: ` +
-    'the rooms with fans must be smaller than the part of the floor area that is occupied at that time (§8.32.3.2.3, p. 997).';
+  return `DH ceiling fan allows a ${period} coverage of at most ${ratio}, and it is ${Number(coverage.toFixed(4))}: ` +
+    'the rooms with fans cannot be larger than the part of the floor area that is occupied at that time (§8.32.3.2.3, p. 997).';
 }
 /** The useful area of the enclosed rooms in which the fans of one type hang (§8.32.3.2.3, p. 996). */
 function fanRoomArea(system: DhCeilingFanSystem): number {
@@ -207,10 +213,10 @@ function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omi
   const area = positive(geometry.area, 'group area') * homes;
   const volume = positive(geometry.volume, 'group volume') * homes;
   const servedArea = fanRoomArea(system);
-  if (servedArea > area) throw new Error('DH ceiling fan served room cannot exceed its group area.');
+  if (exceeds(servedArea, area)) throw new Error('DH ceiling fan served room cannot exceed its group area.');
   const activityRatio = fanActivityRatio(system.usage, period);
   const coverage = positive(Math.min(15 * count / area, servedArea / area), 'derived coverage');
-  if (coverage >= activityRatio) throw new Error(fanCoverageRefusal(period, coverage, activityRatio));
+  if (exceeds(coverage, activityRatio)) throw new Error(fanCoverageRefusal(period, coverage, activityRatio));
   const correctedMaximumFlow = cubicMetersPerHour(positive(
     positive(system.maxFlow, 'maximum flow') * statusFactor(system.flowStatus, 'flow'), 'corrected maximum flow'));
   const correctedMaximumPower = watts(nonnegative(
