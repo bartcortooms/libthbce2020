@@ -47,6 +47,8 @@ That does not make the closest rules free of jumps, not even here. Without a loo
 
 ## How much DH moves in real studies
 
+These figures are of version 0.20.0. Version 0.21.0 changed three rules for windows, and one value of `rset-y` then moved by 7 %. The trials were not repeated.
+
 We took the 107 values of DH that we [compare with studies](official-results.md#dh) and calculated each again with up to 12 changes, one at a time. No engineer could defend them as different inputs: one U-value by one part in ten million, all U-values of walls, floors and roofs by 0.1 %, and in the same way the sun through the windows, the airtightness and the heat storage, where the file gives it in numbers. The pipes of hot water changed by 1 %. The spread is the highest result less the lowest, as a share of the unchanged one.
 
 | Spread of DH | Published rules | Closest rules |

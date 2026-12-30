@@ -431,3 +431,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-501 | Which rooms a window lights | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
 | AMB-502 | Roof windows spread evenly over a hall | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
 | AMB-503 | Highest Bbio of sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
+| AMB-530 | Windows in the heating season, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |

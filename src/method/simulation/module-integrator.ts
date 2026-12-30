@@ -2565,10 +2565,9 @@ export class ModuleIntegrator {
     // in every occupied hour including the night (AMB-042 Option 3)
     // θop(h−2) is the temperature that the hour before went by.
     const before = ordinaryHistory?.previous;
-    const halfOpenOnReturn = usesBbioRule(this.bbioProfile, 'WINDOWS_ON_RETURN') && !isHeatingSeasonWithoutCooling &&
-      before !== undefined && !before.occupied && thetaOpPrev < before.operativeBefore;
+    const returnToCoolingRoom = usesBbioRule(this.bbioProfile, 'WINDOWS_ON_RETURN') && before !== undefined && !before.occupied && thetaOpPrev < before.operativeBefore;
     const transition = (prevRatio: number) => computeRouvThetaOpManualThB({
-      thetaOpPrevC: thetaOpPrev, prevRatio, occupied, halfOpenOnReturn,
+      thetaOpPrevC: thetaOpPrev, prevRatio, occupied, returnToCoolingRoom,
       thetaIifrC: THETA_IIFR_C, isHeatingSeasonWithoutCooling, ...windowsInHeatingSeason(allYear),
     });
     let rouvTheta: number;

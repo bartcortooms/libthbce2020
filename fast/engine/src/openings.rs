@@ -112,13 +112,17 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     // Rule WINDOWS_ALL_YEAR: also in the heating season, by all occupants, from the lower temperature.
     let all_year = thb && rules.windows_all_year == WindowsAllYear::Closest;
     let whole_year = all_year && h.saison == 3;
-    let ouv2 = h.theta_iifr_plus + h.dtheta_conf_adapt + if whole_year { 0.0 } else { sign };
-    let pocc = if whole_year { 1.0 } else { h.pocc };
-    let man = Limits { ouv1: ouv2 - start, ouv2, fer1: ouv2 - 2.0, fer2: ouv2 - 3.0 };
+    // Rule WINDOWS_IN_HEATING_SEASON: the same in the summer comfort and the energy use. They shut where the text has it.
+    let lower = whole_year || (!thb && rules.windows_heating_season == WindowsHeatingSeason::Closest && h.saison == 3);
+    let printed = h.theta_iifr_plus + h.dtheta_conf_adapt + sign;
+    let ouv2 = if lower { printed - 1.0 } else { printed };
+    let pocc = if lower { 1.0 } else { h.pocc };
+    let man = Limits { ouv1: ouv2 - start, ouv2, fer1: printed - 2.0, fer2: printed - 3.0 };
     let old = *st;
     st.was_empty = !h.i_occ;
-    // Rule WINDOWS_ON_RETURN: people come home to a room that cools down, outside the heating season.
-    let half_open = thb && rules.windows_on_return == WindowsOnReturn::Closest && old.was_empty && h.saison != 3 && h.theta_op_1 < h.theta_op_2;
+    // Rule WINDOWS_ON_RETURN: people come home to a room that cools down. Outside the Bbio the memory runs on while nobody is there.
+    let on_return = rules.windows_on_return == WindowsOnReturn::Closest;
+    let returning = on_return && old.was_empty && h.theta_op_1 < h.theta_op_2;
     // By hand.
     let mod_man = if thb && !h.aut_fr_pro && !all_year {
         0.0
@@ -131,7 +135,7 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
         mod_ext(rules, h.theta_ext, 10.0, high, limit)
     };
     let awake = match rules.opening_nights {
-        _ if h.calc == Calc::ThD && rules.windows_night == WindowsNight::Closest => h.i_occ,
+        _ if !thb && rules.windows_night == WindowsNight::Closest => h.i_occ,
         OpeningNights::EveryHour => true,
         OpeningNights::EveryOccupiedHour => h.i_occ,
         OpeningNights::BbioOccupied if thb => h.i_occ,
@@ -139,8 +143,16 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     };
     st.man = if thb && !h.i_occ {
         0.0
-    } else if awake {
-        by_room(rules, h.theta_op_1, h.theta_op_2, if half_open { 0.5 } else { old.man }, old.branch_man, &man)
+    } else if returning && (awake || !h.i_occ) {
+        if h.theta_op_1 >= man.ouv2 {
+            1.0
+        } else if h.theta_op_1 >= man.fer1 {
+            0.5
+        } else {
+            old.man.min((h.theta_op_1 - man.fer2).max(0.0))
+        }
+    } else if awake || (on_return && !h.i_occ) {
+        by_room(rules, h.theta_op_1, h.theta_op_2, old.man, old.branch_man, &man)
     } else if rules.opening_nights == OpeningNights::Shut {
         0.0
     } else {

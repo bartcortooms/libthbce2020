@@ -132,6 +132,14 @@ export function computeModExtManualThB(
 }
 
 /**
+ * Our hypothesis WINDOWS_ON_RETURN (AMB-364), as equation 345 of the 2012 method has it: nobody was there in the hour before
+ * and the room cools down. The window is then open where it would open fully, half open above the lines on which it shuts, and
+ * otherwise no more open than it was.
+ */
+export const openingOnReturn = (floor: number, ceiling: number, previous: number): number =>
+  floor === 1 ? 1 : ceiling === 1 ? 0.5 : Math.min(ceiling, previous);
+
+/**
  * Rouv_θop_man(h) — Figure 62 hysteresis on θop(h−1), Th-B rules.
  *
  * Thresholds (Eq. 242/243): θouv2 = θiifr + Δθconf_adapt ∓ 1 °C (−1 hors
@@ -160,14 +168,12 @@ export function computeRouvThetaOpManualThB(params: {
   occupied: boolean;
   thetaIifrC: number;
   isHeatingSeasonWithoutCooling: boolean;
-  /** Our hypothesis WINDOWS_ALL_YEAR: how far above the cooling setpoint a window is fully open in the heating season. Eq. 243 has 1 °C. */
+  /** Our hypothesis WINDOWS_ALL_YEAR: how far above the cooling setpoint a window is fully open in the heating season. Eq. 243 has 1 °C, also for the lines on which it shuts. */
   heatingSeasonRiseC?: number;
-  /** Our hypothesis WINDOWS_ON_RETURN (AMB-364): people come home to a room that cools down, outside the heating season. */
-  halfOpenOnReturn?: boolean;
+  /** Our hypothesis WINDOWS_ON_RETURN (AMB-364): people come home to a room that cools down. */
+  returnToCoolingRoom?: boolean;
 }): number {
-  const { thetaOpPrevC, occupied, thetaIifrC, isHeatingSeasonWithoutCooling, heatingSeasonRiseC = 1 } = params;
-  // Between the two lines of the figure the window then starts from half open, and otherwise from where it was.
-  const prevRatio = params.halfOpenOnReturn ? 0.5 : params.prevRatio;
+  const { thetaOpPrevC, occupied, thetaIifrC, isHeatingSeasonWithoutCooling, heatingSeasonRiseC = 1, prevRatio } = params;
   if (!occupied) return 0; // Th-B: Rouv_θop_man(h) = 0 si i_occ(h) = 0
   // AMB-042. « Sinon » means every occupied hour, day or night, runs
   // the Figure 62 hysteresis; there is no night carry-over.
@@ -176,8 +182,8 @@ export function computeRouvThetaOpManualThB(params: {
     ? thetaIifrC + DELTA_CONF_ADAPT_THB_C + heatingSeasonRiseC // Eq. 243
     : thetaIifrC + DELTA_CONF_ADAPT_THB_C - 1; // Eq. 242
   const thetaOuv1 = thetaOuv2 - OPENING_WIDTH_C;
-  const thetaFer1 = thetaOuv2 - 2;
-  const thetaFer2 = thetaOuv2 - 3;
+  const thetaFer1 = isHeatingSeasonWithoutCooling ? thetaIifrC - 1 : thetaOuv2 - 2;
+  const thetaFer2 = thetaFer1 - 1;
 
   // Rising branch (floor)
   let floor: number;
@@ -191,7 +197,7 @@ export function computeRouvThetaOpManualThB(params: {
   else if (thetaOpPrevC >= thetaFer1) ceil = 1;
   else ceil = (thetaOpPrevC - thetaFer2) / (thetaFer1 - thetaFer2);
 
-  return Math.min(ceil, Math.max(prevRatio, floor));
+  return params.returnToCoolingRoom ? openingOnReturn(floor, ceil, prevRatio) : Math.min(ceil, Math.max(prevRatio, floor));
 }
 
 /**

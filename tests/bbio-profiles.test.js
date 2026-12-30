@@ -23,7 +23,10 @@ describe('the Bbio comparison', () => {
   })
 
   it('has the windows half open when people come home to a room that cools down, and only then (AMB-364)', async () => {
-    const study = prepare(exampleShell()), hours = 'all'
+    // In the south, where rooms are between 22 and 25 °C on some evenings before the heating season.
+    const shell = exampleShell(), hours = 'all'
+    Object.assign(shell.site, { climateZone: 'H3', department: '13', postalCode: '13000', latitude: 43.3, longitude: 5.4 })
+    const study = prepare(shell)
     const [before, after] = await Promise.all([windows, `${windows}+windows-on-return`].map(profile => bbioOf(withBbioProfile(study, profile), { hours })))
     expect(after.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN'])
     const group = (report, hour) => report.hours.bbio[hour].groups[0], share = (report, hour) => group(report, hour).bays[0].opening.rouv
@@ -31,11 +34,14 @@ describe('the Bbio comparison', () => {
     const returns = after.hours.bbio.map((_, hour) => hour).filter(hour => hour > 0 && group(after, hour).occupied && !group(after, hour - 1).occupied)
     expect(returns.length).toBeGreaterThan(200)
     const [now, earlier] = [0, 1].map(back => hour => group(after, hour - back).start.operativeC)
-    const half = returns.filter(hour => now(hour) < earlier(hour) && now(hour) > 22 && now(hour) < 25 && after.hours.bbio[hour].outdoorC > 10 && !heatingOnly(group(after, hour)))
-    expect(half.length).toBeGreaterThan(0)
-    for (const hour of half) {
-      // Half of the people act (Pocc), and the outdoor air of 10 to 18 °C opens in proportion (Eq. 241). There is no noise.
-      const mild = Math.min(1, (after.hours.bbio[hour].outdoorC - 10) / 8), room = Math.max(Math.min(0.5, now(hour) - 22), now(hour) - 24)
+    // Shut below 10 °C outside, and open in proportion up to 18 °C.
+    const cooler = returns.filter(hour => now(hour) < earlier(hour) && now(hour) > 22 && after.hours.bbio[hour].outdoorC > 10 && after.hours.bbio[hour].outdoorC < Math.min(25, now(hour) + 3) &&
+      !heatingOnly(group(after, hour)))
+    const half = cooler.filter(hour => now(hour) >= 23 && now(hour) < 25)
+    expect([half.length, cooler.filter(hour => now(hour) < 23).length].every(count => count > 0)).toBe(true)
+    for (const hour of cooler) {
+      // Half of the people act (Pocc). There is no noise.
+      const mild = Math.min(1, (after.hours.bbio[hour].outdoorC - 10) / 8), room = now(hour) < 23 ? 0 : now(hour) < 25 ? 0.5 : 1
       expect(share(after, hour)).toBeCloseTo(0.5 * mild * room, 9)
     }
     // Until the first such return nothing differs.

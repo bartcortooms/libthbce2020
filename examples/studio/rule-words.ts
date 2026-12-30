@@ -220,6 +220,23 @@ const noHorizonOnWalls = ({ building: { envelope } }: Ruled) =>
   )
 const hasWindows = ({ building }: Ruled) => building.envelope.windows.length > 0
 
+const returnHome = (study: Ruled) =>
+  rule(
+    hasWindows(study),
+    L(
+      'Au retour des occupants, si l’air intérieur se rafraîchit, les fenêtres s’ouvrent à moitié dès 23 °C et en grand dès 25 °C. Le texte ne dit rien du retour.',
+      'When people come back and it is cooling down indoors, windows open halfway from 23 °C and fully from 25 °C. The text says nothing about the return.'
+    )
+  )
+const windowsWhileHeating = (study: Ruled) =>
+  rule(
+    hasWindows(study),
+    L(
+      'Pendant la saison de chauffage, tous les occupants ouvrent les fenêtres, dès 25 °C à l’intérieur. Dans le texte, une partie d’entre eux, dès 26 °C.',
+      'In the heating season everybody who is there opens the windows, from 25 °C indoors. In the text some of them do, from 26 °C.'
+    )
+  )
+
 type Id = keyof typeof officialDifferences
 /** The sentence of a rule, for a building in which it can change something, or the rule whose sentence says it too. */
 type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
@@ -241,8 +258,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       rule(
         hasWindows(study),
         L(
-          'Au retour des occupants, les fenêtres partent à moitié ouvertes si l’air intérieur se rafraîchit. Dans le texte, elles partent fermées.',
-          'When people come back, the windows start half open if it is cooling down indoors. In the text they start shut.'
+          'Au retour des occupants, si l’air intérieur se rafraîchit, les fenêtres s’ouvrent à moitié dès 23 °C et en grand dès 25 °C. Dans le texte, elles partent fermées.',
+          'When people come back and it is cooling down indoors, windows open halfway from 23 °C and fully from 25 °C. In the text they start shut.'
         )
       ),
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -285,6 +302,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         )
       ),
     WINDOWS_FOLLOW_NIGHT: { saidWith: 'WINDOWS_AT_SETPOINT' },
+    WINDOWS_ON_RETURN: returnHome,
+    WINDOWS_IN_HEATING_SEASON: windowsWhileHeating,
     SLOW_STORAGE_STANDS_STILL: study =>
       rule(
         storesOverYear(study),
@@ -326,6 +345,16 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
   },
   cep: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
+    WINDOWS_FOLLOW_NIGHT: study =>
+      rule(
+        hasWindows(study),
+        L(
+          'La nuit aussi, les fenêtres suivent la température intérieure. Dans le texte, elles gardent leur position du soir.',
+          'Windows follow the indoor temperature at night too. In the text they keep their position of the evening.'
+        )
+      ),
+    WINDOWS_ON_RETURN: returnHome,
+    WINDOWS_IN_HEATING_SEASON: windowsWhileHeating,
     NO_HALL_LIGHT: study =>
       rule(
         study.building.zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),

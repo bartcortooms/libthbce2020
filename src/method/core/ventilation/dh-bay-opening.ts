@@ -118,7 +118,7 @@ export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeni
 
 /** REQ-060: physical/controller predecessor is caller-owned, never a selected start ratio. */
 export function prepareThCBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration,
-  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, openings?: OpeningHypotheses, automatic?: readonly string[]) {
+  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, hypotheses?: WindowHypotheses & OpeningHypotheses, automatic?: readonly string[]) {
   if (declaration !== 'NONE' && 'initialTemperatureOnlyRatios' in declaration) {
     throw new Error('Th-C bay memory belongs only to the explicit checkpoint, not a second initial-ratio declaration.');
   }
@@ -126,7 +126,7 @@ export function prepareThCBayOpenings(building: Building, declaration: DhBayOpen
   if (building.zones.length !== 1 || typeof actualCooled !== 'boolean') {
     throw new Error('Th-C bay openings require one actual zone with explicit Boolean isCooled.');
   }
-  const prepared = prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_C, previous, actualCooled, undefined, openings, automatic);
+  const prepared = prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_C, previous, actualCooled, hypotheses, hypotheses, automatic);
   return prepared === undefined ? undefined : { protectedBays: prepared.protectedBays,
     advance: (input: ThCBayOpeningHourInput) => prepared.advance(input) };
 }
@@ -361,7 +361,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
           previousOperative: input.previousOperative, legalHour: input.legalHour, occupied: input.occupied,
           isHeatingSeasonWithoutCooling: input.isHeatingSeasonWithoutCooling,
           occupiedCoolingSetpoint: input.occupiedCoolingSetpoint,
-          outdoorTemperature: input.outdoorTemperature, noiseZone: bay.noiseZone, maximumOpeningArea: bay.maximumOpeningArea,
+          outdoorTemperature: input.outdoorTemperature, noiseZone: bay.noiseZone, maximumOpeningArea: bay.maximumOpeningArea, hypotheses,
         };
         if (mode === SimulationMode.TH_C) {
           const control = computeThCBayOpeningControl({ ...common, mode });
@@ -375,7 +375,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
             requestedAreaInterval: Object.freeze({ lower: squareMeters(0), upper: squareMeters(0) }) });
         }
         if (!('rawComfortLimit' in input) || input.rawComfortLimit === undefined) throw new Error('Th-D opening requires its actual raw comfort limit.');
-        return byControl(bay, input, computeDhBayOpeningControl({ ...common, mode, rawComfortLimit: input.rawComfortLimit, adaptiveComfortPeriod: input.adaptiveComfortPeriod, hypotheses }));
+        return byControl(bay, input, computeDhBayOpeningControl({ ...common, mode, rawComfortLimit: input.rawComfortLimit, adaptiveComfortPeriod: input.adaptiveComfortPeriod }));
       });
       const openings = controls.map((control, index) => ({ azimuthDeg: bays[index].azimuthDeg,
         tiltDeg: bays[index].tiltDeg, areaM2: control.openingArea }));

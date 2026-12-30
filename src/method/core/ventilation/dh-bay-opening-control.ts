@@ -6,7 +6,7 @@ import { SimulationMode } from '../modes/types.js';
 import type { UsageWithBlinds } from '../solar/gpm-families.js';
 import { figure34UsageParameters } from '../solar/gpm-constants.js';
 import { type Area, type Kelvin, type KelvinDifference, kelvinToCelsius, kelvinDifference, squareMeters } from '../../utils/units.js';
-import { computeCpr, DELTA_THETA_EXT_INT_MANUAL_C, OPENING_WIDTH_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
+import { computeCpr, openingOnReturn, DELTA_THETA_EXT_INT_MANUAL_C, OPENING_WIDTH_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
 import { computeBayEffectiveMaximumOpening } from './pm-air-passage.js';
 
 /**
@@ -21,6 +21,8 @@ export interface DhBayOpeningState {
   readonly bayId: string;
   readonly endHour: number;
   readonly interval: { readonly lower: number; readonly upper: number };
+  /** Only with the hypothesis WINDOWS_ON_RETURN: whether people were there in that hour, and the temperature by which it went. */
+  readonly lastHour?: { readonly occupied: boolean; readonly operativeC: number };
 }
 
 /** Actual same-hour PM1 producer output; no missing closure or class fallback. */
@@ -33,12 +35,16 @@ export type DhBayOpeningProtection = 'NONE' | {
   readonly pmClass: ProtectedPmAirPassageClass;
 };
 
-/** Our own hypotheses for a comparison of DH. The published method takes none. */
+/** Our own hypotheses for a comparison of DH or Cep. The published method takes none. */
 export interface WindowHypotheses {
-  /** Eqs. 242 and 243 without the term Δθconf_adapt. */
+  /** Eqs. 242 and 243 without the term Δθconf_adapt, which only Th-D has. */
   readonly atSetpoint: boolean;
   /** Figure 62 in all hours with people at home, in place of AMB-042. */
   readonly followNight: boolean;
+  /** WINDOWS_ON_RETURN: equation 345 of the 2012 method, and a memory that runs on while nobody is there. */
+  readonly onReturn: boolean;
+  /** WINDOWS_IN_HEATING_SEASON: fully open 1 °C lower than Eq. 243 has it, and by everybody. */
+  readonly heatingSeason: boolean;
 }
 
 export interface DhBayOpeningControlInput {
@@ -85,8 +91,9 @@ function requireIdentity(input: { readonly groupId: string; readonly bayId: stri
   }
 }
 
-function state(groupId: string, bayId: string, endHour: number, lower: number, upper: number): DhBayOpeningState {
-  return Object.freeze({ groupId, bayId, endHour, interval: Object.freeze({ lower, upper }) });
+function state(groupId: string, bayId: string, endHour: number, lower: number, upper: number,
+  lastHour?: DhBayOpeningState['lastHour']): DhBayOpeningState {
+  return Object.freeze({ groupId, bayId, endHour, interval: Object.freeze({ lower, upper }), ...(lastHour && { lastHour }) });
 }
 
 /**
@@ -129,7 +136,7 @@ export function computeDhBayOpeningControl(input: DhBayOpeningControlInput): DhB
   return computeResidentialBayOpeningControl(input);
 }
 
-export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 'rawComfortLimit' | 'adaptiveComfortPeriod' | 'hypotheses'> & {
+export type ThCBayOpeningControlInput = Omit<DhBayOpeningControlInput, 'mode' | 'rawComfortLimit' | 'adaptiveComfortPeriod'> & {
   readonly mode: SimulationMode.TH_C;
 };
 
@@ -144,6 +151,31 @@ export function computeThCBayOpeningControl(input: ThCBayOpeningControlInput): D
 function isInAdaptivePeriod({ adaptiveComfortPeriod }: DhBayOpeningControlInput): boolean {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('DH opening requires the explicit adaptive comfort period of its day.');
   return adaptiveComfortPeriod;
+}
+
+/** The two lines of Figure 62 at a temperature: at least so far open, and at most. */
+function figure62(operativeC: number, setpointC: number, heatingSeason: boolean, lowerInHeatingSeason: boolean) {
+  const closingUpperC = setpointC + (heatingSeason ? 1 : -1) - 2;
+  const openingUpperC = closingUpperC + (heatingSeason && lowerInHeatingSeason ? 1 : 2);
+  const openingLowerC = openingUpperC - OPENING_WIDTH_C; // 🔧 AMB-217
+  const closingLowerC = closingUpperC - 1;
+  return {
+    floor: operativeC <= openingLowerC ? 0 : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / OPENING_WIDTH_C,
+    ceiling: operativeC <= closingLowerC ? 0 : operativeC >= closingUpperC ? 1 : operativeC - closingLowerC,
+  };
+}
+
+/** What Figure 62 makes of the lowest and the highest ratio that the hour before can have left. */
+function nextRatios(input: DhBayOpeningControlInput | ThCBayOpeningControlInput, operativeC: number, { floor, ceiling }: ReturnType<typeof figure62>) {
+  const { hypotheses, previous: { interval, lastHour } } = input;
+  // AMB-055. Th-D and Th-C preserve the temperature-memory interval during absence. Eq. 240 closes the bay without evaluating
+  // Figure 62. AMB-042. In occupied night hours they carry it too. Th-B evaluates Figure 62 during all occupied hours.
+  const follows = input.occupied ? hypotheses?.followNight || (input.legalHour > 7 && input.legalHour < 23) : hypotheses?.onReturn;
+  if (!follows) return interval;
+  const returning = hypotheses?.onReturn && lastHour && !lastHour.occupied && operativeC < lastHour.operativeC;
+  // AMB-166: exact image of a monotone Figure62 map; no sampled initial ratios.
+  const next = (ratio: number) => returning ? openingOnReturn(floor, ceiling, ratio) : Math.min(ceiling, Math.max(ratio, floor));
+  return { lower: next(interval.lower), upper: next(interval.upper) };
 }
 
 function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | ThCBayOpeningControlInput): DhBayOpeningControlResult {
@@ -174,7 +206,7 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
   const outdoorC = temperatureC(input.outdoorTemperature, 'outdoor temperature');
   const coolingC = temperatureC(input.occupiedCoolingSetpoint, 'occupied normal cooling setpoint');
   // ✅ §13.5.3.4 limits this offset to Th-D; Th-C Eqs242–243 have no adaptive term.
-  const hypotheses = input.mode === SimulationMode.TH_D ? input.hypotheses : undefined;
+  const { hypotheses } = input;
   const adaptiveOffset = kelvinDifference(input.mode === SimulationMode.TH_D && isInAdaptivePeriod(input) && !hypotheses?.atSetpoint
     ? Math.max(0, temperatureC(input.rawComfortLimit, 'raw discomfort limit') - coolingC) : 0);
   if (!Number.isFinite(input.maximumOpeningArea) || input.maximumOpeningArea <= 0) {
@@ -189,37 +221,15 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
     protection === 'NONE' ? { kind: 'no-protection' }
       : { kind: 'protected', rprot: protection.rprot, pmClass: protection.pmClass });
   const cpr = computeCpr(input.legalHour, input.noiseZone, input.isHeatingSeasonWithoutCooling, input.occupied);
-  const openingUpperC = coolingC + adaptiveOffset + (input.isHeatingSeasonWithoutCooling ? 1 : -1);
-  const openingLowerC = openingUpperC - OPENING_WIDTH_C; // 🔧 AMB-217
-  const closingUpperC = openingUpperC - 2;
-  const closingLowerC = openingUpperC - 3;
-  let lower: number;
-  let upper: number;
-  if (!input.occupied) {
-    // AMB-055. Th-D and Th-C preserve the temperature-memory
-    // interval during absence. Eq. 240 closes the bay without evaluating Figure 62.
-    lower = prior.lower;
-    upper = prior.upper;
-  } else if (hypotheses?.followNight || (input.legalHour > 7 && input.legalHour < 23)) {
-    const floor = operativeC <= openingLowerC ? 0
-      : operativeC >= openingUpperC ? 1 : (operativeC - openingLowerC) / OPENING_WIDTH_C;
-    const ceiling = operativeC <= closingLowerC ? 0
-      : operativeC >= closingUpperC ? 1 : operativeC - closingLowerC;
-    // AMB-166: exact image of a monotone Figure62 map; no sampled initial ratios.
-    lower = Math.min(ceiling, Math.max(prior.lower, floor));
-    upper = Math.min(ceiling, Math.max(prior.upper, floor));
-  } else {
-    // AMB-042. In occupied night hours Th-D and Th-C carry the latent state.
-    // Th-B evaluates Figure 62 during all occupied hours.
-    lower = prior.lower;
-    upper = prior.upper;
-  }
+  const lines = figure62(operativeC, coolingC + adaptiveOffset, input.isHeatingSeasonWithoutCooling, hypotheses?.heatingSeason === true);
+  const { lower, upper } = nextRatios(input, operativeC, lines);
   // Figure61, WITHOUT Th-B's cooling-authorization or θiifr−1 caps. AMB-162: shut at exactly the limit.
   const exteriorUpperC = operativeC - DELTA_THETA_EXT_INT_MANUAL_C;
   const modExt = outdoorC <= THETA_EI_SEUIL_BAS_C || outdoorC >= exteriorUpperC ? 0
     : outdoorC >= THETA_EI_SEUIL_HAUT_C ? 1
       : (outdoorC - THETA_EI_SEUIL_BAS_C) / (THETA_EI_SEUIL_HAUT_C - THETA_EI_SEUIL_BAS_C);
-  const multiplier = (input.occupied ? 1 : 0) * figure34UsageParameters(input.usage).pocc * cpr * modExt;
+  const pocc = hypotheses?.heatingSeason && input.isHeatingSeasonWithoutCooling ? 1 : figure34UsageParameters(input.usage).pocc;
+  const multiplier = (input.occupied ? 1 : 0) * pocc * cpr * modExt;
   const requestedRatioInterval = Object.freeze({ lower: multiplier * lower, upper: multiplier * upper });
   const requestedAreaInterval = Object.freeze({
     lower: squareMeters(requestedRatioInterval.lower * input.maximumOpeningArea),
@@ -233,7 +243,8 @@ function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | T
   if (areaLower !== areaUpper) {
     throw new Error(`Unsupported DH opening '${input.bayId}' at endHour ${input.endHour}: unresolved latent interval [${lower},${upper}] gives distinct areas [${areaLower},${areaUpper}] m².`);
   }
-  return { state: state(input.groupId, input.bayId, input.endHour, lower, upper),
+  return { state: state(input.groupId, input.bayId, input.endHour, lower, upper,
+    hypotheses?.onReturn ? { occupied: input.occupied, operativeC } : undefined),
     openingArea: squareMeters(areaLower), requestedRatioInterval, requestedAreaInterval,
     effectiveMaximumOpeningArea, cpr, modExt, multiplier, adaptiveOffset };
 }
