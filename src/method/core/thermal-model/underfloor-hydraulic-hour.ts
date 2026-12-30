@@ -55,6 +55,8 @@ export interface UnderfloorHydraulicHourInput {
   readonly relaunch: boolean;
   /** AMB-220: the other zone on the same plant. */
   readonly beside?: PlantBeside | undefined;
+  /** AMB-419: a constant flow that a restart asks for more than it can carry leaves warmer than water can be. The hour goes on with what Eq861 gives. */
+  readonly anyDeparture?: true;
 }
 
 const WATER_HEAT_CAPACITY_WH_PER_M3_K = 998 * 1.163; // ✅ Annexe III §8.7 Table95.
@@ -483,7 +485,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     intergroupId: circuit.intergroupId, generationId: circuit.generationId,
     relaunch: hour.relaunch, operating: on, requiredFlowM3PerHour: requiredFlow,
     effectiveFlowM3PerHour: effectiveFlow, emitterDropK: emitterDrop,
-    lossModulation, pumpModulation, departureC: celsius(departure), returnC: celsius(returnC),
+    lossModulation, pumpModulation, departureC: hour.anyDeparture ? departure as Celsius : celsius(departure), returnC: celsius(returnC),
     meanWaterC: celsius(meanWaterC), bufferAirC: celsius(bufferAirC),
     emitterWaterRequest: hour.emitterWaterRequest, heatedPipeLoss: wattHours(heatedPipeLoss),
     unheatedPipeLoss: wattHours(unheatedPipeLoss), groupPumpElectricity: wattHours(pumpElectricity),

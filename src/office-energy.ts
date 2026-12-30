@@ -12,7 +12,7 @@ import { calculateOfficeCep, OFFICE_HIGHEST_DH, OFFICE_USES, type OfficeCep, typ
 import { calculateOfficeEnergyYear, requireOfficeEnergy } from './method/simulation/office-thc.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 
-/** kWh of electricity bought by use, for the whole group, without the lump sum for cooling. The light and the fans have those of the car parks in them. */
+/** kWh of electricity bought by use, for the whole group, without the lump sum for the cooling of offices that have none. The light and the fans have those of the car parks in them. */
 export interface OfficeEnergyUse {
   readonly uses: OfficeUseValues
   /** Computers and other appliances. They are no part of Cep. */
@@ -38,6 +38,11 @@ export interface OfficeEnergyRow {
   readonly heatingAskedWh: number
   /** The heat that comes for them from the heaters, or from a substation with what its pipes lose. */
   readonly heatingGivenWh: number
+  /** The cold that the rooms ask for, and what the machine gives with what its pipes lose. 0 in offices without cooling. */
+  readonly coolingAskedWh: number
+  readonly coolingGivenWh: number
+  /** The heat that the heaters give to the tanks of the hot water. */
+  readonly hotWaterGivenWh: number
   /** The heat in the water at the taps. */
   readonly hotWaterWh: number
   /** Electricity by use, with the light and the fans of the car parks. Solar panels may cover a part. */
@@ -54,6 +59,8 @@ export interface OfficeEnergyDetail extends OfficeEnergyUse {
   readonly totalKWh: number
   /** Heat that the heaters give to the rooms, or a substation to its pipes. */
   readonly heatingKWh: number
+  /** Cold that the machine gives. Absent in offices without cooling. */
+  readonly coolingKWh?: number
   readonly monthly: readonly (OfficeEnergyUse & { readonly month: number })[]
   /** The use of the car parks, before solar panels cover a part. Absent without car parks. */
   readonly carParks?: { readonly lightingKWh: number, readonly ventilationKWh: number }
@@ -102,10 +109,11 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const zero = () => ({ heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0 }), none = () => ({ uses: zero(), appliancesKWh: 0 })
     const annual = none(), months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...none() })), ofParks = { lightingKWh: 0, ventilationKWh: 0 }
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
-    let heatingKWh = 0, networkHeatKWh = 0
-    calculateOfficeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, heatingGivenWh, hotWater, end }) => {
+    const { isCooled } = building.zones[0]!
+    let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
+    calculateOfficeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
-      const used = { ...uses, cooling: 0, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
+      const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
       const row = year.data.getHour(hour - 1), producedWh = panels?.reduce((sum, field) => sum + calculatePhotovoltaicFieldHour(field, hour - 1, row).production, 0) ?? 0
       const allWh = OFFICE_USES.reduce((sum, use) => sum + used[use], appliances), covered = allWh > 0 ? Math.min(producedWh, allWh) / allWh : 0
@@ -120,12 +128,13 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       ofParks.lightingKWh += park.lightingWh / 1000
       ofParks.ventilationKWh += park.ventilationWh / 1000
       heatingKWh += heatingGivenWh / 1000
+      coolingKWh += coolingGivenWh / 1000
       networkHeatKWh += networkHeat / 1000
       onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh + suppliedAirAskedWh, heatingGivenWh,
-        hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered })
+        coolingAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered })
     })
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
-    return { ...annual, totalKWh: total, heatingKWh, monthly: months, ...(parks && { carParks: ofParks }),
+    return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
       ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment) }
   })
   return found.status !== 'computed' ? found : { ...found, assumptionsUsed: used(assumptions, 'thc') }
@@ -141,8 +150,8 @@ export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<Offi
   if (energy.status !== 'computed') return { cep: energy, cepNr: energy }
   if (dh.status !== 'computed') return { cep: dh, cepNr: dh }
   const { uses, officeEquipment, networkHeatKWh } = energy.value, { location } = building
-  const found = await outcome(() => calculateOfficeCep({ usefulAreaM2: building.zones[0]!.groups[0]!.area, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
-    electricityWh: { heating: uses.heating * 1000, cooling: 0, hotWater: uses.hotWater * 1000, lighting: uses.lighting * 1000, ventilation: uses.ventilation * 1000, pumps: uses.pumps * 1000 },
+  const found = await outcome(() => calculateOfficeCep({ usefulAreaM2: building.zones[0]!.groups[0]!.area, cooled: building.zones[0]!.isCooled, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
+    electricityWh: { heating: uses.heating * 1000, cooling: uses.cooling * 1000, hotWater: uses.hotWater * 1000, lighting: uses.lighting * 1000, ventilation: uses.ventilation * 1000, pumps: uses.pumps * 1000 },
     ...(officeEquipment.heating?.kind === 'HEAT_NETWORK' && networkHeatKWh !== undefined && { networkHeat: { boughtWh: networkHeatKWh * 1000, renewableShare: officeEquipment.heating.substation.renewableShare } }),
     climateZone: location.climateZone as Parameters<typeof calculateOfficeCep>[0]['climateZone'], altitude: location.altitude }))
   if (found.status !== 'computed') return { cep: found, cepNr: found }

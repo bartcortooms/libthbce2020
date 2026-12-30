@@ -13,7 +13,7 @@ import { SimulationMode } from '../core/modes/types.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { DhOperativeDayMaximum } from '../core/solar/dh-manual-shutter.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
-import { calculateDhSingleEmitterHeatingStep, type DhSingleHeatingEmitterInput, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { calculateDhSingleEmitterHeatingStep, type DhHeatingTemporalControl, type DhSingleJouleEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { DhAdditionalInertiaHistory, DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, initialDhAdditionalInertiaHistoryMean, type DhAdditionalInertiaKind } from '../core/thermal-model/dh-inertia-history.js';
 import { resolveDhGroupInertia, type DhAdditionalInertiaParameters, type DhAdditionalInertiaStepInput, type DhAdditionalInertiaStepResult, type DhGroupInertiaInput } from '../core/thermal-model/dh-inertia.js';
 import { bbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
@@ -26,7 +26,7 @@ import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattsPerKelvin, type Length } from '../utils/units.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
-import type { OfficeHeating } from './office-heating.js';
+import { emitterOf, type OfficeHeating } from './office-heating.js';
 import { prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
@@ -37,10 +37,19 @@ import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutC
 /** How the heating gives its heat to the rooms (Annexe III §8.1, Tables 82, 85 and 87). Its generator does not count in DH. */
 export type OfficeHeatingEmitter = Pick<DhSingleJouleEmitterInput, 'convectionCategory' | 'convectiveShare' | 'spatialClass' | 'ceilingBand' | 'temporalControl'>;
 
+/** A floor that warm water heats. The same floor can also cool (Tables 84 to 86). */
+export interface OfficeHeatedFloor {
+  readonly kind: 'HEATED_FLOOR';
+  readonly ceilingBand: DhSingleJouleEmitterInput['ceilingBand'];
+  readonly temporalControl: DhHeatingTemporalControl;
+  /** Per_dos: the part of its heat, and of its cold, that is lost behind the floor (Eq. 795), from 0 to below 1. */
+  readonly backLossFraction: number;
+}
+
 /** What summer comfort needs beside the building of the Bbio. The lamps stand with the rooms. */
 export interface OfficeEquipment {
   readonly ventilation: OfficeVentilation;
-  readonly heatingEmitter: OfficeHeatingEmitter;
+  readonly heatingEmitter: OfficeHeatingEmitter | OfficeHeatedFloor;
   /** Heat stored over a week and over the year (§5.21.3.3). That over a day belongs to the group. */
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
   readonly floorAboveGround: Length;
@@ -49,7 +58,7 @@ export interface OfficeEquipment {
   readonly automaticWindows?: readonly string[];
   /** `closest` or `hypotheses:opaque-sun`: our rule for the sun on walls and roofs, which official results suggest. Omit for the published method. */
   readonly comfortProfile?: ComfortProfile;
-  /** Electric tanks for hot water, or none in the project. They give heat to the rooms. Omit for no such heat (AMB-390). */
+  /** Tanks for hot water, or none in the project. They give heat to the rooms. Omit for no such heat (AMB-390). */
   readonly hotWater?: OfficeHotWater;
   /** What heats the rooms. Only Cep needs it: DH counts no hour with heating. */
   readonly heating?: OfficeHeating;
@@ -93,11 +102,10 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment }: 
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) }, undefined, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
   const ventilation = prepareOfficeVentilation(equipment.ventilation);
-  const emitter: DhSingleHeatingEmitterInput = { ...equipment.heatingEmitter, kind: 'CONVENTIONAL_SINGLE_JOULE', servedAreaRatio: 1, servedEnergyRatio: 1,
-    presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' };
+  const emitter = emitterOf(equipment.heatingEmitter);
 
-  const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D');
-  let water = hotWater?.start;
+  const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating);
+  let water = hotWater?.start(weather.getHour(0));
 
   const from = equipment.start ?? { airC: START_C, surfaceC: START_C, massC: START_C, operativeC: START_C, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) };
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
@@ -146,7 +154,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment }: 
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
     operative = heating.operativeTemperature;
-    water = water && hotWater?.advance(endHour, climate, heating.thermal.meanTemperatures.air, water).next;
+    water = water && hotWater?.advance(endHour, climate, heating.thermal.meanTemperatures.air, water, { heating: authorization.heatingAuthorized, cooling: false }).next;
     slowHistory.push({ groupId, endHour, dailyMass: state.mass });
     if (endHour < weather.data.length) slow = { sequential: nextSlowNode(heating.thermal.sequential, 'sequential', endHour + 1), annual: nextSlowNode(heating.thermal.annual, 'annual', endHour + 1) };
     const dh: GroupDhHour = { endHour, operativeTemperature: operative, correctedComfortTemperature: control.rawComfortTemperatureKelvin,

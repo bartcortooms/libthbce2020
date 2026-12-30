@@ -6,7 +6,7 @@ import { generationsBehindTaps, tankValues } from './rsee-tanks.js'
 import { appliances } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
 
-function tapsOf(records: Records, emitter: XmlNode): Pick<OfficeElectricTanks, 'taps' | 'pipes' | 'needAreaM2'> | undefined {
+export function tapsOf(records: Records, emitter: XmlNode): Pick<OfficeElectricTanks, 'taps' | 'pipes' | 'needAreaM2'> | undefined {
   const pipes = records.child(emitter, 'Distribution_Groupe_ECS'), part = (name: string) => records.amount(emitter, 'part_em_e_' + name) ?? 0
   const mixingShares = { ordinary: part('melangeurs'), economic: part('mitigeur_thermo'), timed: part('temporisateur') }, applianceClass = appliances[records.number(emitter, 'app_ecs') ?? 0]
   // `delta_lvc` counts the other way round from the text: 1 for the default length (AMB-194).

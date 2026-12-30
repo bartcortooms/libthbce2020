@@ -5,7 +5,7 @@ import { cepAccount } from '../examples/studio/accounts.ts'
 import { annual, maker } from '../examples/studio/energy.ts'
 import { available } from '../examples/studio/figures.ts'
 import { partsOf } from '../examples/studio/sum.ts'
-import { change, electricOffice, machineOffice, networkOffice, officeFile } from './rsee-office-file.js'
+import { change, electricOffice, floorOffice, machineOffice, networkOffice, officeFile } from './rsee-office-file.js'
 
 const said = []
 beforeAll(async () => {
@@ -32,7 +32,8 @@ const byText = async house =>
 describe.each([
   ['electric heaters', electricOffice, 'Radiateurs et ballon'],
   ['air-to-air machines', machineOffice(), 'Pompes à chaleur et ballon'],
-  ['a heat network and panels', networkOffice(), 'Échangeur et ballon']
+  ['a heat network and panels', networkOffice(), 'Échangeur et ballon'],
+  ['one machine that also cools', floorOffice(), 'Pompe à chaleur et ballon']
 ])('Offices with %s', (_, file, called) => {
   it('have the Cep of the text with both rules, and pictures that add up to it', { timeout: 120000 }, async () => {
     const house = declared(file),
@@ -94,4 +95,17 @@ it('gives offices whose heating is not calculated a Bbio and a DH', async () => 
   const house = declared(change(officeFile, ['<Is_Climatise>0<', '<Is_Climatise>1<'])),
     run = { house, ...(await ask({ type: 'run', house, rules: 'closest' })) }
   expect([available(run, 'dh'), available(run, 'cep')]).toEqual([true, false])
+}, 60000)
+it('shows the machine that also cools with the heat it takes from the air, its cooling and no summer allowance', async () => {
+  const house = declared(floorOffice()),
+    run = { inputs: {}, house, ...(await ask({ type: 'run', house, rules: 'closest' })) },
+    { finalEnergy } = await byText(house),
+    flows = annual(run),
+    { rows } = cepAccount(run)
+  expect(rows.some(({ use }) => use === 'allowance')).toBe(false)
+  expect(flows.used.cooling / 1000).toBeCloseTo(finalEnergy.detail.uses.cooling, 2)
+  // More heat than electricity, for the rooms and for the tank: the rest comes from outdoors.
+  expect(flows.given).toBeGreaterThan(flows.used.heating)
+  expect(flows.water).toBeGreaterThan(flows.used.water)
+  expect(flows.air).toBeGreaterThan(0)
 }, 60000)

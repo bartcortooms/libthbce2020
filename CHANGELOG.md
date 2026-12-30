@@ -2,6 +2,23 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.20.0
+
+### Calculated results
+
+Results of a declaration that 0.19.0 accepts do not change. The DH of an office study can change where the file has the machine below.
+
+- **Offices with one machine for heating, cooling and hot water** have a Cep, as published, from a declaration and from a study file: an air-to-water machine that warms and cools a floor and warms a tank, with or without an electric element. (AMB-415 to AMB-419)
+- **Compared with one study file**, after a prediction. Cep is 2.5 % above the file. Hot water is 44 % too high, cooling 15 % too high and heating 5 % too low. No rule was made for it.
+- **The DH of offices** counts the heat of the pipes and the tank of that machine. In that study DH rises by 0.7 %.
+- **An office study that names a kind of humidifier** without humidifying in winter now has a Cep. This was refused.
+- **The Bbio of a fifth office** was predicted and then compared: 10 % above the file, nearly all of it light. In three of five offices light is about 20 % too high, in rooms that daylight hardly reaches. The cause is not known.
+
+### Declarations and interface
+
+- **`officeEquipment`** takes that machine with its floor, cooling and tank. `importRseeOffice` reads them.
+- **The Atelier** shows the Cep of such offices with their cooling, and says how far it was from the file in the four offices that we compared.
+
 ## 0.19.0
 
 ### Calculated results

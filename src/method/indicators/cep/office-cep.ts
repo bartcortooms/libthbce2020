@@ -21,6 +21,8 @@ export interface OfficeCepInput {
   readonly networkHeat?: { readonly boughtWh: number; readonly renewableShare: number };
   /** SU in m² (Eqs. 2412 and 2413). */
   readonly usefulAreaM2: number;
+  /** Offices with cooling of their own get no lump sum for it (p. 1383), so their DH has no effect. */
+  readonly cooled?: boolean;
   readonly degreeHours: number;
   /** Above this DH the lump sum stays the same. Infinity where the regulation has no maximum. */
   readonly highestDegreeHours: number;
@@ -34,7 +36,7 @@ export interface OfficeCoolingLumpSum {
   readonly from: number;
   readonly to: number;
   readonly primaryPerDegreeHour: number;
-  /** Table 336. Undefined where the DH is too low to need it. */
+  /** Table 336. Undefined where the DH is too low to need it, and in cooled offices. */
   readonly climateAltitudeFactor?: number;
   /** kWh of electricity for each m². */
   readonly finalKWhPerM2: number;
@@ -51,14 +53,14 @@ export interface OfficeCep {
   readonly cepNr: number;
 }
 
-function lumpSum({ degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
+function lumpSum({ cooled = false, degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
   const found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour: PRIMARY_PER_DEGREE_HOUR };
-  if (degreeHours <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
+  if (cooled || degreeHours <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
   const factor = climateAltitudeFactor(climateZone, altitude);
   return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: PRIMARY_PER_DEGREE_HOUR * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };
 }
 
-/** Offices without cooling. One with cooling gets no lump sum (p. 1383), and its Cep is not calculated yet. */
+/** Cep and Cep,nr of offices. */
 export function calculateOfficeCep(input: OfficeCepInput): OfficeCep {
   const { usefulAreaM2, electricityWh, degreeHours, highestDegreeHours, networkHeat } = input;
   if (!(usefulAreaM2 > 0) || !Number.isFinite(usefulAreaM2)) throw new Error('The Cep of offices needs their useful area.');

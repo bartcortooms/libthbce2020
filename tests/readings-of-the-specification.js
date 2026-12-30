@@ -56,7 +56,7 @@ export function frost(real, readings) {
 /** A tank gives nothing to the rooms in the first hour of the year (AMB-316). */
 export const coldStart = (real, readings) => ({ ...real, prepareOfficeHotWater: (...given) => {
   const water = real.prepareOfficeHotWater(...given)
-  return readings.ofTheSpecification ? { ...water, start: { ...water.start, recovered: { convective: 0, radiative: 0 } } } : water
+  return readings.ofTheSpecification ? { ...water, start: first => ({ ...water.start(first), recovered: { convective: 0, radiative: 0 } }) } : water
 } })
 
 /** The mean that drives the two-week mass has 24 temperatures (Eq. 353, `hours-in-the-means`). AMB-047 adds the printed 25 and divides by 24. */

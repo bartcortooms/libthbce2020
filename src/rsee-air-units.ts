@@ -36,7 +36,10 @@ export const modes = {
     limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumIndoorAirC: 'Theta_Min_Av' } },
   /** A machine that cools water (AMB-352). */
   coolingWater: { matrix: WATER_COOLING_MATRIX, end: '_Fr', air: 'Air_Eau', temperatures: '_Fr', coefficient: 'eer', written: 'EER', pivot: 'Val_EER', best: WATER_COOLING_MATRIX.defaultPivotEer,
-    limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumWaterC: 'Theta_Min_Av' } }
+    limits: { maximumOutdoorAirC: 'Theta_Max_Am', minimumWaterC: 'Theta_Min_Av' } },
+  /** The same for a machine that also heats a tank, whose fields have other names. */
+  coolingWaterBesideTank: { matrix: WATER_COOLING_MATRIX, end: '_Fr', air: 'Air_Eau', temperatures: '_Fr', coefficient: 'eer', written: 'Performance_Fr', pivot: 'Val_Cop_Fr', best: WATER_COOLING_MATRIX.defaultPivotEer,
+    declared: 'Statut_Fonct_Part_Fr', limits: { maximumOutdoorAirC: 'Theta_Max_Am_Fr', minimumWaterC: 'Theta_Min_Av_Fr' } }
 } as const
 type ModeOfUnit = typeof modes[keyof typeof modes] & { readonly air?: string, readonly declared?: string }
 
