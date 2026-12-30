@@ -7,6 +7,7 @@ import { together, type BuildingMeasure } from './zones.js'
 import { UsageType } from './method/core/building/types.js'
 import { isForOneHouse, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
 import { total, yearsOfGroups, zoneOf, type ZoneOfGroups } from './groups-together.js'
+import { haveOffices, simulateOfficeGroups } from './office-groups.js'
 
 export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | 'heatBudget' | 'heatBudgetDays'>, SettleOption {
   /** The group that is itself the hall of the homes (Annexe III p. 133). Without one, a hall without walls or volume mixes the air. */
@@ -15,9 +16,9 @@ export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | '
   readonly houses?: readonly number[]
 }
 
-/** The thermal groups of one zone of homes (AMB-230, AMB-233). DH has no value for the zone: each group has its own. */
+/** The thermal groups of one zone of homes (AMB-230, AMB-233) or of offices (AMB-481). DH has no value for the zone: each group has its own. */
 export interface GroupsReport extends Pick<Report, 'version' | 'climate'> {
-  /** The living area of the zone in m², and its number of homes. */
+  /** The living area of the zone in m², or the useful area of offices, and its number of homes: 0 for offices. */
   readonly areaM2: number
   readonly homes: number
   /** The report of each group, in the order in which they were given. Its study is one part of a zone, and not a building of its own. */
@@ -96,8 +97,10 @@ export function zoneOfGroups(studies: readonly Study[], { hall, houses }: Pick<G
  * Calculate the thermal groups of a zone of homes, from one study for each group: the summer comfort of each, and the consumption of all together. Air passes
  * between them in every hour, through the hall (Annexe III pp. 133 and 134). Each study declares its group as the only one of the zone, with its own
  * homes and the equipment of its mean home. Without `indicators`, only DH is calculated. Bbio is that of the whole zone, in a study of its own.
+ * The groups can also be offices with their `officeEquipment`. They have a DH only.
  */
 export async function simulateGroups(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions = {}): Promise<GroupsReport> {
+  if (haveOffices(studies)) return simulateOfficeGroups(studies, { ...options, ...(hall && { hall }), ...(houses && { houses }) })
   const { indicators = ['dh'] } = options
   checkIndicators(indicators)
   checkSettle(settle)

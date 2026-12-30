@@ -8,7 +8,7 @@ import { ConsumerInputError } from './method/composition/consumer-input.js'
 import type { GroupInZone } from './method/simulation/shared-zone-dh.js'
 import { withInvariantViolationScope } from './method/validation/invariants/invariant-violation-log.js'
 
-type ResultOf<Year extends 'dh' | 'thc'> = Awaited<ReturnType<GroupOfZone[Year]>>
+type ResultOf<Year extends 'dh' | 'thc' | 'officeDh'> = Awaited<ReturnType<GroupOfZone[Year]>>
 type Member<Result> = Parameters<YearTogether<Result>>[0]
 interface Arrived<Result> { readonly group: GroupInZone<Result>, readonly resolve: (result: Result) => void, readonly reject: (error: unknown) => void }
 
@@ -74,13 +74,13 @@ export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels' | 'spa
 /** One year of all studies side by side. */
 export async function yearsTogether(studies: readonly Study[], asked: Omit<SimulationOptions, 'onProgress'>, { groupOf, beside, progressOf, ...all }: Together & {
   readonly groupOf: (i: number) => Pick<GroupOfZone, 'adultsPerM2' | 'flats'>, readonly beside: (i: number) => BesideOthers, readonly progressOf: (i: number) => SimulationOptions['onProgress'] }): Promise<Report[]> {
-  const dh = new Meeting<ResultOf<'dh'>>('Th-D', all), thc = new Meeting<ResultOf<'thc'>>('Th-C', all)
+  const dh = new Meeting<ResultOf<'dh'>>('Th-D', all), thc = new Meeting<ResultOf<'thc'>>('Th-C', all), officeDh = new Meeting<ResultOf<'officeDh'>>('Th-D', all)
   return Promise.all(studies.map(async (study, i) => {
     try {
       const onProgress = progressOf(i)
       const { airMachines, ...others } = beside(i)
-      return await simulateBeside(study, onProgress === undefined ? asked : { ...asked, onProgress }, { ...others, group: { ...groupOf(i), ...(airMachines && { airMachines }), dh: dh.join(i), thc: thc.join(i) } })
-    } finally { dh.left(i); thc.left(i) }
+      return await simulateBeside(study, onProgress === undefined ? asked : { ...asked, onProgress }, { ...others, group: { ...groupOf(i), ...(airMachines && { airMachines }), dh: dh.join(i), thc: thc.join(i), officeDh: officeDh.join(i) } })
+    } finally { for (const meeting of [dh, thc, officeDh]) meeting.left(i) }
   }))
 }
 
