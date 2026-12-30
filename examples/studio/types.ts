@@ -20,6 +20,7 @@ import type {
   RseeAutomaticProtection,
   RseeBuilding,
   RseeEnergyNote,
+  RseeOfficeCode,
   RseeImport,
   ShapedHouse,
   StudyDeclaration
@@ -396,11 +397,18 @@ export interface Supplied {
 /** The equipment of a study, as far as the library reads it. */
 /** What the import says of a study, and what the page says of the other buildings on its plant. */
 export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
-  code: RseeEnergyNote['code'] | 'OTHER_BUILDING' | 'BUILDINGS_ON_ONE_PLANT' | 'OFFICES'
+  code:
+    | RseeEnergyNote['code']
+    | RseeOfficeCode
+    | 'OTHER_BUILDING'
+    | 'BUILDINGS_ON_ONE_PLANT'
+    | 'OFFICES'
+    | 'OFFICE_GLAZED_SPACE'
+    | 'OFFICE_WATER_HEAT'
 }
 export interface StudyEquipment {
   /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */
-  declaration?: StudyDeclaration | undefined
+  declaration?: StudyDeclaration | BioclimaticDeclaration | undefined
   /** Why there is no DH, and why there is no Cep. Empty for a figure that can be calculated. */
   blocked: { dh: readonly EquipmentNote[]; cep: readonly EquipmentNote[] }
   mapped: readonly EquipmentNote[]

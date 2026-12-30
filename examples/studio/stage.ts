@@ -1,6 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
-import { buildingWords, onlyBbio } from './offices.ts'
+import { buildingWords, holdsOffice, notOfOffices } from './offices.ts'
 import { isOffice, notCalculated, wholeOf } from './home-words.ts'
 import { columnsNow } from './comparison.ts'
 import { renderComparison } from './comparison-view.ts'
@@ -37,6 +37,7 @@ import { partSwitch } from './study-parts.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
+import { hasOfficeDh } from './compile.ts'
 import { toTable, viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
 import { plantOf } from './plant-year.ts'
@@ -69,7 +70,9 @@ function absent(run: Run) {
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
-    isOffice(run.house) ? h('p', onlyBbio()) : whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
+    isOffice(run.house) && (state.fig === 'cep' || !hasOfficeDh(run.house))
+      ? h('p', notOfOffices(state.fig))
+      : whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
           'button.primary',
@@ -93,10 +96,15 @@ const toEarlier = () => {
 }
 const waitingWords = () =>
   state.notice ||
-  L(
-    '8 760 heures, trois calculs : le premier demande quelques secondes.',
-    '8,760 hours, three calculations: the first one takes a few seconds.'
-  )
+  (holdsOffice(state.inputs)
+    ? L(
+        '8 760 heures, deux calculs : le premier demande quelques secondes.',
+        '8,760 hours, two calculations: the first one takes a few seconds.'
+      )
+    : L(
+        '8 760 heures, trois calculs : le premier demande quelques secondes.',
+        '8,760 hours, three calculations: the first one takes a few seconds.'
+      ))
 
 // The year under the picture stays where it is when the picture gives way to a shorter one.
 let tallest = 0,

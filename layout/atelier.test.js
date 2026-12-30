@@ -19,6 +19,7 @@ import {
   study as homesFile,
   unventilated
 } from '../tests/rsee-homes.js'
+import { change, cooledOffice, officeFile } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
@@ -465,8 +466,8 @@ describe('The files', () => {
     [widths[2], 'en']
   ])
     it(
-      `${size[0]} px, ${language}: offices have a Bbio, no other figure and no word of homes`,
-      { timeout: 120000 },
+      `${size[0]} px, ${language}: offices have a Bbio and a DH, no Cep and no word of homes`,
+      { timeout: 240000 },
       async () => {
         const { page, errors, close } = await visit(size, language),
           ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i,
@@ -484,7 +485,7 @@ describe('The files', () => {
         await page.locator('#open-file').setInputFiles({
           name: 'bureaux.xml',
           mimeType: 'text/xml',
-          buffer: Buffer.from(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }))
+          buffer: Buffer.from(officeFile)
         })
         await page.locator('#sheet [data-key="go-on"]').waitFor()
         await homes('what was read')
@@ -502,20 +503,83 @@ describe('The files', () => {
         await homes('bbio, picture')
         await view(page, 'calc')
         await homes('bbio, calculation')
-        for (const figure of ['dh', 'cep']) {
-          await page.locator('#tab-' + figure).click()
-          // No figure and no ceiling: words only.
-          expect(await page.locator('#tab-' + figure).innerText()).not.toMatch(/\d/)
-          expect(await page.locator('#image').innerText()).toMatch(
-            { fr: /Pour des bureaux, nous ne calculons que le Bbio/, en: /Of offices we only calculate Bbio/ }[language]
-          )
-          await sound(page, figure + ' of offices')
-          await homes(figure)
+        // The picture of a phone has no switch: that stands over the calculation.
+        const toImage = async () => {
+          if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
         }
+        await page.locator('#tab-dh').click()
+        await toImage()
+        await calculated(page)
+        // This file has no DH: the tab says so, and the one bar is ours.
+        expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^\d+$/)])
+        expect(await page.locator('.homes').innerText()).toMatch(
+          {
+            fr: /heures de la journée où il y a du monde\..*quatre études de bureaux/,
+            en: /hours of the day with people.*four studies of offices/
+          }[language]
+        )
+        // At night the limit of homes is 26 °C, and 350 is a threshold of homes.
+        const ofNight = /la nuit, toujours|at night, always|premier seuil|first threshold|(plus de|dès|over|from) 350/i
+        for (const zoom of zooms[language]) {
+          await zoomTo(page, zoom)
+          await calculated(page)
+          for (const which of ['image', 'calc']) {
+            await (which === 'calc' ? view(page, which) : toImage())
+            await sound(page, `dh of offices, ${zoom}, ${which}`)
+            await homes(`dh, ${zoom}, ${which}`)
+            expect((await allWords(page)).filter(text => ofNight.test(text))).toEqual([])
+          }
+          await toImage()
+        }
+        await page.locator('#tab-cep').click()
+        // No figure and no ceiling: words only.
+        expect(await page.locator('#tab-cep').innerText()).not.toMatch(/\d/)
+        expect(await page.locator('#image').innerText()).toMatch(
+          {
+            fr: /Nous ne calculons pas encore le Cep des bureaux/,
+            en: /We do not calculate the Cep of offices yet/
+          }[language]
+        )
+        await sound(page, 'cep of offices')
+        await homes('cep')
         expect(errors).toEqual([])
         await close()
       }
     )
+  it(
+    'offices with cooling have a DH beside that of their file, and without a readable exchanger only a Bbio',
+    { timeout: 240000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2]),
+        open = async text => {
+          await toFiles(page)
+          await page
+            .locator('#open-file')
+            .setInputFiles({ name: 'bureaux.xml', mimeType: 'text/xml', buffer: Buffer.from(text) })
+          await page.locator('#sheet [data-key="go-on"]').click()
+          await calculated(page)
+          await page.locator('#tab-dh').click()
+        }
+      await open(cooledOffice)
+      expect(await page.locator('.homes').innerText()).toMatch(
+        /climatisés, mais le DH se calcule comme s’ils ne l’étaient pas/
+      )
+      // That of the study and ours, against the ceiling of offices.
+      expect(await page.locator('.twoBar').count()).toBe(2)
+      expect(await page.locator('#tab-dh').innerText()).toMatch(/1\s150/)
+      // Both calculations are there, with the one rule that offices have.
+      await page.locator('[data-key="rules-why"]').click()
+      await page.locator('#rules li').first().waitFor()
+      expect(await page.locator('#rules').innerText()).toMatch(/facteur solaire/)
+      await sound(page, 'dh of cooled offices')
+      await open(change(officeFile, ['<Epsilon>0.8<', '<Epsilon>0<']))
+      expect(await page.locator('#tab-bbio').innerText()).toMatch(/\d/)
+      expect(await page.locator('#image').innerText()).toMatch(/Notre calcul ne donne pas de DH[^]*échangeur/)
+      await sound(page, 'refused offices')
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   for (const [size, language] of [
     [widths[0], 'fr'],
     [widths[0], 'en'],

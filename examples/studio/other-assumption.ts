@@ -291,11 +291,14 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
         'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'
       )
     ]
+  const ofWalls = L(
+    'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
+    'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
+  )
+  // The other rules were found in homes, and the DH of offices does not take them (dhOfOffices in the register).
+  if (zones.every(({ usage }) => usage === UsageType.OFFICE)) return [ofWalls]
   return [
-    L(
-      'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
-      'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
-    ),
+    ofWalls,
     ...sun,
     ...horizon,
     ...rule(

@@ -652,12 +652,12 @@ const partOfTab = () => {
 /** Why a tab has no figure. */
 const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
-    ? key !== 'bbio' && holdsOffice(state.inputs)
+    ? key === 'cep' && holdsOffice(state.inputs)
       ? L('Pas dans ce fichier, ni calculé pour des bureaux', 'Not in this file, nor calculated for offices')
       : L('Pas dans ce fichier', 'Not in this file')
     : state.broken !== undefined
       ? L('Pas de chiffre', 'No figure')
-      : key !== 'bbio' && run && isOffice(run.house)
+      : key === 'cep' && run && isOffice(run.house)
         ? L('Pas calculé pour des bureaux', 'Not calculated for offices')
         : run?.shell
           ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')

@@ -1,5 +1,5 @@
 // A figure seen as one hour: its picture, and its day beside it.
-import { inParts, shownIn } from './home-words.ts'
+import { inParts, isOffice, shownIn, supposedEmpty } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, n, stamp, upper } from './i18n.ts'
 import { go, state } from './store.ts'
@@ -135,8 +135,10 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
               `${upper(home.the)} stays below the limit: this hour adds nothing.`
             )
         : L(
-            'Cette heure n’est pas comptée : logement supposé vide, ou hors saison.',
-            'This hour is not counted: the dwelling is assumed empty, or it is out of season.'
+            `Cette heure n’est pas comptée : ${supposedEmpty(run.house)}, ou hors saison.`,
+            isOffice(run.house)
+              ? 'This hour is not counted: the offices are assumed empty, or it is out of season.'
+              : 'This hour is not counted: the dwelling is assumed empty, or it is out of season.'
           ))
     const windows = !open
       ? L(' Les fenêtres sont fermées.', ' The windows are closed.')

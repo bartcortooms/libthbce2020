@@ -125,6 +125,7 @@ import {
 } from '../examples/studio/rsee.ts'
 import { flatsOf, hasCarPark, hasLift, inParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
+import { change as replacing, cooledOffice, officeFile } from './rsee-office-file.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { withoutSettings } from '../examples/studio/study-step.ts'
 import {
@@ -2244,7 +2245,7 @@ describe('What a study asks and what stops its figures', () => {
     expect(plain.answer.settings).toEqual(assumedShutters)
   })
   it('has words in both languages for every code of the import of equipment', () => {
-    const codes = ['summer', 'equipment'].flatMap(name =>
+    const codes = ['summer', 'equipment', 'office-summer'].flatMap(name =>
       [
         ...readFileSync(new URL(`../src/rsee-${name}.ts`, import.meta.url), 'utf8').matchAll(/^ {2}([A-Z_]+): ['"]/gm)
       ].map(([, code]) => code)
@@ -2483,7 +2484,7 @@ describe('What a study asks and what stops its figures', () => {
     const veranda = syntheticRsee().replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     expect(await refusal(veranda)).toMatch(/donne sur une véranda/)
   })
-  it('opens offices for their Bbio alone, and says so where the other figures stand', async () => {
+  it('opens offices without readable equipment for their Bbio alone', async () => {
     const file = syntheticRsee({ buildings: [{ usage: 3, exact: true }] }),
       study = await openStudy(file, () => {})
     expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
@@ -2505,6 +2506,48 @@ describe('What a study asks and what stops its figures', () => {
     const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
     const later = file.replace('<Simu>', '<Simu><Date_depot_PC>2026-02-01</Date_depot_PC>')
     expect(await refusal(later)).toMatch(/permis de ces bureaux/)
+  })
+  it('gives the DH of offices whose equipment it reads, and never their Cep', () => {
+    const study = opened(officeFile),
+      { officeEquipment } = JSON.parse(study.json)
+    expect(figures(study)).toEqual(['ready', 'ready', 'blocked'])
+    expect(officeEquipment.ventilation).toBeDefined()
+    expect(inBoth(() => reasonsFor(study, 'cep').map(({ long }) => long))).toEqual([
+      ['Nous ne calculons pas encore le Cep des bureaux.'],
+      ['We do not calculate the Cep of offices yet.']
+    ])
+    // What only stands for the conventional building of Bbio is not said of DH, and nothing is said of Cep.
+    const told = otherwise(opened(cooledOffice)),
+      of = code => told.find(item => item.code === code)?.figures
+    expect(of('AUTOMATIC_OPENING')).toEqual(['bbio'])
+    expect(of('OFFICE_WATER_HEAT')).toContain('dh')
+    // The text itself switches the cooling off.
+    expect(of('COOLING_SWITCHED_OFF')).toBeUndefined()
+  })
+  it('says what stops the DH of offices, and keeps their Bbio', () => {
+    const automatic = own => [
+      '<Has_Gestion_Auto_Ouverture>0<',
+      `<Param_OuvBaie_Ete>${own}</Param_OuvBaie_Ete><Has_Gestion_Auto_Ouverture>1<`
+    ]
+    for (const [pair, words] of [
+      [['<Epsilon>0.8<', '<Epsilon>0<'], /échangeur/],
+      [['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>2<'], /une autre ventilation/],
+      [automatic('24 23 22 21 10 2'), /réglages propres/]
+    ]) {
+      const study = opened(replacing(officeFile, pair))
+      expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
+      expect(reasonsFor(study, 'dh')[0].long).toMatch(words)
+    }
+    // One that was opened when the page gave no DH of offices.
+    const old = opened(officeFile),
+      note = { code: 'OFFICES', message: '' },
+      kept = { ...old, equipment: { ...old.equipment, blocked: { dh: [note], cep: [note] } } }
+    expect(reasonsFor(kept, 'dh')[0].long).toMatch(/Ouvrez de nouveau son fichier/)
+  })
+  it('names one rule for the DH of offices', () => {
+    const { building } = JSON.parse(opened(officeFile).json)
+    expect(rulesFor('dh', { building, installations: [] })).toHaveLength(1)
+    expect(rulesFor('dh', { building, installations: [] })[0]).toMatch(/facteur solaire/)
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())

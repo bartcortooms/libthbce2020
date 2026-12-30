@@ -18,6 +18,8 @@ Results of a declaration that 0.17.0 accepts do not change. The fast calculation
 
 ### Declarations and interface
 
+- **The Atelier shows the DH of an opened office study** beside that of the file, with its pictures and its calculation. When the equipment cannot be read it says why, and the Bbio stays. The Cep of offices is not calculated.
+- **`closestToOfficialResults`** also applies to the DH of offices, with its one rule.
 - **`simulateZones` and `simulateGroups` take a sunlit space that several zones or groups touch**, for DH and Cep.
 - **The Atelier** names the heat of the flue gas of a gas boiler, and that of radiators with computers, in the picture of the Cep. It said that this heat came from the air.
 - **Each type of ceiling fan takes a `control`**: `MANUAL`, `THERMOSTAT` or `FULLY_AUTOMATIC`, the last two with `thresholds` (`stopDrop`, `maximumRise`, `startRise`) and a fully automatic one with `absoluteTriggerC`. The method has no usual values for them, so they are required; only `startRise` of an automatic control is 0 when left out. A single fan beside a boiler, a heat pump or air conditioning may have any of the three.

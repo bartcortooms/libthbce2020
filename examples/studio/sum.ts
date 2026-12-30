@@ -7,7 +7,7 @@ import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
-import { hasLift } from './home-words.ts'
+import { hasLift, isOffice } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
 import { isNarrow } from './screen.ts'
 import { toView } from './view.ts'
@@ -127,13 +127,17 @@ function sides(marks: readonly (readonly [number, string])[], top: number, small
   return (x: number) => (close ? (x === low ? 'ends' : 'starts') : '')
 }
 /** The first threshold of DH. It adds an allowance to Cep, but not where there is an air conditioner. Without a Cep the page does not know. */
-function firstThreshold({ report }: ShownRun): [value: number, label: string] {
+function firstThreshold({ house, report }: ShownRun): [value: number, label: string][] {
+  // It is one of homes.
+  if (isOffice(house)) return []
   const item = (report.cep as { detail?: { coolingForfait?: object } } | undefined)?.detail?.coolingForfait
   return [
-    allowanceFrom,
-    item && !('status' in item)
-      ? L(`dès ${allowanceFrom} : ajout au Cep`, `from ${allowanceFrom}: adds to Cep`)
-      : L(`premier seuil ${allowanceFrom}`, `first threshold ${allowanceFrom}`)
+    [
+      allowanceFrom,
+      item && !('status' in item)
+        ? L(`dès ${allowanceFrom} : ajout au Cep`, `from ${allowanceFrom}: adds to Cep`)
+        : L(`premier seuil ${allowanceFrom}`, `first threshold ${allowanceFrom}`)
+    ]
   ]
 }
 export function total(run: ShownRun, before: ShownRun | undefined) {
@@ -148,7 +152,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const marks: [value: number | undefined, label: string][] = [
     [limits[fig], L('plafond ', 'ceiling ') + n(limits[fig], d)]
   ]
-  if (fig === 'dh') marks.unshift(firstThreshold(run))
+  if (fig === 'dh') marks.unshift(...firstThreshold(run))
   if (fig === 'cep' && asOne(item))
     marks.unshift([limits.cepNr, L('plafond Cep,nr ', 'Cep,nr ceiling ') + n(limits.cepNr, 1)])
   if (marks.length > 1 && fig === 'cep') marks[1][1] = L('plafond Cep ', 'Cep ceiling ') + n(limits.cep, d)

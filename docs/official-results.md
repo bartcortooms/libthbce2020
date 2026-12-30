@@ -60,7 +60,7 @@ Official results have about 1 to 2 % less electricity from panels than this libr
 
 ## Calculate with these rules
 
-`closestToOfficialResults(study)` gives the same study with those of these rules that can be calculated. The published method stays the default.
+`closestToOfficialResults(study)` gives the same study with those of these rules that can be calculated. The DH of offices gets one of them, the winter solar factor on walls and roofs. The published method stays the default.
 
 ```js
 import { closestToOfficialResults, compile, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'

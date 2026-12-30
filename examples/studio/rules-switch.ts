@@ -5,12 +5,14 @@ import { h, part, show } from './live.ts'
 import { el } from './dom.ts'
 import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
+import { isOffice } from './home-words.ts'
+import { notOfOffices } from './offices.ts'
 import { figureOf, otherAssumption, rulesFor } from './other-assumption.ts'
 import { rules } from './rules.ts'
 import { phone } from './screen.ts'
 import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
-import { prepare } from './compile.ts'
+import { isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
 import type { Ruled } from './other-assumption.ts'
@@ -18,16 +20,17 @@ import type { Run } from './types.ts'
 
 const lists = new WeakMap<object, Ruled>()
 /** The house on screen as a list of its surfaces and machines, which says what a rule applies to. */
-function ruledOf({ house, shell }: Run): Ruled {
+function ruledOf({ house }: Run): Ruled {
   const known = lists.get(house)
   if (known) return known
   // The Cep of a building whose plant serves others too is that of its whole equipment, and not of what DH needs.
   const plant = plantOf(house),
     zones = plant?.buildings[plant.here],
     study = prepare(zones?.length === 1 ? zones[0] : house, teachingClimate(siteOf(house))),
-    made: Ruled = shell
-      ? { building: bioclimaticDeclaration(study).building, installations: [] }
-      : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
+    made: Ruled =
+      isExpanded(house) || study.kind === 'bioclimatic'
+        ? { building: bioclimaticDeclaration(study).building, installations: [] }
+        : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
   lists.set(house, made)
   return made
 }
@@ -35,6 +38,7 @@ function inside() {
   const run = shown(),
     { fig } = state
   if (!run) return null
+  if (fig === 'cep' && isOffice(run.house)) return h('p', notOfOffices(fig))
   let list: readonly string[]
   try {
     list = rulesFor(fig, ruledOf(run.whole ?? run))
