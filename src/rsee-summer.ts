@@ -113,6 +113,8 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   readonly homes: number, readonly shab: number, readonly flats: boolean
   /** The part of the group in what a generation loses among the heated rooms, when other groups have the rest. */
   readonly partOf?: ((generation: XmlNode) => number) | undefined
+  /** What the tanks of a generation lose for this group, divided by what its own tanks lose (AMB-367). 1 when no other group is served. */
+  readonly lossShareOf?: ((generation: XmlNode) => number | undefined) | undefined
   /** What the zone has together with the other one of its building. */
   readonly sharing?: Sharing }
 
@@ -476,7 +478,7 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
 }
 
 /** @internal The records of one zone, and what it shares with the other zone of its building (AMB-206). */
-export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf']
+export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf'], readonly lossShareOf?: Reading['lossShareOf']
   /** The groups that are calculated together with this one, and itself. */
   readonly together?: readonly string[] }
 /** @internal The generations behind all zones of a building or all groups of a zone, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
@@ -507,11 +509,11 @@ function heatOf({ boiler, network }: { readonly boiler: boolean, readonly networ
 const waterReason = (approximated: Lines) => wording[approximated.has('HOT_WATER_REPRESENTED') ? 'HOT_WATER_REPRESENTED' : 'ELECTRIC_TANK_REPRESENTED']
 
 /** @internal */
-export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf, together }: Place): RseeSummerImport {
+export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf, lossShareOf, together }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing, records, homes), ...(sharing ? { sharing } : {}) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing, records, homes), lossShareOf, ...(sharing ? { sharing } : {}) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
   envelopeBlockers(envelope, blockers, together ?? [groupId])
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)

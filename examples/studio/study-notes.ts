@@ -188,7 +188,7 @@ const read: Partial<Record<Code, string>> = {
   TANK_SHARE_ZERO:
     'Le fichier donne à l’appoint électrique ou à la chaudière derrière la pompe à chaleur une part nulle du ballon. Le haut du ballon n’aurait alors pas d’eau : il est calculé avec quatre couches égales (AMB-275).',
   WATER_HEATERS_BY_HOMES:
-    'Le fichier compte un chauffe-eau, ou une pompe à chaleur avec son ballon, par logement dans une génération qui sert plusieurs groupes. Chaque groupe reçoit ceux de ses logements, et non une part de tous selon la demande (AMB-286).',
+    'Le fichier compte un chauffe-eau, ou une pompe à chaleur avec son ballon, par logement dans une génération qui sert plusieurs groupes. Chaque groupe reçoit ceux de ses logements, et non une part de tous selon la demande (AMB-286). La chaleur que perdent tous les ballons est partagée selon la surface (AMB-367).',
   EXTRACTED_AIR_SHARED:
     'Plusieurs chauffe-eau prennent leur chaleur dans l’air d’un même caisson de ventilation. Chacun est calculé avec tout l’air de ce caisson, comme l’équation est écrite (annexe III, éq. 1453). Le même air peut donc donner sa chaleur plusieurs fois : le Cep peut être un peu trop favorable.',
   WATER_COMPRESSOR:

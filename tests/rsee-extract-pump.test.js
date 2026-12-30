@@ -69,6 +69,12 @@ describe('a heat pump on extracted air in a study file', () => {
       return (await simulateGroups(energy.map(({ declaration }) => compileDeclaration(declaration, climate)), { indicators: ['cep'], ...options })).cep.value
     }
     expect(await cepOf(counted)).toBeCloseTo(await cepOf(apart), 9)
+    // AMB-367: with 200 and 50 m² the losses of three tanks count for 200/250 and 50/250.
+    let group = 0
+    const { energy } = only(onExtract(onFirstPlant(together(flats(2, 3), flats(1, 3)))).replace(/<SHAB>(\d+)</g, (_, area) => `<SHAB>${group++ === 1 ? area / 2 : area}<`))
+    const shares = energy.map(({ declaration }) => component(declaration, 'heat-pump').system.storage.position.lossShare)
+    expect(shares[0]).toBeCloseTo(1.2, 9)
+    expect(shares[1]).toBeCloseTo(0.6, 9)
     // One tank too few: the file does not say who has none.
     for (const { blockers } of only(onExtract(onFirstPlant(together(flats(2, 2), flats(1, 2))))).energy) expect(codes(blockers)).toContain('ZONES_SHARE_PLANT')
   }, 120000)

@@ -64,8 +64,8 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Heat pumps that also heat the rooms* follow this, as the common plant of flats in AMB-233 does. Tanks that are heated at night get most of their heat while no tap is open. Houses of equal size then use about the same electricity for hot water, also when one has longer pipes.
   - *Until version 0.12.0* each house got its own machine, as AMB-199 does for homes in one group. A real row may work like that, but the file does not describe it so. The Cep of such a building changes by at most 2 % in our study files, up or down, and that of one house by more.
   - *Circuits of each house.* Type 2 of Table 99 is for water circuits of each home. Without length or pump there is nothing between the groups.
-  - *Water heaters that do not heat the rooms* still give each house its own. The library has no common one for several groups. The note `MACHINES_OF_HOUSES` says so, and it needs one tank for each house.
-  - *Doubt:* small for heat pumps that also heat the rooms. For the others small for the building and larger for one house. The study for DH alone keeps the part by floor area of AMB-231.
+  - *Water heaters that do not heat the rooms* still give each house its own. The library has no common one for several groups. The note `MACHINES_OF_HOUSES` says so, and it needs one tank for each house. What the tanks lose is shared by floor area (AMB-367).
+  - *Doubt:* small for heat pumps that also heat the rooms. For the others small for the building and larger for one house. The study for DH alone has a part of the tanks by floor area (AMB-231).
 
 ## Wood boilers
 

@@ -292,7 +292,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
-- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
+- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules of that day lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
 - **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
 ### Heat pumps on extracted air in seven groups, DH predicted first
@@ -310,6 +310,14 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | 7, the second zone | −0.3 % | +16.0 % | within 5 %, 60 % | Met |
 | Median of the seven | 2.5 % | 14.7 % | at most 3 %, 55 % | Met |
 
+- **Two things changed after this comparison**, and neither was made for this file. The closest rules now let air pass between storeys ([AMB-366](interpretations/openings.md)). DH now comes from the study for DH and Cep, with the real machines and tanks instead of simple equipment. The predictions stay as they were written. In version 0.19.0:
+
+| Group | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| With the closest rules | +0.8 % | +2.0 % | −0.3 % | +0.9 % | +1.7 % | −4.1 % | −1.8 % | 1.7 % |
+| As published | +14.2 % | +0.7 % | +15.9 % | +19.7 % | +1.3 % | −5.3 % | +13.8 % | 13.8 % |
+
+- **The tanks lose by floor area** since then too ([AMB-367](interpretations/water-heaters.md)). That moves the heat of a tank by at most 1.4 % here, because the homes that share a generation are nearly of one size. Cep and its uses stay as in the table below.
 - **DH says little of the heat pump.** It only depends on what the tank loses indoors.
 - **Cep was compared later, and not blind.** The total in the file was seen when its DH was read. The uses of energy were predicted on 30 December 2026, before they were read:
 
@@ -491,7 +499,7 @@ Equation 138 gives homes no air transfer between storeys, however tall the zone.
 
 - **Heating in the Bbio** is lower here in all 47, by 1 to 19 %. With our [hypothesis](comfort-comparison.md#the-same-for-bbio) that air can move between storeys, 44 are within 2 %. The other three are the tallest, above 20 m, and stayed 4 to 5 % lower. The text gives two heights for the leak of the roof above 15 m: Tables 28 and 29 the real one, and the list under them (p. 152) at most 15 m. Since version 0.12.0 the hypothesis takes the real one, and these three are within 1 %. They are of two projects, so this is no test on others.
 - **The Bbio** is within 2 % in 24 buildings as published and in 37 with the hypothesis. It gets worse in some. In one study the cooling need is already too high here, and the lower heating need hid part of that.
-- **DH** hardly changes. With the two rules for the sun, adding this one brings about as many values closer as it moves away.
+- **DH** hardly changes on average. The closest calculation takes the rule since version 0.19.0, because the [hourly air flows](https://github.com/bartcortooms/libthbce2020/issues/452) that somebody else calculated for three tall blocks of flats fit it. The counts are not the reason, and below 10 m our studies show no gain ([AMB-366](interpretations/openings.md)).
 - **Cep.** Heating in the year of the equipment is a little low by Eq. 138 too, by 1 to 7 % in an earlier trial. In flats the light of halls and stairs hides that in the total. With [the rules that official results seem to follow](official-results.md#cep) each use comes closer, and Cep is within 2 % in all 35 buildings of nine studies.
 
 Somebody else confirmed the hypothesis in the hourly air flows of six groups in three blocks of flats, for the Bbio, Cep and DH ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). All zones there are taller than 14 m, so houses and the start at 3 m are not tested.
@@ -501,6 +509,8 @@ Seven more files came later, of five projects that did not help to find this hyp
 The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
+
+The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep, and holds 106 values. The counts below are older and stay as they were on their day.
 
 Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both.
 

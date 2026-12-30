@@ -6,10 +6,13 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.18.0 accepts change in one case only: the results closest to official of a building with trees that lose their leaves before its walls or roof. The published calculation gives the same. Study files with such trees, and offices with hot water, are read more completely and give other results.
+Results of a declaration that 0.18.0 accepts change in two cases only, both in the results closest to official: a building with trees that lose their leaves before its walls or roof, and the DH of a home with a zone of 3 m or more in height, with its Cep through the cooling that a high DH adds. The published calculation gives the same. Study files with such trees, offices with hot water, and one generation of tanks for several groups are read differently, which can change both.
 
+- **Closest to official results** now lets air pass between the storeys of a home in DH too, from 3 m of zone height (`air-between-storeys`), as in Bbio and Cep. The house that the page opens with goes from 215 to 217 °C·h. Hourly results of three tall blocks of flats that somebody else compared show it. In our studies DH moves between 1.4 % down and 4.9 % up, and Cep by at most 0.12 %. (AMB-366, [issue 452](https://github.com/bartcortooms/libthbce2020/issues/452))
+- **What the tanks of several groups lose** is shared by floor area, also when each home has its own tank. The import of a study file does this for DH and Cep. In one building DH rises by 2 % in one group and falls by 8 % in the other. (AMB-367)
+- **The comparison of DH with real studies** now uses their real heating and hot water: 60 of 106 values are within 1 %, 99 within 3 % and 104 within 5 %.
 - **A heat pump on extracted air** that heats the rooms and the hot water of one home is calculated for DH and Cep, with or without outdoor air in the mixture (Annexe III §§16.6 and 16.7). (AMB-374 to AMB-378)
-- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 4 % in its seven groups with the closest rules. Its Cep is 7 % above the file with the closest rules, by the heating and by the light of a closed car park. No rule was made for it. (AMB-379)
+- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 5 % in its seven groups with the closest rules. Its Cep is 7 % above the file with the closest rules, by the heating and by the light of a closed car park. No rule was made for it. (AMB-379)
 - **A building of flats in two zones with several groups** has a DH for each group and a Cep, from declarations and from a study file. (AMB-430)
 - **Homes of one group may have different heat pumps**, each home with its own machine and tank. Study files with them open for DH and Cep. (AMB-431)
 - **Offices have a Cep**, as published, from a declaration and from a study file: electric heaters, air-to-air machines that only heat, or a heat network, with electric hot water, lamps, fans, pumps, car parks and solar panels. (AMB-396 to AMB-399, AMB-410 to AMB-413)
@@ -21,6 +24,7 @@ Results of a declaration that 0.18.0 accepts change in one case only: the result
 
 - **`simulate` gives the energy of offices** in `report.office`, with `finalEnergy`, `cep` and `cepNr`. `importRseeOffice` reads the equipment for it. The Atelier does not show it yet.
 - **The RSEE export** writes trees with the season of their leaves.
+- **`position.lossShare`** of a tank in the heated volume is the part of its loss that counts for its group, 1 when left out. The fast calculation refuses it.
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.
 - **The Atelier** names every rule of the calculation closest to official results under « Ce qui change », where it can change something in the building. Seven were missing, among them those for boilers, for two hot-water tanks and for windows when people come back.
 - **A building in two zones or several groups** now also gets the rules for its equipment in that list.

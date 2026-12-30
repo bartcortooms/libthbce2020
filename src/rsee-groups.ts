@@ -138,6 +138,8 @@ function heatersOfFlats(records: Records, input: XmlNode, everywhere: readonly P
   }))
 }
 
+const tanksIn = (records: Records, generation: XmlNode) => records.number(records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage')[0], 'nb_assembl')!
+
 /** The same file with only the tanks of so many homes in each of those generations. */
 const withTanksOf = (input: XmlNode, own: ReadonlySet<XmlNode>, homesOn: (generation: XmlNode) => number): XmlNode => {
   const counted = (node: XmlNode, homes: number): XmlNode => ({ ...node, children: node.children.map(item => item.name === 'nb_assembl' ? { ...item, text: String(homes) } : counted(item, homes)) })
@@ -244,10 +246,17 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
       const sharing = shared.sharingOf(place), boilers = (found: Records) => boilersOfAll(found, homes[i]!, sharing), { elsewhere, ...found } = placeOf(input, everywhere, place, records, item => divides(item) || (sharing?.generations.has(item) === true && boilers(new Records(input, place.building, place.zone, place.group))))
       return elsewhere ? { summer: blocked(own, 'SHARED_GENERATION_ELSEWHERE') } : { found, summer: equipmentBeside(own, { ...found, ...(sharing && boilers(found.records) ? { sharing } : {}), ...dated }) }
     }
-    // With a machine for each home, the study of the year has those of its own homes. DH alone keeps a part by floor area.
+    // With a machine for each home, the study of the year has those of its own homes, and its floor area has a part of what all tanks lose (AMB-367). DH alone has a part of the tanks by floor area.
     const ownMachines = (i: number, own: RseeImport): Whereabouts => {
-      const { records: counts, partOf } = placeOf(withTanksOf(input, machines, item => flats ? homesOnGeneration(records, places[i]!, item) : homes![i]!), everywhere, places[i]!, records, divides), numbers = new Set([...machines].map(item => records.number(item, 'Index')))
-      const counted = { records: counts, partOf: (item: XmlNode) => numbers.has(records.number(item, 'Index')) ? 1 : partOf(item) }
+      const tanksOfOwn = (item: XmlNode) => flats ? homesOnGeneration(records, places[i]!, item) : homes![i]!
+      const { records: counts, partOf } = placeOf(withTanksOf(input, machines, tanksOfOwn), everywhere, places[i]!, records, divides), numbers = new Set([...machines].map(item => records.number(item, 'Index')))
+      // Annexe III Eqs. 988 and 2362: the part of the group by floor area in what all tanks lose, for its own number of tanks.
+      const lossShareOf = (item: XmlNode) => {
+        const whole = [...machines].find(one => records.number(one, 'Index') === records.number(item, 'Index'))
+        const share = whole && partOf(item) * tanksIn(records, whole) / tanksOfOwn(whole)
+        return share && Math.abs(share - 1) > 1e-9 ? share : undefined
+      }
+      const counted = { records: counts, partOf: (item: XmlNode) => numbers.has(records.number(item, 'Index')) ? 1 : partOf(item), lossShareOf }
       return { found: counted, summer: equipmentBeside(own, { ...counted, ...dated }) }
     }
     const inPlace = alone.map(placed), groups = inPlace.map(({ summer }) => summer)
