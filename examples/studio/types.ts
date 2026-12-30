@@ -240,6 +240,7 @@ export type EnergyCurves = Record<
       | 'tank'
       | 'sunHeat'
       | 'computers'
+      | 'freshAir'
       | 'ground'
       | 'groundPump'
       | 'groundWater'

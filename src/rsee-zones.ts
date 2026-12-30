@@ -1,6 +1,7 @@
 // A building of flats that a study file describes in two zones, each with its equipment (AMB-206). Each zone becomes a study of its own,
 // read as the only zone of a building is. `simulateZones` puts their results together.
-import { groupsOf, importHousing, readStudy, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
+import { groupsOf, importHousing, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
+import { readHomes } from './rsee-coils.js'
 import { Ledger } from './rsee-account.js'
 import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
@@ -97,7 +98,7 @@ export function importRseeZones(xml: string, options: RseeEnergyOptions = {}): R
 /** The zones of one building, with the plant that also serves others. */
 function zonesBeside(xml: string, options: RseeEnergyOptions, common?: Omit<PlantOfBuildings, 'generation'> & { readonly place: number }): RseeZonesImport {
   const { permitDepositDate, ...shared } = options, envelope = importHousing(xml, shared)
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, nodes = zonesOf(ledger, node)
+  const ledger = new Ledger(), source = readHomes(xml, ledger), node = source.buildings[envelope.report.building.position]!, nodes = zonesOf(ledger, node)
   // A zone with several groups has no study of its own for DH or Cep. Nor has the zone beside it, because a machine may serve both.
   const blockers = dividedInto(envelope)?.filter(({ code }) => code === 'SEVERAL_GROUPS'), nothing = { mapped: [], approximated: [] }
   if (blockers?.length) return { envelope, zones: nodes.map((zone, i) => ({ summer: { envelope: envelopeOf(envelope, i, ledger.text(zone, 'Index')), ...nothing, blockers }, ...nothing, blockers })) }
@@ -120,7 +121,7 @@ export interface RseeBuildingsImport {
 const generationsIn = (input: XmlNode, ledger: Ledger) => ledger.children(ledger.child(input, 'Generation_Collection'), 'Generation')
 
 /** The one plant outside the heated volume that serves the building and others, and the positions of all of them. Without such a plant, the building alone. */
-function plantBehind({ input, buildings }: ReturnType<typeof readStudy>, ledger: Ledger, position: number): { readonly positions: readonly number[], readonly place?: number, readonly members: number } {
+function plantBehind({ input, buildings }: ReturnType<typeof readHomes>, ledger: Ledger, position: number): { readonly positions: readonly number[], readonly place?: number, readonly members: number } {
   const placed = buildings.map(building => zonesOf(ledger, building).flatMap(zone => groupsOf(ledger, zone).map(group => new Records(input, building, zone, group))))
   const reached = placed.map(zones => zones.map(generationsBehind)), alone = { positions: [position], members: placed[position]!.length }, [records] = placed[position]!
   const servedBy = (index: number | undefined) => reached.flatMap((zones, i) => zones.some(own => own.has(index)) ? [i] : [])
@@ -136,7 +137,7 @@ function plantBehind({ input, buildings }: ReturnType<typeof readStudy>, ledger:
  * A building that shares nothing comes back alone.
  */
 export function importRseeBuildings(xml: string, options: RseeEnergyOptions = {}): RseeBuildingsImport {
-  const asked = importRseeZones(xml, options), ledger = new Ledger(), { positions, place, members } = plantBehind(readStudy(xml, ledger), ledger, asked.envelope.report.building.position)
+  const asked = importRseeZones(xml, options), ledger = new Ledger(), { positions, place, members } = plantBehind(readHomes(xml, ledger), ledger, asked.envelope.report.building.position)
   if (place === undefined) return { buildings: [asked] }
   const homes = positions.reduce((sum, building) => sum + importRseeZones(xml, { ...options, building }).envelope.report.building.dwellings, 0)
   const numbers = positions.map(position => position + 1).join('-')

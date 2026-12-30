@@ -7,8 +7,10 @@
 // It starts from the Th-D study of `importRseeSummer` and puts the real heating and hot water in the place
 // of its representations. Nothing is represented here: what is not read or not calculated is a blocker with
 // a code, and a blocked house gets no declaration, so it can have no Cep.
-import { isLaterPermit, readStudy, groupsOf, zonesOf } from './rsee.js'
+import { isLaterPermit, groupsOf, zonesOf } from './rsee.js'
+import { readHomes } from './rsee-coils.js'
 import { Ledger } from './rsee-account.js'
+import { besideExtraction, supplyBeforeYear, leavesOutWinter } from './rsee-balanced.js'
 import { panelsOf } from './rsee-panels.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
 import { carParksOf } from './rsee-car-park.js'
@@ -243,6 +245,8 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
 /** What has no place in the installation but would change the Cep. A plant for the whole building brings its own hot-water loop. */
 function surroundings({ records, approximated, blockers }: Reading, shared: boolean) {
   if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
+  if (leavesOutWinter(records)) blockers.add('AIR_UNIT_COIL')
+  if (besideExtraction(records)) blockers.add('SEVERAL_KINDS_OF_VENTILATION')
   const pipes = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.child(item, 'Distribution_Groupe_ECS')), links = pipes.map(item => records.number(item, 'Id_Dist_Primaire'))
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
   if (!shared && branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
@@ -326,7 +330,8 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
     initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors with the windows closed' }, seasonHistory: [],
       state: { configurationId, buildingId, groupId, endHour: 0, thermal: roomsAtStart, humidity: 0.006, operativeTemperature: 292.15,
         openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })),
-        shutterHistory: { previousMaximumC: 0, currentMaximumC: 'EMPTY' }, effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: 0, ...state } }
+        shutterHistory: { previousMaximumC: 0, currentMaximumC: 'EMPTY' }, effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: 0,
+        ...supplyBeforeYear(study.installation.components.find(item => item.id === 'ventilation') as { readonly kind?: string } | undefined), ...state } }
   } }
 }
 
@@ -486,7 +491,7 @@ const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATOR
 export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): RseeEnergyImport {
   const { permitDepositDate, ...shared } = options, summer = importRseeSummer(xml, shared)
   if (dividedInto(summer.envelope)) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const ledger = new Ledger(), source = readHomes(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   const records = new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), [own] = summer.envelope.declaration.building.zones
   return energyBeside(summer, { records, zones: new Map([[records.number(zone, 'Index') ?? 1, own as unknown as Zone]]) }, permitOf(ledger, source.simulation, permitDepositDate))
 }

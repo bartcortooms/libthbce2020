@@ -103,8 +103,8 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
-| **DH**, 106 valeurs | Selon le texte | 8 | | 19 | 32 | 48 % |
-| | Au plus proche | 60 | | 99 | 104 | 6 % |
+| **DH**, 107 valeurs | Selon le texte | 8 | | 19 | 32 | 48 % |
+| | Au plus proche | 60 | | 100 | 105 | 6 % |
 | **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
 | | Au plus proche | 66 | 70 | 71 | 71 | 7 % |
 
@@ -112,7 +112,7 @@ Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas
 
 L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 2,0 %.
 
-Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet.
+Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet. Une seule valeur, celle de `rset-f`, vient du calcul du DH seul, car nous ne calculons pas son Cep.
 
 Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de sept au plus, et ceux à moins de 3 et 5 % d’une seule valeur. L’écart le plus grand, dans un bâtiment de `rset-y`, est l’un de ces cas : le calcul y donne de 118 à 131 °C·h, et le fichier 123,7.
 
