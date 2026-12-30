@@ -40,7 +40,7 @@ An office has usage 3, its number in Annexe III Tableau 4. Up to version 0.16.0 
 
 The calculation was checked against [an invented office](../spec/year/buildings/office-with-electric-radiators.json) of the specification, which was written from the text alone. With the same readings, heating, cooling, lighting and every month agree to eight decimals. With the readings of the library Bbio is 0.3 % higher.
 
-A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. It has no DH and no Cep.
+A building for higher education or research has usage 7. It is declared in the same way, and its Bbio follows from the timetable, airflows and blinds of that use ([AMB-471 to AMB-475](interpretations/teaching.md)). Its `roomLighting` can also have the types `CLASSROOM`, `LECTURE_HALL`, `COMPUTER_ROOM` and `LIBRARY`. With `officeEquipment` it also has a [DH](#summer-comfort) and a [Cep](#energy-and-cep), and so have schools.
 
 A primary school has usage 4 and a secondary school usage 5. Their Bbio works in the same way, but no study has checked it yet. The rooms of a primary school are `CLASSROOM`, `OFFICE`, `MEETING_ROOM`, `REST_ROOM`, `CIRCULATION` and `SANITARY`. A secondary school has no `REST_ROOM`, and also `COMPUTER_ROOM`, `MULTIPURPOSE_ROOM`, `LIBRARY` and `STAFF_ROOM` ([AMB-478 to AMB-480](interpretations/teaching.md)). The canteen of a school has usage 26 with one meal a day and 27 with three. Its rooms are `RESTAURANT`, `KITCHEN` and `SERVICE_ROOM` ([AMB-483](interpretations/teaching.md)). Teaching can also be a [part of a building](#declare-the-boundary) in `simulateBbioParts`.
 
@@ -59,7 +59,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
-`simulateGroups` gives the DH of several groups for offices (use 3) and for higher education (use 7). It refuses schools (uses 4 and 5), whose DH is calculated for a zone with one group, and canteens (uses 26 and 27), which have a Bbio only.
+`simulateGroups` gives the DH and the Cep of several groups for offices (use 3) and for higher education (use 7). It refuses schools (uses 4 and 5), whose DH and Cep are calculated for a zone with one group, and canteens (uses 26 and 27), which have a Bbio only.
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 
@@ -71,11 +71,13 @@ const { groups } = await simulateGroups([sunny, shaded].map(offices => compileBi
 groups.map(({ dh, limits }) => [dh.value, limits.dh])
 ```
 
-What the zone has once must be the same in each study: its id, `infiltrationGeometry`, use, permeability, cooling, floor height, exposure to wind and permit. Groups on one ventilation unit each declare it with the same `sharedAs`, the same machine and the fans of the whole unit, and with their own outlets and ducts ([AMB-486](interpretations/zones.md)). Their Cep is not calculated yet.
+What the zone has once must be the same in each study: its id, `infiltrationGeometry`, use, permeability, cooling, floor height, exposure to wind and permit. Groups on one ventilation unit each declare it with the same `sharedAs`, the same machine and the fans of the whole unit, and with their own outlets and ducts ([AMB-486](interpretations/zones.md)).
+
+Ask for `cep`, `cepNr` or `finalEnergy` to get the consumption too ([AMB-490](interpretations/zones.md)). Each group has its own in `office` of its report, and `cep`, `cepNr` and `finalEnergy` of the whole are those of the zone. For this, every group has heaters and a tank of its own. Lifts and solar panels of several groups, and a shared unit whose air a coil warms or cools, are refused for now.
 
 ### Energy and Cep
 
-An office with electric heaters, air-to-air machines, a heat network, one machine for a floor and the taps, or machines behind several circuits of water also has a final energy, a Cep and a Cep,nr. They need two more parts:
+An office or a building for teaching (uses 3, 4, 5 and 7) with electric heaters, air-to-air machines, a heat network, one machine for a floor and the taps, or machines behind several circuits of water also has a final energy, a Cep and a Cep,nr. They need two more parts:
 
 - `officeEquipment.heating`: `{ kind: 'ELECTRIC', nominalPowerW, restart }`. `restart` says what starts the heating again before people come back: `FIXED_CLOCK`, `CLOCK_WITH_ROOM_CONTROL` or `OPTIMIZER` (Tableau 92). Or `{ kind: 'AIR_TO_AIR', machine, fans, restart }` for machines on outdoor air that only heat. `machine` has their number, performance, compressor, limits and power at rest, as in a home. `fans` has the power of the fans of the indoor units, if it is not in that of the machine. `heatingEmitter` then describes the units, with `convectionCategory: 'AIR_HEATING'` (AMB-411). Or `{ kind: 'HEAT_NETWORK', substation, radiators, sharedPipes, airUnit, restart }`. `radiators` and `airUnit` are circuits of water, each with its flow, temperatures and pump. `airUnit` belongs to a coil that warms the supplied air, which `ventilation.unit.preheating` describes: give both or neither (AMB-412). Or `{ kind: 'AIR_TO_WATER', machine, location, floor, cooling, restart }` for one machine on outdoor air that warms the water of a floor and of a tank (AMB-415). `cooling` lets it cool that floor. The zone then has `isCooled: true`, and `heatingEmitter` is `{ kind: 'HEATED_FLOOR', … }`. Or `{ kind: 'AIR_TO_WATER_CIRCUITS', machine, cooling, emitters, commonPipes, airUnit, restart }` for machines behind several circuits (AMB-422 to AMB-425). `emitters` lists fan coils, heated floors and electric heaters, each with its part of the floor and its own circuit, and `heatingEmitter` must be absent. `airUnit` has the circuits of the coils in the ventilation unit: `warm` goes with `ventilation.unit.preheating` or `frostProtection`, and `cold` with `precooling`.
 - `officeEquipment.hotWater`, as above. With `AIR_TO_WATER` it is the tank of that machine, `{ kind: 'TANK_OF_THE_MACHINE', … }` (AMB-417).
@@ -88,7 +90,7 @@ const { cep, finalEnergy } = report.office
 console.log(cep.value, cep.detail.finalKWhPerM2, cep.detail.coolingLumpSum, finalEnergy.detail.monthly)
 ```
 
-The results stand in `report.office`, because offices have other parts than homes. `report.cep` and the others are those of homes, and say so. Appliances are counted apart, outside Cep. The heat of a network is no electricity: it stands in `networkHeatKWh` of the final energy and in `networkHeatKWhPerM2` of the Cep. Other cooling, other heat pumps and boilers are refused for now, and so are rules [closest to official results](official-results.md), because no result of offices supports them yet.
+The results stand in `report.office`, also for teaching, because these buildings have other parts than homes. What differs in teaching is in [AMB-489](interpretations/teaching.md#cep-of-teaching). No study has checked its Cep. `report.cep` and the others are those of homes, and say so. Appliances are counted apart, outside Cep. The heat of a network is no electricity: it stands in `networkHeatKWh` of the final energy and in `networkHeatKWhPerM2` of the Cep. Other cooling, other heat pumps and boilers are refused for now, and so are rules [closest to official results](official-results.md), because no result of offices supports them yet.
 
 The invented office of the specification has 66.396 kWhep/m² with the readings of the specification, the same to three decimals. [The choices](interpretations/offices.md#cep-of-offices) are AMB-396 to AMB-399, AMB-410 to AMB-419 and AMB-421 to AMB-425.
 

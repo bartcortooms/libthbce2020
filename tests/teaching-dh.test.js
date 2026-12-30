@@ -46,7 +46,7 @@ describe('the DH of teaching', () => {
     expect(() => maximum(4, '2022-06-30', 1)).toThrow(/schools needs a real filing date from 2022-07-01/)
   })
 
-  it('has no other rules and no energy', async () => {
+  it('has no other rules', async () => {
     const { dh } = await simulate(study(teaching(7, { change: { equipment: { comfortProfile: 'closest' } } })), { indicators: ['dh'] })
     expect(dh).toMatchObject({ status: 'unsupported', reasons: [{ inputPaths: ['officeEquipment.comfortProfile'] }] })
   })

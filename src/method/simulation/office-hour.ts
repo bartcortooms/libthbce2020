@@ -1,5 +1,5 @@
 /** The parts of an hour that DH (Th-D) and the use of energy (Th-C) of offices and teaching share: where the gains go, the balance of air and the water of the people. */
-import { UsageType, type Building, type Window, type Zone } from '../core/building/types.js';
+import { type Building, type Window, type Zone } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import type { WeatherData } from '../core/climate/types.js';
 import { hasSummer, useScenario } from '../core/internal-gains/use-scenarios.js';
@@ -18,15 +18,15 @@ import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { metersPerSecond, watts, wattsPerKelvin, type Length, type WattsPerKelvin } from '../utils/units.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import type { ModuleIntegrator, SolarGainResult } from './module-integrator.js';
-import { balanceAlone, type AirBalanceRequest, type AirOfHour } from './shared-zone-dh.js';
+import type { AirBalanceRequest, AirOfHour } from './shared-zone-dh.js';
 
-const isCalculated = (zone: Zone | undefined, name: 'DH' | 'Cep') => zone?.isHeated === true && (name === 'DH' ? hasSummer(zone.usage) : zone.usage === UsageType.OFFICE);
+const isCalculated = (zone: Zone | undefined) => zone?.isHeated === true && hasSummer(zone.usage);
 
 /** Refuses a building that these years cannot take. `optics` is the calculation whose light and heat through slats are needed. */
 export function requireOffice(building: Building, name: 'DH' | 'Cep' = 'DH'): ThermalGroup {
   const zone = building.zones[0], group = zone?.groups[0], optics = name === 'DH' ? 'manualVenetianOpticsThD' : 'manualVenetianOpticsThC';
-  if (building.zones.length !== 1 || zone.groups.length !== 1 || !isCalculated(zone, name)) {
-    throw new Error(name === 'DH' ? 'The DH needs one heated zone of offices or teaching with one group.' : 'The Cep of offices needs one heated zone of offices with one group.');
+  if (building.zones.length !== 1 || zone.groups.length !== 1 || !isCalculated(zone)) {
+    throw new Error(`The ${name} needs one heated zone of offices or teaching with one group.`);
   }
   if (building.solarizedBuffers?.length) throw new Error(`The ${name} of offices does not support a glazed buffer space yet.`);
   for (const bay of building.envelope.windows) {
@@ -112,7 +112,5 @@ export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis:
     return { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS: pressure.massBalanceResidual,
       moist: inlets.map(inlet => ({ id: inlet.id, massFlowKgPerS: inlet.massFlowKgPerS, humidityKgPerKg: inlet.air.humidityRatio })) };
   };
-  /** Both, for a group that is alone in its zone. */
-  const balanceAir = (hour: OfficeAirHour) => enteringAir(hour, balanceAlone(requestAir(hour)));
-  return { massSource, routeGains, requestAir, enteringAir, balanceAir };
+  return { massSource, routeGains, requestAir, enteringAir };
 }

@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared. They have no Cep yet. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
+The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared. They have no Cep yet. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
 
 ## Bbio of teaching
 
@@ -65,3 +65,12 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
 
   - *Category 3.* The annex says « pas de seuil » for use 7. Its table for schools has no column for this category, so we give no maximum there either.
   - *Doubt:* none for the values, small for schools in category 3.
+
+## Cep of teaching
+
+- **AMB-489 · Cep of teaching** (§4.1.3, §8.5, §10.1, Eqs. 2280, 2281, 2294 and 2295, Tableau 310, pp. 1300 to 1306, §13.3.3, Eq. 2493 and Tableau 335, pp. 1383 and 1384, and §9.24). Uses 4, 5 and 7 have the energy and the Cep of [offices](offices.md#cep-of-offices), with the same `officeEquipment` and the numbers of their own use.
+  - *Heating and cooling* follow the setpoints of the workbook: 19 and 26 °C with people, 16 and 30 °C in a short absence, 7 and 30 °C in a long one. In primary schools the cooling goes on for an hour longer than the heating on Fridays, so each restarts by its own timetable.
+  - *Lifts.* One person makes 804 trips a year in primary schools, 1206 in secondary schools and 1608 in higher education. The hours follow the timetable of movement of the workbook. The people are the most at one moment. The hours that count as night are those of every building that is not for homes.
+  - *Lump sum for cooling.* 0.016 kWh of primary energy per m² for each °C·h above 350 in primary schools, and 0.009 in the other two. Page 1383 also prints a shorter table without a number, which is struck out. It gave secondary schools 0.016. We take Tableau 335.
+  - *Highest DH for that sum* without a `dhFiling`: 900 °C·h, that of category 1 (AMB-487), as offices take theirs (AMB-399).
+  - *Doubt: medium,* because no study has checked it.

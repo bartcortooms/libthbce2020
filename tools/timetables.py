@@ -4,7 +4,7 @@ Get the workbook yourself: docs/sources.md has its address. Then, in this folder
 
     python3 -I tools/timetables.py scenarios.xlsx > src/method/core/internal-gains/teaching-timetables.ts
 
-Every sheet has the same rows. A room takes 76 of them, and the first starts at row 141. Mobility is not read.
+Every sheet has the same rows. A room takes 76 of them, and the first starts at row 141.
 """
 import sys
 
@@ -46,13 +46,14 @@ def read(sheet):
             raise SystemExit(f"{sheet.title}: an empty hour after row {week}")
         return f"{{ week: [{', '.join(named(days, 'day', row) for row in rows)}], year: {named(years, 'year', weeks)} }}"
 
-    for row, start in ((29, "Occupation"), (47, "Chauffage"), (65, "Refroidissement"), (83, "Ventilation"), (101, "Eclairage"), (122, "Besoins d'ECS")):
+    for row, start in ((11, "Mobilit"), (29, "Occupation"), (47, "Chauffage"), (65, "Refroidissement"), (83, "Ventilation"), (101, "Eclairage"), (122, "Besoins d'ECS")):
         label(row, 1, start)
     setpoints = [[number(at(row, column)) for row in (7, 8, 9)] for column in (3, 4)]
     print(f"  // Sheet {sheet.title}: {at(5, 3)}")
     print("  {")
     for name, (normal, short, long) in zip(("heating", "cooling"), setpoints):
         print(f"    {name}: {{ normal: celsius({normal}), reducedShort: celsius({short}), reducedLong: celsius({long}) }},")
+    print(f"    movement: {table(13, 23)},")
     print(f"    occupancy: {table(31, 41)},")
     print(f"    heatingState: {table(49, 59)},")
     print(f"    coolingState: {table(67, 77)},")
