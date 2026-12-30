@@ -176,7 +176,7 @@ const stepWord = (key: SteppedSetting, value: number) =>
   steps()[key].find(([step]) => Math.abs(step - value) < 1e-9)?.[1] ?? L('sur mesure', 'custom')
 const futureWords = ({ zone, future, example }: Inputs): Words => {
   const [name, when] = climateNames()[future].split(' · '),
-    figures = example === 'custom' ? undefined : figuresOf(zone, future)
+    figures = example === 'custom' ? undefined : figuresOf(zone, future, rules())
   return [
     name,
     when +

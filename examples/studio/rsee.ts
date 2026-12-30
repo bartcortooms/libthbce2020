@@ -17,6 +17,9 @@ import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import { fold } from './controls.ts'
 import { L, fixed, n, upper } from './i18n.ts'
+import { rules } from './rules.ts'
+import { lowering } from './weather.ts'
+import { loweredIn, loweredWords, toTheError } from './lowered-weather.ts'
 import { refusedValue } from './messages.ts'
 import { onScreen } from './house-list.ts'
 import { describe, state } from './store.ts'
@@ -37,7 +40,7 @@ import type {
 } from '../../dist/index.js'
 import type { Child } from './dom.ts'
 import { isDeclaration } from './house-kind.ts'
-import type { Declared, Figure, Inputs, OpenedStudy, Supplied } from './types.ts'
+import type { Declared, Figure, Inputs, OpenedStudy, Rules, Supplied } from './types.ts'
 import type { Need } from './accounts.ts'
 
 /** The study of the house on screen. Each opened house keeps its own. */
@@ -572,16 +575,25 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
 
 /**
  * How much our open year alone moved each figure, in the studies that were calculated with it and with the
- * conventional year of their zone, by the closest rules and by the text. DH moves far more in two zones. A DH under 1 °C·h is left out: the page
- * shows it as 0.
+ * conventional year of their zone, by the closest rules and by the text. DH moves far more in two zones. In H1c the two
+ * differ, because the page lowers its summer year for the closest rules. A DH under 1 °C·h is left out: the page shows
+ * it as 0.
  */
-export function shiftOfWeather(fig: Figure, zone: string) {
+export function shiftOfWeather(fig: Figure, zone: string, by: Rules = rules()) {
   const dh: Record<string, () => string> = {
-    H1c: () =>
-      L(
-        'Dans cette zone, elle augmente beaucoup les DH : de 31 à 109 % dans les six études que nous avons comparées.',
-        'In this zone it raises DH a lot: by 31 to 109 % in the six studies that we compared.'
-      ),
+    H1c: () => {
+      const less = lowering('H1c', 'now', by)
+      return less
+        ? loweredWords(zone, less) +
+            L(
+              ' Avec cette météo abaissée, les DH étaient plus bas de 1 à 14 % qu’avec la météo officielle dans les six études que nous avons comparées.',
+              ' With this lowered weather DH was 1 to 14 % lower than with the official weather in the six studies that we compared.'
+            )
+        : L(
+            'Dans cette zone, elle augmente beaucoup les DH : de 31 à 97 % dans les six études que nous avons comparées.',
+            'In this zone it raises DH a lot: by 31 to 97 % in the six studies that we compared.'
+          )
+    },
     H2d: () =>
       L(
         'Dans cette zone, elle réduit les DH : de 10 à 28 % dans les deux études que nous avons comparées.',
@@ -777,6 +789,11 @@ export const reasonOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
       )
     : statement(last.report, ownWeather(), inFuture()) +
       (example || ownWeather() || inFuture() ? '' : ' ' + shiftOfWeather(fig, last.report.verdict.weather.climateZone))
+/** Under the DH of a study whose summer year the page lowers: where that is explained. */
+export const linkOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
+  fig === 'dh' && !example && loweredIn(last.report.verdict.weather.climateZone, state.inputs)
+    ? [' ', toTheError()]
+    : null
 export const readTitle = () => L('Ce qui a été lu dans l’étude', 'What was read from the study')
 /** Homes which a study describes together, and so 1 for one house. */
 const homesIn = ({ last }: OpenedStudy) =>

@@ -1,5 +1,6 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
 import { rules } from './rules.ts'
+import { loweredIn } from './lowered-weather.ts'
 import { isExample } from './example-house.ts'
 import { placedFans, typicalFan } from './fans.ts'
 import { hasColour } from './colours.ts'
@@ -163,6 +164,14 @@ const darkWords = () =>
         ' In summer the effect is probably stronger here than in the official calculation.'
       )
     : '')
+/** Where the page lowers its summer year of today, a warmer climate differs by that too. */
+const onlyToday = (inputs: Inputs) =>
+  loweredIn(shown()?.report.climate.location.zone ?? inputs.zone, { ...inputs, future: 'now' })
+    ? L(
+        ' Ici, seules les températures d’été d’aujourd’hui sont abaissées. Une part de l’écart de DH vient de là.',
+        ' Here only the summer temperatures of today are lowered. A part of the difference in DH comes from that.'
+      )
+    : ''
 /** What a setting is, for those who meet it here for the first time. */
 function about(key: Offered, inputs: Inputs, exception: string) {
   switch (key) {
@@ -173,7 +182,9 @@ function about(key: Offered, inputs: Inputs, exception: string) {
         L(
           'Le climat change la météo du calcul. Les plafonds restent ceux d’aujourd’hui. L’année d’aujourd’hui et celles de demain viennent de sources différentes, et celles de demain d’un seul modèle : ce sont des ordres de grandeur.',
           'The climate changes the weather of the calculation. The ceilings stay those of today. Today’s year and the future ones come from different sources, and the future ones from a single model: these are orders of magnitude.'
-        ) + exception
+        ) +
+        onlyToday(inputs) +
+        exception
       )
     case 'zone':
       return L(

@@ -182,8 +182,8 @@ const climateFile = async (file: File) => {
   const text = await file.text()
   return { csv: plainCsv(text), id: file.name, source: sourceOf(file.name, text) }
 }
-/** The request for one annual run, or a sentence that says which file is missing. */
-export async function request(inputs: Inputs, files: WeatherFiles): Promise<Request> {
+/** The request for one annual run by the rules that are chosen or by others, or a sentence that says which file is missing. */
+export async function request(inputs: Inputs, files: WeatherFiles, by: Rules = rules()): Promise<Request> {
   // Whoever asks starts a worker next, and its code is in the last part of the page.
   await whole()
   const house = declare(inputs),
@@ -206,18 +206,18 @@ export async function request(inputs: Inputs, files: WeatherFiles): Promise<Requ
       house,
       shell,
       weather: {
-        rules: rules(),
+        rules: by,
         ...(shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD: await climateFile(files.d!) })
       }
     }
   }
   const site = siteOfDeclaration(house),
-    years = await openYears((site as Site).climateZone ?? (site as Site).zone!, inputs.future)
+    years = await openYears((site as Site).climateZone ?? (site as Site).zone!, inputs.future, by)
   return {
     house,
     shell,
     weather: {
-      rules: rules(),
+      rules: by,
       ...(shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD })
     }
   }
@@ -267,7 +267,7 @@ export function fetchDay(run: Run, day: number) {
 async function hold(run: Run) {
   const mine = ++number
   try {
-    const { house, weather } = await request(run.inputs, run.files)
+    const { house, weather } = await request(run.inputs, run.files, run.rules)
     if (mine !== number) return
     job = { silent: true, target: run }
     engine().postMessage({ type: 'run', run: mine, house, ...weather })

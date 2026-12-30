@@ -26,6 +26,12 @@ distributions are closest to the station's long-run ones.
 `provenance.json` records, per zone, the station, the year each month comes from, how each column
 was built and the sources. `stations.ts` is the part of it the page reads.
 
+**The summer year of H1c.** The official summer-comfort file of this zone is too cold by 0.005 °C for each of
+the 219 m of its station, 1.095 °C ([what we found](../../docs/errors-in-the-text.md#an-error-in-the-weather-of-zone-h1c)).
+With the rules closest to official results the page lowers the air temperature of `H1c.summer` and the hours
+around it by the same amount when it reads the year (`lowering` in `examples/studio/weather.ts`). The files here
+stay as they were built, at sea level, and by the text the page uses them so.
+
 **These are estimates, not regulatory weather.** A Bbio computed with them differs from one computed
 with the conventional files by about 4 % on average.
 

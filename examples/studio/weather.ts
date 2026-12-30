@@ -11,7 +11,7 @@ import { gunzip } from './bytes.ts'
 import { unpackTable } from './table.ts'
 import { whole } from './whole.ts'
 import type { Table } from './table.ts'
-import type { Future, Zone } from './types.ts'
+import type { Future, Rules, Zone } from './types.ts'
 
 export const zones = Object.keys(stations) as Zone[]
 /** 'now' is the climate of 2000–2018; the others are warming levels for France since pre-industrial times. */
@@ -42,9 +42,19 @@ const cities: Record<Zone, string> = {
 
 export const cityOf = (zone: Zone) => cities[zone]
 export const stationOf = (zone: Zone) => stations[zone]
-/** Mean and peak air temperature of a zone's years, in °C, as read from the files themselves. */
-export const figuresOf = (zone: Zone, climate: Future = 'now') =>
-  climate === 'now' ? stations[zone] : future[zone]?.[climate]
+/**
+ * By how many °C the page lowers the air temperature of a summer-comfort year. The method takes 0.005 °C per metre of
+ * altitude off a temperature at sea level. In the official Th-D file of H1c that seems to have been left out before: its
+ * temperatures are too low by just this for the station (docs/errors-in-the-text.md). The page does the same to its own
+ * year of today, so that the DH closest to official results comes closer to them. By the text nothing is lowered.
+ */
+export const lowering = (zone: Zone, climate: Future, by: Rules) =>
+  zone === 'H1c' && climate === 'now' && by === 'closest' ? 0.005 * stations[zone].altitude : 0
+/** Mean and peak air temperature of a zone's years, in °C, at its station, as the page calculates with them. */
+export const figuresOf = (zone: Zone, climate: Future, by: Rules) =>
+  climate === 'now'
+    ? { ...stations[zone], heatwaveMaxC: stations[zone].heatwaveMaxC - lowering(zone, climate, by) }
+    : future[zone]?.[climate]
 
 /** The site of a zone's reference station, as a house declares it. */
 export function siteOfZone(zone: Zone) {
@@ -72,6 +82,25 @@ export function withHeatwave(year: string, changedRows: string) {
     .join('\n')
 }
 
+/** A year with every air temperature lower by so many °C, and the rest as it was. */
+export function cooled(year: string, by: number) {
+  if (!by) return year
+  const [header, ...rows] = year.split('\n'),
+    at = header.split(',').indexOf('te0 (C)')
+  if (at < 0) throw new RangeError('This year has no air temperature')
+  return [
+    header,
+    ...rows.map(line =>
+      line
+        ? line
+            .split(',')
+            .with(at, (Number(line.split(',')[at]) - by).toFixed(3))
+            .join(',')
+        : line
+    )
+  ].join('\n')
+}
+
 const unpack = async ({ block, ...table }: Table & { block: string }) => unpackTable(table, await gunzip(block))
 
 interface Years {
@@ -79,10 +108,15 @@ interface Years {
   thD: ClimateCsv
 }
 const years = new Map<string, Promise<Years>>()
-/** Both raw CSV texts of a zone under a climate, as `loadClimate` takes them. */
-export function openYears(zone: Zone, climate: Future = 'now'): Promise<Years> {
-  const key = zone + '.' + climate
-  if (!years.has(key)) {
+/**
+ * Both raw CSV texts of a zone under a climate, as `loadClimate` takes them, for the rules that they are calculated with.
+ * A lowered year has a name of its own, because the workers know a year by its name.
+ */
+export function openYears(zone: Zone, climate: Future, by: Rules): Promise<Years> {
+  const key = zone + '.' + climate,
+    less = lowering(zone, climate, by),
+    name = key + (less ? '.lowered' : '')
+  if (!years.has(name)) {
     const opening = (async () => {
       await whole()
       const packed = JSON.parse(document.getElementById('open-weather')!.textContent)[key]
@@ -99,15 +133,15 @@ export function openYears(zone: Zone, climate: Future = 'now'): Promise<Years> {
       return {
         thBC: { csv: withSun(year, latitude, longitude), id: 'open-' + key + '-typical', source },
         thD: {
-          csv: withSun(withHeatwave(year, changed), latitude, longitude),
-          id: 'open-' + key + '-heatwave',
-          source: source + ' · with a heatwave'
+          csv: withSun(cooled(withHeatwave(year, changed), less), latitude, longitude),
+          id: 'open-' + key + '-heatwave' + (less ? '-lowered' : ''),
+          source: source + ' · with a heatwave' + (less ? ` · air ${less.toFixed(3)} °C lower` : '')
         }
       }
     })()
-    years.set(key, opening)
+    years.set(name, opening)
     // A failure is not kept, so the next house can try again.
-    opening.catch(() => years.delete(key))
+    opening.catch(() => years.delete(name))
   }
-  return years.get(key)!
+  return years.get(name)!
 }

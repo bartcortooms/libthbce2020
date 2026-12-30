@@ -8,8 +8,10 @@ import { segment } from './picture-words.ts'
 import { hasDhByText, withoutHomes } from './use-words.ts'
 import { cepByText, dhByText, noYearHere } from './offices.ts'
 import { figureOf, otherAssumption } from './other-assumption.ts'
+import { ofStudy } from './rsee.ts'
 import { rulesFor, type Ruled } from './rule-words.ts'
 import { rules } from './rules.ts'
+import { loweredIn, loweredNote, loweredWords } from './lowered-weather.ts'
 import { phone } from './screen.ts'
 import { isInParts } from './parts.ts'
 import { partShown } from './study-parts.ts'
@@ -45,13 +47,19 @@ function inside() {
   const run = shown(),
     { fig } = state
   if (!run) return null
+  const { zone } = run.report.climate.location,
+    less = fig === 'bbio' ? 0 : loweredIn(zone, run.inputs, 'closest')
   if (fig !== 'bbio' && withoutHomes(run.house)) {
     if (!(fig === 'cep' ? hasOfficeCep : hasOfficeDh)(run.house)) return h('p', noYearHere(run.house, fig))
     if (fig === 'cep' || hasDhByText(run.house))
       return h(
         'p',
         (fig === 'cep' ? cepByText() : dhByText()) +
-          L(' Ce choix ne le change donc pas.', ' So this choice does not change it.')
+          // Where the choice lowers the summer year as well, the figure can change by that alone.
+          (less
+            ? L(' Ici ce choix ne change que la météo d’été. ', ' Here this choice changes only the summer weather. ') +
+              loweredWords(zone, less)
+            : L(' Ce choix ne le change donc pas.', ' So this choice does not change it.'))
       )
   }
   let list: readonly string[]
@@ -68,6 +76,7 @@ function inside() {
     // Without its list the figures still say what the choice changes.
     list = []
   }
+  if (less && fig === 'dh') list = [...list, loweredWords(zone, less)]
   return otherAssumption({
     ...{ inputs: state.inputs, files: state.files, fig, part: partShown(), rules: list },
     mine: state.busy ? undefined : figureOf(run, fig)
@@ -82,6 +91,11 @@ const Why = () => {
     h('summary', { 'data-key': 'rules-why' }, L('Ce qui change', 'What changes')),
     open ? h('div.readings', inside()) : null
   )
+}
+/** The page changes its own weather for this figure: that stands there without a click. The list under the DH that a study prints says it too. */
+const noteBelow = () => {
+  const run = shown()
+  return run && state.fig === 'dh' && ofStudy(run.inputs)?.dh === undefined ? loweredNote(run, rules(), 'p.note') : null
 }
 export function renderRules() {
   const over = el(phone() ? 'image' : 'tabs')
@@ -98,6 +112,7 @@ export function renderRules() {
       ],
       '.wide'
     ),
-    part(Why, { key: 'why', at: {} })
+    part(Why, { key: 'why', at: {} }),
+    noteBelow()
   )
 }

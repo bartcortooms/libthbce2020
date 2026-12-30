@@ -33,7 +33,7 @@ function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine' |
     found.set(name, value)
     then()
   }
-  request(inputs, files).then(
+  request(inputs, files, otherRules()).then(
     order => {
       if (over) return
       if (order.missing !== undefined) return end('none')
@@ -43,7 +43,7 @@ function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine' |
         end(data.type === 'probe' ? (figureHere(data.figures, fig, own) ?? 'none') : 'none')
       const only = order.shell ? undefined : fig
       // Both parts of a building go together, because one boiler can serve both.
-      worker.postMessage({ type: 'probe', house: order.house, fig: only, ...order.weather, rules: otherRules() })
+      worker.postMessage({ type: 'probe', house: order.house, fig: only, ...order.weather })
     },
     () => end('none')
   )

@@ -1528,6 +1528,46 @@ describe('The two calculations', () => {
         await close()
       }
     )
+
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
+    it(
+      `${size[0]} px, ${language}: in zone H1c the choice also changes the weather of the summer, and the page says so`,
+      { timeout: 90000 },
+      async () => {
+        const inputs = { ...defaults, zone: 'H1c' },
+          link = snapshot(true, { inputs, start: undefined, fig: 'dh', near: 0, hour: null }),
+          { page, errors, close } = await visit(
+            size,
+            language,
+            'reduce',
+            '#study=' + encodeURIComponent(JSON.stringify(link))
+          ),
+          note = page.locator('#rules > .note'),
+          near = await figures(page)
+        expect(await note.innerText()).toMatch(/1[,.]095 °C/)
+        expect(await note.locator('a').getAttribute('href')).toMatch(/errors-in-the-text(\.fr)?\.md#.*h1c$/)
+        const box = await note.boundingBox(),
+          choice = await page.locator('#rules .seg').boundingBox()
+        // Under the choice and not beside it, where the column has no room.
+        expect(box.y).toBeGreaterThanOrEqual(choice.y + choice.height)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(size[0])
+        await calculateBy(page, 'text')
+        expect(await note.count()).toBe(0)
+        const text = await figures(page)
+        expect(text[1]).not.toBe(near[1])
+        await calculateBy(page, 'closest')
+        expect(await figures(page)).toEqual(near)
+        expect(await note.count()).toBe(1)
+        await page.locator('#tab-bbio').click()
+        expect(await note.count()).toBe(0)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 describe('Nothing is lost by a slip', () => {

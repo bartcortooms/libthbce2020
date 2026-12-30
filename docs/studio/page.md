@@ -67,6 +67,7 @@ In real studies the official calculation seems to depart from the published text
 - On a phone the choice stands under the picture, which keeps the first screen.
 - **Ce qui change · What changes** gives the figure on screen by both, and names the rules that apply to this building, each with what the text says. The other figure is calculated when that part is opened. It does not say how much each rule does.
 - Both are our own calculations, and the page says so there. The accounts say it too where values follow a rule that is not in the text.
+- In zone H1c the choice also changes the weather. **Close to official** lowers the summer temperatures of the page's own year by 1.095 °C, because [the official file is colder by that amount](files.md#weather-and-records). A line under the choice says so when DH is on screen.
 - The browser remembers the choice. A saved file or a link does not hold it, so another reader can see other figures for the same house. A file or link from before this choice existed is best compared with **By the text**: the page calculated that way then. Its figures can still differ, because a file holds the settings and not the results, and a [later version](../../CHANGELOG.md) can calculate them better.
 
 `rules.ts` holds the choice, `rules-switch.ts` draws it, `other-assumption.ts` calculates the other figure and `rule-words.ts` has the sentence for each rule. A [test](../../tests/rule-words.test.js) fails when a rule of the register has none.
