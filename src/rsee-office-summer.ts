@@ -12,7 +12,7 @@ import type { OfficeDhFiling } from './office-dh.js'
 import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
-import { officeEnergyOf } from './rsee-office-energy.js'
+import { officeEnergyOf, type OfficeEnergyEquipment } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
 import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
 import { leakageClasses, overrunOf } from './rsee-ventilation.js'
@@ -28,16 +28,20 @@ const wording = {
   AIRING_BY_HAND: 'Fresh air through windows that people open, for the rooms without a system (Annexe III §6.2.3).',
   OFFICE_HEATERS: 'Electric heaters, with their regulation and what starts them again after a night or a weekend (Annexe III §8.1, §8.5 and §8.18, AMB-398, AMB-410).',
   OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
+  OFFICE_HEAT_NETWORK: 'A heat network: the substation, the pipes and pumps of the radiators, and the coil that warms the supplied air (Annexe III §8.7 to §8.12 and §8.28, AMB-251 and AMB-412).',
+  OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
+  PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
   // Carried with a stated simplification.
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
-  OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating by something else than electric heaters or air-to-air machines, cooling, treated air, extra ventilation, windows that open automatically, lifts or solar panels, or hot water that is not calculated. They have no Cep.',
+  ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method lets those that are there give all the heat of the offices (Annexe III Eqs. 797 and 798, AMB-258).',
+  OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating by something else than electric heaters, air-to-air machines or a heat network, cooling, air that is cooled, humidified or kept from freezing, lifts, solar panels without all their values, or hot water that is not calculated. They have no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks in the heated rooms, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
-  WINTER_AIR_TREATMENT: 'The ventilation unit warms or humidifies the fresh air in winter, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
+  WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, warms it without saying at which temperatures, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
   AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
@@ -158,8 +162,16 @@ function exchangerOf(records: Records, system: XmlNode): OfficeBalancedUnit['exc
   return { efficiency, efficiencyStatus, electricalPowerW: records.amount(system, 'P_elec_ech') ?? 0, bypass: passes === 1 ? { heatingSeason, restOfYear } : 'NONE' }
 }
 
+/** The coil that warms the supplied air, when the file says at which temperatures. */
+function preheatingOf(records: Records, system: XmlNode): OfficeBalancedUnit['preheating'] {
+  const outdoorBelowC = records.number(system, 'T_ex_prechaud'), supplyC = records.number(system, 'T_cons_prechaud')
+  return records.off(system, 'Is_Prechaud') || outdoorBelowC === undefined || supplyC === undefined ? undefined : { outdoorBelowC, supplyC }
+}
+
 function noteAirTreatment({ records, mapped, approximated }: Reading, system: XmlNode) {
-  if (!records.off(system, 'Is_Prechaud', 'Is_ChaudHR', 'Is_Antigel', 'Type_Humidification')) approximated.add('WINTER_AIR_TREATMENT')
+  const preheating = preheatingOf(records, system)
+  if (preheating) mapped.add('PREHEATING_COIL')
+  if (!records.off(system, 'Is_ChaudHR', ...(preheating ? [] : ['Is_Prechaud']), 'Is_Antigel', 'Type_Humidification')) approximated.add('WINTER_AIR_TREATMENT')
   if (!records.off(system, 'Is_Prefroid')) approximated.add('SUPPLY_COOLING_OFF')
   if (!records.off(system, 'Is_Rafnoc')) mapped.add('EXTRA_VENTILATION')
   if (!records.off(system, 'Type_Humidification_Ete')) mapped.add('EVAPORATIVE_COOLING')
@@ -170,10 +182,11 @@ function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Directi
   const exchanger = exchangerOf(records, system), extraVentilation = extraVentilationOf(records, system)
   const evaporates = records.number(system, 'Type_Humidification_Ete') === 2, roomsAboveC = records.number(system, 'Theta_i_base')
   if (!supply || !extract || !exchanger || !extraVentilation || (evaporates && roomsAboveC === undefined)) return undefined
+  const preheating = preheatingOf(records, system)
   noteAirTreatment(reading, system)
   const plain = extraVentilation === 'NONE' ? withoutExtra : (side: OfficeAirSide) => side
   return { supply: plain(supply), extract: plain(extract), ductAmbientReductionFactor: 1, exchanger, extraVentilation,
-    fans: { supply: fanOf(records, system, 'souf'), extract: fanOf(records, system, 'rep') }, evaporativeCooling: evaporates ? { roomsAboveC: roomsAboveC! } : 'NONE' }
+    fans: { supply: fanOf(records, system, 'souf'), extract: fanOf(records, system, 'rep') }, evaporativeCooling: evaporates ? { roomsAboveC: roomsAboveC! } : 'NONE', ...(preheating ? { preheating } : {}) }
 }
 
 /** Whether the file has only what `OfficeVentilation` can say: balanced units of type 1 (§6.3), extraction alone and airing by hand. */
@@ -229,15 +242,18 @@ function hotWaterOf({ records, mapped, approximated }: Reading, areaM2: number):
   return { hotWater }
 }
 
+const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK' } as const
 /** The heaters of the file with all that Cep needs, or the heater that stands for them in DH. */
-function heatingOf({ records, mapped, approximated }: Reading, others: Pick<OfficeEquipment, 'hotWater' | 'automaticWindows'>): Pick<OfficeEquipment, 'heating' | 'heatingEmitter' | 'carParks'> {
+function heatingOf({ records, mapped, approximated }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {
   const found = officeEnergyOf(records, others)
   if (!found) {
     approximated.add('HEATING_REPRESENTED')
     approximated.add('OFFICE_ENERGY_NOT_COUNTED')
     return { heatingEmitter }
   }
-  mapped.add(found.heating?.kind === 'AIR_TO_AIR' ? 'OFFICE_AIR_MACHINES' : 'OFFICE_HEATERS')
+  mapped.add(notes[found.heating!.kind])
+  if (records.list(records.group, 'Emetteur_Collection', 'Emetteur').reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
+  if (found.photovoltaic) mapped.add('OFFICE_PANELS')
   if (found.carParks) mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
   return found
 }
@@ -286,7 +302,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
-  const hotWater = hotWaterOf(reading, group.area), heating = heatingOf(reading, { ...hotWater, automaticWindows })
+  const hotWater = hotWaterOf(reading, group.area), heating = heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) })
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
     bay.hasSecondPM = false

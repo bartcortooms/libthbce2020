@@ -272,7 +272,7 @@ const read: Partial<Record<Code, string>> = {
   COOLING_SWITCHED_OFF:
     'Les bureaux sont climatisés. Le DH se calcule comme s’ils ne l’étaient pas (annexe III, § 13.5.3.1).',
   WINTER_AIR_TREATMENT:
-    'En hiver, la centrale de ventilation chauffe ou humidifie l’air neuf, ou protège son échangeur du gel. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
+    'En hiver, la centrale de ventilation humidifie l’air neuf, le chauffe sans dire à quelles températures, ou protège son échangeur du gel. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
   SUPPLY_COOLING_OFF:
     'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
   AUTOMATIC_WINDOWS:
@@ -285,10 +285,16 @@ const read: Partial<Record<Code, string>> = {
     'Des émetteurs électriques, avec leur régulation et ce qui les relance après une nuit ou un week-end (annexe III, § 8.1, 8.5 et 8.18, AMB-398, AMB-410).',
   OFFICE_AIR_MACHINES:
     'Des machines air/air qui ne font que chauffer, avec les ventilateurs de leurs unités intérieures (annexe III, § 8.23.3 et 8.1.3.8, AMB-411). Le statut de la puissance des auxiliaires est lu comme dans les logements (AMB-090).',
+  OFFICE_HEAT_NETWORK:
+    'Un réseau de chaleur : la sous-station, les canalisations et les pompes des radiateurs, et la batterie qui préchauffe l’air soufflé (annexe III, § 8.7 à 8.12 et 8.28, AMB-251 et AMB-412).',
+  OFFICE_PANELS:
+    'Des panneaux solaires sur le bâtiment. Ils couvrent une part de chaque usage de l’électricité pendant l’heure où ils la produisent (annexe III, § 13.4.3, AMB-413).',
+  PREHEATING_COIL:
+    'La batterie qui préchauffe l’air soufflé pendant la saison de chauffage (annexe III, § 6.3.3.4.9.1).',
   OFFICE_CAR_PARKS:
     'L’éclairage et les ventilateurs des parkings et des locaux à vélos, au prorata de la surface (annexe III, § 10.3 et 10.4).',
   OFFICE_ENERGY_NOT_COUNTED:
-    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage autre que des émetteurs électriques ou des machines air/air, une climatisation, un air traité, une surventilation, des fenêtres automatiques, des ascenseurs ou des panneaux solaires, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
+    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage autre que des émetteurs électriques, des machines air/air ou un réseau de chaleur, une climatisation, un air refroidi, humidifié ou protégé du gel, des ascenseurs, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
   HOT_WATER_ASSUMED:
     'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED:

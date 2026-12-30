@@ -187,7 +187,7 @@ function neededC(records: Records, circuit: XmlNode | undefined) {
 }
 
 /** `homes` is the number of homes that the record describes together. The circuit of one of them has its part of the pipes, the flow and the pump (AMB-192, AMB-199). */
-function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generationId }: Names, homes = 1, homeFlows?: readonly number[]) {
+export function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generationId }: Names, homes = 1, homeFlows?: readonly number[]) {
   const { records, blockers } = reading, amount = (name: string) => records.amount(circuit, name)
   const departure = amount('Theta_Dep_Dim_Ch'), drop = amount('Delta_Theta_Em_Dim_Ch'), flow = amount('Qnom_Ch'), power = amount('Pcirculateur_Ch')
   const heatedLengthM = amount('Lvc'), unheatedLengthM = amount('Lhvc') ?? 0, heatedU = amount('Umoyen_Vc_Ch'), unheatedU = amount('Umoyen_Hvc_Ch') ?? 0

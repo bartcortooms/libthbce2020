@@ -28,6 +28,7 @@ import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import type { OfficeHeating } from './office-heating.js';
 import { prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
+import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
 import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
 import { ModuleIntegrator } from './module-integrator.js';
@@ -54,6 +55,8 @@ export interface OfficeEquipment {
   readonly heating?: OfficeHeating;
   /** Car parks and bicycle parks of the project. Their light and fans count in Cep, by the share of the floor area (§§10.3 and 10.4). Omit for none. */
   readonly carParks?: CarParkInstallation;
+  /** Solar panels on the building. They cover a part of every use of electricity, that of the appliances too, in the hour in which they make it (§13.4.3). Omit for none. */
+  readonly photovoltaic?: BuildingPhotovoltaicInstallation;
   /** Omit for a start at 19 °C with the humidity of the outdoor air (AMB-391). It has no effect left in summer. */
   readonly start?: OfficeStart;
 }

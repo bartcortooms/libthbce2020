@@ -110,12 +110,12 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 - The air follows from the area. The note `OFFICE_AIRFLOW_DIFFERS` says when the file has other flows (AMB-361).
 - Meeting rooms have the light of the editions before 2026 (AMB-363). A permit from 2026 is refused with `UNSUPPORTED_ELEMENT`.
 
-`importRseeOffice` reads the same building with what its DH needs: the installed lamps, the ventilation, the hot water and the slow heat storage. Its `declaration` goes to `compileBioclimatic`, and `simulate` with `indicators: ['dh']` gives the DH. It has `mapped`, `approximated` and `blockers`, and without a `declaration` the blockers say why. Where electric heaters or air-to-air machines that only heat warm the offices, it also reads them, with the car parks and bicycle parks. `simulate` then gives `office.cep` too. With any other equipment whose energy is not calculated yet, the note `OFFICE_ENERGY_NOT_COUNTED` stands in the result and only the DH can be asked.
+`importRseeOffice` reads the same building with what its DH needs: the installed lamps, the ventilation, the hot water and the slow heat storage. Its `declaration` goes to `compileBioclimatic`, and `simulate` with `indicators: ['dh']` gives the DH. It has `mapped`, `approximated` and `blockers`, and without a `declaration` the blockers say why. Where electric heaters, air-to-air machines that only heat or a heat network warm the offices, it also reads them, with the solar panels, the car parks and the bicycle parks. `simulate` then gives `office.cep` too. With any other equipment whose energy is not calculated yet, the note `OFFICE_ENERGY_NOT_COUNTED` stands in the result and only the DH can be asked.
 
 - One balanced unit with a fixed flow is read, with its clock, exchanger, bypass, extra ventilation and evaporation in the stale air. So are systems that only draw air out, and airing by hand. Other air handling units, natural ventilation, air inlets and ceiling fans are blockers.
 - Heating is represented (AMB-393), cooling is switched off as the text asks, windows that open automatically follow the default settings of the text (AMB-394) and hot water from electric tanks in the rooms gives them heat (AMB-396). A file without hot water gets the small tanks that the text assumes (AMB-397). Other hot water is not counted (AMB-390).
 - The highest DH allowed is there when the file has the date of the permit and the category of external constraint.
-- There is no Cep. The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
+- The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
 
 ### Several buildings on one plant
 

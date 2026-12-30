@@ -37,7 +37,7 @@ describe('the timetable of offices', () => {
 })
 
 describe('the lump sum for cooling', () => {
-  const electricityWh = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0 }
+  const electricityWh = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0 }
   const cepOf = more => calculateOfficeCep({ electricityWh, usefulAreaM2: 200, degreeHours: 0, highestDegreeHours: 1150, climateZone: 'H1b', altitude: 100, ...more })
   const groups = vectors('cooling-lump-sum').flatMap(({ id, given, expect: wanted }) => !Array.isArray(given.Usage_number) || !Array.isArray(wanted?.Cef_fr_elec_refroidissement) ? []
     : given.Usage_number.flatMap((use, i) => use === '3' && !given.Groupe_is_climatise[i] && ![400, 800].includes(given.Alt) ? [[`${id} ${i + 1}`, given, i, wanted.Cef_fr_elec_refroidissement[i]]] : []))
@@ -63,8 +63,8 @@ describe('the lump sum for cooling', () => {
   })
 
   it('stands beside the electricity of the uses, at 2.3 for each kWh', () => {
-    // (4000 + 1000 + 600 + 400) kWh over 200 m² are 30 kWh/m², so 69 in primary energy, and 3.6 more.
-    const found = cepOf({ degreeHours: 750, electricityWh: { heating: 4e6, cooling: 0, hotWater: 1e6, lighting: 6e5, ventilation: 4e5 } })
+    // (4000 + 1000 + 600 + 300 + 100) kWh over 200 m² are 30 kWh/m², so 69 in primary energy, and 3.6 more.
+    const found = cepOf({ degreeHours: 750, electricityWh: { heating: 4e6, cooling: 0, hotWater: 1e6, lighting: 6e5, ventilation: 3e5, pumps: 1e5 } })
     expect(found.cep).toBeCloseTo(72.6, 10)
     expect(found.cepNr).toBeCloseTo(72.6, 10)
     expect(found.finalKWhPerM2.cooling).toBeCloseTo(3.6 / 2.3, 12)
@@ -72,5 +72,15 @@ describe('the lump sum for cooling', () => {
 
   it('refuses an impossible area, energy or DH', () => {
     for (const wrong of [{ usefulAreaM2: 0 }, { degreeHours: -1 }, { electricityWh: { ...electricityWh, heating: NaN } }]) expect(() => cepOf(wrong)).toThrow()
+  })
+})
+
+describe('the heat of a network', () => {
+  it('counts whole in Cep, and without its renewable part in Cep,nr', () => {
+    // 200 m²: 10 kWh/m² of electricity for the pumps and the lamps, 23 of primary energy, and 30 kWh/m² of heat, of which 80 % is renewable.
+    const electricityWh = { heating: 0, cooling: 0, hotWater: 0, lighting: 1.8e6, ventilation: 0, pumps: 0.2e6 }, input = { electricityWh, usefulAreaM2: 200, degreeHours: 0, highestDegreeHours: 1150, climateZone: 'H1b', altitude: 100 }
+    expect(calculateOfficeCep({ ...input, networkHeat: { boughtWh: 6e6, renewableShare: 0.8 } })).toMatchObject({ networkHeatKWhPerM2: 30, cep: expect.closeTo(53, 9), cepNr: expect.closeTo(29, 9) })
+    expect(calculateOfficeCep(input)).not.toHaveProperty('networkHeatKWhPerM2')
+    expect(() => calculateOfficeCep({ ...input, networkHeat: { boughtWh: 6e6, renewableShare: 1.2 } })).toThrow(/renewable share/)
   })
 })

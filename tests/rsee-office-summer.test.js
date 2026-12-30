@@ -195,7 +195,7 @@ describe('the energy', () => {
     expect(cooling).toBeCloseTo(7.2 / 2.3, 9)
   }, 90000)
   it.each([['a heat pump', ['<Generateur_Effet_Joule>', '<PAC>'], ['</Generateur_Effet_Joule>', '</PAC>']], ['pipes that lose heat', ['<Id_Gen>5<', '<Lvc_Prim>4</Lvc_Prim><Id_Gen>5<']],
-    ['heaters of two kinds', ['<Rat_s_ch>0.4<', '<detection_presence>1</detection_presence><Rat_s_ch>0.4<']], ['heaters for a part of the floor', ['<Rat_s_ch>0.4<', '<Rat_s_ch>0.2<']], ['no programme', ['<Type_Pgrm_Ch>2<', '<Type_Pgrm_Ch>0<']],
+    ['heaters of two kinds', ['<Rat_s_ch>0.4<', '<detection_presence>1</detection_presence><Rat_s_ch>0.4<']], ['no programme', ['<Type_Pgrm_Ch>2<', '<Type_Pgrm_Ch>0<']],
     ['a coil that warms the fresh air', ['<Is_Prechaud>0<', '<Is_Prechaud>1<']], ['cooling', ['<Is_Climatise>0<', '<Is_Climatise>1<']], ['a car park without a power', ['<Pec_ins>0.05<', '<Pec_ins>0<']],
     ['solar panels', ['<Parking_Collection>', '<PV_install_Collection><PV_install/></PV_install_Collection><Parking_Collection>']]])('is not calculated with %s, and the DH is', (_, ...pairs) => {
     const { officeEquipment, notes } = (({ declaration, approximated }) => ({ officeEquipment: declaration.officeEquipment, notes: codes(approximated) }))(importRseeOffice(change(electricOffice, ...pairs)))
@@ -203,6 +203,12 @@ describe('the energy', () => {
     expect(officeEquipment).not.toHaveProperty('carParks')
     expect(officeEquipment.heatingEmitter.temporalControl).toBe('TOTAL_SHUTOFF')
     expect(notes).toEqual(expect.arrayContaining(['HEATING_REPRESENTED', 'OFFICE_ENERGY_NOT_COUNTED']))
+  })
+  it('lets the heaters that are there give all the heat, when some rooms have none', () => {
+    const { declaration, approximated } = importRseeOffice(change(electricOffice, ['<Rat_s_ch>0.4<', '<Rat_s_ch>0.2<']))
+    expect(declaration.officeEquipment).toEqual(importRseeOffice(electricOffice).declaration.officeEquipment)
+    expect(codes(approximated)).toContain('ROOMS_WITHOUT_EMITTER')
+    expect(codes(importRseeOffice(electricOffice).approximated)).not.toContain('ROOMS_WITHOUT_EMITTER')
   })
   describe('from machines that warm the air', () => {
     const machine = '<Generateur_Thermodynamique_Elec_NonReversible><Rdim>2</Rdim><Id_FouGen_Mod>1</Id_FouGen_Mod><Sys_Thermo_Ch>2</Sys_Thermo_Ch><Id_Source_Amont>1</Id_Source_Amont><Statut_Donnee>1</Statut_Donnee>' +
@@ -228,6 +234,42 @@ describe('the energy', () => {
     it.each([['fans that people set by hand', ['<Gest_vcv>3<', '<Gest_vcv>1<']], ['a machine that takes air from ducts', ['<Source_Amont_Air>1<', '<Pvent_Gaine>50</Pvent_Gaine><Source_Amont_Air>1<']], ['a machine of 120 kW', [' 1.5 0', ' 30 0']],
       ['generators that heat no room', ['<Generation><Index>5<', '<Generation><Index>99</Index><Generateur_Collection><Generateur_Effet_Joule/></Generateur_Collection></Generation><Generation><Index>5<']], ['water at a constant temperature', ['<Type_Gestion_Chaud_Gen>2<', '<Type_Gestion_Chaud_Gen>1<']]])('is not calculated with %s', (_, ...pairs) => {
       const { declaration, approximated } = withMachines(...pairs)
+      expect(declaration.officeEquipment).not.toHaveProperty('heating')
+      expect(codes(approximated)).toContain('OFFICE_ENERGY_NOT_COUNTED')
+    })
+  })
+  describe('from a heat network, under solar panels', () => {
+    const leaves = values => Object.entries(values).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
+    const water = { Type_2nd: 1, Lvc: 0, Lhvc: 0, Q2nd_Resid: 0.2, Gest_2nd_Ch: 1, Mode_Reg_Debit_Ch: 3, Theta_Dep_Dim_Ch: 60, Theta_Ret_Dim_Ch: 0, Delta_Theta_Em_Dim_Ch: 10, Umoyen_Vc_Ch: 0, Umoyen_Hvc_Ch: 0, Gest_Circ_2nd_Ch: 2 }
+    const electricity = '<Generateur_Effet_Joule><Rdim>3</Rdim><Pmax>2</Pmax><Id_Fou_Gen>1</Id_Fou_Gen></Generateur_Effet_Joule>'
+    const substation = `<Generateur_Reseau_Fourniture>${leaves({ Rdim: 1, Reseau: 0, Id_Fou_Gen: 1, P_Ess: 60, Reseau_Chaleur: 0, Isolation_Du_Reseau: 2 })}</Generateur_Reseau_Fourniture>`
+    const coil = `<Distribution_CTA_Chaud_Collection><Distribution_CTA_Chaud>${leaves({ ...water, Id_Gen: 5, Is_Prechaud: 1, Qnom_Ch: 1, Pcirculateur_Ch: 30 })}</Distribution_CTA_Chaud></Distribution_CTA_Chaud_Collection>`
+    const panel = leaves({ Nb_capteurs_PV: 20, Type_Techno_Capteur: 0, Valeur_Declaree_Defaut: 3, Pc: 300, Mu: 0.004, NOCT: 45, Type_Confinement: 0, Alpha: 0, Beta: 10, S: 1.7 })
+    const panels = `<PV_install_Collection><PV_install><Onduleur_PV_Collection><Onduleur_PV>${leaves({ Type_CourbeRend: 2, ValeurRefCourbe: '0.7 0.8 0.9 0.91 0.92 0.93 0.94', Valeur_Declaree_Defaut_Pac_Onduleur: 1, Pac_Onduleur: 5000 })}` +
+      `<Capteur_PV_Collection><Capteur_PV>${panel}</Capteur_PV></Capteur_PV_Collection></Onduleur_PV></Onduleur_PV_Collection></PV_install></PV_install_Collection>`
+    const twoHeaters = /(<Emetteur>(?:(?!<\/Emetteur>).)*<\/Emetteur>)<Emetteur>(?:(?!<\/Emetteur>).)*<\/Emetteur>/s
+    const networked = (...pairs) => importRseeOffice(change(electricOffice.replace(twoHeaters, '$1'), [electricity, substation], ['<Index>5</Index>', '<Index>5</Index><Pos_Gen>1</Pos_Gen><Type_Gestion_Chaud_Gen>2</Type_Gestion_Chaud_Gen>'],
+      ['<Id_Dist_1re>3</Id_Dist_1re>', `<Id_Dist_1re>3</Id_Dist_1re>${leaves({ ...water, Qnom_Ch: 2, Pcirculateur_Ch: 20 })}`],
+      ['<Id_Gen>5</Id_Gen>', `<Id_Gen>5</Id_Gen>${leaves({ Type_Prim: 1, Lvc_Prim: 80, Lhvc_Prim: 0, Umoyen_Vc_Prim_Ch: 0.3, Umoyen_Hvc_Prim_Ch: 0, Gest_Circ_Prim_Ch: 2, Pcirc_Prim_Ch: 100 })}`],
+      ['<Batiment_Collection><Batiment>', `<Batiment_Collection><Batiment><RatENR_rdch>0.7</RatENR_rdch>${panels}`],
+      ['<Is_Prechaud>0<', `<T_ex_prechaud>14</T_ex_prechaud><T_cons_prechaud>18</T_cons_prechaud>${coil}<Is_Prechaud>1<`], ['<Is_Rafnoc>0<', '<Is_Rafnoc>4<'], ['<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'], ...pairs))
+    const flow = { flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 60 }, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', designDropK: 10, residualFlowM3PerHour: 0.2 }
+    it('has the substation, both circuits, the shared pipes and the panels', async () => {
+      const { declaration, mapped, approximated } = networked(), { heating, photovoltaic, ventilation } = declaration.officeEquipment
+      expect(codes(mapped)).toEqual(expect.arrayContaining(['OFFICE_HEAT_NETWORK', 'OFFICE_PANELS', 'PREHEATING_COIL']))
+      expect(codes(approximated)).not.toContain('WINTER_AIR_TREATMENT')
+      expect(ventilation.unit.preheating).toEqual({ outdoorBelowC: 14, supplyC: 18 })
+      expect(heating).toEqual({ kind: 'HEAT_NETWORK', restart: 'CLOCK_WITH_ROOM_CONTROL', radiators: { ...flow, nominalFlowM3PerHour: 2, pumpPowerW: 20 }, airUnit: { ...flow, nominalFlowM3PerHour: 1, pumpPowerW: 30 },
+        substation: { network: 'LOW_TEMPERATURE_WATER', insulationClass: 2, count: 1, nominalPowerW: 60000, renewableShare: 0.7, location: 'HEATED_VOLUME' },
+        sharedPipes: { heatedLengthM: 80, heatedLinearUWattsPerMK: 0.3, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, bufferThermalCoefficient: 1, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', pumpPowerW: 100 } })
+      expect(photovoltaic.fields[0].inverter.efficiency.points.map(point => point.loadRatio)).toEqual([0.05, 0.1, 0.2, 0.25, 0.5, 0.75, 1])
+      const { office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep', 'finalEnergy'] })
+      expect(office.finalEnergy.detail.photovoltaic.producedKWh).toBeGreaterThan(0)
+      expect(office.cep.detail.networkHeatKWhPerM2).toBeGreaterThan(0)
+    }, 90000)
+    it.each([['pipes with losses to the coil', [coil, coil.replace('<Lvc>0<', '<Lvc>9<')]], ['a substation for hot water', ['<Id_Fou_Gen>1<', '<Id_Fou_Gen>4<']], ['a network without its renewable part', ['<RatENR_rdch>0.7</RatENR_rdch>', '']],
+      ['a coil that nothing heats', [coil, '']], ['a curve of five points', ['0.7 0.8 0.9 0.91 0.92 0.93 0.94', '0.7 0.8 0.9 0.91 0.92']], ['a circuit without its flow', ['<Qnom_Ch>2</Qnom_Ch>', '']]])('is not calculated with %s', (_, ...pairs) => {
+      const { declaration, approximated } = networked(...pairs)
       expect(declaration.officeEquipment).not.toHaveProperty('heating')
       expect(codes(approximated)).toContain('OFFICE_ENERGY_NOT_COUNTED')
     })

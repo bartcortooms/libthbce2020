@@ -364,3 +364,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-402 | Start of these fans, closest to official results | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-410 | Heaters of offices in a study file | [Offices](offices.md#cep-of-offices) |
 | AMB-411 | Machines that warm the air of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-412 | Offices on a heat network | [Offices](offices.md#cep-of-offices) |
+| AMB-413 | Solar panels of offices | [Offices](offices.md#cep-of-offices) |

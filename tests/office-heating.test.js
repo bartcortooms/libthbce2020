@@ -13,8 +13,10 @@ const fans = { control: 'STOPS_WITHOUT_NEED', highSpeedW: 700, middleSpeedW: 400
 const machine = { identicalMachines: 2, idleRatio: { status: 'SOURCE_DEFAULT' }, limits: { selector: 'NONE' }, compressor: { kind: 'VARIABLE', emitterTypology: 4, continuous: { status: 'SOURCE_DEFAULT' } },
   performance: { kind: 'MEASURED_CELLS', outdoorAirTemperaturesC: [7], indoorAirTemperaturesC: [20], cop: [[4]], absorbedPowerW: [[3000]], performanceStatus: [['CERTIFIED']], nominalHeatingPowerAt7W: 12000 } }
 const heating = { kind: 'AIR_TO_AIR', restart: 'OPTIMIZER', machine, fans }
-const prepare = (own = {}, emitter = units) => prepareOfficeHeating({ ...heating, ...own }, emitter, { id: 'group-1', area: 250 })
-const need = (endHour, askedWh, own = {}) => ({ endHour, askedWh, authorized: true, restarting: false, outdoorC: 7, indoorC: 20, ...own })
+const prepare = (own = {}, emitter = units) => prepareOfficeHeating({ ...heating, ...own }, emitter, { id: 'group-1', area: 250 }, site)
+const site = { department: '45', altitude: 100 }
+const dry = { pumpsWh: 0, networkWh: 0, recovered: { convective: 0, radiative: 0 } }
+const need = (endHour, askedWh, own = {}) => ({ endHour, askedWh, airUnitWh: 0, authorized: true, restarting: false, outdoorC: 7, indoorC: 20, ...own })
 
 describe('an air-to-air machine', () => {
   it('uses its power at full load, and gives what is left in the next hour', () => {
@@ -25,8 +27,8 @@ describe('an air-to-air machine', () => {
   })
   it('stands by with 2 % of its power in the season, and is off outside it', () => {
     // 2 % of 3000 W for each of two machines.
-    expect(prepare().advance(need(1, 0))).toEqual({ suppliedWh: 0, consumedWh: expect.closeTo(120, 9), fansWh: 0 })
-    expect(prepare().advance(need(1, 0, { authorized: false }))).toEqual({ suppliedWh: 0, consumedWh: 0, fansWh: 0 })
+    expect(prepare().advance(need(1, 0))).toEqual({ suppliedWh: 0, consumedWh: expect.closeTo(120, 9), fansWh: 0, ...dry })
+    expect(prepare().advance(need(1, 0, { authorized: false }))).toEqual({ suppliedWh: 0, consumedWh: 0, fansWh: 0, ...dry })
   })
   it('has fans that follow the need of 250 m²: above 20 Wh/m² at middle speed, and at high speed in a restart', () => {
     const watts = (asked, own, change) => prepare(change).advance(need(1, asked, own)).fansWh

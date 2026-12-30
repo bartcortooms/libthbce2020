@@ -106,7 +106,7 @@ describe('the report', () => {
     ['without heating', own => without(own, 'heating'), 'The Cep of offices needs their heating and their hot water.'],
     ['without hot water', own => without(own, 'hotWater'), 'The Cep of offices needs their heating and their hot water.'],
     ['with rules closest to official results', own => ({ ...own, comfortProfile: 'closest' }), 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.'],
-    ['with automatic windows', own => ({ ...own, automaticWindows: [office.building.envelope.windows.find(bay => bay.aouvMaxFraction > 0).id] }), 'The Cep of offices with windows that open automatically is not calculated yet.']
+    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'The coil that warms the supplied air needs a circuit on a heat network: give officeEquipment.ventilation.unit.preheating and officeEquipment.heating.airUnit together.']
   ])('is refused %s', async (_, change, message) => {
     const refused = compileBioclimatic({ ...office, officeEquipment: change(equipment) }, study.climate)
     expect(refused.preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported', issues: [{ message }] } })

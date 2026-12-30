@@ -117,7 +117,7 @@ export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeni
 
 /** REQ-060: physical/controller predecessor is caller-owned, never a selected start ratio. */
 export function prepareThCBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration,
-  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, openings?: OpeningHypotheses) {
+  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, openings?: OpeningHypotheses, automatic?: readonly string[]) {
   if (declaration !== 'NONE' && 'initialTemperatureOnlyRatios' in declaration) {
     throw new Error('Th-C bay memory belongs only to the explicit checkpoint, not a second initial-ratio declaration.');
   }
@@ -125,7 +125,7 @@ export function prepareThCBayOpenings(building: Building, declaration: DhBayOpen
   if (building.zones.length !== 1 || typeof actualCooled !== 'boolean') {
     throw new Error('Th-C bay openings require one actual zone with explicit Boolean isCooled.');
   }
-  const prepared = prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_C, previous, actualCooled, undefined, openings);
+  const prepared = prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_C, previous, actualCooled, undefined, openings, automatic);
   return prepared === undefined ? undefined : { protectedBays: prepared.protectedBays,
     advance: (input: ThCBayOpeningHourInput) => prepared.advance(input) };
 }
