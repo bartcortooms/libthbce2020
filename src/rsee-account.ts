@@ -31,6 +31,10 @@ export const effects = {
   SITE: none, TWO_ZONES: none, ZONES_JOINED: none, GROUP: none, SEVERAL_DWELLINGS: none, SEVERAL_GROUPS: none, HALL_GROUP: none, FLATS: none, OPAQUE: none, BUFFER_SURFACES: none, BAYS: none, PROTECTIONS: none, AUTOMATIC_PROTECTIONS: none, VENETIAN_BLINDS: none, AUTOMATIC_VENETIAN_BLINDS: none,
   // AMB-441: every loss, gain, leak and opening of a surface is in proportion to its area.
   NO_AREA: none,
+  // AMB-446: Tableau 42 applies to windows that people open.
+  NOISE_CLASS_UNUSED: none,
+  // AMB-448: half a degree at most.
+  TILT_ROUNDED: unknown,
   NEAR_MASKS: none, BRIDGES: none, SUNLIT_SPACE: none,
   // AMB-246: the file has no usable airflow, or its indicator says that there are no blinds beside factors with them. The other reading is possible.
   SUNLIT_SPACE_AIR: unknown, SUNLIT_SPACE_BLINDS: unknown,
@@ -191,6 +195,8 @@ const unused = (code: RseeCode, names: string): [string, Unused][] => names.spli
 const records = (code: RseeCode, names: string): [string, Unused][] => names.split(/\s+/).filter(Boolean).map(name => [name, { code, subtree: true }])
 const neutral = (name: string, values: string, flagged?: Record<string, RseeCode>): [string, Unused][] =>
   [[name, { code: 'NEUTRAL_VALUES', neutral: values.split(' '), ...(flagged ? { flagged } : {}) }]]
+/** AMB-447: whether two values are the same text or the same number, so 0.0 and 0,0 are 0. An empty field is not 0. */
+const sameValue = (known: string, value: string): boolean => known === value || (value !== '' && Number(known) === Number(value.replace(',', '.')))
 /** Fields that are accepted with one value only, under a line of their own. */
 const only = (code: RseeCode, value: string, names: string): [string, Unused][] => names.split(/\s+/).filter(Boolean).map(name => [name, { code, neutral: [value] }])
 
@@ -345,9 +351,9 @@ export class Ledger {
       // A field known as a plain value which holds records is not the field that is known.
       if (node.children.length) return void count(elements, field)
       const value = node.text.trim()
-      const flagged = entry.flagged?.[value]
+      const flagged = Object.entries(entry.flagged ?? {}).find(([known]) => sameValue(known, value))?.[1]
       if (flagged) { known++; note(flagged, general) }
-      else if (entry.neutral && !entry.neutral.includes(value)) this.unknownValue(parent, node.name, value)
+      else if (entry.neutral && !entry.neutral.some(known => sameValue(known, value))) this.unknownValue(parent, node.name, value)
       else { known++; note(entry.code, general) }
     }
     walk(root, undefined)

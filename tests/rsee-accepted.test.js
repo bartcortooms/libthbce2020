@@ -1,4 +1,4 @@
-// Study files that were refused for a detail that decides nothing, or that the text settles (AMB-440 to AMB-444). All files are invented.
+// Study files that were refused for a detail that decides nothing, or that the text settles (AMB-440 to AMB-448). All files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, compileDeclaration, importRsee, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { codes, replaced, study } from './rsee-homes.js'
@@ -93,5 +93,63 @@ describe('a surface of 0 m² (AMB-441)', () => {
   it('is not a negative area, which is still an error', async () => {
     const { declaration } = importRsee(withMore('Paroi_Opaque', 'Ak', -1)), { bbio } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['bbio'] })
     expect(bbio.status).not.toBe('computed')
+  })
+})
+
+/** The first record of a kind with other values. */
+const changed = (tag, fields, xml = flats()) => replaced(xml, new RegExp(`<${tag}>.*?</${tag}>`, 's'),
+  text => Object.entries(fields).reduce((own, [name, value]) => replaced(own, new RegExp(`<${name}>[^<]*<`), `<${name}>${value}<`), text))
+
+describe('the noise class of a window that does not open (AMB-446)', () => {
+  const closed = noise => changed('Baie', { Baie_ouvrable: 0, Exp_BR: noise })
+
+  it('may be anything, and changes nothing', async () => {
+    for (const noise of [0, 4, '']) {
+      const { declaration, report } = importRsee(closed(noise))
+      expect(declaration).toEqual(importRsee(closed(1)).declaration)
+      expect(report.dropped.find(({ code }) => code === 'NOISE_CLASS_UNUSED')).toMatchObject({ count: 1, effect: 'none' })
+    }
+    expect(codes(importRsee(closed(1)).report.dropped)).not.toContain('NOISE_CLASS_UNUSED')
+    expect(await results(closed(3))).toEqual(await results(closed(1)))
+  }, 60000)
+
+  it('is still needed for a window that opens', () => {
+    for (const noise of [0, 4, '']) expect(() => importRsee(changed('Baie', { Baie_ouvrable: 1, Exp_BR: noise }))).toThrow(/Exp_BR .* is not a noise class/)
+  })
+})
+
+describe('a field with one accepted value (AMB-447)', () => {
+  const { report: usual } = importRsee(flats()), read = fields => importRsee(changed('Baie', fields)).report
+
+  it('is compared as a number', () => {
+    for (const fields of [{ Type_Baie: '2.0' }, { Type_Baie: '2,0', Type_volume: '1.00' }, { Loc_Occ_Pass: '0.0' }]) expect(read(fields)).toEqual(usual)
+    expect(codes(read({ Loc_Occ_Pass: '1.0' }).approximated)).toContain('PASSING_ROOM_BAY')
+  })
+
+  it('stays unrecognised with another number, a text or nothing', () => {
+    expect([['Type_Baie', '2.1'], ['Loc_Occ_Pass', 'no'], ['Loc_Occ_Pass', '']].map(([name, value]) => read({ [name]: value }).unrecognised.map(item => item.name)))
+      .toEqual([['Baie/Type_Baie=2.1'], ['Baie/Loc_Occ_Pass=no'], ['Baie/Loc_Occ_Pass=…']])
+  })
+})
+
+describe('a tilt that is rounded (AMB-448)', () => {
+  const surfaces = [['wall', 'Paroi_Opaque', 1, 90, 90.4], ['roof', 'Paroi_Opaque', 2, 0, -0.1], ['floor', 'Paroi_Opaque', 3, 180, 179.9], ['floor', 'Paroi_Opaque', 3, 180, 180.5]]
+  const tilted = (kind, beta) => changed('Paroi_Opaque', { Type_Paroi_Inclk: kind, Beta: beta })
+
+  it.each(surfaces)('is vertical or horizontal for a %s (%s, class %d, %d°, written %d°)', (_, __, kind, whole, written) => {
+    const { declaration, report } = importRsee(tilted(kind, written))
+    expect(declaration).toEqual(importRsee(tilted(kind, whole)).declaration)
+    expect(report.approximated.find(({ code }) => code === 'TILT_ROUNDED')).toMatchObject({ count: 1, effect: 'direction-unknown' })
+    expect(codes(importRsee(tilted(kind, whole)).report.approximated)).not.toContain('TILT_ROUNDED')
+  })
+
+  it('is vertical for a window', () => {
+    expect(importRsee(changed('Baie', { Beta: 90.0001 })).declaration).toEqual(importRsee(changed('Baie', { Beta: 90 })).declaration)
+  })
+
+  it('stays refused further away, and is kept as written within its range', () => {
+    for (const [kind, beta] of [[1, 90.6], [1, 100], [2, -0.6], [3, 179.4]]) expect(() => importRsee(tilted(kind, beta))).toThrow(/tilt/)
+    expect(() => importRsee(changed('Baie', { Beta: 91 }))).toThrow(/tilt/)
+    expect(importRsee(tilted(1, 89.7)).declaration.building.envelope.walls[0].inclination).toBe(89.7)
   })
 })

@@ -959,6 +959,14 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     return true
   }
 
+  /** AMB-448: a tilt outside its range by half a degree at most is the end of the range, rounded. */
+  const within = (beta: number, low: number, high: number) => {
+    const nearest = Math.min(Math.max(beta, low), high), off = Math.abs(beta - nearest)
+    if (off === 0 || !(off <= 0.5)) return beta
+    approximated.add('TILT_ROUNDED', 'Surfaces with a tilt that is at most half a degree beyond vertical or horizontal. This is read as rounding: 0°, 90° or 180° is used (AMB-448).', 1)
+    return nearest
+  }
+
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
   let buffered = 0, opaque = 0
@@ -966,7 +974,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     const where = 'Paroi_Opaque[' + (i + 1) + ']'
     if (without(item, 'Ak', where)) return
     opaque++
-    const beta = number(item, 'Beta', where), kind = number(item, 'Type_Paroi_Inclk', where)
+    const kind = number(item, 'Type_Paroi_Inclk', where), written = number(item, 'Beta', where), beta = kind === 3 ? within(written, 180, 180) : within(written, 0, 90)
     const buffer = bufferOf(item, where)
     if (choice(item, 'Is_Vegetalise', [0, 1]) === 1) {
       approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs: carried with their ordinary solar factor all year. The method uses another solar factor during the vegetation period (Annexe III Eqs. 291–292).', 1)
@@ -1041,7 +1049,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     const where = 'Baie[' + (i + 1) + ']'
     if (without(item, 'Ab', where)) return
     const read = (name: string) => number(item, name, where)
-    const beta = read('Beta'), area = read('Ab'), alpha = read('Alpha')
+    const beta = within(read('Beta'), 0, 90), area = read('Ab'), alpha = read('Alpha')
     if (!(beta >= 0 && beta <= 90)) refuse('UNSUPPORTED_ELEMENT', where + ' has tilt ' + beta + '°. Bays between 0° and 90° are imported.')
     const uBare = inclinedBayU(read('Usp_Vert'), read('Usp_Horiz'), beta)
     const buffer = bufferOf(item, where), behindGlass = buffer?.sunlit
@@ -1129,8 +1137,11 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     if (choice(item, 'Has_Gestion_Auto_Ouverture', [0, 1]) === 1) {
       approximated.add('AUTOMATIC_OPENING', 'Automatically opened bays: carried as bays opened by the occupants.', 1)
     }
-    const exposure = read('Exp_BR')
-    if (![1, 2, 3].includes(exposure)) refuse('INVALID_FILE', where + '/Exp_BR ' + exposure + ' is not a noise class 1, 2 or 3.')
+    // AMB-446: the noise class only decides how far people open a window (Annexe III Tableau 42).
+    const noise = optional(item, 'Exp_BR'), known = noise !== undefined && [1, 2, 3].includes(noise)
+    if (!known && openShare > 0) refuse('INVALID_FILE', where + '/Exp_BR ' + (noise ?? 'without a number') + ' is not a noise class 1, 2 or 3.')
+    if (!known) dropped.add('NOISE_CLASS_UNUSED', 'Windows that do not open, without a noise class 1, 2 or 3. The class only decides how far people open a window (Annexe III Tableau 42), so it changes nothing here (AMB-446).', 1)
+    const exposure = known ? noise : 1
     // AMB-440: a horizon that is not the same all round has its sectors around the direction of the surface, also of a flat one (Annexe III p. 233, Note 2).
     const horizons = farMasks(item, 'bay', true, true), turned = beta === 0 && horizons.some(({ horizon }) => horizon.some(height => height !== horizon[0]))
     if (turned) mapped.add('FLAT_BAY_HORIZON', 'Flat windows with a horizon that is not the same all round: its 36 sectors count from the direction that the file gives the window (Alpha), as for flat roofs (Annexe III Figure 10 and p. 233, Note 2, AMB-440).', 1)
