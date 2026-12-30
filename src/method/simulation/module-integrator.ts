@@ -11,10 +11,10 @@ import { shutterTemperatures } from '../core/solar/assumed-shutter-limits.js';
 import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
   type DhCalculationBasis, type DhComparisonProfile } from './dh-comparison.js';
 import {
-  bureauxDaylitAreaRatio, bureauxLightingBaseWPerM2,
-  bureauxLightingControlledWPerM2, validateBureauxLighting,
-  type BureauxLightingInput,
-} from '../core/lighting/bureaux-lighting.js';
+  daylitAreaRatio, roomLightingBaseWPerM2,
+  roomLightingControlledWPerM2, validateRoomLighting,
+  type RoomLightingInput,
+} from '../core/lighting/room-lighting.js';
 import { installedOfficeLampsWPerM2 } from '../core/lighting/office-lamps.js';
 import { validateNearMaskBayGeometry, EQ20_HEAD_CLEARANCE_ASSUMPTION, EQ20_HEAD_CLEARANCE_WARNING } from '../core/solar/near-mask.js';
 import { validateAzimuthalMasks, type AzimuthalMask } from '../core/solar/azimuthal-mask.js';
@@ -480,7 +480,7 @@ export class ModuleIntegrator {
   private readonly solarizedBufferRuntime: SolarizedBufferRuntime;
   private solarizedBufferForcing: SolarizedBufferForcing | undefined;
   private residentialDaylightSnapshot: { hour: number; c2ByGroup: ReadonlyMap<string, number> } | undefined;
-  private bureauxLightingSnapshot: { hour: number; controlledWPerM2ByGroup: ReadonlyMap<string, number> } | undefined;
+  private roomLightingSnapshot: { hour: number; controlledWPerM2ByGroup: ReadonlyMap<string, number> } | undefined;
   // §7.1.3.5: autonomie counters per group (reporting only)
   private daylightAutonomyByGroup: Map<string, DaylightAutonomyCounters> = new Map();
   // Eq. 210/211: current-hour group bay conductance when at least one bay
@@ -602,7 +602,7 @@ export class ModuleIntegrator {
       // first, and never applied to Cep/DH.
       for (const zone of building.zones) {
         for (const group of zone.groups) {
-          this.validateBureauxLightingAuthoring(zone, group);
+          this.validateRoomLightingAuthoring(zone, group);
         }
       }
     }
@@ -861,13 +861,13 @@ export class ModuleIntegrator {
   }
 
   /** REQ-039: offices author lighting locals; habitation retains its convention. */
-  private validateBureauxLightingAuthoring(zone: Zone, group: ThermalGroup): void {
+  private validateRoomLightingAuthoring(zone: Zone, group: ThermalGroup): void {
     const context = `group '${group.id}' of zone '${zone.id}'`;
     if (zone.usage === UsageType.OFFICE) {
-      validateBureauxLighting(group.bureauxLighting, context);
+      validateRoomLighting(group.roomLighting, context);
     } else if ((zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING)
-      && group.bureauxLighting !== undefined) {
-      throw new Error(`${context}: bureauxLighting must be omitted outside Bureaux; habitation lighting is conventional.`);
+      && group.roomLighting !== undefined) {
+      throw new Error(`${context}: roomLighting must be omitted outside Bureaux; habitation lighting is conventional.`);
     }
   }
 
@@ -1136,7 +1136,7 @@ export class ModuleIntegrator {
     this.currentDaylightC2 = undefined;
     this.daylightC2ByZone = new Map();
     this.residentialDaylightSnapshot = undefined;
-    this.bureauxLightingSnapshot = undefined;
+    this.roomLightingSnapshot = undefined;
     // Diagnostic scope is explicit: no fabricated operands for other modes/controllers/buffers.
     // Disabled tracing allocates neither the array nor any per-bay trace objects.
     const baySolarTrace: BbioBaySolarTrace[] | undefined = diagnostics?.baySolarTrace === true ? [] : undefined;
@@ -1165,7 +1165,7 @@ export class ModuleIntegrator {
     }
     const bufferedBays = this.resolveBufferedBays();
     const pendingResidentialDaylight = new Map<string, number>();
-    const pendingBureauxLighting = new Map<string, number>();
+    const pendingRoomLighting = new Map<string, number>();
 
     // REQ-034: validate the official Gamma/Psi carrier before publishing any
     // hourly state. The returned immutable pair is the only solar geometry
@@ -1853,23 +1853,23 @@ export class ModuleIntegrator {
         const isResidentialZone =
           zone.usage === UsageType.SINGLE_FAMILY_HOUSE ||
           zone.usage === UsageType.COLLECTIVE_HOUSING;
-        const bureauxLighting = zone.usage === UsageType.OFFICE
-          ? this.requireBureauxLighting(group) : undefined;
-        const daylitRatio = bureauxLighting !== undefined
-          ? bureauxDaylitAreaRatio(bureauxLighting, `Group '${group.id}'`) : RESIDENTIAL_RATIO_ECL_NAT;
+        const roomLighting = zone.usage === UsageType.OFFICE
+          ? this.requireRoomLighting(group) : undefined;
+        const daylitRatio = roomLighting !== undefined
+          ? daylitAreaRatio(roomLighting, `Group '${group.id}'`) : RESIDENTIAL_RATIO_ECL_NAT;
         const aeclnat2 = groupWindows.length > 0 ? getRawValue(group.area) * daylitRatio : 0;
         const einat2 = einatFromFluxes(
           { fit1: groupFlt1, fit2: groupFlt2, fit3: groupFlt3 }, aeclnat2, K_VN
         );
-        if (bureauxLighting !== undefined) {
+        if (roomLighting !== undefined) {
           // §7.1.3.6: local C2 branches precede the power sum. Only the
           // final reporting factor is weighted by unattenuated lighting power.
           const context = `Group '${group.id}'`;
-          const baseWPerM2 = bureauxLightingBaseWPerM2(bureauxLighting, context);
+          const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, context);
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
-          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? bureauxLightingControlledWPerM2(bureauxLighting, einat2, context)
-            : installedOfficeLampsWPerM2(bureauxLighting, einat2, getBureauxLightingIndicator(dayOfYear, hourOfDay), context);
-          pendingBureauxLighting.set(group.id, controlledWPerM2);
+          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, einat2, context)
+            : installedOfficeLampsWPerM2(roomLighting, einat2, getBureauxLightingIndicator(dayOfYear, hourOfDay), context);
+          pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
           daylightC2Num += controlledWPerM2 * groupAreaM2;
           daylightC2Den += baseWPerM2 * groupAreaM2;
@@ -2025,7 +2025,7 @@ export class ModuleIntegrator {
     this.autoGpmSnapshot = { hour, byBay: pendingAutoByBay, previousByBay: previousAutoByBay };
     this.hgesOverrideByGroup = pendingHgesOverrideByGroup;
     this.residentialDaylightSnapshot = { hour, c2ByGroup: pendingResidentialDaylight };
-    this.bureauxLightingSnapshot = { hour, controlledWPerM2ByGroup: pendingBureauxLighting };
+    this.roomLightingSnapshot = { hour, controlledWPerM2ByGroup: pendingRoomLighting };
 
     return {
       byGroup: solarGainsByGroup,
@@ -2210,7 +2210,7 @@ export class ModuleIntegrator {
         // Bureaux (REQ-039): retain every authored local area/daylight share
         // so receiving-area reporting matches the hourly flux chain.
         const lightingLocals = zone.usage === UsageType.OFFICE
-          ? this.requireBureauxLighting(group).locals.map(local => ({
+          ? this.requireRoomLighting(group).locals.map(local => ({
             ratioLocal: local.areaRatio, ratioEclNat: hasWindows ? local.daylightAccessRatio : 0,
           }))
           : [{ ratioLocal: 1, ratioEclNat: hasWindows ? RESIDENTIAL_RATIO_ECL_NAT : 0 }];
@@ -2380,8 +2380,8 @@ export class ModuleIntegrator {
   ): { distribution: InternalGainDistribution; lighting: Watts; equipment: Watts; total: number } {
     const areaM2 = getRawValue(group.area);
     const perM2 = getBureauxInternalGainsPerM2(dayOfYear, hourOfDay);
-    this.requireBureauxLighting(group);
-    const snapshot = this.bureauxLightingSnapshot;
+    this.requireRoomLighting(group);
+    const snapshot = this.roomLightingSnapshot;
     const controlledWPerM2 = snapshot?.controlledWPerM2ByGroup.get(group.id);
     if (snapshot === undefined || snapshot.hour !== hour || controlledWPerM2 === undefined) {
       throw new Error(`Group '${group.id}': office lighting requires a complete solar/daylight pass for the same hour ${hour}.`);
@@ -2397,9 +2397,9 @@ export class ModuleIntegrator {
     return { distribution, lighting: watts(lighting), equipment: watts(equipment), total };
   }
 
-  private requireBureauxLighting(group: ThermalGroup): BureauxLightingInput {
-    validateBureauxLighting(group.bureauxLighting, `Group '${group.id}'`);
-    return group.bureauxLighting;
+  private requireRoomLighting(group: ThermalGroup): RoomLightingInput {
+    validateRoomLighting(group.roomLighting, `Group '${group.id}'`);
+    return group.roomLighting;
   }
 
   /**

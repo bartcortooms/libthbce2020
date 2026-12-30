@@ -1,21 +1,21 @@
 // The zone of an office building in a study file. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
 // conventional air flows, so nothing here speaks of homes. The surfaces and windows are read as for every other building.
-import { lightShareSlack, type BureauxLightingInput, type BureauxLightingLocalType } from './method/core/lighting/bureaux-lighting.js'
+import { lightShareSlack, type RoomLightingInput, type RoomLightingLocalType } from './method/core/lighting/room-lighting.js'
 import { getTertiaryConventionalFlows } from './method/core/ventilation/conventional-ventilation-flows.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { ImportedZone, ZoneContext } from './rsee.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, sharedAirOf, windBandOf } from './rsee.js'
 
 /** `Locaux_Bureau` of a lighting record, in the order of the office rooms in Annexe III Tableau 78. */
-const roomTypes: readonly BureauxLightingLocalType[] = ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY']
-const kinds: Record<BureauxLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets' }
+const roomTypes: readonly RoomLightingLocalType[] = ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY']
+const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** One group of a zone: `label` starts what the report says of it, and is empty for the only one. */
 interface Place { readonly id: string, readonly label: string }
 
 /** The rooms of a group, each with its part of the floor and the part of that with daylight (§7.1.3.6). Their lamps are conventional in Th-B (§7.1.3.1). */
-function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin }: ZoneContext, { id, label }: Place): BureauxLightingInput {
+function lightingOf(group: XmlNode, { ledger, mapped, approximated, origin }: ZoneContext, { id, label }: Place): RoomLightingInput {
   const collection = ledger.child(group, 'Eclairage_Collection'), records = ledger.children(collection, 'Eclairage')
   if (!records.length) refuse('INVALID_FILE', 'The file has no lighting records for the group of offices (Groupe/Eclairage_Collection). Its light depends on the rooms in them (Annexe III §7.1.3.6).')
   const locals = records.map((record, i) => {
@@ -59,7 +59,7 @@ function importOfficeGroup(node: XmlNode, groupId: string, zoneId: string, conte
   // With one group, its area is that of the building.
   const reference = label ? { regulatoryReferenceSurface: { value: area, basis: 'SU', provenance: { source: origin, sourceField: 'Groupe/SU' } } } : {}
   return { q4, cooled: choiceOf(ledger, node, 'Is_Climatise', [0, 1]) === 1, group: { id: groupId, name: 'Offices', zoneId, area, ...reference, volume, ...inertia, openingStackHeight: opening.height,
-    bureauxLighting: lightingOf(node, context, { id: label ? groupId : id, label }) } }
+    roomLighting: lightingOf(node, context, { id: label ? groupId : id, label }) } }
 }
 
 /** The one zone of an office building with its groups, with the same outline as a zone of homes. Several groups share its air (AMB-470). */

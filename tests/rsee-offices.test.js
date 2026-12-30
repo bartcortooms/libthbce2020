@@ -25,8 +25,8 @@ it('reads the useful area, the rooms and nothing of a home', () => {
   expect(zone).toMatchObject({ usage: 3, isCooled: false, infiltrationGeometry: { hZone: 2.6, winterTraversant: true }, effectiveQ4PaSurf: 0.6 })
   expect(zone).not.toHaveProperty('dwellingInfo')
   expect(group).toMatchObject({ area: 100, volume: 250, customInertia: { Amq_surf: 2.5, Cmq_surf: 165 }, openingStackHeight: { kind: 'GENERAL' } })
-  expect(group.bureauxLighting.kind).toBe('COMPLETE_GROUP_AREA')
-  expect(group.bureauxLighting.locals.map(({ type, areaRatio, daylightAccessRatio }) => [type, areaRatio, daylightAccessRatio]))
+  expect(group.roomLighting.kind).toBe('COMPLETE_GROUP_AREA')
+  expect(group.roomLighting.locals.map(({ type, areaRatio, daylightAccessRatio }) => [type, areaRatio, daylightAccessRatio]))
     .toEqual([['OFFICE', 0.5, 0.8], ['MEETING_ROOM', 0.125, 1], ['CIRCULATION', 0.25, 0.25], ['SANITARY', 0.125, 0]])
   expect(codes(report.approximated)).toEqual(['ALTITUDE_CLASS', 'MEETING_ROOM_LIGHT'])
   expect(codes(report.mapped)).toContain('OFFICE_AIRFLOW')
@@ -53,9 +53,9 @@ it('has the light that follows by hand from the rooms, and the flows of the meth
 
 it('takes each part of the floor as written when they do not make 100 % (AMB-362)', async () => {
   const less = importRsee(change(['<Rat_local>0.5<', '<Rat_local>0.46<']))
-  const { bureauxLighting } = less.declaration.building.zones[0].groups[0]
-  expect(bureauxLighting.kind).toBe('DECLARED_LOCAL_COLLECTION')
-  expect(bureauxLighting.locals[0].areaRatio).toBe(0.46)
+  const { roomLighting } = less.declaration.building.zones[0].groups[0]
+  expect(roomLighting.kind).toBe('DECLARED_LOCAL_COLLECTION')
+  expect(roomLighting.locals[0].areaRatio).toBe(0.46)
   expect(less.report.approximated.find(({ code }) => code === 'LIGHT_SHARES').message).toMatch(/ 96 %.*no lamps/)
   expect((await bbioOf(less)).bbio.detail.components.lightingNeeds).toBeLessThan((await bbioOf(importRsee(file))).bbio.detail.components.lightingNeeds)
   // Rounded parts may add up to a little more than the floor. Rooms that overlap may not.

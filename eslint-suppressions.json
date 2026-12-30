@@ -269,11 +269,6 @@
       "count": 1
     }
   },
-  "src/method/core/lighting/bureaux-lighting.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/method/core/regulatory/calculators/bbio-max-calculator.ts": {
     "complexity": {
       "count": 3

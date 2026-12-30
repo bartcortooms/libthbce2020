@@ -20,7 +20,7 @@
  * (Einat = 0, C2 = 1).
  */
 
-import { bureauxLightingBaseWPerM2, validateBureauxLighting } from '../../core/lighting/bureaux-lighting.js';
+import { roomLightingBaseWPerM2, validateRoomLighting } from '../../core/lighting/room-lighting.js';
 import { scenarioTime } from '../../core/calendar/conventional-calendar.js';
 import { Building, RegulatoryReferenceSurface } from '../../core/building/types.js';
 import { resolveBuildingRegulatoryReferenceSurface } from '../../core/building/regulatory-reference-surface.js';
@@ -229,8 +229,8 @@ export class LightingNeedsCalculator {
         const context = `Office group '${group.id}'`;
         const area = getRawValue(group.area);
         if (!Number.isFinite(area) || area <= 0) throw new Error(`${context}: lighting group area must be positive and finite.`);
-        validateBureauxLighting(group.bureauxLighting, context);
-        baseW += area * bureauxLightingBaseWPerM2(group.bureauxLighting, context);
+        validateRoomLighting(group.roomLighting, context);
+        baseW += area * roomLightingBaseWPerM2(group.roomLighting, context);
       }
     }
     const sref = getRawValue(referenceSurface.value);

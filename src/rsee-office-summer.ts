@@ -3,7 +3,7 @@
 //
 // What the file does not settle, or this library does not calculate, is a blocker with a code, and then there is no declaration.
 // Other equipment gives a note, and then the study has a DH and no Cep.
-import type { BureauxLightingInput } from './method/core/lighting/bureaux-lighting.js'
+import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
 import type { ExtraVentilationSettings, OfficeAirSide, OfficeBalancedUnit, OfficeExtraVentilation, OfficeFan, OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
@@ -94,7 +94,7 @@ class OfficeLines extends NoteLines<OfficeCode> { constructor() { super(wording)
 interface Reading { readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines, readonly withoutCep: OfficeLines }
 
 /** The lamps of each room, in the order of the rooms of the envelope import. */
-function lampsOf({ records, mapped, blockers }: Reading, rooms: BureauxLightingInput): BureauxLightingInput {
+function lampsOf({ records, mapped, blockers }: Reading, rooms: RoomLightingInput): RoomLightingInput {
   const found = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   const code = (record: XmlNode | undefined, name: string) => [0, 1, 2, 3, 4].find(value => value === (records.number(record, name) ?? 0))
   const locals = rooms.locals.map((room, i) => {
@@ -348,7 +348,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   compareEnvelope(envelope, reading)
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
-  const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
+  const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.roomLighting!)
   const written = officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
@@ -366,7 +366,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, source.simulation)
   const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
-  Object.assign(group, { bureauxLighting: lighting })
+  Object.assign(group, { roomLighting: lighting })
   return { ...report, withoutCep: reading.withoutCep.list(), declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
     { inputPath: 'officeEquipment', basis: 'SOURCE_DECLARATION', source: 'RSEE thermal input, engine version ' + envelope.report.engineVersion, description: 'Lamps, ventilation, hot water, heaters and inertia as declared in the study file.' },
     ...(equipment.heating ? [] : [{ inputPath: 'officeEquipment.heatingEmitter', basis: 'CALLER_ASSUMPTION', source: 'AMB-393', description: wording.HEATING_REPRESENTED }])] } as unknown as BioclimaticDeclaration }

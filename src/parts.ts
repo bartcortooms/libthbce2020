@@ -3,7 +3,7 @@ import { climateZoneFor, siteOf, type BioclimaticDeclaration, type Declaration }
 import { exampleShell } from './houses.js'
 import { authorBioclimatic } from './shell.js'
 import { HouseInputError } from './input.js'
-import { check, officeBuilding, readSavedOffice, type OfficeRequest } from './office.js'
+import { check, officeBuilding, readSavedOffice, readSavedRooms, type OfficeRequest } from './office.js'
 import { authorResidentialBuilding } from './method/authoring/residential-evaluation-house.js'
 import { requirePlainInstallationData } from './method/composition/compose-residential.js'
 import { InstallationCompositionError } from './method/composition/components.js'
@@ -89,6 +89,7 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
   check(!Array.isArray(bbio.sharedZoneBbio), path + '.declaration.bbio.sharedZoneBbio', 'A part has one zone, so declare its shared air without a list.')
   check(bbio.initialHumidity === undefined || bbio.sharedZoneBbio === undefined, path,
     'A shared zone owns all humidity starts inside sharedZoneBbio.')
+  readSavedRooms(declaration)
   readSavedOffice(building.zones[0])
   const office = building.zones[0].usage === UsageType.OFFICE
   fields(regulatoryInput, path + '.regulatoryInput', office ? ['permitYear', 'constraintCategory']
@@ -205,7 +206,7 @@ export function exampleBbioParts(): BbioPartsDeclaration {
         groups: [{
           id: groupId, name: 'Workplaces', zoneId: 'office-zone', area: 80, volume: 200, height: 2.5,
           inertiaClass: 3, openingStackHeight: { kind: 'GENERAL' },
-          bureauxLighting: { kind: 'COMPLETE_GROUP_AREA', locals: [
+          roomLighting: { kind: 'COMPLETE_GROUP_AREA', locals: [
             { id: 'desks', type: 'OFFICE', areaRatio: 0.6, daylightAccessRatio: 1 },
             { id: 'meeting', type: 'MEETING_ROOM', areaRatio: 0.1, daylightAccessRatio: 0.8 },
             { id: 'corridor', type: 'CIRCULATION', areaRatio: 0.25, daylightAccessRatio: 0.3 },

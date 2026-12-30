@@ -4,7 +4,7 @@ import type { ResidentialHouseRequest } from './method/authoring/residential-eva
 import { BuildingImpl, ZoneImpl } from './method/core/building/building.js'
 import { EnvelopeImpl } from './method/core/building/envelope.js'
 import { UsageType, type Building } from './method/core/building/types.js'
-import { validateBureauxLighting } from './method/core/lighting/bureaux-lighting.js'
+import { validateRoomLighting } from './method/core/lighting/room-lighting.js'
 
 export type OfficeRequest = Pick<ResidentialHouseRequest, 'building' | 'bbio'>
 
@@ -17,14 +17,35 @@ export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>)
 
 /** Until version 0.16 an office was usage 16, which is a restaurant in Annexe III Tableau 4. Only an office has the rooms of an office. */
 export function readSavedOffice(zone: BioclimaticDeclaration['building']['zones'][number]) {
-  if (Number(zone?.usage) === 16 && zone.groups?.[0]?.bureauxLighting !== undefined) zone.usage = UsageType.OFFICE
+  if (Number(zone?.usage) === 16 && zone.groups?.[0]?.roomLighting !== undefined) zone.usage = UsageType.OFFICE
+}
+
+type SavedGroup = { bureauxLighting?: unknown, roomLighting?: unknown } | undefined
+
+/** Up to version 0.19 the rooms of a group stood in `bureauxLighting`. Assumptions about them get the new path too. */
+export function readSavedRooms(declaration: { building: { zones: readonly unknown[] }, assumptions?: unknown }) {
+  let found = false
+  for (const zone of declaration.building.zones) {
+    const groups = (zone as { readonly groups?: unknown } | undefined)?.groups
+    for (const group of Array.isArray(groups) ? groups as SavedGroup[] : []) {
+      if (group?.bureauxLighting === undefined) continue
+      check(group.roomLighting === undefined, 'building', 'A group has roomLighting and also bureauxLighting, its name up to version 0.19. Leave out the second.')
+      group.roomLighting = group.bureauxLighting
+      delete group.bureauxLighting
+      found = true
+    }
+  }
+  if (!found || !Array.isArray(declaration.assumptions)) return
+  for (const item of declaration.assumptions as { inputPath?: unknown }[]) {
+    if (typeof item?.inputPath === 'string') item.inputPath = item.inputPath.replace('.bureauxLighting', '.roomLighting')
+  }
 }
 
 function checkGroup(group: Building['zones'][number]['groups'][number], path: string) {
   check(group && Number.isFinite(group.area) && group.area > 0 && Number.isFinite(group.volume) && group.volume > 0,
     path, 'Supply positive office group area and volume.')
   check(group.residentialBbioVentilationSystems === undefined, path, 'An office has no ventilation of dwellings.')
-  validateBureauxLighting(group.bureauxLighting, path)
+  validateRoomLighting(group.roomLighting, path)
 }
 
 /**

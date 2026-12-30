@@ -65,3 +65,14 @@ it('refuses what it does not calculate, and says what to declare', () => {
   expect(refusal({ ...one, bbio: { ...one.bbio, sharedZoneBbio: two.bbio.sharedZoneBbio } })).toMatch(/only for that/)
   expect(refusal({ ...two, officeEquipment: { ventilation: { unit: 'NONE' } } })).toMatch(/have a Bbio only/)
 })
+
+it('still reads the rooms under their name up to version 0.19', async () => {
+  const saved = zoneOf([scaled(10, 'a')]), [group] = saved.building.zones[0].groups
+  group.bureauxLighting = group.roomLighting
+  expect(() => compileBioclimatic(saved, teachingClimate(siteOf(saved)))).toThrow(/bureauxLighting/)
+  delete group.roomLighting
+  saved.assumptions.push({ inputPath: 'building.zones[0].groups[0].bureauxLighting', basis: 'CALLER_ASSUMPTION', source: 'test', description: 'rooms' })
+  expect((await year(saved)).bbio.value).toBe(whole.bbio.value)
+  // The declaration of the caller stays as it was.
+  expect(group).toHaveProperty('bureauxLighting')
+})
