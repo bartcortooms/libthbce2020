@@ -19,7 +19,7 @@ import {
   study as homesFile,
   unventilated
 } from '../tests/rsee-homes.js'
-import { roomsFile } from '../tests/rsee-teaching-file.js'
+import { equippedFile, roomsFile } from '../tests/rsee-teaching-file.js'
 import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYear } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
@@ -630,7 +630,11 @@ describe('The files', () => {
         for (const fig of ['dh', 'cep']) {
           await page.locator('#tab-' + fig).click()
           expect(await page.locator('#image .reasons').innerText()).toMatch(
-            { fr: /que (le|leur) Bbio/, en: /only calculates? (the|their) Bbio/ }[language]
+            fig === 'cep'
+              ? { fr: /pas encore le Cep d/, en: /not calculate the Cep of/ }[language]
+              : usage === 4 || usage === 5
+                ? { fr: /que le Bbio/, en: /only calculates the Bbio/ }[language]
+                : { fr: /inertie/, en: /inertia/ }[language]
           )
           await sound(page, fig + ' of use ' + usage)
           await own(fig)
@@ -641,6 +645,86 @@ describe('The files', () => {
         await page.reload()
         await calculated(page)
         expect(await page.locator('.homes').innerText()).toBe(said)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const [size, language, usage] of [
+    [widths[0], 'fr', 7],
+    [widths[0], 'en', 3],
+    [widths[2], 'fr', 3],
+    [widths[2], 'en', 7]
+  ])
+    it(
+      `${size[0]} px, ${language}: the groups of a building of use ${usage} have a DH each, and no Cep`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i,
+          offices = /\b(des|les|ces) bureaux\b|\b(the|these|of) offices\b/i,
+          own = async where =>
+            expect(
+              (await allWords(page)).filter(
+                text =>
+                  (ofHomes.test(text) || (usage !== 3 && offices.test(text))) &&
+                  !ofOthers.test(text) &&
+                  !/Home is the whole year|only above 4 m in a house/.test(text)
+              ),
+              where
+            ).toEqual([]),
+          chosen = part => page.locator(`[data-key="part-${part}"]`).getAttribute('aria-pressed'),
+          toImage = async () => {
+            if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
+          }
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({
+          name: 'etude.xml',
+          mimeType: 'text/xml',
+          buffer: Buffer.from(equippedFile(usage))
+        })
+        await page.locator('#sheet [data-key="go-on"]').waitFor()
+        await own('what was read')
+        await page.locator('#sheet [data-key="go-on"]').click()
+        await calculated(page)
+        await page.locator('#tab-dh').click()
+        // The study and our calculation, for each group.
+        const values = async () => page.locator('.twoBar > b').allInnerTexts(),
+          before = await values()
+        expect(before).toHaveLength(4)
+        expect([before[0], before[2]]).toEqual(['700', '900'])
+        for (const value of before) expect(value).toMatch(/^\d/)
+        expect(await page.locator('.homes').first().innerText()).toMatch(
+          { fr: /en 2 groupes.*Chacun a ses températures et son DH/, en: /in 2 groups.*its own DH/ }[language]
+        )
+        expect(await chosen(1)).toBe('true')
+        for (const part of [1, 0]) {
+          await toImage()
+          await page.locator(`[data-key="part-${part}"]`).click()
+          expect(await chosen(part)).toBe('true')
+          for (const zoom of zooms[language]) {
+            await zoomTo(page, zoom)
+            await calculated(page)
+            for (const which of ['image', 'calc']) {
+              await (which === 'calc' ? view(page, which) : toImage())
+              await sound(page, `dh of group ${part + 1} of use ${usage}, ${zoom}, ${which}`)
+              await own(`dh of group ${part + 1}, ${zoom}, ${which}`)
+            }
+          }
+        }
+        await toImage()
+        await page.locator('#tab-cep').click()
+        expect(await page.locator('#image .reasons').innerText()).toMatch(
+          { fr: /pas encore le Cep d/, en: /not calculate the Cep of/ }[language]
+        )
+        await sound(page, 'cep of use ' + usage)
+        await own('cep')
+        // After a reload it is the same study, with the same group.
+        await page.locator('#tab-dh').click()
+        await page.waitForTimeout(1200)
+        await page.reload()
+        await calculated(page)
+        expect(await chosen(0)).toBe('true')
+        expect(await values()).toEqual(before)
         expect(errors).toEqual([])
         await close()
       }
@@ -736,7 +820,7 @@ describe('The files', () => {
         }
       await open(cooledOffice)
       expect(await page.locator('.homes').innerText()).toMatch(
-        /climatisés, mais le DH se calcule comme s’ils ne l’étaient pas/
+        /Il y a une climatisation, mais le DH se calcule comme si elle était éteinte/
       )
       // That of the study and ours, against the ceiling of offices.
       expect(await page.locator('.twoBar').count()).toBe(2)

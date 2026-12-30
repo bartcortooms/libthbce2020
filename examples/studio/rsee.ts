@@ -3,7 +3,7 @@
 import { cepByText, howDhCounts } from './offices.ts'
 import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
 import { hasOfficeCep } from './compile.ts'
-import { flatsOf, groupsIn, hasLift, inParts, isHouse, isOffice } from './home-words.ts'
+import { flatsOf, groupsIn, hasLift, inParts, isHouse } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
   bioclimaticDeclaration,
@@ -480,7 +480,8 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
   const group = (id: string, title: string, items: Child[]) =>
     items.length ? fold('rsee-' + id, title + ' · ' + items.length, () => h('ul', items)) : null
   const lines = (notes: readonly RseeNote[]) => notes.map(note => line(sentence(note, declaration.building), note)),
-    plain = (notes: readonly { code: string; message: string }[]) => notes.map(note => h('li', noteWords(note)))
+    plain = (notes: readonly { code: string; message: string }[]) =>
+      notes.map(note => h('li', noteWords(note, declaration)))
   const { read, unused, unrecognised } = report.coverage
   return [
     h('h4', L('L’enveloppe', 'The envelope')),
@@ -508,7 +509,7 @@ export function reportBox({ last: { report, declaration }, equipment }: OpenedSt
       ? [
           h(
             'h4',
-            isOffice(declaration) && !(equipment.declaration && hasOfficeCep(equipment.declaration))
+            withoutHomes(declaration) && !(equipment.declaration && hasOfficeCep(equipment.declaration))
               ? L('Les équipements, pour le DH', 'The equipment, for DH')
               : L('Les équipements, pour le DH et le Cep', 'The equipment, for DH and Cep')
           ),
@@ -727,8 +728,7 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
 }
 /** Of a building with homes and offices: what the figures of the study are of, and what is on screen. */
 function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
-  const { building } = study.last.declaration,
-    offices = use === 'offices',
+  const offices = use === 'offices',
     some = drawn || resultsOf(study).dh !== undefined
   return h(
     'p.homes',
@@ -747,7 +747,7 @@ function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
                 `Each part has its own DH. This is that ${useNames(use).own}. `
               )
             : L('Chaque partie a son DH. ', 'Each part has its own DH. ')) +
-          (offices && some ? howDhCounts(building.zones.some(({ isCooled }) => isCooled)) + ' ' : ''),
+          (offices && some ? howDhCounts(study.last.declaration) + ' ' : ''),
     // Without a figure of ours there is nothing that could be compared.
     fig === 'cep' || (fig === 'dh' && !drawn)
       ? null
@@ -774,7 +774,7 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
                 `The file has ${groups} groups, each with its own temperatures. The picture shows them together. `
               )
             : '',
-          fig === 'dh' ? howDhCounts(study.last.declaration.building.zones.some(({ isCooled }) => isCooled)) + ' ' : '',
+          fig === 'dh' ? howDhCounts(study.last.declaration) + ' ' : '',
           comparedOf(study.last.declaration, fig)?.few,
           fig === 'cep' ? ' ' + cepByText() : ''
         )

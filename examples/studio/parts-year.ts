@@ -152,7 +152,7 @@ async function addPlant(
 }
 export async function yearOfParts(house: InParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
-    cepToo = figs.includes('cep') && house.parts.every(part => part?.cep),
+    cepToo = figs.includes('cep') && house.parts.every(part => part && 'cep' in part && part.cep),
     { whole, parts: prepared } = prepareParts(house, climate),
     parts = prepared.map(part => part && assume(part)),
     installed = parts.filter(part => part !== undefined),
