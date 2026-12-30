@@ -109,20 +109,24 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 We compared 106 values of 74 buildings in 27 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
+**DH is that of the study for DH and Cep where there is one**, with the real heating and hot water. That is so for 99 of the values. The other seven are the groups of one building of `rset-aa`, whose Cep the library cannot calculate from its file. They come from the study for [DH alone](rsee/dh-cep.md). Before version 0.19.0 this table had all values from that study.
+
 | 106 values of 27 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 5 | 19 | 32 | 49 % |
-| With the rules for DH | 61 | 96 | 105 | 5 % |
+| Published | 7 | 19 | 33 | 48 % |
+| With the rules for DH | 58 | 99 | 104 | 6 % |
 
-**Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. With the rule `shutter-limits` 23 are, and all are within 3 %. One of the 31 had a part in finding it.
+**The count within 1 % is not firm.** In some buildings DH hangs on rounding. When one U-value changes by at most one part in ten million, that count goes up or down by a few values, seven at most in our trials ([AMB-217](interpretations/openings.md#when-a-window-opens)). The counts within 3 and 5 % move by one. The furthest, a building of `rset-y`, is one of these: its DH lies between 118 and 131 °C·h, and the file has 123.7.
 
-**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). With the rules for DH one zone is 1.1 % below the file and the other 0.4 % above it, and as published 49 % below. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year. One of the two zones is among the 106 values, and the other is below 100 °C·h.
+**Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. Now 37 of the values have such shutters. With the rule `shutter-limits` 23 of them are within 1 % and 36 within 3 %. One had a part in finding it.
+
+**Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). One of its two zones is among the 106 values: 0.7 % above the file with the rules for DH, and 48 % below it as published. The other is below 100 °C·h, with 95 here and 90 in the file. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year.
 
 The furthest are low values, where a few degree-hours weigh much. As published, DH of homes in flats came closer to some files when the opening height of the file was used. The text does not allow that height there (AMB-238). [Validation](validation.md#summer-comfort) has the details, and [the block of flats](validation.md#a-block-of-flats-predicted-first) with ceiling fans.
 
 Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. New studies can test that: the prediction is made with these rules before their results are read. The [first one](validation.md#another-block-of-flats-dh-predicted-with-the-closest-rules) came out 1.2 % above its file, and 6 % below it as published.
 
-**DH needs less of the equipment than Cep.** When only DH is asked, a file or a described house may leave out its heating and hot water, and simple equipment then takes their place. The heat that tanks and pipes give the rooms is not the same with the real equipment, so DH of one home can differ between the two. In one house of these studies the difference was about 4 %.
+**DH needs less of the equipment than Cep.** When only DH is asked, a file or a described house may leave out its heating and hot water, and simple equipment then takes their place. The heat that tanks and pipes give the rooms is not the same with the real equipment, so DH of one home can differ between the two. In these studies the real equipment gives between 2.7 % less and 1.4 % more, but for the building of `rset-y` that hangs on rounding.
 
 ### Cep
 
@@ -131,9 +135,9 @@ We compared 71 buildings of 25 studies with their files on 29 December 2026, all
 | 71 buildings of 25 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Published | 22 | 38 | 49 | 63 | 20 %, without `rset-p` |
-| With the rules for DH and Cep | 66 | 70 | 71 | 71 | 2.1 % |
+| With the rules for DH and Cep | 66 | 70 | 71 | 71 | 2.0 % |
 
-**With the rules the furthest is `rset-aj`**, 2.1 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
+**With the rules the furthest is `rset-aj`**, 2.0 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
 
 **With air conditioning the standby of the machine was missing.** In two studies the electricity for cooling was 7 and 13 % below the file, while the need for cold was within about 1 %. With the rule `cooling-standby` of version 0.15.0 both totals round to the figure in the file, which has one decimal, and Cep is within 0.5 %. What remains is one of two groups that share a machine, where it is still 3 % low: we do not know how the electricity of a machine is divided among its groups. Both studies had a part in finding the rule. In a third, `rset-af`, which had none, it lowers the electricity for cooling and brings it closer to the file.
 

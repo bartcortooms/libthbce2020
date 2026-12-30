@@ -292,7 +292,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
-- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
+- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules of that day lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
 - **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
 ### Heat pumps on extracted air in seven groups, DH predicted first
@@ -310,6 +310,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | 7, the second zone | −0.3 % | +16.0 % | within 5 %, 60 % | Met |
 | Median of the seven | 2.5 % | 14.7 % | at most 3 %, 55 % | Met |
 
+- **Air between storeys** came to the closest rules after this comparison. With it group 1 is 1.5 % above the file and group 2 2.8 %. The others stay within 1.5 %, but for group 6, which stays 3.4 % below.
 - **DH says little of the heat pump.** It only depends on what the tank loses indoors.
 - **Cep is not calculated.** The homes stand in several groups of two zones, and one group has two sorts of heat pumps. So this chapter of the method has not been compared with a study yet. The Cep of the file was seen when its DH was read, so a later comparison is not blind.
 - **Automatic shutters without settings** are in this file too, with 20,000 lux, 26 and 25 °C assumed.
@@ -431,6 +432,8 @@ Seven more files came later, of five projects that did not help to find this hyp
 The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
+
+The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep where there is one, and holds 106 values. The counts below are older and stay as they were on their day.
 
 Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both.
 

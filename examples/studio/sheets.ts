@@ -1,4 +1,5 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
+import { closest as counted } from './compared.ts'
 import { comparedWith, holdsOffice, howFar } from './offices.ts'
 import { rules } from './rules.ts'
 import { wholeOf } from './home-words.ts'
@@ -116,8 +117,8 @@ function origin() {
     h(
       'p',
       L(
-        'Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé des études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour 73 bâtiments sur 76, et le Cep pour 66 sur 71. Le DH est à 3 % près pour 96 valeurs sur 106.',
-        'Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for 73 of 76 buildings, and Cep for 66 of 71. DH is within 3 % for 96 of 106 values.'
+        `Des écarts connus subsistent avec les résultats officiels, en particulier pour le confort d’été. Nous avons comparé des études réelles avec notre calcul proche de l’officiel. Le Bbio est à 1 % près celui du fichier pour ${counted.bbio.within1} bâtiments sur ${counted.bbio.of}, et le Cep pour ${counted.cep.within1} sur ${counted.cep.of}. Le DH est à 3 % près pour ${counted.dh.within3} valeurs sur ${counted.dh.of}.`,
+        `Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for ${counted.bbio.within1} of ${counted.bbio.of} buildings, and Cep for ${counted.cep.within1} of ${counted.cep.of}. DH is within 3 % for ${counted.dh.within3} of ${counted.dh.of} values.`
       )
     ),
     aboutOffices(),
