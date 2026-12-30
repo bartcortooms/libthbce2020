@@ -34,10 +34,10 @@ export function evaporatorCoil(coldNeed: WattHours, meanAirC: Celsius): CoolingC
 
 /** Eq. 819 (p. 527): the part of the air of the fan that a coil with a modulated flow cools. The rest passes unchanged. */
 const COOLED_PART = 0.8;
-/** AMB-270, Eqs. 819, 820 and 823: a coil that is only as cold as the need of this hour asks, and never below the evaporator. */
-export function modulatedCoil(coldNeed: WattHours, meanAirC: Celsius, fanAirKgPerS: number): CoolingCoil & { readonly temperatureC: number } {
+/** AMB-270, Eqs. 819, 820 and 823: a coil that is only as cold as the need of this hour asks, and never below the evaporator, or below the mean of its water (Eq. 818). */
+export function modulatedCoil(coldNeed: WattHours, meanAirC: Celsius, fanAirKgPerS: number, coldestC: number = EVAPORATOR_C): CoolingCoil & { readonly temperatureC: number } {
   const air = COOLED_PART * fanAirKgPerS;
-  const temperatureC = air > 0 ? Math.max(EVAPORATOR_C, meanAirC - coldNeed / (VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT * air)) : meanAirC;
+  const temperatureC = air > 0 ? Math.max(coldestC, meanAirC - coldNeed / (VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT * air)) : meanAirC;
   return { temperatureC, cooledAirKgPerS: coldNeed > 0 ? air : 0, saturatedHumidity: saturationAt(temperatureC) };
 }
 /** The coil of the rooms of one emitter, and the part of the group that they are. */
@@ -93,12 +93,15 @@ export function calculateDryingHour(input: DhMoistureHourInput, coil: CoolingCoi
 }
 
 /** AMB-270, Eqs. 829 to 838: each emitter dries its own part of the rooms, all of which start with the air of the group. The parts add up to one. */
-export function calculateDryingOfRooms(input: DhMoistureHourInput, rooms: readonly CoilOfRooms[]): DryingHourResult {
-  if (rooms.length === 1) return calculateDryingHour(input, rooms[0]!.coil);
+export function calculateDryingOfRooms(input: DhMoistureHourInput, rooms: readonly CoilOfRooms[]): DryingHourResult & { /** The cold of each, in the same order, Wh. */ readonly ofRooms: readonly number[] } {
+  if (rooms.length === 1) {
+    const only = calculateDryingHour(input, rooms[0]!.coil);
+    return { ...only, ofRooms: [only.dryingEnergy] };
+  }
   const undried = calculateDhMoistureHour(input);
   const dried = rooms.map(({ share, coil }) => ({ share, hour: calculateDryingHour(input, { ...coil, cooledAirKgPerS: coil.cooledAirKgPerS / share }) }));
   const mean = (of: (hour: DryingHourResult) => number) => dried.reduce((sum, { share, hour }) => sum + share * of(hour), 0);
   return { ...undried, endpoint: { ...undried.endpoint, humidity: bbioCalculatedWater(mean(({ endpoint }) => endpoint.humidity)) }, meanHumidity: bbioCalculatedWater(mean(({ meanHumidity }) => meanHumidity)),
     outgoingWaterKg: mean(({ outgoingWaterKg }) => outgoingWaterKg), storedWaterChangeKg: mean(({ storedWaterChangeKg }) => storedWaterChangeKg),
-    dryingEnergy: wattHours(mean(({ dryingEnergy }) => dryingEnergy)), driedWaterKg: mean(({ driedWaterKg }) => driedWaterKg) };
+    dryingEnergy: wattHours(mean(({ dryingEnergy }) => dryingEnergy)), driedWaterKg: mean(({ driedWaterKg }) => driedWaterKg), ofRooms: dried.map(({ share, hour }) => share * hour.dryingEnergy) };
 }

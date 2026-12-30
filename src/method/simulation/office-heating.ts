@@ -1,20 +1,22 @@
 /**
- * What makes the heat of the rooms of offices, hour by hour: electric heaters, air-to-air machines with indoor units,, a heat network (office-heat-network.ts)
- * or one machine for heating, cooling and hot water (office-one-machine.ts).
+ * What makes the heat of the rooms of offices, hour by hour: electric heaters, air-to-air machines with indoor units, a heat network (office-heat-network.ts),
+ * one machine for heating, cooling and hot water (office-one-machine.ts), or machines behind several circuits (office-circuits.ts).
  * @source ✅ Annexe III §8.18 (electric), §8.23.3 (machine, Eqs. 1283 to 1336) and §8.1.3.8 (fans of indoor units, Eqs. 811 to 816, pp. 524 to 527).
  * A shortfall is asked again in the next hour (Eq. 1014). Interpretations: AMB-398 and AMB-411.
  */
 import type { IndoorUnitFans } from '../core/generation/air-to-air-cooling.js';
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump, type AirToAirHeatPumpConventionalGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
-import type { DhSingleHeatingEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import type { CoilOfRooms } from '../core/thermal-model/air-drying.js';
+import type { DhSingleHeatingEmitterInput, EmittersOfPartsInput } from '../core/thermal-model/dh-heating-emission.js';
 import { type Celsius, wattHours, type WattHours, watts } from '../utils/units.js';
 import { advanceElectricGeneration, electricGenerationStart } from './electric-emitter-hour.js';
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
+import { prepareCircuitsForRooms, type OfficeAirWaterCircuits } from './office-circuits.js';
 import { prepareOfficeNetworkHeating, type OfficeNetworkHeating } from './office-heat-network.js';
 import { prepareMachineForRooms, type OfficeAirWaterMachine } from './office-one-machine.js';
-import type { ThCCooledFloorEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
+import type { ThCCoolingEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
 import { indoorFanElectricity } from './thc-indoor-fans.js';
 import type { ThCCoolingProgramming, ThCHeatingProgramming } from './thc-hourly-controls.js';
 
@@ -34,13 +36,20 @@ export interface OfficeAirMachineHeating extends Restart {
   /** Fans of the indoor units, W for all together. Omit when their power is in that of the machine, as in the test of a unit without ducts (§8.26.1). */
   readonly fans?: Pick<IndoorUnitFans, 'control' | 'highSpeedW' | 'middleSpeedW' | 'lowSpeedW' | 'veryLowSpeedW'>;
 }
-export type OfficeHeating = OfficeElectricHeating | OfficeAirMachineHeating | OfficeNetworkHeating | OfficeAirWaterMachine;
+export type OfficeHeating = OfficeElectricHeating | OfficeAirMachineHeating | OfficeNetworkHeating | OfficeAirWaterMachine | OfficeAirWaterCircuits;
 
 export interface OfficeHeatingNeed {
   readonly endHour: number;
   readonly askedWh: WattHours;
-  /** Heat for the coil in the ventilation unit. */
+  /** Heat for the coils in the ventilation unit, and cold, 0 or more. */
   readonly airUnitWh: number;
+  readonly airUnitColdWh: number;
+  /** People come in after an hour without them. */
+  readonly arriving: boolean;
+  /** kg/m³ of the air of the rooms at the end of the hour before. */
+  readonly airDensity: number;
+  /** The water of the rooms in this hour with these cold coils: what each needs to dry its part, Wh. Without a call nothing dries them. */
+  readonly dry?: (rooms: readonly CoilOfRooms[]) => readonly number[];
   readonly authorized: boolean;
   readonly restarting: boolean;
   readonly outdoorC: Celsius;
@@ -64,8 +73,8 @@ export interface OfficeHeatingHour {
 }
 /** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */
 export interface PreparedOfficeHeating {
-  readonly emitter: DhSingleHeatingEmitterInput;
-  readonly cooling?: { readonly emitter: ThCCooledFloorEmitterInput; readonly programming: ThCCoolingProgramming };
+  readonly emitter: DhSingleHeatingEmitterInput | EmittersOfPartsInput;
+  readonly cooling?: { readonly emitter: ThCCoolingEmitterInput; readonly programming: ThCCoolingProgramming };
   advance(need: OfficeHeatingNeed): OfficeHeatingHour;
 }
 
@@ -122,7 +131,9 @@ function airMachines({ machine, fans }: OfficeAirMachineHeating, emitter: Office
     } };
 }
 
-export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
+export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
+  if (heating.kind === 'AIR_TO_WATER_CIRCUITS') return prepareCircuitsForRooms(heating, { id, area }, site);
+  if (emitter === undefined) throw new Error('officeEquipment.heatingEmitter: say how the heating gives its heat to the rooms.');
   if (heating.kind === 'AIR_TO_WATER') return prepareMachineForRooms(heating, emitter, id, site);
   if (heating.kind !== 'HEAT_NETWORK' && 'kind' in emitter) throw new Error("A heated floor needs warm water: its heating has the kind 'AIR_TO_WATER'.");
   return heating.kind === 'HEAT_NETWORK' ? prepareOfficeNetworkHeating(heating, emitter, id, site) : heating.kind === 'ELECTRIC' ? electric(heating, emitter as OfficeHeatingEmitter, id) : airMachines(heating, emitter as OfficeHeatingEmitter, id, area);

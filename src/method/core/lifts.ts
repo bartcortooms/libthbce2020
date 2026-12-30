@@ -1,4 +1,4 @@
-/** Lifts of a building of flats (Annexe III §10.1). See AMB-202 for the constants and AMB-203 for the equations. */
+/** Lifts of a building of flats or of offices (Annexe III §10.1). See AMB-202 for the constants, AMB-203 for the equations and AMB-421 for offices. */
 import { UsageType } from './building/types.js'
 import { movementOfOccupants } from './common-parts-light.js'
 import { OccupancyCalculator } from './internal-gains/occupancy-calculator.js'
@@ -60,6 +60,10 @@ const fastest = 2.5, lightest = 75, fewestFloors = 2
 const daysInYear = 365, secondsInHour = 3600, hoursInYear = 24 * daysInYear
 /** Eq. 2294: the nights of homes. Every zone here is of flats, so the mean of Eq. 2296 has this value too. */
 const nightS = 8 * daysInYear * secondsInHour
+/** Eq. 2295: 12 hours of every day, 48 of every weekend and 24 of nine other days count as night where nobody lives. The three add up as printed (AMB-421). */
+export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * secondsInHour
+/** Table 310, p. 1300: trips that one person in offices makes in a year. */
+export const TRIPS_IN_OFFICES = 1731.9
 
 /** Table 312, p. 1302. */
 const accelerationOf = (speed: number) => speed <= 1 ? 0.5 : speed <= 2 ? 0.8 : 1.2
@@ -88,13 +92,13 @@ function standbyOf({ standby, floors, loadKg }: Lift) {
   return { powerW, steps: [...(first ? [first] : []), ...(first && second ? [{ dropW: second.dropW, afterS: first.afterS + second.afterS }] : [])] }
 }
 
-/** The electricity of one lift in a year, in motion and standing still, in Wh, for this number of trips of one person (Eqs. 2283 to 2303). */
-export function liftYear(lift: Lift, personTrips: number) {
+/** The electricity of one lift in a year, in motion and standing still, in Wh, for this number of trips of one person (Eqs. 2283 to 2303). `nightsS` is Timmob,n of Eq. 2296. */
+export function liftYear(lift: Lift, personTrips: number, nightsS = nightS) {
   const { loadKg, speedMPerS, travelM, floors } = lift, { powerW, steps } = standbyOf(lift)
   const starts = personTrips * person / (loadKg * meanLoad), tripShare = (floors + 1) / (floors + 2) * meanTrip
   const movingS = (tripShare * travelM / speedMPerS + speedMPerS / accelerationOf(speedMPerS)) * starts, stillS = hoursInYear * secondsInHour - movingS
   // AMB-203: a night is not longer than the whole standstill.
-  const night = Math.min(stillS, nightS), day = stillS - night
+  const night = Math.min(stillS, nightsS), day = stillS - night
   // AMB-203: before a step the power is still there, at every stop by day and once a night.
   const saved = steps.reduce((sum, { dropW, afterS }) => sum + dropW * (Math.max(0, day - afterS * starts) + Math.max(0, night - afterS * daysInYear)), 0)
   return { starts, movingHoursPerDay: movingS / (daysInYear * secondsInHour),
@@ -136,6 +140,29 @@ function checkLift(lift: Lift, zones: ReadonlySet<string>, path: string) {
   checkStandby(lift, path + '.standby')
 }
 
+/** Eqs. 2305 to 2308: what does not follow the people, Wh in every hour, and what does, Wh in a year. The hours of standstill are those of the clock less those in motion (Eq. 2307). */
+function byHour({ movingWh, stillWh, movingHoursPerDay }: ReturnType<typeof liftYear>) {
+  const stillHours = hoursInYear - daysInYear * movingHoursPerDay
+  return { movingWh: movingWh - stillWh * daysInYear * movingHoursPerDay / stillHours, stillWh: stillWh / stillHours }
+}
+
+/** The lifts of one zone of offices, hour by hour (AMB-421). `people` are the most at one moment (Eq. 2280), and `movementAt` is Uk. The lifts serve no other zone. */
+export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movementAt: (iteration: number) => number) {
+  requireValue(Array.isArray(lifts) && lifts.length > 0, '.lifts', 'Describe at least one lift.')
+  const [zone] = lifts[0]!.zones ?? []
+  lifts.forEach((lift, index) => { checkLift(lift, new Set(zone === undefined ? [] : [zone]), `.lifts[${index}]`) })
+  const load = lifts.reduce((sum, { loadKg }) => sum + loadKg, 0), ofYear = Array.from({ length: hoursInYear }, (_, i) => movementAt(i)).reduce((sum, value) => sum + value, 0)
+  let movingWh = 0, stillWh = 0
+  for (const lift of lifts) {
+    const part = lift.loadKg / load, year = liftYear(lift, part * TRIPS_IN_OFFICES * people, part * OFFICE_LIFT_NIGHT_S)
+    requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of these offices need more trips than the lifts can make in a year.')
+    const hours = byHour(year)
+    movingWh += hours.movingWh
+    stillWh += hours.stillWh
+  }
+  return { hour: (iteration: number): LiftHour => ({ liftsWh: stillWh + movingWh * movementAt(iteration) / ofYear }) }
+}
+
 /** The lifts for one home of a zone, hour by hour (Eqs. 2279 to 2310). */
 export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string) {
   requireValue(Array.isArray(zones) && new Set(zones.map((zone: LiftZone) => zone?.id)).size === zones.length, '.zones', 'Describe each zone with a lift once.')
@@ -159,10 +186,9 @@ export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string)
     requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of these zones need more trips than the lift can make in a year.')
     // Eq. 2309, for one home.
     const share = loadOf(zoneId) / lift.zones.reduce((sum, id) => sum + loadOf(id), 0) / own.numberOfDwellings
-    // Eq. 2307: the hours of standstill are those of the clock less those in motion.
-    const stillHours = hoursInYear - daysInYear * year.movingHoursPerDay
-    movingWh += share * (year.movingWh - year.stillWh * daysInYear * year.movingHoursPerDay / stillHours)
-    stillWh += share * year.stillWh / stillHours
+    const hours = byHour(year)
+    movingWh += share * hours.movingWh
+    stillWh += share * hours.stillWh
   }
   // Eqs. 2305 and 2306: all zones have the timetable of flats, so every lift has the same share of its motion in an hour.
   return { hour: (iteration: number): LiftHour => ({ liftsWh: stillWh + movingWh * movementOfOccupants(iteration) / yearOfMovements() }) }

@@ -2,7 +2,10 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { liftYear } from '../dist/method/core/lifts.js'
+import { liftYear, OFFICE_LIFT_NIGHT_S, prepareOfficeLifts, TRIPS_IN_OFFICES } from '../dist/method/core/lifts.js'
+import { getBureauxMovement } from '../dist/method/core/internal-gains/bureaux-scenario.js'
+import { prepareLiftsOfOffices } from '../dist/method/simulation/office-lifts.js'
+import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/lifts.json', import.meta.url), 'utf8'))
 const tripsPerPerson = 1582.4
@@ -28,5 +31,37 @@ describe('lifts', () => {
     for (const [ours, theirs] of [[year.starts, wanted.Ndem], [year.movingHoursPerDay, wanted.Tmobh], [year.movingWh, wanted.Etm], [year.stillWh, wanted.Eti]]) {
       expect(Math.abs(ours - theirs)).toBeLessThan(absolute * Math.max(1, Math.abs(theirs)))
     }
+  })
+  // A lift of offices, also one of several.
+  const ofOffices = cases.filter(({ readings, given, expect: wanted }) => !readings && wanted !== 'refused' && given.Usage.every((usage, z) => usage === '3' || !given.C[z]) && given.C.filter(Boolean).length === 1)
+  it('compares enough cases of offices', () => expect(ofOffices.length).toBeGreaterThan(4))
+  it.each(ofOffices.map(item => ({ name: item.id, ...item })))('agrees in offices on $name', ({ given, expect: wanted }) => {
+    const z = given.C.findIndex(Boolean), part = given.Q / (given.Q + given.Q_autres[z]), year = liftYear(liftOf(given), part * TRIPS_IN_OFFICES * given.NB[z], part * OFFICE_LIFT_NIGHT_S)
+    for (const [ours, theirs] of [[year.starts, wanted.Ndem], [year.movingHoursPerDay, wanted.Tmobh], [year.movingWh, wanted.Etm], [year.stillWh, wanted.Eti]]) {
+      expect(Math.abs(ours - theirs)).toBeLessThan(absolute * Math.max(1, Math.abs(theirs)))
+    }
+    if (given.Q_autres[z] || wanted.Pcab === undefined) return
+    // The year of the case has its own sum of the use of lifts, so hour 0 has the use of the case and hour 1 the rest.
+    const hour = prepareOfficeLifts([liftOf(given)], given.NB[z], i => i === 0 ? given.Uk[z] : i === 1 ? given.Uk_annuel[z] - given.Uk[z] : 0).hour(0).liftsWh
+    expect(Math.abs(hour - wanted.Pcab)).toBeLessThan(absolute * Math.max(1, Math.abs(wanted.Pcab)))
+  })
+
+  const plain = { id: 'a', kind: 'GEARLESS', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 0.5, standby: { powerW: 100 } }
+  const sumOf = of => Array.from({ length: 8760 }, (_, i) => of(i)).reduce((sum, value) => sum + value, 0)
+  it('spreads the year over the hours of offices', () => {
+    // Table 4: 0.605 m² of desks with 0.1 person and 0.105 m² of meeting rooms with 0.42, at the busiest hour of the week.
+    const people = 1000 * (0.605 * 0.1 + 0.105 * 0.42), hour = prepareLiftsOfOffices([plain], 1000), year = liftYear({ ...plain, zones: ['z'] }, TRIPS_IN_OFFICES * people, OFFICE_LIFT_NIGHT_S)
+    const total = sumOf(hour), most = year.movingWh + year.stillWh
+    expect(total).toBeLessThanOrEqual(most * (1 + 1e-9))
+    expect(total).toBeGreaterThan(most * 0.7)
+  })
+  it('moves as the timetable says, less in August and not at the weekend', () => {
+    const rows = Array.from({ length: 8760 }, (_, i) => { const { dayOfYear, hourOfDay } = scenarioTime(i); return { dayOfYear, hourOfDay, moves: getBureauxMovement(dayOfYear, hourOfDay) } })
+    // 3.4 on a weekday. Weeks at half: one in April, four in August and one in December. Days 365 and 366 have no week.
+    const full = 52 * 5 * 3.4 - 6 * 5 * 1.7, whole = rows.filter(row => row.dayOfYear <= 364).reduce((sum, { moves }) => sum + moves, 0)
+    expect(whole).toBeCloseTo(full, 6)
+  })
+  it('refuses a lift with one floor above the lowest stop', () => {
+    expect(() => prepareLiftsOfOffices([{ ...plain, floors: 1 }], 1000)).toThrow(/number of floors/)
   })
 })
