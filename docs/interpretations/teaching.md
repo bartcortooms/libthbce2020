@@ -74,18 +74,20 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   - *Lump sum for cooling.* 0.016 kWh of primary energy per m² for each °C·h above 350 in primary schools, and 0.009 in the other two. Page 1383 also prints a shorter table without a number, which is struck out. It gave secondary schools 0.016. We take Tableau 335 for permits from 1 May 2026, and the shorter table before (AMB-491).
   - *Highest DH for that sum* without a `dhFiling`: 900 °C·h, that of category 1 (AMB-487), as offices take theirs (AMB-399).
   - *Doubt: medium,* because no study has checked it.
-- **AMB-491 · Schools with a permit from before 1 May 2026** (Tableau 78, p. 488, Tableau 310, p. 1300, and §13.3.3, p. 1383). The order of 19 March 2026 changed some numbers of uses 4 and 5, which the regulation has covered since 1 July 2022. The date in `dhFiling` says which edition holds. Without a date it is that of 2026.
+- **AMB-491 · Schools, and lifts, with a permit from before 1 May 2026** (Tableau 78, p. 488, Tableau 310, p. 1300, and §13.3.3, p. 1383). The order of 19 March 2026 changed some numbers of uses 4 and 5, which the regulation has covered since 1 July 2022. The date in `dhFiling` says which edition holds. Without a date it is that of 2026. The order also changed the trips in the lifts of offices and flats, and there the date of the permit decides too. For flats that is `permitDepositDate`.
 
   | | Before 1 May 2026 | From that day on |
   | --- | ---: | ---: |
   | Lump sum for cooling in secondary schools, kWh of primary energy per m² and °C·h | 0.016 | 0.009 |
   | Trips in a lift for each person in a year, primary schools | 800 | 804 |
   | The same, secondary schools | 1200 | 1206 |
+  | The same, offices | 1700 | 1731.9 |
+  | The same, flats | 1600 | 1582.4 |
   | C1 of a switch alone in a rest room of a primary school | 0.80 | 0.60 |
 
   - *Where the old numbers come from.* The struck-out table of p. 1383, and the edition of August 2021. The consolidated text marks the new ones as changes of 2026. We have not seen the editions of 2022 and 2023 themselves.
   - *The day.* It is that of the other changes of this order (AMB-363). Annexe III itself gives no day, and Légifrance does not let a program read the article of the order.
   - *What is the same in both:* the other lamps of schools, the light that each room needs, the 0.2 L of hot water per m² and week, the cold plugs, the part for showers, the hours of a lift that count as night, and the lump sum of primary schools. So are the timetables of the zone in chapter 15 of 2021 and in the workbook: movement, people, heating, cooling, air, light and hot water, apart from rounding.
-  - *Offices and flats* had other trips too: 1700 and 1600, now 1731.9 and 1582.4. The library uses the new numbers for every permit. A lift makes at most 1.9 % more trips in offices and 1.1 % fewer in flats than with the old ones.
+  - *Lifts of offices and flats.* The new numbers held for every permit until this rule. With the old ones a lift makes 1.8 % fewer trips in offices and 1.1 % more in flats. Its electricity changes by less, because a lift that waits uses power too.
   - *Effect:* for a secondary school with much summer discomfort, up to 0.007 × 550 = 3.9 kWh of primary energy per m² in the Cep, before the factor for the place. The others change little.
   - *Doubt:* small for the numbers, medium for the day until somebody reads that article.

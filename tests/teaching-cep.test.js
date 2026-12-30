@@ -79,7 +79,10 @@ describe('a school with a permit from before 1 May 2026 (AMB-491)', () => {
     }
     expect(await lit('2026-04-30')).toBeGreaterThan(await lit('2026-05-01'))
   }, 60000)
-  it('has the trips of its edition, and offices those of 2026', () => expect([4, 5, 7, 3].map(usage => tripsOf(usage, 'BEFORE_MAY_2026'))).toEqual([800, 1200, 1608, 1731.9]))
+  it('has the trips of its edition, as flats and offices do', () => {
+    expect([4, 5, 7, 2, 3].map(usage => tripsOf(usage, 'BEFORE_MAY_2026'))).toEqual([800, 1200, 1608, 1600, 1700])
+    expect([4, 5, 7, 2, 3].map(usage => tripsOf(usage))).toEqual([804, 1206, 1608, 1582.4, 1731.9])
+  })
 })
 
 describe.each([4, 5, 7])('teaching of use %i', usage => {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleHouse, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { OccupancyCalculator } from '../dist/method/core/internal-gains/occupancy-calculator.js'
 import { liftYear, prepareLifts } from '../dist/method/core/lifts.js'
 import { flatsOf } from './flats-fixture.js'
 import { codes, leaves, replaced, run, study } from './rsee-homes.js'
 
 const lift = values => ({ id: 'l', kind: 'HYDRAULIC', zones: ['z'], loadKg: 1000, speedMPerS: 1, travelM: 12, floors: 4, balance: 'DEFAULT', standby: 'DEFAULT', ...values })
 const zone = values => ({ id: 'z', numberOfDwellings: 10, averageDwellingArea: 60, ...values })
-const yearOf = (installation, id = 'z') => { const { hour } = prepareLifts(installation, id); return Array.from({ length: 8760 }, (_, i) => hour(i).liftsWh).reduce((sum, value) => sum + value, 0) }
+const yearOf = (installation, id = 'z', edition) => { const { hour } = prepareLifts(installation, id, edition); return Array.from({ length: 8760 }, (_, i) => hour(i).liftsWh).reduce((sum, value) => sum + value, 0) }
 
 describe('the electricity of a lift (Annexe III §10.1)', () => {
   // 10,000 trips of people of 75 kg, 200 kg at a time.
@@ -107,6 +108,24 @@ describe('a building of flats with a lift', () => {
     expect(lifted.cepNr.value - alone.cepNr.value).toBeCloseTo(2.3 * wh / 1000 / area, 6)
   }, 60000)
 
+  it('has the trips of the permit: 1600 a year before 1 May 2026 (AMB-491)', async () => {
+    const movedFor = async permitDepositDate => {
+      const own = globalThis.structuredClone(flats)
+      Object.assign(own, { permitDepositDate })
+      delete own.limits
+      delete own.cep
+      const report = await simulate(withLifts(installation, 'LIFTS', own), { indicators: ['finalEnergy'] })
+      return report.finalEnergy.detail.annual.lifts.liftsWh
+    }
+    const [before, from] = [await movedFor('2026-04-30'), await movedFor('2026-05-01')]
+    expect(before).toBeCloseTo(yearOf(installation, id, 'BEFORE_MAY_2026'), 4)
+    expect(from).toBeCloseTo(yearOf(installation, id, 'FROM_MAY_2026'), 4)
+    // By hand: while it moves the lift uses its motor and what it uses waiting, so only the motor part follows the trips.
+    const people = OccupancyCalculator.calculateNadeq(2, averageDwellingArea, numberOfDwellings), motorOf = trips => { const year = liftYear(installation.lifts[0], trips * people); return (year.movingWh + year.stillWh) / numberOfDwellings }
+    expect(before - from).toBeCloseTo(motorOf(1600) - motorOf(1582.4), 4)
+    expect(before).toBeGreaterThan(from)
+  }, 60000)
+
   it('refuses a declaration that contradicts its building', async () => {
     const status = async (...given) => (await of(withLifts(...given))).finalEnergy.status
     expect(await status(installation, 'NONE')).not.toBe('computed')
@@ -155,7 +174,7 @@ describe('the lifts of a study file', () => {
 
   it('gives a Cep with the lift', async () => {
     const { declaration: own } = read({}), report = await run(own), { lifts } = own.installation.house.thc.installedUses
-    expect(report.finalEnergy.detail.annual.electricity.consumed.occupantMobility).toBeCloseTo(yearOf(lifts, own.building.zones[0].id), 4)
+    expect(report.finalEnergy.detail.annual.electricity.consumed.occupantMobility).toBeCloseTo(yearOf(lifts, own.building.zones[0].id, 'BEFORE_MAY_2026'), 4)
     expect(report.cep.status).toBe('computed')
   }, 60000)
 })

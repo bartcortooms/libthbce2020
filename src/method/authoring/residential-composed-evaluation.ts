@@ -7,6 +7,7 @@ import type { SimulationConfig } from '../simulation/types.js';
 import { takesAirOfUnit, unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
+import { annexEditionOf } from '../core/regulatory/annex-edition.js';
 import { SimulationDiagnostics } from '../validation/invariants/invariant-violation-log.js';
 import { fuelPostsOf, InstallationCompositionError, isCeilingFanComponent, isOwnHeatPump } from '../composition/components.js';
 import type { AirToAirHeatPumpComponent, DirectJouleTankHotWaterComponent, HeatingOnlyAirWaterHeatPumpComponent, ReversibleAirWaterHeatPumpComponent, PairedJouleTowelHeatingComponent,
@@ -21,7 +22,7 @@ import type { AmongGroups } from '../simulation/shared-plant-of-offices.js';
 import type { OfficeEnergyYear } from '../simulation/office-thc.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { energyComparisonBasis } from '../simulation/energy-comparison.js';
-import { residentialThCYear, simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
+import { residentialThCYear, simulateResidentialThC, type OfPermit, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import type { FlatsOfZone } from '../simulation/energy-hour.js';
 import { UsageType, type Building } from '../core/building/types.js';
 import { hasVenetianControl } from '../core/solar/shutter-support.js';
@@ -601,11 +602,12 @@ function dhYearInput(plan: EvaluationPlan, weatherOfYear: () => WeatherOf<'dh'>)
 }
 
 /** What the year of the energy begins with. */
-function thcYearInput(plan: EvaluationPlan, weatherOfYear: () => WeatherOf<'thc'>): ResidentialThCAnnualInput {
+function thcYearInput(plan: EvaluationPlan, { permitDepositDate }: ResidentialComposedEvaluationRequest, weatherOfYear: () => WeatherOf<'thc'>): ResidentialThCAnnualInput {
   const { thc, building } = required(plan.thc), year = weatherOfYear();
   requireInput(year.coldWaterTemperatureSource === 'EXPLICIT_HOURLY', 'WEATHER_MISMATCH', ['weather.thc'],
     'Th-C ECS requires genuine hourly Teau provenance, not a Bbio weather cast.');
-  return { ...globalThis.structuredClone(thc), building, weather: year } as ResidentialThCAnnualInput;
+  const edition: OfPermit = thc.installedUses.lifts === undefined ? {} : { edition: annexEditionOf(permitDepositDate) };
+  return { ...globalThis.structuredClone(thc), building, weather: year, ...edition } as ResidentialThCAnnualInput;
 }
 
 /** What a Cep needs besides the two years. REQ-072/079: the later envelope route reads the heating component's own emitter, named at its component path. */
@@ -626,7 +628,7 @@ export function startResidentialYear(indicator: 'dh' | 'cep', request: Residenti
     const issue = assessResidentialPlanarBridgeInputs(request);
     if (issue !== undefined) throw new ConsumerInputError(issue);
     admitComposedCep(request, plan);
-    firstHourAlone(residentialThCYear(thcYearInput(plan, () => preparedWeather(request, weather, 'thc'))));
+    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc'))));
   }
   firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }));
 }
@@ -683,7 +685,7 @@ export async function evaluateComposedResidential(request: ResidentialComposedEv
   let physicalOutcome: ResidentialOutcome<ResidentialThCValue> | undefined;
   if (request.requestedIndicators.includes('FINAL_ENERGY') || needsCepDependencies) physicalOutcome = await outcome<ResidentialThCValue>(async () => {
     const { equipment } = required(plan.thc);
-    const input = thcYearInput(plan, () => enterYear('thc', () => preparedWeather(request, weather, 'thc'))), { groupOfZone } = observations;
+    const input = thcYearInput(plan, request, () => enterYear('thc', () => preparedWeather(request, weather, 'thc'))), { groupOfZone } = observations;
     const value = groupOfZone === undefined ? diagnostics.run(() => simulateResidentialThC(input, observations.thc))
       : await groupOfZone.thc({ year: residentialThCYear(input, { retainHourly: false, ...observations.thc, adultsOfZonePerM2: groupOfZone.adultsPerM2, flatsOfZone: groupOfZone.flats, ...(groupOfZone.airMachines && { airMachines: groupOfZone.airMachines }) }) as GroupYear<ThCYearResult>,
         endAir: ({ finalCheckpoint }) => finalCheckpoint.state.thermal.air, within: body => diagnostics.run(body) });
