@@ -93,7 +93,7 @@ describe('the report', () => {
   beforeAll(async () => { report = await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] }) }, 60000)
 
   it('sends who asks for the figures of a home to those of the offices', () => {
-    for (const key of ['finalEnergy', 'cep', 'cepNr']) expect(report[key]).toMatchObject({ status: 'unsupported', reasons: [{ message: `These are offices. Their result is \`office.${key}\` of the report.` }] })
+    for (const key of ['finalEnergy', 'cep', 'cepNr']) expect(report[key]).toMatchObject({ status: 'unsupported', reasons: [{ message: `This is not a home. Its result is \`office.${key}\` of the report.` }] })
     expect(study.preflight.thc.status).toBe('ready')
   })
 

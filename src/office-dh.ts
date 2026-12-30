@@ -86,7 +86,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   if ((equipment.heatingEmitter === undefined) !== (equipment.heating?.kind === 'AIR_TO_WATER_CIRCUITS')) {
     invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' describes its own emitters, and then this field must be absent.")
   }
-  checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area))
+  checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area, zone.usage as UseWithSummer))
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))

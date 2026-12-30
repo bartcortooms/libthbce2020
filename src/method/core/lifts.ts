@@ -62,8 +62,9 @@ const daysInYear = 365, secondsInHour = 3600, hoursInYear = 24 * daysInYear
 const nightS = 8 * daysInYear * secondsInHour
 /** Eq. 2295: 12 hours of every day, 48 of every weekend and 24 of nine other days count as night where nobody lives. The three add up as printed (AMB-421). */
 export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * secondsInHour
-/** Table 310, p. 1300: trips that one person in offices makes in a year. */
-export const TRIPS_IN_OFFICES = 1731.9
+/** Table 310, pp. 1300 and 1301: trips that one person makes in a year, by the use of the zone. */
+export const TRIPS_OF_USE = { [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608 } as const
+export const TRIPS_IN_OFFICES = TRIPS_OF_USE[UsageType.OFFICE]
 
 /** Table 312, p. 1302. */
 const accelerationOf = (speed: number) => speed <= 1 ? 0.5 : speed <= 2 ? 0.8 : 1.2
@@ -146,16 +147,16 @@ function byHour({ movingWh, stillWh, movingHoursPerDay }: ReturnType<typeof lift
   return { movingWh: movingWh - stillWh * daysInYear * movingHoursPerDay / stillHours, stillWh: stillWh / stillHours }
 }
 
-/** The lifts of one zone of offices, hour by hour (AMB-421). `people` are the most at one moment (Eq. 2280), and `movementAt` is Uk. The lifts serve no other zone. */
-export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movementAt: (iteration: number) => number) {
+/** The lifts of one zone of offices or teaching, hour by hour (AMB-421). `people` are the most at one moment (Eq. 2280), `movementAt` is Uk, and `trips` those of one person in a year. The lifts serve no other zone. */
+export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movementAt: (iteration: number) => number, trips: number = TRIPS_IN_OFFICES) {
   requireValue(Array.isArray(lifts) && lifts.length > 0, '.lifts', 'Describe at least one lift.')
   const [zone] = lifts[0]!.zones ?? []
   lifts.forEach((lift, index) => { checkLift(lift, new Set(zone === undefined ? [] : [zone]), `.lifts[${index}]`) })
   const load = lifts.reduce((sum, { loadKg }) => sum + loadKg, 0), ofYear = Array.from({ length: hoursInYear }, (_, i) => movementAt(i)).reduce((sum, value) => sum + value, 0)
   let movingWh = 0, stillWh = 0
   for (const lift of lifts) {
-    const part = lift.loadKg / load, year = liftYear(lift, part * TRIPS_IN_OFFICES * people, part * OFFICE_LIFT_NIGHT_S)
-    requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of these offices need more trips than the lifts can make in a year.')
+    const part = lift.loadKg / load, year = liftYear(lift, part * trips * people, part * OFFICE_LIFT_NIGHT_S)
+    requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of this building need more trips than the lifts can make in a year.')
     const hours = byHour(year)
     movingWh += hours.movingWh
     stillWh += hours.stillWh

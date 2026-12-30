@@ -90,7 +90,6 @@ describe('offices that draw air out beside offices without ventilation', () => {
 it('refuses what it does not calculate, and says what to declare', async () => {
   const refusal = async (declarations, options) => { try { await together(declarations, options) } catch (error) { return error.message } }
   const [a, b] = [group('a', 0.5), group('b', 0.5)], { zones: [{ infiltrationGeometry }] } = office.building
-  expect(await refusal([a, b], { indicators: ['dh', 'cep'] })).toMatch(/a DH only/)
   expect(await refusal([a, b], { hall: { groupId: 'a' } })).toMatch(/as the hall is not calculated/)
   expect(await refusal([a, b], { houses: [1, 1] })).toMatch(/no houses/)
   expect(await refusal([a, a])).toMatch(/its own id/)

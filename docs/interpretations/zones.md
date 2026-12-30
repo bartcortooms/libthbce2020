@@ -75,9 +75,17 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Extra ventilation* starts when the warmest group asks for it, and stops when the coolest is too cool.
   - *Electricity* goes to the groups by the mass of fresh air that each gets (Eq. 570).
   - *Our choices.* The mean temperature of the rooms is weighted by the mass of air drawn from each. The text has the mean without its weights. When no air is drawn it is the plain mean. For a unit that blows in no air, the electricity goes by the air drawn out.
-  - *What is not calculated:* the consumption of such a unit (Cep), and a unit that serves groups of several zones.
+  - *What is not calculated:* a unit that serves groups of several zones.
   - *Check.* Two alike parts of 30 and 70 % on one unit have the DH of the whole to six decimals. Extra ventilation and the stale air agree with the test cases of the [specification](../../spec/README.md) with several groups.
   - *Doubt:* small, and medium for the weights of the mean temperature. *Effect of the weights:* none when the groups are equally warm.
+- **AMB-490 · Consumption of several groups of offices or higher education** (§§5.5.3 and 5.6, Eq. 570, §13.2.3, Eqs. 2412 to 2426, and §13.3.3, Eqs. 2493 to 2496, pp. 1371 and 1383 to 1386). `simulateGroups` also gives their final energy, Cep and Cep,nr. The years of the groups run side by side as for homes (AMB-230, AMB-233).
+  - *Sums.* Each group has its Cep over its own useful area, with its own lump sum for cooling. That of the zone is the amounts of all groups over all areas.
+  - *A shared ventilation unit* works as in AMB-486. Its fans count in each group by the mass of fresh air that it gets.
+  - *Seasons.* Every group has its own, because each has heaters of its own. A generation for several groups would join them (Eqs. 839 and 840).
+  - *Car parks* go by floor area. All groups name the same ones.
+  - *What is not calculated:* heaters, tanks, lifts and solar panels for several groups, the tank that the text assumes for a building without hot water, and a shared unit whose air a coil warms or cools.
+  - *Check.* Two alike parts of 30 and 70 % on one unit have the energy of the whole, for every use. No study has checked the Cep of several groups.
+  - *Doubt:* small. *Effect:* none known.
 - **AMB-233 · Consumption of several groups that share the air of a zone** (§8.4, Eqs. 839–841, pp. 554 and 555, §8.17.3, Eqs. 988–1007, pp. 666–670, §10.1, Eqs. 2279–2309, pp. 1305–1308, and §13.2.3, Eqs. 2412–2426, pp. 1371 and 1372). `simulateGroups` also gives the final energy, Cep and Cep,nr of a zone whose groups have their own electric heaters and water heaters, or one gas boiler or heat pump for all of them.
   - *Air.* Nothing in §5.6 depends on the calculation, so each hour of Th-C has the balance of AMB-230: one pressure for the zone, then the groups that give air, the Hall, and those that receive it.
   - *Sums.* Each group has its Cep over its own area. That of the zone is the amounts of all groups over the sum of their areas (Eq. 2414).

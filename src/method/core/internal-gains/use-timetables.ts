@@ -30,6 +30,8 @@ interface ConventionalRoom {
 export interface UseTimetables {
   readonly heating: Setpoints;
   readonly cooling: Setpoints;
+  /** Mobilité: the use of the lifts (Eq. 31). */
+  readonly movement: Timetable;
   readonly occupancy: Timetable;
   /** 1 normal, 0 lowered for less than 48 h, −1 for longer. */
   readonly heatingState: Timetable;
@@ -61,11 +63,19 @@ export interface UseScenario {
   readonly heatingSetpoint: (day: number, hour: number) => Celsius;
   readonly coolingSetpoint: (day: number, hour: number) => Celsius;
   /** Ivent, Eq. 45. */
+  /** 1 normal, 0 lowered for less than 48 h, −1 for longer. */
+  readonly heatingState: (day: number, hour: number) => 1 | 0 | -1;
+  /** The same for the cooling. In primary schools the cooling goes on for an hour longer on Fridays. */
+  readonly coolingState: (day: number, hour: number) => 1 | 0 | -1;
   readonly isVentilated: (day: number, hour: number) => boolean;
   /** Iecl, Eq. 54. */
   readonly lighting: (day: number, hour: number) => 0 | 1;
   /** Eqs. 38 to 43. */
   readonly gains: (day: number, hour: number) => UseGainsPerM2;
+  /** People per m² of useful area (Eq. 38). */
+  readonly people: (day: number, hour: number) => number;
+  /** Uk, Eq. 31: the use of the lifts. */
+  readonly movement: (day: number, hour: number) => number;
   /** Litres at 40 °C per m² of useful area and week (Tableau 277). */
   readonly hotWaterLitresPerM2AndWeek: number;
   /** p_ECS^a and p_ECS^s, Eq. 46. */
@@ -84,28 +94,37 @@ function factorsAt({ week, year }: Timetable, day: number, hour: number): readon
 const product = (table: Timetable, day: number, hour: number): number => factorsAt(table, day, hour).reduce((a, b) => a * b);
 
 /** ✅ Tableau 5: −1 wins from 0, and 0 from 1. */
-function setpointAt(table: Timetable, setpoints: Setpoints, day: number, hour: number): Celsius {
+function stateAt(table: Timetable, day: number, hour: number): 1 | 0 | -1 {
   const state = Math.min(...factorsAt(table, day, hour));
+  return state === 1 ? 1 : state === 0 ? 0 : -1;
+}
+function setpointAt(table: Timetable, setpoints: Setpoints, day: number, hour: number): Celsius {
+  const state = stateAt(table, day, hour);
   return state === 1 ? setpoints.normal : state === 0 ? setpoints.reducedShort : setpoints.reducedLong;
 }
 
 export function scenarioOf(use: UseTimetables): UseScenario {
   const isOccupied = (day: number, hour: number) => product(use.occupancy, day, hour) === 1;
+  /** Eq. 38 for one room. */
+  const peopleIn = (room: ConventionalRoom, day: number, hour: number) => room.ratLocal * room.noccNomPerM2 * (isOccupied(day, hour) ? 1 : 0) * product(room.occupants, day, hour);
   return {
     occupiedHoursOfWeek: () => use.occupancy.week.flat().reduce((sum, cell) => sum + cell, 0),
     normalSetpoints: () => ({ heating: use.heating.normal, cooling: use.cooling.normal }),
     isOccupied,
     heatingSetpoint: (day, hour) => setpointAt(use.heatingState, use.heating, day, hour),
     coolingSetpoint: (day, hour) => setpointAt(use.coolingState, use.cooling, day, hour),
+    heatingState: (day, hour) => stateAt(use.heatingState, day, hour),
+    coolingState: (day, hour) => stateAt(use.coolingState, day, hour),
+    people: (day, hour) => use.rooms.reduce((sum, room) => sum + peopleIn(room, day, hour), 0),
+    movement: (day, hour) => product(use.movement, day, hour),
     isVentilated: (day, hour) => product(use.ventilation, day, hour) === 1,
     lighting: (day, hour) => product(use.lighting, day, hour) === 1 ? 1 : 0,
     hotWaterLitresPerM2AndWeek: use.hotWaterLitresPerM2AndWeek,
     hotWaterFactors: (day, hour) => { const [annual, weekly] = factorsAt(use.hotWater, day, hour); return { annual, weekly }; },
     gains: (day, hour) => {
-      const present = isOccupied(day, hour) ? 1 : 0;
       let occupantsWPerM2 = 0, equipmentWPerM2 = 0, occupantMoistureKgPerHPerM2 = 0;
       for (const room of use.rooms) {
-        const people = room.ratLocal * room.noccNomPerM2 * present * product(room.occupants, day, hour); // Eq. 38
+        const people = peopleIn(room, day, hour);
         occupantsWPerM2 += people * room.qMaxOccW; // Eq. 39
         occupantMoistureKgPerHPerM2 += people * room.omegaMaxOccKgPerH; // Eq. 40
         equipmentWPerM2 += room.ratLocal * room.qMaxProcWPerM2 * product(room.equipment, day, hour); // Eqs. 41 and 42

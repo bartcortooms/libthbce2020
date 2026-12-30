@@ -17,6 +17,7 @@ import { compileInstallationGraph, placeInstallationDh, placeInstallationThC, re
 import { cepDenominator, convertResidentialCarrierCep, FUELS, type CarrierCepConversion, type FuelCarrier, type ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
 import { firstHourAlone, type GroupInZone, type GroupYear } from '../simulation/shared-zone-dh.js';
 import type { OfficeDhYear } from '../simulation/office-dh.js';
+import type { OfficeEnergyYear } from '../simulation/office-thc.js';
 import { groupDhYear, simulateResidentialDhInstallation, type ResidentialDhInstallationInput } from '../simulation/annual-dh.js';
 import { energyComparisonBasis } from '../simulation/energy-comparison.js';
 import { residentialThCYear, simulateResidentialThC, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
@@ -568,6 +569,8 @@ export interface GroupOfZone {
   readonly thc: YearTogether<ThCYearResult>;
   /** The DH of a group of offices (AMB-481). */
   readonly officeDh: YearTogether<OfficeDhYear>;
+  /** The energy of a group of offices or teaching (AMB-490). */
+  readonly officeThc: YearTogether<OfficeEnergyYear>;
   /** Its indoor units share a generation with those of another group (AMB-271): the homes of this one. */
   readonly airMachines?: { readonly homes: number };
 }
