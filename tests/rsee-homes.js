@@ -182,6 +182,17 @@ export function onNetworkWithoutTank(count = 4, { linked = true, water = 60, ...
     '<Generateur_Collection></Generateur_Collection>', `<Generateur_Collection><${name}>${record}</${name}></Generateur_Collection>`)
   return replaced(direct, /<Distribution_Intergroupe_ECS>.*?<\/Distribution_Intergroupe_ECS>/s, linked ? `<Distribution_Intergroupe_ECS>${leaves({ Index: 1, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 7 })}</Distribution_Intergroupe_ECS>` : '')
 }
+/**
+ * The rooms of a file of `onNetwork` or `onNetworkWithoutTank` on a second substation of 40 kW, a generation of its own beside the first, which then heats the water alone.
+ * `rooms` changes the record of the second substation, `generation` its generation, and `service` is what the first one says that it is for.
+ */
+export function substationsApart(xml, { rooms = {}, generation = {}, service = 3 } = {}) {
+  const place = Number(xml.match(/<Generation><Index>7<.*?<Pos_Gen>(\d)</s)[1]), name = 'Generateur_Reseau_Fourniture'
+  const second = `<Generation>${leaves({ Index: 8, Id_Bat: 0, Id_Et: 7, Pos_Gen: place, Type_Priorite: 1, Idraccord_Reseau_Gen: 0, Type_Gestion_Chaud_Gen: 2, ...generation })}<Generateur_Collection><${name}>${
+    leaves({ Index: 1, Rdim: 1, Id_Fou_Gen: 1, P_Ess: 40, Reseau_Chaleur: 1, Isolation_Du_Reseau: 3, ...rooms })}</${name}></Generateur_Collection></Generation></Generation_Collection>`
+  const divided = replaced(replaced(xml, /<Id_Fou_Gen>4</, `<Id_Fou_Gen>${service}<`), '</Generation_Collection>', second)
+  return replaced(divided, /(<Distribution_Intergroupe_Chaud>.*?<Id_Gen>)7</s, (_, before) => before + '8<')
+}
 /** Two pellet boilers of 30 kW in place of the gas boilers of `sharedGas`. The efficiencies are on the lower heating value. */
 export const onWood = (count = 4, { boiler = {}, ...others } = {}) => sharedGas(count, { ...others, boiler: { Generateur: 6, Class_Chaud_Bois: 5, TypeCombustibleBois: 1, Alim_Chaudiere_Bois: 3, Id_Fou_Gen_1: 4,
   Pn_gen: 30, Valeur_Certifiee_Defaut_R_pn: 1, R_pn: 91.8, Pint: 9, Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 90.72, Q_po_30: 200, ...boiler } })
