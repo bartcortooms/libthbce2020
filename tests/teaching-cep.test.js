@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { iterationAtLegalHourOfYear } from '../dist/method/core/calendar/conventional-calendar.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
-import { liftYear, OFFICE_LIFT_NIGHT_S } from '../dist/method/core/lifts.js'
+import { lampFactorsOf } from '../dist/method/core/lighting/office-lamps.js'
+import { liftYear, OFFICE_LIFT_NIGHT_S, tripsOf } from '../dist/method/core/lifts.js'
 import { calculateOfficeCep } from '../dist/method/indicators/cep/office-cep.js'
 import { prepareLiftsOfOffices } from '../dist/method/simulation/office-lifts.js'
 import { officeTimetable } from '../dist/method/simulation/office-thc.js'
@@ -62,6 +63,39 @@ it('has the lump sum of its use for cooling (Table 335)', () => {
   // By hand, from 350 to 750 °C·h: 0.016 × 400 for primary schools and 0.009 × 400 for the others.
   const cep = usage => calculateOfficeCep({ usage, electricityWh: { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0 }, usefulAreaM2: 200, degreeHours: 750, highestDegreeHours: 900, climateZone: 'H1b', altitude: 100 }).cep
   expect([4, 5, 7].map(cep)).toEqual([expect.closeTo(6.4, 12), expect.closeTo(3.6, 12), expect.closeTo(3.6, 12)])
+})
+
+describe('a school with a permit from before 1 May 2026 (AMB-491)', () => {
+  const lift = { id: 'a', kind: 'GEARLESS', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 0.5, standby: { powerW: 100 } }
+  const of = async (usage, permitDepositDate) => {
+    const declaration = part(usage, { change: { equipment: { lifts: [lift] } } })
+    declaration.dhFiling.permitDepositDate = permitDepositDate
+    return (await simulate(study(declaration), { indicators: ['cep', 'finalEnergy'] })).office
+  }
+  it.each([[4, 0.016, 0.016], [5, 0.016, 0.009]])('of use %i has the lump sum and the lifts of the edition before', async (usage, before, after) => {
+    const [old, last, first] = await Promise.all(['2025-03-01', '2026-04-30', '2026-05-01'].map(date => of(usage, date)))
+    expect(old.cep.value).toBe(last.cep.value)
+    expect([last, first].map(({ cep }) => cep.detail.coolingLumpSum.primaryPerDegreeHour)).toEqual([before, after])
+    // By hand: 800 and 1200 trips instead of 804 and 1206. Fewer trips use less, and a waiting lift hides the most of it.
+    const lifts = [last, first].map(({ finalEnergy }) => finalEnergy.detail.uses.lifts)
+    expect(lifts[0]).toBeLessThan(lifts[1])
+    expect(lifts[0] / lifts[1]).toBeGreaterThan(800 / 804 - 1e-9)
+  }, 90000)
+  it('has the lamps of a rest room in a primary school at 0.80 and not at 0.60', () => {
+    expect(['BEFORE_MAY_2026', 'FROM_MAY_2026', undefined].map(edition => lampFactorsOf(4, 'REST_ROOM', edition)[1])).toEqual([0.8, 0.6, 0.6])
+    expect(lampFactorsOf(4, 'CLASSROOM', 'BEFORE_MAY_2026')).toEqual(lampFactorsOf(4, 'CLASSROOM'))
+  })
+  it('follows the date in the rooms too', async () => {
+    const lit = async date => {
+      const declaration = part(4), [, room] = declaration.building.zones[0].groups[0].roomLighting.locals
+      declaration.dhFiling.permitDepositDate = date
+      room.type = 'REST_ROOM'
+      room.lamps.presenceControl = 1
+      return (await simulate(study(declaration), { indicators: ['finalEnergy'] })).office.finalEnergy.detail.uses.lighting
+    }
+    expect(await lit('2026-04-30')).toBeGreaterThan(await lit('2026-05-01'))
+  }, 60000)
+  it('has the trips of its edition, and offices those of 2026', () => expect([4, 5, 7, 3].map(usage => tripsOf(usage, 'BEFORE_MAY_2026'))).toEqual([800, 1200, 1608, 1731.9]))
 })
 
 describe.each([4, 5, 7])('teaching of use %i', usage => {

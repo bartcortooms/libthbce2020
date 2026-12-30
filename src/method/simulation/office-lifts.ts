@@ -1,8 +1,9 @@
 /** The lifts of offices and teaching in the year of Th-C (Annexe III §10.1, AMB-421 and AMB-489). */
 import { UsageType } from '../core/building/types.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../core/calendar/conventional-calendar.js';
+import type { AnnexEdition } from '../core/regulatory/annex-edition.js';
 import { useScenario, type UseWithSummer } from '../core/internal-gains/use-scenarios.js';
-import { prepareOfficeLifts, TRIPS_OF_USE, type Lift } from '../core/lifts.js';
+import { prepareOfficeLifts, tripsOf, type Lift } from '../core/lifts.js';
 
 /** A lift that serves this zone only. `floors` counts the floors above the lowest stop, from 2 up. */
 export type OfficeLift = Omit<Lift, 'zones'>;
@@ -23,11 +24,11 @@ function mostPeoplePerM2(usage: UseWithSummer): number {
 }
 
 /** Wh of electricity of all lifts together in an hour, by its index in the year. */
-export function prepareLiftsOfOffices(lifts: readonly OfficeLift[], areaM2: number, usage: UseWithSummer = UsageType.OFFICE): (iteration: number) => number {
+export function prepareLiftsOfOffices(lifts: readonly OfficeLift[], areaM2: number, usage: UseWithSummer = UsageType.OFFICE, edition?: AnnexEdition): (iteration: number) => number {
   const { movement } = useScenario(usage);
   const { hour } = prepareOfficeLifts(lifts.map(lift => ({ ...lift, zones: ['offices'] })), areaM2 * mostPeoplePerM2(usage), iteration => {
     const { dayOfYear, hourOfDay } = scenarioTime(iteration);
     return movement(dayOfYear, hourOfDay);
-  }, TRIPS_OF_USE[usage]);
+  }, tripsOf(usage, edition));
   return iteration => hour(iteration).liftsWh;
 }

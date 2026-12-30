@@ -1,6 +1,7 @@
 /** Lifts of a building of flats or of offices (Annexe III §10.1). See AMB-202 for the constants, AMB-203 for the equations and AMB-421 for offices. */
 import { UsageType } from './building/types.js'
 import { movementOfOccupants } from './common-parts-light.js'
+import type { AnnexEdition } from './regulatory/annex-edition.js'
 import { OccupancyCalculator } from './internal-gains/occupancy-calculator.js'
 
 /** TechMac of the table on p. 1296: traction with a gear, traction without one, hydraulic, other. */
@@ -64,6 +65,9 @@ const nightS = 8 * daysInYear * secondsInHour
 export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * secondsInHour
 /** Table 310, pp. 1300 and 1301: trips that one person makes in a year, by the use of the zone. */
 export const TRIPS_OF_USE = { [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608 } as const
+/** The same in the editions before 2026, for schools. Offices (1700) and flats (1600) had other numbers too, which are not used (AMB-491). */
+const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.PRIMARY_EDUCATION]: 800, [UsageType.SECONDARY_EDUCATION_DAY]: 1200 }
+export const tripsOf = (usage: keyof typeof TRIPS_OF_USE, edition?: AnnexEdition): number => (edition === 'BEFORE_MAY_2026' ? TRIPS_BEFORE_2026[usage] : undefined) ?? TRIPS_OF_USE[usage]
 export const TRIPS_IN_OFFICES = TRIPS_OF_USE[UsageType.OFFICE]
 
 /** Table 312, p. 1302. */
