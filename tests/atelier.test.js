@@ -2445,7 +2445,7 @@ describe('What a study asks and what stops its figures', () => {
     )
     expect(inBoth(() => partName(declaration, zone.groups[1].id))).toEqual(['Groupe 2', 'Group 2'])
     expect(partName(opened(zonedFlats().whole).last.declaration, 'rsee-building-1-2-group')).toBe('Zone 2')
-    // Two zones, of which the second has two groups.
+    // Two zones, of which the second has two groups. The numbers go on in the second zone, as in the tabs of DH.
     const { holding, first, second } = zonedFlats(),
       both = opened(holding(first, second.replace(/<Groupe>.*<\/Groupe>/s, '$&$&'))),
       zones = both.last.declaration.building.zones
@@ -2453,19 +2453,19 @@ describe('What a study asks and what stops its figures', () => {
     expect(
       inBoth(() => zones.flatMap(({ groups }) => groups.map(({ id }) => partName(both.last.declaration, id))))
     ).toEqual([
-      ['Zone 1', 'Zone 2, Groupe 1', 'Zone 2, Groupe 2'],
-      ['Zone 1', 'Zone 2, Group 1', 'Zone 2, Group 2']
+      ['Zone 1', 'Zone 2, Groupe 2', 'Zone 2, Groupe 3'],
+      ['Zone 1', 'Zone 2, Group 2', 'Zone 2, Group 3']
     ])
-    // The groups of the only zone could be calculated: what this file lacks is another thing.
-    expect(
-      reasonsFor(study, 'dh')
-        .map(({ long }) => long)
-        .join()
-    ).not.toMatch(/plusieurs groupes/)
-    expect(inBoth(() => reasonsFor(both, 'dh')[0].long)).toEqual([
-      expect.stringMatching(/en plusieurs groupes/),
-      expect.stringMatching(/as several groups/)
-    ])
+    // Several groups can be calculated in one zone and in two: what these files lack is another thing.
+    for (const lacking of [study, both]) {
+      const said = inBoth(() =>
+        reasonsFor(lacking, 'dh')
+          .map(({ long }) => long)
+          .join()
+      )
+      expect(said[0]).not.toBe('')
+      expect(said.join()).not.toMatch(/en plusieurs groupes|as several groups|several groups in/)
+    }
     // Air crosses all of them or none: that is no reason for the parts.
     expect(
       inBoth(() => {
