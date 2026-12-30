@@ -104,7 +104,7 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
   const raw = declaration as unknown as Request
   const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
   const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio)
-  return { id, building: owned, ...raw.bbio!, ...(office ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
+  return { id, building: owned, ...raw.bbio!, ...(office && !sharedZoneBbio ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
 }
 
 /** Run complete independently declared parts against the same Th-BC weather. No part result is accepted as input. */

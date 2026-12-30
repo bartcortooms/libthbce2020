@@ -1,5 +1,5 @@
 /**
- * REQ-023 / AMB-039: explicit-start residential Th-B moisture and Eq167 pressure.
+ * REQ-023 / AMB-039: explicit-start Th-B moisture and Eq167 pressure of the groups of one zone, of homes or of offices (AMB-470).
  * AMB-078 applies only to a fresh fictitious Hall. A real circulation group
  * has its own RC/water history; a singleton has no Hall or Th-D startup policy.
  */
@@ -12,9 +12,6 @@ import type { ThermalGroup } from '../core/types.js';
 import type { WeatherData } from '../core/climate/types.js';
 import { BBIO_CALCULATED_WATER_PROVENANCE, bbioCalculatedWater, calculateBbioMoistureHour,
   type BbioMoisturePrevious, type BbioMoistureHourResult } from '../core/thermal-model/dh-moisture.js';
-import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
-import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
-import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/collective-scenario.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { bufferWindowsOf, type OpeningHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { resolveOpeningStackHeight } from '../core/ventilation/opening-stack-height.js';
@@ -30,11 +27,13 @@ import { hasAnalyticalNoExchange, hasNumericalHallResolution, requireZoneMoistAi
 import { prepareFictitiousHallTransferFromPreviousHumidity, type FictitiousHallTransfer, type HallDonorThermalEndpoint, type HallReceiverStream } from '../core/ventilation/fictitious-hall.js';
 import { resolveAuthoredResidentialBbioVentilationFlows, resolveResidentialBbioVentilationFlows } from '../core/ventilation/residential-bbio-ventilation.js';
 import { VentilationCalculator } from '../core/ventilation/ventilation-calculator.js';
+import { hasOfficeBbioVentilation } from '../core/ventilation/tertiary-bbio-ventilation.js';
 import { VENTILATION_CONSTANTS, type AirStream, type VentilationResults, type ResidentialBbioVentilationSystemInput, type ResidentialBbioVentilationFlows } from '../core/ventilation/types.js';
 import { toAirStateDiagnostic } from '../core/ventilation/air-state.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { celsius, cubicMetersPerHour, getRawValue, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin,
   type KilogramsPerKilogram, type Meters } from '../utils/units.js';
+import { officesSharingAir, homesSharingAir, type ZoneConventions } from './shared-zone-conventions.js';
 import type { IntegratedVentilation, SingletonBbioOpeningResult } from './module-integrator.js';
 import type { EngineeringAssumptionReport, NaturalVentilationOpeningTrace, NodeTemperatures } from './types.js';
 
@@ -187,7 +186,8 @@ export class SharedZoneBbioRuntime {
   private readonly hallGroupId: string | undefined;
   private readonly hallFlows: Pick<ResidentialBbioVentilationFlows, 'supply' | 'extract'> | undefined;
   private readonly airInlets: 'none' | ExteriorAirInlets | GroupedFixedExteriorAirInlets | GroupedPressureRegulatingExteriorAirInlets;
-  private readonly occupancyDensity: number;
+  /** What the use of the zone fixes: the air that each group gets, and the water that people give off. */
+  private readonly conventions: ZoneConventions;
   private completedHours = 0;
   private unresolvedHourCount = 0;
   private cumulativeOmittedMassUpperBoundKg = 0;
@@ -206,9 +206,12 @@ export class SharedZoneBbioRuntime {
       'requires exactly one complete source zone with matching zoneId; splitting or relabelling zones is unsupported.');
     this.zone = building.zones[0];
     const zone = this.zone;
-    requireSharedInput((zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
+    const offices = hasOfficeBbioVentilation(zone.usage);
+    requireSharedInput(!offices || (input.hall === 'FICTITIOUS' && input.airInlets === 'NONE'),
+      'groups of offices share their air through a FICTITIOUS Hall, without airInlets (AMB-470).');
+    requireSharedInput((offices || zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
       Array.isArray(zone.groups) && (input.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
-      'NONE Hall requires exactly one ordinary residential group; FICTITIOUS or REAL Hall requires at least two.');
+      'NONE Hall requires exactly one ordinary group; FICTITIOUS or REAL Hall requires at least two.');
     this.hall = input.hall;
     requireSharedInput(input.hall === 'REAL' ? typeof input.hallGroupId === 'string' && input.hallGroupId.trim().length > 0 &&
       zone.groups.filter(group => group?.id === input.hallGroupId).length === 1 && Array.isArray(input.hallVentilationSystems)
@@ -335,7 +338,7 @@ export class SharedZoneBbioRuntime {
       ids.add(group.id);
       if (group.id === this.hallGroupId) requireSharedInput(group.residentialBbioVentilationSystems === undefined,
         `real Hall '${group.id}' must declare conventional assignments only in hallVentilationSystems.`);
-      else resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems);
+      else if (!offices) resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems);
       this.totals.set(group.id, { groupId: group.id, heatingWh: 0, coolingWh: 0, lightingWh: 0 });
     }
     const requireBufferInterface = (id: string, groupId: string, declaredBufferId: string | undefined): void => {
@@ -413,13 +416,7 @@ export class SharedZoneBbioRuntime {
       'each initial humidity must be finite nonnegative kg/kg, uniquely owned and timestamped endHour0.');
       this.humidity.set(start.groupId, { groupId: start.groupId, endHour: 0, humidity: kilogramsPerKilogram(start.humidity) });
     }
-    const dwelling = zone.dwellingInfo;
-    requireSharedInput(dwelling !== undefined && Number.isFinite(dwelling.averageDwellingArea) && dwelling.averageDwellingArea > 0 &&
-      Number.isSafeInteger(dwelling.numberOfDwellings) && dwelling.numberOfDwellings > 0,
-    'requires explicit dwelling area/count; no occupancy fallback is admitted.');
-    if (zone.usage === UsageType.COLLECTIVE_HOUSING) requireCollectiveDwellingAreaFraction(zone);
-    this.occupancyDensity = OccupancyCalculator.calculateDensity(zone.usage, zone.area, dwelling.averageDwellingArea,
-      dwelling.numberOfDwellings, zone.groups.length);
+    this.conventions = offices ? officesSharingAir(building) : homesSharingAir(zone, requireSharedInput);
     this.floorAboveGround = input.floorAboveGround;
     this.siteAltitude = building.location.altitude;
     // REQ-023: Table21/Table31 and §13.1.3.3 Eq2393 identify the qualifying
@@ -457,9 +454,10 @@ export class SharedZoneBbioRuntime {
       return { groupId: group.id, endHour: iteration, air };
     });
     const external = createWeatherExternalAirState(weather);
+    const time = scenarioTime(iteration);
     const mechanical: SharedZoneMechanical[] = this.zone.groups.map(group => {
       const flows = group.id === this.hallGroupId ? this.hallFlows!
-        : resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems);
+        : this.conventions.flowsOf(group, time.dayOfYear, time.hourOfDay);
       const prior = previous.find(endpoint => endpoint.groupId === group.id)!;
       // With no Hall supply there is no supply state or fan power per unit flow.
       if (group.id === this.hallGroupId && flows.supply === 0) return { groupId: group.id, flows };
@@ -482,11 +480,7 @@ export class SharedZoneBbioRuntime {
           mechanical: own.supplyAir === undefined ? { kind: 'extraction-only' as const, extractFlow: own.flows.extract }
             : { kind: 'explicit' as const, supplyFlow: own.flows.supply, supplyAir: own.supplyAir, extractFlow: own.flows.extract } };
       }) });
-    const time = scenarioTime(iteration);
-    // ✅ Annexe III §2.1.1.2 / Eq40: .055kg/h at full presence; the schedule's
-    // p_occ*t_occ factor already gives .7*.055=.0385kg/h during source sleep.
-    // §8.3.3.1 excludes direct kitchen/WC extraction, so no process source is added.
-    const productionPerArea = this.occupancyDensity * new ResidentialSchedule().getSchedule(time.dayOfYear, time.hourOfDay).occupancyRate * .055 / 3600;
+    const productionPerArea = this.conventions.waterKgPerSPerM2(time.dayOfYear, time.hourOfDay);
     this.pendingHour = new SharedZoneBbioHour(this.zone, pressure, previous, external, mechanical, productionPerArea, collectControlTrace, openings);
     return this.pendingHour;
   }
