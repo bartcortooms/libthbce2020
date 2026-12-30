@@ -107,18 +107,18 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 ### DH
 
-We compared 106 values of 74 buildings in 27 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
+We compared 106 values of 74 buildings in 26 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-**DH is that of the study for DH and Cep where there is one**, with the real heating and hot water. That is so for 99 of the values. The other seven are the groups of one building of `rset-aa`, whose Cep the library cannot calculate from its file. They come from the study for [DH alone](rsee/dh-cep.md). Before version 0.19.0 this table had all values from that study.
+**DH is that of the study for DH and Cep**, with the real heating and hot water. All 106 values have one. Before version 0.19.0 this table had them from the study for [DH alone](rsee/dh-cep.md).
 
-| 106 values of 27 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
+| 106 values of 26 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 7 | 19 | 33 | 48 % |
-| With the rules for DH | 58 | 99 | 104 | 6 % |
+| Published | 8 | 19 | 32 | 48 % |
+| With the rules for DH | 60 | 99 | 104 | 6 % |
 
 **The count within 1 % is not firm.** In some buildings DH hangs on rounding. When one U-value changes by at most one part in ten million, that count goes up or down by a few values, seven at most in our trials ([AMB-217](interpretations/openings.md#when-a-window-opens)). The counts within 3 and 5 % move by one. The furthest, a building of `rset-y`, is one of these: its DH lies between 118 and 131 °C·h, and the file has 123.7.
 
-**Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. Now 37 of the values have such shutters. With the rule `shutter-limits` 23 of them are within 1 % and 36 within 3 %. One had a part in finding it.
+**Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. Now 37 of the values have such shutters. With the rule `shutter-limits` 25 of them are within 1 % and 36 within 3 %. One had a part in finding it.
 
 **Heat stored over the year** counts in one study, `rset-u`. Its file names a class of yearly storage that is not in the text, and gives the values of that class, which the import reads ([AMB-284](interpretations/heat-balance.md)). One of its two zones is among the 106 values: 0.7 % above the file with the rules for DH, and 48 % below it as published. The other is below 100 °C·h, with 95 here and 90 in the file. Without the rule `slow-storage` they would be more than half too low. The rule was found there. Hourly results of other buildings confirm the mean that it uses ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)), but not its effect on DH, because those buildings store no heat over the year.
 
@@ -130,14 +130,14 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 71 buildings of 25 studies with their files on 29 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
+We compared 72 buildings of 26 studies with their files on 29 and 30 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
 
-| 71 buildings of 25 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
+| 72 buildings of 26 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Published | 22 | 38 | 49 | 63 | 20 %, without `rset-p` |
-| With the rules for DH and Cep | 66 | 70 | 71 | 71 | 2.0 % |
+| With the rules for DH and Cep | 66 | 70 | 71 | 71 | 7 % |
 
-**With the rules the furthest is `rset-aj`**, 2.0 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
+**With the rules the furthest is a building of `rset-aa`**, 7 % too high. It has [heat pumps on extracted air](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first), and no other study tests that chapter of the method. The light of a closed car park and the electricity for heating are too high, and no rule was made for it. The next is `rset-aj`, 2.0 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
 
 **With air conditioning the standby of the machine was missing.** In two studies the electricity for cooling was 7 and 13 % below the file, while the need for cold was within about 1 %. With the rule `cooling-standby` of version 0.15.0 both totals round to the figure in the file, which has one decimal, and Cep is within 0.5 %. What remains is one of two groups that share a machine, where it is still 3 % low: we do not know how the electricity of a machine is divided among its groups. Both studies had a part in finding the rule. In a third, `rset-af`, which had none, it lowers the electricity for cooling and brings it closer to the file.
 

@@ -310,9 +310,27 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | 7, the second zone | −0.3 % | +16.0 % | within 5 %, 60 % | Met |
 | Median of the seven | 2.5 % | 14.7 % | at most 3 %, 55 % | Met |
 
-- **Air between storeys** came to the closest rules after this comparison. With it group 1 is 1.5 % above the file and group 2 2.8 %. The others stay within 1.5 %, but for group 6, which stays 3.4 % below.
+- **Two things changed after this comparison**, and neither was made for this file. The closest rules now let air pass between storeys ([AMB-366](interpretations/openings.md)). DH now comes from the study for DH and Cep, with the real machines and tanks instead of simple equipment. The predictions stay as they were written. In version 0.19.0:
+
+| Group | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| With the closest rules | +0.8 % | +2.0 % | −0.3 % | +0.9 % | +1.7 % | −4.1 % | −1.8 % | 1.7 % |
+| As published | +14.2 % | +0.7 % | +15.9 % | +19.7 % | +1.3 % | −5.3 % | +13.8 % | 13.8 % |
+
+- **The tanks lose by floor area** since then too ([AMB-367](interpretations/water-heaters.md)). That moves the heat of a tank by at most 1.4 % here, because the homes that share a generation are nearly of one size. Cep and its uses stay as in the table below.
 - **DH says little of the heat pump.** It only depends on what the tank loses indoors.
-- **Cep is not calculated.** The homes stand in several groups of two zones, and one group has two sorts of heat pumps. So this chapter of the method has not been compared with a study yet. The Cep of the file was seen when its DH was read, so a later comparison is not blind.
+- **Cep was compared later, and not blind.** The total in the file was seen when its DH was read. The uses of energy were predicted on 30 December 2026, before they were read:
+
+| Use | With the closest rules | As published | Predicted for the closest rules | |
+| --- | ---: | ---: | --- | --- |
+| Cep, not blind | +7 % | +11 % | within 5 %, 50 % | Outside |
+| Heating | +9 % | +8 % | within 5 %, 40 %; within 10 %, 60 % | Within 10 % |
+| Hot water | −1 % | −1 % | within 3 %, 40 % | Met |
+| Light, with the car parks | +25 % | +64 % | within 2 %, 70 % | **Missed** |
+| Ventilation | −2 % | −2 % | within 3 %, 75 % | Met |
+
+- **Light: a closed car park.** The light of the homes agrees within 6 %, and the file rounds it to 5 %. One of the four car parks is for offices, and its light stays on while it is closed. It then burns at full power (Eq. 2353), which is about a fifth of our light. The light in the file fits car parks that go dark then. The text, the specification and the library agree, so nothing was changed.
+- **Heating: after the need.** What the rooms need agrees within 0.5 % for the building, with groups from 11 % below to 5 % above the file. For the same need the machines use 6 to 14 % more electricity here. The hot water of the same machines agrees within 2 % in six of the seven groups and is 4 % low in the other, so it is not in what both services share. A likely cause is a doubt that was recorded before: we lower the COP at part load by a tenth, also when it is certified ([AMB-376](interpretations/heat-pumps.md#a-heat-pump-on-extracted-air)). Without that, heating is within 0.5 % of the file. This was tried after the result was read, so it proves nothing by itself, and the calculation was not changed. It is the first comparison of this chapter of the method, with one study.
 - **Automatic shutters without settings** are in this file too, with 20,000 lux, 26 and 25 °C assumed.
 
 ### Offices, Bbio predicted first
@@ -433,7 +451,7 @@ The calculation stays as published, because the text is explicit.
 
 ## Summer comfort
 
-The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep where there is one, and holds 106 values. The counts below are older and stay as they were on their day.
+The count over all studies is in [official results](official-results.md#dh). It takes DH from the study for DH and Cep, and holds 106 values. The counts below are older and stay as they were on their day.
 
 Earlier experiments showed substantial disagreement in DH. The [comparison profiles](comfort-comparison.md) show how much DH depends on opaque solar factors, bridge exposure, ventilation mass flows and tank ambient. Their rules are our own hypotheses and prove nothing about the engine. The summer factor of opaque walls and the sun on thermal bridges work against each other, so a DH that agrees can hide both.
 

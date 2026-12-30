@@ -33,6 +33,7 @@ import { oneMachineOf } from './rsee-one-machine.js'
 import { unlikeForYear, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForYear, boilerOfHomes, type BoilerOfHomes, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
+import { unlikePumpsForYear } from './rsee-unlike-pumps.js'
 import { extractPumpOf, onExtractedAir } from './rsee-extract-pump.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { emittersBySort, factorOf, sharingBy } from './rsee-shared-plant.js'
@@ -91,9 +92,13 @@ const everyHomeAlike = (emitters: readonly XmlNode[], homes: number) => emitters
 
 /** The radiators of the homes, and the electric emitters that may stand beside them. Undefined after naming that the file has others. `described` counts the homes on one record. */
 function radiatorsAndHeaters({ records, blockers, homes }: Reading) {
-  const { circuits, electric, emitters } = emittersBySort(records), apart = everyHomeAlike(circuits, homes), radiators = apart ? circuits[0] : asOneCircuit(records, circuits)
-  if (!radiators || emitters.length !== circuits.length + electric.length) return void blockers.add('HEATING_EMITTERS')
-  return { radiators, served: apart ? circuits.map(item => records.number(item, 'Rat_s_ch')) : [], described: apart ? homes / circuits.length : homes, electric }
+  const { circuits, electric, emitters } = emittersBySort(records), found = radiatorsIn(records, circuits, homes)
+  if (!found || emitters.length !== circuits.length + electric.length) return void blockers.add('HEATING_EMITTERS')
+  return { ...found, electric }
+}
+function radiatorsIn(records: Records, circuits: readonly XmlNode[], homes: number) {
+  const apart = everyHomeAlike(circuits, homes), radiators = apart ? circuits[0] : asOneCircuit(records, circuits)
+  return radiators && { radiators, served: apart ? circuits.map(item => records.number(item, 'Rat_s_ch')) : [], described: apart ? homes / circuits.length : homes }
 }
 
 /** Whether the homes have heat pumps with a tank of more than one sort: each generation has one of its own. */
@@ -210,7 +215,7 @@ function circuitOf(reading: Reading, circuit: XmlNode, { id, groupId, generation
 const lossShareIn = ({ position }: Record<string, unknown>) => { const { lossShare } = (position ?? {}) as { lossShare?: number }; return lossShare === undefined ? {} : { lossShare } }
 
 /** The tank of the Th-D study with the control and the element which that study does not need. */
-function tankOf(reading: Reading, { tank }: Plant, names: Names, carried: Record<string, unknown>) {
+function tankOf(reading: Reading, { tank }: Pick<Plant, 'tank'>, names: Names, carried: Record<string, unknown>) {
   const control = tankControlOf(reading, tank, names.id)
   if (!control) return undefined
   reading.approximated.add('CHARGE_EXCHANGER')
@@ -226,7 +231,7 @@ function tankOf(reading: Reading, { tank }: Plant, names: Names, carried: Record
 }
 
 /** The cascade of §8.18. The two priorities are the ones of the file, the lower first. */
-function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: Plant, { id, groupId, generationId }: Names) {
+function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: Pick<Plant, 'backup' | 'machine'>, { id, groupId, generationId }: Names) {
   if (!backup) return undefined
   const heatPump = records.number(machine, 'Idpriorite_Ch'), own = records.number(backup, 'Idpriorite_Ch')
   if (!positive(heatPump) || !positive(own) || own <= heatPump) return void blockers.add('HEATING_SYSTEM')
@@ -330,14 +335,18 @@ function outsideOf(reading: Reading) {
   return pipeOutside(reading) ?? void reading.blockers.add('HOT_WATER_PIPES_OUTSIDE')
 }
 
+const heatPumpOf = (reading: Reading, generation: XmlNode, machine: XmlNode, names: Names) =>
+  machine.name === extractPump ? extractPumpOf(reading, generation, machine, names) : machineOf(reading, machine, names)
+
 /** The shared heat pump with its radiators as one component, or undefined after naming what is in the way. */
 function pumpOfHomes(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
-  if (unlikePumps(reading.records, generationsOf(reading.records))) return void reading.blockers.add('UNLIKE_HEAT_PUMPS')
+  if (unlikePumps(reading.records, generationsOf(reading.records)))
+    return unlikePumpsForYear(reading, names, hotWater, { pumpOf, radiatorsIn, emittersOf, circuitOf, homeFlowsOf, neededC, heatPumpOf, tankOf, backupOf, startsOf })
   // One such machine and its tank for each home (AMB-193 is for tanks with a machine of their own).
   if (hotWater.system.tanksPerHome !== undefined) return void reading.blockers.add('HEATING_SYSTEM')
   const plant = plantOf(reading)
   if (!plant) return undefined
-  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served)), heatPump = plant.machine.name === extractPump ? extractPumpOf(reading, plant.generation, plant.machine, names) : machineOf(reading, plant.machine, names)
+  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served)), heatPump = heatPumpOf(reading, plant.generation, plant.machine, names)
   const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation, neededC(reading.records, plant.circuit), true), outsidePipe = outsideOf(reading)
   if (!emitter || !circuit || !heatPump || !storage || !programme || !outsidePipe) return undefined
   const component = {

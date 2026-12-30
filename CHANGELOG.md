@@ -6,17 +6,23 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.18.0 accepts do not change.
+Results of a declaration that 0.18.0 accepts change in one case only: the DH closest to official results of a home with a zone of 3 m or more in height, and its Cep through the cooling that a high DH adds. The published calculation gives the same. A study file with one generation of tanks for several groups can now be read as another declaration, and then both calculations change.
 
-- **A heat pump on extracted air** that heats the rooms and the hot water of one home is calculated for DH and Cep, with or without outdoor air in the mixture (Annexe III §§16.6 and 16.7). No study has tested its Cep yet. (AMB-374 to AMB-378)
-- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 4 % in its seven groups with the closest rules. Its Cep is still refused. (AMB-379)
+- **Closest to official results** now lets air pass between the storeys of a home in DH too, from 3 m of zone height (`air-between-storeys`), as in Bbio and Cep. Hourly results of three tall blocks of flats that somebody else compared show it. In our studies DH moves between 1.4 % down and 4.9 % up, and Cep by at most 0.12 %. (AMB-366, [issue 452](https://github.com/bartcortooms/libthbce2020/issues/452))
+- **What the tanks of several groups lose** is shared by floor area, also when each home has its own tank. The import of a study file does this for DH and Cep. In one building DH rises by 2 % in one group and falls by 8 % in the other. (AMB-367)
+- **The comparison of DH with real studies** now uses their real heating and hot water: 60 of 106 values are within 1 %, 99 within 3 % and 104 within 5 %.
+- **A heat pump on extracted air** that heats the rooms and the hot water of one home is calculated for DH and Cep, with or without outdoor air in the mixture (Annexe III §§16.6 and 16.7). (AMB-374 to AMB-378)
+- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 5 % in its seven groups with the closest rules. Its Cep is 7 % above the file with the closest rules, by the heating and by the light of a closed car park. No rule was made for it. (AMB-379)
+- **A building of flats in two zones with several groups** has a DH for each group and a Cep, from declarations and from a study file. (AMB-430)
+- **Homes of one group may have different heat pumps**, each home with its own machine and tank. Study files with them open for DH and Cep. (AMB-431)
 
 ### Declarations and interface
 
+- **`position.lossShare`** of a tank in the heated volume is the part of its loss that counts for its group, 1 when left out. The fast calculation refuses it.
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.
 - **The Atelier** names every rule of the calculation closest to official results under « Ce qui change », where it can change something in the building. Seven were missing, among them those for boilers, for two hot-water tanks and for windows when people come back.
 - **A building in two zones or several groups** now also gets the rules for its equipment in that list.
-- **The Atelier** names what stands in the way of the Cep of a building with several groups in two zones, and says when homes of one group have different heat pumps.
+- **`simulateZonesOfGroups`** calculates several groups in two zones together, and `importRseeGroups` reads such studies. The Atelier shows them.
 
 ## 0.18.0
 

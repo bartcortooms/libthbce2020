@@ -30,12 +30,12 @@ function forOneHome(kind: SharedHeatPumpDeclaration['kind'] | undefined, cools: 
   return cools ? 'A heat pump that also cools is calculated for one home only.' : undefined;
 }
 
-/** What is wrong with the number of homes or tanks, with the field to look at. */
-export function homesOnHeatPumpIssue({ homes, tanks, heatPump, secondary }: DeclaredPump, cools = false): { readonly at: string; readonly message: string } | undefined {
+/** What is wrong with the number of homes or tanks, with the field to look at. `oneEach`: the machines are those of one sort of homes of a group, one in each home (AMB-431). */
+export function homesOnHeatPumpIssue({ homes, tanks, heatPump, secondary }: DeclaredPump, cools = false, oneEach = false): { readonly at: string; readonly message: string } | undefined {
   for (const [at, count, what] of [['homes', homes, 'homes that the heat pump serves'], ['tanks', tanks, 'equal tanks behind the heat pump']] as const) {
     if (count !== undefined && (!Number.isInteger(count) || count < 1)) return { at, message: `Give the number of ${what}, from 1 up.` };
   }
-  const alone = (homes ?? 1) > 1 ? forOneHome(heatPump?.kind, cools) : undefined;
+  const alone = (homes ?? 1) > 1 && !(oneEach && heatPump?.kind === 'SHARED_EXTRACTED_AIR_WATER') ? forOneHome(heatPump?.kind, cools) : undefined;
   if (alone !== undefined) return { at: 'homes', message: alone };
   const network = secondary?.primaryNetwork;
   // With two zones, each can have a loop of its own (AMB-220).
@@ -59,8 +59,8 @@ export const tankOfHome = (checkpoint: { readonly tank: IndirectHpStorageCheckpo
 export interface PartsOfHome { readonly heating: number; readonly ecs: number; readonly area: number }
 
 /** Undefined for a machine with one tank for one home, whose results need no part. */
-export function prepareHomesOnHeatPump(system: DeclaredPump) {
-  const issue = homesOnHeatPumpIssue(system), { homes = 1, tanks = 1 } = system;
+export function prepareHomesOnHeatPump(system: DeclaredPump, oneEach = false) {
+  const issue = homesOnHeatPumpIssue(system, false, oneEach), { homes = 1, tanks = 1 } = system;
   if (issue !== undefined) throw new Error(`Shared heat pump ${issue.at}: ${issue.message}`);
   if (homes === 1 && tanks === 1) return undefined;
   const equal: PartsOfHome = Object.freeze({ heating: 1 / homes, ecs: 1 / homes, area: 1 / homes });

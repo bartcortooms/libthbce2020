@@ -79,13 +79,35 @@ describe('a heat pump on extracted air in a study file', () => {
     for (const { blockers } of only(onExtract(onFirstPlant(together(flats(2, 2), flats(1, 2))))).energy) expect(codes(blockers)).toContain('ZONES_SHARE_PLANT')
   }, 120000)
 
-  it('is named when two sorts stand in one group, and when groups stand in two zones', () => {
-    const two = onExtract(together(flats(2), flats(1, 1, { crossed: false })))
-    // Both groups as one: the second group's radiators, taps and outlets in the first.
-    const inside = (text, name) => [...text.matchAll(new RegExp(`<${name}>(.*?)</${name}>`, 'gs'))].map(([, found]) => found), groups = inside(two, 'Groupe')
+  /** Two flats on one sort and a third on another, in one group. Each has a third of the floor. */
+  const inOneGroup = (first = flats(2), other = flats(1, 1, { crossed: false })) => {
+    const two = onExtract(together(first, other)), inside = (text, name) => [...text.matchAll(new RegExp(`<${name}>(.*?)</${name}>`, 'gs'))].map(([, found]) => found), groups = inside(two, 'Groupe')
     let one = replaced(two, `<Groupe>${groups[1]}</Groupe>`, '')
     for (const name of ['Emetteur_Collection', 'Emetteur_ECS_Collection', 'Bouche_Conduit_Collection']) one = replaced(one, `</${name}>`, () => inside(groups[1], name)[0] + `</${name}>`)
-    expect(codes(importRseeEnergy(one).blockers)).toContain('UNLIKE_HEAT_PUMPS')
-    expect(importRseeGroups(onExtract(joined(flats(2), flats(1, 1, { crossed: false })))).zones.flatMap(({ energy }) => energy.map(({ blockers }) => codes(blockers)))).toEqual([['GROUPS_IN_TWO_ZONES'], ['GROUPS_IN_TWO_ZONES']])
+    const parts = { Rat_s_ch: [2 / 3, 1 / 3], Rat_em_e: [1 / 3, 1 / 3, 1 / 3] }
+    for (const [name, values] of Object.entries(parts)) { let i = 0; one = one.replace(new RegExp(`<${name}>[^<]*<`, 'g'), () => `<${name}>${values[i++]}<`) }
+    return one
+  }
+
+  it('may be of two sorts in one group, each with its tank, circuit and taps (AMB-431)', async () => {
+    const read = importRseeEnergy(inOneGroup())
+    expect(codes(read.blockers)).toEqual([])
+    expect(codes(read.approximated)).toContain('HEAT_PUMPS_OF_HOMES')
+    const { system, hydraulic } = component(read.declaration, 'heat-pump'), { unlikeHomes: { servedAreaRatio, servesOutlets, heatPumps: [other] } } = system, alone = component(importRseeEnergy(onExtract(flats(2))).declaration, 'heat-pump')
+    expect([system.homes, system.tanks, system.heatPump.heating.identicalMachines, servesOutlets]).toEqual([3, 2, 2, [0, 1]])
+    expect([other.system.homes, other.system.tanks, other.system.heatPump.heating.identicalMachines, other.servesOutlets]).toEqual([3, 1, 1, [2]])
+    expect(servedAreaRatio).toBeCloseTo(2 / 3, 9)
+    expect(other.servedAreaRatio).toBeCloseTo(1 / 3, 9)
+    // Two of three homes have the circuit of the first record.
+    expect(hydraulic.nominalFlowM3PerHour).toBeCloseTo(alone.hydraulic.nominalFlowM3PerHour * 2 / 3, 9)
+    const report = await run(read.declaration), { annual } = report.finalEnergy.detail
+    for (const key of ['dh', 'cep']) expect(report[key].status, JSON.stringify(report[key])).toBe('computed')
+    expect(annual.sortsOfHomes).toHaveLength(2)
+    expect(annual.sortsOfHomes.reduce((sum, item) => sum + item.ecs, 0)).toBeCloseTo(annual.services.ecs.suppliedEnergy, 3)
+  }, 60000)
+
+  it('is named when a home of such a group has no tank of its own, and not when two sorts stand in two zones', () => {
+    expect(codes(importRseeEnergy(inOneGroup(flats(2, 1))).blockers)).toContain('UNLIKE_HEAT_PUMPS')
+    expect(importRseeGroups(onExtract(joined(flats(2), flats(1, 1, { crossed: false })))).zones.flatMap(({ energy }) => energy.map(({ blockers }) => codes(blockers)))).toEqual([[], []])
   })
 })

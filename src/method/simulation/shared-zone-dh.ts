@@ -199,47 +199,59 @@ function tellAroundSpaces<R>(members: readonly GroupInZone<R>[], steps: Step<R>[
   });
 }
 
-/** The groups or zones on one plant tell each other what they ask of it, until each goes on to its next hour (AMB-220, AMB-233). */
-function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
+/** The groups or zones on one plant tell each other what they ask of it, until each goes on to its next hour (AMB-220, AMB-233). `on` are those on that plant. */
+function tellOthers<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], on: readonly number[]): void {
   for (;;) {
-    const asked = steps.flatMap(({ done, value }) => done !== true && 'asked' in value ? [value.asked] : []);
+    const asked = on.flatMap(i => { const { done, value } = steps[i]!; return done !== true && 'asked' in value ? [{ i, hour: value.asked }] : []; });
     if (asked.length === 0) return;
-    if (asked.length < steps.length) throw new Error('All years on a common plant ask it for heat in the same hour.');
-    const others = (i: number, counts: (k: number) => boolean) => hourTogether(asked.filter((_, k) => k !== i && counts(k)));
-    members.forEach((member, i) => { steps[i] = goOn(member, { all: others(i, () => true), inBuilding: member.building === undefined ? AT_REST : others(i, k => members[k]!.building === member.building) }); });
+    if (asked.length < on.length) throw new Error('All years on a common plant ask it for heat in the same hour.');
+    const others = (i: number, counts: (k: number) => boolean) => hourTogether(asked.filter(({ i: k }) => k !== i && counts(k)).map(({ hour }) => hour));
+    for (const i of on) {
+      const member = members[i]!;
+      steps[i] = goOn(member, { all: others(i, () => true), inBuilding: member.building === undefined ? AT_REST : others(i, k => members[k]!.building === member.building) });
+    }
   }
 }
 
-/** Runs the years of all groups of a zone, hour by hour. The first hour starts from each group alone, because the text gives no start. */
-export function runGroupsOfZone<R>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] {
-  const homes = groups.map(group => group.homes);
-  const steps = groups.map(({ within, year }) => within(() => year.next()));
+/** The places of the groups of one zone among all, and which of them is its Hall. */
+export interface ZoneOfPlaces { readonly places: readonly number[]; readonly hallGroupId?: string }
+
+/** One hour of the air of a zone. Each of its groups ends its hour in the order of the text. A group that is alone settles its own balance. */
+function airOfZone<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], { places, hallGroupId }: ZoneOfPlaces): void {
+  const groups = places.map(i => members[i]!), requests = places.map(i => requireAir(steps[i]!));
+  if (groups.length === 1) {
+    steps[places[0]!] = goOn(groups[0]!, balanceAlone(requests[0]!));
+    return;
+  }
+  const homes = groups.map(group => group.homes), flow = balanceOfZone(requests, homes, hallGroupId), previous = requests.map(({ zone }) => zone.groups[0]!.previous);
+  const endHour: EndHour = (i, fromGroups) => {
+    const step = goOn(groups[i]!, { pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups });
+    steps[places[i]!] = step;
+    if (step.done === true) return kelvinToCelsius(groups[i]!.endAir(step.value));
+    if ('besideSpace' in step.value) return celsius(step.value.besideSpace.previousAirTemperatureC);
+    return 'asked' in step.value ? kelvinToCelsius(kelvin(step.value.airK)) : step.value.zone.groups[0]!.previous.air.temperature;
+  };
+  if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
+  else throughRealHall(flow, previous, homes, endHour);
+}
+
+/**
+ * Runs the years of all groups of a building, hour by hour. Air passes between the groups of one zone and not between zones. `circles` are the groups that ask one
+ * plant for heat, and a sunlit space joins any of them (AMB-430). The first hour starts from each group alone, because the text gives no start.
+ */
+export function runZonesOfGroups<R>(members: readonly GroupInZone<R>[], zones: readonly ZoneOfPlaces[], circles: readonly (readonly number[])[]): R[] {
+  const steps = members.map(({ within, year }) => within(() => year.next()));
   while (steps.some(step => step.done !== true)) {
-    tellAroundSpaces(groups, steps);
-    const requests = steps.map(requireAir);
-    const flow = balanceOfZone(requests, homes, hallGroupId), previous = requests.map(({ zone }) => zone.groups[0]!.previous);
-    const endHour: EndHour = (i, fromGroups) => {
-      const step = goOn(groups[i]!, { pressure: flowsOfMeanHome(flow, i, homes[i]!), fromGroups });
-      steps[i] = step;
-      if (step.done === true) return kelvinToCelsius(groups[i]!.endAir(step.value));
-      if ('besideSpace' in step.value) return celsius(step.value.besideSpace.previousAirTemperatureC);
-      return 'asked' in step.value ? kelvinToCelsius(kelvin(step.value.airK)) : step.value.zone.groups[0]!.previous.air.temperature;
-    };
-    if (hallGroupId === undefined) throughFictitiousHall(flow, previous, homes, endHour);
-    else throughRealHall(flow, previous, homes, endHour);
-    tellOthers(groups, steps);
+    tellAroundSpaces(members, steps);
+    for (const zone of zones) airOfZone(members, steps, zone);
+    for (const circle of circles) tellOthers(members, steps, circle);
   }
   return steps.map(step => step.value as R);
 }
 
+const placesOf = (members: readonly unknown[]) => members.map((_, i) => i);
 /** Runs the years of zones that share a plant (AMB-220) or a sunlit space (AMB-371), hour by hour. No air passes between them. */
-export function runZonesTogether<R>(zones: readonly GroupInZone<R>[]): R[] {
-  const steps = zones.map(({ within, year }) => within(() => year.next()));
-  while (steps.some(step => step.done !== true)) {
-    tellAroundSpaces(zones, steps);
-    const requests = steps.map(requireAir);
-    zones.forEach((zone, i) => { steps[i] = goOn(zone, balanceAlone(requests[i]!)); });
-    tellOthers(zones, steps);
-  }
-  return steps.map(step => step.value as R);
-}
+export const runZonesTogether = <R>(zones: readonly GroupInZone<R>[]): R[] => runZonesOfGroups(zones, placesOf(zones).map(i => ({ places: [i] })), [placesOf(zones)]);
+/** Runs the years of all groups of one zone. */
+export const runGroupsOfZone = <R>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] =>
+  runZonesOfGroups(groups, [{ places: placesOf(groups), ...(hallGroupId === undefined ? {} : { hallGroupId }) }], [placesOf(groups)]);

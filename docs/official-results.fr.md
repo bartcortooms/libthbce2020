@@ -57,21 +57,27 @@ Deux autres règles viennent d’une seule étude, mais une autre personne les a
 - **Les brise-soleil orientables (BSO) automatiques** ([ticket 446](https://github.com/bartcortooms/libthbce2020/issues/446)). La position du store, l’angle de 45° et le U inchangé de la fenêtre sont confirmés, pour un groupe de logements en zone H3 à lames fixes. La hauteur du soleil reste à comprendre (point 5).
 - **La chaleur stockée sur l’année** ([ticket 447](https://github.com/bartcortooms/libthbce2020/issues/447)). La moyenne presque immobile est confirmée pour six groupes, avec les heures exactes qu’elle garde. Aucun de ces groupes ne stocke de chaleur sur l’année : l’effet sur le DH ne repose toujours que sur notre étude.
 
-### 9. Les mouvements d’air entre les niveaux d’un logement (Bbio, DH, Cep)
+### 9. Les pompes à chaleur sur l’air extrait et les parkings fermés (Cep)
+
+- **La charge partielle d’une pompe à chaleur sur l’air extrait.** Page 1470, la liste ne met aucun coefficient derrière une valeur certifiée. Les lignes suivantes multiplient pourtant par 0,9 le CcpLRcontmin des statuts 0, 1 et 2, donc aussi celui des valeurs certifiées. Nous suivons ces lignes. Dans la seule étude qui a cette machine, le chauffage est alors 9 % trop haut. Il serait à 0,5 % près sans ce coefficient.
+- **L’éclairage d’un parking de bureaux fermé.** Selon l’équation 2353, il fonctionne à pleine puissance aux heures de fermeture. Dans la même étude, les résultats correspondent à un parking éteint.
+- **Ce qui manque.** Une deuxième étude, ou des résultats horaires, pour chacun des deux points. Nous n’avons tiré aucune règle d’une seule étude.
+
+### 10. Les mouvements d’air entre les niveaux d’un logement (Bbio, DH, Cep)
 
 - **Ce que nous savons.** Le texte (§5.6.3.1.4, éq. 138) n’en prévoit pas. Les résultats correspondent à une circulation dès que la zone atteint 3 m de haut. Sans cette règle, nos besoins de chauffage étaient trop bas de 1 à 19 % dans 47 bâtiments.
 - **Une confirmation extérieure.** Une autre personne a recalculé les débits d’air à partir de résultats horaires, pour six groupes dans trois immeubles de logements ([ticket 452](https://github.com/bartcortooms/libthbce2020/issues/452)). Avec notre règle, l’air de l’année est juste à 0,5 % près en Bbio, et à 0,2 % près en Cep et en DH. Avec le texte, il est de 4 à 65 % trop bas. Toutes ces zones dépassent 14 m.
 - **Pour les DH aussi, depuis la version 0.19.0.** La raison est cette confirmation heure par heure. Nos bâtiments d’au moins 10 m de haut vont dans le même sens. Le nombre de valeurs proches, lui, ne change presque pas : ce n’est pas un argument. Dans les zones plus basses, les DH ne se rapprochent pas des fichiers, et personne n’y a comparé les heures ([AMB-366](interpretations/openings.md), en anglais).
 - **Ce qui manque.** La raison : une saisie qui déclenche ce calcul, une correction du texte ou une erreur. Il reste aussi à vérifier la règle dans une maison, et son début à 3 m.
 
-### 10. Le début du refroidissement (Bbio)
+### 11. Le début du refroidissement (Bbio)
 
 - **Ce que nous savons.** Le texte donne un seuil de 40 °C·h (§4.6.2, tableau 8). Les résultats correspondent mieux à 50 °C·h.
 - **Une confirmation extérieure.** Une autre personne a recalculé ce cumul à partir de résultats horaires, pour six groupes dans trois immeubles de logements ([ticket 444](https://github.com/bartcortooms/libthbce2020/issues/444)). Le seuil s’y trouve entre 47,6 et 51,2 °C·h. Seuls quatre groupes de deux immeubles le resserrent, tous deux en zone H3. Ils ne départagent ni l’heure comptée, ni la première semaine de l’année.
 - **Ce qui manque.** Une source pour cette valeur, qui vient d’un ajustement.
 - **Une erreur probable dans le texte.** Les sommes sur quatre semaines gagnent chaque jour le jour le plus récent et devraient perdre le plus ancien. Les équations 70, 72, 75, 84 et 86 retirent le jour qui suit le plus ancien, encore compris dans les quatre semaines : le premier jour resterait alors dans la somme pour toujours. Le texte parle pourtant de quatre semaines et de 672 heures, et la méthode de 2012 contient le même décalage. Nos deux calculs gardent les quatre dernières semaines ([AMB-037](interpretations/heat-balance.md), en anglais).
 
-### 11. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
+### 12. Les réglages par défaut des volets automatiques (DH, Bbio, Cep)
 
 - **Ce que nous savons.** Beaucoup de RSEE déclarent des volets automatiques sans donner leurs seuils, et le texte ne fixe pas de valeur. Avec 20 000 lux et des seuils de température de 26 et 25 °C, le DH était en moyenne 2,8 % trop haut sur 31 valeurs. Avec 25 et 24 °C, et la température relevée deux heures plus tôt, l’écart moyen tombe à 0,2 %.
 - **Une confirmation extérieure.** Une autre personne a comparé cette règle à des résultats horaires, pour deux immeubles de logements en zone H3 absents de nos études ([ticket 412](https://github.com/bartcortooms/libthbce2020/issues/412)). En été, la règle correspond à chacune des 14 014 heures lues, contre 89 à 96,5 % pour celle du texte. L’hiver et les autres zones n’ont pas été vérifiés ainsi.
@@ -97,14 +103,16 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
-| **DH**, 106 valeurs | Selon le texte | 7 | | 19 | 33 | 48 % |
-| | Au plus proche | 58 | | 99 | 104 | 6 % |
-| **Cep**, 71 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
-| | Au plus proche | 66 | 70 | 71 | 71 | 2,0 % |
+| **DH**, 106 valeurs | Selon le texte | 8 | | 19 | 32 | 48 % |
+| | Au plus proche | 60 | | 99 | 104 | 6 % |
+| **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
+| | Au plus proche | 66 | 70 | 71 | 71 | 7 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
-Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet, pour 99 valeurs. Pour les sept autres, les groupes d’un bâtiment de `rset-aa` dont nous ne savons pas encore calculer le Cep, un équipement simple remplace celui du projet.
+L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 2,0 %.
+
+Les DH viennent du calcul complet, avec le chauffage et l’eau chaude du projet.
 
 Pour les DH, le nombre de valeurs à moins de 1 % n’est pas solide. Dans certains bâtiments, un simple arrondi change le DH : dans nos essais, ce nombre a varié de sept au plus, et ceux à moins de 3 et 5 % d’une seule valeur. L’écart le plus grand, dans un bâtiment de `rset-y`, est l’un de ces cas : le calcul y donne de 118 à 131 °C·h, et le fichier 123,7.
 

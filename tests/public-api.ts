@@ -3,7 +3,7 @@ import {
   withEnergyProfile, energyProfileOf, type EnergyProfile, withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleGroundSource, exampleExtractHeatPump, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
-  exampleCollective, exampleBbioParts, simulateBbioParts, importRseeBuildings, importRseeZones, simulateBuildings, simulateZones, type BuildingsReport, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
+  exampleCollective, exampleBbioParts, simulateBbioParts, importRseeBuildings, importRseeZones, simulateBuildings, simulateZones, simulateZonesOfGroups, type BuildingsReport, type ZonesOfGroupsReport, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
   checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour, type ComfortLedgerEntry,
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
@@ -111,6 +111,10 @@ export async function inspect() {
 export async function openZones(xml: string, climate: Climate): Promise<{ dh: (number | undefined)[], cep?: ZonesReport['cep'] }> {
   const { zones } = importRseeZones(xml), report = await simulateZones(zones.flatMap(({ declaration: own }) => own ? [compileDeclaration(own, climate)] : []))
   return { dh: report.zones.map(({ dh }) => dh?.status === 'computed' ? dh.value : undefined), cep: report.cep }
+}
+
+export async function openGroups(zones: readonly (readonly StudyDeclaration[])[], climate: Climate): Promise<ZonesOfGroupsReport> {
+  return simulateZonesOfGroups(zones.map(groups => ({ groups: groups.map(own => compileDeclaration(own, climate)) })), { indicators: ['dh', 'cep'] })
 }
 
 export async function openBuildings(xml: string, climate: Climate): Promise<BuildingsReport> {

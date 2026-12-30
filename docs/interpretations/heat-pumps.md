@@ -55,6 +55,7 @@ The [guide](../extract-heat-pump.md) shows how to declare one. It is a machine i
   - *Why.* The lines that give the value for the calculation name all three.
   - *The other reading.* The list above them has 0.9 behind justified and 0.8 behind declared, and nothing behind certified. Section 8.23 corrects justified values only.
   - *Doubt: high.*
+  - *What one study says.* In `rset-aa`, with certified values, our electricity for heating is 9 % above the file. Without the 0.9 for a certified ratio it is 0.5 % above, and with the 0.05 left out too it is about the same, so the study does not tell these two apart. This was found after the result was read, and no other study has such a machine. The calculation keeps the 0.9: the lines on p. 1470 name status 0, which is certified, and one study is not enough to leave them.
   - *Once for the year.* The library checks that the machine uses more at full load than at rest (Eq. 1282) for the whole table when the study is compiled, not in each hour. A machine that fails only at a temperature that never comes is refused too.
 - **AMB-377 · Power at rest of a heat pump on extracted air** (pp. 1470 and 1471). A justified share counts 1.1 times and a declared one 1.2 times. For a machine that adds outdoor air it is a share of the power at the reference point of the mixture.
   - *Why.* Page 1471 prints 0.9 and 0.8, which would reward less proof. Sections 8.23 (p. 808) and 16.5 (p. 1446) have 1.1 for a justified share. The mixture holds for most of the heating season.
@@ -68,3 +69,9 @@ The [guide](../extract-heat-pump.md) shows how to declare one. It is a machine i
   - *Its size.* The limit of 200 m² without a second heater is for each home and not for the building.
   - *At rest.* A certified share of 0 is taken as written, with the note `EXTRACT_AIR_PUMP_AT_REST`. The text allows 0. The other reading is that nobody filled it in, and then the default is 2 %.
   - *The mixture is refused.* We have no file that shows where its second table stands.
+- **AMB-431 · Different heat pumps in the homes of one group** (§8.1.3.2, Eqs. 797 and 810, pp. 519 and 520, §8.9, p. 603, §8.17.3, p. 653, §9.14, Eq. 2499). The flats of one group can have heat pumps of two or more sorts, each home with its own machine and tank. This extends [AMB-372](boilers.md#gas-boilers), which has the reasons in the text.
+  - *What we do.* Each sort is calculated with its own machines, tanks, circuit and taps, in the same hour and with the one temperature of the group. The radiators of each give heat by the floor area that they serve. Each sort carries its own shortfall to the next hour. What they use adds up, and so does what they lose among the rooms. Two equal sorts give the same as one.
+  - *The air.* Each machine on extracted air takes the air that the group extracts on average. The text gives a group one flow and one temperature of that air.
+  - *From a file.* `importRseeEnergy` and `importRseeGroups` divide the homes by the generation of their radiators and taps, with the note `HEAT_PUMPS_OF_HOMES`.
+  - *Doubt: small.* As in AMB-372, homes with a better machine do not get a temperature of their own.
+  - *Refused:* a sort without one machine and one tank for each of its homes, and radiators and taps of a home on different sorts (`UNLIKE_HEAT_PUMPS`). The fast calculation refuses such homes.

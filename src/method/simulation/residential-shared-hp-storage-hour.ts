@@ -23,6 +23,7 @@ import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondar
 import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
 import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
+import type { OtherHeatPumpMemory, UnlikeHomesOnHeatPumps } from './unlike-heat-pumps.js';
 import { reportColdTank } from './cold-tank.js';
 import type { TankSecondaryHour } from '../core/thermal-model/tank-place.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
@@ -55,6 +56,8 @@ export interface ResidentialSharedHpStorageSystem extends HomesOnHeatPump {
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
   /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER or SECOND_TANK_WITH_BOILER as its second heater. */
   readonly boilerBackup?: BoilerBehindHeatPump;
+  /** AMB-431: other homes of the group have heat pumps of another sort. */
+  readonly unlikeHomes?: UnlikeHomesOnHeatPumps;
 }
 
 export interface ResidentialSharedHpStorageCheckpoint {
@@ -71,6 +74,8 @@ export interface ResidentialSharedHpStorageCheckpoint {
   readonly ground?: GroundSourceState;
   /** Only with a gas boiler behind the heat pump (AMB-227). */
   readonly boiler?: BoilerBehindHeatPumpState;
+  /** AMB-431: the heat pumps of other sorts, in their order. */
+  readonly others?: readonly OtherHeatPumpMemory[];
 }
 
 export interface ResidentialSharedHpStorageHourInput {
@@ -150,7 +155,8 @@ function onExtractedAir({ machine, mixture, extractedAir }: OnExtractedAir, air:
 
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
 export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
-  { refilledCold, timePerMachine = false, frost, oneLine, fullLoad, secondTankDraw }: SharedHpHypotheses = {}) {
+  { refilledCold, timePerMachine = false, frost, oneLine, fullLoad, secondTankDraw }: SharedHpHypotheses = {},
+  /** Only for one of several sorts in a group: the places of the outlets on it. */ servesOutlets?: readonly number[]) {
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
     throw new Error('Shared HP storage requires one explicitly declared indirect ECS assembly.');
   }
@@ -158,13 +164,13 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     system.storage.backup.generatorId === system.heatingBackup.generatorId) {
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }
-  const storage = prepareIndirectHpStorage(system.storage, secondTankDraw), shared = prepareHomesOnHeatPump(system), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
+  const storage = prepareIndirectHpStorage(system.storage, secondTankDraw), shared = prepareHomesOnHeatPump(system, servesOutlets !== undefined), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
   const boiler = prepareBoilerBehindHeatPump(system, tanks, { oneLine, fullLoad });
   const pump = prepareSharedHeatPump(system.heatPump, heatingContext, frost), { machine: heatPump, ground, cooling, typology } = pump;
   // Each of the equal tanks has its own machines, so only those count together.
   const hotWaterTime = timePerMachine ? { hotWaterTimeCounted: heatPump.heating.identicalMachines / tanks } : {};
   const machinePowerW = cooling === undefined ? 0 : nominalHeatingPower(heatPump);
-  const emitter = prepareDhMiEcsDemand(system.emitter);
+  const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
   const backup = system.heatingBackup === undefined ? undefined
     : prepareSharedHpJouleHeatingBackup(system.heatingBackup, heatPump);
   if (!system.secondary) throw new Error('Shared HP storage requires the actual direct secondary network.');

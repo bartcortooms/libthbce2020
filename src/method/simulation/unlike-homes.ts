@@ -113,6 +113,21 @@ function equipmentIssue(unlike: UnlikeHomes, main: Owner): Issue | undefined {
   return other < 0 ? undefined : { at: `.tanks[${other}]`, message: 'Declare a tank that an electric element alone heats, with the length of its pipes and without a loop.' };
 }
 
+interface MachinesOfSort { readonly at: string; /** Their number divided by the homes of the group. */ readonly each: number; readonly field: string; readonly outlets: readonly number[] }
+/** Whether the machines of each sort are a whole number, and every kind of outlets belongs to one of them. */
+export function outletsIssue(machines: readonly MachinesOfSort[], emitter: DhMiEcsDemandEmitter | undefined): Issue | undefined {
+  if (emitter?.kind !== 'MEAN_HOME_ECS_EMITTER' || !Array.isArray(emitter.outlets)) return { at: '.servesOutlets', message: 'Homes with different equipment need the outlets of the homes that each serves: a MEAN_HOME_ECS_EMITTER.' };
+  const homes = emitter.groupHomes ?? emitter.outlets.reduce((total, item) => total + item.homes, 0);
+  for (const { at, each, field, outlets } of machines) {
+    if (!isPositive(each) || Math.round(each * homes) < 1 || Math.abs(each * homes - Math.round(each * homes)) > COUNT_TOLERANCE)
+      return { at: `${at}.${field}`, message: 'Give the number of these machines divided by the number of homes of the group. They must be a whole number together.' };
+    if (!Array.isArray(outlets) || !outlets.length) return { at: `${at}.servesOutlets`, message: 'Name the outlets that this equipment serves by their places in emitter.outlets, from zero.' };
+  }
+  const served = machines.flatMap(({ outlets }) => outlets);
+  return served.length === emitter.outlets.length && emitter.outlets.every((_, place) => served.includes(place)) ? undefined
+    : { at: '.servesOutlets', message: 'Every kind of outlets belongs to the equipment of exactly one sort of homes (Annexe III §9.8).' };
+}
+
 /** What is wrong with the division of the group over its equipment, with the field to look at. */
 export function unlikeHomesIssue(unlike: UnlikeHomes, emitter: DhMiEcsDemandEmitter | undefined, main: Owner): Issue | undefined {
   const { boilers = [], heaters, tanks = [] } = unlike;
@@ -122,17 +137,7 @@ export function unlikeHomesIssue(unlike: UnlikeHomes, emitter: DhMiEcsDemandEmit
   const machines = [{ at: '', each: unlike.boilersPerHome, field: 'boilersPerHome', outlets: unlike.servesOutlets },
     ...boilers.map((item, i) => ({ at: `.boilers[${i}]`, each: item.boilersPerHome, field: 'boilersPerHome', outlets: item.servesOutlets })),
     ...tanks.map((item, i) => ({ at: `.tanks[${i}]`, each: item.tanksPerHome, field: 'tanksPerHome', outlets: item.servesOutlets }))];
-  if (emitter?.kind !== 'MEAN_HOME_ECS_EMITTER' || !Array.isArray(emitter.outlets)) return { at: '.servesOutlets', message: 'Homes with different equipment need the outlets of the homes that each serves: a MEAN_HOME_ECS_EMITTER.' };
-  const homes = emitter.groupHomes ?? emitter.outlets.reduce((total, item) => total + item.homes, 0);
-  for (const { at, each, field, outlets } of machines) {
-    if (!isPositive(each) || Math.round(each * homes) < 1 || Math.abs(each * homes - Math.round(each * homes)) > COUNT_TOLERANCE)
-      return { at: `${at}.${field}`, message: 'Give the number of these machines divided by the number of homes of the group. They must be a whole number together.' };
-    if (!Array.isArray(outlets) || !outlets.length) return { at: `${at}.servesOutlets`, message: 'Name the outlets that this equipment serves by their places in emitter.outlets, from zero.' };
-  }
-  const served = machines.flatMap(({ outlets }) => outlets);
-  if (served.length !== emitter.outlets.length || emitter.outlets.some((_, place) => !served.includes(place)))
-    return { at: '.servesOutlets', message: 'Every kind of outlets belongs to the equipment of exactly one sort of homes (Annexe III §9.8).' };
-  return equipmentIssue(unlike, main);
+  return outletsIssue(machines, emitter) ?? equipmentIssue(unlike, main);
 }
 
 /** All that heats the rooms of the group, for the equivalent emitter of Eqs. 796 to 799. */
