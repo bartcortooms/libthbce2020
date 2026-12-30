@@ -56,8 +56,9 @@ describe('a described house', () => {
 })
 
 describe('ceiling fans', () => {
-  // By hand in rooms for the day and for the night, beside a heat pump with a tank, by thermostat and with a temperature of their own.
-  for (const seed of [2, 8, 10, 34]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'fans')))
+  // One type for the day and one for the night: by hand with automatic, automatic with by hand, and two thermostats. One fan: by hand or by thermostat
+  // beside a heat pump with a tank, and automatic beside a boiler. One type for the night with a thermostat.
+  for (const seed of [2, 15, 31, 8, 14, 13, 34]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'fans')))
 })
 
 describe('a pellet stove beside electric heaters', () => {

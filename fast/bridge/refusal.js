@@ -30,6 +30,7 @@ export const refusals = {
   OPENING: 'the windows open in a way that this calculation does not know',
   UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',
   INCOMPLETE: 'a number that this calculation needs is missing',
+  LIBRARY: 'the library itself does not calculate this study',
   STOPPED: 'the calculation stops on a value of this house'
 }
 

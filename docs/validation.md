@@ -263,6 +263,37 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 - **`rset-aj`: only the Cep was unknown.** We expected it within 3 %, with even odds. The heat that the heaters give agrees within 0.3 %. The electricity for it is 4 % too low, so what is left lies in how these radiators turn electricity into heat, or in how they share the demand with the ordinary heaters (AMB-333). The published calculation has too little heating in this building, as in others without [air between storeys](#air-between-storeys).
 - **`rset-e` has no Cep to compare.** Its results count no hot water, although the file describes the taps (AMB-338). We had predicted a Cep with hot water and found this afterwards, so that prediction failed. The heating is 3 % lower here in one zone and 1 % higher in the other.
 
+### A glazed hall between two zones, predicted first
+
+`rset-r` is a building of 26 flats in two zones, with a glazed hall that touches both and one record for the gas boilers of all homes. Its Bbio was compared before and is 0.2 % below the file with the closest rules. DH and Cep were predicted on 29 December 2026, before those in its file were read. No rule was found on it.
+
+| Figure | With the closest rules | As published | Predicted for the closest rules | |
+| --- | ---: | ---: | --- | --- |
+| Cep | −0.3 % | +4.6 % | within 1 %, with even odds | Met |
+| DH, first zone | −2.3 % | +10.8 % | within 5 % | Met |
+| DH, second zone | −4.0 % | +1.6 % | within 5 %, with less than even odds | Met |
+
+- **Each use of energy** agrees with the file within its rounding of 0.1 kWh/m², and the Cep of each zone within 0.4 %.
+- **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
+- **The hall counts.** Had it been calculated as the outdoors, Bbio would be 3 % and Cep 1.6 % above the file.
+- **As published the DH of the second zone hangs on small things.** A study for DH alone represents the heating by another. The rooms are then a little warmer in winter, windows open differently in June, and DH is 5.6 % above the file in place of 1.6 %. With the closest rules the two studies agree within 0.1 %.
+- **What is left:** both DH are low with the closest rules, and we do not know why.
+
+### Homes with different equipment in one group, predicted first
+
+`rset-j` is a building of 19 flats in one group, with solar panels. Fourteen flats have a gas boiler, of two sorts, and five have electric heaters and an electric tank ([AMB-372](interpretations/boilers.md)). Its Bbio was compared before. DH and Cep were predicted on 29 December 2026, before those in its file were read. No rule was found on it.
+
+| Figure | With the closest rules | As published | Predicted for the closest rules | |
+| --- | ---: | ---: | --- | --- |
+| Cep | −0.2 % | −1.1 % | within 1 %, with less than even odds | Met |
+| DH | +8 %, 6 °C·h | +41 % | within 5 %, 45 %; within 10 %, 70 % | Only the wider one |
+| Made by the solar panels | +3 % | +4 % | within 2 %, 65 % | Missed |
+| Electricity for hot water | −3 % | – | within 2 %, 60 % | Missed |
+
+- **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
+- **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
+- **What is left.** DH is below 100 °C·h, where a few degree-hours are a large share. We do not know why the panels make more here, nor why the electricity for hot water is lower.
+
 ### Offices, Bbio predicted first
 
 The first offices were calculated on 29 December 2026: five files of four projects, each one zone with one group. Every figure and its range was written down before a result in the files was read. The rules had been checked against an [invented office](parts.md#offices-alone) of the specification only. The table has ours against the file.
@@ -329,7 +360,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Shutters worked by hand in summer, Th-D, §5.9.3.6, Table 34 | Applies the table as printed. Since every group has a cooling season in Th-D (the next row), shutters take their summer rows | DH of nine comparisons in four climates, with the [hypotheses](comfort-comparison.md) for the sun on walls and thermal bridges (#66, #70) switched on, in their earlier form with the winter factor for bridges: six within 2 %, with and without airing. Three, one of them without shutters, are 3 to 6 % lower here | Explained by the season. An earlier version of this row used other summer weather than the official series and gave larger differences, [#72](https://github.com/bartcortooms/libthbce2020/issues/72) |
 | Cooling season in Th-D, §4.6.3.2, Eqs. 87–90 | Opens it for every group, cooled or not, without any cooling ([AMB-088](interpretations/seasons.md#every-group-has-a-cooling-season-in-th-d-amb-088)). Without it the DH of an automatic control was more than twice as high, and that of manual shutters up to 9 % higher | DH: lower than by the sentence of p. 90 on groups without cooling | Our reading: the text contradicts itself, no official answer known |
 | Windows opened by hand in summer, Th-D, §5.13.3.1, Eqs. 242 and 243, Figure 62, and §13.5.3.4, Eq. 2546 | Raises the temperatures at which windows open and shut with the comfort limit, on the days of the adaptive comfort period ([AMB-048](interpretations/openings.md)). At night windows keep their last position, because the figure holds in the hours 8 to 22 (AMB-042) | DH, in either direction | Likely. The effect can be seen with [`withComfortProfile`](comfort-comparison.md), and [the counts are below](#summer-comfort) |
-| Start of ceiling fans on hot days, Th-D, §8.32.3.2.4, Eqs. 1646 and 1647 (p. 998) | Raises the temperature at which a fan starts with the comfort limit, as printed. `prepareDhCeilingFan` in [dh-ceiling-fan.ts](../src/method/core/thermal-model/dh-ceiling-fan.ts) | DH with ceiling fans: higher here | Likely, from [one block of flats](#a-block-of-flats-predicted-first). The text is clear |
+| Start of ceiling fans on hot days, Th-D, §8.32.3.2.4, Eqs. 1646 and 1647 (p. 998) | Raises the temperature at which a fan starts with the comfort limit, as printed. `prepareDhCeilingFan` in [dh-ceiling-fan.ts](../src/method/core/thermal-model/dh-ceiling-fan.ts) | DH with ceiling fans: higher here | Likely, from [one block of flats](#a-block-of-flats-predicted-first) with fans worked by hand. For a thermostat only somebody else's comparison shows it ([AMB-402](interpretations/fans.md#ceiling-fans)). The text is clear |
 | Automatic shutters after a hot day, Th-D, §5.9.3.6, Table 34 | Keeps Figure 44 for the automatic share ([AMB-087](interpretations/shutters.md)). Applying the table to it would lower the DH by 4 to 7 % on our default house | DH: higher here than with the other reading | Open: the text can be read otherwise, no official answer known |
 | Automatic Venetian blinds in summer, Th-D, §§5.9.3.6 and 5.10.3.6.2, Figure 46 and Table 34 | Keeps Figure 46 for the automatic share, with closed slats in every hour ([AMB-212](interpretations/shutters.md)). With the summer rows of the season above, such a blind is nearly always down by day | DH lower here than in the files of the one study that we could compare, in all four of its buildings, by 12 to 19 % with windows 1.5 m high. The files leave out the light and wind limits, so ours are assumed | Likely, from one study and from the hourly results of one group in another building ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)): slats at 45° and no share of people by Table 34 (`BLIND_AS_IN_BBIO` in the [register](official-results.md#the-differences)). The pages were read again by someone who did not know of the difference, with the same result as here |
 | U-value of a window with an automatic Venetian blind, §5.10.3.5.2, Eq. 211 | Gives the window the U-value of a covered one while the blind is down altogether | Bbio: slightly lower here, by about half a percent | Likely, from the same study: the blind does not change the U-value (`BLIND_KEEPS_U_VALUE`) |

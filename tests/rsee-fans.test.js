@@ -1,4 +1,4 @@
-// AMB-229: ceiling fans in a study file (Annexe III §8.32). All values are invented.
+// AMB-229 and AMB-401: ceiling fans in a study file (Annexe III §8.32). All values are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { codes, leaves, replaced, sharedPump, study } from './rsee-homes.js'
@@ -22,6 +22,25 @@ describe('the ceiling fans of a study file', () => {
     expect(types.map(({ servedRooms: [room] }) => room.area / area)).toEqual([0.3, 0.2].map(share => expect.closeTo(share, 9)))
     expect(JSON.stringify(report.declaration)).not.toContain('MARKER')
   })
+
+  // The three settings are different, so that each has to stand in its own place: stop, full speed and start (p. 998).
+  it.each([
+    ['a thermostat', { Mode_gestion_brasseur: 1, Delta_theta_op_auto_thermostat: '0.5 3 1.5' }, { control: 'THERMOSTAT', thresholds: { stopDrop: 0.5, maximumRise: 3, startRise: 1.5 } }],
+    ['a fully automatic control', { Mode_gestion_brasseur: 2, Delta_theta_op_auto: '0.5 3 0', Theta_op_dec_auto: 25 },
+      { control: 'FULLY_AUTOMATIC', thresholds: { stopDrop: 0.5, maximumRise: 3, startRise: 0 }, absoluteTrigger: 298.15 }]
+  ])('may have %s, and a note says how it was read', async (_, written, control) => {
+    const [byHand, own] = [{}, written].map(changes => importRseeEnergy(withFans(flats(), {}, { Us: 0, Rat_Us: 0.36, Rat_surf: 0.2, ...changes })))
+    expect(codes(own.blockers)).toEqual([])
+    expect([byHand, own].map(({ approximated }) => codes(approximated).includes('CEILING_FAN_CONTROLS'))).toEqual([false, true])
+    const [living, bedrooms] = fansIn(own).types
+    // What stands beside a control by hand does nothing.
+    expect(Object.keys(living)).not.toContain('thresholds')
+    expect(living.control).toBe('MANUAL')
+    expect(bedrooms).toMatchObject(control)
+    const [before, { dh, cep }] = await Promise.all([byHand, own].map(({ declaration }) => run(declaration, 'dh', 'cep')))
+    expect([dh.status, cep.status]).toEqual(['computed', 'computed'])
+    expect(dh.value).not.toBe(before.dh.value)
+  }, 60000)
 
   it('are divided among houses, which have shares of their own', () => {
     const { homes, types: [type] } = fansIn(importRseeSummer(withFans(study(2), { Rat_Us: 0.6 })))
@@ -49,7 +68,9 @@ describe('the ceiling fans of a study file', () => {
   }, 60000)
 
   it.each([
-    ['an automatic control', { Mode_gestion_brasseur: 1 }], ['day and night together', { Us: 2, Rat_Us: 1 }], ['another part in use', { Rat_Us: 0.6 }],
+    ['an unknown control', { Mode_gestion_brasseur: 3 }], ['a thermostat without settings', { Mode_gestion_brasseur: 1, Delta_theta_op_auto_thermostat: '' }],
+    ['a thermostat with two settings', { Mode_gestion_brasseur: 1, Delta_theta_op_auto_thermostat: '2 4' }], ['an automatic control with four settings', { Mode_gestion_brasseur: 2, Delta_theta_op_auto: '2 4 1 0' }],
+    ['day and night together', { Us: 2, Rat_Us: 1 }], ['another part in use', { Rat_Us: 0.6 }],
     ['rooms of more than the part in use', { Rat_surf: 0.6, Nb: 40 }], ['no airflow', { Qv_air_max: 0 }], ['an unknown status', { Type_P_elec_max: 3 }]
   ])('are refused with %s', (_, changes) => {
     const { blockers, declaration } = importRseeSummer(withFans(flats(), changes))

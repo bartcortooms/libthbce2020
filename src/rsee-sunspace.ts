@@ -104,13 +104,15 @@ export class Sunspace {
 }
 
 interface Linked { readonly linkedGroupIds: readonly string[] }
-/** A building with only the sunlit spaces that touch one of these groups. One that also touches another group keeps that link, and has no DH of its own. */
-export function withSunspacesOf<T extends { readonly solarizedBuffers?: readonly Linked[] }>(building: T, groupIds: readonly string[]): T {
-  const { solarizedBuffers = [], ...rest } = building, own = solarizedBuffers.filter(space => space.linkedGroupIds.some(id => groupIds.includes(id)))
-  return { ...rest, ...(own.length ? { solarizedBuffers: own } : {}) } as T
+type Placed = { readonly id: string, readonly groupId?: string } | { readonly id: string, readonly groupIds: readonly string[] }
+/** A building with only the sunlit spaces that touch one of these groups, each with only their surfaces around it. One that also touches another group keeps that link (AMB-371). */
+export function withSunspacesOf<T extends { readonly solarizedBuffers?: readonly (Linked & { readonly interfaceIds: readonly string[] })[], readonly envelope: object }>(building: T, groupIds: readonly string[]): T {
+  const { solarizedBuffers = [], ...rest } = building, surfaces = (Object.values(building.envelope) as unknown[]).flatMap(items => Array.isArray(items) ? items as Placed[] : [])
+  const mine = new Set(surfaces.filter(item => ('groupIds' in item ? item.groupIds : [item.groupId]).some(id => groupIds.includes(id!))).map(({ id }) => id))
+  const own = solarizedBuffers.filter(space => space.linkedGroupIds.some(id => groupIds.includes(id))).map(space => ({ ...space, interfaceIds: space.interfaceIds.filter(id => mine.has(id)) }))
+  return { ...rest, ...(own.length ? { solarizedBuffers: own } : {}) } as unknown as T
 }
-/** Whether a sunlit space also touches a group that this building does not have. */
-export function reachesFurther({ solarizedBuffers = [], zones }: { readonly solarizedBuffers?: readonly Linked[], readonly zones: readonly { readonly groups: readonly { readonly id: string }[] }[] }): boolean {
-  const own = zones.flatMap(({ groups }) => groups.map(({ id }) => id))
-  return solarizedBuffers.some(space => space.linkedGroupIds.some(id => !own.includes(id)))
+/** Whether a sunlit space touches a group that is not one of these. */
+export function reachesFurther({ solarizedBuffers = [] }: { readonly solarizedBuffers?: readonly Linked[] }, groupIds: readonly string[]): boolean {
+  return solarizedBuffers.some(space => space.linkedGroupIds.some(id => !groupIds.includes(id)))
 }

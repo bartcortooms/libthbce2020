@@ -30,7 +30,8 @@ import {
 import { airUnitsOf } from './rsee-air-units.js'
 import { heatsRoomsAndWater } from './rsee-air-and-water.js'
 import { oneMachineOf } from './rsee-one-machine.js'
-import { boilerForYear, boilerOf, type Boiler, type SummerBoiler } from './rsee-boiler.js'
+import { unlikeForYear, unlikeHomesIn } from './rsee-unlike-homes.js'
+import { boilerForYear, boilerOfHomes, type BoilerOfHomes, type SummerBoiler } from './rsee-boiler.js'
 import { fansBeside, placed } from './rsee-fans.js'
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import { emittersBySort, factorOf, sharingBy } from './rsee-shared-plant.js'
@@ -340,7 +341,7 @@ function pumpOfHomes(reading: Reading, names: Names, hotWater: HotWater): Instal
 }
 
 /** The gas boiler of each home with its radiators, or undefined after naming what is in the way. The boiler and the hot water are those of the Th-D study. */
-function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): Installed | undefined {
+function gasBoilerOf(reading: Reading, names: Names, { generation, sharing }: BoilerOfHomes): Installed | undefined {
   const { records, blockers, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), [radiators] = emitters
   // One record for the radiators of all homes, or one for each.
   if (!radiators || (emitters.length !== 1 && emitters.length !== homes) || !alike(emitters, 'Id_Dist_1re') || records.number(pipesOf(records, radiators), 'Type_2nd') !== 1)
@@ -349,7 +350,7 @@ function gasBoilerOf(reading: Reading, names: Names, { generation }: Boiler): In
   const emitter = emittersOf(reading, { radiators }, names), circuit = circuitOf(reading, pipesOf(records, radiators)!, names, homes / emitters.length)
   const programme = programmeOf(reading, generation, neededC(records, pipesOf(records, radiators)))
   if (!emitter || !circuit || !programme) return undefined
-  return { programme, equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
+  return { programme, ...(sharing ? { sharesRead: true } : {}), equipment: { heating: 'GAS_CONDENSING', domesticHotWater: 'INSTANTANEOUS_GAS_BOILER' }, services: { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' },
     described: ['Gas boiler, radiators and their circuit, and hot water'],
     start: study => {
       const { location } = study.building, { circuit: hydraulic } = resolveSiteHeatingCircuit(circuit.hydraulic as unknown as PumpParts['hydraulic'], location, location.altitude)
@@ -418,8 +419,10 @@ function installationOf(reading: Reading, names: Names, hotWater: HotWater, cool
   const onWater = !cooled || coolsFloors(reading.records) ? heatingPumpIn(reading.records) : undefined
   if (cooled && !onWater) return airUnitsOf(reading, names, hotWater)
   if (onWater) return heatingPumpOf(reading, names, hotWater, onWater, circuitOf, homeFlowsOf)
-  const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOf(records, generationsOf(records), homes)
+  const { records, homes } = reading, emitters = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), boiler = boilerOfHomes(records, generationsOf(records), homes, reading.sharing)
   if (boiler) return gasBoilerOf(reading, names, boiler)
+  const unlike = reading.sharing ? undefined : unlikeHomesIn(records)
+  if (unlike) return unlikeForYear(reading, names, unlike, { circuitOf, emittersOf, neededC })
   if (shared?.boiler) return sharedGasBoilerOf(reading, names, shared.boiler, hotWater)
   if (shared?.pump) return pumpOfBuilding(reading, names, shared.pump, hotWater)
   if (onlyHeatsAir(records)) return airHeatingOf(reading, names, hotWater)

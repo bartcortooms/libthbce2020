@@ -1,4 +1,4 @@
-// The ceiling fans of a group in a study file (Annexe III §8.32, AMB-229).
+// The ceiling fans of a group in a study file (Annexe III §8.32, AMB-229 and AMB-401).
 import { captureDhCeilingFanEnsemble } from './method/core/thermal-model/dh-ceiling-fan-ensemble.js'
 import { requireCeilingFanAdmission } from './method/composition/components.js'
 import type { CeilingFanEnsembleComponent, InstallationComponent } from './method/composition/installation-graph.js'
@@ -12,16 +12,34 @@ const periods = ['NIGHT', 'DAY'] as const
 /** Table 257: the part of the floor area in use at that time. */
 const inUse = { INDIVIDUAL_HOUSE: { DAY: 0.6, NIGHT: 0.4 }, COLLECTIVE_HOUSING: { DAY: 0.54, NIGHT: 0.36 } }
 
+const KELVIN = 273.15
+/**
+ * AMB-401: Mode_gestion_brasseur counts the controls of p. 997 from 0, where the text counts from 1. The three differences stand in the order of
+ * the text: stop, full speed and start. A fan worked by hand has the conventional ones, and what stands beside it does nothing.
+ */
+function controlOf({ records }: Reading, fan: XmlNode) {
+  const differences = (name: string) => {
+    const [stopDrop, maximumRise, startRise, ...more] = (records.text(fan, name) ?? '').trim().split(/\s+/).map(Number)
+    return more.length ? undefined : { stopDrop, maximumRise, startRise }
+  }
+  switch (records.number(fan, 'Mode_gestion_brasseur')) {
+    case 0: return { control: 'MANUAL' }
+    case 1: return { control: 'THERMOSTAT', thresholds: differences('Delta_theta_op_auto_thermostat') }
+    case 2: return { control: 'FULLY_AUTOMATIC', thresholds: differences('Delta_theta_op_auto'), absoluteTrigger: (records.number(fan, 'Theta_op_dec_auto') ?? NaN) + KELVIN }
+    default: return undefined
+  }
+}
+
 interface Home { readonly groupId: string, readonly area: number, readonly volume: number }
 
 /** One type of fan. The file gives the part of the floor area of all rooms with such fans, and not each room. */
-function typeOf({ records, homes, flats }: Reading, fan: XmlNode, id: string, home: Home) {
+function typeOf(reading: Reading, fan: XmlNode, id: string, home: Home) {
+  const { records, homes, flats } = reading, control = controlOf(reading, fan)
   const usage = flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE', period = periods[records.number(fan, 'Us') ?? -1], share = records.amount(fan, 'Rat_surf')
   const count = (records.amount(fan, 'Nb') ?? 0) / (flats ? 1 : homes)
-  // Mode_gestion_brasseur counts from 0: worked by hand, with thermostats, automatic (p. 997 has 1 to 3).
-  if (!period || !share || records.number(fan, 'Mode_gestion_brasseur') !== 0 || Math.abs((records.number(fan, 'Rat_Us') ?? 0) - inUse[usage][period]) > 1e-6) return undefined
+  if (!period || !share || !control || Math.abs((records.number(fan, 'Rat_Us') ?? 0) - inUse[usage][period]) > 1e-6) return undefined
   const source = 'RSEE thermal input: Brasseur_Air'
-  return { kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: id, groupId: home.groupId, usage, count, mounting: 'CEILING_FIXED', period, control: 'MANUAL',
+  return { kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: id, groupId: home.groupId, usage, count, mounting: 'CEILING_FIXED', period, ...control,
     servedRooms: [{ activity: period, id: id + '-rooms', groupId: home.groupId, area: share * home.area * (flats ? homes : 1), ceilingHeight: home.volume / home.area }],
     maxFlow: records.amount(fan, 'Qv_air_max'), maxPower: records.amount(fan, 'P_elec_max'),
     flowStatus: statuses[records.number(fan, 'Type_Qv_air_max') ?? -1], powerStatus: statuses[records.number(fan, 'Type_P_elec_max') ?? -1],
@@ -42,6 +60,7 @@ export function fansOf(reading: Reading, id: string, home: Home, isCooled: boole
     home as unknown as Parameters<typeof captureDhCeilingFanEnsemble>[1])
     mapped.add('CEILING_FANS_READ', fans.length)
     approximated.add('CEILING_FAN_CODES')
+    if (fan.types.some(({ control }) => control !== 'MANUAL')) approximated.add('CEILING_FAN_CONTROLS')
     return { id: 'fans', kind: 'CEILING_FAN_ENSEMBLE', fan }
   } catch { return void blockers.add('CEILING_FANS') }
 }

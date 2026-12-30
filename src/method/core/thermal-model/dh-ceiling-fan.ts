@@ -22,11 +22,22 @@ interface DhCeilingFanCommon {
   readonly flowStatus: DhFanProductStatus;
   readonly powerStatus: DhFanProductStatus;
 }
+/** The three differences of §8.32.3.2.4 (p. 998), as they are set in the control. */
 export interface DhFanThresholdIncrements {
+  /** Δθop,1: how far below the start the fan stops. */
   readonly stopDrop: KelvinDifference;
+  /** Δθop,2: how far above the start it goes to full speed. */
   readonly maximumRise: KelvinDifference;
+  /** Δθop,3: how far the start lies above the comfort limit, or above the trigger of a fully automatic control. */
   readonly startRise: KelvinDifference;
 }
+/** AMB-400: only the start of a fully automatic control has a default, 0 (p. 998). */
+export type DhAutomaticFanIncrements = Omit<DhFanThresholdIncrements, 'startRise'> & Partial<Pick<DhFanThresholdIncrements, 'startRise'>>;
+/** Who sets the speed (§8.32.3.2.4, p. 997). */
+export type DhFanControl =
+  | { readonly control: 'MANUAL'; readonly thresholds?: never; readonly absoluteTrigger?: never }
+  | { readonly control: 'THERMOSTAT'; readonly thresholds: DhFanThresholdIncrements; readonly absoluteTrigger?: never }
+  | { readonly control: 'FULLY_AUTOMATIC'; readonly thresholds: DhAutomaticFanIncrements; readonly absoluteTrigger: Kelvin };
 export type DhCeilingFanSystem = DhCeilingFanCommon & (
   /** One actual period-eligible enclosed room, not an inferred per-device area allocation. */
   | { readonly servedRoom: DhFanRoom; readonly servedRooms?: never }
@@ -37,12 +48,7 @@ export type DhCeilingFanSystem = DhCeilingFanCommon & (
   | { readonly period: 'DAY_NIGHT';
       /** §8.32.3.2.2: actual premises do not distinguish day and night spaces. */
       readonly undividedDayNightPremises: true }
-) & (
-  | { readonly control: 'MANUAL' }
-  | { readonly control: 'THERMOSTAT'; readonly thresholds: DhFanThresholdIncrements }
-  | { readonly control: 'FULLY_AUTOMATIC'; readonly thresholds: DhFanThresholdIncrements;
-      readonly absoluteTrigger: Kelvin }
-);
+) & DhFanControl;
 export interface DhCeilingFanGeometry {
   readonly groupId: string;
   readonly area: Area;
@@ -146,6 +152,31 @@ function fanRoomArea(system: DhCeilingFanSystem): number {
 }
 
 /**
+ * The differences of a control in K, and the trigger of a fully automatic one in °C.
+ * ✅ §§8.32.3.2.4.1–.3: those of a control by hand are conventional (Table 258). The others are settings of the product, zero included.
+ */
+function controlSettings(system: DhFanControl) {
+  const { control } = system;
+  if (control === 'MANUAL') {
+    if ('thresholds' in system || 'absoluteTrigger' in system) {
+      throw new Error('Manual DH fan thresholds are conventional; automatic settings are not applicable.');
+    }
+    return { control, stopDrop: 2, maximumRise: 4, startRise: 1, absoluteTriggerC: undefined };
+  }
+  if (control !== 'THERMOSTAT' && control !== 'FULLY_AUTOMATIC') throw new Error('DH fan requires an explicit MANUAL, THERMOSTAT or FULLY_AUTOMATIC control.');
+  if (!system.thresholds) throw new Error('Automatic DH fan requires its authored threshold increments.');
+  const { stopDrop, maximumRise, startRise } = system.thresholds;
+  const settings = { control, stopDrop: nonnegative(stopDrop, 'stop-drop increment'), maximumRise: nonnegative(maximumRise, 'maximum-rise increment') };
+  if (control === 'THERMOSTAT') {
+    if ('absoluteTrigger' in system) throw new Error('Thermostat DH fan does not use a separate absolute trigger.');
+    return { ...settings, startRise: nonnegative(startRise as number, 'start-rise increment'), absoluteTriggerC: undefined };
+  }
+  return { ...settings, startRise: startRise === undefined ? 0 : nonnegative(startRise, 'start-rise increment'),
+    // ✅ Table256: this authored Celsius trigger has its own lower bound0°C.
+    absoluteTriggerC: nonnegative(temperature(system.absoluteTrigger, 'absolute trigger'), 'absolute trigger in Celsius') };
+}
+
+/**
  * @source ✅ Annexe III §8.32 Eqs1646–1666, Tables257–258;
  * §13.5 Eq2546; §11.1 Eq2355/Table324/Eq2364 and h+1 recovery prose.
  * AMB-049: the caller says whether the calculation is in the season in which
@@ -171,29 +202,7 @@ function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omi
     throw new Error('Undivided day/night premises declaration belongs only to DAY_NIGHT fan use.');
   }
   const { fanTypeId, groupId, count, period } = system;
-  // ✅ §§8.32.3.2.4.1–.3: manual values are conventional; automatic ones
-  // are actual authored settings, including every intentionally zero increment.
-  const control = system.control;
-  let stopDrop: number;
-  let maximumRise: number;
-  let startRise: number;
-  let absoluteTriggerC: number | undefined;
-  if (control === 'MANUAL') {
-    if ('thresholds' in system || 'absoluteTrigger' in system) {
-      throw new Error('Manual DH fan thresholds are conventional; automatic settings are not applicable.');
-    }
-    stopDrop = 2; maximumRise = 4; startRise = 1;
-  } else if (control === 'THERMOSTAT' || control === 'FULLY_AUTOMATIC') {
-    if (!system.thresholds) throw new Error('Automatic DH fan requires all three authored threshold increments.');
-    stopDrop = nonnegative(system.thresholds.stopDrop, 'stop-drop increment');
-    maximumRise = nonnegative(system.thresholds.maximumRise, 'maximum-rise increment');
-    startRise = nonnegative(system.thresholds.startRise, 'start-rise increment');
-    if (control === 'FULLY_AUTOMATIC') {
-      // ✅ Table256: this authored Celsius trigger has its own lower bound0°C.
-      absoluteTriggerC = nonnegative(temperature(system.absoluteTrigger, 'absolute trigger'), 'absolute trigger in Celsius');
-    }
-    else if ('absoluteTrigger' in system) throw new Error('Thermostat DH fan does not use a separate absolute trigger.');
-  } else throw new Error('DH fan requires an explicit MANUAL, THERMOSTAT or FULLY_AUTOMATIC control.');
+  const { control, stopDrop, maximumRise, startRise, absoluteTriggerC } = controlSettings(system);
   const homes = positive(geometry.homes ?? 1, 'number of homes');
   const area = positive(geometry.area, 'group area') * homes;
   const volume = positive(geometry.volume, 'group volume') * homes;

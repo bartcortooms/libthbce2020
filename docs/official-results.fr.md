@@ -96,14 +96,14 @@ Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans le
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,4 % |
-| **DH**, 97 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
-| | Au plus proche | 60 | | 90 | 96 | 5 % |
-| **Cep**, 69 bâtiments | Selon le texte | 22 | 37 | 48 | 61 | 20 %, sans `rset-p` |
-| | Au plus proche | 64 | 68 | 69 | 69 | 2,1 % |
+| **DH**, 99 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
+| | Au plus proche | 60 | | 91 | 98 | 5 % |
+| **Cep**, 71 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
+| | Au plus proche | 66 | 70 | 71 | 71 | 2,1 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
 
-Trois valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
+Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 
 Une partie de ces études a servi à trouver les règles. Ces chiffres montrent donc que les règles les décrivent bien, pas qu’elles prédiraient aussi bien une nouvelle étude. Un [essai sur quinze bâtiments](validation.md#fifteen-buildings-cep-calculated-first) (en anglais) donne une idée de ce second point : le Cep a été calculé avant de lire celui du fichier, et 13 sont à moins de 3 %. [Trois autres études](validation.md#three-more-studies-predicted-first) sont arrivées ensuite comme tests à l’aveugle : les deux bâtiments de `rset-ak` sont à moins de 1 % pour le Bbio, les DH et le Cep, le Cep de `rset-aj` est 2,1 % trop bas, et les DH de `rset-e` sont 3 et 4 % trop élevés. Un immeuble aux [planchers rafraîchis](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) a suivi : son Cep était 0,4 % trop haut, et il est 0,2 % trop bas depuis la correction des [heures des ventilateurs](validation.md#hours-of-the-fans). Quelques études restent aussi gardées à part.
 
@@ -137,7 +137,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Fenêtres ouvertes à la main la nuit**, §5.13.3.1, figure 62 <!-- WINDOWS_FOLLOW_NIGHT --> | La figure vaut de 8 h à 22 h. Ensuite, nous gardons la dernière position. | La même figure s’applique aussi la nuit. | Moyenne, confirmée par une autre personne à 93 % des heures dans trois immeubles |
 | **BSO automatiques : position des lames**, §5.10.3.6.2 et §5.9.3.6, tableau 34 <!-- BLIND_AS_IN_BBIO --> | Lames fermées, à 90°. | Comme pour le Bbio : lames à 45° quand le store est baissé. | Moyenne : une seule étude, et les résultats horaires d’un groupe |
 | **Chaleur stockée sur l’année**, §5.21.3.10, éq. 357 à 360 <!-- SLOW_STORAGE_STANDS_STILL --> | Cette masse suit la température moyenne des deux dernières semaines. | Dès la troisième semaine de janvier, la moyenne ne bouge presque plus : seules ses 14 dernières heures changent. Les 322 autres prennent peu à peu la température de la 336ᵉ heure de l’année, et n’ont plus que celle-ci dès le 28 janvier. | Moyenne : une seule étude pour le DH, et les résultats horaires de six groupes pour la moyenne |
-| **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment de nos études, et deux immeubles en zone H3 contrôlés par une autre personne, où ces températures ne bougent pas ([ticket 442](https://github.com/bartcortooms/libthbce2020/issues/442)). L’effet sur la marche ne se voit que dans l’un des deux, le jour |
+| **Brasseurs d’air**, §8.32.3.2.4, éq. 1646 et 1647 <!-- FANS_AT_SETPOINT --> | Les températures de démarrage montent avec la limite de confort. | Elles restent calées sur la consigne de refroidissement. | Moyenne : un seul bâtiment de nos études, et deux immeubles en zone H3 contrôlés par une autre personne, où ces températures ne bougent pas ([ticket 442](https://github.com/bartcortooms/libthbce2020/issues/442)). L’effet sur la marche ne se voit que dans l’un des deux, le jour, avec une commande à la main. L’autre a des thermostats et ne tourne que la nuit : seules les températures le montrent ([ticket 455](https://github.com/bartcortooms/libthbce2020/issues/455)). Une commande tout automatique a un démarrage fixe dans les deux cas |
 
 ### Cep
 

@@ -237,7 +237,7 @@ export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | u
 export const tanksOfCheckpoint = (checkpoint: IndirectHpStorageCheckpoint): readonly IndirectHpStorageCheckpoint[] => [checkpoint, ...checkpoint.others ?? []];
 
 /** What the pipes of the first hour give to the rooms, before any hour has been calculated. */
-const firstPipes = (prepared: PreparedWaterHeater, meanAirTemperature: Kelvin, drawOccurred: boolean) => calculateDhStorageSecondaryDistributionHour(prepared.preparedSecondary, {
+export const firstPipes = (prepared: PreparedWaterHeater, meanAirTemperature: Kelvin, drawOccurred: boolean) => calculateDhStorageSecondaryDistributionHour(prepared.preparedSecondary, {
   hour: 1, groupId: prepared.groupId, meanAirTemperature, drawOccurred, previousDraw: { endHour: 0, occurred: drawOccurred } }).recoveredForNextHour;
 
 export function prepareWaterHeatersHour(system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',

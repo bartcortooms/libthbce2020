@@ -5,7 +5,7 @@
  */
 import { ConsumerInputError, requireInput } from '../composition/consumer-input.js';
 export { ConsumerInputError, requireInput, sameDeclaration, requireSiteBaseTemperatureOperand, requireTable96Applicability } from '../composition/consumer-input.js';
-import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferDeclaration } from '../core/building/solarized-buffer.js';
+import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferBesideOthers, type SolarizedBufferDeclaration } from '../core/building/solarized-buffer.js';
 import { BuildingImpl, ZoneImpl } from '../core/building/building.js';
 import { isOneHome } from '../core/building/one-home.js';
 import { EnvelopeImpl } from '../core/building/envelope.js';
@@ -23,6 +23,7 @@ import { calculateResidentialCollectiveMaximaRaw } from '../core/regulatory/calc
 import { resolveRegulatoryInfiltrationScreening, InfiltrationScreeningInputError, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfDurationOwner } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { BbioCalculator } from '../indicators/bbio/bbio-calculator.js';
+import { calculateBuildingThermalBridgeRatio } from '../indicators/bbio/thermal-bridge-ratio.js';
 import { realHallZones, resolveBbioGroupReferenceSurfaces } from '../simulation/bbio-needs.js';
 import { ResidentialCarrierCepInputError } from '../indicators/cep/residential-carrier-cep.js';
 import { ResidentialElectricCepInputError } from '../indicators/cep/residential-carrier-cep.js';
@@ -169,6 +170,19 @@ export function authorResidentialBuilding(input: ResidentialBuildingDeclaration,
   const envelope = Object.assign(new EnvelopeImpl(copy.envelope, copy.id), copy.envelope);
   const { heatedFloorArea: _heated, usefulFloorArea: _useful, zones: _zones, envelope: _envelope, ...buildingFields } = copy;
   return Object.assign(new BuildingImpl({ ...buildingFields, zones, envelope }), buildingFields);
+}
+
+/**
+ * AMB-371: a sunlit space has one temperature for all groups around it (Annexe III Eq. 108), so a study with only some of them has no year of its own.
+ * `beside` is there when the years of the others run in the same hour. Th-B has no such years.
+ */
+export function requireAllAroundSpaces({ zones, solarizedBuffers = [] }: Pick<Building, 'zones' | 'solarizedBuffers'>, inTheSameHour = true): void {
+  const own = zones.flatMap(({ groups }) => groups.map(({ id }) => id));
+  solarizedBuffers.forEach((space: SolarizedBufferBesideOthers, i) => {
+    const known = [...own, ...(inTheSameHour ? space.beside ?? [] : []).map(({ groupId }) => groupId)];
+    requireInput(!Array.isArray(space.linkedGroupIds) || space.linkedGroupIds.every(id => known.includes(id)), 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.solarizedBuffers[${i}].linkedGroupIds`],
+      'This sunlit space also touches groups of another study. Calculate DH and Cep of all of them together, with simulateZones or simulateGroups, and Bbio with one study that holds them all.');
+  });
 }
 
 export function requireScenario(request: ResidentialHouseRequest): void {
@@ -325,6 +339,7 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
     requireInput(building.regulatoryReferenceSurface?.scope?.kind !== 'building-part',
       'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.regulatoryReferenceSurface.scope'],
       'Residential named-part Bbio requires validated complete-parts execution; use runBbioForBuildingParts.');
+    requireAllAroundSpaces(building, false);
     // REQ-024: actual buffer ownership is explicit even when an inner bay retains EXTERIOR_AIR metadata.
     for (const [index, bay] of building.envelope.windows.entries()) {
       if (bay.pmType !== 'store_venitien') continue;
@@ -373,17 +388,26 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
     return { building, bbio: request.bbio };
 }
 
+const bbioYear = ({ building, bbio }: ReturnType<typeof prepareResidentialBbio>, climateData: SimulationConfig['climateData'],
+  observations: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>) => new AnnualSimulation({ building, climateData,
+  startHour: 0, endHour: 8759, timeStep: 3600, initialization: globalThis.structuredClone(bbio.initialization),
+  sharedZoneBbio: bbio.sharedZoneBbio === undefined ? undefined : globalThis.structuredClone(bbio.sharedZoneBbio),
+  initialHumidity: bbio.initialHumidity === undefined ? undefined : globalThis.structuredClone(bbio.initialHumidity),
+  comparisonProfile: bbio.comparisonProfile,
+  ...observations });
+
+/** The start of the year of the Bbio, as `startResidentialYear` for the others. */
+export function startResidentialBbio(inputs: ReturnType<typeof prepareResidentialBbio>, weather: ResidentialEvaluationWeather): void {
+  bbioYear(inputs, preparedWeather({ building: inputs.building }, weather, 'bbio').data, {}).start();
+  calculateBuildingThermalBridgeRatio(inputs.building);
+}
+
 export function evaluateResidentialBbio(getInputs: () => ReturnType<typeof prepareResidentialBbio>,
   weather: ResidentialEvaluationWeather, observations: Pick<SimulationConfig, 'onHour' | 'observeBays' | 'ledger'>) {
   return outcome(async () => {
     const { building, bbio } = getInputs();
     const year = preparedWeather({ building }, weather, 'bbio');
-    const simulation = await new AnnualSimulation({ building, climateData: year.data,
-      startHour: 0, endHour: 8759, timeStep: 3600, initialization: globalThis.structuredClone(bbio.initialization),
-      sharedZoneBbio: bbio.sharedZoneBbio === undefined ? undefined : globalThis.structuredClone(bbio.sharedZoneBbio),
-      initialHumidity: bbio.initialHumidity === undefined ? undefined : globalThis.structuredClone(bbio.initialHumidity),
-      comparisonProfile: bbio.comparisonProfile,
-      ...observations }).run();
+    const simulation = await bbioYear({ building, bbio }, year.data, observations).run();
     const value = new BbioCalculator().calculateFromSimulation(simulation, building);
     const permeabilityAreaRecaps = simulation.envelopePermeability?.zoneAreas;
     if (permeabilityAreaRecaps === undefined) {

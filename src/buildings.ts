@@ -3,7 +3,8 @@ import { simulateBeside, version } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
 import { check, checkPlant, checkSettle, generationsOf, haveOnePlant, isPlantKind, warmsRooms, type Sharers } from './common-plant.js'
 import { HouseInputError } from './input.js'
-import { buildingOf, declarationsOf, heatingDaysOf, needsYear, panelsBeside, sharedBy, usesOf, yearsOnPlant, simulateZones, type PanelsOf, type ZonesOptions, type ZonesReport } from './zones.js'
+import { buildingOf, declarationsOf, heatingDaysOf, needsYear, panelsBeside, sharedBy, usesOf, yearsSideBySide, simulateZones, type PanelsOf, type ZonesOptions, type ZonesReport } from './zones.js'
+import { spacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
 
 /** Buildings on one plant. They have no result together, because Cep and its limit belong to each building. */
@@ -75,10 +76,11 @@ export async function simulateBuildings(buildings: readonly (readonly Study[])[]
   const panelsOfEach = declared.map((own, b): PanelsOf => own.length === 1 ? () => ({}) : panelsBeside(own, inBuilding(b, () => sharedBy(own as readonly [StudyDeclaration, StudyDeclaration], true)).panels))
   checkTogether(zones, declared)
   const permanent = connectionOf(zones[0]!.study) === 'PERMANENT' && needsYear(options.indicators)
-  const years = await yearsOnPlant({ studies, declarations: zones.map(({ study }) => study),
+  const years = await yearsSideBySide({ studies, declarations: zones.map(({ study }) => study),
     // One plant that is always connected keeps every zone in season as long as one is (Eqs. 839 and 840).
     seasons: zones.map((_, i) => permanent ? zones.flatMap((_other, k) => k === i ? [] : [k]) : []),
     panels: (i, other) => panelsOfEach[zones[i]!.building]!(placeOf(i), other), partners: zones.map(({ building }, i) => declared[building]!.length === 1 ? undefined : i + 1 - 2 * placeOf(i)),
+    plant: true, spaces: declared.flatMap((own, b) => inBuilding(b, () => spacesBeside(buildings[b]!, own, 'zones'))),
     buildings: zones.map(({ building }) => building) }, each)
   const reports = declared.map((own, b) => buildingOf(own, years.zones.slice(starts[b], starts[b]! + own.length)))
   return { version, climate: reports[0]!.climate, buildings: reports, ...(permanent ? { sharedHeatingDays: heatingDaysOf(years.own) } : {}) }

@@ -100,13 +100,13 @@ describe('a sunlit space beside several homes, groups or zones', () => {
     expect(await bbioOf(two)).toBeCloseTo(await bbioOf(one), 6)
   }, 120000)
 
-  it('is calculated for Bbio beside two zones, and leaves them without DH', async () => {
+  it('is calculated for Bbio beside two zones, and stands in the study of each', async () => {
     const { whole, swapped } = zonedFlats(), besides = file => file.replace(garage, space())
     const [read] = buffersOf(besides(whole))
     expect(read.linkedGroupIds).toHaveLength(2)
     expect(await bbioOf(besides(whole))).toBeCloseTo(await bbioOf(besides(swapped)), 6)
-    const zones = importRseeZones(besides(whole)).zones
-    expect(zones.map(({ summer }) => [summer.declaration, codes(summer.blockers).includes('SUNLIT_SPACE_SHARED')])).toEqual([[undefined, true], [undefined, true]])
+    // DH and Cep are in shared-sunlit-space.test.js.
+    for (const { summer } of importRseeZones(besides(whole)).zones) expect(codes(summer.blockers)).not.toContain('SUNLIT_SPACE_SHARED')
   }, 120000)
 
   it('of one zone alone changes nothing in the other', async () => {
@@ -118,8 +118,7 @@ describe('a sunlit space beside several homes, groups or zones', () => {
   }, 120000)
 
   it('goes with the one group that it touches, for DH', async () => {
-    const both = together(tied(3), tied(1)), shared = importRseeGroups(replaced(both, garage, space())).zones[0].groups
-    expect(shared.map(({ declaration, blockers }) => [declaration, codes(blockers)])).toEqual([[undefined, ['SUNLIT_SPACE_SHARED']], [undefined, ['SUNLIT_SPACE_SHARED']]])
+    const both = together(tied(3), tied(1))
     // Each group with a space of its own.
     const parts = both.split(/(?=<Groupe>)/), apart = replaced([parts[0], parts[1], replaced(parts[2], /<Id_Et>7</g, '<Id_Et>8<')].join(''), garage, space() + space({ index: 8, A_et: 6 }))
     expect(parts).toHaveLength(3)
@@ -128,7 +127,7 @@ describe('a sunlit space beside several homes, groups or zones', () => {
     const climate = teachingClimate(siteOf(declared[0])), run = studies => simulateGroups(studies.map(item => compileDeclaration(item, climate)), options)
     const { groups: results } = await run(declared)
     expect(results.every(({ dh }) => Number.isFinite(dh.value))).toBe(true)
-    // The same space in both studies would have two temperatures.
+    // A space of one group stands in the study of that group alone.
     const twin = globalThis.structuredClone(declared[1])
     twin.building.solarizedBuffers[0].id = declared[0].building.solarizedBuffers[0].id
     await expect(run([declared[0], twin])).rejects.toMatchObject({ message: expect.stringContaining('sunlit space') })

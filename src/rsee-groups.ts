@@ -202,16 +202,18 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
     const places = members.map(group => everywhere.find(item => item.group === group)!), machines: ReadonlySet<XmlNode> = !homes || members.length === 1 ? new Set() : flats ? heatersOfFlats(records, input, everywhere, places) : machinesOfHouses(records, input, places, sum(homes)), shared = sharedByGroups(input, places, records, envelope.declaration.id, sum(homes ?? []), machines)
     const alone = members.map((_, place) => members.length === 1 ? whole : envelopeOfGroup(whole, z, place, homes?.[place] ?? 1))
     const zonesByIndex = new Map(nodes.map((item, i) => [records.number(item, 'Index') ?? i + 1, i === z && homes ? withMeanOf(alone, homes, envelope.declaration.building.zones[i]!) : envelope.declaration.building.zones[i]!])) as unknown as EnergyPlace['zones']
+    // Mean houses of groups of different size would each have another part of a space between them.
+    const together = flats ? declared.groups.map(({ id }) => id) : undefined
     const placed = (own: RseeImport, place: number): Whereabouts => {
       if (!homes) return { summer: blocked(own, 'HOMES_OF_GROUPS') }
       const { elsewhere, ...found } = placeOf(input, everywhere, places[place]!, records)
-      return elsewhere ? { summer: blocked(own, 'SHARED_GENERATION_ELSEWHERE') } : { found, summer: equipmentBeside(own, { ...found, permitDate: permitDate(ledger, source.simulation) }) }
+      return elsewhere ? { summer: blocked(own, 'SHARED_GENERATION_ELSEWHERE') } : { found, summer: equipmentBeside(own, { ...found, ...(together ? { together } : {}), permitDate: permitDate(ledger, source.simulation) }) }
     }
     // With a machine for each house, the study of the year has those of its own houses. DH alone keeps a part by floor area.
     const ownMachines = (place: number, own: RseeImport): Whereabouts => {
       const { records: counts, partOf } = placeOf(withTanksOf(input, machines, item => flats ? homesOnGeneration(records, places[place]!, item) : homes![place]!), everywhere, places[place]!, records), numbers = new Set([...machines].map(item => records.number(item, 'Index')))
       const counted = { records: counts, partOf: (item: XmlNode) => numbers.has(records.number(item, 'Index')) ? 1 : partOf(item) }
-      return { found: counted, summer: equipmentBeside(own, { ...counted, permitDate: permitDate(ledger, source.simulation) }) }
+      return { found: counted, summer: equipmentBeside(own, { ...counted, ...(together ? { together } : {}), permitDate: permitDate(ledger, source.simulation) }) }
     }
     const inPlace = alone.map(placed), groups = inPlace.map(({ summer }) => summer)
     const energy = inPlace.map((asWritten, place): RseeEnergyImport => {

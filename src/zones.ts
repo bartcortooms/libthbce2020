@@ -2,10 +2,11 @@ import { simulateBeside, version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
 import { check, checkPlant, checkSettle, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
+import { spacesBeside, type SpacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Measure, Report } from './report.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
-import { runZonesOnPlant } from './method/simulation/shared-zone-dh.js'
+import { runZonesTogether } from './method/simulation/shared-zone-dh.js'
 import type { ZoneOnPanels } from './method/simulation/photovoltaic-self-consumption.js'
 
 /** A result of the building. How it comes about is in the reports of the zones. */
@@ -75,9 +76,6 @@ export function declarationsOf(studies: readonly Study[]): readonly [StudyDeclar
   })
   check(first.building.id === second.building.id && same(first.building.location, second.building.location) && studies[0]!.climate === studies[1]!.climate,
     'zones[1].building', 'Both zones belong to one building, with one place and one climate.')
-  // The temperature of a space that touches both would depend on both (Annexe III Eq. 108). One that touches a single zone belongs to its study (AMB-246).
-  const spaces = new Set(first.building.solarizedBuffers?.map(({ id }) => id))
-  check(!second.building.solarizedBuffers?.some(({ id }) => spaces.has(id)), 'zones[1].building.solarizedBuffers', 'A sunlit space that touches both zones is not calculated with two.')
   check(first.building.zones[0]!.id !== second.building.zones[0]!.id, 'zones[1].building.zones[0].id', 'Give each zone its own id.')
   check(crossed(first) !== crossed(second), 'zones[1].building.zones[0].infiltrationGeometry.winterTraversant',
     'Flats are in two zones only when air can cross those of one and not those of the other in winter. Otherwise they are one zone, and share its air (Annexe III pp. 69 and 143).')
@@ -144,23 +142,28 @@ function progressOf(zone: number, onProgress: SimulationOptions['onProgress']): 
   })
 }
 
-/** @internal The zones on one plant. */
-export interface OnPlant {
+/** @internal Zones whose years run side by side. */
+export interface SideBySide {
   readonly studies: readonly Study[]
   readonly declarations: readonly StudyDeclaration[]
   /** For each zone those that share its heating season. */
   readonly seasons: readonly (readonly number[])[]
   readonly panels: PanelsOf
+  /** One plant serves all of them. */
+  readonly plant: boolean
+  /** The sunlit spaces of each that also touch the other zone of its building (AMB-371). */
+  readonly spaces: readonly (SpacesBeside | undefined)[]
   /** The other zone of the building of each, if there is one. */
   readonly partners: readonly (number | undefined)[]
   /** The number of the building of each, where there are several (AMB-256). */
   readonly buildings?: readonly number[]
 }
 /**
- * @internal Two zones on one boiler or heat pump (AMB-220), or the zones of several buildings (AMB-256). Their years run side by side, so that each hour knows what all ask of the plant.
+ * @internal Two zones on one boiler or heat pump (AMB-220) or beside one sunlit space (AMB-371), or the zones of several buildings on one plant (AMB-256).
+ * Their years run side by side, so that each hour knows what all ask of the plant, and how the rooms around the space are.
  * Under common panels each also needs the electricity of the other zone. What a zone uses does not depend on the panels, so one year before gives that.
  */
-export async function yearsOnPlant({ studies, declarations, seasons, panels, partners, buildings }: OnPlant, options: SimulationOptions) {
+export async function yearsSideBySide({ studies, declarations, seasons, panels, plant, spaces, partners, buildings }: SideBySide, options: SimulationOptions) {
   const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), uses: (readonly number[])[] = studies.map(() => []), ids = declarations.map(({ building }) => building.zones[0]!.id)
   const homesTogether = total(homes), area = total(areas), usesBeside = (i: number) => partners[i] === undefined ? [] : uses[partners[i]]!
   const inBuilding = (i: number) => {
@@ -169,8 +172,8 @@ export async function yearsOnPlant({ studies, declarations, seasons, panels, par
   }
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
     const season = seasonsTogether(seasons), besides = studies.map((_, i): BesideOthers =>
-      ({ ...season.of(i), ...panels(i, usesBeside(i)), plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }))
-    const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesOnPlant, group: {}, beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
+      ({ ...season.of(i), ...panels(i, usesBeside(i)), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }) }))
+    const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesTogether, group: {}, beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
     return { zones, own: season.own }
   }
@@ -199,15 +202,18 @@ export const needsYear = (indicators: readonly Indicator[] | undefined) => indic
 /**
  * Calculate a building of flats in two zones, each with its equipment, from one study for each zone. Nothing in the method lets heat or air
  * pass between them. What the building has only once is shared out: its lifts, its car parks, the season of common electric heaters (AMB-206) and its solar panels (AMB-224).
- * One gas boiler or heat pump can serve both. It then works in each hour for what both ask (AMB-220).
+ * One gas boiler or heat pump can serve both. It then works in each hour for what both ask (AMB-220). A sunlit space can touch both (AMB-371). Its Bbio
+ * is then that of the whole building, in a study of its own.
  */
 export async function simulateZones(studies: readonly Study[], options: ZonesOptions = {}): Promise<ZonesReport> {
   const { settle, ...each } = options
   checkSettle(settle)
   const declarations = declarationsOf(studies), shared = sharedBy(declarations), season = shared.season && needsYear(options.indicators)
-  const panels = panelsBeside(declarations, shared.panels), onPlant = shared.plant ? await yearsOnPlant({ studies, declarations, seasons: season ? [[1], [0]] : [[], []], panels, partners: [1, 0] }, each) : undefined
-  const own = !season ? undefined : onPlant ? onPlant.own : await ownSeasons(studies, panels)
-  const zones = onPlant?.zones ?? await yearsBeside(studies, each, own, panels)
+  const panels = panelsBeside(declarations, shared.panels), spaces = spacesBeside(studies, declarations, 'zones')
+  const beside = shared.plant || spaces.some(space => space !== undefined)
+    ? await yearsSideBySide({ studies, declarations, seasons: season ? [[1], [0]] : [[], []], panels, plant: shared.plant, spaces, partners: [1, 0] }, each) : undefined
+  const own = !season ? undefined : beside ? beside.own : await ownSeasons(studies, panels)
+  const zones = beside?.zones ?? await yearsBeside(studies, each, own, panels)
   return { ...buildingOf(declarations, zones), ...(own ? { sharedHeatingDays: heatingDaysOf(own) } : {}) }
 }
 

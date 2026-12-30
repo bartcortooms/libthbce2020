@@ -278,15 +278,34 @@ const widerForMonth = (runs: EnergyRun[]) =>
         Math.max(...runs.flatMap(run => Array.from({ length: 12 }, (_, month) => sizeOf(flowsOf(run, [month])))))
     )
   )
+/** The heat that is given without being counted: by the flue gas of a boiler, or by computers. */
+function uncounted({ fumes, computers }: Flows) {
+  const k = (wh: number) => n(wh / 1000, 0)
+  return (
+    (fumes >= 500
+      ? L(
+          ` S’y ajoutent ${k(fumes)} kWh donnés par les fumées : leur vapeur d’eau se condense, et l’énergie achetée ne compte pas cette chaleur.`,
+          ` Another ${k(fumes)} kWh come from the flue gas: its water vapour condenses, and the energy bought does not count that heat.`
+        )
+      : '') +
+    (computers >= 500
+      ? L(
+          ` S’y ajoutent ${k(computers)} kWh de chaleur d’ordinateurs, dont l’électricité n’est pas comptée.`,
+          ` Another ${k(computers)} kWh are heat of computers, whose electricity is not counted.`
+        )
+      : '')
+  )
+}
 /** The heat that nobody buys, and where it comes from. */
 function beside(f: Flows) {
+  const others = uncounted(f)
   const k = (wh: number) => n(wh / 1000, 0),
     own = f.houseAir >= 500
   return f.air >= 500
     ? L(
-        ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air${own ? `, dont ${k(f.houseAir)} à celui que la ventilation sort de la maison` : ''}.`,
-        ` Another ${k(f.air)} kWh of heat is taken from the air${own ? `, ${k(f.houseAir)} of it from the air that leaves the house` : ''}.`
-      )
+        ` S’y ajoutent ${k(f.air)} kWh de chaleur prise à l’air${f.airAndFumes ? ' et aux fumées' : ''}${own ? `, dont ${k(f.houseAir)} à celui que la ventilation sort de la maison` : ''}.`,
+        ` Another ${k(f.air)} kWh of heat is taken from the air${f.airAndFumes ? ' and the flue gas' : ''}${own ? `, ${k(f.houseAir)} of it from the air that leaves the house` : ''}.`
+      ) + others
     : f.ground >= 500
       ? L(
           ` S’y ajoutent ${k(f.ground)} kWh de chaleur prise au sol.`,
@@ -296,8 +315,9 @@ function beside(f: Flows) {
         ? L(
             ` S’y ajoutent ${k(f.sunHeat)} kWh de chaleur du soleil, pour l’eau chaude.`,
             ` Another ${k(f.sunHeat)} kWh of heat comes from the sun, for the hot water.`
-          )
-        : L(
+          ) + others
+        : others ||
+          L(
             ' Rien n’est pris à l’air : toute la chaleur vient de l’énergie consommée.',
             ' Nothing is taken from the air: all the heat comes from the energy used.'
           )

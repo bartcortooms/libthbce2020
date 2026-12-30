@@ -272,7 +272,7 @@ type CompactInitialCommon = {
 interface CompactResidentialCommonInput<G extends CompactGeometry = CompactGeometry> {
   /** Explicit Table90 connection choice for all generations serving this one group, including ECS-only owners. */
   seasonalNetworkConnections: ResidentialThCSeasonalNetworkConnections;
-  /** One actual manual DAY fan on an admitted family; mode eligibility is separate and omission preserves absence. */
+  /** One actual DAY fan on an admitted family; mode eligibility is separate and omission preserves absence. */
   ceilingFan?: CompactCeilingFan;
   /** Fans in several rooms, by day, by night or both, wherever `ceilingFan` is admitted (AMB-106). Never beside `ceilingFan`. */
   ceilingFanEnsemble?: CompactCeilingFanEnsemble;
@@ -1231,7 +1231,6 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
     need(input.scenario.actualEquipment?.cooling === (cooling === undefined ? 'NONE' : 'INDEPENDENT_COOLING_ONLY'),
       'scenario.actualEquipment.cooling', 'Selected and actual independent cooling must agree with the physical installation.');
   }
-  if (cooling !== undefined) need(input.ceilingFan === undefined, 'ceilingFan', 'The cooled shared heat-pump house admits no ceiling fan yet.');
   if (radiator) {
     validateElectedSlab(input, 'radiators', need);
     const i = input.installation;
@@ -2317,7 +2316,6 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
   if (ensembleInput !== undefined) {
     need(input.ceilingFan === undefined, 'ceilingFan', 'Select singular fan or separate room/type ensemble, never both.', { code: 'CONFLICTING_DECLARATION' });
     // The houses without any fan: a limit of these calculations, not a rule of §8.32 (AMB-106).
-    need(!(hpFamily && cooledDeclared), 'ceilingFanEnsemble', 'The cooled shared heat-pump house admits no ceiling fan yet.', { code: 'UNSUPPORTED_TOPOLOGY' });
     need(!isCompactHeatingOnlyAirWater(input), 'ceilingFanEnsemble', 'The heating-only heat pump on a heated floor admits no ceiling fan yet.', { code: 'UNSUPPORTED_TOPOLOGY' });
     need(!jouleFamily || (input.installation as CompactDirectJouleInstallation).pairedHeating === undefined,
       'ceilingFanEnsemble', 'Paired Joule/towel authoring has no ceiling fan.', { code: 'UNSUPPORTED_TOPOLOGY' });

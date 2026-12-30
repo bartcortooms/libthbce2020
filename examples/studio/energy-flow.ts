@@ -16,7 +16,7 @@ import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
 
 /** Where the left column comes from: what is bought, the panels, the outside air, the ground and the collectors of a solar water heater. */
-type Source = Carrier | 'air' | 'houseAir' | 'ground' | 'sunHeat'
+type Source = 'fumes' | 'computers' | Carrier | 'air' | 'houseAir' | 'ground' | 'sunHeat'
 /** A band on its way to the machine that makes heat, straight to a use, or away to what Cep does not count. */
 type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string, was?: number | undefined]
 interface Origin {
@@ -50,8 +50,16 @@ const direct = ['cooling', 'light', 'fans'] as const
 /** What is for another building has this fill and an outline, and none of the colours of a use. */
 const plain: Colour = 'raised'
 /** Short names on a phone. Beside heat from a network, “grid” (“réseau”) could mean either, so electricity has its own name. */
-const sourceNames = (narrow: boolean, onNetwork: boolean) => ({
-  air: narrow ? L('Pris à l’air', 'From the air') : L('Pris à l’air', 'Taken from the air'),
+const sourceNames = (narrow: boolean, onNetwork: boolean, airAndFumes: boolean) => ({
+  air: airAndFumes
+    ? narrow
+      ? L('Air, fumées', 'Air, flue gas')
+      : L('Pris à l’air et aux fumées', 'From the air and flue gas')
+    : narrow
+      ? L('Pris à l’air', 'From the air')
+      : L('Pris à l’air', 'Taken from the air'),
+  fumes: narrow ? L('Fumées', 'Flue gas') : L('Chaleur des fumées', 'Heat from the flue gas'),
+  computers: narrow ? L('Ordinateurs', 'Computers') : L('Chaleur des ordinateurs', 'Heat of computers'),
   houseAir: narrow ? L('Air extrait', 'House air') : L('Pris à l’air extrait', 'From extracted air'),
   ground: narrow ? L('Pris au sol', 'Ground') : L('Pris au sol', 'Taken from the ground'),
   sunHeat: narrow ? L('Soleil', 'Sun') : L('Chaleur du soleil', 'Heat from the sun'),
@@ -78,6 +86,8 @@ export const sizeOf = (x: Flows): number =>
   carriers.reduce((acc, carrier) => acc + x.sources[carrier], 0) +
   x.air +
   x.ground +
+  x.fumes +
+  x.computers +
   x.sunHeat +
   surplus(x) +
   (x.others ? sizeOf(x.others) : 0)
@@ -296,7 +306,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     )
 
   // Left: each source with what it feeds. The order keeps the bands to the machine above those that go straight to a use.
-  const names = sourceNames(narrow, f.sources.network > 0),
+  const names = sourceNames(narrow, f.sources.network > 0, f.airAndFumes),
     fed = useNames(run.house),
     sources: Origin[] = [],
     air = others?.air ?? 0,
@@ -305,7 +315,12 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     first = (value: number): Part[] =>
       value > 0 ? [['machine', value, plain, besides!.others.replace(/,.*/, '')]] : []
   const airs = [
-    ['air', L('Chaleur prise à l’air', 'Heat taken from the air')],
+    [
+      'air',
+      f.airAndFumes
+        ? L('Chaleur prise à l’air et aux fumées', 'Heat taken from the air and the flue gas')
+        : L('Chaleur prise à l’air', 'Heat taken from the air')
+    ],
     [
       'houseAir',
       L(
@@ -343,6 +358,35 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         ]
       ]
     })
+  const uncounted = [
+    [
+      'fumes',
+      'from-gas',
+      L(
+        'Chaleur de la vapeur des fumées, que l’énergie achetée ne compte pas',
+        'Heat of the vapour in the flue gas, which the energy bought does not count'
+      )
+    ],
+    [
+      'computers',
+      'from-grid',
+      L(
+        'Chaleur d’ordinateurs, dont l’électricité n’est pas comptée',
+        'Heat of computers, whose electricity is not counted'
+      )
+    ]
+  ] as const
+  for (const [id, , name] of uncounted) {
+    const more = others?.[id] ?? 0
+    if (f[id] + more >= u / 2)
+      sources.push({
+        id,
+        value: f[id] + more,
+        more,
+        c: 0,
+        parts: [...first(more), ['machine', f[id], 'use-heating', name, before?.[id]]]
+      })
+  }
   if (f.sunHeat >= u / 2)
     sources.push({
       id: 'sunHeat',
@@ -501,7 +545,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   const wasOf = (id: Source) =>
     id === 'air' || id === 'houseAir'
       ? before && airOf(before, id)
-      : id === 'ground' || id === 'sunHeat'
+      : id === 'ground' || id === 'sunHeat' || id === 'fumes' || id === 'computers'
         ? before?.[id]
         : id === 'sun'
           ? before && before.sources.sun + surplus(before)
@@ -576,6 +620,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
           air: 'from-air',
           houseAir: 'from-air',
           ground: 'from-ground',
+          fumes: 'from-gas',
+          computers: 'from-grid',
           sunHeat: 'from-sun',
           grid: 'from-grid',
           sun: 'from-sun',

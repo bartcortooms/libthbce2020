@@ -32,6 +32,7 @@ export type FastRefusalCode =
   | 'OPENING'
   | 'UNKNOWN_FIELD'
   | 'INCOMPLETE'
+  | 'LIBRARY'
   | 'STOPPED'
 
 /** The Bbio in points and its three parts in kWh/m², with the names of `report.bbio.detail.components`. */

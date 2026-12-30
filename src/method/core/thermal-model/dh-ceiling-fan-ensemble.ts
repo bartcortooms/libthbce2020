@@ -1,8 +1,8 @@
 /** REQ-055/078, AMB-106: any number of actual types with their own rooms and control, one physical MI group. */
-import { prepareDhCeilingFan, fanActivityRatio, fanCoverageRefusal, type DhFanRoom, type DhCeilingFanSystem, type DhCeilingFanState,
+import { prepareDhCeilingFan, fanActivityRatio, fanCoverageRefusal, type DhFanControl, type DhFanRoom, type DhCeilingFanSystem, type DhCeilingFanState,
   type DhCeilingFanGates, type DhCeilingFanGeometry, type DhCeilingFanHourInput, type DhCeilingFanHourResult } from './dh-ceiling-fan.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
-import { squareMeters, meters, cubicMetersPerHour, watts, wattHours, kelvinDifference } from '../../utils/units.js';
+import { squareMeters, meters, cubicMetersPerHour, watts, wattHours, kelvin, kelvinDifference } from '../../utils/units.js';
 
 export interface DhFanDeclaration {
   readonly source: string;
@@ -11,7 +11,7 @@ export interface DhFanDeclaration {
 }
 type FanUsage = DhCeilingFanSystem['usage'];
 export type DhEnsembleRoomFan = DhCeilingFanSystem & {
-  readonly control: 'MANUAL'; readonly period: 'DAY' | 'NIGHT';
+  readonly period: 'DAY' | 'NIGHT';
   readonly servedRooms: readonly DhFanRoom[];
   readonly declaration: DhFanDeclaration;
 };
@@ -91,6 +91,38 @@ function basis(value: unknown, path: string): 'ACTUAL_DECLARATION' | 'REFERENCE_
   if (value !== 'ACTUAL_DECLARATION' && value !== 'REFERENCE_EQUIPMENT') fail(path, 'Declare actual or reference equipment basis.');
   return value;
 }
+type FanThresholds = NonNullable<DhFanControl['thresholds']>;
+export type CapturedFanControl =
+  | Extract<DhFanControl, { readonly control: 'MANUAL' | 'THERMOSTAT' }>
+  | { readonly control: 'FULLY_AUTOMATIC'; readonly thresholds: FanThresholds; readonly trigger: number };
+/**
+ * AMB-400: the control of one type, with the settings that this control has. Table 258 has conventional values for a control by
+ * hand alone, so those of a product are required. Only the start of a fully automatic control has a default, 0 (p. 998).
+ * `trigger` names the field of its temperature, and `lowest` is 0 °C in the unit of that field (Table 256).
+ */
+export function captureFanControl(fan: Record<string, unknown>, path: string, trigger: string, lowest: number): CapturedFanControl {
+  const { control, thresholds } = fan;
+  if (control !== 'MANUAL' && control !== 'THERMOSTAT' && control !== 'FULLY_AUTOMATIC') fail(`${path}.control`, 'Declare MANUAL, THERMOSTAT or FULLY_AUTOMATIC control (§8.32.3.2.4, p. 997).');
+  if (control !== 'FULLY_AUTOMATIC' && fan[trigger] !== undefined) fail(`${path}.${trigger}`, 'Only a FULLY_AUTOMATIC control has a temperature of its own to start at (§8.32.3.2.4.3, p. 998).');
+  if (control === 'MANUAL') {
+    if (thresholds !== undefined) fail(`${path}.thresholds`, 'The differences of a control by hand are conventional (Table 258, p. 998). Leave them out.');
+    return { control };
+  }
+  if (thresholds === undefined) fail(`${path}.thresholds`, 'Declare the settings of this control: stopDrop, maximumRise and startRise in K. The method has no conventional values for them (p. 998).');
+  const own = captureFanEnsembleRecord(thresholds, ['stopDrop', 'maximumRise', ...(control === 'THERMOSTAT' ? ['startRise'] : [])],
+    `${path}.thresholds`, control === 'THERMOSTAT' ? [] : ['startRise']);
+  const difference = (name: string) => kelvinDifference(numeric(own[name], `${path}.thresholds.${name}`, true));
+  const settings = { stopDrop: difference('stopDrop'), maximumRise: difference('maximumRise') };
+  if (control === 'THERMOSTAT') return { control, thresholds: Object.freeze({ ...settings, startRise: difference('startRise') }) };
+  const start = fan[trigger];
+  if (typeof start !== 'number' || !Number.isFinite(start) || start < lowest)
+    fail(`${path}.${trigger}`, 'Declare the temperature that starts this FULLY_AUTOMATIC control, 0 °C or more. The method has no conventional value for it (p. 998).');
+  return { control, thresholds: Object.freeze({ ...settings, ...(own.startRise === undefined ? {} : { startRise: difference('startRise') }) }), trigger: start };
+}
+function controlOf(fan: Record<string, unknown>, path: string): DhFanControl {
+  const found = captureFanControl(fan, path, 'absoluteTrigger', 273.15);
+  return found.control === 'FULLY_AUTOMATIC' ? { control: found.control, thresholds: found.thresholds, absoluteTrigger: kelvin(found.trigger) } : found;
+}
 function captureFanRoom(value: unknown, period: 'DAY' | 'NIGHT', groupId: string, path: string): DhFanRoom {
   const room = captureFanEnsembleRecord(value, ['activity', 'id', 'groupId', 'area', 'ceilingHeight'], path);
   if (room.activity !== period) fail(`${path}.activity`, 'Actual room activity must match its type.');
@@ -100,11 +132,10 @@ function captureFanRoom(value: unknown, period: 'DAY' | 'NIGHT', groupId: string
 }
 function captureRoomFan(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>, usage: FanUsage, path: string): DhEnsembleRoomFan {
   const fan = captureFanEnsembleRecord(value, ['kind', 'fanTypeId', 'groupId', 'count', 'mounting', 'usage',
-    'servedRooms', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'period', 'control', 'declaration'], path);
+    'servedRooms', 'maxFlow', 'maxPower', 'flowStatus', 'powerStatus', 'period', 'control', 'declaration'], path, ['thresholds', 'absoluteTrigger']);
   if (fan.kind !== 'RESIDENTIAL_CEILING_FAN') fail(`${path}.kind`, 'Declare an actual ceiling-fan type.');
   if (fan.groupId !== geometry.groupId) fail(`${path}.groupId`, 'Type must belong to the actual physical group.');
   const period: 'DAY' | 'NIGHT' = fan.period === 'DAY' || fan.period === 'NIGHT' ? fan.period : fail(`${path}.period`, 'This type serves DAY or NIGHT activity.');
-  if (fan.control !== 'MANUAL') fail(`${path}.control`, 'This ensemble requires actual MANUAL type control.');
   if (fan.mounting !== 'CEILING_FIXED') fail(`${path}.mounting`, 'Declare actual ceiling-fixed installation.');
   if (fan.usage !== usage) fail(`${path}.usage`, 'Every type has the usage of its ensemble.');
   const count = numeric(fan.count, `${path}.count`);
@@ -114,7 +145,7 @@ function captureRoomFan(value: unknown, geometry: Omit<DhCeilingFanGeometry, 'ai
   const declaration = captureFanEnsembleRecord(fan.declaration, ['source', 'roomSource', 'basis'], `${path}.declaration`);
   const snapshot = { kind: 'RESIDENTIAL_CEILING_FAN' as const, fanTypeId: named(fan.fanTypeId, `${path}.fanTypeId`),
     groupId: geometry.groupId, count, mounting: 'CEILING_FIXED' as const, usage,
-    period, control: 'MANUAL' as const, servedRooms,
+    period, ...controlOf(fan, path), servedRooms,
     maxFlow: cubicMetersPerHour(numeric(fan.maxFlow, `${path}.maxFlow`)), maxPower: watts(numeric(fan.maxPower, `${path}.maxPower`, true)),
     flowStatus: status(fan.flowStatus, `${path}.flowStatus`), powerStatus: status(fan.powerStatus, `${path}.powerStatus`),
     declaration: Object.freeze({ source: named(declaration.source, `${path}.declaration.source`),

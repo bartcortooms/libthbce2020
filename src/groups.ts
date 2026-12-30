@@ -1,6 +1,7 @@
 import { simulateBeside, version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
 import { check, checkPlant, checkSettle, checkAirMachines, generationsOf, GROUPS, isAirMachines, haveOnePlant, homesOnPlant, isPlantKind, same, type SettleOption } from './common-plant.js'
+import { spacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Report } from './report.js'
 import { needsYear, together, usesOf, type BuildingMeasure } from './zones.js'
@@ -65,9 +66,6 @@ function declarationsOf(studies: readonly Study[]): readonly StudyDeclaration[] 
   })
   const ids = declared.map(study => groupOf(study).id)
   check(new Set(ids).size === ids.length, 'groups', 'Give each group its own id.')
-  // Its temperature would depend on both groups (Annexe III Eq. 108). A space that touches one group belongs to its study (AMB-246).
-  const spaces = declared.flatMap(({ building }) => (building.solarizedBuffers ?? []).map(({ id }) => id))
-  check(new Set(spaces).size === spaces.length, 'groups', 'A sunlit space that touches several groups is not calculated with them.')
   return declared
 }
 
@@ -127,11 +125,11 @@ type Asked = SimulationOptions & { readonly indicators: readonly Indicator[] }
 /** One year of all groups side by side. With one plant for all, each hour knows what all ask of it (AMB-233). */
 async function yearOfAll({ studies, declared, ids, homes, areas, hallGroupId }: ZoneOfGroups, asked: Asked, { seasons, plant, air }: Shared): Promise<Report[]> {
   const { onProgress, ...each } = asked, count = total(homes), averageDwellingArea = meanHomeArea(declared, homes), adultsPerM2 = OccupancyCalculator.calculateDensity(zoneOf(declared[0]!).usage, total(areas), averageDwellingArea, count, declared.length)
-  const season = seasonsTogether(seasons), flats = needsYear(asked.indicators) ? { flats: { numberOfDwellings: count, averageDwellingArea } } : {}
+  const spaces = spacesBeside(studies, declared, 'groups', homes.map((count, i) => count / zoneOf(declared[i]!).dwellingInfo!.numberOfDwellings)), season = seasonsTogether(seasons), flats = needsYear(asked.indicators) ? { flats: { numberOfDwellings: count, averageDwellingArea } } : {}
   return yearsTogether(studies, each, { word: 'group', ids, homes, run: years => runGroupsOfZone(years, hallGroupId), group: { adultsPerM2, ...flats },
     // All are in the same hour, so the first tells how far they are.
     progressOf: i => i === 0 ? onProgress : undefined,
-    beside: i => ({ ...season.of(i), ...(plant && { plant: { homes: homes[i]!, homesTogether: count, areaShare: areas[i]! / total(areas) } }), ...(air && { airMachines: { homes: homes[i]! } }) }) })
+    beside: i => ({ ...season.of(i), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether: count, areaShare: areas[i]! / total(areas) } }), ...(air && { airMachines: { homes: homes[i]! } }) }) })
 }
 
 function reportsOf(zone: ZoneOfGroups, asked: Asked): Promise<Report[]> {
