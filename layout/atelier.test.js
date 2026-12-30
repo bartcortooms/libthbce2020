@@ -1555,6 +1555,19 @@ describe('The two calculations', () => {
         expect(box.y).toBeGreaterThanOrEqual(choice.y + choice.height)
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(size[0])
+        // The way to the list stays beside the choice, and the end of the list within reach.
+        const why = page.locator('[data-key="rules-why"]')
+        expect(Math.abs((await why.boundingBox()).y - choice.y)).toBeLessThan(12)
+        await why.click()
+        const readings = page.locator('#rules .readings'),
+          list = readings.locator('.reasons li')
+        await list.first().waitFor()
+        expect(await list.last().innerText()).toMatch(/1[,.]095 °C/)
+        if (size[0] > 959) {
+          const { y, height } = await readings.boundingBox()
+          expect(y + height).toBeLessThanOrEqual(size[1])
+        }
+        await why.click()
         await calculateBy(page, 'text')
         expect(await note.count()).toBe(0)
         const text = await figures(page)
