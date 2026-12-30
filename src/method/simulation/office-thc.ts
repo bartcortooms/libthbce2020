@@ -70,7 +70,7 @@ export function requireOfficeEnergy(actual: Building, { heating, hotWater, venti
   return { group, heating, hotWater };
 }
 
-/** The restart of the cooling and what the thermal step has to know of it (Eqs. 800, 841 and 847), hour by hour. Eqs. 410 and 411: passive cooling has a season in offices without cooling too. */
+/** The restart of the cooling and the setpoints with it for the thermal step (Eqs. 800, 841 and 847), hour by hour. Eqs. 410 and 411: passive cooling has a season in offices without cooling too. */
 function coolingControl(cooling: PreparedOfficeHeating['cooling'], season: ResidentialThCSeason, timetable: ThCTimetable) {
   let target: Celsius = celsius(THC_COOLING_RELAUNCH_SENTINEL_C);
   return (iteration: number, scenarioLookahead: readonly (-1 | 0 | 1)[]) => {
