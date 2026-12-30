@@ -165,6 +165,8 @@ export function authorResidentialBuilding(input: ResidentialBuildingDeclaration,
     requireInput(Array.isArray(input.envelope?.[key]), 'MISSING_INPUT', [`building.envelope.${key}`], 'Envelope inventories must be explicit, including empty arrays.');
   }
   input.zones.forEach((zone, index) => requireZoneTotals(zone, `building.zones[${index}]`));
+  const lit = input.envelope.windows.findIndex(window => window?.lights !== undefined);
+  requireInput(lit < 0, 'INVALID_DECLARATION', [`building.envelope.windows[${lit}].lights`], 'Leave out `lights` in a home. Only the windows of a sports hall (use 25) say which rooms they light (AMB-501).');
   const copy = globalThis.structuredClone(capturedBuffers === undefined ? input : { ...input, solarizedBuffers: capturedBuffers }) as Building;
   const zones = copy.zones.map(({ area: _area, volume: _volume, ...zoneFields }) => Object.assign(new ZoneImpl(zoneFields), zoneFields));
   const envelope = Object.assign(new EnvelopeImpl(copy.envelope, copy.id), copy.envelope);

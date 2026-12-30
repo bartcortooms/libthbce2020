@@ -1,8 +1,8 @@
 /**
- * The conventional timetables of teaching (uses 4, 5 and 7) and of school canteens (26 and 27) of Annexe III Tableau 4 (p. 57). Written by
+ * The conventional timetables of teaching (uses 4, 5 and 7), of school canteens (26 and 27) and of sports halls (25) of Annexe III Tableau 4 (p. 57). Written by
  * tools/timetables.py. Do not edit.
- * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC, ENS_SUP, RES_SCO_1RJ_5J7 and RES_SCO_3RJ_5J7,
- * with the decimals that it stores. No study has checked uses 4, 5, 26 and 27, and the import refuses them (AMB-471, AMB-483).
+ * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC, ENS_SUP, RES_SCO_1RJ_5J7, RES_SCO_3RJ_5J7
+ * and GYM_MUN, with the decimals that it stores. No study has checked uses 4, 5 and 25 to 27 (AMB-471, AMB-483, AMB-500).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';
@@ -74,6 +74,11 @@ const day63 = [0, 0, 0, 0, 0, 0.25, 0.25, 0, 0, 0, 0.25, 0.8, 0.5, 0, 0, 0.25, 0
 const day64 = [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
 const day65 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0];
 const day66 = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0];
+const day67 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0];
+const day68 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.028, 0, 0.028, 0, 0, 0.028, 0, 0, 0.028, 0, 0, 0.035, 0, 0, 0];
+const day69 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.028, 0, 0.028, 0, 0, 0.028, 0, 0, 0.035, 0, 0, 0, 0, 0, 0];
+const day70 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0, 0, 0];
+const day71 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 0.5, 1, 0.5, 0.5, 1, 0.5, 0.5, 1, 0, 0, 0, 0, 0, 0];
 // The factor of each week: a line for each week of a month, a column for each month.
 const year1 = [
   [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
@@ -164,6 +169,34 @@ const year13 = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year14 = [
+  [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year15 = [
+  [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year16 = [
+  [0, 1.2, 1.1, 1, 1, 1, 1, 1, 1, 1, 1.1, 1.2],
+  [1.2, 1.2, 1.1, 1, 1, 1, 1, 1, 1, 1, 1.1, 1.2],
+  [1.2, 1.1, 1.1, 1, 1, 1, 1, 0.5, 1, 1.1, 1.1, 1.2],
+  [1.2, 1.1, 1.1, 1, 1, 1, 1, 0.5, 1, 1.1, 1.1, 0],
+  [null, null, 1.1, null, 1, null, null, 1, null, null, 1.1, null],
+];
+const year17 = [
+  [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0],
   [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
 ];
 
@@ -339,5 +372,37 @@ export const USE_27: UseTimetables =
       { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
         occupants: { week: [day66, day66, day66, day66, day66, day2, day2], year: year10 },
         qMaxProcWPerM2: 0, equipment: { week: [day66, day66, day66, day66, day66, day2, day2], year: year10 } },
+    ]
+  };
+
+/** Use 25 of Annexe III Tableau 4. */
+export const USE_25: UseTimetables =
+  // Sheet GYM_MUN: 25. Etablissements sportifs municipaux ou scolaires
+  {
+    heating: { normal: celsius(15), reducedShort: celsius(7), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    occupancy: { week: [day67, day67, day67, day67, day67, day67, day14], year: year14 },
+    heatingState: { week: [day67, day67, day67, day67, day67, day67, day14], year: year15 },
+    coolingState: { week: [day67, day67, day67, day67, day67, day67, day14], year: year15 },
+    ventilation: { week: [day67, day67, day67, day67, day67, day67, day14], year: year14 },
+    lighting: { week: [day67, day67, day67, day67, day67, day67, day14], year: year14 },
+    hotWaterLitresPerM2AndWeek: 13.2,
+    hotWater: { week: [day68, day68, day68, day68, day68, day68, day69], year: year16 },
+    rooms: [
+      { name: 'Circulation Accueil', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 },
+        qMaxProcWPerM2: 0, equipment: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 } },
+      { name: 'Salle de sport', ratLocal: 0.65, noccNomPerM2: 0.1, qMaxOccW: 300, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 },
+        qMaxProcWPerM2: 0, equipment: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 } },
+      { name: 'Local service', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 },
+        qMaxProcWPerM2: 0, equipment: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 } },
+      { name: 'Sanitaires vestiaires', ratLocal: 0.15, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 },
+        qMaxProcWPerM2: 0, equipment: { week: [day67, day67, day67, day67, day67, day67, day14], year: year17 } },
+      { name: 'Douches collectives', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day70, day70, day70, day70, day70, day70, day71], year: year17 },
+        qMaxProcWPerM2: 0, equipment: { week: [day70, day70, day70, day70, day70, day70, day71], year: year17 } },
     ]
   };

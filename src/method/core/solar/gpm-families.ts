@@ -1,18 +1,18 @@
 /**
- * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196, AMB-475 for teaching, AMB-483 for school canteens): the uses are sorted into families, and each family has its own tables for shutters and
- * blinds. The library has those of homes, offices, teaching and restaurants. Any other use is refused, not given the tables of a neighbour.
+ * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196, AMB-475 for teaching, AMB-483 for school canteens, AMB-500 for sports halls): the uses are sorted into families, and each family has its own tables for shutters and
+ * blinds. The library has those of homes, offices, teaching, restaurants and « autres usages ». Any other use is refused, not given the tables of a neighbour.
  */
 import { UsageType } from '../building/types.js';
-import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_DEROGATION_TEACHING, STORE_ENROULABLE_MANUAL_BUREAU,
-  STORE_ENROULABLE_MANUAL_HAB, STORE_ENROULABLE_MANUAL_RESTAURANT, STORE_ENROULABLE_MANUAL_TEACHING, VENITIEN_MANUAL_BUREAU, VENITIEN_MANUAL_HAB, VENITIEN_MANUAL_TEACHING,
-  VOLET_DEROGATION_BUREAU, VOLET_DEROGATION_HAB, VOLET_DEROGATION_RESTAURANT, VOLET_DEROGATION_TEACHING, VOLET_MANUAL_BUREAU, VOLET_MANUAL_HAB, VOLET_MANUAL_RESTAURANT, VOLET_MANUAL_TEACHING,
+import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_DEROGATION_OTHERS, STORE_ENROULABLE_DEROGATION_TEACHING, STORE_ENROULABLE_MANUAL_BUREAU,
+  STORE_ENROULABLE_MANUAL_HAB, STORE_ENROULABLE_MANUAL_OTHERS, STORE_ENROULABLE_MANUAL_RESTAURANT, STORE_ENROULABLE_MANUAL_TEACHING, VENITIEN_MANUAL_BUREAU, VENITIEN_MANUAL_HAB, VENITIEN_MANUAL_TEACHING,
+  VOLET_DEROGATION_BUREAU, VOLET_DEROGATION_HAB, VOLET_DEROGATION_OTHERS, VOLET_DEROGATION_RESTAURANT, VOLET_DEROGATION_TEACHING, VOLET_MANUAL_BUREAU, VOLET_MANUAL_HAB, VOLET_MANUAL_OTHERS, VOLET_MANUAL_RESTAURANT, VOLET_MANUAL_TEACHING,
   type DerogationMatrices, type ManualVoletMatrices, type NightBySeason, type SaisonKey, type VenetianRows } from './gpm-tables.js';
 import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE, AUTO_TERTIAIRE_VENITIEN, AUTO_TERTIAIRE_VOLET_STORE, type AutoMatrix } from './gpm-tables-auto.js';
 
 type Teaching = UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION;
 type Canteen = UsageType.SCHOOL_CANTEEN_ONE_MEAL | UsageType.SCHOOL_CANTEEN_THREE_MEALS;
 /** The uses whose family is transcribed. */
-export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Canteen;
+export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Canteen | UsageType.SPORTS_FACILITY;
 
 type Night = number | NightBySeason;
 interface ProtectionTables { readonly manual: ManualVoletMatrices<Night>; readonly derogation: DerogationMatrices<Night> }
@@ -44,6 +44,11 @@ const restaurants: BlindFamily = {
   ...offices, volet: { manual: VOLET_MANUAL_RESTAURANT, derogation: VOLET_DEROGATION_RESTAURANT },
   store_enroulable: { manual: STORE_ENROULABLE_MANUAL_RESTAURANT, derogation: STORE_ENROULABLE_DEROGATION_BUREAU }
 };
+/** « Autres usages »: Venetian blinds are those of offices (Figure 43-3), but for the second protection, which goes with no Venetian blind here. */
+const others: BlindFamily = {
+  ...offices, volet: { manual: VOLET_MANUAL_OTHERS, derogation: VOLET_DEROGATION_OTHERS },
+  store_enroulable: { manual: STORE_ENROULABLE_MANUAL_OTHERS, derogation: STORE_ENROULABLE_DEROGATION_OTHERS }
+};
 
 export function blindFamilyOf(usage: UsageType): BlindFamily {
   switch (usage) {
@@ -59,6 +64,8 @@ export function blindFamilyOf(usage: UsageType): BlindFamily {
     case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
     case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
       return restaurants;
+    case UsageType.SPORTS_FACILITY:
+      return others;
     default:
       throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);
   }

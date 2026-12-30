@@ -1,5 +1,6 @@
 import type { ThermalBridgeRadiation } from '../solar/thermal-bridge-radiation.js';
 import type { AnnexAzimuthDegrees } from '../solar/orientation-conventions.js';
+import type { WindowLights } from '../lighting/window-rooms.js';
 import type { GpmDaySchedule } from '../solar/gpm-control.js';
 import type { ManualVenetianThDOptics, VenetianOptics } from '../solar/manual-venetian-optics.js';
 import type { GlazedNonSolarizedUnheatedBuffer } from './non-solarized-buffer-bay.js';
@@ -45,6 +46,7 @@ export enum UsageType {
   PRIMARY_EDUCATION = 4, // Enseignement primaire
   SECONDARY_EDUCATION_DAY = 5, // Enseignement secondaire (partie jour)
   HIGHER_EDUCATION = 7, // Bâtiments universitaires d'enseignement et de recherche, enseignements atypiques
+  SPORTS_FACILITY = 25, // Etablissements sportifs municipaux ou scolaires
   SCHOOL_CANTEEN_ONE_MEAL = 26, // Restaurants scolaires, 1 repas par jour, 5 jours sur 7
   SCHOOL_CANTEEN_THREE_MEALS = 27, // Restaurants scolaires, 3 repas par jour, 5 jours sur 7
   // Additional types exist in full regulation
@@ -643,6 +645,14 @@ export interface Window extends EnvelopeComponent {
 
   /** Inclination from horizontal */
   inclination: Degrees;
+
+  /**
+   * Which rooms the window lights. Only for a sports hall (use 25), and needed there for every window (AMB-501).
+   * `LARGE_ROOM`: the hall. `LARGE_ROOM_EVENLY`: the hall too, for roof windows spread evenly over it. `OTHER_ROOMS`: any other room.
+   * Spread evenly means that the centres are less than the height of the hall apart, and less than half that height from its edge (AMB-502).
+   * @source ✅ Annexe III pp. 229 and 230: Type_baie 0, 1 and 2.
+   */
+  lights?: WindowLights;
 
   /** Frame factor (frame area / total area) */
   frameFactor?: number;

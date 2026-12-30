@@ -1,9 +1,9 @@
-/** The uses that have rooms, an own timetable and the airflows of Tableau 56-1: offices, teaching and school canteens. Homes are not among them. */
+/** The uses that have rooms, an own timetable and the airflows of Tableau 56-1: offices, teaching, school canteens and sports halls. Homes are not among them. */
 import { UsageType } from '../building/types.js';
 import { getBureauxThBCoolingSetpoint, getBureauxThBHeatingSetpoint } from '../thermal-model/bureaux-thb-setpoint.js';
 import { BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK, BUREAUX_REFERENCE_WEEK_OCCUPIED_HOURS, BUREAUX_SETPOINTS, getBureauxHotWaterFactors, getBureauxInternalGainsPerM2, getBureauxLightingIndicator,
   getBureauxVentilationIndicator, getBureauxZoneOccupancy } from './bureaux-scenario.js';
-import { USE_4, USE_5, USE_7, USE_26, USE_27 } from './teaching-timetables.js';
+import { USE_4, USE_5, USE_7, USE_25, USE_26, USE_27 } from './teaching-timetables.js';
 import { scenarioOf, type UseScenario } from './use-timetables.js';
 
 /** Offices keep their own transcription, which rounds a few shares otherwise than the workbook (AMB-472). */
@@ -26,12 +26,13 @@ const scenarios = {
   [UsageType.PRIMARY_EDUCATION]: scenarioOf(USE_4),
   [UsageType.SECONDARY_EDUCATION_DAY]: scenarioOf(USE_5),
   [UsageType.HIGHER_EDUCATION]: scenarioOf(USE_7),
-  // Nor these (AMB-483).
+  // Nor these (AMB-483, AMB-500).
+  [UsageType.SPORTS_FACILITY]: scenarioOf(USE_25),
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: scenarioOf(USE_26),
   [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: scenarioOf(USE_27)
 } as const satisfies Partial<Record<UsageType, UseScenario>>;
 
-/** The uses that have a DH here besides homes. A canteen has a Bbio only. */
+/** The uses that have a DH here besides homes. A canteen and a sports hall have a Bbio only. */
 export type UseWithSummer = UsageType.OFFICE | UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION;
 const withSummer: ReadonlySet<UsageType> = new Set<UseWithSummer>([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION]);
 export const hasSummer = (usage: UsageType): usage is UseWithSummer => withSummer.has(usage);

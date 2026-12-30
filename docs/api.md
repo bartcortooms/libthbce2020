@@ -48,7 +48,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
 | `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) and their [Cep](parts.md#energy-and-cep) too, and teaching for its DH |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
-| `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent parts of homes, offices, teaching and school canteens](parts.md) with one zone inventory and separate reference areas |
+| `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent parts of homes, offices, teaching, school canteens and sports halls](parts.md) with one zone inventory and separate reference areas |
 | RSEE study file with homes and offices in one building | `importRseeParts(xml)`, then `simulateBbioParts` | [The Bbio of the building and the DH of each part](rsee/import.md#homes-and-offices-in-one-building) |
 | Two studies of flats, one for each zone | `simulateZones([first, second])` | [One building in two zones](rsee/import.md#two-zones-of-flats), from `importRseeZones(xml)` or your own declarations |
 | Several buildings of flats on one plant | `simulateBuildings([[first], [second]])` | [The Cep of each building](collective.md#for-several-buildings), from `importRseeBuildings(xml)` or your own declarations |
@@ -103,6 +103,7 @@ An application that writes a `BioclimaticDeclaration` or `StudyDeclaration` itse
 | `higherEducationBbioCeiling(facts)` | The Bbio maximum of a building for higher education | [AMB-474](interpretations/teaching.md) | `ceilings` |
 | `schoolBbioCeiling(facts)` | The Bbio maximum of a primary or secondary school | [AMB-479](interpretations/teaching.md) | `ceilings` |
 | `schoolCanteenBbioCeiling(facts)` | The Bbio maximum of a school canteen | [AMB-484](interpretations/teaching.md) | `ceilings` |
+| `sportsHallBbioCeiling(facts)` | The Bbio maximum of a municipal or school sports hall | [AMB-503](interpretations/sports-halls.md) | `ceilings` |
 
 `departmentClimateZones` is the table behind `climateZoneFor`: the zone of each of the 96 metropolitan departments, by code.
 

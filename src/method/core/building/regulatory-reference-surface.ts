@@ -65,6 +65,12 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.SPORTS_FACILITY]: {
+    usage: UsageType.SPORTS_FACILITY,
+    label: 'établissement sportif municipal ou scolaire',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: {
     usage: UsageType.SCHOOL_CANTEEN_ONE_MEAL,
     label: 'restaurant scolaire, 1 repas par jour',
