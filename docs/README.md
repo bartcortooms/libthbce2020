@@ -39,6 +39,7 @@ The page starts from pictures and plain sentences. Each choice shows the value t
 | [Weather for an annual study](climate.md) | Which weather files does a study need, and how are they prepared? |
 | [Permit dates and limits](editions.md) | Which ceilings are available, and which edition applies? |
 | [Reading simulation diagnostics](runtime.md) | How should I interpret a warning? |
+| [When a tiny change moves a result](small-changes.md) | Why did my DH or Bbio jump after a small change? How sure is a figure? |
 | [A faster Bbio, DH and Cep](fast.md) | How can I calculate a hundred variants while somebody waits? Experimental |
 
 ### What the library covers
