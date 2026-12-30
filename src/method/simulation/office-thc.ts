@@ -7,6 +7,7 @@
 import { UsageType, type Building } from '../core/building/types.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../core/calendar/conventional-calendar.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
+import type { AnnexEdition } from '../core/regulatory/annex-edition.js';
 import { hasSummer, useScenario, type UseWithSummer } from '../core/internal-gains/use-scenarios.js';
 import { DhOperativeDayMaximum } from '../core/solar/dh-manual-shutter.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
@@ -102,7 +103,7 @@ const coilsOf = ({ unit }: ReturnType<ReturnType<typeof prepareOfficeVentilation
   unit === undefined ? { airUnitWh: 0, airUnitColdWh: 0 } : { airUnitWh: unit.preheatingW + unit.frostW, airUnitColdWh: unit.precoolingW };
 const arrives = (timetable: ThCTimetable, iteration: number) => iteration > 0 && timetable.at(iteration).occupied && !timetable.at(iteration - 1).occupied;
 
-export interface OfficeEnergyInput { readonly building: Building; readonly weather: AnnualWeatherData; readonly equipment: OfficeEquipment }
+export interface OfficeEnergyInput { readonly building: Building; readonly weather: AnnualWeatherData; readonly equipment: OfficeEquipment; /** Omit for that of 2026. */ readonly edition?: AnnexEdition }
 /** The use of energy in the year, and the air of the rooms at its end, which other groups of the zone may need. */
 export interface OfficeEnergyYear { readonly uses: OfficeUses; readonly endAir: Kelvin }
 
@@ -115,7 +116,7 @@ function usageOf({ zones: [{ usage }] }: Building): UseWithSummer {
 }
 
 /** The year of one group. It stops in every hour at the balance of the air of its zone, and before that at a ventilation unit that it shares (AMB-490). */
-export function* officeEnergyYear({ building: actual, weather, equipment }: OfficeEnergyInput, onHour?: (hour: OfficeEnergyHour) => void): GroupYear<OfficeEnergyYear> {
+export function* officeEnergyYear({ building: actual, weather, equipment, edition }: OfficeEnergyInput, onHour?: (hour: OfficeEnergyHour) => void): GroupYear<OfficeEnergyYear> {
   const { group, heating: declared, hotWater } = requireOfficeEnergy(actual, equipment), groupId = group.id, building = actual.zones[0].isCooled ? actual : withoutCooling(actual), usage = usageOf(building);
   const use = useScenario(usage), timetable = officeTimetable(usage);
   const inertia = { id: groupId, area: squareMeters(group.area), inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) };
@@ -125,7 +126,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment }: Offi
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, undefined, equipment.automaticWindows);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage), liftsOf = equipment.lifts ? prepareLiftsOfOffices(equipment.lifts, group.area, usage) : () => 0;
+  const ventilation = prepareOfficeVentilation(equipment.ventilation), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage), liftsOf = equipment.lifts ? prepareLiftsOfOffices(equipment.lifts, group.area, usage, edition) : () => 0;
   const { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs;
 
   const from = equipment.start ?? { airC: START_C, surfaceC: START_C, massC: START_C, operativeC: START_C, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) };

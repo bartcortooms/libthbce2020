@@ -12,6 +12,7 @@ import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyYear } from './
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
 import { UsageType, type Building } from './method/core/building/types.js'
+import type { AnnexEdition } from './method/core/regulatory/annex-edition.js'
 import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.js'
 
 /** kWh of electricity bought by use, for the whole group, without the lump sum for the cooling of offices that have none. The light and the fans have those of the car parks in them. */
@@ -104,7 +105,7 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
 
 /** The year of the equipment, with the light and the fans of the car parks. */
 export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
-  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void, together?: (year: GroupYear<OfficeEnergyYear>) => OfficeEnergyYear | Promise<OfficeEnergyYear>): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
+  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void, together?: (year: GroupYear<OfficeEnergyYear>) => OfficeEnergyYear | Promise<OfficeEnergyYear>, edition?: AnnexEdition): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(({ code, path, message: text }) => ({ code, inputPaths: [path], message: text })) as unknown as [ResidentialUnsupportedReason] }
   }
@@ -119,7 +120,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     const { isCooled } = building.zones[0]!
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
-    await runYear(officeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }) => {
+    await runYear(officeEnergyYear({ building, weather: year.data, equipment, ...(edition && { edition }) }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
@@ -154,11 +155,11 @@ export const highestDegreeHours = ({ maximum }: Pick<OfficeDhPlan, 'maximum'>, f
 
 /** Both indicators, from the energy and from the DH, which decides on the lump sum for cooling. */
 export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<OfficeEnergyDetail>, dh: ResidentialIndicatorOutcome<OfficeDhValue>, building: Building, highest: number,
-  assumptions: readonly ResidentialAssumption[]): Promise<Record<'cep' | 'cepNr', ResidentialIndicatorOutcome<OfficeCepValue>>> {
+  assumptions: readonly ResidentialAssumption[], edition?: AnnexEdition): Promise<Record<'cep' | 'cepNr', ResidentialIndicatorOutcome<OfficeCepValue>>> {
   if (energy.status !== 'computed') return { cep: energy, cepNr: energy }
   if (dh.status !== 'computed') return { cep: dh, cepNr: dh }
   const { uses, officeEquipment, networkHeatKWh } = energy.value, { location } = building
-  const found = await outcome(() => calculateOfficeCep({ usage: building.zones[0]!.usage as UseWithSummer, usefulAreaM2: building.zones[0]!.groups[0]!.area, cooled: building.zones[0]!.isCooled, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
+  const found = await outcome(() => calculateOfficeCep({ ...(edition && { edition }), usage: building.zones[0]!.usage as UseWithSummer, usefulAreaM2: building.zones[0]!.groups[0]!.area, cooled: building.zones[0]!.isCooled, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
     electricityWh: { heating: uses.heating * 1000, cooling: uses.cooling * 1000, hotWater: uses.hotWater * 1000, lighting: uses.lighting * 1000, ventilation: uses.ventilation * 1000, pumps: uses.pumps * 1000, lifts: uses.lifts * 1000 },
     ...(officeEquipment.heating?.kind === 'HEAT_NETWORK' && networkHeatKWh !== undefined && { networkHeat: { boughtWh: networkHeatKWh * 1000, renewableShare: officeEquipment.heating.substation.renewableShare } }),
     climateZone: location.climateZone as Parameters<typeof calculateOfficeCep>[0]['climateZone'], altitude: location.altitude }))

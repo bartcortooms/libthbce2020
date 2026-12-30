@@ -53,7 +53,7 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   - *Hot water.* The workbook gives 0.2 L of water at 40 °C per m² and week in all three uses, against 1.25 in offices. No part of it is for showers (Table 274). An hour with a draw loses two cold plugs in primary schools and three in secondary schools and use 7 (Table 279). A project without hot water gets the electric heaters of §9.24, as in offices.
   - *Oddities of the workbook,* kept as they are. In use 7 the shares of the hours add up to 0.9972 of a week, not 1. Its hot water counts 1.2 times from November to March, except in the fourth week of March, and half in July and August.
   - *Lamps on desks* count only in offices of an office building (§7.1.3.2.3, p. 481). In a school the installed power is that of the project.
-  - *Rest rooms of primary schools.* The factor for a switch alone is 0.60 as printed in 2026, although it is 0.75 with a clock. The edition of 2021 had 0.80 (AMB-478).
+  - *Rest rooms of primary schools.* The factor for a switch alone is 0.60 as printed in 2026, although it is 0.75 with a clock. The edition of 2021 had 0.80 (AMB-478), which holds for permits before 1 May 2026 (AMB-491).
   - *Closest rules* are refused. The one study comes closer with the winter solar factor on walls and roofs, as offices do, but one building is weak support.
   - *Doubt: medium* for use 7, where ours is 8 and 15 % above the one study, and more for schools, whose numbers no study has checked.
 - **AMB-487 · Highest DH of teaching** (annex to article R. 172-4, chapter III, IV 4 and 7). In °C·h:
@@ -71,6 +71,21 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
 - **AMB-489 · Cep of teaching** (§4.1.3, §8.5, §10.1, Eqs. 2280, 2281, 2294 and 2295, Tableau 310, pp. 1300 to 1306, §13.3.3, Eq. 2493 and Tableau 335, pp. 1383 and 1384, and §9.24). Uses 4, 5 and 7 have the energy and the Cep of [offices](offices.md#cep-of-offices), with the same `officeEquipment` and the numbers of their own use.
   - *Heating and cooling* follow the setpoints of the workbook: 19 and 26 °C with people, 16 and 30 °C in a short absence, 7 and 30 °C in a long one. In primary schools the cooling goes on for an hour longer than the heating on Fridays, so each restarts by its own timetable.
   - *Lifts.* One person makes 804 trips a year in primary schools, 1206 in secondary schools and 1608 in higher education. The hours follow the timetable of movement of the workbook. The people are the most at one moment. The hours that count as night are those of every building that is not for homes.
-  - *Lump sum for cooling.* 0.016 kWh of primary energy per m² for each °C·h above 350 in primary schools, and 0.009 in the other two. Page 1383 also prints a shorter table without a number, which is struck out. It gave secondary schools 0.016. We take Tableau 335.
+  - *Lump sum for cooling.* 0.016 kWh of primary energy per m² for each °C·h above 350 in primary schools, and 0.009 in the other two. Page 1383 also prints a shorter table without a number, which is struck out. It gave secondary schools 0.016. We take Tableau 335 for permits from 1 May 2026, and the shorter table before (AMB-491).
   - *Highest DH for that sum* without a `dhFiling`: 900 °C·h, that of category 1 (AMB-487), as offices take theirs (AMB-399).
   - *Doubt: medium,* because no study has checked it.
+- **AMB-491 · Schools with a permit from before 1 May 2026** (Tableau 78, p. 488, Tableau 310, p. 1300, and §13.3.3, p. 1383). The order of 19 March 2026 changed some numbers of uses 4 and 5, which the regulation has covered since 1 July 2022. The date in `dhFiling` says which edition holds. Without a date it is that of 2026.
+
+  | | Before 1 May 2026 | From that day on |
+  | --- | ---: | ---: |
+  | Lump sum for cooling in secondary schools, kWh of primary energy per m² and °C·h | 0.016 | 0.009 |
+  | Trips in a lift for each person in a year, primary schools | 800 | 804 |
+  | The same, secondary schools | 1200 | 1206 |
+  | C1 of a switch alone in a rest room of a primary school | 0.80 | 0.60 |
+
+  - *Where the old numbers come from.* The struck-out table of p. 1383, and the edition of August 2021. The consolidated text marks the new ones as changes of 2026. We have not seen the editions of 2022 and 2023 themselves.
+  - *The day.* It is that of the other changes of this order (AMB-363).
+  - *What is the same in both:* the other lamps of schools, the light that each room needs, the 0.2 L of hot water per m² and week, the cold plugs, the part for showers, the hours of a lift that count as night, and the lump sum of primary schools. So are the timetables of the zone in chapter 15 of 2021 and in the workbook: movement, people, heating, cooling, air, light and hot water, apart from rounding.
+  - *Offices and flats* had other trips too: 1700 and 1600, now 1731.9 and 1582.4. The library uses the new numbers for every permit. A lift makes at most 1.9 % more trips in offices and 1.1 % fewer in flats than with the old ones.
+  - *Effect:* for a secondary school with much summer discomfort, up to 0.007 × 550 = 3.9 kWh of primary energy per m² in the Cep, before the factor for the place. The others change little.
+  - *Doubt:* small for the numbers, small for the day.

@@ -7,6 +7,7 @@
  * source-attributed declared collection. Neither fills or renormalises area;
  * the latter does not certify the physical coverage of the whole group.
  */
+import type { AnnexEdition } from '../regulatory/annex-edition.js';
 import { UsageType } from '../building/types.js';
 import { c2Generic, computeC2AePae, ctrlEclEinat } from './einat.js';
 import type { OfficeLamps } from './office-lamps.js';
@@ -27,10 +28,10 @@ export interface RoomLightingLocal {
   readonly lamps?: OfficeLamps;
 }
 
-/** Which edition of Tableau 78 holds for the rooms of offices, by the date of the permit. It only changes the light of a meeting room (AMB-363). */
-export type RoomLightEdition = 'BEFORE_MAY_2026' | 'FROM_MAY_2026';
-/** The first day on which the order of 19 March 2026 holds. */
-export const LIGHT_OF_2026 = '2026-05-01';
+/** Which edition of Tableau 78 holds, by the date of the permit. It changes the light of a meeting room of offices (AMB-363) and the installed lamps of a rest room in a primary school (AMB-491). */
+export type RoomLightEdition = AnnexEdition;
+/** The uses whose rows of Tableau 78 changed in 2026. */
+export const USES_WITH_LIGHT_BY_EDITION: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION]);
 
 /**
  * REQ-039: the area scope travels with the locals through every consumer.
@@ -160,8 +161,8 @@ export function validateRoomLighting(
       (typeof input.evidenceRef !== 'string' || input.evidenceRef.trim() === '')) {
     throw new Error(`${context}: a declared lighting collection requires an attributable evidenceRef.`);
   }
-  if (input.edition !== undefined && (usage !== UsageType.OFFICE || !['BEFORE_MAY_2026', 'FROM_MAY_2026'].includes(input.edition))) {
-    throw new Error(`${context}: roomLighting.edition is BEFORE_MAY_2026 or FROM_MAY_2026, for offices only.`);
+  if (input.edition !== undefined && (!USES_WITH_LIGHT_BY_EDITION.has(usage) || !['BEFORE_MAY_2026', 'FROM_MAY_2026'].includes(input.edition))) {
+    throw new Error(`${context}: roomLighting.edition is BEFORE_MAY_2026 or FROM_MAY_2026, for offices and primary schools only.`);
   }
   const locals = input.locals;
   const ids = new Set<string>();
