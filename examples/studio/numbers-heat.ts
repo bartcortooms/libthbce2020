@@ -1,4 +1,5 @@
 // The calculation behind the pictures of DH.
+import { useWords } from './use-words.ts'
 import { rulesNote } from './rules.ts'
 import { isOffice, supposedEmpty, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
@@ -115,8 +116,8 @@ function ceiling(run: HeatRun) {
       label(L('Plafond (DH max)', 'Ceiling (DH max)'), {
         note:
           kind &&
-          (isOffice(run.house)
-            ? L('bureaux de catégorie ' + kind, 'offices of category ' + kind)
+          (useWords(run.house)
+            ? useWords(run.house)!.kind + L(' de catégorie ', ' of category ') + kind
             : L('logement de catégorie ' + kind, 'category ' + kind + ' dwelling'))
       }),
       [fixed(limits.dh, 1), '.res']
@@ -298,9 +299,7 @@ function hourWords(house: Run['house'], day: boolean, counted: boolean, row: Hou
     byDay = L('de 7 h à 23 h, entre 26 et 28 °C', 'from 07:00 to 23:00, between 26 and 28 °C'),
     atNight = L('la nuit, toujours 26 °C', 'at night, always 26 °C')
   const why = counted
-    ? office
-      ? L('bureaux occupés, saison chaude', 'offices in use, warm season')
-      : L('logement occupé, saison chaude', 'dwelling occupied, warm season')
+    ? (useWords(house)?.occupied ?? L('logement occupé', 'dwelling occupied')) + L(', saison chaude', ', warm season')
     : !row
       ? empty + L(', ou hors saison', ', or out of season')
       : !row.adaptiveComfortPeriod

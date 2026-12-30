@@ -114,7 +114,7 @@ A file can print results that count no hot water although it describes taps. `fi
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone with one group. `importRsee` reads what its Bbio needs. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone. `importRsee` reads what its Bbio needs. With several groups only the Bbio is calculated, the note `OFFICE_GROUPS_NOT_COMPARED` says that no such result was compared ([AMB-470](../interpretations/zones.md)), and `importRseeOffice` gives the blocker `OFFICE_GROUPS`. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
@@ -127,6 +127,10 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 - Heating is represented where its energy is not calculated (AMB-393), cooling is switched off as the text asks, windows that open automatically follow the default settings of the text (AMB-394) and hot water from electric tanks in the rooms or from the machine that heats them gives them heat (AMB-396 and AMB-417). A file without hot water gets the small tanks that the text assumes (AMB-397). Other hot water is not counted (AMB-390).
 - The highest DH allowed is there when the file has the date of the permit and the category of external constraint.
 - The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
+
+### Teaching
+
+A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way, for its Bbio only. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
 
 ### Homes and offices in one building
 

@@ -419,7 +419,7 @@ The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the lig
 
 ### A building for higher education, Bbio predicted first
 
-`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The import does not open such files yet, so the page cannot show this one. The table has ours against the file.
+`rset-am` is the first building of use 7 that was compared, and the only one: one zone with two groups that share their air. A small group has passage rooms and toilets, a large one the teaching rooms. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The table has ours against the file.
 
 | Figure | Closest | As published | Prediction for the file |
 | --- | ---: | ---: | --- |

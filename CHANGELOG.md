@@ -12,6 +12,12 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
 - **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
 
+### Declarations and interface
+
+- **`importRsee` reads offices in several groups** that share their air, for their Bbio. They were refused. (AMB-470)
+- **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
+- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
+
 ## 0.20.0
 
 ### Calculated results

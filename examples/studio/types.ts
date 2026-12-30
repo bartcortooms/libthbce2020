@@ -416,6 +416,7 @@ export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
     | 'OTHER_BUILDING'
     | 'BUILDINGS_ON_ONE_PLANT'
     | 'OFFICES'
+    | 'BBIO_ALONE'
     | 'OFFICE_GLAZED_SPACE'
     | RseePartsCode
 }

@@ -6,7 +6,8 @@ import { el } from './dom.ts'
 import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
 import { isOffice } from './home-words.ts'
-import { cepByText, notOfOffices } from './offices.ts'
+import { whyBbioAlone } from './use-words.ts'
+import { cepByText, noYearHere } from './offices.ts'
 import { figureOf, otherAssumption } from './other-assumption.ts'
 import { rulesFor, type Ruled } from './rule-words.ts'
 import { rules } from './rules.ts'
@@ -45,12 +46,13 @@ function inside() {
   const run = shown(),
     { fig } = state
   if (!run) return null
+  if (fig !== 'bbio' && whyBbioAlone(run.house)) return h('p', whyBbioAlone(run.house))
   if (fig === 'cep' && isOffice(run.house))
     return h(
       'p',
       hasOfficeCep(run.house)
         ? cepByText() + L(' Ce choix ne le change donc pas.', ' So this choice does not change it.')
-        : notOfOffices(fig)
+        : noYearHere(run.house, fig)
     )
   let list: readonly string[]
   try {

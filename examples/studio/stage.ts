@@ -1,7 +1,8 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
-import { buildingWords, holdsOffice, notOfOffices, officeLacksCep } from './offices.ts'
-import { isOffice, notCalculated, wholeOf } from './home-words.ts'
+import { buildingWords, hasBbioAlone, holdsNoHomes, lacksCepHere, noYearHere } from './offices.ts'
+import { withoutHomes } from './use-words.ts'
+import { notCalculated, wholeOf } from './home-words.ts'
 import { columnsNow } from './comparison.ts'
 import { renderComparison } from './comparison-view.ts'
 import { isExample } from './example-house.ts'
@@ -71,8 +72,8 @@ function absent(run: Run) {
   return h(
     'div.absent',
     h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
-    isOffice(run.house) && (state.fig === 'cep' || !hasOfficeDh(run.house))
-      ? h('p', notOfOffices(state.fig))
+    withoutHomes(run.house) && (state.fig === 'cep' || !hasOfficeDh(run.house))
+      ? h('p', noYearHere(run.house, state.fig))
       : whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
@@ -97,15 +98,20 @@ const toEarlier = () => {
 }
 const waitingWords = () =>
   state.notice ||
-  (officeLacksCep(state.inputs)
+  (hasBbioAlone(state.inputs)
     ? L(
-        '8 760 heures, deux calculs : le premier demande quelques secondes.',
-        '8,760 hours, two calculations: the first one takes a few seconds.'
+        '8 760 heures, un calcul : il demande quelques secondes.',
+        '8,760 hours, one calculation: it takes a few seconds.'
       )
-    : L(
-        '8 760 heures, trois calculs : le premier demande quelques secondes.',
-        '8,760 hours, three calculations: the first one takes a few seconds.'
-      ))
+    : lacksCepHere(state.inputs)
+      ? L(
+          '8 760 heures, deux calculs : le premier demande quelques secondes.',
+          '8,760 hours, two calculations: the first one takes a few seconds.'
+        )
+      : L(
+          '8 760 heures, trois calculs : le premier demande quelques secondes.',
+          '8,760 hours, three calculations: the first one takes a few seconds.'
+        ))
 
 // The year under the picture stays where it is when the picture gives way to a shorter one.
 let tallest = 0,
@@ -140,7 +146,7 @@ function judgesHere() {
     L('Le ', ''),
     h('b', names()[key].short),
     ' ',
-    judges(holdsOffice(state.inputs))[key].join(''),
+    judges(holdsNoHomes(state.inputs))[key].join(''),
     '.'
   )
 }

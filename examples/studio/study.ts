@@ -1,7 +1,7 @@
 // A study on screen: what its file says of the three figures, our calculation of the same house beside it, what the
 // house is made of, and why a figure of ours is not there. The two sources are named wherever a figure of theirs stands.
-import { isOffice, wholeOf } from './home-words.ts'
-import { howFar } from './offices.ts'
+import { wholeOf } from './home-words.ts'
+import { comparedOf, withoutHomes } from './use-words.ts'
 import { example } from './example-house.ts'
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
 import { h } from './live.ts'
@@ -302,6 +302,11 @@ function withoutPart(study: OpenedStudy) {
     now === none ? null : button(L('Voir pourquoi', 'See why'), () => go({ part: none }), 'link', 'why-no-part')
   )
 }
+/** How far figures like this one were from those of other studies of the same use, where any were compared. */
+function amountsOf({ last }: OpenedStudy, fig: Figure) {
+  const told = comparedOf(last.declaration, fig)
+  return told && (told.far ?? told.few) + ' '
+}
 /** Over the picture of a figure: what the study says, and our calculation of it. */
 export function studyLead() {
   const now = studyOnScreen(),
@@ -313,7 +318,7 @@ export function studyLead() {
       h(
         'div.studySays',
         h('h2', titleHere(fig, now)),
-        h('p', meaningOf(fig, now.file, isOffice(now.study.last.declaration))),
+        h('p', meaningOf(fig, now.file, withoutHomes(now.study.last.declaration))),
         whoseFigures(now.study, fig, isOurs(fig)),
         fig === 'dh' ? withoutPart(now.study) : null
       ),
@@ -405,13 +410,13 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
   return h(
     'section.studyOnly',
     h('h2', titleHere(fig, { study, file })),
-    h('p', meaningOf(fig, file, isOffice(study.last.declaration))),
+    h('p', meaningOf(fig, file, withoutHomes(study.last.declaration))),
     whoseFigures(study, fig, false),
     printedHere
       ? bars(fig === 'dh' && study.parts ? barsOfParts(study, true) : barsOf(fig, file, true)[0])
       : h(
           'p',
-          isOffice(study.last.declaration) && study.last.report.fileResults?.[fig] === 0
+          withoutHomes(study.last.declaration) && study.last.report.fileResults?.[fig] === 0
             ? L(
                 'Le fichier écrit 0, sans plafond. Nous ne le montrons pas comme un résultat.',
                 'The file has 0, without a ceiling. We do not show that as a result.'
@@ -443,8 +448,8 @@ function madeOf({ last }: OpenedStudy) {
     net = unfold(last.declaration),
     leaks = [...new Set(building.zones.map(zone => fixed(zone.effectiveQ4PaSurf, 2)))]
   if (!net) return null
-  // The example is a home: offices are not set beside it.
-  const its = isOffice(last.declaration) ? undefined : ofExample(),
+  // The example is a home: a building without homes is not set beside it.
+  const its = withoutHomes(last.declaration) ? undefined : ofExample(),
     home = wholeOf(last.declaration),
     walls = (item: Unfolded) => together(item.sides.map(({ wall }) => wall)),
     glass = windowsOf(net),
@@ -573,7 +578,7 @@ function whyTwo(study: OpenedStudy, file: RseeFileResults) {
               'Le nôtre est indépendant et non officiel, avec des écarts connus. ',
               'Ours is independent and unofficial, with known differences. '
             ),
-            isOffice(study.last.declaration) && !useOf(study.last.declaration) ? howFar(fig) + ' ' : null,
+            useOf(study.last.declaration) ? null : amountsOf(study, fig),
             button(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
           )
     ),
