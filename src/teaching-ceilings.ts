@@ -5,7 +5,9 @@ import { BBIO_MAX_MOYEN, MBGEO_ENSEIGNEMENT } from './method/core/regulatory/con
 import { calculateMbsurfTotExact } from './method/core/regulatory/modulation/surface-modulation.js'
 import { add, decimal, multiply, project } from './method/core/regulatory/bbio-dh-precision.js'
 import { isPermitDate } from './method/core/regulatory/residential-edition.js'
-import { BuildingUsage, ClimateZone, type AltitudeBand } from './method/core/regulatory/types.js'
+import { bbioCeilingOfUse } from './method/core/regulatory/bbio-ceilings-of-uses.js'
+import { UsageType } from './method/core/building/types.js'
+import { BuildingUsage, ClimateZone } from './method/core/regulatory/types.js'
 
 /** The facts of a building for higher education or research, or for teaching of an unusual kind: use 7 of Annexe III Tableau 4. */
 export interface HigherEducationBbioFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
@@ -15,22 +17,9 @@ export interface HigherEducationBbioFacts extends Pick<HouseCeilingFacts, 'permi
 interface Coefficients { readonly geography: number, readonly noise: number }
 
 const zones = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'] as const
-/** ✅ Annexe à l'article R.172-4, III.I, table of the means, row 7. In points. */
-const mean = 122
-/** ✅ III.I.7, Mbgéo, in the order of `zones`. The other coefficients of III.I.7 are 0. */
-const geography: Record<AltitudeBand, readonly number[]> = {
-  '<400m': [0.1, 0.2, 0.2, -0.05, 0, 0, 0.2, 0.2],
-  '400-800m': [0.3, 0.35, 0.35, 0.1, 0.2, 0.05, 0.25, 0.15],
-  '>800m': [0.5, 0.6, 0.5, 0.3, 0.4, 0.2, 0.25, 0.15]
-}
-/** ✅ III.I.7, Mbbruit for category 3. It is 0 for each noise class. */
-const noise = [0.1, 0.05, 0.1, 0.1, 0.15, 0.2, 0.1, 0.15]
-
-function placeOf(climateZone: HouseCeilingFacts['climateZone'], altitude: number): number {
-  const place = zones.indexOf(climateZone)
-  if (place < 0) invalid('ceilings.climateZone', 'Use one of ' + zones.join(', ') + '.')
+function requirePlace(climateZone: HouseCeilingFacts['climateZone'], altitude: number): void {
+  if (!zones.includes(climateZone)) invalid('ceilings.climateZone', 'Use one of ' + zones.join(', ') + '.')
   if (typeof altitude !== 'number' || !Number.isFinite(altitude)) invalid('ceilings.altitude', 'Give the altitude in m.')
-  return place
 }
 
 /**
@@ -43,11 +32,10 @@ export function higherEducationBbioCeiling(facts: HigherEducationBbioFacts): Cei
     requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'category'], 'ceilings')
     const { permitDepositDate, climateZone, altitude, category } = input
     if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. This use has a maximum from 1 May 2026.')
-    const place = placeOf(climateZone, altitude)
+    requirePlace(climateZone, altitude)
     if (![1, 2, 3].includes(category)) invalid('ceilings.category', 'Give category 1, 2 or 3 of Chapter V.')
-    const coefficients = { geography: geography[getAltitudeBand(altitude)][place]!, noise: category === 3 ? noise[place]! : 0 }
-    const exact = multiply(decimal(mean), add(add(decimal(1), decimal(coefficients.geography)), decimal(coefficients.noise)))
-    return { maximum: project(exact), unit: 'points', base: mean, coefficients }
+    const { base, exact, geography, noise } = bbioCeilingOfUse(UsageType.HIGHER_EDUCATION, { climateZone, altitude, category })!
+    return { maximum: project(exact), unit: 'points', base, coefficients: { geography, noise } }
   })
 }
 
@@ -68,7 +56,7 @@ export function schoolBbioCeiling(facts: SchoolBbioFacts): Ceiling<'points', { r
     requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage', 'referenceArea'], 'ceilings')
     const { permitDepositDate, climateZone, altitude, usage, referenceArea } = input
     if (!isPermitDate(permitDepositDate) || permitDepositDate < '2022-07-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Schools have a maximum from 1 July 2022.')
-    placeOf(climateZone, altitude)
+    requirePlace(climateZone, altitude)
     if (usage !== 4 && usage !== 5) invalid('ceilings.usage', 'Give usage 4 (primary school) or 5 (secondary school).')
     if (typeof referenceArea !== 'number' || !Number.isFinite(referenceArea) || referenceArea <= 0) invalid('ceilings.referenceArea', 'Give the useful area in m².')
     const use = usage === 4 ? BuildingUsage.ENSEIGNEMENT_PRIMAIRE : BuildingUsage.ENSEIGNEMENT_SECONDAIRE, base = BBIO_MAX_MOYEN[use]

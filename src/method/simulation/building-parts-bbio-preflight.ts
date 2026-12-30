@@ -4,6 +4,8 @@ import {
   getRegulatoryUsageDefinition,
   resolveBuildingRegulatoryReferenceSurface,
 } from '../core/building/regulatory-reference-surface.js';
+import { bbioThresholdOfUse } from '../core/regulatory/bbio-ceilings-of-uses.js';
+import { hasRooms } from '../core/internal-gains/use-scenarios.js';
 import { BbioMaxCalculator, type ResidentialBbioPartInput } from '../core/regulatory/calculators/bbio-max-calculator.js';
 import { sharedZonesOf } from './shared-zone-bbio.js';
 import { realHallZones, resolveBbioGroupReferenceSurfaces } from './bbio-needs.js';
@@ -55,7 +57,7 @@ function requireRegulatoryInput(part: BbioBuildingPart, residential: boolean): v
     );
   }
   if (!residential) {
-    for (const field of ['applicability', 'edition', 'permitDepositDate', 'ceilingHeight']) {
+    for (const field of ['applicability', 'edition', 'ceilingHeight']) {
       requireInput(!(field in part.regulatoryInput),
         `Part '${part.id}': residential Bbio declarations do not establish a nonresidential ceiling edition.`);
     }
@@ -110,8 +112,8 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
     requireInput(
       usage === UsageType.SINGLE_FAMILY_HOUSE ||
         usage === UsageType.COLLECTIVE_HOUSING ||
-        usage === UsageType.OFFICE,
-      `Zone '${zone.id}': the complete part route currently supports residential and office scenarios.`
+        hasRooms(usage),
+      `Zone '${zone.id}': the parts of a building are homes, offices or teaching.`
     );
     // Keep whole source zones. Re-labelling groups cannot evade annual Hall state.
     // Two zones of flats of one part stay together (AMB-197, AMB-461).
@@ -299,7 +301,11 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       .map(item => item.reference.surface.value);
     // The owned usage selects the contract; the residential method checks every
     // declared claim and binds original SHAB/NL before any child is constructed.
-    const { thresholdUsage } = reference.usage;
+    const { usage, thresholdUsage } = reference.usage;
+    const place = { climateZone: input.location.climateZone, altitude: input.location.altitude };
+    const ofUse = bbioThresholdOfUse(usage, { ...place, category: (part.regulatoryInput as ExistingNonresidentialBbioPartInput).constraintCategory },
+      { surfaceRef: reference.surface.value, sameUsageReferenceSurface: total });
+    if (ofUse !== undefined) return { part, reference, threshold: ofUse };
     requireInput(thresholdUsage !== undefined, `Part '${part.id}' has a usage without a maximum of Bbio in the tables of parts.`);
     const threshold = reference.usage.residential
       ? limits.calculateResidentialForBuildingPart(
@@ -307,8 +313,7 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       : limits.calculateForBuildingPart({
         ...(part.regulatoryInput as ExistingNonresidentialBbioPartInput),
         buildingUsage: thresholdUsage,
-        climateZone: input.location.climateZone,
-        altitude: input.location.altitude,
+        ...place,
         surfaceRef: reference.surface.value,
       }, sameUsageAreas);
     return { part, reference, threshold };

@@ -1,0 +1,58 @@
+/**
+ * The highest Bbio of the uses that came with décret 2026-16, for permits from 1 May 2026. That of homes, offices and schools is in `BbioMaxCalculator`.
+ * @source ✅ Annexe à l'article R.172-4, II.I and III.I: the table of the means, and Mbgéo and Mbbruit of each use. Their other coefficients are 0.
+ */
+import { UsageType } from '../building/types.js';
+import { getAltitudeBand } from './climate-zones.js';
+import { add, BBIO_DH_PRECISION_POLICY, decimal, multiply, project, report, type ExactRegulatoryValue } from './bbio-dh-precision.js';
+import type { AltitudeBand, BbioThresholdResult, ClimateZone } from './types.js';
+
+/** The day of the first permit with a maximum of Bbio, for each use that is not a home. ✅ Décrets 2022-305 and 2026-16. */
+export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
+  [UsageType.OFFICE]: '2022-07-01', [UsageType.PRIMARY_EDUCATION]: '2022-07-01', [UsageType.SECONDARY_EDUCATION_DAY]: '2022-07-01', [UsageType.HIGHER_EDUCATION]: '2026-05-01',
+};
+
+const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
+interface Ceiling {
+  /** Bbio_maxmoyen, in points. */
+  readonly mean: number;
+  /** Mbgéo, in the order of `ZONES`. */
+  readonly geography: Record<AltitudeBand, readonly number[]>;
+  /** Mbbruit for category 3 of external constraints. It is 0 for each noise class, and without this list for every building. */
+  readonly noise?: readonly number[];
+}
+const ceilings: Partial<Record<UsageType, Ceiling>> = {
+  // III.I.7 (AMB-474).
+  [UsageType.HIGHER_EDUCATION]: {
+    mean: 122,
+    geography: {
+      '<400m': [0.1, 0.2, 0.2, -0.05, 0, 0, 0.2, 0.2],
+      '400-800m': [0.3, 0.35, 0.35, 0.1, 0.2, 0.05, 0.25, 0.15],
+      '>800m': [0.5, 0.6, 0.5, 0.3, 0.4, 0.2, 0.25, 0.15],
+    },
+    noise: [0.1, 0.05, 0.1, 0.1, 0.15, 0.2, 0.1, 0.15],
+  },
+};
+
+export interface PlaceOfCeiling { readonly climateZone: string; readonly altitude: number; readonly category?: number }
+export interface CeilingOfUse { readonly base: number; readonly exact: ExactRegulatoryValue; readonly geography: number; readonly noise: number }
+
+/** Undefined for a use that is not in this file. */
+export function bbioCeilingOfUse(usage: UsageType, { climateZone, altitude, category }: PlaceOfCeiling): CeilingOfUse | undefined {
+  const found = ceilings[usage], place = ZONES.indexOf(climateZone);
+  if (found === undefined) return undefined;
+  if (place < 0) throw new Error(`Unknown climate zone: ${climateZone}`);
+  if (found.noise && category !== 1 && category !== 2 && category !== 3) throw new Error(`constraintCategory must be 1, 2 or 3 for usage ${usage}; received ${String(category)}.`);
+  const geography = found.geography[getAltitudeBand(altitude)][place]!, noise = category === 3 ? found.noise?.[place] ?? 0 : 0;
+  return { base: found.mean, geography, noise, exact: multiply(decimal(found.mean), add(add(decimal(1), decimal(geography)), decimal(noise))) };
+}
+
+/** The same in the form of the other ceilings of the parts of a building. */
+export function bbioThresholdOfUse(usage: UsageType, place: PlaceOfCeiling & { readonly climateZone: ClimateZone }, area: { readonly surfaceRef: number; readonly sameUsageReferenceSurface: number }): BbioThresholdResult | undefined {
+  const found = bbioCeilingOfUse(usage, place);
+  if (found === undefined) return undefined;
+  const { base, exact, geography, noise } = found;
+  return { bbioMax: report(exact), exactThreshold: exact, precisionPolicy: BBIO_DH_PRECISION_POLICY, value: project(exact),
+    coefficients: { geographic: geography, combles: 0, surfaceMoy: 0, surfaceTot: 0, noise },
+    details: { baseValue: base, formula: `${base} × (1 + ${geography} + ${noise})`, climateZone: place.climateZone, altitude: place.altitude, ...area, sumCoefficients: geography + noise } };
+}

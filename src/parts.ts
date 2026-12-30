@@ -9,6 +9,11 @@ import { requirePlainInstallationData } from './method/composition/compose-resid
 import { InstallationCompositionError } from './method/composition/components.js'
 import { ConsumerInputError } from './method/composition/consumer-input.js'
 import { UsageType, type Zone } from './method/core/building/types.js'
+import { hasRooms } from './method/core/internal-gains/use-scenarios.js'
+import { FIRST_PERMITS } from './method/core/regulatory/bbio-ceilings-of-uses.js'
+import { isPermitDate } from './method/core/regulatory/residential-edition.js'
+import type { ConstraintCategory } from './method/core/regulatory/types.js'
+import { useLightOfPermit, withLightOfMeetingRooms } from './room-light.js'
 import { bbioComparisonBasis, isBbioComparisonProfile, unknownBbioProfile } from './method/simulation/bbio-comparison.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { ResidentialBbioPartInputError, type ResidentialBbioPartInput }
@@ -18,11 +23,18 @@ import {
   type BbioBuildingPart, type BuildingBbioCeiling, type BuildingPartsBbioResult
 } from './method/simulation/building-parts-bbio.js'
 
+/**
+ * What the maximum of a part with rooms needs. Offices give the year up to 2025, or the date. From 2026 the date is needed, because the light of
+ * meeting rooms changes on 1 May (AMB-363). Higher education (use 7) gives the date and the category, and schools (uses 4 and 5) the date.
+ */
+export type PartWithRoomsFiling = { permitYear: 2022 | 2023 | 2024 | 2025, constraintCategory: 1 | 2 | 3 }
+  | { permitDepositDate: string, constraintCategory?: 1 | 2 | 3 }
+
 /** Regulatory operands are explicit and belong to this particular part. */
 export interface BbioPartDeclaration {
   id: string
   declaration: Omit<BioclimaticDeclaration, 'bbioFiling'> & { bbioFiling?: never }
-  regulatoryInput: Declaration<ResidentialBbioPartInput> | { permitYear: 2022 | 2023 | 2024 | 2025, constraintCategory: 1 | 2 | 3 }
+  regulatoryInput: Declaration<ResidentialBbioPartInput> | PartWithRoomsFiling
 }
 
 /** The same without what a ceiling needs. The report then has the needs and the Bbio, and no maximum. */
@@ -85,23 +97,31 @@ function officeHumidity({ building, bbio }: OfficeRequest) {
   return bbio?.initialHumidity ?? building.zones[0]!.groups.map(({ id }) => ({ groupId: id, endHour: 0 as const, humidity: kilogramsPerKilogram(0.006) }))
 }
 
-function checkLimitInput(regulatoryInput: BbioPartDeclaration['regulatoryInput'], office: boolean, path: string) {
-  fields(regulatoryInput, path + '.regulatoryInput', office ? ['permitYear', 'constraintCategory']
-    : ['applicability', 'permitYear', 'permitDepositDate', 'edition', 'ceilingHeight', 'surfaceMoyLgt', 'surfaceCombles', 'noiseZone'])
-  if (office) {
-    // REQ-039 reads Annexe III Table 78 before the 2026 consolidation.
-    check('permitYear' in regulatoryInput && typeof regulatoryInput.permitYear === 'number' &&
-      [2022, 2023, 2024, 2025].includes(regulatoryInput.permitYear),
-    path + '.regulatoryInput.permitYear', 'Office lighting is supported only for permit years 2022–2025.')
-    check('constraintCategory' in regulatoryInput && [1, 2, 3].includes(regulatoryInput.constraintCategory),
-      path + '.regulatoryInput.constraintCategory', 'Declare the office Chapter V category as 1, 2 or 3.')
+/** The uses whose maximum depends on the category of external constraints (R172-4, III.I.3 and III.I.7). */
+const withCategory: readonly UsageType[] = [UsageType.OFFICE, UsageType.HIGHER_EDUCATION]
+
+/** Returns the filing in the form of the ceilings: with a year, also when only the date is given. */
+function limitInputOf(regulatoryInput: BbioPartDeclaration['regulatoryInput'], usage: UsageType, path: string): NonNullable<BbioBuildingPart['regulatoryInput']> {
+  path += '.regulatoryInput'
+  if (!hasRooms(usage)) {
+    fields(regulatoryInput, path, ['applicability', 'permitYear', 'permitDepositDate', 'edition', 'ceilingHeight', 'surfaceMoyLgt', 'surfaceCombles', 'noiseZone'])
+    return regulatoryInput as ResidentialBbioPartInput
   }
+  const byYear = usage === UsageType.OFFICE && 'permitYear' in regulatoryInput
+  fields(regulatoryInput, path, [byYear ? 'permitYear' : 'permitDepositDate', ...(withCategory.includes(usage) ? ['constraintCategory'] : [])])
+  const filing = regulatoryInput as { readonly permitYear?: unknown, readonly permitDepositDate?: unknown, readonly constraintCategory?: ConstraintCategory }
+  check(!withCategory.includes(usage) || [1, 2, 3].includes(filing.constraintCategory as number), path + '.constraintCategory', 'Declare the Chapter V category (constraintCategory) as 1, 2 or 3.')
+  if (byYear) {
+    check([2022, 2023, 2024, 2025].includes(filing.permitYear as number), path + '.permitYear',
+      'A year alone is enough for permits of 2022–2025. For a later one give permitDepositDate, because the light of offices changes on 1 May 2026.')
+    return filing as { permitYear: number }
+  }
+  const { permitDepositDate: date } = filing, first = FIRST_PERMITS[usage]!
+  check(isPermitDate(date) && date >= first, path + '.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. This use has a maximum from ' + first + '.')
+  return { ...filing, permitYear: Number(date.slice(0, 4)), permitDepositDate: date }
 }
 
-function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: number, climate: Climate): BbioBuildingPart {
-  const path = 'parts[' + index + ']'
-  fields(part, path, ['id', 'declaration', 'regulatoryInput'])
-  const { declaration, regulatoryInput, id } = part
+function checkDeclaration(declaration: BbioPartDeclaration['declaration'], path: string, climate: Climate) {
   fields(declaration, path + '.declaration', ['id', 'building', 'bbio', 'assumptions'])
   check(typeof declaration.id === 'string' && declaration.id.trim(), path, 'Identify the part study.')
   check(Array.isArray(declaration.assumptions) && declaration.assumptions.every(item =>
@@ -123,16 +143,25 @@ function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: nu
     'A shared zone owns all humidity starts inside sharedZoneBbio.')
   check(bbio.comparisonProfile === undefined || isBbioComparisonProfile(bbio.comparisonProfile),
     path + '.declaration.bbio.comparisonProfile', unknownBbioProfile(bbio.comparisonProfile))
+}
+
+function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: number, climate: Climate): BbioBuildingPart {
+  const path = 'parts[' + index + ']'
+  fields(part, path, ['id', 'declaration', 'regulatoryInput'])
+  const { declaration, regulatoryInput, id } = part
+  checkDeclaration(declaration, path, climate)
+  const { building } = declaration
   readSavedRooms(declaration)
-  readSavedOffice(building.zones[0])
-  const office = building.zones[0].usage === UsageType.OFFICE
-  if (regulatoryInput !== undefined) checkLimitInput(regulatoryInput, office, path)
+  readSavedOffice(building.zones[0]!)
+  const { usage } = building.zones[0]!, withRooms = hasRooms(usage)
+  const limitInput = regulatoryInput === undefined ? undefined : limitInputOf(regulatoryInput, usage, path)
+  useLightOfPermit(building, limitInput, path + '.declaration.building')
   const raw = declaration as unknown as Request
   const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
-  const owned = office ? buildingWithRooms(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
+  const owned = withRooms ? buildingWithRooms(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
   requireAllAroundSpaces(owned, false)
   requireOpenAirVenetians(owned)
-  return { id, building: owned, ...raw.bbio!, ...(office && !sharedZoneBbio ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(regulatoryInput === undefined ? {} : { regulatoryInput: regulatoryInput as NonNullable<BbioBuildingPart['regulatoryInput']> }) }
+  return { id, building: owned, ...raw.bbio!, ...(withRooms && !sharedZoneBbio ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(limitInput && { regulatoryInput: limitInput }) }
 }
 
 /** Small detached reporting data. The internal result also carries the authored model, the live climate and the daylight series. */
@@ -150,17 +179,20 @@ function reportOf({ parts, ceiling, ...building }: BuildingPartsBbioResult, data
         totalBbio, components, weightedComponents, annualEnergy, thermalBridgeRatio,
         ...(threshold && { regulatoryInput, baseMaxBbio: threshold.details.baseValue, rawMaxBbio: threshold.value,
           exactMaxBbio: threshold.exactThreshold, coefficients: threshold.coefficients }),
-        assumptions: declaration.assumptions, engineeringAssumptions: simulation.engineeringAssumptions }
+        assumptions: withLightOfMeetingRooms(declaration.assumptions, declaration.building), engineeringAssumptions: simulation.engineeringAssumptions }
     })
   }) as BbioPartsReport | BbioPartsNeedsReport
 }
 
 /** R172-4, chapters II.V and III.I.3. All areas belong to one filing. */
 function checkYears(parts: readonly (BbioPartDeclaration | BbioPartWithoutLimit)[]) {
-  const years = parts.flatMap(({ regulatoryInput: r }) => r === undefined ? []
-    : ['permitDepositDate' in r && typeof r.permitDepositDate === 'string' ? Number(r.permitDepositDate.slice(0, 4)) : r.permitYear])
+  const dateOf = (r: BbioPartDeclaration['regulatoryInput']) => 'permitDepositDate' in r && typeof r.permitDepositDate === 'string' ? r.permitDepositDate : undefined
+  const filings = parts.flatMap(({ regulatoryInput: r }) => r === undefined ? [] : [{ date: dateOf(r), year: 'permitYear' in r ? r.permitYear : undefined }])
+  const years = filings.map(({ date, year }) => date === undefined ? year : Number(date.slice(0, 4)))
+  const dates = new Set(filings.flatMap(({ date }) => date ?? []))
   check(years.length === 0 || years.length === parts.length, 'parts', 'Declare regulatoryInput for every part, or for none. The maximum of the building needs all of them.')
   check(years.every(year => year === years[0]), 'parts', 'Every part must use the same permit year.')
+  check(dates.size <= 1, 'parts', 'Every part must use the same permit date.')
 }
 
 /**

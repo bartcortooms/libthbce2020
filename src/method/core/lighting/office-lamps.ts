@@ -3,7 +3,7 @@
  * @source ✅ Annexe III §7.1.3.2.3 (pp. 481–482), §7.1.3.6.1–.6 with Tables 78 and 79, Eqs. 782, 786–788.
  */
 import { c2Generic, computeC2AePae, ctrlEclEinat, type GradEcl } from './einat.js';
-import { BUREAUX_LIGHTING_PARAMETERS, type OfficeRoomType, type RoomLightingInput, type RoomLightingLocal } from './room-lighting.js';
+import { officeRoomsOf, type OfficeRoomType, type RoomLightingInput, type RoomLightingLocal } from './room-lighting.js';
 
 /** Codes of the control by presence, Gest_ecl of Table 78. */
 export type PresenceControl = 0 | 1 | 2 | 3 | 4;
@@ -77,7 +77,7 @@ export function installedOfficeLampsWPerM2(input: RoomLightingInput, einat: numb
   return input.locals.reduce((sum, local) => {
     const lamps = requireOfficeLamps(local, context), grad: GradEcl = lamps.daylightControl;
     const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat, ratioEclNat: local.daylightAccessRatio,
-      frGradEcl: lamps.separateDaylightControl ? 2 : 1, c2: light => c2Generic(light, grad, BUREAUX_LIGHTING_PARAMETERS[local.type as OfficeRoomType].eiRefLux) }));
+      frGradEcl: lamps.separateDaylightControl ? 2 : 1, c2: light => c2Generic(light, grad, officeRoomsOf(input.edition)[local.type as OfficeRoomType].eiRefLux) }));
     const present = lightingIndicator === 0 ? 0 : OFFICE_LAMP_PRESENCE_FACTORS[local.type as OfficeRoomType][lamps.presenceControl];
     return sum + Math.max(installedLampPower(lamps) * present * daylight, controlPower(lamps)) * local.areaRatio;
   }, 0);

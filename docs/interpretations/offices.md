@@ -16,9 +16,15 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-362 · Parts of the floor in the lighting records** (§7.1.3.6, Eq. 787). Each room has its part of the group, and the powers of the rooms are added. In study files the parts do not always make 100 %. They are used as written: with less, the rest of the floor has no lamps. With up to 0.5 % more they pass as rounded, and above that the file is refused.
   - *The other reading* divides each part by their sum. The equation has no such step.
   - *Doubt:* small. A part that is missing is a gap in the study, and we do not fill it. The note `LIGHT_SHARES` gives the sum.
-- **AMB-363 · Light of a meeting room** (§7.1.3.6.3, Tableau 78). The library uses 500 lux, from the editions before 2026, for permits of 2022 to 2025. The edition of 2026 prints 50 lux, and the [specification](../../spec/components/rooms-and-lamps-of-other-uses.yaml) follows it (`meeting-room-in-an-office-building`).
-  - *Why.* Meeting rooms need as much light as offices in the older editions. The import refuses offices with a permit from 2026, because we do not know which of the two holds for them.
-  - *Doubt: medium. Effect: large where there are many meeting rooms.* The need for light and the heat of the lamps both change. The note `MEETING_ROOM_LIGHT` stands in every import with such a room.
+- **AMB-363 · Light of a meeting room** (§7.1.3.6.3, Tableau 78). The library uses 500 lux for a permit before 1 May 2026, and 50 lux from that day on. The day is that of the order of 19 March 2026, whose text prints 50 lux (p. 488). The editions before print 500 lux. A study without a date gets 500 lux. The [specification](../../spec/components/rooms-and-lamps-of-other-uses.yaml) also follows the edition of 2026 (`meeting-room-in-an-office-building`). The same holds under the rules closest to the official results.
+  - *Why.* The published text holds until it is corrected, also where it looks wrong.
+  - *Doubt: high.* 50 lux is probably a misprint for 500. The meeting rooms of every other use have 300 or 500 lux, and nothing in the order speaks of a change. The same table has another likely slip in the row of a rest room in a primary school.
+  - *Effect: large where there are many meeting rooms.* In the Bbio their lamps have 1 W/m² instead of 10 (Eq. 782), so the need for light is lower. In the DH and the Cep the lamps are those of the project. There the value counts only where a control follows the daylight.
+  - Every result with such a room says so. The note `MEETING_ROOM_LIGHT` does the same in an import.
+- **AMB-482 · Lamps in a room that needs less than 100 lux** (§7.1.3.6.6, Tableau 79, pp. 493 to 497). This happens in the meeting rooms of AMB-363. The points of the curve then stand in the wrong order: the one at 100 lux comes after the one at the light that the room needs. The library follows the words of p. 493. The lamps are on up to the light that the room needs. Above it a dimmer goes to its lowest power, up to twice that light, and the other control switches the lamps off.
+  - *The other reading* keeps the lamps fully on up to 100 lux.
+  - *Doubt:* medium. The table was not made for such rooms.
+  - *Effect:* small. It counts only in the DH and the Cep, for meeting rooms with one of these two controls and a permit from 1 May 2026.
 
 ## DH of offices
 
