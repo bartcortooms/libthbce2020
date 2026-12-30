@@ -3,9 +3,9 @@
 import { isOffice, shownIn, wholeOf } from './home-words.ts'
 import { L, n, upper } from './i18n.ts'
 import type { Curves, EnergyCurves, EnergyRun, NeedCurves, Run, Series, SummerCurves, Use } from './types.ts'
-import type { BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
+import type { BioclimaticDeclaration, BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
 
-const curve = <Row>(rows: readonly Row[], read: (row: Row) => number): Series => Float32Array.from(rows, read)
+export const curve = <Row>(rows: readonly Row[], read: (row: Row) => number): Series => Float32Array.from(rows, read)
 /** The part of the glazing behind a closed shutter, from 0 to 1. A window without one counts as open. */
 function shutOf(bays: readonly { areaM2: number; shade?: { rprot: number } }[]) {
   let all = 0,
@@ -206,6 +206,11 @@ export function correctedFelt({ drift }: SummerCurves) {
 export const waterHeatersOf = (run: Run) =>
   (run as Partial<EnergyRun>).report?.finalEnergy?.detail?.annual.thermodynamicWaterHeater?.heaters
 
+/** Whether a coil on a heat network warms the supplied air of these offices. */
+const warmsAir = (house: unknown) => {
+  const heating = (house as Partial<BioclimaticDeclaration> | undefined)?.officeEquipment?.heating
+  return heating?.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined
+}
 /** Every series that can be laid out over the year, by figure: [key, name, unit, scale, what to look at]. */
 export const series = (house?: unknown, tanks?: ReturnType<typeof waterHeatersOf>) => ({
   bbio: [
@@ -329,10 +334,15 @@ export const series = (house?: unknown, tanks?: ReturnType<typeof waterHeatersOf
       L('Chaleur utile aux pièces', 'Useful heat to the rooms'),
       'Wh',
       'heat',
-      L(
-        'Ce que les pièces demandent, avec les équipements installés.',
-        'What the rooms ask for, with the installed equipment.'
-      )
+      warmsAir(house)
+        ? L(
+            'Ce que les pièces et l’air soufflé demandent, avec les équipements installés.',
+            'What the rooms and the supplied air ask for, with the installed equipment.'
+          )
+        : L(
+            'Ce que les pièces demandent, avec les équipements installés.',
+            'What the rooms ask for, with the installed equipment.'
+          )
     ],
     [
       'energy.drawn',

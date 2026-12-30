@@ -26,6 +26,28 @@ export interface OfficePanelsEnergy {
   readonly covered: OfficeUseValues
   readonly coveredAppliancesKWh: number
 }
+/** One hour of offices in the year of Th-C, in Wh for the whole group. */
+export interface OfficeEnergyRow {
+  /** UTC index, 0 to 8759. */
+  readonly hour: number
+  readonly outdoorC: number
+  /** At the end of the hour. */
+  readonly airC: number
+  readonly operativeC: number
+  /** The heat that the rooms and the supplied air ask for. */
+  readonly heatingAskedWh: number
+  /** The heat that comes for them from the heaters, or from a substation with what its pipes lose. */
+  readonly heatingGivenWh: number
+  /** The heat in the water at the taps. */
+  readonly hotWaterWh: number
+  /** Electricity by use, with the light and the fans of the car parks. Solar panels may cover a part. */
+  readonly uses: OfficeUseValues
+  readonly appliancesWh: number
+  readonly networkHeatWh: number
+  readonly producedWh: number
+  /** The part of every use that solar panels cover, 0 to 1. The rest is bought. */
+  readonly coveredShare: number
+}
 /** The energy of offices in a year, as it is bought. */
 export interface OfficeEnergyDetail extends OfficeEnergyUse {
   /** The sum of `uses`. */
@@ -69,7 +91,7 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
 
 /** The year of the equipment, with the light and the fans of the car parks. */
 export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
-  assumptions: readonly ResidentialAssumption[]): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
+  assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(({ code, path, message: text }) => ({ code, inputPaths: [path], message: text })) as unknown as [ResidentialUnsupportedReason] }
   }
@@ -81,7 +103,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const annual = none(), months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...none() })), ofParks = { lightingKWh: 0, ventilationKWh: 0 }
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     let heatingKWh = 0, networkHeatKWh = 0
-    calculateOfficeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingGivenWh }) => {
+    calculateOfficeEnergyYear({ building, weather: year.data, equipment }, ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, heatingGivenWh, hotWater, end }) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, cooling: 0, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
@@ -99,6 +121,8 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       ofParks.ventilationKWh += park.ventilationWh / 1000
       heatingKWh += heatingGivenWh / 1000
       networkHeatKWh += networkHeat / 1000
+      onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh + suppliedAirAskedWh, heatingGivenWh,
+        hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered })
     })
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
     return { ...annual, totalKWh: total, heatingKWh, monthly: months, ...(parks && { carParks: ofParks }),

@@ -32,7 +32,8 @@ Results of a declaration that 0.18.0 accepts change in two cases only, both in t
 
 ### Declarations and interface
 
-- **`simulate` gives the energy of offices** in `report.office`, with `finalEnergy`, `cep` and `cepNr`. `importRseeOffice` reads the equipment for it. The Atelier does not show it yet.
+- **`simulate` gives the energy of offices** in `report.office`, with `finalEnergy`, `cep` and `cepNr`. `importRseeOffice` reads the equipment for it, and says in `withoutCep` why a file gives no Cep. `hours.office` has the hours.
+- **The Atelier shows the Cep and Cep,nr of an office study** beside those of the file, with its uses of energy, over the year and down to one hour. Where equipment is not calculated, it says which. This Cep follows the published text with both choices of rules.
 - **The RSEE export** writes trees with the season of their leaves.
 - **`position.lossShare`** of a tank in the heated volume is the part of its loss that counts for its group, 1 when left out. The fast calculation refuses it.
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.

@@ -1,6 +1,6 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
 import { closest as counted } from './compared.ts'
-import { comparedWith, holdsOffice, howFar } from './offices.ts'
+import { cepByText, comparedWith, holdsOffice, howFar } from './offices.ts'
 import { rules } from './rules.ts'
 import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
@@ -96,7 +96,13 @@ const aboutOffices = () =>
         ' ',
         comparedWith('dh'),
         ' ',
-        howFar('dh')
+        howFar('dh'),
+        ' ',
+        comparedWith('cep'),
+        ' ',
+        howFar('cep'),
+        ' ',
+        cepByText()
       )
     : null
 function origin() {

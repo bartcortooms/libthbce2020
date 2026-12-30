@@ -6,6 +6,7 @@ import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
+import { degreesBehind } from './office-energy.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
 import { hasLift, isOffice } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
@@ -103,9 +104,14 @@ function sentence(run: ShownRun, fig: Figure) {
       ([name, item]) =>
         `${n(f.sources[words[name][1]] / 1000, 0)} kWh ${L('d’' + words[name][0], 'of ' + words[name][0]).replace(/^d’(?=[gbc])/, 'de ')} × ${n(item.factor, 1)}`
     )
-  const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor
-  // Of a building in parts, one DH above the threshold is enough.
-  const [whose, which] = run.parts ? ['un', 'a '] : ['le', '']
+  const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor,
+    byText = degreesBehind(run)
+  // Of a building in parts, one DH above the threshold is enough. The page can show offices another DH than that of their Cep.
+  const [whose, which] = run.parts
+    ? ['un DH', 'a DH']
+    : byText === undefined
+      ? ['le DH', 'DH']
+      : [`le DH selon le texte, ${n(byText, 0)},`, `DH by the text, ${n(byText, 0)},`]
   return (
     L(
       `Cep, en kWh d’énergie primaire par m² : ${terms.length > 1 ? '(' + terms.join(' + ') + ')' : terms[0]} ÷ ${n(detail.referenceSurface.value, 0)} m²`,
@@ -113,8 +119,8 @@ function sentence(run: ShownRun, fig: Figure) {
     ) +
     (allowance > 0.05
       ? L(
-          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car ${whose} DH dépasse ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`,
-          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because ${which}DH exceeds ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`
+          `, plus un [[forfait|forfait]] de ${n(allowance, 1)} car ${whose} dépasse ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`,
+          `, plus an [[forfait|allowance]] of ${n(allowance, 1)} because ${which} exceeds ${n((detail.coolingForfait as { lowerThreshold: number }).lowerThreshold, 0)}`
         )
       : '')
   )

@@ -362,6 +362,60 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
       'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the category of the offices, their climate and their cooling. Offices of category 3 have none.'
     ]
   },
+  cep: {
+    fr: [
+      'Cep · énergie primaire',
+      'La consommation conventionnelle d’énergie primaire des bureaux, en kWhep/m²/an, pour les usages réglementés : chauffage, refroidissement, eau chaude, éclairage, ventilateurs et pompes, avec les parkings et locaux à vélos. L’énergie achetée est multipliée par un coefficient par vecteur : 2,3 pour l’électricité, 1 pour la chaleur d’un réseau, le gaz et le bois.'
+    ],
+    en: [
+      'Cep · primary energy',
+      'Conventional primary energy use of the offices, in kWhep/m²/year, for the regulated uses: heating, cooling, hot water, lighting, fans and pumps, with car parks and bicycle stores. Purchased energy is multiplied by a factor per carrier: 2.3 for electricity, 1 for heat from a network, gas and wood.'
+    ]
+  },
+  cepnr: {
+    fr: [
+      'Cep,nr · énergie primaire non renouvelable',
+      'Le même calcul que le Cep, mais les énergies renouvelables comptent pour zéro : le bois, et la part renouvelable de la chaleur d’un réseau. Le coefficient de l’électricité reste 2,3 et celui du gaz 1.'
+    ],
+    en: [
+      'Cep,nr · non-renewable primary energy',
+      'The same calculation as Cep, but renewable energy counts for zero: wood, and the renewable part of the heat from a network. Electricity stays at 2.3 and gas at 1.'
+    ]
+  },
+  shab: {
+    fr: ['SU · surface utile', 'La surface à laquelle se rapportent tous les kWh/m² des bureaux.'],
+    en: ['SU · useful area', 'The area that every kWh/m² of the offices refers to.']
+  },
+  ecs: {
+    fr: [
+      'ECS · eau chaude sanitaire',
+      'L’eau chaude des robinets et des douches. Son besoin ne dépend pas de l’isolation. Un ballon perd de la chaleur même robinets fermés.'
+    ],
+    en: [
+      'DHW · domestic hot water',
+      'Hot water for taps and showers. Its need does not depend on insulation. A tank loses heat even with the taps closed.'
+    ]
+  },
+  forfait: {
+    fr: [
+      'Forfait de refroidissement',
+      'Quand des bureaux sans climatisation dépassent 350 °C·h, la méthode suppose qu’ils finiront par en avoir une. Elle ajoute au Cep une consommation fictive de refroidissement, proportionnelle au DH jusqu’au plus haut permis.'
+    ],
+    en: [
+      'Flat cooling allowance',
+      'When offices without cooling exceed 350 °C·h, the method assumes they will eventually get it. It adds a notional cooling consumption to Cep, proportional to DH up to the highest one allowed.'
+    ]
+  },
+  pv: {
+    fr: [
+      'Autoconsommation',
+      'La production photovoltaïque est répartie heure par heure entre les usages réglementés, les autres usages du bâtiment et l’export vers le réseau. Seule la part consommée par les usages réglementés réduit le Cep.'
+    ],
+    en: [
+      'Self-consumption',
+      'PV production is allocated hour by hour between the regulated uses, the building’s other uses and export to the grid. Only the share consumed by regulated uses lowers Cep.'
+    ]
+  },
   setpoint: {
     fr: [
       'Consigne',

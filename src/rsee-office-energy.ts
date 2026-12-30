@@ -67,21 +67,29 @@ function heatersOf(records: Records): Heating | undefined {
   return source?.heating && all.every(item => source.generations.includes(item) || !records.any(item, 'Generateur_Collection')) ? { heating: source.heating, heatingEmitter: heatingEmitter as OfficeHeatingEmitter } : undefined
 }
 
-/** Whether the file has equipment whose energy the Cep of offices does not count yet. Nothing may be left out of a Cep in silence. */
-function hasMore(records: Records, warmed: boolean) {
-  const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
-  return records.any(records.input, 'PCAD_Collection') || records.any(records.building, 'Ascenseur_Collection', 'Escalator_Collection') ||
-    !records.off(records.group, 'Is_Climatise') || !systems.every(system => records.off(system, 'Is_Prefroid', 'Is_ChaudHR', 'Is_Antigel', 'Type_Humidification', ...(warmed ? [] : ['Is_Prechaud'])))
-}
-
+/** What the Cep of offices does not count yet. Nothing may be left out of a Cep in silence. */
+export type OfficeEnergyGap = 'OFFICE_HEATING' | 'OFFICE_PREHEATING' | 'OFFICE_WATER' | 'OFFICE_COOLING' | 'OFFICE_AIR_TREATMENT' | 'OFFICE_LIFTS' | 'OFFICE_SOLAR_VALUES' | 'OFFICE_CAR_PARK_VALUES' | 'OFFICE_OTHER_PLANT'
 export type OfficeEnergyEquipment = Pick<OfficeEquipment, 'heating' | 'heatingEmitter' | 'carParks' | 'photovoltaic'>
 
-/** The rest of the equipment, or nothing when a Cep would miss something. */
-export function officeEnergyOf(records: Records, { hotWater, ventilation }: Pick<OfficeEquipment, 'hotWater'> & Partial<Pick<OfficeEquipment, 'ventilation'>>): OfficeEnergyEquipment | undefined {
+/** The rest of the equipment, or all that a Cep would miss. */
+export function officeEnergyOf(records: Records, { hotWater, ventilation }: Pick<OfficeEquipment, 'hotWater'> & Partial<Pick<OfficeEquipment, 'ventilation'>>): OfficeEnergyEquipment | readonly OfficeEnergyGap[] {
   const heaters = heatersOf(records), parks = carParksOf(records), none = { add() {} }, warmed = ventilation !== undefined && ventilation.unit !== 'NONE' && ventilation.unit.preheating !== undefined
   const photovoltaic = panelsOf({ records, mapped: none, approximated: none, blockers: none, flats: false, homes: 1 } as unknown as Reading, 1, true)
-  if (!heaters || typeof parks === 'string' && parks !== 'NONE' || !hotWater || !ventilation || !photovoltaic || hasMore(records, warmed)) return undefined
-  // A coil that warms the supplied air needs its heat from the network, and pipes to a coil need the coil.
-  if (warmed !== (heaters.heating.kind === 'HEAT_NETWORK' && heaters.heating.airUnit !== undefined)) return undefined
-  return { ...heaters, ...(typeof parks === 'string' ? {} : { carParks: parks }), ...(photovoltaic === 'NONE' ? {} : { photovoltaic }) }
+  const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique'), coilOnNetwork = heaters?.heating.kind === 'HEAT_NETWORK' && heaters.heating.airUnit !== undefined
+  const gaps: Record<OfficeEnergyGap, boolean> = {
+    OFFICE_HEATING: !heaters,
+    // A coil that warms the supplied air needs its heat from the network, and pipes to a coil need the coil.
+    OFFICE_PREHEATING: Boolean(heaters) && warmed !== coilOnNetwork || !warmed && !systems.every(system => records.off(system, 'Is_Prechaud')),
+    OFFICE_WATER: !hotWater,
+    OFFICE_COOLING: !records.off(records.group, 'Is_Climatise') || !systems.every(system => records.off(system, 'Is_Prefroid')),
+    OFFICE_AIR_TREATMENT: !systems.every(system => records.off(system, 'Is_ChaudHR', 'Is_Antigel', 'Type_Humidification')),
+    OFFICE_LIFTS: records.any(records.building, 'Ascenseur_Collection', 'Escalator_Collection'),
+    OFFICE_SOLAR_VALUES: !photovoltaic,
+    OFFICE_CAR_PARK_VALUES: typeof parks === 'string' && parks !== 'NONE',
+    OFFICE_OTHER_PLANT: records.any(records.input, 'PCAD_Collection')
+  }
+  const missing = (Object.keys(gaps) as OfficeEnergyGap[]).filter(gap => gaps[gap])
+  // Without a readable ventilation there is no DH either, which has reasons of its own.
+  if (missing.length || !heaters || !ventilation) return missing
+  return { ...heaters, ...(typeof parks === 'string' ? {} : { carParks: parks }), ...(!photovoltaic || photovoltaic === 'NONE' ? {} : { photovoltaic }) }
 }
