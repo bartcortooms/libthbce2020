@@ -8,15 +8,17 @@ Each version says what it changes in **calculated results** and in **declaration
 
 Results of a declaration that 0.18.0 accepts do not change.
 
-- **A heat pump on extracted air** that heats the rooms and the hot water of one home is calculated for DH and Cep, with or without outdoor air in the mixture (Annexe III §§16.6 and 16.7). No study has tested its Cep yet. (AMB-374 to AMB-378)
-- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 4 % in its seven groups with the closest rules. Its Cep is still refused. (AMB-379)
+- **A heat pump on extracted air** that heats the rooms and the hot water of one home is calculated for DH and Cep, with or without outdoor air in the mixture (Annexe III §§16.6 and 16.7). (AMB-374 to AMB-378)
+- **A study file with such a machine in each home** is read, on extracted air alone, also when one generation serves several groups. The one file that has it was predicted first: DH is within 4 % in its seven groups with the closest rules. Its Cep is 7 % above the file with the closest rules, by the heating and by the light of a closed car park. No rule was made for it. (AMB-379)
+- **A building of flats in two zones with several groups** has a DH for each group and a Cep, from declarations and from a study file. (AMB-430)
+- **Homes of one group may have different heat pumps**, each home with its own machine and tank. Study files with them open for DH and Cep. (AMB-431)
 
 ### Declarations and interface
 
 - **`exampleExtractHeatPump()`** gives an example of a house with such a machine.
 - **The Atelier** names every rule of the calculation closest to official results under « Ce qui change », where it can change something in the building. Seven were missing, among them those for boilers, for two hot-water tanks and for windows when people come back.
 - **A building in two zones or several groups** now also gets the rules for its equipment in that list.
-- **The Atelier** names what stands in the way of the Cep of a building with several groups in two zones, and says when homes of one group have different heat pumps.
+- **`simulateZonesOfGroups`** calculates several groups in two zones together, and `importRseeGroups` reads such studies. The Atelier shows them.
 
 ## 0.18.0
 

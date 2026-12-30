@@ -367,7 +367,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         : `Shared Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
     }
   }
-  const airOfHeatPump = prepareAirOfHeatPump(input.sharedSystem.heatPump, input.system);
+  const airOfHeatPump = prepareAirOfHeatPump(input.sharedSystem, input.system);
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
     { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic },
     { refilledCold: usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
@@ -375,7 +375,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       frost: usesEnergyRule(input.comparisonProfile, 'SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined,
       oneLine: usesEnergyRule(input.comparisonProfile, 'BOILER_ELECTRICITY_ON_ONE_LINE') ? 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE' : undefined,
       fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
-      secondTankDraw: usesEnergyRule(input.comparisonProfile, 'DRAW_BY_THE_SECOND_TANK') ? 'OWN_HYPOTHESIS:DRAW_BY_THE_SECOND_TANK' : undefined });
+      secondTankDraw: usesEnergyRule(input.comparisonProfile, 'DRAW_BY_THE_SECOND_TANK') ? 'OWN_HYPOTHESIS:DRAW_BY_THE_SECOND_TANK' : undefined }, { location: building.location, altitude: input.siteAltitude });
   if (prepared.groupId !== group.id || prepared.generationId !== input.hydraulic.generationId ||
       input.generationControl?.distributionMaximumC === undefined) {
     throw new Error('Shared Th-C hydraulic and generation must belong to one installed machine.');

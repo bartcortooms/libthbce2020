@@ -367,3 +367,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-412 | Offices on a heat network | [Offices](offices.md#cep-of-offices) |
 | AMB-413 | Solar panels of offices | [Offices](offices.md#cep-of-offices) |
 | AMB-414 | Trees on the horizon of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
+| AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |

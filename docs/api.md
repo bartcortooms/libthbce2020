@@ -52,6 +52,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | Two studies of flats, one for each zone | `simulateZones([first, second])` | [One building in two zones](rsee/import.md#two-zones-of-flats), from `importRseeZones(xml)` or your own declarations |
 | Several buildings of flats on one plant | `simulateBuildings([[first], [second]])` | [The Cep of each building](collective.md#for-several-buildings), from `importRseeBuildings(xml)` or your own declarations |
 | A study for each thermal group of one zone | `simulateGroups([first, second])` | [The DH and Cep of homes that differ](collective.md#groups-that-share-their-air) and share the air of their zone, from `importRseeGroups(xml)` or your own declarations |
+| A study for each thermal group, in two zones | `simulateZonesOfGroups([{ groups: [first] }, { groups: [second, third] }])` | [One building of flats](collective.md#for-several-groups-in-two-zones) of which one or both zones have several groups, from `importRseeGroups(xml)` or your own declarations |
 | `Envelope` | `compileEnvelope(envelope)` | A separate conductance experiment |
 | `AirWaterHeatingProduct` | `prepareAirWaterHeating(product)` | [Inspect a heat pump or replay the heating share of an hour](air-water-hour.md#try-one-operating-point) |
 | `Network` | `prepare(network)` | Step one group or inspect an hour without an annual run |

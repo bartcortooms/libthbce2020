@@ -27,10 +27,10 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *In a declaration* the `generator` of a sort is then a `DIRECT_JOULE` with the service `ECS` and the power of the element of one tank. Such a tank has no backup.
   - *Check.* For one house over a year this agrees to 10⁻⁶ in DH and Cep with the library's older calculation of an electric tank, which is separate code.
   - *`condenserCorrection`* has to be there as for a machine, and has no effect on an element.
-- **AMB-347 · Water heaters that serve both zones of a building, for Cep** (Eqs. 988, 1952, 1960 and 996–1004). The file counts the tanks of all flats in one generation, and the flats stand in two zones.
+- **AMB-347 · Water heaters that serve both zones of a building, for Cep** (Eqs. 988, 1952, 1960 and 996–1004). The file counts the tanks of all flats in one generation, and the flats stand in two zones, or in several groups.
   - *What the text says.* Every tank of the generation gets the same part of all draws, and each zone pays by its demand.
   - *Reading.* Each zone has a part of the tanks by floor area, as for DH (AMB-231). Every tank gets the same draws when the parts of the zones in the draws are those in the floor area. The result is then that of the text. In an invented building with flats of one size it is the same to nine digits.
-  - *Limit.* When the floor area behind the taps of a zone on that generation is more than 10 % away from its part of the floor area, the study is refused (`ZONES_SHARE_PLANT`). Below that, the tanks of one zone get up to 10 % more hot water than those of the other. The heat that they lose hardly depends on it.
+  - *Limit.* When the floor area behind the taps of a zone on that generation is more than 10 % away from its part of the floor area, the study is refused (`ZONES_SHARE_PLANT`). The same holds for the groups of flats of one zone (AMB-430). Below that, the tanks of one zone get up to 10 % more hot water than those of the other. The heat that they lose hardly depends on it.
   - *Doubt: small.* Before, such a study had a DH and no Cep.
 
 ## Water heater on extracted air
@@ -78,7 +78,7 @@ A [heat pump water heater that takes its heat from the extracted ventilation air
   - *Reading.* The machine gets the air, the ducts and the fan of the unit that the file names, if exactly one unit in the building has that number. The note `EXTRACTED_AIR_ELSEWHERE` says so. A number that no unit has is refused (`WATER_HEATER_VALUES`), and so is such a unit in a row of houses.
   - *Temperature.* The air is as warm as in the homes with the water heaters, and not as in those that it comes from. Each zone or group is calculated by itself, and both are heated to the same temperature.
   - *Doubt.* The number may be a mistake in the study. The other reading, each machine on the unit of its own homes, changes only the air flow and the ducts.
-  - *One generation for several groups of flats.* When it holds one tank with one machine for each flat on its taps, each group gets those of its own flats, as houses do (AMB-234). The note `WATER_HEATERS_BY_HOMES` says so. The study for DH alone keeps its part by floor area. Another number of tanks is refused (`ZONES_SHARE_PLANT`).
+  - *One generation for several groups of flats.* When it holds one tank with one machine for each flat on its taps, each group gets those of its own flats, as houses do (AMB-234). The groups may stand in two zones. The note `WATER_HEATERS_BY_HOMES` says so. The study for DH alone keeps its part by floor area. Another number of tanks is divided by floor area (AMB-347).
 
 ## Solar water heater
 

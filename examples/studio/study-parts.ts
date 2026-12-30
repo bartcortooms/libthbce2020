@@ -7,7 +7,16 @@ import { placeOf } from './study-figures.ts'
 import { onScreen } from './house-list.ts'
 import { go, partHere, shown, state } from './store.ts'
 import { standingOf } from './study-read.ts'
-import { divisionOf, nearestOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
+import {
+  divisionOf,
+  isCrossed,
+  nearestOf,
+  numbersOf,
+  partNames,
+  partOfStudy,
+  partsInZones,
+  printedParts
+} from './parts.ts'
 import type { Division, InParts, Nearest, Printed } from './parts.ts'
 import type { OpenedStudy, Part, Run } from './types.ts'
 
@@ -112,9 +121,31 @@ export function sizeOfPart(study: OpenedStudy, part: Part) {
     '\u00a0m²'
   )
 }
+/** « des groupes 1 et 2 ». They follow each other, because the file has them zone by zone. */
+const groupsNamed = (parts: readonly Part[]) => {
+  const [first, last] = [parts[0] + 1, parts.at(-1)! + 1]
+  if (parts.length === 1) return L(`du groupe ${first}`, `of group ${first}`)
+  return parts.length === 2
+    ? L(`des groupes ${first} et ${last}`, `of groups ${first} and ${last}`)
+    : L(`des groupes ${first} à ${last}`, `of groups ${first} to ${last}`)
+}
+/** Which groups air crosses, where a building has two zones. With the windows open that can be otherwise. */
+function crossingWords(study: OpenedStudy) {
+  const zones = partsInZones(study.last.declaration)
+  if (zones.length < 2) return ''
+  const [crossed, others] = zones.toSorted(
+    ([a], [b]) =>
+      Number(isCrossed(study.parts![b].last.declaration)) - Number(isCrossed(study.parts![a].last.declaration))
+  )
+  return L(
+    ` En hiver, l’air traverse les logements ${groupsNamed(crossed)}, et pas ceux ${groupsNamed(others)}.`,
+    ` In winter, air crosses the flats ${groupsNamed(crossed)}, and not those ${groupsNamed(others)}.`
+  )
+}
 /** The groups of a study, for who sees several figures of one building. */
-function groupsWords({ last, parts }: OpenedStudy) {
-  const flats = flatsOf(last.declaration),
+function groupsWords(study: OpenedStudy) {
+  const { last, parts } = study,
+    flats = flatsOf(last.declaration),
     count = parts!.length
   return [
     h(
@@ -129,7 +160,8 @@ function groupsWords({ last, parts }: OpenedStudy) {
     L(
       ' Ces groupes sont ceux de l’étude. Chacun a ses températures et son DH, qui est celui d’un logement moyen.',
       ' The groups are those of the study. Each has its own temperatures and its own DH, which is that of an average home.'
-    )
+    ),
+    crossingWords(study)
   ]
 }
 /** Said beside a Cep that rests on more than this building: its plant serves others too. */

@@ -62,6 +62,7 @@ export { exampleBbioParts, simulateBbioParts, type BbioPartDeclaration, type Bbi
 export { simulateZones, type BuildingMeasure, type ZonesOptions, type ZonesReport } from './zones.js'
 export { simulateBuildings, type BuildingsReport } from './buildings.js'
 export { simulateGroups, type GroupsOptions, type GroupsReport } from './groups.js'
+export { simulateZonesOfGroups, type ZonesOfGroupsOptions, type ZonesOfGroupsReport, type ZoneStudies } from './zones-of-groups.js'
 export { exampleGroups } from './groups-example.js'
 export { exampleFloorCooling } from './floor-cooling.js'
 export { exampleGroundCooling, exampleGroundSource } from './ground-source.js'

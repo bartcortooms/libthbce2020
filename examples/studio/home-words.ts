@@ -30,12 +30,13 @@ export const groupsIn = (house: unknown) => {
 }
 /** Whether a building is calculated in parts, each with its own temperatures: two zones (AMB-197 and AMB-206) or several groups. */
 export const inParts = (house: unknown) => (zonesOf(house)?.length ?? 1) > 1 || groupsIn(house) !== undefined
-/** What a part is called. The hours do not keep the groups in the order of the study. */
+/** What a part is called. The hours do not keep the groups in the order of the study. The numbers go on in the second zone, as in parts.ts. */
 export const partName = (house: unknown, groupId: string) => {
   const zones = zonesOf(house) ?? [],
     zone = zones.findIndex(({ groups }) => groups?.some(({ id }) => id === groupId)),
     groups = zones[zone]?.groups ?? [],
-    group = groups.findIndex(({ id }) => id === groupId) + 1
+    before = zones.slice(0, Math.max(zone, 0)).reduce((sum, item) => sum + (item.groups?.length ?? 1), 0),
+    group = before + groups.findIndex(({ id }) => id === groupId) + 1
   return [
     ...(zones.length > 1 ? [`Zone ${zone + 1}`] : []),
     ...(groups.length > 1 ? [L(`Groupe ${group}`, `Group ${group}`)] : [])

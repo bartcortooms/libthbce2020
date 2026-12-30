@@ -240,6 +240,8 @@ const read: Partial<Record<Code, string>> = {
     'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
   UNLIKE_HOMES:
     'Les logements n’ont pas tous le même équipement : des chaudières gaz de plusieurs sortes, ou des chaudières dans une partie des logements et des radiateurs électriques avec des ballons électriques dans les autres. La méthode calcule une seule température pour tous. Chaque équipement chauffe sa part de la surface et l’eau de ses propres logements (annexe III, éq. 797 et 810, AMB-372).',
+  HEAT_PUMPS_OF_HOMES:
+    'Les logements d’un même groupe ont des pompes à chaleur de plusieurs sortes, chacune avec son ballon. La méthode calcule une seule température pour tous. Chaque pompe à chaleur chauffe sa part de la surface et l’eau de ses propres logements (annexe III, éq. 797 et 810, AMB-431).',
   SOLAR_PANEL_LOSS_SIGN:
     'Le fichier donne un coefficient de température négatif aux panneaux solaires, comme les fiches techniques. La méthode l’attend positif : c’est ce qu’un panneau perd par degré. Nous le prenons sans son signe (annexe III, tableau 327, AMB-373).',
   BOILERS_OF_BOTH_ZONES:
@@ -803,6 +805,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
     L('puissance partagée selon la surface', 'power shared by floor area')
   ],
+  HEAT_PUMPS_OF_HOMES: () => [
+    L('Pompes à chaleur de plusieurs sortes', 'Heat pumps of several sorts'),
+    L(
+      'chacune chauffe sa part de la surface et l’eau de ses logements',
+      'each heats its part of the floor area and the water of its homes'
+    )
+  ],
   UNLIKE_HOMES: () => [
     L('Logements avec des équipements différents', 'Homes with different equipment'),
     L(
@@ -997,6 +1006,7 @@ const onlyCep = new Set<string>([
   'MACHINES_OF_HOUSES',
   'ZONES_SHARE_HEATERS',
   'UNLIKE_HOMES',
+  'HEAT_PUMPS_OF_HOMES',
   'BOILERS_OF_BOTH_ZONES',
   'SHARED_BOILER_READING',
   'WOOD_BOILER_READING',
@@ -1033,8 +1043,8 @@ const why: Partial<Record<Code, () => Line>> = {
   SEVERAL_GROUPS: () => [
     L('des logements en plusieurs groupes', 'homes in several groups'),
     L(
-      'Le bâtiment a deux zones, dont une en plusieurs groupes, chacun avec ses températures. Cette page calcule leur Bbio, mais pas leur DH.',
-      'The building has two zones, and one of them has several groups, each with its own temperatures. This page calculates their Bbio, but not their DH.'
+      'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio de plusieurs groupes dans deux zones. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that only calculated the Bbio of several groups in two zones. Open its file again.'
     )
   ],
   SHARED_GENERATION_ELSEWHERE: () => [
@@ -1042,13 +1052,6 @@ const why: Partial<Record<Code, () => Line>> = {
     L(
       'Un ballon, une chaudière ou une autre machine dans le volume chauffé sert aussi une autre zone. Ses pertes dépendent des deux, et nous calculons chaque zone à part.',
       'A tank, a boiler or another machine among the heated rooms also serves another zone. Its losses depend on both, and we calculate each zone by itself.'
-    )
-  ],
-  GROUPS_IN_TWO_ZONES: () => [
-    L('plusieurs groupes dans un bâtiment à deux zones', 'several groups in a building with two zones'),
-    L(
-      'Le bâtiment a deux zones, dont une en plusieurs groupes. Nous ne calculons la consommation de plusieurs groupes que dans une seule zone.',
-      'The building has two zones, and one of them has several groups. We only calculate the consumption of several groups in one zone.'
     )
   ],
   HOMES_OF_GROUPS: () => [
@@ -1105,10 +1108,10 @@ const why: Partial<Record<Code, () => Line>> = {
     )
   ],
   SUNLIT_SPACE_SHARED: () => [
-    L('une véranda commune à plusieurs groupes ou zones', 'a veranda shared by several groups or zones'),
+    L('une véranda commune à plusieurs maisons', 'a veranda shared by several houses'),
     L(
-      'Une véranda ou un autre espace vitré non chauffé touche plusieurs maisons, ou deux zones dont une a plusieurs groupes. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
-      'A veranda or another glazed unheated space touches several houses, or two zones of which one has several groups. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
+      'Une véranda ou un autre espace vitré non chauffé touche plusieurs maisons. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
+      'A veranda or another glazed unheated space touches several houses. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
     )
   ],
   UNRECOGNISED_CONTENT: () => [
@@ -1220,8 +1223,8 @@ const why: Partial<Record<Code, () => Line>> = {
   UNLIKE_HEAT_PUMPS: () => [
     L('des pompes à chaleur différentes dans un groupe', 'different heat pumps in one group'),
     L(
-      'Les logements d’un même groupe ont des pompes à chaleur différentes pour le chauffage et l’eau chaude. Nous ne savons calculer des logements différents dans un groupe qu’avec des chaudières gaz.',
-      'The homes of one group have different heat pumps for heating and hot water. We can only calculate different homes in one group when they have gas boilers.'
+      'Les logements d’un même groupe ont des pompes à chaleur différentes pour le chauffage et l’eau chaude. Nous ne savons les calculer que si chaque logement a sa propre pompe à chaleur, son ballon et ses radiateurs, sans autre émetteur.',
+      'The homes of one group have different heat pumps for heating and hot water. We can only calculate them when each home has its own heat pump, tank and radiators, and no other emitter.'
     )
   ],
   HEATING_EMITTERS: () => [

@@ -215,6 +215,9 @@ export function sharedPump(count = 4, { backup, heaters, rails, machine = {}, bo
 /** The plant of the first file also serves the flats of the second, after both became one file. */
 export const onFirstPlant = xml => [/<Generation><Index>107<.*?<\/Generation>/s, /<Distribution_Intergroupe_ECS><Index>101<.*?<\/Distribution_Intergroupe_ECS>/s, /<Distribution_Intergroupe_Chaud><Index>101<.*?<\/Distribution_Intergroupe_Chaud>/s]
   .reduce((text, own) => replaced(text, own, ''), replaced(xml, /<(Id_Dist_1re|Id_Dist_Primaire)>101</g, '<$1>1<'))
+/** The plants of the later files go, and their flats hang on that of the `first`. The generations and networks of a file start from 0, 100 or 200. */
+export const onPlantOf = (xml, first, ...later) => later.reduce((text, from) => ['Generation><Index>' + (from + 7), 'Distribution_Intergroupe_ECS><Index>' + (from + 1), 'Distribution_Intergroupe_Chaud><Index>' + (from + 1)]
+  .reduce((all, start) => replaced(all, new RegExp(`<${start}<.*?</${start.split('>')[0]}>`, 's'), ''), replaced(text, new RegExp(`<(Id_Dist_1re|Id_Dist_Primaire)>${from + 1}<`, 'g'), `<$1>${first + 1}<`)), xml)
 /** Two such files as two zones on the plant of the first. */
 export const onOneBoiler = (first, second) => onFirstPlant(joined(first, second))
 const oneSided = xml => replaced(replaced(xml, '<Is_Traversant>1<', '<Is_Traversant>0<'), '<Delta_trav_surv>1<', '<Delta_trav_surv>0<')
