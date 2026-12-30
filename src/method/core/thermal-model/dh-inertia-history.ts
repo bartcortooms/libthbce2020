@@ -1,4 +1,4 @@
-/** REQ-047 / AMB-047: literal Th-D Eqs353/357 histories from accepted daily endpoints. */
+/** REQ-047 / AMB-047: Th-D Eqs353/357 means of the last 24 and 336 hours, from accepted daily endpoints. */
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
 import { type Kelvin, celsius, celsiusToKelvin, kelvinToCelsius } from '../../utils/units.js';
 import { requireDhTemperature } from './dh-inertia.js';
@@ -7,7 +7,7 @@ export type DhAdditionalInertiaKind = 'sequential' | 'annual';
 /**
  * AMB-319: the yearly mass follows a mean over 336 places. Once they are full, every hour moves all values one place to the front, the last
  * place keeps its value, and the new temperature goes to place 14, not to the last one. So 14 places have the last 14 hours, and the other
- * 322 fill up with the temperature of hour 336 of the year. The two-week mass keeps its printed mean.
+ * 322 fill up with the temperature of hour 336 of the year. The two-week mass keeps its own mean.
  */
 export type SlowStorageStandsStill = 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL';
 const MOVING_HOURS = 14;
@@ -73,10 +73,8 @@ export class DhAdditionalInertiaHistory {
 
   /**
    * @source ✅ Annexe III §5.21.3.10 Eqs353/357 and their initialization notes.
-   * AMB-047 retains inclusive bounds: h25 uses endpoints0..24 divided by24;
-   * h337 uses0..336 divided by336. This is not a normalized arithmetic mean.
-   * Celsius is essential: the weights do not sum to one, so Kelvin averaging
-   * would introduce a spurious offset. Convert only the final result to Kelvin.
+   * AMB-047: the text calls them means over 24 hours and 14 days, but its sums hold one term more than the divisor.
+   * The library adds the last 24 or 336 temperatures: hour 25 uses hours 1 to 24, and hour 337 hours 1 to 336.
    */
   getHistoryMean(kind: DhAdditionalInertiaKind, endHour: number): Kelvin {
     requireKind(kind);
@@ -84,16 +82,13 @@ export class DhAdditionalInertiaHistory {
     const divisor = HISTORY_DIVISORS[kind];
     if (endHour <= divisor) return initialDhAdditionalInertiaHistoryMean(kind);
     if (this.standsStill && kind === 'annual') return this.meanThatStandsStill(divisor);
-    const count = divisor + 1;
-    if (this.dailyMassC.length < count) throw new Error('DH inertia history is missing a required accepted daily endpoint.');
+    if (this.dailyMassC.length < divisor) throw new Error('DH inertia history is missing a required accepted daily endpoint.');
     let sumC = 0;
-    for (let index = this.dailyMassC.length - count; index < this.dailyMassC.length; index++) {
+    for (let index = this.dailyMassC.length - divisor; index < this.dailyMassC.length; index++) {
       sumC += this.dailyMassC[index];
     }
     const meanC = sumC / divisor;
     if (!Number.isFinite(meanC)) throw new Error('DH inertia Celsius history is not finitely representable.');
-    // Preserve the ordinary physical-temperature refusal; never clip the
-    // literal equation's result or silently normalize by the sample count.
     return celsiusToKelvin(celsius(meanC));
   }
 

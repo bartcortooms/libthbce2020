@@ -14,7 +14,6 @@ vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async origin
 vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
 vi.mock('../dist/method/core/ventilation/office-ventilation.js', async original => (await import('./readings-of-the-specification.js')).frost(await original(), readings))
 vi.mock('../dist/method/simulation/office-hot-water.js', async original => (await import('./readings-of-the-specification.js')).coldStart(await original(), readings))
-vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async original => (await import('./readings-of-the-specification.js')).hoursInTheMeans(await original(), readings))
 
 const wanted = read('buildings/office-with-electric-radiators.json').calculations['Th-C']
 const without = (from, key) => Object.fromEntries(Object.entries(from).filter(([name]) => name !== key))
