@@ -376,3 +376,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-442 | An opening height above 15 m in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
 | AMB-443 | Fans without a part of the floor area in use | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-444 | Fans in every room in use | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-445 | An engine input written for hourly results | [Results and ceilings](results.md#results) |

@@ -173,6 +173,12 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   CEP_ONLY: () =>
     'Champs du calcul des consommations : facteurs d’énergie et réseaux, programmation des relances (annexe III, § 8.5.1 : consommations seulement), climatisation fictive, hauteur sous plafond des émetteurs.',
   RUN_OPTIONS: () => 'Options du calcul qui a écrit le fichier : les calculs demandés et ce qu’il a enregistré.',
+  RUN_SWITCHES: () =>
+    'Réglages d’un calcul avec résultats horaires, laissés à 0 : une autre source météo, une température de base, des scénarios propres et des valeurs propres d’inertie séquentielle et annuelle. Le fichier ne les explique pas. Nous lisons 0 comme non utilisé, et toute autre valeur est signalée comme non reconnue (AMB-445).',
+  RUN_PATHS: () =>
+    'Emplacements de fichiers sur l’ordinateur qui a fait le calcul : son dossier météo et un fichier de scénarios. Ils ne servent pas, et nous ne les affichons pas car ils peuvent contenir des noms (AMB-445).',
+  WATER_PIPE_TEMPERATURE: () =>
+    'Température des tuyaux d’eau chaude dans les logements : 53 °C. C’est la valeur du tableau 278 de l’annexe III (p. 1069), que le DH et le Cep utilisent ici de toute façon. Le Bbio n’en a pas besoin. Une autre température est signalée comme non reconnue (AMB-445).',
   NOT_AN_OPERAND: ({ zones: [{ usage }] }) =>
     usage === 3
       ? 'Champs qui n’entrent pas dans le calcul Th-B de bureaux : nombre d’occupants, classe de bruit du groupe (chaque baie a la sienne), caractère traversant d’été (fixé par le tableau 43 de l’annexe III), mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'

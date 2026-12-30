@@ -19,7 +19,7 @@ Results of a declaration that 0.18.0 accepts change in two cases only, both in t
 - **Compared with four study files of three projects**, after a prediction. Cep is 3 % and 4 % above the file in two, and 17 % below it in the two files of the third. Trees that our import left out were a part of the cause. With them it is 8 % below. The rest has no known cause.
 - **The DH of offices** counts the heat of electric hot-water tanks and their pipes. (AMB-390, AMB-396)
 - **Trees on the horizon in a study file** are read with the season of their leaves, for homes and offices. They were left out with a note. The calculation closest to official results keeps their shade on walls and roofs. (AMB-414, AMB-365)
-- **Study files that were refused for a detail** now open, as reported to us from other studies. A flat window may have a horizon that is not the same all round: it counts from the direction in the file. Walls and windows of 0 m² are left out. An opening height above 15 m counts as 15 m where the text lets it be entered, and nowhere else. Ceiling fans may leave the part of the floor area in use empty or at 0, and may serve exactly that part. (AMB-440 to AMB-444)
+- **Study files that were refused for a detail** now open, as reported to us from other studies. A flat window may have a horizon that is not the same all round: it counts from the direction in the file. Walls and windows of 0 m² are left out. An opening height above 15 m counts as 15 m where the text lets it be entered, and nowhere else. Ceiling fans may leave the part of the floor area in use empty or at 0, and may serve exactly that part. An engine input written for hourly results is read when its extra settings are at 0. (AMB-440 to AMB-445)
 
 ### Declarations and interface
 

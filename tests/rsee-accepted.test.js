@@ -37,6 +37,37 @@ describe('a flat window with a horizon (AMB-440)', () => {
   }, 60000)
 })
 
+describe('an engine input written for hourly results (AMB-445)', () => {
+  const engineInput = xml => xml.match(/<Entree_Projet[\s\S]*<\/Entree_Projet>/)[0].replace(/^<Entree_Projet/, '<Projet').replace(/<\/Entree_Projet>$/, '</Projet>')
+  const inside = (xml, parent, fields) => replaced(xml, new RegExp(`<${parent}>`, 'g'), `<${parent}>${fields}`)
+  const hourly = ({ weather = 0, base = 0, pipes = 53, schedules = 0, inertia = 0 } = {}) => inside(inside(inside(engineInput(flats()), 'Simu',
+    `<Source_Meteo>${weather}</Source_Meteo><Temp_base>${base}</Temp_base><Theta_2nd_e>${pipes}</Theta_2nd_e><Repertoire_meteo>C:\\MARKER-person\\weather</Repertoire_meteo>`), 'Zone',
+  `<OpenScenarii_Mode>${schedules}</OpenScenarii_Mode><FullPathScenario>C:\\MARKER-person\\project.csv</FullPathScenario>`), 'Inertie',
+  `<Use_Custom_Inerties_Sequentielle_Annuelle_ThBC>${inertia}</Use_Custom_Inerties_Sequentielle_Annuelle_ThBC>`)
+
+  it('is the same study as without its extra fields', () => {
+    const usual = importRseeEnergy(engineInput(flats())), { declaration, blockers } = importRseeEnergy(hourly()), { report } = importRsee(hourly())
+    expect(codes(blockers)).toEqual([])
+    expect(declaration).toEqual(usual.declaration)
+    expect(report.unrecognised).toEqual([])
+    const lines = report.dropped.filter(({ code }) => ['RUN_SWITCHES', 'RUN_PATHS', 'WATER_PIPE_TEMPERATURE'].includes(code))
+    expect(lines.map(({ code, count, effect }) => [code, count, effect]).sort()).toEqual([['RUN_PATHS', 2, 'none'], ['RUN_SWITCHES', 4, 'none'], ['WATER_PIPE_TEMPERATURE', 1, 'none']])
+  })
+
+  it.each([
+    [{ weather: 1 }, 'Simu/Source_Meteo=1'], [{ base: 18 }, 'Simu/Temp_base=18'], [{ pipes: 55 }, 'Simu/Theta_2nd_e=55'], [{ schedules: 2 }, 'Zone/OpenScenarii_Mode=2'],
+    [{ inertia: 1 }, 'Inertie/Use_Custom_Inerties_Sequentielle_Annuelle_ThBC=1']
+  ])('names another value: %o', (changes, name) => {
+    const { blockers } = importRseeEnergy(hourly(changes)), { report } = importRsee(hourly(changes))
+    expect(report.unrecognised).toEqual([{ kind: 'value', name, count: 1 }])
+    expect(codes(blockers)).toContain('UNRECOGNISED_CONTENT')
+  })
+
+  it('never quotes a path', () => {
+    for (const changes of [{}, { weather: 'C:\\\\MARKER-person' }]) expect(JSON.stringify([importRsee(hourly(changes)), importRseeEnergy(hourly(changes))])).not.toContain('MARKER')
+  })
+})
+
 describe('a surface of 0 m² (AMB-441)', () => {
   /** A copy of the first wall or window, on the other side of the building. */
   const withMore = (tag, field, size, unusual = '') => replaced(flats(), new RegExp(`<${tag}>.*?</${tag}>`, 's'),

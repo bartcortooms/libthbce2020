@@ -89,6 +89,8 @@ export const effects = {
   // §8.5.1: restart programming applies to a consumption calculation only. The rest is energy accounting.
   CEP_ONLY: none,
   RUN_OPTIONS: none,
+  // AMB-445: switches at 0, places of files, and the 53 °C of Tableau 278, which Th-B does not use and DH and Cep take anyway.
+  RUN_SWITCHES: none, RUN_PATHS: none, WATER_PIPE_TEMPERATURE: none,
   // Tableau 43 (summer cross-ventilation of a house), §6.1.3 (constant hygiene airflow), and fields
   // which only say where an operand came from.
   NOT_AN_OPERAND: none,
@@ -189,6 +191,8 @@ const unused = (code: RseeCode, names: string): [string, Unused][] => names.spli
 const records = (code: RseeCode, names: string): [string, Unused][] => names.split(/\s+/).filter(Boolean).map(name => [name, { code, subtree: true }])
 const neutral = (name: string, values: string, flagged?: Record<string, RseeCode>): [string, Unused][] =>
   [[name, { code: 'NEUTRAL_VALUES', neutral: values.split(' '), ...(flagged ? { flagged } : {}) }]]
+/** Fields that are accepted with one value only, under a line of their own. */
+const only = (code: RseeCode, value: string, names: string): [string, Unused][] => names.split(/\s+/).filter(Boolean).map(name => [name, { code, neutral: [value] }])
 
 // Known and deliberately not used, as `Parent/Name`. `*` stands for any parent and `Projet` for the
 // root of the thermal input. A field the importer reads on some elements only (the closed U-value
@@ -209,6 +213,10 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
     Batiment/Type_Reseau Zone/HSP_moy Groupe/Bois_Energie Groupe/Contenu_CO2_Reseau_Ch Groupe/Contenu_CO2_Reseau_Fr Groupe/Is_Reseau_Ch
     Groupe/Is_Reseau_Fr Groupe/Type_Pgrm_Ch Groupe/Type_Pgrm_Fr`),
   ...unused('RUN_OPTIONS', 'Simu/Mode Simu/Write_Csv'),
+  // AMB-445: an engine input written for a run with hourly results. A path can hold the name of a person or a project, so it is never quoted.
+  ...only('RUN_SWITCHES', '0', 'Simu/Source_Meteo Simu/Temp_base Zone/OpenScenarii_Mode Inertie/Use_Custom_Inerties_Sequentielle_Annuelle_ThBC'),
+  ...unused('RUN_PATHS', 'Simu/Repertoire_meteo Zone/FullPathScenario'),
+  ...only('WATER_PIPE_TEMPERATURE', '53', 'Simu/Theta_2nd_e'),
   ...unused('BBIO_CEILING', 'Simu/Date_depot_PC Groupe/S_combles'),
   ...unused('NOT_AN_OPERAND', `Simu/Zone_Ete_Int_Lit Zone/Nocc Groupe/SU Groupe/Delta_trav_surv Groupe/Exp_BR_Groupe Groupe/Qv_inocc_BBIO
     Baie/Type_Ouvrant`),
@@ -245,6 +253,9 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   CEILING_FANS: ['dropped', 'Ceiling fans, which shift the cooling setpoint (Annexe III Eq. 800). They are not carried into Bbio. DH and Cep have them.'],
   CEP_ONLY: ['dropped', 'Fields of the consumption calculation: energy factors and networks, restart programming (Annexe III §8.5.1: consumption only), fictitious cooling, ceiling height of the emitters.'],
   RUN_OPTIONS: ['dropped', 'Options of the run which wrote the file: which calculations it made and what it saved.'],
+  RUN_SWITCHES: ['dropped', 'Settings of a run with hourly results that are at 0: another source of weather, a base temperature, own schedules and own values of the sequential and annual inertia. The file does not explain them. 0 is read as not used, and any other value is named as not recognised (AMB-445).'],
+  RUN_PATHS: ['dropped', 'Places of files on the computer that made the calculation: its folder of weather files and a file of schedules. They are not used, and they are not quoted here because they can hold names (AMB-445).'],
+  WATER_PIPE_TEMPERATURE: ['dropped', 'The temperature of the hot-water pipes in the homes, 53 °C. Annexe III Tableau 278 (p. 1069) gives this value, and DH and Cep use it here anyway. Bbio does not need it. Another temperature is named as not recognised (AMB-445).'],
   BBIO_CEILING: ['dropped', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.'],
   NOT_AN_OPERAND: ['dropped', 'Fields which are not operands of the Th-B calculation of a single-family house: summer cross-ventilation (fixed by Annexe III Tableau 43), ' + notOperands],
   SUNLIT_SPACE_UNUSED: ['dropped', 'Fields of a sunlit unheated space which the method does not use: its volume, and the place and the wind limit of blinds which it does not have.'],
