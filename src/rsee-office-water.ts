@@ -1,7 +1,8 @@
 // The hot water of offices in a study file, as far as the library can calculate it: electric tanks in the heated rooms, or none at all.
 import type { OfficeElectricTanks, OfficeHotWater } from './method/simulation/office-hot-water.js'
-import { hysteresisOf, programmes, tanksOf, zone } from './rsee-equipment.js'
+import { hysteresisOf, programmes, tanksOf, zone, type Reading } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
+import { factorOf } from './rsee-shared-plant.js'
 import { generationsBehindTaps, tankValues } from './rsee-tanks.js'
 import { appliances } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -23,14 +24,15 @@ function elementIn(records: Records, tank: XmlNode) {
   return alone && records.number(tank, 'Theta_Cons') === 55 ? records.amount(element, 'Pmax') : undefined
 }
 
-/** The tanks have heaters of their own, also in a generation that heats the rooms with something else. They then stand in the air of the rooms, for which the library keeps 23 °C (AMB-396). */
+/** The tanks have heaters of their own, also in a generation that heats the rooms with something else. In the rooms the air around them has 23 °C (AMB-396). */
 function tanksIn(records: Records, generation: XmlNode | undefined): Omit<OfficeElectricTanks, 'taps' | 'pipes' | 'needAreaM2'> | undefined {
   const [tank, ...others] = tanksOf(records, generation), power = tank && elementIn(records, tank)
-  if (!tank || !power || others.length || records.number(generation, 'Pos_Gen') !== 1) return undefined
+  const place = records.number(generation, 'Pos_Gen'), outside = place === 0 ? factorOf({ records, approximated: { add() {} } } as unknown as Reading, generation!) : undefined
+  if (!tank || !power || others.length || (place !== 1 && outside === undefined)) return undefined
   const walls = tankValues({ records }, tank, { electricAlone: true }), count = records.number(tank, 'nb_assembl'), maximumTemperatureC = records.amount(tank, 'Theta_Max')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensorZone = records.number(tank, 'z_reg_base')
   if (!walls?.standingLossCoefficient || !count || !Number.isInteger(count) || !maximumTemperatureC || !programming || !hysteresis || !zone(sensorZone)) return undefined
-  return { kind: 'ELECTRIC_TANKS', count, volumeL: walls.volume, nominalPowerW: 1000 * power, maximumTemperatureC,
+  return { kind: 'ELECTRIC_TANKS', count, ...(outside === undefined ? {} : { outsideBufferFactor: outside }), volumeL: walls.volume, nominalPowerW: 1000 * power, maximumTemperatureC,
     loss: { status: walls.standingLossStatus === 'JUSTIFIED' ? 'JUSTIFIED' : 'CERTIFIED', wattsPerKelvin: walls.standingLossCoefficient },
     controller: { sensorZone: sensorZone as 1 | 2 | 3 | 4, programming, hysteresis: hysteresis.kelvin === undefined ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'DECLARED', kelvin: hysteresis.kelvin } } }
 }

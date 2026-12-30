@@ -63,7 +63,7 @@ describe('the tanks', () => {
   it('compares enough buildings', () => expect(compared.length).toBeGreaterThan(8))
   it('need the storeys of a large building', () => expect(() => assumedOfficeTanks(751)).toThrow(/storeyAreasM2/))
 
-  const climate = { coldWaterTemperature: 12 }, room = 293.15
+  const climate = { coldWaterTemperature: 12, temperature: 5 }, room = 293.15
   const run = (declared, hours, area = 480) => {
     const water = prepareOfficeHotWater(declared, { id: 'g', area }, 'TH_C'), found = []
     let state = water.start()
@@ -102,6 +102,15 @@ describe('the tanks', () => {
   it('serve the area that the project counts', () => {
     const tanks = assumedOfficeTanks(480)
     expect(sum(run({ ...tanks, needAreaM2: 48 }, 168), 'atTapsWh')).toBeCloseTo(1809.7443, 3)
+  })
+  it('outside the rooms lose more, and warm no room', () => {
+    const tanks = assumedOfficeTanks(480), hours = run({ ...tanks, outsideBufferFactor: 0.5 }, 11), { next, pipeLossWh } = hours[10]
+    // The layers of the tank have 45 to 60 °C. The space around it has 0.5 × 5 + 0.5 × 23 = 14 °C.
+    expect(hours[9].tankLossWh).toBeGreaterThan(0.5414 * (45 - 14))
+    expect(hours[9].tankLossWh).toBeLessThan(0.5414 * (60 - 14))
+    expect(hours[9].pipeLossWh).toBeCloseTo(run(tanks, 11)[9].pipeLossWh, 9)
+    expect(next.recovered.convective).toBeCloseTo(0.3 * pipeLossWh, 9)
+    expect(() => run({ ...tanks, outsideBufferFactor: 1.5 }, 1)).toThrow(/factor b/)
   })
   it.each([[{ kind: 'BOILER' }, /NONE_IN_THE_PROJECT/], [{ ...assumedOfficeTanks(480), count: 0 }, /how many/], [{ ...assumedOfficeTanks(480), needAreaM2: 0 }, /above 0/],
     [{ ...assumedOfficeTanks(480), pipes: { lengthM: -1 } }, /length/]])('are refused when they are not complete: %#', (declared, message) => {
