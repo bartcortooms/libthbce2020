@@ -266,6 +266,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated
   },
   dh: {
+    AIR_BETWEEN_STOREYS: betweenStoreys,
     OPAQUE_WINTER_FACTOR: () => [
       L(
         'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
