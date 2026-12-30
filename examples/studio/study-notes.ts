@@ -434,6 +434,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Plusieurs valeurs d’étanchéité à l’air dans une zone', 'Several values of airtightness in one zone'),
     L('leur moyenne selon la surface des murs, toits et fenêtres', 'their mean by the area of walls, roofs and windows')
   ],
+  TILT_ROUNDED: () => [
+    L('Inclinaison à un demi-degré près', 'Tilt within half a degree'),
+    L('0°, 90° ou 180°', '0°, 90° or 180°')
+  ],
   OPENING_HEIGHT_LIMIT: () => [
     L('Hauteur d’ouverture des fenêtres au-dessus de 15 m', 'Opening height of the windows above 15 m'),
     L('15 m, la limite de la méthode', '15 m, the limit of the method')

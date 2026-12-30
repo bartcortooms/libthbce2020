@@ -29,6 +29,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Where neither exception holds* the height is 1.5 m, whatever the file says. This is so for flats marked with `Def_Httf` 1. A height above 15 m there changes nothing, and is not a reason to refuse the file.
   - *In a house, and in flats marked with 0,* 15 m is used, as in a described house. The note `OPENING_HEIGHT_LIMIT` says so.
   - *The doubt.* « Dans la limite de » can also mean that a greater height is an error. The limit is then the same, but the file has no right value. No dwelling with one height above 15 m is likely, so the height of the building may have been entered. The value that was meant is then 1.5 m, and we cannot tell. *Doubt: medium.* The specification reads the limit in the same way.
+- **AMB-446 · The noise class of a window that does not open, in a study file** (Table 42). The class says how far people open a window. For a window that does not open, it has no role. A class that is missing or is not 1, 2 or 3 is accepted there, and the note `NOISE_CLASS_UNUSED` counts these windows. The declaration then has class BR1, because every window needs one. For a window that opens, such a file is still refused. *Doubt:* none.
 
 ## When a window opens
 
