@@ -412,7 +412,7 @@ We then looked at the light month by month in all five studies, with the rooms o
 
 So no rule was added. The formula was found after the results were read. It needs a page of the text, or a study predicted with it.
 
-The DH and the Cep of `rset-ao` are not calculated yet. While we read the light of its Bbio by month, a script also showed us the light of its Cep. A later prediction of that light is therefore not blind.
+The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. Its Cep is not calculated yet. While we read the light of its Bbio by month, a script also showed us the light of its Cep. A later prediction of that light is therefore not blind.
 
 ### Offices, DH predicted first
 
@@ -426,11 +426,27 @@ The DH of the same five files was calculated and predicted on 29 December 2026, 
 | `rset-g`, two files | almost none, as in the files | almost none | Missed: a hundred times too high at first |
 
 - **`rset-g` was our mistake.** All its windows open automatically, and we calculated them as opened by hand. The text has default settings for such a control, which also opens windows at night and in empty offices (§5.13.3.1.3, [AMB-394](interpretations/offices.md#dh-of-offices)). With them almost no DH is left. The cause was found after reading the result, but it needs no rule of ours. It does not explain the Bbio of this study, where the text counts every window as opened by hand.
-- **The winter solar factor rests on two of the four studies.** `rset-an` and `rset-n` come much closer with it. `rset-aa` moves away, and `rset-g` says nothing. We take it because the equation is the same for every use, and homes support it well. The other rules for homes are refused for offices.
+- **The winter solar factor rested on two of these four studies.** `rset-an` and `rset-n` come much closer with it. `rset-aa` moves away, and `rset-g` says nothing. We take it because the equation is the same for every use, and homes support it well. The other rules for homes are refused for offices.
 - **`rset-an` remains 13 % too high, without a cause.** The heat of its lamps on desks and that of its fans would explain the difference together. The text counts both (pp. 481 and 482, Eqs. 474 and 519), and no other study here can test them. No rule was added.
 - **The hot water of `rset-an` came later.** On 30 December 2026 the [tank of its machine](interpretations/offices.md#cep-of-offices) (AMB-417) was added. The heat of the pipes to the taps raises its DH by 0.7 %: 46 % above the file as published, and 14 % with the closest rule. The table keeps the figures of the prediction.
 - **The adaptive comfort period agrees to the hour** in all four studies, and so does the highest DH allowed.
 - **The horizon says nothing here.** Without its shade on walls and roofs, the Bbio of `rset-aa` and `rset-g` changes by at most 0.01 % and the DH of `rset-aa` by about 1 %. The other two studies do not change.
+
+#### The DH of a fifth office
+
+The DH of `rset-ao` was predicted on 30 December 2026, before its DH was read. The file has 317.7 °C·h, and at most 1,150 are allowed. The table has ours against the file.
+
+| | DH | Against the file |
+| --- | ---: | ---: |
+| As published | 379.9 °C·h | +19.6 % |
+| Closest | 337.0 °C·h | +6.1 % |
+| Our best guess for the file | 325 °C·h | +2.3 % |
+
+- **The prediction is met.** Its range was 240 to 420 °C·h. The highest DH allowed was predicted too.
+- **It was not fully blind.** A script had shown us the light of the Cep of this file, month by month. The person who opened the results had seen three heating or cooling needs of its DH and Cep calculations by accident. He told us so, but not what they were.
+- **Two inputs were added before it**, both from the text. Supply and extract ducts with different shares in the heated volume count as one duct ([AMB-420](interpretations/offices.md#dh-of-offices)). A hot water tank outside the heated rooms warms them only through its pipes ([AMB-396](interpretations/offices.md#cep-of-offices)).
+- **The winter solar factor now has three of five studies behind it.** It takes away two thirds of the difference here.
+- **The remaining 6 % have no known cause**, and no rule was added for them. Lamps that burn less would lower our DH, and [our light](#a-fifth-office-and-light-where-daylight-hardly-reaches) is too high here. But lamps 20 % weaker take away only about 2 %.
 
 ### An office, Cep predicted first
 

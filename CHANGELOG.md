@@ -13,6 +13,9 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **The DH of offices** counts the heat of the pipes and the tank of that machine. In that study DH rises by 0.7 %.
 - **An office study that names a kind of humidifier** without humidifying in winter now has a Cep. This was refused.
 - **The Bbio of a fifth office** was predicted and then compared: 10 % above the file, nearly all of it light. In three of five offices light is about 20 % too high, in rooms that daylight hardly reaches. The cause is not known.
+- **The DH of that fifth office** was predicted and then compared too: 6 % above the file with the closest rules and 20 % above it as published. No rule was made for it.
+- **A study file of offices whose ducts lie partly in the heated volume**, with different shares for supply and extract, now has a DH. This was refused. (AMB-420)
+- **Electric hot-water tanks of offices outside the heated rooms** are calculated. Only their pipes warm the rooms. (AMB-396)
 
 ### Declarations and interface
 
