@@ -155,7 +155,7 @@ describe('reading what DH depends on from a study file', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])
     expect(blockedBy('<PM2>0<', '<PM2>1<')).toContain('PROTECTION')
     expect(blockedBy('<Has_Gestion_Auto_Ouverture>0<', '<Has_Gestion_Auto_Ouverture>1<')).toEqual(['AUTOMATIC_OPENING'])
-    expect(blockedBy('<Type_Ventilation_Mecanique>0<', '<Type_Ventilation_Mecanique>1<')).toEqual(['VENTILATION_SYSTEM'])
+    expect(blockedBy('<Type_Ventilation_Mecanique>0<', '<Type_Ventilation_Mecanique>3<')).toEqual(['VENTILATION_SYSTEM'])
     expect(blockedBy('<Cdep>2<', '<Cdep>1<')).toEqual(['OVERRUN_CODE'])
     expect(blockedBy('<A_cond_rep>5<', '<A_cond_rep>0<')).toEqual(['VENTILATION_VALUES'])
     expect(blockedBy('<Type_entree_air>0<', '<Type_entree_air>1<')).toEqual(['AIR_INLET_TYPE'])

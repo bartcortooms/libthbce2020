@@ -9,6 +9,7 @@
 // a code, and a blocked house gets no declaration, so it can have no Cep.
 import { isLaterPermit, readStudy, groupsOf, zonesOf } from './rsee.js'
 import { Ledger } from './rsee-account.js'
+import { supplyBeforeYear, worksInWinter } from './rsee-balanced.js'
 import { panelsOf } from './rsee-panels.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
 import { carParksOf } from './rsee-car-park.js'
@@ -240,6 +241,7 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
 /** What has no place in the installation but would change the Cep. A plant for the whole building brings its own hot-water loop. */
 function surroundings({ records, approximated, blockers }: Reading, shared: boolean) {
   if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
+  if (worksInWinter(records)) blockers.add('AIR_UNIT_COIL')
   const pipes = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.child(item, 'Distribution_Groupe_ECS')), links = pipes.map(item => records.number(item, 'Id_Dist_Primaire'))
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
   if (!shared && branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS'))) blockers.add('HOT_WATER_NETWORK')
@@ -323,7 +325,8 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
     initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors with the windows closed' }, seasonHistory: [],
       state: { configurationId, buildingId, groupId, endHour: 0, thermal: roomsAtStart, humidity: 0.006, operativeTemperature: 292.15,
         openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })),
-        shutterHistory: { previousMaximumC: 0, currentMaximumC: 'EMPTY' }, effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: 0, ...state } }
+        shutterHistory: { previousMaximumC: 0, currentMaximumC: 'EMPTY' }, effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: 0,
+        ...supplyBeforeYear(study.installation.components.find(item => item.id === 'ventilation') as { readonly kind?: string } | undefined), ...state } }
   } }
 }
 

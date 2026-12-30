@@ -360,3 +360,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-402 | Start of these fans, closest to official results | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
 | AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
+| AMB-432 | Balanced ventilation in each home of a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-433 | The winter side of balanced ventilation in a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |

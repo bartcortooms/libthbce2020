@@ -53,13 +53,21 @@ export function lineOfAll(overruns: readonly ReturnType<typeof overrunOf>[]): Ov
   return lines.size === 1 ? first : lines.has('EVALUATION') ? 'EVALUATION' : undefined
 }
 
+/** @internal How cold it is around the ducts outside the heated volume, from 0 as in the rooms to 1 as outdoors: that of the unheated space of the unit, or 1 when the file names none. */
+export function coldAroundDucts(records: Records, unit: XmlNode): number | undefined {
+  const space = records.number(unit, 'Id_Et') ?? 0
+  return space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
+    .find(item => records.number(item, 'Index') === space), 'b_et_ns')
+}
+
 export interface Extract {
   readonly base: number, readonly peak: number, readonly overrun: number, readonly peakHoursPerWeek: number, readonly hoursFrom: HoursFrom
   readonly leakageClass: typeof leakageClasses[number], readonly ducts: object
   readonly fans: { readonly extractBaseW: number, readonly extractPeakW: number }
 }
 
-const mean = (normal: number, high: number, hours: number) => normal === high ? normal : (high * hours + normal * (week - hours)) / week
+/** @internal Eqs. 391, 393 and 403: the mean over a week. */
+export const weeklyMean = (normal: number, high: number, hours: number) => normal === high ? normal : (high * hours + normal * (week - hours)) / week
 
 /**
  * An extraction whose flow follows no humidity: Eq. 403 gives it the mean over the week, the same in every hour, and Eq. 641 its fan. So both
@@ -68,29 +76,33 @@ const mean = (normal: number, high: number, hours: number) => normal === high ? 
 export function steady(extract: Extract): Extract {
   const { base, peak, peakHoursPerWeek, fans, ducts } = extract
   if (base === peak && fans.extractBaseW === fans.extractPeakW) return extract
-  const flow = mean(base, peak, peakHoursPerWeek), power = mean(fans.extractBaseW, fans.extractPeakW, peakHoursPerWeek)
+  const flow = weeklyMean(base, peak, peakHoursPerWeek), power = weeklyMean(fans.extractBaseW, fans.extractPeakW, peakHoursPerWeek)
   return { ...extract, base: flow, peak: flow, fans: { extractBaseW: power, extractPeakW: power },
     ducts: 'kind' in ducts && ducts.kind === 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW'
       ? { kind: 'DECLARED', area: 0.05 * peak, heatedVolumeLeakageFraction: 0.5, airtightnessTestAtReception: 'PERFORMED' } : ducts }
 }
 
 /** The duct area of an outlet and its part in the heated volume. The default area of a house is shared by normal flow (note on p. 340, AMB-155). */
-function ductsOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: number) {
-  const selector = records.number(mouth, 'valeur_surface_conduit_rep'), area = records.amount(mouth, 'A_cond_rep') ?? 0, inside = records.amount(mouth, 'Ratfuitevc')
+function ductsOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: number, side: Side) {
+  const selector = records.number(mouth, 'valeur_surface_conduit_' + side), area = records.amount(mouth, 'A_cond_' + side) ?? 0, inside = records.amount(mouth, 'Ratfuitevc')
   if (inside === undefined || inside > 1) return undefined
   if (selector === 1 && area > 0) return { area, inside }
-  const usual = flats ? 0.05 * (records.amount(mouth, 'Qv_rep_pointe') ?? 0) : houseArea
+  const usual = flats ? 0.05 * (records.amount(mouth, `Qv_${side}_pointe`) ?? 0) : houseArea
   // Flats may have the value of Eq. 424 written beside the default.
   return selector === 0 && (area === 0 || (flats && Math.abs(area - usual) <= 0.01 * usual)) ? { area: usual, inside } : undefined
 }
 
-function outletOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: number) {
-  const base = records.amount(mouth, 'Qv_rep_base'), peak = records.amount(mouth, 'Qv_rep_pointe'), overrun = overrunOf(records, mouth)?.factor
-  const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(records, mouth, flats, houseArea)
+/** The fields of the air that is drawn out, and of the air that a balanced unit blows in. */
+export type Side = 'rep' | 'souf'
+
+/** @internal */
+export function outletOf(records: Records, mouth: XmlNode, flats: boolean, houseArea: number, side: Side = 'rep') {
+  const base = records.amount(mouth, `Qv_${side}_base`), peak = records.amount(mouth, `Qv_${side}_pointe`), overrun = overrunOf(records, mouth)?.factor
+  const leakageClass = leakageClasses[records.number(mouth, 'Classe_Etancheite') ?? -1], ducts = ductsOf(records, mouth, flats, houseArea, side)
   const { hours, from } = peakHoursOf(records, mouth)
   if (!base || !peak || base > peak || !overrun || !leakageClass || !ducts || hours >= week) return undefined
   // Eqs. 403 and 412: the mean over the week and the excess of the outlet. Eq. 419: the leaks follow class and area.
-  return { flow: mean(base, peak, hours), excess: overrun, leaks: NETWORK_LEAKAGE[leakageClass] * ducts.area, inside: ducts.inside, leakageClass, hours, from }
+  return { flow: weeklyMean(base, peak, hours), excess: overrun, area: ducts.area, leaks: NETWORK_LEAKAGE[leakageClass] * ducts.area, inside: ducts.inside, leakageClass, hours, from }
 }
 
 const add = <T>(items: readonly T[], value: (item: T) => number) => items.reduce((sum, item) => sum + value(item), 0)
@@ -112,7 +124,7 @@ export function meanExtract(records: Records, mouths: readonly XmlNode[], system
     // Eq. 640: a unit runs at its high power as long as the outlet with the most hours.
     const hours = Math.max(...outlets.filter((_, i) => units[i] === system).map(outlet => outlet?.hours ?? NaN))
     const base = records.amount(system, 'Pvent_base_rep'), peak = records.amount(system, 'Pvent_pointe_rep')
-    return base === undefined || peak === undefined ? undefined : mean(base, peak, hours)
+    return base === undefined || peak === undefined ? undefined : weeklyMean(base, peak, hours)
   })
   if (outlets.includes(undefined) || powers.includes(undefined)) return undefined
   const all = outlets as NonNullable<typeof outlets[number]>[], flow = add(all, item => item.flow), leaks = add(all, item => item.leaks), { leakageClass } = all[0]!

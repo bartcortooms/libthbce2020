@@ -3,6 +3,7 @@
 import { groupsOf, importHousing, readStudy, zonesOf, type RseeImport } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { withoutCeilings } from './rsee-ceilings.js'
+import { isBalanced } from './rsee-balanced.js'
 import { Records } from './rsee-records.js'
 import { equipmentBeside, homesOnTaps, isFlats, Lines, permitDate, type RseeSummerImport, type Sharing } from './rsee-summer.js'
 import { envelopeOf, generationsBehind, without } from './rsee-zones.js'
@@ -89,6 +90,13 @@ function unitsOf(records: Records, zone: XmlNode, group: XmlNode): XmlNode {
   }) })
   const own = new Set(outlets(group).map(unitOf))
   return { ...zone, children: zone.children.map(child => child.name === 'Ventilation_Mecanique_Collection' ? { ...child, children: child.children.filter(unit => own.has(unit)).map(divided) } : child) }
+}
+
+/** Whether a balanced unit of the group also has outlets in another one. Its exchanger mixes the stale air of all groups (Annexe III Eq. 472, p. 374), so none can be calculated alone. */
+function sharesBalancedUnit(records: Records, { zone, group }: Place): boolean {
+  const linksOf = (of: XmlNode) => records.list(of, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(outlet => records.number(outlet, 'Id_Systeme_Mecanique'))
+  const elsewhere = new Set(records.list(zone, 'Groupe_Collection', 'Groupe').filter(other => other !== group).flatMap(linksOf)), own = linksOf(group)
+  return records.list(zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').some(unit => isBalanced(records, unit) && [own, [...elsewhere]].every(links => links.includes(records.number(unit, 'Index'))))
 }
 
 /** The records of one group, as if its zone had no other, and what stands in the way of that. `divides` tells which machines among the rooms can serve both zones. */
@@ -188,7 +196,7 @@ function homesOfGroups(records: Records, zone: XmlNode, flats: boolean): readonl
   return sum(homes) === records.number(zone, 'NB_logement') ? homes : undefined
 }
 
-const blocked = (envelope: RseeImport, code: 'HOMES_OF_GROUPS' | 'SHARED_GENERATION_ELSEWHERE'): RseeSummerImport => {
+const blocked = (envelope: RseeImport, code: 'HOMES_OF_GROUPS' | 'SHARED_GENERATION_ELSEWHERE' | 'BALANCED_PART'): RseeSummerImport => {
   const blockers = new Lines()
   blockers.add(code)
   return { envelope, mapped: [], approximated: [], blockers: blockers.list() }
@@ -242,6 +250,7 @@ export function importRseeGroups(xml: string, { permitDepositDate, ...options }:
       const place = places[i]!
       if (!homes) return { summer: blocked(own, 'HOMES_OF_GROUPS') }
       const sharing = shared.sharingOf(place), boilers = (found: Records) => boilersOfAll(found, homes[i]!, sharing), { elsewhere, ...found } = placeOf(input, everywhere, place, records, item => divides(item) || (sharing?.generations.has(item) === true && boilers(new Records(input, place.building, place.zone, place.group))))
+      if (sharesBalancedUnit(records, place)) return { summer: blocked(own, 'BALANCED_PART') }
       return elsewhere ? { summer: blocked(own, 'SHARED_GENERATION_ELSEWHERE') } : { found, summer: equipmentBeside(own, { ...found, ...(sharing && boilers(found.records) ? { sharing } : {}), ...dated }) }
     }
     // With a machine for each home, the study of the year has those of its own homes. DH alone keeps a part by floor area.

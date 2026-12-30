@@ -3,7 +3,8 @@
 // The heaters may be written once for all homes or once for each, and differ from room to room (AMB-205). The water heaters can differ (AMB-193): each is the tank
 // that the Th-D import has read, with the machine, the control and the electric element that Th-D only represents.
 import { alike, raisedBy } from './rsee-row.js'
-import { meanExtract, pathOfMeanExtract } from './rsee-ventilation.js'
+import { isBalanced } from './rsee-balanced.js'
+import { coldAroundDucts, meanExtract, pathOfMeanExtract } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { Records } from './rsee-records.js'
 import {
@@ -132,20 +133,27 @@ function unitFeeding(records: Records, air: XmlNode) {
   return { unit, mouths, all, alone: systems.length === 1 }
 }
 
+/** Whether the machine takes its air from a balanced unit. The text does not say if that is before or behind the exchanger, and it changes the result. */
+function onBalancedUnit(records: Records, air: XmlNode) {
+  const unit = unitFeeding(records, air).unit ?? unitElsewhere(records, records.number(air, 'Id_SF_Extraction'))?.unit
+  return unit !== undefined && isBalanced(records, unit)
+}
+
 /**
  * The machine cools the air of its unit down to a limit. The heat which the ducts of that unit lose follows their area and insulation,
  * which are added up only when all have the same class and resistance.
  */
-export function ductsAlike(records: Records, air: XmlNode) {
+function ductsAlike(records: Records, air: XmlNode) {
   const own = unitFeeding(records, air), { mouths } = own.unit ? own : unitElsewhere(records, records.number(air, 'Id_SF_Extraction')) ?? own, same = (name: string) => new Set(mouths.map(item => records.number(item, name))).size <= 1
   return same('Classe_Etancheite') && same('R_rep')
 }
 
+/** Why the machine cannot be calculated on the air of its unit, if so. */
+export const refusedAir = (records: Records, air: XmlNode) => onBalancedUnit(records, air) ? 'EXTRACTED_AIR_BALANCED' : ductsAlike(records, air) ? undefined : 'EXTRACTED_AIR_UNITS'
+
 /** The ducts of the unit outside the heated volume with the space around them, and the lowest temperature behind the machine. */
 function ductsAround(records: Records, air: XmlNode, unit: XmlNode, mouths: readonly XmlNode[], limited: boolean) {
-  const resistance = records.amount(mouths[0], 'R_rep'), lowest = records.number(air, 'Tair_Lim'), space = records.number(unit, 'Id_Et') ?? 0
-  const b = space === 0 ? 1 : records.amount(records.list(records.building, 'Espace_Tampon_Collection', 'Espace_Tampon_Non_Solarise')
-    .find(item => records.number(item, 'Index') === space), 'b_et_ns')
+  const resistance = records.amount(mouths[0], 'R_rep'), lowest = records.number(air, 'Tair_Lim'), b = coldAroundDucts(records, unit)
   return resistance === undefined || (limited && lowest === undefined) || b === undefined ? undefined
     : { outsideDuctResistanceM2KPerW: resistance, ductAmbientReductionFactor: b, ...(limited ? { lowestOutletC: lowest } : {}) }
 }
@@ -207,7 +215,8 @@ function waterHeaterOf(reading: Reading, generation: XmlNode, id: string, system
   const found = machineOf(records, generation)
   if (!found) return void blockers.add('HEATING_SYSTEM')
   const { tank, machine, kind, air } = found, control = tankControlOf(reading, tank, id)
-  if (kind.source === 3 && !ductsAlike(records, air)) return void blockers.add('EXTRACTED_AIR_UNITS')
+  const refused = kind.source === 3 ? refusedAir(records, air) : undefined
+  if (refused) return void blockers.add(refused)
   const performance = performanceOf(records, machine, kind), limits = limitsOf(records, machine, ''), idleRatio = auxiliariesOf(reading, machine, '')
   const extractedAir = kind.source === 3 ? extractedAirOf(reading, air) : undefined
   const compressor = waterCompressorIn(records, machine)

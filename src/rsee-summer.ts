@@ -8,6 +8,7 @@ import { importHousing, readStudy, groupsOf, zonesOf, type RseeImport, type Rsee
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
+import { balancedUnitsOf, isBalanced, suppliedAtStart, worksInWinter } from './rsee-balanced.js'
 import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
 import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
@@ -41,6 +42,7 @@ export interface RseeSummerImport {
 const wording = {
   // Carried as written.
   VENTILATION: 'Extract ventilation with its airflows, the overrun coefficient of its technical assessment (Annexe III Tableau 58) and its ducts.',
+  BALANCED_VENTILATION: 'Ventilation that draws air out and blows air in, with its airflows, ducts, fans, heat exchanger and bypass (Annexe III §6.2.3 and §6.3).',
   AIR_INLETS: 'Air inlets with their total module and reverse-flow coefficient (Annexe III Eqs. 141 and 146).',
   INERTIA: 'Daily, sequential and annual inertia (Annexe III §5.21.3.3).',
   HOT_WATER_STORAGE: 'Hot-water storage with its volume, its loss coefficient and the pipes in the heated volume.',
@@ -69,6 +71,9 @@ const wording = {
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   HOMES_ON_TAPS: 'The numbers of homes on the taps do not add up to those of the building. Each record of taps keeps its own number, as in Annexe III §9.6.3.2.2.2: a home can have several (AMB-187).',
+  BALANCED_CODES: 'The file does not document its codes for balanced ventilation. An outlet with code 1 blows air in, and the efficiency of the exchanger is declared, justified or certified for 0, 1 and 2, as Annexe III p. 346 prints it. Ducts outside the heated volume are in the unheated space that the file names for the unit, or else in the open air. No real study with such a unit in each home has been set beside our results yet (AMB-432).',
+  BALANCED_UNITS_OF_HOMES: 'Balanced ventilation units with different airflows, ducts or fans, all with the same heat exchanger. Every home has their mean, which is very close to the sum of all but not the same (AMB-432).',
+  AIR_UNIT_IN_WINTER: 'The balanced ventilation has a coil that warms the fresh air or protects the exchanger from frost, or a humidifier. This is not counted for DH, because it stops with the heating (AMB-433).',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   BOILER_LEFT_OUT: 'A gas boiler behind the heat pumps stands among the heated rooms. DH by itself has the losses of the tanks, whose water stays at 55 °C, and leaves out those of the boiler. A study with Cep has both, as the plant works (AMB-307).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
@@ -93,7 +98,9 @@ const wording = {
   CEILING_FANS: 'Ceiling fans that this calculation does not take: for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with settings or other values missing (Annexe III §8.32).',
   SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups of several houses, which are not calculated together. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
-  VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
+  VENTILATION_SYSTEM: 'Ventilation which is neither mechanical extraction nor balanced ventilation for all rooms: both beside each other, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
+  BALANCED_PART: 'Balanced ventilation with a part that is not calculated for homes: extra ventilation against heat, cooling of the fresh air, a ground heat exchanger, a heat exchanger described in detail, a coil at an outlet, air inlets beside it, or one unit for several groups.',
+  BALANCED_VALUES: 'Airflows, ducts, fans or a heat exchanger of balanced ventilation which are missing or contradict each other, or units whose heat exchangers, duct airtightness, insulation or surroundings differ.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
@@ -140,14 +147,17 @@ function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines, 
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 
+const mouthsIn = ({ records }: Reading) => records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit')
+const unitsIn = ({ records }: Reading) => records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
+/** Fresh air that comes in other ways than through mechanical ventilation and its inlets. */
+const otherAir = ({ records: { zone, group }, records }: Reading) =>
+  records.any(group, 'Aeration_Collection', 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') ||
+  records.any(zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection')
+
 /** The outlets and extract units of the group, or undefined after naming what is in the way. */
-function circuitsOf({ records, blockers, homes }: Reading) {
-  const { zone, group } = records
-  const mouths = records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit')
-  const systems = records.list(zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
-  const other = records.any(group, 'Aeration_Collection', 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') ||
-    records.any(zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection')
-  if (other || !mouths.length || !systems.length ||
+function circuitsOf(reading: Reading) {
+  const { records, blockers, homes } = reading, mouths = mouthsIn(reading), systems = unitsIn(reading)
+  if (otherAir(reading) || !mouths.length || !systems.length ||
       !systems.every(system => records.off(system, 'Type_Ventilation_Mecanique', 'Is_Rafnoc', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) ||
       !mouths.every(mouth => records.off(mouth, 'Type_Bouche_Conduit', 'Qv_souf_pointe', 'Qv_souf_base', 'Qv_souf_CH', 'A_cond_souf', 'Qspec_rep_rafnoc', 'Qspec_souf_rafnoc'))) {
     blockers.add('VENTILATION_SYSTEM')
@@ -214,7 +224,8 @@ function ductsOf({ records, shab, flats }: Reading, mouth: XmlNode, part: number
 }
 
 /** What the equipment list calls a ventilation: with an evaluation it follows humidity. */
-export const labelOf = (ventilation: { readonly kind?: string } | undefined) => ventilation?.kind === 'FIXED_SINGLE_FLOW_VENTILATION' ? 'FIXED_SINGLE_FLOW' : 'HYGRO_SINGLE_FLOW'
+export const labelOf = (ventilation: { readonly kind?: string } | undefined) => 
+  ventilation?.kind === 'FIXED_SINGLE_FLOW_VENTILATION' ? 'FIXED_SINGLE_FLOW' : ventilation?.kind === 'FIXED_DOUBLE_FLOW_VENTILATION' ? 'FIXED_DOUBLE_FLOW' : 'HYGRO_SINGLE_FLOW'
 
 const usageOf = ({ flats }: Reading) => flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE'
 
@@ -249,8 +260,27 @@ function inletsOf(reading: Reading, groupId: string) {
 
 const file = 'RSEE thermal input'
 
+/** The balanced ventilation of all homes as that of their mean home (AMB-432), or undefined after naming what is in the way. */
+function balancedOf(reading: Reading, id: string, groupId: string, airInlets: ReturnType<typeof inletsOf>) {
+  const { records, mapped, approximated, blockers, homes, flats, shab } = reading, units = unitsIn(reading), usage = usageOf(reading), systemId = id + '-balanced'
+  const found = airInlets === 'NONE' ? balancedUnitsOf(records, units, mouthsIn(reading), { homes, flats, area: shab * homes }) : 'PART'
+  if (typeof found === 'string') return void blockers.add(found === 'PART' ? 'BALANCED_PART' : 'BALANCED_VALUES')
+  mapped.add('BALANCED_VENTILATION', units.length)
+  approximated.add('BALANCED_CODES')
+  approximated.add('LEAKAGE_CLASS')
+  if (found.differ) approximated.add('BALANCED_UNITS_OF_HOMES', units.length)
+  if (found.varies) approximated.add(found.hoursFrom === 'DEFAULT' ? 'PEAK_DURATION' : 'PEAK_DURATION_CODE')
+  if (found.printed) approximated.add('OVERRUN_LINE', found.printed)
+  if (worksInWinter(records)) approximated.add('AIR_UNIT_IN_WINTER')
+  const owner = { groupId, systemId, usage }
+  return { id: 'ventilation', kind: 'FIXED_DOUBLE_FLOW_VENTILATION', airInlets,
+    system: { ...found.system, ...owner, supply: { ...owner, mouthId: systemId + '-supply', ...found.system.supply }, extract: { ...owner, mouthId: systemId + '-extract', ...found.system.extract } } }
+}
+
 function ventilationOf(reading: Reading, id: string, groupId: string) {
-  const { mapped, approximated } = reading, airInlets = inletsOf(reading, groupId), extract = extractOf(reading)
+  const { mapped, approximated } = reading, airInlets = inletsOf(reading, groupId), units = unitsIn(reading)
+  if (units.length && units.every(unit => isBalanced(reading.records, unit)) && !otherAir(reading)) return balancedOf(reading, id, groupId, airInlets)
+  const extract = extractOf(reading)
   if (!extract) return undefined
   const { base, peak, overrun, fans, leakageClass, ducts, peakHoursPerWeek, hoursFrom, line } = extract
   mapped.add('VENTILATION')
@@ -543,7 +573,7 @@ export function equipmentBeside(envelope: RseeImport, { records, permitDate, sha
         inertia, siteAltitude: building.location.altitude, floorAboveGround: 0, windExposure: 'average',
         bayOpenings: !openable.length ? 'NONE' : { kind: openable.some(bay => bay.pmType !== undefined) ? 'MANUAL_WITH_PM1' : 'MANUAL_UNPROTECTED', groupId, bayIds,
           hygienicWindowAeration: 'NONE', initialTemperatureOnlyRatios: bayIds.map(bayId => ({ bayId, ratio: 0 })) },
-        numericalStartupSeeds: [seed(288.15), seed(298.15)]
+        numericalStartupSeeds: [288.15, 298.15].map(kelvin => ({ ...seed(kelvin), ...suppliedAtStart(ventilation) }))
       } },
       components: [...(hotWater.boiler ? [] : [heatingOf(id, groupId)]), hotWater.component, ventilation, ...(isCooled ? [coolingOf(id, zoneId, groupId, reading.shab)] : []), ...fans.components],
       services: { ...(hotWater.boiler ? { HEATING: 'boiler', DOMESTIC_HOT_WATER: 'boiler' } : { HEATING: 'heating', DOMESTIC_HOT_WATER: 'hot-water' }), VENTILATION: 'ventilation', ...(isCooled ? { COOLING: 'cooling' } : {}), ...fans.services }
