@@ -7,29 +7,35 @@ import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
 import { isOffice } from './home-words.ts'
 import { notOfOffices } from './offices.ts'
-import { figureOf, otherAssumption, rulesFor } from './other-assumption.ts'
+import { figureOf, otherAssumption } from './other-assumption.ts'
+import { rulesFor, type Ruled } from './rule-words.ts'
 import { rules } from './rules.ts'
 import { phone } from './screen.ts'
+import { isInParts } from './parts.ts'
 import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
-import type { Ruled } from './other-assumption.ts'
 import type { Run } from './types.ts'
 
 const lists = new WeakMap<object, Ruled>()
 /** The house on screen as a list of its surfaces and machines, which says what a rule applies to. */
-function ruledOf({ house }: Run): Ruled {
+export function ruledOf(house: Run['house']): Ruled {
   const known = lists.get(house)
   if (known) return known
   // The Cep of a building whose plant serves others too is that of its whole equipment, and not of what DH needs.
   const plant = plantOf(house),
     zones = plant?.buildings[plant.here],
     study = prepare(zones?.length === 1 ? zones[0] : house, teachingClimate(siteOf(house))),
+    parts = zones ?? (isInParts(house) ? house.parts : []),
     made: Ruled =
-      isExpanded(house) || study.kind === 'bioclimatic'
-        ? { building: bioclimaticDeclaration(study).building, installations: [] }
+      isInParts(house) || isExpanded(house) || study.kind === 'bioclimatic'
+        ? {
+            building: bioclimaticDeclaration(study).building,
+            // The equipment of a building in parts is declared part by part.
+            installations: parts.flatMap(each => (each ? [each.installation] : []))
+          }
         : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
   lists.set(house, made)
   return made
@@ -41,7 +47,7 @@ function inside() {
   if (fig === 'cep' && isOffice(run.house)) return h('p', notOfOffices(fig))
   let list: readonly string[]
   try {
-    list = rulesFor(fig, ruledOf(run.whole ?? run))
+    list = rulesFor(fig, ruledOf((run.whole ?? run).house))
   } catch {
     // Without its list the figures still say what the choice changes.
     list = []

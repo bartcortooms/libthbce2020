@@ -43,7 +43,9 @@ import {
   printedParts,
   yearOfPart
 } from '../examples/studio/parts.ts'
-import { figureHere, rulesFor } from '../examples/studio/other-assumption.ts'
+import { figureHere } from '../examples/studio/other-assumption.ts'
+import { rulesFor } from '../examples/studio/rule-words.ts'
+import { ruledOf } from '../examples/studio/rules-switch.ts'
 import { yearOfParts } from '../examples/studio/parts-year.ts'
 import { yearOnPlant } from '../examples/studio/plant-year.ts'
 import { cepOfPicture } from './atelier-energy.js'
@@ -393,6 +395,13 @@ describe('The year of flats in two parts', () => {
     expect(annual(whole).others).toBeUndefined()
     expect(inBoth(() => shownIn(house, 'cep').the)).toEqual(inBoth(() => wholeOf(house).the))
   }, 60000)
+  it('names the rules of the equipment, which is declared part by part', () => {
+    const ruled = ruledOf(house)
+    expect(ruled.installations).toEqual(house.parts.map(({ installation }) => installation))
+    const own = rulesFor('cep', ruled),
+      none = rulesFor('cep', { ...ruled, installations: [] })
+    expect(own.filter(line => !none.includes(line)).length).toBeGreaterThan(0)
+  })
   it('takes one part for its pictures, the same one each time', () => {
     const [first, second] = [0, 1].map(part => yearOfPart(run, part))
     expect(yearOfPart(run, 1)).toBe(second)
