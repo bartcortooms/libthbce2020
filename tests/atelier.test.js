@@ -2121,14 +2121,18 @@ describe('What a study asks and what stops its figures', () => {
     expect(study.json).toContain('"scenario"')
     expect(() => prepare(JSON.parse(study.json), teachingClimate(siteOf(JSON.parse(study.json))))).not.toThrow()
   })
-  it('says why a study does not open when its windows air over more than 15 m, and never calls it ready', () => {
+  it('says that 15 m counts when the windows air over more, and why a study with a negative height does not open', () => {
     const height = metres => whole.replace(/<Httf>[\d.]+</, `<Httf>${metres}<`)
     expect(figures(opened(height(15)))).toEqual(['ready', 'ready', 'ready'])
-    expect(inspectRsee(height(15.5)).buildings[0]).toMatchObject({
+    const limited = study => otherwise(study).find(({ code }) => code === 'OPENING_HEIGHT_LIMIT')
+    expect(limited(opened(height(15)))).toBeUndefined()
+    expect(figures(opened(height(15.5)))).toEqual(['ready', 'ready', 'ready'])
+    expect(limited(opened(height(15.5))).how).toMatch(/^15 m/)
+    expect(inspectRsee(height(-1)).buildings[0]).toMatchObject({
       importable: false,
-      refusal: { code: 'UNSUPPORTED_ELEMENT' }
+      refusal: { code: 'INVALID_FILE' }
     })
-    expect(() => opened(height(15.5))).toThrow(/Httf/)
+    expect(() => opened(height(-1))).toThrow(/Httf/)
   })
   it('asks for the settings of automatic shutters, and counts on them only once they are given', () => {
     const xml = whole.replace('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<'),
@@ -2495,7 +2499,7 @@ describe('What a study asks and what stops its figures', () => {
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
       [/<Hauteur_Zone>[^<]*</g, '<Hauteur_Zone>101<', /à plus de 50 m du sol/],
-      [/<Httf>[^<]*</g, '<Httf>15.5<', /elle va de 0 à 15 m/]
+      [/<Httf>[^<]*</g, '<Httf>-1<', /une hauteur négative/]
     ]) {
       expect(file.match(from), String(from)).not.toBeNull()
       const message = await refusal(file.replace(from, to))
