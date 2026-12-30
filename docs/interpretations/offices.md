@@ -101,7 +101,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Doubt:* small, and medium for the hour in which the heating starts again.
 - **AMB-416 · A floor that heats and cools offices** (§8.1.3 and §8.2.3, Tableaux 82 to 88, and Eq. 795). It gives half of its heat to the air and takes a fifth of its cold from it (Tableaux 85 and 86). What it loses at its back is a share of what it gives, and does not reach the rooms. An office that is cooled in this way has the energy of its cooling in Cep and no lump sum (p. 1383).
   - *Why.* The tables fix the shares by the kind of emitter. A study file can hold others (`Pem_conv_ch`, `Pem_conv_fr`), which are left over from another kind, so they are not used.
-  - *Doubt:* small. *Effect* of the other shares: not calculated.
+  - *Doubt:* small. *Effect:* in one office Cep would be 0.3 % higher with the other share for heat, and 1 % lower with that for cold.
 - **AMB-417 · The tank of that machine** (§9.9, §9.10 and §9.14, pp. 1085 to 1161). The machine warms it through an exchanger with the size of AMB-060, and an electric element may add what is missing. The element and its sensor stand in the layers that the file names. A machine that warms the tank only at night (code 1) and an element that works only by day (code 2) are taken at their word (Eqs. 1811, 1812 and 1818): the element then replaces what the tank loses by day.
   - *Own reading.* Outside the heated rooms the tank stands in the same air as the machine, and its losses warm no room.
   - *Doubt:* small for the text, medium for hours that a file may have as a default. *Effect:* in one office the hot water takes two and a half times as much electricity as with an element that works only at night.
