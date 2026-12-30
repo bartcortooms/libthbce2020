@@ -38,7 +38,7 @@ In spring, heating stops when the mean need of four weeks falls to 2 Wh/m². It 
 - **One day after the stop.** Eq. 78 (p. 88) tests when `Aut_ch,eff(j−1) = 0`, once « une journée de coupure effective est passée ». Page 86 also says that the sum is calculated when the restart is examined. **We follow this one**, so that the test has a sum on its first day.
 - **Two days after the stop.** Page 86 starts the sum on the second day, when `Aut_ch,eff(j−2) = 0`. This is a possible reading too.
 
-**What follows for a reader.** A small change in a house can move the restart, or the last stop, by days or weeks. The Bbio can then step by a point or two, also downwards when an outdoor wall is added. An invented house of 8 × 10 m on two levels, between two neighbours, shows it when it stands in front of one of them:
+**What follows for a reader.** This is one of the ways in which [a tiny change moves a result](../small-changes.md). A small change in a house can move the restart, or the last stop, by days or weeks. The Bbio can then step by a point or two, also downwards when an outdoor wall is added. An invented house of 8 × 10 m on two levels, between two neighbours, shows it when it stands in front of one of them:
 
 | In front of one neighbour | Bbio |
 | --- | ---: |

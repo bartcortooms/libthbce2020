@@ -24,7 +24,7 @@ const wording = {
   OFFICE_VENTILATION: 'The installed ventilation: the airflows while the offices are in use and while they are empty, the ducts, the fans and the heat exchanger (Annexe III §6.2.3 and §6.3).',
   EXTRA_VENTILATION: 'Extra ventilation against heat, with its hours, temperatures and airflow (Annexe III §6.12).',
   EVAPORATIVE_COOLING: 'Water that evaporates in the stale air before the heat exchanger, above the indoor temperature in the file (Annexe III §6.3.3.4).',
-  OFFICE_HOT_WATER: 'Hot water from electric tanks in the heated rooms. Its tanks and pipes warm them (Annexe III §9.5 to §9.10, AMB-396).',
+  OFFICE_HOT_WATER: 'Hot water from electric tanks. Its pipes warm the rooms, and so do the tanks that stand in them (Annexe III §9.5 to §9.10, AMB-396).',
   AIRING_BY_HAND: 'Fresh air through windows that people open, for the rooms without a system (Annexe III §6.2.3).',
   OFFICE_HEATERS: 'Electric heaters, with their regulation and what starts them again after a night or a weekend (Annexe III §8.1, §8.5 and §8.18, AMB-398, AMB-410).',
   OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
@@ -41,7 +41,8 @@ const wording = {
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method lets those that are there give all the heat of the offices (Annexe III Eqs. 797 and 798, AMB-258).',
   OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines that only heat, a heat network or one machine for a floor and the taps, air that is cooled, humidified or kept from freezing, lifts, solar panels without all their values, or hot water that is not calculated. They have no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
-  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks in the heated rooms or the machine of the heating, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
+  OUTDOOR_PLANT: 'Equipment outside the heated volume, for which the file names no unheated space. It is taken to stand outdoors (AMB-223, AMB-330).',
+  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
   WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, warms it without saying at which temperatures, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
@@ -119,14 +120,22 @@ function controlOf(records: Records, mouth: XmlNode) {
   return code === 0 && written <= 1 ? written : undefined
 }
 
+/** Ratfuitevc of the ducts as one. Leaks and losses of a duct go with its area (Eqs. 428, 429 and 651), so the mean by area gives the same sums (AMB-420). */
+function shareInside(records: Records, mouths: readonly XmlNode[], areas: readonly number[]) {
+  const shares = mouths.map(mouth => records.amount(mouth, 'Ratfuitevc') ?? NaN), total = areas.reduce((sum, area) => sum + area, 0)
+  if (shares.every(share => share === shares[0])) return shares[0]! <= 1 ? shares[0] : undefined
+  return total > 0 && shares.every(share => share <= 1) ? shares.reduce((sum, share, i) => sum + share * areas[i]!, 0) / total : undefined
+}
+
 /** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
 function sideOf({ records, approximated }: Reading, mouths: readonly XmlNode[], direction: Direction): OfficeAirSide | undefined {
   const [first] = mouths
   if (!first) return undefined
   const shared = (name: string) => mouths.every(mouth => records.amount(mouth, name) === records.amount(first, name)) ? records.amount(first, name) : undefined
-  const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], share = shared('Ratfuitevc'), resistance = shared('R_' + direction)
+  const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], resistance = shared('R_' + direction)
   const areas = mouths.map(mouth => records.amount(mouth, 'A_cond_' + direction) ?? 0), withArea = areas.filter(area => area > 0).length
-  if (!leakageClass || share === undefined || share > 1 || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
+  const share = shareInside(records, mouths, areas)
+  if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {
     const flowInUse = records.amount(mouth, `Qv_${direction}_occ`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_inocc`), excess = overrunOf(records, mouth), control = controlOf(records, mouth)
     const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
@@ -315,7 +324,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
-  const written = officeHotWaterOf(reading.records, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
+  const written = officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {

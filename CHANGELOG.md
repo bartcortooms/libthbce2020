@@ -11,8 +11,12 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Offices with one machine for heating, cooling and hot water** have a Cep, as published, from a declaration and from a study file: an air-to-water machine that warms and cools a floor and warms a tank, with or without an electric element. (AMB-415 to AMB-419)
 - **Compared with one study file**, after a prediction. Cep is 2.5 % above the file. Hot water is 44 % too high, cooling 15 % too high and heating 5 % too low. No rule was made for it.
 - **The DH of offices** counts the heat of the pipes and the tank of that machine. In that study DH rises by 0.7 %.
+- **Hot water from a heat network without a tank, through a loop**, is read from a study file for DH and Cep, also for two zones or several groups. For DH the substation may heat the water alone. No real study with this has been compared yet. (AMB-437, AMB-438)
 - **An office study that names a kind of humidifier** without humidifying in winter now has a Cep. This was refused.
 - **The Bbio of a fifth office** was predicted and then compared: 10 % above the file, nearly all of it light. In three of five offices light is about 20 % too high, in rooms that daylight hardly reaches. The cause is not known.
+- **The DH of that fifth office** was predicted and then compared too: 6 % above the file with the closest rules and 20 % above it as published. No rule was made for it.
+- **A study file of offices whose ducts lie partly in the heated volume**, with different shares for supply and extract, now has a DH. This was refused. (AMB-420)
+- **Electric hot-water tanks of offices outside the heated rooms** are calculated. Only their pipes warm the rooms. (AMB-396)
 
 ### Declarations and interface
 

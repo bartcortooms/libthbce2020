@@ -52,7 +52,7 @@ const read: Partial<Record<Code, string>> = {
   WATER_HEATERS_OF_HOMES:
     'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
   HOT_WATER_LOOP:
-    'Boucle d’eau chaude entre les ballons communs et les logements : longueur, pertes des tuyaux et pompe. Elle perd de la chaleur jour et nuit, et les logements récupèrent une partie de ce qu’elle perd dans le volume chauffé (annexe III, § 9.8.3.2).',
+    'Boucle d’eau chaude entre la production commune et les logements : longueur, pertes des tuyaux et pompe. Elle perd de la chaleur jour et nuit, et les logements récupèrent une partie de ce qu’elle perd dans le volume chauffé (annexe III, § 9.8.3.2).',
   GAS_BOILER:
     'Chaudière gaz à condensation de chaque logement, pour le chauffage et l’eau chaude : puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19), avec les tuyaux d’eau chaude dans le volume chauffé.',
   SHARED_GAS_BOILER:
@@ -106,7 +106,7 @@ const read: Partial<Record<Code, string>> = {
     'Parkings du projet : leur éclairage, et leurs ventilateurs s’ils en ont. Le bâtiment en porte sa part selon la surface (annexe III, § 10.3 et 10.4).',
   // Carried with a stated reading or convention.
   SUBSTATION_RADIATORS_REPRESENTED:
-    'Pour le DH, les radiateurs alimentés par le réseau de chaleur sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
+    'Pour le DH, le chauffage est remplacé par des radiateurs à 40 °C sur le réseau de chaleur, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   RADIATORS_REPRESENTED:
     'Pour le DH, les radiateurs de la chaudière sont remplacés par d’autres, à 40 °C, sans tuyaux ni pompe. Ils ne fonctionnent jamais pendant la période où le DH se compte (annexe III, § 4.6.3 et 13.5).',
   BOILER_READING:
@@ -1276,8 +1276,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_SYSTEM: () => [
     L('une production d’eau chaude non prise en charge', 'hot water that is not supported'),
     L(
-      'L’eau chaude ne vient ni de ballons thermodynamiques ou électriques, chacun avec ses robinets, ni d’une boucle avec des ballons communs, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Sans boucle, les ballons ou la chaudière doivent être dans le volume chauffé.',
-      'The hot water comes neither from heat-pump or electric tanks, each with its own taps, nor from a loop with shared tanks, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Without a loop, the tanks or the boiler must be in the heated volume.'
+      'L’eau chaude ne vient ni de ballons thermodynamiques ou électriques, chacun avec ses robinets, ni d’une boucle avec des ballons communs, ni d’une sous-station de réseau de chaleur sans ballon, ni d’une chaudière gaz à condensation par logement, sans ballon, qui chauffe aussi le logement. Sans boucle, les ballons ou la chaudière doivent être dans le volume chauffé.',
+      'The hot water comes neither from heat-pump or electric tanks, each with its own taps, nor from a loop with shared tanks, nor from the substation of a heat network without a tank, nor from one gas condensing boiler for each home, without a tank, that also heats the home. Without a loop, the tanks or the boiler must be in the heated volume.'
     )
   ],
   HOT_WATER_LOOP_VALUES: () => [
@@ -1383,8 +1383,8 @@ const why: Partial<Record<Code, () => Line>> = {
   HOT_WATER_NETWORK: () => [
     L('un réseau d’eau chaude commun', 'a shared hot-water network'),
     L(
-      'L’eau chaude passe par une boucle ou un autre réseau commun. Pour le Cep d’une étude, nous ne le calculons que derrière des chaudières gaz ou à bois, une sous-station ou des pompes à chaleur communes à tout le bâtiment.',
-      'The hot water runs through a loop or another shared network. For the Cep of a study we only calculate that behind gas or wood boilers, a substation or heat pumps for the whole building.'
+      'L’eau chaude passe par une boucle ou un autre réseau commun, ou vient d’une sous-station qui ne chauffe pas les pièces. Pour le Cep d’une étude, nous ne calculons ce réseau que derrière des chaudières gaz ou à bois, une sous-station ou des pompes à chaleur qui donnent le chauffage et l’eau chaude de tout le bâtiment.',
+      'The hot water runs through a loop or another shared network, or comes from a substation that does not heat the rooms. For the Cep of a study we only calculate that network behind gas or wood boilers, a substation or heat pumps for the heating and hot water of the whole building.'
     )
   ],
   HOT_WATER_PIPES_OUTSIDE: () => [

@@ -374,6 +374,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-417 | The tank of that machine | [Offices](offices.md#cep-of-offices) |
 | AMB-418 | Cooling cells of a study file that contradict its choice of temperatures | [Offices](offices.md#cep-of-offices) |
 | AMB-419 | Water above 100 °C in a restart | [Offices](offices.md#cep-of-offices) |
+| AMB-420 | Ducts of one unit in and out of the heated volume | [Offices](offices.md#cep-of-offices) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
 | AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
 | AMB-432 | Balanced ventilation in each home of a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
@@ -381,6 +382,8 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-434 | Balanced ventilation beside extraction in one group | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
 | AMB-435 | Electric coils in the balanced ventilation of homes | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
 | AMB-436 | The electric coils of balanced ventilation in a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-437 | A substation without a tank behind a hot-water loop | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-438 | A substation without a tank that heats the water and not the rooms, in a study file | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
 | AMB-440 | The horizon of a flat window | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-441 | A surface of 0 m² in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-442 | An opening height above 15 m in a study file | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |

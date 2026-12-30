@@ -78,7 +78,7 @@ Object.assign(type, {
 
 **Limits that are never reached do not keep the shutter open.** In summer Figure 44 closes it by day to 75 % when nobody is at home, and at night to 50 % or more. Outside summer it is closed at night.
 
-**To follow a shutter by the hour**, ask for `hours` and read `hours.comfort`. Each row has `bays[i].shade.rprot`, the closed share of that window, and `previousDayMaxOperativeC`, the highest temperature in the rooms on the day before. From 26.5 °C that second value makes people close more (§5.9.3.6). It is a temperature indoors, not outdoors.
+**To follow a shutter by the hour**, ask for `hours` and read `hours.comfort`. Each row has `bays[i].shade.rprot`, the closed share of that window, and `previousDayMaxOperativeC`, the highest temperature in the rooms on the day before. From 26.5 °C that second value makes people close more (§5.9.3.6). It is a temperature indoors, not outdoors. A few hundredths of a degree can so [change the next day](small-changes.md#a-hot-day-step-by-step).
 
 ## A Venetian blind
 
