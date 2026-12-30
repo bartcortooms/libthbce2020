@@ -215,13 +215,14 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
     let mut kind_of = vec![0usize; nw];
     let mut shutters = Vec::with_capacity(nw);
     let mut parts: Vec<([usize; 2], bool, f64, f64)> = Vec::with_capacity(nw);
+    let mut sectors = Quadrants::new(rules);
     for (k, w) in r.windows.iter().enumerate() {
         kind_of[k] = kinds.iter().position(|x| *x == w.opening).unwrap_or_else(|| {
             kinds.push(w.opening);
             kinds.len() - 1
         });
         shutters.push(Shutter { protection: w.protection, outside: w.outside, control: w.control, second: w.second });
-        let q = quadrants(w.alpha, w.beta);
+        let q = sectors.of(w.alpha, w.beta);
         parts.push(([q.map_or(0, |q| q.0), q.map_or(0, |q| q.1)], q.is_some(), w.area * w.rouvmax, PASSAGE[w.passage]));
     }
     let inner = if rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
@@ -232,7 +233,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 kinds.push(w.opening);
                 kinds.len() - 1
             });
-            (k, quadrants(w.alpha, w.beta), w.opens)
+            (k, sectors.of(w.alpha, w.beta), w.opens)
         })
         .collect();
     let mut opening = vec![OpeningState::default(); kinds.len()];

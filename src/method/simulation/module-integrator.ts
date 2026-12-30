@@ -2692,7 +2692,7 @@ export class ModuleIntegrator {
       );
     }
     const { traversant, httf } = openingInputs;
-    const sors = traversant ? computeSors(openings) : 0;
+    const sors = traversant ? computeSors(openings, this.openingRules().limitInSectorBefore) : 0;
 
     // Vvent,c = Cvent × Vent (§3.2.3.8, Cvent = 0.9 conventional), the
     // same local wind correction the GPM law uses.

@@ -256,7 +256,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
   if (declaration.kind === 'MANUAL_WITH_PM1' && protectedBays.length === 0) {
     throw new Error('DH MANUAL_WITH_PM1 requires at least one protected openable bay.');
   }
-  const httf = resolveOpeningStackHeight(zone.usage, group, openings);
+  const httf = resolveOpeningStackHeight(zone.usage, group, openings), limitInSectorBefore = openings?.limitInSectorBefore;
   const traversant = resolveSurventilationTraversant(zone.usage, group);
   let states = Object.freeze(bays.map(bay => createDhBayOpeningInitialState({ groupId, bayId: bay.bayId,
     // A window to an unheated space starts shut where the others have a start.
@@ -381,7 +381,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
         tiltDeg: bays[index].tiltDeg, areaM2: control.openingArea }));
       const area = openings.reduce((sum, opening) => sum + opening.areaM2, 0);
       // AMB-031. Group Sors for facades with inclination ≥ 60°.
-      const sors = computeSors(openings);
+      const sors = computeSors(openings, limitInSectorBefore);
       // ✅ Eq254 has the absolute raw-air/exterior difference; this is not a
       // repair of a negative flow. MI traversance is source Table43, not data.
       const volume = computeSurventilationFlow(area, sors, CVENT_LOCAL_WIND_CORRECTION * input.windSpeed,

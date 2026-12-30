@@ -110,7 +110,7 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
 | **DH**, 107 valeurs | Selon le texte | 7 | | 18 | 31 | 48 % |
-| | Au plus proche | 73 | | 103 | 107 | 4 % |
+| | Au plus proche | 72 | | 103 | 107 | 4 % |
 | **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
 | | Au plus proche | 66 | 71 | 71 | 71 | 7 % |
 
@@ -148,6 +148,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | **Volets automatiques sans réglages dans le fichier** (Bbio, DH, Cep), §5.9.2, tableau 33, et §5.9.3.2.8, figure 31 <!-- ASSUMED_SHUTTER_LIMITS --> | Aucune valeur pour les deux seuils. La gestion suit la température de l’heure précédente. Entre les seuils, le local reste dans son dernier état, chaud ou froid. | Seuils de 25 et 24 °C, et température relevée deux heures plus tôt. Entre les seuils, le local compte comme chaud quand la température baisse, et comme froid quand elle monte. | Élevée pour le DH, confirmée heure par heure en été dans deux autres immeubles |
 | **Hauteur d’ouverture en maison individuelle** (Bbio, DH, Cep), §5.13.3.2.3 <!-- HOUSE_HEIGHT_AS_ENTERED --> | 1,5 m, sauf si elle dépasse 4 m. | La hauteur saisie est gardée, même à 4 m ou moins. | Moyenne |
 | **Fenêtres donnant sur un local non chauffé** (Bbio, DH, Cep), §5.13.1 <!-- WINDOWS_TO_UNHEATED_SPACES --> | Elles ne servent pas à aérer contre la chaleur. | Elles comptent comme si elles donnaient sur l’extérieur. | Moyenne : une seule étude |
+| **Fenêtre à la limite de deux secteurs de vent** (Bbio, DH, Cep), §5.13.3.2.6, éq. 253 <!-- WIND_SECTOR_LIMIT --> | Elle compte dans le secteur qui commence à cette limite. | Elle compte dans le secteur qui s’y termine. | Élevée : signalée par un tiers pour un bâtiment ([ticket 500](https://github.com/bartcortooms/libthbce2020/issues/500)). Dans un deuxième, elle suit toutes les heures comparées pour les DH et toutes sauf une pour le Bbio, alors que le texte n’en suit presque aucune parmi celles où les deux diffèrent. Dans un troisième, elle suit 95 % des heures comparées, et le texte une seule. Pour le Cep, le calcul de l’air est le même, mais il n’a pas été comparé à part |
 
 ### DH
 
