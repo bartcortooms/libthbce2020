@@ -161,7 +161,7 @@ if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', m
 | Department | Kept. It gives the climate zone |
 | Altitude | Approximated: the file holds a class. The declaration uses 100, 500 or 900 m |
 | Habitable area, volume, daily inertia, hygiene airflow of Th-B, zone height | Kept |
-| Opening height | Kept above 4 m in a house, and in flats where the file marks it as entered. Otherwise 1.5 m, as the method says. In a house the calculation closest to official results takes the height of the file ([AMB-238](../interpretations/openings.md)). Above 15 m the file is refused, because the method has no such height (p. 257) |
+| Opening height | Kept above 4 m in a house, and in flats where the file marks it as entered. Otherwise 1.5 m, as the method says. Above 15 m it counts as 15 m ([AMB-442](../interpretations/openings.md)). In a house the calculation closest to official results takes the height of the file ([AMB-238](../interpretations/openings.md)). Above 15 m the file is refused, because the method has no such height (p. 257) |
 | Height of the zone above the ground | Kept. With half the zone height it chooses the wind pressure of Tableau 23: up to 15 m, or from 15 to 50 m ([AMB-196](../interpretations/zones.md)) |
 | Q4Pa-surf | Kept. A value measured by sampling is multiplied by 1.2, as §5.6.3.3.3 prescribes. A value marked as a default, or as measured before remaining works, is kept as entered and reported |
 | Winter cross-ventilation flag | The method fixes a house as cross-ventilated (Tableau 22). A file which says otherwise is reported and carried as the method says |

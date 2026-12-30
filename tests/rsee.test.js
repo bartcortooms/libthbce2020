@@ -135,6 +135,11 @@ describe('reading an RE2020 study file', () => {
     expect(height(2, 1, 12)).toEqual(general)
     expect(height(2, 0, 2.2)).toEqual(general)
     expect(height(2, 0, 12)).toEqual(entered(12))
+    // AMB-442: « dans la limite de 15m maximum » where a height is entered. Elsewhere it has no use.
+    const limited = (...file) => study(...file).report.approximated.some(({ code }) => code === 'OPENING_HEIGHT_LIMIT')
+    expect([height(1, 0, 19), height(2, 0, 19), height(2, 1, 19), height(2, 0, 15)]).toEqual([entered(15), entered(15), general, entered(15)])
+    expect([limited(1, 0, 19), limited(2, 0, 19), limited(2, 1, 19), limited(2, 0, 15)]).toEqual([true, true, false, false])
+    expect(() => study(2, 0, -1)).toThrow('cannot be negative')
     const said = (...file) => study(...file).report.mapped.find(({ code }) => code === 'GROUP').message
     expect(said(2, 1, 12)).toContain('opening height 1.5 m (the file has 12 m,')
     expect(said(1, 0, 4.9)).toContain('opening height 4.9 m, zone')

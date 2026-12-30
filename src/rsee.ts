@@ -727,15 +727,23 @@ export function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, 
   return entered * 1.2
 }
 
+/** « dans la limite de 15m maximum » (Annexe III §5.13.3.2.3, p. 266), m. */
+const highestOpening = 15
+
 /**
  * The height of the open windows of a group (AMB-238). It is 1.5 m, except above 4 m in a house or in tall rooms (Annexe III §5.13.3.2.3, p. 266).
- * A file has no field for tall rooms: `Def_Httf` 0 says that the height was entered as an exception.
+ * A file has no field for tall rooms: `Def_Httf` 0 says that the height was entered as an exception. There 15 m is the most that counts (AMB-442).
  */
-export function openingHeightOf(group: XmlNode, { ledger, flats, offices }: ZoneContext): { height: OpeningStackHeightInput, said: string } {
+export function openingHeightOf(group: XmlNode, { ledger, flats, offices, approximated }: Pick<ZoneContext, 'ledger' | 'flats' | 'offices' | 'approximated'>): { height: OpeningStackHeightInput, said: string } {
   const written = numberOf(ledger, group, 'Httf', 'Groupe'), exception = choiceOf(ledger, group, 'Def_Httf', [0, 1]) === 0
-  if (!(written >= 0 && written <= 15)) refuse('UNSUPPORTED_ELEMENT', 'Groupe/Httf is ' + written + ' m. The height of the open windows goes from 0 to 15 m (Annexe III §5.13.3.2.3, p. 257).')
+  if (!(written >= 0)) refuse('INVALID_FILE', 'Groupe/Httf is ' + written + ' m. The height of the open windows cannot be negative (Annexe III Tableau 41, p. 257).')
   const notAHouse = flats || offices
-  if (written > 4 && (!notAHouse || exception)) return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(written) }, said: written + ' m' }
+  if (written > 4 && (!notAHouse || exception)) {
+    const counted = Math.min(written, highestOpening)
+    if (counted < written) approximated.add('OPENING_HEIGHT_LIMIT', 'The height between the bottom of the lowest and the top of the highest opening is above 15 m in the file. The method lets no more than 15 m be entered (Annexe III §5.13.3.2.3, p. 266), so 15 m is used. ' +
+      'It is the height within one dwelling, or within one tall room. The height of a building is not meant, and may have been entered by mistake (AMB-442).', 1)
+    return { height: { kind: 'OFFICIAL_INPUT_FILE', enteredHttf: meters(counted) }, said: counted + ' m' + (counted < written ? ' (the file has ' + written + ' m)' : '') }
+  }
   // The published calculation does not use the height of the file. The one closest to official results does, in a house.
   return { height: { kind: 'GENERAL', ...(notAHouse || written === 1.5 ? {} : { heightInFile: meters(written) }) }, said: '1.5 m' + (written === 1.5 ? '' : ' (the file has ' + written + ' m, which counts only above 4 m in a house or in tall rooms, Annexe III p. 266)') }
 }

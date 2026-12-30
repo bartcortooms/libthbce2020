@@ -129,6 +129,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     zone =>
       `Perméabilité ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²). La méthode en veut une seule par zone (annexe III, tableau 21, p. 138). Quand les groupes d’une zone en ont plusieurs dans le fichier, c’est leur moyenne selon la surface des murs, toitures et fenêtres (éq. 2400, p. 1361, AMB-242).`
   ),
+  OPENING_HEIGHT_LIMIT: () =>
+    'La hauteur entre le bas de l’ouverture la plus basse et le haut de la plus haute dépasse 15 m dans le fichier. La méthode ne laisse pas saisir plus de 15 m (annexe III, § 5.13.3.2.3, p. 266) : c’est la valeur utilisée. Il s’agit de la hauteur dans un même logement, ou dans un même local de grande hauteur. Celle d’un bâtiment a pu être saisie par erreur (AMB-442).',
   PERMEABILITY_FLAGS: () =>
     'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>
@@ -334,10 +336,10 @@ const byMessage: [test: RegExp, words: Refusal][] = [
   [
     /Groupe\/Httf/,
     () => [
-      L('hauteur d’aération hors limites', 'airing height out of range'),
+      L('hauteur d’aération négative', 'negative airing height'),
       L(
-        'Le fichier donne pour l’aération par les fenêtres une hauteur que la méthode n’admet pas : elle va de 0 à 15 m, du bas de l’ouverture la plus basse au haut de la plus haute.',
-        'The file gives a height for airing through the windows that the method does not allow: it goes from 0 to 15 m, from the bottom of the lowest opening to the top of the highest.'
+        'Le fichier donne pour l’aération par les fenêtres une hauteur négative. C’est la hauteur du bas de l’ouverture la plus basse au haut de la plus haute.',
+        'The file gives a negative height for airing through the windows. It is the height from the bottom of the lowest opening to the top of the highest.'
       )
     ]
   ],

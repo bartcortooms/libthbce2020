@@ -61,6 +61,8 @@ export const effects = {
   // Tableau 22 fixes a single-family house as through-ventilated in winter, whatever the file says.
   WINTER_TRAVERSANCE: none,
   WINTER_CROSSING_CONTRADICTED: unknown,
+  // AMB-442: the engine of the file may have used the whole height, or 1.5 m.
+  OPENING_HEIGHT_LIMIT: unknown,
   // A common height offset of one zone with one group.
   ZONE_BASE_HEIGHT: none,
   // §5.21.3: sequential and annual inertia are not taken into account in Th-B.
