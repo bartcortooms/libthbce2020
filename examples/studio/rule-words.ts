@@ -192,12 +192,13 @@ const towardsUnheated = ({ building: { zones } }: Ruled) =>
     )
   )
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
+/** Trees do not count: the rule leaves them before the walls (AMB-365). */
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
     each =>
       each &&
       'azimuthalMasks' in each &&
-      each.azimuthalMasks.some(({ horizon }) => horizon.some(degrees => degrees > 0))
+      each.azimuthalMasks.some(({ kind, horizon }) => kind !== 'deciduous' && horizon.some(degrees => degrees > 0))
   )
 const sunOnBridges = ({ building: { envelope } }: Ruled) =>
   rule(
