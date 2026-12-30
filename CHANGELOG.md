@@ -27,6 +27,8 @@ Results of a declaration that 0.19.0 accepts do not change. The DH of an office 
 - **Primary and secondary schools** (uses 4 and 5) have a Bbio from a declaration. No study has checked them yet. (AMB-478 to AMB-480)
 - **Teaching as a part of a building.** `simulateBbioParts` also takes primary and secondary schools and higher education, each with its own maximum by the date of the permit. Several uses in one building have not been compared with an official result.
 - **School canteens** with one meal a day or three (uses 26 and 27) have a Bbio, alone or as a part of a school building, and `schoolCanteenBbioCeiling` gives their maximum for permits from 1 May 2026. No study has checked them. (AMB-483, AMB-484)
+- **DH of higher education and schools.** Uses 4, 5 and 7 have the DH with their installed equipment, and their highest DH. Higher education can have several groups. (AMB-485, AMB-487)
+- **One ventilation unit for several groups** of offices or of higher education is calculated for their DH. (AMB-486)
 - **Light of meeting rooms in offices.** For a permit from 1 May 2026 they have the 50 lux that the text prints, which is probably a misprint for 500, and the result says so. Offices with a permit from 2026 are no longer refused. (AMB-363, AMB-482)
 - **A certified or justified power at rest of exactly 0** in the heat pump of a study file is accepted, and the report names the doubt. (AMB-476)
 
