@@ -19,7 +19,7 @@ import type { XmlNode } from './rsee-xml.js'
 const machineName = 'Generateur_Thermodynamique_Elec_Autre'
 /** The fields of a machine without a tank that the other records write with the end of their mode. */
 const written: Readonly<Record<string, string>> = { COP: 'Performance_Ch', Val_Cop: 'Val_Cop_Ch', Theta_Max_Av: 'Theta_Max_Av_Ch', Theta_Min_Am: 'Theta_Min_Am_Ch' }
-const named = (machine: XmlNode): XmlNode => ({ ...machine, children: machine.children.map(item => ({ ...item, name: written[item.name] ?? item.name })) })
+export const named = (machine: XmlNode): XmlNode => ({ ...machine, children: machine.children.map(item => ({ ...item, name: written[item.name] ?? item.name })) })
 
 const allGenerations = (records: Records) => records.list(records.input, 'Generation_Collection', 'Generation')
 

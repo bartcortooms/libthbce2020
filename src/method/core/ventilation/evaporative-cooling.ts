@@ -15,7 +15,8 @@ const FALL_C_PER_GRAM = 2.5, STEP = 0.1;
 /** ✅ §6.3.3.4.2: the rooms must be above the setting of the unit, and always above this. */
 export const LOWEST_BASE_TEMPERATURE_C = 22;
 
-const saturatedKgPerKg = (temperatureC: number) => 0.001 * Math.exp(A - B / (temperatureC + C));
+/** Water in saturated air, kg/kg (Eqs. 477 and 541). */
+export const saturatedKgPerKg = (temperatureC: number) => 0.001 * Math.exp(A - B / (temperatureC + C));
 
 /** FADIAB, Eq. 476: water in g/kg that air takes up until it is saturated, without heat from outside. */
 export function adiabaticWaterGramsPerKg(temperatureC: number, humidityKgPerKg: number): number {

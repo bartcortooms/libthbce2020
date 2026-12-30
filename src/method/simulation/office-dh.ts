@@ -26,7 +26,9 @@ import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattsPerKelvin, type Length } from '../utils/units.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
+import { emittersOfCircuits } from './office-circuits.js';
 import { emitterOf, type OfficeHeating } from './office-heating.js';
+import type { OfficeLift } from './office-lifts.js';
 import { prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
@@ -49,7 +51,8 @@ export interface OfficeHeatedFloor {
 /** What summer comfort needs beside the building of the Bbio. The lamps stand with the rooms. */
 export interface OfficeEquipment {
   readonly ventilation: OfficeVentilation;
-  readonly heatingEmitter: OfficeHeatingEmitter | OfficeHeatedFloor;
+  /** Omit where `heating` describes its own emitters: machines of the kind 'AIR_TO_WATER_CIRCUITS'. */
+  readonly heatingEmitter?: OfficeHeatingEmitter | OfficeHeatedFloor;
   /** Heat stored over a week and over the year (§5.21.3.3). That over a day belongs to the group. */
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
   readonly floorAboveGround: Length;
@@ -62,6 +65,8 @@ export interface OfficeEquipment {
   readonly hotWater?: OfficeHotWater;
   /** What heats the rooms. Only Cep needs it: DH counts no hour with heating. */
   readonly heating?: OfficeHeating;
+  /** Lifts of the building. They serve these offices only (§10.1). Omit for none. */
+  readonly lifts?: readonly OfficeLift[];
   /** Car parks and bicycle parks of the project. Their light and fans count in Cep, by the share of the floor area (§§10.3 and 10.4). Omit for none. */
   readonly carParks?: CarParkInstallation;
   /** Solar panels on the building. They cover a part of every use of electricity, that of the appliances too, in the hour in which they make it (§13.4.3). Omit for none. */
@@ -84,6 +89,13 @@ export interface OfficeHour { readonly row: ComfortHour; readonly ventilation: O
 export const START_C = 19;
 const NO_HEAT = { convective: watts(0), radiative: watts(0) };
 
+/** How the heat reaches the rooms, from the emitters of the heating or from `heatingEmitter`. */
+function emitterOfOffices({ heating, heatingEmitter }: Pick<OfficeEquipment, 'heating' | 'heatingEmitter'>) {
+  if (heating?.kind === 'AIR_TO_WATER_CIRCUITS') return emittersOfCircuits(heating);
+  if (heatingEmitter === undefined) throw new Error('officeEquipment.heatingEmitter: say how the heating gives its heat to the rooms.');
+  return emitterOf(heatingEmitter);
+}
+
 const firstSlowNode = (parameters: DhAdditionalInertiaParameters, kind: DhAdditionalInertiaKind): DhAdditionalInertiaStepInput =>
   parameters.capacityDifference === 0 && parameters.conductanceDifference === 0 ? { kind: 'INACTIVE' }
     : { kind: 'ACTIVE', previousTemperature: DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, historyMean: initialDhAdditionalInertiaHistoryMean(kind) };
@@ -102,7 +114,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment }: 
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) }, undefined, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
   const ventilation = prepareOfficeVentilation(equipment.ventilation);
-  const emitter = emitterOf(equipment.heatingEmitter);
+  const emitter = emitterOfOffices(equipment);
 
   const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating);
   let water = hotWater?.start(weather.getHour(0));

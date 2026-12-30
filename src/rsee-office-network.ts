@@ -9,6 +9,14 @@ import { substationValues } from './rsee-shared-boiler.js'
 import type { XmlNode } from './rsee-xml.js'
 
 export const names = { id: 'office', groupId: 'office', generationId: 'office', generatorId: 'office', buildingId: 'office', zoneId: 'office' }
+/** What the readers of offices say beside the values. */
+export type NoteOfPlant = (code: 'OFFICE_COOLING_CELLS' | 'OUTDOOR_PLANT') => void
+/** For the readers of homes, whose notes are not those of an office. But an assumption about where equipment stands is told once it is used. */
+export function readingOfPlant(records: Records) {
+  const none = { add() {} }, noted = new Set<string>()
+  return { reading: { records, homes: 1, mapped: none, approximated: { add: (code: string) => { noted.add(code) } }, blockers: none } as unknown as Reading, tell(note: NoteOfPlant) { if (noted.has('OUTDOOR_PLANT')) note('OUTDOOR_PLANT') } }
+}
+
 type Read = NonNullable<ReturnType<typeof circuitOf>>
 
 /** The words of a circuit in a home, for an office. */
@@ -52,11 +60,12 @@ function radiatorsOf(reading: Reading, emitter: XmlNode, generation: XmlNode, bu
 }
 
 /** What heats these radiators and the generation that it is, or undefined when something in it is not calculated. */
-export function networkOf(records: Records, generations: readonly XmlNode[], emitters: readonly XmlNode[], restart: OfficeNetworkHeating['restart']): { readonly heating: OfficeNetworkHeating, readonly generation: XmlNode } | undefined {
-  // The notes of the readers for homes are not those of an office.
-  const none = { add() {} }, reading = { records, homes: 1, mapped: none, approximated: none, blockers: none } as unknown as Reading, [emitter] = emitters
+export function networkOf(records: Records, generations: readonly XmlNode[], emitters: readonly XmlNode[], restart: OfficeNetworkHeating['restart'], note: NoteOfPlant): { readonly heating: OfficeNetworkHeating, readonly generation: XmlNode } | undefined {
+  const { reading, tell } = readingOfPlant(records), [emitter] = emitters
   const branch = emitter && branchOf(records, emitter, records.building)?.branch, generation = branch && generations.find(item => records.number(item, 'Index') === records.number(branch, 'Id_Gen'))
   if (emitters.length !== 1 || !emitter || !generation) return undefined
   const substation = substationOf(reading, generation), radiators = substation && radiatorsOf(reading, emitter, generation, substation.bufferFactor ?? 1), coil = coilOf(reading, generation)
-  return substation && radiators && coil && { generation, heating: { kind: 'HEAT_NETWORK', restart, ...substation, ...radiators, ...(coil === 'NONE' ? {} : { airUnit: coil }) } }
+  if (!substation || !radiators || !coil) return undefined
+  tell(note)
+  return { generation, heating: { kind: 'HEAT_NETWORK', restart, ...substation, ...radiators, ...(coil === 'NONE' ? {} : { airUnit: coil }) } }
 }

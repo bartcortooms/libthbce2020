@@ -35,6 +35,17 @@ function liftOf(records: Records, lift: XmlNode, position: number, zones: Readon
   return { id: 'lift-' + (position + 1), kind, zones: served, loadKg, speedMPerS, travelM, floors, balance: kind === 'HYDRAULIC' ? 'DEFAULT' : balance ?? 'DEFAULT', standby }
 }
 
+/** The lifts that serve the one zone of offices, for a calculation that has no other zones (AMB-421). */
+export function liftsOfOffices(records: Records): readonly Omit<Lift, 'zones'>[] | 'NONE' | undefined {
+  const id = 'offices', found = liftsOf(records, new Map([[records.number(records.zone, 'Index') ?? NaN, { id } as LiftZone]]))
+  if (found === 'NONE' || found === undefined) return found
+  return found.lifts.map(lift => {
+    const { zones: _zones, ...own } = lift
+    void _zones
+    return own
+  })
+}
+
 /**
  * The lifts of the building, NONE without any, or undefined when a value is missing or not recognised.
  * `zones` has the zones of flats by the Index of the file. The calculation checks the numbers themselves.

@@ -72,7 +72,7 @@ export interface OfficeAirWaterCircuits {
 const generatorId = 'machine', generationId = 'heating';
 /** Table 105 and the note on p. 622: the air around the pipes to the unit. */
 const AROUND_WARM_C = celsius(20), AROUND_COLD_C = celsius(26);
-/** Eq. 2358 and Table 324: the part of the heat of a pump that the rooms get. */
+/** Eq. 2358 and Table 324: the part of the heat of a pump that the rooms get back as recovered. */
 const OF_PUMP_HEAT = 0.6;
 
 const isFanCoil = (emitter: OfficeRoomEmitter): emitter is OfficeFanCoil => emitter.kind === 'FAN_COIL';
@@ -167,11 +167,11 @@ function prepareWarmSide({ emitters, commonPipes = {}, airUnit, bufferFactor = 1
   };
   const unitHour = (circuit: Circuit, askedWh: number, around: Around): OnMachines => {
     const { generationFreshRequest, generationNetworkMeanC, distributionElectricity, heatedPipeLoss, recoveredPumpHeat } = hourOf(circuit, askedWh, AROUND_WARM_C, around);
-    // Eq. 2360: these pipes are common ones, so the rooms get 60 % of what they lose inside.
+    // AMB-425: these pipes are common ones, so the rooms get 60 % of what they lose inside.
     return { askedWh: generationFreshRequest, waterC: generationNetworkMeanC, pumpsWh: distributionElectricity, recoveredWh: RECOVERED_OF_SHARED_PIPES * heatedPipeLoss + recoveredPumpHeat };
   };
   return {
-    /** Eqs. 900 and 953: the mean of the water for emitters, and the departure for the unit. */
+    /** The highest design temperature: for emitters the mean of the water (Eq. 900), and for the unit its departure (Eq. 953). */
     highestC: celsius(Math.max(...onWater.map(({ circuit }) => deriveUnderfloorIntergroupMaximum(circuit)), unit ? deriveUnderfloorIntergroupMaximum(unit) + unit.nominalEmitterDropK / 2 : -Infinity)),
     hour: (roomsWh: number, unitWh: number, around: Around): readonly OnMachines[] => [...networks.map(network => networkHour(network, roomsWh, around)), ...(unit ? [unitHour(unit, unitWh, around)] : [])]
   };
@@ -187,7 +187,7 @@ function prepareColdSide({ emitters, commonPipes = {}, airUnit, bufferFactor = 1
   const networkHour = ({ pipes, items }: typeof networks[number], asked: readonly number[], { indoorC, outdoorC }: Around): OnMachines & { readonly on: boolean } => {
     const hours = items.map(({ circuit, i }) => ({ circuit, ...hourOf(circuit, asked[i]!, indoorC, outdoorC) }));
     const common = commonCoolingPipesHour(pipes && { ...pipes, bufferFactor }, hours.map(({ circuit, hour, losses }) => ({ ...hour, count: 1, askedWh: losses.askedWh, nominalFlowM3PerHour: circuit.nominalFlowM3PerHour, residualFlowM3PerHour: circuit.residualFlowM3PerHour })), outdoorC);
-    return { on: common.on, askedWh: 0 - common.askedWh, waterC: common.waterC, pumpsWh: hours.reduce((sum, { losses }) => sum + losses.pumpWh, common.pumpWh),
+    return { on: common.on, askedWh: 0 - common.askedWh, waterC: common.waterC, pumpsWh: hours.reduce<number>((sum, { losses }) => sum + losses.pumpWh, common.pumpWh),
       recoveredWh: hours.reduce((sum, { losses }) => sum + losses.heatedLossWh + OF_PUMP_HEAT * losses.pumpHeatWh, RECOVERED_OF_SHARED_PIPES * common.heatedLossWh) };
   };
   const unitHour = (circuit: CoolingCircuit, askedWh: number, { outdoorC }: Around) => {
@@ -197,7 +197,7 @@ function prepareColdSide({ emitters, commonPipes = {}, airUnit, bufferFactor = 1
   return {
     /** Eq. 818: the coldest that the coil of each emitter gets, the mean of its water at the design point. */
     coilsC: onWater.map(({ circuit }) => designCoolingWaterC([circuit])),
-    /** Eqs. 910 and 956. */
+    /** The lowest design temperature, in the same way (Eqs. 910 and 956). */
     designC: Math.min(...onWater.map(({ circuit }) => designCoolingWaterC([circuit])), unit ? designCoolingWaterC([unit]) + unit.nominalDifferenceK / 2 : Infinity),
     hour: (ofEmitters: readonly number[], unitWh: number, around: Around) => [...networks.map(network => networkHour(network, ofEmitters, around)), ...(unit ? [unitHour(unit, unitWh, around)] : [])]
   };
@@ -265,7 +265,7 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
       const byHeaters = (of: (hour: typeof ofElectric[number]) => number) => ofElectric.reduce((sum, hour) => sum + of(hour), 0), recovered = 0.5 * total([...warm, ...cold], one => one.recoveredWh);
       return { suppliedWh: machines.heat.suppliedEnergy + byHeaters(hour => hour.supplied), consumedWh: machines.heat.consumedEnergy + byHeaters(hour => hour.consumed), fansWh: fans.electricityWh, networkWh: 0,
         pumpsWh: total([...warm, ...cold], one => one.pumpsWh), recovered: { convective: recovered, radiative: recovered },
-        // Everything that the generations of the group are asked, with the coils of the unit and the losses of all pipes (AMB-425).
+        // Everything that the generations of the group are asked, with the coils of the unit and the losses of all pipes (AMB-423).
         freshHeatWh: machines.freshHeat + electric.reduce((sum, { part }) => sum + part * askedWh, 0), cooling: machines.cold };
     } };
 }

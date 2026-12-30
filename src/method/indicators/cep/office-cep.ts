@@ -10,13 +10,13 @@ const PRIMARY_PER_DEGREE_HOUR = 0.009;
 /** ✅ Annexe R.172-4, Chapter III.IV.3: the highest DH of offices in category 1, which stands for a study that declares none (AMB-399). */
 export const OFFICE_HIGHEST_DH = 1150;
 
-export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps'] as const;
+export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps', 'lifts'] as const;
 export type OfficeUse = typeof OFFICE_USES[number];
 export type OfficeUseValues = Readonly<Record<OfficeUse, number>>;
 
 export interface OfficeCepInput {
   /** Wh of electricity bought in the year. */
-  readonly electricityWh: OfficeUseValues;
+  readonly electricityWh: Omit<OfficeUseValues, 'lifts'> & { /** Omit in a building without lifts. */ readonly lifts?: number };
   /** Heat from a network for the rooms, with the losses of the substation, and the renewable and recovered part of it (Table 333). */
   readonly networkHeat?: { readonly boughtWh: number; readonly renewableShare: number };
   /** SU in m² (Eqs. 2412 and 2413). */
@@ -62,13 +62,13 @@ function lumpSum({ cooled = false, degreeHours, highestDegreeHours, climateZone,
 
 /** Cep and Cep,nr of offices. */
 export function calculateOfficeCep(input: OfficeCepInput): OfficeCep {
-  const { usefulAreaM2, electricityWh, degreeHours, highestDegreeHours, networkHeat } = input;
+  const { usefulAreaM2, degreeHours, highestDegreeHours, networkHeat } = input, electricityWh: OfficeUseValues = { lifts: 0, ...input.electricityWh };
   if (!(usefulAreaM2 > 0) || !Number.isFinite(usefulAreaM2)) throw new Error('The Cep of offices needs their useful area.');
   if (!(degreeHours >= 0) || !Number.isFinite(degreeHours) || !(highestDegreeHours >= LOW_DH)) throw new Error('The Cep of offices needs their DH and the highest DH.');
   if (OFFICE_USES.some(use => !(electricityWh[use] >= 0) || !Number.isFinite(electricityWh[use]))) throw new Error('The energy of every use of offices must be finite and not negative.');
   if (networkHeat && (!(networkHeat.boughtWh >= 0) || !Number.isFinite(networkHeat.boughtWh) || !(networkHeat.renewableShare >= 0 && networkHeat.renewableShare <= 1))) throw new Error('The heat of a network needs its amount and its renewable share, from 0 to 1.');
   const coolingLumpSum = lumpSum(input), perM2 = (use: OfficeUse) => electricityWh[use] / 1000 / usefulAreaM2;
-  const finalKWhPerM2 = { heating: perM2('heating'), cooling: perM2('cooling') + coolingLumpSum.finalKWhPerM2, hotWater: perM2('hotWater'), lighting: perM2('lighting'), ventilation: perM2('ventilation'), pumps: perM2('pumps') };
+  const finalKWhPerM2 = { heating: perM2('heating'), cooling: perM2('cooling') + coolingLumpSum.finalKWhPerM2, hotWater: perM2('hotWater'), lighting: perM2('lighting'), ventilation: perM2('ventilation'), pumps: perM2('pumps'), lifts: perM2('lifts') };
   const total = OFFICE_USES.reduce((sum, use) => sum + finalKWhPerM2[use], 0);
   const networkHeatKWhPerM2 = networkHeat && networkHeat.boughtWh / 1000 / usefulAreaM2, heat = NETWORK_HEAT_PRIMARY_FACTOR * (networkHeatKWhPerM2 ?? 0);
   return { usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }),
