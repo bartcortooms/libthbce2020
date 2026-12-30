@@ -295,11 +295,6 @@ function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
   return partsOf(text, position, common?.own ?? alone, common)
 }
 const officesWithoutCep: EquipmentNote = { code: 'OFFICES', message: 'The Cep of offices is not calculated.' }
-/** What the import leaves out in every study of offices (AMB-390). */
-const waterHeatLeftOut: EquipmentNote = {
-  code: 'OFFICE_WATER_HEAT',
-  message: 'The heat that hot water gives off in the rooms is not counted in DH (AMB-390).'
-}
 const glazedSpace: EquipmentNote = {
   code: 'OFFICE_GLAZED_SPACE',
   message: 'The DH of offices does not support a glazed buffer space yet.'
@@ -337,7 +332,7 @@ function equipmentOfOffice(text: string, options: RseeEnergyOptions): StudyEquip
     declaration,
     blocked: { dh, cep: [officesWithoutCep] },
     mapped: read.mapped,
-    approximated: [...read.approximated, waterHeatLeftOut],
+    approximated: read.approximated,
     machines: [],
     dated: true
   }

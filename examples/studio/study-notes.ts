@@ -273,7 +273,12 @@ const read: Partial<Record<Code, string>> = {
     'Des fenêtres qui s’ouvrent automatiquement, selon les réglages par défaut de l’annexe III : jour et nuit, aussi quand il n’y a personne (§ 5.13.3.1.3, AMB-394).',
   EXTRACTION_KEEPS_ITS_FLOW:
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
-  OFFICE_WATER_HEAT: 'La chaleur que l’eau chaude donne aux locaux n’est pas comptée dans le DH (AMB-390).'
+  OFFICE_HOT_WATER:
+    'L’eau chaude de ballons électriques dans le volume chauffé. Les ballons et leurs tuyaux chauffent les locaux (annexe III, § 9.5 à 9.10, AMB-396).',
+  HOT_WATER_ASSUMED:
+    'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
+  HOT_WATER_NOT_COUNTED:
+    'L’eau chaude ne vient pas de ballons électriques dans le volume chauffé, ou il manque des valeurs. La chaleur qu’elle donne aux locaux n’est pas comptée, ce qui donne un DH un peu trop bas (AMB-390).'
 }
 /** The same in English, where the library speaks of a house. */
 const readInEnglish: Partial<Record<Code, string>> = {
@@ -819,7 +824,11 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Surventilation par extraction', 'Extra ventilation by drawing air out'),
     L('non comptée : le débit reste celui d’habitude', 'not counted: the airflow stays the usual one')
   ],
-  OFFICE_WATER_HEAT: () => [
+  HOT_WATER_ASSUMED: () => [
+    L('Eau chaude absente du fichier', 'No hot water in the file'),
+    L('petit ballon électrique, comme le texte le suppose', 'a small electric tank, as the text assumes')
+  ],
+  HOT_WATER_NOT_COUNTED: () => [
     L('Chaleur de l’eau chaude', 'Heat of the hot water'),
     L('non comptée dans les locaux', 'not counted in the rooms')
   ]

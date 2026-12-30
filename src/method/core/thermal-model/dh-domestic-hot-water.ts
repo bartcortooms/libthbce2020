@@ -42,7 +42,8 @@ export interface DhStorageSecondaryDistributionInput {
   readonly outsidePipe: 'NONE';
   readonly primaryNetwork: 'NONE';
   readonly greywaterRecovery: 'NONE';
-  readonly drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND';
+  /** It also gives the number of cold plugs in an hour with a draw (Table 279): 3 in homes, 2 in offices. */
+  readonly drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND' | 'OFFICE_CONVENTIONAL_DEMAND';
 }
 
 /** REQ-053 / AMB-068: explicit election of the default length (Eq1729; the name keeps an earlier number). Entered numbers keep their meaning. */
@@ -50,8 +51,9 @@ export type HeatedEcsPipeLength = Length | { readonly kind: 'SOURCE_EQ1730' };
 export type DhDomesticHotWaterDeclaration = Omit<DhDomesticHotWaterInput, 'heatedPipeLength'> & {
   readonly heatedPipeLength: HeatedEcsPipeLength;
 };
-export type DhStorageSecondaryDistributionDeclaration = Omit<DhStorageSecondaryDistributionInput, 'heatedPipeLength'> & {
+export type DhStorageSecondaryDistributionDeclaration = Omit<DhStorageSecondaryDistributionInput, 'heatedPipeLength' | 'drawSchedule'> & {
   readonly heatedPipeLength: HeatedEcsPipeLength;
+  readonly drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND';
 };
 
 /** Actual building ownership, available at native preparation rather than in an hourly loss calculator. */
@@ -72,7 +74,7 @@ export interface EcsHeatedLengthProvenance {
  * AMB-068 leaves the default/count interaction unresolved: this election admits count1 only.
  * The numeric hourly Eq1732 body below remains independent of declaration resolution.
  */
-export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclaration | Omit<DhStorageSecondaryDistributionDeclaration, 'outsidePipe' | 'primaryNetwork'>>(
+export function resolveEcsHeatedPipeLength<T extends DhDomesticHotWaterDeclaration | Omit<DhStorageSecondaryDistributionDeclaration, 'outsidePipe' | 'primaryNetwork' | 'drawSchedule'>>(
   declaration: T, context?: EcsHeatedLengthContext, emitter?: DhMiEcsDemandEmitter,
 ): { readonly secondary: Omit<T, 'heatedPipeLength'> & { readonly heatedPipeLength: Length };
   readonly provenance?: EcsHeatedLengthProvenance } {
@@ -133,11 +135,14 @@ export interface DhDomesticHotWaterHourResult {
   readonly recoveredForNextHour: DhRecoveredWaterHeat;
 }
 
+/** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. */
+const COLD_PLUGS = { RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND: 3, OFFICE_CONVENTIONAL_DEMAND: 2 } as const;
+
 /** ✅ §9.7 Eqs1730–1732 and §11.1 Eqs2357/2364–2365: same direct secondary network for both generator families. */
 function calculateDirectSecondaryDistribution(
   system: Pick<DhDomesticHotWaterInput, 'groupId' | 'heatedPipeLength' | 'pipeInternalDiameter' |
     'identicalNetworks' | 'distributionTemperature' | 'outsidePipe' | 'primaryNetwork' |
-    'greywaterRecovery' | 'drawSchedule'>,
+    'greywaterRecovery'> & { readonly drawSchedule: DhStorageSecondaryDistributionInput['drawSchedule'] },
   input: DhDomesticHotWaterHourInput,
 ): DhDomesticHotWaterHourResult {
   for (const key of ['outsidePipe', 'primaryNetwork', 'greywaterRecovery'] as const) {
@@ -163,9 +168,10 @@ function calculateDirectSecondaryDistribution(
   const room = kelvinToCelsius(input.meanAirTemperature);
   if (!Number.isFinite(room)) throw new Error('DH ECS requires finite actual mean room temperature.');
   const volume = system.heatedPipeLength * Math.PI * system.pipeInternalDiameter ** 2 / 4 * 1000;
-  const successive = input.drawOccurred ? (input.previousDraw.occurred ? 2 / 3 : 1) : 0;
+  const plugs = COLD_PLUGS[system.drawSchedule];
+  const successive = input.drawOccurred ? (input.previousDraw.occurred ? (plugs - 1) / plugs : 1) : 0;
   // Eq1732 deliberately has no max(0,...) for the heated-volume limb.
-  const loss = 1.163 * volume * (system.distributionTemperature - room) * 3 * successive * system.identicalNetworks;
+  const loss = 1.163 * volume * (system.distributionTemperature - room) * plugs * successive * system.identicalNetworks;
   if (!Number.isFinite(loss)) throw new Error('DH ECS secondary loss must be finite.');
   return {
     endHour: input.hour, drawOccurred: input.drawOccurred,
@@ -180,8 +186,7 @@ export function calculateDhStorageSecondaryDistributionHour(
 ): DhDomesticHotWaterHourResult {
   if (!system || system.kind !== 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS' ||
       !system.storageAssemblyId?.trim() || !system.networkId?.trim() ||
-      system.identicalNetworks !== 1 ||
-      system.drawSchedule !== 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND') {
+      system.identicalNetworks !== 1 || !Object.hasOwn(COLD_PLUGS, system.drawSchedule)) {
     throw new Error('DH ECS storage secondary requires one identified direct single-house network and draw schedule.');
   }
   return calculateDirectSecondaryDistribution(system, input);

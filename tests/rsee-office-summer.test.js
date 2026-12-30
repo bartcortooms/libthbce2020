@@ -34,7 +34,7 @@ it('reads the ventilation', () => {
     airingByHand: { flowInUse: 50, flowWhenEmpty: 0 }
   })
   expect(slowInertia).toMatchObject({ sequential: { type: 3 }, annual: { type: 0, capacityPerArea: 300 }, sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 1 })
-  expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'SHUTTER_SOLAR_FACTORS']))
+  expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'HOT_WATER_ASSUMED', 'SHUTTER_SOLAR_FACTORS']))
 })
 
 it('has the DH and the Bbio of the envelope import, without or with cooling', async () => {
@@ -131,5 +131,45 @@ describe('the rule closest to official results', () => {
     expect(compile({ comfortProfile: 'hypotheses:opaque-sun+windows' })).toThrow(/comfortProfile|homes/)
     expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
     expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
+  })
+})
+
+describe('the hot water', () => {
+  const values = object => Object.entries(object).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
+  const taps = own => '<Emetteur_ECS_Collection><Emetteur_ECS>' + values({ Rat_em_e: 1, nu_gr_em_e: 60, part_em_e_melangeurs: 0.5, part_em_e_mitigeur_thermo: 0.5, app_ecs: 1, ...own }) +
+    '<Distribution_Groupe_ECS>' + values({ nb_dist_2nd_e: 1, delta_lvc: 0, l_vc_2nd_e: 9, l_hvc_2nd_e: 0, d_int_2nd_e: 14, Id_Dist_Primaire: 7 }) + '</Distribution_Groupe_ECS></Emetteur_ECS></Emetteur_ECS_Collection>'
+  const element = 'Source_Ballon_Base_Effet_Joule'
+  const plant = '<Generation><Index>5</Index><Pos_Gen>1</Pos_Gen><Production_Stockage_ECS_Collection><Production_Stockage>' + values({ Type_prod_stockage: 0, nb_assembl: 2, V_tot: 50, UA_S: 0.6, Valeur_Certifiee_Justifiee_Defaut: 1,
+    Theta_Cons: 55, Theta_Max: 65, type_gest_th_base: 0, Statut_Delta_Theta_Base: 1, Delta_Theta_base: 5, z_reg_base: 1 }) +
+    `<Source_Ballon_Base_Collection><${element}><Rdim>1</Rdim><Pmax>2</Pmax></${element}></Source_Ballon_Base_Collection></Production_Stockage></Production_Stockage_ECS_Collection></Generation>`
+  const branch = '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS><Index>7</Index><Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>5</Id_Gen></Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>'
+  const collection = file.includes('<Generation_Collection>') ? ['<Generation_Collection>', '<Generation_Collection>' + plant] : ['<Batiment_Collection>', '<Generation_Collection>' + plant + '</Generation_Collection><Batiment_Collection>']
+  const withTanks = (own = {}, ...pairs) => read(collection, ['<Batiment_Collection>', branch + '<Batiment_Collection>'], ['<Eclairage_Collection>', taps(own) + '<Eclairage_Collection>'], ...pairs)
+
+  it('is that of the small tanks which the text assumes when the file has none', () => {
+    const { declaration, approximated } = importRseeOffice(file)
+    expect(declaration.officeEquipment.hotWater).toEqual({ kind: 'NONE_IN_THE_PROJECT' })
+    expect(codes(approximated)).toContain('HOT_WATER_ASSUMED')
+  })
+  it('comes from the electric tanks of the file, with its taps and pipes', async () => {
+    const { declaration, mapped } = withTanks()
+    expect(codes(mapped)).toContain('OFFICE_HOT_WATER')
+    expect(declaration.officeEquipment.hotWater).toEqual({ kind: 'ELECTRIC_TANKS', count: 2, volumeL: 50, nominalPowerW: 2000, maximumTemperatureC: 65, loss: { status: 'JUSTIFIED', wattsPerKelvin: 0.6 },
+      controller: { sensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'DECLARED', kelvin: 5 } }, needAreaM2: 60,
+      taps: { mixingShares: { ordinary: 0.5, economic: 0.5, timed: 0 }, applianceClass: 'SHOWERS_ONLY' }, pipes: { lengthM: 9, internalDiameterM: 0.014, temperatureC: 53 } })
+    const { dh } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh'] })
+    expect(dh.status).toBe('computed')
+  }, 90000)
+  it.each([['a heat pump', {}, [element, 'Source_Ballon_Base_Thermodynamique_Elec'], ['/' + element, '/Source_Ballon_Base_Thermodynamique_Elec']], ['tanks outside the heated rooms', {}, ['<Index>5</Index><Pos_Gen>1<', '<Index>5</Index><Pos_Gen>0<']],
+    ['taps of a part of the group', { Rat_em_e: 0.5 }]])('is not counted from %s', (_, own, ...pairs) => {
+    const { declaration, approximated } = withTanks(own, ...pairs)
+    expect(declaration.officeEquipment).not.toHaveProperty('hotWater')
+    expect(codes(approximated)).toContain('HOT_WATER_NOT_COUNTED')
+  })
+  it('is refused where it contradicts itself', () => {
+    const { declaration } = importRseeOffice(file), { building } = declaration, large = globalThis.structuredClone(declaration)
+    expect(() => compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, hotWater: { kind: 'BOILER' } } }, teachingClimate(siteOf(declaration)))).toThrow(/officeEquipment.hotWater/)
+    large.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT', storeyAreasM2: [building.zones[0].groups[0].area / 3] }
+    expect(() => compileBioclimatic(large, teachingClimate(siteOf(declaration)))).toThrow(/each storey/)
   })
 })

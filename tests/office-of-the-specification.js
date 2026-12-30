@@ -27,6 +27,10 @@ export function inventedTimetables(real) {
     getBureauxSetpointScenario: (...at) => Math.min(...factors(tables.p_ch, ...at)),
     getBureauxVentilationIndicator: (...at) => times(tables.p_vent, ...at) === 1,
     getBureauxLightingIndicator: (...at) => times(tables.p_light, ...at),
+    getBureauxHotWaterFactors: (...at) => {
+      const [annual, weekly] = factors(tables.p_ECS, ...at)
+      return { annual, weekly }
+    },
     getBureauxInternalGainsPerM2: (...at) => ({
       occupantsWPerM2: people(...at, values.Q_max_occ),
       occupantMoistureKgPerHPerM2: people(...at, values.w_max_occ),
@@ -133,6 +137,10 @@ export const equipment = {
     },
     extractOnly: [], airingByHand: 'NONE'
   },
+  // The heater that the text assumes, with the pipes of 14 mm that the specification invents.
+  hotWater: { kind: 'ELECTRIC_TANKS', count: 1, volumeL: 15, loss: { status: 'DEFAULT', orientation: 'VERTICAL' }, nominalPowerW: 2000, maximumTemperatureC: 100,
+    controller: { sensorZone: 1, programming: 'PERMANENT', hysteresis: { status: 'DECLARED', kelvin: 5 } },
+    pipes: { lengthM: 'DEFAULT', internalDiameterM: 0.014, temperatureC: 53 }, taps: { mixingShares: { ordinary: 0, economic: 1, timed: 0 }, applianceClass: 'SHOWERS_ONLY' } },
   heatingEmitter: { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' },
   slowInertia: { sequential: { type: 3 }, annual: { type: 1 }, sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 2 },
   floorAboveGround: 0,

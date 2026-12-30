@@ -36,6 +36,7 @@ import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, meters
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-hour.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
+import { prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { balanceAlone } from './shared-zone-dh.js';
@@ -55,27 +56,25 @@ export interface OfficeEquipment {
   readonly automaticWindows?: readonly string[];
   /** `closest` or `hypotheses:opaque-sun`: our rule for the sun on walls and roofs, which official results suggest. Omit for the published method. */
   readonly comfortProfile?: ComfortProfile;
+  /** Electric tanks for hot water, or none in the project. They give heat to the rooms. Omit for no such heat (AMB-390). */
+  readonly hotWater?: OfficeHotWater;
   /** Omit for a start at 19 °C with the humidity of the outdoor air (AMB-391). It has no effect left in summer. */
   readonly start?: OfficeStart;
 }
 
 /** °C at the start of the year. */
 export interface OfficeStart { readonly airC: number; readonly surfaceC: number; readonly massC: number; readonly operativeC: number; readonly humidityKgPerKg: number }
-/** Heat that other equipment gives to the rooms in an hour, W. */
-export interface OtherHeat { readonly convective: number; readonly radiative: number }
 
 export interface OfficeDhInput {
   readonly building: Building;
   readonly weather: AnnualWeatherData;
   readonly equipment: OfficeEquipment;
-  /** Omit when nothing else warms the rooms. Hot water is not calculated here (AMB-390). */
-  readonly otherHeat?: (hour: number) => OtherHeat;
 }
 export interface OfficeHour { readonly row: ComfortHour; readonly ventilation: OfficeVentilationResult }
 
 /** ✅ Eq. 837 and AMB-391: heating keeps an occupied office at 19 °C, so the year starts there. */
 const START_C = 19;
-const NO_HEAT: OtherHeat = { convective: 0, radiative: 0 };
+const NO_HEAT = { convective: 0, radiative: 0 };
 
 /** Refuses a building that this year cannot take. */
 export function requireOffice(building: Building): ThermalGroup {
@@ -111,7 +110,7 @@ const firstSlowNode = (parameters: DhAdditionalInertiaParameters, kind: DhAdditi
   parameters.capacityDifference === 0 && parameters.conductanceDifference === 0 ? { kind: 'INACTIVE' }
     : { kind: 'ACTIVE', previousTemperature: DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, historyMean: initialDhAdditionalInertiaHistoryMean(kind) };
 
-export function calculateOfficeDhYear({ building: actual, weather, equipment, otherHeat }: OfficeDhInput,
+export function calculateOfficeDhYear({ building: actual, weather, equipment }: OfficeDhInput,
   recording?: Pick<ComfortRecording, 'observeBays'> & { readonly onHour?: (hour: OfficeHour) => void }) {
   const group = requireOffice(actual), groupId = group.id, declared = actual.zones[0];
   // ZoneImpl and BuildingImpl have getters, which a spread leaves out.
@@ -131,6 +130,9 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
   const ventilation = prepareOfficeVentilation(equipment.ventilation);
   const emitter: DhSingleHeatingEmitterInput = { ...equipment.heatingEmitter, kind: 'CONVENTIONAL_SINGLE_JOULE', servedAreaRatio: 1, servedEnergyRatio: 1,
     presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' };
+
+  const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D');
+  let water = hotWater?.start;
 
   const from = equipment.start ?? { airC: START_C, surfaceC: START_C, massC: START_C, operativeC: START_C, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) };
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
@@ -156,7 +158,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
     const Hges = integrator.getHgesOverrideForGroup(groupId) ?? transmission.HTH_b, context = `DH group '${groupId}', hour ${iteration + 1}`;
     const routing = { groupAreaRatio: 1, ...deriveInternalGainRoutingGeometry(solar.glazingArea, resolved.Hgis, resolved.Hgmqs, context),
       eq361SurfaceLossFactor: calculateEq361SurfaceLossFactor(solar.glazingArea, Hges, context), context };
-    const other = otherHeat?.(iteration) ?? NO_HEAT;
+    const other = water?.recovered ?? NO_HEAT;
     const internalRouted = routeInternalRadiativeGains({ ...routing, radiativeZonePower: internal.radiative });
     // The heat of hot water can be negative (Eq. 1732), so it is sent with the shares of 1 W.
     const perWatt = routeInternalRadiativeGains({ ...routing, radiativeZonePower: watts(1) });
@@ -205,6 +207,7 @@ export function calculateOfficeDhYear({ building: actual, weather, equipment, ot
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
     operative = heating.operativeTemperature;
+    water = water && hotWater?.advance(endHour, climate, heating.thermal.meanTemperatures.air, water).next;
     slowHistory.push({ groupId, endHour, dailyMass: state.mass });
     if (endHour < weather.data.length) slow = { sequential: nextSlowNode(heating.thermal.sequential, 'sequential', endHour + 1), annual: nextSlowNode(heating.thermal.annual, 'annual', endHour + 1) };
     const dh: GroupDhHour = { endHour, operativeTemperature: operative, correctedComfortTemperature: control.rawComfortTemperatureKelvin,

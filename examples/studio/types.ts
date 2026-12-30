@@ -404,7 +404,6 @@ export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
     | 'BUILDINGS_ON_ONE_PLANT'
     | 'OFFICES'
     | 'OFFICE_GLAZED_SPACE'
-    | 'OFFICE_WATER_HEAT'
 }
 export interface StudyEquipment {
   /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */

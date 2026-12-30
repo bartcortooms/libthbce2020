@@ -7,7 +7,6 @@ import { planOf } from '../dist/study.js'
 import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
 import { calculateOfficeDhYear } from '../dist/method/simulation/office-dh.js'
 import { office, equipment, read, weather } from './office-of-the-specification.js'
-import hotWater from './office-hot-water-heat.json' with { type: 'json' }
 
 vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original =>
   (await import('./office-of-the-specification.js')).inventedTimetables(await original()))
@@ -62,12 +61,6 @@ vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async origi
 
 const wanted = read('buildings/office-with-electric-radiators.json').calculations['Th-D']
 
-/** The heat of an hour comes from the hot water of the hour before. */
-const recovered = Array(8761).fill(hotWater.tankAloneW)
-recovered[0] = 0
-for (const [hour, ...values] of hotWater.draws) values.forEach((value, i) => { recovered[hour + i + 1] = value })
-const otherHeat = hour => ({ convective: recovered[hour], radiative: recovered[hour] })
-
 let climate, study
 beforeAll(async () => {
   BUREAUX_LIGHTING_PARAMETERS.MEETING_ROOM.eiRefLux = 50
@@ -80,7 +73,7 @@ describe('with the readings of the specification', () => {
   let year
   beforeAll(() => {
     readings.ofTheSpecification = true
-    year = calculateOfficeDhYear({ building: planOf(study).prepared.building, weather: weatherFor(climate).dh.data, equipment, otherHeat }, { onHour: hour => hours.push(hour) })
+    year = calculateOfficeDhYear({ building: planOf(study).prepared.building, weather: weatherFor(climate).dh.data, equipment }, { onHour: hour => hours.push(hour) })
   }, 60000)
 
   it('has the DH of the specification', () => {
@@ -119,7 +112,7 @@ describe('with the readings of the specification', () => {
 })
 
 describe('with the readings of the library', () => {
-  it('differs by about 2 % in a whole study, which has no heat of hot water either', async () => {
+  it('differs by about 2 % in a whole study', async () => {
     readings.ofTheSpecification = false
     const report = await simulate(study, { indicators: ['dh'], hours: 'all' })
     const { value, detail } = report.dh

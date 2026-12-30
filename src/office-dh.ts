@@ -11,6 +11,7 @@ import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/re
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 import { prepareOfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { calculateOfficeDhYear, requireOffice, type OfficeEquipment } from './method/simulation/office-dh.js'
 import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
 import { CalculationMode } from './method/utils/constants.js'
@@ -38,7 +39,7 @@ export interface OfficeDhPlan {
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'start'] satisfies (keyof OfficeEquipment)[]
+const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'hotWater', 'start'] satisfies (keyof OfficeEquipment)[]
 
 /** Checks the equipment before a year starts. Undefined when only the Bbio is declared. */
 export function prepareOfficeDh(input: BioclimaticDeclaration, building: Building): OfficeDhPlan | undefined {
@@ -62,6 +63,11 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
       daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } })
   } catch (error) {
     invalid('officeEquipment.slowInertia', message(error), error)
+  }
+  try {
+    if (equipment.hotWater !== undefined) prepareOfficeHotWater(equipment.hotWater, group, 'TH_D')
+  } catch (error) {
+    invalid('officeEquipment.hotWater', message(error), error)
   }
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
   if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')

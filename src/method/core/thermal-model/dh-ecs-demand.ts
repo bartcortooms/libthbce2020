@@ -2,6 +2,7 @@
 import { UsageType } from '../building/types.js';
 import { HOURS_PER_YEAR, scenarioTime, conventionalMonthWeek } from '../calendar/conventional-calendar.js';
 import { OccupancyCalculator } from '../internal-gains/occupancy-calculator.js';
+import { BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK, getBureauxHotWaterFactors } from '../internal-gains/bureaux-scenario.js';
 import { type Area, type Celsius, type WattHours, celsius, wattHours } from '../../utils/units.js';
 
 /** Litres of mixed water at40°C; NOT litres drawn from a hot tank. */
@@ -42,6 +43,12 @@ export interface MeanHomeEcsEmitter extends EcsEmitterOwner {
   readonly outlets: readonly EcsOutletsOfHomes[];
   /** The homes of the group, when the numbers on its outlets add up to another: a home can have several. By default their sum (AMB-187). */
   readonly groupHomes?: number;
+}
+/** The taps of offices, or an equal part of them for each of several water heaters (Tables 273 to 277). */
+export interface OfficeEcsEmitter extends EcsOutlets, Pick<EcsEmitterOwner, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId'> {
+  readonly kind: 'OFFICE_ECS_EMITTER';
+  /** Useful area that these taps serve. */
+  readonly servedArea: Area;
 }
 export type DhMiEcsDemandEmitter = FullShareEcsEmitter | MeanHomeEcsEmitter;
 
@@ -123,7 +130,9 @@ function residentialEcsFactors(usage: DhMiEcsDemandEmitter['usage'], day: number
   return { annualFactor, weeklyFactor: (weekday < 5 ? weekdays : weekend)[hour] };
 }
 
-function correctionOf(outlets: EcsOutlets) {
+/** @source ✅ Table 274: the part of the hot water that goes to showers and baths, of which Table 275 gives the saving. */
+const SHOWER_SHARE = { home: .8, office: .5 } as const;
+function correctionOf(outlets: EcsOutlets, showerShare: number = SHOWER_SHARE.home) {
   if (!outlets.mixingShares) throw new Error('DH ECS requires all three actual mixing shares.');
   const shares = ['ordinary', 'economic', 'timed'].map(key => outlets.mixingShares[key as keyof typeof outlets.mixingShares]);
   if (shares.some(v => !Number.isFinite(v) || v < 0 || v > 1)) {
@@ -137,7 +146,7 @@ function correctionOf(outlets: EcsOutlets) {
     throw new Error('DH ECS requires the actual most adverse Table275 appliance class.');
   }
   const emitterCorrection = 1 - .05 * outlets.mixingShares.economic - .07 * outlets.mixingShares.timed;
-  const applianceCorrection = 1 - .8 * APPLIANCE_GAINS[outlets.applianceClass];
+  const applianceCorrection = 1 - showerShare * APPLIANCE_GAINS[outlets.applianceClass];
   return { emitterCorrection, applianceCorrection, correction: emitterCorrection * applianceCorrection };
 }
 
@@ -173,6 +182,62 @@ function meanWeekOf({ usage, groupArea, outlets, groupHomes }: MeanHomeEcsEmitte
   return { equivalentAdults, nominal, corrected, weeklyPerAdult: nominal / equivalentAdults, correction: corrected / nominal };
 }
 
+function requireOwners(system: Pick<EcsEmitterOwner, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId'>) {
+  for (const key of ['emitterId', 'groupId', 'generationId', 'secondaryNetworkId'] as const) {
+    if (typeof system[key] !== 'string' || system[key].trim().length === 0) {
+      throw new Error(`DH ECS requires nonempty ${key} ownership.`);
+    }
+  }
+}
+
+/** The hour of a week of `nominal` litres, times `correction` for the taps (Eqs. 1692 to 1694). */
+function hoursOfDemand({ groupId, emitterId }: Pick<EcsEmitterOwner, 'groupId' | 'emitterId'>, nominal: MixedWater40Litres, corrected: MixedWater40Litres,
+  factorsOf: (day: number, weekday: number, hour: number) => { annualFactor: number; weeklyFactor: number }) {
+  const resolveHour = (input: DhMiEcsDemandHourInput) => {
+    if (!input || input.groupId !== groupId || input.emitterId !== emitterId ||
+        input.coldWaterBasis !== 'SITE_CORRECTED' || !input.coldWater ||
+        input.coldWater.endHour !== input.endHour) {
+      throw new Error('DH ECS requires same-emitter/group/hour site-corrected cold water.');
+    }
+    const time = scenarioTime(input.endHour - 1);
+    const cold = finite(input.coldWater.temperature, 'cold-water temperature');
+    celsius(cold);
+    return { cold, ...factorsOf(time.dayOfYear, time.dayOfWeek, time.hourOfDay) };
+  };
+  const evaluate = (input: DhMiEcsDemandHourInput): DhMiEcsDemandHour => {
+    const { cold, annualFactor, weeklyFactor } = resolveHour(input);
+    const volume = mixedLitres(corrected * annualFactor * weeklyFactor);
+    // Eq1693 is signed, without an undocumented max(0,40−Tcw).
+    const energy = finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * volume * (MIXED_WATER_C - cold), 'hourly energy demand');
+    return Object.freeze({ groupId, emitterId, endHour: input.endHour, annualFactor, weeklyFactor,
+      mixedWater40Litres: volume, energyDemand: wattHours(energy) });
+  };
+  /** @source ✅ §9.6.3.5.1 Eq1694: nominal weekly volume; pedagogical reporting ONLY. */
+  const evaluateGrossPedagogicalEnergyDemand = (input: DhMiEcsDemandHourInput): WattHours => {
+    const { cold, annualFactor, weeklyFactor } = resolveHour(input);
+    return wattHours(finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * nominal *
+      annualFactor * weeklyFactor * (MIXED_WATER_C - cold), 'hourly gross pedagogical energy demand'));
+  };
+  return { evaluate, evaluateGrossPedagogicalEnergyDemand };
+}
+
+/**
+ * @source ✅ §9.6.3.3 and Tableau 277: litres per m² of useful area and week, for a use that is not housing. The rest is as in homes,
+ * with half of the water for showers (Table 274) and the timetable of offices.
+ */
+export function prepareOfficeEcsDemand(system: OfficeEcsEmitter) {
+  if (system?.kind !== 'OFFICE_ECS_EMITTER') throw new Error('The hot water of offices needs the taps of an office.');
+  requireOwners(system);
+  if (!Number.isFinite(system.servedArea) || system.servedArea <= 0) throw new Error('The taps of an office need the useful area that they serve.');
+  const corrections = correctionOf(system, SHOWER_SHARE.office), nominal = mixedLitres(BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK * system.servedArea);
+  const corrected = mixedLitres(nominal * corrections.correction), { groupId, emitterId, generationId, secondaryNetworkId, servedArea: emitterArea } = system;
+  return Object.freeze({ groupId, emitterId, generationId, secondaryNetworkId, emitterArea, ...corrections,
+    nominalWeeklyMixed40Litres: nominal, correctedWeeklyMixed40Litres: corrected, ...hoursOfDemand(system, nominal, corrected, (day, _weekday, hour) => {
+      const { annual, weekly } = getBureauxHotWaterFactors(day, hour);
+      return { annualFactor: annual, weeklyFactor: weekly };
+    }) });
+}
+
 /**
  * @source ✅ §§9.5.3.1–.5 Tables273–275; §9.6.3.2 Eqs1682–1693.
  * No tap count, network count, emitter heat loss or generator efficiency is
@@ -184,11 +249,7 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter, served?: read
       system.servedDwellingCount !== 1 || system.greywaterRecovery !== 'NONE') {
     throw new Error('DH ECS demand requires an explicit full-share emitter of one house or one flat without greywater recovery.');
   }
-  for (const key of ['emitterId', 'groupId', 'generationId', 'secondaryNetworkId'] as const) {
-    if (typeof system[key] !== 'string' || system[key].trim().length === 0) {
-      throw new Error(`DH ECS requires nonempty ${key} ownership.`);
-    }
-  }
+  requireOwners(system);
   if (!Number.isFinite(system.groupArea) || system.groupArea <= 0) {
     throw new Error('DH ECS emitter group area must be finite and positive.');
   }
@@ -198,34 +259,9 @@ export function prepareDhMiEcsDemand(system: DhMiEcsDemandEmitter, served?: read
   const correctedWeeklyMixed40Litres = mixedLitres(corrected);
   // Capture primitive identity/physical values, never retain mutable caller state.
   const { groupId, emitterId, generationId, secondaryNetworkId, usage } = system;
-  const resolveHour = (input: DhMiEcsDemandHourInput) => {
-    if (!input || input.groupId !== groupId || input.emitterId !== emitterId ||
-        input.coldWaterBasis !== 'SITE_CORRECTED' || !input.coldWater ||
-        input.coldWater.endHour !== input.endHour) {
-      throw new Error('DH ECS requires same-emitter/group/hour site-corrected cold water.');
-    }
-    const time = scenarioTime(input.endHour - 1);
-    const cold = finite(input.coldWater.temperature, 'cold-water temperature');
-    celsius(cold);
-    const { annualFactor, weeklyFactor } = residentialEcsFactors(usage, time.dayOfYear, time.dayOfWeek, time.hourOfDay);
-    return { cold, annualFactor, weeklyFactor };
-  };
-  const evaluate = (input: DhMiEcsDemandHourInput): DhMiEcsDemandHour => {
-    const { cold, annualFactor, weeklyFactor } = resolveHour(input);
-    const volume = mixedLitres(correctedWeeklyMixed40Litres * annualFactor * weeklyFactor);
-    // Eq1693 is signed, without an undocumented max(0,40−Tcw).
-    const energy = finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * volume * (MIXED_WATER_C - cold), 'hourly energy demand');
-    return Object.freeze({ groupId, emitterId, endHour: input.endHour, annualFactor, weeklyFactor,
-      mixedWater40Litres: volume, energyDemand: wattHours(energy) });
-  };
-  /** @source ✅ §9.6.3.5.1 Eq1694: nominal weekly volume; pedagogical reporting ONLY. */
-  const evaluateGrossPedagogicalEnergyDemand = (input: DhMiEcsDemandHourInput): WattHours => {
-    const { cold, annualFactor, weeklyFactor } = resolveHour(input);
-    return wattHours(finite(WATER_HEAT_CAPACITY_WH_PER_LITRE_K * nominalWeeklyMixed40Litres *
-      annualFactor * weeklyFactor * (MIXED_WATER_C - cold), 'hourly gross pedagogical energy demand'));
-  };
   return Object.freeze({ groupId, emitterId, generationId, secondaryNetworkId, emitterArea, ...week,
-    nominalWeeklyMixed40Litres, correctedWeeklyMixed40Litres, evaluate, evaluateGrossPedagogicalEnergyDemand });
+    nominalWeeklyMixed40Litres, correctedWeeklyMixed40Litres, ...hoursOfDemand(system, nominalWeeklyMixed40Litres, correctedWeeklyMixed40Litres,
+      (day, weekday, hour) => residentialEcsFactors(usage, day, weekday, hour)) });
 }
 
 /** All8760 real UTC weather cells; this function neither loads nor fabricates water temperature. */

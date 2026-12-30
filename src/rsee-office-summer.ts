@@ -11,6 +11,7 @@ import type { OfficeDhFiling } from './office-dh.js'
 import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
+import { officeHotWaterOf } from './rsee-office-water.js'
 import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
 import { leakageClasses, overrunOf } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -21,11 +22,14 @@ const wording = {
   OFFICE_VENTILATION: 'The installed ventilation: the airflows while the offices are in use and while they are empty, the ducts, the fans and the heat exchanger (Annexe III §6.2.3 and §6.3).',
   EXTRA_VENTILATION: 'Extra ventilation against heat, with its hours, temperatures and airflow (Annexe III §6.12).',
   EVAPORATIVE_COOLING: 'Water that evaporates in the stale air before the heat exchanger, above the indoor temperature in the file (Annexe III §6.3.3.4).',
+  OFFICE_HOT_WATER: 'Hot water from electric tanks in the heated rooms. Its tanks and pipes warm them (Annexe III §9.5 to §9.10, AMB-396).',
   AIRING_BY_HAND: 'Fresh air through windows that people open, for the rooms without a system (Annexe III §6.2.3).',
   // Carried with a stated simplification.
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
+  HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
+  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks in the heated rooms, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
   WINTER_AIR_TREATMENT: 'The ventilation unit warms or humidifies the fresh air in winter, or protects its exchanger from frost. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
@@ -208,6 +212,17 @@ function ventilationOf(reading: Reading): OfficeVentilation | undefined {
   return { unit, extractOnly: extractOnly.map(system => system!), airingByHand }
 }
 
+function hotWaterOf({ records, mapped, approximated }: Reading, areaM2: number): Pick<OfficeEquipment, 'hotWater'> {
+  const hotWater = officeHotWaterOf(records, areaM2)
+  if (hotWater === 'UNKNOWN') {
+    approximated.add('HOT_WATER_NOT_COUNTED')
+    return {}
+  }
+  if (hotWater.kind === 'ELECTRIC_TANKS') mapped.add('OFFICE_HOT_WATER', hotWater.count)
+  else approximated.add('HOT_WATER_ASSUMED')
+  return { hotWater }
+}
+
 /** AMB-393: the heater that stands for what the file has. */
 const heatingEmitter: OfficeHeatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
 
@@ -252,6 +267,7 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const ventilation = ventilationOf(reading), lighting = lampsOf(reading, group.bureauxLighting!)
+  const hotWater = hotWaterOf(reading, group.area)
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   reading.approximated.add('HEATING_REPRESENTED')
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
@@ -266,10 +282,10 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   if (report.blockers.length || !ventilation || !inertia) return report
 
   const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, source.simulation)
-  const officeEquipment = { ventilation, heatingEmitter, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
+  const officeEquipment = { ventilation, heatingEmitter, ...hotWater, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { bureauxLighting: lighting })
   return { ...report, declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
-    { inputPath: 'officeEquipment', basis: 'SOURCE_DECLARATION', source: 'RSEE thermal input, engine version ' + envelope.report.engineVersion, description: 'Lamps, ventilation and inertia as declared in the study file.' },
+    { inputPath: 'officeEquipment', basis: 'SOURCE_DECLARATION', source: 'RSEE thermal input, engine version ' + envelope.report.engineVersion, description: 'Lamps, ventilation, hot water and inertia as declared in the study file.' },
     { inputPath: 'officeEquipment.heatingEmitter', basis: 'CALLER_ASSUMPTION', source: 'AMB-393', description: wording.HEATING_REPRESENTED }] } as unknown as BioclimaticDeclaration }
 }

@@ -38,8 +38,8 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-389 · Windows opened for fresh air** (§6.2.3.2.3 and §5.13, Eqs. 162, 256 and 413). In rooms without a system the declared flow is taken 1.7 times (Cfenb) in the hours of use. When people also open the windows against the heat, the larger of the two flows counts, not their sum.
   - *Why.* Eq. 256 takes the larger one.
   - *Doubt:* small.
-- **AMB-390 · Heat of hot water** (§8.21 to §8.24 and §9.24). What tanks and pipes lose in the rooms is not in the DH of offices yet, because their hot water is not calculated.
-  - *Effect:* a little too low. In four offices 100 W all year raises it by 1 to 10 %, the most where DH is small.
+- **AMB-390 · Heat of hot water** (§8.21 to §8.24 and §9.24). What tanks and pipes lose in the rooms is in the DH of offices when `officeEquipment.hotWater` describes electric tanks. The tank of a heat pump and pipes outside the heated rooms are not calculated for offices yet, so their heat is left out.
+  - *Effect:* a little too low. In two offices the heat of electric tanks raises DH by 1 to 2 %. Where DH is only 1 or 2 °C·h it adds up to 0.6.
 - **AMB-391 · Start of the year in Th-D.** The rooms start at 19 °C, the setpoint of heating (Eq. 837), with the humidity of the air outdoors. A declaration can give another start.
   - *Doubt:* none for the result. It is gone long before the first warm day, except from storage over the year, whose first temperature the text gives.
 - **AMB-392 · Codes for the equipment of offices in a study file** (`importRseeOffice`). The published format does not explain its codes. We read them in the order of the tables: leaks of ducts (Tableau 59), excess of the flow (Tableau 58), control of the flow (Tableau 57), and presence and daylight for lamps (Tableaux 78 and 79). The efficiency of an exchanger has the order that p. 346 prints: 0 declared, 1 justified, 2 certified. The six numbers of extra ventilation are the two hours, the temperature that starts it, the one that stops it, the smallest difference and the lowest temperature outdoors. Ducts without an area get the default of Eq. 424 with the share in the heated volume of the file. The ducts outside it are in the open air.
@@ -55,3 +55,13 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.
+
+## Cep of offices
+
+- **AMB-396 · Hot water of offices** (§9.5 to §9.10, Tableaux 273 to 279, pp. 1045 to 1073, and Eq. 1952). The need is 1.25 L at 40 °C per m² and week, in the hours of the official scenarios workbook (sheet BUR). In an hour with a draw the pipes lose two plugs of warm water, and one if the hour before had a draw too. Several tanks that are the same share the area and the pipes, so one is calculated for its part and counted as many times. The m² are those that the project counts for hot water (`nu_gr_em_e` in a study file).
+  - *Why.* Tableau 279 gives two plugs for offices and three for homes. Everything before the tank grows with the area, so equal parts give the same total.
+  - *Own reading.* The air around the tanks has 23 °C, as for a generation that makes hot water only (p. 670), also in a file whose generation heats the rooms as well. With 20 °C four tanks of 50 L would lose about 8 W more.
+  - *Doubt:* small.
+- **AMB-397 · Offices without hot water** (§9.24, p. 1294). The text assumes tanks of 15 L with an electric element, a hysteresis of 5 K and economical mixer taps with showers: one up to 750 m², and above it one for every slice of 750 m² that begins on a storey. They stand in the heated rooms. We add what the sheet leaves open: an element of 2 kW, and pipes of the default length with 12 mm inside, at 53 °C.
+  - *Why.* A tank of 15 L stands beside the tap. The power has no effect as long as it warms the tank in an hour. The length and the temperature are the defaults of p. 1071.
+  - *Doubt: medium for the pipes. Effect:* small. Without them the hot water of 200 m² takes about a fifth less electricity. A slice that is not whole counts, as the [specification](../../spec/components/default-hot-water-of-a-building.yaml) reads it.
