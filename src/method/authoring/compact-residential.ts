@@ -272,7 +272,7 @@ type CompactInitialCommon = {
 interface CompactResidentialCommonInput<G extends CompactGeometry = CompactGeometry> {
   /** Explicit Table90 connection choice for all generations serving this one group, including ECS-only owners. */
   seasonalNetworkConnections: ResidentialThCSeasonalNetworkConnections;
-  /** One actual manual DAY fan on an admitted family; mode eligibility is separate and omission preserves absence. */
+  /** One actual DAY fan on an admitted family; mode eligibility is separate and omission preserves absence. */
   ceilingFan?: CompactCeilingFan;
   /** Fans in several rooms, by day, by night or both, wherever `ceilingFan` is admitted (AMB-106). Never beside `ceilingFan`. */
   ceilingFanEnsemble?: CompactCeilingFanEnsemble;

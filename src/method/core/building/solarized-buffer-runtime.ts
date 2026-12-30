@@ -4,11 +4,21 @@ import { buildGroupEnvelopeTransmission, type AttributedEnvelopeTransmissionComp
 import { calculateBayTransmission, calculateOpaqueTransmission, calculateLinearBridgeTransmission } from '../thermal-model/envelope-transmission.js';
 import { captureSolarizedBufferData, prepareSolarizedBuffer, sourceSolarizedBufferStart, calculateSolarizedBufferHour,
   SolarizedBufferInputError, type PreparedSolarizedBuffer, type SolarizedBufferDeclaration, type SolarizedBufferMode,
-  type SolarizedBufferState, type SolarizedBufferGroupHour, type SolarizedBufferPlaneHour, type SolarizedBufferHourResult } from './solarized-buffer.js';
+  type SolarizedBufferBesideOthers, type SolarizedBufferCoupling, type SolarizedBufferState, type SolarizedBufferGroupHour, type SolarizedBufferPlaneHour, type SolarizedBufferHourResult } from './solarized-buffer.js';
 
 export interface SolarizedBufferForcing {
   readonly endHour: number;
   readonly results: readonly SolarizedBufferHourResult[];
+}
+/** What the surfaces of a building conduct to each of its spaces (Eqs. 106 and 107), also where a space touches groups that the building does not have. */
+export function couplingsOfOwnGroups(building: Building): ReadonlyMap<string, readonly SolarizedBufferCoupling[]> {
+  const own = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
+  const startOf = <T extends { readonly previousGroupOperativeC: Readonly<Record<string, number>> }>(start: T): T =>
+    ({ ...start, previousGroupOperativeC: Object.fromEntries(Object.entries(start.previousGroupOperativeC).filter(([id]) => own.has(id))) });
+  const solarizedBuffers = (building.solarizedBuffers ?? []).map((space): SolarizedBufferDeclaration => ({ ...space, linkedGroupIds: space.linkedGroupIds.filter(id => own.has(id)),
+    startupByMode: { TH_B: startOf(space.startupByMode.TH_B), TH_C: startOf(space.startupByMode.TH_C), TH_D: startOf(space.startupByMode.TH_D) } }));
+  const { prepared } = new SolarizedBufferRuntime({ ...building, solarizedBuffers } as Building, 'TH_B');
+  return new Map(prepared.map(({ declaration, couplings }) => [declaration.id, couplings]));
 }
 /** One actual owner collection, not a generic simulation registry. */
 export class SolarizedBufferRuntime {
@@ -20,7 +30,7 @@ export class SolarizedBufferRuntime {
     const descriptor = Object.getOwnPropertyDescriptor(building, 'solarizedBuffers');
     if (descriptor === undefined) { this.prepared = Object.freeze([]); this.states = new Map(); return; }
     if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new SolarizedBufferInputError('building.solarizedBuffers requires enumerable own data.');
-    const declarations = captureSolarizedBufferData<readonly SolarizedBufferDeclaration[]>(descriptor.value, 'building.solarizedBuffers');
+    const declarations = captureSolarizedBufferData<readonly SolarizedBufferBesideOthers[]>(descriptor.value, 'building.solarizedBuffers');
     if (!Array.isArray(declarations)) throw new SolarizedBufferInputError('building.solarizedBuffers requires an explicit array.');
     const groupIds = new Set(building.zones.flatMap(z => z.groups.map(g => g.id)));
     const actualComponents = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.floors, ...building.envelope.roofs,
@@ -38,6 +48,10 @@ export class SolarizedBufferRuntime {
         if (groupId === undefined || !groupIds.has(groupId) || !declaration.linkedGroupIds.includes(groupId)) throw new SolarizedBufferInputError(`Buffer interface '${id}' requires its actual linked group.`);
         owners.add(groupId); this.interfaceOwner.set(id, declaration.id);
       }
+      for (const { groupId } of declaration.beside ?? []) {
+        if (groupIds.has(groupId)) throw new SolarizedBufferInputError(`Group '${groupId}' of this building cannot also stand beside it.`);
+        owners.add(groupId);
+      }
       if (owners.size !== declaration.linkedGroupIds.length || declaration.linkedGroupIds.some((id: string) => !owners.has(id))) throw new SolarizedBufferInputError('Every linked buffer group requires at least one actual interface.');
     }
     // ✅ AnnexeIV Formula15: an IN_WINDOW box inherits its actual parent bay.
@@ -52,6 +66,8 @@ export class SolarizedBufferRuntime {
     const original = this.projectEnvelope(undefined);
     this.prepared = Object.freeze(declarations.map(declaration => prepareSolarizedBuffer(declaration,
       declaration.linkedGroupIds.map((groupId: string) => {
+        const other = declaration.beside?.find((coupling: SolarizedBufferCoupling) => coupling.groupId === groupId);
+        if (other !== undefined) return other;
         const components = buildGroupEnvelopeTransmission(original, groupId, groupIds, building.id).filter(c => this.interfaceOwner.get(c.id) === declaration.id);
         let conductance = 0;
         for (const component of components) conductance += component.kind === 'bay' ? calculateBayTransmission(component)

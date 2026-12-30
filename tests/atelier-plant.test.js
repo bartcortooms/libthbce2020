@@ -9,7 +9,7 @@ import { wholeOf, shownIn } from '../examples/studio/home-words.ts'
 import { readHouse } from '../examples/studio/study-read.ts'
 import { besidesOf } from '../examples/studio/plant-year.ts'
 import { partsOf } from '../examples/studio/sum.ts'
-import { inTwoBuildings, onFirstPlant, onNetwork, sharedGas, sharedPump, withPanels } from './rsee-homes.js'
+import { heatedByGas, inTwoBuildings, onFirstPlant, onNetwork, sharedGas, sharedPump, withPanels } from './rsee-homes.js'
 import { cepOfPicture } from './atelier-energy.js'
 
 describe('the worker of the page', () => {
@@ -91,5 +91,22 @@ describe('the worker of the page', () => {
     expect(machinesIn(run).common).toBe(true)
     expect(maker(run)).toBe(name)
     if (carrier === 'network') expect(flows.pv.produced).toBeGreaterThan(0)
+  }, 120000)
+  // The method counts gas without the heat of its vapour (Eq. 1098), so a condensing boiler gives up to 1.11 kWh for each kWh.
+  it.each([
+    ['a boiler that uses the vapour', () => heatedByGas(2, { usage: 2, boiler: { Valeur_Certifiee_Defaut_R_Pint: 3, R_Pint: 109 } }), [false, true, false]],
+    ['a boiler that loses more', () => heatedByGas(2, { usage: 2 }), [false, false, false]],
+    ['a boiler behind heat pumps', () => sharedPump(3, { backup: 'boiler' }), [true, false, true]]
+  ])('says where the heat of %s comes from', async (_, write, [air, fumes, together]) => {
+    const xml = write(),
+      house = JSON.parse(readHouse(xml, inspectRsee(xml).buildings, 0).json)
+    said.length = 0
+    await page.onmessage({ data: { type: 'run', run: 3, house, rules: 'text' } })
+    expect(said.filter(({ type }) => type === 'error')).toEqual([])
+    const { report, curves, parts } = said.at(-1),
+      flows = annual({ inputs: {}, files: {}, house, shell: false, report, curves, parts })
+    expect([flows.air > 0, flows.fumes > 0, flows.airAndFumes]).toEqual([air, fumes, together])
+    expect(flows.fumes).toBeLessThanOrEqual(0.11 * flows.sources.gas)
+    expect(flows.air + flows.fumes + flows.used.heating + flows.used.water).toBeCloseTo(flows.given + flows.water + flows.spent, 3)
   }, 120000)
 })

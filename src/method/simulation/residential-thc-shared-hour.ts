@@ -15,7 +15,7 @@ import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePrevio
 import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
-import { airOfHour, exchangeWithGroups } from './shared-zone-dh.js';
+import { airOfHour, exchangeWithGroups, groupsAroundSpaces } from './shared-zone-dh.js';
 import { prepareThCCeilingFans, type ThCCeilingFanState } from './thc-ceiling-fans.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
@@ -464,10 +464,10 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         : { previousMaximumC: state.shutterHistory.previousMaximumC, currentMaximumC: folded };
       integrator.setPrevDayMaxOperative(new Map([[group.id, shutterHistory.previousMaximumC]]));
       integrator.setPrevHourOperative(new Map([[group.id, priorOperativeC]]));
-      integrator.prepareSolarizedBufferHour(iteration, climate, [{ groupId: group.id, previousEndHour: state.endHour,
+      integrator.prepareSolarizedBufferHour(iteration, climate, yield* groupsAroundSpaces({ groupId: group.id, previousEndHour: state.endHour,
         previousAirTemperatureC: kelvinToCelsius(state.thermal.air), previousOperativeTemperatureC: kelvinToCelsius(state.operativeTemperature),
         occupied: schedule.isZoneOccupied(control.dayOfYear, control.hourOfDay), residentialOrAccommodation: true,
-        heatingAuthorized: ownSeason.heatingAuthorized, coolingAuthorized: ownSeason.coolingAuthorized }]);
+        heatingAuthorized: ownSeason.heatingAuthorized, coolingAuthorized: ownSeason.coolingAuthorized }, integrator.sharesSolarizedBuffers()));
       const currentTransmission = integrator.hasSolarizedBuffers() ? HeatTransferCalculator.calculateExternalHeatTransfer(integrator.solarizedEnvelopeComponents(group.id)) : transmission;
       const massSource = integrator.hasSolarizedBuffers() ? HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(currentTransmission.HTH_k + currentTransmission.HTH_pt), inertia.Hgmqs) : initialMassSource;
       const solar = integrator.calculateSolarGains(iteration, climate,

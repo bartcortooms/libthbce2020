@@ -9,7 +9,8 @@ import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { leakageClasses, lineOfAll, meanExtract, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
-import { boilerForSummer, boilerOf, boilerValues } from './rsee-boiler.js'
+import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
+import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
 import { directSubstationForSummer, directSubstationOf } from './rsee-direct-substation.js'
 import { generationsOf } from './rsee-equipment.js'
 import { fansOf, placed } from './rsee-fans.js'
@@ -46,7 +47,7 @@ const wording = {
   WATER_HEATERS_OF_HOMES: 'Water heaters of several sorts, each for its own homes. Each sort is calculated with the taps and pipes on it, and the building has their sum (AMB-193).',
   HOT_WATER_LOOP: 'Hot-water loop between shared tanks and the homes: its length, the loss of its pipes and its pump. It loses heat day and night, and the homes get a part of what it loses in the heated volume (Annexe III §9.8.3.2, AMB-195).',
   GAS_BOILER: 'Gas condensing boiler of each home for heating and hot water, with its power, efficiencies, loss at rest and auxiliaries (Annexe III §8.19), and the hot-water pipes in the heated volume. The home has no tank.',
-  CEILING_FANS_READ: 'Ceiling fans worked by hand, with their number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
+  CEILING_FANS_READ: 'Ceiling fans, with their control, number, airflow, power and the part of the floor area that they serve (Annexe III §8.32, AMB-229).',
   SUBSTATION_WITHOUT_TANK: 'Substation of a heat network that heats the water of all homes at the moment of use, with the hot-water pipes in the heated volume. The substation warms no room (Annexe III Eq. 1480).',
   // Carried with a stated simplification.
   HOT_WATER_NETWORK_MISSING: 'The taps name a hot-water network between the homes and what heats the water, and the file does not hold it. The substation is all that can heat the water, so the taps are led to it directly, without pipes on the way (Annexe III §9.7.3). If there are such pipes, they lose heat that is not counted, and Cep is too low (AMB-337).',
@@ -63,6 +64,8 @@ const wording = {
   ELECTRIC_TANK_DEFAULT: 'The file says that the loss of the tank is the default, and that it is an electric tank which stands or lies. It is the one of that row of Tableau 282 (Annexe III p. 1091), also when a heat pump warms the tank. If the file writes another loss beside it, that number is not used. The published format does not explain its numbers: 1 for a tank that lies and 2 for one that stands is our reading (AMB-236 and AMB-311).',
   SUBSTATION_RADIATORS_REPRESENTED: 'The radiators on the heat network are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
   RADIATORS_REPRESENTED: 'The radiators of the boiler are represented by ones with water at 40 °C, without pipes and pump. Heating is never authorised in the adaptive comfort period (Annexe III §4.6.3), and DH is only counted there (§13.5).',
+  BOILERS_OF_BOTH_ZONES: 'One record holds the gas boilers of all homes of both zones, one in each. The method lets equal boilers of one generation each do an equal part of its work (Annexe III Eq. 1081), so the homes of both zones have the same part, and what the boilers lose warms the rooms by floor area (AMB-370).',
+  UNLIKE_HOMES: 'Homes of one group with different equipment: gas boilers of several sorts, or boilers in some homes and electric heaters with electric tanks in others. The group has one temperature. Each emitter gives its part of the heat by the floor area that it serves (Annexe III Eqs. 797 and 810), and each generation works for its own emitters and taps (AMB-372).',
   BOILER_READING: 'The file writes the efficiencies of the boiler on the lower heating value. They are divided by 1.11 (Annexe III Tableau 116). It has no code for a condensing boiler that agrees with the text: an efficiency above 100 % at part load shows one (AMB-188).',
   COOLING_REPRESENTED: 'The air conditioning is switched off for DH, as the method asks (Annexe III §13.5.3.1). It is represented by a machine that never runs.',
   HOMES_ON_TAPS: 'The numbers of homes on the taps do not add up to those of the building. Each record of taps keeps its own number, as in Annexe III §9.6.3.2.2.2: a home can have several (AMB-187).',
@@ -75,19 +78,20 @@ const wording = {
   OVERRUN_LINE: 'Outlets without an evaluation of their own. When others have one, each outlet keeps its own coefficient, weighed by its airflow. The code of the overrun coefficient is read in the order of Annexe III Tableau 58: 0 for the default, 1.30, and 1 for certified self-regulating outlets, 1.15 (AMB-198). The file does not document its codes.',
   PEAK_DURATION_CODE: 'The time spent at the high airflow follows the control of the outlets, read in the order of Annexe III Tableau 57 (p. 336): 0 by hand, 14 h a week, and 1 with a timer, 7 h. The file does not document these codes. Hours beside them, 28 a week, are those of hybrid ventilation and are not used (AMB-198).',
   PEAK_DURATION: 'The time spent at the high airflow is not in the file. It is 14 h a week, the default of Annexe III Tableau 57.',
-  CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
+  CEILING_FAN_CODES: 'The control of the ceiling fans and the status of their airflow and power are codes that the file does not document. They are read from 0 up in the order of Annexe III §8.32: 0 is worked by hand, 1 has a thermostat and 2 is fully automatic, and 0 to 2 are certified, justified and declared values. The rooms with fans are taken as high as the group on average (AMB-229).',
+  CEILING_FAN_CONTROLS: 'Ceiling fans with a thermostat or a fully automatic control. Their three differences are read in the order of Annexe III §8.32.3.2.4: how far below the start they stop, how far above it they run at full speed, and how far the start lies above the comfort limit or the temperature that is set. The study files that this import was checked with have no such fans (AMB-401).',
   SHUTTER_SOLAR_FACTORS: 'The file has one set of solar factors for a bay with its shutter closed. It is used for winter and for summer conditions.',
   // No DH.
   TWO_ZONES: 'The building is described as two zones. Its Bbio is calculated, but DH belongs to each zone, so one study cannot hold it. importRseeZones reads each zone with its equipment (AMB-206).',
   SEVERAL_GROUPS: 'The homes are described as several groups of one zone, each with its own temperatures. Their Bbio is calculated. DH belongs to each group, so one study cannot hold it. importRseeGroups reads each group with its equipment (AMB-230).',
-  ZONES_SHARE_GENERATION: 'A boiler alone, or another machine without a tank, stands among the heated rooms and serves both zones of the building. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
+  ZONES_SHARE_GENERATION: 'A boiler alone, or another machine without a tank, stands among the heated rooms and serves both zones of the building, and it is not a gas boiler in each home. What it loses there depends on the use of both, so neither zone can be calculated by itself (AMB-206).',
   SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
   HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or roller blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
   PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats or with a control that cannot be read, a second protection, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
-  CEILING_FANS: 'Ceiling fans that this calculation does not take: with an automatic control, for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with missing values (Annexe III §8.32).',
-  SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches several groups or zones. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246).',
+  CEILING_FANS: 'Ceiling fans that this calculation does not take: for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with settings or other values missing (Annexe III §8.32).',
+  SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups that are not calculated together: those of two zones of which one has several groups, or groups of several houses. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
   UNRECOGNISED_CONTENT: 'The thermal input holds content which the importer does not recognise.',
   VENTILATION_SYSTEM: 'Ventilation which is not one mechanical extract system: double flow, natural or hybrid ventilation, window aeration, night overventilation or a ground heat exchanger.',
   VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
@@ -107,7 +111,9 @@ export interface Reading { readonly records: Records, readonly mapped: Lines, re
   /** Homes described together, and the mean floor area of one. */
   readonly homes: number, readonly shab: number, readonly flats: boolean
   /** The part of the group in what a generation loses among the heated rooms, when other groups have the rest. */
-  readonly partOf?: ((generation: XmlNode) => number) | undefined }
+  readonly partOf?: ((generation: XmlNode) => number) | undefined
+  /** What the zone has together with the other one of its building. */
+  readonly sharing?: Sharing }
 
 /** @internal */
 export const isFlats = ({ report }: RseeImport) => report.building.usage === 2
@@ -123,14 +129,14 @@ export function dividedInto({ declaration }: RseeImport): readonly RseeSummerNot
 }
 
 /** What the envelope import already says and what stands in the way of a DH. */
-function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines) {
+function envelopeBlockers({ declaration, report }: RseeImport, blockers: Lines, together: readonly string[]) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code, line.count]))
   if (lines.has('AUTOMATIC_PROTECTION')) blockers.add('AUTOMATIC_SETTINGS', lines.get('AUTOMATIC_PROTECTION'))
   for (const code of ['VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION']) {
     if (lines.has(code)) blockers.add('PROTECTION')
   }
   if (lines.has('AUTOMATIC_OPENING')) blockers.add('AUTOMATIC_OPENING', lines.get('AUTOMATIC_OPENING'))
-  if (reachesFurther(declaration.building)) blockers.add('SUNLIT_SPACE_SHARED')
+  if (reachesFurther(declaration.building, together)) blockers.add('SUNLIT_SPACE_SHARED')
   if (report.unrecognised.length) blockers.add('UNRECOGNISED_CONTENT', report.unrecognised.length)
 }
 
@@ -354,9 +360,9 @@ function pipeLength({ records, homes, shab }: Reading, pipes: XmlNode | undefine
  * AMB-266: whether the pipes to the taps can be read when a part of them runs outside the heated volume. That part warms no room
  * (Eq. 1733, p. 1073), so DH leaves it out. A boiler in the home works harder for it, and that does warm the home.
  */
-function pipeOutside({ records, approximated, homes }: Reading, pipes: XmlNode | undefined) {
+function pipeOutside({ records, approximated, homes, sharing }: Reading, pipes: XmlNode | undefined) {
   if (records.off(pipes, 'l_hvc_2nd_e')) return true
-  if (records.amount(pipes, 'l_hvc_2nd_e') === undefined || boilerOf(records, generationsOf(records), homes)) return false
+  if (records.amount(pipes, 'l_hvc_2nd_e') === undefined || boilerOfHomes(records, generationsOf(records), homes, sharing) || unlikeHomesIn(records)) return false
   approximated.add('WATER_PIPES_OUTSIDE')
   return true
 }
@@ -388,8 +394,13 @@ function tapsOf(reading: Reading, id: string, groupId: string): GroupTaps | unde
 
 /** The component that heats the water, and whether it is a boiler that heats the home too. */
 function hotWaterOf(reading: Reading, id: string, groupId: string) {
+  const unlike = reading.sharing ? undefined : unlikeHomesIn(reading.records)
+  if (unlike) {
+    const taps = tapsOf(reading, id, groupId)
+    return { boiler: true, component: taps && unlikeForSummer(reading, unlike, taps, id, groupId) }
+  }
   const { records, mapped, approximated, blockers, homes } = reading
-  const boiler = boilerOf(records, generationsOf(records), homes), taps = tapsOf(reading, id, groupId), substation = directSubstationOf(records)
+  const boiler = boilerOfHomes(records, generationsOf(records), homes, reading.sharing), taps = tapsOf(reading, id, groupId), substation = directSubstationOf(records)
   if (substation) return { boiler: true, network: true, component: taps && directSubstationForSummer(reading, substation, { emitter: taps.emitter, pipes: pipesOf(taps.records, homes) }, id, groupId) }
   const own = records.number(boiler?.generation, 'Index')
   if (!boiler || !generationsBehindTaps(reading).every(number => number !== undefined && number === own)) {
@@ -401,7 +412,9 @@ function hotWaterOf(reading: Reading, id: string, groupId: string) {
   if (!values || !taps) return { boiler: true }
   mapped.add('GAS_BOILER')
   approximated.add('BOILER_READING')
-  return { boiler: true, component: boilerForSummer(values, { emitter: taps.emitter, pipes: pipesOf(taps.records, homes) }, id, groupId) }
+  const { sharing } = boiler
+  if (sharing) approximated.add('BOILERS_OF_BOTH_ZONES', sharing.homes)
+  return { boiler: true, component: boilerForSummer(values, { emitter: taps.emitter, pipes: pipesOf(taps.records, homes) }, sharing?.generationId ?? id, groupId, sharing?.homes) }
 }
 
 /** Heating as far as Th-D uses it: an emitter which keeps the house at its setpoint outside the comfort period. */
@@ -462,7 +475,9 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
 }
 
 /** @internal The records of one zone, and what it shares with the other zone of its building (AMB-206). */
-export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf'] }
+export interface Place { readonly records: Records, readonly permitDate: string, readonly sharing?: Sharing, readonly partOf?: Reading['partOf']
+  /** The groups that are calculated together with this one, and itself. */
+  readonly together?: readonly string[] }
 /** @internal The generations behind all zones of a building or all groups of a zone, and the part of this one in the floor area behind them (Annexe III Eq. 988). */
 export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly part: number, readonly generationId: string
   /** The building with all of them, how many they are, and all their homes. */
@@ -474,9 +489,9 @@ export interface Sharing { readonly generations: ReadonlySet<XmlNode>, readonly 
 /** @internal */
 export interface PlantOfBuildings { readonly generation: XmlNode, readonly generationId: string, readonly members: number, readonly homes: number }
 
-/** The part of a zone in the tanks among the rooms of both (AMB-231). The losses of a boiler there are not divided. */
-function partInZones(blockers: Lines, sharing: Sharing | undefined): Reading['partOf'] {
-  if (!sharing?.inside.length) return undefined
+/** The part of a zone in the tanks among the rooms of both (AMB-231). The losses of a boiler there are not divided, but for those of a boiler in each home (AMB-370). */
+function partInZones(blockers: Lines, sharing: Sharing | undefined, records: Records, homes: number): Reading['partOf'] {
+  if (!sharing?.inside.length || boilerOfHomes(records, generationsOf(records), homes, sharing)?.sharing) return undefined
   if (!sharing.divisible) blockers.add('ZONES_SHARE_GENERATION')
   return item => sharing.inside.includes(item) ? sharing.part : 1
 }
@@ -491,13 +506,13 @@ function heatOf({ boiler, network }: { readonly boiler: boolean, readonly networ
 const waterReason = (approximated: Lines) => wording[approximated.has('HOT_WATER_REPRESENTED') ? 'HOT_WATER_REPRESENTED' : 'ELECTRIC_TANK_REPRESENTED']
 
 /** @internal */
-export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf }: Place): RseeSummerImport {
+export function equipmentBeside(envelope: RseeImport, { records, permitDate, sharing, partOf, together }: Place): RseeSummerImport {
   const mapped = new Lines(), approximated = new Lines(), blockers = new Lines()
   const { id } = envelope.declaration, thermal = envelope.declaration.building.zones[0]!.groups[0]!, groupId = thermal.id
   const homes = envelope.report.building.dwellings
-  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing) }
+  const reading: Reading = { records, mapped, approximated, blockers, homes, shab: thermal.area / homes, flats: isFlats(envelope), partOf: partOf ?? partInZones(blockers, sharing, records, homes), ...(sharing ? { sharing } : {}) }
   if (homes > 1) approximated.add('MEAN_HOME', homes)
-  envelopeBlockers(envelope, blockers)
+  envelopeBlockers(envelope, blockers, together ?? [groupId])
   const ventilation = ventilationOf(reading, id, groupId), hotWater = hotWaterOf(reading, id, groupId)
   const inertia = inertiaOf(reading, { inertiaClass: thermal.inertiaClass, ...(thermal.customInertia ? { customInertia: thermal.customInertia } : {}) })
   const building = buildingFor(envelope, approximated), { id: zoneId, isCooled } = envelope.declaration.building.zones[0]!

@@ -1,6 +1,7 @@
 // The gas boiler of a study file that heats each home and its hot water without a tank (Annexe III §8.19, AMB-188 and AMB-192).
 import { positive } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
+import type { Sharing } from './rsee-summer.js'
 import type { XmlNode } from './rsee-xml.js'
 
 const file = 'RSEE thermal input'
@@ -40,6 +41,14 @@ export function boilerOf(records: Records, generations: readonly XmlNode[], home
   return { generation, record: record! }
 }
 
+/** A boiler in each home. `sharing` is there when one record has those of the homes of both zones (AMB-370). */
+export interface BoilerOfHomes extends Boiler { readonly sharing?: Sharing }
+/** The boilers of the homes: those of this zone alone, or of both when one generation holds them all. The record then counts the homes of both. */
+export function boilerOfHomes(records: Records, generations: readonly XmlNode[], homes: number, sharing?: Sharing): BoilerOfHomes | undefined {
+  const common = generations[0] && sharing?.generations.has(generations[0]) ? sharing : undefined, boiler = boilerOf(records, generations, common?.homes ?? homes)
+  return boiler && { ...boiler, ...(common ? { sharing: common } : {}) }
+}
+
 /** What the file says of the machine, or undefined when a value is missing or not carried. */
 export function boilerValues(records: Records, { generation, record }: Boiler, higherOverLower = ofGas) {
   const nominal = records.amount(record, 'Pn_gen'), intermediate = records.amount(record, 'Pint'), waterC = records.number(generation, 'Theta_Wm_Ecs')
@@ -62,15 +71,16 @@ export function boilerValues(records: Records, { generation, record }: Boiler, h
 /**
  * The boiler and its hot water for Th-D. Its radiators are represented: water at 40 °C, and no pipes or pump.
  * Heating is off in the hours that DH counts (Annexe III §4.6.3), and the boiler then runs for hot water alone.
+ * `homes` counts the equal boilers when those of both zones are one generation (AMB-370).
  */
-export function boilerForSummer(values: { readonly ecsOperatingWaterC: number, readonly generator: object }, taps: { readonly emitter: object, readonly pipes: object }, id: string, groupId: string) {
+export function boilerForSummer(values: { readonly ecsOperatingWaterC: number, readonly generator: object }, taps: { readonly emitter: object, readonly pipes: object }, id: string, groupId: string, homes = 1) {
   const owner = { groupId, generationId: id + '-water-generation', generatorId: id + '-boiler' }, basis = 'REFERENCE_EQUIPMENT', at40 = 40
   const idle = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }, nothing = { convective: 0, radiative: 0 }
   return {
     id: 'boiler', kind: 'NATURAL_GAS_CONDENSING_COMBI_BOILER', distribution: 'REAL_RADIATOR_HYDRAULIC_TYPE_1',
     installation: {
-      source: file, basis, ecsOperatingWaterC: values.ecsOperatingWaterC, ecsOperatingWaterSource: file, unheatedBufferFactor: 1,
-      generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING', service: 'HEATING_AND_ECS', count: 1, location: 'HEATED_VOLUME',
+      source: file, basis, ...(homes > 1 ? { homes } : {}), ecsOperatingWaterC: values.ecsOperatingWaterC, ecsOperatingWaterSource: file, unheatedBufferFactor: 1,
+      generator: { kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING', service: 'HEATING_AND_ECS', count: homes, location: 'HEATED_VOLUME',
         ...owner, productId: id + '-boiler-product', source: file, basis, ...values.generator },
       emitter: { kind: 'SINGLE_HYDRONIC_RADIATOR', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' },
         servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' },

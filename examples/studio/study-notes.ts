@@ -42,7 +42,7 @@ const read: Partial<Record<Code, string>> = {
   AIR_INLETS: 'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 et 146).',
   INERTIA: 'Inerties quotidienne, séquentielle et annuelle (annexe III, § 5.21.3.3).',
   CEILING_FANS_READ:
-    'Brasseurs d’air réglés à la main : nombre, débit, puissance et part de la surface qu’ils couvrent (annexe III, § 8.32).',
+    'Brasseurs d’air : commande, nombre, débit, puissance et part de la surface qu’ils couvrent (annexe III, § 8.32).',
   HOT_WATER_STORAGE: 'Stockage d’eau chaude : volume, coefficient de pertes et tuyaux dans le volume chauffé.',
   WATER_HEATERS_OF_HOMES:
     'Des chauffe-eau de plusieurs sortes, chacun pour ses logements. Chaque sorte est calculée avec ses robinets et ses tuyaux, et le bâtiment en a la somme.',
@@ -209,7 +209,9 @@ const read: Partial<Record<Code, string>> = {
   PEAK_DURATION:
     'La durée du grand débit de ventilation n’est pas dans le fichier. Elle est de 14 h par semaine, le défaut du tableau 57 de l’annexe III.',
   CEILING_FAN_CODES:
-    'Le fichier n’explique pas ses codes pour le réglage des brasseurs d’air et pour le statut de leur débit et de leur puissance. Ils sont lus à partir de 0, dans l’ordre du § 8.32 de l’annexe III : 0 pour un réglage à la main, et de 0 à 2 pour des valeurs certifiées, justifiées et déclarées. La hauteur des pièces concernées est la moyenne du groupe.',
+    'Le fichier n’explique pas ses codes pour le réglage des brasseurs d’air et pour le statut de leur débit et de leur puissance. Ils sont lus à partir de 0, dans l’ordre du § 8.32 de l’annexe III : 0 pour un réglage à la main, 1 pour un thermostat et 2 pour une commande tout automatique, et de 0 à 2 pour des valeurs certifiées, justifiées et déclarées. La hauteur des pièces concernées est la moyenne du groupe.',
+  CEILING_FAN_CONTROLS:
+    'Des brasseurs d’air ont un thermostat ou une commande tout automatique. Leurs trois écarts de température sont lus dans l’ordre du § 8.32.3.2.4 de l’annexe III : arrêt, vitesse maximale et démarrage. Les fichiers qui ont servi à vérifier cette lecture n’ont pas de tels brasseurs (AMB-401).',
   SHUTTER_SOLAR_FACTORS:
     'Le fichier donne un seul jeu de facteurs solaires pour une baie volet fermé. Il sert en hiver et en été.',
   CHARGE_EXCHANGER:
@@ -228,6 +230,12 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne plusieurs générateurs aux radiateurs électriques, par exemple un pour les salles de bains. Nous en calculons un seul, avec la somme des puissances. L’écart ne vient que des heures où l’un d’eux est trop faible.',
   ZONES_SHARE_HEATERS:
     'Les radiateurs électriques des deux zones ont un générateur commun. Chaque zone a sa part de la puissance selon la surface. S’il reste raccordé toute l’année, les deux zones ont la même saison de chauffage (annexe III, éq. 839 et 840).',
+  UNLIKE_HOMES:
+    'Les logements n’ont pas tous le même équipement : des chaudières gaz de plusieurs sortes, ou des chaudières dans une partie des logements et des radiateurs électriques avec des ballons électriques dans les autres. La méthode calcule une seule température pour tous. Chaque équipement chauffe sa part de la surface et l’eau de ses propres logements (annexe III, éq. 797 et 810, AMB-372).',
+  SOLAR_PANEL_LOSS_SIGN:
+    'Le fichier donne un coefficient de température négatif aux panneaux solaires, comme les fiches techniques. La méthode l’attend positif : c’est ce qu’un panneau perd par degré. Nous le prenons sans son signe (annexe III, tableau 327, AMB-373).',
+  BOILERS_OF_BOTH_ZONES:
+    'Le fichier réunit les chaudières gaz de tous les logements des deux zones en une seule production. Chaque chaudière y a la même part de la demande (annexe III, éq. 1081), et ce qu’elles perdent chauffe les deux zones selon la surface (AMB-370). L’autre lecture, où chaque zone n’a que ses propres chaudières, donne presque le même Cep au bâtiment, mais un DH et un Cep un peu différents à chaque zone.',
   RADIATORS_WITH_COMPUTERS:
     'Des radiateurs chauffés par des ordinateurs (annexe III, § 16.14). La plus grande partie de l’électricité des ordinateurs ne compte dans aucun poste, comme le dit la méthode. Deux lectures du texte comptent : en veille, ces radiateurs ne donnent pas de chaleur que personne n’a demandée (AMB-332), et chaque génération chauffe sa propre part de la surface (AMB-333).',
   RADIATOR_CLASS:
@@ -678,6 +686,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'codes of the file read in the order of the text, mean height of the rooms'
     )
   ],
+  CEILING_FAN_CONTROLS: () => [
+    L('Commande des brasseurs d’air', 'Control of the ceiling fans'),
+    L(
+      'thermostat ou automatique, températures lues dans l’ordre du texte',
+      'thermostat or automatic, temperatures read in the order of the text'
+    )
+  ],
   SHUTTER_SOLAR_FACTORS: () => [
     L('Soleil à travers un volet fermé', 'Sun through a closed shutter'),
     L('même valeur en hiver et en été', 'the same value in winter and in summer')
@@ -720,6 +735,24 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ZONES_SHARE_HEATERS: () => [
     L('Radiateurs électriques communs aux deux zones', 'Electric heaters shared by both zones'),
     L('puissance partagée selon la surface', 'power shared by floor area')
+  ],
+  UNLIKE_HOMES: () => [
+    L('Logements avec des équipements différents', 'Homes with different equipment'),
+    L(
+      'chacun chauffe sa part de la surface et sa propre eau',
+      'each heats its part of the floor area and its own water'
+    )
+  ],
+  SOLAR_PANEL_LOSS_SIGN: () => [
+    L('Perte des panneaux solaires quand ils chauffent', 'Loss of the solar panels as they heat up'),
+    L(
+      'écrite avec un signe moins dans le fichier, prise sans ce signe',
+      'written with a minus sign in the file, taken without it'
+    )
+  ],
+  BOILERS_OF_BOTH_ZONES: () => [
+    L('Chaudières gaz des logements des deux zones', 'Gas boilers of the homes of both zones'),
+    L('une part égale de la demande pour chacune', 'an equal part of the demand for each')
   ],
   RADIATORS_WITH_COMPUTERS: () => [
     L('Radiateurs chauffés par des ordinateurs', 'Radiators that heat with computers'),
@@ -860,12 +893,16 @@ const onlyCep = new Set<string>([
   'HEATERS_JOINED',
   'MACHINES_OF_HOUSES',
   'ZONES_SHARE_HEATERS',
+  'UNLIKE_HOMES',
+  'BOILERS_OF_BOTH_ZONES',
   'SHARED_BOILER_READING',
   'WOOD_BOILER_READING',
   'WOOD_BOILER_DEFAULT_LOSS',
   'HEAT_NETWORK_READING',
   'HEATER_ORDER',
   'CEILING_FAN_CODES',
+  'SOLAR_PANEL_LOSS_SIGN',
+  'CEILING_FAN_CONTROLS',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'RADIATORS_WITH_COMPUTERS',
@@ -879,8 +916,8 @@ const onlyCep = new Set<string>([
 /** The installations that the library reads whole: see docs/rsee.md. */
 const wholePlant = () =>
   L(
-    'Pour le Cep d’une étude, nous savons calculer neuf installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des chaudières à bois communes, placées et raccordées de la même façon. La sous-station d’un réseau de chaleur, pour les radiateurs et un ballon d’eau chaude. Des pompes à chaleur air/eau communes pour les radiateurs et un ballon d’eau chaude, seules, avec un appoint électrique, ou, hors du volume chauffé, avec des chaudières gaz à condensation. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
-    'For the Cep of a study we can calculate nine installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Shared wood boilers, placed and connected in the same way. The substation of a heat network, for the radiators and a hot-water tank. Shared air-to-water heat pumps for the radiators and a hot-water tank, alone, with an electric backup, or, outside the heated volume, with gas condensing boilers. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
+    'Pour le Cep d’une étude, nous savons calculer neuf installations. Une pompe à chaleur air/eau qui alimente des radiateurs et le ballon d’eau chaude, seule ou avec un radiateur électrique. Une chaudière gaz à condensation par logement, qui alimente des radiateurs et chauffe l’eau sans ballon, aussi à côté de logements avec des radiateurs et des ballons électriques. Des chaudières gaz communes à condensation, hors du volume chauffé, pour les radiateurs et un ballon d’eau chaude. Des chaudières à bois communes, placées et raccordées de la même façon. La sous-station d’un réseau de chaleur, pour les radiateurs et un ballon d’eau chaude. Des pompes à chaleur air/eau communes pour les radiateurs et un ballon d’eau chaude, seules, avec un appoint électrique, ou, hors du volume chauffé, avec des chaudières gaz à condensation. Des radiateurs électriques avec des chauffe-eau thermodynamiques, sur air extérieur ou extrait. Avec ces mêmes chauffe-eau, une pompe à chaleur air/air réversible dans toutes les pièces, ou partout sauf dans les salles de bains, chauffées par des radiateurs électriques. Ou, encore avec ces chauffe-eau, un poêle à bois avec thermostat dans une maison, aidé par des radiateurs électriques.',
+    'For the Cep of a study we can calculate nine installations. An air-to-water heat pump that feeds radiators and the hot-water tank, alone or with one electric heater. One gas condensing boiler in each home, which feeds radiators and heats the water without a tank, also beside homes with electric heaters and electric tanks. Shared gas condensing boilers outside the heated volume, for the radiators and a hot-water tank. Shared wood boilers, placed and connected in the same way. The substation of a heat network, for the radiators and a hot-water tank. Shared air-to-water heat pumps for the radiators and a hot-water tank, alone, with an electric backup, or, outside the heated volume, with gas condensing boilers. Electric heaters with heat pump water heaters, on outdoor or extracted air. With those same water heaters, a reversible air-to-air heat pump in every room, or in all but the bathrooms, which have electric heaters. Or, again with those water heaters, a wood stove with a thermostat in a house, helped by electric heaters.'
   )
 const why: Partial<Record<Code, () => Line>> = {
   TWO_ZONES: () => [
@@ -921,8 +958,8 @@ const why: Partial<Record<Code, () => Line>> = {
   ZONES_SHARE_GENERATION: () => [
     L('un équipement commun aux deux zones', 'equipment shared by both zones'),
     L(
-      'Une chaudière seule, ou une autre machine sans ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois, et nous calculons chaque zone à part.',
-      'A boiler alone, or another machine without a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together, and we calculate each zone by itself.'
+      'Une chaudière seule, ou une autre machine sans ballon, sert les deux zones du bâtiment dans le volume chauffé. Ses pertes dépendent des deux à la fois. Nous ne savons le calculer que pour des chaudières gaz, une dans chaque logement.',
+      'A boiler alone, or another machine without a tank, serves both zones of the building from among the heated rooms. Its losses depend on both together. We can only calculate that for gas boilers, one in each home.'
     )
   ],
   ZONES_SHARE_PLANT: () => [
@@ -953,8 +990,8 @@ const why: Partial<Record<Code, () => Line>> = {
   CEILING_FANS: () => [
     L('des brasseurs d’air non pris en charge', 'ceiling fans that are not supported'),
     L(
-      'Nous ne savons calculer que des brasseurs d’air réglés à la main, pour le jour ou pour la nuit, sans climatisation et dans des pièces de moins de 3 m de haut. Ceux du fichier sont autres, couvrent trop de surface, ou une valeur manque.',
-      'We can only calculate ceiling fans worked by hand, for the day or for the night, without air conditioning and in rooms less than 3 m high. Those of the file are different, cover too much of the floor, or a value is missing.'
+      'Nous ne savons calculer que des brasseurs d’air pour le jour ou pour la nuit, sans climatisation et dans des pièces de moins de 3 m de haut. Ceux du fichier sont autres, couvrent trop de surface, ou une valeur manque.',
+      'We can only calculate ceiling fans for the day or for the night, without air conditioning and in rooms less than 3 m high. Those of the file are different, cover too much of the floor, or a value is missing.'
     )
   ],
   FANS_BESIDE_HEATING: () => [
@@ -967,8 +1004,8 @@ const why: Partial<Record<Code, () => Line>> = {
   SUNLIT_SPACE_SHARED: () => [
     L('une véranda commune à plusieurs groupes ou zones', 'a veranda shared by several groups or zones'),
     L(
-      'Une véranda ou un autre espace vitré non chauffé touche plusieurs groupes ou zones du bâtiment. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
-      'A veranda or another glazed unheated space touches several groups or zones of the building. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
+      'Une véranda ou un autre espace vitré non chauffé touche plusieurs maisons, ou deux zones dont une a plusieurs groupes. Sa température dépend de tous à la fois. Nous le calculons pour le Bbio, pas encore pour le DH et le Cep.',
+      'A veranda or another glazed unheated space touches several houses, or two zones of which one has several groups. Its temperature depends on all of them together. We calculate that for Bbio, not yet for DH and Cep.'
     )
   ],
   UNRECOGNISED_CONTENT: () => [

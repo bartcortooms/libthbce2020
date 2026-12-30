@@ -55,6 +55,11 @@ export interface SolarizedBufferCoupling {
   /** Original Eq106/107 conductance, without buffer reduction, prepared once. */
   readonly wattsPerKelvin: number;
 }
+/** @internal A space that also touches groups of other studies (AMB-371). The declaration of a study has only its own surfaces around the space. */
+export interface SolarizedBufferBesideOthers extends SolarizedBufferDeclaration {
+  /** What the surfaces of the other groups conduct, in the same proportion as the space. */
+  readonly beside?: readonly SolarizedBufferCoupling[];
+}
 export interface SolarizedBufferState {
   readonly bufferId: string;
   readonly mode: SolarizedBufferMode;

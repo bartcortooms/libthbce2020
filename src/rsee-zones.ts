@@ -106,7 +106,7 @@ function zonesBeside(xml: string, options: RseeEnergyOptions, common?: Omit<Plan
   const places = placesOf(source.input, node, nodes, ledger, id, envelope.report.building.dwellings, plant)
   const zones = new Map(nodes.map((zone, i) => [places[i]!.records.number(zone, 'Index') ?? i + 1, building.zones[i]!])) as unknown as EnergyPlace['zones']
   return { envelope, zones: places.map((place, i) => {
-    const summer = equipmentBeside(envelopeOf(envelope, i, ledger.text(nodes[i]!, 'Index')), { ...place, permitDate: permitDate(ledger, source.simulation) })
+    const summer = equipmentBeside(envelopeOf(envelope, i, ledger.text(nodes[i]!, 'Index')), { ...place, together: building.zones.flatMap(({ groups }) => groups.map(({ id: group }) => group)), permitDate: permitDate(ledger, source.simulation) })
     return energyBeside(summer, { ...place, zones }, permit)
   }) }
 }

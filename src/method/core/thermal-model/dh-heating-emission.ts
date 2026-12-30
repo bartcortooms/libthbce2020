@@ -181,7 +181,18 @@ export interface FloorWithElectricEmitterInput {
 }
 export type WaterWithElectricEmitterInput = RadiatorsWithElectricEmitterInput | FloorWithElectricEmitterInput;
 /** Every emission through water that the calculation of an hour takes, alone or beside electric heaters. */
-export type DhWaterGroupEmitterInput = DhSharedHpHydronicEmitterInput | WaterWithElectricEmitterInput;
+export type DhWaterGroupEmitterInput = DhSharedHpHydronicEmitterInput | WaterWithElectricEmitterInput | EmittersOfUnlikeHomesInput;
+
+/** AMB-372: the radiators of the homes on the first boiler, and what heats the other homes of the group. The engines make it from the installation. */
+export interface EmittersOfUnlikeHomesInput {
+  readonly kind: 'EMITTERS_OF_UNLIKE_HOMES';
+  readonly groupId: string;
+  readonly radiators: DhSingleHydronicRadiatorEmitterInput;
+  /** Rat_s of these radiators. That of the others makes the sum 1. */
+  readonly servedAreaRatio: number;
+  readonly others: readonly { readonly servedAreaRatio: number; readonly emitter: DhSingleHydronicRadiatorEmitterInput | DhSingleJouleEmitterInput }[];
+}
+const ofUnlikeHomes = (emitter: { readonly kind: string } | undefined): emitter is EmittersOfUnlikeHomesInput => emitter?.kind === 'EMITTERS_OF_UNLIKE_HOMES';
 const withElectric = (emitter: { readonly kind: string } | undefined): emitter is WaterWithElectricEmitterInput =>
   emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER';
 
@@ -624,6 +635,7 @@ export function resolveDhSingleHydronicRadiatorEmitter(input: DhSingleHydronicRa
 
 /** The hydronic member of the group, as the circuit and the heat pump's typology see it. */
 export function hydronicMember(emitter: DhWaterGroupEmitterInput): DhSharedHpHydronicEmitterInput {
+  if (ofUnlikeHomes(emitter)) return emitter.radiators;
   if (!withElectric(emitter)) return emitter;
   if (emitter.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER') return emitter.floor;
   return { ...emitter.radiators, kind: 'SINGLE_HYDRONIC_RADIATOR', servedAreaRatio: 1, servedEnergyRatio: 1,
@@ -704,17 +716,35 @@ export function resolveRadiatorsWithElectricEmission(input: WaterWithElectricEmi
     presenceCorrection: kelvinDifference(0), backLossFraction: 1 - 1 / toGive } };
 }
 
-/** Eq. 810: what the heat asked of the group becomes at each emitter. Without an electric emitter all of it is hydronic. */
+/** @source 🔧 Room for the arithmetic of a division, not for parts of the floor that are missing. */
+const AREA_RATIO_TOLERANCE = 1e-6;
+/** Eqs. 796 to 799: each emitter weighs by its part of the floor area. None of them loses heat through its back. */
+function resolveEmittersOfUnlikeHomes({ radiators, servedAreaRatio, others }: EmittersOfUnlikeHomesInput): DhSingleJouleEmitter {
+  const members = [{ part: servedAreaRatio, own: resolveDhSingleHydronicRadiatorEmitter(radiators) },
+    ...others.map(other => ({ part: other.servedAreaRatio, own: resolveDhSingleHeatingEmitter(other.emitter) }))];
+  if (members.some(({ part }) => !Number.isFinite(part) || part <= 0) || Math.abs(members.reduce((sum, { part }) => sum + part, 0) - 1) > AREA_RATIO_TOLERANCE) {
+    throw new Error('The emitters of all homes of a group serve parts of its floor area that add up to 1.');
+  }
+  if (members.some(({ own }) => own.backLossFraction !== 0 || own.presenceCorrection !== 0)) throw new Error('Heated floors and presence detection are not calculated for a part of the homes.');
+  const weigh = (of: (emitter: DhSingleJouleEmitter) => number) => members.reduce((sum, { part, own }) => sum + part * of(own), 0);
+  return { convectiveFraction: weigh(own => own.convectiveFraction), sensorAirFraction: weigh(own => own.sensorAirFraction),
+    spatialVariation: kelvinDifference(weigh(own => own.spatialVariation)), temporalVariation: kelvinDifference(weigh(own => own.temporalVariation)),
+    presenceCorrection: kelvinDifference(0), backLossFraction: 0 };
+}
+
+/** Eq. 810: what the heat asked of the group becomes at each emitter. Without an electric emitter all of it is hydronic. With unlike homes it is the part of the first boiler. */
 export function shareGroupHeating(emitter: DhWaterGroupEmitterInput, request: WattHours): {
   readonly hydronic: WattHours; readonly electric?: WattHours;
 } {
+  if (ofUnlikeHomes(emitter)) return { hydronic: partitionGroupEnergy(request, emitter.servedAreaRatio, 'radiators.freshDemand') };
   if (!withElectric(emitter)) return { hydronic: request };
   const { shares, toGive } = resolveRadiatorsWithElectricEmission(emitter), electric = shares.electric / toGive;
   return { hydronic: partitionGroupEnergy(request, toGive === 1 ? shares.radiators : 1 - electric, 'radiators.freshDemand'),
     electric: partitionGroupEnergy(request, electric, 'electricEmitter.freshDemand') };
 }
 
-export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput): DhSingleJouleEmitter {
+export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput): DhSingleJouleEmitter {
+  if (ofUnlikeHomes(input)) return resolveEmittersOfUnlikeHomes(input);
   if (withElectric(input)) return resolveRadiatorsWithElectricEmission(input).equivalent;
   if (isAirUnitWithHeaters(input)) return resolveAirUnitWithHeaters(input).equivalent;
   if (input?.kind === 'MANUAL_LOG_STOVE_PRINCIPAL_ELECTRIC_BATH_ELECTRIC') return resolveManualLogComplementaryEmission(input).equivalent;
@@ -729,7 +759,7 @@ export function resolveDhSingleHeatingEmitter(input: DhSingleHeatingEmitterInput
 interface DhSingleEmitterHeatingStepBase {
   readonly thermal: Omit<DhGroupThermalStepInput,
     'heatingEmission' | 'emitterConvectiveFraction' | 'sensorAirFraction'>;
-  readonly emitter: DhSingleHeatingEmitterInput;
+  readonly emitter: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput;
   readonly heatingSetpoint: Kelvin;
   /** Genuine effective generation-season authorization (§8.1.3.6), not Th-B season state. */
   readonly effectiveHeatingAuthorized: boolean;

@@ -41,6 +41,7 @@ import type { Meters } from '../utils/units.js';
 import type { DeclaredFuelPosts, FuelCarrier } from '../indicators/cep/residential-carrier-cep.js';
 import { prepareGasRadiatorHeating, requireGasHeatingCheckpoint } from '../simulation/gas-radiator-heating.js';
 import { INDIRECT_HP_ECS_SETPOINT_C } from '../core/thermal-model/dh-indirect-hp-storage.js';
+import { generatorsOfOtherHomes, unlikeHomesIssue } from '../simulation/unlike-homes.js';
 import { prepareSharedGasRadiatorHeating, requireSharedGasHeatingCheckpoint }
   from '../simulation/shared-gas-radiator-heating.js';
 import { prepareStandaloneGasHotWater, requireStandaloneGasHotWaterCheckpoint }
@@ -741,13 +742,15 @@ const sharedGenerator = <C extends SharedGeneratorComponent>(kind: C['kind'], la
     ordinarySlab: groupId => wallHungRadiator(component.installation.emitter) &&
       groupBoiler(component.installation.generator, groupId, 'HEATING_AND_ECS') }),
   startKeys: { start: ['thc', 'dh'], thc: ['heating', 'ecs', 'sharedGasHeating', 'heatingHydraulic'] },
-  owners: component => [component.installation.generator],
+  owners: ({ installation: { generator, unlikeHomes } }) => [generator, ...(unlikeHomes === undefined ? [] : generatorsOfOtherHomes(unlikeHomes))],
   validate(component, group, path) {
     requireComponentKeys(component, ['id', 'kind', 'installation', 'distribution', 'hotWater', 'start'], path);
     requireComposition(kindForGenerator(component.installation?.generator?.kind) === kind, 'INVALID_DECLARATION', [`${path}.installation.generator.kind`],
       'A HEAT_NETWORK_SUBSTATION or a WOOD_BOILER has the generator of that kind, and the other boiler a gas boiler.');
     try { prepareSharedGasRadiatorHeating(component.installation, group.groupId); }
     catch (error) { throw invalidDeclaration(`${path}.installation`, error); }
+    const unlike = component.installation.unlikeHomes === undefined ? undefined : unlikeHomesIssue(component.installation.unlikeHomes, component.hotWater?.emitter, component.installation.generator);
+    requireComposition(unlike === undefined, 'INVALID_DECLARATION', [`${path}.installation.unlikeHomes${unlike?.at ?? ''}`], unlike?.message ?? '');
     requireComposition(component.distribution === 'REAL_RADIATOR_HYDRAULIC_TYPE_1', 'INVALID_DECLARATION', [`${path}.distribution`],
       'Its radiators distribute through its declared real type-1 hydraulic circuit.');
     requireHotWaterDeclarations(component.hotWater?.declaration, component.hotWater?.emitter, 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS',
@@ -1830,12 +1833,12 @@ export function isPhotovoltaicComponent(component: InstallationComponent): compo
 
 /**
  * Every equipment component must admit the selected fan. ANY permits any supported single type
- * (§8.32.3.1). MANUAL_DAY requires one manual DAY fan. GAS_DAY also requires ceiling mounting
+ * (§8.32.3.1). ONE_DAY requires one DAY fan. GAS_DAY also requires ceiling mounting
  * in one individual-house DAY room (including REQ-102/103 gas systems and REQ-096 radiators).
  * NONE excludes fans. An ensemble (REQ-055) stands wherever a single fan does: §8.32 nowhere
  * ties the fans to the heating or the hot water of the house (AMB-106).
  */
-type SingleFanScope = 'ANY' | 'MANUAL_DAY' | 'GAS_DAY' | 'NONE';
+type SingleFanScope = 'ANY' | 'ONE_DAY' | 'GAS_DAY' | 'NONE';
 export const CEILING_FAN_ADMISSION: Readonly<Record<AdmissionRow, SingleFanScope>> = {
   DIRECT_JOULE_HEATING: 'ANY',
   // REQ-097 scope: an uncooled MI with fixed SF, instantaneous ECS and no fan.
@@ -1848,13 +1851,13 @@ export const CEILING_FAN_ADMISSION: Readonly<Record<AdmissionRow, SingleFanScope
   WOOD_BOILER: 'GAS_DAY',
   HEAT_NETWORK_SUBSTATION: 'GAS_DAY',
   STANDALONE_GAS_WATER_HEATER: 'GAS_DAY',
-  SHARED_AIR_WATER_HEAT_PUMP: 'MANUAL_DAY',
+  SHARED_AIR_WATER_HEAT_PUMP: 'ONE_DAY',
   REVERSIBLE_SHARED_AIR_WATER_HEAT_PUMP: 'NONE',
   AIR_TO_AIR_HEAT_PUMP: 'ANY',
   // AMB-056's bounded cooled-composition scope (an engine limit, not a text rule: §8.32.3.1 restricts fans only by Is_climatise):
-  // beside the reversible split that cools the group, the engines admit manual fans only.
-  REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: 'MANUAL_DAY',
-  INDEPENDENT_AIR_TO_AIR_COOLER: 'MANUAL_DAY',
+  // beside the reversible split that cools the group, the engines admit one DAY fan or an ensemble.
+  REVERSIBLE_AIR_TO_AIR_HEAT_PUMP: 'ONE_DAY',
+  INDEPENDENT_AIR_TO_AIR_COOLER: 'ONE_DAY',
   'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_RADIATOR': 'GAS_DAY',
   // REQ-098: the underfloor configuration excludes fans.
   'HEATING_ONLY_AIR_WATER_HEAT_PUMP/SINGLE_HYDRONIC_UNDERFLOOR': 'NONE',
@@ -1862,13 +1865,13 @@ export const CEILING_FAN_ADMISSION: Readonly<Record<AdmissionRow, SingleFanScope
   MANUAL_LOG_STOVE_WITH_ELECTRIC_PRINCIPAL: 'NONE',
   PELLET_STOVE_WITH_ELECTRIC_COMPLEMENT: 'NONE',
 };
-/** Why a single fan type is outside a scope (GAS_DAY ⊂ MANUAL_DAY ⊂ ANY), or undefined when it is inside. */
+/** Why a single fan type is outside a scope (GAS_DAY ⊂ ONE_DAY ⊂ ANY), or undefined when it is inside. */
 function singleFanOutside(scope: SingleFanScope, fan: InstalledCeilingFanComponent['fan'], fanPath: string): string | undefined {
   if (scope === 'ANY') return undefined;
   if (scope === 'NONE') return 'no ceiling fan';
-  const single = fan as { readonly count?: unknown; readonly period?: unknown; readonly control?: unknown };
-  if (single.count !== 1 || single.period !== 'DAY' || single.control !== 'MANUAL') return 'one MANUAL DAY fan only';
-  if (scope === 'MANUAL_DAY') return undefined;
+  const single = fan as { readonly count?: unknown; readonly period?: unknown };
+  if (single.count !== 1 || single.period !== 'DAY') return 'one DAY fan only';
+  if (scope === 'ONE_DAY') return undefined;
   // GAS_DAY also requires the gas installation's room and mounting checks.
   try { captureGasDayCeilingFan({ comfortEnhancement: fan }, 'comfortEnhancement', `${fanPath}.fan`); }
   catch (error) {

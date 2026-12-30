@@ -9,7 +9,7 @@ import type { HeatFluxes, HeatTransferCoefficients, TemperatureState } from '../
 import { RCNetwork3Node, type MeanTemperatures } from './rc-network.js';
 import { computeDynamicBehaviorLine } from './behavior-line.js';
 import { requireDhTemperature } from './dh-inertia.js';
-import { resolveDhSingleHeatingEmitter, type DhSingleHeatingEmitterInput } from './dh-heating-emission.js';
+import { resolveDhSingleHeatingEmitter, type EmittersOfUnlikeHomesInput, type DhSingleHeatingEmitterInput } from './dh-heating-emission.js';
 import { resolveThCCoolingEmitter, type ThCCoolingEmitterInput } from './thc-cooling-emission.js';
 import type { DhDailyThermalState, DhGroupTemperatures } from './dh-group-thermal-step.js';
 import { COOLED_FLOOR_CONVECTIVE_SHARE, type GroundCoolingHour, type GroundCoolingOffer } from '../generation/ground-cooling.js';
@@ -28,7 +28,7 @@ export interface ThCHeatingStepInput {
     readonly eq339Coupling?: HeatTransferCoefficients['eq339Coupling'];
   };
   readonly baseFluxes: Readonly<HeatFluxes>;
-  readonly emitter: DhSingleHeatingEmitterInput;
+  readonly emitter: DhSingleHeatingEmitterInput | EmittersOfUnlikeHomesInput;
   readonly heatingSetpoint: Kelvin;
   readonly restartHeatingSetpoint: Kelvin;
   readonly effectiveHeatingAuthorized: boolean;

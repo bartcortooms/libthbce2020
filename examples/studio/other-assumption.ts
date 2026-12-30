@@ -21,7 +21,18 @@ export interface Ruled {
   installations: readonly StudyDeclaration['installation'][]
 }
 const componentsOf = ({ installations }: Ruled) => installations.flatMap(({ components }) => components)
-const hasFans = (study: Ruled) => componentsOf(study).some(({ kind }) => kind.startsWith('CEILING_FAN'))
+interface FanControls {
+  fan?: { control?: string; types?: readonly { control?: string }[] }
+}
+/** Fans that start at a temperature which follows the comfort limit. A fully automatic control has a fixed one. */
+const hasFans = (study: Ruled) =>
+  componentsOf(study).some(component => {
+    const { fan } = component as FanControls
+    return (
+      component.kind.startsWith('CEILING_FAN') &&
+      (fan?.types ?? [fan]).some(type => type?.control !== 'FULLY_AUTOMATIC')
+    )
+  })
 /** A loop of hot water with a pump behind tanks, wherever the equipment declares it. */
 const hasLoop = (study: Ruled) => JSON.stringify(componentsOf(study)).includes('"kind":"LOOP"')
 /** A heat pump that heats water alone, with its tank in the heated volume. */
@@ -314,8 +325,8 @@ export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
     ...rule(
       hasFans(study),
       L(
-        'Les brasseurs d’air démarrent à la même température après des jours chauds. Dans le texte, elle monte aussi.',
-        'Ceiling fans start at the same temperature after hot days. In the text it rises as well.'
+        'Les brasseurs d’air réglés à la main ou par un thermostat démarrent à la même température après des jours chauds. Dans le texte, elle monte aussi.',
+        'Ceiling fans worked by hand or by a thermostat start at the same temperature after hot days. In the text it rises as well.'
       )
     )
   ]

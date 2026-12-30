@@ -5,7 +5,7 @@
  */
 import { ConsumerInputError, requireInput } from '../composition/consumer-input.js';
 export { ConsumerInputError, requireInput, sameDeclaration, requireSiteBaseTemperatureOperand, requireTable96Applicability } from '../composition/consumer-input.js';
-import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferDeclaration } from '../core/building/solarized-buffer.js';
+import { captureSolarizedBufferData, SolarizedBufferInputError, type SolarizedBufferBesideOthers, type SolarizedBufferDeclaration } from '../core/building/solarized-buffer.js';
 import { BuildingImpl, ZoneImpl } from '../core/building/building.js';
 import { isOneHome } from '../core/building/one-home.js';
 import { EnvelopeImpl } from '../core/building/envelope.js';
@@ -172,6 +172,19 @@ export function authorResidentialBuilding(input: ResidentialBuildingDeclaration,
   return Object.assign(new BuildingImpl({ ...buildingFields, zones, envelope }), buildingFields);
 }
 
+/**
+ * AMB-371: a sunlit space has one temperature for all groups around it (Annexe III Eq. 108), so a study with only some of them has no year of its own.
+ * `beside` is there when the years of the others run in the same hour. Th-B has no such years.
+ */
+export function requireAllAroundSpaces({ zones, solarizedBuffers = [] }: Pick<Building, 'zones' | 'solarizedBuffers'>, inTheSameHour = true): void {
+  const own = zones.flatMap(({ groups }) => groups.map(({ id }) => id));
+  solarizedBuffers.forEach((space: SolarizedBufferBesideOthers, i) => {
+    const known = [...own, ...(inTheSameHour ? space.beside ?? [] : []).map(({ groupId }) => groupId)];
+    requireInput(!Array.isArray(space.linkedGroupIds) || space.linkedGroupIds.every(id => known.includes(id)), 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`building.solarizedBuffers[${i}].linkedGroupIds`],
+      'This sunlit space also touches groups of another study. Calculate DH and Cep of all of them together, with simulateZones or simulateGroups, and Bbio with one study that holds them all.');
+  });
+}
+
 export function requireScenario(request: ResidentialHouseRequest): void {
   requireInput(typeof request.id === 'string' && request.id.trim().length > 0 &&
     /^\d{4}-\d{2}-\d{2}$/.test(request.permitDepositDate) &&
@@ -326,6 +339,7 @@ export function prepareResidentialBbio(request: Pick<ResidentialHouseRequest, 'b
     requireInput(building.regulatoryReferenceSurface?.scope?.kind !== 'building-part',
       'UNSUPPORTED_RESIDENTIAL_SCOPE', ['building.regulatoryReferenceSurface.scope'],
       'Residential named-part Bbio requires validated complete-parts execution; use runBbioForBuildingParts.');
+    requireAllAroundSpaces(building, false);
     // REQ-024: actual buffer ownership is explicit even when an inner bay retains EXTERIOR_AIR metadata.
     for (const [index, bay] of building.envelope.windows.entries()) {
       if (bay.pmType !== 'store_venitien') continue;

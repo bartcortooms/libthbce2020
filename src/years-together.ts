@@ -1,4 +1,4 @@
-// Years of several studies that run side by side, hour by hour: the groups of a zone (AMB-230, AMB-233) two zones on one plant (AMB-220), or the zones of several buildings on one (AMB-256).
+// Years of several studies that run side by side, hour by hour: the groups of a zone (AMB-230, AMB-233) two zones on one plant (AMB-220) or beside one sunlit space (AMB-371), or the zones of several buildings on one (AMB-256).
 import { simulateBeside, type OtherZone, type SimulationOptions } from './simulate.js'
 import type { Study } from './study.js'
 import type { Report } from './report.js'
@@ -24,7 +24,7 @@ interface Together {
 }
 const anotherFailed = (word: Together['word']) => new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`${word}s`],
   message: word === 'group' ? 'Another group of this zone cannot be calculated. The groups share their air, so none of them has a result.'
-    : word === 'zone' ? 'The other zone of this building cannot be calculated. One boiler or heat pump serves both, so neither has a result.'
+    : word === 'zone' ? 'The other zone of this building cannot be calculated. They share a boiler, a heat pump or a sunlit space, so neither has a result.'
       : 'Another zone on this plant cannot be calculated. One plant serves all of these buildings, so none of them has a result.' })
 
 /** Where the years wait until all are there. When one cannot come, none has a result. */
@@ -68,7 +68,7 @@ class Meeting<Result> {
   }
 }
 
-export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels'>, Pick<GroupOfZone, 'airMachines'> { readonly plant?: ZoneOnPlant }
+export interface BesideOthers extends Pick<OtherZone, 'season' | 'panels' | 'spaces'>, Pick<GroupOfZone, 'airMachines'> { readonly plant?: ZoneOnPlant }
 
 /** One year of all studies side by side. */
 export async function yearsTogether(studies: readonly Study[], asked: Omit<SimulationOptions, 'onProgress'>, { group, beside, progressOf, ...all }: Together & {

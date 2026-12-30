@@ -25,7 +25,7 @@ import { hasVenetianControl } from '../core/solar/shutter-support.js';
 import { buildingSiteIssue } from '../core/building/building.js';
 import { assessResidentialPlanarBridgeInputs, composedHeatingFloor } from './residential-later-cep-admission.js';
 import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio, ConsumerInputError, evaluateResidentialBbio, evaluateResidentialLimits,
-  finalEnergyEquipmentUnsupported,
+  finalEnergyEquipmentUnsupported, requireAllAroundSpaces,
   installedBayDeclaration, outcome, preparedWeather, requireFixedSfDuration, requireInput, requireSupportedLocalElectricity,
   requireRegulatoryScreening, requireResidentialPhotovoltaicLedger, requireSameResidentialCepGroup, requireSiteBaseTemperatureOperand,
   requireTable96Applicability, residentialCepCommon, residentialCepReferenceSurface, residentialDhValueParts, residentialEvaluationDraft,
@@ -514,6 +514,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireFixedSfDuration(declarations.system, `${graph.ventilationPath}.system`);
     requireRegulatoryScreening(declarations.windExposure, 'installation.house.dh.windExposure');
     const building = getHome();
+    requireAllAroundSpaces(building);
     requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireModeProtectionSupport(building, 'Th-D');
     if (declarations.comfortProfile !== undefined) {
@@ -543,6 +544,7 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireSiteBaseTemperatureOperand(thc.heatingProgramming?.exteriorBaseTemperature, request.building.location, thc.siteAltitude,
       'installation.house.thc.heatingProgramming.exteriorBaseTemperature', 'installation.house.thc.siteAltitude');
     const building = getHome();
+    requireAllAroundSpaces(building);
     requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireLiftsOfBuilding(getBuilding(), thc.installedUses, flatsOfZone);
     requireModeProtectionSupport(building, 'Th-C');
