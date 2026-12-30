@@ -20,7 +20,7 @@ const offices: UseScenario = {
 
 const scenarios = {
   [UsageType.OFFICE]: offices,
-  // No study has checked these two (AMB-471). `buildingWithRooms` in src/office.ts keeps them out of a calculation.
+  // No study has checked these two (AMB-471). In July and August only the people and equipment of their rooms are halved (AMB-480).
   [UsageType.PRIMARY_EDUCATION]: scenarioOf(USE_4),
   [UsageType.SECONDARY_EDUCATION_DAY]: scenarioOf(USE_5),
   [UsageType.HIGHER_EDUCATION]: scenarioOf(USE_7)
