@@ -546,10 +546,10 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 | Pumps | within the rounding of the file | Met |
 | Cep and Cep,nr | +2.5 % | Met |
 
-- **Hot water is the first lead.** Our calculation lets the electric element warm 99 % of the tank, the share in the file. With half of it, the default of the text, the hot water would be within 1 % of the file. We had named this case beforehand, with 7 %. We read the text and the format again and found no error in our reading ([AMB-417](interpretations/offices.md#cep-of-offices)). A smaller loss of the tank would fit nearly as well, so nothing was changed.
+- **The hot water was our mistake.** We let the electric element warm 99 % of the tank, a number that the file holds beside the code of the default. The format of the file allows two codes only, and 0 is that of the default, one half ([AMB-496](interpretations/hot-water.md#tanks-pipes-and-taps-of-a-study-file)). We had named this case beforehand, with 7 %. With one half, hot water is 1 % above the file and Cep 2 % below it, instead of 2.5 % above. DH does not change. The table keeps the figures of the prediction.
 - **Cooling differs in June only.** The cooling need of July, August and September agrees within the rounding of the file. In June it is twice as high here, so our season of cooling starts earlier. In the Bbio of this study cooling also starts too early, in May, and the rules closest to official for the Bbio take most of that away. They come from homes and are not used for the Cep.
 - **Heating is another cause.** What the rooms need is 6 % too low over the year. It agrees in April and May. Most of the difference is in January and February, by 9 %, and in October 12 % of a small need is missing. In the Bbio heating is 1 % off, so the cause lies in what only the Cep has, such as the ventilation unit, the floor or the restart after a night. We do not know which.
-- **Cep is closer than its parts.** Too much hot water and cooling stands against too little heating.
+- **Cep is closer than its parts.** Too little heating outweighs too much cooling.
 
 ### An office with fan coils and a lift, Cep predicted first
 

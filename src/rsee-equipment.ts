@@ -284,16 +284,25 @@ export function hysteresisOf(records: Records, tank: XmlNode, name: 'Base' | 'Ap
   return status === 1 && kelvin !== undefined ? { status: 'ENTERED', kelvin } : undefined
 }
 
+/**
+ * The share of a tank that its second heater warms. In a file `Statut_faux` is 0 for the default of a half, whatever number stands beside it, and 1 for an entered share (AMB-496).
+ * An entered share of 0 leaves the two upper layers without water. The tank then has its four equal layers, which are those of the default too (p. 1091, AMB-275).
+ */
+function heatedShareOf(records: Records, tank: XmlNode) {
+  const status = records.number(tank, 'Statut_faux'), fraction = records.number(tank, 'f_aux')
+  if (status === 0) return { share: { status: 'SOURCE_DEFAULT_HALF' }, zero: false }
+  if (status !== 1 || fraction === undefined || fraction < 0) return undefined
+  return { share: fraction === 0 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }, zero: fraction === 0 }
+}
+
 /** Where the second heater of a tank stands, and its thermostat and hours. */
 export function backupControlOf({ records, approximated }: Reading, tank: XmlNode) {
   const zones = [records.number(tank, 'z_appoint'), records.number(tank, 'z_reg_appoint')]
   const relativeHeight = records.amount(tank, 'hech_appoint'), programming = programmes[records.number(tank, 'type_gest_th_appoint') ?? -1]
-  const hysteresis = hysteresisOf(records, tank, 'Appoint'), fraction = records.number(tank, 'f_aux')
-  // A share of 0 leaves the two upper layers without water. The tank then has its four equal layers, which are those of the default too (p. 1091, AMB-275).
-  const byDefault = records.number(tank, 'Statut_faux') === 2, heatedFraction = byDefault || fraction === 0 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }
-  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || fraction === undefined || fraction < 0) return undefined
-  if (fraction === 0 && !byDefault) approximated.add('TANK_SHARE_ZERO')
-  return { zone: zones[0], sensorZone: zones[1], relativeHeight, programming, hysteresis, heatedFraction, source: file, basis: 'ACTUAL_DECLARATION' }
+  const hysteresis = hysteresisOf(records, tank, 'Appoint'), heatedFraction = heatedShareOf(records, tank)
+  if (!zones.every(zone) || relativeHeight === undefined || !programming || !hysteresis || !heatedFraction) return undefined
+  if (heatedFraction.zero) approximated.add('TANK_SHARE_ZERO')
+  return { zone: zones[0], sensorZone: zones[1], relativeHeight, programming, hysteresis, heatedFraction: heatedFraction.share, source: file, basis: 'ACTUAL_DECLARATION' }
 }
 
 function elementOf(reading: Reading, tank: XmlNode, id: string) {

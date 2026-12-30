@@ -25,6 +25,9 @@ describe('one machine for heating, cooling and hot water in the file of an offic
       element: { nominalPowerW: 2000, zone: 3, sensorZone: 4, relativeHeight: 0.6, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: 0.4 },
       needAreaM2: 90, taps: { applianceClass: 'SHOWERS_ONLY', mixingShares: { ordinary: 0, economic: 1, timed: 0 } }, pipes: { lengthM: 'DEFAULT', internalDiameterM: 0.012, temperatureC: 53 } })
   })
+  it('has the default share of the tank when the file marks it as a default (AMB-496)', () => {
+    expect(read(['<Statut_faux>1<', '<Statut_faux>0<']).declaration.officeEquipment.hotWater.element.heatedFraction).toBe(0.5)
+  })
   it('has a Cep with cooling that is calculated, and no lump sum', async () => {
     const { office, dh } = await yearOf(read().declaration), { finalKWhPerM2: used, coolingLumpSum } = office.cep.detail
     expect([dh.status, office.cep.status]).toEqual(['computed', 'computed'])
