@@ -2,7 +2,7 @@ import { refuseUnknownFields } from './declaration-check.js'
 import { assertClimateLocation, weatherFor, type Climate } from './climate.js'
 import { prepareBbioLimit } from './bbio-limit.js'
 import { authorDrawing, type Drawing } from './drawing.js'
-import { isOffice, officeBuilding } from './office.js'
+import { isOffice, officeBuilding, readSavedRooms } from './office.js'
 import { prepareOfficeDh, type OfficeDhPlan } from './office-dh.js'
 import { climateZoneFor, siteOf, type House, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialDerived,
@@ -351,6 +351,7 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
   return guarded(() => {
     const captured = snapshot(input, 'bioclimatic')
     requireKeys(captured, [...bioclimaticKeys, 'bbioFiling', 'officeEquipment', 'dhFiling'])
+    if (Array.isArray(captured.building?.zones)) readSavedRooms(captured)
     distinguishWindows(captured)
     matchSite(captured.building?.location, 'building.location', climate)
     if (typeof captured.id !== 'string' || !captured.id.trim()) invalid('id', 'Name this bioclimatic study.')

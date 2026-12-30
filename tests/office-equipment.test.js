@@ -137,7 +137,7 @@ describe('a study', () => {
   }, 30000)
   it('needs the lamps of every room', async () => {
     const dark = globalThis.structuredClone(office)
-    delete dark.building.zones[0].groups[0].bureauxLighting.locals[2].lamps
+    delete dark.building.zones[0].groups[0].roomLighting.locals[2].lamps
     expect((await compile(dark)).preflight.dh).toMatchObject({ status: 'unsupported', issues: [{ code: 'DH_EQUIPMENT_UNSUPPORTED', message: expect.stringContaining('installed lamps') }] })
   })
   it('refuses equipment that it does not understand', async () => {

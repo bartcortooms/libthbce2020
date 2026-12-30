@@ -32,7 +32,7 @@ export function requireOffice(building: Building, name: 'DH' | 'Cep' = 'DH'): Th
       throw new Error(`The ${name} of offices needs window '${bay.id}' without a second protection, and its shutter or blind with a complete control.`);
     }
   }
-  for (const local of group.bureauxLighting?.locals ?? []) requireOfficeLamps(local, `Group '${group.id}'`);
+  for (const local of group.roomLighting?.locals ?? []) requireOfficeLamps(local, `Group '${group.id}'`);
   return group;
 }
 

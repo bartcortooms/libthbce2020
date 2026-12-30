@@ -1,7 +1,7 @@
 // A whole year of the invented office of the specification (spec/year/buildings/office-with-electric-radiators.yaml), calculated by the library.
 // The specification was written from the text alone. Its office has timetables, setpoints and weather of its own, which replace those of the library here.
 import { beforeAll, expect, it, vi } from 'vitest'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/bureaux-lighting.js'
+import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { office, officeOfTheSpecification, read, weather } from './office-of-the-specification.js'
 

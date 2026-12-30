@@ -25,7 +25,7 @@ export type StudyDeclaration = Declaration<Omit<Request, 'requestedIndicators'>>
 
 export type BioclimaticDeclaration = Pick<StudyDeclaration, 'id' | 'building' | 'assumptions'> &
   Required<Pick<StudyDeclaration, 'bbio'>> & { bbioFiling?: BbioFiling
-    /** Only for offices: their equipment, for the summer comfort (DH). The lamps stand with the rooms in `bureauxLighting`. */
+    /** Only for offices: their equipment, for the summer comfort (DH). The lamps stand with the rooms in `roomLighting`. */
     officeEquipment?: Declaration<OfficeEquipment>
     /** Only for offices: what sets the highest DH allowed. */
     dhFiling?: OfficeDhFiling }

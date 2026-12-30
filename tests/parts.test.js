@@ -93,7 +93,7 @@ describe('Bbio of complete building parts', () => {
     expect(saved.parts[0].usage).toBe(3)
     expect(saved.totalBbio).toBe(now.totalBbio)
     const restaurant = only(16)
-    delete restaurant.parts[0].declaration.building.zones[0].groups[0].bureauxLighting
+    delete restaurant.parts[0].declaration.building.zones[0].groups[0].roomLighting
     await expect(simulateBbioParts(restaurant, climate)).rejects.toThrow()
   }, 90000)
 
@@ -148,8 +148,8 @@ describe('Bbio of complete building parts', () => {
       delete input.parts[1].declaration.building.zones[0].infiltrationGeometry
     }, /infiltrationGeometry/],
     ['missing office lighting', input => {
-      delete input.parts[1].declaration.building.zones[0].groups[0].bureauxLighting
-    }, /bureauxLighting/],
+      delete input.parts[1].declaration.building.zones[0].groups[0].roomLighting
+    }, /roomLighting/],
     ['missing office category', input => { delete input.parts[1].regulatoryInput.constraintCategory }, /constraintCategory/],
     ['different filing years', input => { input.parts[1].regulatoryInput.permitYear = 2024 }, /same permit year/],
     ['office lighting from an unverified edition', input => { input.parts[1].regulatoryInput.permitYear = 2026 }, /2022–2025/],
