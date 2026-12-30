@@ -1,7 +1,7 @@
 // AMB-431: homes of one group with heat pumps of different sorts, each with its tank, radiators and taps. All values are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, extractPumps, onExtract, replaced, run, sharedPump, together } from './rsee-homes.js'
+import { component, extractPumps, onExtract, run } from './rsee-homes.js'
 import { clone } from './water-heater-groups.js'
 
 const homes = 3
@@ -110,7 +110,7 @@ describe('heat pumps of two sorts in one group', () => {
     ['one generation for both', (unlike, pump) => { unlike.heatPumps[0].system.heatPump = clone(pump.system.heatPump); unlike.heatPumps[0].system.heatPump.heating.identicalMachines = 2 }, '']
   ])('are refused with %s', (_, change, at) => {
     const study = apart(onExtractedAir, divided(change)), climate = teachingClimate(siteOf(study))
-    let message = ''
+    let message
     try { const { preflight } = compileDeclaration(study, climate); message = JSON.stringify(preflight.thc) } catch (error) { message = JSON.stringify(error.issues ?? error.message) }
     expect(message).toContain(at)
     expect(message).toMatch(/INVALID|UNSUPPORTED|MISSING|MISMATCH|refused|must/i)

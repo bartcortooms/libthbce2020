@@ -98,10 +98,12 @@ Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans le
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
 | **DH**, 106 valeurs | Selon le texte | 5 | | 19 | 32 | 49 % |
 | | Au plus proche | 61 | | 96 | 105 | 5 % |
-| **Cep**, 71 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
-| | Au plus proche | 66 | 70 | 71 | 71 | 2,1 % |
+| **Cep**, 72 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
+| | Au plus proche | 66 | 70 | 71 | 71 | 7 % |
 
 Les deux bâtiments de `rset-p`, chauffés par des chaudières bois, ne sont pas comptés. Selon le texte, leur Cep est 72 et 80 % trop élevé, plus que dans tout autre bâtiment. Au plus proche, il est 0,3 et 0,6 % trop haut, mais deux règles ont été trouvées sur cette étude. [Ses chiffres](validation.md#wood-boilers-with-a-default-loss) (en anglais) sont donnés à part.
+
+L’écart de 7 % est celui d’un bâtiment de `rset-aa`, avec des [pompes à chaleur sur air extrait](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first) (en anglais). Aucune autre étude ne vérifie ce chapitre de la méthode, et aucune règle n’en a été tirée. Le suivant est à 2,1 %.
 
 Quatre valeurs de DH de 100 °C·h ou moins sont laissées de côté : quelques degrés-heures y pèsent trop. Le Cep de `rset-e` ne compte pas non plus, car les résultats de son fichier ne contiennent pas d’eau chaude.
 

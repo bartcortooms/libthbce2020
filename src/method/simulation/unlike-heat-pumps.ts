@@ -145,9 +145,9 @@ const energyOf = ({ generatorId, service, electricity }: HourOfPump): SortOfHome
 /** The hours of all sorts as that of one heat pump for the mean home. The state keeps them apart. */
 function together(first: HourOfPump, others: readonly { readonly hour: HourOfPump; readonly next: OtherHeatPumpMemory }[], litres: readonly number[]) {
   const hours = [first, ...others.map(({ hour }) => hour)], next = others.map(item => item.next), backups = hours.flatMap(({ heatingBackup }) => heatingBackup === undefined ? [] : [heatingBackup]);
-  const { demand, secondary } = first, water = hours.map(hour => hour.secondary);
+  const { demand } = first, water = hours.map(hour => hour.secondary);
   return { ...first, demand: { ...demand, energyDemand: total(hours.map(hour => hour.demand.energyDemand)) },
-    secondary: { ...addedEnergies(water, /(Loss|Litres)$/), recoveredForNextHour: addedHeat(water.map(item => item.recoveredForNextHour)) } as typeof secondary,
+    secondary: { ...addedEnergies(water, /(Loss|Litres)$/), recoveredForNextHour: addedHeat(water.map(item => item.recoveredForNextHour)) } as HourOfPump['secondary'],
     machine: machinesTogether(hours.map(hour => hour.machine)), tank: tanksTogether(hours.map(hour => hour.tank), litres),
     ...(backups.length ? { heatingBackup: { ...addedEnergies(backups), called: backups.some(item => item.called) } as typeof backups[number] } : {}),
     service: addedEnergies(hours.map(hour => hour.service), everything), electricity: addedEnergies(hours.map(hour => hour.electricity), everything),

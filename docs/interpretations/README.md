@@ -359,3 +359,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-401 | Those two controls in a study file | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-402 | Start of these fans, closest to official results | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-430 | DH and Cep of two zones of which one or both have several groups | [Zones and groups that share their air](zones.md#several-groups-in-two-zones) |
+| AMB-431 | Different heat pumps in the homes of one group | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-extracted-air) |
