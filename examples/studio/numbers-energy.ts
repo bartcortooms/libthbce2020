@@ -21,7 +21,7 @@ import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
-import { isStudy } from './rsee.ts'
+import { isStudy, ofStudy } from './rsee.ts'
 import type { Computed, EnergyRun, HourRecord } from './types.ts'
 import type { Colour } from './color.ts'
 import type { Ceiling, Months, Span } from './accounts.ts'
@@ -202,10 +202,15 @@ function ceilings(run: EnergyRun) {
       'div',
       h('h3', L('Ses plafonds', 'Its ceilings')),
       isStudy(run.inputs)
-        ? p(
-            'Nous ne les calculons pas pour une étude. Ceux de l’étude sont au-dessus, avec ses chiffres.',
-            'We do not calculate them for a study. Those of the study are above, with its figures.'
-          )
+        ? ofStudy(run.inputs)?.cepMax === undefined
+          ? p(
+              'Nous ne les calculons pas pour une étude, et le fichier ne donne pas celui du Cep.',
+              'We do not calculate them for a study, and the file does not give that of Cep.'
+            )
+          : p(
+              'Nous ne les calculons pas pour une étude. Ceux de l’étude sont au-dessus, avec ses chiffres.',
+              'We do not calculate them for a study. Those of the study are above, with its figures.'
+            )
         : isOffice(run.house)
           ? p('Nous ne les calculons pas pour des bureaux.', 'We do not calculate them for offices.')
           : p(

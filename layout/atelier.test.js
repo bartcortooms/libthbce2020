@@ -511,7 +511,7 @@ describe('The files', () => {
         await toImage()
         await calculated(page)
         // This file has no DH: the tab says so, and the one bar is ours.
-        expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^\d+$/)])
+        expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^[\d,]+$/)])
         expect(await page.locator('.homes').innerText()).toMatch(
           {
             fr: /heures de la journée où il y a du monde\..*quatre études de bureaux/,
@@ -542,9 +542,6 @@ describe('The files', () => {
             en: /three studies of offices.*follows the published text only/
           }[language]
         )
-        expect(await page.locator('.sum').innerText()).toMatch(
-          { fr: /DH selon le texte/, en: /DH by the text/ }[language]
-        )
         for (const zoom of zooms[language]) {
           await zoomTo(page, zoom)
           await calculated(page)
@@ -555,10 +552,19 @@ describe('The files', () => {
           }
           await toImage()
         }
-        await page.locator('[data-key="rules-why"]').click()
-        expect(await page.locator('#rules').innerText()).toMatch(
-          { fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language]
+        // The allowance names the DH that it follows from, which is not the one in the tab.
+        // The ceilings are said to stand above only where the file has them.
+        await zoomTo(page, zooms[language][0])
+        await view(page, 'calc')
+        expect((await allWords(page)).join(' ')).toMatch({ fr: /DH selon le texte/, en: /DH by the text/ }[language])
+        expect((await allWords(page)).join(' ')).toMatch(
+          file === electricOffice ? /the file does not give that of Cep/ : /Ceux de l’étude sont au-dessus/
         )
+        await toImage()
+        await page.locator('[data-key="rules-why"]').click()
+        await expect
+          .poll(() => page.locator('#rules').innerText())
+          .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
         expect(errors).toEqual([])
         await close()
       }
