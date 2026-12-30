@@ -4,7 +4,6 @@ import { beforeAll, expect, it, vi } from 'vitest'
 import { compileBioclimatic, loadClimate, siteOf } from '../dist/index.js'
 import { weatherFor } from '../dist/climate.js'
 import { planOf } from '../dist/study.js'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { calculateOfficeEnergyYear } from '../dist/method/simulation/office-thc.js'
 import { office, equipment, weather } from './office-of-the-specification.js'
 import { forOffice, heatedFloor, hotWater } from './office-with-one-machine.js'
@@ -12,7 +11,6 @@ import { forOffice, heatedFloor, hotWater } from './office-with-one-machine.js'
 vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original =>
   (await import('./office-of-the-specification.js')).inventedTimetables(await original()))
 const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
-vi.mock('../dist/method/core/lighting/einat.js', async original => (await import('./readings-of-the-specification.js')).dimmedLamps(await original()))
 vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))
 vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
 vi.mock('../dist/method/core/ventilation/office-ventilation.js', async original => (await import('./readings-of-the-specification.js')).frost(await original(), readings))
@@ -22,7 +20,7 @@ vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async origina
 
 const hours = []
 beforeAll(async () => {
-  BUREAUX_LIGHTING_PARAMETERS.MEETING_ROOM.eiRefLux = 50
+  office.building.zones[0].groups[0].roomLighting.edition = 'FROM_MAY_2026'
   const climate = await loadClimate({ location: siteOf(office), thBC: { csv: weather(), source: 'spec/year/weather.json', id: 'invented' }, thD: { csv: weather({ hotSpell: true }), source: 'spec/year/house-dh.json', id: 'invented' } })
   const own = { ...equipment, heatingEmitter: heatedFloor, heating: forOffice, hotWater: { ...hotWater, pipes: { ...hotWater.pipes, lengthM: 'DEFAULT' } } }
   const building = { ...office.building, zones: office.building.zones.map(zone => ({ ...zone, isCooled: true })) }

@@ -1,7 +1,6 @@
 // A whole year of the invented office of the specification (spec/year/buildings/office-with-electric-radiators.yaml), calculated by the library.
 // The specification was written from the text alone. Its office has timetables, setpoints and weather of its own, which replace those of the library here.
 import { beforeAll, expect, it, vi } from 'vitest'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { office, officeOfTheSpecification, read, weather } from './office-of-the-specification.js'
 
@@ -48,8 +47,8 @@ const wanted = read('buildings/office-with-electric-radiators.json').calculation
 
 let report, climate
 beforeAll(async () => {
-  // The edition of 2026 has 50 lux for a meeting room (Tableau 78, p. 480), which the specification follows. The library has the 500 lux of the editions before (AMB-363).
-  BUREAUX_LIGHTING_PARAMETERS.MEETING_ROOM.eiRefLux = 50
+  // The specification follows the edition of 2026, with 50 lux for a meeting room (AMB-363).
+  office.building.zones[0].groups[0].roomLighting.edition = 'FROM_MAY_2026'
   climate = await loadClimate({ location: siteOf(office), thBC: { csv: weather(), source: 'spec/year/weather.json', id: 'invented' } })
   report = await simulate(compileBioclimatic(office, climate), { hours: 'all' })
 }, 120000)

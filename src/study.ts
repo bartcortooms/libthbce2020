@@ -3,6 +3,7 @@ import { assertClimateLocation, weatherFor, type Climate } from './climate.js'
 import { prepareBbioLimit } from './bbio-limit.js'
 import { authorDrawing, type Drawing } from './drawing.js'
 import { buildingWithRooms, isBuildingWithRooms, readSavedRooms } from './office.js'
+import { useLightOfPermit } from './room-light.js'
 import { prepareOfficeDh, type OfficeDhPlan } from './office-dh.js'
 import { climateZoneFor, siteOf, type House, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
 import { authorCompactResidential, type CompactResidentialInput, type CompactResidentialDerived,
@@ -362,6 +363,7 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
     }
     const raw = captured as unknown as Pick<Request, 'building' | 'bbio'>
     refuseCountedReveals(raw.building)
+    useLightOfPermit(captured.building, captured.dhFiling, 'building')
     const prepared = prepareResidentialBbio(raw, () => isBuildingWithRooms(captured) ? buildingWithRooms(raw, 'building')
       : authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio, true))
     const noEquipment: Admission = { status: 'unsupported', issues: [{ code: 'MISSING_INPUT', path: 'installation',

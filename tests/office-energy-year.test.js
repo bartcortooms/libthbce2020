@@ -4,14 +4,12 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { weatherFor } from '../dist/climate.js'
 import { planOf } from '../dist/study.js'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { calculateOfficeEnergyYear } from '../dist/method/simulation/office-thc.js'
 import { office, equipment, read, weather } from './office-of-the-specification.js'
 
 vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original =>
   (await import('./office-of-the-specification.js')).inventedTimetables(await original()))
 const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
-vi.mock('../dist/method/core/lighting/einat.js', async original => (await import('./readings-of-the-specification.js')).dimmedLamps(await original()))
 vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))
 vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
 vi.mock('../dist/method/core/ventilation/office-ventilation.js', async original => (await import('./readings-of-the-specification.js')).frost(await original(), readings))
@@ -23,7 +21,7 @@ const without = (from, key) => Object.fromEntries(Object.entries(from).filter(([
 const hours = []
 let year, input, study
 beforeAll(async () => {
-  BUREAUX_LIGHTING_PARAMETERS.MEETING_ROOM.eiRefLux = 50
+  office.building.zones[0].groups[0].roomLighting.edition = 'FROM_MAY_2026'
   const climate = await loadClimate({ location: siteOf(office), thBC: { csv: weather(), source: 'spec/year/weather.json', id: 'invented' }, thD: { csv: weather({ hotSpell: true }), source: 'spec/year/house-dh.json', id: 'invented' } })
   study = compileBioclimatic({ ...office, officeEquipment: equipment }, climate)
   const { building } = planOf(study).prepared

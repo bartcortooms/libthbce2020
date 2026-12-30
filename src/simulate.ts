@@ -1,6 +1,7 @@
 import { weatherFor } from './climate.js'
 import { planOf, type Study } from './study.js'
 import { evaluateOfficeDh, type OfficeDhPlan } from './office-dh.js'
+import { withLightOfMeetingRooms } from './room-light.js'
 import { evaluateOfficeCep, evaluateOfficeEnergy, highestDegreeHours } from './office-energy.js'
 import { early, indicators, measures, officeMeasures, type EarlyReport, type Indicator, type Report, type RawIndicators, type RawOffice } from './report.js'
 import { extractionsOf, supplyOf } from './extractions.js'
@@ -195,6 +196,6 @@ async function runBioclimatic(state: EnvelopeState, study: Study, requested: rea
   }
   const limits: Report['limits'] = { ...(state.ceiling && { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }),
     ...(state.office?.maximum && { dh: { status: 'computed', value: structuredClone(state.office.maximum) } }) }
-  return { assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
+  return { assumptions: withLightOfMeetingRooms(withRevealsUncounted(assumptions, state.input.building), state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone({ ...measures(raw), ...ofOffice?.results() }), ...finish(raw, await ofOffice?.energyIsThere()) }
 }

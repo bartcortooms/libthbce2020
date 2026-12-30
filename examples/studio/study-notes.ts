@@ -420,6 +420,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
   ],
+  MEETING_ROOM_50_LUX: () => [
+    L('Lumière des salles de réunion', 'Light in the meeting rooms'),
+    L(
+      '50 lux, comme l’imprime la méthode depuis mai 2026 ; probablement une coquille pour 500',
+      '50 lux, as the method prints since May 2026; probably a misprint for 500'
+    )
+  ],
   PASSING_ROOM_BAY: () => [
     L('Fenêtres d’escalier ou de passage', 'Windows of stairs or passages'),
     L('comptées comme les autres', 'counted like the others')
@@ -958,7 +965,12 @@ const silent = new Set([
   'OFFICE_ENERGY_NOT_COUNTED'
 ])
 /** Of offices these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
-const conventional = new Set(['OFFICE_AIRFLOW_DIFFERS', 'MEETING_ROOM_LIGHT', 'AUTOMATIC_OPENING'])
+const conventional = new Set([
+  'OFFICE_AIRFLOW_DIFFERS',
+  'MEETING_ROOM_LIGHT',
+  'MEETING_ROOM_50_LUX',
+  'AUTOMATIC_OPENING'
+])
 /** What every figure rests on, whether the file gives the date of the permit or the visitor. It is said once. */
 const laterPermit = ({ last, equipment }: OpenedStudy) =>
   [...last.report.approximated, ...(equipment?.approximated ?? [])]

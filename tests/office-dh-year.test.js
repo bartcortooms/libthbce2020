@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { weatherFor } from '../dist/climate.js'
 import { planOf } from '../dist/study.js'
-import { BUREAUX_LIGHTING_PARAMETERS } from '../dist/method/core/lighting/room-lighting.js'
 import { calculateOfficeDhYear } from '../dist/method/simulation/office-dh.js'
 import { office, equipment, read, weather } from './office-of-the-specification.js'
 
@@ -16,7 +15,6 @@ vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original
  * an exchanger without a coil goes on in frost here (AMB-168). There it stops, which this DH does not notice.
  */
 const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
-vi.mock('../dist/method/core/lighting/einat.js', async original => (await import('./readings-of-the-specification.js')).dimmedLamps(await original()))
 vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))
 vi.mock('../dist/method/core/ventilation/dh-bay-opening-control.js', async original => (await import('./readings-of-the-specification.js')).windowsByHand(await original(), readings))
 vi.mock('../dist/method/core/thermal-model/dh-inertia-history.js', async original => (await import('./readings-of-the-specification.js')).hoursInTheMeans(await original(), readings))
@@ -25,7 +23,7 @@ const wanted = read('buildings/office-with-electric-radiators.json').calculation
 
 let climate, study
 beforeAll(async () => {
-  BUREAUX_LIGHTING_PARAMETERS.MEETING_ROOM.eiRefLux = 50
+  office.building.zones[0].groups[0].roomLighting.edition = 'FROM_MAY_2026'
   climate = await loadClimate({ location: siteOf(office), thD: { csv: weather({ hotSpell: true }), source: 'spec/year/house-dh.json', id: 'invented' } })
   study = compileBioclimatic({ ...office, officeEquipment: equipment }, climate)
 })
