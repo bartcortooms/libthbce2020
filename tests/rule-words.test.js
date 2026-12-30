@@ -1,6 +1,7 @@
 // What the page says under « Ce qui change »: one sentence for each rule of the calculation closest to official results, where it applies.
 import { describe, expect, it, vi } from 'vitest'
 import * as library from 'libthbce2020'
+import { UsageType } from '../dist/method/core/building/types.js'
 import { officialDifferences } from '../dist/method/simulation/official-differences.js'
 import { setLanguage } from '../examples/studio/i18n.ts'
 import { rulesFor, saidOf } from '../examples/studio/rule-words.ts'
@@ -39,6 +40,23 @@ describe('the sentences and the register', () => {
     for (const line of lines.flat()) expect(line.length, line).toBeLessThan(260)
     for (const line of lines[0].filter(line => !/DH de plus de/.test(line))) expect(line).toMatch(/[Tt]exte/)
   })
+})
+
+it('has no word of homes for offices, in either language', () => {
+  const { building, installations } = ruled(built(exampleHouse('electric')))
+  const offices = { installations, building: { ...building, zones: building.zones.map(zone => ({ ...zone, usage: UsageType.OFFICE })) } }
+  vi.stubGlobal('document', { documentElement: {} })
+  try {
+    for (const language of ['fr', 'en']) {
+      setLanguage(language)
+      const lines = ['bbio', 'dh'].flatMap(fig => rulesFor(fig, offices))
+      expect(lines.length).toBeGreaterThan(3)
+      expect(lines.join(' ')).not.toMatch(/\b(maisons?|logements?|houses?|homes?|flats?|dwellings?)\b/i)
+    }
+  } finally {
+    setLanguage('fr')
+    vi.unstubAllGlobals()
+  }
 })
 
 describe('the rules of the equipment', () => {

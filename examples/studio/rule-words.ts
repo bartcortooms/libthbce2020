@@ -239,7 +239,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         hasWindows(study),
         L(
           'Au retour des occupants, les fenêtres partent à moitié ouvertes si l’air intérieur se rafraîchit. Dans le texte, elles partent fermées.',
-          'When people come home, the windows start half open if it is cooling down indoors. In the text they start shut.'
+          'When people come back, the windows start half open if it is cooling down indoors. In the text they start shut.'
         )
       ),
     AIR_BETWEEN_STOREYS: betweenStoreys,
