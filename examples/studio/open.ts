@@ -281,8 +281,8 @@ export function openSheet(): Child {
       L('Ouvrez le ', 'Open the '),
       h('b', L('fichier RSEE', 'RSEE file')),
       L(
-        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi le bâtiment est fait et par où passe sa chaleur. Une maison, un immeuble de logements ou des bureaux, dont nous ne calculons pas le Cep.',
-        ' of your RE2020 study (.xml): its three figures, what the building is made of and where its heat goes. A house, a block of flats, or offices, of which we do not calculate the Cep.'
+        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi le bâtiment est fait et par où passe sa chaleur. Une maison, un immeuble de logements, des bureaux, une école ou un bâtiment d’enseignement supérieur. Des deux derniers, nous ne calculons que le Bbio.',
+        ' of your RE2020 study (.xml): its three figures, what the building is made of and where its heat goes. A house, a block of flats, offices, a school or a building for higher education. Of the last two we only calculate the Bbio.'
       )
     ),
     h(

@@ -1,6 +1,7 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
 import { closest as counted } from './compared.ts'
-import { cepByText, comparedWith, holdsOffice, howFar } from './offices.ts'
+import { cepByText, heldWithoutHomes } from './offices.ts'
+import { comparedOf } from './use-words.ts'
 import { rules } from './rules.ts'
 import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
@@ -10,6 +11,7 @@ import { L, n, longDate, language } from './i18n.ts'
 import { state, go } from './store.ts'
 import { stationOf, figuresOf } from './weather.ts'
 import { climateNames } from './climates.ts'
+import { mains } from './figures.ts'
 import { define, termKeys } from './glossary.ts'
 import { entrySheet } from './houses.ts'
 import { openSheet, whichSheet } from './open.ts'
@@ -42,7 +44,7 @@ const glossary: Panel = () => [
   h(
     'dl.glossary',
     termKeys.map(term => {
-      const entry = define(term, holdsOffice(state.inputs))!
+      const entry = define(term, heldWithoutHomes(state.inputs))!
       return [h('dt#term-' + term, entry.title), h('dd', entry.body)]
     })
   )
@@ -85,26 +87,19 @@ const whichRules = () =>
         'The calculation follows the published text, also where official results seem to depart from it.'
       )
 /** The comparisons over it are of homes. */
-const aboutOffices = () =>
-  holdsOffice(state.inputs)
-    ? h(
-        'p',
-        L('Ces comparaisons portent sur des logements. ', 'Those comparisons are of homes. '),
-        comparedWith(),
-        ' ',
-        howFar(),
-        ' ',
-        comparedWith('dh'),
-        ' ',
-        howFar('dh'),
-        ' ',
-        comparedWith('cep'),
-        ' ',
-        howFar('cep'),
-        ' ',
-        cepByText()
-      )
-    : null
+function aboutThisUse() {
+  const house = heldWithoutHomes(state.inputs)
+  if (!house) return null
+  const told = mains.flatMap(fig => comparedOf(house, fig) ?? [])
+  return h(
+    'p',
+    [
+      L('Ces comparaisons portent sur des logements.', 'Those comparisons are of homes.'),
+      ...told.flatMap(({ few, far }) => [few, far ?? []].flat()),
+      ...(comparedOf(house, 'cep') ? [cepByText()] : [])
+    ].join(' ')
+  )
+}
 function origin() {
   const { run } = state,
     { report }: Partial<Run> = run ?? {},
@@ -127,7 +122,7 @@ function origin() {
         `Known differences from official results remain, particularly for summer comfort. We compared real studies with our calculation close to official. Bbio is within 1 % of the file for ${counted.bbio.within1} of ${counted.bbio.of} buildings, and Cep for ${counted.cep.within1} of ${counted.cep.of}. DH is within 3 % for ${counted.dh.within3} of ${counted.dh.of} values.`
       )
     ),
-    aboutOffices(),
+    aboutThisUse(),
     !report
       ? null
       : [
@@ -272,7 +267,7 @@ export function closeTerm(back?: boolean) {
   if (back) opener?.focus()
 }
 function showTerm(button: HTMLElement) {
-  const entry = define(button.dataset.term!, holdsOffice(state.inputs)),
+  const entry = define(button.dataset.term!, heldWithoutHomes(state.inputs)),
     again = bubble && opener === button
   closeTerm()
   if (!entry || again) return

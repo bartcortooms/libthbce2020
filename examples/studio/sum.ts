@@ -1,4 +1,5 @@
 // Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
+import { withoutHomes } from './use-words.ts'
 import { el, h } from './dom.ts'
 import { fixed, L, monthNames, n, rich } from './i18n.ts'
 import { state } from './store.ts'
@@ -8,7 +9,7 @@ import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { degreesBehind } from './office-energy.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
-import { hasLift, isOffice } from './home-words.ts'
+import { hasLift } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
 import { isNarrow } from './screen.ts'
 import { toView } from './view.ts'
@@ -135,7 +136,7 @@ function sides(marks: readonly (readonly [number, string])[], top: number, small
 /** The first threshold of DH. It adds an allowance to Cep, but not where there is an air conditioner. Without a Cep the page does not know. */
 function firstThreshold({ house, report }: ShownRun): [value: number, label: string][] {
   // It is one of homes.
-  if (isOffice(house)) return []
+  if (withoutHomes(house)) return []
   const item = (report.cep as { detail?: { coolingForfait?: object } } | undefined)?.detail?.coolingForfait
   return [
     [

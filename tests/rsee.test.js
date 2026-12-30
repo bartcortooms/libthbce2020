@@ -15,7 +15,7 @@ const codes = notes => Object.fromEntries(notes.map(note => [note.code, note.cou
 
 describe('reading an RE2020 study file', () => {
   it('lists the buildings and says which can be imported', () => {
-    const inventory = inspectRsee(syntheticRsee({ buildings: [{}, { usage: 4, dwellings: 8 }, { dwellings: 3 }, { zones: 2 }] }))
+    const inventory = inspectRsee(syntheticRsee({ buildings: [{}, { usage: 6, dwellings: 8 }, { dwellings: 3 }, { zones: 2 }] }))
     expect(inventory).toMatchObject({ engineVersion: '2025.E1.0.0', department: '69', hasResults: true })
     expect(inventory.buildings.map(item => item.importable)).toEqual([true, false, true, false])
     expect(inventory.buildings.map(item => item.refusal?.code)).toEqual([undefined, 'NOT_A_HOUSE', undefined, 'SEVERAL_ZONES'])
@@ -40,7 +40,7 @@ describe('reading an RE2020 study file', () => {
   it('refuses what it cannot carry, without guessing', () => {
     expect(refusal('<html><body>not a study</body></html>')).toBe('NOT_A_STUDY')
     expect(refusal(syntheticRsee({ version: '8.1.0.0' }))).toBe('UNSUPPORTED_VERSION')
-    expect(refusal(syntheticRsee({ buildings: [{ usage: 4 }] }))).toBe('NOT_A_HOUSE')
+    expect(refusal(syntheticRsee({ buildings: [{ usage: 6 }] }))).toBe('NOT_A_HOUSE')
     expect(refusal(syntheticRsee({ buildings: [{}, {}] }))).toBe('CHOOSE_A_BUILDING')
     // The occupancy depends on the number of homes: without a usable one there is nothing to calculate.
     for (const dwellings of [0, 2.5, '']) expect(refusal(syntheticRsee({ buildings: [{ dwellings }] })), String(dwellings)).toBe('INVALID_FILE')

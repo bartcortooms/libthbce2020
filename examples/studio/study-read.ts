@@ -15,6 +15,7 @@ import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { requireOffice } from '../../dist/method/simulation/office-hour.js'
 import { isOffice } from './home-words.ts'
+import { whyBbioAlone } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
@@ -489,10 +490,21 @@ export const withMixed = (text: string, buildings: readonly RseeBuilding[]): rea
     }
   })
 
+/** A building of which nothing but the Bbio is calculated, with why. Its equipment is not read. */
+const bbioAlone = (why: string): StudyEquipment => ({
+  declaration: undefined,
+  blocked: { dh: [{ code: 'BBIO_ALONE', message: why }], cep: [{ code: 'BBIO_ALONE', message: why }] },
+  mapped: [],
+  approximated: [],
+  machines: [],
+  dated: true
+})
 /** A building with one use. */
-function readWhole(text: string, position: number, options: RseeEnergyOptions) {
+function readWhole(text: string, position: number, options: RseeEnergyOptions): ReadBuilding {
   const last = calculable(importRsee(text, options)),
-    groups =
+    alone = whyBbioAlone(last.declaration)
+  if (alone) return { last, equipment: bbioAlone(alone) }
+  const groups =
       divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)
         ? groupsOf(text, position, importRseeGroups(text, options).zones)
         : undefined,
