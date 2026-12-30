@@ -113,10 +113,12 @@ We compared 107 values of 75 buildings in 27 studies on 30 December 2026. A buil
 
 | 107 values of 27 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
-| Published | 8 | 19 | 32 | 48 % |
-| With the rules for DH | 60 | 100 | 105 | 6 % |
+| Published | 7 | 18 | 31 | 48 % |
+| With the rules for DH | 73 | 103 | 107 | 4 % |
 
 **The count within 1 % is not firm.** In some buildings DH hangs on rounding. When one U-value changes by at most one part in ten million, that count goes up or down by a few values, seven at most in our trials ([AMB-217](interpretations/openings.md#when-a-window-opens)). The counts within 3 and 5 % move by one. The furthest, a building of `rset-y`, is one of these: its DH lies between 118 and 131 °C·h, and the file has 123.7. Most of the differences over 1 % are not of this kind: 41 of the 47 are larger than [what tiny changes do to the same building](small-changes.md#how-much-dh-moves-in-real-studies).
+
+**The mean of 24 hours was wrong here until version 0.19.0.** In 23 of the 107 values the group stores more heat over two weeks than over a day. That heat follows the mean temperature of the last 24 hours. The equation prints a sum of 25 temperatures divided by 24, and the library calculated it so. It now takes 24 ([AMB-047](interpretations/heat-balance.md#heat-storage)). The reasons are the word mean in the text and hourly results that somebody else [compared](https://github.com/bartcortooms/libthbce2020/issues/447), not these files. What it does to them was predicted first: DH a little higher, and about half of the difference gone. The five houses of `rset-ag` went from 1.1 % below their files to within 0.1 %. With the closest rules 73 values are within 1 % where it was 60. By the published rules, which are further off for other reasons, the counts fall by one.
 
 **Automatic shutters without settings were the largest cause of what was left.** They were in 31 of the values when we made the rule for them. With 26 and 25 °C, the other rules left them 2.8 % too high on average, and none was within 1 %. Now 37 of the values have such shutters. With the rule `shutter-limits` 25 of them are within 1 % and 36 within 3 %. One had a part in finding it.
 
@@ -126,7 +128,7 @@ The furthest are low values, where a few degree-hours weigh much. As published, 
 
 Many of these studies helped to find the rules, so the counts for DH show how well the rules describe them and not how well they predict another study. New studies can test that: the prediction is made with these rules before their results are read. The [first one](validation.md#another-block-of-flats-dh-predicted-with-the-closest-rules) came out 1.2 % above its file, and 6 % below it as published.
 
-**DH needs less of the equipment than Cep.** When only DH is asked, a file or a described house may leave out its heating and hot water, and simple equipment then takes their place. The heat that tanks and pipes give the rooms is not the same with the real equipment, so DH of one home can differ between the two. In these studies the real equipment gives between 2.7 % less and 1.4 % more, but for the building of `rset-y` that hangs on rounding.
+**DH needs less of the equipment than Cep.** When only DH is asked, a file or a described house may leave out its heating and hot water, and simple equipment then takes their place. The heat that tanks and pipes give the rooms is not the same with the real equipment, so DH of one home can differ between the two. In these studies the real equipment gives between 3.0 % less and 1.4 % more.
 
 ### Cep
 
@@ -135,9 +137,9 @@ We compared 72 buildings of 26 studies with their files on 29 and 30 December 20
 | 72 buildings of 26 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Published | 22 | 38 | 49 | 63 | 20 %, without `rset-p` |
-| With the rules for DH and Cep | 66 | 70 | 71 | 71 | 7 % |
+| With the rules for DH and Cep | 66 | 71 | 71 | 71 | 7 % |
 
-**With the rules the furthest is a building of `rset-aa`**, 7 % too high. It has [heat pumps on extracted air](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first), and no other study tests that chapter of the method. The light of a closed car park and the electricity for heating are too high, and no rule was made for it. The next is `rset-aj`, 2.0 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
+**With the rules the furthest is a building of `rset-aa`**, 7 % too high. It has [heat pumps on extracted air](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first), and no other study tests that chapter of the method. The light of a closed car park and the electricity for heating are too high, and no rule was made for it. The next is `rset-aj`, 1.9 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
 
 **With air conditioning the standby of the machine was missing.** In two studies the electricity for cooling was 7 and 13 % below the file, while the need for cold was within about 1 %. With the rule `cooling-standby` of version 0.15.0 both totals round to the figure in the file, which has one decimal, and Cep is within 0.5 %. What remains is one of two groups that share a machine, where it is still 3 % low: we do not know how the electricity of a machine is divided among its groups. Both studies had a part in finding the rule. In a third, `rset-af`, which had none, it lowers the electricity for cooling and brings it closer to the file.
 
