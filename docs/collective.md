@@ -250,7 +250,7 @@ component.installation.generator.hotWaterSubstation = {
 }
 ```
 
-Both stand in the same place, each has its own losses, and hot water takes no time from the rooms ([AMB-497](interpretations/shared-boilers.md#two-substations)).
+Both stand in the same place, each has its own losses, and hot water takes no time from the rooms ([AMB-497](interpretations/shared-boilers.md#heat-networks)).
 
 In `scenario.equipment` and `actualEquipment` the heating is `HEAT_NETWORK`, and the hot water `HEAT_NETWORK_STORAGE` with a tank or `INSTANTANEOUS_HEAT_NETWORK` without one.
 
