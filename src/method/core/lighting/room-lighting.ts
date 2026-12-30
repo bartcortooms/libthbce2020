@@ -115,9 +115,15 @@ const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
 export const officeRoomsOf = (edition: RoomLightEdition | undefined): Readonly<Record<OfficeRoomType, RoomParameters>> =>
   edition === 'FROM_MAY_2026' ? BUREAUX_LIGHTING_PARAMETERS_OF_2026 : BUREAUX_LIGHTING_PARAMETERS;
 
-function parametersOf({ id, type }: RoomLightingLocal, usage: UsageType, context: string, edition: RoomLightEdition | undefined): RoomParameters {
+/** The rooms of a use and the light that they need. */
+export function roomsOf(usage: UsageType, edition: RoomLightEdition | undefined, context: string): RoomRows {
   const rows: RoomRows | undefined = usage === UsageType.OFFICE ? officeRoomsOf(edition) : parametersByUse[usage];
   if (rows === undefined) throw new Error(`${context}: usage ${String(usage)} has no rooms here. Its rows of Annexe III Tableau 78 come first.`);
+  return rows;
+}
+
+function parametersOf({ id, type }: RoomLightingLocal, usage: UsageType, context: string, edition: RoomLightEdition | undefined): RoomParameters {
+  const rows = roomsOf(usage, edition, context);
   const found = typeof type === 'string' && Object.hasOwn(rows, type) ? rows[type] : undefined;
   if (found === undefined) throw new Error(`${context}, local '${id}': unsupported lighting type ${String(type)} for usage ${String(usage)}.`);
   return found;

@@ -4,7 +4,7 @@ import type { PreparedClimateSource } from './climate.js'
 import type { Admission } from './study.js'
 import { prepareCarParks } from './method/core/car-park.js'
 import { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
-import type { Building } from './method/core/building/types.js'
+import { UsageType, type Building } from './method/core/building/types.js'
 import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIndicatorOutcome, ResidentialUnsupportedReason }
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
@@ -85,6 +85,9 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 /** Why the energy of these offices is not calculated, or nothing. Their DH may still be there. */
 export function officeEnergyIssues(equipment: OfficeEquipment, building: Building): readonly ResidentialUnsupportedReason[] | undefined {
   const refuse = (inputPath: string, text: string): readonly ResidentialUnsupportedReason[] => [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [inputPath], message: text }]
+  const { unit } = equipment.ventilation
+  if (building.zones[0]?.usage !== UsageType.OFFICE) return refuse('building', 'The energy and the Cep of teaching are not calculated yet.')
+  if (unit !== 'NONE' && unit.sharedAs !== undefined) return refuse('officeEquipment.ventilation.unit.sharedAs', 'The energy of a ventilation unit that several groups share is not calculated yet.')
   if ((equipment.comfortProfile ?? 'published') !== 'published') {
     return refuse('officeEquipment.comfortProfile', 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.')
   }

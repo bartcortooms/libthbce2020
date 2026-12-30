@@ -1,9 +1,9 @@
-/** REQ-046 / REQ-050: conventional controls of homes and offices prepared for genuine Th-D. */
-import { UsageType, type Zone } from '../core/building/types.js';
+/** REQ-046 / REQ-050: conventional controls of homes, offices and teaching prepared for genuine Th-D. */
+import type { UsageType, Zone } from '../core/building/types.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../core/calendar/conventional-calendar.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
-import { BUREAUX_SETPOINTS, getBureauxSetpointScenario, getBureauxZoneOccupancy } from '../core/internal-gains/bureaux-scenario.js';
 import { referenceWeekOccupiedHours } from '../core/internal-gains/conventional-scenario.js';
+import { hasSummer, isHome, useScenario, type UseWithSummer } from '../core/internal-gains/use-scenarios.js';
 import { getResidentialSetpointScenario, getResidentialZoneOccupancy } from '../core/internal-gains/schedule-matrices.js';
 import { SimulationMode } from '../core/modes/types.js';
 import type { DhSeasonHourControl } from '../core/seasonal/season-authorization-thd.js';
@@ -43,22 +43,23 @@ export interface PreparedResidentialDhControls {
 }
 
 interface Timetable {
-  readonly scenario: (dayOfYear: number, hourOfDay: number) => number;
   readonly occupied: (dayOfYear: number, hourOfDay: number) => boolean;
-  /** Setpoints in normal use, in a stop of less than 48 hours and in a longer one. */
-  readonly heating: readonly [Celsius, Celsius, Celsius];
-  readonly cooling: readonly [Celsius, Celsius, Celsius];
+  readonly heatingC: (dayOfYear: number, hourOfDay: number) => Celsius;
+  readonly coolingC: (dayOfYear: number, hourOfDay: number) => Celsius;
+  /** The setpoint in normal use. */
+  readonly normalCoolingC: Celsius;
 }
-const homes: Timetable = { scenario: getResidentialSetpointScenario, occupied: getResidentialZoneOccupancy,
-  heating: [RESIDENTIAL_SETPOINTS.heating.comfort, RESIDENTIAL_SETPOINTS.heating.reducedShort, RESIDENTIAL_SETPOINTS.heating.reducedLong],
-  cooling: [RESIDENTIAL_SETPOINTS.cooling.comfort, RESIDENTIAL_SETPOINTS.cooling.reducedShort, RESIDENTIAL_SETPOINTS.cooling.reducedLong] };
-const offices: Timetable = { scenario: getBureauxSetpointScenario, occupied: getBureauxZoneOccupancy,
-  heating: [BUREAUX_SETPOINTS.heating.normal, BUREAUX_SETPOINTS.heating.reducedShort, BUREAUX_SETPOINTS.heating.reducedLong],
-  cooling: [BUREAUX_SETPOINTS.cooling.normal, BUREAUX_SETPOINTS.cooling.reducedShort, BUREAUX_SETPOINTS.cooling.reducedLong] };
-type TimetabledUsage = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE;
-const timetables: Readonly<Record<TimetabledUsage, Timetable>> =
-  { [UsageType.SINGLE_FAMILY_HOUSE]: homes, [UsageType.COLLECTIVE_HOUSING]: homes, [UsageType.OFFICE]: offices };
-const isTimetabled = (usage: UsageType): usage is TimetabledUsage => usage in timetables;
+/** In normal use, in a stop of less than 48 hours and in a longer one. */
+const ofState = (scenario: number, normal: Celsius, reducedShort: Celsius, reducedLong: Celsius) => scenario === 1 ? normal : scenario === 0 ? reducedShort : reducedLong;
+const { heating, cooling } = RESIDENTIAL_SETPOINTS;
+const homes: Timetable = { occupied: getResidentialZoneOccupancy, normalCoolingC: cooling.comfort,
+  heatingC: (day, hour) => ofState(getResidentialSetpointScenario(day, hour), heating.comfort, heating.reducedShort, heating.reducedLong),
+  coolingC: (day, hour) => ofState(getResidentialSetpointScenario(day, hour), cooling.comfort, cooling.reducedShort, cooling.reducedLong) };
+function timetableOf(usage: UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UseWithSummer): Timetable {
+  if (isHome(usage)) return homes;
+  const use = useScenario(usage);
+  return { occupied: use.isOccupied, heatingC: use.heatingSetpoint, coolingC: use.coolingSetpoint, normalCoolingC: use.normalSetpoints().cooling };
+}
 
 /**
  * @source ✅ Annexe III §2.1.1.3 and ch15 residential scenario tables;
@@ -76,8 +77,8 @@ export function prepareResidentialDhHourlyControls(
   }
   if (input.zone === undefined || input.zone === null || typeof input.zone.id !== 'string' ||
       input.zone.id.trim().length === 0 ||
-      !isTimetabled(input.zone.usage)) {
-    throw new Error('DH hourly controls require a named zone of homes or offices.');
+      !(isHome(input.zone.usage) || hasSummer(input.zone.usage))) {
+    throw new Error('DH hourly controls require a named zone of homes, offices or teaching.');
   }
   const usage = input.zone.usage;
   if (input.weather === undefined || input.weather === null || !Array.isArray(input.weather.data) ||
@@ -90,17 +91,15 @@ export function prepareResidentialDhHourlyControls(
     }
     return { endHour: iteration + 1, outdoorTemperature: celsiusToKelvin(record.temperature) };
   });
-  const { scenario, occupied, heating, cooling } = timetables[usage];
+  const { occupied, heatingC, coolingC, normalCoolingC } = timetableOf(usage);
   const scenarios = weather.map(({ endHour }) => {
     const { dayOfYear, hourOfDay } = scenarioTime(endHour - 1);
-    const selector = scenario(dayOfYear, hourOfDay);
-    const period = selector === 1 ? 0 : selector === 0 ? 1 : 2;
     return {
       endHour, zoneOccupied: occupied(dayOfYear, hourOfDay),
-      heatingSetpointC: heating[period],
-      coolingSetpointC: cooling[period],
+      heatingSetpointC: heatingC(dayOfYear, hourOfDay),
+      coolingSetpointC: coolingC(dayOfYear, hourOfDay),
       // §13.5 always uses the occupied normal target, including absent hours.
-      occupiedCoolingSetpoint: celsiusToKelvin(cooling[0]),
+      occupiedCoolingSetpoint: celsiusToKelvin(normalCoolingC),
     };
   });
   const comfort = calculateResidentialDhRawComfortInputs({

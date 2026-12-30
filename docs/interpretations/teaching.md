@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-Only the Bbio is calculated: for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). **No study has checked schools and canteens.** Teaching has no DH and no Cep yet. `importRsee` does not open a study file of these uses yet: the building is declared.
+The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)). **No study has checked schools and canteens, nor the DH of any of these uses.** They have no Cep yet. `importRsee` does not open a study file of these uses yet: the building is declared.
 
 ## Bbio of teaching
 
@@ -27,7 +27,7 @@ Only the Bbio is calculated: for primary schools (4), secondary schools (5), bui
   - *What that leaves open.* The other C1 for circulation makes its light 27 % lower in teaching, as printed. It cannot explain `rset-n`, whose rooms without daylight are toilets. The halls of `rset-am` have full daylight, so it says nothing about dark halls.
   - *Doubt: medium* for offices, small for teaching. *Effect:* about 20 % of the light in those three studies. No rule was added.
 - **AMB-478 · Rooms of schools and their light** (Tableau 78, p. 488). The rooms of uses 4 and 5 have the light and the C1 of their own rows, for a switch with a clock, which the Bbio fixes. `REST_ROOM` is « Salle de repos », `STAFF_ROOM` « Salle des professeurs », `LIBRARY` « Centre de documentation » and `MULTIPURPOSE_ROOM` « Salle de conférence / Salle polyvalente ». A room that the table does not give a use is refused there.
-  - *Misprint.* The edition of 2026 gives a rest room in a primary school C1 = 0.60 with a switch alone, below the 0.75 with a clock. The edition of 2021 has 0.80. The Bbio does not use this cell.
+  - *Misprint.* The edition of 2026 gives a rest room in a primary school C1 = 0.60 with a switch alone, below the 0.75 with a clock. The edition of 2021 has 0.80. The Bbio does not use this cell, but the DH does (AMB-485).
   - *Doubt:* none for the Bbio.
 - **AMB-479 · Highest Bbio of schools** (annex to article R. 172-4, II.I, III.I and III.I.4). `schoolBbioCeiling` gives 68 points with the terms for the place and for a small area, for permits from 1 July 2022. The values are the same in the four editions of the annex since 2022. Noise and the category of external constraints change nothing.
   - *Area.* The terms take the useful area of all parts of the building with that use, up to 1000 m².
@@ -43,3 +43,24 @@ Only the Bbio is calculated: for primary schools (4), secondary schools (5), bui
   - *Doubt:* small for what is printed, medium for the whole until a study has checked it.
 - **AMB-484 · Highest Bbio of school canteens** (annex to article R. 172-4, II.I, III.I, III.I.26 and III.I.27). `schoolCanteenBbioCeiling` gives 76 points with one meal a day and 116 with three, with the term for the place. Area, noise and the category of external constraints change nothing. These uses are in the annex from 1 May 2026 on and not in the one before, so there is no maximum for an earlier permit.
   - *Doubt:* none for the values.
+
+## DH of teaching
+
+- **AMB-485 · DH of teaching** (§13.5, §4.1.3 and chapter 15, §7.1.3, §9.6.3.3 and §9.24). Uses 4, 5 and 7 have the DH of [offices](offices.md#dh-of-offices), with installed equipment declared in the same `officeEquipment`. The rules are the same and the numbers are those of their own use. No study has checked it.
+  - *What is their own:* the hours with people, air and light, the heat and water of people and equipment, the lamps (C1 of Tableau 78 for each way to switch them), the way people work blinds and windows, and the hot water.
+  - *Several groups.* `simulateGroups` takes offices (use 3) and higher education (use 7), also with one ventilation unit for all (AMB-486). It refuses schools (uses 4 and 5), whose DH is calculated for a zone with one group. Canteens (uses 26 and 27) have no DH at all.
+  - *Hot water.* The workbook gives 0.2 L of water at 40 °C per m² and week in all three uses, against 1.25 in offices. No part of it is for showers (Table 274). An hour with a draw loses two cold plugs in primary schools and three in secondary schools and use 7 (Table 279). A project without hot water gets the electric heaters of §9.24, as in offices.
+  - *Oddities of the workbook,* kept as they are. In use 7 the shares of the hours add up to 0.9972 of a week, not 1. Its hot water counts 1.2 times from November to March, except in the fourth week of March, and half in July and August.
+  - *Lamps on desks* count only in offices of an office building (§7.1.3.2.3, p. 481). In a school the installed power is that of the project.
+  - *Rest rooms of primary schools.* The factor for a switch alone is 0.60 as printed in 2026, although it is 0.75 with a clock. The edition of 2021 had 0.80 (AMB-478).
+  - *Closest rules* are refused. No result of teaching shows that a program differs from the text here.
+  - *Doubt: medium* until a study has checked it. The rules have been compared for offices, the numbers of these uses have not.
+- **AMB-487 · Highest DH of teaching** (annex to article R. 172-4, chapter III, IV 4 and 7). In °C·h:
+
+  | Use | Category 1 | Category 1, air-conditioned, in H2d or H3 | Category 2 | Permits from |
+  | --- | ---: | ---: | ---: | --- |
+  | Schools (4 and 5) | 900 | 1800 | 2200 | 1 July 2022 |
+  | Higher education (7) | 900 | 2200 | 2400 | 1 May 2026 |
+
+  - *Category 3.* The annex says « pas de seuil » for use 7. Its table for schools has no column for this category, so we give no maximum there either.
+  - *Doubt:* none for the values, small for schools in category 3.

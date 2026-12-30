@@ -1,5 +1,6 @@
 /** REQ-027 / AMB-023 / AMB-042 / AMB-048 / AMB-055: bounded manual Th-D bays. */
-import { UsageType, type NoiseZone, type ProtectedPmAirPassageClass } from '../building/types.js';
+import type { NoiseZone, ProtectedPmAirPassageClass } from '../building/types.js';
+import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import type { UsageWithBlinds } from '../solar/gpm-families.js';
@@ -140,8 +141,6 @@ export function computeThCBayOpeningControl(input: ThCBayOpeningControlInput): D
   return computeResidentialBayOpeningControl(input);
 }
 
-const usagesWithWindows: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE]);
-
 function isInAdaptivePeriod({ adaptiveComfortPeriod }: DhBayOpeningControlInput): boolean {
   if (typeof adaptiveComfortPeriod !== 'boolean') throw new Error('DH opening requires the explicit adaptive comfort period of its day.');
   return adaptiveComfortPeriod;
@@ -149,8 +148,8 @@ function isInAdaptivePeriod({ adaptiveComfortPeriod }: DhBayOpeningControlInput)
 
 function computeResidentialBayOpeningControl(input: DhBayOpeningControlInput | ThCBayOpeningControlInput): DhBayOpeningControlResult {
   requireIdentity(input);
-  if ((input.mode !== SimulationMode.TH_D && input.mode !== SimulationMode.TH_C) || !usagesWithWindows.has(input.usage)) {
-    throw new Error('DH opening control supports only explicit Th-D or Th-C manual bays of homes and offices.');
+  if ((input.mode !== SimulationMode.TH_D && input.mode !== SimulationMode.TH_C) || !(isHome(input.usage) || hasSummer(input.usage))) {
+    throw new Error('DH opening control supports only explicit Th-D or Th-C manual bays of homes, offices and teaching.');
   }
   if (!Number.isSafeInteger(input.endHour) || input.endHour < 1 || input.endHour > HOURS_PER_YEAR ||
       !input.previous || input.previous.groupId !== input.groupId || input.previous.bayId !== input.bayId ||

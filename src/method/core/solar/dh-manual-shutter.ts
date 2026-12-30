@@ -1,5 +1,5 @@
-/** REQ-024: bounded Th-D manual volet or roller blind of a home or an office as PM1; no PM2. */
-import { UsageType } from '../building/types.js';
+/** REQ-024: bounded Th-D manual volet or roller blind of a home, an office or a school as PM1; no PM2. */
+import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { type Celsius, type Kelvin, celsius, kelvinToCelsius } from '../../utils/units.js';
@@ -35,11 +35,9 @@ function raisedByWind({ pmType, storeIsExterior, ioccGpm, windSpeedMs }: DhManua
   return windSpeedMs >= VVENTLIM_MANU_SE_MS;
 }
 
-/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office, 50 % for a roller blind. */
+/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office or for teaching, 50 % for a roller blind. */
 const hotNight = ({ pmType, usage }: DhManualShutterInput, ordinary: number): number =>
-  pmType === 'volet' ? Math.min(usage === UsageType.OFFICE ? 0.5 : 0.7, ordinary) : 0.5;
-
-const usages: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE]);
+  pmType === 'volet' ? Math.min(isHome(usage) ? 0.7 : 0.5, ordinary) : 0.5;
 
 /**
  * @source ✅ Annexe III §5.9.3.6, Table 34 (p. 218), Figure 35 (p. 197),
@@ -48,10 +46,10 @@ const usages: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, U
  * (p. 200), its own night value in Table 34 and the wind of Eqs. 192–193 (AMB-210).
  */
 export function computeDhManualShutterRprot(input: DhManualShutterInput): ManualGpmResult {
-  if (!input || input.mode !== SimulationMode.TH_D || !usages.has(input.usage) ||
+  if (!input || input.mode !== SimulationMode.TH_D || !(isHome(input.usage) || hasSummer(input.usage)) ||
       (input.pmType !== 'volet' && input.pmType !== 'store_enroulable') || input.gpmControl !== 'manual' ||
       typeof input.pmMotorized !== 'boolean' || input.hasSecondPM !== false) {
-    throw new Error('DH manual shutters require Th-D, a home or an office, a manual volet or roller blind as PM1 with explicit motorization and explicit PM2 absence.');
+    throw new Error('DH manual shutters require Th-D, a home, an office or teaching, a manual volet or roller blind as PM1 with explicit motorization and explicit PM2 absence.');
   }
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error('DH shutter Etp must be finite nonnegative lux.');
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) {

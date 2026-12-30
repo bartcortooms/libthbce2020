@@ -1,12 +1,13 @@
 // The summer comfort of an office in a study: its declaration, the highest value allowed and the year itself.
 import type { BioclimaticDeclaration } from './house.js'
 import { invalid, requireKeys } from './input.js'
-import { isOffice } from './office.js'
+import { hasDhWithRooms } from './office.js'
 import type { ComfortRecording } from './method/simulation/comfort-hour.js'
 import type { ResidentialAssumption, ResidentialDhValue, ResidentialEvaluationWeather, ResidentialIndicatorOutcome, ResidentialUnsupportedReason }
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
-import type { Building } from './method/core/building/types.js'
+import { UsageType, type Building } from './method/core/building/types.js'
+import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.js'
 import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/regulatory/calculators/dh-maximum-office.js'
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
@@ -60,11 +61,17 @@ function checked(part: keyof OfficeEquipment, check: () => unknown) {
   }
 }
 
+/** What the DH of teaching does not have yet. */
+function equipmentIssue({ comfortProfile = 'published' }: OfficeEquipment, usage: UsageType): ResidentialUnsupportedReason | undefined {
+  return comfortProfile === 'published' || usage === UsageType.OFFICE ? undefined
+    : { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.comfortProfile'], message: 'The DH of teaching follows the published method only. No results of teaching support other rules for it yet.' }
+}
+
 /** Checks the equipment before a year starts. Undefined when only the Bbio is declared. */
 export function prepareOfficeDh(input: BioclimaticDeclaration, building: Building): OfficeDhPlan | undefined {
   const { officeEquipment, dhFiling } = input
   for (const [path, value] of Object.entries({ officeEquipment, dhFiling })) {
-    if (value !== undefined && !isOffice(input)) invalid(path, 'Only a study of offices has this field. A home declares its installation in a whole study.')
+    if (value !== undefined && !hasDhWithRooms(input)) invalid(path, 'Only a study of offices or teaching has this field. A home declares its installation in a whole study.')
   }
   if (officeEquipment === undefined) {
     if (dhFiling !== undefined) invalid('dhFiling', 'Declare officeEquipment too. Without it there is no DH to compare.')
@@ -80,7 +87,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
     invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' describes its own emitters, and then this field must be absent.")
   }
   checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area))
-  checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating))
+  checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
@@ -90,8 +97,10 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   if (comfortProfile !== 'published' && officeDhProfile(comfortProfile) === undefined) {
     invalid('officeEquipment.comfortProfile', "The DH of offices takes 'published', 'closest' or 'hypotheses:opaque-sun'. The other rules were found in homes.")
   }
+  const issue = equipmentIssue(equipment, zone.usage)
   const energyUnsupported = officeEnergyIssues(equipment, building)
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }
+  if (issue !== undefined) return { ...plan, unsupported: [issue] }
   try {
     requireOffice(building)
     return plan
@@ -173,7 +182,7 @@ function maximumOf(filing: OfficeDhFiling | undefined, building: Building, airCo
   const climateZone = Object.values(ClimateZone).find(zone => zone === String(building.location.climateZone))
   if (climateZone === undefined) invalid('building.location.climateZone', 'Declare a climate zone of Chapter IV.')
   try {
-    const maximum = calculateOfficeDhMaximum({ partId: building.id, ...filing, climateZone, airConditioned })
+    const maximum = calculateOfficeDhMaximum({ usage: building.zones[0]!.usage as UseWithSummer, partId: building.id, ...filing, climateZone, airConditioned })
     return maximum === undefined ? {} : { maximum }
   } catch (error) {
     return invalid('dhFiling', message(error), error)
@@ -188,11 +197,13 @@ function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCal
 
 export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
   recording: ComfortRecording | undefined, assumptions: readonly ResidentialAssumption[],
-  runYear: (year: GroupYear<OfficeDhYear>) => OfficeDhYear | Promise<OfficeDhYear> = yearAlone): Promise<ResidentialIndicatorOutcome<OfficeDhValue>> {
+  together?: (year: GroupYear<OfficeDhYear>) => OfficeDhYear | Promise<OfficeDhYear>): Promise<ResidentialIndicatorOutcome<OfficeDhValue>> {
   if (unsupported !== undefined) return { status: 'unsupported', reasons: [...unsupported] }
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(issue => ({ code: 'MISSING_INPUT', inputPaths: [issue.path], message: issue.message })) }
   }
+  const { unit } = equipment.ventilation, runYear = together ?? yearAlone
+  if (together === undefined && unit !== 'NONE' && unit.sharedAs !== undefined) return { status: 'unsupported', reasons: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.ventilation.unit.sharedAs'], message: 'This group shares its ventilation unit with others. simulateGroups calculates them together, for offices and higher education.' }] }
   const found = await outcome(async (): Promise<OfficeDhValue> => {
     const year = preparedWeather({ building }, weather, 'dh')
     const { count: value } = await runYear(officeDhYear({ building, weather: year.data, equipment }, { ...(recording?.observeBays && { observeBays: recording.observeBays }), onHour: ({ row }) => recording?.onHour?.(row) }))

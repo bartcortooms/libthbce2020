@@ -15,7 +15,7 @@ import {
   roomLightingControlledWPerM2, validateRoomLighting,
   type RoomLightingInput,
 } from '../core/lighting/room-lighting.js';
-import { installedOfficeLampsWPerM2 } from '../core/lighting/office-lamps.js';
+import { installedLampsWPerM2 } from '../core/lighting/office-lamps.js';
 import { validateNearMaskBayGeometry, EQ20_HEAD_CLEARANCE_ASSUMPTION, EQ20_HEAD_CLEARANCE_WARNING } from '../core/solar/near-mask.js';
 import { validateAzimuthalMasks, type AzimuthalMask } from '../core/solar/azimuthal-mask.js';
 import { hours } from '../utils/units.js';
@@ -89,7 +89,7 @@ import {
   OccupancyCalculator,
   splitInternalGains,
 } from '../core/internal-gains/index.js';
-import { hasRooms, useScenario, type UseWithRooms } from '../core/internal-gains/use-scenarios.js';
+import { hasRooms, hasSummer, isHome, useScenario, type UseWithRooms } from '../core/internal-gains/use-scenarios.js';
 import {
   getThBSeasonSetpointsForUsage,
   isZoneOccupiedForUsage,
@@ -912,9 +912,9 @@ export class ModuleIntegrator {
       const zone = this.building.zones.find(candidate => candidate.groups.some(group => group.id === window.groupId));
       const context = `Bay '${window.id}': Th-D solar mobile-protection`;
       const venetian = window.pmType === 'store_venitien';
-      if (![UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.OFFICE].includes(zone?.usage as UsageType) ||
+      if (zone === undefined || !(isHome(zone.usage) || hasSummer(zone.usage)) ||
           window.hasSecondPM !== false || !(venetian ? hasVenetianControl(window) : isSupportedShutter(window))) {
-        throw new Error(`${context} supports only a shutter, roller blind or Venetian blind of a home or an office, with a complete control, as PM1, with explicit no PM2.`);
+        throw new Error(`${context} supports only a shutter, roller blind or Venetian blind of a home, an office or teaching, with a complete control, as PM1, with explicit no PM2.`);
       }
       requireBayOpeningFraction(window.aouvMaxFraction, context);
       validateProtectedPmAirPassageDeclaration(window, context);
@@ -1864,7 +1864,7 @@ export class ModuleIntegrator {
           const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, zone.usage, context);
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
           const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, einat2, context)
-            : installedOfficeLampsWPerM2(roomLighting, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context);
+            : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context);
           pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
           daylightC2Num += controlledWPerM2 * groupAreaM2;

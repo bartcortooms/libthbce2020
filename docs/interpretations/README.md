@@ -419,3 +419,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-482 | Lamps in a room that needs less than 100 lux | [Offices](offices.md#bbio-of-offices) |
 | AMB-483 | School canteens | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-484 | Highest Bbio of school canteens | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-485 | DH of teaching | [Teaching](teaching.md#dh-of-teaching) |
+| AMB-486 | One ventilation unit for several groups of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-487 | Highest DH of teaching | [Teaching](teaching.md#dh-of-teaching) |

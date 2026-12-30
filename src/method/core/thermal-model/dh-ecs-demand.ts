@@ -2,7 +2,7 @@
 import { UsageType } from '../building/types.js';
 import { HOURS_PER_YEAR, scenarioTime, conventionalMonthWeek } from '../calendar/conventional-calendar.js';
 import { OccupancyCalculator } from '../internal-gains/occupancy-calculator.js';
-import { BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK, getBureauxHotWaterFactors } from '../internal-gains/bureaux-scenario.js';
+import { useScenario, type UseWithSummer } from '../internal-gains/use-scenarios.js';
 import { type Area, type Celsius, type WattHours, celsius, wattHours } from '../../utils/units.js';
 
 /** Litres of mixed water at40°C; NOT litres drawn from a hot tank. */
@@ -44,9 +44,11 @@ export interface MeanHomeEcsEmitter extends EcsEmitterOwner {
   /** The homes of the group, when the numbers on its outlets add up to another: a home can have several. By default their sum (AMB-187). */
   readonly groupHomes?: number;
 }
-/** The taps of offices, or an equal part of them for each of several water heaters (Tables 273 to 277). */
+/** The taps of offices or teaching, or an equal part of them for each of several water heaters (Tables 273 to 277). */
 export interface OfficeEcsEmitter extends EcsOutlets, Pick<EcsEmitterOwner, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId'> {
   readonly kind: 'OFFICE_ECS_EMITTER';
+  /** Omit for offices. */
+  readonly usage?: UseWithSummer;
   /** Useful area that these taps serve. */
   readonly servedArea: Area;
 }
@@ -131,7 +133,7 @@ function residentialEcsFactors(usage: DhMiEcsDemandEmitter['usage'], day: number
 }
 
 /** @source ✅ Table 274: the part of the hot water that goes to showers and baths, of which Table 275 gives the saving. */
-const SHOWER_SHARE = { home: .8, office: .5 } as const;
+const SHOWER_SHARE = { home: .8, office: .5, other: 0 } as const;
 function correctionOf(outlets: EcsOutlets, showerShare: number = SHOWER_SHARE.home) {
   if (!outlets.mixingShares) throw new Error('DH ECS requires all three actual mixing shares.');
   const shares = ['ordinary', 'economic', 'timed'].map(key => outlets.mixingShares[key as keyof typeof outlets.mixingShares]);
@@ -223,17 +225,18 @@ function hoursOfDemand({ groupId, emitterId }: Pick<EcsEmitterOwner, 'groupId' |
 
 /**
  * @source ✅ §9.6.3.3 and Tableau 277: litres per m² of useful area and week, for a use that is not housing. The rest is as in homes,
- * with half of the water for showers (Table 274) and the timetable of offices.
+ * with the part for showers of Table 274, half in offices and none in teaching, and the timetable of the use.
  */
 export function prepareOfficeEcsDemand(system: OfficeEcsEmitter) {
   if (system?.kind !== 'OFFICE_ECS_EMITTER') throw new Error('The hot water of offices needs the taps of an office.');
   requireOwners(system);
   if (!Number.isFinite(system.servedArea) || system.servedArea <= 0) throw new Error('The taps of an office need the useful area that they serve.');
-  const corrections = correctionOf(system, SHOWER_SHARE.office), nominal = mixedLitres(BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK * system.servedArea);
+  const { usage = UsageType.OFFICE } = system, isOffice = usage === UsageType.OFFICE, scenario = useScenario(usage);
+  const corrections = correctionOf(system, isOffice ? SHOWER_SHARE.office : SHOWER_SHARE.other), nominal = mixedLitres(scenario.hotWaterLitresPerM2AndWeek * system.servedArea);
   const corrected = mixedLitres(nominal * corrections.correction), { groupId, emitterId, generationId, secondaryNetworkId, servedArea: emitterArea } = system;
   return Object.freeze({ groupId, emitterId, generationId, secondaryNetworkId, emitterArea, ...corrections,
     nominalWeeklyMixed40Litres: nominal, correctedWeeklyMixed40Litres: corrected, ...hoursOfDemand(system, nominal, corrected, (day, _weekday, hour) => {
-      const { annual, weekly } = getBureauxHotWaterFactors(day, hour);
+      const { annual, weekly } = scenario.hotWaterFactors(day, hour);
       return { annualFactor: annual, weeklyFactor: weekly };
     }) });
 }

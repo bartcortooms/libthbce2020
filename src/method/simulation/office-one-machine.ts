@@ -25,7 +25,7 @@ import { coolingAskedOfPlant, coolingLeftOver, coolingOfHome, NO_COOLING_YET, re
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { NO_PIPES, waterCircuitOf, type OfficePipes, type OfficeWaterCircuit } from './office-heat-network.js';
 import { emitterOf, NO_COLD, type PreparedOfficeHeating } from './office-heating.js';
-import type { OfficeHotWaterHour, OfficeHotWaterPipes, OfficeHotWaterState, PreparedOfficeHotWater } from './office-hot-water.js';
+import type { OfficeHotWaterHour, OfficeHotWaterPipes, OfficeHotWaterState, PreparedOfficeHotWater, WaterOfUse } from './office-hot-water.js';
 import { thcEffectiveSeasonType } from './residential-thc-hour.js';
 import type { ThCCoolingProgramming, ThCHeatingProgramming } from './thc-hourly-controls.js';
 
@@ -141,17 +141,17 @@ function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHe
 }
 
 /** The tank that the machine warms, with the pipes to the taps. `lengthM` is the length of these pipes. */
-export function prepareMachineTank(tank: OfficeMachineTank, declared: OfficeAirWaterMachine, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number): PreparedOfficeHotWater {
+export function prepareMachineTank(tank: OfficeMachineTank, declared: OfficeAirWaterMachine, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse): PreparedOfficeHotWater {
   requirePlace(declared);
   const { machine: { hotWater, ...rooms } } = declared, { pipes, taps, needAreaM2 = area } = tank;
   const machine = prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
     ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] });
   const storage = prepareIndirectHpStorage(storageOf(tank, declared, groupId));
-  const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps });
+  const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps, ...ofUse.emitter });
   // ✅ Eq. 1948: the tank is at 55 °C, so its water cannot leave warmer.
   if (!(pipes.temperatureC <= 55)) throw new Error('The water leaves the tank of the machine at 55 °C at the most (Annexe III Eq. 1948).');
   const network: DhStorageSecondaryDistributionInput = { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId, networkId: names.networkId, storageAssemblyId: names.assemblyId, heatedPipeLength: meters(lengthM),
-    pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND' };
+    pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...ofUse.network };
   const owner = { generatorId, generationId, groupId }, around = (rooms: RoomSeasons, outdoorC: number) => celsiusToKelvin(celsius(aroundMachineC(declared, rooms, outdoorC)));
   const noRooms = { service: 'HEATING', requestedEnergyIncludingCarry: wattHours(0), operatingWaterC: celsius(35), authorized: false } as const;
 

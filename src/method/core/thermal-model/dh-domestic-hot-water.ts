@@ -44,6 +44,8 @@ export interface DhStorageSecondaryDistributionInput {
   readonly greywaterRecovery: 'NONE';
   /** It also gives the number of cold plugs in an hour with a draw (Table 279): 3 in homes, 2 in offices. */
   readonly drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND' | 'OFFICE_CONVENTIONAL_DEMAND';
+  /** Table 279, for a use that is neither housing nor offices. Omit for these. */
+  readonly coldPlugsPerHour?: 2 | 3;
 }
 
 /** REQ-053 / AMB-068: explicit election of the default length (Eq1729; the name keeps an earlier number). Entered numbers keep their meaning. */
@@ -142,7 +144,7 @@ const COLD_PLUGS = { RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND: 3, OFFICE_CONVENT
 function calculateDirectSecondaryDistribution(
   system: Pick<DhDomesticHotWaterInput, 'groupId' | 'heatedPipeLength' | 'pipeInternalDiameter' |
     'identicalNetworks' | 'distributionTemperature' | 'outsidePipe' | 'primaryNetwork' |
-    'greywaterRecovery'> & { readonly drawSchedule: DhStorageSecondaryDistributionInput['drawSchedule'] },
+    'greywaterRecovery'> & Pick<DhStorageSecondaryDistributionInput, 'drawSchedule' | 'coldPlugsPerHour'>,
   input: DhDomesticHotWaterHourInput,
 ): DhDomesticHotWaterHourResult {
   for (const key of ['outsidePipe', 'primaryNetwork', 'greywaterRecovery'] as const) {
@@ -168,7 +170,7 @@ function calculateDirectSecondaryDistribution(
   const room = kelvinToCelsius(input.meanAirTemperature);
   if (!Number.isFinite(room)) throw new Error('DH ECS requires finite actual mean room temperature.');
   const volume = system.heatedPipeLength * Math.PI * system.pipeInternalDiameter ** 2 / 4 * 1000;
-  const plugs = COLD_PLUGS[system.drawSchedule];
+  const plugs = system.coldPlugsPerHour ?? COLD_PLUGS[system.drawSchedule];
   const successive = input.drawOccurred ? (input.previousDraw.occurred ? (plugs - 1) / plugs : 1) : 0;
   // Eq1732 deliberately has no max(0,...) for the heated-volume limb.
   const loss = 1.163 * volume * (system.distributionTemperature - room) * plugs * successive * system.identicalNetworks;
