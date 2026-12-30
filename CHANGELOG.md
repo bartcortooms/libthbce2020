@@ -25,7 +25,7 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **`importRseeOffice`** reads an outlet with the code of a control by presence or by the number of people beside the factor 1. The code counts, and the report says so. Such a file was refused. (AMB-488)
 - **A study whose balanced ventilation unit names an unheated space that the file does not have** is still refused, and the reason now names that space (`VENTILATION_SPACE_MISSING`). Such a file was reported to us.
 - **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
-- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
+- **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. For higher education and offices in several groups it also shows the DH of each group beside that of the study, or says why there is none. It says why it has no Cep of its own, and no DH of schools, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
 
 ## 0.20.0
 

@@ -4,6 +4,7 @@ import { compile, compileBioclimatic, compileDeclaration, compileShape, isShaped
 import type { BioclimaticDeclaration, Climate, DesignInput, House, Study, StudyDeclaration } from '../../dist/index.js'
 import { isInParts, prepareParts } from './parts.ts'
 import { useOf, withoutBeside } from './uses.ts'
+import { whyNoCep } from './use-words.ts'
 import type { Declared } from './types.ts'
 
 /** An expanded declaration has component lists in place of a drawable geometry, and a building in place of a compact site. */
@@ -11,12 +12,13 @@ const isListed = (house: Declared) => Boolean((house as BioclimaticDeclaration)?
 /** An expanded envelope with its equipment, as an opened study can have it. */
 const isInstalled = (house: Declared): house is StudyDeclaration =>
   isListed(house) && Boolean((house as StudyDeclaration).installation)
-/** Offices with the equipment that their DH needs. */
-export const hasOfficeDh = (house: Declared) => Boolean((house as BioclimaticDeclaration)?.officeEquipment)
-/** Offices with all the equipment that their Cep needs too: the reader gives no heating otherwise. Beside homes they have no Cep of their own (AMB-463). */
+/** Offices or another building without homes, with the equipment that its DH needs: its own, or that of each of its groups. */
+export const hasOfficeDh = (house: Declared) =>
+  (isInParts(house) ? house.parts : [house]).some(own => Boolean((own as BioclimaticDeclaration)?.officeEquipment))
+/** Offices with all the equipment that their Cep needs too: the reader gives no heating otherwise. Beside homes they have no Cep of their own (AMB-463), and other uses have none yet. */
 export const hasOfficeCep = (house: Declared) => {
   const { heating, hotWater } = (house as BioclimaticDeclaration)?.officeEquipment ?? {}
-  return Boolean(heating && hotWater) && !useOf(house)
+  return Boolean(heating && hotWater) && !useOf(house) && !whyNoCep(house)
 }
 /** An expanded envelope without equipment. */
 export const isExpanded = (house: Declared): house is BioclimaticDeclaration =>
