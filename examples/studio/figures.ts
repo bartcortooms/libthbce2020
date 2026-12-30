@@ -95,14 +95,20 @@ export function figuresOf(report: AnnualReport | EarlyReport): Figures {
     }
   return { values, limits, over }
 }
-/** The same of a year that was calculated. A building in parts has the DH of each beside the highest. */
-export const figuresOfRun = ({ report, parts, whole }: Pick<Run, 'report' | 'parts' | 'whole'>): Figures =>
-  whole
-    ? figuresOfRun(whole)
-    : {
-        ...figuresOf(report),
-        ...(parts ? { dhOf: parts.map(part => (computed(part?.report.dh) ? part.report.dh.value : undefined)) } : {})
-      }
+/**
+ * The same of a year that was calculated. A building in parts has the DH of each beside the highest. The Bbio of homes and offices in one
+ * building is that of both together, as in a study.
+ */
+export function figuresOfRun({ report, parts, whole }: Pick<Run, 'report' | 'parts' | 'whole'>): Figures {
+  if (whole) return figuresOfRun(whole)
+  const own = figuresOf(report),
+    bbio = report.ofBuilding?.value
+  return {
+    ...own,
+    ...(bbio === undefined ? {} : { values: { ...own.values, bbio } }),
+    ...(parts ? { dhOf: parts.map(part => (computed(part?.report.dh) ? part.report.dh.value : undefined)) } : {})
+  }
+}
 /** Which ceilings judge a house, and which of them it is above. */
 export function verdict(item: Figures) {
   const judged = ([...mains, 'cepNr'] as const).filter(key => item.limits[key] !== undefined)

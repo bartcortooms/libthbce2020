@@ -33,7 +33,7 @@ import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.
 import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
 import { isOurs, lacksPart, partPicture, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
-import { partSwitch } from './study-parts.ts'
+import { partSwitch, useSwitch } from './study-parts.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
@@ -222,6 +222,7 @@ function firstYear(root: HTMLElement) {
     root,
     houseTabs() && topRow(),
     studyLead(),
+    useSwitch(),
     partSwitch(),
     h(
       'div.absent.first',
@@ -277,13 +278,14 @@ function drawStage() {
   const study = studyOnScreen()
   if (study && state.fig !== 'bbio' && !isOurs(state.fig)) {
     leave()
-    fill(root, studyPicture(state.fig))
+    // Cep is that of the whole building, whichever part is on screen.
+    fill(root, state.fig === 'dh' ? useSwitch() : null, studyPicture(state.fig))
     steady(root)
     return renderYear()
   }
   if (study && lacksPart()) {
     leave()
-    fill(root, topRow(), studyLead(), partSwitch(), partPicture())
+    fill(root, topRow(), studyLead(), useSwitch(), partSwitch(), partPicture())
     steady(root)
     return renderYear()
   }
@@ -301,7 +303,7 @@ function drawStage() {
   }
   if (!available(run, state.fig)) {
     leave()
-    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), partSwitch(), absent(run))
+    fill(root, topRow(), ...drawn(answerOver()), changeOver(), studyLead(), useSwitch(), partSwitch(), absent(run))
     fitTabs()
     return renderYear(run)
   }
@@ -408,6 +410,7 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
     ...drawn(answer),
     changeOver(),
     studyLead(),
+    useSwitch(),
     partSwitch(),
     parts,
     state.near ? adds(run as ShownRun) : null,

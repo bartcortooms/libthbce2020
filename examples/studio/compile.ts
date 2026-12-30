@@ -3,6 +3,7 @@
 import { compile, compileBioclimatic, compileDeclaration, compileShape, isShaped } from '../../dist/index.js'
 import type { BioclimaticDeclaration, Climate, DesignInput, House, Study, StudyDeclaration } from '../../dist/index.js'
 import { isInParts, prepareParts } from './parts.ts'
+import { useOf, withoutBeside } from './uses.ts'
 import type { Declared } from './types.ts'
 
 /** An expanded declaration has component lists in place of a drawable geometry, and a building in place of a compact site. */
@@ -12,16 +13,17 @@ const isInstalled = (house: Declared): house is StudyDeclaration =>
   isListed(house) && Boolean((house as StudyDeclaration).installation)
 /** Offices with the equipment that their DH needs. */
 export const hasOfficeDh = (house: Declared) => Boolean((house as BioclimaticDeclaration)?.officeEquipment)
-/** Offices with all the equipment that their Cep needs too: the reader gives no heating otherwise. */
+/** Offices with all the equipment that their Cep needs too: the reader gives no heating otherwise. Beside homes they have no Cep of their own (AMB-463). */
 export const hasOfficeCep = (house: Declared) => {
   const { heating, hotWater } = (house as BioclimaticDeclaration)?.officeEquipment ?? {}
-  return Boolean(heating && hotWater)
+  return Boolean(heating && hotWater) && !useOf(house)
 }
 /** An expanded envelope without equipment. */
 export const isExpanded = (house: Declared): house is BioclimaticDeclaration =>
   isListed(house) && !isInstalled(house) && !isInParts(house)
 
-export const prepare = (house: Declared, climate: Climate): Study => {
+export const prepare = (declared: Declared, climate: Climate): Study => {
+  const house = withoutBeside(declared)
   // The year of a building in parts is put together in the worker.
   if (isInParts(house)) return prepareParts(house, climate).whole
   if (isExpanded(house)) return compileBioclimatic(house, climate)

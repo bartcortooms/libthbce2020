@@ -16,6 +16,7 @@ import { partShown } from './study-parts.ts'
 import { setRules, shown, state } from './store.ts'
 import { hasOfficeCep, isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
+import { besideOf } from './uses.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
 import type { Run } from './types.ts'
 
@@ -53,7 +54,10 @@ function inside() {
     )
   let list: readonly string[]
   try {
-    list = rulesFor(fig, ruledOf((run.whole ?? run).house))
+    const { house } = run.whole ?? run,
+      // The Bbio of homes and offices in one building follows the rules of both.
+      beside = fig === 'bbio' ? besideOf(house) : undefined
+    list = [...new Set([house, ...(beside ? [beside.declaration] : [])].flatMap(each => rulesFor(fig, ruledOf(each))))]
   } catch {
     // Without its list the figures still say what the choice changes.
     list = []

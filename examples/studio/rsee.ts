@@ -22,7 +22,9 @@ import { describe, state } from './store.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { computed } from './figures.ts'
 import { noteWords } from './study-notes.ts'
-import { assumedBlinds, readHouse, readNext } from './study-read.ts'
+import { assumedBlinds, isMixed, readHouse, readNext, withMixed } from './study-read.ts'
+import { areaOfPart, bbioOfBuilding, besideOf, useNames, useOf } from './uses.ts'
+import type { CalculatedBbio, Use } from './uses.ts'
 import type {
   BioclimaticDeclaration,
   RseeBuilding,
@@ -221,17 +223,17 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit des bureaux seuls, en une zone et un groupe, pour leur Bbio.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It reads offices alone, in one zone and one group, for their Bbio.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit des bureaux en une zone et un groupe, seuls ou dans le même bâtiment que des logements.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It reads offices in one zone and one group, alone or in the same building as homes.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
 const refusals: Record<string, Refusal | undefined> = {
   NOT_A_HOUSE: () => [
-    L('ni des logements, ni des bureaux seuls', 'neither housing nor offices alone'),
+    L('un autre usage que le logement ou les bureaux', 'another use than housing or offices'),
     L(
-      'Cette étude ne décrit ni des logements, ni des bureaux seuls.',
-      'This study describes neither housing nor offices alone.'
+      'Cette étude décrit un autre usage que le logement ou les bureaux.',
+      'This study describes another use than housing or offices.'
     )
   ],
   SEVERAL_ZONES: () => [
@@ -244,6 +246,16 @@ const refusals: Record<string, Refusal | undefined> = {
 }
 /** The refusals that the library only tells apart in their message. Nothing else of the file is wrong. */
 const byMessage: [test: RegExp, words: Refusal][] = [
+  [
+    /touches the homes and the offices/,
+    () => [
+      L('véranda commune aux logements et aux bureaux', 'veranda shared by the homes and the offices'),
+      L(
+        'Une véranda ou un autre espace vitré touche les logements et les bureaux. Sa température dépend des deux à chaque heure, et nous les calculons l’un après l’autre.',
+        'A veranda or another glazed space touches the homes and the offices. Its temperature depends on both in every hour, and we calculate one after the other.'
+      )
+    ]
+  ],
   [
     /permit of these offices is from 2026/,
     () => [
@@ -575,10 +587,10 @@ export function comparison({ last }: OpenedStudy) {
         'What is on screen is no longer what the study describes: the two are not compared.'
       )
     )
-  const mine = run && isStudy(run.inputs) && computed(run.report.bbio) ? run.report.bbio : undefined
-  const energy = mine?.detail.annualEnergy,
-    area = mine?.detail.referenceSurface.value,
-    per = (key: Need) => energy && energy[key] / 1000 / area!
+  const year = run && isStudy(run.inputs) && computed(run.report.bbio) ? run.report : undefined,
+    // The study gives the needs of the whole building.
+    mine = useOf(last.declaration) ? year?.ofBuilding : year && bbioOfBuilding([year.bbio as CalculatedBbio]),
+    per = (key: Need) => mine?.kWhM2[key]
   const rows = (
     [
       ['Bbio', file.bbio, mine?.value, L('points', 'points')],
@@ -625,7 +637,7 @@ export async function openStudy(
   choose: (buildings: readonly RseeBuilding[]) => Promise<number | undefined>
 ) {
   try {
-    const { buildings } = inspectRsee(text),
+    const buildings = withMixed(text, inspectRsee(text).buildings),
       usable = buildings.filter(item => item.importable)
     if (!usable.length) {
       const { refusal } = buildings[0]
@@ -694,8 +706,40 @@ function drawnFor(study: OpenedStudy, fig: Figure) {
           ))
   )
 }
+/** Of a building with homes and offices: what the figures of the study are of, and what is on screen. */
+function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
+  const { building } = study.last.declaration,
+    offices = use === 'offices',
+    some = drawn || resultsOf(study).dh !== undefined
+  return h(
+    'p.homes',
+    h('b', L('Des logements et des bureaux dans un même bâtiment.', 'Homes and offices in one building.')),
+    ' ',
+    fig === 'bbio'
+      ? L(
+          `Le Bbio de l’étude est celui du bâtiment entier. L’image montre seulement ${useNames(use).the}. `,
+          `The Bbio of the study is that of the whole building. The picture shows only ${useNames(use).the}. `
+        )
+      : fig === 'cep'
+        ? L('Le Cep est celui du bâtiment entier. ', 'Cep is that of the whole building. ')
+        : (some
+            ? L(
+                `Chaque partie a son DH. Voici celui ${useNames(use).own}. `,
+                `Each part has its own DH. This is that ${useNames(use).own}. `
+              )
+            : L('Chaque partie a son DH. ', 'Each part has its own DH. ')) +
+          (offices && some ? howDhCounts(building.zones.some(({ isCooled }) => isCooled)) + ' ' : ''),
+    // Without a figure of ours there is nothing that could be compared.
+    fig === 'cep' || (fig === 'dh' && !drawn)
+      ? null
+      : L('Nous n’avons encore comparé aucune étude de ce genre.', 'We have not compared any study of this kind yet.'),
+    fig === 'dh' && drawn && !offices && homesIn(study) > 1 ? drawnFor(study, fig) : null
+  )
+}
 /** Said beside the figures of a study when they are not those of one home: of several together, or of offices. `drawn` is whether a picture of ours stands there. */
 export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) => {
+  const use = useOf(study.last.declaration)
+  if (use) return mixedWords(study, use, fig, drawn)
   if (isOffice(study.last.declaration))
     return fig !== 'bbio' && !drawn
       ? null
@@ -738,7 +782,21 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
 /** The size and zone of a study, which name it better than its file does. */
 export const studySize = (study: OpenedStudy) => {
   const { location } = study.last.declaration.building,
-    count = homesIn(study),
+    beside = besideOf(study.last.declaration)
+  if (beside) {
+    const own = areaOfPart(study.last.declaration),
+      other = areaOfPart(beside.declaration),
+      [homes, offices] = beside.use === 'offices' ? [own, other] : [other, own]
+    return (
+      L(
+        `${n(homes, 0)} m² de logements et ${n(offices, 0)} m² de bureaux`,
+        `${n(homes, 0)} m² of homes and ${n(offices, 0)} m² of offices`
+      ) +
+      ', zone ' +
+      location.climateZone
+    )
+  }
+  const count = homesIn(study),
     flats = flatsOf(study.last.declaration) !== undefined
   return (
     n(areaOf(study), 0) +
@@ -750,7 +808,7 @@ export const studySize = (study: OpenedStudy) => {
   )
 }
 export const readFrom = (name: string, study: OpenedStudy) => [
-  isHouse(study.last.declaration)
+  isHouse(study.last.declaration) && !useOf(study.last.declaration)
     ? L('Maison lue dans ', 'House read from ')
     : L('Bâtiment lu dans ', 'Building read from '),
   h('span.fileName', name),
@@ -761,12 +819,12 @@ export const readFrom = (name: string, study: OpenedStudy) => [
  * Puts another building of the same file on screen, with the answers so far, or the same one with others. A climate that is
  * tried stays a change: the house it is compared with gets the same answers. Throws what the file refuses.
  */
-export function takeBuilding(position: number, supplied?: Supplied) {
+export function takeBuilding(position: number, supplied?: Supplied, use?: Use) {
   const house = onScreen()
   // Which part is looked at is of this building.
-  if (position !== house.study!.position) state.part = undefined
+  if (position !== house.study!.position || use) state.part = undefined
   try {
-    house.study = readNext(house.study!, position, supplied)
+    house.study = readNext(house.study!, position, supplied, use)
   } catch (error) {
     throw new Error(reason(error as Error), { cause: error })
   }
@@ -819,22 +877,26 @@ const Buildings = ({ study: { buildings, position, text }, pick }: Buildings) =>
 /** The buildings of a file that holds several, to go from one to another. The file itself is not kept over a reload. */
 export const buildingChoice = (study: OpenedStudy, pick: Buildings['pick']) => part(Buildings, { study, pick })
 
-export const buildingName = ({ position, shabM2, usefulM2, usages, dwellings }: RseeBuilding) =>
+export const buildingName = (building: RseeBuilding) =>
   L('Bâtiment ', 'Building ') +
-  (position + 1) +
+  (building.position + 1) +
+  // The areas of the file are those of all its zones together.
+  (isMixed(building) ? ' · ' + kindOf(building) : sizeIn(building))
+const sizeIn = ({ shabM2, usefulM2, usages, dwellings }: RseeBuilding) =>
   ' · ' +
   n(usages[0] === 3 ? (usefulM2 ?? 0) : shabM2, 0) +
   ' m²' +
   (usages[0] === 2 && dwellings > 1 ? L(` · ${dwellings} logements`, ` · ${dwellings} flats`) : '')
 /** What a building of a file is, for the list that asks which one to open. */
-export const kindOf = ({ usages, dwellings }: RseeBuilding) =>
-  usages[0] === 3
-    ? L('bureaux', 'offices')
-    : usages[0] === 2
-      ? L('logements collectifs', 'flats')
-      : dwellings > 1
-        ? L(`${dwellings} maisons décrites ensemble`, `${dwellings} houses described together`)
-        : L('maison individuelle', 'single-family house')
+export function kindOf(building: RseeBuilding) {
+  const { usages, dwellings } = building
+  if (isMixed(building)) return L('logements et bureaux', 'homes and offices')
+  if (usages[0] === 3) return L('bureaux', 'offices')
+  if (usages[0] === 2) return L('logements collectifs', 'flats')
+  return dwellings > 1
+    ? L(`${dwellings} maisons décrites ensemble`, `${dwellings} houses described together`)
+    : L('maison individuelle', 'single-family house')
+}
 /** What tells one opened study from another: the building, and what was read of it. */
 export const contentOf = ({ position, json, last }: OpenedStudy) =>
   position + json + JSON.stringify(last.report.fileResults ?? null)

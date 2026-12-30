@@ -4,6 +4,8 @@
 import { partNames } from './parts.ts'
 import type { Division } from './parts.ts'
 import { L, upper } from './i18n.ts'
+import { useNames, useOf } from './uses.ts'
+import type { Use } from './uses.ts'
 import type { Figure, Part } from './types.ts'
 
 interface Zone {
@@ -139,6 +141,12 @@ const onePart = (part: Part, division: Division): HomeWords => {
     changed: L('d’après le changement', 'after the change')
   }
 }
+/** The homes or the offices of a building that has both. */
+const oneUse = (use: Use): HomeWords => ({ ...onePart(0, 'zones'), ...ownNames(use) })
+const ownNames = (use: Use) => {
+  const { the, of } = useNames(use)
+  return { the, of, inside: L('dans ', 'in ') + the, previous: the + L(' d’avant', ' before the change') }
+}
 export const notCalculated = ({ this: home, e }: HomeWords) =>
   upper(L(`${home} n’a pas pu être calculé${e}`, `${home} could not be calculated`))
 /** For the sentences that call every home a house, flats included. Only offices have other words there. */
@@ -158,7 +166,9 @@ export const indoorsOf = (declared: unknown) =>
 /** The whole, which the three figures judge. Of a building in parts DH judges each. */
 export const wholeOf = (declared: unknown) => {
   const { part, division = 'zones' } = (declared ?? {}) as { part?: Part; division?: Division }
-  return part !== undefined ? onePart(part, division) : isHouse(declared) ? house() : building()
+  if (part !== undefined) return onePart(part, division)
+  const use = useOf(declared)
+  return use ? oneUse(use) : isHouse(declared) ? house() : building()
 }
 /** What the kWh and the temperatures of a picture belong to. */
 export const shownIn = (declared: unknown, fig: Figure) =>

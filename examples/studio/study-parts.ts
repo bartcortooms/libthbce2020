@@ -6,7 +6,10 @@ import { L, n } from './i18n.ts'
 import { placeOf } from './study-figures.ts'
 import { onScreen } from './house-list.ts'
 import { go, partHere, shown, state } from './store.ts'
-import { standingOf } from './study-read.ts'
+import { takeBuilding } from './rsee.ts'
+import { useNames, useOf, uses } from './uses.ts'
+import type { Use } from './uses.ts'
+import { hasNews, standingOf } from './study-read.ts'
 import {
   divisionOf,
   isCrossed,
@@ -63,6 +66,45 @@ export function partSwitch() {
   return h(
     'div.partSwitch',
     h('div.seg', { role: 'group', 'aria-label': L('Partie du bâtiment', 'Part of the building') }, choices)
+  )
+}
+
+/** The choice over the pictures of a building with homes and offices. The other one is read from the file again. */
+export function useSwitch() {
+  const { study } = onScreen(),
+    now = study && study.json === state.inputs.json ? useOf(study.last.declaration) : undefined
+  if (!now) return null
+  const here = study!.text !== undefined,
+    show = (use: Use) => {
+      takeBuilding(study!.position, undefined, use)
+      // As with another building: the step comes first only where this part has something new to ask or to tell.
+      if (hasNews(onScreen().study!)) go({ sheet: 'study' })
+    }
+  const choices = uses.map(use =>
+    h(
+      'button',
+      {
+        type: 'button',
+        'data-key': 'use-' + use,
+        'aria-pressed': String(use === now),
+        disabled: !here && use !== now,
+        onclick: () => use !== now && show(use)
+      },
+      useNames(use).title
+    )
+  )
+  return h(
+    'div.partSwitch',
+    h('div.seg', { role: 'group', 'aria-label': L('Partie du bâtiment', 'Part of the building') }, choices),
+    here
+      ? null
+      : h(
+          'small',
+          L(
+            ' La page a été rechargée. Ouvrez de nouveau le fichier pour voir l’autre partie.',
+            ' The page was reloaded. Open the file again to see the other part.'
+          )
+        )
   )
 }
 
@@ -150,7 +192,7 @@ function groupsWords(study: OpenedStudy) {
   return [
     h(
       'b',
-      flats === undefined
+      flats === undefined || useOf(last.declaration)
         ? L(`Des logements en ${count} groupes.`, `Homes in ${count} groups.`)
         : L(
             `Un bâtiment de ${flats} logements, en ${count} groupes.`,
@@ -188,7 +230,12 @@ export function partsWords(study: OpenedStudy) {
     // With the windows open air can cross flats that it does not cross in winter.
     inSummer = zoneOf(study, 1).groups[0].surventilationTraversant === true
   return [
-    h('b', L(`Un bâtiment de ${all} logements, en deux parties.`, `A building of ${all} flats, in two parts.`)),
+    h(
+      'b',
+      useOf(study.last.declaration)
+        ? L(`${all} logements, en deux parties.`, `${all} flats, in two parts.`)
+        : L(`Un bâtiment de ${all} logements, en deux parties.`, `A building of ${all} flats, in two parts.`)
+    ),
     inSummer
       ? L(
           ` L’air traverse ${some} toute l’année, et ${others} seulement fenêtres ouvertes.`,

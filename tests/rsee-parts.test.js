@@ -2,12 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRsee, importRseeGroups, importRseeOffice, importRseeParts, importRseeZones, inspectRsee, simulate, simulateBbioParts,
   simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, flatsInGroups, flatsInTwoParts, inTwoBuildings, joined, replaced, tied } from './rsee-homes.js'
-import { electricOffice } from './rsee-office-file.js'
+import { codes, flatsInGroups, flatsInTwoParts, inTwoBuildings, replaced } from './rsee-homes.js'
+import { besideTwoZones, flats, mixed, offices, onOneHeater } from './rsee-mixed-file.js'
 
-const dated = replaced(electricOffice, '</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'), [parking] = dated.match(/<Parking_Collection>.*<\/Parking_Collection>/s)
-const offices = replaced(dated, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>')
-const flats = tied(2), beside = homes => replaced(joined(homes, offices), '<Batiment_Collection>', () => parking + '<Batiment_Collection>'), mixed = beside(flats), named = part => ({ id: 'rsee-building-1-' + part })
+const named = part => ({ id: 'rsee-building-1-' + part })
 const climateOf = declaration => teachingClimate(siteOf(declaration))
 const bbioAlone = async (declaration, change = study => study) => {
   const { bbio } = await simulate(change(compileBioclimatic(declaration, climateOf(declaration))), { indicators: ['bbio'] })
@@ -68,7 +66,7 @@ describe('homes and offices in one building of a study file', () => {
   }, 120000)
 
   it('reads two zones of flats, or several groups of them, beside offices', async () => {
-    const two = importRseeParts(joinedLater(flatsInTwoParts())), alone = importRsee(flatsInTwoParts()).declaration
+    const two = importRseeParts(besideTwoZones(flatsInTwoParts())), alone = importRsee(flatsInTwoParts()).declaration
     expect(two.homes.zones.map(({ groups }) => groups.length)).toEqual([1, 1])
     expect(two.homes.zones.map(({ groups }) => codes(groups[0].blockers))).toEqual([[], []])
     expect(two.bbio.zoneIds.length).toBe(3)
@@ -76,15 +74,14 @@ describe('homes and offices in one building of a study file', () => {
     expect(report.parts[0].totalBbio).toBeCloseTo(await bbioAlone(alone), 9)
     expect(two.fileResults.zones.map(({ dh }) => dh)).toEqual([1046, 1186])
 
-    const grouped = flatsInGroups(), several = importRseeParts(joinedLater(grouped)), [zone] = importRseeGroups(grouped, named('homes')).zones
+    const grouped = flatsInGroups(), several = importRseeParts(besideTwoZones(grouped)), [zone] = importRseeGroups(grouped, named('homes')).zones
     expect(several.homes.zones[0].groups.map(({ declaration }) => declaration)).toEqual(zone.groups.map(({ declaration }) => declaration))
     expect(several.homes.zones[0].options).toEqual(zone.options)
     expect(several.bbio.parts[0].declaration.bbio.sharedZoneBbio).toBeDefined()
   }, 120000)
 
   it('gives no DH when equipment serves both, or may do so, and keeps the Bbio', () => {
-    const [flatsHeater] = flats.match(/<Generation><Index>\d+</), number = flatsHeater.match(/\d+/)[0]
-    const shared = importRseeParts(replaced(mixed, '<Id_Gen>105<', `<Id_Gen>${number}<`))
+    const shared = importRseeParts(onOneHeater)
     // The heater of the offices then stands in the building without a use.
     expect(codes(shared.blockers)).toEqual(['SHARED_GENERATION'])
     const loose = importRseeParts(replaced(mixed, '<Generation><Index>105<', '<Generation><Id_Bat>1</Id_Bat><Index>177<'))
@@ -126,8 +123,3 @@ describe('homes and offices in one building of a study file', () => {
     await expect(simulateBbioParts({ ...rest, parts: [first, withClosest(bbio).parts[1]] }, climate)).rejects.toThrow(/same way of calculating/)
   })
 })
-
-/** Offices beside flats that have two zones already: theirs is the third. */
-function joinedLater(homes) {
-  return beside(homes).replace(/<Zone><Index>2<(?=\/Index>(?:(?!<Zone>).)*<Usage>3<)/s, '<Zone><Index>3<')
-}
