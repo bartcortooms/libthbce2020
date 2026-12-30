@@ -138,20 +138,20 @@ function generatorOf(reading: Reading, { behind, shared }: Plant, names: Names, 
     ...(others ? { others } : {}), ...(more.length ? { otherGenerations: more } : {}) }
 }
 
-/** What the units declare, but for their fans. `alone`: each gives all the heat of its rooms. */
-export function unitOf(records: Records, unit: XmlNode, alone = true) {
+/** What the units declare, but for their fans. `alone`: each gives all the heat of its rooms. `cold` has the classes that the cooling may have. */
+export function unitOf(records: Records, unit: XmlNode, alone = true, cold: readonly number[] = [2]) {
   const spatialClass = spatialClasses[(records.number(unit, 'Classe_Variation_Spatiale_Chaud') ?? 0) - 1]
   const heating = temporalControlOf(records, unit, 'Chaud'), cooling = temporalControlOf(records, unit, 'Froid')
   // Typology 1 blows air, in Tableau 85 and in Tableau 86. Class 2 of the cooling is B, which blows air too (Tableau 84).
   const known = ['Is_emetteur_chaud', 'Typologie_Emetteur_Chaud', 'Typologie_Emetteur_Froid', 'Rat_t_fr', ...(alone ? ['Rat_t_ch'] : [])].every(name => records.number(unit, name) === 1) &&
-    records.number(unit, 'Classe_Variation_Spatiale_Froid') === 2 && positive(records.number(unit, 'Rat_s_fr')) &&
+    cold.includes(records.number(unit, 'Classe_Variation_Spatiale_Froid') ?? 0) && positive(records.number(unit, 'Rat_s_fr')) &&
     records.off(unit, 'Per_dos', 'Carac_Haut_Plafond', 'detection_presence')
   if (!known || (spatialClass !== 'B2' && spatialClass !== 'C') || !heating || !cooling) return undefined
   return { heating: { spatialClass, ceilingBand: 'BELOW_4', temporalControl: heating }, cooling: { spatialClass: 'B', ceilingBand: 'BELOW_4', temporalControl: cooling } }
 }
 
 /** The reversible machines of the generation, on outdoor air and without ducts to it. */
-function reversiblesOf(records: Records, generation: XmlNode): readonly XmlNode[] | undefined {
+export function reversiblesOf(records: Records, generation: XmlNode): readonly XmlNode[] | undefined {
   const machines = records.child(generation, 'Generateur_Collection')?.children ?? []
   const sources = records.list(generation, 'Source_Amont_Collection', 'Source_Amont')
   const outdoor = (machine: XmlNode) => ['_Ch', '_Fr'].map(end => sources.find(item => records.number(item, 'Index') === (records.number(machine, 'Id_Source_Amont' + end) ?? Number.NaN)))

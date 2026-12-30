@@ -68,6 +68,7 @@ import type { VentilationCoilsHour } from '../core/ventilation/dh-double-flow.js
 import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heating-pipes.js';
 import { usesEnergyRule } from './energy-comparison.js';
 import { commonPartsLight } from '../core/common-parts-light.js';
+import type { AnnexEdition } from '../core/regulatory/annex-edition.js';
 import { LiftDeclarationError, prepareLifts, type LiftHour, type LiftInstallation } from '../core/lifts.js';
 import { homeUsage } from '../core/building/one-home.js';
 import { UsageType } from '../core/building/types.js';
@@ -266,6 +267,8 @@ export type ResidentialManualLogComplementaryThCAnnualInput = Omit<ResidentialMa
   readonly ceilingFan?: undefined;
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
 };
+/** The edition of the annex by the date of the permit, for the trips of the lifts (AMB-491). Omit for that of 2026. */
+export interface OfPermit { readonly edition?: AnnexEdition }
 type DirectFamilyThCAnnualInput = ResidentialThCAnnualInput | ResidentialThermodynamicWaterHeaterThCAnnualInput |
   ResidentialAirToAirHeatingThCAnnualInput | ResidentialCooledAirToAirThCAnnualInput | ResidentialPairedJouleThCAnnualInput | ResidentialHeatingOnlyAirWaterHydronicThCAnnualInput | ResidentialGasRadiatorThCAnnualInput | ResidentialSharedGasRadiatorThCAnnualInput | ResidentialCooledSharedGasRadiatorThCAnnualInput | ResidentialPelletComplementaryThCAnnualInput | ResidentialManualLogComplementaryThCAnnualInput | ResidentialStandaloneGasHotWaterThCAnnualInput |
   ResidentialCooledStandaloneGasHotWaterThCAnnualInput;
@@ -802,7 +805,7 @@ function prepareCommonPartsLight({ installedUses, building, comparisonProfile }:
   return (iteration: number) => commonPartsLight(area, iteration);
 }
 /** §10.1: the home's share of the lifts of its building, or none. */
-function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput, flatsOfZone?: FlatsOfZone) {
+function prepareHomeLifts({ installedUses, building, edition }: (DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) & OfPermit, flatsOfZone?: FlatsOfZone) {
   const { lifts, occupantMobility } = installedUses, zone = building.zones[0]!, flats = flatsOfZone ?? zone.dwellingInfo;
   requireInput(occupantMobility === (lifts === undefined ? 'NONE' : 'LIFTS'), ['installedUses.occupantMobility', 'installedUses.lifts'],
     'Th-C mobility selection requires exactly the declared lifts. Escalators are not calculated.');
@@ -812,7 +815,7 @@ function prepareHomeLifts({ installedUses, building }: DirectFamilyThCAnnualInpu
   // Equal but for rounding: the area can be a mean over groups.
   requireInput(area === undefined || Math.abs(area - (flats?.averageDwellingArea ?? Number.NaN)) <= 1e-9 * area, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
     'The mean area of the flats is the same in the lifts and in the zone.');
-  try { return prepareLifts(own, zone.id); }
+  try { return prepareLifts(own, zone.id, edition); }
   catch (error) {
     if (error instanceof LiftDeclarationError) throw new ResidentialThCAnnualInputError([`installedUses.lifts${error.inputPath}`], error.message);
     throw error;

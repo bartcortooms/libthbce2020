@@ -68,8 +68,8 @@ function ceiling(run: NeedRun, before: NeedRun | undefined) {
       h('h3', L('Son plafond', 'Its ceiling')),
       useOf(run.house)
         ? p(
-            'Le plafond du Bbio est celui du bâtiment entier, logements et bureaux ensemble. Nous ne le calculons pas. Celui du haut de la page, s’il y est, vient du fichier.',
-            'The Bbio ceiling is that of the whole building, homes and offices together. We do not calculate it. The one at the top of the page, when there is one, comes from the file.'
+            'Le plafond du Bbio est celui du bâtiment entier, tous ses usages ensemble. Nous ne le calculons pas. Celui du haut de la page, s’il y est, vient du fichier.',
+            'The Bbio ceiling is that of the whole building, all its uses together. We do not calculate it. The one at the top of the page, when there is one, comes from the file.'
           )
         : useWords(run.house)
           ? ceilingElsewhere(useWords(run.house)!)

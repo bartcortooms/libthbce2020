@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, whyNoCep, withoutHomes } from './use-words.ts'
+import { whyBbioAlone, whyBbioOnly, whyNoCep, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -316,7 +316,14 @@ const read: Partial<Record<Code, string>> = {
   RUN_OPTION:
     'Le fichier demande à son logiciel une option (Simu/Option_Sensibilite) que ni le format publié ni l’annexe III n’expliquent. Elle n’est pas utilisée (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
-  NO_CEP_OF_GROUPS: 'Le Cep de ce bâtiment n’est pas encore calculé à partir d’une étude.',
+  NO_CEP_OF_GROUPS:
+    'Un autre groupe de la zone a des équipements dont l’énergie n’est pas calculée. Les groupes partagent leur air et peut-être leurs équipements : aucun d’eux n’a donc de Cep.',
+  SHARED_PLANT:
+    'Des émetteurs électriques ou un ballon d’eau chaude servent plusieurs groupes. Chaque groupe reçoit sa part de l’électricité selon ce qu’il demande dans l’heure, et de la chaleur que perd un ballon selon sa surface (annexe III, éq. 988 à 998, AMB-492).',
+  WATER_PIPE_LENGTHS:
+    'Les tuyaux d’eau chaude ont le code de la longueur par défaut, et une autre longueur à côté. Le code compte : 0,05 m par m² de surface (annexe III, éq. 1729, AMB-194).',
+  OFFICE_AIR_UNITS:
+    'Une machine réversible sur l’air extérieur, avec les ventilateurs et les batteries de ses unités intérieures, et des émetteurs électriques dans les locaux sans unité (annexe III, § 8.1.3, § 8.3.3 et § 8.23.3, AMB-494).',
   OFFICE_LIFTS_COUNTED:
     'Les ascenseurs du bâtiment, avec les trajets des personnes qui y travaillent (annexe III, § 10.1, AMB-421).',
   FROST_COIL:
@@ -330,7 +337,7 @@ const read: Partial<Record<Code, string>> = {
   OFFICE_CAR_PARKS:
     'L’éclairage et les ventilateurs des parkings et des locaux à vélos, au prorata de la surface (annexe III, § 10.3 et 10.4).',
   OFFICE_ENERGY_NOT_COUNTED:
-    'Les bureaux ont des équipements dont l’énergie n’est pas encore calculée : un chauffage ou une climatisation autres que des émetteurs électriques, des machines air/air qui ne font que chauffer, un réseau de chaleur, une machine pour un plancher et l’eau chaude ou des machines à circuits d’eau, un air humidifié, un escalier mécanique, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Ils n’ont pas de Cep.',
+    'Le bâtiment a des équipements dont l’énergie n’est pas encore calculée : un chauffage ou une climatisation autres que des émetteurs électriques, des machines air/air, un réseau de chaleur, une machine pour un plancher et l’eau chaude ou des machines à circuits d’eau, un air humidifié, un escalier mécanique, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Il n’a pas de Cep.',
   HOT_WATER_ASSUMED:
     'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED:
@@ -345,7 +352,6 @@ const readInEnglish: Partial<Record<Code, string>> = {
   DUCT_AREA_DEFAULT:
     'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default of the text (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   COOLING_SWITCHED_OFF: 'There is cooling. DH is calculated as if it were off (Annexe III §13.5.3.1).',
-  NO_CEP_OF_GROUPS: 'The Cep of this building is not calculated from a study yet.',
   CAR_PARK:
     'The car parks of the project: their light, and their fans when they have any. The building carries its part by floor area (Annexe III §§10.3 and 10.4).',
   HEATING_REPRESENTED:
@@ -438,6 +444,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilation conventionnelle', 'Conventional ventilation'),
     L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
   ],
+  HALL_WITHOUT_DAYLIGHT: () => [
+    L('Lumière du jour dans le gymnase', 'Daylight in the sports hall'),
+    L('aucune, d’après les fenêtres du fichier', 'none, by the windows of the file')
+  ],
   LIGHT_SHARES: () => [
     L('Parts de surface des locaux éclairés', 'Parts of the floor in the lighting records'),
     L('prises telles quelles, sans atteindre exactement 100 %', 'taken as written, not exactly 100 % together')
@@ -464,8 +474,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   MEETING_ROOM_50_LUX: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L(
-      '50 lux, comme l’imprime la méthode depuis mai 2026 ; probablement une coquille pour 500',
-      '50 lux, as the method prints since May 2026; probably a misprint for 500'
+      '50 lux selon le texte depuis mai 2026, probablement une coquille ; 500 dans le calcul proche de l’officiel',
+      '50 lux by the text since May 2026, probably a misprint; 500 in the calculation close to official'
     )
   ],
   PASSING_ROOM_BAY: () => [
@@ -1009,6 +1019,8 @@ const silent = new Set([
   // What was compared stands beside the figures.
   'OFFICE_GROUPS_NOT_COMPARED',
   'SCHOOL_NOT_COMPARED',
+  'CANTEEN_NOT_COMPARED',
+  'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY'
 ])
@@ -1578,8 +1590,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
-      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air qui ne font que chauffer, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
-      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines that only heat, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
+      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
     )
   ],
   OFFICE_PREHEATING: () => [
@@ -1599,8 +1611,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_COOLING: () => [
     L('la climatisation', 'the cooling'),
     L(
-      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher ou de ventilo-convecteurs, et celui de l’air soufflé, avec les machines sur l’air extérieur qui les chauffent aussi.',
-      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor or of fan coils, and that of the supplied air, by machines on outdoor air that also heat them.'
+      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher, de ventilo-convecteurs ou d’unités intérieures, et celui de l’air soufflé, avec les machines sur l’air extérieur qui les chauffent aussi.',
+      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor, of fan coils or of indoor units, and that of the supplied air, by machines on outdoor air that also heat them.'
     )
   ],
   OFFICE_AIR_TREATMENT: () => [
@@ -1759,6 +1771,11 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     ]
+  const onlyBbio = (long: string) => [
+    { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
+  ]
+  const only = whyBbioOnly(study.last.declaration)
+  if (only) return onlyBbio(only)
   // A group alone does not know that it has others beside it.
   const none = fig === 'cep' ? whyNoCep(study.last.declaration) : undefined
   if (none) return [{ short: L('pas encore à partir d’une étude', 'not from a study yet'), long: none }]
@@ -1768,7 +1785,7 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   }
   // Said again in the language of the page.
   const alone = whyBbioAlone(study.last.declaration)
-  if (alone) return [{ short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long: alone }]
+  if (alone) return onlyBbio(alone)
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(note => {

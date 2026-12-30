@@ -9,6 +9,7 @@ import type { ExtraVentilationSettings, OfficeAirSide, OfficeBalancedUnit, Offic
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { OfficeDhFiling } from './office-dh.js'
+import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
@@ -29,6 +30,7 @@ const wording = {
   AIRING_BY_HAND: 'Fresh air through windows that people open, for the rooms without a system (Annexe III §6.2.3).',
   OFFICE_HEATERS: 'Electric heaters, with their regulation and what starts them again after a night or a weekend (Annexe III §8.1, §8.5 and §8.18, AMB-398, AMB-410).',
   OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
+  OFFICE_AIR_UNITS: 'A reversible machine on outdoor air with the fans and coils of its indoor units, and electric heaters in the rooms without a unit (Annexe III §8.1.3, §8.3.3 and §8.23.3, AMB-494).',
   OFFICE_HEAT_NETWORK: 'A heat network: the substation, the pipes and pumps of the radiators, and the coil that warms the supplied air (Annexe III §8.7 to §8.12 and §8.28, AMB-251 and AMB-412).',
   OFFICE_CIRCUITS: 'Machines on outdoor air that warm and cool the water of fan coils, floors and the ventilation unit, each with its pipes and pumps, and electric heaters beside them (Annexe III §8.1.3, §8.7 to §8.12 and §8.23, AMB-422 to AMB-425).',
   OFFICE_LIFTS_COUNTED: 'The lifts of the building, with the trips of the people who work there (Annexe III §10.1, AMB-421).',
@@ -42,33 +44,35 @@ const wording = {
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
-  NO_CEP_OF_GROUPS: 'The Cep is calculated only for offices in one group, not for several groups or for higher education.',
+  NO_CEP_OF_GROUPS: 'Another group of the zone has equipment whose energy is not calculated. The groups share their air and perhaps their equipment, so none of them has a Cep.',
+  SHARED_PLANT: 'Electric heaters or a hot water tank that serve several groups. Each group has its part of the electricity by what it asks for in the hour, and of the heat that a tank loses by floor area (Annexe III Eqs. 988 to 998, AMB-492).',
+  WATER_PIPE_LENGTHS: 'The hot water pipes have the code of the default length, and beside it another length. The code counts: 0.05 m for each m² of floor (Annexe III Eq. 1729, AMB-194).',
   OFFICE_COOLING_CELLS: 'The file gives values for the cooling of the machine at other temperatures than those that it says to have chosen. The values are used at the temperatures where they stand, and the others follow from them by the default ratios (Annexe III §8.23.3.5.1 and Tableau 195, AMB-418).',
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method lets those that are there give all the heat of the offices (Annexe III Eqs. 797 and 798, AMB-258).',
-  OFFICE_ENERGY_NOT_COUNTED: 'The offices have equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines that only heat, a heat network, one machine for a floor and the taps or machines on outdoor air with water circuits, humidified air, escalators, solar panels without all their values, or hot water that is not calculated. They have no Cep.',
+  OFFICE_ENERGY_NOT_COUNTED: 'The building has equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines, a heat network, one machine for a floor and the taps or machines on outdoor air with water circuits, humidified air, escalators, solar panels without all their values, or hot water that is not calculated. It has no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
   OUTDOOR_PLANT: 'Equipment outside the heated volume, for which the file names no unheated space. It is taken to stand outdoors (AMB-223, AMB-330).',
-  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or serves several groups, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
+  HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
   WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, or warms it without saying at which temperatures. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
   AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No Cep.
-  OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines that only heat, or of radiators on a heat network, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
+  OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without the circuit of a heat network or of machines on outdoor air behind it, or without its temperatures.',
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey.',
-  OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them with water.',
+  OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',
   OFFICE_LIFTS: 'Escalators, or a lift whose values are missing.',
   OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
   OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
-  OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several, for the DH of each.',
+  OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several.',
   SHARED_EXTRACTION: 'A system that only draws air out of several groups. Its fan cannot be divided among them yet.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation that is not one balanced unit with a fixed flow, systems that only draw air out or airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
@@ -100,8 +104,9 @@ export interface RseeOfficeImport {
 }
 
 class OfficeLines extends NoteLines<OfficeCode> { constructor() { super(wording) } }
-/** `inGroups` for a group of `importRseeOfficeGroups`: its zone may have others, and it has no Cep. */
-interface Reading { readonly inGroups?: true, readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines, readonly withoutCep: OfficeLines }
+/** How a group is read in `importRseeOfficeGroups`: `energy` when all groups of the zone have equipment whose energy is calculated, `tanks` when the hot water of all of them is. */
+interface AmongGroups { readonly energy: boolean, readonly tanks: boolean }
+interface Reading { readonly inGroups?: AmongGroups, readonly records: Records, readonly mapped: OfficeLines, readonly approximated: OfficeLines, readonly blockers: OfficeLines, readonly withoutCep: OfficeLines }
 
 /** The lamps of each room, in the order of the rooms of the envelope import. */
 function lampsOf({ records, mapped, blockers }: Reading, usage: number, rooms: RoomLightingInput): RoomLightingInput {
@@ -297,23 +302,27 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   return { unit, extractOnly: extractOnly.map(system => system!), airingByHand }
 }
 
+/** The hot water of the group. What several groups share is left out of all when it cannot be read for one of them. */
+function hotWaterOf(reading: Reading, areaM2: number, zoneAreaM2: number): Pick<OfficeEquipment, 'hotWater'> {
+  const { approximated, inGroups } = reading, hotWater = officeHotWaterOf(reading, areaM2, zoneAreaM2, code => approximated.add(code))
+  if (hotWater === 'UNKNOWN') return {}
+  const own = hotWater.kind === 'ELECTRIC_TANKS' && hotWater.sharedAs === undefined
+  return own || inGroups?.tanks !== false ? { hotWater } : {}
+}
 function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipment['hotWater']) {
   // The machine for everything has its tank in its own line.
   if (hotWater?.kind === 'TANK_OF_THE_MACHINE') return
   if (!hotWater) approximated.add('HOT_WATER_NOT_COUNTED')
-  else if (hotWater.kind === 'ELECTRIC_TANKS') mapped.add('OFFICE_HOT_WATER', hotWater.count)
-  else approximated.add('HOT_WATER_ASSUMED')
+  else if (hotWater.kind === 'ELECTRIC_TANKS') {
+    mapped.add('OFFICE_HOT_WATER', hotWater.count)
+    if (hotWater.sharedAs) mapped.add('SHARED_PLANT')
+  } else approximated.add('HOT_WATER_ASSUMED')
 }
 
-const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS' } as const
+const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS', REVERSIBLE_AIR_TO_AIR: 'OFFICE_AIR_UNITS' } as const
 const isGaps = (found: OfficeEnergyEquipment | readonly OfficeEnergyGap[]): found is readonly OfficeEnergyGap[] => Array.isArray(found)
 /** The heaters of the file with all that Cep needs, or the heater that stands for them in DH. */
 function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {
-  if (inGroups) {
-    approximated.add('HEATING_REPRESENTED')
-    approximated.add('NO_CEP_OF_GROUPS')
-    return { heatingEmitter }
-  }
   const found = officeEnergyOf(records, others, code => approximated.add(code))
   if (isGaps(found)) {
     for (const gap of found) withoutCep.add(gap)
@@ -321,7 +330,13 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
     approximated.add('OFFICE_ENERGY_NOT_COUNTED')
     return { heatingEmitter }
   }
+  if (inGroups?.energy === false) {
+    approximated.add('HEATING_REPRESENTED')
+    approximated.add('NO_CEP_OF_GROUPS')
+    return { heatingEmitter }
+  }
   mapped.add(notes[found.heating!.kind])
+  if (sharedHeatersOf(found.heating)) mapped.add('SHARED_PLANT')
   if (records.list(records.group, 'Emetteur_Collection', 'Emetteur').reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
   if (found.lifts) mapped.add('OFFICE_LIFTS_COUNTED', found.lifts.length)
   if (found.photovoltaic) mapped.add('OFFICE_PANELS')
@@ -362,6 +377,8 @@ function filingOf({ records }: Reading, simulation: XmlNode): OfficeDhFiling | u
   return category && /^\d{4}-\d\d-\d\d$/.test(date) && !Number.isNaN(Date.parse(date)) ? { permitDepositDate: date, category } : undefined
 }
 
+const areaOf = ({ declaration }: RseeImport) => declaration.building.zones[0]!.groups.reduce((sum, { area }) => sum + area, 0)
+
 /**
  * Import what the Bbio and the DH of one building of offices depend on. The envelope is the one of `importRsee`, and the same options apply.
  * Offices whose DH cannot be calculated from their own declarations come back with the reasons in `blockers` and without a declaration.
@@ -376,18 +393,18 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
     return { envelope, mapped: [], approximated: [], blockers: blockers.list(), withoutCep: [] }
   }
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
-  return studyOf(envelope, source.simulation, new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!))
+  return studyOf(envelope, source.simulation, new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), areaOf(envelope))
 }
 
-/** One group with its equipment, beside its envelope. Hot water of several groups is not divided among them. */
-function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, inGroups?: { readonly several: boolean }): RseeOfficeImport {
-  const reading: Reading = { records, ...(inGroups ? { inGroups: true } : {}), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
+/** One group with its equipment, beside its envelope. */
+function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zoneAreaM2: number, inGroups?: AmongGroups): RseeOfficeImport {
+  const reading: Reading = { records, ...(inGroups ? { inGroups } : {}), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
   const shared = { mapped: new Lines(), approximated: new Lines(), blockers: new Lines() }
   compareEnvelope(envelope, reading)
   const declaration = globalThis.structuredClone(envelope.declaration), building = declaration.building, group = building.zones[0]!.groups[0]!
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const ventilation = ventilationOf(reading, shared.blockers), lighting = lampsOf(reading, building.zones[0]!.usage, group.roomLighting!)
-  const written = inGroups?.several ? 'UNKNOWN' as const : officeHotWaterOf(reading, group.area), hotWater = written === 'UNKNOWN' ? {} : { hotWater: written }, equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
+  const hotWater = hotWaterOf(reading, group.area, zoneAreaM2), equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
   if (building.zones[0]!.usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
@@ -414,12 +431,12 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, in
 export interface RseeOfficeGroupsImport {
   /** The envelope of the whole building, for its Bbio. */
   readonly envelope: RseeImport
-  /** Each group in the order of the file, with its study for the DH. When one of them has a blocker, none has a DH, because they share their air. */
+  /** Each group in the order of the file, with its study. A Cep needs an empty `withoutCep` in every group. When one of them has a blocker, none has a DH, because they share their air. */
   readonly groups: readonly RseeOfficeImport[]
 }
 
-/** The envelope of one group as that of a whole building. */
-function envelopeOfGroup(whole: RseeImport, place: number): RseeImport {
+/** The envelope of one group as that of a whole building. Cooling belongs to a group (i_clim, §8.4, AMB-495). */
+function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): RseeImport {
   const { declaration, report } = whole, { building, bbio } = declaration, zone = building.zones[0]!, group = zone.groups[place]!, { envelope: surfaces } = building
   if (zone.groups.length === 1) return whole
   const own = <T extends { groupId?: string }>(items: readonly T[]) => items.filter(item => item.groupId === group.id)
@@ -428,7 +445,7 @@ function envelopeOfGroup(whole: RseeImport, place: number): RseeImport {
     ...declaration, id: group.id + '-study',
     assumptions: declaration.assumptions.filter(({ inputPath }) => !inputPath.startsWith('bbio.sharedZoneBbio') || inputPath.endsWith(`.initialHumidity[${place}].humidity`))
       .map(item => item.inputPath.startsWith('bbio.sharedZoneBbio') ? { ...item, inputPath: 'bbio.initialHumidity[0].humidity' } : item),
-    building: { ...building, regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group.area }, zones: [{ ...zone, groups: [group] }],
+    building: { ...building, regulatoryReferenceSurface: { ...building.regulatoryReferenceSurface, value: group.area }, zones: [{ ...zone, isCooled, groups: [group] }],
       envelope: { ...surfaces, walls: own(surfaces.walls), windows: own(surfaces.windows), floors: own(surfaces.floors), roofs: own(surfaces.roofs),
         linearThermalBridges: surfaces.linearThermalBridges.filter(({ groupIds }) => (groupIds as readonly string[]).includes(group.id)) } },
     bbio: { ...rest, initialHumidity: own(air!.initialHumidity) }
@@ -439,12 +456,17 @@ function envelopeOfGroup(whole: RseeImport, place: number): RseeImport {
 }
 
 /**
- * Import a building of offices or for higher education in one or several groups, for the DH of each. Give the declarations of all groups together to
- * `simulateGroups`: they share the air of their zone, and perhaps a ventilation unit. The envelope is the one of `importRsee`, and the same options apply.
+ * Import a building of offices or for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
+ * `simulateGroups`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
   const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
   if (rooms !== 3 && rooms !== 7) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '.' : 'This building has homes.') + ' importRseeOfficeGroups reads offices and higher education.')
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
-  return { envelope, groups: nodes.map((group, i) => studyOf(envelopeOfGroup(envelope, i), source.simulation, new Records(source.input, node, zone, group), { several: nodes.length > 1 })) }
+  const read = (among: AmongGroups) => nodes.map((group, i) => {
+    const records = new Records(source.input, node, zone, group)
+    return studyOf(envelopeOfGroup(envelope, i, records.number(group, 'Is_Climatise') === 1), source.simulation, records, areaOf(envelope), among)
+  })
+  const whole = read({ energy: true, tanks: true }), energy = whole.every(({ withoutCep }) => !withoutCep.length), tanks = whole.every(({ approximated }) => !approximated.some(({ code }) => code === 'HOT_WATER_NOT_COUNTED'))
+  return { envelope, groups: energy && tanks ? whole : read({ energy, tanks }) }
 }

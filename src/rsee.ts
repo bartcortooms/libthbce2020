@@ -20,6 +20,7 @@ import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnre
 import { ceilingsOf, worksOf, type RseeCeilings } from './rsee-ceilings.js'
 import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
 import { importZoneWithRooms, roomsOf, saidOf, type UseOfRooms } from './rsee-office.js'
+import { checkHallWindows, windowLightsOf } from './rsee-sports-hall.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
@@ -43,7 +44,7 @@ export class RseeImportError extends Error {
 export interface RseeBuilding {
   /** Zero-based position in the file, the value to pass as `building`. */
   readonly position: number
-  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools and 7 higher education. */
+  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools, 7 higher education, 25 school sports halls, and 26 and 27 school canteens. */
   readonly usages: readonly number[]
   readonly zones: number
   readonly groups: number
@@ -105,7 +106,7 @@ export interface RseeFileResults {
 export interface RseeImportReport {
   readonly engineVersion: string
   readonly building: { readonly position: number, readonly of: number, /** Homes calculated together. */ readonly dwellings: number
-    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools and 7 higher education. */ readonly usage: 1 | 2 | UseOfRooms }
+    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools, 7 higher education, 25 school sports halls, and 26 and 27 school canteens. */ readonly usage: 1 | 2 | UseOfRooms }
   /** Read from the file and carried by the declaration as written. */
   readonly mapped: readonly RseeNote[]
   /** Carried with a stated simplification. */
@@ -319,10 +320,13 @@ export const groupsOf = (ledger: Ledger, zone: XmlNode) => ledger.children(ledge
 /** Why a building cannot be imported, by its uses and by how it is divided. `groups` and `homes` are counted for each zone. */
 function refusalOf(label: string, usages: readonly number[], groups: readonly number[], homes: readonly number[]): RseeBuilding['refusal'] {
   const zones = usages.length, rooms = roomsOf(usages[0]) !== undefined && usages.every(usage => usage === usages[0])
+  const known = usages.every(usage => usage === 1 || usage === 2 || roomsOf(usage))
   if (!rooms && usages.includes(3) && usages.every(usage => usage === 1 || usage === 2 || usage === 3)) return { code: 'NOT_A_HOUSE', message: label + ' has homes and offices (usage ' + usages.join(', ') +
     '). importRseeParts reads them as two parts: the Bbio of the building and the DH of each part. The other importers read one use.' }
+  if (!rooms && known && usages.some(usage => roomsOf(usage))) return { code: 'NOT_A_HOUSE', message: label + ' has several uses (usage ' + usages.join(', ') +
+    '). importRseeUses reads each as a part, for the Bbio of the building. The other importers read one use.' }
   if (!rooms && usages.some(usage => usage !== 1 && usage !== 2)) return { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
-    '. Only these are imported: single-family houses (usage 1), flats (usage 2), and a building with one of these uses alone: offices (usage 3), a primary school (4), a secondary school (5) or higher education (7).' }
+    '. Only these are imported: single-family houses (usage 1), flats (usage 2), offices (usage 3), primary schools (4), secondary schools (5), higher education (7), municipal and school sports halls (25) and school canteens (26 and 27).' }
   if (zones !== 1 && !(zones === 2 && usages.every(usage => usage === 2))) return { code: 'SEVERAL_ZONES', message: label + ' has ' + zones + ' zones. One zone is imported, or two zones of flats.' }
   if (groups.includes(0)) return { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
   if (rooms) return undefined
@@ -507,7 +511,7 @@ export function importRsee(xml: string, options: RseeImportOptions = {}): RseeIm
 export function importHousing(xml: string, options: RseeImportOptions = {}): RseeImport {
   const read = importRsee(xml, options)
   const { usage } = read.report.building
-  if (usage === 4 || usage === 5 || usage === 7) refuse('NOT_A_HOUSE', 'This building is for ' + saidOf(usage) + ', and this reads homes. importRsee reads what its Bbio needs. Nothing else of it is calculated.')
+  if (usage > 3) refuse('NOT_A_HOUSE', 'This building is for ' + saidOf(usage as UseOfRooms) + ', and this reads homes. importRsee reads what its Bbio needs. Nothing else of it is calculated.')
   if (usage === 3) refuse('NOT_A_HOUSE', 'This building has offices, and this reads homes. importRsee reads what the Bbio of offices needs, and importRseeOffice what their DH needs too. Their Cep is not calculated.')
   return read
 }
@@ -528,9 +532,10 @@ function checkSupplied({ eclimAutoLux, tophLimHighC, tophLimLowC, vventlimAutoMs
 }
 
 const schools = { date: '2022-07-01', said: '1 July 2022', source: 'décret 2021-1004, AMB-479' }
+const sinceMay2026 = (choice: string) => ({ date: '2026-05-01', said: '1 May 2026', source: 'décret 2026-16, ' + choice })
 /** The first permits under the regulation. Offices are read without looking at theirs. */
 const firstPermits: { readonly [usage in UseOfRooms]?: { readonly date: string, readonly said: string, readonly source: string } } = {
-  4: schools, 5: schools, 7: { date: '2026-05-01', said: '1 May 2026', source: 'décret 2026-16, AMB-474' }
+  4: schools, 5: schools, 7: sinceMay2026('AMB-474'), 25: sinceMay2026('AMB-503'), 26: sinceMay2026('AMB-484'), 27: sinceMay2026('AMB-484')
 }
 
 /** Where the building stands. The file gives a department and an altitude class, nothing else. */
@@ -721,6 +726,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
       const windowsToUnheatedSpaces = importSurfaces(group, zone.groupIds[g]!, groups.length > 1 ? { ...own, id: zone.groupIds[g]! } : own)
       if (windowsToUnheatedSpaces.length) Object.assign(zone.zone.groups[g]!, { windowsToUnheatedSpaces })
     })
+    checkHallWindows(own, zone.zone.groups)
     return { ...zone, zone: { ...zone.zone, effectiveQ4PaSurf: airtightnessOfZone(zone, context, several ? 'Zone ' + (i + 1) + ': ' : '') } }
   })
   if (several && zones[0]!.crossing === zones[1]!.crossing) {
@@ -1161,7 +1167,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     if (turned) mapped.add('FLAT_BAY_HORIZON', 'Flat windows with a horizon that is not the same all round: its 36 sectors count from the direction that the file gives the window (Alpha), as for flat roofs (Annexe III Figure 10 and p. 233, Note 2, AMB-440).', 1)
     envelope.windows.push({
       id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1), groupId, area, uValue: uBare,
-      orientation: beta === 0 && !turned ? 'H' : orientation(alpha), inclination: beta,
+      orientation: beta === 0 && !turned ? 'H' : orientation(alpha), inclination: beta, ...windowLightsOf(item, where, context),
       assembledSolarFactors: { c: { sw1: read('Sw1_sp_c'), sw2: read('Sw2_sp_c'), sw3: read('Sw3_sp_c') },
         e: { sw1: read('Sw1_sp_e'), sw2: read('Sw2_sp_e'), sw3: read('Sw3_sp_e') } },
       bareLight: { kind: 'declared-integrated', tliSp: read('Tli_sp'), tlidSp: read('Tlid_sp') },
