@@ -69,7 +69,8 @@ export interface Flows {
 /** Where heat can come from that nobody buys. */
 interface Surroundings {
   onGround: boolean
-  onHouseAir: boolean
+  /** What takes its heat from the air that leaves the house. */
+  onHouseAir: 'water' | 'both' | undefined
   /** Whether a heat pump makes the heat of the rooms, and that of the water. */
   pumps: Record<'heating' | 'water', boolean>
   computers: boolean
@@ -119,7 +120,7 @@ function assemble(read: Read, hourly: boolean, { onGround, onHouseAir, pumps, co
     hourly,
     sources: Object.fromEntries(carriers.map(carrier => [carrier, total(carrier)])) as Flows['sources'],
     air: onGround ? 0 : free,
-    houseAir: onHouseAir ? forWater : 0,
+    houseAir: onHouseAir === 'both' ? free : onHouseAir ? forWater : 0,
     airAndFumes: (pumps.heating && burnt('heating')) || (pumps.water && burnt('water')),
     fumes,
     computers: byComputers,
@@ -139,14 +140,14 @@ function flowsIn(run: EnergyRun, read: (series: Series | undefined) => number, h
     pumps = pumpsOf(run),
     own = assemble(name => read(energy[name]), hourly, {
       onGround: Boolean(energy.ground),
-      onHouseAir: tookHouseAir(run),
+      onHouseAir: energy.extractedAir ? 'both' : tookHouseAir(run) ? 'water' : undefined,
       pumps,
       computers: Boolean(energy.computers)
     })
   if (others)
     own.others = assemble(name => read(others[name]), hourly, {
       onGround: Boolean(others.ground),
-      onHouseAir: false,
+      onHouseAir: undefined,
       pumps,
       computers: false
     })

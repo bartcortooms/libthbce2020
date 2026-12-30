@@ -2,7 +2,7 @@
 import {
   withEnergyProfile, energyProfileOf, type EnergyProfile, withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
-  exampleHouse, exampleFloorCooling, exampleGroundSource, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
+  exampleHouse, exampleFloorCooling, exampleGroundSource, exampleExtractHeatPump, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
   exampleCollective, exampleBbioParts, simulateBbioParts, importRseeBuildings, importRseeZones, simulateBuildings, simulateZones, type BuildingsReport, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
   checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour, type ComfortLedgerEntry,
@@ -65,7 +65,7 @@ export async function inspect() {
   const site: Climate = teachingClimate(siteOf(example))
   const designs: Array<House | Drawing> = [example, exampleHouse('air-air'), exampleHouse('pellet'),
     exampleHouse('gas'), exampleHouse('electric-pv'), exampleHouse('double-flow'), exampleHouse('air-water'),
-    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleAirUnit(), exampleCombi(), exampleGasWater(), exampleSolarWater(), exampleExtractWater(), exampleVariableFlow(), exampleGroundSource()]
+    exampleDrawing(), examplePitched(), exampleAttic(), exampleFloorCooling(), exampleFloorPv(), exampleFloorCet(), exampleLogs(), exampleAirUnit(), exampleCombi(), exampleGasWater(), exampleSolarWater(), exampleExtractWater(), exampleVariableFlow(), exampleGroundSource(), exampleExtractHeatPump()]
   const studies: Study[] = designs.map(d => compile(d, site))
   const first = studies[0]!
   const full: StudyDeclaration = declaration(first)

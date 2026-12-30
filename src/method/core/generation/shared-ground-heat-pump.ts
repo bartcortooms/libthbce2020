@@ -15,6 +15,7 @@ import { assembleSharedHeatPump, prepareSharedAirWaterHeatPump, resolveSharedHea
   type PreparedSharedAirWaterHeatPump, type SharedAirWaterHeatPumpDeclaration } from './shared-air-water-heat-pump.js';
 import { GROUND_TABLES, prepareGroundTables, type GroundHeatPumpPerformance } from './ground-heat-pump-tables.js';
 import { GROUND_WATER_WARMING_K, initialGroundCooling, validateGroundCooling, type GroundCoolingDeclaration } from './ground-cooling.js';
+import { prepareExtractAirMachine, type AirOfExtractHeatPump, type SharedExtractAirHeatPumpDeclaration } from './extract-air-heat-pump.js';
 import { prepareGroundSource, type GroundSource, type GroundSourceDeclaration } from './ground-source.js';
 
 /** Table 216 and the rest of the compressor are those of any machine that heats water. */
@@ -51,34 +52,42 @@ export interface SharedGroundHeatPumpDeclaration {
   /** The same water cools the heated floor in summer, without the compressor. */
   readonly groundCooling?: GroundCoolingDeclaration;
 }
-export type SharedHeatPumpDeclaration = SharedAirWaterHeatPumpDeclaration | SharedGroundHeatPumpDeclaration;
+export type SharedHeatPumpDeclaration = SharedAirWaterHeatPumpDeclaration | SharedGroundHeatPumpDeclaration | SharedExtractAirHeatPumpDeclaration;
 
 export interface PreparedSharedHeatPump {
   readonly machine: PreparedSharedAirWaterHeatPump;
   /** Absent for a machine on outdoor air. */
   readonly ground?: GroundSource;
   readonly cooling?: GroundCoolingDeclaration;
+  /** Only for a machine on extracted air. */
+  readonly extractedAir?: AirOfExtractHeatPump;
+  /** The same machine with its tables for extracted and outdoor air together. */
+  readonly mixture?: PreparedSharedAirWaterHeatPump;
   readonly typology?: HeatingEmitterTypologyProvenance;
 }
 
-function hotWaterLimits(limits: GroundHeatPumpLimits) {
+/** @internal */
+export function hotWaterLimits(limits: GroundHeatPumpLimits) {
   return limits.selector === 'NONE' ? { selector: 'NONE' as const } : { selector: limits.selector,
     minimumOutdoorAirC: limits.minimumSourceC as Celsius, maximumDownstreamWaterC: limits.maximumWaterC as Celsius };
 }
-function heatingLimits(limits: GroundHeatPumpLimits): HeatingOperatingLimits {
+/** @internal */
+export function heatingLimits(limits: GroundHeatPumpLimits): HeatingOperatingLimits {
   return limits.selector === 'NONE' ? { selector: 'NONE' } : { selector: limits.selector,
     minimumOutdoorAirC: limits.minimumSourceC as Celsius, maximumDepartureWaterC: limits.maximumWaterC as Celsius };
 }
-function requireLimits(limits: GroundHeatPumpLimits, mode: string): void {
+/** @internal */
+export function requireLimits(limits: GroundHeatPumpLimits, mode: string, machine = 'Ground-source'): void {
   const ok = limits !== null && typeof limits === 'object' && (limits.selector === 'NONE' ||
     (['EITHER', 'BOTH'].includes(limits.selector) && [limits.minimumSourceC, limits.maximumWaterC]
       .every(value => Number.isFinite(value) && value >= -50 && value <= 100)));
-  if (!ok) throw new Error(`Ground-source heat pump ${mode}.limits: choose NONE, or EITHER or BOTH with minimumSourceC and maximumWaterC in °C.`);
+  if (!ok) throw new Error(`${machine} heat pump ${mode}.limits: choose NONE, or EITHER or BOTH with minimumSourceC and maximumWaterC in °C.`);
 }
 
 /** The class of the emitter is that of the installed one, as for a machine on air (§8.23.3.6.2, Table 216). */
 export function resolveSharedHeatPump(input: SharedHeatPumpDeclaration, context?: HeatingEmitterTypologyContext): {
   readonly product: SharedHeatPumpDeclaration; readonly provenance?: HeatingEmitterTypologyProvenance } {
+  if (input?.kind === 'SHARED_EXTRACTED_AIR_WATER') return { product: input };
   if (input?.kind !== 'SHARED_GROUND_WATER') return resolveSharedHeatingEmitterTypology(input, context);
   const { product: { compressor }, provenance } = resolveHeatingEmitterTypology(input.heating, context);
   return { product: { ...input, heating: { ...input.heating, compressor } }, ...(provenance === undefined ? {} : { provenance }) };
@@ -112,8 +121,16 @@ function withCooling(source: GroundSourceDeclaration, cooling: GroundCoolingDecl
   return Object.freeze({ ...ground, initialState: Object.freeze({ ...ground.initialState, cooling: initialGroundCooling(cooling) }) });
 }
 
+function prepareOnExtractedAir(input: SharedExtractAirHeatPumpDeclaration): PreparedSharedHeatPump {
+  requireLimits(input.heating?.limits, 'heating', 'Extracted-air');
+  requireLimits(input.ecs?.limits, 'ecs', 'Extracted-air');
+  const limits = { heating: heatingLimits(input.heating.limits), ecs: hotWaterLimits(input.ecs.limits) };
+  return { ...prepareExtractAirMachine(input, limits), extractedAir: input.extractedAir };
+}
+
 /** Prepare the machine once, and its source when that is the ground. */
 export function prepareSharedHeatPump(input: SharedHeatPumpDeclaration, context?: HeatingEmitterTypologyContext, hypothesis?: SmallHeatPumpInFrost): PreparedSharedHeatPump {
+  if (input?.kind === 'SHARED_EXTRACTED_AIR_WATER') return prepareOnExtractedAir(input);
   if (input?.kind !== 'SHARED_GROUND_WATER') {
     const { product, provenance } = resolveSharedHeatingEmitterTypology(input, context);
     return { machine: prepareSharedAirWaterHeatPump(product, hypothesis), ...(provenance === undefined ? {} : { typology: provenance }) };

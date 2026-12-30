@@ -11,6 +11,7 @@ export interface RseeEnergyNote { readonly code: RseeEnergyCode | RseeSummerCode
 export const wording = {
   // Carried as written.
   HEAT_PUMP: 'Air/water heat pump for heating and hot water, with its performance matrices, compressor and auxiliaries (Annexe III §8.23).',
+  EXTRACT_AIR_HEAT_PUMP: 'Heat pump in each home that takes its heat from the air of the ventilation, for heating and hot water, with its performance, compressor and auxiliaries (Annexe III §16.6, AMB-374).',
   RADIATORS: 'Radiators with their spatial and temporal variation, water law, flow, pump and pipes (Annexe III §§8.1, 8.7 and 8.8).',
   ELECTRIC_HEATERS: 'Electric heaters with their spatial and temporal variation and their power (Annexe III §8.1).',
   PRESENCE_DETECTION: 'Electric heaters that follow the presence of people room by room: 0.15 K less in the setpoint of their part of the floor (Annexe III Tableau 81 and Eq. 799, AMB-183).',
@@ -44,6 +45,8 @@ export const wording = {
   CONDENSER: 'The file does not describe the heat exchange between the heat pump and the water of the tank. It takes the conventional value of a water heater (AMB-063).',
   WATER_COMPRESSOR: 'The file gives the heat pump water heater a compressor of variable speed, and it is calculated as one (Annexe III §8.23.3.7.4.2). The text supposes that a machine measured by the usual test switches on and off (Eq. 2260, p. 1288). The file is followed (AMB-243).',
   EXTRACTED_AIR_PATH: 'The lowest temperature of the extracted air behind the water heater is taken as written, also when it is 0 °C. Ducts for which the file names no unheated space run outdoors (AMB-184).',
+  EXTRACT_AIR_WITHOUT_LIMIT: 'The method gives no lowest temperature for the extracted air behind a heat pump that heats the rooms and the water, so its heat is not limited by the airflow. A limit in the file has no effect. Cep may be a little too favourable (AMB-375). Ducts for which the file names no unheated space run outdoors.',
+  EXTRACT_AIR_PUMP_AT_REST: 'The file says that the heat pump on extracted air uses nothing at rest. That is taken as written, because the method lets this share be 0. Its default would be 2 % of the power of the heat pump (Annexe III pp. 1451 and 1471, AMB-379).',
   EXTRACTED_AIR_ELSEWHERE: 'The file lets a heat pump water heater take its heat from the ventilation unit of other flats of the building. It gets the air, the ducts and the fan of that unit, and the air is taken to be as warm as in its own flats, because each part of the building is calculated by itself (AMB-286). If the number of the unit is a mistake in the study, Cep differs a little.',
   EXTRACTED_AIR_SHARED: 'Several water heaters take their heat from the air of one ventilation unit. Each is calculated with all the air of that unit, as Annexe III Eq. 1453 is printed. The same air can then give its heat more than once, so Cep may be a little too favourable (AMB-213).',
   CHARGE_EXCHANGER: 'The file does not describe the exchanger between the heat pump and the tank. It is 6 W/K per litre of tank (AMB-060).',
@@ -66,7 +69,7 @@ export const wording = {
   RADIATORS_WITH_COMPUTERS: 'Radiators that heat with computers (Annexe III §16.14). Most of the electricity of the computing counts nowhere, as the method says. Two readings of the text matter: on standby the radiators give no heat that nobody asked for (AMB-332), and each generation gives the heat of its own part of the floor (AMB-333).',
   HEATERS_JOINED: 'Electric heaters with several generations, such as one for the bathrooms. They are calculated as one with the sum of the powers. The result differs only in hours when one of them is too weak (AMB-205).',
   MACHINES_OF_HOUSES: 'The file counts one tank with its machine for each house, in one generation for all of them. Each house gets its own, instead of a part of all by demand (AMB-234).',
-  WATER_HEATERS_BY_HOMES: 'The file counts one water heater for each flat in a generation that serves several groups. Each group gets those of its own flats, instead of a part of all by demand (AMB-286).',
+  WATER_HEATERS_BY_HOMES: 'The file counts one water heater, or one heat pump with its tank, for each flat in a generation that serves several groups. Each group gets those of its own flats, instead of a part of all by demand (AMB-286).',
   EMITTER_CLASS_CORRECTED: 'The class of emitters which the file gives to the heat pump is not that of a radiator, though it heats radiators: 1 is for heavy floors and 4 for air (Annexe III pp. 752 and 809). The text sets the class by the emitters, so 2 is used, that of radiators (AMB-287).',
   RADIATOR_CLASS: 'The file gives the radiators a class of variation in space that the text lists for blown air. The class is a choice of the study, so it is used as entered. Under a ceiling below 4 m it counts 0 K, and the class of radiant emitters 0.2 K, so Cep may be a little too favourable (Annexe III Tableau 82, p. 514, AMB-331).',
   WATER_BELOW_NEED: 'The heat pump makes water of one constant temperature, and that is below what the radiators need at their design point. The text calls such an installation inconsistent (Annexe III Eq. 983, p. 665). The heat pump is calculated at the temperature in the file, as Eq. 1010 says. Its COP, and so Cep, can be too favourable. Check both temperatures in the study (AMB-287).',
@@ -85,7 +88,8 @@ export const wording = {
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   // No Cep.
   PERMIT_DATE: 'The date of the building permit is missing, or before 2022, when these rules did not apply yet. Cep needs the edition of the regulation. Pass permitDepositDate when the file holds none.',
-  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters, also radiators with computers, or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers or wood boilers outside the heated volume, or the substation of a heat network, that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that only heat floors or radiators, or that do so with a tank, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
+  HEATING_SYSTEM: 'Heating or hot water other than one shared air/water heat pump on outdoor air or on extracted air, with at most one electric backup and one separate electric generator, or one gas condensing boiler in each home that also heats the water without a tank, or electric heaters, also radiators with computers, or one reversible air-to-air machine in each home with heat pump water heaters, or gas condensing boilers or wood boilers outside the heated volume, or the substation of a heat network, that heat a whole building and a tank for its hot water, or heat pumps on outdoor air that only heat floors or radiators, or that do so with a tank, alone, with electric backups, or with gas condensing boilers behind them outside the heated volume, or one wood stove in a house with electric heaters and a heat pump water heater.',
+  UNLIKE_HEAT_PUMPS: 'Homes of one group with different heat pumps for heating and hot water. Cep is calculated for homes of one group with different gas boilers (AMB-372), and not yet for different heat pumps.',
   HEATING_EMITTERS: 'Emitters other than radiators on the heat pump or the boiler, or than floors on a heat pump that only heats, with a heat pump also beside electric heaters that blow or radiate, or electric heaters that blow or radiate and together serve the whole floor. Or emitters whose values are missing or contradict each other, or radiators with presence detection. Or several sets of radiators that differ in more than their size (AMB-276). Or radiators with computers that are not entered as wall heaters of class B3 which radiate (Annexe III page 1667). Or a wood stove without a thermostat, for more than 100 m², or with other shares than those of Annexe III page 533.',
   HEATING_CIRCUIT: 'A heating circuit with branches between groups, or with missing or contradicting values. Or homes with their own radiators for unequal parts of the floor, on a variable flow with a minimum: the mean home does not follow that (AMB-208).',
   AIR_CONDITIONED: 'Air conditioning other than by indoor units that are the same everywhere, but for the power of their fans, and share no room with a heater. Or units whose values are missing, or whose fans are set by hand.',
@@ -94,7 +98,7 @@ export const wording = {
   EMITTER_CLASS: 'The class of emitters which the file gives to the heat pump does not match the emitters that it heats or cools: 1 is for heavy floors, 2 for radiators, 3 for fan coils and the default for water, 4 for air (Annexe III Tableau 216, p. 809, AMB-178).',
   HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried.',
-  EXTRACTED_AIR_UNITS: 'A water heater on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
+  EXTRACTED_AIR_UNITS: 'A heat pump on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
   SHARED_BOILER_VALUES: 'Values of the shared gas or wood boilers, heat pumps or substation, of their pipes or of their hot-water loop which are missing or in a form which is not carried, or pipes that also serve another building. `importRseeBuildings` reads buildings on one plant together.',
   TANK_CONTROL: 'Hot-water tank control or electric element with missing values, or a setpoint other than 55 °C.',
   ZONES_SHARE_PLANT: 'A tank, a boiler or a heat pump serves several zones or groups. Its hours depend on the needs of all together (AMB-206 and AMB-233). Only electric heaters are read for several, water heaters that both zones use by their floor area (AMB-347), heat pumps that only heat the rooms (AMB-350), and gas boilers, wood boilers or heat pumps with a tank for all homes of the building.',
@@ -122,6 +126,8 @@ export const programmes = ['PERMANENT', 'NIGHT_ONLY', 'DAY_ONLY'] as const
 export const positive = (value: number | undefined): value is number => value !== undefined && value > 0
 export const zone = (value: number | undefined) => value !== undefined && Number.isInteger(value) && value >= 1 && value <= 4
 
+/** The record of a heat pump on extracted air with a tank (Annexe III §16.6), named after its maker as the method names it. */
+export const extractPump = 'T5_Nibe_PAC_AirExtrait_Eau'
 export const heaterName = 'Generateur_Effet_Joule'
 export const tanksOf = (records: Records, generation: XmlNode | undefined) => records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage')
 
@@ -233,7 +239,7 @@ export function compressorIn(records: Records, machine: XmlNode, mode: Mode, dec
 }
 
 /** Statut_fonct_continu of a compressor of variable speed (pp. 751, 809 and 810): 0 certified, 1 justified, 2 the default. */
-function continuousIn(records: Records, machine: XmlNode, mode: Mode) {
+export function continuousIn(records: Records, machine: XmlNode, mode: Mode) {
   const status = records.number(machine, 'Statut_Fonctionnement_Continu' + mode)
   if (status === 2) return { status: 'SOURCE_DEFAULT' }
   const lowest = records.number(machine, 'LRcontmin' + mode), ratio = records.number(machine, 'CCP_LRcontmin' + mode)

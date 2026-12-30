@@ -64,6 +64,7 @@ const machines: [record: RegExp, machine: Machine][] = [
   [/<Generateur_Reseau_Fourniture[\s>]/, 'network'],
   [/<Generateur_Thermodynamique/, 'pump'],
   [/<Source_Ballon_Base_Thermodynamique_Elec_DoubleService[\s>]/, 'pump-both'],
+  [/<T5_Nibe_PAC_AirExtrait_Eau[\s>]/, 'pump-both'],
   [/<Source_Ballon_Base_Effet_Joule[\s>]/, 'water-joule'],
   [/<Source_Ballon_Appoint_Combustion[\s>]/, 'combustion'],
   [/<Source_Ballon_Base_Combustion[\s>]/, 'water-combustion'],
@@ -292,7 +293,22 @@ const commonOf = (text: string, position: number, options: RseeEnergyOptions, al
 function zonesOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeZones(text, options),
     common = commonOf(text, position, options, alone.zones)
-  return partsOf(text, position, common?.own ?? alone, common)
+  return ofGroups(text, options, partsOf(text, position, common?.own ?? alone, common))
+}
+/** Of two zones with several groups in one the page has no DH or Cep. What stands in the way of Cep is what the import says of each group. */
+function ofGroups(text: string, options: RseeEnergyOptions, parts: ReturnType<typeof partsOf>) {
+  const inGroups = ({ code }: EquipmentNote) => code === 'SEVERAL_GROUPS'
+  if (!parts.some(({ equipment }) => equipment.blocked.cep.some(inGroups))) return parts
+  const read = once(
+    importRseeGroups(text, options).zones.flatMap(({ energy }) => energy.flatMap(({ blockers }) => blockers))
+  )
+  return parts.map(part => ({
+    ...part,
+    equipment: {
+      ...part.equipment,
+      blocked: { ...part.equipment.blocked, cep: read.length ? read : part.equipment.blocked.cep }
+    }
+  }))
 }
 const officesWithoutCep: EquipmentNote = { code: 'OFFICES', message: 'The Cep of offices is not calculated.' }
 /** What the import leaves out in every study of offices (AMB-390). */

@@ -9,6 +9,7 @@ import {
   compileBioclimatic,
   declaration,
   exampleGroundCooling,
+  exampleExtractHeatPump,
   exampleHouse,
   importRsee,
   inspectRsee,
@@ -124,7 +125,7 @@ import {
   resultsOf
 } from '../examples/studio/rsee.ts'
 import { flatsOf, hasCarPark, hasLift, inParts, partName, shownIn, wholeOf } from '../examples/studio/home-words.ts'
-import { cooled, extracted, study as homesFile, heatedByGas, twoWaterHeaters, withStove } from './rsee-homes.js'
+import { cooled, extracted, extractPumps, study as homesFile, heatedByGas, onExtract, twoWaterHeaters, withStove } from './rsee-homes.js'
 import { change as replacing, cooledOffice, officeFile } from './rsee-office-file.js'
 import { hasWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { withoutSettings } from '../examples/studio/study-step.ts'
@@ -2281,6 +2282,27 @@ describe('What a study asks and what stops its figures', () => {
     expect(long).toMatch(/Une chaudière gaz à condensation par logement/)
     expect(long).not.toMatch(/ne savons pas calculer une chaudière/)
   })
+  it('opens homes with a heat pump on extracted air, and shows its heat as taken from that air', async () => {
+    const ready = opened(onExtract(extractPumps(2)))
+    expect(figures(ready)).toEqual(['ready', 'ready', 'ready'])
+    expect(ready.equipment.machines).toEqual(['pump-both'])
+    expect(otherwise(ready).find(({ code }) => code === 'EXTRACT_AIR_WITHOUT_LIMIT').figures).toEqual(['cep'])
+    const house = exampleExtractHeatPump(),
+      flowsOf = async () => {
+        const report = await simulate(compile(house, teachingClimate(siteOf(house))), { hours: 'all' })
+        return annual({ report, curves: curvesOf(report.hours) })
+      }
+    // Outdoor air is mixed in, so the picture says air only.
+    const mixed = await flowsOf()
+    expect([mixed.air > 1e6, mixed.houseAir]).toEqual([true, 0])
+    const { hp } = house.installation
+    hp.extractedAir.addsOutdoorAir = false
+    delete hp.heating.performanceOfMixture
+    delete hp.ecs.performanceOfMixture
+    const alone = await flowsOf()
+    expect(alone.houseAir).toBeGreaterThan(1e6)
+    expect(alone.houseAir).toBeCloseTo(alone.air, 3)
+  }, 60000)
   it('opens a house with a wood stove, and calls it a stove when something stops it', () => {
     const ready = opened(withStove({ levels: [2, 1] }))
     expect(figures(ready)).toEqual(['ready', 'ready', 'ready'])

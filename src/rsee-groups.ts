@@ -9,7 +9,7 @@ import { envelopeOf, generationsBehind, without } from './rsee-zones.js'
 import { createStandardCollectiveDwellingInfo } from './method/core/internal-gains/collective-scenario.js'
 import { squareMeters } from './method/utils/units.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
-import { Lines as EnergyLines } from './rsee-equipment.js'
+import { extractPump, Lines as EnergyLines } from './rsee-equipment.js'
 import { powerOf } from './rsee-heaters.js'
 import { machineAndTank } from './rsee-shared-pump.js'
 import { withSunspacesOf } from './rsee-sunspace.js'
@@ -121,16 +121,18 @@ function homesOnGeneration(records: Records, { building, zone, group }: Place, g
   const own = new Records(records.input, building, zone, group), homes = homesOnTaps(own, true, own.list(group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'))
   return homes ? sum(generationsBehindTaps({ records: own }).map((index, i) => index === records.number(generation, 'Index') ? homes[i]! : 0)) : Number.NaN
 }
+/** Machines of which each home has its own: a water heater, and a heat pump on extracted air that also heats the rooms (Annexe III p. 1448, AMB-379). */
+const ownMachine: ReadonlySet<string> = new Set(['Source_Ballon_Base_Thermodynamique_Elec', extractPump])
 /**
- * The generations of water heaters that serve several groups of the zone and hold one tank with its machine for each flat on their taps (AMB-286).
- * They heat no rooms and serve no other zone.
+ * The generations of such machines that serve several groups of the zone and hold one tank with its machine for each flat on their taps (AMB-286).
+ * They serve no other zone, and have no other heater.
  */
 function heatersOfFlats(records: Records, input: XmlNode, everywhere: readonly Place[], members: readonly Place[]): ReadonlySet<XmlNode> {
   return new Set(records.list(input, 'Generation_Collection', 'Generation').filter(item => {
     const index = records.number(item, 'Index'), served = everywhere.filter(({ reached }) => reached.has(index)), tanks = records.list(item, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), [tank] = tanks
     const machines = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? []
     return served.length > 1 && served.every(place => members.includes(place)) && records.number(item, 'Pos_Gen') === 1 && tanks.length === 1 && !records.any(item, 'Generateur_Collection') &&
-      machines.length === 1 && machines[0]!.name === 'Source_Ballon_Base_Thermodynamique_Elec' && records.number(tank, 'nb_assembl') === sum(served.map(place => homesOnGeneration(records, place, item)))
+      machines.length === 1 && ownMachine.has(machines[0]!.name) && records.number(tank, 'nb_assembl') === sum(served.map(place => homesOnGeneration(records, place, item)))
   }))
 }
 

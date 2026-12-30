@@ -23,13 +23,20 @@ interface DeclaredPump extends HomesOnHeatPump {
   readonly secondary?: { readonly primaryNetwork?: 'NONE' | HotWaterLoop };
 }
 
+/** Why a machine can serve one home only. */
+function forOneHome(kind: SharedHeatPumpDeclaration['kind'] | undefined, cools: boolean): string | undefined {
+  if (kind === 'SHARED_EXTRACTED_AIR_WATER') return 'A heat pump on extracted air stands in one home and serves that home only (Annexe III p. 1448).';
+  if (kind !== 'SHARED_AIR_OUTDOOR_WATER') return 'A heat pump on the ground is calculated for one home only.';
+  return cools ? 'A heat pump that also cools is calculated for one home only.' : undefined;
+}
+
 /** What is wrong with the number of homes or tanks, with the field to look at. */
 export function homesOnHeatPumpIssue({ homes, tanks, heatPump, secondary }: DeclaredPump, cools = false): { readonly at: string; readonly message: string } | undefined {
   for (const [at, count, what] of [['homes', homes, 'homes that the heat pump serves'], ['tanks', tanks, 'equal tanks behind the heat pump']] as const) {
     if (count !== undefined && (!Number.isInteger(count) || count < 1)) return { at, message: `Give the number of ${what}, from 1 up.` };
   }
-  if ((homes ?? 1) > 1 && heatPump?.kind !== 'SHARED_AIR_OUTDOOR_WATER') return { at: 'homes', message: 'A heat pump on the ground is calculated for one home only.' };
-  if ((homes ?? 1) > 1 && cools) return { at: 'homes', message: 'A heat pump that also cools is calculated for one home only.' };
+  const alone = (homes ?? 1) > 1 ? forOneHome(heatPump?.kind, cools) : undefined;
+  if (alone !== undefined) return { at: 'homes', message: alone };
   const network = secondary?.primaryNetwork;
   // With two zones, each can have a loop of its own (AMB-220).
   if (typeof network === 'object' && network?.homes > (homes ?? 1)) return { at: 'secondary.primaryNetwork.homes', message: 'The loop serves homes of the heat pump, so it cannot have more of them.' };

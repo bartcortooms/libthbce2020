@@ -22,6 +22,7 @@ import { type CompactPlanarBridge } from './planar-bridge-authoring.js';
 import { resolveFixedSfPeakDuration, FixedSfPeakDurationInputError, type FixedSfPeakDuration, type FixedSfPeakDurationProvenance } from '../core/ventilation/fixed-sf-peak-duration.js';
 import { isSourceHeatingEmitterTypology, HeatingEmitterTypologyInputError, type HeatingEmitterTypologyProvenance, type HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
 import { resolveSharedHeatPump } from '../core/generation/shared-ground-heat-pump.js';
+import { isExtractAirPump } from './compact-extract-air-pump.js';
 import { groundPumpAssumptions, layoutOfSharedPump, sharedPumpDeclaration, validateGroundCoolingOfHouse, validateGroundPump, type CompactGroundInput } from './compact-ground-pump.js';
 import { resolveSiteExteriorBaseTemperature, SiteExteriorBaseTemperatureInputError, type SiteExteriorBaseTemperatureProvenance } from '../core/climate/site-base-temperature.js';
 import { UsageType, type Location, type Window, type BuildingBayNoiseExposure } from '../core/building/types.js';
@@ -1249,7 +1250,7 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
       catch (error) { need(false, 'installation.radiatorEmitter', String(error)); }
     }
     validateElectricEmitterBesideRadiators(i, need);
-    need(i.hp?.heating?.compressor?.emitterTypology === 2 || isSourceHeatingEmitterTypology(i.hp?.heating?.compressor?.emitterTypology), 'installation.hp.heating.compressor.emitterTypology',
+    need(isExtractAirPump(i.hp) || i.hp?.heating?.compressor?.emitterTypology === 2 || isSourceHeatingEmitterTypology(i.hp?.heating?.compressor?.emitterTypology), 'installation.hp.heating.compressor.emitterTypology',
       'Tableau216 radiator typology is 2; declare the actual heat-pump compressor operands.');
     if (isRecord(i.hydraulic)) for (const id of ['groupId', 'groupCircuitId', 'intergroupId', 'generationId'])
       need(!Object.hasOwn(i.hydraulic, id), `installation.hydraulic.${id}`, 'Hydraulic identities belong to the compact adapter.');

@@ -90,14 +90,14 @@ Ces cas sont absents des études comparées, ou n’y figurent qu’une à trois
 
 ## Ce que donne la comparaison
 
-Comparaison du 29 décembre 2026, en écart avec les résultats inscrits dans les fichiers. « Au plus proche » désigne le calcul qui applique les règles de cette page.
+Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans les fichiers. « Au plus proche » désigne le calcul qui applique les règles de cette page.
 
 | | Calcul | À moins de 1 % | À moins de 2 % | À moins de 3 % | À moins de 5 % | Écart le plus grand |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | **Bbio**, 76 bâtiments | Selon le texte | 32 | 42 | | 55 | 18 % |
 | | Au plus proche | 73 | 76 | | 76 | 1,3 % |
-| **DH**, 99 valeurs | Selon le texte | 5 | | 17 | 29 | 49 % |
-| | Au plus proche | 60 | | 91 | 98 | 5 % |
+| **DH**, 106 valeurs | Selon le texte | 5 | | 19 | 32 | 49 % |
+| | Au plus proche | 61 | | 96 | 105 | 5 % |
 | **Cep**, 71 bâtiments | Selon le texte | 22 | 38 | 49 | 63 | 20 %, sans `rset-p` |
 | | Au plus proche | 66 | 70 | 71 | 71 | 2,1 % |
 
