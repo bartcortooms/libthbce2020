@@ -3,7 +3,7 @@ import {
   withEnergyProfile, energyProfileOf, type EnergyProfile, withBbioProfile, bbioProfileOf, type BbioProfile, withComfortProfile, comfortProfileOf, type ComfortProfile, type DhCalculationBasis,
   type Shell, type ShellDrawing, type BbioFiling, exampleShell, exampleFloorCet, exampleVariableFlow, exampleLogs, exampleAirUnit, exampleCombi, exampleGasWater, exampleSolarWater, exampleExtractWater, type SolarWaterHeaterPeriod, compileShell, authorBioclimatic,
   exampleHouse, exampleFloorCooling, exampleGroundSource, exampleExtractHeatPump, exampleFloorPv, exampleDrawing, exampleAttic, examplePitched,
-  exampleCollective, exampleBbioParts, simulateBbioParts, importRseeBuildings, importRseeZones, simulateBuildings, simulateZones, simulateZonesOfGroups, type BuildingsReport, type ZonesOfGroupsReport, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
+  exampleCollective, exampleBbioParts, simulateBbioParts, importRseeBuildings, importRseeParts, importRseeZones, type BbioPartsNeedsReport, type RseePartsCode, simulateBuildings, simulateZones, simulateGroups, simulateZonesOfGroups, type BuildingsReport, type ZonesOfGroupsReport, type ZonesReport, teachingClimate, siteOf, compile, tryCompile, exampleShading,
   prepareAirWaterHeating, type AirWaterHeatingProduct, type AirWaterHeatingResult, type HeatingPoint,
   checkLimits, studyDesigns, type HeatBudget, type MonthlyComfort, type BbioBayHour, type ComfortBayHour, type ComfortLedgerEntry,
   declaration, compileDeclaration, compileBioclimatic, bioclimaticDeclaration, simulate, prepare, compare,
@@ -106,6 +106,14 @@ export async function inspect() {
   const annual = await simulate(compileBioclimatic(collective, teachingClimate(siteOf(collective))))
   const parts = await simulateBbioParts(building, teachingClimate(siteOf(building.parts[0]!.declaration)))
   return { delta, distance, annual, parts, bay, comfortBay, comfortLine, budget, storage, airWater, gasC, gasD, peak, sun }
+}
+
+export async function openParts(xml: string, climate: Climate): Promise<{ bbio: BbioPartsNeedsReport, reasons: RseePartsCode[] }> {
+  const { bbio, homes, blockers } = importRseeParts(xml), report = await simulateBbioParts(bbio, climate)
+  // @ts-expect-error Without the operands of a maximum the report has none.
+  void report.reportedMaxBbio
+  for (const { groups, options } of homes.zones) await simulateGroups(groups.flatMap(({ declaration: own }) => own ? [compileDeclaration(own, climate)] : []), options)
+  return { bbio: report, reasons: blockers.map(({ code }) => code) }
 }
 
 export async function openZones(xml: string, climate: Climate): Promise<{ dh: (number | undefined)[], cep?: ZonesReport['cep'] }> {

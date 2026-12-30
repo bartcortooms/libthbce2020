@@ -35,6 +35,33 @@ export function finite(value: number, context: string): number {
   return value;
 }
 
+/** The operands of the ceiling of a part. A part without them has no ceiling. */
+function requireRegulatoryInput(part: BbioBuildingPart, residential: boolean): void {
+  if (part.regulatoryInput === undefined) return;
+  requireInput(
+    typeof part.regulatoryInput === 'object' && part.regulatoryInput !== null,
+    `Part '${part.id}' requires its regulatory inputs.`
+  );
+  for (const field of [
+    'buildingUsage',
+    'climateZone',
+    'altitude',
+    'surfaceRef',
+    'sameUsageReferenceSurface',
+  ]) {
+    requireInput(
+      !(field in part.regulatoryInput),
+      `Part '${part.id}' regulatoryInput.${field} conflicts with the owning building/inventory operand.`
+    );
+  }
+  if (!residential) {
+    for (const field of ['applicability', 'edition', 'permitDepositDate', 'ceilingHeight']) {
+      requireInput(!(field in part.regulatoryInput),
+        `Part '${part.id}': residential Bbio declarations do not establish a nonresidential ceiling edition.`);
+    }
+  }
+}
+
 /** Check inventory and ownership before constructing any part's annual simulation. */
 export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
   requireInput(
@@ -87,14 +114,16 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       `Zone '${zone.id}': the complete part route currently supports residential and office scenarios.`
     );
     // Keep whole source zones. Re-labelling groups cannot evade annual Hall state.
+    // Two zones of flats of one part stay together (AMB-197, AMB-461).
     requireInput(
-      !usages.has(usage),
+      !usages.has(usage) || (usage === UsageType.COLLECTIVE_HOUSING && input.parts.some(part =>
+        input.zones.every(other => other.usage !== usage || part.building?.zones.includes(other)))),
       `Repeated usage ${usage}: separate copies cannot bypass complete source-zone/Hall support.`
     );
     usages.add(usage);
     requireInput(
       Array.isArray(zone.groups) && (zone.groups.length === 1 || (zone.groups.length >= 2 && input.parts.some(part =>
-        part.sharedZoneBbio?.zoneId === zone.id && part.building?.zones.includes(zone)))),
+        sharedZonesOf(part.sharedZoneBbio).some(shared => shared.zoneId === zone.id) && part.building?.zones.includes(zone)))),
       `Zone '${zone.id}': multi-group/Hall execution requires the owning part's explicit sharedZoneBbio boundary. Do not split the zone.`
     );
     for (const group of zone.groups) {
@@ -161,9 +190,9 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       for (const group of zone.groups) ownedGroups.add(group.id);
     }
     initialAirByGroup(building, part.initialization);
-    if (part.sharedZoneBbio === undefined) {
-      requireOrdinaryBbioInitialHumidity(building.zones, part.initialHumidity);
-    }
+    const sharedIds = sharedZonesOf(part.sharedZoneBbio).map(({ zoneId }) => zoneId);
+    const ordinary = building.zones.filter(zone => !sharedIds.includes(zone.id));
+    if (ordinary.length > 0) requireOrdinaryBbioInitialHumidity(ordinary, part.initialHumidity);
     const reference = resolveBuildingRegulatoryReferenceSurface(building);
     resolveBbioGroupReferenceSurfaces(building,
       realHallZones(sharedZonesOf(part.sharedZoneBbio)));
@@ -172,28 +201,7 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
         reference.surface.scope.partId === part.id,
       `Part '${part.id}' requires an explicit SREF scoped to that building-part id.`
     );
-    requireInput(
-      typeof part.regulatoryInput === 'object' && part.regulatoryInput !== null,
-      `Part '${part.id}' requires its regulatory inputs.`
-    );
-    for (const field of [
-      'buildingUsage',
-      'climateZone',
-      'altitude',
-      'surfaceRef',
-      'sameUsageReferenceSurface',
-    ]) {
-      requireInput(
-        !(field in part.regulatoryInput),
-        `Part '${part.id}' regulatoryInput.${field} conflicts with the owning building/inventory operand.`
-      );
-    }
-    if (!reference.usage.residential) {
-      for (const field of ['applicability', 'edition', 'permitDepositDate', 'ceilingHeight']) {
-        requireInput(!(field in part.regulatoryInput),
-          `Part '${part.id}': residential Bbio declarations do not establish a nonresidential ceiling edition.`);
-      }
-    }
+    requireRegulatoryInput(part, reference.usage.residential);
 
     const ownBuffer = (id: string) => {
       identifier(id, `Part '${part.id}' buffer`);
@@ -279,7 +287,12 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
     );
   }
   const limits = new BbioMaxCalculator();
+  const dated = prepared.filter(({ part }) => part.regulatoryInput !== undefined).length;
+  requireInput(dated === 0 || dated === prepared.length, 'Declare the regulatory inputs of every part, or of none: the ceiling of the building needs all of them.');
+  const profile = prepared[0]!.part.comparisonProfile;
+  requireInput(prepared.every(({ part }) => part.comparisonProfile === profile), 'Every part must use the same way of calculating (comparisonProfile).');
   const withThresholds = prepared.map(({ part, reference }) => {
+    if (part.regulatoryInput === undefined) return { part, reference, threshold: undefined };
     const total = sameUsageSurface.get(reference.usage.usage);
     requireInput(total !== undefined, `Missing same-usage surface for '${part.id}'.`);
     const sameUsageAreas = prepared.filter(item => item.reference.usage.usage === reference.usage.usage)

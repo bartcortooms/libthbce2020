@@ -4,17 +4,18 @@ import { exampleShell } from './houses.js'
 import { authorBioclimatic } from './shell.js'
 import { HouseInputError } from './input.js'
 import { check, officeBuilding, readSavedOffice, type OfficeRequest } from './office.js'
-import { authorResidentialBuilding } from './method/authoring/residential-evaluation-house.js'
+import { authorResidentialBuilding, requireAllAroundSpaces, requireOpenAirVenetians } from './method/authoring/residential-evaluation-house.js'
 import { requirePlainInstallationData } from './method/composition/compose-residential.js'
 import { InstallationCompositionError } from './method/composition/components.js'
 import { ConsumerInputError } from './method/composition/consumer-input.js'
 import { UsageType, type Zone } from './method/core/building/types.js'
+import { bbioComparisonBasis, isBbioComparisonProfile, unknownBbioProfile } from './method/simulation/bbio-comparison.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
 import { ResidentialBbioPartInputError, type ResidentialBbioPartInput }
   from './method/core/regulatory/calculators/bbio-max-calculator.js'
 import {
   BuildingPartsBbioInputError, runBbioForBuildingParts,
-  type BbioBuildingPart, type BuildingPartsBbioResult
+  type BbioBuildingPart, type BuildingBbioCeiling, type BuildingPartsBbioResult
 } from './method/simulation/building-parts-bbio.js'
 
 /** Regulatory operands are explicit and belong to this particular part. */
@@ -24,6 +25,9 @@ export interface BbioPartDeclaration {
   regulatoryInput: Declaration<ResidentialBbioPartInput> | { permitYear: 2022 | 2023 | 2024 | 2025, constraintCategory: 1 | 2 | 3 }
 }
 
+/** The same without what a ceiling needs. The report then has the needs and the Bbio, and no maximum. */
+export type BbioPartWithoutLimit = Omit<BbioPartDeclaration, 'regulatoryInput'> & { regulatoryInput?: never }
+
 export interface BbioPartsDeclaration {
   buildingId: string
   /** Independently supplied complete inventory. Each source zone must occur exactly once. */
@@ -31,24 +35,38 @@ export interface BbioPartsDeclaration {
   parts: BbioPartDeclaration[]
 }
 
+export interface BbioPartsWithoutLimit extends Omit<BbioPartsDeclaration, 'parts'> {
+  parts: BbioPartWithoutLimit[]
+}
+
 type Part = BuildingPartsBbioResult['parts'][number]
-type PartReport = Pick<Part, 'partId' | 'zoneIds' | 'referenceSurface'> &
+type Threshold = NonNullable<Part['threshold']>
+type PartNeeds = Pick<Part, 'partId' | 'zoneIds' | 'referenceSurface'> &
   Pick<Part['bbio'], 'totalBbio' | 'components' | 'weightedComponents' | 'annualEnergy' | 'thermalBridgeRatio'> & {
     readonly usage: UsageType
-    readonly baseMaxBbio: number
-    readonly rawMaxBbio: number
-    readonly exactMaxBbio: Part['threshold']['exactThreshold']
-    readonly coefficients: Part['threshold']['coefficients']
-    readonly regulatoryInput: BbioPartDeclaration['regulatoryInput']
     readonly assumptions: BioclimaticDeclaration['assumptions']
     readonly engineeringAssumptions: Part['simulation']['engineeringAssumptions']
   }
+interface PartLimit {
+  readonly baseMaxBbio: number
+  readonly rawMaxBbio: number
+  readonly exactMaxBbio: Threshold['exactThreshold']
+  readonly coefficients: Threshold['coefficients']
+  readonly regulatoryInput: BbioPartDeclaration['regulatoryInput']
+}
+
+/** The Bbio of a building and of each part, without a maximum. */
+export interface BbioPartsNeedsReport extends Omit<BuildingPartsBbioResult, 'parts' | 'ceiling'> {
+  readonly climate: Pick<Climate, 'kind' | 'location' | 'sources'>
+  readonly parts: readonly PartNeeds[]
+  readonly diagnostics: readonly { readonly partId: string, readonly report: Part['diagnostics'] }[]
+  /** Present when the declaration asks for rules that are not the published ones. */
+  readonly comparison?: ReturnType<typeof bbioComparisonBasis>
+}
 
 /** Conditional Bbio comparison only. The physical and legal scope of each part is caller-declared. */
-export interface BbioPartsReport extends Omit<BuildingPartsBbioResult, 'parts' | 'maxBbio' | 'isCompliant'> {
-  readonly climate: Pick<Climate, 'kind' | 'location' | 'sources'>
-  readonly parts: readonly PartReport[]
-  readonly diagnostics: readonly { readonly partId: string, readonly report: Part['diagnostics'] }[]
+export interface BbioPartsReport extends Omit<BbioPartsNeedsReport, 'parts'>, Omit<BuildingBbioCeiling, 'maxBbio' | 'isCompliant'> {
+  readonly parts: readonly (PartNeeds & PartLimit)[]
   readonly reportedMaxBbio: number
   readonly atOrBelowBbioLimit: boolean
 }
@@ -67,7 +85,20 @@ function officeHumidity({ building, bbio }: OfficeRequest) {
   return bbio?.initialHumidity ?? building.zones[0]!.groups.map(({ id }) => ({ groupId: id, endHour: 0 as const, humidity: kilogramsPerKilogram(0.006) }))
 }
 
-function preparePart(part: BbioPartDeclaration, index: number, climate: Climate): BbioBuildingPart {
+function checkLimitInput(regulatoryInput: BbioPartDeclaration['regulatoryInput'], office: boolean, path: string) {
+  fields(regulatoryInput, path + '.regulatoryInput', office ? ['permitYear', 'constraintCategory']
+    : ['applicability', 'permitYear', 'permitDepositDate', 'edition', 'ceilingHeight', 'surfaceMoyLgt', 'surfaceCombles', 'noiseZone'])
+  if (office) {
+    // REQ-039 reads Annexe III Table 78 before the 2026 consolidation.
+    check('permitYear' in regulatoryInput && typeof regulatoryInput.permitYear === 'number' &&
+      [2022, 2023, 2024, 2025].includes(regulatoryInput.permitYear),
+    path + '.regulatoryInput.permitYear', 'Office lighting is supported only for permit years 2022–2025.')
+    check('constraintCategory' in regulatoryInput && [1, 2, 3].includes(regulatoryInput.constraintCategory),
+      path + '.regulatoryInput.constraintCategory', 'Declare the office Chapter V category as 1, 2 or 3.')
+  }
+}
+
+function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: number, climate: Climate): BbioBuildingPart {
   const path = 'parts[' + index + ']'
   fields(part, path, ['id', 'declaration', 'regulatoryInput'])
   const { declaration, regulatoryInput, id } = part
@@ -82,33 +113,62 @@ function preparePart(part: BbioPartDeclaration, index: number, climate: Climate)
   check(location && climateZoneFor(location.department) === location.climateZone,
     path + '.declaration.building.location', 'Department and climate zone disagree.')
   assertClimateLocation(climate, siteOf({ building }))
-  check(Array.isArray(building.zones) && building.zones.length === 1 && building.zones[0],
-    path, 'Declare one complete source zone for this part.')
-  fields(bbio, path + '.declaration.bbio', ['initialization', 'initialHumidity', 'sharedZoneBbio'])
+  check(Array.isArray(building.zones) && building.zones[0] && (building.zones.length === 1 ||
+    (building.zones.length === 2 && building.zones.every(zone => zone?.usage === UsageType.COLLECTIVE_HOUSING))),
+  path, 'Declare one complete source zone for this part, or two zones of flats.')
+  fields(bbio, path + '.declaration.bbio', ['initialization', 'initialHumidity', 'sharedZoneBbio', 'comparisonProfile'])
   check(bbio.initialization, path + '.declaration.bbio.initialization', 'Declare initial air and mass temperatures.')
-  check(!Array.isArray(bbio.sharedZoneBbio), path + '.declaration.bbio.sharedZoneBbio', 'A part has one zone, so declare its shared air without a list.')
-  check(bbio.initialHumidity === undefined || bbio.sharedZoneBbio === undefined, path,
+  check(building.zones.length === 2 || !Array.isArray(bbio.sharedZoneBbio), path + '.declaration.bbio.sharedZoneBbio', 'A part with one zone declares its shared air without a list.')
+  check(building.zones.length === 2 || bbio.initialHumidity === undefined || bbio.sharedZoneBbio === undefined, path,
     'A shared zone owns all humidity starts inside sharedZoneBbio.')
+  check(bbio.comparisonProfile === undefined || isBbioComparisonProfile(bbio.comparisonProfile),
+    path + '.declaration.bbio.comparisonProfile', unknownBbioProfile(bbio.comparisonProfile))
   readSavedOffice(building.zones[0])
   const office = building.zones[0].usage === UsageType.OFFICE
-  fields(regulatoryInput, path + '.regulatoryInput', office ? ['permitYear', 'constraintCategory']
-    : ['applicability', 'permitYear', 'permitDepositDate', 'edition', 'ceilingHeight', 'surfaceMoyLgt', 'surfaceCombles', 'noiseZone'])
-  if (office) {
-    // REQ-039 reads Annexe III Table 78 before the 2026 consolidation.
-    check('permitYear' in regulatoryInput && typeof regulatoryInput.permitYear === 'number' &&
-      [2022, 2023, 2024, 2025].includes(regulatoryInput.permitYear),
-    path + '.regulatoryInput.permitYear', 'Office lighting is supported only for permit years 2022–2025.')
-    check('constraintCategory' in regulatoryInput && [1, 2, 3].includes(regulatoryInput.constraintCategory),
-      path + '.regulatoryInput.constraintCategory', 'Declare the office Chapter V category as 1, 2 or 3.')
-  }
+  if (regulatoryInput !== undefined) checkLimitInput(regulatoryInput, office, path)
   const raw = declaration as unknown as Request
   const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
-  const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio)
-  return { id, building: owned, ...raw.bbio!, ...(office ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, regulatoryInput: regulatoryInput as BbioBuildingPart['regulatoryInput'] }
+  const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
+  requireAllAroundSpaces(owned, false)
+  requireOpenAirVenetians(owned)
+  return { id, building: owned, ...raw.bbio!, ...(office ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(regulatoryInput === undefined ? {} : { regulatoryInput: regulatoryInput as NonNullable<BbioBuildingPart['regulatoryInput']> }) }
 }
 
-/** Run complete independently declared parts against the same Th-BC weather. No part result is accepted as input. */
-export async function simulateBbioParts(input: BbioPartsDeclaration, climate: Climate): Promise<BbioPartsReport> {
+/** Small detached reporting data. The internal result also carries the authored model, the live climate and the daylight series. */
+function reportOf({ parts, ceiling, ...building }: BuildingPartsBbioResult, data: BbioPartsDeclaration | BbioPartsWithoutLimit, { kind, location, sources }: Climate): BbioPartsReport | BbioPartsNeedsReport {
+  const profile = data.parts[0]!.declaration.bbio.comparisonProfile
+  const limit = ceiling && (({ maxBbio, isCompliant, ...rest }: BuildingBbioCeiling) => ({ ...rest, reportedMaxBbio: maxBbio, atOrBelowBbioLimit: isCompliant }))(ceiling)
+  return structuredClone({
+    ...building, ...limit, climate: { kind, location, sources },
+    ...(profile === undefined ? {} : { comparison: bbioComparisonBasis(profile) }),
+    diagnostics: parts.map(part => ({ partId: part.partId, report: part.diagnostics })),
+    parts: parts.map(({ partId, zoneIds, referenceSurface, bbio, threshold, simulation }, index) => {
+      const { regulatoryInput, declaration } = data.parts[index]!
+      const { totalBbio, components, weightedComponents, annualEnergy, thermalBridgeRatio } = bbio
+      return { partId, zoneIds, referenceSurface, usage: declaration.building.zones[0]!.usage,
+        totalBbio, components, weightedComponents, annualEnergy, thermalBridgeRatio,
+        ...(threshold && { regulatoryInput, baseMaxBbio: threshold.details.baseValue, rawMaxBbio: threshold.value,
+          exactMaxBbio: threshold.exactThreshold, coefficients: threshold.coefficients }),
+        assumptions: declaration.assumptions, engineeringAssumptions: simulation.engineeringAssumptions }
+    })
+  }) as BbioPartsReport | BbioPartsNeedsReport
+}
+
+/** R172-4, chapters II.V and III.I.3. All areas belong to one filing. */
+function checkYears(parts: readonly (BbioPartDeclaration | BbioPartWithoutLimit)[]) {
+  const years = parts.flatMap(({ regulatoryInput: r }) => r === undefined ? []
+    : ['permitDepositDate' in r && typeof r.permitDepositDate === 'string' ? Number(r.permitDepositDate.slice(0, 4)) : r.permitYear])
+  check(years.length === 0 || years.length === parts.length, 'parts', 'Declare regulatoryInput for every part, or for none. The maximum of the building needs all of them.')
+  check(years.every(year => year === years[0]), 'parts', 'Every part must use the same permit year.')
+}
+
+/**
+ * Run complete independently declared parts against the same Th-BC weather. No part result is accepted as input.
+ * Without `regulatoryInput` in any part, the report has no maximum.
+ */
+export async function simulateBbioParts(input: BbioPartsDeclaration, climate: Climate): Promise<BbioPartsReport>
+export async function simulateBbioParts(input: BbioPartsWithoutLimit, climate: Climate): Promise<BbioPartsNeedsReport>
+export async function simulateBbioParts(input: BbioPartsDeclaration | BbioPartsWithoutLimit, climate: Climate): Promise<BbioPartsReport | BbioPartsNeedsReport> {
   const weather = weatherFor(climate).bbio
   check(weather, 'climate', 'A complete Th-BC climate is required.')
   try {
@@ -118,11 +178,7 @@ export async function simulateBbioParts(input: BbioPartsDeclaration, climate: Cl
     check(Array.isArray(data.parts) && data.parts.length, 'parts', 'At least one complete part is required.')
     check(Array.isArray(data.zoneIds) && data.zoneIds.length, 'zoneIds', 'Declare the complete source zone inventory.')
     const parts = data.parts.map((part, index) => preparePart(part, index, climate))
-    // R172-4, chapters II.V and III.I.3. All areas belong to one filing.
-    const years = data.parts.map(({ regulatoryInput: r }) =>
-      'permitDepositDate' in r && typeof r.permitDepositDate === 'string'
-        ? Number(r.permitDepositDate.slice(0, 4)) : r.permitYear)
-    check(years.every(year => year === years[0]), 'parts', 'Every part must use the same permit year.')
+    checkYears(data.parts)
     const byId = new Map<string, Zone>()
     for (const part of parts) {
       for (const zone of part.building.zones) {
@@ -140,22 +196,7 @@ export async function simulateBbioParts(input: BbioPartsDeclaration, climate: Cl
     })
     // Keep only small detached reporting data. The internal child result
     // also carries its authored model, live climate and daylight series.
-    const { parts: completed, isCompliant, maxBbio, ...building } = result
-    const { kind, location, sources } = climate
-    return structuredClone({
-      ...building, climate: { kind, location, sources },
-      reportedMaxBbio: maxBbio, atOrBelowBbioLimit: isCompliant,
-      diagnostics: completed.map(part => ({ partId: part.partId, report: part.diagnostics })),
-      parts: completed.map(({ partId, zoneIds, referenceSurface, bbio, threshold, simulation }, index) => {
-        const { regulatoryInput, declaration } = data.parts[index]!
-        const { totalBbio, components, weightedComponents, annualEnergy, thermalBridgeRatio } = bbio
-        return { partId, zoneIds, referenceSurface, usage: parts[index]!.building.zones[0]!.usage,
-          totalBbio, components, weightedComponents, annualEnergy, thermalBridgeRatio, regulatoryInput,
-          baseMaxBbio: threshold.details.baseValue, rawMaxBbio: threshold.value,
-          exactMaxBbio: threshold.exactThreshold, coefficients: threshold.coefficients,
-          assumptions: declaration.assumptions, engineeringAssumptions: simulation.engineeringAssumptions }
-      })
-    })
+    return reportOf(result, data, climate)
   } catch (error) {
     if (error instanceof InstallationCompositionError) {
       throw new HouseInputError(error.inputPaths.map(path => ({ path, code: error.code, message: error.message })), error)

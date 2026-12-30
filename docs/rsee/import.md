@@ -35,7 +35,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 | `NOT_A_STUDY`, `INVALID_FILE` | No engine input, broken XML, or a required value missing or out of range, such as the number of dwellings. Or a wall, roof, floor or bay that names an unheated space which the building does not have |
 | `UNSUPPORTED_VERSION` | Not an RE2020 engine input, for example an RT2012 study |
 | `CHOOSE_A_BUILDING` | Several buildings and no `building` option |
-| `NOT_A_HOUSE` | Another use than housing or offices, or offices beside homes in one building. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices, which `importRseeOffice` reads |
+| `NOT_A_HOUSE` | Another use than housing or offices, or [offices beside homes in one building](#homes-and-offices-in-one-building), which `importRseeParts` reads. For `importRseeSummer`, `importRseeEnergy`, `importRseeGroups` and `importRseeZones` also offices, which `importRseeOffice` reads |
 | `SEVERAL_ZONES` | More than one zone, other than [two zones of flats](#two-zones-of-flats) |
 | `UNSUPPORTED_ELEMENT` | A sunlit buffer space with outside blinds and no wind limit, with a wall tilted beyond 90°, or beside a Venetian blind or a thermal bridge without orientation ([AMB-246](../interpretations/walls.md)), an overseas department, a zone with its middle more than 50 m above the ground that air can cross, or an unknown surface type |
 
@@ -127,6 +127,26 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 - Heating is represented where its energy is not calculated (AMB-393), cooling is switched off as the text asks, windows that open automatically follow the default settings of the text (AMB-394) and hot water from electric tanks in the rooms or from the machine that heats them gives them heat (AMB-396 and AMB-417). A file without hot water gets the small tanks that the text assumes (AMB-397). Other hot water is not counted (AMB-390).
 - The highest DH allowed is there when the file has the date of the permit and the category of external constraint.
 - The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
+
+### Homes and offices in one building
+
+`importRseeParts` reads a building with homes and offices as two parts. It gives the Bbio of the building and the DH of each part, and no Cep yet ([AMB-460 to AMB-464](../interpretations/zones.md#homes-and-offices-in-one-building)):
+
+```js
+const { bbio, homes, offices, blockers } = importRseeParts(xml, { building: 0 })
+const climate = teachingClimate(siteOf(bbio.parts[0].declaration))
+const { totalBbio, parts } = await simulateBbioParts(bbio, climate)
+for (const { groups, options } of homes.zones) {
+  if (groups.every(group => group.declaration)) await simulateGroups(groups.map(group => compileDeclaration(group.declaration, climate)), options)
+}
+if (offices.summer?.declaration) await simulate(compileBioclimatic(offices.summer.declaration, climate), { indicators: ['dh'] })
+```
+
+- The homes are one zone, or [two zones of flats](#two-zones-of-flats), and the offices one zone with one group.
+- When a boiler, a tank or a ventilation system serves both, or the file does not say what it serves, `blockers` says so. There is then no DH, and still a Bbio.
+- A sunlit space that touches both is refused.
+- `fileResults` has the results of the whole building in the file.
+- The Atelier does not open such a building yet.
 
 ### Several buildings on one plant
 

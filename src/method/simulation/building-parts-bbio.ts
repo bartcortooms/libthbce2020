@@ -17,7 +17,8 @@ import type { SquareMeters } from '../utils/units.js';
 import { AnnualSimulation } from './annual-simulation.js';
 import { finite, requireInput, preflightBuildingPartsBbio } from './building-parts-bbio-preflight.js';
 import type { DiagnosticOptions, InitializationConfig, SimulationResults } from './types.js';
-import type { SharedZoneBbioInput } from './shared-zone-bbio.js';
+import type { BbioComparisonProfile } from './bbio-comparison.js';
+import type { SharedZoneBbioDeclaration } from './shared-zone-bbio.js';
 import type { BbioInitialHumidity } from './ordinary-bbio-moisture.js';
 import { aggregateBbioNeedOutputs, type BbioNeedsOutputs } from './bbio-needs.js';
 import { SimulationDiagnostics, type SimulationDiagnosticReport } from '../validation/invariants/invariant-violation-log.js';
@@ -37,9 +38,12 @@ export interface BbioBuildingPart {
   initialization: InitializationConfig;
   /** Required for an ordinary residential part; actual starts belong only to this part's groups. */
   initialHumidity?: BbioInitialHumidity;
-  sharedZoneBbio?: SharedZoneBbioInput;
-  /** Residential parts declare filing and applicability data for their own ceiling. */
-  regulatoryInput: ResidentialBbioPartInput | ExistingNonresidentialBbioPartInput;
+  /** One for a single zone, else a list. */
+  sharedZoneBbio?: SharedZoneBbioDeclaration;
+  /** The same for every part. Absent for the published rules. */
+  comparisonProfile?: BbioComparisonProfile;
+  /** Residential parts declare filing and applicability data for their own ceiling. Without them there is no ceiling, for any part. */
+  regulatoryInput?: ResidentialBbioPartInput | ExistingNonresidentialBbioPartInput;
 }
 
 export interface BuildingPartsBbioInput {
@@ -59,7 +63,8 @@ export interface BbioBuildingPartResult {
   referenceSurface: RegulatoryReferenceSurface;
   simulation: SimulationResults;
   bbio: BbioSimulationResult;
-  threshold: BbioThresholdResult;
+  /** Absent without regulatory inputs. */
+  threshold?: BbioThresholdResult;
   diagnostics: SimulationDiagnosticReport;
 }
 
@@ -79,14 +84,30 @@ export interface BuildingPartsBbioResult {
   weightedComponents: BbioSimulationResult['weightedComponents'];
   totalBbio: number;
   reportedBbio: number;
+  precisionPolicy: typeof BBIO_DH_PRECISION_POLICY;
+  /** Only when every part has a ceiling. */
+  ceiling?: BuildingBbioCeiling;
+}
+
+/** The ceilings of the parts, weighted by their areas (R172-4, II.V). */
+export interface BuildingBbioCeiling {
   rawMaxBbio: number;
   maxBbio: number;
   exactMaxBbio: ExactRegulatoryValue;
-  precisionPolicy: typeof BBIO_DH_PRECISION_POLICY;
   margin: number;
   marginPercent: number;
   /** AMB-067: raw shortest-decimal indicator <= exact weighted source ceiling. */
   isCompliant: boolean;
+}
+
+function ceilingOf(parts: readonly BbioBuildingPartResult[], totalReferenceSurface: number, totalBbio: number): BuildingBbioCeiling | undefined {
+  const limits = parts.flatMap(({ threshold, referenceSurface }) => threshold ? [{ threshold, area: referenceSurface.value }] : []);
+  if (limits.length !== parts.length) return undefined;
+  const rawMaxBbio = finite(limits.reduce((sum, { threshold, area }) => sum + threshold.value * area, 0) / totalReferenceSurface, 'Building Bbio_max');
+  const exactMaxBbio = weightedBbioCeiling(limits.map(({ threshold, area }) => ({ area, exactThreshold: threshold.exactThreshold })));
+  const { threshold: maxBbio, margin, marginPercent, isCompliant } =
+    compareIndicator({ representation: 'RAW_SHORTEST_DECIMAL', value: totalBbio }, exactMaxBbio);
+  return { rawMaxBbio, maxBbio, exactMaxBbio, margin, marginPercent, isCompliant };
 }
 
 /** Execute each complete part; never accept externally supplied annual scalar results. */
@@ -158,15 +179,7 @@ export async function runBbioForBuildingParts(
   const components: BbioComponents = needsOutputs.building.annual.components;
   const weightedComponents = needsOutputs.building.annual.weightedComponents;
   const totalBbio = finite(needsOutputs.building.annual.totalBbio, 'Building Bbio');
-  const rawMaxBbio = finite(
-    parts.reduce((sum, part) => sum + part.threshold.value * part.referenceSurface.value, 0) /
-      totalReferenceSurface,
-    'Building Bbio_max'
-  );
-  const exactMaxBbio = weightedBbioCeiling(parts.map(part => ({ area: part.referenceSurface.value,
-    exactThreshold: part.threshold.exactThreshold })));
-  const compliance = compareIndicator({ representation: 'RAW_SHORTEST_DECIMAL', value: totalBbio }, exactMaxBbio);
-  const maxBbio = compliance.threshold;
+  const ceiling = ceilingOf(parts, totalReferenceSurface, totalBbio);
   return {
     buildingId: input.buildingId,
     parts,
@@ -178,12 +191,7 @@ export async function runBbioForBuildingParts(
     weightedComponents,
     totalBbio,
     reportedBbio: report(decimal(totalBbio)),
-    rawMaxBbio,
-    maxBbio,
-    exactMaxBbio,
     precisionPolicy: BBIO_DH_PRECISION_POLICY,
-    margin: compliance.margin,
-    marginPercent: compliance.marginPercent,
-    isCompliant: compliance.isCompliant,
+    ...(ceiling && { ceiling }),
   };
 }

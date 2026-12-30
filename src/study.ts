@@ -343,6 +343,9 @@ export function bioclimaticDeclaration(model: Study): BioclimaticDeclaration {
   return { id, building, assumptions: used, bbio }
 }
 
+const cepOfWholeBuilding: Admission = { status: 'unsupported', issues: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', path: 'building.regulatoryReferenceSurface.scope',
+  message: 'These offices are a part of a building. The final energy and the Cep belong to the whole building, with the equipment that its parts share (AMB-463).' }] }
+
 /** A conventional envelope study has no installation. A dated Bbio ceiling is optional. */
 export function compileBioclimatic(input: BioclimaticDeclaration, climate: Climate): Study {
   return guarded(() => {
@@ -364,8 +367,10 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
       message: 'A bioclimatic study has no installed equipment.' }] }
     const office = prepareOfficeDh(captured, prepared.building)
     const dh = office === undefined ? noEquipment : admission(office.unsupported === undefined ? {} : { issues: office.unsupported }, climate, 'dh')
+    // AMB-463: the panels, car parks and lifts are those of the building.
+    const ofPart = office && prepared.building.regulatoryReferenceSurface?.scope.kind === 'building-part' ? cepOfWholeBuilding : undefined
     const study: Study = Object.freeze({ kind: 'bioclimatic', id: captured.id, climate,
-      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh, thc: office === undefined ? noEquipment : admission(office.unsupported ?? office.energyUnsupported ? { issues: (office.unsupported ?? office.energyUnsupported)! } : {}, climate, 'thc') }) })
+      preflight: Object.freeze({ bbio: admission({}, climate, 'bbio'), dh, thc: office === undefined ? noEquipment : ofPart ?? admission(office.unsupported ?? office.energyUnsupported ? { issues: (office.unsupported ?? office.energyUnsupported)! } : {}, climate, 'thc') }) })
     const ceiling = captured.bbioFiling === undefined ? {} : { ceiling: prepareBbioLimit(prepared.building, captured.bbioFiling) }
     plans.set(study, { kind: 'bioclimatic', input: captured, prepared, ...ceiling, ...(office && { office }) })
     return study

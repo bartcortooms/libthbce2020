@@ -136,6 +136,7 @@ export class AnnualSimulation {
         building: owned.part.building, climateData: input.climateData,
         initialization: owned.part.initialization,
         initialHumidity: owned.part.initialHumidity, sharedZoneBbio: owned.part.sharedZoneBbio,
+        comparisonProfile: owned.part.comparisonProfile,
         diagnostics: { ...input.diagnostics, saveDaylight: true },
       };
     } else {

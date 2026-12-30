@@ -72,9 +72,13 @@ The results stand in `report.office`, because offices have other parts than home
 
 The invented office of the specification has 66.396 kWhep/m² with the readings of the specification, the same to three decimals. [The choices](interpretations/offices.md#cep-of-offices) are AMB-396 to AMB-399, AMB-410 to AMB-419 and AMB-421 to AMB-425.
 
+## Without a maximum, or closest to official results
+
+Leave `regulatoryInput` out of every part to calculate the Bbio without a maximum. The report then has no `rawMaxBbio`, `reportedMaxBbio` or `atOrBelowBbioLimit`. [`importRseeParts`](rsee/import.md#homes-and-offices-in-one-building) gives such a declaration from a study file. With `bbio.comparisonProfile: 'closest'` in every part, the Bbio follows the rules [closest to official results](official-results.md). `comparison` in the report then says so.
+
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.
-- Use at most one housing zone (individual or collective) and one office zone. Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
+- Use at most one part of housing and one of offices. A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
 - An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. An office requires one group, local lighting areas and daylight access, a permit year and an independently established Chapter V category.
 - Confirm that each use is in scope on the actual filing date. All parts must use the same permit year. The office route accepts 2022–2025, using the pre-2026 Table 78 lighting convention. In particular, the later consolidation differs on the meeting room illuminance. A post-2025 office or mixed calculation is refused. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.
