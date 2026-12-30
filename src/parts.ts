@@ -3,7 +3,7 @@ import { climateZoneFor, siteOf, type BioclimaticDeclaration, type Declaration }
 import { exampleShell } from './houses.js'
 import { authorBioclimatic } from './shell.js'
 import { HouseInputError } from './input.js'
-import { check, officeBuilding, readSavedOffice, readSavedRooms, type OfficeRequest } from './office.js'
+import { buildingWithRooms, check, readSavedOffice, readSavedRooms, type OfficeRequest } from './office.js'
 import { authorResidentialBuilding, requireAllAroundSpaces, requireOpenAirVenetians } from './method/authoring/residential-evaluation-house.js'
 import { requirePlainInstallationData } from './method/composition/compose-residential.js'
 import { InstallationCompositionError } from './method/composition/components.js'
@@ -129,7 +129,7 @@ function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: nu
   if (regulatoryInput !== undefined) checkLimitInput(regulatoryInput, office, path)
   const raw = declaration as unknown as Request
   const sharedZoneBbio = raw.bbio?.sharedZoneBbio as BbioBuildingPart['sharedZoneBbio']
-  const owned = office ? officeBuilding(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
+  const owned = office ? buildingWithRooms(raw, path) : authorResidentialBuilding(raw.building, sharedZoneBbio, true)
   requireAllAroundSpaces(owned, false)
   requireOpenAirVenetians(owned)
   return { id, building: owned, ...raw.bbio!, ...(office && !sharedZoneBbio ? { initialHumidity: officeHumidity(raw) } : {}), sharedZoneBbio, ...(regulatoryInput === undefined ? {} : { regulatoryInput: regulatoryInput as NonNullable<BbioBuildingPart['regulatoryInput']> }) }

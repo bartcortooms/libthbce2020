@@ -19,6 +19,7 @@ export type { AssumedOfficeHotWater, OfficeElectricTanks, OfficeHotWater, Office
 export type { OfficeVentilation, OfficeBalancedUnit, OfficeExtraction, OfficeAirSide, OfficeExtraVentilation } from './method/core/ventilation/office-ventilation.js'
 export type { OfficeLamps } from './method/core/lighting/office-lamps.js'
 export { houseCeilings, type HouseCeilingFacts, type HouseCeilings, type Ceiling } from './ceilings.js'
+export { higherEducationBbioCeiling, type HigherEducationBbioFacts } from './teaching-ceilings.js'
 export { flatCeilings, type FlatCeilingFacts, type FlatCeilings } from './flat-ceilings.js'
 export type { CollectiveZone, HeatNetwork } from './method/core/regulatory/calculators/residential-collective-maxima-raw.js'
 export { slabOnGround, crawlSpaceFloor, buriedWall, type SlabOnGround, type CrawlSpaceFloor, type CrawlSpaceTransmittance, type GroundTransmittance, type BuriedWall, type WallDeclaration } from './ground.js'

@@ -120,6 +120,8 @@ export const effects = {
   // AMB-363: 50 lux instead of 500 gives less light and more heating.
   // AMB-470: no study of offices with several groups has been compared.
   OFFICE_GROUPS_NOT_COMPARED: unknown,
+  // AMB-471: nor of higher education.
+  TEACHING_NOT_COMPARED: unknown,
   OFFICE_ROOMS: none, OFFICE_AIRFLOW: none, OFFICE_AIRFLOW_DIFFERS: unknown, LIGHT_SHARES: unknown, MEETING_ROOM_LIGHT: unknown,
   // Latitude and longitude only place the sun of a teaching climate. A conventional year has its own solar angles.
   COORDINATES: none,
@@ -274,9 +276,9 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']
 }
 
-const notAnOperandOfOffices = 'Fields which are not operands of the Th-B calculation of offices: the number of occupants, the noise class of the group (each bay has its own), summer cross-ventilation (fixed by Annexe III Tableau 43), the way the opening height was chosen and the type of opening of a bay.'
+const notAnOperandWithRooms = (use: string) => 'Fields which are not operands of the Th-B calculation of ' + use + ': the number of occupants, the noise class of the group (each bay has its own), summer cross-ventilation (fixed by Annexe III Tableau 43), the way the opening height was chosen and the type of opening of a bay.'
 /** The fields that decide nothing, in the words for the use of the building. */
-const notAnOperandOf = (usage: number, ofHouses: string) => usage === 3 ? notAnOperandOfOffices : usage === 2 ? notAnOperandOfFlats : ofHouses
+const notAnOperandOf = (usage: number, ofHouses: string) => usage === 3 ? notAnOperandWithRooms('offices') : usage === 7 ? notAnOperandWithRooms('higher education') : usage === 2 ? notAnOperandOfFlats : ofHouses
 
 /** For flats Tableau 43 leaves the summer cross-ventilation to the project, and the importer reads it. */
 const notAnOperandOfFlats = 'Fields which are not operands of the Th-B calculation of flats: ' + notOperands

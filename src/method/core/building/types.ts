@@ -44,6 +44,7 @@ export enum UsageType {
   OFFICE = 3, // Bureaux
   PRIMARY_EDUCATION = 4, // Enseignement primaire
   SECONDARY_EDUCATION_DAY = 5, // Enseignement secondaire (partie jour)
+  HIGHER_EDUCATION = 7, // Bâtiments universitaires d'enseignement et de recherche, enseignements atypiques
   // Additional types exist in full regulation
 }
 

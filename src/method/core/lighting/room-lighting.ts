@@ -1,5 +1,5 @@
 /**
- * Explicit normal-volume office lighting locals, Annexe III §7.1.
+ * Explicit normal-volume lighting locals of offices and teaching, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -7,17 +7,20 @@
  * source-attributed declared collection. Neither fills or renormalises area;
  * the latter does not certify the physical coverage of the whole group.
  */
+import { UsageType } from '../building/types.js';
 import { c2Generic, computeC2AePae, ctrlEclEinat } from './einat.js';
 import type { OfficeLamps } from './office-lamps.js';
 
-export type RoomLightingLocalType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
+export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
+/** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
+export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY';
 
 export interface RoomLightingLocal {
   readonly id: string;
   readonly type: RoomLightingLocalType;
   /** A_local / A_group, §7.1.3.6 Eq.787. */
   readonly areaRatio: number;
-  /** Ratio_ecl_nat,l, §7.1.3.6.5; no conventional office value. */
+  /** Ratio_ecl_nat,l, §7.1.3.6.5; no conventional value. */
   readonly daylightAccessRatio: number;
   /** The installed lamps. Summer comfort needs them. The Bbio takes conventional lamps and does not read them. */
   readonly lamps?: OfficeLamps;
@@ -37,6 +40,8 @@ export type RoomLightingInput =
       readonly evidenceRef: string;
     };
 
+interface RoomParameters { readonly eiRefLux: number; readonly c1: number }
+
 /**
  * @source ✅ Pre-2026 Annexe III §7.1.3.6.3 Table78, Bureaux local rows,
  * Eiref and Gest_ecl=2 C1. Same edition/values as REQ-039; this does not
@@ -47,19 +52,41 @@ export const BUREAUX_LIGHTING_PARAMETERS = {
   MEETING_ROOM: { eiRefLux: 500, c1: 0.65 },
   CIRCULATION: { eiRefLux: 100, c1: 0.75 },
   SANITARY: { eiRefLux: 200, c1: 0.65 },
-} as const satisfies Record<RoomLightingLocalType, { eiRefLux: number; c1: number }>;
+} as const satisfies Record<OfficeRoomType, RoomParameters>;
+
+/** @source ✅ Annexe III of 2026, Tableau 78 (p. 488), rows of use 7: Eiref, and C1 for Gest_ecl=2, which §7.1.3.1 fixes for Bbio. */
+const HIGHER_EDUCATION_LIGHTING_PARAMETERS: Record<RoomLightingLocalType, RoomParameters> = {
+  CLASSROOM: { eiRefLux: 300, c1: 0.90 },
+  LECTURE_HALL: { eiRefLux: 300, c1: 0.75 },
+  COMPUTER_ROOM: { eiRefLux: 300, c1: 0.90 },
+  LIBRARY: { eiRefLux: 500, c1: 0.75 },
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  MEETING_ROOM: { eiRefLux: 300, c1: 0.75 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.55 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+};
+
+const parametersByUse: Partial<Record<UsageType, Partial<Record<string, RoomParameters>>>> = {
+  [UsageType.OFFICE]: BUREAUX_LIGHTING_PARAMETERS, [UsageType.HIGHER_EDUCATION]: HIGHER_EDUCATION_LIGHTING_PARAMETERS
+};
+
+function parametersOf({ id, type }: RoomLightingLocal, usage: UsageType, context: string): RoomParameters {
+  const rows = parametersByUse[usage];
+  if (rows === undefined) throw new Error(`${context}: usage ${String(usage)} has no rooms here. Its rows of Annexe III Tableau 78 come first.`);
+  const found = typeof type === 'string' && Object.hasOwn(rows, type) ? rows[type] : undefined;
+  if (found === undefined) throw new Error(`${context}, local '${id}': unsupported lighting type ${String(type)} for usage ${String(usage)}.`);
+  return found;
+}
 
 /** AMB-362. How far the shares of a declared collection may add up above the whole floor, because each was rounded where it was written down. */
 export const lightShareSlack = 0.005;
 
-function validateRoom(local: RoomLightingLocal, ids: Set<string>, context: string): void {
+function validateRoom(local: RoomLightingLocal, ids: Set<string>, usage: UsageType, context: string): void {
   if (local === null || typeof local !== 'object' || typeof local.id !== 'string' || local.id.trim() === '' || ids.has(local.id)) {
     throw new Error(`${context}: each lighting local requires a unique nonempty id.`);
   }
   ids.add(local.id);
-  if (typeof local.type !== 'string' || !Object.prototype.hasOwnProperty.call(BUREAUX_LIGHTING_PARAMETERS, local.type)) {
-    throw new Error(`${context}, local '${local.id}': unsupported office lighting type ${String(local.type)}.`);
-  }
+  parametersOf(local, usage, context);
   for (const [name, value] of [['areaRatio', local.areaRatio], ['daylightAccessRatio', local.daylightAccessRatio]] as const) {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
       throw new Error(`${context}, local '${local.id}': ${name} must be explicitly finite in [0,1]; received ${String(value)}.`);
@@ -69,6 +96,7 @@ function validateRoom(local: RoomLightingLocal, ids: Set<string>, context: strin
 
 export function validateRoomLighting(
   input: RoomLightingInput | undefined,
+  usage: UsageType,
   context: string
 ): asserts input is RoomLightingInput {
   if (input === null || typeof input !== 'object' || !Array.isArray(input.locals) || input.locals.length === 0) {
@@ -85,7 +113,7 @@ export function validateRoomLighting(
   const ids = new Set<string>();
   let areaRatioSum = 0;
   for (const local of locals) {
-    validateRoom(local, ids, context);
+    validateRoom(local, ids, usage, context);
     areaRatioSum += local.areaRatio;
   }
   // These aggregate limits define the supported input scopes, not an extra
@@ -102,16 +130,16 @@ export function validateRoomLighting(
   }
 }
 
-export function daylitAreaRatio(input: RoomLightingInput, context: string): number {
-  validateRoomLighting(input, context);
+export function daylitAreaRatio(input: RoomLightingInput, usage: UsageType, context: string): number {
+  validateRoomLighting(input, usage, context);
   return input.locals.reduce((sum, local) => sum + local.areaRatio * local.daylightAccessRatio, 0);
 }
 
 /** §7.1.3.1 Eq.782 and Table78 C1, before daylight/occupation control. */
-export function roomLightingBaseWPerM2(input: RoomLightingInput, context: string): number {
-  validateRoomLighting(input, context);
+export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageType, context: string): number {
+  validateRoomLighting(input, usage, context);
   return input.locals.reduce((sum, local) => {
-    const parameters = BUREAUX_LIGHTING_PARAMETERS[local.type];
+    const parameters = parametersOf(local, usage, context);
     return sum + local.areaRatio * (2 * parameters.eiRefLux / 100) * parameters.c1;
   }, 0);
 }
@@ -123,14 +151,14 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, context: string
  * The returned W/m² still needs ch.15 Iecl(h) and the owning group's area.
  */
 export function roomLightingControlledWPerM2(
-  input: RoomLightingInput, einat2: number, context: string
+  input: RoomLightingInput, usage: UsageType, einat2: number, context: string
 ): number {
-  validateRoomLighting(input, context);
+  validateRoomLighting(input, usage, context);
   if (!Number.isFinite(einat2) || einat2 < 0) {
     throw new Error(`${context}: Einat(2) must be finite and nonnegative; received ${einat2}.`);
   }
   return input.locals.reduce((sum, local) => {
-    const parameters = BUREAUX_LIGHTING_PARAMETERS[local.type];
+    const parameters = parametersOf(local, usage, context);
     const c2Pair = computeC2AePae({
       einat: einat2,
       ratioEclNat: local.daylightAccessRatio,

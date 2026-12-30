@@ -89,10 +89,7 @@ import {
   OccupancyCalculator,
   splitInternalGains,
 } from '../core/internal-gains/index.js';
-import {
-  getBureauxInternalGainsPerM2,
-  getBureauxLightingIndicator,
-} from '../core/internal-gains/bureaux-scenario.js';
+import { hasRooms, useScenario, type UseWithRooms } from '../core/internal-gains/use-scenarios.js';
 import {
   getThBSeasonSetpointsForUsage,
   isZoneOccupiedForUsage,
@@ -100,7 +97,7 @@ import {
   requireConventionalScenarioUsage,
   isResidentialUsage,
 } from '../core/internal-gains/conventional-scenario.js';
-import { hasOfficeBbioVentilation, officeBbioVentilationFlows } from '../core/ventilation/tertiary-bbio-ventilation.js';
+import { bbioVentilationFlowsWithRooms } from '../core/ventilation/tertiary-bbio-ventilation.js';
 import { VentilationCalculator, VentilationResults } from '../core/ventilation/index.js';
 import {
   createSupplyAirStateFromExternal,
@@ -134,7 +131,6 @@ import {
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
 } from '../core/ventilation/infiltration-calculator.js';
-import { type TertiaryVentilationUsage } from '../core/ventilation/conventional-ventilation-flows.js';
 import { calculateEnvelopePermeabilityReport, calculateZonePermeabilityAreaRecaps,
   type EnvelopePermeabilityReport, type ZonePermeabilityObservation } from './winter-envelope-losses.js';
 import { BbioNeedsOutputError, resolveBbioGroupReferenceSurfaces } from './bbio-needs.js';
@@ -860,14 +856,14 @@ export class ModuleIntegrator {
     return resolved;
   }
 
-  /** REQ-039: offices author lighting locals; habitation retains its convention. */
+  /** REQ-039: offices and teaching author lighting locals; habitation retains its convention. */
   private validateRoomLightingAuthoring(zone: Zone, group: ThermalGroup): void {
     const context = `group '${group.id}' of zone '${zone.id}'`;
-    if (zone.usage === UsageType.OFFICE) {
-      validateRoomLighting(group.roomLighting, context);
+    if (hasRooms(zone.usage)) {
+      validateRoomLighting(group.roomLighting, zone.usage, context);
     } else if ((zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING)
       && group.roomLighting !== undefined) {
-      throw new Error(`${context}: roomLighting must be omitted outside Bureaux; habitation lighting is conventional.`);
+      throw new Error(`${context}: roomLighting must be omitted for homes; habitation lighting is conventional.`);
     }
   }
 
@@ -1853,10 +1849,10 @@ export class ModuleIntegrator {
         const isResidentialZone =
           zone.usage === UsageType.SINGLE_FAMILY_HOUSE ||
           zone.usage === UsageType.COLLECTIVE_HOUSING;
-        const roomLighting = zone.usage === UsageType.OFFICE
-          ? this.requireRoomLighting(group) : undefined;
+        const roomLighting = hasRooms(zone.usage)
+          ? this.requireRoomLighting(group, zone.usage) : undefined;
         const daylitRatio = roomLighting !== undefined
-          ? daylitAreaRatio(roomLighting, `Group '${group.id}'`) : RESIDENTIAL_RATIO_ECL_NAT;
+          ? daylitAreaRatio(roomLighting, zone.usage, `Group '${group.id}'`) : RESIDENTIAL_RATIO_ECL_NAT;
         const aeclnat2 = groupWindows.length > 0 ? getRawValue(group.area) * daylitRatio : 0;
         const einat2 = einatFromFluxes(
           { fit1: groupFlt1, fit2: groupFlt2, fit3: groupFlt3 }, aeclnat2, K_VN
@@ -1865,10 +1861,10 @@ export class ModuleIntegrator {
           // §7.1.3.6: local C2 branches precede the power sum. Only the
           // final reporting factor is weighted by unattenuated lighting power.
           const context = `Group '${group.id}'`;
-          const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, context);
+          const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, zone.usage, context);
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
-          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, einat2, context)
-            : installedOfficeLampsWPerM2(roomLighting, einat2, getBureauxLightingIndicator(dayOfYear, hourOfDay), context);
+          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, einat2, context)
+            : installedOfficeLampsWPerM2(roomLighting, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context);
           pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
           daylightC2Num += controlledWPerM2 * groupAreaM2;
@@ -1883,7 +1879,7 @@ export class ModuleIntegrator {
               this.daylightAutonomyByGroup.set(group.id, counters);
             }
             updateDaylightAutonomy(counters, {
-              iecl: getBureauxLightingIndicator(dayOfYear, hourOfDay),
+              iecl: useScenario(zone.usage).lighting(dayOfYear, hourOfDay),
               jourAstro: getRawValue(weather.solarElevation) > 0,
               einatTotal: einat2,
             });
@@ -2209,8 +2205,8 @@ export class ModuleIntegrator {
         // Ratioecl_nat = 1 when the group has baies, 0 otherwise (§7.1.3.3).
         // Bureaux (REQ-039): retain every authored local area/daylight share
         // so receiving-area reporting matches the hourly flux chain.
-        const lightingLocals = zone.usage === UsageType.OFFICE
-          ? this.requireRoomLighting(group).locals.map(local => ({
+        const lightingLocals = hasRooms(zone.usage)
+          ? this.requireRoomLighting(group, zone.usage).locals.map(local => ({
             ratioLocal: local.areaRatio, ratioEclNat: hasWindows ? local.daylightAccessRatio : 0,
           }))
           : [{ ratioLocal: 1, ratioEclNat: hasWindows ? RESIDENTIAL_RATIO_ECL_NAT : 0 }];
@@ -2249,22 +2245,22 @@ export class ModuleIntegrator {
 
     for (const zone of this.building.zones) {
       // Usage dispatch (Annexe III ch. 15, one scenario family per Tableau 4
-      // usage). Bureaux (REQ-039) is a four-local scenario evaluated per m²;
+      // usage). Offices and teaching have a mix of rooms, evaluated per m²;
       // every other non-residential usage fails fast inside the guard.
       const scenarioUsage = requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`);
-      if (scenarioUsage === UsageType.OFFICE) {
+      if (hasRooms(scenarioUsage)) {
         let convective = 0;
         let radiative = 0;
         let lighting = 0;
         for (const group of zone.groups) {
-          const bureaux = this.calculateBureauxInternalGains(group, hour, dayOfYear, hourOfDay);
-          internalGainsByGroup.set(group.id, bureaux.distribution);
-          lightingByGroup.set(group.id, bureaux.lighting);
-          equipmentByGroup.set(group.id, bureaux.equipment);
-          convective += getRawValue(bureaux.distribution.convective);
-          radiative += getRawValue(bureaux.distribution.radiative);
-          lighting += getRawValue(bureaux.lighting);
-          totalInternal += bureaux.total;
+          const gains = this.calculateGainsOfRooms(group, scenarioUsage, hour, dayOfYear, hourOfDay);
+          internalGainsByGroup.set(group.id, gains.distribution);
+          lightingByGroup.set(group.id, gains.lighting);
+          equipmentByGroup.set(group.id, gains.equipment);
+          convective += getRawValue(gains.distribution.convective);
+          radiative += getRawValue(gains.distribution.radiative);
+          lighting += getRawValue(gains.lighting);
+          totalInternal += gains.total;
         }
         internalGainsByZone.set(zone.id, { convective: watts(convective), radiative: watts(radiative) });
         lightingByZone.set(zone.id, watts(lighting));
@@ -2375,20 +2371,20 @@ export class ModuleIntegrator {
    * per-m² values. §7.1 lighting keeps the owning group's actual local power
    * sum. §7.1.3.7 recovery is split before REQ-035 node routing.
    */
-  private calculateBureauxInternalGains(
-    group: ThermalGroup, hour: number, dayOfYear: number, hourOfDay: number
+  private calculateGainsOfRooms(
+    group: ThermalGroup, usage: UseWithRooms, hour: number, dayOfYear: number, hourOfDay: number
   ): { distribution: InternalGainDistribution; lighting: Watts; equipment: Watts; total: number } {
     const areaM2 = getRawValue(group.area);
-    const perM2 = getBureauxInternalGainsPerM2(dayOfYear, hourOfDay);
-    this.requireRoomLighting(group);
+    const perM2 = useScenario(usage).gains(dayOfYear, hourOfDay);
+    this.requireRoomLighting(group, usage);
     const snapshot = this.roomLightingSnapshot;
     const controlledWPerM2 = snapshot?.controlledWPerM2ByGroup.get(group.id);
     if (snapshot === undefined || snapshot.hour !== hour || controlledWPerM2 === undefined) {
-      throw new Error(`Group '${group.id}': office lighting requires a complete solar/daylight pass for the same hour ${hour}.`);
+      throw new Error(`Group '${group.id}': lighting requires a complete solar/daylight pass for the same hour ${hour}.`);
     }
     const occupancy = perM2.occupantsWPerM2 * areaM2;
     const equipment = perM2.equipmentWPerM2 * areaM2;
-    const lighting = (this.mode === CalculationMode.TH_B ? getBureauxLightingIndicator(dayOfYear, hourOfDay) : 1) * controlledWPerM2 * areaM2;
+    const lighting = (this.mode === CalculationMode.TH_B ? useScenario(usage).lighting(dayOfYear, hourOfDay) : 1) * controlledWPerM2 * areaM2;
     const total = occupancy + equipment + lighting;
     const distribution = splitInternalGains(
       { occupancy: watts(occupancy), equipment: watts(equipment), lighting: watts(lighting), total: watts(total) },
@@ -2397,8 +2393,8 @@ export class ModuleIntegrator {
     return { distribution, lighting: watts(lighting), equipment: watts(equipment), total };
   }
 
-  private requireRoomLighting(group: ThermalGroup): RoomLightingInput {
-    validateRoomLighting(group.roomLighting, `Group '${group.id}'`);
+  private requireRoomLighting(group: ThermalGroup, usage: UsageType): RoomLightingInput {
+    validateRoomLighting(group.roomLighting, usage, `Group '${group.id}'`);
     return group.roomLighting;
   }
 
@@ -2412,7 +2408,7 @@ export class ModuleIntegrator {
    * authoring path. This method does not read declared actual-system flows or
    * air-inlet metadata.
    *
-   * Bureaux (REQ-039): Annexe III §6.2.3.1.3 Eqs 399/402 (occupied, 4
+   * Offices and teaching (REQ-039): Annexe III §6.2.3.1.3 Eqs 399/402 (occupied, for offices 4
    * m³/h/m² × SREF^gr on both the extract and the supply bouche) and Eqs
    * 405/408 (unoccupied, max(60 ; 0,42 × SREF^gr)), selected hourly by the
    * ch. 15 ventilation indicator Ivent (§4.1.3.6.7 Eq. 45; §6.2.3.2.2.1 Eqs
@@ -2420,10 +2416,6 @@ export class ModuleIntegrator {
    * system is the constant-flow double-flux of Annexe II §5.2.1 (REQ-009),
    * so supply = extract. SREF^gr is the group's declared SU (§6.2.2
    * nomenclature; §13.1.3.1 Eqs2377–2378), never an Eq27 floor-area share.
-   *
-   * Enseignement primaire/secondaire values exist (Table 56-1, for the same four
-   * equations) but their ch. 15 Ivent scenario is not transcribed, so those
-   * usages still fail fast (AMB-019).
    */
   private resolveConventionalBbioVentilationFlows(
     zone: Zone,
@@ -2442,33 +2434,13 @@ export class ModuleIntegrator {
       );
     }
 
-    if (hasOfficeBbioVentilation(zone.usage)) {
-      return officeBbioVentilationFlows(group.id, this.groupReferenceSurfaceM2(group), dayOfYear, hourOfDay);
-    }
-
-    const tertiaryUsage: TertiaryVentilationUsage | null =
-      zone.usage === UsageType.PRIMARY_EDUCATION
-          ? 'primary_education'
-          : zone.usage === UsageType.SECONDARY_EDUCATION_DAY
-            ? 'secondary_education'
-            : null;
-    if (tertiaryUsage !== null) {
-      // Education flows in Eqs. 399, 402, 405 and 408 require a matching Chapter 15
-      // Ivent schedule to choose the occupied or unoccupied value.
-      throw new Error(
-        `Tertiary usage ${zone.usage} (zone '${zone.id}'): the Bbio flow VALUES exist ` +
-          `(Annexe III §6.2.3.1.3 Eqs 399, 402, 405 and 408) but the hourly Ivent occupied/unoccupied ` +
-          `selection (Eqs 400-402) requires this usage's ch. 15 ventilation scenario, which is ` +
-          `not transcribed (only the habitation family and Bureaux are — REQ-039). Failing fast ` +
-          `rather than selecting Ivent from a non-authoritative schedule (group area ` +
-          `${getRawValue(group.area)} m²).`
-      );
+    if (hasRooms(zone.usage)) {
+      return bbioVentilationFlowsWithRooms(zone.usage, group.id, this.groupReferenceSurfaceM2(group), dayOfYear, hourOfDay);
     }
 
     throw new Error(
       `No conventional Bbio ventilation flow for usage ${zone.usage} (zone '${zone.id}'). ` +
-        `Annexe III §6.2.3.1.3 defines Bbio flows only for bureaux, enseignement primaire, ` +
-        `and enseignement secondaire. Residential requires one explicit positive, ` +
+        `Annexe III §6.2.3.1.3 defines Bbio flows by usage; those of offices and teaching are here. Residential requires one explicit positive, ` +
         `already-Dugd-weighted g,s hygiene scalar at the public boundary; the residential ` +
         `Bbio authoring bridge expands it to corrected Annexe III §6.2 component inputs. ` +
         `Unsupported usages must not be silently defaulted.`
@@ -2784,9 +2756,9 @@ export class ModuleIntegrator {
   ): readonly SingletonBbioOpeningResult[] {
     const lastHour = this.lastSharedZoneOpeningHour.get(zone.id);
     if (this.mode !== CalculationMode.TH_B || !this.building.zones.includes(zone) || zone.groups.length < 2 ||
-        (!isResidentialUsage(zone.usage) && !hasOfficeBbioVentilation(zone.usage)) ||
+        (!isResidentialUsage(zone.usage) && !hasRooms(zone.usage)) ||
         hour !== (lastHour === undefined ? 0 : lastHour + 1)) {
-      throw new Error('Shared-zone Bbio opening production requires one complete zone of homes or offices and contiguous actual hours from0.');
+      throw new Error('Shared-zone Bbio opening production requires one complete zone of homes, offices or teaching and contiguous actual hours from0.');
     }
     const inputs = this.prepareNaturalOpeningInputs();
     const owners = new Set<string>();
