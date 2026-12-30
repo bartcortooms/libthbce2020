@@ -17,6 +17,7 @@ Results of a declaration that 0.20.0 accepts do not change.
 - **`importRsee` reads offices in several groups** that share their air, for their Bbio. They were refused. (AMB-470)
 - **DH of higher education and of offices in several groups from a study file.** `importRseeOfficeGroups` reads each group with its equipment, also with one ventilation unit for all. The DH of one building for higher education was predicted and then compared: ours is 8 and 15 % above the file in its two groups. (AMB-488)
 - **`importRseeOffice`** reads an outlet with the code of a control by presence or by the number of people beside the factor 1. The code counts, and the report says so. Such a file was refused. (AMB-488)
+- **A study whose balanced ventilation unit names an unheated space that the file does not have** is still refused, and the reason now names that space (`VENTILATION_SPACE_MISSING`). Such a file was reported to us.
 - **`importRsee` reads schools and higher education** (uses 4, 5 and 7) in one zone, for their Bbio. The permit has to be from the day on which RE2020 applies to the use: 1 July 2022 for schools and 1 May 2026 for higher education. (AMB-471 and AMB-473)
 - **The Atelier opens offices in several groups, schools and higher education** from a study: the Bbio of the study, ours beside it and its pictures. It says why it has no DH and no Cep of its own, and how many studies of that use were compared: one of higher education, and none of schools or of offices in several groups.
 
