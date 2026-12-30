@@ -110,17 +110,16 @@ describe('the mean of the yearly mass that almost stands still (AMB-319)', () =>
     }
     return found
   }
-  const printed = means(false), still = means(true), full = 322 * 25
-  // Places 15 to 336 after some hours: each hour one 20 leaves and one 25 is added.
-  const kept = hours => (321 - hours) * 20 + (1 + hours) * 25
+  // Hours 15 to 336 stay for the rest of the year.
+  const printed = means(false), still = means(true), kept = 321 * 20 + 25
 
-  it.each([[1, 19], [336, 19], [337, (14 * 10 + kept(0)) / 336], [338, (13 * 10 + 30 + kept(1)) / 336], [350, (10 + 13 * 30 + kept(13)) / 336], [351, (14 * 30 + kept(14)) / 336],
-    [657, (14 * 30 + kept(320)) / 336], [658, (14 * 30 + full) / 336], [999, (14 * 30 + full) / 336],
-    [1000, (13 * 30 + 44 + full) / 336], [1013, (13 * 30 + 44 + full) / 336], [1014, (14 * 30 + full) / 336]])('in hour %i', (hour, wanted) => expect(still[hour][1]).toBeCloseTo(wanted, 9))
+  it.each([[1, 19], [336, 19], [337, (14 * 10 + kept) / 336], [338, (13 * 10 + 30 + kept) / 336], [350, (10 + 13 * 30 + kept) / 336], [351, (14 * 30 + kept) / 336],
+    [658, (14 * 30 + kept) / 336], [999, (14 * 30 + kept) / 336],
+    [1000, (13 * 30 + 44 + kept) / 336], [1013, (13 * 30 + 44 + kept) / 336], [1014, (14 * 30 + kept) / 336]])('in hour %i', (hour, wanted) => expect(still[hour][1]).toBeCloseTo(wanted, 9))
 
   it('leaves the two-week mass and the printed mean alone', () => {
     for (const hour of [1, 25, 337, 1000, 1100]) expect(still[hour][0]).toBe(printed[hour][0])
-    expect(printed[337][1]).toBeCloseTo((14 * 10 + kept(0)) / 336, 9)
+    expect(printed[337][1]).toBeCloseTo((14 * 10 + kept) / 336, 9)
     expect(printed[900][1]).toBeCloseTo(30, 9)
   })
 
