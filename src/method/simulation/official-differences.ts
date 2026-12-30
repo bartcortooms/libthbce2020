@@ -289,12 +289,12 @@ export const officialDifferences = {
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',
-    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 fill up with the temperature of hour 336 of the year, and have only that from 28 January.',
+    changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year.',
     published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
     source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
     appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
     words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule. Tiny disturbances alone move it by up to 5 % there, so it shows that the mean almost stands still and not which hours it keeps. Somebody else found those in hourly results ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)): all 52,560 values fit, for six groups in three blocks of flats, and 5.8 % by the text. None of these groups stores heat over the year.',
+    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule in the zone that has more than 100 °C·h. Tiny disturbances alone move it by up to 5 % there, so DH does not show which hours the mean keeps. The mean by the hour does: in both zones the rule fits every hour that we compared, and the text fits none. Versions 0.17.0 to 0.20.0 kept 322 times the temperature of hour 336 instead, after a report on other buildings ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)). That fits none of these hours. The report read a list of temperatures, which is not the mean that the mass follows, and none of its groups stores heat over the year.',
     effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
   },
   FANS_AT_SETPOINT: {
