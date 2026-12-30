@@ -376,3 +376,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-434 | Balanced ventilation beside extraction in one group | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
 | AMB-435 | Electric coils in the balanced ventilation of homes | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
 | AMB-436 | The electric coils of balanced ventilation in a study file | [Mechanical ventilation](ventilation.md#balanced-ventilation-in-a-study-file) |
+| AMB-437 | A substation without a tank behind a hot-water loop | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-438 | A substation without a tank that heats the water and not the rooms, in a study file | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |

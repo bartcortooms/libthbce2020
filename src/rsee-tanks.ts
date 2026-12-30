@@ -184,16 +184,20 @@ export function sortOf({ values, electric, lossShare }: Pick<Tank, 'values' | 'e
 }
 
 /** What is said about a loop. */
-function loopNotes({ mapped, approximated }: { mapped: Lines, approximated: Lines }, { share, linearLossWPerMK }: StudyLoop, outside: boolean) {
+export function loopNotes({ mapped, approximated }: { mapped: Lines, approximated: Lines }, { share, linearLossWPerMK }: StudyLoop, outside: boolean) {
   mapped.add('HOT_WATER_LOOP')
   if (outside) approximated.add('TANKS_OUTSIDE')
   if (share < 1) approximated.add('LOOP_OF_BUILDINGS')
   if (linearLossWPerMK === 0) approximated.add('LOOP_WITHOUT_LOSS')
 }
 
-/** The loop of the building behind its tanks. DH does not depend on the space around the part outside: that part warms no room. */
-function onLoop(sort: ReturnType<typeof sortOf>, { heatedLength, outsideLength, linearLossWPerMK, pumpPowerW }: StudyLoop, homes: number, outside: boolean) {
-  const primaryNetwork = { kind: 'LOOP', homes, heatedLength, outsideLength, linearLossWPerMK, bufferThermalCoefficient: 1, pumpPowerW }, secondary = { ...sort.secondary, primaryNetwork }
+/** The loop as Th-D uses it. DH does not depend on the space around the part outside: that part warms no room. */
+export const primaryLoop = ({ heatedLength, outsideLength, linearLossWPerMK, pumpPowerW }: StudyLoop, homes: number) =>
+  ({ kind: 'LOOP', homes, heatedLength, outsideLength, linearLossWPerMK, bufferThermalCoefficient: 1, pumpPowerW })
+
+/** The loop of the building behind its tanks. */
+function onLoop(sort: ReturnType<typeof sortOf>, loop: StudyLoop, homes: number, outside: boolean) {
+  const primaryNetwork = primaryLoop(loop, homes), secondary = { ...sort.secondary, primaryNetwork }
   return outside ? { ...sort, location: 'OUTDOORS', secondary: { ...secondary, outsidePipe: { length: 0 } }, tank: { ...sort.tank, position: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 1 } } } : { ...sort, secondary }
 }
 
