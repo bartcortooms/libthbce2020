@@ -19,6 +19,7 @@ import {
   study as homesFile,
   unventilated
 } from '../tests/rsee-homes.js'
+import { roomsFile } from '../tests/rsee-teaching-file.js'
 import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYear } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
@@ -566,6 +567,80 @@ describe('The files', () => {
         await expect
           .poll(() => page.locator('#rules').innerText())
           .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  for (const [size, language, usage, groups] of [
+    [widths[0], 'fr', 4, 1],
+    [widths[0], 'en', 5, 1],
+    [widths[2], 'en', 7, 2],
+    [widths[2], 'fr', 3, 2]
+  ])
+    it(
+      `${size[0]} px, ${language}: a building of use ${usage} has its Bbio, and no word of homes or of another use`,
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          others =
+            usage === 3
+              ? /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i
+              : /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b|\b(des|les|ces) bureaux\b|\b(the|these|of) offices\b/i,
+          own = async where =>
+            expect(
+              (await allWords(page)).filter(
+                text =>
+                  others.test(text) &&
+                  !ofOthers.test(text) &&
+                  !/Home is the whole year|only above 4 m in a house/.test(text)
+              ),
+              where
+            ).toEqual([]),
+          toImage = async () => {
+            if (await page.locator('[data-key="view-image"]').isVisible()) await view(page, 'image')
+          }
+        await toFiles(page)
+        await page.locator('#open-file').setInputFiles({
+          name: 'etude.xml',
+          mimeType: 'text/xml',
+          buffer: Buffer.from(roomsFile(usage, groups))
+        })
+        await page.locator('#sheet [data-key="go-on"]').waitFor()
+        await own('what was read')
+        await page.locator('#sheet [data-key="go-on"]').click()
+        await calculated(page)
+        expect(await page.locator('.homes').innerText()).toMatch(
+          {
+            3: /Des bureaux.*2 groupes.*aucune étude de bureaux en plusieurs groupes/,
+            4: /Une école primaire.*aucune étude/,
+            5: /A secondary school.*any study of a school/,
+            7: /A building for higher education.*2 groups.*only one study/
+          }[usage]
+        )
+        for (const zoom of zooms[language]) {
+          await zoomTo(page, zoom)
+          await calculated(page)
+          for (const which of ['image', 'calc']) {
+            await (which === 'calc' ? view(page, which) : toImage())
+            await sound(page, `bbio of use ${usage}, ${zoom}, ${which}`)
+            await own(`bbio, ${zoom}, ${which}`)
+          }
+          await toImage()
+        }
+        for (const fig of ['dh', 'cep']) {
+          await page.locator('#tab-' + fig).click()
+          expect(await page.locator('#image .reasons').innerText()).toMatch(
+            { fr: /que (le|leur) Bbio/, en: /only calculate (the|their) Bbio/ }[language]
+          )
+          await sound(page, fig + ' of use ' + usage)
+          await own(fig)
+        }
+        // After a reload it is the same study.
+        await page.locator('#tab-bbio').click()
+        const said = await page.locator('.homes').innerText()
+        await page.reload()
+        await calculated(page)
+        expect(await page.locator('.homes').innerText()).toBe(said)
         expect(errors).toEqual([])
         await close()
       }

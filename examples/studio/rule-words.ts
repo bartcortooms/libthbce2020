@@ -108,10 +108,12 @@ const storesOverYear = ({ installations }: Ruled) =>
 const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = Building['zones']
 const isOfOffices = ({ usage }: Zones[number]) => usage === UsageType.OFFICE
+const isOfHomes = ({ usage }: Zones[number]) =>
+  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
-    // In offices the text lets it pass as well.
-    zones.some(({ usage, infiltrationGeometry: air }) => usage !== UsageType.OFFICE && (air?.hZone ?? 0) >= 3),
+    // Where there are no homes the text lets it pass as well.
+    zones.some(zone => isOfHomes(zone) && (zone.infiltrationGeometry?.hZone ?? 0) >= 3),
     L(
       'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
       'Air moves from one storey of a home to another. In the text it does not.'
@@ -157,10 +159,10 @@ const shutterLimits = ({
           `${tophLimHighC}\u00a0°C${joint}${tophLimLowC}\u00a0°C`,
         words = (joint: string) => [pair(joint, assumedShutterLimits), pair(joint, assumed!)]
       const [ours, text] = words(L(' et ', ' and ')),
-        warm = zones.every(isOfOffices)
+        warm = !zones.some(isOfHomes)
           ? L(
-              'les bureaux comptent comme chauds tant qu’ils se rafraîchissent',
-              'the offices count as warm while they cool down'
+              'le bâtiment compte comme chaud tant qu’il se rafraîchit',
+              'the building counts as warm while it cools down'
             )
           : L('le logement compte comme chaud tant qu’il se rafraîchit', 'the home counts as warm while it cools down')
       return L(
@@ -188,7 +190,7 @@ const towardsUnheated = ({ building: { zones } }: Ruled) =>
     groupsOf(zones).some(({ group }) => Boolean(group.windowsToUnheatedSpaces?.length)),
     L(
       'Les fenêtres qui s’ouvrent vers un local non chauffé rafraîchissent aussi. Dans le texte, seules celles qui donnent dehors comptent.',
-      `Windows that open towards an unheated space cool ${zones.every(isOfOffices) ? 'the offices' : 'the home'} too. In the text only those on the outdoors count.`
+      `Windows that open towards an unheated space cool ${zones.some(isOfHomes) ? 'the home' : 'the building'} too. In the text only those on the outdoors count.`
     )
   )
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>

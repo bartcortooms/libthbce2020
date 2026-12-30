@@ -1,0 +1,181 @@
+// Buildings without homes in the Atelier of which only the Bbio is calculated: schools, higher education, offices in several groups.
+// Every study is invented.
+/* global URL */
+import { readFileSync } from 'node:fs'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { inspectRsee } from 'libthbce2020'
+import { available, computed } from '../examples/studio/figures.ts'
+import { define, termKeys } from '../examples/studio/glossary.ts'
+import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words.ts'
+import { adopt } from '../examples/studio/house-list.ts'
+import { setLanguage } from '../examples/studio/i18n.ts'
+import { defaults } from '../examples/studio/model.ts'
+import { hasBbioAlone, holdsNoHomes } from '../examples/studio/offices.ts'
+import { homesTogether, kindOf, openStudy, reportBox, resultsOf, studySize } from '../examples/studio/rsee.ts'
+import { rulesFor } from '../examples/studio/rule-words.ts'
+import { state } from '../examples/studio/store.ts'
+import { studyPicture } from '../examples/studio/study.ts'
+import { otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
+import { readHouse, standingOf } from '../examples/studio/study-read.ts'
+import { shapeOfStudy } from '../examples/studio/study-shape.ts'
+import { comparedOf, useWords } from '../examples/studio/use-words.ts'
+import { roomsFile } from './rsee-teaching-file.js'
+
+const said = [],
+  worker = { postMessage: message => said.push(globalThis.structuredClone(message)) }
+beforeAll(async () => {
+  vi.stubGlobal('self', worker)
+  await import('../examples/studio-worker.ts')
+})
+async function yearOf(study) {
+  said.length = 0
+  vi.stubGlobal('self', worker)
+  const house = JSON.parse(study.json)
+  await worker.onmessage({ data: { type: 'run', run: 1, house, rules: 'closest' } })
+  const answer = said.at(-1)
+  expect(answer.type, answer.message).toBe('result')
+  return { inputs: {}, house, ...answer }
+}
+const opened = xml => readHouse(xml, inspectRsee(xml).buildings, 0)
+const inBoth = say =>
+  ['fr', 'en'].map(code => {
+    vi.stubGlobal('document', { documentElement: {} })
+    vi.stubGlobal('Node', class {})
+    try {
+      setLanguage(code)
+      return say()
+    } finally {
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
+  })
+/** The words of a piece of the page. Its own parts are described too. */
+const wordsOf = node =>
+  node === null || node === undefined || typeof node === 'boolean'
+    ? ''
+    : Array.isArray(node)
+      ? node.map(wordsOf).join(' ')
+      : typeof node === 'object'
+        ? wordsOf(node.props?.children)
+        : String(node)
+const show = study =>
+  adopt({
+    ...{ name: 'etude.xml', origin: 'study', content: '', study, files: {} },
+    inputs: { ...defaults, example: 'custom', json: study.json }
+  })
+const ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\bdwellings?\b/i,
+  cases = [
+    [
+      3,
+      2,
+      /^Des bureaux\. .*2 groupes.*aucune étude de bureaux en plusieurs groupes/,
+      /^Offices\. .*2 groups.*any study of offices in several groups/
+    ],
+    [4, 1, /^Une école primaire\. .*aucune étude d’école/, /^A primary school\. .*any study of a school/],
+    [5, 1, /^Un collège ou un lycée\. .*aucune étude d’école/, /^A secondary school\. .*any study of a school/],
+    [
+      7,
+      2,
+      /^Un bâtiment d’enseignement supérieur ou de recherche\. .*2 groupes.*une seule étude/,
+      /^A building for higher education or research\. .*2 groups.*only one study/
+    ]
+  ]
+
+describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french, english) => {
+  const xml = roomsFile(usage, groups),
+    study = opened(xml),
+    house = study.last.declaration
+  it('has a year of its Bbio, and says why the others are not there', async () => {
+    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'blocked', 'blocked'])
+    const year = await yearOf(study)
+    expect(computed(year.report.bbio)).toBe(true)
+    expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, false, false])
+    for (const fig of ['dh', 'cep'])
+      expect(
+        inBoth(() =>
+          reasonsFor(study, fig)
+            .map(({ long }) => long)
+            .join()
+        )
+      ).toEqual([expect.stringMatching(/que (le|leur) Bbio/), expect.stringMatching(/only calculate (the|their) Bbio/)])
+  })
+  it('says what it is and on how little the figure rests', () => {
+    const [fr, en] = inBoth(() => wordsOf(homesTogether(study, 'bbio', true)).replace(/\s+/g, ' '))
+    expect(fr).toMatch(french)
+    expect(en).toMatch(english)
+    const [building] = inspectRsee(xml).buildings
+    expect(kindOf(building)).toBe(useWords(house).kind)
+    expect(studySize(study)).toContain(
+      `${100 * groups}\u00a0m² ${useWords(house).ofArea}`.replace('\u00a0', studySize(study).match(/\s/)[0])
+    )
+    expect(house.building.zones[0].groups).toHaveLength(groups)
+  })
+  it('speaks of no home, and of offices only when it has them', () => {
+    show(study)
+    expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs)]).toEqual([true, true])
+    expect(shapeOfStudy(house)).toMatchObject({ block: true, homes: 1 })
+    for (const words of inBoth(() =>
+      [
+        wordsOf(homesTogether(study, 'bbio', true)),
+        wordsOf(studyPicture('dh')),
+        wordsOf(studyPicture('cep')),
+        wordsOf(reportBox(study)),
+        otherwise(study).flatMap(({ what, how }) => [what, how]),
+        rulesFor('bbio', house),
+        [wholeOf(house).the, supposedEmpty(house), indoorsOf(house)]
+      ]
+        .flat()
+        .join('\n')
+    )) {
+      expect(words.split('\n').filter(line => ofHomes.test(line))).toEqual([])
+      if (usage !== 3)
+        expect(
+          words.split('\n').filter(line => /\b(ces|des|les) bureaux\b|\b(the|these|of) offices\b/i.test(line))
+        ).toEqual([])
+    }
+  })
+  it('explains the terms without a home', () => {
+    for (const key of ['thb', 'thd', 'dh', 'cep', 'shab', 'setpoint']) {
+      expect(termKeys).toContain(key)
+      for (const { title, body } of inBoth(() => define(key, house))) {
+        expect(title + wordsOf(body), key).not.toMatch(ofHomes)
+        if (usage !== 3) expect(title + wordsOf(body), key).not.toMatch(/bureaux|offices/i)
+      }
+    }
+  })
+})
+
+it('has the figures that the comparison of one study of higher education gave', () => {
+  const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
+      '### A building for higher education, Bbio predicted first'
+    )[1],
+    closest = name => table.match(new RegExp(`\\| ${name} \\| ([−+])(\\d+(?:\\.\\d+)?) %`)).slice(1),
+    [, words] = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'bbio').far)
+  expect(['Bbio', 'Heating', 'Cooling', 'Light'].map(closest)).toEqual([
+    ['+', words.match(/Bbio is ([\d.]+)% above/)[1]],
+    ['−', words.match(/heating is (\d+)% lower/)[1]],
+    ['+', words.match(/cooling (\d+)% higher/)[1]],
+    ['+', words.match(/light (\d+)% higher/)[1]]
+  ])
+})
+it('does not show a DH or a Cep of 0 without a ceiling as a result', () => {
+  const study = opened(roomsFile(4)),
+    { last } = study,
+    results = { bbio: 72, bbioMax: 75, dh: 0, cep: 0, cepNr: 0 }
+  expect(resultsOf({ ...study, last: { ...last, report: { ...last.report, fileResults: results } } })).toEqual({
+    bbio: 72,
+    bbioMax: 75
+  })
+})
+it('says in its own words why a file cannot be read', async () => {
+  const refusal = xml => openStudy(xml, () => {}).catch(error => error.message)
+  expect(await refusal(roomsFile(7, 1, '2026-02-01'))).toMatch(/1er mai 2026/)
+  expect(await refusal(roomsFile(4, 1, '2022-02-01'))).toMatch(/1er juillet 2022/)
+  expect(await refusal(roomsFile(5).replace(/<Locaux_Secondaire_Jour>\d/, '<Locaux_Secondaire_Jour>12'))).toMatch(
+    /un numéro que nous ne savons pas lire/
+  )
+  expect(await refusal(roomsFile(7).replace(/<Eclairage_Collection>.*?<\/Eclairage_Collection>/s, ''))).toMatch(
+    /quels locaux a ce bâtiment/
+  )
+  expect(await refusal(roomsFile(7, 2).replace('<Is_Hall>0<', '<Is_Hall>1<'))).toMatch(/un groupe comme le hall/)
+})

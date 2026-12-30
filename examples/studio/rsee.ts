@@ -1,6 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { cepByText, comparedWith, howDhCounts } from './offices.ts'
+import { cepByText, howDhCounts } from './offices.ts'
+import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
 import { hasOfficeCep } from './compile.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse, isOffice } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
@@ -65,7 +66,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       .map(
         (group, i) =>
           (groups.length > 1 ? `Groupe ${i + 1} : ` : '') +
-          `Surface ${usage === 3 ? 'utile' : 'habitable'} ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf de la zone ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
+          `Surface ${wordsOfUsage(usage) ? 'utile' : 'habitable'} ${n(group.area, 2)} m², volume ${n(group.volume, 1)} m³, inertie quotidienne, perméabilité Q4Pa-surf de la zone ${n(zone.effectiveQ4PaSurf, 2)} m³/(h·m²), débit d’hygiène conventionnel, hauteur d’ouverture et hauteur de zone.`
       )
       .join(' ')
   ),
@@ -127,7 +128,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   GREEN_SURFACE: () =>
     'Parois végétalisées : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 291-292).',
   WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
-    `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${usage === 3 ? 'des bureaux comme traversants' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
+    `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
     'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285).',
   BRIDGE_SPACE_MISSING: () =>
@@ -142,14 +143,20 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>
     'Baies dont le ratio d’ouverture est marqué comme un défaut : le ratio du tableau 44 de l’annexe III pour leur type d’ouvrant est utilisé, et non celui écrit à côté (AMB-179). Le tableau ne compte pas une partie fixe de la baie.',
-  OFFICE_ROOMS: () =>
-    'Les locaux des bureaux (bureaux, salles de réunion, circulations, sanitaires), avec leur part de la surface et celle qui reçoit la lumière du jour. Le Bbio est calculé avec un éclairage conventionnel : les lampes et les commandes du projet n’y comptent pas (annexe III, § 7.1.3.1, p. 481).',
+  OFFICE_ROOMS: ({ zones: [{ usage }] }) =>
+    `Les locaux du bâtiment, parmi ceux que la méthode donne à son usage (${wordsOfUsage(usage)!.rooms}), avec leur part de la surface et celle qui reçoit la lumière du jour. Le Bbio est calculé avec un éclairage conventionnel : les lampes et les commandes du projet n’y comptent pas (annexe III, § 7.1.3.1, p. 481).`,
   OFFICE_AIRFLOW: () =>
     'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a les mêmes débits.',
   OFFICE_AIRFLOW_DIFFERS: () =>
     'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a d’autres débits, qui ne sont pas utilisés (AMB-361).',
   LIGHT_SHARES: () =>
     'La somme des parts de surface des locaux éclairés n’est pas exactement 100 %. Chaque part est prise telle quelle. La méthode additionne les locaux et ne dit pas quoi faire d’un écart (annexe III, éq. 787, AMB-362).',
+  // The comparisons with other studies are told in the words that stand beside the figures.
+  OFFICE_GROUPS_NOT_COMPARED: building => comparedOf({ building }, 'bbio')?.few ?? '',
+  TEACHING_ONE_STUDY: building => comparedOf({ building }, 'bbio')?.few ?? '',
+  SCHOOL_NOT_COMPARED: building =>
+    (comparedOf({ building }, 'bbio')?.few ?? '') +
+    ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a encore confirmé (AMB-471 et AMB-473).',
   MEETING_ROOM_LIGHT: () =>
     'Les salles de réunion ont 500 lux, comme dans les éditions de l’annexe III antérieures à 2026. Celle de 2026 imprime 50 lux (tableau 78), ce qui donne moins d’éclairage et plus de chauffage (AMB-363).',
   PASSING_ROOM_BAY: () =>
@@ -187,8 +194,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   WATER_PIPE_TEMPERATURE: () =>
     'Température des tuyaux d’eau chaude dans les logements : 53 °C. C’est la valeur du tableau 278 de l’annexe III (p. 1069), que le DH et le Cep utilisent ici de toute façon. Le Bbio n’en a pas besoin. Une autre température est signalée comme non reconnue (AMB-445).',
   NOT_AN_OPERAND: ({ zones: [{ usage }] }) =>
-    usage === 3
-      ? 'Champs qui n’entrent pas dans le calcul Th-B de bureaux : nombre d’occupants, classe de bruit du groupe (chaque baie a la sienne), caractère traversant d’été (fixé par le tableau 43 de l’annexe III), mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
+    wordsOfUsage(usage)
+      ? `Champs qui n’entrent pas dans le calcul Th-B ${wordsOfUsage(usage)!.ofOne} : nombre d’occupants, classe de bruit du groupe (chaque baie a la sienne), caractère traversant d’été (fixé par le tableau 43 de l’annexe III), mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.`
       : usage === 2
         ? 'Champs qui n’entrent pas dans le calcul Th-B de logements collectifs : débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.'
         : 'Champs qui n’entrent pas dans le calcul Th-B d’une maison individuelle : caractère traversant d’été (fixé par le tableau 43 de l’annexe III), débit en inoccupation (§ 6.1.3 : débit constant), nombre d’occupants, surface utile, classe de bruit du groupe (chaque baie a la sienne), zone d’été, mode de choix de la hauteur d’ouverture et type d’ouvrant d’une baie.',
@@ -223,17 +230,17 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit des bureaux en une zone et un groupe, seuls ou dans le même bâtiment que des logements.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It reads offices in one zone and one group, alone or in the same building as homes.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit des bureaux, une école, un collège, un lycée ou un bâtiment d’enseignement supérieur en une seule zone. Dans le même bâtiment que des logements, il lit seulement des bureaux, en une zone.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It reads offices, a school or a building for higher education in one zone. In the same building as homes it only reads offices, in one zone.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
 const refusals: Record<string, Refusal | undefined> = {
   NOT_A_HOUSE: () => [
-    L('un autre usage que le logement ou les bureaux', 'another use than housing or offices'),
+    L('un usage que nous ne lisons pas', 'a use that we do not read'),
     L(
-      'Cette étude décrit un autre usage que le logement ou les bureaux.',
-      'This study describes another use than housing or offices.'
+      'Cette étude décrit un usage, ou plusieurs dans un bâtiment, que l’Atelier ne sait pas lire.',
+      'This study describes a use, or several in one building, that the Atelier cannot read.'
     )
   ],
   SEVERAL_ZONES: () => [
@@ -267,22 +274,42 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /has offices in \d+ groups/,
+    /gives no permit date from/,
     () => [
-      L('bureaux en plusieurs groupes', 'offices in several groups'),
+      L('permis d’avant la RE2020 pour cet usage', 'permit from before RE2020 for this use'),
       L(
-        'Le fichier partage ces bureaux en plusieurs groupes, chacun avec ses températures. L’Atelier n’en lit qu’un.',
-        'The file divides these offices into several groups, each with its own temperatures. The Atelier reads only one.'
+        'La RE2020 s’applique aux écoles, collèges et lycées dont le permis est demandé à partir du 1er juillet 2022, et à l’enseignement supérieur à partir du 1er mai 2026. Le fichier donne une date antérieure, ou n’en donne pas.',
+        'RE2020 applies to schools whose permit was asked for from 1 July 2022, and to higher education from 1 May 2026. The file gives an earlier date, or none.'
       )
     ]
   ],
   [
-    /no lighting records for the group of offices/,
+    /is not one of the rooms/,
     () => [
-      L('éclairage des bureaux absent', 'light of the offices missing'),
+      L('locaux non reconnus', 'rooms that are not recognised'),
       L(
-        'Le fichier ne dit pas quels locaux ont ces bureaux ni lesquels reçoivent la lumière du jour. Le calcul de l’éclairage en a besoin.',
-        'The file does not say which rooms these offices have, nor which of them get daylight. The calculation of light needs it.'
+        'Le fichier donne à un local un numéro que nous ne savons pas lire pour cet usage. L’éclairage et les occupants dépendent de la sorte de local.',
+        'The file gives a room a number that we cannot read for this use. The light depends on the kind of room.'
+      )
+    ]
+  ],
+  [
+    /no lighting records for a group/,
+    () => [
+      L('locaux absents', 'rooms missing'),
+      L(
+        'Le fichier ne dit pas quels locaux a ce bâtiment ni lesquels reçoivent la lumière du jour. Le calcul de l’éclairage en a besoin.',
+        'The file does not say which rooms this building has, nor which of them get daylight. The calculation of light needs it.'
+      )
+    ]
+  ],
+  [
+    /Only groups of homes can be the Hall/,
+    () => [
+      L('un groupe marqué comme hall', 'a group marked as the hall'),
+      L(
+        'Le fichier nomme un groupe comme le hall par lequel passe l’air des autres. Nous ne savons le calculer que pour des logements.',
+        'The file names a group as the hall through which the air of the others passes. We can only calculate that for homes.'
       )
     ]
   ],
@@ -542,7 +569,7 @@ export function statement({ verdict }: RseeImportReport, own: string | undefined
 /** Whether this house is still the one read from the file. */
 export const isStudy = (inputs: Inputs) => isDeclaration(inputs) && inputs.json === current()?.json
 
-/** Of offices a DH or a Cep that is written as 0, without a ceiling, is not shown as if it were a result. */
+/** Without homes a DH or a Cep that is written as 0, without a ceiling, is not shown as if it were a result. */
 function withoutEmpty(file: RseeFileResults): RseeFileResults {
   const { dh, cep, cepNr, ...rest } = file,
     held = (value: number | undefined, limit: number | undefined) => value !== undefined && (value > 0 || limit! > 0)
@@ -557,7 +584,7 @@ function withoutEmpty(file: RseeFileResults): RseeFileResults {
 export const ofStudy = (inputs: Inputs) => (isStudy(inputs) ? resultsOf(current()!) : undefined)
 /** Of a building in parts the DH is that of the part that comes closest to its own ceiling. */
 export function resultsOf(study: OpenedStudy): RseeFileResults {
-  const results = isOffice(study.last.declaration)
+  const results = withoutHomes(study.last.declaration)
       ? withoutEmpty(study.last.report.fileResults ?? {})
       : (study.last.report.fileResults ?? {}),
     parts = printedParts(study),
@@ -736,19 +763,27 @@ function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
     fig === 'dh' && drawn && !offices && homesIn(study) > 1 ? drawnFor(study, fig) : null
   )
 }
-/** Said beside the figures of a study when they are not those of one home: of several together, or of offices. `drawn` is whether a picture of ours stands there. */
+/** Said beside the figures of a study when they are not those of one home: of several together, or of a building without homes. `drawn` is whether a picture of ours stands there. */
 export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) => {
   const use = useOf(study.last.declaration)
   if (use) return mixedWords(study, use, fig, drawn)
-  if (isOffice(study.last.declaration))
+  const words = useWords(study.last.declaration),
+    groups = groupsIn(study.last.declaration)
+  if (words)
     return fig !== 'bbio' && !drawn
       ? null
       : h(
           'p.homes',
-          h('b', L('Des bureaux.', 'Offices.')),
+          h('b', words.title),
           ' ',
+          groups
+            ? L(
+                `Le fichier a ${groups} groupes, chacun avec ses températures. L’image les montre ensemble. `,
+                `The file has ${groups} groups, each with its own temperatures. The picture shows them together. `
+              )
+            : '',
           fig === 'dh' ? howDhCounts(study.last.declaration.building.zones.some(({ isCooled }) => isCooled)) + ' ' : '',
-          comparedWith(fig),
+          comparedOf(study.last.declaration, fig)?.few,
           fig === 'cep' ? ' ' + cepByText() : ''
         )
   const count = homesIn(study),
@@ -801,7 +836,7 @@ export const studySize = (study: OpenedStudy) => {
   return (
     n(areaOf(study), 0) +
     ' m²' +
-    (isOffice(study.last.declaration) ? L(' de bureaux', ' of offices') : '') +
+    (useWords(study.last.declaration) ? ' ' + useWords(study.last.declaration)!.ofArea : '') +
     (count > 1 ? L(`, ${count} logements`, `, ${count} ${flats ? 'flats' : 'homes'}`) : '') +
     ', zone ' +
     location.climateZone
@@ -884,14 +919,15 @@ export const buildingName = (building: RseeBuilding) =>
   (isMixed(building) ? ' · ' + kindOf(building) : sizeIn(building))
 const sizeIn = ({ shabM2, usefulM2, usages, dwellings }: RseeBuilding) =>
   ' · ' +
-  n(usages[0] === 3 ? (usefulM2 ?? 0) : shabM2, 0) +
+  n(wordsOfUsage(usages[0]) ? (usefulM2 ?? 0) : shabM2, 0) +
   ' m²' +
   (usages[0] === 2 && dwellings > 1 ? L(` · ${dwellings} logements`, ` · ${dwellings} flats`) : '')
 /** What a building of a file is, for the list that asks which one to open. */
 export function kindOf(building: RseeBuilding) {
   const { usages, dwellings } = building
   if (isMixed(building)) return L('logements et bureaux', 'homes and offices')
-  if (usages[0] === 3) return L('bureaux', 'offices')
+  const words = wordsOfUsage(usages[0])
+  if (words) return words.kind
   if (usages[0] === 2) return L('logements collectifs', 'flats')
   return dwellings > 1
     ? L(`${dwellings} maisons décrites ensemble`, `${dwellings} houses described together`)

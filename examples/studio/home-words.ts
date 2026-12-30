@@ -1,10 +1,11 @@
-// What the page calls the building on screen. It is a house, or a block of flats or offices from a study. The Bbio of a
+// What the page calls the building on screen. It is a house, or a block of flats, offices or a school from a study. The Bbio of a
 // block is calculated for the building at once, DH and Cep for its average flat (AMB-180): so the pictures do not show the
-// same. Offices have no Cep.
+// same. The words for one use without homes are in use-words.ts.
 import { partNames } from './parts.ts'
 import type { Division } from './parts.ts'
 import { L, upper } from './i18n.ts'
 import { useNames, useOf } from './uses.ts'
+import { useWords, withoutHomes } from './use-words.ts'
 import type { Use } from './uses.ts'
 import type { Figure, Part } from './types.ts'
 
@@ -21,10 +22,10 @@ export const flatsOf = (house: unknown): number | undefined => {
     ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
     : undefined
 }
-/** Whether a declaration is of a building of offices. Nothing of a home may be said of it. */
+/** Whether a declaration is of offices: for their equipment, and for the rules of their DH and Cep. For words, see `withoutHomes`. */
 export const isOffice = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
-/** Whether this is a house, or a row of them, and so neither flats nor offices. */
-export const isHouse = (house: unknown) => flatsOf(house) === undefined && !isOffice(house)
+/** Whether this is a house, or a row of them, and so neither flats nor a building without homes. */
+export const isHouse = (house: unknown) => flatsOf(house) === undefined && !withoutHomes(house)
 /** How many groups share the air of one zone, when a building has such a zone (AMB-215). Otherwise undefined. */
 export const groupsIn = (house: unknown) => {
   const counts = zonesOf(house)?.map(({ groups }) => groups?.length ?? 1) ?? []
@@ -151,20 +152,15 @@ const ownNames = (use: Use) => {
 }
 export const notCalculated = ({ this: home, e }: HomeWords) =>
   upper(L(`${home} n’a pas pu être calculé${e}`, `${home} could not be calculated`))
-/** For the sentences that call every home a house, flats included. Only offices have other words there. */
-export const saidOf = (use: 'homes' | 'offices') => (use === 'offices' ? building() : house())
+/** For the sentences that call every home a house, flats included. Only a building without homes has other words there. */
+export const saidOf = (what: 'homes' | 'building') => (what === 'building' ? building() : house())
 /** Why an hour of DH does not count, when nobody is there. */
 export const supposedEmpty = (declared: unknown) =>
-  isOffice(declared)
-    ? L('bureaux supposés vides', 'offices assumed empty')
-    : L('logement supposé vide', 'dwelling assumed empty')
+  useWords(declared)?.assumedEmpty ?? L('logement supposé vide', 'dwelling assumed empty')
 /** Where it is warm or cool for the shutters of a study. */
 export const indoorsOf = (declared: unknown) =>
-  isOffice(declared)
-    ? L('dans les bureaux', 'in the offices')
-    : isHouse(declared)
-      ? L('dans la maison', 'in the house')
-      : L('dans le logement', 'in the flat')
+  useWords(declared)?.inside ??
+  (isHouse(declared) ? L('dans la maison', 'in the house') : L('dans le logement', 'in the flat'))
 /** The whole, which the three figures judge. Of a building in parts DH judges each. */
 export const wholeOf = (declared: unknown) => {
   const { part, division = 'zones' } = (declared ?? {}) as { part?: Part; division?: Division }
