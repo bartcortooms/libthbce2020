@@ -1,0 +1,2604 @@
+{
+ "about": "Written by other_energy.py. All values are invented.",
+ "buildings": {
+  "canteen": {
+   "house": {
+    "house": {
+     "Usage_number": "26",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1344,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 2.9,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR3",
+     "Pocc": 0.9,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      20.1066871925,
+      0.0,
+      7.5891403358,
+      9.58144773215,
+      6.20146875,
+      0.0,
+      0.0,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 20.1066871925,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 7.5891403358,
+     "O_Cef_imp_ecl_annuel": 9.58144773215,
+     "O_Cef_imp_auxvent_annuel": 6.20146875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 44.0657005322,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 44.0657005322,
+     "O_Cep_annuel": 101.351111224,
+     "O_Cepnr_annuel": 101.351111224
+    }
+   },
+   "checks": {
+    "heating season": 4535,
+    "hours of a restart": 139,
+    "heating asked of the radiators, kWh": 9651.20985241,
+    "heating given by the radiators, kWh": 9651.20985241,
+    "hot water at the taps, kWh": 3215.013449,
+    "hot water asked of the tank, kWh": 3499.99781807,
+    "hot water given by the tank, kWh": 3497.01603689,
+    "hours with hot water missing": 4882,
+    "losses of the tank, kWh": 145.684099298,
+    "heat of the element, kWh": 3642.78736118,
+    "electricity of the light, kWh": 4599.09491143,
+    "electricity of the appliances, kWh": 10592.6243328,
+    "heat of the appliances, kWh": 10592.6243328,
+    "hours of the unit": 3465,
+    "electricity of the fans, kWh": 2976.705,
+    "hours of stronger ventilation": 562,
+    "hours in which heating may run": 4536
+   }
+  },
+  "sports-hall": {
+   "house": {
+    "house": {
+     "Usage_number": "25",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 2900,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 8.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.9,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      15.0342877399,
+      0.0,
+      14.1499242731,
+      12.8041995802,
+      4.48103875,
+      0.0,
+      0.0,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 15.0342877399,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 14.1499242731,
+     "O_Cef_imp_ecl_annuel": 12.8041995802,
+     "O_Cef_imp_auxvent_annuel": 4.48103875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 47.056406865,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 47.056406865,
+     "O_Cep_annuel": 108.229735789,
+     "O_Cepnr_annuel": 108.229735789
+    }
+   },
+   "checks": {
+    "heating season": 3551,
+    "hours of a restart": 110,
+    "heating asked of the radiators, kWh": 7216.45811515,
+    "heating given by the radiators, kWh": 7216.45811515,
+    "hot water at the taps, kWh": 9430.70611706,
+    "hot water asked of the tank, kWh": 9716.3728644,
+    "hot water given by the tank, kWh": 6640.12820565,
+    "hours with hot water missing": 8752,
+    "losses of the tank, kWh": 151.748220441,
+    "heat of the element, kWh": 6791.96365109,
+    "electricity of the light, kWh": 6146.01579851,
+    "electricity of the appliances, kWh": 10592.6243328,
+    "heat of the appliances, kWh": 10592.6243328,
+    "hours of the unit": 2903,
+    "electricity of the fans, kWh": 2133.705,
+    "hours with fans": 36,
+    "hours in which heating may run": 3552
+   }
+  },
+  "school": {
+   "house": {
+    "house": {
+     "Usage_number": "5",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1344,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR2",
+     "Pocc": 0.7,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      33.7735791548,
+      0.0,
+      1.70892563066,
+      5.55344815285,
+      0.9093125,
+      0.0,
+      7.57293705011,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 33.7735791548,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 1.70892563066,
+     "O_Cef_imp_ecl_annuel": 5.55344815285,
+     "O_Cef_imp_auxvent_annuel": 0.9093125,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 7.57293705011,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 50.1051590102,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 50.1051590102,
+     "O_Cep_annuel": 115.241865723,
+     "O_Cepnr_annuel": 115.241865723
+    }
+   },
+   "checks": {
+    "heating season": 4871,
+    "hours of a restart": 148,
+    "heating asked of the radiators, kWh": 16211.3179943,
+    "heating given by the radiators, kWh": 16211.3179943,
+    "hot water at the taps, kWh": 142.889486622,
+    "hot water asked of the tank, kWh": 678.522045938,
+    "hot water given by the tank, kWh": 678.522045938,
+    "hours with hot water missing": 1,
+    "losses of the tank, kWh": 141.692356527,
+    "heat of the element, kWh": 820.284302715,
+    "electricity of the light, kWh": 2665.65511337,
+    "electricity of the appliances, kWh": 10592.6243328,
+    "heat of the appliances, kWh": 10592.6243328,
+    "electricity of the fans, kWh": 436.47,
+    "electricity of the lift, kWh": 3635.00978405,
+    "hours in which heating may run": 4872
+   }
+  },
+  "partly-cooled-office": {
+   "house": {
+    "about": "An invented office of 20 m by 12 m on two floors, 480 m\u00b2, in place of the house of house.json, in the same form. One zone, one group. SHAB_gr, Nb_lgt and the four flows with conv are for homes and have no effect here.",
+    "house": {
+     "Usage_number": "3",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_z": 480,
+     "SU_gr": [
+      144.0,
+      336.0
+     ],
+     "SHAB_gr": [
+      0,
+      0
+     ],
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0,
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.5,
+     "dz_ouv": 1.2,
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2
+    },
+    "every_wall": {
+     "other_side": "outdoors",
+     "b_therm_k": 1,
+     "b_solaire_k": 1,
+     "Type_vegetal": 0,
+     "l_p": 1,
+     "h_p": 1,
+     "d_hm": 0,
+     "d_hp": 0
+    },
+    "every_bridge": {
+     "other_side": "outdoors",
+     "b_therm_l": 1,
+     "b_solaire_l": 1,
+     "l_p": 1,
+     "h_p": 1,
+     "d_hm": 0,
+     "d_hp": 0
+    },
+    "every_window": {
+     "other_side": "outdoors",
+     "b_therm_b": 1,
+     "b_solaire_b": 1,
+     "b_ecl_b": 1,
+     "beta_b": 90,
+     "type_baie_l": 2,
+     "Rouvmax_b": 0.3,
+     "Typo_PM": "1",
+     "U_sp_vert": 1.3,
+     "U_sp_horiz": 1.6,
+     "U_ap_vert": 1.2,
+     "U_ap_horiz": 1.5,
+     "Tli_sp": 0.6,
+     "Tlid_sp": 0,
+     "Tli_ap": 0.05,
+     "Tlid_ap": 0.02,
+     "Sw1_sp_c": 0.42,
+     "Sw1_sp_e": 0.42,
+     "Sw2_sp_c": 0.05,
+     "Sw2_sp_e": 0.05,
+     "Sw3_sp_c": 0,
+     "Sw3_sp_e": 0,
+     "Sw1_ap_c": 0.04,
+     "Sw1_ap_e": 0.04,
+     "Sw2_ap_c": 0.03,
+     "Sw2_ap_e": 0.03,
+     "Sw3_ap_c": 0,
+     "Sw3_ap_e": 0,
+     "protection": "roller-blind",
+     "side": "outside",
+     "management": "manual",
+     "drive": "by-hand",
+     "presence_detector": "absent",
+     "second_protection": "absent",
+     "settings": "default",
+     "cooled": "no",
+     "bare_factors_c": "given"
+    },
+    "not_there": {
+     "about": "The block has no fins, nothing in front of it, no inlets in its facades in the Bbio, and no airing by a system.",
+     "values": {
+      "d_vg": 0,
+      "d_vd": 0,
+      "hp_E": 0,
+      "horizon": "none",
+      "trees": "none",
+      "M": [
+       0,
+       0
+      ],
+      "M_prime": [
+       0,
+       0
+      ],
+      "q_m_aeration": []
+     }
+    },
+    "arrangements": {
+     "about": "The words of only_with that are true in the Bbio. A house with equipment has a list of its own in place of it.",
+     "house": [
+      "systems-of-this-group"
+     ]
+    },
+    "bbio": {
+     "about": "Fixed because this is the Bbio. Th-C and Th-D take these values too, where nothing else gives one: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day. From theta_iich_relance on: no restart, and the one conventional emitter of p. 513.",
+     "calculation": "Th-B",
+     "is_confort_adaptatif": 0,
+     "i_clim": 1,
+     "dtheta_conf_adapt": 0,
+     "phi_recup_conv": 0,
+     "phi_recup_rad": 0,
+     "phi_mq_seq": 0,
+     "phi_mq_ann": 0,
+     "dt": 1,
+     "theta_iich_relance": 0,
+     "theta_iifr_relance": 100,
+     "P_em_eq_ch": 0.5,
+     "P_em_eq_fr": 0.5,
+     "P_sd_eq_ch": 0.5,
+     "P_sd_eq_fr": 0.5,
+     "delta_vs_eq_ch": 0,
+     "delta_vs_eq_fr": 0,
+     "delta_vt_eq_ch": 0,
+     "delta_vt_eq_fr": 0,
+     "delta_presence_eq_ch": 0,
+     "id_em_chaud": [
+      1
+     ],
+     "id_em_froid": [
+      1
+     ],
+     "Rat_eff_ch": [
+      1
+     ],
+     "Rat_eff_fr": [
+      1
+     ],
+     "P_per": [
+      0
+     ]
+    },
+    "without_effect": {
+     "about": "Inputs that this house does not have. The component wants a value, and any admissible one gives the same result.",
+     "values": {
+      "slats": "follow-the-sun",
+      "gamma_s": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75
+      ],
+      "Sw1_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tli_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tlid_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tld_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tld_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tlid_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_dir_90": 0,
+      "Sw1_ap_dif_90": 0,
+      "Sw1_ap_ref_90": 0,
+      "Sw2_ap_dir_90": 0,
+      "Sw2_ap_dif_90": 0,
+      "Sw2_ap_ref_90": 0,
+      "Sw3_ap_dir_90": 0,
+      "Sw3_ap_dif_90": 0,
+      "Sw3_ap_ref_90": 0,
+      "Tli_ap_dir_90": 0,
+      "Tlid_ap_dir_90": 0,
+      "Tld_ap_dif_90": 0,
+      "Tld_ap_ref_90": 0,
+      "Tlid_ap_ref_90": 0,
+      "i": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36
+      ],
+      "gamma_i": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "gamma_i_cad": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "d_pg": 0,
+      "d_pd": 0,
+      "d_E": 1,
+      "Jour_auto": 0,
+      "Rprot1_auto": 0,
+      "Vventlim_auto": 99,
+      "Rprot2": 0,
+      "own_ouv2": 4,
+      "own_ouv1": 3,
+      "own_fer1": 2,
+      "own_fer2": 1,
+      "own_seuil_bas": 1,
+      "own_seuil_haut": 2,
+      "own_dtheta_ext_int": 0,
+      "S_f_c_v_k": 0,
+      "S_f_e_v_k": 0,
+      "gamma_p_b": 0,
+      "regulation": "fixed",
+      "dP_1": 20,
+      "dP_2": 100,
+      "r": [
+       1,
+       1
+      ],
+      "A_mq_surf_entered": 0,
+      "C_mq_surf_entered": 0,
+      "Q_req_gen_ch": 0,
+      "Q_req_gen_fr": 0,
+      "Ratio_ecl_nat_projet": 1,
+      "P_ecl_projet": 1,
+      "Dugd_projet": 14,
+      "inclinaison_toit": [
+       "above-80",
+       "above-80"
+      ]
+     }
+    },
+    "replaced": {
+     "about": "What another calculation has in place of the values of the Bbio above. No ceiling fans, so dtheta_corr_syst is 0.",
+     "Th-C": {
+      "calculation": "Th-C",
+      "i_clim": 0
+     },
+     "Th-D": {
+      "calculation": "Th-D",
+      "i_clim": 0,
+      "dtheta_corr_syst": 0
+     }
+    },
+    "groups": [
+     {
+      "name": "meeting-rooms",
+      "about": "",
+      "components": {},
+      "house": {
+       "A_gr": 144.0,
+       "V": 403.2,
+       "flats_crossed": "no",
+       "q_spec_rep_conv_pointe": 0,
+       "q_spec_rep_conv_base": 0,
+       "q_spec_souffle_conv_pointe": 0,
+       "q_spec_souffle_conv_base": 0,
+       "SU_gr": 144.0,
+       "SHAB_gr": 0,
+       "i_clim": 1
+      },
+      "walls": [
+       {
+        "name": "south",
+        "A_k": 80,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 0,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "roof",
+        "A_k": 72.0,
+        "U_k": 0.14,
+        "Incl_k": "upward",
+        "beta_k": 0,
+        "alpha": 0,
+        "S_f_c_k": 0.009,
+        "S_f_e_k": 0.009
+       },
+       {
+        "name": "floor above a crawl space, which is in its U",
+        "A_k": 72.0,
+        "U_k": 0.21,
+        "Incl_k": "downward",
+        "beta_k": 180,
+        "S_f_c_k": 0,
+        "S_f_e_k": 0
+       }
+      ],
+      "bridges": [
+       {
+        "name": "floors and roof, south",
+        "alpha": 0,
+        "beta": 90,
+        "l_l": 60,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       }
+      ],
+      "windows": [
+       {
+        "name": "south",
+        "A_b": 40,
+        "alpha_b": 0,
+        "l_p": 20,
+        "h_p": 2,
+        "d_hm": 0.6,
+        "d_hp": 0,
+        "cooled": "yes"
+       }
+      ]
+     },
+     {
+      "name": "work-rooms",
+      "about": "",
+      "components": {},
+      "house": {
+       "A_gr": 336.0,
+       "V": 940.8,
+       "flats_crossed": "no",
+       "q_spec_rep_conv_pointe": 0,
+       "q_spec_rep_conv_base": 0,
+       "q_spec_souffle_conv_pointe": 0,
+       "q_spec_souffle_conv_base": 0,
+       "SU_gr": 336.0,
+       "SHAB_gr": 0
+      },
+      "walls": [
+       {
+        "name": "west",
+        "A_k": 62,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 90,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "north",
+        "A_k": 94,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 180,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "east",
+        "A_k": 64,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 270,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "roof",
+        "A_k": 168.0,
+        "U_k": 0.14,
+        "Incl_k": "upward",
+        "beta_k": 0,
+        "alpha": 0,
+        "S_f_c_k": 0.009,
+        "S_f_e_k": 0.009
+       },
+       {
+        "name": "floor above a crawl space, which is in its U",
+        "A_k": 168.0,
+        "U_k": 0.21,
+        "Incl_k": "downward",
+        "beta_k": 180,
+        "S_f_c_k": 0,
+        "S_f_e_k": 0
+       }
+      ],
+      "bridges": [
+       {
+        "name": "floors and roof, west",
+        "alpha": 90,
+        "beta": 90,
+        "l_l": 36,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       },
+       {
+        "name": "floors and roof, north",
+        "alpha": 180,
+        "beta": 90,
+        "l_l": 60,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       },
+       {
+        "name": "floors and roof, east",
+        "alpha": 270,
+        "beta": 90,
+        "l_l": 36,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       }
+      ],
+      "windows": [
+       {
+        "name": "west",
+        "A_b": 10,
+        "alpha_b": 90,
+        "l_p": 5,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0
+       },
+       {
+        "name": "north",
+        "A_b": 26,
+        "alpha_b": 180,
+        "l_p": 13,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0
+       },
+       {
+        "name": "east",
+        "A_b": 8,
+        "alpha_b": 270,
+        "l_p": 4,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0
+       }
+      ]
+     }
+    ]
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0,
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.410869565217
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480.0,
+     "O_Cef_imp": [
+      18.7994120399,
+      0.883667184801,
+      3.04056374537,
+      4.75746111522,
+      4.44521875,
+      0.0,
+      0.0,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 18.7994120399,
+     "O_Cef_imp_fr_annuel": 1.29453675002,
+     "O_Cef_imp_ecs_annuel": 3.04056374537,
+     "O_Cef_imp_ecl_annuel": 4.75746111522,
+     "O_Cef_imp_auxvent_annuel": 4.44521875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 32.3371924006,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 32.3371924006,
+     "O_Cep_annuel": 74.3755425213,
+     "O_Cepnr_annuel": 74.3755425213
+    }
+   },
+   "checks": {
+    "heating season, meeting-rooms": 4920,
+    "heating season, work-rooms": 4656,
+    "hours of a restart, meeting-rooms": 2479,
+    "hours of a restart, work-rooms": 142,
+    "hot water at the taps, kWh, meeting-rooms": 267.917787417,
+    "hot water at the taps, kWh, work-rooms": 625.141503972,
+    "hot water asked of the tank, kWh, meeting-rooms": 353.269963509,
+    "hot water asked of the tank, kWh, work-rooms": 822.676120713,
+    "hot water given by the tank, kWh, meeting-rooms": 353.269963509,
+    "hot water given by the tank, kWh, work-rooms": 822.676120713,
+    "hours with hot water missing, meeting-rooms": 1,
+    "hours with hot water missing, work-rooms": 2,
+    "losses of the tank, kWh, meeting-rooms": 141.692356527,
+    "losses of the tank, kWh, work-rooms": 141.692356527,
+    "heat of the element, kWh, meeting-rooms": 495.032220286,
+    "heat of the element, kWh, work-rooms": 964.43837749,
+    "electricity of the light, kWh, meeting-rooms": 553.966215572,
+    "electricity of the light, kWh, work-rooms": 1729.61511973,
+    "hours of the unit, meeting-rooms": 2903,
+    "hours of the unit, work-rooms": 2903,
+    "electricity of the fans, kWh, meeting-rooms": 640.1115,
+    "electricity of the fans, kWh, work-rooms": 1493.5935,
+    "cooling season": 3193,
+    "cold of the machine, kWh": 1786.69115976,
+    "hours in which heating may run, meeting-rooms": 4920,
+    "hours in which heating may run, work-rooms": 4656,
+    "hours in which cooling may run": 3192
+   }
+  },
+  "flats-on-a-heat-network": {
+   "house": {
+    "about": "An invented block of flats of 12 m by 10 m with four floors, 480 m\u00b2, in place of the house of house.json. One zone with two groups, because air can cross one kind of flat and not the other. What stands under groups belongs to one group, the rest to both. SU_gr, SHAB_gr and Q_4Pa_mesure in the common part have one number for each group.",
+    "house": {
+     "Usage_number": "2",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_z": 480,
+     "SU_gr": [
+      300,
+      180
+     ],
+     "SHAB_gr": [
+      300,
+      180
+     ],
+     "Nb_lgt": 8,
+     "inertia": "medium",
+     "h_zone": 11.2,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      0.8,
+      0.8
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.7,
+     "dz_ouv": 1.5,
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2
+    },
+    "groups": [
+     {
+      "name": "crossing-flats",
+      "about": "Four flats of 75 m\u00b2 with three main rooms, one on each floor, with windows in the south and the north",
+      "house": {
+       "A_gr": 300,
+       "V": 750.0,
+       "flats_crossed": "yes",
+       "q_spec_rep_conv_pointe": 600,
+       "q_spec_rep_conv_base": 360,
+       "q_spec_souffle_conv_pointe": 600,
+       "q_spec_souffle_conv_base": 360,
+       "SU_gr": 300,
+       "SHAB_gr": 300
+      },
+      "walls": [
+       {
+        "name": "south",
+        "A_k": 56,
+        "U_k": 0.2,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 0,
+        "S_f_c_k": 0.012,
+        "S_f_e_k": 0.012
+       },
+       {
+        "name": "north",
+        "A_k": 72,
+        "U_k": 0.2,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 180,
+        "S_f_c_k": 0.012,
+        "S_f_e_k": 0.012
+       },
+       {
+        "name": "east",
+        "A_k": 112,
+        "U_k": 0.2,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 270,
+        "S_f_c_k": 0.012,
+        "S_f_e_k": 0.012
+       },
+       {
+        "name": "roof",
+        "A_k": 75,
+        "U_k": 0.13,
+        "Incl_k": "upward",
+        "beta_k": 0,
+        "alpha": 0,
+        "S_f_c_k": 0.008,
+        "S_f_e_k": 0.008
+       },
+       {
+        "name": "floor above the crawl space, which is in its U",
+        "A_k": 75,
+        "U_k": 0.2,
+        "Incl_k": "downward",
+        "beta_k": 180,
+        "S_f_c_k": 0,
+        "S_f_e_k": 0
+       }
+      ],
+      "bridges": [
+       {
+        "name": "floors and roof, south",
+        "alpha": 0,
+        "beta": 90,
+        "l_l": 37.5,
+        "Psi_l": 0.1,
+        "S_f_c_l": 0.004,
+        "S_f_e_l": 0.004
+       },
+       {
+        "name": "floors and roof, north",
+        "alpha": 180,
+        "beta": 90,
+        "l_l": 37.5,
+        "Psi_l": 0.1,
+        "S_f_c_l": 0.004,
+        "S_f_e_l": 0.004
+       },
+       {
+        "name": "floors and roof, east",
+        "alpha": 270,
+        "beta": 90,
+        "l_l": 50,
+        "Psi_l": 0.1,
+        "S_f_c_l": 0.004,
+        "S_f_e_l": 0.004
+       }
+      ],
+      "windows": [
+       {
+        "name": "south, below a balcony",
+        "A_b": 21,
+        "alpha_b": 0,
+        "l_p": 3.5,
+        "h_p": 2,
+        "d_hm": 1.2,
+        "d_hp": 0
+       },
+       {
+        "name": "south, top floor",
+        "A_b": 7,
+        "alpha_b": 0,
+        "l_p": 3.5,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0
+       },
+       {
+        "name": "north",
+        "A_b": 12,
+        "alpha_b": 180,
+        "l_p": 1.5,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0
+       }
+      ]
+     },
+     {
+      "name": "one-sided-flats",
+      "about": "Four flats of 45 m\u00b2 with two main rooms, one on each floor, with windows in the west only",
+      "house": {
+       "A_gr": 180,
+       "V": 450.0,
+       "flats_crossed": "no",
+       "q_spec_rep_conv_pointe": 480,
+       "q_spec_rep_conv_base": 240,
+       "q_spec_souffle_conv_pointe": 480,
+       "q_spec_souffle_conv_base": 240,
+       "SU_gr": 180,
+       "SHAB_gr": 180
+      },
+      "walls": [
+       {
+        "name": "west",
+        "A_k": 88,
+        "U_k": 0.2,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 90,
+        "S_f_c_k": 0.012,
+        "S_f_e_k": 0.012
+       },
+       {
+        "name": "south",
+        "A_k": 50.4,
+        "U_k": 0.2,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 0,
+        "S_f_c_k": 0.012,
+        "S_f_e_k": 0.012
+       },
+       {
+        "name": "north",
+        "A_k": 50.4,
+        "U_k": 0.2,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 180,
+        "S_f_c_k": 0.012,
+        "S_f_e_k": 0.012
+       },
+       {
+        "name": "roof",
+        "A_k": 45,
+        "U_k": 0.13,
+        "Incl_k": "upward",
+        "beta_k": 0,
+        "alpha": 0,
+        "S_f_c_k": 0.008,
+        "S_f_e_k": 0.008
+       },
+       {
+        "name": "floor above the crawl space, which is in its U",
+        "A_k": 45,
+        "U_k": 0.2,
+        "Incl_k": "downward",
+        "beta_k": 180,
+        "S_f_c_k": 0,
+        "S_f_e_k": 0
+       }
+      ],
+      "bridges": [
+       {
+        "name": "floors and roof, west",
+        "alpha": 90,
+        "beta": 90,
+        "l_l": 50,
+        "Psi_l": 0.1,
+        "S_f_c_l": 0.004,
+        "S_f_e_l": 0.004
+       },
+       {
+        "name": "floors and roof, south",
+        "alpha": 0,
+        "beta": 90,
+        "l_l": 22.5,
+        "Psi_l": 0.1,
+        "S_f_c_l": 0.004,
+        "S_f_e_l": 0.004
+       },
+       {
+        "name": "floors and roof, north",
+        "alpha": 180,
+        "beta": 90,
+        "l_l": 22.5,
+        "Psi_l": 0.1,
+        "S_f_c_l": 0.004,
+        "S_f_e_l": 0.004
+       }
+      ],
+      "windows": [
+       {
+        "name": "west, below a balcony",
+        "A_b": 18,
+        "alpha_b": 90,
+        "l_p": 3,
+        "h_p": 2,
+        "d_hm": 1.2,
+        "d_hp": 0
+       },
+       {
+        "name": "west, top floor",
+        "A_b": 6,
+        "alpha_b": 90,
+        "l_p": 3,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0
+       }
+      ]
+     }
+    ],
+    "every_wall": {
+     "other_side": "outdoors",
+     "b_therm_k": 1,
+     "b_solaire_k": 1,
+     "Type_vegetal": 0,
+     "l_p": 1,
+     "h_p": 1,
+     "d_hm": 0,
+     "d_hp": 0
+    },
+    "every_bridge": {
+     "other_side": "outdoors",
+     "b_therm_l": 1,
+     "b_solaire_l": 1,
+     "l_p": 1,
+     "h_p": 1,
+     "d_hm": 0,
+     "d_hp": 0
+    },
+    "every_window": {
+     "other_side": "outdoors",
+     "b_therm_b": 1,
+     "b_solaire_b": 1,
+     "b_ecl_b": 1,
+     "beta_b": 90,
+     "type_baie_l": 2,
+     "Rouvmax_b": 0.4,
+     "Typo_PM": "1",
+     "U_sp_vert": 1.3,
+     "U_sp_horiz": 1.6,
+     "U_ap_vert": 1.0,
+     "U_ap_horiz": 1.2,
+     "Tli_sp": 0.6,
+     "Tlid_sp": 0,
+     "Tli_ap": 0,
+     "Tlid_ap": 0,
+     "Sw1_sp_c": 0.42,
+     "Sw1_sp_e": 0.42,
+     "Sw2_sp_c": 0.05,
+     "Sw2_sp_e": 0.05,
+     "Sw3_sp_c": 0,
+     "Sw3_sp_e": 0,
+     "Sw1_ap_c": 0.01,
+     "Sw1_ap_e": 0.01,
+     "Sw2_ap_c": 0.04,
+     "Sw2_ap_e": 0.04,
+     "Sw3_ap_c": 0,
+     "Sw3_ap_e": 0,
+     "protection": "shutter",
+     "side": "outside",
+     "management": "manual",
+     "drive": "motor",
+     "presence_detector": "absent",
+     "second_protection": "absent",
+     "settings": "default",
+     "cooled": "no",
+     "bare_factors_c": "given"
+    },
+    "not_there": {
+     "about": "The block has no fins, nothing in front of it, no inlets in its facades in the Bbio, and no airing by a system.",
+     "values": {
+      "d_vg": 0,
+      "d_vd": 0,
+      "hp_E": 0,
+      "horizon": "none",
+      "trees": "none",
+      "M": [
+       0,
+       0
+      ],
+      "M_prime": [
+       0,
+       0
+      ],
+      "q_m_aeration": []
+     }
+    },
+    "arrangements": {
+     "about": "The words of only_with that are true in the Bbio. A house with equipment has a list of its own in place of it.",
+     "house": [
+      "systems-of-this-group"
+     ]
+    },
+    "bbio": {
+     "about": "Fixed because this is the Bbio. Th-C and Th-D take these values too, where nothing else gives one: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day. From theta_iich_relance on: no restart, and the one conventional emitter of p. 513.",
+     "calculation": "Th-B",
+     "is_confort_adaptatif": 0,
+     "i_clim": 1,
+     "dtheta_conf_adapt": 0,
+     "phi_recup_conv": 0,
+     "phi_recup_rad": 0,
+     "phi_mq_seq": 0,
+     "phi_mq_ann": 0,
+     "dt": 1,
+     "theta_iich_relance": 0,
+     "theta_iifr_relance": 100,
+     "P_em_eq_ch": 0.5,
+     "P_em_eq_fr": 0.5,
+     "P_sd_eq_ch": 0.5,
+     "P_sd_eq_fr": 0.5,
+     "delta_vs_eq_ch": 0,
+     "delta_vs_eq_fr": 0,
+     "delta_vt_eq_ch": 0,
+     "delta_vt_eq_fr": 0,
+     "delta_presence_eq_ch": 0,
+     "id_em_chaud": [
+      1
+     ],
+     "id_em_froid": [
+      1
+     ],
+     "Rat_eff_ch": [
+      1
+     ],
+     "Rat_eff_fr": [
+      1
+     ],
+     "P_per": [
+      0
+     ]
+    },
+    "without_effect": {
+     "about": "Inputs that this house does not have. The component wants a value, and any admissible one gives the same result.",
+     "values": {
+      "slats": "follow-the-sun",
+      "gamma_s": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75
+      ],
+      "Sw1_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tli_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tlid_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tld_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tld_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tlid_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_dir_90": 0,
+      "Sw1_ap_dif_90": 0,
+      "Sw1_ap_ref_90": 0,
+      "Sw2_ap_dir_90": 0,
+      "Sw2_ap_dif_90": 0,
+      "Sw2_ap_ref_90": 0,
+      "Sw3_ap_dir_90": 0,
+      "Sw3_ap_dif_90": 0,
+      "Sw3_ap_ref_90": 0,
+      "Tli_ap_dir_90": 0,
+      "Tlid_ap_dir_90": 0,
+      "Tld_ap_dif_90": 0,
+      "Tld_ap_ref_90": 0,
+      "Tlid_ap_ref_90": 0,
+      "i": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36
+      ],
+      "gamma_i": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "gamma_i_cad": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "d_pg": 0,
+      "d_pd": 0,
+      "d_E": 1,
+      "Jour_auto": 0,
+      "Rprot1_auto": 0,
+      "Vventlim_auto": 99,
+      "Rprot2": 0,
+      "own_ouv2": 4,
+      "own_ouv1": 3,
+      "own_fer1": 2,
+      "own_fer2": 1,
+      "own_seuil_bas": 1,
+      "own_seuil_haut": 2,
+      "own_dtheta_ext_int": 0,
+      "S_f_c_v_k": 0,
+      "S_f_e_v_k": 0,
+      "gamma_p_b": 0,
+      "regulation": "fixed",
+      "dP_1": 20,
+      "dP_2": 100,
+      "r": [
+       1,
+       1
+      ],
+      "A_mq_surf_entered": 0,
+      "C_mq_surf_entered": 0,
+      "Q_req_gen_ch": 0,
+      "Q_req_gen_fr": 0,
+      "Ratio_ecl_nat_projet": 1,
+      "P_ecl_projet": 1,
+      "Dugd_projet": 14,
+      "inclinaison_toit": [
+       "above-80",
+       "above-80"
+      ]
+     }
+    },
+    "replaced": {
+     "about": "What another calculation has in place of the values of the Bbio above. No ceiling fans, so dtheta_corr_syst is 0.",
+     "Th-C": {
+      "calculation": "Th-C",
+      "i_clim": 0
+     },
+     "Th-D": {
+      "calculation": "Th-D",
+      "i_clim": 0,
+      "dtheta_corr_syst": 0
+     }
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.717391304348,
+      0.717391304348
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.717391304348
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      0.0,
+      0.0,
+      0.0,
+      7.51251163372,
+      1.71854166667,
+      0.51822655881,
+      4.69676843752,
+      19.456528,
+      44.2961650136,
+      26.7320172116
+     ],
+     "O_Cef_imp_ch_annuel": 44.2961650136,
+     "O_Cef_imp_fr_annuel": 0.717391304348,
+     "O_Cef_imp_ecs_annuel": 26.7320172116,
+     "O_Cef_imp_ecl_annuel": 7.51251163372,
+     "O_Cef_imp_auxvent_annuel": 1.71854166667,
+     "O_Cef_imp_auxdist_annuel": 0.51822655881,
+     "O_Cef_imp_deplacement_annuel": 4.69676843752,
+     "O_Cef_imp_mobilier_annuel": 19.456528,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 15.1634396011,
+     "O_Cef_reseau_annuel": 71.0281822252,
+     "O_Cef_annuel": 86.1916218263,
+     "O_Cep_annuel": 105.904093308,
+     "O_Cepnr_annuel": 77.4928204176
+    }
+   },
+   "checks": {
+    "heating season, crossing-flats": 3415,
+    "heating season, one-sided-flats": 6072,
+    "heating season of the boiler": 6240,
+    "hours of a restart that do not count": 918,
+    "heating asked of the boiler, kWh": 20720.3688185,
+    "heating given by the boiler, kWh": 20720.3688185,
+    "hot water asked of the tank, kWh": 11533.2731324,
+    "hot water given by the tank, kWh": 11533.2731324,
+    "hours with hot water missing": 1,
+    "losses of the tank, kWh": 924.641802248,
+    "losses of the loop, kWh": 2112.580656,
+    "gas that counts, kWh": 0.0,
+    "electricity of the halls, kWh": 2555.67744,
+    "electricity of the lift, kWh": 2254.44885001,
+    "electricity of the fan, kWh": 824.9,
+    "electricity of the pumps, kWh": 248.748748229,
+    "heat of the network, kWh": 34093.5274681,
+    "hours in which heating may run, crossing-flats": 6240,
+    "hours in which heating may run, one-sided-flats": 6240,
+    "hours in which cooling may run": 0
+   }
+  },
+  "office-with-treated-air": {
+   "house": {
+    "house": {
+     "Usage_number": "3",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1344,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.5,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      17.4277705014,
+      0.0,
+      2.74414461436,
+      4.52708724868,
+      4.44521875,
+      0.00753212729179,
+      0.0,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 17.4277705014,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 2.74414461436,
+     "O_Cef_imp_ecl_annuel": 4.52708724868,
+     "O_Cef_imp_auxvent_annuel": 4.44521875,
+     "O_Cef_imp_auxdist_annuel": 0.00753212729179,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 29.7387097635,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 29.7387097635,
+     "O_Cep_annuel": 68.399032456,
+     "O_Cepnr_annuel": 68.399032456
+    }
+   },
+   "checks": {
+    "heating season": 3863,
+    "hours of a restart": 119,
+    "heating asked of the radiators, kWh": 7791.44905978,
+    "heating given by the radiators, kWh": 7791.44905978,
+    "hot water at the taps, kWh": 893.059291388,
+    "hot water asked of the tank, kWh": 1175.42715812,
+    "hot water given by the tank, kWh": 1175.42715812,
+    "hours with hot water missing": 108,
+    "losses of the tank, kWh": 141.692356527,
+    "heat of the element, kWh": 1317.18941489,
+    "electricity of the light, kWh": 2173.00187937,
+    "electricity of the appliances, kWh": 10592.6243328,
+    "heat of the appliances, kWh": 10592.6243328,
+    "hours of the unit": 2903,
+    "electricity of the fans, kWh": 2133.705,
+    "heat of the coils, kWh": 470.126018691,
+    "heat against frost, kWh": 36.226063727,
+    "heat given to the coils, kWh": 573.880780886,
+    "hours in which heating may run": 3864
+   }
+  },
+  "office-with-one-machine-for-its-air": {
+   "house": {
+    "about": "An invented office of 20 m by 12 m on two floors, 480 m\u00b2, in place of the house of house.json, in the same form. One zone, one group. SHAB_gr, Nb_lgt and the four flows with conv are for homes and have no effect here.",
+    "house": {
+     "Usage_number": "3",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_z": 480,
+     "SU_gr": [
+      144.0,
+      336.0
+     ],
+     "SHAB_gr": [
+      0,
+      0
+     ],
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0,
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.5,
+     "dz_ouv": 1.2,
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2
+    },
+    "every_wall": {
+     "other_side": "outdoors",
+     "b_therm_k": 1,
+     "b_solaire_k": 1,
+     "Type_vegetal": 0,
+     "l_p": 1,
+     "h_p": 1,
+     "d_hm": 0,
+     "d_hp": 0
+    },
+    "every_bridge": {
+     "other_side": "outdoors",
+     "b_therm_l": 1,
+     "b_solaire_l": 1,
+     "l_p": 1,
+     "h_p": 1,
+     "d_hm": 0,
+     "d_hp": 0
+    },
+    "every_window": {
+     "other_side": "outdoors",
+     "b_therm_b": 1,
+     "b_solaire_b": 1,
+     "b_ecl_b": 1,
+     "beta_b": 90,
+     "type_baie_l": 2,
+     "Rouvmax_b": 0.3,
+     "Typo_PM": "1",
+     "U_sp_vert": 1.3,
+     "U_sp_horiz": 1.6,
+     "U_ap_vert": 1.2,
+     "U_ap_horiz": 1.5,
+     "Tli_sp": 0.6,
+     "Tlid_sp": 0,
+     "Tli_ap": 0.05,
+     "Tlid_ap": 0.02,
+     "Sw1_sp_c": 0.42,
+     "Sw1_sp_e": 0.42,
+     "Sw2_sp_c": 0.05,
+     "Sw2_sp_e": 0.05,
+     "Sw3_sp_c": 0,
+     "Sw3_sp_e": 0,
+     "Sw1_ap_c": 0.04,
+     "Sw1_ap_e": 0.04,
+     "Sw2_ap_c": 0.03,
+     "Sw2_ap_e": 0.03,
+     "Sw3_ap_c": 0,
+     "Sw3_ap_e": 0,
+     "protection": "roller-blind",
+     "side": "outside",
+     "management": "manual",
+     "drive": "by-hand",
+     "presence_detector": "absent",
+     "second_protection": "absent",
+     "settings": "default",
+     "cooled": "no",
+     "bare_factors_c": "given"
+    },
+    "not_there": {
+     "about": "The block has no fins, nothing in front of it, no inlets in its facades in the Bbio, and no airing by a system.",
+     "values": {
+      "d_vg": 0,
+      "d_vd": 0,
+      "hp_E": 0,
+      "horizon": "none",
+      "trees": "none",
+      "M": [
+       0,
+       0
+      ],
+      "M_prime": [
+       0,
+       0
+      ],
+      "q_m_aeration": []
+     }
+    },
+    "arrangements": {
+     "about": "The words of only_with that are true in the Bbio. A house with equipment has a list of its own in place of it.",
+     "house": [
+      "systems-of-this-group"
+     ]
+    },
+    "bbio": {
+     "about": "Fixed because this is the Bbio. Th-C and Th-D take these values too, where nothing else gives one: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day. From theta_iich_relance on: no restart, and the one conventional emitter of p. 513.",
+     "calculation": "Th-B",
+     "is_confort_adaptatif": 0,
+     "i_clim": 1,
+     "dtheta_conf_adapt": 0,
+     "phi_recup_conv": 0,
+     "phi_recup_rad": 0,
+     "phi_mq_seq": 0,
+     "phi_mq_ann": 0,
+     "dt": 1,
+     "theta_iich_relance": 0,
+     "theta_iifr_relance": 100,
+     "P_em_eq_ch": 0.5,
+     "P_em_eq_fr": 0.5,
+     "P_sd_eq_ch": 0.5,
+     "P_sd_eq_fr": 0.5,
+     "delta_vs_eq_ch": 0,
+     "delta_vs_eq_fr": 0,
+     "delta_vt_eq_ch": 0,
+     "delta_vt_eq_fr": 0,
+     "delta_presence_eq_ch": 0,
+     "id_em_chaud": [
+      1
+     ],
+     "id_em_froid": [
+      1
+     ],
+     "Rat_eff_ch": [
+      1
+     ],
+     "Rat_eff_fr": [
+      1
+     ],
+     "P_per": [
+      0
+     ]
+    },
+    "without_effect": {
+     "about": "Inputs that this house does not have. The component wants a value, and any admissible one gives the same result.",
+     "values": {
+      "slats": "follow-the-sun",
+      "gamma_s": [
+       0,
+       15,
+       30,
+       45,
+       60,
+       75
+      ],
+      "Sw1_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw2_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw3_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tli_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tlid_ap_dir_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tld_ap_dif_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tld_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Tlid_ap_ref_s": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "Sw1_ap_dir_90": 0,
+      "Sw1_ap_dif_90": 0,
+      "Sw1_ap_ref_90": 0,
+      "Sw2_ap_dir_90": 0,
+      "Sw2_ap_dif_90": 0,
+      "Sw2_ap_ref_90": 0,
+      "Sw3_ap_dir_90": 0,
+      "Sw3_ap_dif_90": 0,
+      "Sw3_ap_ref_90": 0,
+      "Tli_ap_dir_90": 0,
+      "Tlid_ap_dir_90": 0,
+      "Tld_ap_dif_90": 0,
+      "Tld_ap_ref_90": 0,
+      "Tlid_ap_ref_90": 0,
+      "i": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36
+      ],
+      "gamma_i": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "gamma_i_cad": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "d_pg": 0,
+      "d_pd": 0,
+      "d_E": 1,
+      "Jour_auto": 0,
+      "Rprot1_auto": 0,
+      "Vventlim_auto": 99,
+      "Rprot2": 0,
+      "own_ouv2": 4,
+      "own_ouv1": 3,
+      "own_fer1": 2,
+      "own_fer2": 1,
+      "own_seuil_bas": 1,
+      "own_seuil_haut": 2,
+      "own_dtheta_ext_int": 0,
+      "S_f_c_v_k": 0,
+      "S_f_e_v_k": 0,
+      "gamma_p_b": 0,
+      "regulation": "fixed",
+      "dP_1": 20,
+      "dP_2": 100,
+      "r": [
+       1,
+       1
+      ],
+      "A_mq_surf_entered": 0,
+      "C_mq_surf_entered": 0,
+      "Q_req_gen_ch": 0,
+      "Q_req_gen_fr": 0,
+      "Ratio_ecl_nat_projet": 1,
+      "P_ecl_projet": 1,
+      "Dugd_projet": 14,
+      "inclinaison_toit": [
+       "above-80",
+       "above-80"
+      ]
+     }
+    },
+    "replaced": {
+     "about": "What another calculation has in place of the values of the Bbio above. No ceiling fans, so dtheta_corr_syst is 0.",
+     "Th-C": {
+      "calculation": "Th-C",
+      "i_clim": 0
+     },
+     "Th-D": {
+      "calculation": "Th-D",
+      "i_clim": 0,
+      "dtheta_corr_syst": 0
+     }
+    },
+    "groups": [
+     {
+      "name": "meeting-rooms",
+      "about": "",
+      "components": {},
+      "house": {
+       "A_gr": 144.0,
+       "V": 403.2,
+       "flats_crossed": "no",
+       "q_spec_rep_conv_pointe": 0,
+       "q_spec_rep_conv_base": 0,
+       "q_spec_souffle_conv_pointe": 0,
+       "q_spec_souffle_conv_base": 0,
+       "SU_gr": 144.0,
+       "SHAB_gr": 0,
+       "i_clim": 1
+      },
+      "walls": [
+       {
+        "name": "south",
+        "A_k": 80,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 0,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "roof",
+        "A_k": 72.0,
+        "U_k": 0.14,
+        "Incl_k": "upward",
+        "beta_k": 0,
+        "alpha": 0,
+        "S_f_c_k": 0.009,
+        "S_f_e_k": 0.009
+       },
+       {
+        "name": "floor above a crawl space, which is in its U",
+        "A_k": 72.0,
+        "U_k": 0.21,
+        "Incl_k": "downward",
+        "beta_k": 180,
+        "S_f_c_k": 0,
+        "S_f_e_k": 0
+       }
+      ],
+      "bridges": [
+       {
+        "name": "floors and roof, south",
+        "alpha": 0,
+        "beta": 90,
+        "l_l": 60,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       }
+      ],
+      "windows": [
+       {
+        "name": "south",
+        "A_b": 76,
+        "alpha_b": 0,
+        "l_p": 38,
+        "h_p": 2,
+        "d_hm": 0.6,
+        "d_hp": 0,
+        "cooled": "yes"
+       }
+      ]
+     },
+     {
+      "name": "work-rooms",
+      "about": "",
+      "components": {},
+      "house": {
+       "A_gr": 336.0,
+       "V": 940.8,
+       "flats_crossed": "no",
+       "q_spec_rep_conv_pointe": 0,
+       "q_spec_rep_conv_base": 0,
+       "q_spec_souffle_conv_pointe": 0,
+       "q_spec_souffle_conv_base": 0,
+       "SU_gr": 336.0,
+       "SHAB_gr": 0,
+       "i_clim": 1
+      },
+      "walls": [
+       {
+        "name": "west",
+        "A_k": 62,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 90,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "north",
+        "A_k": 94,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 180,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "east",
+        "A_k": 64,
+        "U_k": 0.22,
+        "Incl_k": "vertical",
+        "beta_k": 90,
+        "alpha": 270,
+        "S_f_c_k": 0.014,
+        "S_f_e_k": 0.014
+       },
+       {
+        "name": "roof",
+        "A_k": 168.0,
+        "U_k": 0.14,
+        "Incl_k": "upward",
+        "beta_k": 0,
+        "alpha": 0,
+        "S_f_c_k": 0.009,
+        "S_f_e_k": 0.009
+       },
+       {
+        "name": "floor above a crawl space, which is in its U",
+        "A_k": 168.0,
+        "U_k": 0.21,
+        "Incl_k": "downward",
+        "beta_k": 180,
+        "S_f_c_k": 0,
+        "S_f_e_k": 0
+       }
+      ],
+      "bridges": [
+       {
+        "name": "floors and roof, west",
+        "alpha": 90,
+        "beta": 90,
+        "l_l": 36,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       },
+       {
+        "name": "floors and roof, north",
+        "alpha": 180,
+        "beta": 90,
+        "l_l": 60,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       },
+       {
+        "name": "floors and roof, east",
+        "alpha": 270,
+        "beta": 90,
+        "l_l": 36,
+        "Psi_l": 0.12,
+        "S_f_c_l": 0.005,
+        "S_f_e_l": 0.005
+       }
+      ],
+      "windows": [
+       {
+        "name": "west",
+        "A_b": 10,
+        "alpha_b": 90,
+        "l_p": 5,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0,
+        "cooled": "yes"
+       },
+       {
+        "name": "north",
+        "A_b": 26,
+        "alpha_b": 180,
+        "l_p": 13,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0,
+        "cooled": "yes"
+       },
+       {
+        "name": "east",
+        "A_b": 8,
+        "alpha_b": 270,
+        "l_p": 4,
+        "h_p": 2,
+        "d_hm": 0,
+        "d_hp": 0,
+        "cooled": "yes"
+       }
+      ]
+     }
+    ]
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0,
+      0
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.0
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480.0,
+     "O_Cef_imp": [
+      7.30953366639,
+      3.400592527,
+      3.04203982101,
+      4.59277989453,
+      4.44521875,
+      0.0,
+      0.0,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 7.30953366639,
+     "O_Cef_imp_fr_annuel": 3.400592527,
+     "O_Cef_imp_ecs_annuel": 3.04203982101,
+     "O_Cef_imp_ecl_annuel": 4.59277989453,
+     "O_Cef_imp_auxvent_annuel": 4.44521875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 22.7901646589,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 22.7901646589,
+     "O_Cep_annuel": 52.4173787156,
+     "O_Cepnr_annuel": 52.4173787156
+    }
+   },
+   "checks": {
+    "heating season, meeting-rooms": 5208,
+    "heating season, work-rooms": 4680,
+    "hours of a restart, meeting-rooms": 3251,
+    "hours of a restart, work-rooms": 1669,
+    "hot water at the taps, kWh, meeting-rooms": 267.917787417,
+    "hot water at the taps, kWh, work-rooms": 625.141503972,
+    "hot water asked of the tank, kWh, meeting-rooms": 352.339146661,
+    "hot water asked of the tank, kWh, work-rooms": 824.315453873,
+    "hot water given by the tank, kWh, meeting-rooms": 352.339146661,
+    "hot water given by the tank, kWh, work-rooms": 824.315453873,
+    "hours with hot water missing, meeting-rooms": 1,
+    "hours with hot water missing, work-rooms": 2,
+    "losses of the tank, kWh, meeting-rooms": 141.692356527,
+    "losses of the tank, kWh, work-rooms": 141.692356527,
+    "heat of the element, kWh, meeting-rooms": 494.101403437,
+    "heat of the element, kWh, work-rooms": 966.07771065,
+    "electricity of the light, kWh, meeting-rooms": 434.092761177,
+    "electricity of the light, kWh, work-rooms": 1770.4415882,
+    "hours of the unit, meeting-rooms": 2903,
+    "hours of the unit, work-rooms": 2903,
+    "electricity of the fans, kWh, meeting-rooms": 640.1115,
+    "electricity of the fans, kWh, work-rooms": 1493.5935,
+    "cooling season": 4273,
+    "cold of the machine, kWh": 7069.59539817,
+    "heat of the machine, kWh": 11869.4550268,
+    "heat asked of the machine, kWh": 11869.4550268,
+    "hours in which heating may run, meeting-rooms": 5208,
+    "hours in which heating may run, work-rooms": 4680,
+    "hours in which cooling may run": 4272
+   }
+  }
+ }
+}

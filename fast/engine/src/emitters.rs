@@ -111,7 +111,7 @@ pub enum Programmer {
 /// `now` is the setpoint of the hour before.
 #[inline]
 pub fn restart(rules: &Rules, kind: Programmer, slots: &[Slot], i: usize, aut: bool, theta_ext: f64, theta_base_ext: f64, plus: f64, now: f64) -> f64 {
-    let p = |k: usize| slot_ahead(rules, slots, i, k);
+    let p = |k: usize| slot_ahead(rules, slots, i, k, |s| s.p_ch);
     if !aut || p(0) == 1 {
         return 0.0;
     }
@@ -145,9 +145,9 @@ pub enum CoolingClock {
 /// The cooling setpoint that stands for no restart, °C (Eq. 845).
 pub const NO_COOLING_RESTART: f64 = 100.0;
 
-/// The same component for cooling, Eq. 847 and Table 93. In a home the hours of the cooling are those of the heating.
+/// The same component for cooling, Eq. 847 and Table 93, with the hours of the cooling.
 pub fn restart_cooling(rules: &Rules, clock: CoolingClock, slots: &[Slot], i: usize, aut: bool, plus: f64, now: f64) -> f64 {
-    let p = |k: usize| slot_ahead(rules, slots, i, k);
+    let p = |k: usize| slot_ahead(rules, slots, i, k, |s| s.p_fr);
     if !aut || p(0) == 1 {
         return NO_COOLING_RESTART;
     }
@@ -161,10 +161,10 @@ pub fn restart_cooling(rules: &Rules, clock: CoolingClock, slots: &[Slot], i: us
     if p(ahead) == 1 && p(ahead - 1) < 1 { plus } else { NO_COOLING_RESTART }
 }
 
-/// The hour of the timetable `k` hours after hour `i`, also past the end of the year.
-fn slot_ahead(rules: &Rules, slots: &[Slot], i: usize, k: usize) -> i8 {
+/// What heating or cooling does `k` hours after hour `i`, also past the end of the year.
+fn slot_ahead(rules: &Rules, slots: &[Slot], i: usize, k: usize, of: impl Fn(&Slot) -> i8) -> i8 {
     match (i + k).checked_sub(slots.len()) {
         Some(n) if rules.restart_year_end == RestartYearEnd::Night => (n >= 5) as i8,
-        _ => slots[(i + k) % slots.len()].p_ch,
+        _ => of(&slots[(i + k) % slots.len()]),
     }
 }

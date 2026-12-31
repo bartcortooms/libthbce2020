@@ -131,6 +131,19 @@ pub enum Pump {
     ReducedPressure,
 }
 
+impl Pump {
+    /// Eq. 908 (p. 599), and the same for the pipes of a group: its power as a share of that at the design flow, for the part `x` of that flow.
+    #[inline(always)]
+    pub fn share(self, x: f64) -> f64 {
+        match self {
+            Pump::None => 0.0,
+            Pump::ConstantSpeed => 1.0,
+            Pump::ConstantPressure => x.powf(2.0 / 3.0),
+            Pump::ReducedPressure => (0.5 * x + 0.5 * x * x).powf(2.0 / 3.0),
+        }
+    }
+}
+
 /// A network of heating pipes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HeatingPipes {
@@ -217,12 +230,7 @@ impl HeatingPipes {
         };
         let ret = departure - drop;
         let x = q_eff / self.q_nom;
-        let mod_pump = match self.pump {
-            Pump::None => 0.0,
-            Pump::ConstantSpeed => mod_losses,
-            Pump::ConstantPressure => mod_losses * x.powf(2.0 / 3.0),
-            Pump::ReducedPressure => mod_losses * (0.5 * x + 0.5 * x * x).powf(2.0 / 3.0),
-        };
+        let mod_pump = mod_losses * self.pump.share(x);
         let mean = (ret + departure) / 2.0;
         let around = self.b * theta_e + (1.0 - self.b) * theta_i;
         let lost_inside = mod_losses * self.u_inside * self.inside * (mean - theta_i).max(0.0);
@@ -239,6 +247,59 @@ impl HeatingPipes {
             w_pump: mod_pump * self.pump_power,
             q: q + lost_inside + lost_outside,
         }
+    }
+}
+
+/// Pipes with cold water: `temperatures-of-the-cooling-pipes` (pp. 578 to 580) with `losses-of-the-cooling-pipes` (pp. 585 to 587). Everything but the temperatures is positive here.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CoolingPipes {
+    /// Temperatures at design, and how much warmer the water comes back, K.
+    pub departure: f64,
+    pub ret: f64,
+    pub rise: f64,
+    pub flow: FlowMode,
+    /// It keeps the return constant, and not the departure.
+    pub by_return: bool,
+    pub pump: Pump,
+    pub pump_power: f64,
+    pub q_nom: f64,
+    pub q_resid: f64,
+    pub inside: f64,
+    pub u_inside: f64,
+    pub outside: f64,
+    pub u_outside: f64,
+    pub b: f64,
+}
+
+impl CoolingPipes {
+    pub fn check(&self) -> Result<(), String> {
+        let ok = self.q_nom > 0.0 && self.rise > 0.0 && [self.q_resid, self.inside, self.outside, self.u_inside, self.u_outside, self.pump_power].iter().all(|x| *x >= 0.0);
+        if ok { Ok(()) } else { Err("cooling pipes: the design flow and the rise in temperature must be above 0, and nothing below 0".into()) }
+    }
+
+    /// The coldest departure at design, which counts in a restart.
+    pub fn coldest(&self) -> f64 {
+        if self.by_return { self.ret - self.rise } else { self.departure }
+    }
+
+    /// For `q` Wh of cold, with air of `theta_i` °C around the pipes inside. `lost_inside` is the cold that the rooms get from them.
+    #[inline]
+    pub fn hour(&self, q: f64, theta_i: f64, theta_e: f64) -> Water {
+        if !(q > 0.0) {
+            return Water { departure: theta_i, ret: theta_i, ..Water::default() };
+        }
+        const HEAT: f64 = 998.0 * C_W;
+        let q_eff = if self.flow == FlowMode::Variable { (q / (HEAT * self.rise)).max(self.q_resid) } else { self.q_nom };
+        let rise = if self.flow == FlowMode::Intermittent { self.rise } else { q / (HEAT * q_eff) };
+        let mod_losses = if self.flow == FlowMode::Intermittent { (q / (HEAT * self.q_nom * rise)).min(1.0) } else { 1.0 };
+        let departure = if self.by_return { self.ret - rise } else { self.departure };
+        let ret = departure + rise;
+        let mod_pump = mod_losses * self.pump.share(q_eff / self.q_nom);
+        let mean = (ret + departure) / 2.0;
+        let around = self.b * theta_e + (1.0 - self.b) * theta_i;
+        let lost_inside = mod_losses * self.u_inside * self.inside * (theta_i - mean).max(0.0);
+        let lost_outside = mod_losses * self.u_outside * self.outside * (around - mean).max(0.0);
+        Water { runs: true, q_eff, departure, ret, mod_losses, mod_pump, lost_inside, lost_outside, w_pump: mod_pump * self.pump_power, q: q + lost_inside + lost_outside }
     }
 }
 

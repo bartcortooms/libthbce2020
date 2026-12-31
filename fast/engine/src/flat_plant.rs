@@ -39,7 +39,7 @@ pub(crate) fn states(follow: &[f64]) -> R<Option<Vec<[f64; 4]>>> {
     Ok((!follow.is_empty()).then(|| follow.chunks_exact(4).map(|h| [h[0], h[1], h[2], h[3]]).collect()))
 }
 
-fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
+pub(crate) fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
     let kind = [LimitKind::None, LimitKind::Either, LimitKind::Both][r.index(2)?];
     let [amont, aval] = r.list()?;
     let l = UseLimits { kind, cools, amont, aval };
@@ -47,7 +47,7 @@ fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
     Ok(l)
 }
 
-fn table(r: &mut Reader, m: Machine) -> R<Table> {
+pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
         Machine::HotWater | Machine::HotWaterFromProbes => 35,
         Machine::HotWaterFromStaleAir => 42,
@@ -61,10 +61,10 @@ fn table(r: &mut Reader, m: Machine) -> R<Table> {
     Table::of(m, &cop, &cells(r)?)
 }
 
-fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
+pub(crate) fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
     let table = table(r, m)?;
     let [w_aux, d_fou0, lr, ccp] = r.list()?;
-    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, m == Machine::CoolingAir)?, duct_fan: 0.0 })
+    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, matches!(m, Machine::CoolingAir | Machine::CoolingWater))?, duct_fan: 0.0 })
 }
 
 fn hours(r: &mut Reader) -> R<TankHours> {
@@ -72,7 +72,7 @@ fn hours(r: &mut Reader) -> R<TankHours> {
 }
 
 /// A tank, and an electric element in it beside its heater, if there is one.
-fn tank(r: &mut Reader) -> R<Tank> {
+pub(crate) fn tank(r: &mut Reader) -> R<Tank> {
     let [litres, ua] = r.list()?;
     let when = hours(r)?;
     let hysteresis = r.num()?;
@@ -85,7 +85,7 @@ fn tank(r: &mut Reader) -> R<Tank> {
     tank.with_element(Element { hours: hours(r)?, hysteresis: r.num()?, sensor: r.index(4)?, zone: r.index(4)?, power: r.num()? })
 }
 
-fn place(r: &mut Reader) -> R<Place> {
+pub(crate) fn place(r: &mut Reader) -> R<Place> {
     let inside = r.flag()?;
     let b = r.num()?;
     Ok(if inside { Place::Inside } else { Place::Outside(b) })

@@ -26,6 +26,8 @@ fn timetables() -> String {
     std::fs::read_to_string(format!("{BUILDINGS}/office-with-electric-radiators-timetables.json")).unwrap()
 }
 
+const DAYLIGHT_BY_ROOM: &str = ",artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room";
+
 /// Kinds of rooms with their share of the group and the share that daylight reaches.
 type Rooms<'a> = &'a [(&'a str, f64, f64)];
 
@@ -109,11 +111,16 @@ fn the_office_of_three_groups() {
 
 /// A building of `other-uses.json`. `noise`: 0 to 2 for BR1 to BR3.
 fn other(name: &str, noise: f64) {
+    other_by(name, noise, "");
+}
+
+/// `rule`: another option than those of the specification, after a comma.
+fn other_by(name: &str, noise: f64, rule: &str) {
     let mut s = site();
     let all = std::fs::read_to_string("tests/other-uses.json").unwrap();
     let all = thbce::json::parse(&all).unwrap();
-    let times = s.desk.timetables(&all.get("timetables").unwrap().text()).unwrap();
     let j = all.get("buildings").unwrap().get(name).unwrap();
+    let times = s.desk.timetables(&j.get("timetables").or(all.get("timetables")).unwrap().text()).unwrap();
     let (house, every) = (j.get("house").unwrap(), j.get("every_window").unwrap());
     let usage: u8 = house.get("Usage_number").unwrap().str().unwrap().parse().unwrap();
     let rooms: Vec<_> = list(j, "rooms").iter().map(|x| x.arr().unwrap()).map(|x| (x[0].str().unwrap(), x[1].num().unwrap(), x[2].num().unwrap())).collect();
@@ -121,9 +128,14 @@ fn other(name: &str, noise: f64) {
     let q4 = q_4pa_surf(usage, if is(house, "origine_Q_4Pa", "default") { None } else { Some((1.0, false)) }, false);
     let shutter = [if is(every, "protection", "shutter") { 1.0 } else { 2.0 }, 1.0, is(every, "drive", "motor") as u8 as f64];
     let g = group_with(&s, house, house, j, q4, &rooms, is(j, "spread", "yes"), shutter, noise);
-    let a = s.desk.building(s.place, s.rules, &building(&[zone(usage, times, &[g])]), &[], false).unwrap();
-    println!("{name}: {:?}", &a[..5]);
-    compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);
+    let v = building(&[zone(usage, times, &[g])]);
+    // The sums over the last 672 hours are added up apart. No day on which a season changes lies near a change of the clock here, so that the year is the same.
+    for more in ["", ",season-running-sums.window-after-a-clock-change=last-672-hours"] {
+        let rules = s.desk.rules(&format!("specification{rule}{more}")).unwrap();
+        let a = s.desk.building(s.place, rules, &v, &[], false).unwrap();
+        println!("{name}{more}: {:?}", &a[..5]);
+        compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);
+    }
 }
 
 #[test]
@@ -132,14 +144,27 @@ fn a_school() {
 }
 
 #[test]
+fn a_school_with_daylight_by_room() {
+    other_by("school-with-daylight-by-room", 1.0, DAYLIGHT_BY_ROOM);
+}
+
+#[test]
 fn a_canteen() {
     other("canteen", 2.0);
+}
+
+/// Cooled to the normal setpoint only for the meals: the limit of comfort follows the higher setpoint in the other hours with people (Eq. 58, p. 76), and the cooling season with it.
+#[test]
+fn a_canteen_cooled_for_the_meals() {
+    other("canteen-cooled-for-the-meals", 2.0);
 }
 
 /// 8 m high, with windows in the roof that are spread evenly.
 #[test]
 fn a_sports_hall() {
     other("sports-hall", 0.0);
+    // Its hall and its other rooms have a daylight each, so the rule for single rooms changes nothing.
+    other_by("sports-hall", 0.0, DAYLIGHT_BY_ROOM);
 }
 
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
@@ -177,4 +202,36 @@ fn what_is_refused() {
     refused(22, offices, &g, "does not calculate use 22");
     refused(3, offices, &bath, "no rooms of the kind sports-hall");
     refused(3, offices, &much, "more than the whole group");
+}
+
+/// `ordinary-week-for-every-timetable`: 31 December is an ordinary day of its own weekday, also if the first week of January is a holiday.
+#[test]
+fn an_ordinary_last_day() {
+    let hours = thbce::calendar::year();
+    let t = schedule::read(&thbce::json::parse(&timetables()).unwrap()).unwrap();
+    let mut closed = t.clone();
+    for x in [&mut closed.occ, &mut closed.light, &mut closed.ecs, &mut closed.t_occ, &mut closed.t_ch, &mut closed.t_w].into_iter().chain(&mut closed.vent) {
+        x.year[0][0] = 0.0;
+    }
+    for l in &mut closed.other_rooms {
+        l.t_ch.year[0][0] = 0.0;
+        l.t_w.year[0][0] = 0.0;
+    }
+    (closed.ch.year[0][0], closed.fr.year[0][0]) = (-1.0, -1.0);
+    let mut rules = thbce::rules::Rules::default();
+    let january = schedule::schedule(&rules, &closed, &hours);
+    assert!(january.slots[8735..].iter().all(|s| !s.i_occ && s.p_ch == -1));
+    rules.set("zone-schedules.last-day-of-the-year", "ordinary-week-for-every-timetable").unwrap();
+    let a = schedule::schedule(&rules, &closed, &hours);
+    let same = |x: &schedule::Slot, y: &schedule::Slot| format!("{x:?}") == format!("{y:?}");
+    assert!((0..8735).all(|i| same(&a.slots[i], &january.slots[i])));
+    // An hour in the second week of June with the same weekday and legal hour.
+    let watts = schedule::appliances(&rules, &closed, &hours);
+    for i in 8735..8760 {
+        let h = &hours[i];
+        let k = hours.iter().position(|x| x.m == 6 && x.s == 2 && x.jsem == h.jsem && x.hleg_deb == h.hleg_deb).unwrap();
+        assert!(same(&a.slots[i], &a.slots[k]), "hour {i}");
+        assert_eq!((a.other_rooms[i], watts[i]), (a.other_rooms[k], watts[k]));
+    }
+    assert!(a.slots[8735..].iter().any(|s| s.i_occ));
 }

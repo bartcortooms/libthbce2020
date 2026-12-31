@@ -366,3 +366,50 @@ pub fn water_balance(e: &Entering, made: f64, volume: f64, rho_int: f64, omega: 
         omega + a_int * 3600.0 / m_air
     }
 }
+
+/// Component `cooling-coils-of-the-emitters`, pp. 526 to 528, for an air conditioner whose refrigerant evaporates in the unit, by convention at 9 °C: the air that it cools
+/// to that temperature, kg/s, and the moisture of saturated air there. `q_sys_fr` is the cold in Wh, 0 or below, and `theta_i` the mean temperature of the air of the rooms.
+pub fn coil_of_an_air_conditioner(q_sys_fr: f64, theta_i: f64) -> (f64, f64) {
+    const EVAPORATOR: f64 = 9.0;
+    let air = if theta_i > EVAPORATOR { -q_sys_fr / (C_A * (theta_i - EVAPORATOR)) } else { 0.0 };
+    (air, 1e-3 * (18.8161 - 4110.34 / (EVAPORATOR + 235.0)).exp())
+}
+
+/// Component `water-balance-with-drying`, pp. 544 to 550, for the rooms of one emitter with this `part` of the group: their moisture at the end of the hour, and the cold in Wh
+/// that condensed the water, 0 or below. `coil`: the air that it cools and the moisture of that air. `cools`: the group is cooled in this hour.
+pub fn water_balance_with_drying(e: &Entering, made: f64, volume: f64, rho_int: f64, omega: f64, part: f64, (coil, dry): (f64, f64), cools: bool) -> (f64, f64) {
+    const HOUR: f64 = 3600.0;
+    let without = water_balance(e, made, volume, rho_int, omega);
+    if !cools || !(coil > 0.0) || !(part > 0.0) {
+        return (without, 0.0);
+    }
+    let vapour = e.q_omega + made / HOUR;
+    let m_air = volume * rho_int;
+    // Eqs. 831 to 833: how far the moisture would go, and which part of the air is renewed or dried each second.
+    let far = |coil: f64, from: f64| (part * vapour + coil * dry) / (part * e.q + coil) - from;
+    let pace = |coil: f64| (part * e.q + coil) / (part * m_air);
+    let after = |coil: f64, time: f64, from: f64| if e.q > 0.0 || coil > 0.0 { from - far(coil, from) * (-pace(coil) * time).exp_m1() } else { from + vapour * time / m_air };
+    let mean = |time: f64, from: f64| {
+        let x = pace(coil) * time;
+        // For a short time the mean of Eq. 832 by its series.
+        from + far(coil, from) * if x < 1e-4 { x / 2.0 - x * x / 6.0 } else { 1.0 + (-x).exp_m1() / x }
+    };
+    let time_to = |coil: f64, from: f64| if e.q > 0.0 || coil > 0.0 { -(-(dry - from) / far(coil, from)).ln_1p() / pace(coil) } else { (dry - from) * m_air / vapour };
+    let (end, time, moist) = if omega >= dry {
+        let all_the_time = after(coil, HOUR, omega);
+        if vapour >= e.q * dry || all_the_time >= dry {
+            (all_the_time, HOUR, mean(HOUR, omega))
+        } else {
+            // It stops once the air is as dry as the coil makes it.
+            let time = time_to(coil, omega);
+            (after(0.0, HOUR - time, dry), time, mean(time, omega))
+        }
+    } else if without <= dry {
+        return (without, 0.0);
+    } else {
+        let time = HOUR - time_to(0.0, omega);
+        (after(coil, time, dry), time, mean(time, dry))
+    };
+    // Eq. 836, with 2500 kJ for each kg.
+    (end, -2500.0 / 3.6 * time * coil * (moist - dry).max(0.0))
+}

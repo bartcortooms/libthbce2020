@@ -86,18 +86,24 @@ describe('a value that a caller gives', () => {
 
 describe('a house on which the fast calculation stops', () => {
   it.each([
-    // The library goes on with a tank that stays cold, and says so (AMB-290).
-    ['a tank with an element of 100 W, during the year', 'STOPPED', '55 °C', true, ({ components }) => { components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER').system.generator.nominalPower = 100 }],
-    ['a storage of two weeks that holds less than that of a day, before it', 'LIBRARY', 'inertia', false, ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
-  ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, code, words, libraryGoesOn, change) => {
+    ['a storage of two weeks that holds less than that of a day, before it', 'LIBRARY', 'inertia', ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
+  ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, code, words, change) => {
     const full = globalThis.structuredClone(declaration(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))))
     change(full.installation)
     const study = closestToOfficialResults(compileDeclaration(full, teachingClimate(siteOf(full)))), fast = await loadFast()
     for (const key of ['dh', 'cep']) {
       expect(fast[key](study)).toMatchObject({ refused: code, reason: expect.stringContaining(words) })
-      expect((await simulate(study, { indicators: [key] }))[key].value !== undefined).toBe(libraryGoesOn)
+      expect((await simulate(study, { indicators: [key] }))[key].value).toBeUndefined()
     }
     // The same calculator goes on with the next house.
     expect(fast.dh(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))).dh).toBeGreaterThan(0)
+  })
+  it('goes on with a tank that stays cold, as the library does, and says so (AMB-290)', async () => {
+    const full = globalThis.structuredClone(declaration(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))))
+    full.installation.components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER').system.generator.nominalPower = 100
+    const study = compileDeclaration(full, teachingClimate(siteOf(full))), found = (await loadFast()).cep(study), { dh, cep } = await simulate(study, { indicators: ['dh', 'cep'] })
+    expect(found.coldTank).toBe(true)
+    expect(found.dh).toBeCloseTo(dh.value, 1)
+    expect(found.cep).toBeCloseTo(cep.value, 1)
   })
 })

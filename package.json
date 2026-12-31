@@ -52,6 +52,7 @@
     "fast:compare-dh": "npm run build && node fast/bridge/test/compare-dh.js",
     "fast:compare-dh-buildings": "npm run build && node fast/bridge/test/compare-dh-buildings.js",
     "fast:compare-cep": "npm run build && node fast/bridge/test/compare-cep.js",
+    "fast:compare-cep-buildings": "npm run build && node fast/bridge/test/compare-cep-buildings.js",
     "fast:speed": "npm run build && node fast/bridge/test/speed.js",
     "lab": "npm run build && node examples/build.js",
     "studio": "npm run lab && node examples/serve.js",

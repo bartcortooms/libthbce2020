@@ -113,11 +113,11 @@ describe('the light of meeting rooms in offices (AMB-363)', () => {
     own.bbio.initialHumidity = start('office-group')
     const study = compileBioclimatic(own, climate), report = await simulate(study, { indicators: ['bbio'] })
     expect(report.bbio.value).toBeCloseTo(may.totalBbio, 9)
-    // The calculation in Rust, written from the specification alone (docs/fast.md). It has no meeting room at 500 lux.
+    // The calculation in Rust, written from the specification alone (docs/fast.md).
     const fast = await loadFast(), inParts = date => fast.bbioParts(together(wing('office', 3, filed(date, 1))), climate)
     expect(fast.bbio(study).bbio).toBeCloseTo(may.totalBbio, 6)
     expect(inParts('2026-05-01').parts[0].bbio).toBeCloseTo(may.totalBbio, 6)
-    expect(inParts('2026-04-30')).toMatchObject({ refused: 'RULE', reason: expect.stringContaining("part 'office'") })
+    expect(inParts('2026-04-30').parts[0].bbio).toBeCloseTo(april.totalBbio, 6)
     expect(report.assumptions.some(({ source }) => source === 'AMB-363')).toBe(true)
   }, 90000)
 

@@ -26,13 +26,17 @@ const tables = {
   t_occ: { week: hours(0.7, 1, [0.05, 0.05, 0.1, 0.15, 0.05, 0.05, 0.05, 0.1]), year: year(0) },
   t_ch: appliances, t_w: appliances
 }
+/** How much people move about in the halls and stairs of flats: for their light and the lifts, so for the Cep alone. */
+const nights = Array(7).fill(0), movedOnWorkdays = [...nights, 0.3, 0.1, 0.05, 0.05, 0.1, 0.15, 0.05, 0.05, 0.05, 0.1, 0.2, 0.1, 0.05, 0.05, 0.05, 0, 0]
+const moved = { week: week(movedOnWorkdays, movedOnWorkdays, [...nights, 0.2, 0.2, 0.1, 0.1, 0.1, 0.15, 0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1, 0.05, 0.05, 0, 0]), year: year(0) }
 
-/** `dwellings`: the part of the zone that the homes themselves take (Rat_hab). Nobody lives in the rest, and nothing there gives heat. Flats draw hot water at other hours than houses (AMB-181). */
-export function timetablesOf(dwellings, flats = false) {
+/** `dwellings`: the part of the zone that the homes themselves take (Rat_hab). Nobody lives in the rest, and nothing there gives heat. Flats draw hot water at other hours than houses (AMB-181). `halls`: 'LIT', or 'DARK' for the rule NO_HALL_LIGHT; the engine asks for them in the Cep. */
+export function timetablesOf(dwellings, flats = false, halls = undefined) {
+  const movement = halls === undefined ? {} : { p_mob: halls === 'LIT' ? moved : { week: week(Array(24).fill(0), Array(24).fill(0), Array(24).fill(0)), year: year(0) } }
   const one = dwellings === 1, of = home => one ? [home] : [home, 0]
   const shares = one ? {} : { Rat_loc: [dwellings, 1 - dwellings], is_hab: [1, 0] }
   return { values: { theta_iich_plus: 19, theta_iich_0: 16, theta_iich_minus: 16, theta_iifr_plus: 26, theta_iifr_0: 30, theta_iifr_minus: 30, ...shares,
-    Q_max_occ: of(90), w_max_occ: of(0.055), Q_max_proc: of(5.7), w_max_proc: of(0) }, tables: flats ? { ...tables, p_ECS: lib.FLAT_ECS } : tables }
+    Q_max_occ: of(90), w_max_occ: of(0.055), Q_max_proc: of(5.7), w_max_proc: of(0) }, tables: { ...tables, ...(flats ? { p_ECS: lib.FLAT_ECS } : {}), ...movement } }
 }
 
 /** The library keeps the factor of each week in a row for each week of a month, and the engine in a list for each month. */
@@ -58,11 +62,18 @@ function ofOffices() {
     hotWater: { week: Array.from({ length: 7 }, (_, day) => Array.from({ length: 24 }, (_, hour) => water(monday + day, hour).weekly)), year: firstDays().map(weeks => weeks.map(day => water(day, 0).annual)) },
     rooms: of.BUREAUX_LOCALS.map(room => ({ ...room, occupants: pair(room.occupantRateWeekly, room.occupantRateAnnual), equipment: pair(room.equipmentRatioWeekly, room.equipmentRatioAnnual) })) }
 }
+/** The movement of people through the year: the week in which they move most, and each week as a part of it. */
+function movementOf(usage) {
+  const { movement } = lib.useScenario(usage)
+  const weekFrom = first => Array.from({ length: 7 }, (_, day) => Array.from({ length: 24 }, (_, hour) => movement(first + day, hour)))
+  const total = first => weekFrom(first).flat().reduce((sum, value) => sum + value, 0), starts = firstDays(), most = starts.flat().reduce((best, first) => total(first) > total(best) ? first : best)
+  return { week: weekFrom(most), year: starts.map(weeks => weeks.map(first => total(first) / total(most))) }
+}
 const ofOthers = use => ({ ...use, ...Object.fromEntries(['occupancy', 'heatingState', 'coolingState', 'ventilation', 'lighting', 'hotWater'].map(name => [name, turned(use[name])])),
   rooms: use.rooms.map(room => ({ ...room, occupants: turned(room.occupants), equipment: turned(room.equipment) })) })
 
-/** The timetables of a use that is not a home, with the rooms of its zone. */
-export function timetablesOfUse(usage) {
+/** The timetables of a use that is not a home, with the rooms of its zone. `lifts`: also how much people move about. */
+export function timetablesOfUse(usage, lifts = false) {
   const use = usage === 3 ? ofOffices() : ofOthers(lib.timetablesOfUses[usage]), { heating, cooling, rooms } = use, each = of => rooms.map(of), several = tables => ({ rooms: tables })
   const equipment = several(each(room => room.equipment))
   return { values: { theta_iich_plus: heating.normal, theta_iich_0: heating.reducedShort, theta_iich_minus: heating.reducedLong,
@@ -70,5 +81,5 @@ export function timetablesOfUse(usage) {
     Rat_loc: each(room => room.ratLocal), is_hab: each(() => 0), N_occ_nom: each(room => room.noccNomPerM2), Q_max_occ: each(room => room.qMaxOccW), w_max_occ: each(room => room.omegaMaxOccKgPerH),
     Q_max_proc: each(room => room.qMaxProcWPerM2), w_max_proc: each(() => 0) },
   tables: { p_occ: use.occupancy, p_ch: use.heatingState, p_fr: use.coolingState, p_light: use.lighting, p_vent: use.ventilation, p_ECS: use.hotWater,
-    t_occ: several(each(room => room.occupants)), t_ch: equipment, t_w: equipment } }
+    t_occ: several(each(room => room.occupants)), t_ch: equipment, t_w: equipment, ...(lifts ? { p_mob: movementOf(usage) } : {}) } }
 }

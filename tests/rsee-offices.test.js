@@ -113,8 +113,8 @@ it('reads several groups that share their air, for the Bbio only (AMB-470)', asy
   expect(codes(blockers)).toEqual(['OFFICE_GROUPS'])
 }, 90000)
 
-it('has no DH and no Cep yet, and no fast calculation at 500 lux', async () => {
+it('has no DH and no Cep yet, and the fast calculation has its Bbio, with 500 lux in the meeting rooms', async () => {
   for (const read of [importRseeSummer, importRseeEnergy, importRseeGroups, importRseeZones]) expect(refusal(file, read), read.name).toBe('NOT_A_HOUSE')
-  const { declaration } = importRsee(file), fast = await loadFast()
-  expect(fast.bbio(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))))).toMatchObject({ refused: 'RULE', reason: expect.stringContaining('500 lx') })
+  const { declaration } = importRsee(file), fast = await loadFast(), study = compileBioclimatic(declaration, teachingClimate(siteOf(declaration)))
+  expect(fast.bbio(study).bbio).toBeCloseTo((await simulate(study, { indicators: ['bbio'] })).bbio.value, 6)
 })

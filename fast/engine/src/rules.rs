@@ -86,7 +86,8 @@ rules! {
     period_days: PeriodDays = "adaptive-comfort-period.days-between" { FirstToLast = "first-to-last", EachDay = "each-day" }
     slow_means: SlowMeans = "long-heat-storage.hours-in-the-means" { Last = "last-24-and-336", AsPrinted = "as-printed" }
     /// The state before the first hour of the summer comfort year. The specification has fixed values.
-    summer_start: SummerStart = "group-heat-balance.start-of-the-summer-year" { Fixed = "19-degrees-and-18-in-the-mass", Steady = "steady-in-the-first-hour" }
+    /// The two slower masses keep their 18 °C (p. 317) in every option.
+    summer_start: SummerStart = "group-heat-balance.start-of-the-summer-year" { Fixed = "19-degrees-and-18-in-the-mass", Steady = "steady-in-the-first-hour", WarmMass = "19-degrees-in-the-mass-too" }
     slow_drive: SlowDrive = "long-heat-storage.which-mean-drives-which-mass" { Equations = "equations", Figure = "figure" }
     slow_light: SlowLight = "long-heat-storage.capacity-of-the-class-light" { ThBat = "th-bat-rules", Annexe = "annexe-iii" }
     slow_step: SlowStep = "long-heat-storage.step-of-the-slow-masses" { EveryHour = "every-hour", OncePerPeriod = "once-per-period" }
@@ -104,13 +105,32 @@ rules! {
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
     recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
     restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
-    last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1" }
+    /// The air at a machine that warms or cools the air of several groups: their mean by floor area (Eq. 898, p. 595), or by what each asks for (Eqs. 1012 and 1013, p. 672).
+    air_networks_that_heat: WarmAirNetworks = "temperature-of-a-generation.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
+    air_networks_that_cool: ColdAirNetworks = "demand-and-temperature-for-cooling.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
+    /// `by-the-share-of-each-kind-of-room`: the factor of `lighting::share_the_daylight`, which no text has.
+    room_daylight: RoomDaylight = "artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part" { Once = "divided-once", ByRoom = "by-the-share-of-each-kind-of-room" }
+    office_meetings: OfficeMeetings = "rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building" { AsPrinted = "as-printed", AsOthers = "like-other-meeting-rooms" }
+    /// The second option is for the hot water only. The third takes 1 for the factor of the year of every timetable of every use, with the weekday that follows: no holidays.
+    last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1", OrdinaryForAll = "ordinary-week-for-every-timetable" }
     /// Not a reading of the specification: what warms the rooms in the first hour.
     recovery_start: RecoveryStart = "recovered-losses.before-the-first-hour" { Nothing = "nothing", Tank = "losses-of-the-tank" }
     exchanger_ua: ExchangerUa = "exchanger-of-a-tank-heater.coefficient-that-is-not-known" { FromVolume = "from-the-volume", Fixed = "fixed" }
     lump_limit: LumpLimit = "cooling-lump-sum.above-the-high-threshold" { AsPrinted = "as-printed", None = "none" }
     /// Not a reading of the specification: at a change of the clock 28 days from 9 h to 9 h are not 672 hours.
     season_windows: SeasonWindows = "season-running-sums.window-after-a-clock-change" { Days = "whole-days", Hours = "last-672-hours" }
+    drying: Drying = "cooling-coils-of-the-emitters.emitters-that-dry-the-air" { EveryCoil = "every-coil-in-room-air", DeclaredFans = "only-with-declared-fans" }
+    /// The minutes that a machine needs to go over from hot water to cooling. Without them is no option of the specification.
+    change_over: ChangeOver = "heat-pump-in-an-hour.time-to-change-over" { AfterWater = "only-after-hot-water", None = "none-and-cooling-gets-the-whole-hour" }
+    reversible_rest: ReversibleRest = "heat-pump-in-an-hour.rest-of-a-reversible-machine" { ByDemand = "heating-unless-it-cools", ByHeat = "heating-unless-it-gives-cold" }
+    water_alone: WaterAlone = "heat-pump-hot-water-before-heating.season-for-hot-water-only" { NeitherSeason = "neither-season", NotHeating = "not-the-heating-season" }
+    /// Not a reading of the specification: whether the air around a machine that also cools follows its cooling season.
+    cooling_air: CoolingAir = "air-around-the-generation.season-of-cooling" { Counts = "counts", LeftOut = "left-out" }
+    /// Not a reading of the specification: what a boiler loses for the rooms in a restart in which it does not count.
+    restart_losses: RestartLosses = "combustion-boiler.losses-for-heating-in-a-restart" { TakenOff = "taken-off", WarmTheRooms = "warm-the-rooms" }
+    ground_pump: GroundPumpHours = "source-electricity-by-use.hours-in-which-it-counts" { InSeason = "in-its-season", Always = "always" }
+    /// Not a reading of the specification: whether the calculation ends when a tank stays below its setpoint for more than 168 hours (p. 1162).
+    cold_week: ColdWeek = "tank-totals.after-a-week-below-the-setpoint" { Message = "message", Stops = "stops" }
     // Rules that official results seem to follow and the published text does not have. Each has the id that the register of the
     // library gives it (`officialDifferences`). None belongs to a named set: a caller asks for each.
     windows_all_year: WindowsAllYear = "WINDOWS_ALL_YEAR" { Published = "published", Closest = "closest" }
@@ -167,6 +187,10 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("heat-of-several-heaters.only-heater-in-a-restart", "not-for-a-single-heater"),
     ("balanced-ventilation-of-a-dwelling.frost-without-a-coil", "never"),
     ("balanced-ventilation-of-a-dwelling.unequal-flows", "as-printed"),
+    ("heat-pump-hot-water-before-heating.season-for-hot-water-only", "not-the-heating-season"),
+    ("combustion-boiler.losses-for-heating-in-a-restart", "warm-the-rooms"),
+    ("source-electricity-by-use.hours-in-which-it-counts", "always"),
+    ("cooling-coils-of-the-emitters.emitters-that-dry-the-air", "only-with-declared-fans"),
 ];
 
 impl Rules {

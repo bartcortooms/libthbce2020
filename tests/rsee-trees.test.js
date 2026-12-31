@@ -63,8 +63,7 @@ describe.each([
     const fast = await loadFast()
     for (const [key, study] of Object.entries(studies)) for (const figure of ['bbio', 'dh', 'cep']) {
       const answer = fast[figure](study)
-      if (office) expect(answer.refused, figure).toBeTypeOf('string')
-      else if (figure === 'bbio' || !answer.refused) expect(answer[figure], key + ' ' + figure).toBeCloseTo(found[key][figure], 5)
+      if (figure === 'bbio' || !answer.refused) expect(answer[figure], key + ' ' + figure).toBeCloseTo(found[key][figure], 5)
     }
   }, 60000)
 })

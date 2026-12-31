@@ -7,9 +7,10 @@
 //! - `airing-flow-outside-homes` (pp. 331 to 341) with `ventilation-by-opening-windows` (pp. 156, 430 and 431).
 //!
 //! `balanced.rs` has the unit of one home with constant flows. All flows here are positive, those out of the rooms too, but for `Moved`.
-//! Not here: units that recirculate air or have a coil that heats or cools, humidifiers, ground ducts, and ventilation without fans.
+//! `air_units.rs` has the units whose coils heat or cool the rooms. Not here: humidifiers, ground ducts, and ventilation without fans.
 
 use crate::air::rho_moist;
+use crate::air_units::{After, Handler, Worked};
 use crate::balanced::Bypass;
 use crate::climate::Air;
 use crate::rules::*;
@@ -217,7 +218,49 @@ pub struct Unit {
     /// How cold it is around the ducts outside the heated volume: 0 as in the rooms, 1 as outdoors.
     pub b_et: f64,
     pub exchanger: AirExchanger,
+    pub warm: Option<WarmCoil>,
+    /// Only in the energy calculation.
+    pub cold: Option<ColdCoil>,
 }
+
+/// The preheating coil of `winter-treatment-of-an-air-unit` (pp. 380 and 381), behind the supply fan: it warms the air to `to` °C while it is colder outdoors than `below`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WarmCoil {
+    pub below: f64,
+    pub to: f64,
+}
+
+impl WarmCoil {
+    /// The air behind it, and its heat in Wh.
+    pub fn hour(&self, t: f64, q: f64) -> (f64, f64) {
+        let to = self.to.max(t);
+        (to, C_PA * q * (to - t))
+    }
+}
+
+/// Component `precooling-coil-of-an-air-unit` (pp. 383 and 384): it cools the air to `to` °C while it is warmer outdoors than `above`. `water`: mean temperature of its water at design.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ColdCoil {
+    pub above: f64,
+    pub to: f64,
+    pub water: f64,
+}
+
+impl ColdCoil {
+    /// Temperature and moisture of the air behind it, and its cold in Wh, above 0.
+    pub fn hour(&self, (t, omega): (f64, f64), q: f64) -> (f64, f64, f64) {
+        let (to, less) = (self.to.min(t), dried(self.to, t, omega, self.water));
+        (to, omega + less, q * (C_PA * (t - to) - L_V * less))
+    }
+}
+
+/// Eqs. 540 to 542 and 606 to 608: how much moister air of `t` °C becomes, 0 or below, if a coil brings it to `to`. The coil is 2 K warmer than its water, and a part of the air passes it by.
+pub(crate) fn dried(to: f64, t: f64, omega: f64, water: f64) -> f64 {
+    let cold = water + 2.0;
+    let by = if t > cold { ((to - cold) / (t - cold)).min(1.0) } else { 1.0 };
+    (1e-3 * (18.8161 - 4110.34 / (cold + 235.0)).exp() - omega).min(0.0) * (1.0 - by)
+}
+pub(crate) const L_V: f64 = 2_501_000.0;
 
 /// The fans of a home, by their power at the normal and at the high flow, extract first: Eqs. 390 to 394. `switched`: hours a week at the high flow.
 pub fn fans_of_homes(normal: [f64; 2], high: [f64; 2], switched: f64) -> [f64; 2] {
@@ -236,6 +279,12 @@ pub struct Served {
     pub h_supply: f64,
     /// Density of the air blown in during the hour before, kg/m³. The first value is 1.2.
     pub rho: f64,
+    /// Sum of the highest flows of its inlets without stronger ventilation, and the flow of this hour, m³/h: the share of the group in the pipes to the coils (Eqs. 941 to 948, pp. 615 and 616).
+    pub most: f64,
+    pub blown: f64,
+    /// The coils of this unit heat its rooms, and cool them.
+    pub heats: bool,
+    pub cools: bool,
 }
 
 /// The rooms of a group at the end of the hour before.
@@ -245,6 +294,10 @@ pub struct Before {
     pub omega: f64,
     pub operative: f64,
     pub cooling_season: bool,
+    /// Something cools it, and may run.
+    pub cools: bool,
+    /// Its heating or its cooling starts again after an absence (Eq. 848, p. 561). Only for groups that such a unit serves.
+    pub restarts: bool,
 }
 
 /// What a system did in an hour.
@@ -256,6 +309,10 @@ pub struct SystemHour {
     pub past: bool,
     /// The ventilation runs faster against heat.
     pub extra: bool,
+    /// Heat for the coils in front of the exchanger and behind the fan, Wh. For a unit of `air_units.rs` only that against frost, of the first calculation.
+    pub heat: f64,
+    /// Cold for the coil behind the fan, above 0.
+    pub cold: f64,
 }
 
 /// Ventilation with fans for some groups of one zone. Without a `unit` it only draws air out.
@@ -264,10 +321,12 @@ pub struct AirSystem {
     pub groups: Vec<Served>,
     pub extra: Option<Extra>,
     pub unit: Option<Unit>,
+    /// A unit with coils, in place of `unit`.
+    pub handler: Option<Box<Handler>>,
 }
 
 /// Eqs. 412 and 564.
-fn rho_dry(theta: f64) -> f64 {
+pub(crate) fn rho_dry(theta: f64) -> f64 {
     1.2 * 293.0 / (273.0 + theta)
 }
 
@@ -329,6 +388,9 @@ impl AirSystem {
                 x.hour(hleg_deb, air.t_e, season, range)
             }
         };
+        if let Some(h) = &mut self.handler {
+            return h.hour(rules, air, occupied, aut_ch, extra, &mut self.groups, rooms, moved);
+        }
         let mut runs = false;
         for g in &self.groups {
             let r = &rooms[g.group];
@@ -336,7 +398,7 @@ impl AirSystem {
             runs |= q > 0.0;
             moved[g.group].q_repris -= rho_room(r.theta_i, r.omega) * q / 3600.0;
         }
-        let Some(u) = &self.unit else { return SystemHour { runs, past: false, extra } };
+        let Some(u) = &self.unit else { return SystemHour { runs, extra, ..Default::default() } };
         let [fan_extract, fan_supply] = if extra { u.fans_extra } else { u.fans[occupied as usize] };
         let around = |theta_i: f64| (1.0 - u.b_et) * theta_i + u.b_et * air.t_e;
         let stale = stale_air_of_a_unit(
@@ -350,23 +412,36 @@ impl AirSystem {
         );
         let fresh: f64 = self.groups.iter().map(|g| g.rho * g.supply.hour(occupied, extra).1 / 3600.0).sum();
         let x = u.exchanger.hour(rules, stale, (air.t_e, fresh), aut_ch, extra);
-        let leaves = behind_the_fan(x.fresh, fan_supply, fresh);
+        let (mut leaves, mut omega) = (behind_the_fan(x.fresh, fan_supply, fresh), air.we);
+        let (mut heat, mut cold) = (C_PA * fresh * (x.warmed - air.t_e), 0.0);
+        if let Some(c) = u.warm.filter(|c| aut_ch && !extra && air.t_e < c.below) {
+            let more;
+            (leaves, more) = c.hour(leaves, fresh);
+            heat += more;
+        }
+        // Component cooling-season-of-an-air-unit, for a unit with cooled groups.
+        if let Some(c) = u.cold.filter(|c| !extra && air.t_e > c.above && self.groups.iter().any(|g| rooms[g.group].cools)) {
+            (leaves, omega, cold) = c.hour((leaves, omega), fresh);
+        }
         for g in &mut self.groups {
             let (spec, cond) = g.supply.hour(occupied, extra);
+            g.blown = spec;
             let t;
             (t, g.rho) = behind_the_duct(leaves, around(rooms[g.group].theta_i), g.h_supply, g.rho * cond / 3600.0);
-            let q = rho_moist(t, air.we) * spec / 3600.0;
+            let q = rho_moist(t, omega) * spec / 3600.0;
             if q > 0.0 {
                 runs = true;
-                // Several systems may blow air into one group. All of it is as moist as outdoors, so its heat adds up by its mass.
-                let m = &mut moved[g.group];
-                let all = m.q_souffle + q;
-                m.t_souffle = (m.q_souffle * m.t_souffle + q * t) / all;
-                m.q_souffle = all;
-                m.omega_souffle = air.we;
+                moved[g.group].blow(q, t, omega);
             }
         }
-        SystemHour { runs, past: x.past, extra }
+        SystemHour { runs, past: x.past, extra, heat, cold }
+    }
+
+    /// The second calculation of a unit with coils: see `Handler::coils`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn coils(&mut self, rules: &Rules, air: &Air, occupied: bool, aut: [bool; 2], left: [bool; 2], rooms: &[After], more: &mut Vec<[f64; 2]>) -> Option<Worked> {
+        let h = self.handler.as_mut()?;
+        Some(h.coils(rules, air, occupied, aut, left, &mut self.groups, rooms, more))
     }
 }
 

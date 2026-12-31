@@ -81,12 +81,28 @@ pub struct Moved {
     pub electricity: f64,
 }
 
+impl Moved {
+    /// `q` kg/s more blown in. Several systems may blow air into one group: their heat adds up by its mass, without the small part of the moisture in the capacity.
+    #[inline]
+    pub fn blow(&mut self, q: f64, t: f64, omega: f64) {
+        if q > 0.0 {
+            let all = self.q_souffle + q;
+            self.t_souffle = (self.q_souffle * self.t_souffle + q * t) / all;
+            // Two systems that blow in outdoor air: no rounding.
+            self.omega_souffle = if self.q_souffle == 0.0 || self.omega_souffle == omega { omega } else { (self.q_souffle * self.omega_souffle + q * omega) / all };
+            self.q_souffle = all;
+        }
+    }
+}
+
 /// What an hour of the rooms gives to the equipment.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Asked {
     /// Hour of the year from 0.
     pub i: usize,
     pub need: Need,
+    /// Cold for the water that condenses, beside that of `need`, Wh, 0 or below.
+    pub latent: f64,
     pub now: Temperatures,
     pub aut_ch_eff: bool,
     pub aut_fr_eff: bool,
@@ -117,9 +133,17 @@ pub trait Plant {
     fn restart_cooling(&mut self, _i: usize, _aut_fr_eff: bool) -> f64 {
         crate::emitters::NO_COOLING_RESTART
     }
+    /// Whether heating or cooling starts again in this hour (Eq. 848, p. 561), for the ventilation, which comes before `restart`. Only a group that a unit with coils serves says so.
+    fn starts_again(&self, _i: usize, _aut_ch_eff: bool, _aut_fr_eff: bool) -> bool {
+        false
+    }
     /// Cold that a floor gives to the air and to the surfaces without air conditioning, W, 0 or below. `season`: that of the heating.
     fn cool_the_floor(&mut self, _i: usize, _season: bool, _h: &HourBalance, _theta_iifr: f64) -> Result<(f64, f64), String> {
         Ok((0.0, 0.0))
+    }
+    /// An air conditioner cools the rooms, and dries their air.
+    fn dries(&self) -> bool {
+        false
     }
     /// Heating water runs through pipes: their losses count in the need of the season.
     fn has_pipes(&self) -> bool {
@@ -256,6 +280,9 @@ struct Warmed {
     open_flow: f64,
     moved: Moved,
     water: f64,
+    /// The air that entered, the moisture that people and things made in kg/h.
+    entering: Entering,
+    made: f64,
 }
 
 /// One group of rooms during the year. An hour has the steps `seasons`, `begin`, `temperatures` and `end`, so that something can stand between them for all groups at once:
@@ -292,7 +319,7 @@ pub struct Group<'a> {
     fan_heat: f64,
     lamps_before: f64,
     /// The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
-    fan_season: bool,
+    passive_season: bool,
     // Seasons.
     season: Season,
     eff: [bool; 367],
@@ -349,7 +376,8 @@ impl<'a> Group<'a> {
         let bays = vec![[0.0; 7]; nw];
 
         // States, with the first values of YEAR.md.
-        let [theta_i, theta_rm_fin, mq, omega] = r.start.unwrap_or([19.0, 19.0, 18.0, r.omega_first.unwrap_or(r.climate.air[0].we)]);
+        let mass = if calc == Calc::ThD && rules.summer_start == SummerStart::WarmMass { 19.0 } else { 18.0 };
+        let [theta_i, theta_rm_fin, mq, omega] = r.start.unwrap_or([19.0, 19.0, mass, r.omega_first.unwrap_or(r.climate.air[0].we)]);
         let mut storage = r.storage.clone();
         if let Some(s) = &mut storage {
             s.push(mq);
@@ -359,9 +387,9 @@ impl<'a> Group<'a> {
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
-            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
-            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
+            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
         }
     }
 
@@ -377,10 +405,43 @@ impl<'a> Group<'a> {
         self.op1
     }
 
-    /// Whether the group is in its cooling season. Known after `seasons`.
+    /// Whether the group is in its cooling season, or without cooling in the one that it would have with it: for what cools without a machine (p. 363, and the readings `season-of-an-uncooled-group` of
+    /// `extra-ventilation` and `season-without-cooling` of `cooling-season-of-an-air-unit`). Known after `seasons`.
     #[inline(always)]
     pub fn cooling_season(&self) -> bool {
-        self.season.aut_fr_pro
+        self.passive_season
+    }
+
+    /// Whether the group is in its own heating season, `Aut_ch_pro`. Known after `seasons`.
+    #[inline(always)]
+    pub fn own_heating_season(&self) -> bool {
+        self.season.aut_ch_pro
+    }
+
+    /// Whether the group is in its own cooling season with something that cools it. Known after `seasons`.
+    #[inline(always)]
+    pub fn own_cooling_season(&self) -> bool {
+        self.r.i_clim && self.season.aut_fr_pro
+    }
+
+    /// Whether the equipment takes over the season in hour `i`, as `seasons` does it: at the first hour of a day in Th-C.
+    #[inline(always)]
+    pub fn equipment_follows(&self, i: usize) -> bool {
+        let h = &self.r.hours[i];
+        let decides = if self.r.rules.season_hour == SeasonHour::Closest { h.ihj == 9 } else { h.hleg_deb == 9 };
+        self.r.calc == Calc::ThC && h.ihj == 1 || self.at_once && (decides || i == 0)
+    }
+
+    /// Component `running-season-of-a-group`: the season of the generation for a group that is always connected to it. Between `seasons` and `begin` of an
+    /// hour in which `equipment_follows`.
+    pub fn heats_with(&mut self, i: usize, season: bool) {
+        self.aut_ch_eff = season;
+        self.eff[self.r.hours[i].j as usize] = season;
+    }
+
+    /// The same for the cooling.
+    pub fn cools_with(&mut self, season: bool) {
+        self.aut_fr_eff = season;
     }
 
     /// What the equipment is asked for in this hour. Known after `temperatures`.
@@ -393,6 +454,26 @@ impl<'a> Group<'a> {
     #[inline(always)]
     pub fn may_heat(&self) -> bool {
         self.aut_ch_eff
+    }
+
+    /// Whether the cooling may run in this hour. Known after `begin`.
+    #[inline(always)]
+    pub fn may_cool(&self) -> bool {
+        self.r.i_clim && self.aut_fr_eff
+    }
+
+    /// Moisture of the air at the end of this hour. Known after `temperatures`.
+    #[inline(always)]
+    pub fn moisture(&self) -> f64 {
+        self.w.water
+    }
+
+    /// Component `air-for-the-balance-of-water`: `more` kg/s of air and of water in it enter than `temperatures` had, below 0 for less. It changes the moisture alone. The group has no coil of its own that dries the air.
+    pub fn enters_too(&mut self, more: [f64; 2]) {
+        let w = &mut self.w;
+        w.entering.q += more[0];
+        w.entering.q_omega += more[1];
+        w.water = water_balance(&w.entering, w.made, self.r.volume, w.flows.rho_int, self.omega);
     }
 
     /// Hour `i`, from 0: whether the group may be heated and cooled. It comes before `begin`.
@@ -440,9 +521,11 @@ impl<'a> Group<'a> {
                 aut_ch_eff_1: self.eff[j - 1],
             };
             let new = season_of_the_day(rules, &input, &self.sums, &self.season);
-            if !r.fans.is_empty() {
-                self.fan_season = season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &self.sums, &Season { aut_fr_pro: self.fan_season, ..self.season }).aut_fr_pro;
-            }
+            self.passive_season = if r.i_clim || calc == Calc::ThD {
+                new.aut_fr_pro
+            } else {
+                season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &self.sums, &Season { aut_fr_pro: self.passive_season, ..self.season }).aut_fr_pro
+            };
             if j > 1 && (new.aut_ch_pro, new.aut_fr_pro) != (self.season.aut_ch_pro, self.season.aut_fr_pro) {
                 self.out.changes.push((j as i64, new.aut_ch_pro, new.aut_fr_pro));
             }
@@ -502,7 +585,7 @@ impl<'a> Group<'a> {
         let mut fans_wh = 0.0;
         if !r.fans.is_empty() {
             let (warmer, electricity) = self.fans.hour(rules, h, &FanHour {
-                season: if thd { adaptive } else { self.fan_season },
+                season: if thd { adaptive } else { self.passive_season },
                 occupied: slot.i_occ,
                 theta_iifr_plus: r.usage.theta_iifr_plus,
                 dtheta_conf_adapt: if rules.fans_setpoint == FansSetpoint::Closest { 0.0 } else { limit.1 },
@@ -700,11 +783,17 @@ impl<'a> Group<'a> {
             now.check()?;
         }
 
-        let water = water_balance(&e, r.usage.moisture(i, r.n_adeq, r.room.a_gr), r.volume, flows.rho_int, omega);
+        let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
+        // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
+        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() {
+            water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, 1.0, coil_of_an_air_conditioner(n.q_sys_fr, now.i_mean), true)
+        } else {
+            (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0)
+        };
 
         // The equipment, whose losses warm the rooms in the next hour.
-        let asked = Asked { i, need: n, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
-        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water };
+        let asked = Asked { i, need: n, latent, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
+        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water, entering: e, made };
         Ok(())
     }
 
@@ -723,8 +812,7 @@ impl<'a> Group<'a> {
         let own = own_need(rules, calc, pipes);
         self.given = given;
         if self.by_hours {
-            let (cold, _) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
-            let (_, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, if thd { slot.theta_iifr } else { r.usage.theta_iifr_plus }, theta_rm);
+            let (cold, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
             let occ = slot.i_occ as u8 as f64;
             self.hourly.occ.push(occ);
             self.hourly.cold.push(occ * cold);
