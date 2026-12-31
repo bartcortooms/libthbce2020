@@ -145,6 +145,16 @@ pub struct Energy {
 
 /// Component `cooling-lump-sum`, pp. 1379 to 1383, final electricity in kWh/m².
 pub fn cooling_lump_sum(rules: &Rules, dh: f64, most: f64, zone: &str, altitude: f64) -> Result<f64, String> {
+    lump_sum_of_a_use(rules, 1, dh, most, zone, altitude)
+}
+
+/// The same for a group of any use, by Table 335 (pp. 1383 and 1384).
+pub fn lump_sum_of_a_use(rules: &Rules, usage: u8, dh: f64, most: f64, zone: &str, altitude: f64) -> Result<f64, String> {
+    let by_use = match usage {
+        1 | 2 => 0.011,
+        4 => 0.016,
+        _ => 0.009,
+    };
     let k = if altitude <= 400.0 { 0 } else if altitude <= 800.0 { 1 } else { 2 };
     let coef = match zone {
         "H1a" => [0.8, 0.6, 0.4],
@@ -154,8 +164,10 @@ pub fn cooling_lump_sum(rules: &Rules, dh: f64, most: f64, zone: &str, altitude:
         "H2d" | "H3" => [1.2, 1.0, 0.8],
         _ => return Err(format!("site: \"{zone}\" is not a climate zone")),
     }[k];
-    let counted = if rules.lump_limit == LumpLimit::None { dh } else { dh.min(most) };
-    Ok(0.011 * (counted - 350.0).max(0.0) * coef / 2.3)
+    if rules.lump_limit == LumpLimit::None && dh > most {
+        return Ok(0.0);
+    }
+    Ok(by_use * (dh.min(most) - 350.0).max(0.0) * coef / 2.3)
 }
 
 type Key<T> = Option<T>;

@@ -1,5 +1,6 @@
 // The energy and the Cep of teaching (uses 4, 5 and 7), and of several groups of one zone (AMB-489 and AMB-490). Everything is invented.
 import { beforeAll, describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
 import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { iterationAtLegalHourOfYear } from '../dist/method/core/calendar/conventional-calendar.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
@@ -51,14 +52,24 @@ it('has the lump sum of its use for cooling (Table 335)', () => {
 
 describe('a school with a permit from before 1 May 2026 (AMB-491)', () => {
   const lift = { id: 'a', kind: 'GEARLESS', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 0.5, standby: { powerW: 100 } }
+  let fast
+  beforeAll(async () => { fast = await loadFast() })
   const of = async (usage, permitDepositDate) => {
     const declaration = part(usage, { change: { equipment: { lifts: [lift] } } })
     declaration.dhFiling.permitDepositDate = permitDepositDate
-    return (await simulate(study(declaration), { indicators: ['cep', 'finalEnergy'] })).office
+    delete declaration.officeEquipment.start
+    const compiled = study(declaration), { office } = await simulate(compiled, { indicators: ['cep', 'finalEnergy'] })
+    return { ...office, fast: fast.cep(compiled) }
   }
   it.each([[4, 0.016, 0.016], [5, 0.016, 0.009]])('of use %i has the lump sum and the lifts of the edition before', async (usage, before, after) => {
     const [old, last, first] = await Promise.all(['2025-03-01', '2026-04-30', '2026-05-01'].map(date => of(usage, date)))
     expect(old.cep.value).toBe(last.cep.value)
+    // The calculation in Rust, written from the specification alone, gives the same (docs/fast.md). It has the later number for the lump sum of a secondary school.
+    if (usage === 5) expect(last.fast.refused).toBe('RULE')
+    for (const { cep, fast: found } of usage === 5 ? [first] : [last, first]) {
+      expect(found.cep).toBeCloseTo(cep.value, 6)
+      expect(found.bought.lifts).toBeCloseTo(cep.detail.finalKWhPerM2.lifts, 6)
+    }
     expect([last, first].map(({ cep }) => cep.detail.coolingLumpSum.primaryPerDegreeHour)).toEqual([before, after])
     // By hand: 800 and 1200 trips instead of 804 and 1206. Fewer trips use less, and a waiting lift hides the most of it.
     const lifts = [last, first].map(({ finalEnergy }) => finalEnergy.detail.uses.lifts)

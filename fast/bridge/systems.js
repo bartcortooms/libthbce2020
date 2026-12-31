@@ -17,6 +17,8 @@ function mouthOf({ ducts, leakageClass, assessment, baseFlow, peakFlow, overrun 
   return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, byFlow ? 0 : ducts.heatedVolumeLeakageFraction, 1, peak, assessed, flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, byFlow ? 0 : ducts.area]
 }
 const extractionOf = ({ extract, hours }) => [0, 0, 0, 1, 0, ...mouthOf(extract, hours)]
+/** Behind the exchanger: no coil that warms the fresh air, and none that cools it. */
+const NO_COILS = [0, 0]
 const UNIT = new Set(['kind', 'systemId', 'groupId', 'usage', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'extras', 'besideExtraction'])
 /** A unit that also blows air in, with an exchanger. */
 function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReductionFactor: around, ...rest }) {
@@ -25,7 +27,7 @@ function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReduc
   const { bypass } = exchanger, hours = fans.peakHoursPerWeek
   return [1, 0, 0, 1, 0, ...mouthOf(extract, hours), ...mouthOf(supply, hours), extract.outsideDuctResistanceM2KPerW, supply.outsideDuctResistanceM2KPerW,
     fans.extractBaseW, fans.supplyBaseW, fans.extractPeakW, fans.supplyPeakW, 0, 0, around, exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus), exchanger.exhaustFrostLimit, exchanger.frostProtection === 'NONE' ? 0 : 1,
-    ...(bypass.kind === 'NONE' ? [0] : [1, bypass.heatingOutdoorThreshold, bypass.heatingIndoorThreshold, bypass.otherOutdoorThreshold, bypass.otherIndoorThreshold])]
+    ...(bypass.kind === 'NONE' ? [0] : [1, bypass.heatingOutdoorThreshold, bypass.heatingIndoorThreshold, bypass.otherOutdoorThreshold, bypass.otherIndoorThreshold]), ...NO_COILS]
 }
 /** The systems of a mean home. */
 export function systemsOfFlats(system) {
@@ -62,7 +64,7 @@ function unitOf(unit) {
   return [1, 0, ...extraOf(extraVentilation), 1, 0, ...sideOf(extract), ...sideOf(supply), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
     ...pair('whenEmptyW'), ...pair('inUseW'), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
     frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
-    ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC])]
+    ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]), ...NO_COILS]
 }
 /** The units and extractions of offices and teaching. A cold coil does not work in the DH. */
 export const systemsOfOffices = ventilation => [...lib.unitsOf(ventilation).map(unitOf), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, 0, ...sideOf(side)])]

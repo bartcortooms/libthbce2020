@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
 import { compile, compileDeclaration, declaration, exampleHouse, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { OccupancyCalculator } from '../dist/method/core/internal-gains/occupancy-calculator.js'
 import { liftYear, prepareLifts } from '../dist/method/core/lifts.js'
@@ -106,6 +107,10 @@ describe('a building of flats with a lift', () => {
     expect(before.lifts).toBeUndefined()
     expect(lifted.cep.value - alone.cep.value).toBeCloseTo(2.3 * wh / 1000 / area, 6)
     expect(lifted.cepNr.value - alone.cepNr.value).toBeCloseTo(2.3 * wh / 1000 / area, 6)
+    // The calculation in Rust, written from the specification alone, gives the same (docs/fast.md).
+    const { cep, bought } = (await loadFast()).cep(withLifts(installation))
+    expect(cep).toBeCloseTo(lifted.cep.value, 2)
+    expect(bought.lifts).toBeCloseTo(wh / 1000 / area, 6)
   }, 60000)
 
   it('has the trips of the permit: 1600 a year before 1 May 2026 (AMB-491)', async () => {

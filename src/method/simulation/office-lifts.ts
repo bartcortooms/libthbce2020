@@ -10,7 +10,7 @@ export type OfficeLift = Omit<Lift, 'zones'>;
 
 const mostPeople = new Map<UseWithSummer, number>();
 /** Eq. 2280: the most people at one moment of the year, for each m² of useful area. */
-function mostPeoplePerM2(usage: UseWithSummer): number {
+export function mostPeoplePerM2(usage: UseWithSummer): number {
   const known = mostPeople.get(usage);
   if (known !== undefined) return known;
   const { people } = useScenario(usage);

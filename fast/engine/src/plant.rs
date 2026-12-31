@@ -29,14 +29,18 @@ pub enum Place {
 impl Place {
     /// Component `air-around-the-generation`, p. 670.
     #[inline]
-    fn air(self, heating_season: bool, theta_e: f64) -> f64 {
-        let inside = if heating_season { 20.0 } else { 23.0 };
+    pub fn air(self, heating_season: bool, cooling_season: bool, theta_e: f64) -> f64 {
+        let inside = match (heating_season, cooling_season) {
+            (true, false) => 20.0,
+            (false, true) => 26.0,
+            _ => 23.0,
+        };
         match self {
             Place::Inside => inside,
             Place::Outside(b) => b * theta_e + (1.0 - b) * inside,
         }
     }
-    fn is_inside(self) -> bool {
+    pub(crate) fn is_inside(self) -> bool {
         self == Place::Inside
     }
 }
@@ -234,7 +238,17 @@ impl<'a> HousePlant<'a> {
     }
 }
 
+impl HousePlant<'_> {
+    /// The clock of the cooling, if something cools.
+    pub fn cooling_clock(&self) -> Option<crate::emitters::CoolingClock> {
+        self.e.cooling.as_ref().map(|c| c.clock)
+    }
+}
+
 impl Plant for HousePlant<'_> {
+    fn dries(&self) -> bool {
+        self.e.cooling.is_some() && self.rules.drying == Drying::EveryCoil
+    }
     fn has_pipes(&self) -> bool {
         self.e.systems.iter().any(|s| !s.nets.is_empty())
     }
@@ -271,12 +285,12 @@ impl Plant for HousePlant<'_> {
         let mut half = 0.0;
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &e.water {
             if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
-                half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, self.climate.air[0].t_e));
+                half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, false, self.climate.air[0].t_e));
             }
         }
         if let WaterSource::Solar(heater) = &e.water {
             if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
-                half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, self.climate.air[0].t_e));
+                half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, false, self.climate.air[0].t_e));
             }
         }
         Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
@@ -336,11 +350,13 @@ impl Plant for HousePlant<'_> {
         let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
         let pumped = matches!(e.water, WaterSource::Pump { .. });
         let taps_at = e.taps.theta;
+        // The cooling season of the heat pump that heats the rooms, if it also cools them.
+        let cold_season = a.aut_fr_eff && e.cooling.as_ref().is_some_and(|c| c.reversible);
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
             // The generation for hot water alone has no season (YEAR.md).
             // A heat pump water heater stands in a room at 20 °C by the rule TANK_ROOM_20C.
             let cool = pumped && rules.tank_room == TankRoom::Closest;
-            let lost = tank.begin(e.water_place.air(cool || !own && season, theta_e));
+            let lost = tank.begin(e.water_place.air(cool || !own && season, !own && cold_season && rules.cooling_air == CoolingAir::Counts, theta_e));
             self.counts.tank_lost += lost;
             if e.water_place.is_inside() {
                 recup_gen += lost;
@@ -379,7 +395,7 @@ impl Plant for HousePlant<'_> {
                 let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
-                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season);
+                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
                 month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
                 load = GroundLoad { water: m.tau, taken: m.taken, ..load };
@@ -397,7 +413,7 @@ impl Plant for HousePlant<'_> {
             }
             WaterSource::Gas(heater) => {
                 // The generation for hot water alone has no season, so the air around it is that of the months without one.
-                let o = heater.hour(w_req, e.water_place.air(false, theta_e), e.water_place.is_inside(), &mut self.gas);
+                let o = heater.hour(w_req, e.water_place.air(false, false, theta_e), e.water_place.is_inside(), &mut self.gas);
                 w_fou = o.q_fou;
                 water_left = w_req - w_fou;
                 month.ecs[0] += o.w_aux;
@@ -405,7 +421,7 @@ impl Plant for HousePlant<'_> {
                 recup_gen += o.phi_vc;
             }
             WaterSource::Solar(heater) => {
-                let o = heater.hour(rules, w_req, air.theta_cw, e.water_place.air(false, theta_e), &self.climate.sun[a.i], theta_e, h.hleg_deb);
+                let o = heater.hour(rules, w_req, air.theta_cw, e.water_place.air(false, false, theta_e), &self.climate.sun[a.i], theta_e, h.hleg_deb);
                 water_left = o.left;
                 self.counts.tank_lost += o.lost;
                 // Eq. 1972: the pump of a tank for hot water alone counts with the hot water.
@@ -417,20 +433,22 @@ impl Plant for HousePlant<'_> {
         }
 
         // The cooling: `demand-on-a-machine-that-cools` and `heat-pump-in-an-hour`. What a machine cannot give is asked again in the next hour.
-        let cold_asked = -a.need.q_sys_fr;
+        let cold_asked = -(a.need.q_sys_fr + a.latent);
         let (mut cools, mut rests) = (false, true);
         if let Some(c) = &e.cooling {
             let ar = cold_asked + (self.cold.ar - self.cold.fou).max(0.0);
             let mut fou = 0.0;
             if a.aut_fr_eff {
-                let m = in_an_hour(rules, &c.machine.part, &c.machine.limits, c.machine.table.full_load(theta_e, theta_i), theta_e, theta_i, ar, true, 1.0)?;
+                let left = if c.reversible && rules.change_over == ChangeOver::AfterWater { free } else { 1.0 };
+                let m = cool_in_an_hour(rules, &c.machine.part, &c.machine.limits, c.machine.table.full_load(theta_e, theta_i), theta_e, theta_i, ar, true, left)?;
                 fou = m.q_fou;
                 // On a day with both seasons the power at rest of a machine for both counts as heating (reading rest-of-a-reversible-machine).
-                if !(c.reversible && season && fou == 0.0) {
+                let idle = if rules.reversible_rest == ReversibleRest::ByDemand { ar == 0.0 } else { fou == 0.0 };
+                if !(c.reversible && season && idle) {
                     month.fr += m.q_cons;
                 }
                 cools = c.reversible && ar > 0.0;
-                rests = fou == 0.0;
+                rests = fou == 0.0 && rules.reversible_rest == ReversibleRest::ByHeat;
             }
             self.cold.ar = ar;
             self.cold.fou = settle(fou);
@@ -516,7 +534,7 @@ impl Plant for HousePlant<'_> {
                         q_req_ch: req,
                         theta_ecs: boiler_water.1,
                         theta_ch: aval,
-                        theta_amb: e.boiler_place.air(season, theta_e),
+                        theta_amb: e.boiler_place.air(season, false, theta_e),
                         aut_ch: season,
                         inside: e.boiler_place.is_inside(),
                         full_load: rules.summer_boiler == SummerBoiler::Closest,
@@ -534,7 +552,8 @@ impl Plant for HousePlant<'_> {
                         month.ecs[0] += o.w_ecs;
                         month.ecs[1] += o.fuel_ecs;
                     }
-                    recup_gen += o.phi_vc;
+                    // Reading fuel-at-rest-in-a-restart: nor do its losses for them warm the rooms.
+                    recup_gen += o.phi_vc - if left_out && rules.restart_losses == RestartLosses::TakenOff { o.phi_vc_ch } else { 0.0 };
                     match &mut e.water {
                         WaterSource::BoilerTank { tank, .. } => month.ecs[0] += tank.end([o.q_fou_ecs, 0.0, 0.0, 0.0]),
                         WaterSource::BoilerDirect { .. } => {
@@ -567,6 +586,7 @@ impl Plant for HousePlant<'_> {
                 (Some(_), HeatSource::Pump(machine)) => machine.table.full_load(-1.5, 32.5).1,
                 _ => 0.0,
             };
+            load.rooms_only = !matches!(e.water, WaterSource::HeatingPump { .. }) && rules.ground_pump == GroundPumpHours::InSeason;
             let (heating, water, floor) = g.end(&load, season, nominal);
             month.ch[0] += heating;
             month.ecs[0] += water;

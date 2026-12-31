@@ -1,0 +1,98 @@
+// The fast Cep of flats, offices and teaching beside the library, in the result and in every hour.
+//
+//   node fast/bridge/test/compare-cep-buildings.js rooms [first] [number]               the offices of the specification with other equipment and uses
+//   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
+//   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
+//
+// Neither the studies nor that weather belong in this repository.
+import { flatsOf } from '../../../tests/flats-fixture.js'
+import { hourColumnsCepBuilding, hourColumnsCepGroup } from '../index.js'
+import { T, fast } from './compare.js'
+import { randomEnergy } from './compare-cep.js'
+import { yearsAt } from './compare-dh.js'
+import { imported, randomPart } from './compare-dh-buildings.js'
+import { dice } from './random-house.js'
+
+/** What the library has of an hour in the columns of the fast calculation, and what counts as the size of a quantity. The first of each pair is of homes, the second of offices. */
+const uses = { heating: ['heating', 'heating'], cooling: ['cooling', 'cooling'], hotWater: ['ecs', 'hotWater'], lighting: ['lighting', 'lighting'], fans: ['ventilationAuxiliary', 'ventilation'], pumps: ['distributionAuxiliary', 'pumps'] }
+const ofHomes = {
+  ...Object.fromEntries(Object.entries(uses).map(([name, [home]]) => [name, hour => hour.electricityWh[home]])), lifts: hour => hour.lifts?.liftsWh ?? 0,
+  heatingGas: hour => hour.gasWh?.heating ?? 0, hotWaterGas: hour => hour.gasWh?.ecs ?? 0, heatingWood: hour => hour.woodWh?.heating ?? 0, panels: hour => hour.photovoltaic?.productionWh ?? 0,
+  airC: hour => hour.end.airC, operativeC: hour => hour.end.operativeC, heatingAuthorized: hour => +hour.heatingAuthorized, coolingAuthorized: hour => +(hour.coolingAuthorized ?? false)
+}
+const ofOffices = {
+  ...Object.fromEntries(Object.entries(uses).map(([name, [, office]]) => [name, hour => hour.uses[office]])), lifts: hour => hour.uses.lifts, appliances: hour => hour.appliancesWh, panels: hour => hour.producedWh,
+  airC: hour => hour.airC, operativeC: hour => hour.operativeC
+}
+const sizes = { airC: 20, operativeC: 20, heatingAuthorized: 1, coolingAuthorized: 1 }
+
+/** The largest difference in an hour, as a part of its size, and the first hour above the tolerance. */
+function hoursApart(rows, theirs, { hours, groupHours }, tolerance) {
+  let most = 0, first
+  for (const [columns, ours] of [[hourColumnsCepBuilding, hours], [hourColumnsCepGroup, groupHours]]) rows.forEach((row, hour) => columns.forEach((name, k) => {
+    if (!theirs[name]) return
+    const a = theirs[name](row), b = ours[hour * columns.length + k], off = Math.abs(a - b) / Math.max(sizes[name] ?? 1000, Math.abs(a))
+    if (!(off <= most)) most = off
+    if (!(off <= tolerance) && (!first || hour < first.hour)) first = { hour, name, library: a, fast: b }
+  }))
+  return { hours: most, ...(first ? { first } : {}) }
+}
+
+/** kWh/m² that the library buys, by the names of `cep().bought`, with the Cep and the Cep,nr. */
+function libraryOf(report) {
+  if (report.office?.cep?.value !== undefined) {
+    const { cep, cepNr } = report.office, { finalKWhPerM2: of, coolingLumpSum: { finalKWhPerM2: coolingLumpSum } } = cep.detail
+    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum }
+  }
+  if (report.cep?.value === undefined || report.cepNr?.value === undefined) return undefined
+  const { regulatoryFinal: { byCarrier: { electricity: { importedByPost: of }, naturalGas, wood } }, coolingForfait } = report.cep.detail, lump = coolingForfait.finalKwhPerM2
+  return { cep: report.cep.value, cepNr: report.cepNr.value, heating: of.heating, hotWater: of.ecs, lighting: of.lighting, fans: of.ventilationAuxiliary, pumps: of.distributionAuxiliary, cooling: of.cooling - lump,
+    lifts: of.occupantMobility ?? 0, coolingLumpSum: lump, heatingGas: naturalGas?.importedByPost.heating ?? 0, hotWaterGas: naturalGas?.importedByPost.ecs ?? 0, heatingWood: wood?.importedByPost.heating ?? 0 }
+}
+
+/** `result` is the largest difference of the Cep, the Cep,nr and their parts in kWh/m², and `where` the part. `hours` is the largest difference in an hour, as a part of its size. */
+export async function compareCepBuilding(study, tolerance = 1e-7) {
+  let own
+  try { own = fast.cep(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
+  const report = await T.simulate(study, { indicators: ['cep', 'cepNr'], hours: 'all' }), theirs = libraryOf(report)
+  if (theirs === undefined) return { library: JSON.stringify(report.office?.cep ?? report.cep).slice(0, 300) }
+  const apart = Object.entries(theirs).map(([name, value]) => [name, Math.abs(value - (own[name] ?? own.bought[name]))]).sort((a, b) => b[1] - a[1]), rows = report.hours.office ?? report.hours.energy
+  return { value: theirs.cep, fast: own.cep, result: apart[0][1], ...(apart[0][1] > 1e-6 ? { where: Object.fromEntries(apart.filter(([, off]) => off > 1e-6).slice(0, 5)) } : {}), ...hoursApart(rows, report.hours.office ? ofOffices : ofHomes, own, tolerance) }
+}
+
+/** Other heaters, lifts, car parks and panels for the offices of `randomPart`, the same for the same number. */
+function randomOffices(seed) {
+  const declaration = randomPart(seed), { officeEquipment } = declaration, { chance, between, one, whole } = dice(seed + 6e6)
+  if (seed % 3 > 0) officeEquipment.heating.nominalPowerW *= one([0.3, 1, 1])
+  if (chance(0.4)) officeEquipment.lifts = Array.from({ length: whole(1, 2) }, (_, k) => ({ id: 'lift-' + k, kind: one(['GEARED', 'GEARLESS', 'OTHER']), loadKg: one([630, 1000]), speedMPerS: 1, travelM: between(6, 20), floors: whole(2, 6),
+    balance: one(['DEFAULT', 0.4]), standby: one(['DEFAULT', { powerW: 120, first: { dropW: 60, afterS: 300 } }]) }))
+  if (chance(0.4)) officeEquipment.carParks = { projectReferenceAreaM2: declaration.building.regulatoryReferenceSurface.value * one([1, 3]), parks: [{ id: 'park', position: one(['INTERIOR', 'EXTERIOR']), use: 'OFFICES', places: whole(5, 40), levels: whole(1, 2),
+    lighting: { installedPowerW: one(['DEFAULT', 900]), presenceDetection: one(['NONE', { weekdays: [[7, 20]], weekend: [] }]), whenClosed: one(['OFF', 'ON']) }, ventilation: 'NONE' }] }
+  return declaration
+}
+
+const count = (from, number) => Array.from({ length: number }, (_, k) => +from + k)
+export async function* rooms(from = 0, number = 5) {
+  for (const seed of count(from, +number)) {
+    const declaration = randomOffices(seed), climate = await yearsAt(declaration)
+    yield [seed, profile => T.compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...(profile === 'closest' ? { energyProfile: 'closest', comfortProfile: 'closest' } : {}) } }, climate)]
+  }
+}
+const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)
+export async function* flats(from = 0, number = 5, more = '') {
+  for (const seed of count(from, +number)) {
+    const flat = flatsOf(randomEnergy(seed, undefined, more), 1 + seed % 9), [group] = flat.building.zones[0].groups
+    group.openingStackHeight = { kind: 'GENERAL' }
+    group.surventilationTraversant = seed % 2 === 0
+    yield [seed, homes(T.compileDeclaration(flat, await yearsAt(flat)))]
+  }
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
+    let line
+    try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }
+    console.log(JSON.stringify({ name, profile, ...line }))
+  }
+}

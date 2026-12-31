@@ -37,6 +37,8 @@ pub struct Timetables {
     pub other_rooms: Vec<Local>,
     /// `p_vent`: the hours of the ventilation. Only for other uses than homes.
     pub vent: Option<Table>,
+    /// `p_mob`: how much people move about, for the lifts and the light of the common parts. The house itself does not need it.
+    pub mob: Option<Table>,
 }
 
 impl Timetables {
@@ -88,6 +90,8 @@ pub struct Schedule {
     pub nb_h_occ_ref: f64,
     /// Heat and moisture of the other kinds of rooms in each hour, W and kg/h per m² of the zone. Empty in a home without such rooms.
     pub other_rooms: Vec<[f64; 2]>,
+    /// `Uk` of each hour (Eq. 31, p. 60). Empty if the timetables do not have it.
+    pub mobility: Vec<f64>,
 }
 
 /// Component `occupancy-for-shutters`, p. 62. `day` holds the 24 hours of this weekday, `h_jour` is 1 to 24.
@@ -127,12 +131,14 @@ fn adults(flats: bool, area: f64, nb_lgt: f64) -> f64 {
 pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
     let mut slots = Vec::with_capacity(HOURS);
     let mut other_rooms = Vec::new();
+    let mut mobility = Vec::with_capacity(if t.mob.is_some() { HOURS } else { 0 });
     let pick = |v: &[f64; 3], p: i8| if p == -1 { v[2] } else if p == 0 { v[1] } else { v[0] };
     for h in hours {
         // Reading last-day-of-the-year: the last 25 hours take week 1 of January.
         let (m, s) = if h.m == 0 { (0, 0) } else { (h.m as usize - 1, h.s as usize - 1) };
         let (d, k) = (h.jsem as usize - 1, h.hleg_deb as usize);
-        let a = |x: &Table| x.year[m][s];
+        let ordinary = h.m == 0 && rules.last_day == LastDay::OrdinaryForAll;
+        let a = |x: &Table| if ordinary { 1.0 } else { x.year[m][s] };
         let w = |x: &Table| x.week[d][k];
         let i_occ = a(&t.occ) * w(&t.occ) == 1.0;
         let p_ch = a(&t.ch).min(w(&t.ch)) as i8;
@@ -153,6 +159,9 @@ pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
             appliances: a(&t.t_ch) * w(&t.t_ch),
             moisture: a(&t.t_w) * w(&t.t_w),
         });
+        if let Some(x) = &t.mob {
+            mobility.push(a(x) * w(x));
+        }
         if !t.other_rooms.is_empty() {
             let add = |sum: [f64; 2], l: &Local| {
                 let [q, m] = match &l.people {
@@ -166,7 +175,20 @@ pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
     }
     // Component `weekly-occupied-hours`, p. 85.
     let nb_h_occ_ref = t.occ.week.iter().flatten().sum();
-    Schedule { slots, nb_h_occ_ref, other_rooms }
+    Schedule { slots, nb_h_occ_ref, other_rooms, mobility }
+}
+
+/// Component `electricity-of-appliances`: W of the appliances for each m² of the zone, by the hour. `schedule` adds their heat to that of the people.
+pub fn appliances(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Vec<f64> {
+    hours
+        .iter()
+        .map(|h| {
+            let (m, s) = if h.m == 0 { (0, 0) } else { (h.m as usize - 1, h.s as usize - 1) };
+            let ordinary = h.m == 0 && rules.last_day == LastDay::OrdinaryForAll;
+            let on = |x: &Table| (if ordinary { 1.0 } else { x.year[m][s] }) * x.week[h.jsem as usize - 1][h.hleg_deb as usize];
+            t.share * t.q_max_proc * on(&t.t_ch) + t.other_rooms.iter().map(|l| l.share * l.q_max_proc * on(&l.t_ch)).sum::<f64>()
+        })
+        .collect()
 }
 
 fn table(v: &Json, name: &str, ok: impl Fn(f64) -> bool) -> Result<Table, String> {
@@ -268,6 +290,7 @@ pub fn read(v: &Json) -> Result<Timetables, String> {
             })
             .collect::<Result<_, String>>()?,
         vent: if homes_none { Some(table(tables, "p_vent", part)?) } else { None },
+        mob: if tables.get("p_mob").is_some() { Some(table(tables, "p_mob", part)?) } else { None },
     };
     if [t.q_max_occ, t.w_max_occ, t.q_max_proc, t.w_max_proc].iter().any(|x| *x < 0.0) || t.other_rooms.iter().any(|l| l.q_max_proc < 0.0 || l.w_max_proc < 0.0 || l.people.as_ref().is_some_and(|p| p.0.iter().any(|x| *x < 0.0))) {
         return Err("timetables: a heat or moisture is negative".into());

@@ -88,7 +88,10 @@ fn the_pump() {
 fn the_pump_by_use() {
     // Hot water for a quarter of the hour, then the heating at a third of what is left: Eq. 1055 gives half to each.
     let mut ground = Ground::new(WATER, 8.0, 12.0, 2.0, 0.1, 100.0).unwrap();
-    assert_eq!(ground.end(&GroundLoad { water: 0.25, free: 0.75, heating: 1.0 / 3.0, taken: 0.0 }, true, 0.0), (25.0, 25.0, 0.0));
+    assert_eq!(ground.end(&GroundLoad { water: 0.25, free: 0.75, heating: 1.0 / 3.0, ..Default::default() }, true, 0.0), (25.0, 25.0, 0.0));
     let mut always = Ground::new(GroundPipes::Water { cooling: 5.0, pump: GroundPump::Permanent, power: 50.0 }, 8.0, 12.0, 2.0, 0.1, 100.0).unwrap();
     assert_eq!((always.end(&GroundLoad::default(), true, 0.0), always.end(&GroundLoad::default(), false, 0.0)), ((50.0, 0.0, 0.0), (0.0, 50.0, 0.0)));
+    // A machine for the rooms alone has no use for it outside the season.
+    let rooms_only = GroundLoad { rooms_only: true, ..Default::default() };
+    assert_eq!((always.end(&rooms_only, true, 0.0), always.end(&rooms_only, false, 0.0)), ((50.0, 0.0, 0.0), (0.0, 0.0, 0.0)));
 }

@@ -29,6 +29,8 @@ pub enum Machine {
     HotWaterFromSoil,
     /// The air of the rooms to outdoor air. The EER stands in place of the COP, for the heat taken out of the rooms.
     CoolingAir,
+    /// Cold water to outdoor air.
+    CoolingWater,
 }
 
 /// The printed tables of a kind of machine, one entry for each row or column.
@@ -92,6 +94,15 @@ const COOLING_AIR: Printed = Printed {
     cop_max: 2.7,
 };
 
+/// Figure 132 and Tables 195 to 197, pp. 794 and 795.
+const COOLING_WATER: Printed = Printed {
+    aval: &[4.0, 9.5, 15.0, 20.5, 26.0],
+    rank_aval: &[5, 1, 3, 2, 4],
+    cop_aval: &[0.9, 1.0, 1.075, 1.15, 1.225],
+    pabs_aval: &[0.945, 1.0, 1.055, 1.11, 1.165],
+    ..COOLING_AIR
+};
+
 /// Source temperatures of the machines whose tables another program completes, and the column of the pivot. Their coefficients are not here.
 /// Figure 127, p. 785: stale air.
 const STALE_AIR: (&[f64], usize) = (&[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], 3);
@@ -116,6 +127,7 @@ fn printed(m: Machine) -> &'static Printed {
         // The rows are the same for every source.
         Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromSoil => &HOT_WATER,
         Machine::CoolingAir => &COOLING_AIR,
+        Machine::CoolingWater => &COOLING_WATER,
     }
 }
 
@@ -435,12 +447,25 @@ pub fn in_an_hour(rules: &Rules, p: &PartLoad, limits: &UseLimits, full: (f64, f
     Ok(MachineHour { q_fou: given, q_cons: if called { run + start + rest } else { 0.0 }, tau: given / able, taken: (given - run - start).max(0.0) })
 }
 
-/// Component `heat-pump-hot-water-before-heating`: the hot water of a machine that also heats.
+/// Component `heat-pump-in-an-hour` for the cooling of a machine that may have made hot water first: `left` is the part of the hour after it.
+/// The machine needs a quarter of an hour to change over (Eq. 1294, p. 814), and then only rests.
 #[inline]
-pub fn hot_water_first(w_aux: f64, limits: &UseLimits, full: (f64, f64), amont: f64, aval: f64, q_req: f64, heating_season: bool) -> MachineHour {
+pub fn cool_in_an_hour(rules: &Rules, p: &PartLoad, limits: &UseLimits, full: (f64, f64), amont: f64, aval: f64, q_req: f64, called: bool, left: f64) -> Result<MachineHour, String> {
+    let time = if left < 1.0 { (left - 0.25).max(0.0) } else { left };
+    let mut o = in_an_hour(rules, p, limits, full, amont, aval, q_req, called, time)?;
+    if called && left < 1.0 && !(o.q_fou > 0.0 && rules.rest_beside_water == RestBesideWater::WholeHour) {
+        o.q_cons += p.w_aux * (left - time);
+    }
+    Ok(o)
+}
+
+/// Component `heat-pump-hot-water-before-heating`: the hot water of a machine that also heats. `rooms_season`: the season of its heating or of its
+/// cooling, in which its power at rest counts there (p. 819).
+#[inline]
+pub fn hot_water_first(w_aux: f64, limits: &UseLimits, full: (f64, f64), amont: f64, aval: f64, q_req: f64, rooms_season: bool) -> MachineHour {
     let able = if limits.outside(amont, aval) { 0.0 } else { full.1 };
     let given = q_req.min(able);
     let lr = if able > 0.0 { given / able } else { 0.0 };
-    let rest = if heating_season { 0.0 } else { (1.0 - lr) * w_aux };
+    let rest = if rooms_season { 0.0 } else { (1.0 - lr) * w_aux };
     MachineHour { q_fou: given, q_cons: full.0 * lr + rest, tau: lr, taken: (given - (full.0 - w_aux) * lr).max(0.0) }
 }

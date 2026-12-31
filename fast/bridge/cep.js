@@ -2,7 +2,7 @@
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { complete, hasColdWater, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { coolingOf, emitterOf, equipmentOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedCep } from './rules.js'
@@ -18,20 +18,28 @@ export const hourColumnsCep = ['heatingAuthorized', 'season', 'openAreaM2', 'air
 /** The prepared building and declarations for the Cep of a full study. */
 export function preparedCep(study) {
   const plan = lib.planOf(study)
-  const prepared = plan.kind === 'house' ? plan.plan.thc?.value : undefined
-  refuse(!prepared?.thc || !prepared.building, 'NOT_PREPARED')
+  const prepared = plan.kind === 'house' ? ofPermit(plan) : officesOf(plan)
+  refuse(!(prepared?.thc || prepared?.equipment) || !prepared.building, 'NOT_PREPARED')
   refuse(!study.climate.available.thc || !hasColdWater(study.climate), 'NO_WEATHER')
   return prepared
 }
 
-/** The ids of the rules that a study asks for in place of the published ones, for the engine. */
-export function rulesOfCep({ thc }) {
-  return rulesOfProfile('cep', thc.comparisonProfile, supportedCep)
+/** A home, with the edition of the text that holds for its permit, which changes the trips of its lifts. */
+const ofPermit = ({ plan, request }) => plan.thc?.value && { ...plan.thc.value, edition: lib.annexEditionOf(request.permitDepositDate) }
+/** Offices and teaching, with the edition of the text that holds for their permit and the DH above which their lump sum for cooling stays the same. */
+function officesOf({ input, prepared, office }) {
+  if (!office || !prepared.building) return undefined
+  const filing = input.dhFiling, { building } = prepared
+  return { building, equipment: office.equipment, edition: lib.annexEditionOf(filing?.permitDepositDate), highest: lib.highestDegreeHours(office, filing, building.zones[0].usage) }
 }
-/** Those of them that change a product before the year begins. */
-const rulesHere = ({ thc }) => new Set(thc.comparisonProfile === undefined ? [] : lib.rulesOfProfile('cep', thc.comparisonProfile))
 
-const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
+/** The ids of the rules that a study asks for in place of the published ones, for the engine. */
+export const rulesOfCep = prepared => rulesOfProfile('cep', profileOf(prepared), supportedCep)
+export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
+/** Those of them that change a product before the year begins. */
+export const rulesHere = prepared => new Set(namesOf('cep', profileOf(prepared)))
+
+export const fields = new Set(`configurationId siteAltitude floorAboveGround windExposure seasonalNetworkConnections bayOpenings heatingProgramming heatingScenarioTail
   installedUses initialCheckpoint emitter heatingDistribution domesticHotWater directJouleTank thermodynamicWaterHeater ecsEmitter system airInlets generators
   hydraulic generationControl unheatedBufferFactor sharedSystem heatingInstallation heatingBackup pelletHeatingInstallation manualLogHeatingInstallation standaloneGasHotWaterInstallation gasHeatingInstallation sharedGasHeatingInstallation comparisonProfile assessedVentilationYear photovoltaic cooling coolingGenerator ceilingFan`.split(/\s+/))
 
@@ -45,7 +53,7 @@ function usesOf({ installedUses, photovoltaic, ceilingFan }) {
 
 const PROGRAMMERS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER']
 /** The clock of the heating. `heatingScenarioTail`, the first hours after the year, is not read: the year ends with eight ordinary hours, and those do not look ahead. */
-function programmerOf({ heatingProgramming, siteAltitude }, location) {
+export function programmerOf({ heatingProgramming, siteAltitude }, location) {
   const { programming } = lib.resolveThCHeatingProgramming(heatingProgramming, location, siteAltitude)
   return [PROGRAMMERS.indexOf(programming.kind), programming.exteriorBaseTemperature]
 }
@@ -72,7 +80,7 @@ const ordinary = {
   'the gas water heater': ({ state: { standaloneGasHotWater: heater } }) => isZero(heater?.waterHeater.suppliedEnergy)
 }
 /** The state before the first hour, once it is an ordinary start. */
-function startOf(checkpoint) {
+export function startOf(checkpoint) {
   const { state } = checkpoint, { thermal, connected, gasHeating, sharedGasHeating, standaloneGasHotWater } = state
   const { heating, storage } = connected ?? { heating: state.heatingHydraulic }
   const tank = storage?.tank ?? state.directJouleTank?.tank ?? state.thermodynamicWaterHeater
@@ -85,7 +93,7 @@ function startOf(checkpoint) {
 
 /** Wh of every hour of the year from all fields of panels. They depend on the place alone, so houses with the same panels share them. */
 const years = new WeakMap()
-function panelsOf(photovoltaic, climate, rules) {
+export function panelsOf(photovoltaic, climate, rules) {
   if (photovoltaic === undefined) return [0]
   const hypotheses = { listedLoads: rules.has('INVERTER_CURVE_POINTS'), degreesAsRadians: rules.has('PANEL_TILT_AS_RADIANS') }
   refuse((photovoltaic.homes ?? 1) !== 1, 'EQUIPMENT', 'solar panels for several homes')
@@ -103,6 +111,18 @@ function panelsOf(photovoltaic, climate, rules) {
   return [1, ...known.get(key)]
 }
 
+/** What `heatersOf` needs beside the declarations of a home. */
+export function contextOf({ building, thc }, rules, group) {
+  const { generators, sharedSystem, heatingInstallation, gasHeatingInstallation, sharedGasHeatingInstallation } = thc
+  return { forTheCep: true, group, usage: building.zones[0].usage, location: building.location, siteAltitude: thc.siteAltitude,
+    blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
+    heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
+    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
+    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
+    ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
+}
+export const standbyOf = rules => rules.has('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined
+
 /** Every number of a house for the Cep, or a refusal. */
 export function numbersOfCep(prepared, climate) {
   const { building, thc } = prepared, rules = rulesHere(prepared)
@@ -110,17 +130,11 @@ export function numbersOfCep(prepared, climate) {
   for (const [name, value] of Object.entries(thc)) refuseField(value !== undefined && !fields.has(name), name)
   refuse(!hasNormalWind(thc), 'SITE_WIND')
   usesOf(thc)
-  const { zone, group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
-  const { generators, sharedSystem, heatingInstallation, gasHeatingInstallation, sharedGasHeatingInstallation } = thc
-  const context = { forTheCep: true, group, usage: zone.usage, location: building.location, siteAltitude: thc.siteAltitude,
-    blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
-    heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
-    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
-    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
-    ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
-  const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
+  const { group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
+  const context = contextOf(prepared, rules, group)
+  const equipment = equipmentOf({ ...thc, sharedHp: thc.sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
-    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, rules.has('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined), ...panelsOf(thc.photovoltaic, climate, rules),
+    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, standbyOf(rules)), ...panelsOf(thc.photovoltaic, climate, rules),
     // In the year of the energy, only the fans of a group without cooling run (p. 993).
     ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }

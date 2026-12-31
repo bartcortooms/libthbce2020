@@ -68,7 +68,7 @@ pub struct CepAnswer {
     pub gas: [f64; 2],
     /// Electricity of the panels, and the part that the home uses in the same hour.
     pub panels: [f64; 2],
-    /// The tank of a heat pump stayed below 55 °C for more than a week (AMB-290).
+    /// The tank stayed below 55 °C for more than a week (AMB-290).
     pub cold_tank: bool,
 }
 
@@ -115,8 +115,8 @@ impl Place {
         if let Some(c) = &mut e.cooling {
             c.theta_iifr_plus = t.theta_iifr[0];
         }
-        // After more than a week below its setpoint the method gives a message. The library stops there, but for the tank of a heat pump (AMB-290).
-        let goes_on = matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
+        // After more than a week below its setpoint the method gives a message (p. 1162). The library stops there, but for the tank of a heat pump (AMB-290).
+        let goes_on = rules.cold_week == ColdWeek::Message || matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
         let mut plant = HousePlant::new(rules, Calc::ThC, hours, schedule, climate, &mut e);
         let mut answer = CepAnswer::default();
         let (mut cold, mut too_small) = (0, false);

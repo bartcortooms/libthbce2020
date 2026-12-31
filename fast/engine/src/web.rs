@@ -159,6 +159,11 @@ pub extern "C" fn building_timetables(p: *mut u8, n: usize) -> i32 {
 pub extern "C" fn building_dh(place: usize, rules: usize, p: *mut f64, n: usize, every_hour: u32) -> i32 {
     flat(Desk::building_dh, place, rules, take_numbers(p, n), Vec::new(), every_hour != 0)
 }
+/// The numbers in and out are described in `flat_building_cep.rs`.
+#[no_mangle]
+pub extern "C" fn building_cep(place: usize, rules: usize, p: *mut f64, n: usize, every_hour: u32) -> i32 {
+    flat(Desk::building_cep, place, rules, take_numbers(p, n), Vec::new(), every_hour != 0)
+}
 /// The numbers in and out are described in `flat_building.rs`.
 #[no_mangle]
 pub extern "C" fn building_bbio(place: usize, rules: usize, p: *mut f64, n: usize, every_hour: u32) -> i32 {

@@ -1,4 +1,4 @@
-// The two forms of the page. The website loads its weather when it needs it: what happens when that does not come. And the
+// The two forms of the page. The website loads its weather and the fast engine when it needs them: what happens when they do not come. And the
 // offline file, opened from disk without a network. Every other file of this folder looks at the website.
 import { readdir } from 'node:fs/promises'
 import { URL } from 'node:url'
@@ -81,6 +81,8 @@ it(
       await choose(page, 'zone', 7)
       await expect.poll(() => busy.innerText()).toMatch(/pas pu charger la météo de ce lieu. Vérifiez votre connexion/)
       expect(await bbio(page)).toBe(first)
+      // Nothing is being calculated any more, and no tab says so.
+      expect(new Set(await page.locator('#tabs .again').allInnerTexts())).toEqual(new Set(['Chiffre d’avant']))
       await context.setOffline(false)
       await busy.getByRole('button', { name: 'Réessayer' }).click()
       await calculated(page)
@@ -93,8 +95,47 @@ it(
       await choose(page, 'future', 1)
       await busy.getByRole('button', { name: 'Recharger la page' }).waitFor()
       expect(await busy.innerText()).toMatch(/a changé depuis que cette page est ouverte/)
+      // A formula has its typeface, which no visit asks for before.
+      const typefaces = () => asked.filter(address => address.endsWith('.woff2')).length
+      expect(typefaces()).toBe(0)
+      await busy.getByRole('button', { name: /^Revenir/ }).click()
+      await page.locator('[data-key="view-calc"]').click()
+      await page.locator('[data-key="width-hour"]').click()
+      // The formulas of an hour are drawn when their part is unfolded.
+      const unfold = () =>
+        page.evaluate(() => document.querySelectorAll('#image details:not(.pop)').forEach(node => (node.open = true)))
+      await expect.poll(() => unfold().then(typefaces), { timeout: 20000 }).toBeGreaterThan(0)
       // Nothing goes to another server.
       expect(asked.filter(address => !address.startsWith(site.address) && !/^(blob|data):/.test(address))).toEqual([])
+      expect(errors).toEqual([])
+    } finally {
+      await context.close()
+      site.close()
+    }
+  }
+)
+
+it(
+  'the website calculates without the engine of the fast calculation, and says nothing of it',
+  { timeout: 120000 },
+  async () => {
+    const [engine] = (await readdir(new URL('../dist/site/', import.meta.url))).filter(file =>
+        file.startsWith('fast-')
+      ),
+      site = await openSite({ [engine]: null }),
+      { context, page, errors } = await open(site.address)
+    try {
+      await expect.poll(() => site.asked.some(({ path }) => path === engine)).toBe(true)
+      const first = await bbio(page)
+      await choose(page, 'wall', 0)
+      await calculated(page)
+      expect(await bbio(page)).not.toBe(first)
+      // The library gives the figures beside the choices.
+      await expect
+        .poll(() => page.locator('#aside .option:not(.blocked) .cell').allInnerTexts(), { timeout: 60000 })
+        .not.toContain('…')
+      expect(await page.locator('#toast').innerText()).toBe('')
+      expect(await page.locator('#busy').isVisible()).toBe(false)
       expect(errors).toEqual([])
     } finally {
       await context.close()
