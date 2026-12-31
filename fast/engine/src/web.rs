@@ -148,6 +148,17 @@ fn followed(p: *mut f64, m: usize) -> Vec<f64> {
 pub extern "C" fn flat_bbio(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
     flat(Desk::bbio, place, rules, take_numbers(p, n), followed(follow, m), every_hour != 0)
 }
+/// Timetables of a zone as text. Gives their number for `building_bbio`.
+#[no_mangle]
+pub extern "C" fn building_timetables(p: *mut u8, n: usize) -> i32 {
+    let text = take(p, n);
+    desk(|d| d.timetables(&text?))
+}
+/// The numbers in and out are described in `flat_building.rs`.
+#[no_mangle]
+pub extern "C" fn building_bbio(place: usize, rules: usize, p: *mut f64, n: usize, every_hour: u32) -> i32 {
+    flat(Desk::building, place, rules, take_numbers(p, n), Vec::new(), every_hour != 0)
+}
 #[no_mangle]
 pub extern "C" fn flat_dh(place: usize, rules: usize, p: *mut f64, n: usize, follow: *mut f64, m: usize, every_hour: u32) -> i32 {
     flat(Desk::dh, place, rules, take_numbers(p, n), followed(follow, m), every_hour != 0)

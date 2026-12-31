@@ -317,6 +317,7 @@ impl Engine {
             volume: shell.volume,
             n_adeq,
             i_clim: calc == Calc::ThB,
+            crossed: true,
             httf: draught_height(rules, true, shell.openings),
             heat,
             cold: Emitter::BBIO,

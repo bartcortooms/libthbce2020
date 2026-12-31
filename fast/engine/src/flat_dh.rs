@@ -109,6 +109,7 @@ impl Place {
             volume: f.volume,
             n_adeq: f.adults,
             i_clim: false,
+            crossed: true,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: h.heat,
             cold: Emitter::BBIO,

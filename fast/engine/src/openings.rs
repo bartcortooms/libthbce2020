@@ -229,11 +229,29 @@ impl Quadrants {
     }
 }
 
-/// Component `window-airflow`, pp. 265 to 271, for a house, which air can cross. The areas are those of
+/// Table 43 (p. 265): whether air can cross a group through its open windows, by the use of the zone. `flats`: it holds flats with windows on
+/// more than one side. Only read for use 2.
+pub fn windows_crossed(usage: u8, flats: bool) -> bool {
+    match usage {
+        2 => flats,
+        1 | 17 | 18 | 22..=25 | 28 => true,
+        _ => false,
+    }
+}
+
+/// Component `window-airflow`, pp. 265 to 271. `crossed` comes from `windows_crossed`. The areas are those of
 /// the four directions in both divisions. Returns the mass flow Qma_j in kg/s.
-pub fn window_airflow(rules: &Rules, total: f64, a1: &[f64; 4], a2: &[f64; 4], httf: f64, wind: f64, theta_ext: f64, theta_i_fin: f64) -> (f64, f64) {
+pub fn window_airflow(rules: &Rules, crossed: bool, total: f64, a1: &[f64; 4], a2: &[f64; 4], httf: f64, wind: f64, theta_ext: f64, theta_i_fin: f64) -> (f64, f64) {
     if total <= 0.0 {
         return (0.0, 0.0);
+    }
+    let draught = 0.0035 * httf * (theta_ext - theta_i_fin).abs();
+    let rho_ext = 1.2 * 292.0 / (273.0 + theta_ext);
+    // Eq. 251 (p. 269).
+    let one_side = || 3600.0 * (total / 2.0) * (0.001 * wind * wind).max(draught).sqrt();
+    if !crossed {
+        let qv = one_side();
+        return (qv, qv / 3600.0 * rho_ext);
     }
     let sors = |a: &[f64; 4]| {
         if rules.crossing_table == CrossingTable::Table41 {
@@ -245,13 +263,11 @@ pub fn window_airflow(rules: &Rules, total: f64, a1: &[f64; 4], a2: &[f64; 4], h
             / 4.0
     };
     let sors = sors(a1).min(sors(a2));
-    let draught = 0.0035 * httf * (theta_ext - theta_i_fin).abs();
     let qv = if rules.one_side == OneSide::NotCrossed && sors <= 0.0 {
-        3600.0 * (total / 2.0) * (0.001 * wind * wind).max(draught).sqrt()
+        one_side()
     } else {
         3600.0 * (0.6 * sors * wind.min(3.0) * 0.75f64.sqrt()).max(total / 2.0 * draught.sqrt())
     };
-    let rho_ext = 1.2 * 292.0 / (273.0 + theta_ext);
     (qv, qv / 3600.0 * rho_ext)
 }
 

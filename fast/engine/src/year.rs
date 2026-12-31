@@ -29,6 +29,8 @@ pub struct Rooms<'a> {
     /// Adult equivalents in the group.
     pub n_adeq: f64,
     pub i_clim: bool,
+    /// Air can cross the group through its open windows: `openings::windows_crossed`.
+    pub crossed: bool,
     pub httf: f64,
     pub heat: Emitter,
     pub cold: Emitter,
@@ -588,7 +590,7 @@ impl<'a> Group<'a> {
         e.add(flows.q_m_neuf_def + flows.q_m_neuf_ea, air.t_e, air.we);
         let mut open_flow = 0.0;
         if b.total > 0.0 {
-            open_flow = window_airflow(rules, b.total, &b.a1, &b.a2, r.httf, air.wind, air.t_e, theta_i).1;
+            open_flow = window_airflow(rules, r.crossed, b.total, &b.a1, &b.a2, r.httf, air.wind, air.t_e, theta_i).1;
             e.add(open_flow, air.t_e, air.we);
         }
         if moved.q_souffle > 0.0 {
@@ -603,7 +605,7 @@ impl<'a> Group<'a> {
         // Rule LAMPS_WARM_NEXT_HOUR: the rooms get the heat of the lamps an hour later.
         let warm = if rules.lamps_next_hour == LampsNextHour::Closest { self.lamps_before } else { b.lamps };
         self.lamps_before = b.lamps;
-        let heat = r.usage.heat(slot, r.n_adeq, r.room.a_gr) + 0.5 * warm;
+        let heat = r.usage.heat(i, r.n_adeq, r.room.a_gr) + 0.5 * warm;
         let gains = Gains { f_s1: b.s1, f_s3: b.s3, conv: heat + self.given.recup_conv + self.fan_heat, rad: heat + self.given.recup_rad };
         let slow = match &mut self.storage {
             Some(s) => s.hour(rules, i + 1),
@@ -650,7 +652,7 @@ impl<'a> Group<'a> {
             now.check()?;
         }
 
-        let water = water_balance(&e, r.usage.moisture(slot, r.n_adeq, r.room.a_gr), r.volume, flows.rho_int, omega);
+        let water = water_balance(&e, r.usage.moisture(i, r.n_adeq, r.room.a_gr), r.volume, flows.rho_int, omega);
 
         // The equipment, whose losses warm the rooms in the next hour.
         let asked = Asked { i, need: n, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
@@ -769,6 +771,49 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         }
     }
     Ok(g.out)
+}
+
+/// The year of the groups of one zone that share their air: one pressure for all (`zone-air-balance`), and a hall that only mixes what some give and others
+/// take (`imaginary-hall`). Each group has its own equipment. The order in an hour is that of p. 134: the groups that give air to the hall end their hour
+/// first, then the hall, then those that take from it. `look` also gets the number of the group.
+pub fn run_zone<P: Plant>(groups: &[Rooms], plants: &mut [P], mut look: impl FnMut(usize, &Trace)) -> Result<Vec<RoomsResult>, String> {
+    let n = groups.len();
+    if n == 0 || plants.len() != n {
+        return Err("a zone needs at least one group, and each group its equipment".into());
+    }
+    let (hours, climate) = (groups[0].hours, groups[0].climate);
+    let mut gs: Vec<Group> = groups.iter().zip(plants.iter_mut()).map(|(r, p)| Group::new(r, p.before())).collect();
+    let mut guess = FIRST_PRESSURE;
+    let (mut moved, mut states, mut flows, mut hall) = (vec![Moved::default(); n], Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+    for i in 0..hours.len() {
+        states.clear();
+        for (k, g) in gs.iter_mut().enumerate() {
+            g.seasons(i)?;
+            g.begin(i);
+            let (theta_i, omega) = g.air();
+            moved[k] = plants[k].air(i, theta_i, omega, g.may_heat());
+            states.push((&groups[k].balance, theta_i, omega, moved[k].q_souffle + moved[k].q_repris));
+        }
+        let air = &climate.air[i];
+        zone_air_balance(&states, air.t_e, air.we, air.wind, guess, &mut flows, &mut hall);
+        guess = flows[0].p_ib;
+        for k in 0..n {
+            if hall[k] <= NO_FLOW {
+                gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], None)?;
+            }
+        }
+        let mix = imaginary_hall((0..n).map(|k| (hall[k], gs[k].asked().now.i_end, states[k].2)));
+        for k in 0..n {
+            if hall[k] > NO_FLOW {
+                gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], mix.map(|(theta, omega)| Arrival { q: hall[k], theta, omega }))?;
+            }
+        }
+        for (k, g) in gs.iter_mut().enumerate() {
+            let given = plants[k].hour(g.asked())?;
+            g.end(i, given, plants[k].has_pipes(), plants[k].tank(), &mut |t: &Trace| look(k, t))?;
+        }
+    }
+    Ok(gs.into_iter().map(|g| g.out).collect())
 }
 
 /// Where the search for the pressure indoors starts in the first hour, Pa.
