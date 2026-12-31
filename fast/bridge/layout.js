@@ -205,7 +205,7 @@ const fields = Object.fromEntries(Object.entries({
   vrBoxes: 'id name groupId area uValue configuration windowId bFactor bufferSpaceId',
   linearThermalBridges: 'id name type groupIds bFactor ratioPsiBoundary psiValue length radiation',
   roomLighting: 'kind edition locals evidenceRef', room: 'id type areaRatio daylightAccessRatio lamps',
-  sharedZoneBbio: 'zoneId hall airInlets floorAboveGround initialHumidity', airInlets: 'kind usage groupId module reverseFlowFactor highPressureModule lowerThresholdPa upperThresholdPa groups'
+  sharedZoneBbio: 'zoneId hall hallGroupId hallVentilationSystems airInlets floorAboveGround initialHumidity', airInlets: 'kind usage groupId module reverseFlowFactor highPressureModule lowerThresholdPa upperThresholdPa groups'
 }).map(([kind, names]) => [kind, new Set(names.trim().split(/\s+/))]))
 export function known(kind, item) {
   for (const [name, value] of Object.entries(item ?? {})) refuse(value !== undefined && !fields[kind].has(name), 'UNKNOWN_FIELD', [kind, item.id, name].filter(Boolean).join(' '))
@@ -323,9 +323,11 @@ function startOf({ initialization }, group, moisture) {
   refuse(initialization?.mode !== 'fixed' || !Number.isFinite(mass) || own.length !== 1, 'START')
   return [air === 'setpoint' ? raw(group.heatingSetpoint) : air, mass, raw(own[0].humidity)]
 }
-function flowsOf(group) {
-  const { supply, extract } = lib.resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems)
-  return [raw(supply), raw(extract)]
+/** `ofHall`: the systems of the group that is the hall of its zone. There may be several or none. */
+function flowsOf(group, ofHall) {
+  const all = ofHall ? ofHall.map(system => lib.resolveResidentialBbioVentilationFlows(group.id, [system]))
+    : [lib.resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems)]
+  return ['supply', 'extract'].map(side => all.reduce((sum, flows) => sum + raw(flows[side]), 0))
 }
 
 /** The inlets of one group, from the list of its zone or those of its only group. */
@@ -362,6 +364,12 @@ export function checkRooms({ zones }) {
   }
 }
 
+/** How the groups of a zone share their air: 0 not, 1 through an imaginary hall, and from 2 on the group that is the hall. */
+function airOf(building, zone, shared) {
+  if (shared?.hall === 'REAL') return 2 + zone.groups.findIndex(({ id }) => id === shared.hallGroupId)
+  return shared || hasSunspace(building, zone) ? 1 : 0
+}
+
 function zoneOf(building, bbio, zone, { noise, timetables }) {
   const shared = [bbio.sharedZoneBbio ?? []].flat().find(({ zoneId }) => zoneId === zone.id)
   known('sharedZoneBbio', shared)
@@ -373,9 +381,9 @@ function zoneOf(building, bbio, zone, { noise, timetables }) {
     const reference = group.regulatoryReferenceSurface?.value ?? (alone ? building.regulatoryReferenceSurface.value : NaN)
     const { numbers } = partOf(building, zone, group, { people: people * raw(group.area) / area, reference, noise })
     return [flats && group.surventilationTraversant ? 1 : 0, ...inletsOfGroup(shared?.airInlets ?? 'NONE', group),
-      ...numbers(rooms ? [0, 0] : flowsOf(group), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity)), ...(rooms ? lightOf(building, zone, group) : [])]
+      ...numbers(rooms ? [0, 0] : flowsOf(group, group.id === shared?.hallGroupId ? shared.hallVentilationSystems : undefined), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity)), ...(rooms ? lightOf(building, zone, group) : [])]
   })
-  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction, true)) : rooms ? timetables(timetablesOfUse(zone.usage)) : 0, shared || hasSunspace(building, zone) ? 1 : 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0,
+  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction, true)) : rooms ? timetables(timetablesOfUse(zone.usage)) : 0, airOf(building, zone, shared), zone.infiltrationGeometry.winterTraversant ? 1 : 0,
     ...(shared ? [raw(building.location.altitude), raw(shared.floorAboveGround)] : [0, 0]), ...list(groups)]
 }
 
@@ -390,7 +398,7 @@ export function numbersOf({ building, bbio }, timetables = () => 0) {
     return complete(numbers(flowsOf(group), startOf(bbio, group, bbio.initialHumidity)))
   }
   for (const { usage } of building.zones) refuse(usage !== HOUSE && usage !== FLATS && !lib.hasRooms(usage), 'NOT_A_HOUSE', 'use ' + usage)
-  for (const { hall } of [bbio.sharedZoneBbio ?? []].flat()) refuse(hall !== 'NONE' && hall !== 'FICTITIOUS', 'SHARED_AIR')
+  for (const { hall } of [bbio.sharedZoneBbio ?? []].flat()) refuse(hall !== 'NONE' && hall !== 'FICTITIOUS' && hall !== 'REAL', 'SHARED_AIR')
   checkBuilding(building)
   const noise = lib.resolveBayOpeningNoiseExposure(building)
   const spaces = spacesOf(building)

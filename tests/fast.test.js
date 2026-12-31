@@ -66,7 +66,7 @@ describe('a refusal', () => {
   /** What brings each code about, in the building or the Bbio declaration of a study that is not refused. */
   const changes = {
     NOT_A_HOUSE: building => { building.zones[0].usage = 8 },
-    SHARED_AIR: (_, bbio) => { bbio.sharedZoneBbio = { hall: 'REAL' } },
+    SHARED_AIR: (_, bbio) => { bbio.sharedZoneBbio = { hall: 'ANOTHER' } },
     SOLARIZED_BUFFER: building => { building.solarizedBuffers = [{}] },
     BUFFER_WINDOW: window({ buffered: true }),
     POINT_BRIDGE: ({ envelope }) => { envelope.pointThermalBridges = [{}] },

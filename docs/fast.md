@@ -79,7 +79,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have: about [some rooms](#offices-teaching-canteens-and-sports-halls), or about a veranda with walls that open (AMB-072) |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
-| `SHARED_AIR` | The groups of a zone share their air through a hall that is a group of its own. A hall without volume is calculated |
+| `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
