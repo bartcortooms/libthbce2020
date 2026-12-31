@@ -450,3 +450,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-541 | The solar factor of a window outside the summer, in DH | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-542 | The hour at which the season changes | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-560 | One share of power at rest for all modes | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-570 | Equipment of a school in a study file | [Teaching](teaching.md#cep-of-teaching) |
+| AMB-571 | A date without a category of external constraint | [Teaching](teaching.md#cep-of-teaching) |

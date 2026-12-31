@@ -17,8 +17,8 @@ export interface OfficeDhMaximumInput {
   readonly permitDepositDate: string;
   readonly climateZone: ClimateZone;
   readonly airConditioned: boolean;
-  /** Category of external constraint of Chapter V. A building of category 3 has no maximum: the annexe says so for offices and use 7, and gives none for schools. */
-  readonly category: 1 | 2 | 3;
+  /** Category of external constraint of Chapter V. A building of category 3 has no maximum: the annexe says so for offices and use 7, and gives none for schools. Without a category the maximum is not known. */
+  readonly category?: 1 | 2 | 3;
 }
 export type OfficeDhMaximum = ResidentialDhMaximumRaw;
 
@@ -31,10 +31,11 @@ const ROWS = {
   [UsageType.HIGHER_EDUCATION]: { name: 'HIGHER_EDUCATION', words: 'higher education', firstDay: '2026-05-01', values: [900, 2200, 2400] },
 } as const satisfies Record<UseWithSummer, unknown>;
 
-/** Undefined where the table has no maximum. */
+/** Undefined where the table has no maximum, or where the category is not known. */
 export function calculateOfficeDhMaximum({ usage = UsageType.OFFICE, partId, permitDepositDate, climateZone, airConditioned, category }: OfficeDhMaximumInput): OfficeDhMaximum | undefined {
   const edition = residentialEdition(permitDepositDate), { name, words, firstDay, values: [ordinary, cooledSouth, noisy] } = ROWS[usage];
   if (edition === undefined || permitDepositDate < firstDay) throw new Error(`The DH maximum of ${words} needs a real filing date from ${firstDay} in YYYY-MM-DD form.`);
+  if (category === undefined) return undefined;
   if (![1, 2, 3].includes(category)) throw new Error(`The DH maximum of ${words} needs a Chapter V category 1, 2 or 3.`);
   if (category === 3) return undefined;
   const cooledInTheSouth = airConditioned && (climateZone === ClimateZone.H2d || climateZone === ClimateZone.H3);

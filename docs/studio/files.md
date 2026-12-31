@@ -7,7 +7,7 @@ Part of [Residential studio](../studio.md).
 **Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
 
 - a house plan drawn in Sweet Home 3D (.sh3d), which becomes [your described house](plan.md#a-plan-from-sweet-home-3d)
-- an RE2020 study exported by a tool ([RSEE import](../rsee/atelier.md#in-the-atelier)). It can hold houses, flats, offices or, for Bbio only, a school or a building for higher education. When it describes several buildings the page asks which one to open.
+- an RE2020 study exported by a tool ([RSEE import](../rsee/atelier.md#in-the-atelier)). It can hold houses, flats, offices, a school or a building for higher education. When it describes several buildings the page asks which one to open.
 - a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
 - a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.
 - Th-BC and Th-D weather years (.csv, or the .xlsx workbook of the ministry as it is)

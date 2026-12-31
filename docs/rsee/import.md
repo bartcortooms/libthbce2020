@@ -114,7 +114,7 @@ A file can print results that count no hot water although it describes taps. `fi
 
 ### Offices
 
-A building of offices alone (usage 3) is imported when it is written as one zone. `importRsee` reads what its Bbio needs. With several groups the note `OFFICE_GROUPS_NOT_COMPARED` says that no such result was compared ([AMB-470](../interpretations/zones.md)), and `importRseeOffice` gives the blocker `OFFICE_GROUPS`. [Their DH and Cep](#offices-in-several-groups-and-higher-education) have a function of its own. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
+A building of offices alone (usage 3) is imported when it is written as one zone. `importRsee` reads what its Bbio needs. With several groups the note `OFFICE_GROUPS_NOT_COMPARED` says that no such result was compared ([AMB-470](../interpretations/zones.md)), and `importRseeOffice` gives the blocker `OFFICE_GROUPS`. [Their DH and Cep](#offices-in-several-groups-schools-and-higher-education) have a function of its own. The Atelier shows [its figures beside those of the file](atelier.md#offices-in-the-atelier). What differs from homes:
 
 - The reference area is the useful area (`Groupe/SU`).
 - The light depends on the rooms in `Eclairage_Collection`: their kind, their part of the floor and their daylight. The lamps are conventional (Annexe III §7.1.3.1), so those of the project do not count.
@@ -125,12 +125,12 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 
 - One balanced unit with a fixed flow is read, with its clock, exchanger, bypass, extra ventilation and evaporation in the stale air. So are systems that only draw air out, and airing by hand. The ducts outside the heated rooms stand in the unheated space that the unit names (`Id_Et`), with its factor b, or outdoors when it names none. A space that the building does not have is a blocker (`VENTILATION_SPACE_MISSING`). Other air handling units, natural ventilation, air inlets and ceiling fans are blockers.
 - Heating is represented where its energy is not calculated (AMB-393), cooling is switched off as the text asks, windows that open automatically follow the default settings of the text (AMB-394) and hot water from electric tanks in the rooms or from the machine that heats them gives them heat (AMB-396 and AMB-417). A file without hot water gets the small tanks that the text assumes (AMB-397). Other hot water is not counted (AMB-390).
-- The highest DH allowed is there when the file has the date of the permit and the category of external constraint.
+- The highest DH allowed is there when the file has the date of the permit and the category of external constraint. With the date alone the note `NO_NOISE_CATEGORY` says that it is not known, and the date still decides the edition ([AMB-571](../interpretations/teaching.md)).
 - The DH of five files was [compared](../validation.md#offices-dh-predicted-first).
 
 ### Teaching
 
-A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way for its Bbio, and [with its equipment](#offices-in-several-groups-and-higher-education) for its DH and Cep. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
+A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way for its Bbio, and [with its equipment](#offices-in-several-groups-schools-and-higher-education) for its DH and Cep. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, also with their equipment, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
 
 ### Canteens and sports halls
 
@@ -140,9 +140,9 @@ School canteens with one meal a day (usage 26) or three (27), and municipal and 
 - Each window of a sports hall lights the hall or the other rooms. `Baie/Type_volume` and `Baie/Type_Baie` say which ([AMB-505](../interpretations/sports-halls.md)). A file without a usable value is refused. When no window lights the hall, the note `HALL_WITHOUT_DAYLIGHT` says so.
 - Private sports buildings (28), changing rooms alone (18) and other restaurants are refused.
 
-### Offices in several groups, and higher education
+### Offices in several groups, schools, and higher education
 
-`importRseeOfficeGroups` reads a building of offices (usage 3) or for higher education (usage 7) with what the DH and the Cep of each group need. It takes one group or several:
+`importRseeOfficeGroups` reads a building of offices (usage 3), a school (usages 4 and 5) or a building for higher education (usage 7) with what the DH and the Cep of each group need. It takes one group or several:
 
 ```js
 const { envelope, groups } = importRseeOfficeGroups(xml)
@@ -150,7 +150,7 @@ const studies = groups.map(({ declaration }) => compileBioclimatic(declaration, 
 const { groups: [first] } = await simulateGroups(studies)
 ```
 
-`envelope` is that of the whole building, for its Bbio. Each group has its own `declaration`, `mapped`, `approximated` and `blockers`. When one group has blockers, none has a DH, because they share their air. One balanced ventilation unit can serve several groups ([AMB-486](../interpretations/zones.md)). A system that only draws air out of several groups is refused (`SHARED_EXTRACTION`). Electric heaters and tanks can serve several groups too (`SHARED_PLANT`, [AMB-492](../interpretations/zones.md)). One group can be cooled and another not ([AMB-495](../interpretations/zones.md)), for instance by the indoor units of a reversible machine beside electric heaters (`OFFICE_AIR_UNITS`, [AMB-494](../interpretations/offices.md)). When the parts of the floor in the file do not add up to 1, the note `ROOMS_WITHOUT_EMITTER` says so. For a Cep, `withoutCep` must be empty in every group. When it is not, the other groups have the note `NO_CEP_OF_GROUPS`. Hot water with something else than electric tanks is not counted. Schools and canteens are refused. The note `TEACHING_DH_ONE_STUDY` says that the DH of only [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) for higher education has been compared. What contradicts itself in a file is named ([AMB-488](../interpretations/offices.md)).
+`envelope` is that of the whole building, for its Bbio. Each group has its own `declaration`, `mapped`, `approximated` and `blockers`. When one group has blockers, none has a DH, because they share their air. One balanced ventilation unit can serve several groups ([AMB-486](../interpretations/zones.md)). A system that only draws air out of several groups is refused (`SHARED_EXTRACTION`). Electric heaters and tanks can serve several groups too (`SHARED_PLANT`, [AMB-492](../interpretations/zones.md)). One group can be cooled and another not ([AMB-495](../interpretations/zones.md)), for instance by the indoor units of a reversible machine beside electric heaters (`OFFICE_AIR_UNITS`, [AMB-494](../interpretations/offices.md)). When the parts of the floor in the file do not add up to 1, the note `ROOMS_WITHOUT_EMITTER` says so. For a Cep, `withoutCep` must be empty in every group. When it is not, the other groups have the note `NO_CEP_OF_GROUPS`. Hot water with something else than electric tanks is not counted. Canteens and sports halls are refused. The note `SCHOOL_YEAR_NOT_COMPARED` says that no DH or Cep of a school has been compared: we have seen no real file of one, so the reading is tested with invented files ([AMB-570](../interpretations/teaching.md)). The note `TEACHING_DH_ONE_STUDY` says that the DH of only [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) for higher education has been compared. What contradicts itself in a file is named ([AMB-488](../interpretations/offices.md)).
 
 ### Homes and offices in one building
 

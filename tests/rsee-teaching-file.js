@@ -22,18 +22,20 @@ function asUse(file, usage) {
   // Each group has a hall of its own.
   return usage === 25 ? written.replace(/<Groupe>.*?<\/Groupe>/gs, own => change(own, ['<Type_volume>1</Type_volume><Type_Baie>2<', '<Type_volume>0</Type_volume><Type_Baie>0<'])) : written
 }
+/** Offices, with whatever equipment, as a building of another use with a permit of this date. */
+export const usedAs = (file, usage, permit = kinds[usage].permit) => change(asUse(file, usage), ['</Simu>', `<Date_depot_PC>${permit}</Date_depot_PC></Simu>`])
 /** A building of one use without its equipment, with its zone in one group or in several alike. */
 export function roomsFile(usage, groups = 1, permit = kinds[usage]?.permit) {
   const [group] = offices().match(/<Groupe>.*?<\/Groupe>/s),
     several = change(offices(), [group, group.repeat(groups)])
   if (usage === 3) return several
-  return change(asUse(several, usage), ['</Simu>', `<Date_depot_PC>${permit}</Date_depot_PC></Simu>`])
+  return usedAs(several, usage, permit)
 }
 
 const [office] = officeFile.match(/<Groupe>.*?<\/Groupe>/s), [toilets] = office.match(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<Id_Systeme_Mecanique>2<.*?<\/Bouche_Conduit>/s)
 const divided = /<(SU|V|Ak|Ab|Ll|Qv_occ|A_cond_rep|A_cond_souf|Qv_rep_occ|Qv_souf_occ|Qspec_rep_rafnoc|Qspec_souf_rafnoc|Qv_occ_BBIO|Qv_inocc_BBIO)>([\d.]+)</g
 /**
- * Offices (3) or higher education (7) of 100 m² with the equipment for their DH: one balanced unit for groups of these shares. Each group has more
+ * Offices (3), a school (4 and 5) or higher education (7) of 100 m² with the equipment for their DH: one balanced unit for groups of these shares. Each group has more
  * powerful lamps than the one before it, and the file has a DH for each. With `extraction` the toilets of all groups have one fan.
  */
 export function equippedFile(usage, shares = [0.25, 0.75], { extraction = false } = {}) {
