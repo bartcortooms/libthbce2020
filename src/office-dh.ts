@@ -33,8 +33,8 @@ import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js
 /** What sets the highest DH allowed (annexe à l'article R.172-4, chapter III.IV.3). */
 export interface OfficeDhFiling {
   permitDepositDate: string
-  /** Category of external constraint of Chapter V. Category 3 has no maximum. */
-  category: 1 | 2 | 3
+  /** Category of external constraint of Chapter V. Category 3 has no maximum. Without a category the maximum is not known, and the date still says which edition holds. */
+  category?: 1 | 2 | 3
 }
 
 type Shared = 'unit' | 'groupId' | 'degreeHours' | 'hoursAtOrAboveComfort' | 'hoursAtOrAboveComfortPlusOneDegree' | 'hoursAtOrAboveComfortPlusTwoDegrees' | 'calculationBasis' | 'weather'
@@ -70,7 +70,7 @@ const sharedParts = { 'ventilation.unit': 'its ventilation unit', hotWater: 'its
 export function sharedPart({ ventilation: { unit }, hotWater, heating }: OfficeEquipment, parts: readonly (keyof typeof sharedParts)[]): ResidentialUnsupportedReason | undefined {
   const names = { 'ventilation.unit': unit === 'NONE' ? undefined : unit.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: sharedHeatersOf(heating)?.name }
   const part = parts.find(key => names[key] !== undefined)
-  return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${part}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together, for offices and higher education.` }
+  return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${part}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together.` }
 }
 
 /** The storeys of a building without hot water can be those of a zone with other groups, so more than the area of this one. */

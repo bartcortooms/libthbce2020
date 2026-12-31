@@ -1,6 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
 import { buildingWords, hasBbioAlone, heldWithoutHomes, holdsNoHomes, lacksCepHere } from './offices.ts'
-import { useWords, whyBbioAlone } from './use-words.ts'
+import { useWords, whyBbioOnly } from './use-words.ts'
 import { notCalculated, wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
@@ -671,7 +671,7 @@ const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: F
       : L('Pas dans ce fichier', 'Not in this file')
     : state.broken !== undefined
       ? L('Pas de chiffre', 'No figure')
-      : key !== 'bbio' && useWords(run?.house) && (key === 'cep' || whyBbioAlone(run?.house))
+      : key !== 'bbio' && useWords(run?.house) && (key === 'cep' || whyBbioOnly(run?.house))
         ? L('Pas calculé pour ', 'Not calculated for ') + useWords(run?.house)!.this
         : run?.shell
           ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')

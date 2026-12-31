@@ -2,6 +2,22 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.22.0
+
+### Calculated results
+
+No result of a declaration that 0.21.0 accepts changes. The reading of our studies of homes, offices and higher education gives the same declarations as before.
+
+- **DH and Cep of schools from a study file.** `importRseeOfficeGroups` reads primary and secondary schools (uses 4 and 5) with their equipment, in one group or several. Until now a file of a school had its Bbio only. No real study of a school has been seen, so nothing has been compared. (AMB-570)
+- **Schools in several groups** have a DH and a Cep with `simulateGroups`, also with a ventilation unit, heaters or a tank for several groups. They were refused. (AMB-485)
+- **An office study with the date of its permit and no category of external constraint** keeps that date. Before, the date was dropped and the lifts made the trips of the edition of 2026. No study that we have changes. (AMB-571)
+
+### Declarations and interface
+
+- **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
+- **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED` and `NO_NOISE_CATEGORY`.
+- **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
+
 ## 0.21.0
 
 ### Calculated results

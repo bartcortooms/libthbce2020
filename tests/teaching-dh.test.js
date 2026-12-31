@@ -43,6 +43,9 @@ describe('the DH of teaching', () => {
     }
     expect([maximum(7, '2026-05-01', 1), maximum(7, '2026-05-01', 1, 'H3', true), maximum(7, '2026-05-01', 2)]).toEqual([900, 2200, 2400])
     expect(() => maximum(7, '2026-04-30', 1)).toThrow(/higher education needs a real filing date from 2026-05-01/)
+    // Without a category the maximum is not known, and the date is still checked.
+    expect(maximum(4, '2022-07-01')).toBeUndefined()
+    expect(() => maximum(4, '2022-06-30')).toThrow(/schools needs a real filing date/)
     expect(() => maximum(4, '2022-06-30', 1)).toThrow(/schools needs a real filing date from 2022-07-01/)
   })
 
@@ -55,9 +58,12 @@ describe('the DH of teaching', () => {
 })
 
 describe('several groups of a zone', () => {
-  it.each([4, 5])('are refused for schools (use %i)', async usage => {
-    await expect(together(['a', 'b'].map(id => teaching(usage, { id, factor: 0.5, water: false })))).rejects.toThrow(/offices \(use 3\) and higher education \(use 7\), not for schools/)
-  })
+  it.each([4, 5])('have in schools (use %i) the DH of the whole when they are alike', async usage => {
+    // By hand: two parts of 30 and 70 % on one unit are always as warm as each other.
+    const { dh } = await simulate(study(teaching(usage, { water: false })), { indicators: ['dh'] })
+    const { groups } = await together([['a', 0.3], ['b', 0.7]].map(([id, factor]) => teaching(usage, { id, factor, sharedAs: 'unit', water: false })))
+    for (const group of groups) expect(group.dh.value).toBeCloseTo(dh.value, 6)
+  }, 60000)
   it.each([26, 27])('are refused for canteens (use %i), which have a Bbio only', async usage => {
     const canteen = id => {
       const { officeEquipment, ...rest } = teaching(7, { id, factor: 0.5 }), [zone] = rest.building.zones

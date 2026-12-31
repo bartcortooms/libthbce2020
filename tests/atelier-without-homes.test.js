@@ -1,4 +1,4 @@
-// Buildings without homes in the Atelier: schools, canteens and sports halls with their Bbio alone, higher education and offices in several groups with the DH of each group.
+// Buildings without homes in the Atelier: canteens and sports halls with their Bbio alone, schools, higher education and offices in several groups with the DH of each group.
 // Every study is invented.
 /* global URL */
 import { readFileSync } from 'node:fs'
@@ -36,7 +36,7 @@ import { readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { shapeOfStudy } from '../examples/studio/study-shape.ts'
 import { comparedOf, useWords, whyBbioAlone, whyBbioOnly } from '../examples/studio/use-words.ts'
 import { part } from './part-of-offices.js'
-import { equippedFile, roomsFile } from './rsee-teaching-file.js'
+import { equippedFile, roomsFile, usedAs } from './rsee-teaching-file.js'
 import { change } from './rsee-office-file.js'
 import { equipped, taught, withUnits } from './rsee-office-groups-file.js'
 
@@ -118,8 +118,6 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     const year = await yearOf(study)
     expect(computed(year.report.bbio)).toBe(true)
     expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, false, false])
-    // Of schools no equipment is read. That of the others is, and here values of it are missing.
-    const isSchool = usage === 4 || usage === 5
     // Of canteens and sports halls the DH and the Cep are not in the calculation at all.
     const of = { 25: ['des gymnases', 'of sports halls'], 26: canteens, 27: canteens }[usage]
     for (const fig of ['dh', 'cep'])
@@ -135,9 +133,8 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
               expect.stringMatching(`^Nous ne calculons encore que le Bbio ${of[0]}\\. Le DH et le Cep`),
               expect.stringMatching(`^We only calculate the Bbio ${of[1]} so far\\. DH and Cep`)
             ]
-          : isSchool
-            ? [expect.stringMatching(/que le Bbio/), expect.stringMatching(/only calculates the Bbio/)]
-            : [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
+          : // The equipment of the others is read, and here values of it are missing.
+            [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
       )
   })
   it('says what it is and on how little the figure rests', () => {
@@ -155,7 +152,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     show(study)
     expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
       true,
-      ![3, 7].includes(usage),
+      [25, 26, 27].includes(usage),
       true
     ])
     expect(shapeOfStudy(house)).toMatchObject({ block: true, homes: 1 })
@@ -191,6 +188,16 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
 })
 
 describe.each([
+  [
+    4,
+    /^Une école primaire, en 2 groupes\. .*aucune étude d’école/,
+    /^A primary school, in 2 groups\. .*any study of a school/
+  ],
+  [
+    5,
+    /^Un collège ou un lycée, en 2 groupes\. .*aucune étude d’école/,
+    /^A secondary school, in 2 groups\. .*any study of a school/
+  ],
   [3, /^Des bureaux, en 2 groupes\. .*aucune étude de bureaux en plusieurs groupes/, /^Offices, in 2 groups\. /],
   [
     7,
@@ -262,6 +269,8 @@ describe.each([
 })
 describe.each([
   [3, file => file, /aucune étude de bureaux en plusieurs groupes/, /any study of offices in several groups/],
+  [4, file => usedAs(file, 4), /aucune étude d’école/, /any study of a school/],
+  [5, file => usedAs(file, 5), /aucune étude d’école/, /any study of a school/],
   [7, taught, /une seule étude/, /only one study/]
 ])('a study of use %i in two groups with all of its equipment', (usage, as, french, english) => {
   it('has the Cep of the building by the rules of the page, with its hours', async () => {
@@ -311,7 +320,7 @@ describe.each([
       expect(words).toMatch(expected)
     for (const words of [fr, en]) {
       expect(words).not.toMatch(ofHomes)
-      if (usage === 7) expect(words).not.toMatch(/\b(ces|des|les) bureaux\b|\boffices\b/i)
+      if (usage !== 3) expect(words).not.toMatch(/\b(ces|des|les) bureaux\b|\boffices\b/i)
     }
   })
   it('names the equipment that stands in the way for all groups, and keeps their DH', () => {

@@ -449,3 +449,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-540 | The hour in which lamps warm the rooms | [Heat balance, people and heat storage](heat-balance.md#heat-of-the-lamps) |
 | AMB-541 | The solar factor of a window outside the summer, in DH | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-560 | One share of power at rest for all modes | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-570 | Equipment of a school in a study file | [Teaching](teaching.md#cep-of-teaching) |
+| AMB-571 | A date without a category of external constraint | [Teaching](teaching.md#cep-of-teaching) |

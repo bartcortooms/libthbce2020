@@ -65,7 +65,7 @@ An office with `officeEquipment` also has a DH, and so has a school or a buildin
 - `lamps` in every room of `roomLighting`: the installed power and the controls (§7.1.3.2).
 - `officeEquipment.ventilation`: a balanced unit or none, systems that only draw air out, and airing by hand (§6.2.3, §6.3 and §6.12).
 - `officeEquipment.heatingEmitter`, `slowInertia`, `floorAboveGround` and `windExposure`.
-- `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3).
+- `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3). With the date alone there is no highest DH, and the date still decides the edition of the text ([AMB-571](interpretations/teaching.md)).
 
 Only hours with people count, against the limit of category 1 at every hour: homes have a lower one at night (§13.5, Eqs. 2543 to 2551). An office with cooling is calculated as if it had none (§13.5.3.1). A study has one zone with one group, without ceiling fans. [Several groups](#offices-in-several-groups) have a study each. `officeEquipment.automaticWindows` lists the windows that a control opens by the default settings of the text (AMB-394). `officeEquipment.hotWater` describes electric tanks in the rooms, the tank of a machine that also heats them, or `NONE_IN_THE_PROJECT` for the small ones that the text then assumes (AMB-396 and AMB-397). Their heat warms the rooms. Without the field it is not counted (AMB-390). Most rules [closest to official results](official-results.md) were found in homes, so they are refused here. `officeEquipment.comfortProfile: 'closest'` takes the one that offices support too, for the sun on walls and roofs.
 
@@ -73,7 +73,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
-`simulateGroups` gives the DH and the Cep of several groups for offices (use 3) and for higher education (use 7). It refuses schools (uses 4 and 5), whose DH and Cep are calculated for a zone with one group, and canteens (uses 26 and 27), which have a Bbio only.
+`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5) and higher education (use 7). It refuses sports halls (use 25) and canteens (uses 26 and 27), which have a Bbio only.
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 
