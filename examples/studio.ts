@@ -128,6 +128,8 @@ catchDrops()
 const closeDetails = (except?: EventTarget | null) =>
   document.querySelectorAll(':is(#top, #verdict, #rules, #image) .pop[open], #aside .menuBox[open]').forEach(node => {
     if ((phone() && !node.matches('.houseActs, .menuBox')) || node.contains(except as Node)) return
+    // What the rules change is said for the figure on screen: it stays to be read with another one.
+    if (node.closest('#rules') && except instanceof Element && except.closest('#tabs, #rules')) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
     // Closed from the keyboard, it hands the focus back to its own button.
