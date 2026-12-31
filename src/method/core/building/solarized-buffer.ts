@@ -38,6 +38,7 @@ export interface SolarizedBufferControllerStart {
 }
 export interface SolarizedBufferDeclaration {
   readonly id: string;
+  /** 0 when the space has no floor of its own. It then stores no heat (AMB-605). */
   readonly floorAreaM2: number;
   readonly floorUValueWPerM2K: number;
   readonly planes: readonly SolarizedBufferPlane[];
@@ -178,7 +179,7 @@ export function prepareSolarizedBuffer(raw: SolarizedBufferDeclaration, rawCoupl
   fail(Array.isArray(declaration.planes) && Array.isArray(declaration.linkedGroupIds) && Array.isArray(declaration.interfaceIds) && Array.isArray(couplings), 'Buffer planes, linked groups, interfaces and couplings must be explicit arrays.');
   fail(declaration.protection !== null && typeof declaration.protection === 'object' && declaration.baseAirflow !== null && typeof declaration.baseAirflow === 'object' && declaration.startupByMode !== null && typeof declaration.startupByMode === 'object', 'Buffer protection, base flow and mode startup must be explicit records.');
   identity(declaration.id, 'buffer.id');
-  fail(declaration.floorAreaM2 > 0 && Number.isFinite(declaration.floorAreaM2), 'Buffer floor area must be positive.');
+  nonnegative(declaration.floorAreaM2, 'buffer.floorArea');
   nonnegative(declaration.floorUValueWPerM2K, 'buffer.floorU'); nonnegative(declaration.stackHeightM, 'buffer.stackHeight');
   fail(declaration.planes.length > 0 && declaration.linkedGroupIds.length > 0 && declaration.interfaceIds.length > 0, 'Buffer requires exterior planes, actual linked groups and interfaces.');
   for (const ids of [declaration.linkedGroupIds, declaration.interfaceIds, declaration.planes.map(p => p.id)]) {
@@ -211,7 +212,7 @@ export function prepareSolarizedBuffer(raw: SolarizedBufferDeclaration, rawCoupl
   // ✅ Table19/Eq116: 200kJ/(m²K), converted once to Wh/K.
   const capacity = SOURCE_BUFFER.capacityKjPerM2K * declaration.floorAreaM2 * SOURCE_BUFFER.kJToWh;
   const capacityJ = capacity * 3600;
-  fail(Number.isFinite(capacity) && capacity > 0 && Number.isFinite(capacityJ) && capacityJ > 0 && Number.isFinite(baseAirflow), 'Buffer derived capacity in Wh/K and J/K and flow must be finite.');
+  fail(Number.isFinite(capacity) && Number.isFinite(capacityJ) && Number.isFinite(baseAirflow), 'Buffer derived capacity in Wh/K and J/K and flow must be finite.');
   const result = Object.freeze({ declaration, couplings, originalInteriorWattsPerKelvin: wattsPerKelvin(interior), exteriorWattsPerKelvin: wattsPerKelvin(exterior),
     capacityWhPerKelvin: capacity, capacityJoulesPerKelvin: joulesPerKelvin(capacityJ), exteriorAreaM2: area, baseAirflowCubicMetersPerHour: baseAirflow });
   preparedIdentities.add(result); return result;
@@ -288,6 +289,7 @@ export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, 
   const exteriorH = prepared.exteriorWattsPerKelvin + SOURCE_BUFFER.airWhPerM3K * flow;
   const conductance = exteriorH + prepared.originalInteriorWattsPerKelvin;
   const equilibrium = (solar + exteriorH * input.exteriorTemperatureC + prepared.originalInteriorWattsPerKelvin * equivalent) / conductance;
+  // AMB-605: without a floor the capacity is 0 and the last factor of Eq. 125 is its limit, exp(-∞) = 0. The space then has the temperature of the balance of this hour.
   const nextAir = equilibrium - (equilibrium - previous.airTemperatureC) * Math.exp(-wattsPerKelvin(conductance) * hoursToSeconds(hours(1)) / prepared.capacityJoulesPerKelvin); // ✅ Eq125 Wh/K, exactly1h.
   if (equivalent === input.exteriorTemperatureC) throw new SolarizedBufferUndefinedMethodError(`Eq126 undefined at buffer '${d.id}', hour ${input.endHour}: equivalent=${equivalent}°C, exterior=${input.exteriorTemperatureC}°C, buffer=${nextAir}°C.`);
   const thermalFactor = Math.max(-15, Math.min(1, (equivalent - nextAir) / (equivalent - input.exteriorTemperatureC)));

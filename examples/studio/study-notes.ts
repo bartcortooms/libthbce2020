@@ -218,6 +218,8 @@ const read: Partial<Record<Code, string>> = {
     'La ventilation double flux a une batterie à eau chaude, une batterie dont il manque des valeurs ou un humidificateur. Cela n’est pas compté pour le DH, car tout s’arrête avec le chauffage (AMB-433).',
   FROST_LIMIT_ZERO:
     'L’échangeur de la ventilation double flux est protégé du gel avec une température limite de 0 °C pour l’air rejeté. Dans le fichier, 0 peut aussi vouloir dire qu’aucune valeur n’est donnée. L’annexe III retient 5 °C par défaut pour les logements (tableau 62, p. 379), et la batterie consomme alors davantage (AMB-436).',
+  OUTLETS_OF_HOME:
+    'Un logement a plusieurs bouches ou caissons de ventilation. Leurs débits, les fuites de leurs conduits et la puissance des ventilateurs sont additionnés. Ces valeurs sont les mêmes à chaque heure : une seule bouche avec la somme donne donc le même air (annexe III, éq. 403, 412 et 641, AMB-607).',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   ANNUAL_INERTIA_CLASS:
@@ -550,6 +552,17 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   SUNLIT_SPACE_AIR: () => [
     L('Air de la véranda ou de l’espace vitré', 'Air of the veranda or glazed space'),
     L('1 m³/h par m² de sol, défaut de la méthode', '1 m³/h for each m² of floor, default of the method')
+  ],
+  SUNLIT_SPACE_FLOOR: () => [
+    L('Véranda ou espace vitré sans sol', 'Veranda or glazed space without a floor'),
+    L(
+      'aucune chaleur stockée, température du bilan de chaque heure',
+      'no heat stored, temperature of the balance of each hour'
+    )
+  ],
+  SUNLIT_SPACE_FACE_DOWN: () => [
+    L('Paroi d’un espace vitré tournée vers le bas', 'Surface of a glazed space that looks down'),
+    L('perd de la chaleur et ne reçoit pas de soleil', 'loses heat and gets no sun')
   ],
   SUNLIT_SPACE_BLINDS: () => [
     L('Stores de la véranda ou de l’espace vitré', 'Blinds of the veranda or glazed space'),
@@ -893,6 +906,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'limite de 0 °C lue dans le fichier ; 5 °C par défaut dans la méthode',
       'limit of 0 °C read from the file; 5 °C is the default of the method'
     )
+  ],
+  OUTLETS_OF_HOME: () => [
+    L('Plusieurs bouches ou caissons dans un logement', 'Several outlets or units in one home'),
+    L('débits, fuites et ventilateurs additionnés', 'airflows, leaks and fans added up')
   ],
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),
@@ -1402,8 +1419,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   VENTILATION_UNITS: () => [
     L('plusieurs réseaux de ventilation', 'several ventilation circuits'),
     L(
-      'Un seul logement a plusieurs caissons ou réseaux de ventilation. La méthode ne dit pas comment les additionner quand ils suivent l’humidité.',
-      'One home has several ventilation units or circuits. The method does not say how to add them up when they follow humidity.'
+      'Un seul logement a plusieurs caissons de ventilation, et l’un d’eux au moins suit l’humidité. La méthode ne dit pas comment les additionner.',
+      'One home has several ventilation units, and at least one of them follows humidity. The method does not say how to add them up.'
     )
   ],
   EXTRACTED_AIR_BALANCED: () => [

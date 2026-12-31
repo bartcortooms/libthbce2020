@@ -467,3 +467,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-595 | Air handling units that heat or cool the rooms by their need, in the DH | [Offices](offices.md#dh-of-offices) |
 | AMB-600 | A blind with the air class of a window without one, in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-601 | A code of the air handling unit that the format does not explain | [Offices](offices.md#dh-of-offices) |
+| AMB-605 | A sunlit unheated space without a floor, or with a surface that looks down | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-606 | Houses in several groups whose taps name them twice in a study file | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-607 | One home with several outlets in a study file | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
