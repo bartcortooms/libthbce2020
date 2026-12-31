@@ -279,6 +279,48 @@ fn a_house_with_a_warm_floor_and_electric_heaters() {
     assert_eq!(a[29], num(j.get("checks").unwrap(), "hours in which heating may run"));
 }
 
+/// The rule ELECTRIC_TANK_ROOM_20C: around a tank with only an electric element it is 20 °C all year, and not the 23 °C of a generation without a season (p. 670).
+/// It then loses 3 K more in every hour, W/K times 3 K times 8760 h, and the element gives that back.
+/// That holds for a tank that stays as warm. So these have no hysteresis: with some, other hours heat them, and they are a little colder on average.
+/// A tank that is warm enough at the start of an hour is heated in the next one. In that hour the 3 K cool it by at most W/K times 3 K / (1.163 Wh/K times its litres),
+/// which is the margin of the step.
+#[test]
+fn an_electric_tank_in_a_room_at_20_degrees() {
+    let mut s = site();
+    let published = s.rules;
+    let closest = s.desk.rules("specification,ELECTRIC_TANK_ROOM_20C").unwrap();
+    let both = |s: &mut Site, v: &[f64]| [published, closest].map(|r| { s.rules = r; s.run(v) });
+    // 300 litres of 2 W/K inside or outside the heated volume, or no hot water, and electric radiators or no heating.
+    let tank = |inside: f64| [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, inside, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
+    let outlets = vec![vec![120.0, 0.0, 45.0, 1.0, 0.0, 1.15, 0.0, 0.0]];
+    let home = |s: &Site, first: &[f64], beside: &[f64]| {
+        house_with(s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], ([120.0, 60.0], outlets.clone(), [15.0, 25.0]), &[0.7, 0.5, 0.2, 1.8, 0.0, 1.0], &joined(&[&[1.0], first, &[3.0, 9000.0, 0.0]]), beside)
+    };
+    // kWh for each m² of 100.
+    let step = 2.0 * 3.0 * 8760.0 / 1000.0 / 100.0;
+    let v = home(&s, &tank(1.0), &[0.0]);
+    let first = both(&mut s, &v);
+    near(first[1][5] - first[0][5], step, step * 2.0 / (1.163 * 300.0));
+    // The same tank in the list of equipment beside the first.
+    let v = home(&s, &none, &joined(&[&[1.0, 0.0, 0.0, 1.0], &tank(1.0), &[0.0]]));
+    let beside = both(&mut s, &v);
+    near(beside[0][5], first[0][5], 1e-9);
+    near(beside[1][5], first[1][5], 1e-9);
+    let v = home(&s, &tank(0.0), &[0.0]);
+    let outside = both(&mut s, &v);
+    assert_eq!(outside[0], outside[1]);
+    // The 15 litres of the office, by the W/K of `small_tank_and_radiators`.
+    let ua = small_tank_and_radiators(480.0, 0.0, 2.0)[11];
+    let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &office());
+    let at = v.windows(4).position(|x| x == [15.0, ua, 0.0, 5.0]).unwrap();
+    v[at + 3] = 0.0;
+    let work = both(&mut s, &v);
+    let step = ua * 3.0 * 8760.0 / 1000.0 / 480.0;
+    near(work[1][5] - work[0][5], step, step * ua / (1.163 * 15.0));
+    println!("electric tank at 20 degrees: {} of 0.5256 and {} of {step} kWh/m2", first[1][5] - first[0][5], work[1][5] - work[0][5]);
+}
+
 /// One home with a heat pump for its rooms and its tank and an electric backup, and solar panels. As a building it gives what the way in for a house gives,
 /// and it gives that too when the same heaters serve it as a generation.
 #[test]
