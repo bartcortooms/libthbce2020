@@ -540,7 +540,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SUNLIT_SPACE_FLOOR: () => [
     L('Véranda ou espace vitré sans sol', 'Veranda or glazed space without a floor'),
-    L('aucune chaleur stockée, température du bilan de chaque heure', 'no heat stored, temperature of the balance of each hour')
+    L(
+      'aucune chaleur stockée, température du bilan de chaque heure',
+      'no heat stored, temperature of the balance of each hour'
+    )
   ],
   SUNLIT_SPACE_FACE_DOWN: () => [
     L('Paroi d’un espace vitré tournée vers le bas', 'Surface of a glazed space that looks down'),
