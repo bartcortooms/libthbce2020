@@ -253,7 +253,7 @@ const read: Partial<Record<Code, string>> = {
   AUXILIARY_STATUS:
     'Le statut 0 de la puissance des auxiliaires de la pompe à chaleur est lu comme une valeur certifiée (annexe III, § 8.23.3.6.1), alors qu’un tableau de nomenclature donne 0 pour le défaut.',
   SHARED_ELECTRIC_GENERATOR:
-    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé.',
+    'Le fichier rattache le générateur de l’émetteur électrique à un autre bâtiment. Celui-ci en reçoit un à lui, avec toute la puissance du générateur partagé. Il garde aussi sa propre saison de chauffage. Avec un raccordement permanent, la méthode chauffe tous les bâtiments reliés tant que l’un d’eux est dans sa saison (annexe III, éq. 839 et 840) : le Cep peut alors être trop bas ici, jusqu’à 1 % environ.',
   BUILDINGS_ON_ONE_PLANT:
     'La production de chaleur sert aussi d’autres bâtiments du fichier. Ce qu’elle consomme à chaque heure dépend de ce que tous demandent : nous les calculons ensemble, et chacun garde son Cep (annexe III, éq. 993 à 1004, AMB-256).',
   ROOMS_WITHOUT_EMITTER:
@@ -391,7 +391,7 @@ const readInEnglish: Partial<Record<Code, string>> = {
   BUILDINGS_ON_ONE_PLANT:
     'The heating plant also serves other buildings of the file. What it uses in each hour depends on what all of them ask for: we calculate them together, and each keeps its own Cep (Annexe III, Eqs. 993 to 1004, AMB-256).',
   SHARED_ELECTRIC_GENERATOR:
-    'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one.'
+    'The file attaches the generator of the electric emitter to another building. This one gets a generator of its own, with the whole power of the shared one. It also keeps its own heating season. With a permanent connection, the method heats every building on the generator for as long as one of them is in its season (Annexe III, Eqs. 839 and 840), so the Cep can be too low here, by up to about 1 %.'
 }
 /** A lamp on a desk counts in offices alone (Annexe III, § 7.1.3.2.3). */
 const lampsElsewhere = () =>
@@ -986,7 +986,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SHARED_ELECTRIC_GENERATOR: () => [
     L('Chauffage électrique partagé dans le fichier', 'Electric heating shared in the file'),
-    L('un générateur propre à ce bâtiment', 'a generator of its own for this building')
+    L(
+      'un générateur et une saison de chauffage propres à ce bâtiment',
+      'a generator and a heating season of its own for this building'
+    )
   ],
   ROOMS_WITHOUT_EMITTER: () => [
     L('Pièces sans émetteur de chauffage', 'Rooms without a heat emitter'),
