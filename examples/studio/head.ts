@@ -197,7 +197,11 @@ const listed = (words: string[]) =>
 /** What can be said of each ceiling of a described house, whose figures are an estimate. Nothing for any other house. */
 const estimated = (item: Figures, fig?: Figure) =>
   isEstimate(subject(fig))
-    ? standsOf(item, key => yearsOf({ inputs: subject(fig), files: house(fig).files }, key === 'cepNr' ? 'cep' : key))
+    ? standsOf(
+        item,
+        key => yearsOf({ inputs: subject(fig), files: house(fig).files }, key === 'cepNr' ? 'cep' : key),
+        key => canAnswer(house(fig), key)
+      )
     : undefined
 /** The headline of an estimate concludes only what no gap seen so far would turn around. */
 function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: string) {
@@ -758,7 +762,7 @@ function inHand(key: Figure, { inputs, ends, before, held }: NonNullable<ReturnT
     whole,
     stand: standInHand(tightest(item!, key).key, whole, {
       estimate: isEstimate(inputs),
-      open: undecided(inputs).length > 0 || (key !== 'bbio' && hoursOpen(inputs))
+      open: canAnswer({ inputs }, key)
     }),
     before: beforeOf(held ? before : yearBefore()),
     hand: true
