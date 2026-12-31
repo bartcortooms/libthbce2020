@@ -13,7 +13,8 @@ concurrency:
   # A pull request is checked beside the publication of main, not in its queue.
   group: pages-${{ github.ref }}
   # A new push to a pull request replaces its running check. On main every publication finishes.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Also on main: the newest merge holds the ones before it, and its check needs the machines.
+  cancel-in-progress: true
 
 jobs:
   # After a merge main is often, file for file, what the pull request was checked as. Then that page is published at once.

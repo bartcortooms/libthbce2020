@@ -88,6 +88,14 @@ async function weatherCode() {
   const { output } = await split({ input: 'examples/studio/weather.ts', output: { format: 'es' } })
   return output.map(part => part.code).join('\n')
 }
+/** The code that makes the years shown at opening (known-years.js) with all that it uses, and nothing else of the page. */
+async function yearsCode() {
+  const { output } = await split({ input: 'examples/known-years.js', external: /^node:/, output: { format: 'es' } })
+  return output
+    .map(part => part.fileName + part.code)
+    .sort()
+    .join('\n')
+}
 const asScript = (code, id) => `<script${id ? ` id="${id}"` : ''}>${code.replace(/<\/script/gi, '<\\/script')}</script>`
 
 // The studio embeds its three open-licence typefaces so the page still works from disk, offline.
@@ -163,7 +171,7 @@ await page('lab', 'index', { code: await bundle('lab') })
 const scripts = await studioScripts(),
   worker = JSON.stringify(scripts.worker).replaceAll('<', '\\u003c'),
   /** The code that calculates, whole. The page opens the weather for its worker, so that code is in neither of the two scripts. */
-  calculating = scripts.common + worker + (await weatherCode()) + (await readFile('examples/known-years.js', 'utf8'))
+  calculating = scripts.common + worker + (await weatherCode())
 const embedded = await fonts(faces.filter(face => !ofFormulas(face))),
   later = '<style>' + (await fonts(faces.filter(ofFormulas))) + '</style>'
 const licences = await Promise.all(
@@ -219,7 +227,8 @@ function calculate(tasks, done) {
 /**
  * The page opens with the year of its example house and with the effect of every setting of it. They are whole-year runs
  * of the code and weather in this very page, so they are made here, with it.
- * They are kept in `dist` under a digest of both: only a change of either calculates them again.
+ * They are kept in `dist` under a digest of both: only a change of either calculates them again, and a change of words
+ * elsewhere on the page does not.
  */
 async function knownResults() {
   const { declare, describedInputs, exampleStudy } = await import('./studio/model.ts')
@@ -237,8 +246,8 @@ async function knownResults() {
       ])
       .map(inputs => [signature(inputs), inputs])
   )
-  const digest = houses =>
-      createHash('sha256').update(calculating).update(weather).update(JSON.stringify(houses)).digest('hex'),
+  const code = await yearsCode(),
+    digest = houses => createHash('sha256').update(code).update(weather).update(JSON.stringify(houses)).digest('hex'),
     id = digest([...wanted].map(([name, inputs]) => [name, declare(inputs)])),
     studyId = digest(exampleFile()),
     file = 'dist/known-results.json'
