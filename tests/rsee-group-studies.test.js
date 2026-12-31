@@ -43,6 +43,24 @@ describe('the groups of one zone in a study file', () => {
     for (const { dh } of both.groups) expect(dh.value).toBeCloseTo(whole.groups[0].dh.value, 4)
   }, 60000)
 
+  it('counts a house once when each of its two records of taps names it (AMB-606)', () => {
+    const houses = xml => replaced(replaced(xml, '<Usage>2<', '<Usage>1<'), /<nb_lgt_gr_em_e>1</g, '<nb_maison_gr_e>1<').replace(/nb_lgt_gr_em_e>/g, 'nb_maison_gr_e>')
+    const twoTaps = xml => replaced(xml, /<Emetteur_ECS>.*?<\/Emetteur_ECS>/gs, text => replaced(text, '<Rat_em_e>1<', '<Rat_em_e>0.5<').repeat(2))
+    const one = only(houses(together(tied(1), tied(1)))), two = only(twoTaps(houses(together(tied(1), tied(1)))))
+    expect(two.options).toEqual({ houses: [1, 1] })
+    expect([...two.groups, ...two.energy].flatMap(({ blockers }) => codes(blockers))).toEqual([])
+    for (const [i, { declaration, approximated }] of two.groups.entries()) {
+      expect(codes(approximated)).toContain('HOMES_ON_TAPS')
+      expect(codes(approximated)).not.toContain('TANKS_AND_HOMES')
+      // Each record keeps its house and half of the floor, for the one house of the group.
+      expect(component(declaration, 'hot-water').system.emitter).toMatchObject({ groupHomes: 1, outlets: [{ homes: 1, areaShare: 0.5 }, { homes: 1, areaShare: 0.5 }] })
+      expect(declaration.building).toEqual(one.groups[i].declaration.building)
+    }
+    // Three houses would need another reading of one of the groups, and flats have their water heaters counted by the same records.
+    expect(blockersOf(replaced(twoTaps(houses(together(tied(1), tied(1)))), '<NB_logement>2<', '<NB_logement>3<'))).toEqual([['HOMES_OF_GROUPS'], ['HOMES_OF_GROUPS']])
+    expect(blockersOf(twoTaps(together(tied(1), tied(1))))).toEqual([['HOMES_OF_GROUPS'], ['HOMES_OF_GROUPS']])
+  })
+
   it('counts the houses behind each mean house', async () => {
     const zone = only(replaced(together(tied(2), tied(1)), '<Usage>2<', '<Usage>1<').replace(/<nb_lgt_gr_em_e>1<\/nb_lgt_gr_em_e>/g, '')), report = await run(zone)
     expect(zone.options).toEqual({ houses: [2, 1] })

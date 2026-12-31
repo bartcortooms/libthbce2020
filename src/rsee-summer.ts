@@ -81,6 +81,7 @@ const wording = {
   BALANCED_BESIDE_EXTRACTION: 'Flats with extraction, and balanced ventilation for other rooms of the same group, such as a common room. The method has one air temperature for the whole group, so the airflows of both add up (AMB-434).',
   AIR_UNIT_IN_WINTER: 'The balanced ventilation has a coil on hot water, a coil with missing values, or a humidifier. This is not counted for DH, because it stops with the heating (AMB-433).',
   FROST_LIMIT_ZERO: 'The heat exchanger of the balanced ventilation is kept from frost with a lowest temperature of 0 °C for the stale air. The file may mean by 0 that no value was given. Annexe III has 5 °C as the default for homes (Tableau 62, p. 379), and the coil then uses more (AMB-436).',
+  OUTLETS_OF_HOME: 'One home with several outlets or ventilation units. Their airflows, duct leaks and fan powers are added up. These are the same in every hour, so one outlet with the sum gives the same air (Annexe III Eqs. 403, 412 and 641, AMB-607).',
   VENTILATION_OF_MEAN_HOME: 'Several ventilation units, or outlets which differ. Every home is given their mean airflow, duct leaks and fan power. These are the same in every hour, so the results are those of the building (AMB-189).',
   BOILER_LEFT_OUT: 'A gas boiler behind the heat pumps stands among the heated rooms. DH by itself has the losses of the tanks, whose water stays at 55 °C, and leaves out those of the boiler. A study with Cep has both, as the plant works (AMB-307).',
   ANNUAL_INERTIA_CODE: 'The file has a code for the annual inertia that Annexe III §5.21.3.3 (p. 313) does not know. It enters the same capacity as for the sequential inertia, so the default, which takes that one, and the entered value give the same (AMB-209).',
@@ -110,7 +111,7 @@ const wording = {
   BALANCED_PART: 'Balanced ventilation with a part that is not calculated for homes: extra ventilation against heat, cooling of the fresh air, a ground heat exchanger, a heat exchanger described in detail, a coil at an outlet, air inlets beside it, or one unit for several groups.',
   BALANCED_VALUES: 'Airflows, ducts, fans or a heat exchanger of balanced ventilation which are missing or contradict each other, or units whose heat exchangers, duct airtightness, insulation or surroundings differ.',
   VENTILATION_SPACE_MISSING: 'Balanced ventilation whose unit names an unheated space that the building does not have. How cold it is around the ducts outside the heated volume depends on that space, and nothing is assumed for it. Describe the space in the software that wrote the file, or correct its number (`Id_Et`).',
-  VENTILATION_UNITS: 'Several ventilation units or outlets in one home. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
+  VENTILATION_UNITS: 'Several ventilation units in one home, of which at least one follows humidity. The evaluation of a humidity-controlled system does not say how to add another (AMB-155).',
   VENTILATION_VALUES: 'Ventilation airflows, fan powers or ducts which are missing or contradict each other.',
   OVERRUN_CODE: 'The overrun coefficient of the ventilation is missing or contradicts its code, or default and certified self-regulating outlets of Annexe III Tableau 58 stand together without any that has an evaluation.',
   AIR_INLET_TYPE: 'Air inlets that are neither fixed nor self-regulating, whose values are missing or give a flow that falls with the pressure, or several that differ in more than their modules.',
@@ -177,8 +178,8 @@ function circuitsOf(reading: Reading, { mouths, systems }: Circuits) {
     blockers.add('VENTILATION_SYSTEM')
     return undefined
   }
-  // The evaluation of a humidity-controlled system holds for a whole home, so one home has one (AMB-155).
-  if (homes === 1 && mouths.length + systems.length > 2) {
+  // The evaluation of a humidity-controlled system holds for a whole home, so one home has one (AMB-155). It can have several outlets, and units without an evaluation add up (AMB-607).
+  if (homes === 1 && systems.length > 1 && mouths.some(mouth => overrunOf(records, mouth)?.line === 'EVALUATION')) {
     blockers.add('VENTILATION_UNITS', Math.max(mouths.length, systems.length))
     return undefined
   }
@@ -209,7 +210,7 @@ function extractOf(reading: Reading, own: Circuits) {
   }
   const extract = simple ? extractOfOne(reading, mouth!, system!, mouths.length / homes) : meanExtract(records, mouths, systems, { homes, flats, area: shab * homes })
   if (!extract) return void blockers.add('VENTILATION_VALUES')
-  if (!simple) reading.approximated.add('VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
+  if (!simple) reading.approximated.add(homes === 1 ? 'OUTLETS_OF_HOME' : 'VENTILATION_OF_MEAN_HOME', Math.max(mouths.length, systems.length))
   const varies = systems.some(item => records.amount(item, 'Pvent_base_rep') !== records.amount(item, 'Pvent_pointe_rep')) || mouths.some(item => records.amount(item, 'Qv_rep_base') !== records.amount(item, 'Qv_rep_pointe'))
   if (varies) reading.approximated.add(extract.hoursFrom === 'DEFAULT' ? 'PEAK_DURATION' : 'PEAK_DURATION_CODE')
   if (printed) reading.approximated.add('OVERRUN_LINE', printed)
