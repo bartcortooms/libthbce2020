@@ -113,7 +113,9 @@ describe('the flows through terminals and ducts', () => {
 
 describe('an air handling unit that blows air from the rooms in again (AMB-587)', () => {
   const inUse = ({ i_rafnoc_active, neutre_g }) => i_rafnoc_active === 0 && neutre_g.every(own => own === 0), sum = values => values.reduce((a, b) => a + b, 0)
-  const fresh = cases('fresh-air-of-an-air-handling-unit').filter(({ given: g }) => g.calcul === 'first' && inUse(g) && g.Aut_adiab === 0 && sum(g.q_m_sou_cond_g) > 0 && sum(g.q_m_rep_cond_g) < 0)
+  const fresh = cases('fresh-air-of-an-air-handling-unit').filter(({ given: g }) => g.calcul === 'first' && inUse(g) && g.Aut_adiab === 0 && sum(g.q_m_rep_cond_g) < 0 &&
+    // At its full flow, as the units of type 2 are when they run.
+    sum(g.q_m_sou_cond_g) > 0 && g.q_m_sou_cond_g.every((flow, i) => Math.abs(flow - g.q_m_sou_plein_g[i]) < 1e-9))
   it.each(fresh.map(one => [one.id, one]))('takes the fresh air of %s', (_, { given: g, expect: wanted }) => {
     const blownKgPerS = sum(g.q_m_sou_cond_g), indoorC = sum(g.theta_i_fin.map((own, i) => own * g.q_m_rep_cond_g[i])) / sum(g.q_m_rep_cond_g)
     const found = freshAirOf({ control: g.Type_regul_AN === 'standard' ? 'STANDARD' : 'OPTIMISED', leastFreshAirUpToC: g.T_ENC, allFreshAirAtC: g.T_ENF },
@@ -131,7 +133,7 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     const { unit } = unitWith(side, side).advance(now({ inUse: g.I_vent === 1 })), [group, fan] = g.I_vent === 1 ? ['q_spec_CH', 'q_cond_CH'] : ['q_spec_ZN', 'q_cond_ZN']
     expect(unit.blown.group).toBeCloseTo(wanted[group], 5)
     expect(unit.blown.fan).toBeCloseTo(wanted[fan], 5)
-    if (g.I_vent === 1) expect(unit.freshShare).toBeCloseTo(Math.min(1, wanted.Taux_AN_min), 9)
+    if (g.I_vent === 1 && unit.blown.fan > 0) expect(unit.freshShare).toBeCloseTo(Math.min(1, wanted.Taux_AN_min), 9)
   })
   const hours = cases('hours-of-an-air-handling-unit').filter(({ given: g }) => Number.isInteger(g.I_vent) && Number.isInteger(g.I_vent_1))
   it.each(hours.map(one => [one.id, one]))('runs in the hour of %s', (_, { given: g, expect: wanted }) => {

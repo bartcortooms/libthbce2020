@@ -57,7 +57,7 @@ describe('the balanced unit', () => {
 
 describe('an air handling unit that blows air from the rooms in again (AMB-587)', () => {
   // It moves 1000 m³/h, of which 400 are fresh in use and 100 in empty hours. The rooms have 20 °C.
-  const recirculation = { control: 'STANDARD', leastFreshAirUpToC: 10, allFreshAirAtC: 18 }, supply = { terminals: [{ ...terminal(1000, 100, 2000), freshFlowInUse: 400 }], ducts: tight }, extract = { terminals: [terminal(1000, 100, 2000)], ducts: tight }
+  const recirculation = { control: 'STANDARD', leastFreshAirUpToC: 10, allFreshAirAtC: 18 }, supply = { terminals: [{ ...terminal(1000, 100), freshFlowInUse: 400 }], ducts: tight }, extract = { terminals: [terminal(1000, 100)], ducts: tight }
   const again = (control = 'STANDARD', more = {}) => ventilation(unitOf({ supply, extract, fans: { supply: fan(0), extract: fan(0) }, recirculation: { ...recirculation, control }, ...more }))
   const at = (outdoor, changes = {}) => hour(1, { externalAir: air(outdoor), previousAir: air(20, 1.2, 0.01), ...changes })
   it.each([
@@ -77,6 +77,14 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     // The first empty hour follows one with people, so what that one needed does not count.
     expect(hours.map(({ blown }) => blown.group)).toEqual([1000, 100, 100, 1000, 1000])
     expect(hours.map(({ freshShare }) => freshShare)).toEqual([0.7, 1, 1, 0.1, 0.1].map(value => expect.closeTo(value, 9)))
+  })
+  it('blows in fresh air alone with extra ventilation, and its ducts then leak as at its full flow', () => {
+    const settings = { startHour: 0, endHour: 23, startsAboveC: 18, stopsBelowC: 17, smallestDifferenceK: 2, outdoorAboveC: 10 }, side = { terminals: [{ ...terminal(1000, 0, 2000), freshFlowInUse: 400 }], ducts: tight }
+    const machine = again('STANDARD', { supply: side, extract: side, extraVentilation: { when: 'ALWAYS', summer: settings, restOfYear: settings } })
+    const [used, empty] = [true, false].map((inUse, i) => machine.advance({ ...at(14, { inUse }), hour: i + 1 }).unit)
+    expect(used).toMatchObject({ extraVentilation: true, freshShare: 1 })
+    expect(used.blown.fan).toBeGreaterThan(2000)
+    expect(empty.blown).toEqual(used.blown)
   })
   it('is a unit with fresh air alone when all of its air must be fresh', () => {
     const all = { terminals: [{ ...terminal(1000, 1000), freshFlowInUse: 1000 }], ducts: tight }, plain = { terminals: [terminal(1000, 1000)], ducts: tight }
