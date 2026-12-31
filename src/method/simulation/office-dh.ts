@@ -64,7 +64,7 @@ export interface OfficeEquipment {
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
-  /** Windows that a control opens and shuts, day and night (§5.13.3.1.3): the id for one with the default settings, or its own settings for each season (AMB-574). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
+  /** Windows that a control opens and shuts, day and night (§5.13.3.1.3): the id for one with the default settings, or its own settings for each season (AMB-584). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
   readonly automaticWindows?: readonly (string | AutomaticWindow)[];
   /** Our rules for DH that official results suggest: `closest`, or some of them by name. Omit for the published method. */
   readonly comfortProfile?: ComfortProfile;

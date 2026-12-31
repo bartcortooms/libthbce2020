@@ -34,7 +34,7 @@ describe('against the cases of the specification', () => {
   }
 })
 
-describe('with settings of their own (AMB-574), against the cases of the specification', () => {
+describe('with settings of their own (AMB-584), against the cases of the specification', () => {
   const own = cases.filter(({ given: g, readings }) => g.management === 'automatic' && g.settings === 'own' && g.calculation !== 'Th-B' && !readings)
   // Shut at exactly the limit (AMB-162), here with the limit of the window.
   const compared = own.filter(({ given: g }) => g.cooled === 'no' && Math.abs(g.theta_ext - g.theta_op_1 + g.own_dtheta_ext_int) > 1e-9)

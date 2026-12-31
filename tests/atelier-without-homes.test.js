@@ -370,7 +370,8 @@ it('names what stands in the way of the DH of all groups', () => {
     // One fan for the toilets of both groups is calculated, and the page says that nothing like it was compared.
     const shared = opened(equippedFile(usage, [0.4, 0.6], { extraction: true }))
     expect(standingOf(shared, 'dh')).toBe('ready')
-    expect(inBoth(() => wordsOf(partsWords(shared)))).toEqual([
+    const notes = () => otherwise(shared).flatMap(({ what, how }) => [what, how])
+    expect(inBoth(() => notes().join(' '))).toEqual([
       expect.stringMatching(/Extraction d’air commune.*aucune étude semblable/),
       expect.stringMatching(/One extraction of air.*no study like this/)
     ])

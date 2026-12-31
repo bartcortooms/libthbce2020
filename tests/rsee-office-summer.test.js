@@ -127,7 +127,7 @@ it('has the highest value allowed when the file has the date and the category', 
   const dated = read(['</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'], ['<SU>100<', '<Categorie_CE>1</Categorie_CE><SU>100<'])
   expect(dated.declaration.dhFiling).toEqual({ permitDepositDate: '2025-02-01', category: 1 })
 })
-describe('windows that open automatically (AMB-394 and AMB-574)', () => {
+describe('windows that open automatically (AMB-394 and AMB-584)', () => {
   const automatic = settings => ['<Has_Gestion_Auto_Ouverture>0<', '<Param_OuvBaie_Ete>' + settings + '</Param_OuvBaie_Ete><Has_Gestion_Auto_Ouverture>1<']
   it('follow the default settings of the text when those of the file are zero', () => {
     const { declaration, mapped } = read(automatic('0 0 0 0 0 0')), { automaticWindows } = declaration.officeEquipment
@@ -246,7 +246,7 @@ describe('the energy', () => {
     for (const used of [heat, hotWater, lighting, ventilation]) expect(used).toBeGreaterThan(0)
     expect(dh.value).toBeGreaterThan(1150)
     expect(cooling).toBeCloseTo(7.2 / 2.3, 9)
-    // A control that opens the windows in the cold too makes the heaters work more (AMB-394 and AMB-574).
+    // A control that opens the windows in the cold too makes the heaters work more (AMB-394 and AMB-584).
     const always = { shutAtC: 5, shutsBelowC: 6, opensAboveC: 7, openAtC: 8, outdoorShutAtC: -31, outdoorOpenAtC: -30, outdoorColderByK: 0 }
     const automaticWindows = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0).map(({ id }) => ({ id, heatingSeason: always, betweenSeasons: always, coolingSeason: always }))
     const aired = await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, automaticWindows } }, teachingClimate(siteOf(declaration))), { indicators: ['cep'] })

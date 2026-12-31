@@ -133,7 +133,7 @@ export function prepareThCBayOpenings(building: Building, declaration: DhBayOpen
     advance: (input: ThCBayOpeningHourInput) => prepared.advance(input) };
 }
 
-/** The season whose settings a control has (AMB-574): that of heating also holds where cooling is allowed too. */
+/** The season whose settings a control has (AMB-584): that of heating also holds where cooling is allowed too. */
 export const controlSeasonOf = ({ heatingAuthorized, coolingAuthorized }: { readonly heatingAuthorized: boolean; readonly coolingAuthorized: boolean }) =>
   heatingAuthorized ? 'heatingSeason' as const : coolingAuthorized ? 'coolingSeason' as const : 'betweenSeasons' as const;
 

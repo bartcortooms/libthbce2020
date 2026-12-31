@@ -25,7 +25,11 @@
       "types": "./fast/index.d.ts",
       "import": "./fast/index.js"
     },
-    "./fast.wasm": "./fast/thbce.wasm"
+    "./fast.wasm": "./fast/thbce.wasm",
+    "./gbxml": {
+      "types": "./dist/gbxml/index.d.ts",
+      "import": "./dist/gbxml/index.js"
+    }
   },
   "scripts": {
     "build": "tsc -b",

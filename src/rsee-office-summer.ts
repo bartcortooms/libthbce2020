@@ -68,8 +68,8 @@ const wording = {
   WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, or warms it without saying at which temperatures. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
   AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
-  AUTOMATIC_WINDOWS_OWN: 'Windows that open automatically by the settings of the file for each season (§5.13.3.1.3). The six numbers are read in the order of table 37 of the 2012 method, and no study with such windows has been compared (AMB-574).',
-  AUTOMATIC_WINDOWS_CODE: 'The file asks for the default settings of windows that open automatically, and has other numbers beside that code. The default settings of Annexe III count (AMB-574).',
+  AUTOMATIC_WINDOWS_OWN: 'Windows that open automatically by the settings of the file for each season (§5.13.3.1.3). The six numbers are read in the order of table 37 of the 2012 method, and no study with such windows has been compared (AMB-584).',
+  AUTOMATIC_WINDOWS_CODE: 'The file asks for the default settings of windows that open automatically, and has other numbers beside that code. The default settings of Annexe III count (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
@@ -87,7 +87,7 @@ const wording = {
   OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
   OFFICE_UNIT_CODE: 'An air handling unit with the code Type_CTA_DAC 1. The published format does not explain this code, and Annexe III has nothing with this name for such a unit. Its effect is not known, so it is not calculated.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
-  OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-574).',
+  OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
   OFFICE_SUNLIT_SPACE: 'A sunlit unheated space, such as a glazed hall. The Bbio counts it, and the DH and the Cep of buildings without homes do not have it yet.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
@@ -408,7 +408,7 @@ function compareEnvelope({ declaration, report }: RseeImport, { records, approxi
 }
 
 /**
- * AMB-574: the six numbers of one season, as Tableau 37 (p. 240) of the 2012 method lists them: Δθop_1, Δθop_2, θop_base, Δθext_int, θei_seuil_bas and θei_seuil_haut.
+ * AMB-584: the six numbers of one season, as Tableau 37 (p. 240) of the 2012 method lists them: Δθop_1, Δθop_2, θop_base, Δθext_int, θei_seuil_bas and θei_seuil_haut.
  * Its Eq. 343 (p. 241) makes of them the four temperatures of Figure 62.
  */
 function windowSettings(numbers: string | undefined): AutomaticOpeningSettings | undefined {
@@ -418,7 +418,7 @@ function windowSettings(numbers: string | undefined): AutomaticOpeningSettings |
 }
 
 /**
- * AMB-394 and AMB-574: the windows with an automatic control, by the ids that importRsee gives. Six zeros, or no settings, stand for the default ones.
+ * AMB-394 and AMB-584: the windows with an automatic control, by the ids that importRsee gives. Six zeros, or no settings, stand for the default ones.
  */
 function automaticWindowsOf({ records, mapped, approximated, blockers }: Reading, windows: readonly { readonly id: string, readonly aouvMaxFraction?: number }[]): (string | AutomaticWindow)[] {
   const open = new Map(windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => [bay.id.replace(/^.*-bay-/, ''), bay.id]))
