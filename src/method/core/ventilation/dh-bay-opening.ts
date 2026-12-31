@@ -147,7 +147,7 @@ const noOwnBays = (groupId: string): Exclude<DhBayOpeningsDeclaration, 'NONE'> =
 /** Eqs. 246 and 247 for the windows with an automatic control, each with a memory of its own. They start the year shut. */
 function automaticWindows(ids: readonly string[], usage: UsageWithBlinds) {
   const ratios = new Map(ids.map(id => [id, 0])), reachableShare = figure34UsageParameters(usage).pocc;
-  return (bay: PreparedBay, input: DhBayOpeningHourInput, control: DhBayOpeningControlResult): DhBayOpeningControlResult => {
+  return (bay: PreparedBay, input: ResidentialOpeningHour, control: DhBayOpeningControlResult): DhBayOpeningControlResult => {
     const previousRatio = ratios.get(bay.bayId);
     if (previousRatio === undefined) return control;
     const { ratio, opening } = automaticBayOpening({ previousRatio, reachableShare, occupied: input.occupied, isHeatingSeasonWithoutCooling: input.isHeatingSeasonWithoutCooling,
@@ -364,7 +364,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
           outdoorTemperature: input.outdoorTemperature, noiseZone: bay.noiseZone, maximumOpeningArea: bay.maximumOpeningArea, hypotheses,
         };
         if (mode === SimulationMode.TH_C) {
-          const control = computeThCBayOpeningControl({ ...common, mode });
+          const control = byControl(bay, input, computeThCBayOpeningControl({ ...common, mode }));
           if (!actualCooled || !inCoolingSeason) return control;
           // 🔧 AMB-077 / REQ-089. Use §5.13.1 seasonal scope for Th-C despite the
           // whole-mode wording of Annexe II §2.2.1.3. In the cooling season of a

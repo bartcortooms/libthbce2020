@@ -74,7 +74,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Effect.* With heaters that only warm the air, the DH of four offices changes by at most 1 °C·h.
 - **AMB-394 · Windows of offices that open automatically.** (§5.13.3.1.3, Eqs. 246 and 247, p. 264). A file with six zeros for the settings of the control gets the default settings of the text. The windows then open and shut by the temperatures in Figure 62, day and night and in empty rooms, when it is at least 2 °C colder outdoors.
   - *Why.* Six zeros would shut or open the windows at 0 °C, and the field beside them says that the default counts. People can overrule the control, as Table 41 has it. A file with other settings gets no DH.
-  - *Own readings.* The control opens over 1 °C, as by hand (AMB-217), and is shut at exactly the limit. Eq. 246 has no factor for noise and burglary on its part. In the Bbio every window counts as opened by hand (p. 262).
+  - *Own readings.* The control opens over 1 °C, as by hand (AMB-217), and is shut at exactly the limit. Eq. 246 has no factor for noise and burglary on its part. In the Bbio every window counts as opened by hand (p. 262). The Cep has the control too, since version 0.22.0.
   - *Doubt: small. Effect:* large. In the one project with such windows DH is almost nothing. With windows that people open it would be about a hundred times as high.
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
