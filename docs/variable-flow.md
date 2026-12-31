@@ -40,15 +40,15 @@ This comparison changes three controls together. Both examples use the same synt
 | Circulator | Constant speed | Variable speed at constant differential pressure |
 | Water temperature | Fixed return at 37.5 °C | Departure varies with outdoor temperature |
 
-With the invented weather, annual electricity falls from about 3,608 to 3,363 kWh. Cep falls from 119.10 to 111.66 kWhep/m². To isolate one change, copy the baseline and replace only `installation.hydraulic.temperatureControl` with that of the variable example. Compile again using the same climate. Compare the operating temperatures, heating electricity and distribution auxiliaries separately. A difference for this example is no forecast for another house.
+With the invented weather, annual electricity falls from about 3,610 to 3,364 kWh. Cep falls from 119.15 to 111.70 kWhep/m². To isolate one change, copy the baseline and replace only `installation.hydraulic.temperatureControl` with that of the variable example. Compile again using the same climate. Compare the operating temperatures, heating electricity and distribution auxiliaries separately. A difference for this example is no forecast for another house.
 
 ## Reconstruct the first interval
 
-In the variable example the emitters request 4,223.4 Wh in hour 0. With water density 998 kg/m³, specific heat 1.163 Wh/(kg·K) and a 5 K drop, the required flow is 4,223.4 / (998 × 1.163 × 5 × 1 h) = **0.728 m³/h**. The declared minimum is zero. The effective flow therefore equals the required flow.
+In the variable example the emitters request 5,472.3 Wh in hour 0. With water density 998 kg/m³, specific heat 1.163 Wh/(kg·K) and a 5 K drop, the required flow is 5,472.3 / (998 × 1.163 × 5 × 1 h) = **0.943 m³/h**. The declared minimum is zero. The effective flow therefore equals the required flow.
 
 The outdoor control uses the department and altitude to resolve a base temperature of −6.5 °C. The two Table 95 elections give a 15 °C outdoor limit and 20 °C minimum departure. At −0.89 °C outdoors the active part of the curve gives 42.5 + (20 − 42.5) × (−0.89 + 6.5) / (15 + 6.5) ≈ 36.63 °C. Subtract the drop for a 31.63 °C return. The network mean of 34.13 °C sets the heating performance point in this interval.
 
-After distribution losses the heat pump is asked for 4,313.5 Wh. Hot water takes 44.7 minutes. In its remaining 15.3 minutes the machine supplies 771.0 Wh for 430.6 Wh of electricity. The full-load COP at this point is 1.91. The effective COP for heating is 1.79. Follow the [shared hour](air-water-hour.md) to see how auxiliary electricity enters this calculation.
+After distribution losses the heat pump is asked for 5,558.9 Wh. Hot water takes 44.7 minutes. In its remaining 15.3 minutes the machine supplies 771.0 Wh for 430.6 Wh of electricity. The full-load COP at this point is 1.91. The effective COP for heating is 1.79. Follow the [shared hour](air-water-hour.md) to see how auxiliary electricity enters this calculation.
 
 ## The same controls with a gas boiler
 

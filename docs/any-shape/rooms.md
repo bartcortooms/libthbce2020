@@ -100,10 +100,10 @@ The same house, with electric heaters and each tank of 200 L in the two places. 
 
 | | Bbio | DH | Cep | Lost by the tank | Lost by the pipes | Electricity for hot water | Electricity for heating |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Electric tank in the house | 69.1 | 2834 | 117.4 | 632 kWh | 132 kWh | 2066 kWh | 3200 kWh |
-| Electric tank in the garage | 69.1 | 2707 | 125.5 | 823 kWh | 190 kWh | 2315 kWh | 3378 kWh |
-| Heat pump tank in the house | 69.1 | 2883 | 98.7 | 862 kWh | 132 kWh | 1145 kWh | 3129 kWh |
-| Heat pump tank in the garage | 69.1 | 2707 | 107.7 | 1137 kWh | 190 kWh | 1374 kWh | 3378 kWh |
+| Electric tank in the house | 69.1 | 2834 | 117.5 | 632 kWh | 132 kWh | 2066 kWh | 3206 kWh |
+| Electric tank in the garage | 69.1 | 2707 | 125.6 | 823 kWh | 190 kWh | 2315 kWh | 3384 kWh |
+| Heat pump tank in the house | 69.1 | 2883 | 98.8 | 862 kWh | 132 kWh | 1145 kWh | 3134 kWh |
+| Heat pump tank in the garage | 69.1 | 2707 | 107.9 | 1137 kWh | 190 kWh | 1374 kWh | 3384 kWh |
 
 The tank stands in colder air and loses more. Its heat no longer helps to heat the rooms in winter, and no longer warms them in summer. Bbio does not look at the equipment. These are teaching equipment and teaching weather.
 

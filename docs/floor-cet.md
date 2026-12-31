@@ -33,13 +33,13 @@ The synthetic year gives these electricity totals in kWh.
 
 | Electricity use | Without element | With element |
 | --- | ---: | ---: |
-| Water heater heat pump | 1,072.05 | 1,042.65 |
-| Immersion element | Absent | 52.49 |
-| Total hot water | 1,072.05 | 1,095.13 |
-| Space heating | 1,792.96 | 1,792.86 |
-| All regulated imports | 3,193.96 | 3,216.94 |
+| Water heater heat pump | 1,072.05 | 1,042.67 |
+| Immersion element | Absent | 52.34 |
+| Total hot water | 1,072.05 | 1,095.01 |
+| Space heating | 1,794.58 | 1,794.48 |
+| All regulated imports | 3,195.59 | 3,218.45 |
 
-Why does a **52.49 kWh** element change imports by only **22.98 kWh**? It replaces some of the heat supplied by the water heater's compressor, saving 29.40 kWh at that heat pump. Cylinder and pipe gains also feed back into the thermal calculation. In this example, space heating uses about 0.10 kWh less. The result depends on the equipment and weather.
+Why does a **52.34 kWh** element change imports by only **22.86 kWh**? It replaces some of the heat supplied by the water heater's compressor, saving 29.38 kWh at that heat pump. Cylinder and pipe gains also feed back into the thermal calculation. In this example, space heating uses about 0.10 kWh less. The result depends on the equipment and weather.
 
 In each period, add the heat pump's electrical consumption and any element consumption to recover the hot-water electricity total. The cylinder receives heat from the outdoor air as well as electrical work. You can check its heat balance independently in Wh using the fields of `tankCharge`.
 

@@ -19,7 +19,7 @@ Part of [Residential studio](../studio.md).
 | --- | --- | --- |
 | Department | The 96 of mainland France | Its zone, with the weather and the site of that zone's station |
 | Altitude | Up to 400 m, 400 to 800 m, above 800 m | The three classes of the method |
-| Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm until the [plan](plan.md#draw-the-plan) says otherwise, areas and junctions from [`measureShape`](../any-shape.md) |
+| Shape | A rectangle or an L here, any outline with right angles on the plan. Sides of 5 to 20 m outside | Walls of 35 cm until the [plan](plan.md#draw-the-plan) says otherwise, areas and junctions from [`measureShape`](../any-shape.md) |
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m. Roof windows are placed on the plan |
 | Roof | Flat, or pitched over an unheated attic | |
 | Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |

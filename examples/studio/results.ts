@@ -302,16 +302,24 @@ async function work(worker: Worker, probe: Wanted, by: Means) {
 async function workQuick(worker: Worker, probes: readonly Wanted[], by: Means) {
   const { request, changed } = by
   crew.set(worker, { names: probes.map(quickTask), quick: true })
+  let engine: Awaited<ReturnType<typeof engineBytes>> | undefined
   try {
-    const engine = equipped.has(worker) ? undefined : await engineBytes(),
-      // A house that cannot be declared, or whose weather is missing, is refused there as well.
-      orders = await Promise.all(
-        probes.map(({ inputs, files }) =>
-          request(inputs, files).catch(error => {
-            if (error instanceof NotLoaded) throw error
-          })
-        )
+    if (!equipped.has(worker)) engine = await engineBytes()
+  } catch (error) {
+    // Without it the library calculates everything. Of the weather the page says that it did not come, of this it does not.
+    console.warn(error)
+    giveUp(error)
+    return done(worker, changed)
+  }
+  try {
+    // A house that cannot be declared, or whose weather is missing, is refused there as well.
+    const orders = await Promise.all(
+      probes.map(({ inputs, files }) =>
+        request(inputs, files).catch(error => {
+          if (error instanceof NotLoaded) throw error
+        })
       )
+    )
     equipped.add(worker)
     const { found } = await ask<'quick'>(worker, {
       ...{ type: 'quick', engine },

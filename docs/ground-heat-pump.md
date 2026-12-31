@@ -20,12 +20,12 @@ These two houses do not compare fairly: the machine on air has no test results a
 
 | Data of the machine | Source | Electricity for heating | For hot water | All uses | Cep |
 | --- | --- | ---: | ---: | ---: | ---: |
-| No test results, 1,750 W for heating and 1,450 W for hot water | Air | 2,013 kWh | 1,267 kWh | 3,608 kWh | 119.1 |
-| | Ground | 1,457 kWh | 1,000 kWh | 2,787 kWh | 94.2 |
-| Invented test results | Air | 1,295 kWh | 900 kWh | 2,524 kWh | 86.3 |
-| | Ground | 1,000 kWh | 936 kWh | 2,265 kWh | 78.4 |
+| No test results, 1,750 W for heating and 1,450 W for hot water | Air | 2,014 kWh | 1,267 kWh | 3,610 kWh | 119.1 |
+| | Ground | 1,459 kWh | 1,000 kWh | 2,788 kWh | 94.3 |
+| Invented test results | Air | 1,296 kWh | 900 kWh | 2,525 kWh | 86.3 |
+| | Ground | 1,001 kWh | 936 kWh | 2,266 kWh | 78.5 |
 
-Bbio (109.7) and DH (1,770 °C·h) are the same in all four, because they do not depend on the source of the heat. The radiators and the tank also receive the same heat: 3,574 and 2,150 kWh.
+Bbio (109.7) and DH (1,770 °C·h) are the same in all four, because they do not depend on the source of the heat. The radiators and the tank also receive the same heat: 3,578 and 2,150 kWh.
 
 **The difference depends on these two sets of teaching values.** The invented test results give both machines the same COP and power at the reference point of the method: a COP of 4.5 with 1,100 W and water of 32.5 °C, 3.5 with 1,400 W and water of 42.5 °C, and for hot water 3 with 1,500 W. That point is outdoor air of 7 °C for one machine and water of −1.5 °C from the ground for the other. The ground machine also has values for 3.5 °C, 5 and 4. Other machines can give a larger or smaller difference. With the invented test results, hot water even takes a little more from the ground than from the air: in summer the air is warmer, and the pump of the ground takes 139 kWh for hot water and 97 kWh for heating.
 
@@ -132,10 +132,10 @@ for (const house of [without, exampleGroundCooling()]) {
 | DH | 1,770 °C·h | 200 °C·h |
 | Electricity, distribution in the house (with the pumps for cooling) | 18 kWh | 64 kWh |
 | Electricity, hot water | 937 kWh | 912 kWh |
-| Electricity, all uses | 2,137 kWh | 2,159 kWh |
-| Cep | 74.6 | 65.3 |
+| Electricity, all uses | 2,137 kWh | 2,160 kWh |
+| Cep | 74.6 | 65.4 |
 
-The house uses 22 kWh **more** electricity, and yet its Cep is lower. That is a rule, not a saving. The method adds a sum to the Cep of a house without air conditioning that gets warm, 9.9 here. With a DH below 350 °C·h the sum is gone. From electricity alone, Cep rises from 64.7 to 65.3.
+The house uses 22 kWh **more** electricity, and yet its Cep is lower. That is a rule, not a saving. The method adds a sum to the Cep of a house without air conditioning that gets warm, 9.9 here. With a DH below 350 °C·h the sum is gone. From electricity alone, Cep rises from 64.7 to 65.4.
 
 **The ground decides how much it cools.** The same house with `minimumGroundC: 5` and `maximumGroundC: 17`, as near the surface, has a DH of 1,196 °C·h and a Cep of 75.9: the water of the ground is then often too warm for the floor.
 

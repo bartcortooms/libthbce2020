@@ -60,4 +60,24 @@ describe('A part of the page', () => {
     pieces.fetchAhead('weather-H3-now')
     expect(fetch).toHaveBeenCalledOnce()
   })
+  it('leaves the figures to the library for a minute when the engine did not come', async () => {
+    const { canBeQuick, engineBytes, giveUp } = await import('../examples/studio/quick.ts')
+    page({ parts: JSON.stringify({ 'fast-engine': { at: 'fast-engine.abc.txt' } }) })
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('no line')
+    })
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      giveUp(await engineBytes().catch(error => error))
+      expect(canBeQuick('a house')).toBe(false)
+      vi.setSystemTime(Date.now() + 61_000)
+      expect(canBeQuick('a house')).toBe(true)
+      // One that came and does not start never will.
+      giveUp(new Error('no WebAssembly'))
+      vi.setSystemTime(Date.now() + 1e9)
+      expect(canBeQuick('a house')).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

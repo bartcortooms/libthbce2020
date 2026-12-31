@@ -6,8 +6,9 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-No result of a declaration that 0.22.0 accepts changes. More study files give a result.
+Results of a declaration that 0.22.0 accepts change in one case, the first below. More study files give a result.
 
+- **The Cep starts the year with 18 °C in the mass of the rooms,** and 19 °C in the air, as published and closest to official results. The mass started at 19 °C in the Cep, and at 18 °C in the Bbio. The text and its specification give no reason for a difference. January then asks for a little more heat, and in our example houses no other month does. The Cep always rises: by 0.03 to 0.08 % in our example houses, by 0.03 to 0.6 % in 65 buildings with homes of our studies, and by 0.02 to 0.6 % in seven buildings of offices and higher education. Of the 65, 38 come closer to their file and 27 move away. Within 0.5 % are 45 instead of 43, and within 1 % are 58 instead of 60. DH and Bbio do not change. The study import, the example houses and the years of offices and teaching without a declared start give this start. A house whose declaration has a start of its own keeps it: set `initial.thC.massC` to 18 for the same. (AMB-034 and AMB-391)
 - **Houses in several groups, each with several hot-water taps,** have a DH and a Cep from their study file. The houses were counted at every tap, so their number did not fit and only the Bbio was there. No study that we have contains such houses, so nothing has been compared. This was reported to us. (AMB-606)
 - **A home with several outlets on one ventilation unit,** or with several units that do not follow humidity, has a DH and a Cep from its study file. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-607)
 - **A sunlit unheated space without a floor, or with an outer surface that looks down,** is calculated from a study file. The file was refused as a whole. Such a space stores no heat, and such a surface gets no sun. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-605)

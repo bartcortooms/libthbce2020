@@ -1,4 +1,5 @@
 // Calculates years for `build.js`, one after the other, away from its own thread: several of these share the list.
+import { Buffer } from 'node:buffer'
 import { parentPort, workerData } from 'node:worker_threads'
 
 // The modules of the page find the parts with the weather in the document: here they are the texts just packed.
@@ -59,17 +60,23 @@ async function wholeYear(inputs) {
       heatBudget: true,
       heatBudgetDays: Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
     }),
-    curves = Object.entries(curvesOf(hours)).flatMap(([figure, own]) =>
-      Object.entries(own).map(([name, values]) => [[figure, name], values])
+    // Two figures can have the same curve, such as the air outside: it is written once.
+    curves = [],
+    names = Object.entries(curvesOf(hours)).flatMap(([figure, own]) =>
+      Object.entries(own).map(([name, values]) => {
+        const same = curves.findIndex(other => Buffer.from(other.buffer).equals(Buffer.from(values.buffer)))
+        if (same < 0) curves.push(values)
+        return same < 0 ? [figure, name] : [figure, name, same]
+      })
     ),
-    block = new Uint8Array(await new Blob(curves.map(([, values]) => values)).arrayBuffer())
+    block = new Uint8Array(await new Blob(curves).arrayBuffer())
   return {
     inputs,
     house,
     rules: 'closest',
     shell: false,
     report,
-    names: curves.map(([name]) => name),
+    names,
     block: gzipSync(shuffle(block), { level: 9 }).toString('base64')
   }
 }
