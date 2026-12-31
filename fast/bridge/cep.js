@@ -3,7 +3,7 @@
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
 import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
-import { coolingOf, emitterOf, equipmentOf } from './plant.js'
+import { coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedCep } from './rules.js'
 
@@ -36,7 +36,11 @@ function officesOf({ input, prepared, office }) {
 
 /** The ids of the rules that a study asks for in place of the published ones, for the engine. */
 /** The library has one rule for the air around a tank in the Cep. The engine has a second one for a tank that only an electric element heats. */
-export const rulesOfCep = prepared => rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id])
+export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared)]
+/** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
+/** AMB-300: the power at rest of a machine that also heats the air of the rooms is that of the hot water only outside both seasons. */
+const readingsOf = ({ thc }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
+  ...(onRoomMachine(thc?.thermodynamicWaterHeater) ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
 export const rulesHere = prepared => new Set(namesOf('cep', profileOf(prepared)))

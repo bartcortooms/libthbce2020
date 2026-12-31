@@ -2,6 +2,14 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.24.1
+
+Every calculated result is that of 0.24.0.
+
+### Declarations and interface
+
+- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. The air-to-air machine that warms the rooms may also heat the tank, and cool or not. Windows of homes, offices and teaching may have Venetian blinds, worked by hand or by a control, in the Bbio, the DH and the Cep. What it answered before does not change. [What it knows](docs/fast.md)
+
 ## 0.24.0
 
 ### Calculated results
