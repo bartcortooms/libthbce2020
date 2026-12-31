@@ -6,9 +6,13 @@ import type { CubicMetersPerHour, Length } from '../../utils/units.js';
 import { getRawValue } from '../../utils/units.js';
 import type { InfiltrationDefectId } from './infiltration-calculator.js';
 
+/** §5.6.3.2 names no use: `WITHOUT_HOMES` is that of offices and teaching (AMB-585). */
+const INLET_USAGES = ['INDIVIDUAL_HOUSE', 'COLLECTIVE_HOUSING', 'WITHOUT_HOMES'] as const;
+export const isInletUsage = (usage: unknown) => INLET_USAGES.some(known => known === usage);
+
 export interface FixedExteriorAirInlets {
   kind: 'fixed-exterior';
-  usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING';
+  usage: typeof INLET_USAGES[number];
   groupId: string;
   /** Total authored zone module M, m³/h (Table21), before four-way distribution. */
   module: CubicMetersPerHour;
@@ -98,7 +102,7 @@ function validateFlowParameters(module: CubicMetersPerHour, reverseFlowFactor: n
 export function hasResidentialExteriorInletContext(
   input: Pick<FixedExteriorAirInlets, 'usage' | 'groupId' | 'zoneHeight'>
 ): boolean {
-  return (input.usage === 'INDIVIDUAL_HOUSE' || input.usage === 'COLLECTIVE_HOUSING') &&
+  return isInletUsage(input.usage) &&
     typeof input.groupId === 'string' && input.groupId.trim().length > 0 &&
     Number.isFinite(input.zoneHeight) && getRawValue(input.zoneHeight) > 0;
 }
@@ -106,7 +110,7 @@ export function hasResidentialExteriorInletContext(
 /** Descriptor guard shared by annual preflight and the hourly pressure boundary. */
 export function validateFixedExteriorAirInlets(input: FixedExteriorAirInlets): void {
   if (!input || input.kind !== 'fixed-exterior' ||
-      (input.usage !== 'INDIVIDUAL_HOUSE' && input.usage !== 'COLLECTIVE_HOUSING') ||
+      !isInletUsage(input.usage) ||
       typeof input.groupId !== 'string' || !input.groupId.trim()) {
     throw new Error('Fixed exterior inlets require an identified residential group and fixed-exterior topology.');
   }
@@ -119,7 +123,7 @@ export function validateFixedExteriorAirInlets(input: FixedExteriorAirInlets): v
 /** Validate only the declared fixed-law inventory; each caller checks its complete actual zone ownership. */
 export function validateGroupedFixedExteriorAirInlets(input: GroupedFixedExteriorAirInlets): void {
   if (!input || input.kind !== 'group-fixed-exterior' ||
-      (input.usage !== 'INDIVIDUAL_HOUSE' && input.usage !== 'COLLECTIVE_HOUSING') ||
+      !isInletUsage(input.usage) ||
       !Number.isFinite(input.zoneHeight) || input.zoneHeight <= 0 || !Array.isArray(input.groups) || input.groups.length < 2 ||
       Object.keys(input).some(key => !['kind', 'usage', 'zoneHeight', 'groups'].includes(key))) {
     throw new Error('Grouped fixed exterior inlets require residential usage, an explicit positive zoneHeight and a complete group inventory.');

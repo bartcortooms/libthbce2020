@@ -83,6 +83,14 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Order.* A window needs θfer2 < θfer1 ≤ θouv1 < θouv2, and a lower limit outdoors below the upper one. Other settings are refused, as in the [specification](../../spec/components/window-opening.yaml).
   - *Effect.* In two invented offices the numbers of the table of 2012 give a DH within 1 % of the default settings of 2020 and a Cep within 0.3 %. Windows opened by hand give 1.6 and 2.8 times that DH.
   - *Doubt: medium* for the meaning of the numbers, because the text of 2020 does not name them, and for the code. All windows of our studies with such numbers are opened by hand, so nothing has been compared.
+- **AMB-585 · Air inlets of offices and teaching** (§5.6.3.2, Table 21, p. 137, and Eqs. 141 to 149, pp. 147 to 150). `officeEquipment.ventilation.airInlets` has the inlets of the group as one, fixed or self-regulating. They let outdoor air in, or room air out, in the same balance of air as the leaks, in the DH and in the Cep.
+  - *Why.* The section names no use, and p. 136 has « La perméabilité et les entrées d’air sont définies au niveau du groupe ». The flow follows from the pressure alone, so nothing in it belongs to a home.
+  - *Height.* Air can move between storeys in these uses from 3 m of zone height (Eq. 138, p. 146). Half of the inlets then stand at a quarter of that height and half at three quarters, as p. 149 has it.
+  - *Several groups* can have different modules and reverse flows. All need the same kind and the same pressures (p. 150). Other groups are refused.
+  - *From a study file.* The codes are read as for homes ([AMB-200](ventilation.md)), and the modules of alike inlets are added together.
+  - *Bbio.* The inlets are left out, for the reasons in [AMB-165](openings.md): the Bbio has the conventional ventilation of the use. The text does not say it outright.
+  - *Effect: large.* In invented offices with a balanced unit, wide inlets lower the DH and raise the heating, because the wind blows through them.
+  - *Doubt:* small for the balance, medium for the Bbio. No study without homes that has inlets has been compared.
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.

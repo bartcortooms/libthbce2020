@@ -6,7 +6,8 @@
 import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
-import type { ExtraVentilationSettings, OfficeAirSide, OfficeBalancedUnit, OfficeExtraVentilation, OfficeFan, OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { cubicMetersPerHour } from './method/utils/units.js'
+import { fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
@@ -18,7 +19,7 @@ import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
-import { inertiaOf, Lines, type RseeSummerCode } from './rsee-summer.js'
+import { inertiaOf, inletLawOf, Lines, type RseeSummerCode } from './rsee-summer.js'
 import { coldAroundDucts, leakageClasses, missingSpaces, overrunOf } from './rsee-ventilation.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -42,6 +43,8 @@ const wording = {
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
   SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
+  SHARED_EXTRACTION: 'A system that only draws air out of several groups. Each has its own outlets and ducts, and a part of the fan by the air that it gives (Annexe III Eq. 642, AMB-586). No study with such a system has been compared.',
+  OFFICE_AIR_INLETS: 'Air inlets with their total module and what they let out again (Annexe III Eqs. 141 to 149, AMB-585). No study without homes that has them has been compared.',
   // Carried with a stated simplification.
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
@@ -80,9 +83,8 @@ const wording = {
   OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
   OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several.',
-  SHARED_EXTRACTION: 'A system that only draws air out of several groups. Its fan cannot be divided among them yet.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
-  OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
+  OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
   OFFICE_UNIT_CODE: 'An air handling unit with the code Type_CTA_DAC 1. The published format does not explain this code, and Annexe III has nothing with this name for such a unit. Its effect is not known, so it is not calculated.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
@@ -264,7 +266,7 @@ function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Directi
 function isKnownVentilation(records: Records, systems: readonly XmlNode[], mouths: readonly XmlNode[]) {
   const kind = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') ?? 0
   const link = (mouth: XmlNode) => systems.find(system => records.number(system, 'Index') === records.number(mouth, 'Id_Systeme_Mecanique'))
-  return !records.any(records.group, 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection', 'Entree_Air_Collection') &&
+  return !records.any(records.group, 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') &&
     !records.any(records.zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection') &&
     systems.every(system => [0, 1].includes(kind(system)) && [0, 2].includes(records.number(system, 'Type_Humidification_Ete') ?? 0) && records.off(system, 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) &&
     mouths.every(mouth => {
@@ -282,6 +284,35 @@ function airingOf({ records, mapped }: Reading): OfficeVentilation['airingByHand
   return { flowInUse, flowWhenEmpty }
 }
 
+/**
+ * AMB-585: the air inlets of the group as one. Their flows add up when only the modules differ (Eqs. 141 to 146). All groups of the zone need the same pressures (p. 150).
+ */
+function airInletsOf({ records, approximated }: Reading, common: Lines): Pick<OfficeVentilation, 'airInlets'> | undefined {
+  const lawsOf = (each: Records) => each.list(each.group, 'Entree_Air_Collection', 'Entree_Air').map(inlet => inletLawOf(each, inlet)).filter(law => law === undefined || law.module > 0 || law.kind !== 'fixed-exterior')
+  const own = lawsOf(records), shapeOf = (law: ReturnType<typeof inletLawOf>, more: object) => JSON.stringify({ ...law, module: 0, highPressureModule: 0, ...more })
+  const all = [...own, ...records.others().flatMap(lawsOf)], alike = (laws: typeof own, more: object) => laws.every(law => law !== undefined && shapeOf(law, more) === shapeOf(laws[0], more))
+  const [first] = own
+  if (!alike(all, { reverseFlowFactor: 0 }) || !alike(own, {})) return void common.add('AIR_INLET_TYPE')
+  if (first === undefined) return {}
+  approximated.add('OFFICE_AIR_INLETS', own.length)
+  const module = cubicMetersPerHour(own.reduce((sum, law) => sum + law!.module, 0))
+  return { airInlets: first.kind === 'fixed-exterior' ? { ...first, module } : { ...first, module, highPressureModule: cubicMetersPerHour(own.reduce((sum, law) => sum + (law!.highPressureModule ?? 0), 0)) } }
+}
+
+/** The fan of a system that only draws air out. Of a system for several groups this one has its part (Eq. 642). Undefined when the outlets of another group cannot be read. */
+function fanOfExtraction(reading: Reading, system: XmlNode, own: OfficeAirSide): OfficeFan | undefined {
+  const { records } = reading, index = records.number(system, 'Index'), fan = { ...fanOf(records, system, 'rep'), extraW: 0 }
+  const others = records.others().flatMap(other => {
+    const mouths = other.list(other.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').filter(mouth => other.number(mouth, 'Id_Systeme_Mecanique') === index)
+    // What is said of their outlets stands in the report of that group.
+    return mouths.length ? [sideOf({ ...reading, records: other, approximated: new OfficeLines() }, mouths, 'rep')] : []
+  })
+  if (others.length === 0) return fan
+  if (others.includes(undefined)) return undefined
+  reading.approximated.add('SHARED_EXTRACTION')
+  return { ...fanOfGroup(fan, [own, ...others.map(side => side!)], 0), extraW: 0 }
+}
+
 /** `common` takes the reasons that homes have too. */
 function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | undefined {
   const { records, mapped, approximated, blockers } = reading
@@ -297,17 +328,18 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   const mouthsOf = (system: XmlNode) => (direction: Direction) => mouths.filter(mouth => records.number(mouth, 'Id_Systeme_Mecanique') === records.number(system, 'Index') &&
     (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
   const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1, balanced = systems.filter(isBalanced)
-  if (systems.some(system => !isBalanced(system) && isShared(system))) return void blockers.add('SHARED_EXTRACTION')
   const missing = missingSpaces(records, balanced)
   if (missing.length) return void common.add('VENTILATION_SPACE_MISSING', undefined, missing)
   const units = balanced.map(system => {
     const own = unitOf(reading, system, mouthsOf(system))
     return own && isShared(system) ? { sharedAs: 'unit-' + records.number(system, 'Index'), ...own } : own
-  }), airingByHand = airingOf(reading)
+  }), airingByHand = airingOf(reading), inlets = airInletsOf(reading, common)
+  if (!inlets) return undefined
   const extractOnly = systems.filter(system => !isBalanced(system)).map((system, i) => {
     const side = sideOf(reading, mouthsOf(system)('rep'), 'rep')
     if (!records.off(system, 'Is_Rafnoc')) approximated.add('EXTRACTION_KEEPS_ITS_FLOW')
-    return side && { ...withoutExtra(side), id: 'extraction-' + (i + 1), fan: { ...fanOf(records, system, 'rep'), extraW: 0 } }
+    const fan = side && fanOfExtraction(reading, system, side)
+    return side && fan && { ...withoutExtra(side), id: 'extraction-' + (i + 1), fan }
   })
   if (units.some(unit => unit?.sharedAs)) mapped.add('SHARED_UNIT')
   if (units.length > 1) approximated.add('SEVERAL_UNITS', units.length)
@@ -315,7 +347,7 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   mapped.add('OFFICE_VENTILATION', systems.length)
   approximated.add('OFFICE_CODES')
   const [unit = 'NONE', ...otherUnits] = units.map(own => own!)
-  return { unit, ...(otherUnits.length ? { otherUnits } : {}), extractOnly: extractOnly.map(system => system!), airingByHand }
+  return { unit, ...(otherUnits.length ? { otherUnits } : {}), extractOnly: extractOnly.map(system => system!), airingByHand, ...inlets }
 }
 
 /** The hot water of the group. What several groups share is left out of all when it cannot be read for one of them. */
