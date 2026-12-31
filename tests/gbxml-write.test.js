@@ -175,6 +175,15 @@ describe.each(Object.entries(houses))('%s as gbXML', (_, target) => {
   })
 })
 
+describe('what a gbXML file says of a sunspace', () => {
+  it('has a resistance beside each U, for a program that reads no U', () => {
+    const { root } = contentsOf(writeGbxml(houses['a sunspace']).xml), materials = new Map(all(root, 'Material').map(node => [node.attributes.id, Number(one(node, 'R-value')?.text)]))
+    const parts = all(root, 'Construction').filter(node => one(node, 'Name').text.startsWith('sunspace')).map(node => [Number(one(node, 'U-value').text), materials.get(node.attributes.id + '-material')])
+    // 1 / U less the air on both faces: 0.34 for a floor, 0.14 for a roof and 0.17 for a wall.
+    expect(parts.sort(([a, r], [b, s]) => a - b || r - s)).toEqual([[0.5, expect.closeTo(1.66, 5)], [2.4, expect.closeTo(1 / 2.4 - 0.17, 5)], [2.4, expect.closeTo(1 / 2.4 - 0.14, 5)]])
+  })
+})
+
 describe('what a gbXML file says of a house', () => {
   const { xml, notes } = writeGbxml(combined, { names: { ground: 'Séjour & cuisine' } }), { root, surfaces, spaces } = contentsOf(xml)
   it('has the U of each wall, and its resistance without the air on its faces', () => {
