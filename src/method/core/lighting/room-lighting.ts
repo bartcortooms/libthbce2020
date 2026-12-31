@@ -201,9 +201,8 @@ export function validateRoomLighting(
   }
 }
 
-/** ✅ §7.1.3.3: the share of the group that daylight reaches, in its rooms of large volume (Aeclnat01 or Aeclnat0) or in the others (Aeclnat2). */
-export function daylitAreaRatio(input: RoomLightingInput, usage: UsageType, context: string, large: boolean): number {
-  validateRoomLighting(input, usage, context);
+/** ✅ §7.1.3.3: the share of the group that daylight reaches, in its rooms of large volume (Aeclnat01 or Aeclnat0) or in the others (Aeclnat2). `input` has passed `validateRoomLighting`. */
+export function daylitAreaRatio(input: RoomLightingInput, large: boolean): number {
   return input.locals.reduce((sum, local) => isLargeRoom(local.type) === large ? sum + local.areaRatio * local.daylightAccessRatio : sum, 0);
 }
 
@@ -222,10 +221,10 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
  * Nothing changes where daylight reaches every room.
  */
 export type RoomDaylight = 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE';
-export function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, context: string, hypothesis: RoomDaylight | undefined): (local: RoomLightingLocal) => number {
+export function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, hypothesis: RoomDaylight | undefined): (local: RoomLightingLocal) => number {
   // No study shows what it does where a hall and other rooms each have their own daylight.
   if (hypothesis === undefined || hasLargeRooms(usage)) return () => 1;
-  const reached = daylitAreaRatio(input, usage, context, false);
+  const reached = daylitAreaRatio(input, false);
   return ({ daylightAccessRatio }) => reached > 0 ? daylightAccessRatio / reached : 1;
 }
 
@@ -234,16 +233,15 @@ export function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, c
  * others Einat(2). Each local retains its §7.1.3.6.6 ratio branch, which prints the same steps for both (pp. 494 and 495).
  * A passage room or toilet with hardly any daylight is lit in full for every use (AMB-477).
  * @source ✅ §7.1.3.1 « Sinon »: Grad_ecl=1, fr_Grad_Ecl=1, Pecl_aux=0.
- * The returned W/m² still needs ch.15 Iecl(h) and the owning group's area.
+ * The returned W/m² still needs ch.15 Iecl(h) and the owning group's area. `input` has passed `validateRoomLighting`.
  */
 export function roomLightingControlledWPerM2(
   input: RoomLightingInput, usage: UsageType, daylight: { readonly large: number; readonly others: number }, context: string, hypothesis?: RoomDaylight
 ): number {
-  validateRoomLighting(input, usage, context);
   for (const einat of [daylight.large, daylight.others]) {
     if (!Number.isFinite(einat) || einat < 0) throw new Error(`${context}: Einat must be finite and nonnegative; received ${einat}.`);
   }
-  const factorOf = roomDaylightFactor(input, usage, context, hypothesis);
+  const factorOf = roomDaylightFactor(input, usage, hypothesis);
   return input.locals.reduce((sum, local) => {
     const parameters = parametersOf(local, usage, context, input.edition);
     const c2Pair = computeC2AePae({

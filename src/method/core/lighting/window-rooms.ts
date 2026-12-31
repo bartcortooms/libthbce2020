@@ -71,10 +71,10 @@ export function addFluxes(sums: GroupFluxes, lights: WindowLights | undefined, {
 export interface GroupDaylight { readonly large: number; readonly others: number }
 
 /** ✅ Eqs. 783 and 784. Without rooms, as in a home, daylight reaches the share `daylitRatio` of the group. A group without windows has none. */
-export function groupDaylight(sums: GroupFluxes, areaM2: number, hasWindows: boolean, rooms: { readonly input: RoomLightingInput; readonly usage: UsageType; readonly context: string } | number): GroupDaylight {
+export function groupDaylight(sums: GroupFluxes, areaM2: number, hasWindows: boolean, rooms: { readonly input: RoomLightingInput } | number): GroupDaylight {
   if (!hasWindows) return { large: 0, others: 0 };
   if (typeof rooms === 'number') return { large: 0, others: einatFromFluxes(sums.OTHER_ROOMS, areaM2 * rooms, K_VN) };
-  const { input, usage, context } = rooms, others = areaM2 * daylitAreaRatio(input, usage, context, false), large = areaM2 * daylitAreaRatio(input, usage, context, true);
+  const others = areaM2 * daylitAreaRatio(rooms.input, false), large = areaM2 * daylitAreaRatio(rooms.input, true);
   return {
     large: einatFromFluxes(sums.LARGE_ROOM_EVENLY, large, K_GVU) + einatFromFluxes(sums.LARGE_ROOM, large, K_GV),
     others: einatFromFluxes(sums.OTHER_ROOMS, others, K_VN)

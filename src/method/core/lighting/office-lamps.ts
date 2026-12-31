@@ -87,7 +87,7 @@ const controlPower = (lamps: OfficeLamps): number => lamps.presenceControl <= 2 
  */
 export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType, einat: number, lightingIndicator: number, context: string, hypothesis?: RoomDaylight): number {
   if (!isAmount(einat)) throw new Error(`${context}: Einat(2) must be finite and nonnegative; received ${einat}.`);
-  const rooms = roomsOf(usage, input.edition, context), factorOf = roomDaylightFactor(input, usage, context, hypothesis);
+  const rooms = roomsOf(usage, input.edition, context), factorOf = roomDaylightFactor(input, usage, hypothesis);
   return input.locals.reduce((sum, local) => {
     const lamps = requireLamps(local, usage, context), grad: GradEcl = lamps.daylightControl;
     const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat: einat * factorOf(local), ratioEclNat: local.daylightAccessRatio,

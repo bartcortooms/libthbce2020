@@ -66,6 +66,18 @@ export interface RCNetworkStepResult {
   meanTemperatures: MeanTemperatures;
 }
 
+/** What every trial of one hour shares: where the group starts, its conductances and the outdoor temperature, with what follows from them. */
+interface CheckedHour {
+  readonly previousState: TemperatureState;
+  readonly coefficients: HeatTransferCoefficients;
+  readonly externalTemp: number;
+  readonly deltaTime: number;
+  /** Cmq/dt, W/K. */
+  readonly capacityRate: number;
+  readonly opaqueSourceMultiplier: number;
+  readonly matrix: number[][];
+}
+
 export class RCNetwork3Node implements RCNetworkSolver {
   /**
    * Daily mass thermal capacity
@@ -73,6 +85,9 @@ export class RCNetwork3Node implements RCNetworkSolver {
    * @units J/K
    */
   private readonly Cmq: ThermalCapacity; // Daily mass thermal capacity (J/K) - REQ-006
+
+  /** The behavior line solves an hour with several powers. What does not depend on the power is checked with the first. */
+  private checkedHour: CheckedHour | undefined;
 
   constructor(
     area: Area, // Floor area (m²)
@@ -133,8 +148,7 @@ export class RCNetwork3Node implements RCNetworkSolver {
     externalTemp: number,
     deltaTime: number
   ): RCNetworkStepResult {
-    // Validate inputs
-    this.validateInputs(previousState, fluxes, coefficients, celsius(externalTemp), deltaTime);
+    const { matrix, capacityRate, opaqueSourceMultiplier } = this.hourOf(previousState, fluxes, coefficients, celsius(externalTemp), deltaTime);
 
     const { θmq: θmq_prev } = previousState;
     const { Hgmqs, Hgem, Hges } = coefficients;
@@ -144,29 +158,12 @@ export class RCNetwork3Node implements RCNetworkSolver {
     const φsl = getRawValue(fluxes.φsl);
     const φsh = getRawValue(fluxes.φsh);
 
-    // Calculate equivalent external temperatures
-    const θes = Hges === 0 ? null : externalTemp + φsl / Hges;
-    const opaqueSourceMultiplier = InterfaceValidator.opaqueSourceMultiplier(coefficients, 'RC network Eq. 344');
-    const θem = Hgem === 0 ? null : coefficients.eq339Coupling === undefined
-      ? externalTemp + φsh * (1 / Hgem + 1 / Hgmqs)
-      : externalTemp + (φsh * opaqueSourceMultiplier) / Hgem;
-
     // Eq. 365 centered resolution. The unknown vector is
     // [theta_i,moy, theta_s,moy, theta_mq,fin]. Eliminating the first two
     // rows gives the printed scalar equation:
     //   (D + 0.5 K) m_fin = (D - 0.5 K) m_prev + F,
     // with D=Cmq/dt and K=U3+Hgem. Keeping the coupled matrix form avoids
     // division by Hgei, which vanishes for an isolated network.
-
-    const capacityRate = getRawValue(this.Cmq) / deltaTime;
-    // Positive capacity lost in timestep division is not the declared-zero case.
-    if (getRawValue(this.Cmq) > 0 && capacityRate === 0) {
-      throw new Error(
-        `RC network Eq. 365: positive Cmq=${getRawValue(this.Cmq)} J/K underflowed ` +
-          `to zero Cmq/dt at deltaTime=${deltaTime} s; no zero capacity was declared.`
-      );
-    }
-    const matrix = this.centeredEquation365Matrix(coefficients, capacityRate);
 
     // Solve in exterior-temperature-relative coordinates. This is an exact
     // change of variables (theta = theta_e + delta), not a modified thermal
@@ -200,35 +197,19 @@ export class RCNetwork3Node implements RCNetworkSolver {
       celsius(externalTemp)
     );
 
-    // Validate both evaluations. The endpoint is propagated, while the means
+    // Check both evaluations. The endpoint is propagated, while the means
     // feed hourly balances and control; neither may leave the physical bounds.
-    if (
-      !this.isValidTemperature(celsius(θiFin)) ||
-      !this.isValidTemperature(celsius(θsFin)) ||
-      !this.isValidTemperature(celsius(θmqFin)) ||
-      !this.isValidTemperature(celsius(θiMoy)) ||
-      !this.isValidTemperature(celsius(θsMoy)) ||
-      !this.isValidTemperature(celsius(θmqMoy))
-    ) {
-      const errorDetails = {
-        finalTemperatures: { θi: θiFin, θs: θsFin, θmq: θmqFin },
-        meanTemperatures: { θi: θiMoy, θs: θsMoy, θmq: θmqMoy },
-        previousState,
-        matrix,
-        rhs: [b1, b2, b3],
-        coefficients,
-        fluxes,
-        externalTemp,
-        equivalentTemps: { θes, θem },
-        Cmq: getRawValue(this.Cmq),
-        deltaTime,
-      };
-      throw new Error(
-        `Invalid temperature calculated in RC network: ` +
-          `final θi=${θiFin}, θs=${θsFin}, θmq=${θmqFin}; ` +
-          `mean θi=${θiMoy}, θs=${θsMoy}, θmq=${θmqMoy}. ${JSON.stringify(errorDetails)}`
-      );
-    }
+    const finalState = {
+      θi: celsius(θiFin),
+      θs: celsius(θsFin),
+      θmq: celsius(θmqFin),
+      timestamp: hours(previousState.timestamp + deltaTime / 3600),
+    };
+    const meanTemperatures = {
+      θi: celsius(θiMoy),
+      θs: celsius(θsMoy),
+      θmq: celsius(θmqMoy),
+    };
 
     // Cas 1 conductance flows use the means. Eq. 344–345 φsh is the signed
     // opaque envelope forcing (solar and sky). Only the annual solver knows
@@ -239,19 +220,7 @@ export class RCNetwork3Node implements RCNetworkSolver {
       Hges * (θsMoy - externalTemp) + Hgem * (θmqMoy - externalTemp)
     );
 
-    return {
-      finalState: {
-        θi: celsius(θiFin),
-        θs: celsius(θsFin),
-        θmq: celsius(θmqFin),
-        timestamp: hours(previousState.timestamp + deltaTime / 3600),
-      },
-      meanTemperatures: {
-        θi: celsius(θiMoy),
-        θs: celsius(θsMoy),
-        θmq: celsius(θmqMoy),
-      },
-    };
+    return { finalState, meanTemperatures };
   }
 
   /**
@@ -302,7 +271,23 @@ export class RCNetwork3Node implements RCNetworkSolver {
     coefficients: HeatTransferCoefficients,
     deltaTime: Seconds
   ): { air: number; surface: number } {
-    const deltaTimeS = getRawValue(deltaTime);
+    const matrix = this.responseMatrix(coefficients, getRawValue(deltaTime));
+    this.validateZeroExchangeAreaMassPower(coefficients, getRawValue(powers.φmq), 'RC network Eq. 365 response');
+    const [air, surface] = this.solveLinearSystem3x3(
+      matrix,
+      [getRawValue(powers.φi), getRawValue(powers.φs), getRawValue(powers.φmq)],
+      'RC network Eq. 365 response'
+    );
+    if (!Number.isFinite(air) || !Number.isFinite(surface)) {
+      throw new Error(`RC network Eq. 365 response: non-finite mean increments air=${air}, surface=${surface}.`);
+    }
+    return { air, surface };
+  }
+
+  /** The matrix of the hour that `stepDetailed` has checked, or that of other conductances, checked here. */
+  private responseMatrix(coefficients: HeatTransferCoefficients, deltaTimeS: number): number[][] {
+    const checked = this.checkedHour;
+    if (checked !== undefined && checked.coefficients === coefficients && checked.deltaTime === deltaTimeS) return checked.matrix;
     if (!Number.isFinite(deltaTimeS) || deltaTimeS <= 0) {
       throw new Error(`RC network Eq. 365 response: invalid deltaTime ${deltaTimeS}.`);
     }
@@ -322,16 +307,8 @@ export class RCNetwork3Node implements RCNetworkSolver {
     if (capacity === 0 && (coefficients.Hgis <= 0 || coefficients.Hgmqs <= 0)) {
       throw new Error('Zero daily capacity requires positive Hgis and Hgmqs; zero exchange area remains unsupported.');
     }
-    this.validateZeroExchangeAreaForcing(coefficients, getRawValue(powers.φmq), 'RC network Eq. 365 response');
-    const [air, surface] = this.solveLinearSystem3x3(
-      this.centeredEquation365Matrix(coefficients, capacityRate),
-      [getRawValue(powers.φi), getRawValue(powers.φs), getRawValue(powers.φmq)],
-      'RC network Eq. 365 response'
-    );
-    if (!Number.isFinite(air) || !Number.isFinite(surface)) {
-      throw new Error(`RC network Eq. 365 response: non-finite mean increments air=${air}, surface=${surface}.`);
-    }
-    return { air, surface };
+    this.validateMassCoupling(coefficients, 'RC network Eq. 365 response');
+    return this.centeredEquation365Matrix(coefficients, capacityRate);
   }
 
   /** Same unknowns and arithmetic as Eq365: [air_mean, surface_mean, mass_final]. */
@@ -788,6 +765,38 @@ export class RCNetwork3Node implements RCNetworkSolver {
     return Number.isFinite(tempValue) && isValidTemperatureValue(tempValue);
   }
 
+  /** Check the inputs of a step. Another trial of the hour checked last has only its fluxes left to check. */
+  private hourOf(
+    previousState: TemperatureState,
+    fluxes: HeatFluxes,
+    coefficients: HeatTransferCoefficients,
+    externalTemp: Celsius,
+    deltaTime: number
+  ): CheckedHour {
+    const last = this.checkedHour;
+    if (last !== undefined && last.previousState === previousState && last.coefficients === coefficients &&
+        last.externalTemp === externalTemp && last.deltaTime === deltaTime) {
+      this.validateFluxes(fluxes);
+      this.validateZeroExchangeAreaMassPower(coefficients, getRawValue(fluxes.φmq), 'RC network Eq. 365');
+      return last;
+    }
+    this.validateInputs(previousState, fluxes, coefficients, externalTemp, deltaTime);
+
+    const opaqueSourceMultiplier = InterfaceValidator.opaqueSourceMultiplier(coefficients, 'RC network Eq. 344');
+    const capacityRate = getRawValue(this.Cmq) / deltaTime;
+    // Positive capacity lost in timestep division is not the declared-zero case.
+    if (getRawValue(this.Cmq) > 0 && capacityRate === 0) {
+      throw new Error(
+        `RC network Eq. 365: positive Cmq=${getRawValue(this.Cmq)} J/K underflowed ` +
+          `to zero Cmq/dt at deltaTime=${deltaTime} s; no zero capacity was declared.`
+      );
+    }
+    return this.checkedHour = {
+      previousState, coefficients, externalTemp, deltaTime, capacityRate, opaqueSourceMultiplier,
+      matrix: this.centeredEquation365Matrix(coefficients, capacityRate),
+    };
+  }
+
   /**
    * Validate all inputs to step method
    */
@@ -809,14 +818,7 @@ export class RCNetwork3Node implements RCNetworkSolver {
       throw new Error(`Invalid previous state: ${JSON.stringify(previousState)}`);
     }
 
-    // Validate heat fluxes
-    const fluxKeys = ['φi', 'φs', 'φmq', 'φsl', 'φsh'] as const;
-    for (const key of fluxKeys) {
-      const value = fluxes[key];
-      if (!Number.isFinite(value)) {
-        throw new Error(`Invalid flux ${key}: ${value}`);
-      }
-    }
+    this.validateFluxes(fluxes);
 
     // Validate heat transfer coefficients
     const coefKeys = ['Hgis', 'Hgmqs', 'Hgei', 'Hgem', 'Hges'] as const;
@@ -847,14 +849,32 @@ export class RCNetwork3Node implements RCNetworkSolver {
     }
   }
 
+  private validateFluxes(fluxes: HeatFluxes): void {
+    const fluxKeys = ['φi', 'φs', 'φmq', 'φsl', 'φsh'] as const;
+    for (const key of fluxKeys) {
+      const value = fluxes[key];
+      if (!Number.isFinite(value)) {
+        throw new Error(`Invalid flux ${key}: ${value}`);
+      }
+    }
+  }
+
   /** The admitted zero-area source branch has stored capacity and exactly zero mass forcing. */
   private validateZeroExchangeAreaForcing(
     coefficients: HeatTransferCoefficients,
     massPower: number,
     context: string
   ): void {
+    this.validateMassCoupling(coefficients, context);
+    this.validateZeroExchangeAreaMassPower(coefficients, massPower, context);
+  }
+
+  private validateMassCoupling(coefficients: HeatTransferCoefficients, context: string): void {
     InterfaceValidator.validateZeroExchangeAreaCoefficients(coefficients, context);
     InterfaceValidator.validateEq339CouplingCoefficients(coefficients, context);
+  }
+
+  private validateZeroExchangeAreaMassPower(coefficients: HeatTransferCoefficients, massPower: number, context: string): void {
     if (coefficients.zeroExchangeArea !== undefined &&
         (getRawValue(this.Cmq) <= 0 || coefficients.Hgis <= 0 || massPower !== 0)) {
       throw new Error(
