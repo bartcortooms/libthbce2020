@@ -159,7 +159,7 @@ rules! {
     // The same, for the energy use alone.
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
-    /// The same for a tank in the heated volume that only an electric element heats, in the equipment of a group and in the list beside it. A generation for several groups does not follow it.
+    /// The same for a tank in the heated volume that only an electric element heats, in the equipment of a group, in the list beside it and in a generation for several groups.
     /// Its own rule, with a name of ours: the one above also holds in the summer comfort and outside the heated volume.
     electric_tank_room: ElectricTankRoom = "ELECTRIC_TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }

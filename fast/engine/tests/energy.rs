@@ -310,6 +310,19 @@ fn an_electric_tank_in_a_room_at_20_degrees() {
     let v = home(&s, &tank(0.0), &[0.0]);
     let outside = both(&mut s, &v);
     assert_eq!(outside[0], outside[1]);
+    // The same tank as a generation of the building, without pipes between the groups. The group then has 0 litres in its own equipment and only the pipes to its taps.
+    for (inside, want) in [(1.0, &first), (0.0, &outside)] {
+        let mut v = home(&s, &none, &[0.0]);
+        let own = joined(&[&[1.0], &none, &[3.0, 9000.0, 0.0]]);
+        let at = v.windows(own.len()).position(|x| x == own).unwrap();
+        let generations = v.len() - 15;
+        v.splice(generations..=generations, joined(&[&[1.0, inside, 1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 8], &[0.0], &tank(inside)[10..], &[0.0, 0.0]]));
+        v.splice(at + own.len()..at + own.len(), [700.0, 53.0, 6.0, 0.0, 1.0]);
+        v[at - 1] = 0.0;
+        let shared = both(&mut s, &v);
+        near(shared[0][5], want[0][5], 1e-9);
+        near(shared[1][5], want[1][5], 1e-9);
+    }
     // The 15 litres of the office, by the W/K of `small_tank_and_radiators`.
     let ua = small_tank_and_radiators(480.0, 0.0, 2.0)[11];
     let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &office());

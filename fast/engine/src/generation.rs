@@ -279,10 +279,15 @@ impl<'a> Running<'a> {
         self.heat.rest() > 1e-9 * self.heat.asked
     }
 
+    /// The rule ELECTRIC_TANK_ROOM_20C, for a tank in the heated volume that only an electric element heats. Such a generation heats no rooms, so it has no season.
+    fn electric_tank_at_20(&self) -> bool {
+        self.rules.electric_tank_room == ElectricTankRoom::Closest && self.g.place.is_inside() && matches!(self.g.water, Some((_, WaterBy::Element(..))))
+    }
+
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
     pub fn before(&self, theta_e: f64) -> f64 {
         match self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.ua * (tank.now[0] - self.g.place.air(self.g.heat.is_some(), false, theta_e)),
+            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.ua * (tank.now[0] - self.g.place.air(self.g.heat.is_some() || self.electric_tank_at_20(), false, theta_e)),
             _ => 0.0,
         }
     }
@@ -333,8 +338,9 @@ impl<'a> Running<'a> {
         let w_req = asked + self.water.rest();
         let (mut left, mut tank_heat) = (0.0, 0.0);
         let own_pump = matches!(self.g.water, Some((_, WaterBy::OwnPump(..))));
+        let cool = own_pump && rules.tank_room == TankRoom::Closest || self.electric_tank_at_20();
         if let Some(tank) = self.g.water.as_mut().and_then(|w| w.1.tank_mut()) {
-            let around = self.g.place.air(season || own_pump && rules.tank_room == TankRoom::Closest, summer, o.theta_e);
+            let around = self.g.place.air(season || cool, summer, o.theta_e);
             let lost = tank.begin(around);
             self.year.tank_lost += lost;
             if inside {
