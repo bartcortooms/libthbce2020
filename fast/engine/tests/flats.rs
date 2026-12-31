@@ -2,7 +2,7 @@
 //! Everything goes in as numbers, so the layout of `flat_building.rs` is tested too.
 
 mod common;
-use common::{building, list, near, num, read, weather, Numbers};
+use common::{building, joined, list, near, num, read, weather, Numbers};
 use thbce::{calendar::HOURS, flat::{self, Desk}, json::Json, rules::Rules, schedule};
 
 const YEAR: &str = "../../spec/year";
@@ -38,6 +38,7 @@ struct Block {
     rules: usize,
     timetables: usize,
     parts: [Vec<f64>; 2],
+    moisture: f64,
 }
 fn block() -> Block {
     let mut desk = Desk::new(schedule::read(&read(&format!("{YEAR}/scenarios.json"))).unwrap());
@@ -47,7 +48,7 @@ fn block() -> Block {
     let timetables = desk.timetables(&std::fs::read_to_string(format!("{BLOCK}-timetables.json")).unwrap()).unwrap();
     let j = read(&format!("{BLOCK}-house.json"));
     let parts = [0, 1].map(|i| part(j.get("house").unwrap(), &list(&j, "groups")[i], w[3]));
-    Block { desk, place, rules, timetables, parts }
+    Block { desk, place, rules, timetables, parts, moisture: w[3] }
 }
 
 /// `year/buildings/block-of-flats-with-a-shared-boiler.json`, calculation Th-B: two groups that share their air through a hall.
@@ -121,6 +122,41 @@ fn a_building_of_one_house() {
     }
 }
 
+/// `house-with-a-sunspace-and-automatic-shutters.json`, calculation Th-B: a home, with blinds and panes of the sunspace that follow people and the night. `number`: its place in the building.
+fn house_with_a_sunspace(b: &Block, number: usize) -> (Vec<f64>, Vec<f64>) {
+    let j = read(&format!("{YEAR}/buildings/house-with-a-sunspace-and-automatic-shutters-house.json"));
+    let flow = (14.0 * 195.0 + 154.0 * 105.0) / 168.0;
+    let numbers = Numbers {
+        area: 108.0, reference: 108.0, volume: 270.0, adults: schedule::adult_equivalents(&Rules::default(), 108.0, 1.0), q4: 0.4, flows: [flow; 2], u: [1.3, 1.0], u_roof: [1.6, 1.2],
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 2.0], opens: 0.4, noise: 0.0,
+    };
+    let mut part = common::part(j.get("house").unwrap(), &j, b.moisture, &numbers);
+    part[15..17].fill(thbce::openings::draught_height(&Rules::default(), true, 4.9));
+    let glass = [[16.8, 0.0, 90.0, 0.4], [20.5, 0.0, 12.0, 0.0], [5.9, 90.0, 90.0, 0.3], [5.9, 270.0, 90.0, 0.3]].map(|[area, alpha, beta, opens]| [area, alpha, beta, 1.8, 0.55, 0.3, 0.65, 0.2, opens]);
+    // Self-regulating inlets of 60 m³/h, which count in the Bbio of the specification.
+    let mut home = zone(1.0, 0, true, &[joined(&[&[0.0, 1.0, 60.0, 30.0, 20.0, 100.0, 1.0], &part])]);
+    home[5] = 0.2;
+    (home, common::space(&glass, [20.0, 0.5, 20.0, 2.0, 1.0, 15.0, 0.2], &[(number, &j)]))
+}
+
+#[test]
+fn a_house_with_a_sunspace() {
+    let mut b = block();
+    let (home, space) = house_with_a_sunspace(&b, 0);
+    let a = b.desk.building(b.place, b.rules, &[building(&[home.clone()]), vec![1.0], space].concat(), &[], false).unwrap();
+    println!("house with a sunspace: {:?}", &a[..5]);
+    let j = read(&format!("{YEAR}/buildings/house-with-a-sunspace-and-automatic-shutters.json"));
+    let year = j.get("calculations").unwrap().get("Th-B").unwrap().get("year").unwrap().get("bbio-of-a-zone-or-building@group").unwrap();
+    for (x, k) in a.iter().zip(["Bbio_pts", "B_Ch", "B_Fr", "B_Ecl"]) {
+        near(*x, num(year, k), 1e-9);
+    }
+    // Another home beside it, first in the list, changes nothing.
+    let other = zone(2.0, b.timetables, true, &[group(true, &b.parts[0])]);
+    let second = house_with_a_sunspace(&b, 1).1;
+    let both = b.desk.building(b.place, b.rules, &[building(&[other, home]), vec![1.0], second].concat(), &[], false).unwrap();
+    assert_eq!(both[both.len() - 45 - 5..], a[5..]);
+}
+
 #[test]
 fn what_is_refused() {
     let mut b = block();
@@ -132,6 +168,17 @@ fn what_is_refused() {
     };
     refused(&good[..good.len() - 1], "too short");
     refused(&building(&[]), "no zone");
-    refused(&building(&[zone(2.0, 9, true, &[g])]), "no such timetables");
+    refused(&building(&[zone(2.0, 9, true, &[g.clone()])]), "no such timetables");
     refused(&building(&[zone(2.0, 0, true, &[])]), "at least one group");
+    // A sunspace before a window that opens, before two zones, and before nothing.
+    let two = building(&[zone(2.0, 0, true, &[g.clone()]), zone(2.0, 0, true, &[g.clone()])]);
+    let mut spaces = |v: &[f64], sides: &[Vec<f64>], why: &str| {
+        let glass = [[10.0, 0.0, 90.0, 1.8, 0.5, 0.1, 0.6, 0.1, 0.0]];
+        let mut s = common::space(&glass, [0.0, 0.5, 10.0, 2.0, 0.0, 15.0, 0.0], &[]);
+        s.pop();
+        refused(&joined(&[v, &[1.0], &s, &common::listed(sides)]), why);
+    };
+    spaces(&good, &[vec![0.0, 5.0, 0.0, 1.0, 0.0]], "opens against the heat");
+    spaces(&two, &[vec![0.0, 5.0, 0.0, 0.0], vec![1.0, 5.0, 0.0, 0.0]], "between two zones");
+    spaces(&good, &[], "touches no wall");
 }

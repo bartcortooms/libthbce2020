@@ -7,6 +7,7 @@ use crate::air_units::{After, Worked};
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::rules::Rules;
+use crate::sunspace::{Lit, State};
 use crate::year::*;
 use std::ops::Range;
 
@@ -18,10 +19,11 @@ pub(crate) struct Ground<'a> {
     pub rooms: &'a [Rooms<'a>],
     /// The groups of each zone.
     pub ranges: &'a [Range<usize>],
-    /// Whether the groups of each zone share their air.
-    pub shares_air: &'a [bool],
+    /// How the groups of each zone share their air.
+    pub exchange: &'a [Exchange],
     /// Of each group: air through windows in an empty and in an occupied hour, m³/h.
     pub aired: &'a [[f64; 2]],
+    pub spaces: &'a [Lit<'a>],
 }
 
 /// What one hour leaves for the next, and room to work.
@@ -35,12 +37,13 @@ pub(crate) struct Walk<'a> {
     hall: Vec<f64>,
     after: Vec<After>,
     more: Vec<[f64; 2]>,
+    between: Vec<State>,
 }
 
 impl<'a> Walk<'a> {
     pub fn new(x: &Ground<'a>, systems: Vec<Vec<AirSystem>>) -> Self {
         let n = x.rooms.len();
-        Walk { systems, moved: vec![Moved::default(); n], guess: vec![FIRST_PRESSURE; n], before: Vec::with_capacity(n), states: Vec::with_capacity(n), flows: Vec::with_capacity(n), hall: Vec::with_capacity(n), after: Vec::new(), more: Vec::new() }
+        Walk { systems, moved: vec![Moved::default(); n], guess: vec![FIRST_PRESSURE; n], before: Vec::with_capacity(n), states: Vec::with_capacity(n), flows: Vec::with_capacity(n), hall: Vec::with_capacity(n), after: Vec::new(), more: Vec::new(), between: vec![State::default(); x.spaces.len()] }
     }
 
     /// Hour `i`, after `Group::seasons` of all groups and up to their needs. `ran` gets what each system did, counted through the building.
@@ -48,6 +51,9 @@ impl<'a> Walk<'a> {
     pub fn hour<P: Plant>(&mut self, x: &Ground<'a>, i: usize, gs: &mut [Group<'a>], plants: &mut [P], mut ran: impl FnMut(usize, SystemHour)) -> Result<(), String> {
         let (rules, air, hleg_deb) = (x.rules, &x.climate.air[i], x.hours[i].hleg_deb);
         let Walk { systems, moved, guess, before, states, flows, hall, .. } = self;
+        for (space, s) in x.spaces.iter().zip(&mut self.between) {
+            space.hour(i, x.hours, x.climate, s, gs, 0);
+        }
         let mut place = 0;
         for (z, range) in x.ranges.iter().enumerate() {
             let slot = &x.rooms[range.start].usage.schedule.slots[i];
@@ -56,7 +62,7 @@ impl<'a> Walk<'a> {
                 gs[k].begin(i);
                 let (theta_i, omega) = gs[k].air();
                 plants[k].air(i, theta_i, omega, gs[k].may_heat());
-                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()) });
+                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cooled: gs[k].cooled(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()) });
                 let through = x.aired[k][(slot.i_vent > 0.0) as usize];
                 moved[k] = Moved { q_aeration: if through > 0.0 { aired(through, air) } else { 0.0 }, ..Default::default() };
             }
@@ -68,7 +74,7 @@ impl<'a> Walk<'a> {
             }
             states.clear();
             states.extend(range.clone().map(|k| (&x.rooms[k].balance, before[k - range.start].theta_i, before[k - range.start].omega, moved[k].q_souffle + moved[k].q_repris)));
-            if x.shares_air[z] {
+            if x.exchange[z] != Exchange::None {
                 zone_air_balance(states, air.t_e, air.we, air.wind, guess[range.start], flows, hall);
                 guess[range.start] = flows[0].p_ib;
             } else {
@@ -81,20 +87,8 @@ impl<'a> Walk<'a> {
                     hall.push(0.0);
                 }
             }
-            for k in range.clone() {
-                if hall[k - range.start] <= NO_FLOW {
-                    gs[k].temperatures(i, &mut plants[k], moved[k], flows[k - range.start], None)?;
-                }
-            }
-            if hall.iter().any(|q| *q > NO_FLOW) {
-                let mix = imaginary_hall(range.clone().map(|k| (hall[k - range.start], gs[k].asked().now.i_end, before[k - range.start].omega)));
-                for k in range.clone() {
-                    let q = hall[k - range.start];
-                    if q > NO_FLOW {
-                        gs[k].temperatures(i, &mut plants[k], moved[k], flows[k - range.start], mix.map(|(theta, omega)| Arrival { q, theta, omega }))?;
-                    }
-                }
-            }
+            let r = range.clone();
+            temperatures_by_the_hall(i, x.exchange[z], &mut gs[r.clone()], &mut plants[r.clone()], &moved[r], flows, hall, |k| before[k].omega)?;
         }
         Ok(())
     }

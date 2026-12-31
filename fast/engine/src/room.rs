@@ -95,6 +95,14 @@ impl Room {
         })
     }
 
+    /// The same room in an hour in which its walls and bridges lose another W/K, behind a sunspace.
+    pub fn with_walls(&self, h_th_kpt: f64) -> Result<Room, String> {
+        if h_th_kpt >= self.h_gmqs {
+            return Err("envelope: the walls lose more heat than the rooms can give them (Eq. 339, p. 315)".into());
+        }
+        Ok(Room { h_th_kpt, h_gemq: h_th_kpt * self.h_gmqs / (self.h_gmqs - h_th_kpt), ..*self })
+    }
+
     /// Windows cannot lose more heat than the rooms give them (Eq. 361, p. 318).
     #[inline]
     pub fn check_windows(&self, h_ges: f64) -> Result<(), String> {

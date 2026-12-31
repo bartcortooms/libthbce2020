@@ -80,11 +80,13 @@ pub struct Window {
     /// Type 0 to 5 of Table 40 (p. 253).
     pub passage: usize,
     pub masks: Masks,
+    /// Behind a sunspace it does not see the sky (`window-heat-and-light`, p. 234).
+    pub behind: bool,
 }
 
 /// What the sun through a window depends on: how the shutter is worked and how the window opens is not in it.
 pub fn same_glass(a: &Window, b: &Window) -> bool {
-    (a.area, a.alpha, a.beta, a.u_sp, a.u_ap, &a.masks) == (b.area, b.alpha, b.beta, b.u_sp, b.u_ap, &b.masks) && a.sp == b.sp && a.ap == b.ap
+    (a.area, a.alpha, a.beta, a.u_sp, a.u_ap, &a.masks, a.behind) == (b.area, b.alpha, b.beta, b.u_sp, b.u_ap, &b.masks, b.behind) && a.sp == b.sp && a.ap == b.ap
 }
 
 /// U for the real slope: Eqs. 294 and 295, p. 292.
@@ -322,7 +324,7 @@ pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc
     let sun = suns.get(rules, climate, View::new(w.alpha, w.beta, &w.masks), alb);
     let cos_b = plane(0.0, w.beta).cos_b;
     // The cosine of 90° is not 0 in floating point. It is a trace here and changes nothing.
-    let sky = 5.5 * cos_b.max(0.0) / 25.0;
+    let sky = if w.behind { 0.0 } else { 5.5 * cos_b.max(0.0) / 25.0 };
     let (k1, k2, k3) = light_weights(lit.kind);
     let k = if lit.floor > 0.0 { w.area / lit.floor } else { 0.0 };
     let panes = sun

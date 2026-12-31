@@ -7,7 +7,7 @@
 //! - `airing-flow-outside-homes` (pp. 331 to 341) with `ventilation-by-opening-windows` (pp. 156, 430 and 431).
 //!
 //! `balanced.rs` has the unit of one home with constant flows. All flows here are positive, those out of the rooms too, but for `Moved`.
-//! `air_units.rs` has the units whose coils heat or cool the rooms. Not here: humidifiers, ground ducts, and ventilation without fans.
+//! `air_units.rs` has the units whose coils heat or cool the rooms. Not here: ground ducts, and ventilation without fans.
 
 use crate::air::rho_moist;
 use crate::air_units::{After, Handler, Worked};
@@ -174,11 +174,11 @@ pub struct Exchanged {
 }
 
 impl AirExchanger {
-    /// `stale`: temperature in front of the exchanger, of the rooms for the bypass, and kg/s. `fresh`: temperature and kg/s.
+    /// `stale`: temperature in front of the exchanger, of the rooms for the bypass, and kg/s. `fresh`: temperature and kg/s. `wet`: water cools the stale air, so the fresh air must meet it.
     #[inline]
-    pub fn hour(&self, rules: &Rules, (theta_s, theta_rooms, q_s): (f64, f64, f64), (theta_an, q_n): (f64, f64), aut_ch: bool, extra: bool) -> Exchanged {
-        // Eqs. 492 to 495 and 776.
-        let past = extra || self.bypass.is_some_and(|b| {
+    pub fn hour(&self, rules: &Rules, (theta_s, theta_rooms, q_s): (f64, f64, f64), (theta_an, q_n): (f64, f64), aut_ch: bool, extra: bool, wet: bool) -> Exchanged {
+        // Eqs. 490 to 495 and 776.
+        let past = extra || !wet && self.bypass.is_some_and(|b| {
             let (outdoor, indoor) = if aut_ch { (b[0], b[1]) } else { (b[2], b[3]) };
             theta_an < theta_rooms && theta_an > outdoor && theta_rooms > indoor
         });
@@ -221,34 +221,131 @@ pub struct Unit {
     pub treatment: Treatment,
 }
 
-/// What stands behind the supply fan of a unit that does not follow the needs of the rooms, type 1 or 2.
+/// What prepares the air of a unit by the season and the weather. A unit of type 3 or 4 can only have `water`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Treatment {
     pub warm: Option<WarmCoil>,
+    /// Behind the warm coil, in the heating season.
+    pub moist: Option<Moistener>,
     /// Only in the energy calculation.
     pub cold: Option<ColdCoil>,
+    pub water: Option<WaterCooler>,
+    /// The project has a precooling coil, also where it does not work.
+    pub precools: bool,
 }
 
-/// The air behind it with its moisture, and the heat and the cold that its coils give, Wh, both above 0.
+/// The winter humidifier of `winter-treatment-of-an-air-unit` (pp. 381 and 382): steam, or else water that evaporates, up to `to` kg of water per kg of dry air.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Moistener {
+    pub steam: bool,
+    pub to: f64,
+}
+
+/// Evaporative cooling, `evaporative-cooler-of-an-air-unit` (pp. 375, 376, 384 and 385): in the supply air (`direct`), or in the stale air in front of the exchanger.
+/// `base`: `theta_i_base`, °C, and the two widths with which a unit of type 4 follows it (Figure 73, p. 366), K.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WaterCooler {
+    pub direct: bool,
+    pub base: f64,
+    pub widths: [f64; 2],
+}
+
+impl WaterCooler {
+    /// Below 22 °C the base counts as 22 °C (p. 363).
+    pub fn base(&self) -> f64 {
+        self.base.max(22.0)
+    }
+}
+
+/// Eqs. 480, 526 and 552: moisture of saturated air, kg per kg.
+pub fn saturated(theta: f64) -> f64 {
+    1e-3 * (18.8161 - 4110.34 / (theta + 235.0)).exp()
+}
+
+/// The procedure FADIAB (Eqs. 476 and 477, p. 375): how much water air of `theta` °C takes up without heat from outside, in kg per kg, in steps of 0.1 g and a straight line between the last two.
+fn most_water(theta: f64, omega: f64) -> f64 {
+    let g = 1000.0 * omega.max(1e-5);
+    let rest = |d: f64| (theta + 235.0 - 2.5 * d) * (18.8161 - (g + d).ln()) - 4110.34;
+    let first = (0.2545 * theta - 0.3636 * g).max(0.0);
+    let (mut n, mut before, mut now) = (0.0, 0.0, rest(first));
+    while now > 0.0 {
+        n += 1.0;
+        (before, now) = (now, rest(first + 0.1 * n));
+    }
+    (if n == 0.0 { first } else { first + 0.1 * n - 0.1 * now / (now - before) }) / 1000.0
+}
+
+/// Eqs. 566 and 568: W of the pump of a humidifier whose air takes up `q` kg/s of water.
+fn pump_of_a_humidifier(q: f64) -> f64 {
+    (-0.0057 * q * q - 0.7842 * q + 18778.0) * (q / 3600.0) / (-3e-7 * q * q + 0.0004 * q + 0.0031)
+}
+
+/// Air of `t` °C behind an evaporative cooler that works, its moisture, and W of the pump, for `q` kg/s.
+pub fn evaporated((t, omega): (f64, f64), q: f64) -> (f64, f64, f64) {
+    let to = omega.max((omega + 0.8 * most_water(t, omega)).min(0.8 * saturated(t)));
+    (t - L_V / C_PA * (to - omega), to, pump_of_a_humidifier(q * (to - omega)))
+}
+
+impl Moistener {
+    /// Air of `t` °C behind it, its moisture, the heat that it asks for in Wh and W of its pump.
+    pub fn hour(&self, (t, omega): (f64, f64), q: f64) -> (f64, f64, f64, f64) {
+        let most = if self.steam { saturated(t) } else { omega + 0.8 * most_water(t, omega) };
+        let to = most.min(omega.max(self.to));
+        let water = q * (to - omega).max(0.0);
+        if self.steam { (t, to, water * L_V, 0.0) } else { (t - L_V / C_PA * (to - omega), to, 0.0, pump_of_a_humidifier(water)) }
+    }
+}
+
+/// When a unit prepares its air: its heating season, its cooling season, and whether water may cool the stale air and the supply air in this hour (`cooling-season-of-an-air-unit`, p. 363).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Works {
+    pub heats: bool,
+    pub cools: bool,
+    /// `Aut_adiab`: warm rooms in the cooling season.
+    pub warm_rooms: bool,
+    pub stale: bool,
+    pub supply: bool,
+}
+
+/// Component `cooling-season-of-an-air-unit`. A unit with cooled groups has their season, another one that of its groups as if a machine cooled them. `theta`: mean temperature of the groups at the end of the hour before.
+pub fn when_a_unit_works(water: Option<WaterCooler>, aut_ch: bool, extra: bool, theta: f64, rooms: impl Iterator<Item = Before> + Clone) -> Works {
+    let cooled = rooms.clone().any(|r| r.cooled);
+    let cools = rooms.clone().any(|r| if cooled { r.cools } else { r.cooling_season });
+    let Some(w) = water else { return Works { heats: aut_ch, cools, ..Default::default() } };
+    let warm_rooms = theta > w.base() && cools && !extra;
+    Works { heats: aut_ch, cools, warm_rooms, stale: warm_rooms && !w.direct, supply: warm_rooms && w.direct && rooms.clone().all(|r| r.omega < 0.7 * saturated(r.theta_i)) }
+}
+
+/// The air behind it with its moisture, the heat and the cold that it asks for, Wh, both above 0, and W of the pumps of its humidifiers.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Treated {
     pub t: f64,
     pub omega: f64,
     pub heat: f64,
     pub cold: f64,
+    pub pump: f64,
 }
 
 impl Treatment {
-    /// `q` kg/s of air behind the fan. `season`: that of the heating, and whether something may cool a group of the unit. Not for an hour of stronger ventilation, in which all of it rests (Eq. 778, p. 469).
+    /// `q` kg/s of air behind the fan. Not for an hour of stronger ventilation, in which all of it rests (Eq. 778, p. 469).
     #[inline]
-    pub fn hour(&self, (t, omega): (f64, f64), q: f64, t_e: f64, season: [bool; 2]) -> Treated {
+    pub fn hour(&self, (t, omega): (f64, f64), q: f64, t_e: f64, works: &Works) -> Treated {
         let mut y = Treated { t, omega, ..Default::default() };
-        if let Some(c) = self.warm.filter(|c| season[0] && t_e < c.below) {
+        if let Some(c) = self.warm.filter(|c| works.heats && t_e < c.below) {
             (y.t, y.heat) = c.hour(y.t, q);
         }
-        // Component cooling-season-of-an-air-unit, for a unit with cooled groups.
-        if let Some(c) = self.cold.filter(|c| season[1] && t_e > c.above) {
+        if let Some(m) = self.moist.filter(|_| works.heats) {
+            let heat;
+            (y.t, y.omega, heat, y.pump) = m.hour((y.t, y.omega), q);
+            y.heat += heat;
+        }
+        if let Some(c) = self.cold.filter(|c| works.cools && t_e > c.above) {
             (y.t, y.omega, y.cold) = c.hour((y.t, y.omega), q);
+        }
+        if works.supply {
+            let pump;
+            (y.t, y.omega, pump) = evaporated((y.t, y.omega), q);
+            y.pump += pump;
         }
         y
     }
@@ -325,6 +422,8 @@ pub struct Before {
     pub omega: f64,
     pub operative: f64,
     pub cooling_season: bool,
+    /// The project cools it.
+    pub cooled: bool,
     /// Something cools it, and may run.
     pub cools: bool,
     /// Its heating or its cooling starts again after an absence (Eq. 848, p. 561). Only for groups that such a unit serves.
@@ -344,6 +443,8 @@ pub struct SystemHour {
     pub heat: f64,
     /// Cold for the coil behind the fan, above 0.
     pub cold: f64,
+    /// W of the pumps of its humidifiers. Not for a unit of `air_units.rs`.
+    pub pump: f64,
 }
 
 /// Ventilation with fans for some groups of one zone. Without a `unit` it only draws air out.
@@ -404,7 +505,13 @@ pub fn behind_the_duct(t: f64, around: f64, h: f64, q: f64) -> (f64, f64) {
 }
 
 impl AirSystem {
-    /// The coils behind the supply fan of a unit of type 1 or 2.
+    /// Whether a coil or a humidifier of it takes heat from pipes, or could.
+    pub fn takes_heat(&self) -> bool {
+        let t = self.treatment();
+        t.warm.is_some() || t.moist.is_some_and(|m| m.steam) || self.unit.is_some_and(|u| u.exchanger.coil) || self.handler.as_ref().is_some_and(|h| h.warm.is_some() || h.exchanger.coil)
+    }
+
+    /// What prepares the air of a unit.
     pub fn treatment(&self) -> Treatment {
         self.handler.as_ref().map(|h| h.treatment).or(self.unit.map(|u| u.treatment)).unwrap_or_default()
     }
@@ -437,7 +544,7 @@ impl AirSystem {
         let Some(u) = &self.unit else { return SystemHour { runs, extra, ..Default::default() } };
         let [fan_extract, fan_supply] = if extra { u.fans_extra } else { u.fans[occupied as usize] };
         let around = |theta_i: f64| (1.0 - u.b_et) * theta_i + u.b_et * air.t_e;
-        let stale = stale_air_of_a_unit(
+        let mut stale = stale_air_of_a_unit(
             self.groups.iter().map(|g| {
                 let theta_i = rooms[g.group].theta_i;
                 let rho = rho_dry(theta_i) / 3600.0;
@@ -447,10 +554,24 @@ impl AirSystem {
             fan_extract,
         );
         let fresh: f64 = self.groups.iter().map(|g| g.rho * g.supply.hour(occupied, extra).1 / 3600.0).sum();
-        let x = u.exchanger.hour(rules, stale, (air.t_e, fresh), aut_ch, extra);
+        let works = when_a_unit_works(u.treatment.water, aut_ch, extra, stale.1, self.groups.iter().map(|g| rooms[g.group]));
+        let mut pump = 0.0;
+        if works.stale {
+            // Eqs. 472 and 473: the moisture of the groups by their flow.
+            let (mut q, mut sum, mut plain) = (0.0, 0.0, 0.0);
+            for g in &self.groups {
+                let (r, cond) = (&rooms[g.group], g.extract.hour(occupied, extra).1);
+                let m = rho_dry(r.theta_i) / 3600.0 * cond;
+                q += m;
+                sum += m * r.omega;
+                plain += r.omega;
+            }
+            (stale.0, _, pump) = evaporated((stale.0, if q > 0.0 { sum / q } else { plain / self.groups.len() as f64 }), stale.2);
+        }
+        let x = u.exchanger.hour(rules, stale, (air.t_e, fresh), aut_ch, extra, works.stale);
         let mut y = Treated { t: behind_the_fan(x.fresh, fan_supply, fresh), omega: air.we, ..Default::default() };
         if !extra {
-            y = u.treatment.hour((y.t, y.omega), fresh, air.t_e, [aut_ch, self.groups.iter().any(|g| rooms[g.group].cools)]);
+            y = u.treatment.hour((y.t, y.omega), fresh, air.t_e, &works);
         }
         let heat = C_PA * fresh * (x.warmed - air.t_e) + y.heat;
         for g in &mut self.groups {
@@ -464,7 +585,7 @@ impl AirSystem {
                 moved[g.group].blow(q, t, y.omega);
             }
         }
-        SystemHour { runs, past: x.past, extra, heat, cold: y.cold }
+        SystemHour { runs, past: x.past, extra, heat, cold: y.cold, pump: pump + y.pump }
     }
 
     /// The second calculation of a unit with coils: see `Handler::coils`.
