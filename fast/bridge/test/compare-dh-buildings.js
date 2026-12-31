@@ -49,7 +49,15 @@ export function randomPart(seed) {
   if (chance(0.4)) ventilation.extractOnly = [{ id: 'toilets', ...side({ terminals: [{ id: 't', flowInUse: 90, flowWhenEmpty: 0, control: 'NONE', excess: 'DEFAULT' }], ducts: { ...unit.extract.ducts } }), fan: { inUseW: 40, whenEmptyW: 0 } }]
   if (chance(0.2)) { ventilation.unit = 'NONE'; ventilation.airingByHand = { flowInUse: 600, flowWhenEmpty: 0 } }
   if (chance(0.2)) officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
+  againstHeat(seed, declaration)
   return declaration
+}
+/** Water that evaporates in the stale air, in every second office, and windows that a control opens. Dice of its own: the rest of an office stays as it was. */
+function againstHeat(seed, { building, officeEquipment }) {
+  const { chance, between, one } = dice(seed + 9e6), { unit } = officeEquipment.ventilation
+  if (unit !== 'NONE' && seed % 2 === 1) unit.evaporativeCooling = { roomsAboveC: between(20, 25), flow: { startsAfterK: between(0, 1), overK: between(0.5, 3) } }
+  const settings = () => { const shutsBelowC = between(20, 24); return { shutAtC: shutsBelowC - 1, shutsBelowC, opensAboveC: shutsBelowC + 1, openAtC: shutsBelowC + between(1.5, 3), outdoorShutAtC: 8, outdoorOpenAtC: between(10, 16), outdoorColderByK: one([-1, 0, 2]) } }
+  if (chance(0.5)) officeEquipment.automaticWindows = building.envelope.windows.filter(({ aouvMaxFraction: most }) => most > 0).map(({ id }) => chance(0.5) ? id : { id, heatingSeason: settings(), betweenSeasons: settings(), coolingSeason: settings() })
 }
 
 /** The same offices with an air handling unit that blows air of the rooms in again: of type 2, or with `byNeed` of type 3 or 4. */

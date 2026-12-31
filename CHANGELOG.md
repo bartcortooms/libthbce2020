@@ -7,10 +7,11 @@ Each version says what it changes in **calculated results** and in **declaration
 ### Calculated results
 
 - **A sunlit unheated space, such as a veranda, with walls that open.** Its walls now stay at night as they really were in the evening, from 22 to 7 h, as the sentences on pages 112, 115 and 117 of Annexe III say. They followed the temperature through the night. After an hour with nobody at home they open half while it gets cooler. In an invented house the Bbio goes from 102.14 to 101.93 and the Cep from 195.54 to 195.21 kWh/m². A space whose walls stay shut does not change. In the three studies that we have with such a space the Bbio moves by 0.03 points at most, too little to test it. (AMB-072)
+- **Water that evaporates in the stale air of a ventilation unit,** in offices and teaching. The Cep now counts the electricity of its pump (Annexe III, Eqs. 566 and 567, p. 386), which was left out by mistake. In an invented office it goes from 124.82 to 124.83 kWh/m². Bbio and DH do not change.
 
 ### Declarations and interface
 
-- **The fast calculation** (`libthbce2020/fast`) has verandas with walls that open.
+- **The fast calculation** (`libthbce2020/fast`) has verandas with walls that open, and the Cep of offices with water that evaporates in the stale air.
 
 ## 0.23.0
 

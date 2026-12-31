@@ -48,6 +48,9 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-388 · Water that evaporates in the stale air** (§6.3.3.4.2, Eqs. 476 to 485, pp. 363 and 375). The formula for saturated air takes the water in grams, and the search goes in steps of 0.1 g/kg with a straight line in the last one. The humidifier reaches 80 % (Tableau 61). Air that is already more humid than that passes unchanged.
   - *Why.* With kilograms the air would never be saturated.
   - *Doubt:* small. The specification has the same readings.
+  - *The pump* (Eqs. 566 and 567, p. 386). Its electricity follows from the water that the air takes up, in kg/s, as Eq. 486 gives it and Tableau 61 has it. Without evaporation there is none.
+  - *Doubt about that unit: high.* The curve looks like the pressure of a pump times a flow, divided by an efficiency, and fits litres per hour better. The page converts nothing, so we keep kg/s. For 10 litres per hour that gives about 5 W, and litres per hour about 7 W.
+  - *Before version 0.24.0* the library did not count this electricity, by mistake.
 - **AMB-389 · Windows opened for fresh air** (§6.2.3.2.3 and §5.13, Eqs. 162, 256 and 413). In rooms without a system the declared flow is taken 1.7 times (Cfenb) in the hours of use. When people also open the windows against the heat, the larger of the two flows counts, not their sum.
   - *Why.* Eq. 256 takes the larger one.
   - *Doubt:* small.

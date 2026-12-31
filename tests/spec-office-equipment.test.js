@@ -4,7 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { BUREAUX_LIGHTING_PARAMETERS, roomsOf } from '../dist/method/core/lighting/room-lighting.js'
 import { installedLampPower, installedLampsWPerM2, lampFactorsOf } from '../dist/method/core/lighting/office-lamps.js'
-import { coolByEvaporation } from '../dist/method/core/ventilation/evaporative-cooling.js'
+import { coolByEvaporation, pumpOfHumidifierW } from '../dist/method/core/ventilation/evaporative-cooling.js'
 import { extraVentilationRuns, freshAirOf, prepareOfficeVentilation, staleAirOf } from '../dist/method/core/ventilation/office-ventilation.js'
 
 import { steeredFlow, steeredPower } from '../dist/method/core/ventilation/unit-by-need.js'
@@ -61,6 +61,11 @@ describe('water that evaporates in the stale air', () => {
     const found = coolByEvaporation(given.theta_in, given.omega_in)
     expect(found.temperatureC).toBeCloseTo(wanted.theta_out, 6)
     expect(found.humidityKgPerKg).toBeCloseTo(wanted.omega_out, 9)
+  })
+  const pumps = cases('evaporative-cooler-of-an-air-unit').filter(({ given, expect: wanted }) => given.active === 1 && wanted.W_aux_adiab > 0)
+  it('counts the electricity of the pump (Eq. 566)', () => {
+    expect(pumps.length).toBeGreaterThan(5)
+    for (const { id, given, expect: wanted } of pumps) expect(pumpOfHumidifierW(Math.abs(given.q_m) * (coolByEvaporation(given.theta_in, given.omega_in).humidityKgPerKg - given.omega_in)) / wanted.W_aux_adiab, id).toBeCloseTo(1, 6)
   })
 })
 

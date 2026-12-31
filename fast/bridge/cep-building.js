@@ -8,7 +8,7 @@ import { circuitsOf } from './circuits.js'
 import { checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, coolingOf, emitterOf, hasBeside, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
-import { systemsOfFlats, systemsOfOffices } from './systems.js'
+import { systemsOfFlats, systemsOfOffices, waterInUnits } from './systems.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
 /** Changes with the layout that `engine/src/flat_building_cep.rs` reads. */
@@ -31,8 +31,6 @@ function electricityOfFlats(system) {
 function electricityOfOffices(ventilation) {
   const units = lib.unitsOf(ventilation)
   for (const unit of units) refuse(lib.hasCoil(unit), 'VENTILATION', 'a coil in the ventilation of offices')
-  // The library does not count the electricity of the pump (Eqs. 566 and 567, p. 386). The engine does.
-  for (const { evaporativeCooling } of units) refuse(evaporativeCooling !== 'NONE', 'VENTILATION', 'the pump of water that evaporates in the air')
   // The library has no Cep with such a unit yet (AMB-595).
   for (const { recirculation } of units) refuse(recirculation?.follows !== undefined, 'VENTILATION', 'an air handling unit that heats or cools the rooms by their need')
   return [...units.map(({ exchanger }) => [exchanger === 'NONE' ? 0 : exchanger.electricalPowerW]), ...ventilation.extractOnly.map(({ fan }) => [fan.whenEmptyW, fan.inUseW, fan.extraW ?? 0])]
@@ -77,12 +75,12 @@ const CLIMATES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
 const placeOfDh = new WeakMap()
 export const withDh = (numbers, dh) => { numbers[placeOfDh.get(numbers)] = dh; return numbers }
 /** The whole list: one zone with one group, that has equipment of its own or `onWater`, the machines of `circuitsOf`. No coil in a unit. `highest`: the DH from which the lump sum stays the same. `withDh` puts in the DH itself. */
-function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest, unitFans = [], beside = [], onWater: { pipes = [], cooledBy = [0], generations = [], coolers = [], roomsCooled = [] } = {} }) {
+function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest, unitFans = [], wet = [], beside = [], onWater: { pipes = [], cooledBy = [0], generations = [], coolers = [], roomsCooled = [] } = {} }) {
   const { rooms: numbers } = zoneOfOne(building, { ...rooms, start }), spaces = spacesOf(building)
   const upToDh = [VERSION, ...numbers, ...emitter, ...programmer, pipes.length ? 0 : 1, 1, homes, ...equipment, ...pipes, ...fans, ...aired, ...cooledBy, ...list(systems), ...list(generations), ...list(coolers), ...lifts, ...parks, ...panels,
     CLIMATES.indexOf(building.location.climateZone)]
   // No machine for the air of several groups, then the group with fans in its emitters, and what cools its rooms through pipes.
-  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0, ...(beside.length || spaces.length ? [0, ...list(spaces), ...list(beside)] : [])])
+  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0, ...(wet.length || beside.length || spaces.length ? [...list(wet), ...list(spaces), ...list(beside)] : [])])
   placeOfDh.set(all, upToDh.length)
   return all
 }
@@ -167,7 +165,7 @@ function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}
     unitFans, onWater, rooms: { opens: undefined, automatic: equipment.automaticWindows, timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf) },
     // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
     start: [19, 18, Math.max(0, humidityKgPerKg)], programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, building.location),
-    equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), systems: withElectricity(systemsOfOffices(ventilation), electricityOfOffices(ventilation)),
+    equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), systems: withElectricity(systemsOfOffices(ventilation), electricityOfOffices(ventilation)), wet: waterInUnits(ventilation),
     lifts: lifts === undefined ? [0] : liftsOf(lifts, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)), parks: parksOf(equipment.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(equipment.photovoltaic, climate, rules) })
 }
 
