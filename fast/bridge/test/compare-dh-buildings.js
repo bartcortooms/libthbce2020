@@ -20,7 +20,8 @@ export async function compareDhBuilding(study, tolerance = 1e-7) {
   try { own = fast.dh(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
   const report = await T.simulate(study, { indicators: ['dh'], hours: 'all' })
   if (report.dh?.value === undefined) return { library: JSON.stringify(report.dh).slice(0, 300) }
-  const { value } = report.dh, { most, first } = dhHoursApart(report.hours.comfort, own.hours, tolerance, notReported(study))
+  // A block of flats on one boiler has no hours: the engine then has all homes, and the report their mean.
+  const { value } = report.dh, { most, first } = own.hours ? dhHoursApart(report.hours.comfort, own.hours, tolerance, notReported(study)) : {}
   return { value, fast: own.dh, result: Math.abs(value - own.dh), most, ...(first ? { first } : {}) }
 }
 

@@ -31,7 +31,7 @@ export function startGroups(zone: ZoneOfGroups, indicator: 'dh' | 'cep'): Evalua
   return zone.studies.map((study, i) => {
     const state = planOf(study)
     if (state.kind !== 'house') throw new Error('Each group needs its installed equipment.')
-    const plan = people && indicator === 'cep' ? prepareEvaluation(state.request, shared?.panels ? { onPanels: homesTogether } : undefined, people.flats) : state.plan
+    const plan = people && indicator === 'cep' ? prepareEvaluation(state.request, { ...(shared?.panels && { onPanels: homesTogether }), ...(shared?.plants.length && { onPlant: homesTogether }) }, people.flats) : state.plan
     new SimulationDiagnostics().run(() => { startResidentialYear(indicator, state.request, weatherFor(study.climate), plan, { ...people,
       ...(shared?.panels && { panels: { homes: zone.homes[i]!, homesTogether, areaShare: zone.areas[i]! / total(zone.areas), other: [], own: [] } }) }) })
     return plan

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, exampleHouse, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 import { hourTogether, pipesOfTwoZonesHour } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
 import { boilerIn, flatsOf, pumpIn } from './flats-fixture.js'
 import { sunny } from './groups-fixture.js'
@@ -33,6 +34,11 @@ function group (kind, id, count, homes, { edit = () => {}, change = () => {} } =
   }
   change(study)
   return compileDeclaration(study, climate)
+}
+/** Outside the heated volume, where the fast calculation knows a common boiler or tank too. */
+const outside = study => {
+  if (boilerIn(study)) boilerIn(study).installation.generator.location = 'UNHEATED'
+  else pumpIn(study).system.storage.position = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.6 }
 }
 const strong = house => Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 })
 
@@ -81,9 +87,10 @@ describe.each(['boiler', 'heat pump'])('groups on one %s', kind => {
 
   // The first extracts more air, so it takes in that of the others. The last has more sun and lighter walls.
   it('share its work by what each asks in the hour, and pass on their air', async () => {
-    const counts = [1, 2, 2], studies = counts.map((count, i) => group(kind, `group-${i}`, count, 5, { edit: [strong, () => {}, sunny][i] }))
-    const { groups, finalEnergy } = await simulateGroups(studies, { indicators: ['finalEnergy'], hours: 'all' }), years = groups.map(({ hours }) => hours.energy)
+    const counts = [1, 2, 2], studies = counts.map((count, i) => group(kind, `group-${i}`, count, 5, { edit: [strong, () => {}, sunny][i], change: kind === 'boiler' ? undefined : outside }))
+    const { groups, finalEnergy, cep } = await simulateGroups(studies, { indicators: ['finalEnergy', 'cep'], hours: 'all' }), years = groups.map(({ hours }) => hours.energy)
     expect(finalEnergy.status).toBe('computed')
+    if (kind !== 'boiler') expect((await loadFast()).cepGroups(studies).cep).toBeCloseTo(cep.value, 4)
     const usedOf = ({ gasWh, electricityWh }) => sum([...Object.values(gasWh ?? {}), ...Object.values(electricityWh)])
     let compared = 0, used = 0
     years[0].forEach((_, i) => {
@@ -112,9 +119,11 @@ it('three groups on one boiler are the uncut group too', async () => {
 
 describe('a boiler that is too small', () => {
   it('leaves nothing out: what one hour could not give is asked again', async () => {
-    const small = study => Object.assign(boilerIn(study).installation.generator, { nominalPower: 9000, intermediatePower: 2700 }), counts = [1, 2, 2]
+    const small = study => { outside(study); Object.assign(boilerIn(study).installation.generator, { nominalPower: 9000, intermediatePower: 2700 }) }, counts = [1, 2, 2]
     const studies = counts.map((count, i) => group('boiler', `group-${i}`, count, 5, { edit: [strong, () => {}, sunny][i], change: small }))
-    const { groups } = await simulateGroups(studies, { indicators: ['finalEnergy'], hours: 'all' })
+    const { groups, cep } = await simulateGroups(studies, { indicators: ['finalEnergy', 'cep'], hours: 'all' }), fast = (await loadFast()).cepGroups(studies)
+    expect(fast.refused).toBeUndefined()
+    expect(fast.cep).toBeCloseTo(cep.value, 4)
     let before = { heating: 0, ecs: 0 }, short = 0
     for (let i = 0; i < 8760; i++) {
       const all = of => sum(groups.map(({ hours }, k) => counts[k] * of(hours.energy[i]))), left = {}

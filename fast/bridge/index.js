@@ -8,6 +8,7 @@ import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
 import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh } from './cep-building.js'
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
+import { plantIn } from './common-plant.js'
 import { cepOfGroups, cepOfZone, dhOfGroups, sharedZone } from './groups.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
@@ -146,6 +147,11 @@ export async function fastBbio(wasm) {
     const v = new Float64Array(memory.buffer, out(), 2 + 7 * studies.length)
     return studies.map((_, i) => v[2 + 7 * i])
   }
+  /** A block of flats on one boiler: all its homes, because the boiler and its pipes are those of all. */
+  const cepOnPlant = (study, prepared, options) => {
+    const shared = accepted(() => sharedZone([study], {}, 'cep')), [dh] = dhOfEach([study], shared), { rules, numbers } = cepOfGroups([study], shared, timetables, [dh], study.climate)
+    return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, rules, numbers, options), options?.hours, shared.homes[0])
+  }
   const ofGroups = (indicator, calculate) => (studies, options = {}) => {
     try {
       const shared = accepted(() => sharedZone(studies, options, indicator))
@@ -168,7 +174,9 @@ export async function fastBbio(wasm) {
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
      *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH, and STOPPED. */
     cep: orStopped('cep', (study, options) => {
-      const prepared = preparedCep(study), several = isCepBuilding(prepared), rules = rulesOfCep(prepared)
+      const prepared = preparedCep(study)
+      if (prepared.thc && plantIn(prepared.thc)) return cepOnPlant(study, prepared, options)
+      const several = isCepBuilding(prepared), rules = rulesOfCep(prepared)
       const numbers = several ? numbersOfCepBuilding(prepared, study.climate, timetables, options) : numbersOfCep(prepared, study.climate)
       requireLibrary(study, 'cep')
       if (several) {
@@ -181,7 +189,10 @@ export async function fastBbio(wasm) {
     }),
     /** Degree hours of discomfort.
      *  @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
-    dh: orStopped('dh', (study, options) => dhOf(study, options)),
+    dh: orStopped('dh', (study, options) => {
+      const { declarations } = preparedDh(study)
+      return declarations && plantIn(declarations) ? { dh: dhOfEach([study], accepted(() => sharedZone([study])))[0] } : dhOf(study, options)
+    }),
     /** @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
     bbio: orStopped('bbio', (study, options) => {
       const given = handOver(preparedBbio(study), options)

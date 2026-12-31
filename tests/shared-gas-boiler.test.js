@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, exampleHouse, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { sharedHeatingPipesHour, sharedHeatingPipesIssue } from '../dist/method/core/thermal-model/shared-heating-pipes.js'
 import { flatsOf } from './flats-fixture.js'
 
@@ -113,11 +114,14 @@ describe('one boiler for four flats', () => {
   }, 120000)
 
   it('warms no room from outside the heated volume', async () => {
-    const outside = await run(flats(true, ({ installation }) => { installation.generator.location = 'UNHEATED'; installation.unheatedBufferFactor = 1 }))
+    const outdoors = flats(true, ({ installation }) => { installation.generator.location = 'UNHEATED'; installation.unheatedBufferFactor = 1 }), outside = await run(outdoors), fast = await loadFast()
     const inside = await run(flats(true))
     expect(outside.dh.status).toBe('computed')
     expect(outside.dh.value).toBeLessThan(inside.dh.value)
     expect(outside.cep.value).toBeGreaterThan(inside.cep.value)
+    // The calculation in Rust has the four homes together, and not their mean.
+    expect(fast.dh(outdoors).dh).toBeCloseTo(outside.dh.value, 3)
+    expect(fast.cep(outdoors).cep).toBeCloseTo(outside.cep.value, 4)
   }, 60000)
 
   it('has the same pipes when heat pumps feed them', async () => {

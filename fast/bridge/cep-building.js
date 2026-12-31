@@ -174,11 +174,11 @@ export const numbersOfCepBuilding = (prepared, climate, timetables, options) => 
 
 /** Homes that share the lifts, as the engine gives the electricity of whole lifts. */
 const homesOnLifts = ({ thc, building }) => thc?.installedUses.lifts?.zones.find(({ id }) => id === building.zones[0].id)?.numberOfDwellings ?? 1
-/** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. */
-export function cepOfBuilding(prepared, dh, answer, hours = false) {
+/** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. `whole`: the number of homes, if the engine calculated all of them and not their mean home. */
+export function cepOfBuilding(prepared, dh, answer, hours = false, whole = undefined) {
   const { building } = prepared, { altitude } = building.location, cooled = building.zones[0].isCooled === true
   refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
-  const [cep, cepNr, area] = answer, homes = homesOnLifts(prepared), part = (from, to) => [...answer.subarray(from, to)]
+  const [cep, cepNr, area] = answer, homes = whole === undefined ? homesOnLifts(prepared) : 1, part = (from, to) => [...answer.subarray(from, to)]
   const [heating, cooling, hotWater, lighting, fans, pumps, allLifts] = part(11, 19), [heatingGas, hotWaterGas, heatingWood] = part(19, 22), [coolingLumpSum, production, used] = part(25, 28), lifts = allLifts / homes
   const beyond = lib.ELECTRIC_PRIMARY_FACTOR * (allLifts - lifts), panels = prepared.thc?.photovoltaic ?? prepared.equipment?.photovoltaic
   const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood },
@@ -186,5 +186,11 @@ export function cepOfBuilding(prepared, dh, answer, hours = false) {
   if (!hours) return found
   const width = hourColumnsCepBuilding.length, own = answer.length - 8760 * hourColumnsCepGroup.length, ofBuilding = answer.slice(own - 8760 * width, own)
   for (let hour = 0; hour < 8760; hour++) ofBuilding[hour * width + hourColumnsCepBuilding.indexOf('lifts')] /= homes
-  return { ...found, hours: ofBuilding, groupHours: answer.slice(own) }
+  const ofGroup = answer.slice(own)
+  if (whole > 1) {
+    // As for a mean home: the energies of the building, and the heat and cold of the group.
+    for (let i = 0; i < ofBuilding.length; i++) ofBuilding[i] /= whole
+    for (let hour = 0; hour < 8760; hour++) for (const name of ['heatingW', 'coolingW']) ofGroup[hour * hourColumnsCepGroup.length + hourColumnsCepGroup.indexOf(name)] /= whole
+  }
+  return { ...found, hours: ofBuilding, groupHours: ofGroup }
 }

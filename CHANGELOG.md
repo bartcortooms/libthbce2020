@@ -14,7 +14,7 @@ Results of a declaration that 0.23.0 accepts change in three cases, those below.
 
 ### Declarations and interface
 
-- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. Homes may have water heaters of several kinds, more or fewer tanks than homes, and electric heaters beside the radiators or the floor of a heat pump. A house may have a veranda, also one with walls that open. Offices may have windows that a control opens, and water that evaporates in the stale air of a ventilation unit. In the Bbio the hall of a zone may be a group of its own. New are `dhGroups` and `cepGroups`, for several thermal groups of homes in one zone, each with equipment of its own. They can share lifts and solar panels. What it answered before does not change. [What it knows](docs/fast.md)
+- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. Homes may have water heaters of several kinds, more or fewer tanks than homes, and electric heaters beside the radiators or the floor of a heat pump. A house may have a veranda, also one with walls that open. Offices may have windows that a control opens, and water that evaporates in the stale air of a ventilation unit. In the Bbio the hall of a zone may be a group of its own. New are `dhGroups` and `cepGroups`, for several thermal groups of homes in one zone, each with equipment of its own. They can share lifts and solar panels. A gas boiler or a heat pump may serve several homes, also of several groups. What it answered before does not change. [What it knows](docs/fast.md)
 
 ## 0.23.0
 

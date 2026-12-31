@@ -123,15 +123,17 @@ For the DH and the Cep it knows this equipment:
 - **Solar panels** on the house, for the Cep.
 - **A car park that several houses share,** for the Cep: its light and its fans.
 
-Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different heating in one group, a boiler behind a heat pump, a boiler with a tank, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
+Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), homes with different heating in one group, a boiler behind a heat pump, a boiler with a tank, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 
 ### Flats
 
-**Several groups of homes in one zone:** `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take one study for each group, as `simulateGroups` does, with `{ hall: { groupId } }` where a group is the hall. The library calculates the mean home of each group. The engine needs whole groups here, because the air of the zone is shared out by their size. So the rooms and the flows are multiplied by the number of homes again, and each home has its own equipment. The lifts and the solar panels are those of all groups together. A boiler, a heat pump or air-to-air machines for several groups are refused (`EQUIPMENT`). In eight invented zones the DH is within 4e-7 °C·h. The Cep is within 3e-10 kWh/m², or within 5e-5 where the library moves as much by itself.
+**Several groups of homes in one zone:** `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take one study for each group, as `simulateGroups` does, with `{ hall: { groupId } }` where a group is the hall. The library calculates the mean home of each group. The engine needs whole groups here, because the air of the zone is shared out by their size. So the rooms and the flows are multiplied by the number of homes again, and each home has its own equipment. The lifts and the solar panels are those of all groups together. Air-to-air machines for several groups are refused (`EQUIPMENT`). In eight invented zones the DH is within 4e-7 °C·h. The Cep is within 3e-10 kWh/m², or within 5e-5 where the library moves as much by itself.
 
-The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels beside a lift of several homes are refused. A boiler or heat pump for several homes, and several groups that share their air are refused.
+The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels beside a lift of several homes are refused.
+
+**A boiler or heat pump for several homes**, of one group or of several, is one generation of the building with its pipes and its hot water loop. The engine then has all homes, and not their mean. It takes one gas boiler without a tank, or a heat pump on outdoor air with one tank. The boiler or tank must stand outside the heated volume, because the engine has no DH with one inside. A cold floor or cold water beside it is refused. In eight invented buildings the DH is within 2e-6 °C·h and the Cep within 8e-7 kWh/m². In a ninth, five flats, the Cep differs by 0.03. The library moves as much by itself there when one wall changes by a part in 10¹² (AMB-217).
 
 ### Offices, teaching, canteens and sports halls
 
