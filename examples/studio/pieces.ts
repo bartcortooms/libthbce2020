@@ -62,8 +62,10 @@ async function load(at: string, integrity = '', what: () => string) {
   )
   throw new NotLoaded(what(), status === 404 || status === 410)
 }
-/** Fetches a part before it is needed, unless the visitor asked the browser to save data. Without it nothing is lost. */
+/** The visitor asked the browser to save data. */
+export const savesData = () =>
+  Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+/** Fetches a part before it is needed, unless the visitor saves data. Without it nothing is lost. */
 export function fetchAhead(name: string) {
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } }
-  if (beside()[name] && !connection?.saveData) part(name, () => '').catch(() => undefined)
+  if (beside()[name] && !savesData()) part(name, () => '').catch(() => undefined)
 }

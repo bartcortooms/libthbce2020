@@ -5,7 +5,7 @@ import { signature } from './options.ts'
 import { canBeQuick, engineBytes, giveUp, keepQuick, quickFigures, quickOf } from './quick.ts'
 import { besideTheYear, spareWorkers } from './screen.ts'
 import { isDeclaration } from './house-kind.ts'
-import { NotLoaded } from './pieces.ts'
+import { NotLoaded, savesData } from './pieces.ts'
 import { isWhole, whole } from './whole.ts'
 import type { Answer, Figure, Figures, Inputs, Order, Request, WeatherFiles } from './types.ts'
 
@@ -137,6 +137,8 @@ export function comesSoon(probes: readonly Probe[], { inputs, files }: Pick<Prob
 export function want(probes: Probe[], by: Means) {
   means = by
   queue = probes.map(wanted).filter(missing)
+  // The figures of the opening are all in the page. A second one beside them is not worth the weather to who saves data.
+  if (savesData() && queue.every(({ quick }) => quick === 'beside')) queue = []
   resume()
 }
 /** Houses of one task: few enough that the list fills while one looks, and that a change does not wait for them. */
