@@ -9,12 +9,18 @@ const HOURS_OF_A_SWITCH = 14
 /** Table 58. */
 const EXCESS = { UNCERTIFIED: 1.3, CERTIFIED_AUTOREGULATING: 1.15, DEFAULT: 1.3, SELF_REGULATING: 1.15 }, factorOf = (table, choice) => typeof choice === 'object' ? choice.evaluated : typeof choice === 'number' ? choice : table[choice]
 
-/** The outlets or inlets of flats, as one. `hours` at its high flow in a week. */
+/** The part of the ducts inside the heated volume and their surface. Those of a house without a surface have 5 % of its living area, and a quarter inside (Table 60). */
+function ductsOf(ducts) {
+  if (ducts.kind === 'DECLARED') return [ducts.heatedVolumeLeakageFraction, ducts.area]
+  refuse(ducts.kind !== 'CONVENTIONAL_SINGLE_MOUTH', 'VENTILATION', ducts.kind)
+  const { source, value } = ducts.heatedVolumeLeakageRatio
+  return [source === 'DECLARED' ? value : 0.25, 0.05 * ducts.dwellingShab]
+}
+/** The outlets or inlets of homes, as one. `hours` at its high flow in a week. */
 function mouthOf({ ducts, leakageClass, assessment, baseFlow, peakFlow, overrun }, hours) {
-  const byFlow = ducts.kind === 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW'
-  refuse(!byFlow && ducts.kind !== 'DECLARED', 'VENTILATION', ducts.kind)
+  const byFlow = ducts.kind === 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW', [inside, area] = byFlow ? [0, 0] : ductsOf(ducts)
   const [peak, assessed, flow, excess] = assessment ? [assessment.peakFlow, 1, assessment.equivalentFlow, assessment.overrunFactor] : [peakFlow, 0, baseFlow, factorOf(EXCESS, overrun)]
-  return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, byFlow ? 0 : ducts.heatedVolumeLeakageFraction, 1, peak, assessed, flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, byFlow ? 0 : ducts.area]
+  return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, inside, 1, peak, assessed, flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, area]
 }
 const extractionOf = ({ extract, hours }) => [0, 0, 0, 1, 0, ...mouthOf(extract, hours)]
 /** Behind the exchanger: no coil that warms the fresh air, and none that cools it. */
@@ -32,6 +38,7 @@ function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReduc
 /** The systems of a mean home. */
 export function systemsOfFlats(system) {
   if (['FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'].includes(system?.kind)) {
+    refuse(system.otherSystems?.length > 0 && system.extract.ducts.kind === 'CONVENTIONAL_SINGLE_MOUTH', 'VENTILATION', 'several units that share the ducts of a house')
     const units = lib.calculateExtractionUnits(system)
     return [system, ...system.otherSystems ?? []].map(({ extract }, k) => extractionOf({ extract, hours: units[k].peakHoursPerWeek }))
   }

@@ -28,10 +28,13 @@ import {
 import { on, state } from '../examples/studio/store.ts'
 import { request } from '../examples/studio/worker.ts'
 import { packYears } from '../examples/weather/pack.js'
+import { importRseeOffice } from '../dist/index.js'
+import { electricOffice } from './rsee-office-file.js'
 
 const files = {},
   engine = gzipSync(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))).toString('base64'),
-  weather = JSON.stringify({ 'H2b.now': packYears('H2b') }),
+  weatherOf = zone => JSON.stringify({ [zone + '.now']: packYears(zone) }),
+  weather = weatherOf('H2b'),
   /** Another house for each test: what is known of one stays. */
   home = width => describedInputs({ width })
 let answer,
@@ -46,10 +49,10 @@ beforeAll(async () => {
   vi.stubGlobal('self', { postMessage: message => answer(message) })
   await import('../examples/studio-worker.ts')
 })
-const page = packed => {
+const page = (packed, more) => {
   vi.stubGlobal('document', {
     documentElement: {},
-    getElementById: id => ({ textContent: { 'weather-H2b-now': weather, 'fast-engine': packed }[id] ?? '""' })
+    getElementById: id => ({ textContent: { 'weather-H2b-now': weather, 'fast-engine': packed, ...more }[id] ?? '""' })
   })
 }
 beforeEach(() => {
@@ -130,6 +133,29 @@ describe('The fast calculation beside the library', () => {
       expect(texts[i].size).toBeLessThanOrEqual(2)
     })
   }, 120000)
+
+  it('gives the figures of offices from a study first, and their Bbio not where they share a building with homes', async () => {
+    const { declaration } = importRseeOffice(electricOffice)
+    // Its lamps give no light for their power, which the text refuses.
+    const json = JSON.stringify(declaration).replaceAll('"wattsPerM2PerLux":0', '"wattsPerM2PerLux":0.02')
+    const inputs = { example: 'custom', json, climate: 'open', future: 'now' },
+      list = mains.map(fig => ({ inputs, files, fig }))
+    page(engine, { 'weather-H1c-now': weatherOf('H1c') })
+    await all([...list.map(probe => ({ ...probe, quick: true })), ...list])
+    expect(orders[0].type).toBe('quick')
+    for (const fig of mains) {
+      const [quick, { values, limits }] = [quickOf(signature(inputs, files), fig), chosenFigures(inputs, files, fig)]
+      expect(quick.values[fig], fig).toBeCloseTo(values[fig], 4)
+      expect(quick.limits).toEqual(limits)
+    }
+    const beside = { ...inputs, json: JSON.stringify({ ...JSON.parse(json), beside: { use: 'homes', declaration } }) }
+    await all(
+      [{ inputs: beside, files, fig: 'dh', quick: true }],
+      () => {},
+      () => Boolean(figuresFor(beside, files, 'dh'))
+    )
+    expect(quickOf(signature(beside, files), 'bbio')).toBeUndefined()
+  }, 60000)
 
   it('shows the Bbio of the house beside a choice that does not move it', async () => {
     const inputs = home(11.5),
