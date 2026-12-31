@@ -7,7 +7,7 @@ import { timetablesOf, timetablesOfUse } from './timetables.js'
 const VERSION = 17
 /** The same for a building of flats, of another use, of several groups or of several zones, which `engine/src/flat_building.rs` reads. */
 const BUILDING_VERSION = 1
-const HOUSE = 1, FLATS = 2, OFFICES = 3, SPORTS = 25, COOLING = 26
+const HOUSE = 1, FLATS = 2, OFFICES = 3, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
 export const raw = value => typeof value === 'number' ? value : value?.value ?? Number(value)
@@ -34,9 +34,10 @@ const has500Lux = ({ usage, groups }) => {
 }
 /**
  * Readings of the library in rooms of other uses than homes, as options of the engine. The last 25 hours of the year stand in no timetable: they are an ordinary week (AMB-315, AMB-480).
- * A meeting room of offices needs 500 lx before the edition of May 2026, and closest to official results, and then 50 lx (AMB-363). `ids`: the rules of the profile.
+ * A meeting room of offices needs 500 lx before the edition of May 2026, and closest to official results, and then 50 lx (AMB-363). One rule of `closest` changes the daylight of rooms that it reaches in part (AMB-510). `ids`: the rules of the profile.
  */
 export const rulesOfRooms = ({ zones }, ids) => ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable',
+  ...(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') ? ['artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room'] : []),
   ...(ids.includes('MEETING_ROOM_AT_500_LUX') || zones.some(has500Lux) ? ['rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building=like-other-meeting-rooms'] : [])]
 export const namesOf = (indicator, profile) => profile === undefined || profile === 'published' ? [] : lib.rulesOfProfile(indicator, profile) ?? []
 export function rulesOfProfile(indicator, profile, known) {
@@ -342,14 +343,11 @@ export function lightOf(building, { usage }, { id, roomLighting }, lampsOf = () 
   })), ...windows]
 }
 
-/**
- * Readings of the library for uses with rooms that the engine does not have, so that its answer would be another.
- */
-export function checkRooms({ zones }, ids, indicator = 'bbio') {
+/** For DH and Cep: a reading of the library that the engine does not have, so that its answer would be another. */
+export function checkRooms({ zones }) {
   for (const { usage, groups } of zones) for (const { roomLighting } of lib.hasRooms(usage) ? groups : []) {
     const { edition, locals } = roomLighting
-    refuse(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') && usage !== SPORTS && locals.some(({ daylightAccessRatio }) => daylightAccessRatio !== 1), 'RULE', 'ROOM_DAYLIGHT_DIVIDED_TWICE')
-    refuse(indicator !== 'bbio' && usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
+    refuse(usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
   }
 }
 
@@ -372,16 +370,15 @@ function zoneOf(building, bbio, zone, { noise, timetables }) {
 
 /**
  * Every number of a house, or of a building with flats, another use, several groups or several zones, for the Bbio, or a refusal. Nothing is calculated for an hour here.
- * `timetables` gives the timetables of a zone to the engine and returns their number there. `anyway` is for a comparison: the engine calculates by its own readings in place of a refusal by `checkRooms`.
+ * `timetables` gives the timetables of a zone to the engine and returns their number there.
  */
-export function numbersOf({ building, bbio }, timetables = () => 0, { anyway = false } = {}) {
+export function numbersOf({ building, bbio }, timetables = () => 0) {
   known('bbio', bbio)
   if (isPlainHouse(building) && bbio.sharedZoneBbio === undefined) {
     const { group, numbers } = roomsOf(building)
     return complete(numbers(flowsOf(group), startOf(bbio, group, bbio.initialHumidity)))
   }
   for (const { usage } of building.zones) refuse(usage !== HOUSE && usage !== FLATS && !lib.hasRooms(usage), 'NOT_A_HOUSE', 'use ' + usage)
-  if (!anyway) checkRooms(building, namesOf('bbio', bbio.comparisonProfile))
   for (const { hall } of [bbio.sharedZoneBbio ?? []].flat()) refuse(hall !== 'NONE' && hall !== 'FICTITIOUS', 'SHARED_AIR')
   checkBuilding(building)
   const noise = lib.resolveBayOpeningNoiseExposure(building)

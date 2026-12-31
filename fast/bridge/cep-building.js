@@ -129,7 +129,7 @@ function heatingOfOffices({ heating, heatingEmitter }, area, tanks, standby) {
 function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}) {
   const { building, equipment, edition, highest } = prepared, { heating, hotWater, ventilation, lifts } = equipment, rules = rulesHere(prepared), [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area)
   checkOffices(equipment)
-  if (!anyway) checkRooms(building, namesOf('cep', profileOf(prepared)), 'cep')
+  if (!anyway) checkRooms(building)
   refuse(edition === 'BEFORE_MAY_2026' && usage === 5 && !zone.isCooled, 'RULE', 'the lump sum for cooling of a secondary school by the edition of 2021')
   refuse(hotWater.kind === 'TANK_OF_THE_MACHINE', 'EQUIPMENT', 'the tank of a machine that also heats the rooms of offices')
   refuse(hotWater.sharedAs !== undefined, 'EQUIPMENT', 'tanks for several groups of offices')
@@ -143,7 +143,7 @@ function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}
     lifts: lifts === undefined ? [0] : liftsOf(lifts, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)), parks: parksOf(equipment.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(equipment.photovoltaic, climate, rules) })
 }
 
-/** Every number of flats, offices or teaching for the Cep, or a refusal. `withDh` has to follow. `timetables` and `anyway` are those of `numbersOf`. */
+/** Every number of flats, offices or teaching for the Cep, or a refusal. `withDh` has to follow. `timetables` and `anyway` are those of `numbersOfDhBuilding`. */
 export const numbersOfCepBuilding = (prepared, climate, timetables, options) => (prepared.thc ? numbersOfFlats : numbersOfOffices)(prepared, climate, timetables, options)
 
 /** Homes that share the lifts, as the engine gives the electricity of whole lifts. */

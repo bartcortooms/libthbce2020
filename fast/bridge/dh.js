@@ -115,12 +115,12 @@ function numbersOfOffices({ building, equipment }, timetables, { anyway = false 
   checkOffices(equipment)
   refuse(equipment.heatingEmitter === undefined, 'EQUIPMENT', equipment.heating?.kind)
   const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { ventilation } = equipment
-  if (!anyway) checkRooms(building, namesOf('dh', lib.officeProfile('dh', equipment.comfortProfile)), 'dh')
+  if (!anyway) checkRooms(building)
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
   return inSummer(building, { opens: undefined, timetables: timetables(timetablesOfUse(usage)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf),
     summer: [...slowOf(inertia), ...emitterOf({ emitter: lib.emitterOfOffices(equipment.heatingEmitter) }), 0, ...airedBy(ventilation), ...waterOfOffices(equipment.hotWater, { area, usage })],
     systems: systemsOfOffices(ventilation) })
 }
 
-/** Every number of flats, offices or teaching for the DH, or a refusal. `timetables` and `anyway` are those of `numbersOf`. */
+/** Every number of flats, offices or teaching for the DH, or a refusal. `timetables` is that of `numbersOf`. `anyway` is for a comparison: the engine calculates by its own reading in place of a refusal by `checkRooms`. */
 export const numbersOfDhBuilding = (prepared, timetables, options) => (prepared.declarations ? numbersOfFlats : numbersOfOffices)(prepared, timetables, options)

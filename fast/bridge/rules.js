@@ -16,7 +16,7 @@ export const supported = {
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
   SEASON_AT_8_UTC: 'engine',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices, teaching or a canteen has daylight in a part of it, the study is refused (RULE)',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a home with one is refused (VENETIAN_BLIND)'
 }
@@ -42,7 +42,7 @@ export const supportedDh = {
   SEASON_AT_8_UTC: 'engine',
   FANS_AT_SETPOINT: 'engine',
   SLOW_STORAGE_STANDS_STILL: 'engine',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices or teaching has daylight in a part of it, the study is refused (RULE)',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_AS_IN_BBIO: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)'
@@ -69,7 +69,7 @@ export const supportedCep = {
   STANDBY_OF_COOLING_MODE: 'bridge',
   INVERTER_CURVE_POINTS: 'bridge',
   PANEL_TILT_AS_RADIANS: 'bridge',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices or teaching has daylight in a part of it, the study is refused (RULE)',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   NO_HALL_LIGHT: 'bridge',
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',

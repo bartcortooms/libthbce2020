@@ -10,7 +10,7 @@ import { hourColumnsCepBuilding, hourColumnsCepGroup } from '../index.js'
 import { T, fast } from './compare.js'
 import { randomEnergy } from './compare-cep.js'
 import { yearsAt } from './compare-dh.js'
-import { closestOf, imported, randomPart } from './compare-dh-buildings.js'
+import { imported, randomPart } from './compare-dh-buildings.js'
 import { dice } from './random-house.js'
 
 /** What the library has of an hour in the columns of the fast calculation, and what counts as the size of a quantity. The first of each pair is of homes, the second of offices. */
@@ -75,7 +75,7 @@ const count = (from, number) => Array.from({ length: number }, (_, k) => +from +
 export async function* rooms(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
     const declaration = randomOffices(seed), climate = await yearsAt(declaration)
-    yield [seed, profile => T.compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...(profile === 'closest' ? { energyProfile: closestOf('cep'), comfortProfile: closestOf('dh') } : {}) } }, climate)]
+    yield [seed, profile => T.compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...(profile === 'closest' ? { energyProfile: 'closest', comfortProfile: 'closest' } : {}) } }, climate)]
   }
 }
 const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)

@@ -130,9 +130,8 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 
 Heat networks, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
-Three things of the library are missing here, and a study that needs one is refused with `RULE`:
+Two things of the library are missing here, and a study that needs one is refused with `RULE`:
 
-- **Daylight that is divided twice** (`ROOM_DAYLIGHT_DIVIDED_TWICE`, AMB-510), a rule of `closest`. It counts where daylight reaches only a part of a room.
 - **The rest room of a primary school** with a permit before May 2026, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 - **A car park whose lamps are detected all day and stay on while it is closed**, with the rule `CAR_PARK_DETECTED_ALL_DAY` of `closest`.
 

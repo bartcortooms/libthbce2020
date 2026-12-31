@@ -53,14 +53,11 @@ export function randomPart(seed) {
 
 const yearFor = async declaration => summerAt(declaration)
 const count = (from, number) => Array.from({ length: number }, (_, k) => +from + k)
-/** The rules of the closest profile that the engine has for these rooms. */
-const roomRules = new Set(['ROOM_DAYLIGHT_DIVIDED_TWICE'])
-export const closestOf = key => 'hypotheses:' + [...new Set(Object.entries(T.officialDifferences).flatMap(([id, { closest = [], offices = [], words }]) => closest.includes(key) && offices.includes(key) && !roomRules.has(id) ? [words[key]] : []))].join('+')
 /** Each gives a name and the study by a profile. */
 export async function* rooms(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
     const declaration = randomPart(seed), climate = await yearFor(declaration)
-    const by = (equipment, profile) => T.compileBioclimatic({ ...declaration, officeEquipment: { ...equipment, ...(profile === 'closest' ? { comfortProfile: closestOf('dh') } : {}) } }, climate)
+    const by = (equipment, profile) => T.compileBioclimatic({ ...declaration, officeEquipment: { ...equipment, ...(profile === 'closest' ? { comfortProfile: 'closest' } : {}) } }, climate)
     yield [seed, profile => by(declaration.officeEquipment, profile)]
   }
 }
