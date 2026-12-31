@@ -68,10 +68,10 @@ const uses = (mode: Mode) =>
   mode === 'bc' ? L('besoins et consommations', 'needs and consumption') : L('confort d’été', 'summer comfort')
 
 const workbookPage = 'https://rt-re-batiment.developpement-durable.gouv.fr/documents-complementaires-a706.html'
-/** The page's own year of a zone, as an example of the format. The official years may not be passed on. */
+/** The page's own year of a zone as it was built, never lowered, as an example of the format. The official years may not be passed on. */
 async function giveModel(inputs: Inputs, mode: Mode) {
   const zone = zoneOf(inputs),
-    years = await openYears(zone, 'now')
+    years = await openYears(zone, 'now', 'text')
   download(
     `${L('modele', 'example')}-${zone}-Th-${mode === 'bc' ? 'BC' : 'D'}.csv`,
     years[mode === 'bc' ? 'thBC' : 'thD'].csv,

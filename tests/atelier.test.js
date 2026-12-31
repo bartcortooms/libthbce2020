@@ -106,7 +106,7 @@ import {
 } from '../examples/studio/store.ts'
 import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
 import { withSun } from '../examples/weather/sun.ts'
-import { compute, halt, listen, recall, recognize } from '../examples/studio/worker.ts'
+import { compute, halt, listen, recall, recognize, request } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
@@ -118,6 +118,8 @@ import {
   buildingName,
   homesTogether,
   openStudy,
+  reasonOfWeather,
+  shiftOfWeather,
   statement,
   studySize,
   withResults,
@@ -1250,7 +1252,7 @@ async function openClimate(inputs, house) {
       textContent: JSON.stringify({ [key]: packYears(name) })
     })
   })
-  const years = await openYears(siteOfDeclaration(house).climateZone, inputs.future)
+  const years = await openYears(siteOfDeclaration(house).climateZone, inputs.future, 'closest')
   vi.unstubAllGlobals()
   return loadClimate({
     location: siteOf(house),
@@ -2756,6 +2758,70 @@ describe('What an opened study can be compared for', () => {
       const [sans, without] = words(complete)
       expect(sans).toContain('sans les comparer')
       expect(without).toContain('Not to be compared yet')
+    }
+  })
+})
+
+describe('How much the weather of the page moves a figure', () => {
+  const study = (climateZone, example = false) => ({ example, last: { report: { verdict: { complete: true, differences: [], weather: { climateZone } } } } })
+  /** What the page says about the weather, in French and in English. */
+  const said = (fig, opened, inputs = {}) => {
+    const before = state.inputs
+    vi.stubGlobal('document', { documentElement: {} })
+    try {
+      state.inputs = { ...before, climate: 'open', future: 'now', ...inputs }
+      return ['fr', 'en'].map(code => (setLanguage(code), reasonOfWeather(opened, fig)))
+    } finally {
+      state.inputs = before
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
+  }
+  const zoneNames = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
+  const sizes = { bbio: () => '11 %', dh: zone => ({ H1c: '1 à 14 %', H2d: '10 à 28 %' })[zone] ?? '18 %', cep: () => '10 %' }
+
+  it.each(['bbio', 'dh', 'cep'])('goes with %s and with the zone', fig => {
+    for (const zone of zoneNames) {
+      const [fr, en] = said(fig, study(zone)), size = sizes[fig](zone)
+      expect(fr, zone).toContain(size)
+      expect(en, zone).toContain(size.replace('à', 'to'))
+      expect(fr.match(/\d+ %/g), zone).toHaveLength(1)
+      expect(fr.includes('augmente beaucoup'), zone).toBe(false)
+      expect(fr.includes('abaissons les températures d’été de 1,095 °C'), zone).toBe(fig === 'dh' && zone === 'H1c')
+      expect(en.includes('lower the summer temperatures by 1.095 °C'), zone).toBe(fig === 'dh' && zone === 'H1c')
+      expect(fr.includes('réduit les DH'), zone).toBe(fig === 'dh' && zone === 'H2d')
+      // No Cep went above its maximum because of it.
+      expect(fr.includes('Ne jugez donc pas'), zone).toBe(fig !== 'cep')
+      expect(en.includes('do not judge'), zone).toBe(fig !== 'cep')
+    }
+  })
+
+  it('says of H1c by the text that nothing is lowered and DH is far too high', () => {
+    expect(shiftOfWeather('dh', 'H1c', 'text')).toContain('de 31 à 97 %')
+    expect(shiftOfWeather('dh', 'H1c', 'text')).not.toContain('abaiss')
+    for (const zone of zoneNames.filter(zone => zone !== 'H1c'))
+      expect(shiftOfWeather('dh', zone, 'text')).toBe(shiftOfWeather('dh', zone, 'closest'))
+  })
+
+  it('asks for the weather of the rules that a year is calculated with, and leaves an opened file as it is', async () => {
+    vi.stubGlobal('document', { getElementById: () => ({ textContent: JSON.stringify({ 'H1c.now': packYears('H1c') }) }) })
+    try {
+      const inputs = { ...defaults, zone: 'H1c' }, text = 'h,te0 (C)\n0,1.0\n',
+        files = { bc: new File([text], 'bc.csv'), d: new File([text], 'd.csv') },
+        ids = await Promise.all(['closest', 'text'].map(async by => { const { weather } = await request(inputs, {}, by); return [weather.rules, weather.thD.id] })),
+        own = await Promise.all(['closest', 'text'].map(async by => (await request({ ...inputs, climate: 'csv' }, files, by)).weather.thD.csv))
+      expect(ids).toEqual([['closest', 'open-H1c.now-heatwave-lowered'], ['text', 'open-H1c.now-heatwave']])
+      expect(own[0]).toBe(own[1])
+      expect(own[0]).toContain('1.0')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('is not said of another weather, nor of the study that the page wrote', () => {
+    for (const fig of ['bbio', 'dh', 'cep']) for (const zone of ['H1c', 'H2b']) {
+      const others = [said(fig, study(zone), { climate: 'csv' }), said(fig, study(zone), { future: '2c' }), said(fig, study(zone, true)), said(fig, study(zone, true), { future: '2c' })]
+      for (const words of others.flat()) expect(words).not.toMatch(/\d %|Ne jugez|do not judge/)
     }
   })
 })

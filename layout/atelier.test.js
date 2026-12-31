@@ -566,7 +566,12 @@ describe('The files', () => {
         await page.locator('[data-key="rules-why"]').click()
         await expect
           .poll(() => page.locator('#rules').innerText())
-          .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
+          .toMatch(
+            {
+              fr: /Ici ce choix ne change que la météo d’été/,
+              en: /Here this choice changes only the summer weather/
+            }[language]
+          )
         expect(errors).toEqual([])
         await close()
       }
@@ -767,10 +772,16 @@ describe('The files', () => {
         const offices = await bars()
         expect(offices.slice(0, 2)).toEqual(homes.slice(0, 2))
         expect(offices[2]).not.toBe(homes[2])
-        // Our DH of these offices is above its ceiling and that of the study is not: the line under the headline says whose it is.
+        // With the lowered summer of zone H1c our DH of these offices stays under its ceiling. By the text it is above it, and that
+        // of the study is not: the line under the headline says whose it is.
+        const whose = { fr: /Notre calcul, dépassement · DH/, en: /Our calculation, excess · DH/ }[language]
         expect(await page.locator('body').innerText()).toMatch(
-          { fr: /Notre calcul, dépassement · DH/, en: /Our calculation, excess · DH/ }[language]
+          { fr: /Notre calcul, marge · DH/, en: /Our calculation, headroom · DH/ }[language]
         )
+        await calculateBy(page, 'text')
+        expect(await page.locator('body').innerText()).toMatch(whose)
+        await calculateBy(page, 'closest')
+        expect(await bars()).toEqual(offices)
         await sound(page, 'bbio of the offices')
         await view(page, 'calc')
         await sound(page, 'bbio of the offices, calculation')
@@ -1524,6 +1535,68 @@ describe('The two calculations', () => {
         expect(await figures(page)).toEqual(text)
         await calculateBy(page, 'closest')
         expect(await figures(page)).toEqual(near)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+
+  for (const [size, language] of [
+    [widths[0], 'en'],
+    [widths[2], 'fr']
+  ])
+    it(
+      `${size[0]} px, ${language}: in zone H1c the choice also changes the weather of the summer, and the page says so`,
+      { timeout: 90000 },
+      async () => {
+        const inputs = { ...defaults, zone: 'H1c' },
+          link = snapshot(true, { inputs, start: undefined, fig: 'dh', near: 0, hour: null }),
+          { page, errors, close } = await visit(
+            size,
+            language,
+            'reduce',
+            '#study=' + encodeURIComponent(JSON.stringify(link))
+          ),
+          note = page.locator('#rules > .note'),
+          near = await figures(page)
+        expect(await note.innerText()).toMatch(/1[,.]095 °C/)
+        expect(await note.locator('a').getAttribute('href')).toMatch(/errors-in-the-text(\.fr)?\.md#.*h1c$/)
+        const box = await note.boundingBox(),
+          choice = await page.locator('#rules .seg').boundingBox()
+        // Under the choice and not beside it, where the column has no room.
+        expect(box.y).toBeGreaterThanOrEqual(choice.y + choice.height)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(size[0])
+        // The way to the list stays beside the choice, and the end of the list within reach.
+        const why = page.locator('[data-key="rules-why"]')
+        expect(Math.abs((await why.boundingBox()).y - choice.y)).toBeLessThan(12)
+        await why.click()
+        const readings = page.locator('#rules .readings'),
+          list = readings.locator('.reasons li')
+        await list.first().waitFor()
+        expect(await list.last().innerText()).toMatch(/1[,.]095 °C/)
+        if (size[0] > 959) {
+          const { y, height } = await readings.boundingBox()
+          expect(y + height).toBeLessThanOrEqual(size[1])
+        }
+        await why.click()
+        await calculateBy(page, 'text')
+        expect(await note.count()).toBe(0)
+        const text = await figures(page)
+        expect(text[1]).not.toBe(near[1])
+        await calculateBy(page, 'closest')
+        expect(await figures(page)).toEqual(near)
+        expect(await note.count()).toBe(1)
+        // The step to a warmer climate says that a part of it is not the climate.
+        await page.locator('#tab-bbio').click()
+        expect(await note.count()).toBe(0)
+        await page.locator('#tab-dh').click()
+        if (isPhone(size[0])) await openSettings(page)
+        await choose(page, 'future', 2)
+        await page
+          .locator('.because p')
+          .filter({ hasText: /seul l’été d’aujourd’hui est abaissé de|only the summer of today is lowered by/ })
+          .first()
+          .waitFor()
         expect(errors).toEqual([])
         await close()
       }

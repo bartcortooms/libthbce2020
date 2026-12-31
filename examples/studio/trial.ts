@@ -155,7 +155,8 @@ const because = (way: Way | undefined, cause: Cause) =>
           way.steps.map(({ name, from, to, unit }) =>
             h('li', name + ' ', h('span', from + ' → ', h('b', to), unit ? ' ' + unit : ''))
           )
-        )
+        ),
+        cause.also ? h('p', cause.also) : null
       )
     : h('p.cause', rich(cause.words))
 /** The full account with every amount, for whoever opens the steps. */

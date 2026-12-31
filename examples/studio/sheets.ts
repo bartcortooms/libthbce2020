@@ -10,6 +10,7 @@ import { cross } from './controls.ts'
 import { L, n, longDate, language } from './i18n.ts'
 import { state, go } from './store.ts'
 import { stationOf, figuresOf } from './weather.ts'
+import { loweredNote } from './lowered-weather.ts'
 import { climateNames } from './climates.ts'
 import { mains } from './figures.ts'
 import { define, termKeys } from './glossary.ts'
@@ -108,7 +109,8 @@ function origin() {
     future = run?.inputs.future ?? 'now',
     local = run?.inputs.climate === 'csv',
     station = report && !local ? stationOf(report.climate.location.zone) : undefined
-  const warmer = station && future !== 'now' ? (figuresOf(report!.climate.location.zone, future) as Warmer) : undefined
+  const warmer =
+    station && future !== 'now' ? (figuresOf(report!.climate.location.zone, future, run!.rules) as Warmer) : undefined
   return [
     h(
       'p',
@@ -146,6 +148,7 @@ function origin() {
                     `Typical year of the ${station!.station} station, months taken from: ${station!.months.join(', ')}. Summer-comfort year: the same, with ${station!.heatwaveHours} hours of the heatwave recorded from ${longDate(station!.heatwaveFrom)}. These are not the regulatory files.`
                   )
           ),
+          loweredNote(run!, run!.rules),
           warmer?.cappedHours?.heatwave.hot
             ? h(
                 'p',

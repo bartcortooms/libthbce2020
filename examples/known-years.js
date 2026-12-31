@@ -19,7 +19,10 @@ async function climateOf(inputs, house) {
   if (!climates.has(key))
     climates.set(
       key,
-      await loadClimate({ location: siteOf(house), ...(await openYears(site.climateZone ?? site.zone, inputs.future)) })
+      await loadClimate({
+        location: siteOf(house),
+        ...(await openYears(site.climateZone ?? site.zone, inputs.future, 'closest'))
+      })
     )
   return climates.get(key)
 }

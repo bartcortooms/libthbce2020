@@ -255,6 +255,9 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #rules { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px var(--side) 10px; border-top: 1px solid var(--hair); font-size: 13px; position: relative; } #rules .rulesWhy summary::after { margin-right: 0; }
 #rules .seg button { padding: 2px 8px; font-size: 13px; } .rulesWhy { position: static; } .rulesWhy summary { color: var(--accent); }
 .pop.rulesWhy > .readings { left: var(--side); right: var(--side); width: auto; max-width: none; display: block; line-height: 1.45; } .rulesWhy .readings p { margin: 0 0 8px; } .rulesWhy .reasons { margin: 0 0 8px; } .rulesWhy .readings p:last-child { margin: 0; }
+/* A note takes the line under the choice. The list opens over it, where it has the same room as without. */
+#rules > .note { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; }
+@media (min-width: 960px) { #rules:has(> .note) { display: grid; grid-template-columns: auto auto; } #rules:has(> .note) .readings { top: 44px; } }
 /* The column cuts off what is wider or longer than itself, so a long list scrolls. */
 @media (min-width: 960px) { .pop.rulesWhy > .readings { max-height: calc(100vh - 480px); overflow-y: auto; } }
 @media (min-width: 960px) and (min-height: 790px) { .pop.rulesWhy > .readings { max-height: calc(100vh - 530px); } }
@@ -285,7 +288,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .columnHead { display: grid; gap: 3px; justify-items: start; } .columnName { font-size: var(--t-text); font-weight: 600; text-align: left; line-height: 1.25; overflow-wrap: anywhere; } .columnHead .portrait { width: 58px; height: 38px; }
 .columnTools { display: flex; align-items: center; gap: 6px; font-size: var(--t-mark); font-weight: 400; } .columnTools .close { position: static; width: 24px; height: 24px; display: grid; place-items: center; font-size: var(--t-mark); }
 .comparison .naming { padding: 0; } .comparison .naming input { width: 100%; } .why { display: block; font-weight: 400; color: var(--soft); }
-.result th b { display: block; font-weight: 600; color: var(--ink); } .result th small { color: var(--faint); font-size: var(--t-mark); }
+.comparison th small { display: block; color: var(--faint); font-size: var(--t-mark); font-weight: 400; } .result th b { display: block; font-weight: 600; color: var(--ink); } .result th small { color: var(--faint); font-size: var(--t-mark); }
 .amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-variant-numeric: tabular-nums; } .result .amount b { font-size: 21px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
 .gap { font-size: var(--t-small); color: var(--faint); } .gap.less { color: var(--good); } .gap.more { color: var(--over); } .said { display: flex; flex-wrap: wrap; gap: 0 7px; color: var(--soft); font-size: var(--t-mark); } .least { color: var(--good); font-weight: 600; }
 .comparison td b { font-weight: 500; color: var(--ink); } .comparison .same { color: var(--faint); } .waiting { color: var(--faint); }
