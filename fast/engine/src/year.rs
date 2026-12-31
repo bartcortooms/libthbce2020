@@ -298,7 +298,7 @@ pub struct Group<'a> {
     fan_heat: f64,
     lamps_before: f64,
     /// The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
-    fan_season: bool,
+    passive_season: bool,
     // Seasons.
     season: Season,
     eff: [bool; 367],
@@ -366,7 +366,7 @@ impl<'a> Group<'a> {
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
-            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, warm_1: 0.0, today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
         }
@@ -384,10 +384,11 @@ impl<'a> Group<'a> {
         self.op1
     }
 
-    /// Whether the group is in its cooling season. Known after `seasons`.
+    /// Whether the group is in its cooling season, or without cooling in the one that it would have with it: for what cools without a machine (p. 363, and the readings `season-of-an-uncooled-group` of
+    /// `extra-ventilation` and `season-without-cooling` of `cooling-season-of-an-air-unit`). Known after `seasons`.
     #[inline(always)]
     pub fn cooling_season(&self) -> bool {
-        self.season.aut_fr_pro
+        self.passive_season
     }
 
     /// Whether the group is in its own heating season, `Aut_ch_pro`. Known after `seasons`.
@@ -467,9 +468,11 @@ impl<'a> Group<'a> {
                 aut_ch_eff_1: self.eff[j - 1],
             };
             let new = season_of_the_day(rules, &input, &self.sums, &self.season);
-            if !r.fans.is_empty() {
-                self.fan_season = season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &self.sums, &Season { aut_fr_pro: self.fan_season, ..self.season }).aut_fr_pro;
-            }
+            self.passive_season = if r.i_clim || calc == Calc::ThD {
+                new.aut_fr_pro
+            } else {
+                season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &self.sums, &Season { aut_fr_pro: self.passive_season, ..self.season }).aut_fr_pro
+            };
             if j > 1 && (new.aut_ch_pro, new.aut_fr_pro) != (self.season.aut_ch_pro, self.season.aut_fr_pro) {
                 self.out.changes.push((j as i64, new.aut_ch_pro, new.aut_fr_pro));
             }
@@ -529,7 +532,7 @@ impl<'a> Group<'a> {
         let mut fans_wh = 0.0;
         if !r.fans.is_empty() {
             let (warmer, electricity) = self.fans.hour(rules, h, &FanHour {
-                season: if thd { adaptive } else { self.fan_season },
+                season: if thd { adaptive } else { self.passive_season },
                 occupied: slot.i_occ,
                 theta_iifr_plus: r.usage.theta_iifr_plus,
                 dtheta_conf_adapt: if rules.fans_setpoint == FansSetpoint::Closest { 0.0 } else { limit.1 },

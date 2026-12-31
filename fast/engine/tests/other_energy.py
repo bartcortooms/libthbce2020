@@ -44,22 +44,27 @@ def school_with_a_lift(plan, year, house, things):
     a_lift(plan, year, things, '5', 60)
 
 
+def season_as_if_cooled(plan, year, things, it, what):
+    """What cools without a machine runs in the cooling season that the rooms would have if a machine cooled them. `it` takes the season, `what` puts it in a list or not."""
+    season = 'season-as-if-cooled'
+    things[season] = {'is': 'a season for what cools without a machine', 'part_of': 'group', 'words': [], 'runs': {'season-of-the-day': 'all'}}
+    year['order']['instead']['season-of-the-day'] = ['season-of-the-day@building', f'season-of-the-day@{season}']
+    plan['data'].append(row(season, 'season-of-the-day', i_clim=1, calculation='Th-C', is_confort_adaptatif=0))
+    plan['given'] = [g for g in plan['given'] if g.get('input') != it] + [
+        # No season is known before 9 h on the first day.
+        rule(it, what.format(f'0 if [legal-time.j] == 1 and [legal-time.h_jour] < 10 else [season-of-the-day@{season}.Aut_fr_pro]'))]
+
+
 def canteen_in_the_year(plan, year, house, things):
     canteen(plan, year, house, things)
+    season_as_if_cooled(plan, year, things, 'extra-ventilation@unit.Aut_fr_pro', 'all_of({})')
 
 
 def sports_hall_in_the_year(plan, year, house, things):
-    """The electricity of the ceiling fans counts as ventilation. They run in the cooling season that the rooms would have if something cooled them."""
+    """The electricity of the ceiling fans counts as ventilation."""
     sports_hall(plan, year, house, things)
-    order = year['order']
-    season = 'season-as-if-cooled'
-    things[season] = {'is': 'the season of the fans', 'part_of': 'group', 'words': [], 'runs': {'season-of-the-day': 'all'}}
-    order['instead']['season-of-the-day'] = ['season-of-the-day@building', f'season-of-the-day@{season}']
-    plan['data'].append(row(season, 'season-of-the-day', i_clim=1, calculation='Th-C', is_confort_adaptatif=0))
-    plan['given'] = [g for g in plan['given'] if g.get('input') != 'ceiling-fans@group.Aut_fr_pro'] + [
-        # No season is known before 9 h on the first day.
-        rule('ceiling-fans@group.Aut_fr_pro', f'0 if [legal-time.j] == 1 and [legal-time.h_jour] < 10 else [season-of-the-day@{season}.Aut_fr_pro]')]
-    order['instead']['outdoor-climate'] = ['outdoor-climate', *order['instead'].pop('summer-comfort-limit')]
+    season_as_if_cooled(plan, year, things, 'ceiling-fans@group.Aut_fr_pro', '{}')
+    year['order']['instead']['outdoor-climate'] = ['outdoor-climate', *year['order']['instead'].pop('summer-comfort-limit')]
     change(plan, 'energy-use-of-a-zone-or-building', W_abs_GA=None)
 
 
