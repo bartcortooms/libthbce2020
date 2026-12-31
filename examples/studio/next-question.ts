@@ -9,7 +9,7 @@ import { go, goOn, state } from './store.ts'
 import { showVariant } from './variant-acts.ts'
 import type { Home } from './effects.ts'
 import type { Decision } from './own.ts'
-import type { Figure, Inputs } from './types.ts'
+import type { Figure, Inputs, Judged } from './types.ts'
 
 /** The order until every choice is calculated: what most people know of their house first. */
 const usual: readonly Decision[] = [
@@ -43,8 +43,9 @@ export function openQuestions(home: Home, figs: readonly Figure[]): Decision[] {
   }
   return open.toSorted((a, b) => reach.get(b)! - reach.get(a)!)
 }
-/** Whether an answer can still help: a setting is open, or the hours of the tank are. */
-export const canAnswer = ({ inputs }: Home) => undecided(inputs).length > 0 || hoursOpen(inputs)
+/** Whether an answer can still help: a setting is open, or the hours of the tank are, which Bbio does not know. */
+export const canAnswer = ({ inputs }: Pick<Home, 'inputs'>, key?: Judged) =>
+  undecided(inputs).length > 0 || (key !== 'bbio' && hoursOpen(inputs))
 
 /** The figure that says what an answer brings: the one on screen, or else the one that the question moves most. */
 function figureFor(key: Decision, home: Home, figs: readonly Figure[]): Figure {

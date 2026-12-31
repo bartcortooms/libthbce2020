@@ -4888,7 +4888,7 @@ describe('An estimate', () => {
     await calculated(page)
     expect(await headline(page)).toMatch(/^Trop tôt pour dire si la maison respecte ses plafonds$/)
     for (const words of await page.locator('.tab .standing').allInnerTexts())
-      expect(words).toMatch(/^Sous ou au-dessus (du plafond )?de /)
+      expect(words).toMatch(/^(Pour l’instant (sous|au-dessus)|Sous ou au-dessus) /)
     expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)
     await close()
   })

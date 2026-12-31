@@ -75,7 +75,7 @@ export function answerGain() {
     now = rangeOf(state, fig),
     { short, unit } = names()[fig],
     // Once every ceiling can be judged, no question is needed any more.
-    more = canAnswer(state) && figs.some(key => standOf(key, yearsOf(state, key)) === 'open')
+    more = canAnswer(state) && figs.some(key => standOf(key, yearsOf(state, key), canAnswer(state, key)) === 'open')
   return h(
     'div.answerGain',
     h(
