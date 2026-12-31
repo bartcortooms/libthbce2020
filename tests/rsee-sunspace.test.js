@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   compileBioclimatic, importRsee, importRseeGroups, importRseeOffice, importRseeZones, RseeImportError, simulate, simulateGroups, compileDeclaration, siteOf, teachingClimate
 } from '../dist/index.js'
+import { calculateSolarizedBufferHour, prepareSolarizedBuffer, sourceSolarizedBufferStart } from '../dist/method/core/building/solarized-buffer.js'
+import { calculateWeatherSurfaceIrradiance } from '../dist/method/core/solar/surface-irradiance.js'
 import { meanHome } from '../dist/method/authoring/mean-home.js'
 import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { replaced, tied, together } from './rsee-homes.js'
@@ -71,10 +73,34 @@ describe('a sunlit unheated space in a study file', () => {
     expect(refusal(house({ walls: [wall(1, { Beta: 120 })] }))).toEqual(['UNSUPPORTED_ELEMENT', expect.stringContaining('tilt 120')])
     expect(refusal(house({ walls: [] }))[0]).toBe('INVALID_FILE')
     expect(refusal(house({ walls: [wall(1, { Swe_sp: 1.2 })] }))[0]).toBe('INVALID_FILE')
-    expect(refusal(house({ A_et: 0 }))[0]).toBe('INVALID_FILE')
+    expect(refusal(house({ A_et: -1 }))[0]).toBe('INVALID_FILE')
     // A thermal bridge without an orientation counts as outdoors (§5.18.3).
     const loose = house().replace(/<Lineaire><Index>2<.*?<\/Lineaire>/s, text => text.replace(/<Id_Et>0</, '<Id_Et>7<'))
     expect(refusal(loose)).toEqual(['UNSUPPORTED_ELEMENT', expect.stringContaining('no orientation')])
+  })
+
+  it('can have no floor, and a surface that looks down (AMB-605)', () => {
+    const { declaration, report } = importRsee(house({ A_et: 0, Uet_pb: 0, Qv_et_base: 0, walls: [wall(1), wall(2, { Beta: 180, Aue: 9 })] })), [read] = declaration.building.solarizedBuffers
+    expect([read.floorAreaM2, read.planes[1].inclinationDegrees]).toEqual([0, 180])
+    expect(codes(report.approximated).filter(code => code.startsWith('SUNLIT'))).toEqual(['SUNLIT_SPACE_FLOOR', 'SUNLIT_SPACE_FACE_DOWN', 'SUNLIT_SPACE_AIR'])
+    // Annexe III Eqs. 7 to 10 at 180°, with the sun 40° above the horizon.
+    expect(calculateWeatherSurfaceIrradiance(600, 150, { gamma: 40 * Math.PI / 180, psi: 0 }, { tilt: Math.PI, azimuth: Math.PI }, 0.2).total).toBeCloseTo(0, 9)
+  })
+
+  it('has the temperature of the balance of the hour without a floor (Eq. 125)', () => {
+    const start = { origin: 'test', previousGroupOperativeC: { group: 19 }, previousReferenceC: 10, previousProtectionRatio: 0, previousRequestedOpeningRatio: 0 }
+    const [plane] = buffersOf(house())[0].planes
+    const airOf = (floorAreaM2, floorUValueWPerM2K) => {
+      const prepared = prepareSolarizedBuffer({ id: 'space', floorAreaM2, floorUValueWPerM2K, planes: [{ ...plane, id: 'plane' }], linkedGroupIds: ['group'], interfaceIds: ['wall'], protection: { location: 'NONE', windLimitMetersPerSecond: 0 },
+        stackHeightM: 1, baseAirflow: { kind: 'DECLARED', cubicMetersPerHour: 50 }, nightEligibleOpeningFraction: 1, startupByMode: { TH_B: start, TH_C: start, TH_D: start } }, [{ groupId: 'group', wattsPerKelvin: 20 }])
+      return calculateSolarizedBufferHour(prepared, { endHour: 1, legalHour: 12, exteriorTemperatureC: 5, localWindMetersPerSecond: 2, previous: sourceSolarizedBufferStart(prepared, 'TH_B'),
+        groups: [{ groupId: 'group', previousEndHour: 0, previousAirTemperatureC: 19, previousOperativeTemperatureC: 19, occupied: true, residentialOrAccommodation: true, heatingAuthorized: true, coolingAuthorized: false }],
+        planes: [{ planeId: 'plane', directWattsPerM2: 60, diffuseWattsPerM2: 30, reflectedWattsPerM2: 10, illuminanceLux: 9000 }] }).next.airTemperatureC
+    }
+    // By hand: sun 0.8 × 0.5 × 12 m² × 100 W/m² = 480 W. To the outdoors 12 × 1.9 + 0.34 × 50 = 39.8 W/K at 5 °C, to the rooms 20 W/K at 19 °C.
+    expect(airOf(0, 0)).toBeCloseTo((480 + 39.8 * 5 + 20 * 19) / 59.8, 12)
+    expect(airOf(0.001, 0)).toBeCloseTo(airOf(0, 0), 9)
+    expect(airOf(14, 0)).toBeLessThan(airOf(0, 0) - 1)
   })
 
   it('has no role when nothing faces it', () => {

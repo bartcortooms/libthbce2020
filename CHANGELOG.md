@@ -23,9 +23,11 @@ Results of a declaration that 0.21.0 accepts change in three cases, the first th
 - **Windows that open automatically by settings of their own,** in offices and teaching, are calculated in the DH and the Cep from a study file. The file was refused. When its code asks for the default settings and other numbers stand beside it, the default settings of the text count, and the import says so. No study that we have contains such windows, so nothing has been compared. This was reported to us. (AMB-584)
 - **Air inlets, and one extraction for several groups,** in offices and teaching, are calculated in the DH and the Cep from a study file. The file had its Bbio only. No study that we have contains them, so nothing has been compared. (AMB-585 and AMB-586)
 - **Air handling units with a constant flow that blow air from the rooms in again** (type 2), in offices and teaching, are calculated in the DH and the Cep from a study file. The file had its Bbio only. No study that we have contains one, so nothing has been compared. (AMB-587)
+- **A sunlit unheated space without a floor, or with an outer surface that looks down,** is calculated from a study file. The file was refused as a whole. Such a space stores no heat, and such a surface gets no sun. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-605)
 
 ### Declarations and interface
 
+- **`floorAreaM2` of a sunlit unheated space** can be 0. The import has the new notes `SUNLIT_SPACE_FLOOR` and `SUNLIT_SPACE_FACE_DOWN`. (AMB-605)
 - **`recirculation`** of a balanced unit, with `freshFlowInUse` at the outlets of its supply, describes an air handling unit that blows air from the rooms in again. The import has the new notes `OFFICE_RECIRCULATION` and `FRESH_SHARE_CONTRADICTED`. (AMB-587)
 - **`officeEquipment.ventilation.airInlets`** describes the air inlets of a group of offices or teaching. The import says `OFFICE_AIR_INLETS` when it reads them, and `SHARED_EXTRACTION` is now a note and no longer a blocker. (AMB-585 and AMB-586)
 - **`officeEquipment.automaticWindows`** takes the id of a window, as before, or its own settings for each season: `{ id, heatingSeason, betweenSeasons, coolingSeason }`. The import has the new notes `AUTOMATIC_WINDOWS_OWN` and `AUTOMATIC_WINDOWS_CODE`. (AMB-584)

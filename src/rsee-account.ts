@@ -39,6 +39,8 @@ export const effects = {
   NEAR_MASKS: none, BRIDGES: none, SUNLIT_SPACE: none,
   // AMB-246: the file has no usable airflow, or its indicator says that there are no blinds beside factors with them. The other reading is possible.
   SUNLIT_SPACE_AIR: unknown, SUNLIT_SPACE_BLINDS: unknown,
+  // AMB-605: 0 m² divides by zero in Eq. 125, and Tableau 14 does not have 180°. Another program may read them in another way.
+  SUNLIT_SPACE_FLOOR: unknown, SUNLIT_SPACE_FACE_DOWN: unknown,
   // §5.4.3.3 uses no volume and no fixed factor b of such a space.
   SUNLIT_SPACE_UNUSED: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.

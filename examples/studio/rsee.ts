@@ -123,6 +123,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Le fichier ne donne pas de débit d’air supérieur à 0 pour un local non chauffé où le soleil entre, ouvertures fermées. Il a le débit par défaut de la méthode : 1 m³/h par m² de son sol (annexe III, p. 126, AMB-246).',
   SUNLIT_SPACE_BLINDS: () =>
     'Un local non chauffé où le soleil entre, sans stores d’après le fichier (Is_Protected 0, annexe III, tableau 15), bien que son vitrage ait d’autres facteurs avec stores. Il est calculé sans stores et ces facteurs ne servent pas.',
+  SUNLIT_SPACE_FLOOR: () =>
+    'Un local non chauffé où le soleil entre, avec un sol de 0 m² (A_et). Il ne perd rien par un sol et ne stocke pas de chaleur, car la méthode compte sa capacité thermique par m² de sol (annexe III, éq. 115, 116 et 125, AMB-605). Sa température est celle du bilan de chaque heure. Si le fichier ne lui donne pas non plus de débit d’air, aucun air n’entre quand ses ouvertures sont fermées.',
+  SUNLIT_SPACE_FACE_DOWN: () =>
+    'Des parois extérieures d’un local non chauffé où le soleil entre sont tournées vers le bas, au-dessus de l’air libre. La méthode ne leur donne ni soleil direct, ni diffus, ni réfléchi (annexe III, éq. 7 à 10) : elles ne font que perdre de la chaleur. Le tableau 14 s’arrête à 90°, et le calcul du soleil à 180° (AMB-605).',
   SUNLIT_SPACE_UNUSED: () =>
     'Champs d’un local non chauffé où le soleil entre dont la méthode ne se sert pas : son volume, et la place et la limite de vent de stores qu’il n’a pas.',
   BRIDGES: () =>

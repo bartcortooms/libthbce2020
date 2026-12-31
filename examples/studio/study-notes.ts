@@ -536,6 +536,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Air de la véranda ou de l’espace vitré', 'Air of the veranda or glazed space'),
     L('1 m³/h par m² de sol, défaut de la méthode', '1 m³/h for each m² of floor, default of the method')
   ],
+  SUNLIT_SPACE_FLOOR: () => [
+    L('Véranda ou espace vitré sans sol', 'Veranda or glazed space without a floor'),
+    L('aucune chaleur stockée, température du bilan de chaque heure', 'no heat stored, temperature of the balance of each hour')
+  ],
+  SUNLIT_SPACE_FACE_DOWN: () => [
+    L('Paroi d’un espace vitré tournée vers le bas', 'Surface of a glazed space that looks down'),
+    L('perd de la chaleur et ne reçoit pas de soleil', 'loses heat and gets no sun')
+  ],
   SUNLIT_SPACE_BLINDS: () => [
     L('Stores de la véranda ou de l’espace vitré', 'Blinds of the veranda or glazed space'),
     L('aucun, comme l’indique le fichier', 'none, as the file says')
