@@ -91,6 +91,13 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *The back of a floor.* What a floor loses through its back is asked of the floor alone (Eq. 795). With 1,000 Wh in the rooms, heaters on 7 % and a floor that loses 5.5 %, the heaters give 70 Wh and the floor 930 / 0.945 = 984 Wh.
   - *Two generations.* Each keeps its own shortfall for the next hour (Eq. 1014). The end of the heating season looks at the heat asked of both.
   - *Doubt: none beyond those of AMB-089.*
+- **AMB-630 · Heated floors on two storeys** (§8.1.3.1.5, Eq. 795, p. 517, Eqs. 796–799, pp. 518–521, Eq. 810, p. 524, and §8.7.1, p. 569). `installation.floorEmitter.otherFloors` gives the heated floors upstairs, each with the part of the floor area that it heats and what lies behind it. The ground slab heats the rest. [How to declare them](../floor-cooling.md#heated-floors-on-both-storeys).
+  - *What lies behind decides, not the storey.* Eq. 795 gives a loss to an emitter in a surface towards the outdoors, a crawl space, the ground or an unheated room. A floor between heated rooms has none. One floor that lies partly over rooms and partly over a garage is two entries.
+  - *Each floor asks for its own loss.* Eq. 810 gives each emitter its part of the need, by area, and divides it by one minus its own loss. A slab that loses 20 % and an equal floor over rooms ask for 0.5 / 0.8 + 0.5 = 1.125 times the heat of the rooms. The mean loss of 10 % would give 1.111. The [specification](../../spec/components/equivalent-emitter-of-a-group.yaml) reads it the same way. *Doubt: small.* The text does not say what to do with one floor over two kinds of space.
+  - *One circuit.* All floors have the water temperature, the pump and the control of the one circuit, also where it splits towards a manifold on each storey. Page 569 gives every emitter one network, and does not say that a network has one emitter. *Doubt: medium*, because page 586 speaks of the pair of an emitter and its network.
+  - *The flow of each branch* is often unknown and is not asked. The heat is shared by area, as Eq. 810 does. The floors have the same class in Tables 82 and 85, so nothing else in the hour depends on how the water divides.
+  - *Over a garage.* The U is that of `envelope.garageCeiling`, without the coefficient b, as for a floor over any unheated space. Only a house with a [shape](../any-shape/rooms.md#heated-rooms-over-the-garage) has such a floor.
+  - *Not calculated:* two circuits with different water, or heated floors below and radiators upstairs.
 
 ## Radiators that heat with computers
 

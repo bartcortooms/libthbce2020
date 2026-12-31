@@ -22,7 +22,7 @@ const heats = (): Record<Heat, Words> => ({
   ],
   floor: [
     L('la même pompe, plancher chauffant', 'the same pump, heated floor'),
-    L('eau à 35 °C dans la dalle', 'water at 35 °C in the slab')
+    L('eau à 35 °C dans le plancher', 'water at 35 °C in the floor')
   ],
   air: [
     L('pompe à chaleur air/air', 'air-to-air heat pump'),
@@ -62,15 +62,15 @@ const heats = (): Record<Heat, Words> => ({
   'ground-floor': [
     L('géothermique, plancher chauffant', 'ground-source, heated floor'),
     L(
-      `eau à 35 °C dans la dalle, sonde de ${probe.totalLengthM} m, COP 4,5 supposé`,
-      `water at 35 °C in the slab, ${probe.totalLengthM} m probe, assumed COP 4.5`
+      `eau à 35 °C dans le plancher, sonde de ${probe.totalLengthM} m, COP 4,5 supposé`,
+      `water at 35 °C in the floor, ${probe.totalLengthM} m probe, assumed COP 4.5`
     )
   ],
   'ground-cooled': [
     L('géothermique, plancher rafraîchi l’été', 'ground-source, floor cooled in summer'),
     L(
-      `eau à 35 °C dans la dalle l’hiver, à 18 °C l’été, sonde de ${probe.totalLengthM} m, valeurs supposées`,
-      `water at 35 °C in the slab in winter, at 18 °C in summer, ${probe.totalLengthM} m probe, assumed values`
+      `eau à 35 °C dans le plancher l’hiver, à 18 °C l’été, sonde de ${probe.totalLengthM} m, valeurs supposées`,
+      `water at 35 °C in the floor in winter, at 18 °C in summer, ${probe.totalLengthM} m probe, assumed values`
     )
   ],
   'pump-default': [
@@ -153,23 +153,22 @@ function hygroFan(inputs: Inputs) {
   return onExtract(inputs.water) ? fanW(roomsOf(inputs)) : hygroW(roomsOf(inputs))
 }
 /** What two storeys change in the heating. It is said before the choice is made. */
-function onTwoStoreys(heat: Heat, described: boolean) {
-  switch (heat) {
+function onTwoStoreys(inputs: Inputs) {
+  switch (inputs.heat) {
     case 'air':
       return L('une unité intérieure par étage', 'one indoor unit per floor')
     case 'floor':
     case 'floor-default':
     case 'ground-floor':
     case 'ground-cooled':
-      return L(
-        'seule la dalle du rez-de-chaussée chauffe : le calcul ne connaît pas de plancher chauffant à l’étage',
-        'only the ground-floor slab heats: the calculation knows no heated floor upstairs'
-      )
+      return asksFloors(inputs) && describedBy(inputs).answers.heatedFloors === 'both'
+        ? L('le plancher chauffe aux deux niveaux', 'the floor heats on both storeys')
+        : L('seule la dalle du rez-de-chaussée chauffe', 'only the ground-floor slab heats')
     case 'air-living':
       return L('l’unité est au rez-de-chaussée', 'the unit is downstairs')
     case 'pellet':
     case 'logs':
-      if (described) return L('dans le séjour, au rez-de-chaussée', 'in the living room, downstairs')
+      if (isDescribed(inputs)) return L('dans le séjour, au rez-de-chaussée', 'in the living room, downstairs')
       return L(
         'dans le séjour, au rez-de-chaussée ; deux chambres et la salle de bains sont à l’étage',
         'in the living room, downstairs; two bedrooms and the bathroom are upstairs'
@@ -222,7 +221,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, value] = heats()[inputs.heat],
-        floors = storeyed(inputs) ? onTwoStoreys(inputs.heat, isDescribed(inputs)) : undefined
+        floors = storeyed(inputs) ? onTwoStoreys(inputs) : undefined
       return [words, [value, floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }
     case 'water':
@@ -312,6 +311,10 @@ function stoveRefusal(inputs: Inputs) {
 }
 /** Whether the area of the living room counts: it is what a stove or an air unit heats alone. */
 export const asksLiving = ({ heat }: Inputs) => heat === 'pellet' || heat === 'logs' || heat === 'air-living'
+const floorHeats: readonly Heat[] = ['floor', 'floor-default', 'ground-floor', 'ground-cooled']
+/** Whether a heated floor can be upstairs too: only then does the form ask. */
+export const asksFloors = (inputs: Inputs) =>
+  isDescribed(inputs) && floorHeats.includes(inputs.heat) && describedBy(inputs).floors.length > 1
 /** Why this heating and this hot water do not go together here, or nothing. */
 function pairRefusal(inputs: Inputs) {
   const { heat, water } = inputs

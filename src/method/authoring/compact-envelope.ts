@@ -25,6 +25,7 @@ import { celsius, cubicMeters, degrees, meters, squareMeters, watts, wattsPerMet
 
 import type { CompactGeometry, CompactResidentialConstructionInput, CompactAuthoringReason, CompactTwoStoreyDerived,
   CompactLostAtticDeclaration } from './compact-residential.js';
+import { checkFloorPlacement } from './heated-floors.js';
 import type { ResidentialEdition } from '../core/regulatory/residential-edition.js';
 
 type CompactEnvelope = CompactResidentialConstructionInput['envelope'];
@@ -104,8 +105,7 @@ function validateStoreys(input: CompactEnvelopeInput,
   if (!two) {
     need(junction === undefined, 'envelope.intermediateFloorJunction', 'A one-storey house has no intermediate-floor junction.');
     need(levelBasis === undefined, 'inertia.levelBasis', 'The worst-level inertia election applies to a two-storey house only.');
-    need(floorEmitter?.storeyPlacement === undefined, 'installation.floorEmitter.storeyPlacement',
-      'The underfloor storey placement applies to a two-storey house only.');
+    checkFloorPlacement(floorEmitter, 1, need);
   }
   if (gable) {
     need(geometry.ridgeAxis === 'NORTH_SOUTH' || geometry.ridgeAxis === 'EAST_WEST', 'geometry.ridgeAxis',
@@ -189,8 +189,7 @@ function validateStoreys(input: CompactEnvelopeInput,
   need(levelBasis === 'WORST_LEVEL', 'inertia.levelBasis',
     "Declare levelBasis: 'WORST_LEVEL': the inertia of a set of levels is that of the level with the lowest daily class (Annexe IV Th-I §6.1.2).");
   if (isRecord(installation) && (installation.kind === HP_INSTALLATION || installation.kind === HEATING_ONLY_INSTALLATION))
-    need(floorEmitter?.storeyPlacement === 'GROUND_SLAB_ONLY', 'installation.floorEmitter.storeyPlacement',
-      "Declare storeyPlacement: 'GROUND_SLAB_ONLY': the integrated ground slab is the group's sole emitter (Rat_eff = 1); upper-storey heated floors are not modelled by this route.");
+    checkFloorPlacement(floorEmitter, 2, need);
   if (isRecord(installation) && installation.kind === 'DIRECT_JOULE')
     need(floorEmitter?.storeyPlacement === undefined, 'installation.floorEmitter.storeyPlacement',
       'The underfloor storey placement belongs to the shared-HP family; a direct-Joule house has no underfloor emitter.');

@@ -18,23 +18,32 @@ const exampleFloorM2 = 76
 interface Cooled {
   hp?: {
     groundCooling?: {
-      floor: { exchangeWPerK: number; exchangeAtLowFlowWPerK: number; nominalFlowM3PerHour: number }
+      floor: {
+        exchangeWPerK: number
+        exchangeAtLowFlowWPerK: number
+        nominalFlowM3PerHour: number
+        shareFromBelow: number
+      }
       exchanger: { exchangeWPerK: number; groundFlowM3PerHour: number }
       pump: { powerW: number }
     }
   }
 }
-/** The floor that the ground cools, with its water, its exchanger and its pump, for a slab of another size. In place. */
-export function coolSlab(installation: object, slabM2: number) {
+/**
+ * The floors that the ground cools, with their water, exchanger and pump, for another area than that of the example. `below`
+ * turns the heat from under the floor of the example into that of all floors together. In place.
+ */
+export function coolFloors(installation: object, floorM2: number, below = (share: number) => share) {
   const cooling = (installation as Cooled).hp?.groundCooling
   if (!cooling) return
   const scale = (part: object, ...keys: string[]) => {
     const values = part as Record<string, number>
-    for (const key of keys) values[key] = Number(((values[key] * slabM2) / exampleFloorM2).toFixed(3))
+    for (const key of keys) values[key] = Number(((values[key] * floorM2) / exampleFloorM2).toFixed(3))
   }
   scale(cooling.floor, 'exchangeWPerK', 'exchangeAtLowFlowWPerK', 'nominalFlowM3PerHour')
   scale(cooling.exchanger, 'exchangeWPerK', 'groundFlowM3PerHour')
   scale(cooling.pump, 'powerW')
+  cooling.floor.shareFromBelow = below(cooling.floor.shareFromBelow)
 }
 /**
  * What the cooled floor does to DH in the library's own example, with its probe and with ground as warm in summer as it can

@@ -2552,6 +2552,18 @@ describe('A described house', () => {
     ).toBe(1)
     expect(assumed(describedInputs({ recharge: 'any' }))).toBe(assumed(house) - 1)
   })
+  it('asks whether a heated floor is upstairs too only where it can be', () => {
+    const count = (own, heat) => assumed({ ...describedInputs(own), heat })
+    for (const heat of ['floor', 'ground-floor', 'ground-cooled']) {
+      expect(count({ storeys: 'two' }, heat) - count({ storeys: 'two', heatedFloors: 'both' }, heat)).toBe(1)
+      expect(count({ storeys: 'one' }, heat)).toBe(count({ storeys: 'one', heatedFloors: 'both' }, heat))
+    }
+    expect(count({ storeys: 'two' }, 'pump')).toBe(count({ storeys: 'two', heatedFloors: 'both' }, 'pump'))
+    // In words, without the claim that the calculation knows no floor upstairs.
+    const said = heatedFloors => equipmentWords('heat', { ...describedInputs({ storeys: 'two', heatedFloors }), heat: 'floor' })[1]
+    expect(said('slab')).toContain('seule la dalle du rez-de-chaussée chauffe')
+    expect(said('both')).toContain('aux deux niveaux')
+  })
   it('keeps the heating hours of the tank open until they are given, also for a drawn plan', () => {
     const plan = 'e1343k.n900.w1343.s900',
       times = own => atAllHours(describedInputs(own)).map(inputs => describedBy(inputs).answers.recharge)

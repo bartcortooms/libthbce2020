@@ -2,12 +2,13 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
-## 0.24.1
+## 0.25.0
 
 Every calculated result is that of 0.24.0.
 
 ### Declarations and interface
 
+- **Heated floors on both storeys.** `installation.floorEmitter.otherFloors` gives the heated floors upstairs on the circuit of the ground slab: the part of the area that each heats, and what lies behind it. Over heated rooms a floor loses nothing, and over the garage of a shape it loses heat to that garage. Until now the slab gave all the heat of a house. In the invented two-storey house the Cep falls by 1.3 % when the slab is well insulated and by 6.9 % when it hardly is. DH only changes when the ground cools these floors in summer, which it can do too. A house with `storeyPlacement: 'GROUND_SLAB_ONLY'` keeps its results. [How to declare them](docs/floor-cooling.md#heated-floors-on-both-storeys) (AMB-630, AMB-631)
 - **The fast calculation** (`libthbce2020/fast`) answers for more buildings. The air-to-air machine that warms the rooms may also heat the tank, and cool or not. Boilers or a heat pump of several homes may stand in the heated volume and warm several tanks, and a heat network may take its place, with a tank or without. Windows of homes, offices and teaching may have Venetian blinds, worked by hand or by a control, in the Bbio, the DH and the Cep. What it answered before does not change. [What it knows](docs/fast.md)
 - **The gbXML file of a house** (`libthbce2020/gbxml`) is now valid by the schema 7.03. Three things were missing: an empty element for the postal code, a construction for surfaces without a U, and the side of the glass that the light transmission is for. The walls, roof and floor of a sunspace now have a resistance beside their U, which OpenStudio reads.
 
