@@ -263,12 +263,86 @@ fn an_office_with_venetian_blinds() {
     let mut s = site();
     let t = s.timetables(OFFICE);
     let mut v = office(&s, t);
-    common::venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, true);
+    common::venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, true, false);
     let y = other("office-with-venetian-blinds");
     let a = s.run(&v);
     println!("office with venetian blinds: {a:?}");
     compare(&a, y.get("year").unwrap(), &["group"]);
     assert_eq!(a[7], check(&y, "hours with a window open"));
+}
+
+/// The rule BLIND_AS_IN_BBIO: an hour of each automatic blind of that office by hand, in the cooling season. The slats follow the sun on the south side and are fixed on the west side, and the 14 factors of vertical slats do not count.
+/// Of people 0.5 x 0.25 overrule the control, and they lower a blind over 0.7 of the window in bright light as in the Bbio, not over 0.9. The control lowers it over the whole window.
+#[test]
+fn a_blind_as_in_the_bbio() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let all = read("tests/other-uses.json");
+    let j = all.get("buildings").unwrap().get("office-with-venetian-blinds").unwrap();
+    let with = |s: &Site, heights: bool| {
+        let mut v = office(s, t);
+        common::venetian_blinds(&mut v, j, 0.3, true, heights);
+        v
+    };
+    let v = with(&s, true);
+    let starts: Vec<usize> = (0..v.len() - 35).filter(|k| v[k + 5..k + 10] == [0.42, 0.05, 0.0, 0.6, 0.0] && v[k + 15] == 3.0).collect();
+    assert_eq!(starts.len(), 4);
+    let rule = s.desk.rules("specification,BLIND_AS_IN_BBIO=closest").unwrap();
+    let hours = thbce::calendar::year();
+    let w = hot_weather();
+    // The first sunny hour with little wind that ends at 17 h by the clock on a working day in July.
+    let row = |i: usize| &w[1 + i * 11..][..11];
+    let i = (0..8760).position(|i| hours[i].imois == 7 && hours[i].jsem <= 5 && hours[i].hleg == 17 && row(i)[4] > 500.0 && row(i)[3] * 0.9 < 7.0).unwrap();
+    let x = row(i);
+    let (i_dn, i_di, gamma, psi) = (x[4], x[5], x[6], x[7]);
+    for (k, alpha) in [(0, 0f64), (1, 90.0)] {
+        // This window alone, without its overhang: the others have no size.
+        let mut v = v.clone();
+        for (n, at) in starts.iter().enumerate() {
+            v[*at] = if n == k { 40.0 } else { 0.0 };
+            v[at + 34] = 0.0;
+        }
+        let run = |s: &mut Site, rules: usize, v: &[f64]| -> Vec<f64> {
+            let a = s.desk.building_dh(s.place, rules, v, &[], true).unwrap();
+            a[a.len() - 8760 * LOOK_DH + i * LOOK_DH..][..LOOK_DH].to_vec()
+        };
+        let y = run(&mut s, rule, &v);
+        assert_eq!(y[23], 1.0, "not in the cooling season");
+        let cos = (psi - alpha.to_radians()).cos();
+        let height = (gamma.tan() / cos).atan().to_degrees();
+        let window = &list(j, "windows")[k];
+        let table = |name: &str| {
+            let l = window.get(name).or(j.get("every_window").unwrap().get(name)).unwrap().arr().unwrap();
+            let at = |n: usize| l[n].num().unwrap();
+            let n = (height / 15.0) as usize;
+            if n > 4 { at(5) } else { at(n) + (at(n + 1) - at(n)) * (height / 15.0 - n as f64) }
+        };
+        let sun = [i_dn * gamma.cos() * cos, i_di / 2.0, (i_dn * gamma.sin() + i_di) * 0.2 / 2.0];
+        let down = 0.125 * 0.7 + 0.875;
+        let through = |way: &str| ["dir", "dif", "ref"].iter().zip(sun).map(|(by, w)| table(&format!("{way}_ap_{by}_s")) * w).sum::<f64>();
+        let want = [40.0 * ((1.0 - down) * 0.42 * sun.iter().sum::<f64>() + down * through("Sw1")), 40.0 * down * through("Sw3")];
+        println!("window {k}: height {height}, sun {sun:?}, {want:?} against {} and {}", y[6], y[8]);
+        near(y[6], want[0], 1e-9);
+        near(y[8], want[1], 1e-9);
+        // Without the rule people have it down over 0.9, and the slats are vertical.
+        let plain = s.rules;
+        let y = run(&mut s, plain, &v);
+        let down = 0.125 * 0.9 + 0.875;
+        let vertical = |way: &str| ["dir", "dif", "ref"].iter().zip(sun).map(|(by, w)| num(j.get("every_window").unwrap(), &format!("{way}_ap_{by}_90")) * w).sum::<f64>();
+        near(y[6], 40.0 * ((1.0 - down) * 0.42 * sun.iter().sum::<f64>() + down * vertical("Sw1")), 1e-9);
+    }
+    // The 6 x 14 factors change nothing without the rule. With it they have to be there.
+    let zeros = with(&s, false);
+    assert_eq!(s.run(&zeros), s.run(&v));
+    let e = s.desk.building_dh(s.place, rule, &zeros, &[], false).unwrap_err();
+    assert!(e.contains("BLIND_AS_IN_BBIO"), "{e}");
+    // Blinds that people work by hand stay as they are, and need no such factors.
+    let mut by_hand = zeros;
+    for at in starts {
+        by_hand[at + 17] = 0.0;
+    }
+    let plain = s.run(&by_hand);
+    assert_eq!(s.desk.building_dh(s.place, rule, &by_hand, &[], false).unwrap(), plain);
 }
 
 /// The office with 19 °C in the mass of a day at the start, as in the air. The temperatures at the end of hours 1 and 48, of the air, the mass and as people feel them, are those of the

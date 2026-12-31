@@ -750,7 +750,7 @@ impl<'a> Group<'a> {
                     automatic = true;
                     jour = day_of_the_control(rules, a, saison, p.etp, h.hleg, h.hleg_deb);
                 }
-                c = venetian_blinds(&shutters[k], &sh, p.etp, jour);
+                c = venetian_blinds(rules, &shutters[k], &sh, p.etp, jour);
             } else if shutters[k].protection != Protection::None {
                 let (mut jour, mut auto) = (false, 0.0);
                 if let Control::Automatic(a) = &shutters[k].control {

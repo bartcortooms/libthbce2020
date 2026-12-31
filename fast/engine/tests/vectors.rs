@@ -180,7 +180,7 @@ fn window_factors(g: &G, _: &Rules) -> Out {
     Ok(o)
 }
 
-fn venetian(g: &G, _: &Rules) -> Out {
+fn venetian(g: &G, r: &Rules) -> Out {
     a_use(g)?;
     let control = if g.w("management") == "automatic" {
         Control::Automatic(Automation { presence_detector: false, clock: Clock::None, eclim_auto: g.n("Eclim_auto_sv"), toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: g.n("Vventlim_auto_sv"), assumed: false })
@@ -189,8 +189,34 @@ fn venetian(g: &G, _: &Rules) -> Out {
     };
     let s = Shutter { protection: Protection::Venetian, outside: g.w("side") == "outside", control, second: false };
     let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max"), family: FAMILY[use_of(g)], p_occ: POCC[use_of(g)], p_derog: PDEROG[use_of(g)] };
-    let c = venetian_blinds(&s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"));
+    let c = venetian_blinds(r, &s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"));
     Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])
+}
+
+/// An hour with an automatic venetian blind in a home, by hand: the summer comfort in the adaptive period, in the cooling season, with somebody at home and 1 m/s of wind. People overrule 0.5 x 0.25 of the control.
+fn blind_at(rules: &Rules, etp: f64, day: bool) -> f64 {
+    let a = Automation { presence_detector: false, clock: Clock::None, eclim_auto: 20000.0, toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: 10.0, assumed: false };
+    let s = Shutter { protection: Protection::Venetian, outside: true, control: Control::Automatic(a), second: false };
+    let h = ShutterHour { calc: Calc::ThD, adaptive: true, saison: 1, i_occ: true, i_occ_gpm: 1, wind: 1.0, topj_1_max: 25.0, family: 0, p_occ: 0.5, p_derog: 0.25 };
+    venetian_blinds(rules, &s, &h, etp, day).ratio()
+}
+
+/// `venetian-blinds.day-of-an-overruled-window`: the light decides about day and night where people overrule the control, and its clock about the other windows.
+#[test]
+fn the_day_of_an_overruled_venetian_blind() {
+    let (clock, mut light) = (Rules::default(), Rules::default());
+    light.set("venetian-blinds.day-of-an-overruled-window", "the-light").unwrap();
+    for (etp, day, by_clock, by_light) in [
+        // Dark, and day by the clock: a summer day with little light, 0.2, or a night, 0.8. The control has it down, 1.
+        (0.0, true, 0.125 * 0.2 + 0.875, 0.125 * 0.8 + 0.875),
+        // Bright, and night by the clock: a night, 0.8, or Table 34, 0.9. The control has half of it down.
+        (30000.0, false, 0.125 * 0.8 + 0.875 * 0.5, 0.125 * 0.9 + 0.875 * 0.5),
+        // Both say day.
+        (30000.0, true, 0.125 * 0.9 + 0.875, 0.125 * 0.9 + 0.875),
+    ] {
+        common::near(blind_at(&clock, etp, day), by_clock, 1e-12);
+        common::near(blind_at(&light, etp, day), by_light, 1e-12);
+    }
 }
 
 fn protection(g: &G) -> Result<Protection, Stop> {

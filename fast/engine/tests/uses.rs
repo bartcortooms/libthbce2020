@@ -250,7 +250,7 @@ fn an_office_with_venetian_blinds() {
     let j = all.get("buildings").unwrap().get("office-with-venetian-blinds").unwrap();
     s.offices = s.desk.timetables(&all.get("timetables").unwrap().text()).unwrap();
     let mut v = building(&[zone(3, s.offices, &[office(&s, OFFICE_ROOMS)])]);
-    common::venetian_blinds(&mut v, j, 0.3, false);
+    common::venetian_blinds(&mut v, j, 0.3, false, true);
     let a = s.desk.building(s.place, s.rules, &v, &[], false).unwrap();
     println!("office with venetian blinds: {:?}", &a[..5]);
     compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);

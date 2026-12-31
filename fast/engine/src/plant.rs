@@ -539,7 +539,8 @@ impl Plant for HousePlant<'_> {
                 }
                 HeatSource::Pump(machine) if cools && k == 0 => {
                     if season && rests {
-                        month.ch[0] += machine.part.w_aux;
+                        // Asked for cold that it cannot give, it only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819). It gives nothing, so RestBesideWater does not matter.
+                        month.ch[0] += machine.part.w_aux * free;
                     }
                 }
                 HeatSource::Pump(machine) => {

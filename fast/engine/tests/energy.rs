@@ -352,6 +352,50 @@ fn one_machine_for_the_air_and_the_tank() {
     }
 }
 
+/// Eqs. 1325 and 1326 (p. 819), by hand: a machine that is asked for cold and gives none, on a day with both seasons, rests in what the hot water left of the hour: (1 - Rat_Fonct_ECS) x Waux,0. Its limits forbid all cold here, and for hot
+/// water it absorbs 900 W at every temperature, so that the electricity of the hot water over 900 is the share of the hour that it took. Once with equipment of the home itself, and once in a generation with pipes.
+#[test]
+fn a_machine_that_gives_no_cold_rests_after_the_hot_water() {
+    let mut s = site();
+    let flat = [[2.5; 35], [0.9; 35]].concat();
+    let never = |mut cold: Vec<f64>| {
+        let n = cold.len();
+        cold[n - 3..].copy_from_slice(&[1.0, -50.0, 10.0]);
+        cold
+    };
+    let [warm, cold] = split_unit();
+    let (emitter, mut own) = one_machine_for_air_and_water(Some(&joined(&[&[4.0], &warm])));
+    own[22..92].copy_from_slice(&flat);
+    let home = house_with(&s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], known_air(), &emitter, &joined(&[&[1.0], &own, &SPLIT_COLD, &never(cold)]), &[0.0]);
+    let pump = heat_pump(3).0;
+    let generation = reversible(&s, &joined(&[&[2.0], &pump]), &joined(&[&flat, &[1.0, -15.0, 63.0]]), 2.0, &joined(&[&[0.0], &never(that_cools())]), &[]);
+    for (name, v, at_rest) in [("its own", home, warm[50]), ("a generation", generation, pump[50])] {
+        // The other choice for the power at rest beside hot water has the whole hour only if the machine gives something.
+        for whole in ["", ",heat-pump-in-an-hour.power-at-rest-beside-hot-water=whole-hour"] {
+            let rules = s.desk.rules(&format!("specification,heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold{whole}")).unwrap();
+            let a = s.desk.building_cep(s.place, rules, &v, &[], true).unwrap();
+            let hours = &a[a.len() - 8760 * (16 + 6)..];
+            let (building, group) = hours.split_at(8760 * 16);
+            let mut most = 0;
+            for (x, g) in building.chunks(16).zip(group.chunks(6)) {
+                // Both seasons, and a need of cold.
+                if g[4] == 1.0 && g[5] == 1.0 && g[3] > 0.0 {
+                    let by_water = x[2] / 900.0;
+                    near(x[0], (1.0 - by_water) * at_rest, 1e-9);
+                    assert_eq!(x[1], 0.0);
+                    if by_water > 0.5 && by_water < 1.0 {
+                        if most == 0 {
+                            println!("{name}{whole}: hot water {} Wh, so {by_water} of the hour, and {} Wh at rest of {at_rest} W", x[2], x[0]);
+                        }
+                        most += 1;
+                    }
+                }
+            }
+            assert!(most > 0, "{name}: no hour in which hot water takes most of the time");
+        }
+    }
+}
+
 /// A heat pump warms the floor below, and electric heaters the rooms above (`other-energy.json`).
 #[test]
 fn a_house_with_a_warm_floor_and_electric_heaters() {
@@ -743,7 +787,7 @@ fn an_office_with_venetian_blinds() {
     let mut s = site();
     let found = other("office-with-venetian-blinds");
     let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &Work { dh: 500.0, ..office() });
-    venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, false);
+    venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, false, true);
     let a = s.run(&v);
     println!("office with venetian blinds: {a:?}");
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());

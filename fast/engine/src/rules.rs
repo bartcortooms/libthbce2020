@@ -51,6 +51,7 @@ rules! {
     hot_day: HotDay = "shutter-closing.hot-days-outside-the-cooling-season" { WheneverHot = "whenever-hot", SummerRow = "with-the-hot-summer-row", CoolingSeason = "cooling-season" }
     wind_hot_day: WindHotDay = "shutter-closing.wind-after-a-hot-day" { Raised = "raised", NotRaised = "not-raised" }
     overruled_day: OverruledDay = "shutter-closing.day-of-an-overruled-window" { Clock = "clock-of-the-control", Light = "light-on-the-window" }
+    blind_day: BlindDay = "venetian-blinds.day-of-an-overruled-window" { Clock = "the-clock", Light = "the-light" }
     opening_exact: OpeningExact = "window-opening.exactly-at-the-limit" { Open = "open", Shut = "shut" }
     /// Not a reading of the specification: the library gives 1.5 m to every house that a person describes.
     draught: Draught = "window-airflow.height-of-the-draught" { AsPrinted = "tall-houses-have-their-own", Fixed = "always-1.5-m" }
@@ -150,6 +151,9 @@ rules! {
     wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
     // The same, for the summer comfort. The rules for windows are also for the energy use, but for the setpoint.
     window_factors: WindowFactors = "WINDOW_FACTORS_BY_SEASON" { Published = "published", Closest = "closest" }
+    /// `closest`: the summer comfort takes an automatic venetian blind as the Bbio does. Its slats are those of `Slats::heights` and not vertical (`flat::summer_factors`), and Table 34 does not count where people overrule it.
+    /// A blind that people work by hand stays as it is.
+    blind_as_in_bbio: BlindAsInBbio = "BLIND_AS_IN_BBIO" { Published = "published", Closest = "closest" }
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
