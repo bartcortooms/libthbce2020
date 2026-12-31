@@ -196,6 +196,13 @@ const heightOfFile = ({ building: { zones } }: Ruled) =>
     )
   )
 /** Whether a direction stands on a limit of a wind sector, as near as the calculation looks. */
+/** Every building has lamps. The DH and the Cep of offices and teaching do not take the rule: see rulesFor. */
+const lampsNextHour = () => [
+  L(
+    'La chaleur des lampes arrive dans les pièces une heure plus tard. Le texte ne parle d’aucun retard.',
+    'The heat of the lamps reaches the rooms one hour later. The text names no delay.'
+  )
+]
 const onSectorLimit = (direction: number) => Math.abs(direction / 45 - Math.round(direction / 45)) * 45 < 1e-4
 /** A group that air crosses, with a window on the limit of two wind sectors and one that does not stand at right angles to it. */
 const sectorLimit = ({ building: { zones, envelope } }: Ruled) =>
@@ -358,7 +365,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
-    WIND_SECTOR_LIMIT: sectorLimit
+    WIND_SECTOR_LIMIT: sectorLimit,
+    LAMPS_WARM_NEXT_HOUR: lampsNextHour
   },
   dh: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -419,7 +427,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
-    WIND_SECTOR_LIMIT: sectorLimit
+    WIND_SECTOR_LIMIT: sectorLimit,
+    LAMPS_WARM_NEXT_HOUR: lampsNextHour
   },
   cep: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -556,7 +565,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
-    WIND_SECTOR_LIMIT: sectorLimit
+    WIND_SECTOR_LIMIT: sectorLimit,
+    LAMPS_WARM_NEXT_HOUR: lampsNextHour
   }
 }
 /** The rules that change something in this building, each with what the text says. */

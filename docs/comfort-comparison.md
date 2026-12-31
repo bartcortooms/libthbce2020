@@ -63,6 +63,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Bbio | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
+| Bbio | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
 | DH | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
@@ -82,6 +83,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | DH | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
+| DH | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | DH | `slow-storage` | `SLOW_STORAGE_STANDS_STILL` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
@@ -101,6 +103,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Cep | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
+| Cep | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
 | Cep | `hot-water-at-full-load` | `HOT_WATER_AT_FULL_LOAD` | Yes |
@@ -149,6 +152,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `HOUSE_HEIGHT_AS_ENTERED` | A house keeps the opening height of its study file, also at 4 m or less. | The height is 1.5 m, unless it is above 4 m in each dwelling. §5.13.3.2.3, p. 266 | Houses in a study file with an opening height of 4 m or less, other than 1.5 m |
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
 | `WIND_SECTOR_LIMIT` | A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first. | It counts in the sector that starts there: a sector has its lower limit and not its upper one. §5.13.3.2.6, equation 253, pp. 269 and 270 | Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it |
+| `LAMPS_WARM_NEXT_HOUR` | The heat of the lamps reaches the rooms one hour later, like that of pipes and tanks. The electricity stays in its hour. | It is added to the heat of people and appliances. The text names no delay, so it counts in the same hour. §7.1.3.7, p. 501, and §5.21.3.9, equations 346 to 348, p. 316 | Homes, and the Bbio of other buildings. The DH and Cep of offices and teaching do not take it |
 | `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes that store more heat over the year than over two weeks, such as those on a floor against the ground |
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
