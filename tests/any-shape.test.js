@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  compile, compileShape, declaration, declareShape, exampleDrawing, exampleHouse, exampleSystems, HouseInputError, measureShape,
+  compile, compileShape, declaration, declareShape, exampleDrawing, exampleHouse, HouseInputError, measureShape,
   simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
@@ -89,7 +89,8 @@ const plan = (patch = {}, extra = {}) => ({
 })
 
 describe('house of any shape', () => {
-  it.each(exampleSystems.filter(system => system !== 'electric-pv'))('gives the three figures of the compact rectangle with %s', async system => {
+  // One with a circuit, one with air through ducts and one with a stove in one room: the shape knows no other equipment.
+  it.each(['air-water', 'double-flow', 'pellet'])('gives the three figures of the compact rectangle with %s', async system => {
     const house = exampleHouse(system)
     house.envelope.bridges = [{ ...junctions.wallRoof, lengthM: 36 }, { ...junctions.wallFloor, lengthM: 36 }, { ...junctions.outsideCorner, lengthM: 10 }]
     await agree(house, box(10, 8))
