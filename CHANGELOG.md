@@ -18,6 +18,8 @@ No result of a declaration that 0.22.0 accepts changes. More study files give a 
 - **`TANKS_AND_HOMES`** no longer appears for a home that has one tank and several taps. (AMB-606)
 - **`floorAreaM2` of a sunlit unheated space** can be 0. The import has the new notes `SUNLIT_SPACE_FLOOR` and `SUNLIT_SPACE_FACE_DOWN`. (AMB-605)
 - **The fast calculation** (`libthbce2020/fast`) has the Cep and Cep,nr of flats, offices and teaching in one thermal group, and the Bbio of teaching, canteens and sports halls. `bought.lifts` is new, for the lifts of such a building. It no longer refuses offices with 500 lux in their meeting rooms, or rooms that daylight reaches in part closest to official results. With an electric or solar tank that stays below 55 °C for more than a week it now answers, with `coldTank`. The answers for houses do not change otherwise. [What it knows](docs/fast.md#offices-teaching-canteens-and-sports-halls)
+- **`measureJunctions(house)`** gives every kind of junction of a house described by its shape: its length, its ψ, its source and its coefficient b, without weather.
+- **The Atelier has a setting for thermal bridges.** It shows for every described house what the junctions lose together, and each of them with its length, ψ and source. Each ψ can be changed. It takes the place of the edge of the upper floor. Saved houses keep their figures.
 
 ## 0.22.0
 
@@ -66,8 +68,6 @@ Results of a declaration that 0.21.0 accepts change in eight cases, the first ei
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
 - **`OFFICE_UNIT_CODE`** says that an air handling unit has a code (`Type_CTA_DAC`) that the published format does not explain. Such a file was refused before with a general reason. A unit with fresh air alone and the code 1 is now calculated, because the method has nothing there that the code could change (`OFFICE_UNIT_CODE_UNUSED`). This was reported to us. (AMB-601)
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
-- **`measureJunctions(house)`** gives every kind of junction of a house described by its shape: its length, its ψ, its source and its coefficient b, without weather.
-- **The Atelier has a setting for thermal bridges.** It shows for every described house what the junctions lose together, and each of them with its length, ψ and source. Each ψ can be changed. It takes the place of the edge of the upper floor. Saved houses keep their figures.
 - **The Atelier opens gbXML,** the export of Revit and other drawing programs, as the plan of a house. It takes the shape and not the U-values, says what it simplified or left out, and asks what the file does not say. The outline must be a rectangle or an L, on one or two floors.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
 - **The Atelier online loads in pieces.** It fetches the weather of a place when it is needed. The page as one file with everything stays: **Version hors ligne · Offline version**, in the last line of the website, downloads it, and `npm run lab` still writes it as `dist/studio.html`. The website is now in `dist/site`. When the weather does not come, the page says so and offers another try. No result changes.
