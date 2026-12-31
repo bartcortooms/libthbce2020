@@ -3,6 +3,7 @@
 //! Every function names the component of the specification that it follows, and its pages.
 
 pub mod air;
+pub mod air_machine;
 pub mod air_systems;
 pub mod air_units;
 pub mod api;

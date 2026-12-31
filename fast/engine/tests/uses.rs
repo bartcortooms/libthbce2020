@@ -26,6 +26,8 @@ fn timetables() -> String {
     std::fs::read_to_string(format!("{BUILDINGS}/office-with-electric-radiators-timetables.json")).unwrap()
 }
 
+const DAYLIGHT_BY_ROOM: &str = ",artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room";
+
 /// Kinds of rooms with their share of the group and the share that daylight reaches.
 type Rooms<'a> = &'a [(&'a str, f64, f64)];
 
@@ -109,6 +111,11 @@ fn the_office_of_three_groups() {
 
 /// A building of `other-uses.json`. `noise`: 0 to 2 for BR1 to BR3.
 fn other(name: &str, noise: f64) {
+    other_by(name, noise, "");
+}
+
+/// `rule`: another option than those of the specification, after a comma.
+fn other_by(name: &str, noise: f64, rule: &str) {
     let mut s = site();
     let all = std::fs::read_to_string("tests/other-uses.json").unwrap();
     let all = thbce::json::parse(&all).unwrap();
@@ -124,7 +131,7 @@ fn other(name: &str, noise: f64) {
     let v = building(&[zone(usage, times, &[g])]);
     // The sums over the last 672 hours are added up apart. No day on which a season changes lies near a change of the clock here, so that the year is the same.
     for more in ["", ",season-running-sums.window-after-a-clock-change=last-672-hours"] {
-        let rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        let rules = s.desk.rules(&format!("specification{rule}{more}")).unwrap();
         let a = s.desk.building(s.place, rules, &v, &[], false).unwrap();
         println!("{name}{more}: {:?}", &a[..5]);
         compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);
@@ -134,6 +141,11 @@ fn other(name: &str, noise: f64) {
 #[test]
 fn a_school() {
     other("school", 1.0);
+}
+
+#[test]
+fn a_school_with_daylight_by_room() {
+    other_by("school-with-daylight-by-room", 1.0, DAYLIGHT_BY_ROOM);
 }
 
 #[test]
@@ -151,6 +163,8 @@ fn a_canteen_cooled_for_the_meals() {
 #[test]
 fn a_sports_hall() {
     other("sports-hall", 0.0);
+    // Its hall and its other rooms have a daylight each, so the rule for single rooms changes nothing.
+    other_by("sports-hall", 0.0, DAYLIGHT_BY_ROOM);
 }
 
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.

@@ -220,17 +220,17 @@ pub struct GenerationYear {
 }
 
 #[derive(Clone, Copy, Debug, Default)]
-struct Demand {
-    asked: f64,
-    given: f64,
+pub(crate) struct Demand {
+    pub asked: f64,
+    pub given: f64,
 }
 
 impl Demand {
-    fn rest(&self) -> f64 {
+    pub fn rest(&self) -> f64 {
         (self.asked - self.given).max(0.0)
     }
     /// Within 1e-9 Wh all of it is given (reading remainder-of-rounding).
-    fn set(&mut self, asked: f64, given: f64) {
+    pub fn set(&mut self, asked: f64, given: f64) {
         *self = Demand { asked, given: if (asked - given).abs() <= 1e-9 { asked } else { given } };
     }
 }

@@ -54,7 +54,7 @@
 use crate::air::*;
 use crate::bbio::{bbio_of_a_zone_or_building, points};
 use crate::flat::*;
-use crate::lighting::{conventional_lamps, installed_lamps, Installed, Lamps};
+use crate::lighting::{conventional_lamps, installed_lamps, share_the_daylight, Installed, Lamps};
 use crate::openings::windows_crossed;
 use crate::rules::*;
 use crate::calendar::Hour;
@@ -112,7 +112,7 @@ fn total(parts: &[(f64, [f64; 3])]) -> R<Total> {
 /// `installed`: the lamps of the project follow the three numbers of each kind of rooms, for the summer comfort.
 fn lamps(rules: &Rules, r: &mut Reader, usage: u8, windows: usize, installed: bool) -> R<Lamps> {
     let spread = r.flag()?;
-    let rooms = r.many(1000, |r| {
+    let mut rooms = r.many(1000, |r| {
         let room = r.index(ROOMS.len() - 1)?;
         let [share, daylight] = r.list()?;
         if !(0.0..=1.0).contains(&share) || !(0.0..=1.0).contains(&daylight) {
@@ -136,6 +136,7 @@ fn lamps(rules: &Rules, r: &mut Reader, usage: u8, windows: usize, installed: bo
     if rooms.is_empty() || rooms.iter().map(|x| x.share).sum::<f64>() > 1.0 + 1e-9 {
         return Err("building: the kinds of rooms are missing, or more than the whole group".into());
     }
+    share_the_daylight(rules, usage, &mut rooms);
     let windows = (0..windows).map(|_| Ok(r.index(2)? as u8)).collect::<R<Vec<_>>>()?;
     if !spread && windows.contains(&1) {
         return Err("building: roof windows that are spread evenly in a group that has none".into());

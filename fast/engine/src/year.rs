@@ -418,6 +418,12 @@ impl<'a> Group<'a> {
         self.season.aut_ch_pro
     }
 
+    /// Whether the group is in its own cooling season with something that cools it. Known after `seasons`.
+    #[inline(always)]
+    pub fn own_cooling_season(&self) -> bool {
+        self.r.i_clim && self.season.aut_fr_pro
+    }
+
     /// Whether the equipment takes over the season in hour `i`, as `seasons` does it: at the first hour of a day in Th-C.
     #[inline(always)]
     pub fn equipment_follows(&self, i: usize) -> bool {
@@ -431,6 +437,11 @@ impl<'a> Group<'a> {
     pub fn heats_with(&mut self, i: usize, season: bool) {
         self.aut_ch_eff = season;
         self.eff[self.r.hours[i].j as usize] = season;
+    }
+
+    /// The same for the cooling.
+    pub fn cools_with(&mut self, season: bool) {
+        self.aut_fr_eff = season;
     }
 
     /// What the equipment is asked for in this hour. Known after `temperatures`.

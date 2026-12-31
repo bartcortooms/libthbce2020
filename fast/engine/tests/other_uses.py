@@ -55,6 +55,9 @@ BUILDINGS = {
         'rooms': [['restaurant', 0.7, 0.8], ['kitchen', 0.22, 0.3], ['service-room', 0.08, 0]],
     },
 }
+# The daylight of each kind of rooms times the share of its floor that daylight reaches, over that share of the whole group: a rule of the engine that the specification does not have.
+BUILDINGS['school-with-daylight-by-room'] = BUILDINGS['school'] | {'component': ['artificial-lighting-of-other-uses', "if grand_volume == 'yes' else Einat_2\"", "if grand_volume == 'yes' else Einat_2 * Ratio_ecl_nat * A_gr / A_eclnat2\""]}
+
 # The same canteen, cooled to the normal setpoint only for the meals: people are there with a higher setpoint too, which raises the limits of Eq. 58 (p. 76).
 BUILDINGS['canteen-cooled-for-the-meals'] = BUILDINGS['canteen'] | {'cooled_from_to': [[8, 9], [12, 14]]}
 
@@ -83,6 +86,12 @@ def main():
         mine = cooled_for_the_meals(times, own['cooled_from_to']) if 'cooled_from_to' in own else None
         if mine:
             (data / f'{name}-timetables.json').write_text(json.dumps(mine))
+        if 'component' in own:
+            component, text, other = own['component']
+            component = there / 'components' / f'{component}.yaml'
+            before = component.read_text()
+            assert before.count(text) == 1
+            component.write_text(before.replace(text, other))
         house = copy.deepcopy(office)
         house['house'] |= own['house']
         house['every_window'] |= own.get('every_window', {})
@@ -109,6 +118,8 @@ def main():
         (data / f'{name}-house.json').write_text(json.dumps(house))
         (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
         done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
+        if 'component' in own:
+            component.write_text(before)
         print(name, done.stdout[-1500:], done.stderr[-1500:])
         found = json.loads((data / f'{name}.json').read_text())['calculations']['Th-B']
         out['buildings'][name] = {**{k: house[k] for k in ('house', 'walls', 'bridges', 'windows', 'every_window')}, 'rooms': own['rooms'], 'spread': own.get('spread', 'no'), 'year': found['year'], 'checks': found['checks'], **({'timetables': mine} if mine else {})}
