@@ -62,12 +62,14 @@ export interface SharedGenerationSeason {
 }
 /** Our own hypothesis, for a comparison only: the equipment follows its group in the hour in which the season changes, as in the Bbio. */
 export type EquipmentFollowsAtOnce = 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE';
+/** Our own hypothesis, for a comparison only: an uncooled group has the cooling season of Eqs. 87 to 90, as in the DH (AMB-088). Nothing cools in it. */
+export type SummerSeasonWithoutCooling = 'OWN_HYPOTHESIS:SUMMER_SEASON_WITHOUT_COOLING';
 export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private readonly history: ThCCompletedSeasonHour[] = [];
   private readonly effectiveByUtcDay: boolean[] = [];
   private readonly effectiveCoolingByUtcDay: boolean[] = [];
   private readonly cooling: ThCGroupCooling;
-  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce, private readonly timetable = homes(), seasonHour?: SeasonHourRule, coolingStart?: CoolingStartRule) {
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce, private readonly timetable = homes(), seasonHour?: SeasonHourRule, coolingStart?: CoolingStartRule, private readonly summerSeason?: SummerSeasonWithoutCooling) {
     super({ seasonHour, coolingStart, areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: timetable.referenceWeekOccupiedHours,
       heatingSetpointC: timetable.heatingC, coolingSetpointC: timetable.coolingC });
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
@@ -76,8 +78,8 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
     for (const record of history) this.append(record);
   }
   protected override requiresSequentialHours() { return true; }
-  /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90. */
-  protected override usesCoolingSeason() { return this.cooling === 'COOLED'; }
+  /** ✅ §4.6.3.2 (A 3053): i_clim = 0 gives Aut_fr,pro = 0 all year; i_clim = 1 runs Eqs87–90, and so does every group under the hypothesis. */
+  protected override usesCoolingSeason() { return this.cooling === 'COOLED' || this.summerSeason !== undefined; }
   protected override getHourSetpoints(iteration: number) { return this.timetable.at(iteration); }
   private changesNow(iteration: number): boolean { return iteration % 24 === 0 || this.hypothesis !== undefined; }
   /** §8.4 Eqs839–841 under admitted uniform connections, evaluated at UTC daystart, so on the own season of the day before (AMB-207). A generation of two zones adds the season of the other (AMB-206). */

@@ -290,6 +290,20 @@ fn an_electric_tank_in_a_room_at_20_degrees() {
     let published = s.rules;
     let closest = s.desk.rules("specification,ELECTRIC_TANK_ROOM_20C").unwrap();
     let both = |s: &mut Site, v: &[f64]| [published, closest].map(|r| { s.rules = r; s.run(v) });
+    // The rule holds from the first hour on: 2 W/K times 3 K more electricity for the water. What the tank lost before it stays that of 23 °C. It warms the rooms
+    // in the first hour, so their heating is then as published. In the second hour it is less, by the losses of the first.
+    let start = ["", ",ELECTRIC_TANK_ROOM_20C"].map(|x| s.desk.rules(&format!("specification,recovered-losses.before-the-first-hour=losses-of-the-tank{x}")).unwrap());
+    let starts_as_published = |s: &mut Site, v: &[f64]| {
+        let [a, b] = start.map(|r| {
+            let year = s.desk.building_cep(s.place, r, v, &[], false).unwrap().len();
+            // Heating and hot water of the building in the first hour, and heating in the second, Wh.
+            let hours = s.desk.building_cep(s.place, r, v, &[], true).unwrap().split_off(year);
+            [hours[0], hours[2], hours[thbce::flat_building_cep::LOOK_BUILDING]]
+        });
+        near(b[0], a[0], 1e-9);
+        near(b[1] - a[1], 6.0, 1e-9);
+        assert!(b[2] < a[2] - 1.0);
+    };
     // 300 litres of 2 W/K inside or outside the heated volume, or no hot water, and electric radiators or no heating.
     let tank = |inside: f64| [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, inside, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
     let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
@@ -302,14 +316,32 @@ fn an_electric_tank_in_a_room_at_20_degrees() {
     let v = home(&s, &tank(1.0), &[0.0]);
     let first = both(&mut s, &v);
     near(first[1][5] - first[0][5], step, step * 2.0 / (1.163 * 300.0));
+    starts_as_published(&mut s, &v);
     // The same tank in the list of equipment beside the first.
     let v = home(&s, &none, &joined(&[&[1.0, 0.0, 0.0, 1.0], &tank(1.0), &[0.0]]));
     let beside = both(&mut s, &v);
     near(beside[0][5], first[0][5], 1e-9);
     near(beside[1][5], first[1][5], 1e-9);
+    starts_as_published(&mut s, &v);
     let v = home(&s, &tank(0.0), &[0.0]);
     let outside = both(&mut s, &v);
     assert_eq!(outside[0], outside[1]);
+    // The same tank as a generation of the building, without pipes between the groups. The group then has 0 litres in its own equipment and only the pipes to its taps.
+    for (inside, want) in [(1.0, &first), (0.0, &outside)] {
+        let mut v = home(&s, &none, &[0.0]);
+        let own = joined(&[&[1.0], &none, &[3.0, 9000.0, 0.0]]);
+        let at = v.windows(own.len()).position(|x| x == own).unwrap();
+        let generations = v.len() - 15;
+        v.splice(generations..=generations, joined(&[&[1.0, inside, 1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 8], &[0.0], &tank(inside)[10..], &[0.0, 0.0]]));
+        v.splice(at + own.len()..at + own.len(), [700.0, 53.0, 6.0, 0.0, 1.0]);
+        v[at - 1] = 0.0;
+        let shared = both(&mut s, &v);
+        near(shared[0][5], want[0][5], 1e-9);
+        near(shared[1][5], want[1][5], 1e-9);
+        if inside == 1.0 {
+            starts_as_published(&mut s, &v);
+        }
+    }
     // The 15 litres of the office, by the W/K of `small_tank_and_radiators`.
     let ua = small_tank_and_radiators(480.0, 0.0, 2.0)[11];
     let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &office());

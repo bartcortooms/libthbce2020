@@ -334,6 +334,7 @@ const lightOfRooms = (study: Ruled) =>
       'Where daylight reaches only some of the rooms, those that it lights get more of it. The text shares the light among them only once.'
     )
   )
+const hasShutters = ({ building: { envelope } }: Ruled) => envelope.windows.some(({ pmType }) => pmType !== undefined)
 /** Offices often have fixed windows only. */
 const hasOpenings = ({ building: { zones, envelope } }: Ruled) =>
   envelope.windows.some(({ type, aouvMaxFraction }) => type !== 'door' && (aouvMaxFraction ?? 0) > 0) ||
@@ -464,7 +465,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     SHUTTER_DAY_ENDS_AT_21_UTC: study =>
       rule(
-        study.building.envelope.windows.some(({ pmType }) => pmType !== undefined),
+        hasShutters(study),
         L(
           'Pour les volets, la journée se termine à 22 h, ou à 23 h en été. Dans le texte, elle se termine à minuit.',
           'For the shutters the day ends at 22:00, or at 23:00 in summer. In the text it ends at midnight.'
@@ -498,8 +499,16 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'Windows follow the indoor temperature at night too. In the text they keep their position of the evening.'
         )
       ),
-    COOLING_START_THRESHOLD: study =>
-      startOfCooling(zone => isOfHomes(zone) && (zone.isCooled || hasFans(study)))(study),
+    BRIDGE_HORIZONTAL_SUN: sunOnBridges,
+    COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    SUMMER_SEASON_WITHOUT_COOLING: study =>
+      rule(
+        study.building.zones.some(zone => isOfHomes(zone) && !zone.isCooled) && hasShutters(study),
+        L(
+          'Un logement sans climatisation a lui aussi une saison d’été, où ses volets et stores servent comme en été. Dans le texte, il n’en a pas.',
+          'A home without cooling has a summer season too, in which its shutters and blinds are used as in summer. In the text it has none.'
+        )
+      ),
     WINDOWS_ON_RETURN: returnHome,
     WINDOWS_IN_HEATING_SEASON: windowsWhileHeating,
     NO_HALL_LIGHT: study =>
