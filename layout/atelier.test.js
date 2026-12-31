@@ -2649,6 +2649,14 @@ describe('The visitor’s own house', () => {
       expect(await assumed(page, 'recharge')).toBe(false)
       expect(await page.locator('.honest').innerText()).not.toMatch(/heures de chauffe|tank heating hours/)
       await page.locator('[data-key="more-inside"]').click()
+      // The fast calculation has no buffer tank, so the library gives this year.
+      const cep = () => page.locator('#value-cep').innerText(),
+        without = await cep()
+      await page.locator('#own-buffer').selectOption('inside')
+      await calculated(page)
+      expect(await cep()).not.toBe(without)
+      expect(await assumed(page, 'buffer')).toBe(false)
+      expect(await assumed(page, 'bufferC')).toBe(true)
       await sound(page, 'every question')
       const wide = await page.evaluate(() => {
         const room = document.querySelector('#stage').getBoundingClientRect().right

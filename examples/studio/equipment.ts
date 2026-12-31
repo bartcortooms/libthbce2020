@@ -3,6 +3,7 @@
 import { fanPlaces, placedFans } from './fans.ts'
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
+import { bufferOf } from './buffer.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { airRefusal, besideHeating, fanW, onExtract } from './extract-water.ts'
 import { garaged, garagePipeM, inGarage } from './garage-water.ts'
@@ -216,13 +217,24 @@ function fanWords(inputs: Inputs): Words {
       .join(', ')
   ]
 }
+/** The tank between the heat pump and the rooms. */
+function bufferWords(inputs: Inputs) {
+  const buffer = bufferOf(inputs)
+  return (
+    buffer &&
+    L(
+      `ballon tampon de ${buffer.litres} L à ${buffer.setpointC} °C`,
+      `${buffer.litres} L buffer tank at ${buffer.setpointC} °C`
+    )
+  )
+}
 /** One setting of the equipment in words, and what the calculation takes. */
 export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, value] = heats()[inputs.heat],
         floors = storeyed(inputs) ? onTwoStoreys(inputs) : undefined
-      return [words, [value, floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
+      return [words, [value, bufferWords(inputs), floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }
     case 'water':
       return inputs.water === 'same' && inputs.heat === 'gas'

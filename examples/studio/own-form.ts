@@ -34,6 +34,7 @@ import {
   waterBy,
   waterWord
 } from './equipment.ts'
+import { asksBuffer, bufferOf, hasBuffer } from './buffer.ts'
 import { describedInputs } from './model.ts'
 import { titles } from './options.ts'
 import {
@@ -707,6 +708,76 @@ const floorsQuestion = ({ own, answers }: Described) =>
         )
       : null
   )
+/** What the place and the temperature of the buffer tank change, in words that hold for every house. */
+function bufferWords({ setpointC, leastC, place, waterC }: NonNullable<ReturnType<typeof bufferOf>>, own: Own) {
+  const floor = waterC < 40
+  return [
+    (own.bufferC ?? leastC) < leastC
+      ? L(
+          `Il faut au moins ${leastC} °C : l’eau part à ${n(waterC, 1)} °C vers les pièces. `,
+          `It takes at least ${leastC} °C: the water leaves for the rooms at ${n(waterC, 1)} °C. `
+        )
+      : null,
+    setpointC <= waterC + 6
+      ? floor
+        ? L(
+            'Près de la température du plancher, il coûte le moins. À 55 °C, il coûterait beaucoup plus : la pompe à chaleur consommerait plus et le ballon perdrait plus.',
+            'Near the temperature of the floor it costs least. At 55 °C it would cost much more: the heat pump would use more and the tank would lose more.'
+          )
+        : L(
+            'Plus il est chaud, plus il coûte : la pompe à chaleur consomme plus et le ballon perd plus.',
+            'The warmer it is, the more it costs: the heat pump uses more and the tank loses more.'
+          )
+      : L(
+          `L’eau part à ${n(waterC, 1)} °C vers les pièces. La garder à ${setpointC} °C fait consommer plus à la pompe à chaleur.`,
+          `The water leaves for the rooms at ${n(waterC, 1)} °C. Keeping it at ${setpointC} °C makes the heat pump use more.`
+        ),
+    place === 'outside'
+      ? L(
+          ' La méthode place la pompe à chaleur et le ballon d’eau chaude au même endroit : leurs pertes ne chauffent plus les pièces.',
+          ' The method puts the heat pump and the hot water tank in the same place: their losses no longer warm the rooms.'
+        )
+      : null
+  ]
+}
+function bufferQuestions({ own, answers }: Described, inputs: Inputs) {
+  const buffer = bufferOf(inputs)
+  return [
+    question(
+      L('Un ballon tampon sur le chauffage ?', 'A buffer tank on the heating?'),
+      'own-buffer',
+      select('buffer', answers, [
+        ['none', L('non', 'no')],
+        ['inside', L('oui, en zone chauffée', 'yes, in heated rooms')],
+        ['outside', L('oui, hors zone chauffée', 'yes, in an unheated space')]
+      ]),
+      saysBuffer(own) ? null : assumedMark()
+    ),
+    buffer && [
+      question(
+        L('Volume du ballon tampon', 'Volume of the buffer tank'),
+        'own-bufferLitres',
+        [number('bufferLitres', answers), ' L'],
+        mark(own, 'bufferLitres'),
+        wrong('bufferLitres') ??
+          // From about this volume the tank kept up in the houses that we tried: see docs/buffer-tank.md.
+          (buffer.litres < 200
+            ? L(
+                'Un petit ballon peut paraître meilleur qu’il n’est : la méthode compte les pièces comme chauffées, même quand il ne suit pas.',
+                'A small tank can look better than it is: the method counts the rooms as warm, even when it cannot keep up.'
+              )
+            : null)
+      ),
+      question(
+        L('Température du ballon tampon', 'Temperature of the buffer tank'),
+        'own-bufferC',
+        [number('bufferC', { ...answers, bufferC: buffer.setpointC }), ' °C'],
+        mark(own, 'bufferC'),
+        wrong('bufferC') ?? bufferWords(buffer, own)
+      )
+    ]
+  ]
+}
 function insideQuestions(described: Described, inputs: Inputs) {
   const { own, answers } = described
   return [
@@ -734,6 +805,7 @@ function insideQuestions(described: Described, inputs: Inputs) {
     asksLiving(inputs) ? livingQuestion(described) : null,
     airQuestions(described, inputs),
     asksFloors(inputs) ? floorsQuestion(described) : null,
+    asksBuffer(inputs) ? bufferQuestions(described, inputs) : null,
     question(
       L('Pièces d’eau', 'Wet rooms'),
       'own-wet',
@@ -895,8 +967,13 @@ const ofEquipment: Partial<Record<Answer, (inputs: Inputs) => boolean>> = {
   apart: roomsOfUnit,
   cold: roomsOfUnit,
   recharge: asksRecharge,
-  heatedFloors: asksFloors
+  heatedFloors: asksFloors,
+  buffer: inputs => asksBuffer(inputs) && !saysBuffer(describedBy(inputs).own),
+  bufferLitres: hasBuffer,
+  bufferC: hasBuffer
 }
+/** The example has no buffer tank, also where a file or a link holds it from before the question. */
+const saysBuffer = (own: Own) => own.buffer !== undefined || own.example === true
 /** How many values of this house are assumed: answers that nobody gave, and settings that are not decided. */
 export function assumed(inputs: Inputs) {
   const described = describedBy(inputs),

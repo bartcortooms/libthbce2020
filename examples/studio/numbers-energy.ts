@@ -19,6 +19,7 @@ import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
 import { limitedWords, tookHouseAir } from './extract-water.ts'
 import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
+import { bufferInHour, bufferTank } from './numbers-buffer.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import { isStudy, ofStudy } from './rsee.ts'
@@ -408,7 +409,7 @@ function solarWater(run: EnergyRun) {
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
 function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
-    way = f.given - f.useful - f.freshAir - back,
+    way = f.given - f.buffer - f.useful - f.freshAir - back,
     gained = f.given - f.used.heating,
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return () => [
@@ -428,6 +429,7 @@ function heatingPath(run: EnergyRun, f: Flows) {
             ])
           : null,
         back >= 500 ? row([L('Perdu sous le plancher chauffant', 'Lost under the heated floor'), kwh(back)]) : null,
+        f.buffer >= 500 ? row([L('Perdu par le ballon tampon', 'Lost by the buffer tank'), kwh(f.buffer)]) : null,
         Math.abs(way) >= 500 ? row([L('Perdu en route', 'Lost on the way'), kwh(way)]) : null,
         totalRow([L('Fourni par les appareils', 'Supplied by the equipment'), kwh(f.given)]),
         row([L('Énergie consommée pour cela', 'Energy used for it'), kwh(f.used.heating)]),
@@ -527,6 +529,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
           )
         : null,
       air(run),
+      bufferTank(run),
       groundSource(run, f),
       cooledFloor(run),
       solarWater(run),
@@ -867,6 +870,7 @@ function hourOfHome(run: EnergyRun, before: EnergyRun | undefined, hour: number,
               )
             )
           ),
+      bufferInHour(it),
       pumped && it
         ? fold(
             'pump',

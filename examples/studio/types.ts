@@ -257,6 +257,7 @@ export type EnergyCurves = Record<
     Record<
       | `${Carrier}.${Use}`
       | 'tank'
+      | 'buffer'
       | 'sunHeat'
       | 'computers'
       | 'freshAir'

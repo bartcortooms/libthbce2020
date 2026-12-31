@@ -6,6 +6,7 @@ import { junctionsOf, usual, usualOutside } from './own-junctions.ts'
 import { outsideOf } from './wall-side.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
+import { bufferFor } from './buffer.ts'
 import { inTheCold } from './air-living.ts'
 import { inGarage, toGarage } from './garage-water.ts'
 import { onExtract, printedMachine } from './extract-water.ts'
@@ -246,6 +247,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     rooms = { ...answers, floors, overGarage: overGarage && step ? overGarage.floorM2 / step.upperFootprintM2 : 0 }
   fit(rest, rooms, answers.storeys === 'slopes')
   waterFor(rest.installation, inputs)
+  bufferFor(rest.installation, inputs)
   if (inGarage(inputs.water)) toGarage(rest.installation)
   if (onExtract(inputs.water)) printedMachine(rest, { ...answers, floors }, inputs.vent)
   const made = {

@@ -355,9 +355,11 @@ function ownWords(before: Inputs, after: Inputs) {
             ? L('orientation', 'orientation')
             : key === 'heatedFloors'
               ? L('plancher chauffant', 'heated floor')
-              : /(Beside|Away|Shift)$/.test(key)
-                ? L('ce qui est à côté', 'what stands beside it')
-                : L('réponses', 'answers')
+              : /^buffer/.test(key)
+                ? L('ballon tampon', 'buffer tank')
+                : /(Beside|Away|Shift)$/.test(key)
+                  ? L('ce qui est à côté', 'what stands beside it')
+                  : L('réponses', 'answers')
     )
   return [...new Set(words)].join(', ')
 }
