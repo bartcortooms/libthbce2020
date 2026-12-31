@@ -154,8 +154,9 @@ pub fn warm_by_direction(two_before: Option<f64>, three_before: Option<f64>) -> 
 }
 
 /// Component `venetian-blinds`, pp. 179 to 218. `jour_auto` is that of `day_of_the_control`. A blind has no memory, and its control asks nothing of the temperature: of its settings only the clock, the
-/// light and the wind count. Slats that follow the sun and fixed ones close alike. No option of `shutter-closing` counts here: the component has readings of its own, and this is the one it chose for each.
-pub fn venetian_blinds(s: &Shutter, h: &ShutterHour, etp: f64, jour_auto: bool) -> Closing {
+/// light and the wind count. Slats that follow the sun and fixed ones close alike. No option of `shutter-closing` counts here: the component has readings of its own. This is the one it chose for each, and
+/// `BlindDay` offers another for its day.
+pub fn venetian_blinds(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jour_auto: bool) -> Closing {
     // Table 33 (p. 182): the limits of people for light and wind.
     const BRIGHT: f64 = 15000.0;
     const WIND: f64 = 10.0;
@@ -169,7 +170,9 @@ pub fn venetian_blinds(s: &Shutter, h: &ShutterHour, etp: f64, jour_auto: bool) 
     const INOCC_NIGHT: [[f64; 3]; 6] = [[0.7; 3], [0.4, 0.2, 0.4], [0.9; 3], [0.4, 0.2, 0.4], [0.7; 3], [0.4, 0.2, 0.4]];
     let season = if h.saison == 3 { 0 } else if h.saison == 1 { 2 } else { 1 };
     let automatic = if let Control::Automatic(a) = &s.control { Some(a) } else { None };
-    let jour = if automatic.is_some() { jour_auto } else if h.i_occ_gpm == 1 { etp != 0.0 } else { h.i_occ_gpm == 0 };
+    // Eqs. 184 and 185: the day of people, and the one that counts where they move the blind themselves. Where they overrule a control that is its clock, or by `BlindDay` their own.
+    let jour_manu = if h.i_occ_gpm == 1 { etp != 0.0 } else { h.i_occ_gpm == 0 };
+    let jour = if automatic.is_some() && rules.blind_day == BlindDay::Clock { jour_auto } else { jour_manu };
     let bright = etp >= BRIGHT;
     let comfort = h.calc == Calc::ThD && h.adaptive && bright && jour;
     let wind = s.outside && h.wind >= WIND;
@@ -181,7 +184,7 @@ pub fn venetian_blinds(s: &Shutter, h: &ShutterHour, etp: f64, jour_auto: bool) 
     c.r_rest = match automatic {
         Some(a) if s.outside && h.wind >= a.vventlim_auto => 0.0,
         // Figures 46 and 47 (pp. 205 and 206): only a summer night differs, between homes and the other uses.
-        Some(a) => match (season, jour) {
+        Some(a) => match (season, jour_auto) {
             (0 | 1, false) => 1.0,
             (_, false) => if h.family == 0 { 0.5 } else { 0.0 },
             (0, _) => 0.0,
