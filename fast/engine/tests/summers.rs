@@ -705,6 +705,13 @@ fn a_tank_for_two_groups() {
     // kWh of the year, from 50 °C in the first hour.
     near(shared[shared.len() - 2], 320.0 * 8.76, 0.1);
     assert_ne!(areas[0], areas[1]);
+    // The same with a building for each group, a zone each (11 of the layout). The tank stands in the first, so that one gets all of its 320 W and the other nothing (Eqs. 988 and 989).
+    let apart = |s: &mut Site, more: &[f64]| s.run(&joined(&[&[VERSION, 2.0], &[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups[..1]), &[0.0], &[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups[1..]), &[0.0], more]));
+    let in_the_first = apart(&mut s, &joined(&[heating, &[0.0; 5], &tank, &[0.0, 2.0, 0.0, 1.0, 0.0]]));
+    let by_hand = apart(&mut s, &joined(&[heating, &[2.0, 1.0, 0.0, 0.0, 1.0, 320.0 / 30.5, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0]]));
+    near(in_the_first[2], by_hand[2], 1e-4);
+    near(in_the_first[9], by_hand[9], 1e-9);
+    assert_eq!(in_the_first[10..16], by_hand[10..16]);
 }
 
 /// Two kinds of water heater on the stale air of one home with split units (`other-summers.json`). Three equal ones of the second kind serve four of its six small dwellings.
@@ -808,8 +815,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(&good[..good.len() - 1], "too short");
-    // The five lists that may be left out, empty, and one number more.
-    refused(&[good.clone(), vec![0.0; 6]].concat(), "in place of");
+    // The six lists that may be left out, empty, and one number more.
+    refused(&[good.clone(), vec![0.0; 7]].concat(), "in place of");
     let at = good.len() - 3 - units.len();
     let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
     refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0; 3]), "Table 75");

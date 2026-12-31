@@ -1692,6 +1692,34 @@ fn cold_demand(g: &G, _: &Rules) -> Out {
     Ok(vec![("Q_req_tot_sr_fr", v(q)), ("Q_req_tot_ar_fr", v(q + rest)), ("theta_dist_fr", v(coldest)), ("theta_aval_fr", v(theta))])
 }
 
+/// The group of the case is one building, and all others are another. Each network gives them its part and the rest.
+fn demand_shares(g: &G, _: &Rules) -> Out {
+    let sign = if g.w("id_fonction") == "cooling" { -1.0 } else { 1.0 };
+    let (q, area, part) = (g.l("Q_sys"), g.l("A_dess"), g.l("Rat_bes_dp_gr"));
+    if q.iter().any(|q| sign * q < 0.0) || area.iter().any(|a| *a < 0.0) || !(area.iter().sum::<f64>() > 0.0) || part.iter().any(|p| !(0.0..=1.000000001).contains(p)) {
+        return Err(Refused("a demand, an area or a share".into()));
+    }
+    let mut s = thbce::buildings::Shares::new(2);
+    for (k, part) in part.iter().enumerate() {
+        s.add(0, sign * q[k], area[k], *part);
+        s.add(1, sign * q[k], area[k], 1.0 - part);
+    }
+    let all: f64 = q.iter().map(|q| sign * q).sum();
+    Ok(vec![("Rat_bes", v(s.of(0))), ("Q_req_gr", v(all * s.of(0)))])
+}
+/// The panels of a building and those on the plot. Electricity made together with heat is not in the engine.
+fn own_of_a_building(g: &G, _: &Rules) -> Out {
+    let sum = |k: &str| g.l(k).iter().sum::<f64>();
+    only(sum("Q_ef_prelec") == 0.0, "electricity made together with heat")?;
+    if ["W_elec_cons", "P_ond", "P_ond_projet", "W_elec_tous_usages_autre"].iter().any(|k| g.l(k).iter().any(|x| *x < 0.0)) {
+        return Err(Refused("electricity below 0".into()));
+    }
+    let used = sum("W_elec_cons");
+    let [made, own] = thbce::buildings::own_electricity(used, sum("P_ond"), sum("P_ond_projet"), used + sum("W_elec_tous_usages_autre"));
+    let share = if used > 0.0 { own / used } else { 0.0 };
+    Ok(vec![("E_elec_prod_PV", v(made)), ("E_elec_prod_AC", v(own)), ("W_elec_IMP", g.l("W_elec_cons").iter().map(|w| w * (1.0 - share)).collect())])
+}
+
 #[test]
 fn vectors() {
     type A = fn(&G, &Rules) -> Out;
@@ -1709,7 +1737,7 @@ fn vectors() {
         ("heat-pump-ground-water-exchanger", ground_water_exchanger), ("heat-pump-water-source", water_source), ("heat-pump-source-pumps", source_pumps), ("source-electricity-by-use", source_by_use), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("evaporative-cooler-of-an-air-unit", evaporative_cooler), ("cooling-season-of-an-air-unit", unit_season), ("flows-of-an-air-handling-unit", steered_flows), ("fans-of-an-air-handling-unit", steered_fans),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
-        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
+        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("demand-shares-of-a-generation", demand_shares), ("own-electricity-of-a-building", own_of_a_building), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
     let only_one = std::env::var("ONLY").ok();
     let (mut right, mut wrong, mut values, mut lax, mut left) = (0, 0, 0, 0, 0);

@@ -193,15 +193,17 @@ pub struct Outside {
 /// Wh of an hour.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct GenerationHour {
-    /// Electricity for heating and hot water, gas for both, and electricity for distribution.
+    /// Electricity for heating and hot water, and gas for both.
     pub electricity: [f64; 2],
     pub gas: [f64; 2],
     /// Heat of a network for both, and that of it which is not renewable.
     pub network: [f64; 2],
-    pub network_nr: f64,
-    pub distribution: f64,
-    /// Heat asked of the generation for the pipes of the groups, with the losses of the shared pipes.
+    pub network_nr: [f64; 2],
+    /// Of the shared pipes for heating and for hot water.
+    pub distribution: [f64; 2],
+    /// Heat asked of the generation for the pipes of the groups, with the losses of the shared pipes, and that of the hot water.
     pub heat: f64,
+    pub water: f64,
     /// Lost inside the heated volume: by the shared heating pipes, the loop, and the heaters with their tank.
     pub inside: [f64; 3],
 }
@@ -329,7 +331,7 @@ impl<'a> Running<'a> {
                 let (lost, outside) = h.pipes.losses(on, mean, o.theta_e);
                 q += lost + outside;
                 out.inside[0] = lost;
-                out.distribution += h.pump_power * on * h.pump.share(a.nets.iter().map(|w| w.q_eff).sum::<f64>().max(self.q_resid) / self.q_nom);
+                out.distribution[0] += h.pump_power * on * h.pump.share(a.nets.iter().map(|w| w.q_eff).sum::<f64>().max(self.q_resid) / self.q_nom);
             }
         }
         out.heat = q;
@@ -344,10 +346,10 @@ impl<'a> Running<'a> {
         if let Some((l, _)) = &self.g.water {
             let y = l.hour(a.water, self.theta_taps, a.on, o);
             (asked, enters) = (y.asks, y.enters);
-            out.inside[1] = y.inside;
+            (out.water, out.inside[1]) = (y.asks, y.inside);
             // The heater in the loop belongs to the generation (p. 687).
             out.electricity[1] += y.heater;
-            out.distribution += y.distribution;
+            out.distribution[1] += y.distribution;
         }
         let w_req = asked + self.water.rest();
         let (mut left, mut tank_heat) = (0.0, 0.0);
@@ -482,9 +484,9 @@ impl<'a> Running<'a> {
                         gives = y.given;
                         taken[0] = y.taken;
                     }
-                    for (sum, wh) in out.network.iter_mut().zip(taken) {
+                    for ((sum, nr), wh) in out.network.iter_mut().zip(&mut out.network_nr).zip(taken) {
                         *sum += wh;
-                        out.network_nr += (1.0 - n.renewable) * wh;
+                        *nr += (1.0 - n.renewable) * wh;
                     }
                 }
                 Heater::Boiler(b) => {

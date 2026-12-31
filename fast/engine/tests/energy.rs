@@ -127,6 +127,128 @@ fn the_block_of_flats() {
     near(rest[4], checks("electricity of the lift, kWh"), by);
 }
 
+/// Two blocks of flats on one boiler for the rooms and the tank, a zone each: the rooms of the two groups of the block above. `twins`: the first one twice. `metres`: of all pipes for the heating, as a part of what they are there.
+/// `more`: from the lists of lifts and of car parks to the panels. `buildings`: what stands behind the empty lists of 8 to 14.
+fn two_blocks(s: &mut Site, twins: bool, metres: f64, inside: f64, more: &[f64], buildings: &[f64]) -> Vec<f64> {
+    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{BLOCK}-timetables.json")).unwrap()).unwrap();
+    let j = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
+    let house = j.get("house").unwrap();
+    let zones: Vec<Vec<f64>> = [0, !twins as usize]
+        .into_iter()
+        .map(|i| {
+            let g = &list(&j, "groups")[i];
+            let area = num(g.get("house").unwrap(), "A_gr");
+            let adults = schedule::adult_equivalents_of_flats(&Default::default(), area, 4.0);
+            let group = joined(&[
+                &rooms(house, g, s, i == 0, [360.0, 180.0], adults, 0.4),
+                &[0.0, 0.0],
+                &[2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, 0.8, 0.04, 0.0, 100.0 * metres, 0.25, 0.0, 0.0, 1.0],
+                &hot_water(area, 4.0, Bath::Standard),
+                &[0.0, 0.0],
+            ]);
+            let outlets = listed(&(0..4).flat_map(|_| [(105.0, 45.0), (30.0, 30.0)]).map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]).collect::<Vec<_>>());
+            joined(&[&[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[group]), &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &outlets, &[45.0, 70.0, 0.0]])
+        })
+        .collect();
+    let mut generation = block_generation([inside, 1.0], &block_boiler());
+    // Metres of the shared pipes for the heating.
+    generation[6] *= metres;
+    generation[8] *= metres;
+    joined(&[&[VERSION], &listed(&zones), &[1.0], &generation, &[0.0], more, &[1.0, 461.713945039, 1250.0, 713.80392007, 1250.0], &if buildings.is_empty() { vec![] } else { joined(&[&[0.0; 7], buildings]) }])
+}
+/// The 28 numbers of each building, with nothing asked for the hours.
+fn by_building(a: &[f64], n: usize) -> Vec<&[f64]> {
+    a[a.len() - 28 * n..].chunks(28).collect()
+}
+/// A year of the building is the mean of its parts by reference area: 1 to 5 of the answer.
+fn parts_make_the_whole(a: &[f64], n: usize) {
+    let parts = by_building(a, n);
+    near(parts.iter().map(|p| p[2]).sum(), a[2], 1e-12);
+    // The place of each number in the answer for all.
+    let all = [0, 1].into_iter().chain([25]).chain(3..25).chain([26, 27]);
+    for (k, place) in [0, 1].into_iter().chain(3..28).zip(all) {
+        near(parts.iter().map(|p| p[k] * p[2]).sum::<f64>() / a[2], a[place], 1e-9);
+    }
+}
+const NOTHING_MORE: [f64; 3] = [0.0; 3];
+
+/// One building says the same as the input without buildings, bit by bit, and its own numbers are those of all.
+#[test]
+fn one_building_among_several() {
+    let mut s = site();
+    let v = two_blocks(&mut s, false, 1.0, 1.0, &NOTHING_MORE, &[]);
+    let alone = s.run(&v);
+    let v = two_blocks(&mut s, false, 1.0, 1.0, &NOTHING_MORE, &[2.0, 0.0, 0.0, 0.0, 0.0]);
+    let one = s.run(&v);
+    assert_eq!(alone[..], one[..alone.len()]);
+    assert_eq!(one.len(), alone.len() + 28);
+    parts_make_the_whole(&one, 1);
+}
+
+/// Two equal buildings on a boiler outside both have the same Cep, that of all. With the boiler in the first one its losses only warm that one, which then asks for less (Eqs. 988 and 989).
+#[test]
+fn two_equal_buildings() {
+    let mut s = site();
+    let v = two_blocks(&mut s, true, 1.0, 0.0, &NOTHING_MORE, &[2.0, 0.0, 1.0, 0.0, 0.0, 0.0]);
+    let a = s.run(&v);
+    parts_make_the_whole(&a, 2);
+    let parts = by_building(&a, 2);
+    // The lump sums are those of two different summers, 2.3 kWh of primary energy for 1 kWh.
+    let without = |p: &[f64]| p[0] - 2.3 * p[3];
+    near(without(parts[0]), without(parts[1]), 1e-9);
+    near(parts[0][20], a[19], 1e-9);
+    let v = two_blocks(&mut s, true, 1.0, 1.0, &NOTHING_MORE, &[2.0, 0.0, 1.0, 0.0, 0.0, 0.0]);
+    let warmed = s.run(&v);
+    parts_make_the_whole(&warmed, 2);
+    let [here, there] = by_building(&warmed, 2)[..] else { panic!() };
+    assert!(here[20] < there[20] - 1.0, "gas for heating {} and {}", here[20], there[20]);
+}
+
+/// Two unequal buildings, worked out beside the engine from the hours. Heating pipes without a length lose nothing, so that the gas for the rooms follows what the rooms ask, and the floor area in an hour in which none does.
+/// The first building has panels that make more than it can use. It then imports nothing, and passes nothing on. A car park for both goes by reference area, and a lift to the second.
+#[test]
+fn two_unequal_buildings() {
+    let mut s = site();
+    // A lift for the second zone, a car park inside for homes without fans, and no panels on the plot.
+    let more = joined(&[&[1.0, 1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 1.0, 8.0, 630.0], &[1.0, 2.0, 1.0, 10.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0], &[0.0]]);
+    let panels = [vec![1.0], vec![50000.0; 8760], vec![0.0]].concat();
+    let v = two_blocks(&mut s, false, 0.0, 0.0, &more, &joined(&[&[2.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0], &panels]));
+    let a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+    let hours = a.len() - 8760 * (16 + 2 * 6);
+    let (a, hours) = a.split_at(hours);
+    parts_make_the_whole(a, 2);
+    let [first, second] = by_building(a, 2)[..] else { panic!() };
+    let all = &hours[..8760 * 16];
+    let group = |k: usize, i: usize| hours[8760 * (16 + 6 * k) + 6 * i + 2];
+    let areas = [first[2], second[2]];
+    let mut gas = 0.0;
+    for i in 0..8760 {
+        let (one, two) = (group(0, i), group(1, i));
+        gas += all[16 * i + 8] * if one + two > 0.0 { one / (one + two) } else { areas[0] / (areas[0] + areas[1]) };
+    }
+    near(first[20] * areas[0] * 1000.0, gas, 1e-9);
+    // Imports of the first are nothing, and those of the second all that it uses.
+    assert!(first[12..20].iter().all(|x| x.abs() < 1e-12));
+    assert_eq!(second[4..12], second[12..20]);
+    near(first[26] * areas[0], 50.0 * 8760.0, 1e-12);
+    near(first[27], first[4..12].iter().sum(), 1e-9);
+    assert_eq!([first[10], second[26], second[27]], [0.0; 3]);
+    let checks = &a[a.len() - 2 * 28 - 5..];
+    near(second[10] * areas[1], checks[2], 1e-9);
+    // The same car park for the second building alone moves only its light.
+    let v = two_blocks(&mut s, false, 0.0, 0.0, &more, &joined(&[&[2.0, 0.0, 1.0, 0.0, 1.0, 1.0], &panels]));
+    let b = s.run(&v);
+    let moved = by_building(&b, 2)[1][7] - second[7];
+    near(moved * areas[1], checks[3] * areas[0] / (areas[0] + areas[1]), 1e-8);
+
+    let refused = |s: &mut Site, more: &[f64], why: &str| {
+        let v = two_blocks(s, false, 0.0, 0.0, &NOTHING_MORE, more);
+        s.refused(&v, why);
+    };
+    refused(&mut s, &[1.0, 0.0, 0.0, 0.0], "every zone needs its building");
+    refused(&mut s, &[2.0, 1.0, 1.0, 0.0, 0.0, 0.0], "a building without a zone");
+}
+
 /// The rule NO_HALL_LIGHT in the same block, with a car park and with panels that make more than the building uses in the first 28 days, and then nothing.
 /// The movement of its timetable adds up to 7.2 on a weekday and 6 on a day of the weekend, so to 48 in a week. The year has 52 weeks, of which 5 with a factor of 0.7, and one Monday:
 /// 50.5 x 48 + 7.2 = 2431.2. The light is 2.19 W/m2 times that. The panels gave the part of the first four weeks, 192, and the grid the rest.
