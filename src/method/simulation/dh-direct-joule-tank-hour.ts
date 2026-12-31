@@ -135,8 +135,8 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   const emitter = system.emitter?.kind === 'OFFICE_ECS_EMITTER' ? prepareOfficeEcsDemand(system.emitter) : prepareDhMiEcsDemand(system.emitter);
   if ((system.emitter.kind === 'OFFICE_ECS_EMITTER') !== (system.secondary?.drawSchedule === 'OFFICE_CONVENTIONAL_DEMAND')) throw new Error('Direct Joule tank requires taps and pipes with the timetable of one use.');
   const place = prepareTankPlace(system.location, system.secondary, room20C ? TANK_ROOM_HYPOTHESIS_C : DIRECT_JOULE_ECS_AMBIENT_C);
-  // The declaration of a home for Cep holds the state before the first hour, so the hypothesis leaves that at 23 °C. Offices declare none.
-  const { startAmbient } = mode === 'TH_C' && system.emitter.kind !== 'OFFICE_ECS_EMITTER' ? prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C) : place;
+  // Our hypothesis holds from the first hour on. A home declares the state before it, at 23 °C, and offices start in the same way.
+  const { startAmbient } = prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C);
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter.kind === 'OFFICE_ECS_EMITTER' ? undefined : system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
   const generator = system.generator;
