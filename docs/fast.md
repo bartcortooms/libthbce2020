@@ -76,11 +76,11 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text about these rooms in a way that this calculation does not have. [Which](#offices-teaching-canteens-and-sports-halls) |
+| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have: about [some rooms](#offices-teaching-canteens-and-sports-halls), or about a veranda with walls that open (AMB-072) |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air through a hall that is a group of its own. A hall without volume is calculated |
-| `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space is calculated hour by hour |
+| `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
 | `VENETIAN_BLIND` | A window has a Venetian blind |
@@ -110,6 +110,8 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
 A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
+
+A veranda whose walls stay shut counts in all three, with its blinds.
 
 For the DH and the Cep it knows this equipment:
 

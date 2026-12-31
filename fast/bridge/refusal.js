@@ -6,7 +6,7 @@ export const refusals = {
   SEVERAL_ZONES: 'the building has more than one zone or thermal group, which only the Bbio has here',
   NOT_A_HOUSE: 'the use is not one that this indicator has here: the Bbio has those of the library, and the Cep houses of one or two dwellings',
   SHARED_AIR: 'the groups of a zone share their air through a real hall',
-  SOLARIZED_BUFFER: 'a glazed space (véranda) is calculated hour by hour',
+  SOLARIZED_BUFFER: 'a glazed space (véranda) touches two zones, or has something behind it that this calculation does not know',
   BUFFER_WINDOW: 'a window stands towards an unheated space with its own heat balance',
   POINT_BRIDGE: 'there are point thermal bridges',
   VENETIAN_BLIND: 'a window has a Venetian blind',

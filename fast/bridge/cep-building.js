@@ -5,7 +5,7 @@ import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standb
 import { airedBy, checkOffices, lampsOf, zoneOfOne } from './dh.js'
 import { fansOf } from './fans.js'
 import { circuitsOf } from './circuits.js'
-import { checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms } from './layout.js'
+import { checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, coolingOf, emitterOf, hasBeside, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats, systemsOfOffices } from './systems.js'
@@ -76,11 +76,11 @@ const placeOfDh = new WeakMap()
 export const withDh = (numbers, dh) => { numbers[placeOfDh.get(numbers)] = dh; return numbers }
 /** The whole list: one zone with one group, that has equipment of its own or `onWater`, the machines of `circuitsOf`. No coil in a unit. `highest`: the DH from which the lump sum stays the same. `withDh` puts in the DH itself. */
 function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest, unitFans = [], beside = [], onWater: { pipes = [], cooledBy = [0], generations = [], coolers = [], roomsCooled = [] } = {} }) {
-  const { rooms: numbers } = zoneOfOne(building, { ...rooms, start })
+  const { rooms: numbers } = zoneOfOne(building, { ...rooms, start }), spaces = spacesOf(building)
   const upToDh = [VERSION, ...numbers, ...emitter, ...programmer, pipes.length ? 0 : 1, 1, homes, ...equipment, ...pipes, ...fans, ...aired, ...cooledBy, ...list(systems), ...list(generations), ...list(coolers), ...lifts, ...parks, ...panels,
     CLIMATES.indexOf(building.location.climateZone)]
   // No machine for the air of several groups, then the group with fans in its emitters, and what cools its rooms through pipes.
-  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0, ...(beside.length ? [0, 0, ...list(beside)] : [])])
+  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0, ...(beside.length || spaces.length ? [0, ...list(spaces), ...list(beside)] : [])])
   placeOfDh.set(all, upToDh.length)
   return all
 }

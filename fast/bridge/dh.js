@@ -1,10 +1,11 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms } from './layout.js'
+import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
+import { hasSunspace } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 import { systemsOfFlats, systemsOfOffices } from './systems.js'
 
@@ -74,12 +75,12 @@ export function zoneOfOne(building, { opens, timetables, floorAboveGround, inlet
   refuse(!leaksOf(building, zone, group).any, 'NO_LEAK')
   const noise = lib.resolveBayOpeningNoiseExposure(building)
   const { numbers, summer: solar } = partOf(building, zone, group, { people: home ? peopleOf(zone) : 0, reference: building.regulatoryReferenceSurface.value, noise, opens })
-  return { rooms: [1, zone.usage, timetables, 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0, raw(building.location.altitude), raw(floorAboveGround), 1,
+  return { rooms: [1, zone.usage, timetables, hasSunspace(building, zone) ? 1 : 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0, raw(building.location.altitude), raw(floorAboveGround), 1,
     home && group.surventilationTraversant ? 1 : 0, ...inlets, ...numbers([0, 0], start), ...light], solar }
 }
 const inSummer = (building, { summer, systems, beside = [], ...rooms }) => {
-  const { rooms: numbers, solar } = zoneOfOne(building, rooms)
-  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])])
+  const { rooms: numbers, solar } = zoneOfOne(building, rooms), spaces = spacesOf(building)
+  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length || spaces.length ? [0, ...list(spaces), ...list(beside)] : [])])
 }
 
 /** Flats, and a house whose equipment needs the list of a building: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */
