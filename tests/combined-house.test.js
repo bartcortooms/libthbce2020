@@ -226,6 +226,12 @@ const groundCooling = target => {
   // The pipes are in the slab.
   delete target.envelope.slab.physicalElection
 }
+/** Heated floors upstairs on the same circuit: 52 of the 106 m² are over heated rooms. */
+const floorsUpstairs = target => {
+  const { floorEmitter } = target.installation
+  delete floorEmitter.storeyPlacement
+  floorEmitter.otherFloors = [{ servedAreaRatio: 52 / 106, backLoss: { boundary: 'HEATED_ADJACENT' } }]
+}
 /** The east bedroom is open up to the slopes, with a roof window to the north. The other rooms keep their attic. A variant: these bedrooms are under an attic. */
 const openBedroom = ({ shape, envelope }) => {
   const source = 'Invented teaching value', { junctions, windowTypes } = envelope, { clear } = windowTypes
@@ -250,6 +256,7 @@ const variants = [
   { name: 'a floor over a crawl space, with a sunspace and an air unit', edits: [crawlSpace, sunspace, airUnit] },
   { name: 'a floor over a crawl space, heated and cooled with the ground', edits: [groundCooling, crawlSpace] },
   { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
+  { name: 'floors on both storeys, heated and cooled with the ground', edits: [groundCooling, floorsUpstairs] },
   { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
   { name: 'a bedroom that is open up to the slopes', edits: [openBedroom] },
   { name: 'a bedroom that is open up to the slopes, with a sunspace below and automatic shutters', edits: [sunspace, openBedroom, automaticShutters] },
