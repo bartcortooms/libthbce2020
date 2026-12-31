@@ -482,7 +482,11 @@ fn one_home_and_two() {
     assert!(one[0] > 100.0);
     // One of the two in the group, and its equal beside it with half of the heating.
     let v = joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0], &inlets, &part, &behind, &[1.0, 1.0], &equipment(2.0), &[0.0; 6], &[1.0, 0.0, 0.5, 1.0], &equipment(2.0)]);
-    near(s.run(&v)[0], one[0], 1e-9);
+    let halves = s.run(&v)[0];
+    near(halves, one[0], 1e-9);
+    // The rule for the air around an electric tank is not for the summer comfort.
+    s.rules = s.desk.rules("ELECTRIC_TANK_ROOM_20C").unwrap();
+    assert_eq!(s.run(&v)[0], halves);
 }
 
 /// A house of the specification.

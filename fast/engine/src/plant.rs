@@ -256,6 +256,12 @@ impl HousePlant<'_> {
     }
 }
 
+/// The rule ELECTRIC_TANK_ROOM_20C: in the energy use the air around a tank with only an electric element is at 20 °C all year, if it stands in the heated volume.
+#[inline]
+fn electric_tank_at_20(rules: &Rules, calc: Calc, e: &Equipment) -> bool {
+    rules.electric_tank_room == ElectricTankRoom::Closest && calc == Calc::ThC && e.water_place.is_inside() && matches!(e.water, WaterSource::Element { .. })
+}
+
 impl Plant for HousePlant<'_> {
     fn dries(&self) -> bool {
         self.e.cooling.is_some()
@@ -360,13 +366,14 @@ impl Plant for HousePlant<'_> {
         let mut water_left = 0.0;
         let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
         let pumped = matches!(e.water, WaterSource::Pump { .. });
+        let electric = electric_tank_at_20(rules, self.calc, e);
         let taps_at = e.taps.theta;
         // The cooling season of the heat pump that heats the rooms, if it also cools them.
         let cold_season = a.aut_fr_eff && e.cooling.as_ref().is_some_and(|c| c.reversible);
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
             // The generation for hot water alone has no season (YEAR.md).
             // A heat pump water heater stands in a room at 20 °C by the rule TANK_ROOM_20C.
-            let cool = pumped && rules.tank_room == TankRoom::Closest;
+            let cool = electric || pumped && rules.tank_room == TankRoom::Closest;
             let lost = tank.begin(e.water_place.air(cool || !own && season, !own && cold_season && rules.cooling_air == CoolingAir::Counts, theta_e));
             self.counts.tank_lost += lost;
             if e.water_place.is_inside() {
