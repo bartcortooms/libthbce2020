@@ -171,6 +171,15 @@ describe('other outlines', () => {
     expect(added(points([0, 0], [10.7, 0], [10.7, 5.7], [4.7, 5.7], [4.7, 9.7], [0, 9.7]))).toBeCloseTo(25 + 16, 9)
   })
 
+  it('takes the area of the real roof in place of the rule, down to the coefficient of the attic', () => {
+    const roof = { ...attic(), outerM2: 120 }, seen = ({ roof }) => {
+      const { building, cep } = declareShape(shaped(shapeOf(court(), { roof })), climate)
+      return [building.envelope.roofs[0].area, cep.thermalInputRoute.nonSolarizedAttics[0].table.ratioSource.aueArea]
+    }
+    expect(measureShape(shapeOf(court(), { roof })).atticOuterM2).toBe(120)
+    expect(seen({ roof })).toEqual([near(81.59), 120])
+  })
+
   it('gives the figures of a T whose surfaces are written by hand', async () => {
     // Inside, a bar of 12 × 5 m to the north and a stem of 5 × 4 m in the middle of its south: 80 m² and 42 m of walls, like 16 × 5 m.
     const tee = shapeOf(points([3.5, 0], [9.2, 0], [9.2, 4], [12.7, 4], [12.7, 9.7], [0, 9.7], [0, 4], [3.5, 4]))
@@ -222,6 +231,8 @@ describe('an outline that is refused', () => {
     ['rooms open up to the slopes', shapeOf(court(), { roof: { ...attic(), openSlopes: { outline: points([0, 0], [4, 0], [4, 10], [0, 10]), ridgeAlong: 'y' } } }), 'shape.roof.openSlopes', 'or an L only'],
     ['open slopes under a hipped roof', shapeOf(points([0, 0], [12, 0], [12, 10], [0, 10]), { roof: { ...attic('HIPS'), openSlopes: { outline: points([0, 0], [6, 0], [6, 10], [0, 10]), ridgeAlong: 'x' } } }), 'shape.roof.ends', 'gables'],
     ['another end of the roof', shapeOf(court(), { roof: attic('ROUND') }), 'shape.roof.ends', 'HIPS'],
+    ['a roof smaller than its ceiling', shapeOf(court(), { roof: { ...attic(), outerM2: 81 } }), 'shape.roof.outerM2', '81.59 m²'],
+    ['the area of a roof over open rooms', shapeOf(points([0, 0], [12, 0], [12, 10], [0, 10]), { roof: { ...attic(), outerM2: 150, openSlopes: { outline: points([0, 0], [6, 0], [6, 10], [0, 10]), ridgeAlong: 'x' } } }), 'shape.roof.outerM2', 'leave this out'],
     ['a neighbour on one side of the second inside corner', shapeOf(court(), { sides: sides(8, { 3: { beyond: 'HEATED_NEIGHBOUR' } }) }), 'shape.sides', 'both of its sides'],
     ['an upper floor with a slanted wall', shapeOf(court(), twoLevels({ outline: points([0, 0], [4, 0], [4, 10], [1, 10]), sides: sides(4) })), 'shape.levels[1].outline[3]', 'slanted']
   ])('for %s, with its path', (_, shape, path, words) => {

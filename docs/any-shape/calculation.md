@@ -55,7 +55,7 @@ console.table(measureShape(court.shape))
 const courtReport = await simulate(compileShape(court, climate))
 ```
 
-It has 81.59 m² inside, 51.2 m of walls, six outside and two inside corners, and 103.42 m² of slopes and gables. With `ends: 'HIPS'` the two gables of 3.30 m are gone and 99.60 m² remain.
+It has 81.59 m² inside, 51.2 m of walls, six outside and two inside corners, and 103.42 m² of slopes and gables. With `ends: 'HIPS'` the two gables of 3.30 m are gone and 99.60 m² remain. Where the real roof is known, `outerM2` gives the area of its slopes and gables together. That is better for a house with a small recess, where the rule can choose the wrong gables ([AMB-576](../interpretations/walls.md)).
 
 Each arm shades the walls and the windows of the other. A window in the court also needs `besideCorner`, because the wall it meets in the inside corner is its lateral mask. The method leaves all diffuse light in the court, so a narrow one comes out too bright ([AMB-575](../interpretations/windows.md)).
 

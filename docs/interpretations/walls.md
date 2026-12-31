@@ -49,6 +49,7 @@ The form of the attic roof over any outline:
 - **AMB-576 · Where a roof has gables** (Annexe IV §1.5.2, pp. 21 and 22). The coefficient *b* of an attic needs its outer area Aue, and the text says nothing of the form of a roof. The library takes one roof of one pitch over the whole [outline](../any-shape.md). Its slopes together are the floor area divided by cos(pitch), however the roof is divided.
   - *Gables*, the default, add their triangles: two over the short sides of a rectangle, and one at the end of each wing of an L, as before. In any other outline a gable stands where the same roof with hips would have a triangle. That is over a side between two outside corners, when the square on that side lies in the house. A T has three, a cross four and a U with narrow arms two.
   - *Hips* (`ends: 'HIPS'`) add nothing.
+  - *A known area* (`outerM2`), of slopes and gables together, takes the place of all this. It is at least the ceiling below it.
   - *Where it is rough.* The rule sees no difference between a wing and a small step. A recess in a long front can take the place of the gables at both ends of the house, and the outer area then comes out too small. A real roof can also have its gables elsewhere. Only *b* depends on it.
   - *Doubt:* the text does not decide this. It is our choice.
 

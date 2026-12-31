@@ -118,9 +118,10 @@ export type ShapeRoof =
   | { kind: 'FLAT' }
   /**
    * A pitched roof above an insulated ceiling. Every slope has the same pitch. AMB-576: `ends` says whether the wings end in a gable, as
-   * without it, or in a slope. AMB-144: `openSlopes` is a part of the level without that ceiling, between gables.
+   * without it, or in a slope. `outerM2` is the area of the slopes and gables together, between interior faces: it takes the place of
+   * what the outline and `ends` give. AMB-144: `openSlopes` is a part of the level without that ceiling, between gables.
    */
-  | { kind: 'UNHEATED_ATTIC', pitchDegrees: number, ends?: 'GABLES' | 'HIPS', openSlopes?: ShapeOpenSlopes }
+  | { kind: 'UNHEATED_ATTIC', pitchDegrees: number, ends?: 'GABLES' | 'HIPS', outerM2?: number, openSlopes?: ShapeOpenSlopes }
   /** Rooms up to a centred ridge, along x or y of the plan, between two gables. */
   | { kind: 'HEATED_GABLE', pitchDegrees: number, ridgeAlong: 'x' | 'y', windows?: ShapeRoofWindow[] }
 
@@ -502,6 +503,8 @@ type AtticRoof = Extract<ShapeRoof, { kind: 'UNHEATED_ATTIC' }>
 function checkAttic(roof: AtticRoof) {
   if (roof.ends !== undefined && roof.ends !== 'GABLES' && roof.ends !== 'HIPS') invalid('shape.roof.ends', 'Choose GABLES or HIPS.')
   if (roof.ends === 'HIPS' && roof.openSlopes) refuse('shape.roof.ends', 'Rooms that are open up to the slopes are calculated between gables only.')
+  if (roof.outerM2 !== undefined && !positive(roof.outerM2)) invalid('shape.roof.outerM2', 'Declare the area of the slopes and gables of the attic in m², or leave it out.')
+  if (roof.outerM2 !== undefined && roof.openSlopes) refuse('shape.roof.outerM2', 'Beside rooms that are open up to the slopes the area of each attic follows from the shape: leave this out.')
   checkOpenSlopes(roof)
 }
 
@@ -509,7 +512,7 @@ function checkRoof(shape: HouseShape) {
   const { roof } = shape
   if (roof?.kind === 'FLAT') return requireKeys(roof, ['kind'], 'shape.roof')
   if (roof?.kind !== 'UNHEATED_ATTIC' && roof?.kind !== 'HEATED_GABLE') invalid('shape.roof.kind', 'Choose FLAT, UNHEATED_ATTIC or HEATED_GABLE.')
-  requireKeys(roof, roof.kind === 'HEATED_GABLE' ? ['kind', 'pitchDegrees', 'ridgeAlong', 'windows'] : ['kind', 'pitchDegrees', 'ends', 'openSlopes'], 'shape.roof')
+  requireKeys(roof, roof.kind === 'HEATED_GABLE' ? ['kind', 'pitchDegrees', 'ridgeAlong', 'windows'] : ['kind', 'pitchDegrees', 'ends', 'outerM2', 'openSlopes'], 'shape.roof')
   if (!positive(roof.pitchDegrees) || roof.pitchDegrees >= 60) invalid('shape.roof.pitchDegrees', 'Declare a pitch between 0° and 60°.')
   if (roof.kind !== 'HEATED_GABLE') return checkAttic(roof)
   if (roof.ridgeAlong !== 'x' && roof.ridgeAlong !== 'y') invalid('shape.roof.ridgeAlong', 'Choose x or y.')
@@ -1001,7 +1004,11 @@ function checkHabitable({ levels }: HouseShape, footprintM2: number, topM2: numb
 }
 
 /** AMB-576. Slopes of one pitch cover a plan of area A with A / cos(pitch), hips included. Each gable adds its triangle. */
-function atticOuter({ exterior, interior }: LevelPlan, { floorAreaM2, faces }: Level, { pitchDegrees, ends }: AtticRoof) {
+function atticOuter({ exterior, interior }: LevelPlan, { floorAreaM2, faces }: Level, { pitchDegrees, ends, outerM2 }: AtticRoof) {
+  if (outerM2 !== undefined) {
+    if (outerM2 < floorAreaM2 - 1e-9) invalid('shape.roof.outerM2', 'The slopes cover the ' + floorAreaM2.toFixed(2) + ' m² of ceiling below them.')
+    return outerM2
+  }
   const pitch = pitchDegrees * radians, gables = ends === 'HIPS' ? [] : gableWidths(exterior, interior, faces.map(face => face.interiorLengthM))
   return floorAreaM2 / Math.cos(pitch) + sum(gables.map(width => width * width / 4 * Math.tan(pitch)))
 }
