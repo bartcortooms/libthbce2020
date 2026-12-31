@@ -350,7 +350,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 
 **This does not prove how the balanced unit is read.** The unit changes the DH of this building by about 1 % only, and its heat exchanger by 2 %. The result says that the building as a whole is read well enough. A study with such a unit in each home is still needed ([AMB-432](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)).
 
-<a id="heat-pumps-before-a-substation-cep-predicted-first"></a>**Its Cep, predicted on 31 December 2026.** A substation of a heat network heats the rooms. Two heat pumps on the extracted air make the hot water, with a second substation behind them, through a tank of heating water that has an exchanger beside it ([AMB-497 to AMB-499](interpretations/shared-boilers.md#heat-networks)). It is the only study with such a plant. The Cep, each use and every doubt with an effect of about 1 % or more were written down with their sizes before a figure was read. The hash of the prediction starts with `e409a520`.
+<a id="heat-pumps-before-a-substation-cep-predicted-first"></a>**Its Cep, predicted on 31 December 2026.** A substation of a heat network heats the rooms. Two heat pumps on the extracted air make the hot water, with a second substation behind them, through a tank of heating water that has an exchanger beside it ([AMB-497 to AMB-499](interpretations/shared-boilers.md#heat-networks)). It is the only study with such a plant. The building has two files, `rset-f` and `rset-al`, with the same results, and they are one check. The Cep, each use and every doubt with an effect of about 1 % or more were written down with their sizes before a figure was read. The hash of the prediction starts with `e409a520`.
 
 | | Against the file | Predicted | |
 | --- | ---: | --- | --- |
@@ -359,14 +359,19 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | Cep,nr, with the closest rules | +2.7 % | its range | Met |
 | Heating, heat from the network | +0.4 % | its range | Met |
 | Hot water, heat pumps and network together | +9 % | its range | Met |
-| Light, fans and pumps | the same after rounding | their ranges | Met |
+| – its electricity | about +12 % | | |
+| – its heat from the network | about −26 % | | |
+| Light and pumps | the same after rounding | their ranges | Met |
+| Fans | about −2 % | its range | Met |
+| Cooling | about +11 %, a very small use | | |
 | Heating, electricity of the coil in the balanced unit | less than half | its range | Missed |
 | Lift | about +11 % | its range | Missed |
 
-- **The close Cep hides differences.** The electricity for hot water is about 12 % too high here and the heat from the network for it about a quarter too low. The coil of the balanced unit goes the other way. As published, more light and less heating also partly cancel out.
+- **The close total is partly a balance.** The electricity for hot water is about 12 % too high and the lift about 11 %. The coil of the balanced unit is less than half of what the file has, and the heat from the network for hot water is about a quarter too low. These errors go against each other. As published, more light and less heating also partly cancel out.
 - **The hot water is not settled.** The file does not say how slowly the pump of the exchanger can run, so it is the 0.3 of the text. A smaller value moves both figures of the hot water towards the file, but at 0.1 both go past it. The exchanger of the heat pumps in the tank could also be the cause. Nothing was changed for it.
 - **The tank is kept at 60 °C** in the file, as Tableau 288 has it. At 55 °C our calculation stops, because the tank then owes heat for more than 12 hours on end (p. 1140). At 60 °C it comes to exactly 12.
-- **The coil and the lift** are open. They were not in the plant that was added, and their causes were not looked for yet.
+- **The coil** warms the air that the exchanger has already warmed. This unit blows in almost twice as much air as it draws out, and the library lets the stale air give more heat than it holds, as Eqs. 498 and 512 print it (pp. 378 and 380). The [specification](../spec/components/exchanger-of-an-air-unit.yaml) sets a limit there. With that limit the coil would be about a sixth above the file, not less than half of it, and the Cep 4 % above. The library is unchanged: no other study can show which reading holds.
+- **The lift** was compared alone in ten buildings without a car park. In seven it is the same after rounding, in two it is up to 5 % too high, and here it is 11 %. The power at rest is most of it elsewhere. Here many small flats share one lift, so its motion counts for more. The motion may therefore be too high in general, but no reading of the text was found that explains it.
 
 ### Offices, Bbio predicted first
 
