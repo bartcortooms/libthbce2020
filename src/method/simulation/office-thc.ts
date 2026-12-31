@@ -74,6 +74,7 @@ export function requireOfficeEnergy(actual: Building, { heating, hotWater, venti
   if (cooled && cooling === undefined) throw new Error("The Cep of cooled offices is calculated only for machines of the kind 'AIR_TO_WATER', 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' with their cooling: give officeEquipment.heating.cooling.");
   if (!cooled && cooling !== undefined) throw new Error('officeEquipment.heating.cooling cools the offices, but the building says that they are not cooled (isCooled).');
   if ((heating.kind === 'AIR_TO_WATER') !== (hotWater.kind === 'TANK_OF_THE_MACHINE')) throw new Error("A machine of the kind 'AIR_TO_WATER' also makes the hot water, and no other does: give officeEquipment.hotWater of the kind 'TANK_OF_THE_MACHINE' beside it.");
+  if (unitsOf(ventilation).some(({ recirculation }) => recirculation?.follows !== undefined)) throw new Error('The Cep is not calculated with an air handling unit that heats or cools by the need of the rooms (recirculation.follows). Its coils then warm or cool the air a second time in the hour (AMB-595).');
   const withCoils = unitsOf(ventilation).filter(hasCoil);
   if (withCoils.length > 1) throw new Error('The Cep is calculated when a coil warms or cools the air of one ventilation unit of the group. Each unit has pipes of its own to its coils (AMB-573).');
   requireCoilCircuits(withCoils[0] ?? {}, heating);

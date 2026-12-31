@@ -24,9 +24,9 @@ export const twoUnits = text => {
     .replace(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<\/Bouche_Conduit>/gs, part => part.includes('<Id_Systeme_Mecanique>1<') ? both(part, 'Id_Systeme_Mecanique') : part)
 }
 
-/** The balanced unit of a file as one that blows air from the rooms in again: at least 40 % of its air is fresh, and a tenth in empty hours (AMB-587). */
-export const recirculating = text => change(text.replaceAll('<Type_Ventilation_Mecanique>1<', '<Type_Regulation>1</Type_Regulation><T_ENC>12</T_ENC><T_ENF>18</T_ENF><Type_Ventilation_Mecanique>2<')
-  .replace(/<Pvent_(souf|rep)_occ>([\d.]+)<\/Pvent_\1_occ>/g, (own, side, value) => own + leaves({ [`Pvent_${side}_CH`]: value, [`Pvent_${side}_ZN_inocc`]: value / 10 }))
+/** The balanced unit of a file as one that blows air from the rooms in again: at least 40 % of its air is fresh, and a tenth in empty hours (AMB-587). Types 3 and 4 also follow the need of the rooms (AMB-595). */
+export const recirculating = (text, type = 2) => change(text.replaceAll('<Type_Ventilation_Mecanique>1<', `<Type_Regulation>1</Type_Regulation><T_ENC>12</T_ENC><T_ENF>18</T_ENF><Delta_Theta_i_1>1</Delta_Theta_i_1><Delta_Theta_i_2>2</Delta_Theta_i_2><Type_Ventilation_Mecanique>${type}<`)
+  .replace(/<Pvent_(souf|rep)_occ>([\d.]+)<\/Pvent_\1_occ>/g, (own, side, value) => own + leaves({ [`Pvent_${side}_CH`]: value, [`Pvent_${side}_ZN_occ`]: value * 0.3, [`Pvent_${side}_ZN_inocc`]: value / 10 }))
   .replace(/<Qv_(souf|rep)_occ>([\d.]+)<\/Qv_\1_occ>/g, (own, side, value) => own + leaves({ [`Qv_${side}_CH`]: value, [`Qv_${side}_ZN_occ`]: value * 0.4, [`Qv_${side}_ZN_inocc`]: value / 10 })))
 
 /** Electric offices with a tank, in groups of these shares. One tap has its pipes in the rooms, the other has some outside. */

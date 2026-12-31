@@ -101,7 +101,7 @@ function heatersOf(records: Records, note: NoteOfPlant): Heating | undefined {
 const heatingOf = (records: Records, note: NoteOfPlant) => heatersOf(records, note) ?? circuitsOf(records, note) ?? airUnitsOf(records)
 
 /** What the Cep of offices does not count yet. Nothing may be left out of a Cep in silence. */
-export type OfficeEnergyGap = 'OFFICE_HEATING' | 'OFFICE_PREHEATING' | 'OFFICE_WATER' | 'OFFICE_COOLING' | 'OFFICE_AIR_TREATMENT' | 'OFFICE_LIFTS' | 'OFFICE_SOLAR_VALUES' | 'OFFICE_CAR_PARK_VALUES' | 'OFFICE_OTHER_PLANT'
+export type OfficeEnergyGap = 'OFFICE_HEATING' | 'OFFICE_PREHEATING' | 'OFFICE_WATER' | 'OFFICE_COOLING' | 'OFFICE_AIR_TREATMENT' | 'OFFICE_UNIT_COILS' | 'OFFICE_LIFTS' | 'OFFICE_SOLAR_VALUES' | 'OFFICE_CAR_PARK_VALUES' | 'OFFICE_OTHER_PLANT'
 export type OfficeEnergyEquipment = Pick<OfficeEquipment, 'heating' | 'heatingEmitter' | 'hotWater' | 'carParks' | 'photovoltaic' | 'lifts'>
 
 /** The circuits that lead to the coils of the ventilation unit. */
@@ -141,6 +141,7 @@ export function officeEnergyOf(records: Records, { hotWater, ventilation }: Pick
     OFFICE_COOLING: !coolsRooms(records, heaters?.heating) || !coils.cooling,
     // A kind of humidifier counts only where the unit humidifies in winter (Tableau 61 and §6.3.3.4.9.2).
     OFFICE_AIR_TREATMENT: !coils.humidity || !coils.frost,
+    OFFICE_UNIT_COILS: ventilation !== undefined && unitsOf(ventilation).some(({ recirculation }) => recirculation?.follows !== undefined),
     OFFICE_LIFTS: !lifts || records.any(records.building, 'Escalator_Collection'),
     OFFICE_SOLAR_VALUES: !photovoltaic,
     OFFICE_CAR_PARK_VALUES: typeof parks === 'string' && parks !== 'NONE',
