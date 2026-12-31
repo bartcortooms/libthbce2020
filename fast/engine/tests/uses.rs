@@ -132,6 +132,38 @@ fn a_school() {
 }
 
 #[test]
+fn a_canteen() {
+    other("canteen", 2.0);
+}
+
+/// 8 m high, with windows in the roof that are spread evenly.
+#[test]
+fn a_sports_hall() {
+    other("sports-hall", 0.0);
+}
+
+/// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
+#[test]
+fn flats_above_an_office() {
+    let mut s = site();
+    let work = zone(3, s.offices, &[office(&s, OFFICE_ROOMS)]);
+    let j = read(&format!("{BUILDINGS}/office-with-electric-radiators-house.json"));
+    let house = j.get("house").unwrap();
+    // The same walls and windows, with the timetables of homes.
+    let mut flats = group(&s, house, house, &j, 1.0, &[]);
+    flats.truncate(flats.len() - 2 - list(&j, "windows").len());
+    let live = zone(2, 0, &[flats]);
+    let mut run = |zones: &[Vec<f64>]| s.desk.building(s.place, s.rules, &building(zones), &[], false).unwrap();
+    let (one, two, both) = (run(&[live.clone()]), run(&[work.clone()]), run(&[live, work]));
+    assert_eq!(both[5..55], one[5..55]);
+    assert_eq!(both[55..105], two[5..55]);
+    for k in 0..4 {
+        near(both[k], (one[k] * one[4] + two[k] * two[4]) / (one[4] + two[4]), 1e-12);
+    }
+    assert!((one[0] - two[0]).abs() > 1.0);
+}
+
+#[test]
 fn what_is_refused() {
     let mut s = site();
     let g = office(&s, OFFICE_ROOMS);
