@@ -260,7 +260,9 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
     maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')
-  fit(rest, { ...answers, floors }, answers.storeys === 'slopes')
+  const { overGarage, step } = described.surfaces,
+    rooms = { ...answers, floors, overGarage: overGarage && step ? overGarage.floorM2 / step.upperFootprintM2 : 0 }
+  fit(rest, rooms, answers.storeys === 'slopes')
   waterFor(rest.installation, inputs)
   if (inGarage(inputs.water)) toGarage(rest.installation)
   if (onExtract(inputs.water)) printedMachine(rest, { ...answers, floors }, inputs.vent)

@@ -434,6 +434,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     '<!-- Written by libthbce2020, an unofficial and uncertified implementation of Th-BCE 2020. Envelope only: no equipment, no results. Not a regulatory filing. -->\n' +
     `<projet><RSET><Entree_Projet>${leaves({ Index: 1, Version: edition })}<Batiment_Collection><Batiment>${leaves({ Index: 1 })}` +
     collection('Espace_Tampon_Collection', spaces) + collection('Zone_Collection', [zoneXml]) + '</Batiment></Batiment_Collection>' +
-    `<Simu>${leaves({ Index: 1, Departement: department, Altitude: altitudeClass })}</Simu></Entree_Projet></RSET></projet>\n`
+    // Departments 1 to 9 have no zero in a study file.
+    `<Simu>${leaves({ Index: 1, Departement: department.replace(/^0/, ''), Altitude: altitudeClass })}</Simu></Entree_Projet></RSET></projet>\n`
   return { xml: xml.replace(/></g, '>\n<'), report: { written, approximated, omitted } }
 }

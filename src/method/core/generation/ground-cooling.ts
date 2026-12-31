@@ -23,7 +23,7 @@ export interface GroundCoolingDeclaration {
     readonly exchangeAtLowFlowWPerK: number;
     /** `qnom,em`: nominal flow of cold water through the floor. */
     readonly nominalFlowM3PerHour: number;
-    /** `Pper,em`: share of the heat in the water that comes from below the floor and not from the room. */
+    /** `Pper,em`: share of the heat in the water that comes from below the floor and not from the room. With floors on two storeys, that of all together (AMB-631). */
     readonly shareFromBelow: number;
   };
   readonly exchanger: {

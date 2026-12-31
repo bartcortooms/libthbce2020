@@ -36,7 +36,9 @@ On two storeys four kinds of heating are declared again, which the page says bef
 - the air-to-air heat pump has one indoor unit per floor, and so has the air conditioner
 - the split of the living room is downstairs
 - the stoves stand downstairs, with two bedrooms and the bathroom upstairs
-- a heating floor is the ground slab alone, because the library has no heating floor upstairs. A floor cooled by the ground is that slab too
+- a heating floor is the ground slab alone, and so is a floor cooled by the ground, unless a described house has one upstairs too
+
+**A heated floor upstairs too?** The form asks this of a described house with an upper floor and a heated floor, under **Surface, pièces et altitude**. The assumed answer is no: usually radiators heat the bedrooms upstairs. The method can take such radiators, but the library cannot beside a heated floor, so the slab then gives all the heat, which the form says. Descriptions from before the question have no answer and keep their results. With yes, the floors share one circuit and each serves its own area ([AMB-630](../interpretations/emitters.md)). The part over the garage of a plan loses heat to it, with pipes as deep as in the slab. When the ground cools the floors, the pipes, the exchanger and the pump grow with the whole area ([AMB-631](../interpretations/heat-pumps.md)).
 
 A slab with heating pipes takes another surface resistance in the method. Its rounded U-value can move by 0.01, and Bbio with it: 80.6 to 81.5 points in the L-shaped house, nothing in the rectangle.
 

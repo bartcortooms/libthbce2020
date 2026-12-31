@@ -37,13 +37,13 @@ function electricityOfOffices(ventilation, heating) {
 }
 
 const KINDS = ['GEARED', 'GEARLESS', 'HYDRAULIC', 'OTHER'], LONG = 86400
-/** Lifts of one zone, with the most people in it at one moment. */
 /** The engine has the trips of a person of 2026. Before, there were fewer or more (AMB-491), and people count for nothing but their trips. */
 const peopleOnLifts = (people, usage, edition) => people * lib.tripsOf(usage, edition) / lib.tripsOf(usage)
-function liftsOf(lifts, people) {
+/** Each lift with the zones that it serves: the place of each, and the most people in it at one moment. */
+function liftsOf(lifts, served) {
   const load = lifts.reduce((sum, { loadKg }) => sum + loadKg, 0)
-  return list(lifts.map(({ kind, loadKg, speedMPerS, travelM, floors, balance, standby }) => [KINDS.indexOf(kind), loadKg, speedMPerS, travelM, floors, ...(balance === 'DEFAULT' ? [0, 0] : [1, balance]),
-    ...(standby === 'DEFAULT' ? [0] : [1, standby.powerW, standby.first?.dropW ?? 0, standby.first?.afterS ?? LONG, standby.second?.dropW ?? 0, standby.second?.afterS ?? LONG]), 1, 0, people, load]))
+  return lifts.map(({ kind, loadKg, speedMPerS, travelM, floors, balance, standby }) => [KINDS.indexOf(kind), loadKg, speedMPerS, travelM, floors, ...(balance === 'DEFAULT' ? [0, 0] : [1, balance]),
+    ...(standby === 'DEFAULT' ? [0] : [1, standby.powerW, standby.first?.dropW ?? 0, standby.first?.afterS ?? LONG, standby.second?.dropW ?? 0, standby.second?.afterS ?? LONG]), ...list(served.map(([place, people]) => [place, people, load]))])
 }
 
 const PARKS = ['OFFICES', 'SHOPS', 'DWELLINGS']
@@ -85,8 +85,8 @@ function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, eq
   return all
 }
 
-/** What a home uses in the shared parts of its building: lifts, car parks and the light of the halls. Everything else has to be absent. */
-export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition, wholeZone = false) {
+/** What a home uses in the shared parts of its building: lifts, car parks and the light of the halls. Everything else has to be absent. `placeOfZone`: the place of each zone by its id, when all its homes are calculated and not their mean. */
+export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition, placeOfZone) {
   const { ceilingFans, localElectricityProduction: local, lifts, carParks, occupantMobility, parkingLighting, parkingVentilation, commonAreaLighting, ...others } = installedUses, flats = zone.usage === 2
   void [occupantMobility, parkingLighting, parkingVentilation]
   refuse(ceilingFans !== (ceilingFan === undefined ? 'NONE' : 'CEILING_FAN'), 'FANS', ceilingFans)
@@ -95,11 +95,13 @@ export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, 
   refuse(!flats && lifts !== undefined, 'EQUIPMENT', 'lifts')
   for (const [name, value] of Object.entries(others)) refuse(value !== undefined && value !== 'NONE', 'EQUIPMENT', name)
   refuse((local === 'PHOTOVOLTAIC') !== (photovoltaic !== undefined) || !['NONE', 'PHOTOVOLTAIC'].includes(local), 'EQUIPMENT', 'solar panels')
-  refuse(lifts?.zones.length > 1, 'EQUIPMENT', 'lifts that serve several zones')
+  const served = placeOfZone ?? new Map([[zone.id, 0]])
+  refuse(lifts?.zones.some(({ id }) => !served.has(id)), 'EQUIPMENT', 'lifts that serve several zones')
   // The engine gives the electricity of a whole lift, and panels would then cover the wrong part of it.
-  refuse(!wholeZone && lifts !== undefined && photovoltaic !== undefined && lifts.zones[0].numberOfDwellings !== 1, 'EQUIPMENT', 'solar panels beside the lift of several homes')
+  refuse(!placeOfZone && lifts !== undefined && photovoltaic !== undefined && lifts.zones[0].numberOfDwellings !== 1, 'EQUIPMENT', 'solar panels beside the lift of several homes')
   const own = lifts?.zones.find(({ id }) => id === zone.id)
-  return { carParks, homes: own?.numberOfDwellings ?? 1, lifts: lifts ? liftsOf(lifts.lifts, peopleOnLifts(lib.OccupancyCalculator.calculateNadeq(zone.usage, own.averageDwellingArea, own.numberOfDwellings), zone.usage, edition)) : [0] }
+  return { carParks, homes: own?.numberOfDwellings ?? 1, lifts: lifts ? liftsOf(lifts.lifts, lifts.zones.map(({ id, averageDwellingArea, numberOfDwellings }) =>
+    [served.get(id), peopleOnLifts(lib.OccupancyCalculator.calculateNadeq(zone.usage, averageDwellingArea, numberOfDwellings), zone.usage, edition)])) : [] }
 }
 
 /** Flats, and a house with a part of a car park: the library calculates their mean home, with the equipment of one. */
@@ -110,7 +112,7 @@ function numbersOfFlats(prepared, climate, timetables) {
   refuse(!hasNormalWind(thc), 'SITE_WIND')
   const { lifts, carParks } = sharedUsesOf(thc, zone, prepared.edition)
   const context = contextOf(prepared, rules, group), equipment = { ...thc, sharedHp: thc.sharedSystem }
-  return buildingOf({ building, highest: 1250, lifts, beside: besideOf(equipment, context),
+  return buildingOf({ building, highest: 1250, lifts: list(lifts), beside: besideOf(equipment, context),
     rooms: { opens: openedBays(thc.bayOpenings), blinds: blindsIn('cep'), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, true)), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id) },
     start: startOf(thc.initialCheckpoint).rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location),
     equipment: [...heatersOf(equipment, context), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE'),
@@ -169,7 +171,7 @@ function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}
     // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
     start: [19, 18, Math.max(0, humidityKgPerKg)], programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, building.location),
     equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), systems: withElectricity(systemsOfOffices(ventilation), electricityOfOffices(ventilation, heating)), wet: waterInUnits(ventilation),
-    lifts: lifts === undefined ? [0] : liftsOf(lifts, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)), parks: parksOf(equipment.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(equipment.photovoltaic, climate, rules) })
+    lifts: list(lifts === undefined ? [] : liftsOf(lifts, [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]])), parks: parksOf(equipment.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(equipment.photovoltaic, climate, rules) })
 }
 
 /** Every number of flats, offices or teaching for the Cep, or a refusal. `withDh` has to follow. `timetables` and `anyway` are those of `numbersOfDhBuilding`. */

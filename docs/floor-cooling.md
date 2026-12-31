@@ -39,6 +39,36 @@ The floor has a 35 °C design supply and a 5 K drop, so its design mean water te
 
 The split has a declared **3 kW nominal** rating. Its assumed electrical input is 1,200 W at the 35 °C outdoor / 27 °C indoor pivot. With the chosen conventional performance data, the pivot EER is 0.8 × 2.7 = 2.16. This gives **2,592 W** of full-load cooling at those temperatures. The hourly model uses the performance matrix and part-load calculation. The nominal rating is a separate generator allocation input.
 
+## Heated floors on both storeys
+
+On two storeys, say where the heated floors are. `storeyPlacement: 'GROUND_SLAB_ONLY'` means that the ground slab gives all the heat, and `otherFloors` lists the floors upstairs. `servedAreaRatio` is the part of the floor area that such a floor heats. The slab heats the rest.
+
+```js
+import { compile, exampleAttic, exampleFloorCooling, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const { installation, initial, scenario } = exampleFloorCooling()
+const house = { ...exampleAttic(), installation, initial, scenario }
+delete house.envelope.slab.physicalElection // the slab now holds pipes
+delete installation.cooling
+scenario.actualEquipment.cooling = 'NONE'
+installation.floorEmitter.otherFloors = [{ servedAreaRatio: 0.5, backLoss: { boundary: 'HEATED_ADJACENT' } }]
+
+const report = await simulate(compile(house, teachingClimate(siteOf(house))), { indicators: ['cep'] })
+console.log(report.cep.value) // 106.7
+```
+
+A floor between heated rooms loses nothing behind it, so the heat pump has less to give. How much this matters depends on the insulation under the slab:
+
+| Ue of the slab | Lost behind the slab | Cep, slab alone | Cep, both storeys | |
+| --- | --- | --- | --- | --- |
+| 0.24 W/(m²·K) | 6 % | 108.1 | 106.7 | −1.3 % |
+| 0.51 | 13 % | 121.3 | 117.7 | −3.0 % |
+| 1.00, hardly insulated | 25 % | 152.1 | 141.6 | −6.9 % |
+
+DH and Bbio do not change. With a heat pump on the ground the Cep falls by 0.8, 2.1 and 5.5 %.
+
+One circuit feeds all floors, with one pump and water of one temperature. It may split towards a manifold on each storey: the flow of each branch is not asked, and the heat is shared by area ([AMB-630](interpretations/emitters.md)). A floor over a garage loses heat to it, and needs a [house with a shape](any-shape/rooms.md#heated-rooms-over-the-garage). Heated floors below with radiators upstairs cannot be declared.
+
 ## Scope and method
 
 These are educational assumptions. The declaration requires an independent non-ducted split, full-area coverage, an integrated heating slab, a type-1 heating circuit and a uniform seasonal network connection choice. This combination excludes ceiling fans. A reversible floor sharing one machine across all three services requires its own cooling circuit, performance and changeover model. This example cannot represent that installation.

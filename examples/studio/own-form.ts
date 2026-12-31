@@ -25,6 +25,7 @@ import { standHouse } from './standing.ts'
 import { departments } from './departments.ts'
 import {
   allowed,
+  asksFloors,
   asksLiving,
   equipmentKeys,
   equipmentWords,
@@ -691,6 +692,22 @@ function wetWords(wet: Wet) {
   if (!wcs) return baths
   return baths + ', ' + (wcs > 1 ? L('deux WC', 'two WCs') : L('un WC', 'one WC')) + apart
 }
+const floorsQuestion = ({ own, answers }: Described) =>
+  question(
+    L('Le plancher chauffant est-il aussi à l’étage ?', 'Is the heated floor upstairs too?'),
+    'own-heatedFloors',
+    select('heatedFloors', answers, [
+      ['slab', L('non, en bas seulement', 'no, only downstairs')],
+      ['both', L('oui, aux deux niveaux', 'yes, on both storeys')]
+    ]),
+    mark(own, 'heatedFloors'),
+    answers.heatedFloors === 'slab'
+      ? L(
+          'Le calcul ne compte pas de radiateurs à l’étage : la dalle donne toute la chaleur.',
+          'The calculation counts no radiators upstairs: the slab gives all the heat.'
+        )
+      : null
+  )
 function insideQuestions(described: Described, inputs: Inputs) {
   const { own, answers } = described
   return [
@@ -717,6 +734,7 @@ function insideQuestions(described: Described, inputs: Inputs) {
     ),
     asksLiving(inputs) ? livingQuestion(described) : null,
     airQuestions(described, inputs),
+    asksFloors(inputs) ? floorsQuestion(described) : null,
     question(
       L('Pièces d’eau', 'Wet rooms'),
       'own-wet',
@@ -872,6 +890,16 @@ const productWords = (inputs: Inputs) => {
 }
 
 // ---- The form
+const roomsOfUnit = ({ heat }: Inputs) => heat === 'air-living'
+/** The questions that go with some equipment only. */
+const ofEquipment: Partial<Record<Answer, (inputs: Inputs) => boolean>> = {
+  living: asksLiving,
+  baths: roomsOfUnit,
+  apart: roomsOfUnit,
+  cold: roomsOfUnit,
+  recharge: asksRecharge,
+  heatedFloors: asksFloors
+}
 /** How many values of this house are assumed: answers that nobody gave, and settings that are not decided. */
 export function assumed(inputs: Inputs) {
   const described = describedBy(inputs),
@@ -885,12 +913,10 @@ export function assumed(inputs: Inputs) {
     const side = sideNames.find(name => key.startsWith(name) && key !== 'front')
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
     if (side && key.endsWith('Shift')) return answers[`${side}Beside`] === 'joined'
-    if (key === 'living') return asksLiving(inputs)
-    if (key === 'baths' || key === 'apart' || key === 'cold') return inputs.heat === 'air-living'
+    if (key in ofEquipment) return ofEquipment[key]!(inputs)
     if (side && key.endsWith('Glass')) return answers[`${side}Beside`] !== 'joined'
     if (key === 'cutWidth' || key === 'cutDepth') return answers.corner !== 'none'
     if (key === 'corner' || key === 'roof') return !slopes
-    if (key === 'recharge') return asksRecharge(inputs)
     return key !== 'pitch' || slopes || answers.roof === 'attic'
   })
   return (

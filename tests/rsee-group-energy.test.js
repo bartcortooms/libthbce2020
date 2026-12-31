@@ -1,6 +1,7 @@
 // The Cep of homes which a study file describes as several thermal groups of one zone (AMB-233). The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeGroups, simulate, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { pipesOfTwoZonesHour } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
 import { codes, component, onFirstPlant, replaced, sharedGas, sharedPump, tied, together, withPanels } from './rsee-homes.js'
 
 const near = (found, wanted, name, precision = 1e-5) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
@@ -99,7 +100,7 @@ describe('houses on one generation that also heats their rooms (AMB-234)', () =>
   const own = { tank: { nb_assembl: 2 }, generation: { Id_Bat: 1, Pos_Gen: 1, Id_Et: 0 }, pipes: { Type_Prim: 2, Lvc_Prim: 0, Lhvc_Prim: 0, Pcirc_Prim_Ch: 0 }, loop: { Type_Reseau_Intergroupe_ECS: 0 } }
   const inRow = second => only(houses(onFirstPlant(together(sharedPump(1, own), second(sharedPump(1, own))))))
 
-  it('are described with all tanks and machines, and circuits of their own have nothing between them', () => {
+  it('are described with all tanks and machines, and their waters meet without pipes in between (AMB-623)', () => {
     const { energy, options } = inRow(xml => xml)
     expect(options).toEqual({ houses: [1, 1] })
     for (const { declaration, blockers, approximated } of energy) {
@@ -107,7 +108,13 @@ describe('houses on one generation that also heats their rooms (AMB-234)', () =>
       expect(codes(approximated)).not.toContain('MACHINES_OF_HOUSES')
       const { system, hydraulic } = component(declaration, 'heat-pump')
       expect([system.homes, system.tanks, system.heatPump.heating.identicalMachines]).toEqual([2, 2, 4])
-      expect(hydraulic.intergroup.kind).toBe('NO_PHYSICAL_BRANCH')
+      expect(hydraulic.intergroup).toMatchObject({ kind: 'SHARED_PIPES', homes: 2, heatedLengthM: 0, unheatedLengthM: 0, pumpControl: 'NO_PUMP' })
+      // Eqs. 907 and 918 by hand: (45 + (0.3 × 40 + 0.1 × 30) / 0.4) / 2 = (45 + 37.5) / 2 = 41.25 °C. The warmer of two separate branches is at 42.5 °C.
+      const circuit = (flowM3PerHour, departureC) => ({ askedWh: 1000, lossModulation: 1, flowM3PerHour, nominalFlowM3PerHour: 1, residualFlowM3PerHour: 0, departureC, returnC: departureC - 5 })
+      const beside = { zone: { homes: 1, homesTogether: 2, areaShare: 0.5 }, other: { circuit: circuit(0.1, 35) }, carry: { heatingWh: 0, hotWaterWh: 0 } }
+      const hour = pipesOfTwoZonesHour(hydraulic.intergroup, circuit(0.3, 45), beside, 5)
+      expect(hour.meanWaterC).toBeCloseTo(41.25, 12)
+      expect([hour.insideLossWh, hour.outsideLossWh, hour.pumpWh]).toEqual([0, 0, 0])
     }
   })
 
