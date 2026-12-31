@@ -9,7 +9,7 @@ import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterG
 import { oneMachineForRoomsAndWater, timeLeftForRooms } from '../dist/method/core/generation/one-machine-for-rooms-and-water.js'
 import { sharesAsWritten } from '../dist/method/core/thermal-model/air-units-by-share.js'
 import { sharesOfTable } from '../dist/rsee-one-machine.js'
-import { waterHeaterAmbientConvention } from '../dist/method/simulation/thermodynamic-water-heater-tank-hour.js'
+import { prepareThermodynamicWaterHeaterHour, waterHeaterAmbientConvention } from '../dist/method/simulation/thermodynamic-water-heater-tank-hour.js'
 import { branchOf, codes, component, cooled, leaves, replaced, run, table } from './rsee-homes.js'
 
 const copy = value => JSON.parse(JSON.stringify(value))
@@ -138,12 +138,32 @@ function compact(count = 1, { climatised = true, shares = [1, 0.4, 0.6], usage =
   return climatised ? xml : replaced(xml, '<Is_Climatise>1<', '<Is_Climatise>0<')
 }
 
+/** `declaration` has a machine that only heats. Now the rooms are cooled by another one, that of `cooling`, and the tank starts as before version 0.24.0. */
+function withCooler(declaration, cooling) {
+  const { installation, building: { zones: [zone] } } = declaration, { generator, cooling: units, coolingLink, start } = copy(component(cooling, 'air-units')), own = { generatorId: 'cooler', generationId: 'cooler-generation' }
+  const { groupId, technology, indoorUnits, outdoorUnit, identicalMachines, idleRatio } = generator, kind = 'INDEPENDENT_COOLING_ONLY', water = component(declaration, 'hot-water')
+  const link = { ...coolingLink, dependencies: { ...coolingLink.dependencies, heating: 'NONE' } }
+  delete link.generatorId
+  delete link.generationId
+  installation.components.push({ id: 'cooler', kind: 'INDEPENDENT_AIR_TO_AIR_COOLER', cooling: units,
+    generator: { kind: 'AIR_OUTDOOR_RECYCLED_AIR_COOLING', service: 'COOLING', category: 'NON_REVERSIBLE_COOLING', groupId, technology, indoorUnits, outdoorUnit, identicalMachines, idleRatio, ...own, ...generator.cooling },
+    coolingLink: { ...link, kind, systemId: 'cooler-system' },
+    start: { thc: { cooling: { ...start.thc.cooling, carry: { ...own, remainingEnergy: 0 } } } } })
+  installation.services.COOLING = 'cooler'
+  zone.isCooled = true
+  declaration.actualEquipment.cooling = kind
+  const { formerStart } = prepareThermodynamicWaterHeaterHour(water.system, 'TH_C', { group: zone.groups[0], usage: zone.usage })
+  water.start.thc.thermodynamicWaterHeater = formerStart
+  installation.house.thc.initialCheckpoint.state.recoveredWaterHeat = formerStart.recoveredForNextHour
+  return declaration
+}
+
 describe('a study file with such a machine', () => {
   const read = (...of) => importRseeEnergy(compact(...of), { permitDepositDate: '2025-01-01' })
   let year, warm
   beforeAll(async () => {
     year = await run(read().declaration)
-    warm = await run(read(1, { climatised: false }).declaration)
+    warm = await run(withCooler(read(1, { climatised: false }).declaration, read().declaration))
   }, 120000)
 
   it('is read with one machine for each home', () => {
@@ -172,7 +192,7 @@ describe('a study file with such a machine', () => {
   it('never uses more than one machine can', () => {
     for (const { hours } of [year, warm]) {
       // At rest 30 W. What the unit and the tank use together stays below the full power of heating at 20 °C, with the 30 W of AMB-167.
-      const rows = hours.energy, unit = row => row.electricityWh.heating - (row.electricHeaters.partB.consumedWh) + (row.electricityWh.cooling ?? 0)
+      const rows = hours.energy, unit = row => row.electricityWh.heating - (row.electricHeaters.partB.consumedWh) + (hours === year.hours ? row.electricityWh.cooling : 0)
       const rest = rows.filter(row => !row.heatingAuthorized && !row.coolingAuthorized)
       expect(rest.length).toBeGreaterThan(500)
       expect(rest.every(row => unit(row) === 0 && row.electricityWh.ecs >= 30 - 1e-9)).toBe(true)
@@ -180,9 +200,22 @@ describe('a study file with such a machine', () => {
     }
   })
 
+  it('counts its power at rest with the hot water while another machine cools (p. 819)', () => {
+    // 30 W in every hour in which the tank asks for nothing.
+    const rows = warm.hours.energy.filter(({ heatingAuthorized, coolingAuthorized, storage }) => !heatingAuthorized && coolingAuthorized && storage.baseChargeWh === 0)
+    expect(rows.length).toBeGreaterThan(500)
+    expect(rows.every(row => Math.abs(row.electricityWh.ecs - 30) < 1e-9)).toBe(true)
+  })
+
+  it('starts with the air of the heating season around its tank', () => {
+    // The first water has 50 °C: 30 K above 20 °C, and before version 0.24.0 27 K above 23 °C. `warm` was declared with the latter.
+    const { system, start } = component(read().declaration, 'hot-water'), { formerStart } = prepareThermodynamicWaterHeaterHour(system, 'TH_C', { group: { area: 100 }, usage: 1 })
+    expect(start.thc.thermodynamicWaterHeater.recoveredForNextHour.convective / formerStart.recoveredForNextHour.convective).toBeCloseTo(30 / 27, 9)
+  })
+
   // AMB-300, p. 670: one generation, so the air around the tank follows the seasons of the rooms.
   it('has air around its tank that follows the seasons', () => {
-    // A machine that may not cool has no cooling season.
+    // A machine that does not cool has no cooling season, also when another one cools the home.
     const seen = of => of.hours.energy.map(({ heatingAuthorized: heats, coolingAuthorized, storage }) => {
       const cools = of === year && coolingAuthorized
       return [heats === cools ? 23 : heats ? 20 : 26, +storage.ambientC.toFixed(9)]

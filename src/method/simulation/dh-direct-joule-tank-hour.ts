@@ -75,7 +75,7 @@ export interface DhDirectJouleTankHourInput {
 /** ✅ Eq1948 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
 export const DIRECT_JOULE_ECS_SETPOINT_C = 55;
 export const DIRECT_JOULE_ECS_AMBIENT_C = 23;
-/** OUR HYPOTHESIS, TANK_ROOM_20C: the air around the tank at the 20 °C of a home. */
+/** OUR HYPOTHESIS, TANK_ROOM_20C: the air around a tank in the heated volume at the 20 °C of a home. No study has such a tank elsewhere that could tell. */
 export const TANK_ROOM_HYPOTHESIS_C = 20;
 /** The air around a tank in the heated volume whose heater makes hot water only. */
 export const directJouleAmbientConvention = (location: TankPlace, mode: 'TH_C' | 'TH_D', room20C: boolean) => tankAmbientConvention(location,
@@ -134,7 +134,7 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   const tank = prepareDhDirectJouleStorage(system.tank);
   const emitter = system.emitter?.kind === 'OFFICE_ECS_EMITTER' ? prepareOfficeEcsDemand(system.emitter) : prepareDhMiEcsDemand(system.emitter);
   if ((system.emitter.kind === 'OFFICE_ECS_EMITTER') !== (system.secondary?.drawSchedule === 'OFFICE_CONVENTIONAL_DEMAND')) throw new Error('Direct Joule tank requires taps and pipes with the timetable of one use.');
-  const place = prepareTankPlace(system.location, system.secondary, room20C ? TANK_ROOM_HYPOTHESIS_C : DIRECT_JOULE_ECS_AMBIENT_C);
+  const place = prepareTankPlace(system.location, system.secondary, room20C && system.location === 'HEATED_VOLUME' ? TANK_ROOM_HYPOTHESIS_C : DIRECT_JOULE_ECS_AMBIENT_C);
   // Our hypothesis holds from the first hour on. A home declares the state before it, at 23 °C, and offices start in the same way.
   const { startAmbient } = prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C);
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter.kind === 'OFFICE_ECS_EMITTER' ? undefined : system.emitter);
