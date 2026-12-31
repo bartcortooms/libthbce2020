@@ -5,6 +5,7 @@ import { signature } from './options.ts'
 import { canBeQuick, engineBytes, giveUp, keepQuick, quickFigures, quickOf } from './quick.ts'
 import { besideTheYear, spareWorkers } from './screen.ts'
 import { isDeclaration } from './house-kind.ts'
+import { NotLoaded, savesData } from './pieces.ts'
 import { isWhole, whole } from './whole.ts'
 import type { Answer, Figure, Figures, Inputs, Order, Request, WeatherFiles } from './types.ts'
 
@@ -89,6 +90,8 @@ interface Means {
   changed: () => void
   /** The year on screen is being calculated: it comes first. */
   busy: () => boolean
+  /** The weather of a house did not come. Nothing more is asked for until `again`. */
+  lost?: (error: NotLoaded) => void
 }
 /** A probe with the name of its house, which takes a while to find. It holds for the rules that are chosen now. */
 interface Wanted extends Probe {
@@ -97,7 +100,9 @@ interface Wanted extends Probe {
 const wanted = (probe: Probe): Wanted => ({ ...probe, name: signature(probe.inputs, probe.files) })
 let queue: Wanted[] = [],
   means: Means | undefined,
-  resting: ReturnType<typeof setTimeout> | undefined
+  resting: ReturnType<typeof setTimeout> | undefined,
+  /** A part of the page did not come. Asking for it at every drawing would never end. */
+  stopped = false
 /** What a worker is busy with. */
 interface Task {
   names: readonly string[]
@@ -132,6 +137,8 @@ export function comesSoon(probes: readonly Probe[], { inputs, files }: Pick<Prob
 export function want(probes: Probe[], by: Means) {
   means = by
   queue = probes.map(wanted).filter(missing)
+  // The figures of the opening are all in the page. A second one beside them is not worth the weather to who saves data.
+  if (savesData() && queue.every(({ quick }) => quick === 'beside')) queue = []
   resume()
 }
 /** Houses of one task: few enough that the list fills while one looks, and that a change does not wait for them. */
@@ -160,9 +167,20 @@ function nextYear(): Wanted | undefined {
   )
   return at < 0 ? undefined : queue.splice(at, 1)[0]
 }
+/** Once more, after a part of the page did not come. */
+export function again() {
+  stopped = false
+  resume()
+}
+/** The worker is free, and what it was to find stays unknown: the house is not to blame. */
+function lose(worker: Worker, error: NotLoaded, { lost }: Means) {
+  stopped = true
+  if (crew.has(worker)) crew.set(worker, undefined)
+  lost?.(error)
+}
 /** Gives every free worker its next task. */
 export function resume() {
-  if (!means) return
+  if (!means || stopped) return
   clearTimeout(resting)
   const busy = means.busy()
   if (busy && !besideTheYear()) return
@@ -207,7 +225,8 @@ function done(worker: Worker, changed: () => void) {
   resume()
   changed()
 }
-async function work(worker: Worker, probe: Wanted, { request, changed }: Means) {
+async function work(worker: Worker, probe: Wanted, by: Means) {
+  const { request, changed } = by
   const { inputs, files, fig, parts } = probe
   crew.set(worker, { names: [taskOf(probe)], quick: false })
   try {
@@ -220,19 +239,27 @@ async function work(worker: Worker, probe: Wanted, { request, changed }: Means) 
       ...order.weather
     })
     remember(inputs, figures, files, part)
-  } catch {
+  } catch (error) {
+    if (error instanceof NotLoaded) return lose(worker, error, by)
     // One house that cannot be calculated leaves a gap in the list, not an end to it.
     remember(inputs, { values: {}, limits: {}, over: {}, makeUp: {} }, files)
   }
   done(worker, changed)
 }
 /** Several houses at once, by the fast calculation. What it refuses, the library calculates. */
-async function workQuick(worker: Worker, probes: readonly Wanted[], { request, changed }: Means) {
+async function workQuick(worker: Worker, probes: readonly Wanted[], by: Means) {
+  const { request, changed } = by
   crew.set(worker, { names: probes.map(quickTask), quick: true })
   try {
     const engine = equipped.has(worker) ? undefined : await engineBytes(),
       // A house that cannot be declared, or whose weather is missing, is refused there as well.
-      orders = await Promise.all(probes.map(({ inputs, files }) => request(inputs, files).catch(() => undefined)))
+      orders = await Promise.all(
+        probes.map(({ inputs, files }) =>
+          request(inputs, files).catch(error => {
+            if (error instanceof NotLoaded) throw error
+          })
+        )
+      )
     equipped.add(worker)
     const { found } = await ask<'quick'>(worker, {
       ...{ type: 'quick', engine },
@@ -241,6 +268,7 @@ async function workQuick(worker: Worker, probes: readonly Wanted[], { request, c
     if (found) probes.forEach(({ name }, i) => keepQuick(name, found[i] ?? {}))
     else giveUp()
   } catch (error) {
+    if (error instanceof NotLoaded) return lose(worker, error, by)
     // Without it the page works as before.
     console.warn(error)
     giveUp()

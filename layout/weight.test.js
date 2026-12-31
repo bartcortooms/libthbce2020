@@ -1,39 +1,34 @@
 // That the page stays light enough for a phone on an ordinary line. Both limits stand together: with a limit on size alone,
 // the picture could come later in a smaller file. Raise one only on purpose, and say why.
 import { readFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { URL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { chromium } from 'playwright'
+import { openSite } from './site.js'
 
-const megabytes = 5,
+/**
+ * What a first visit downloads: the page and the weather of its house. The offline file has everything, also what the
+ * website loads later, so it grows with every subject. No visitor waits for it, and its limit only finds what slipped in.
+ */
+const megabytes = { website: 3.2, offline: 5.1 },
   seconds = 3,
   megabitsPerSecond = 10
 
-let html, sent, server, browser
+let html, site, browser
 beforeAll(async () => {
-  // As the web server of the published page sends it.
-  html = await readFile(new URL('../dist/studio.html', import.meta.url), 'utf8')
-  sent = gzipSync(html)
-  server = createServer((_, answer) => {
-    answer.writeHead(200, {
-      'content-type': 'text/html; charset=utf-8',
-      'content-encoding': 'gzip',
-      'content-length': sent.length
-    })
-    answer.end(sent)
-  })
-  await new Promise(done => server.listen(0, '127.0.0.1', done))
+  html = await readFile(new URL('../dist/site/index.html', import.meta.url), 'utf8')
+  site = await openSite()
   browser = await chromium.launch()
 })
 afterAll(async () => {
   await browser?.close()
-  server?.close()
+  site?.close()
 })
 
-it(`is a download of at most ${megabytes} MB`, () => {
-  expect(sent.length / 1e6).toBeLessThanOrEqual(megabytes)
+it(`is an offline file of at most ${megabytes.offline} MB`, async () => {
+  const file = await readFile(new URL('../dist/studio.html', import.meta.url))
+  expect(gzipSync(file).length / 1e6).toBeLessThanOrEqual(megabytes.offline)
 })
 
 it('holds once what the page and its worker share', () => {
@@ -71,12 +66,24 @@ async function firstPicture() {
       }
       requestAnimationFrame(look)
     })
-    await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'commit' })
+    await page.goto(site.address, { waitUntil: 'commit' })
     return (await (await page.waitForFunction(() => window.pictureAt, null, { timeout: 30000 })).jsonValue()) / 1000
   } finally {
     await context.close()
   }
 }
+it(`downloads at most ${megabytes.website} MB for a first visit`, { timeout: 60000 }, async () => {
+  const page = await browser.newPage(),
+    before = site.asked.length,
+    files = () => site.asked.slice(before)
+  await page.goto(site.address)
+  await expect.poll(() => files().length, { timeout: 30000 }).toBeGreaterThan(1)
+  // Whatever else it might fetch has been asked for by then.
+  await page.waitForLoadState('networkidle')
+  expect(files().reduce((sum, { bytes }) => sum + bytes, 0) / 1e6).toBeLessThanOrEqual(megabytes.website)
+  await page.close()
+})
+
 it(`shows its house within ${seconds} s at ${megabitsPerSecond} Mbit/s`, { timeout: 120000 }, async () => {
   // A busy machine only makes a load slower: the quickest of three says what the page needs.
   const loads = []

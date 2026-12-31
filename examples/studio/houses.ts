@@ -11,7 +11,7 @@ import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { forgetRemoved, freshExample, show, putBack, onScreen, openHouses, removeHouse, rename } from './house-list.ts'
 import { redo, undo, wordsOf } from './history.ts'
-import { state, go, draw, hush } from './store.ts'
+import { state, go, draw, hush, lookAgain } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
@@ -459,7 +459,7 @@ export const houseSwitch = () =>
 export function renderToast() {
   put(
     el('toast'),
-    [toldNote(), unkeptNote()].filter(note => note !== null)
+    [toldNote(), unkeptNote(), unloadedNote()].filter(note => note !== null)
   )
 }
 const note = (words: Child, close: () => void, act?: [words: string, act: () => void]) =>
@@ -540,6 +540,18 @@ function toldNote() {
         back
       )
   }
+}
+/** Figures beside the choices are missing, because their weather did not come. Of the house itself the picture says so. */
+function unloadedNote() {
+  const { unloaded } = state
+  if (!unloaded || state.error) return null
+  return note(
+    unloaded.words,
+    () => (state.unloaded = undefined),
+    unloaded.gone
+      ? [L('Recharger la page', 'Reload the page'), () => location.reload()]
+      : [L('Réessayer', 'Try again'), lookAgain]
+  )
 }
 /** Closed by the visitor for this much. More to lose is said again. */
 let heard: typeof state.unkept = ''
