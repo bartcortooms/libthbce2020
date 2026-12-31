@@ -93,6 +93,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `no-hall-light` | `NO_HALL_LIGHT` | Yes |
 | Cep | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | Cep | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | No |
+| Cep | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |

@@ -53,6 +53,7 @@ export const supportedCep = {
   WINDOWS_FOLLOW_NIGHT: 'engine',
   WINDOWS_IN_HEATING_SEASON: 'engine',
   NO_HORIZON_ON_WALLS: 'engine',
+  BRIDGE_HORIZONTAL_SUN: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',
