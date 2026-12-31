@@ -11,10 +11,10 @@
 import { inTimeLeft, timeLeftForRooms } from './one-machine-for-rooms-and-water.js';
 import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } from '../../utils/units.js';
 import {
-  type CoolingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
+  type CoolingMatrixSpec, type CoolingIdleRatioInput, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
   type PerformanceCellProvenance, type ConventionalCoolingPerformance, type ConventionalHeatingPerformance,
   type MeasuredCoolingCells, type MeasuredHeatingCells,
-  type CoolingLimitView, type HeatingLimitView, prepareCoolingMatrix, prepareHeatingMatrix, prepareIdlePower,
+  type CoolingLimitView, type HeatingLimitView, prepareCoolingMatrix, prepareHeatingMatrix, prepareCoolingIdlePower, prepareIdlePower,
   prepareContinuousControl, validateOperatingLimits, calculateThermodynamicHourCore, pivotCell,
 } from './heating-thermodynamic-matrix.js';
 import { AIR_AIR_HEATING_MATRIX, AIR_AIR_EMITTER_TYPOLOGY, type AirToAirHeatingLimits } from './air-to-air-heat-pump.js';
@@ -212,7 +212,7 @@ interface ReversibleCoolingModeBase {
    * AMB-318: Statut_Taux_Fr and Taux_Fr, the share of the cooling mode for the power at rest. The published method does not use it: it
    * counts only with the rule STANDBY_OF_COOLING_MODE. Without it that rule takes the default of 1 %.
    */
-  readonly idleRatio?: IdleRatioInput;
+  readonly idleRatio?: CoolingIdleRatioInput;
   /** Fonc_compr (same kind as heating) with Typo_emetteur_fr = 4 and the cooling LRcontmin/CcP. */
   readonly compressor: CompressorControl;
   readonly limits: AirToAirCoolingLimits;
@@ -372,6 +372,7 @@ const BRANCH_KEYS = {
     DECLARED_COP: ['kind', 'declaredCopPivot', 'absorbedPowerPivotW', 'nominalHeatingPowerAt7W'],
     MEASURED_CELLS: ['kind', ...measuredHeatingKeys, 'nominalHeatingPowerAt7W'] },
   idleRatio: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'ratio'], JUSTIFIED: ['status', 'ratio'] },
+  coolingIdleRatio: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'ratio'], JUSTIFIED: ['status', 'ratio'], THAT_OF_THE_MACHINE: ['status'] },
   compressor: { ON_OFF: ['kind', 'emitterTypology'], VARIABLE: ['kind', 'emitterTypology', 'continuous'] },
   continuous: { SOURCE_DEFAULT: ['status'], CERTIFIED: ['status', 'minimumLoadingRatio', 'copRatioAtMinimum'],
     JUSTIFIED: ['status', 'minimumLoadingRatio', 'copRatioAtMinimum'] },
@@ -605,7 +606,7 @@ function structuralIssues(value: unknown, emitters: ClassOfEmitters = 'AIR'): re
     const { idleRatio: ownShare, ...cooling } = isRecord(product.cooling) ? product.cooling : {};
     collected.push(matrixObjectIssues('.cooling', isRecord(product.cooling) ? cooling : product.cooling, coolingModeKeys, measuredCoolingKeys,
       BRANCH_KEYS.coolingPerformance, BRANCH_KEYS.coolingLimits));
-    if (ownShare !== undefined) collected.push(branchIssues('.cooling.idleRatio', ownShare, 'status', BRANCH_KEYS.idleRatio));
+    if (ownShare !== undefined) collected.push(branchIssues('.cooling.idleRatio', ownShare, 'status', BRANCH_KEYS.coolingIdleRatio));
   } else {
     collected.push(matrixObjectIssues('', product, coolingOnlyKeys, measuredCoolingKeys,
       BRANCH_KEYS.coolingPerformance, BRANCH_KEYS.coolingLimits));
@@ -746,8 +747,8 @@ function prepareAdmitted(product: AirToAirCoolingDeclaration, standby?: StandbyO
     ...prepareContinuousControl(LABEL, product.heating.compressor, idle.ratio),
   });
   // AMB-318: the share of the cooling mode is checked in every calculation, and used only with the rule.
-  const coolingIdle = prepareIdlePower(LABEL, 'COOLING', product.cooling.idleRatio ?? { status: 'SOURCE_DEFAULT' },
-    pivotCell(AIR_AIR_COOLING_MATRIX, prepareCoolingMatrix(AIR_AIR_COOLING_MATRIX, product.cooling).absorbedPowerW));
+  const coolingIdle = prepareCoolingIdlePower(LABEL, product.cooling.idleRatio,
+    pivotCell(AIR_AIR_COOLING_MATRIX, prepareCoolingMatrix(AIR_AIR_COOLING_MATRIX, product.cooling).absorbedPowerW), idle);
   return Object.freeze({
     [preparedReversibleBrand]: true as const, declaration: globalThis.structuredClone(product), ...ownership,
     idlePowerPerMachine: idle.idlePowerPerMachine, heating, cooling: prepareCoolingMode('cooling.', product.cooling, standby === undefined ? idle : coolingIdle),

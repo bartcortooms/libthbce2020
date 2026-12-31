@@ -275,8 +275,12 @@ export function auxiliariesOf({ records, approximated }: Reading, machine: XmlNo
   return { status: statuses[status!], ratio }
 }
 
-/** The share of the cooling mode itself, as entered (AMB-318). Nothing for a default, whatever number stands beside it, or for what is no share. */
+/**
+ * The share of the cooling mode itself, as entered (AMB-318). Nothing for a default, whatever number stands beside it, or for what is no share.
+ * The record of a machine for rooms and hot water has no such field: an entered share is then that of the whole machine (AMB-560).
+ */
 export function auxiliariesOfCooling({ records }: Reading, machine: XmlNode) {
+  if (records.number(machine, 'Statut_Taux_Fr') === undefined && statuses[records.number(machine, 'Statut_Taux_Ch') ?? -1]) return { idleRatio: { status: 'THAT_OF_THE_MACHINE' } }
   const status = statuses[records.number(machine, 'Statut_Taux_Fr') ?? -1], ratio = records.amount(machine, 'Taux_Fr')
   return status && ratio !== undefined && ratio >= 0 && ratio <= 0.9 ? { idleRatio: { status, ratio } } : {}
 }

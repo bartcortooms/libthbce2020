@@ -4,7 +4,7 @@
  * @source ✅ Annexe III §8.18 (electric), §8.23.3 (machine, Eqs. 1283 to 1336) and §8.1.3.8 (fans of indoor units, Eqs. 811 to 816, pp. 524 to 527).
  * A shortfall is asked again in the next hour (Eq. 1014). Interpretations: AMB-398 and AMB-411.
  */
-import type { IndoorUnitFans } from '../core/generation/air-to-air-cooling.js';
+import type { IndoorUnitFans, StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump, type AirToAirHeatPumpConventionalGenerator } from '../core/generation/air-to-air-heat-pump.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import type { CoilOfRooms } from '../core/thermal-model/air-drying.js';
@@ -149,11 +149,12 @@ function airMachines({ machine, fans }: OfficeAirMachineHeating, emitter: Office
     } };
 }
 
-export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, among?: AmongGroups): PreparedOfficeHeating {
-  if (heating.kind === 'AIR_TO_WATER_CIRCUITS') return prepareCircuitsForRooms(heating, { id, area }, site);
-  if (heating.kind === 'REVERSIBLE_AIR_TO_AIR') return prepareReversibleAirMachine(heating, { id, area }, among);
+/** The heating of a group. `standby` is the rule for the power at rest in cooling (AMB-318). */
+export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, among?: AmongGroups, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
+  if (heating.kind === 'AIR_TO_WATER_CIRCUITS') return prepareCircuitsForRooms(heating, { id, area }, site, standby);
+  if (heating.kind === 'REVERSIBLE_AIR_TO_AIR') return prepareReversibleAirMachine(heating, { id, area }, among, standby);
   if (emitter === undefined) throw new Error('officeEquipment.heatingEmitter: say how the heating gives its heat to the rooms.');
-  if (heating.kind === 'AIR_TO_WATER') return prepareMachineForRooms(heating, emitter, id, site);
+  if (heating.kind === 'AIR_TO_WATER') return prepareMachineForRooms(heating, emitter, id, site, standby);
   if (heating.kind !== 'HEAT_NETWORK' && 'kind' in emitter) throw new Error("A heated floor needs warm water: its heating has the kind 'AIR_TO_WATER'.");
   return heating.kind === 'HEAT_NETWORK' ? prepareOfficeNetworkHeating(heating, emitter, id, site) : heating.kind === 'ELECTRIC' ? electric(heating, emitter as OfficeHeatingEmitter, id, among === undefined ? 1 : area / among.onHeatersM2) : airMachines(heating, emitter as OfficeHeatingEmitter, id, area);
 }
