@@ -1450,7 +1450,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     cooled === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason,
     usesEnergyRule(input.comparisonProfile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, undefined,
     usesEnergyRule(input.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
-    usesEnergyRule(input.comparisonProfile, 'COOLING_START_THRESHOLD') ? 'OWN_HYPOTHESIS:COOLING_START' : undefined);
+    usesEnergyRule(input.comparisonProfile, 'COOLING_START_THRESHOLD') ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
+    usesEnergyRule(input.comparisonProfile, 'SUMMER_SEASON_WITHOUT_COOLING') ? 'OWN_HYPOTHESIS:SUMMER_SEASON_WITHOUT_COOLING' : undefined);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Th-C effective checkpoint contradicts its completed season history.');
   }

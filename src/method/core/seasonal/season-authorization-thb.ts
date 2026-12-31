@@ -615,7 +615,8 @@ export class SeasonAuthorizationThB {
   /**
    * Cooling assembly (Eq. 87-90). i_clim is conventionally 1 for Bbio, which counts cooling needs without a system,
    * and in Th-D (AMB-088), where the season is one of use and starts no machine. In Th-C an uncooled group has no season
-   * (§4.6.3.2), and `usesCoolingSeason` hides this one from it. Only its ceiling fans read it (AMB-049).
+   * (§4.6.3.2), and `usesCoolingSeason` hides this one from it. Only its ceiling fans read it (AMB-049), unless
+   * the hypothesis SUMMER_SEASON_WITHOUT_COOLING gives it to homes.
    */
   private decideCooling(j: number): void {
     // Eqs. 88 and 90, « en mode Th-D »: the adaptive period opens the season and keeps it open. Eq. 88 prints « ≥ 0 »

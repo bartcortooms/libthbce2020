@@ -533,7 +533,7 @@ impl<'a> Group<'a> {
             let input = SeasonInput {
                 calc,
                 j: j as i64,
-                i_clim: r.i_clim,
+                i_clim: r.i_clim || (calc == Calc::ThC && r.usage.homes && rules.summer_season == SummerSeason::Closest),
                 adaptive,
                 nb_h_occ_ref: r.usage.schedule.nb_h_occ_ref,
                 warm_enough: self.start_of_cooling.as_ref().map(StartOfCooling::warm_enough),
