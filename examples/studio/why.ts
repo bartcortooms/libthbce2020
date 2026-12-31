@@ -103,6 +103,10 @@ const bySetting: Partial<Record<Setting, Said>> = {
       : a.shutters
         ? L('Avec cette commande des volets', 'With this control of the shutters')
         : L('Avec des volets', 'With shutters'),
+  wallSide: (_, b) =>
+    b.wallSide === 'outside'
+      ? L('Avec l’isolant des murs côté extérieur', 'With the wall insulation on the outside')
+      : L('Avec l’isolant des murs côté intérieur', 'With the wall insulation on the inside'),
   wallColour: (_, b) => {
     const [fr, en] = wallTones[colourOf('wallColour', b)]
     return L(`Avec des murs ${fr}`, `With ${en} walls`)
@@ -195,6 +199,14 @@ function inWinter(key: Setting, a: NeedRun, b: NeedRun): Between | undefined {
     L('soleil d’hiver', 'winter sun'),
     [L('il entre moins de soleil', 'less sun comes in'), L('il entre plus de soleil', 'more sun comes in')]
   ]
+  if (key === 'wallSide')
+    return between(
+      escapes(),
+      L('pertes, murs et jonctions', 'losses, walls and junctions'),
+      through(a, 'walls', 'bridges'),
+      through(b, 'walls', 'bridges'),
+      'kWh'
+    )
   const found = skins[key] ?? (['bay', 'turn', 'shutters'].includes(key) ? sun() : undefined)
   if (found) return between(found[2], found[1], through(a, found[0]), through(b, found[0]), 'kWh')
   if (key === 'inertia')
@@ -228,14 +240,26 @@ function weighed(a: NeedRun, b: NeedRun) {
     ` Here ${name} ${rises ? 'added' : 'saved'} wins.`
   )
 }
+/** The side of the insulation can change the inertia as well: then heat escapes and heat is put aside, each its own way. */
+function causesOf(key: Setting, a: NeedRun, b: NeedRun): Between[] {
+  const all = [
+    inWinter(key, a, b),
+    key === 'wallSide' && a.inputs.inertia !== b.inputs.inertia ? inWinter('inertia', a, b) : undefined
+  ]
+  return all.filter(item => item !== undefined).filter(item => moves(item.step) && clear(item))
+}
+/** Both causes in one clause. More heat escaping and more heat put aside pull the need apart. */
+const joined = (known: Between[]) =>
+  known
+    .map(({ words, delta }) => words[Number(delta > 0)])
+    .join(known.length > 1 && known[0].delta > 0 === known[1].delta > 0 ? L(', mais ', ', but ') : L(', et ', ', and '))
 function toBbio(key: Setting, a: NeedRun, b: NeedRun): Omit<Way, 'change'> {
-  const first = inWinter(key, a, b),
-    known = first && moves(first.step) && clear(first) ? first : undefined,
+  const known = causesOf(key, a, b),
     need = needsOf(a, b)
   return {
-    then: (known ? known.words[Number(known.delta > 0)] + (need ? L(' : ', ': ') : '.') : '') + need + weighed(a, b),
+    then: joined(known) + (known.length ? (need ? L(' : ', ': ') : '.') : '') + need + weighed(a, b),
     steps: [
-      ...(known ? [known.step] : []),
+      ...known.map(item => item.step),
       step(L('besoin de chauffage', 'heating needed'), needs(a).heatingNeeds, needs(b).heatingNeeds, 'kWh/m²', 1),
       step(L('besoin de froid', 'cooling needed'), needs(a).coolingNeeds, needs(b).coolingNeeds, 'kWh/m²', 1)
     ]
@@ -247,7 +271,10 @@ function beforeHot(key: Setting, a: HeatRun, b: HeatRun): Between | undefined {
   const [A, B] = [a.curves.summer, b.curves.summer],
     total = (series: Series, keep: (hour: number) => boolean) =>
       series.reduce((sum, x, hour) => (keep(hour) ? sum + x : sum), 0)
-  if (['bay', 'turn', 'shutters', 'glass'].includes(key))
+  if (
+    ['bay', 'turn', 'shutters', 'glass'].includes(key) ||
+    (key === 'wallSide' && a.inputs.inertia === b.inputs.inertia)
+  )
     return between(
       [
         L('il entre moins de soleil l’été', 'less sun comes in during summer'),
@@ -287,7 +314,7 @@ function beforeHot(key: Setting, a: HeatRun, b: HeatRun): Between | undefined {
       delta: y - x
     }
   }
-  if (key === 'inertia')
+  if (key === 'inertia' || (key === 'wallSide' && a.inputs.inertia !== b.inputs.inertia))
     return {
       words: [
         L('la chaleur de l’après-midi est mieux absorbée', 'the heat of the afternoon is better absorbed'),

@@ -5,9 +5,13 @@
 
 /**
  * From the outer face of the wall to the glazing: behind 20 cm of masonry, at the insulation inside. A thinner wall than the
- * usual 35 cm has it as far in for its own thickness. Both are assumptions of the form.
+ * usual 35 cm has it as far in for its own thickness. With the insulation outside the window stands at the outer face of the
+ * masonry, behind the 15 cm of insulation and render. All are assumptions of the form.
  */
-export const setBackOf = (wallM: number) => Math.min(20, Math.round((wallM * 2000) / 35)) / 100
+export const setBackOf = (wallM: number, outside = false) => {
+  const depth = outside ? 15 : 20
+  return Math.min(depth, Math.round((wallM * 100 * depth) / 35)) / 100
+}
 
 type Row = readonly number[]
 /** Between two entries a straight line, and beyond the ends the last value (Annexe IV §3.3.2.3.2). */
@@ -76,6 +80,8 @@ export interface Placed {
   /** Clockwise from the south, in degrees. */
   towards: number
   wallM: number
+  /** From the outer face of the wall to the glazing. */
+  setBackM: number
   cooled: boolean
   /** Beside an inside corner the library puts the frame of wall in the hourly shade, so that it is not in these factors. */
   corner: boolean
@@ -84,11 +90,11 @@ export interface Placed {
 }
 const offSouth = (towards: number) => Math.abs(((((towards + 180) % 360) + 360) % 360) - 180)
 /** What is left of Sw in winter and in summer, and of TLw (Formulas 173 to 176, 201, 210, 211 and 216, Tables 39 and 52). */
-export function inWall({ widthM, heightM, towards, wallM, cooled, corner, under }: Placed) {
+export function inWall({ widthM, heightM, towards, wallM, setBackM, cooled, corner, under }: Placed) {
   if (under) return { winter: 1, summer: 1, light: 0.95 }
   const angle = offSouth(towards),
     size = (widthM * heightM) / (widthM + heightM),
-    deep = size / setBackOf(wallM),
+    deep = size / setBackM,
     thick = size / wallM,
     south = angle < 30,
     // Slanting rays pass the glass less well, except behind a deep and narrow frame.

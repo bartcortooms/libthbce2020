@@ -8,7 +8,7 @@ import { annual, sourceOf } from './energy.ts'
 import type { Flows } from './energy.ts'
 import { digits, figuresOf, mains, names, visible } from './figures.ts'
 import { equipmentKeys } from './equipment.ts'
-import { cepParts, hoursTooHot, lessonFor, needs, peak, through } from './lessons.ts'
+import { cepParts, hoursTooHot, lessonFor, needs, peak, putAside, through } from './lessons.ts'
 import { legal, monthOfDay } from './tools.ts'
 import { stepWords } from './lowered-weather.ts'
 import type { EquipmentKey } from './equipment.ts'
@@ -63,6 +63,37 @@ function needWords(a: NeedRun, b: NeedRun) {
 }
 /** The same in the middle of a sentence. */
 export const needsOf = (a: NeedRun, b: NeedRun) => lower(needWords(a, b))
+/** The side of the wall insulation: what the junctions and the edges of the windows let out, and what the masonry keeps. */
+function sideCauses(a: NeedRun, b: NeedRun) {
+  const out: string[] = [],
+    [bridges, walls] = (['bridges', 'walls'] as const).map(path =>
+      moved(through(a, path), through(b, path)) ? instead(through(b, path), through(a, path), 'kWh') : ''
+    ),
+    parts = [
+      bridges && L('les jonctions laissent partir ', 'the junctions let out ') + bridges,
+      walls &&
+        L(
+          'les murs, avec le bord des fenêtres, laissent partir ',
+          'the walls, with the edges of the windows, let out '
+        ) + walls
+    ].filter(Boolean)
+  if (parts.length) out.push(L('En hiver, ', 'In winter ') + parts.join(L(', et ', ', and ')) + '.')
+  if (a.inputs.inertia !== b.inputs.inertia && moved(putAside(a), putAside(b)))
+    out.push(
+      (b.inputs.wallSide === 'outside'
+        ? L(
+            'La maçonnerie est du côté des pièces : elle met de côté ',
+            'The masonry is on the side of the rooms: it puts aside '
+          )
+        : L(
+            'La maçonnerie n’est plus du côté des pièces : la maison met de côté ',
+            'The masonry is no longer on the side of the rooms: the house puts aside '
+          )) +
+        instead(putAside(b), putAside(a), 'kWh') +
+        L(' par an pour plus tard.', ' a year for later.')
+    )
+  return out
+}
 function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
   const out = elsewhere(key, buildingWords(b.inputs)),
     skins: Partial<Record<Setting, [Path, string]>> = {
@@ -96,6 +127,7 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
         instead(through(b, 'sun'), through(a, 'sun'), 'kWh') +
         L(' par les fenêtres.', ' through the windows.')
     )
+  if (key === 'wallSide') out.push(...sideCauses(a, b))
   if (key === 'inertia')
     out.push(
       b.inputs.inertia < a.inputs.inertia
@@ -133,7 +165,19 @@ function ofSummer(key: Setting, a: HeatRun, b: HeatRun) {
     out = elsewhere(key, home)
   const total = (series: Series, keep: (hour: number) => boolean) =>
     series.reduce((sum, x, hour) => (keep(hour) ? sum + x : sum), 0)
-  if (sunny.includes(key) || key === 'glass') {
+  if (key === 'wallSide' && a.inputs.inertia !== b.inputs.inertia)
+    out.push(
+      b.inputs.inertia > a.inputs.inertia
+        ? L(
+            'Du côté des pièces, la maçonnerie absorbe mieux la chaleur du jour.',
+            'On the side of the rooms the masonry absorbs more of the heat of the day.'
+          )
+        : L(
+            'Loin des pièces, la maçonnerie absorbe moins la chaleur du jour.',
+            'Away from the rooms the masonry absorbs less of the heat of the day.'
+          )
+    )
+  if (sunny.includes(key) || key === 'glass' || key === 'wallSide') {
     const [x, y] = [A, B].map(({ sun }) => total(sun, inSummer) / 1000)
     // More sun does not explain fewer degrees too many: then something else weighed more.
     if (moved(x, y) && (y - x) * (b.report.dh.value - a.report.dh.value) > 0)

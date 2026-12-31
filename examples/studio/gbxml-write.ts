@@ -4,6 +4,7 @@ import { writeGbxml } from '../../dist/gbxml/write.js'
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { isDescribed } from './house-kind.ts'
+import { isLight, outsideOf } from './wall-side.ts'
 import type { GbxmlExportCode, GbxmlExportNote } from '../../dist/gbxml/index.js'
 import type { Declared, Inputs } from './types.ts'
 
@@ -97,12 +98,23 @@ const words: Record<GbxmlExportCode, (metres: number) => string> = {
 const doorWords = (shutters: boolean) =>
   shutters
     ? L(
-        'La porte d’entrée et les coffres de volets sont comptés dans le U des murs, sans ouverture.',
-        'The entrance door and the shutter boxes are counted in the U of the walls, without an opening.'
+        'La porte d’entrée, les coffres de volets et le bord des fenêtres sont comptés dans le U des murs, sans ouverture.',
+        'The entrance door, the shutter boxes and the edges of the windows are counted in the U of the walls, without an opening.'
       )
     : L(
-        'La porte d’entrée est comptée dans le U des murs, sans ouverture.',
-        'The entrance door is counted in the U of the walls, without an opening.'
+        'La porte d’entrée et le bord des fenêtres sont comptés dans le U des murs, sans ouverture.',
+        'The entrance door and the edges of the windows are counted in the U of the walls, without an opening.'
+      )
+/** The format can hold the layers of a wall in their order. The page knows only the U of a wall, so it writes none. */
+const sideWords = (inputs: Inputs) =>
+  outsideOf(inputs)
+    ? L(
+        'La place de l’isolant des murs, côté extérieur : un mur n’a que son U dans ce fichier, sans ses couches.',
+        'The place of the wall insulation, on the outside: a wall has only its U in this file, without its layers.'
+      )
+    : L(
+        'La place de l’isolant des murs, côté intérieur : un mur n’a que son U dans ce fichier, sans ses couches.',
+        'The place of the wall insulation, on the inside: a wall has only its U in this file, without its layers.'
       )
 
 /** What the file says in another form, and what it does not say. */
@@ -111,7 +123,7 @@ export function gbxmlWords(notes: readonly GbxmlExportNote[], inputs: Inputs) {
     notes.filter(({ kind }) => kind === wanted).map(({ code, metres = 0 }) => words[code](metres))
   return {
     otherForm: [...of('other-form'), ...(isDescribed(inputs) ? [doorWords(Boolean(inputs.shutters))] : [])],
-    leftOut: of('left-out')
+    leftOut: [...of('left-out'), ...(isDescribed(inputs) && !isLight(inputs) ? [sideWords(inputs)] : [])]
   }
 }
 export function gbxmlNotes(notes: readonly GbxmlExportNote[], inputs: Inputs) {

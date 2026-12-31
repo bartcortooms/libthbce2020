@@ -1,6 +1,7 @@
 // A year of a house of the Atelier, with the weather that the page takes along.
 import { vi } from 'vitest'
-import { compile, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { loadClimate, simulate, siteOf } from '../dist/index.js'
+import { prepare } from '../examples/studio/compile.ts'
 import { declare, defaults, siteOfDeclaration } from '../examples/studio/model.ts'
 import { openYears } from '../examples/studio/weather.ts'
 import { legal } from '../examples/studio/tools.ts'
@@ -28,7 +29,7 @@ export async function yearOf(patch) {
   const inputs = { ...defaults, ...patch },
     house = declare(inputs),
     shell = inputs.example === 'shell'
-  const { hours, ...report } = await simulate(compile(house, await openClimate(inputs, house)), {
+  const { hours, ...report } = await simulate(prepare(house, await openClimate(inputs, house)), {
     hours: 'all',
     heatBudget: true,
     heatBudgetDays: Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
