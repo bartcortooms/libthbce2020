@@ -107,13 +107,9 @@ async function together(
     energy: cepToo && days ? { energy: energyOf(members) } : {}
   }
 }
-/**
- * The groups of a building without homes. Their Cep follows the text alone, whatever the rules of the DH, and has the DH by
- * the text in it. So the groups take another year of DH where the page shows that by other rules.
- */
+/** The groups of a building without homes. Their Cep takes a second year, so that their DH does not wait for it. */
 async function officesTogether(
   parts: readonly Study[],
-  asText: readonly Study[],
   cepToo: boolean,
   { figs, days, progress, early }: Asked,
   report: AnnualReport
@@ -134,7 +130,7 @@ async function officesTogether(
     early?.(report, years.map(partYear))
   }
   try {
-    const year = await simulateGroups(asText, {
+    const year = await simulateGroups(parts, {
       indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'],
       ...hours,
       // The year of the allowance and that of the energy are one to the page.
@@ -224,9 +220,8 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
     energy: PartsYear['energy'] = {}
   if (figs.some(fig => fig !== 'bbio') && installed.length === parts.length)
     try {
-      const asText = prepared.filter(part => part !== undefined),
-        all = await (hasOfficeDh(house)
-          ? officesTogether(installed, asText, cepToo, asked, report)
+      const all = await (hasOfficeDh(house)
+          ? officesTogether(installed, cepToo, asked, report)
           : together(house, installed, cepToo, asked)),
         { amounts } = all
       ;({ years, energy } = all)

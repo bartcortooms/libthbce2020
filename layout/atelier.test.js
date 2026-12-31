@@ -541,8 +541,8 @@ describe('The files', () => {
         expect(await page.locator('.twoBar').count()).toBe(file === electricOffice ? 1 : 4)
         expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /cinq études de bureaux.*suit seulement le texte publié/,
-            en: /five studies of offices.*follows the published text only/
+            fr: /cinq études de bureaux/,
+            en: /five studies of offices/
           }[language]
         )
         for (const zoom of zooms[language]) {
@@ -555,11 +555,9 @@ describe('The files', () => {
           }
           await toImage()
         }
-        // The allowance names the DH that it follows from, which is not the one in the tab.
         // The ceilings are said to stand above only where the file has them.
         await zoomTo(page, zooms[language][0])
         await view(page, 'calc')
-        expect((await allWords(page)).join(' ')).toMatch({ fr: /DH selon le texte/, en: /DH by the text/ }[language])
         expect((await allWords(page)).join(' ')).toMatch(
           file === electricOffice ? /the file does not give that of Cep/ : /Ceux de l’étude sont au-dessus/
         )
@@ -567,7 +565,9 @@ describe('The files', () => {
         await page.locator('[data-key="rules-why"]').click()
         await expect
           .poll(() => page.locator('#rules').innerText())
-          .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
+          .toMatch(
+            { fr: /Le chauffage suit le début et la fin/, en: /The heating follows the start and the end/ }[language]
+          )
         expect(errors).toEqual([])
         await close()
       }

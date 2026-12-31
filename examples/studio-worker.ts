@@ -1,18 +1,15 @@
 import {
-  bioclimaticDeclaration,
   closestToOfficialResults,
   explainBalance,
   explainComfort,
   loadClimate,
   simulate,
   siteOf,
-  teachingClimate,
-  withBbioProfile
+  teachingClimate
 } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
 import { hasOfficeCep, hasOfficeDh, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
-import { hasDhByText } from './studio/use-words.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
 import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
@@ -75,13 +72,9 @@ async function climateFor(location: ClimateLocation, thBC: WorkerInput['weather'
   return lastClimate
 }
 
-/** The rules that come closest to official results, as far as we know them: docs/validation.md. The DH of teaching has none (AMB-485). */
-const assume = (study: ReturnType<typeof prepare>, rules: Rules) => {
-  if (rules === 'text') return study
-  return study.kind === 'bioclimatic' && hasDhByText(bioclimaticDeclaration(study))
-    ? withBbioProfile(study, 'closest')
-    : closestToOfficialResults(study)
-}
+/** The rules that come closest to official results, as far as we know them: docs/validation.md. */
+const assume = (study: ReturnType<typeof prepare>, rules: Rules) =>
+  rules === 'text' ? study : closestToOfficialResults(study)
 
 /** Puts the Cep of a house in its report where its plant serves other buildings too, and gives the curves of its picture. */
 async function addPlant(
@@ -97,10 +90,7 @@ async function addPlant(
   return year?.curves ?? {}
 }
 
-/**
- * The year of offices. Their Cep follows the text alone, whatever the rules of the other two figures: no results of offices
- * support other rules for it yet. The summer allowance in it then rests on the DH by the text.
- */
+/** The year of offices. Their Cep takes a second year, so that the other two figures do not wait for it. */
 async function yearOfOffices(
   house: Declared,
   climate: Climate,
@@ -108,11 +98,11 @@ async function yearOfOffices(
   figs: readonly Figure[],
   tell?: { progress: (progress: Progress) => void; early: (figures: Figures) => void }
 ) {
-  const study = prepare(house, climate),
+  const study = assume(prepare(house, climate), rules),
     own = figs.filter(fig => fig !== 'cep'),
     first =
       own.length > 0
-        ? await simulate(assume(study, rules), {
+        ? await simulate(study, {
             indicators: own,
             ...(tell && { hours: 'all', heatBudget: true, heatBudgetDays: legalDays, onProgress: tell.progress })
           })

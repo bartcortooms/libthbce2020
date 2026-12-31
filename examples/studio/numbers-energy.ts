@@ -1,7 +1,6 @@
 // The calculation behind the pictures of Cep.
-import { useWords, withoutHomes } from './use-words.ts'
+import { useWords } from './use-words.ts'
 import { rulesNote } from './rules.ts'
-import { cepByText } from './offices.ts'
 import { flatsOf, hasCarPark, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
@@ -186,8 +185,7 @@ function purchases(
           run.report.cep.detail.coolingForfait?.finalKwhPerM2 > 0 &&
           L('Le forfait d’été se calcule sur l’année. ', 'The summer allowance is calculated over the year. '),
         rounded(),
-        // The Cep of offices follows the text with both choices.
-        withoutHomes(run.house) ? rulesNote() && ' ' + cepByText(run.house) : rulesNote()
+        rulesNote()
       ]
     }
   )

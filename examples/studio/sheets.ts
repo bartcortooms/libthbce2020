@@ -1,7 +1,7 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
 import { closest as counted } from './compared.ts'
-import { cepByText, dhByText, heldWithoutHomes } from './offices.ts'
-import { comparedOf, hasDhByText } from './use-words.ts'
+import { heldWithoutHomes } from './offices.ts'
+import { comparedOf } from './use-words.ts'
 import { rules } from './rules.ts'
 import { wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
@@ -97,9 +97,7 @@ function aboutThisUse() {
     [
       L('Ces comparaisons portent sur des logements.', 'Those comparisons are of homes.'),
       // Of offices in groups the same is said of two figures.
-      ...new Set(told.flatMap(({ few, far }) => [few, far ?? []].flat())),
-      ...(hasDhByText(house) && comparedOf(house, 'dh') ? [dhByText()] : []),
-      ...(comparedOf(house, 'cep') ? [cepByText(house)] : [])
+      ...new Set(told.flatMap(({ few, far }) => [few, far ?? []].flat()))
     ].join(' ')
   )
 }

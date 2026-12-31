@@ -1,6 +1,6 @@
 // The calculation behind the pictures of DH.
 import { useWords, withoutHomes } from './use-words.ts'
-import { dhRulesNote } from './offices.ts'
+import { rulesNote } from './rules.ts'
 import { supposedEmpty, wholeOf } from './home-words.ts'
 import { h } from './live.ts'
 import { L, n, fixed, signed, p, stamp, monthNames, dayLabel, upper } from './i18n.ts'
@@ -196,7 +196,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined) {
       `Of which ${n(d.hoursAtOrAboveComfortPlusOneDegree, 0)} h at 1 °C or more above the limit, and ${n(d.hoursAtOrAboveComfortPlusTwoDegrees, 0)} h at 2 °C or more. Annexe III §13.5.2 and §13.5.3.7–8. `
     ) +
     rounded() +
-    dhRulesNote(run.house)
+    rulesNote()
   return page(
     period !== 'year' && account!.year > 0
       ? L(
@@ -286,9 +286,7 @@ export function threeDaysOfHeat(run: HeatRun, before: HeatRun | undefined) {
         name: dayLabel,
         total: theseDays(count),
         source:
-          L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') +
-          rounded() +
-          dhRulesNote(run.house)
+          L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + rulesNote()
       })
     ]
   )
@@ -390,9 +388,7 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
         {
           cls: 'steps',
           source:
-            L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') +
-            rounded() +
-            dhRulesNote(run.house)
+            L('Annexe III §13.5.2 et §13.5.3.7–8. ', 'Annexe III §13.5.2 and §13.5.3.7–8. ') + rounded() + rulesNote()
         }
       ),
       table(
