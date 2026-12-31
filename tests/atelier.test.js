@@ -2644,10 +2644,11 @@ describe('What a study asks and what stops its figures', () => {
       kept = { ...old, equipment: { ...old.equipment, blocked: { dh: [note], cep: [note] } } }
     expect(reasonsFor(kept, 'dh')[0].long).toMatch(/Ouvrez de nouveau son fichier/)
   })
-  it('names one rule for the DH of offices', () => {
-    const { building } = JSON.parse(opened(officeFile).json)
-    expect(rulesFor('dh', { building, installations: [] })).toHaveLength(1)
-    expect(rulesFor('dh', { building, installations: [] })[0]).toMatch(/facteur solaire/)
+  it('names the rules for the DH of offices, and none about homes', () => {
+    const { building } = JSON.parse(opened(officeFile).json),
+      named = rulesFor('dh', { building, installations: [] })
+    expect(named.some(line => /facteur solaire/.test(line))).toBe(true)
+    expect(named.filter(line => /logement|retour des occupants|brasseurs/i.test(line))).toEqual([])
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())
