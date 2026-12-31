@@ -875,6 +875,7 @@ select, .rsee input { padding: 6px 8px; }
 @media (max-width: 959px) {
   .planEditor { grid-template-columns: minmax(0, 1fr); gap: 8px; } .planEditor .ownHead { grid-column: 1; } .planSheet { height: 330px; margin-inline: -8px; } .planBeside { display: flex; flex-direction: column; } .planView { order: 1; } .planSide { order: 2; border-top: 1px solid var(--rule); margin-top: 6px; } .planView .house3d { width: min(100%, 250px); }
   .planBar .seg button { min-height: 44px; } .planTurns .link, .planActs .link { min-height: 44px; } .planField, .planLine { min-height: 52px; font-size: var(--t-text); } .planIn input, .planSide select { min-height: 44px; font-size: var(--t-head); } .planSide :is(.second, .setting), .planClose .primary, .planBrief .seg button { min-height: 44px; } .planRow { min-height: 44px; align-items: center; font-size: var(--t-text); } .planHead .close { width: 44px; height: 44px; }
+  .planHint { min-height: 2lh; }
   .planLength { height: 28px; } .planLength:focus { font-size: var(--t-head); width: 54px; height: 34px; }
 }
 /* The range keeps its height while it is calculated. */
