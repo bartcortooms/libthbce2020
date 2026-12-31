@@ -488,11 +488,10 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
     SUMMER_SEASON_WITHOUT_COOLING: study =>
       rule(
-        study.building.zones.some(zone => isOfHomes(zone) && !zone.isCooled) &&
-          (hasShutters(study) || hasOpenings(study)),
+        study.building.zones.some(zone => isOfHomes(zone) && !zone.isCooled) && hasShutters(study),
         L(
-          'Un logement sans climatisation a lui aussi une saison d’été, où les occupants règlent volets et fenêtres comme en été. Dans le texte, il n’en a pas.',
-          'A home without cooling has a summer season too, in which people set shutters and windows as in summer. In the text it has none.'
+          'Un logement sans climatisation a lui aussi une saison d’été, où ses volets et stores servent comme en été. Dans le texte, il n’en a pas.',
+          'A home without cooling has a summer season too, in which its shutters and blinds are used as in summer. In the text it has none.'
         )
       ),
     WINDOWS_ON_RETURN: returnHome,

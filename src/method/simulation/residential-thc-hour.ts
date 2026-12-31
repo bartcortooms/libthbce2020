@@ -692,11 +692,12 @@ export function thcEffectiveSeasonType(heatingAuthorized: boolean, coolingAuthor
 }
 /**
  * REQ-089. ✅ Tableau 42 and Eqs242/243 (A 8444, 8462, 8473): « En saison de chauffage (Saison =
- * chauffage sans refroidissement) »; the Th-C bay control keys on the own Saison(j) = 3 exactly. An
- * uncooled group never reaches Saison 1 or 4, so this equals its heating authorisation.
+ * chauffage sans refroidissement) »; the Th-C bay control keys on the own Saison(j) = 3 exactly. By
+ * p. 90 an uncooled group has Aut_fr,pro = 0 all year, so for its windows this equals its heating authorisation.
+ * Under SUMMER_SEASON_WITHOUT_COOLING too: that season is for its shutters and changes no window (AMB-088).
  */
-export function thcBayHeatingSeasonWithoutCooling(ownSeason: SeasonalAuthorization): boolean {
-  return ownSeason.seasonType === SeasonType.HEATING;
+export function thcBayHeatingSeasonWithoutCooling(ownSeason: SeasonalAuthorization, cooled: boolean): boolean {
+  return cooled ? ownSeason.seasonType === SeasonType.HEATING : ownSeason.heatingAuthorized;
 }
 
 /**
@@ -1546,7 +1547,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         previousAir: { endHour: state.endHour, temperature: state.thermal.air },
         outdoorTemperature: celsiusToKelvin(climate.temperature), windSpeed: metersPerSecond(climate.windSpeed),
         legalHour: control.hourOfDay, occupied: control.occupied,
-        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason),
+        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason, cooled !== undefined),
         // AMB-077: windows follow the own season of the group, Aut_fr,pro; the assessed uncooled arm has no cooling season.
         inCoolingSeason: cooled !== undefined && ownSeason.coolingAuthorized,
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),

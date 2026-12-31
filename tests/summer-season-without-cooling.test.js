@@ -2,6 +2,8 @@
 import { expect, it, vi } from 'vitest'
 import { compile, exampleHouse, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 import { rulesOfProfile } from '../dist/method/simulation/official-differences.js'
+import { SeasonType } from '../dist/method/core/seasonal/types.js'
+import { thcBayHeatingSeasonWithoutCooling } from '../dist/method/simulation/residential-thc-hour.js'
 import { ResidentialThCSeason } from '../dist/method/simulation/thc-hourly-controls.js'
 
 /** The first and the last hour of the own cooling season, by day of the year from 1, and the energy for cooling. */
@@ -29,6 +31,12 @@ it('gives a home without cooling the season of equations 87 to 90, in which noth
   expect(seasons.slice(first, last)).not.toContain(false)
   expect(compared.cooling).toBe(published.cooling)
 }, 60000)
+
+it('leaves the windows as they are while the heating runs', () => {
+  // Heating and the summer season together, season 4 of table 11. Eqs. 242 and 243: people without cooling wait for 1 °C above the setpoint, as in every heating season.
+  const both = { heatingAuthorized: true, coolingAuthorized: true, seasonType: SeasonType.MIXED }
+  expect([false, true].map(cooled => thcBayHeatingSeasonWithoutCooling(both, cooled))).toEqual([true, false])
+})
 
 it('belongs to the closest Cep and to no other figure', () => {
   expect(rulesOfProfile('cep', 'closest')).toContain('SUMMER_SEASON_WITHOUT_COOLING')
