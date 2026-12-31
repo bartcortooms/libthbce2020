@@ -24,10 +24,12 @@ Results of a declaration that 0.21.0 accepts change in three cases, the first th
 - **Air inlets, and one extraction for several groups,** in offices and teaching, are calculated in the DH and the Cep from a study file. The file had its Bbio only. No study that we have contains them, so nothing has been compared. (AMB-585 and AMB-586)
 - **Air handling units with a constant flow that blow air from the rooms in again** (type 2), in offices and teaching, are calculated in the DH and the Cep from a study file. The file had its Bbio only. No study that we have contains one, so nothing has been compared. (AMB-587)
 - **Houses in several groups, each with several hot-water taps,** have a DH and a Cep from their study file. The houses were counted at every tap, so their number did not fit and only the Bbio was there. No study that we have contains such houses, so nothing has been compared. This was reported to us. (AMB-606)
+- **A home with several outlets on one ventilation unit,** or with several units that do not follow humidity, has a DH and a Cep from its study file. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-607)
 - **A sunlit unheated space without a floor, or with an outer surface that looks down,** is calculated from a study file. The file was refused as a whole. Such a space stores no heat, and such a surface gets no sun. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-605)
 
 ### Declarations and interface
 
+- **`OUTLETS_OF_HOME`** is a new note of the import, for a home with several outlets or ventilation units. `VENTILATION_UNITS` is now only about units of which one follows humidity. (AMB-607)
 - **`TANKS_AND_HOMES`** no longer appears for a home that has one tank and several taps. (AMB-606)
 - **`floorAreaM2` of a sunlit unheated space** can be 0. The import has the new notes `SUNLIT_SPACE_FLOOR` and `SUNLIT_SPACE_FACE_DOWN`. (AMB-605)
 - **`recirculation`** of a balanced unit, with `freshFlowInUse` at the outlets of its supply, describes an air handling unit that blows air from the rooms in again. The import has the new notes `OFFICE_RECIRCULATION` and `FRESH_SHARE_CONTRADICTED`. (AMB-587)

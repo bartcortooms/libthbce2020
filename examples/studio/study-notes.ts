@@ -218,6 +218,8 @@ const read: Partial<Record<Code, string>> = {
     'La ventilation double flux a une batterie à eau chaude, une batterie dont il manque des valeurs ou un humidificateur. Cela n’est pas compté pour le DH, car tout s’arrête avec le chauffage (AMB-433).',
   FROST_LIMIT_ZERO:
     'L’échangeur de la ventilation double flux est protégé du gel avec une température limite de 0 °C pour l’air rejeté. Dans le fichier, 0 peut aussi vouloir dire qu’aucune valeur n’est donnée. L’annexe III retient 5 °C par défaut pour les logements (tableau 62, p. 379), et la batterie consomme alors davantage (AMB-436).',
+  OUTLETS_OF_HOME:
+    'Un logement a plusieurs bouches ou caissons de ventilation. Leurs débits, les fuites de leurs conduits et la puissance des ventilateurs sont additionnés. Ces valeurs sont les mêmes à chaque heure : une seule bouche avec la somme donne donc le même air (annexe III, éq. 403, 412 et 641, AMB-607).',
   VENTILATION_OF_MEAN_HOME:
     'Plusieurs caissons de ventilation, ou des réseaux qui diffèrent. Chaque logement reçoit la moyenne de leurs débits, de leurs fuites et de la puissance des ventilateurs. Ces valeurs sont les mêmes à chaque heure : les résultats sont donc ceux du bâtiment (annexe III, § 6.2 et 6.5).',
   ANNUAL_INERTIA_CLASS:
@@ -887,6 +889,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'limit of 0 °C read from the file; 5 °C is the default of the method'
     )
   ],
+  OUTLETS_OF_HOME: () => [
+    L('Plusieurs bouches ou caissons dans un logement', 'Several outlets or units in one home'),
+    L('débits, fuites et ventilateurs additionnés', 'airflows, leaks and fans added up')
+  ],
   VENTILATION_OF_MEAN_HOME: () => [
     L('Ventilations différentes', 'Different ventilation units'),
     L('moyenne de tous les logements', 'mean of all homes')
@@ -1395,8 +1401,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   VENTILATION_UNITS: () => [
     L('plusieurs réseaux de ventilation', 'several ventilation circuits'),
     L(
-      'Un seul logement a plusieurs caissons ou réseaux de ventilation. La méthode ne dit pas comment les additionner quand ils suivent l’humidité.',
-      'One home has several ventilation units or circuits. The method does not say how to add them up when they follow humidity.'
+      'Un seul logement a plusieurs caissons de ventilation, et l’un d’eux au moins suit l’humidité. La méthode ne dit pas comment les additionner.',
+      'One home has several ventilation units, and at least one of them follows humidity. The method does not say how to add them up.'
     )
   ],
   EXTRACTED_AIR_BALANCED: () => [
