@@ -66,7 +66,10 @@ let bytes: Promise<Uint8Array<ArrayBuffer>> | undefined
  * work is then done with that before a worker is free again. Nothing is said of it: the figures come, only later.
  */
 export const engineBytes = async () => {
-  bytes ??= part('fast-engine', () => L('le calcul rapide', 'the fast calculation'), 20).then(gunzip)
+  bytes ??= part('fast-engine', () => L('le calcul rapide', 'the fast calculation'), 20).then(text => {
+    if (!text) throw new Error('This page has no engine of the fast calculation.')
+    return gunzip(text)
+  })
   try {
     return await bytes
   } catch (error) {
