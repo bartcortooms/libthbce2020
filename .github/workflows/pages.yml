@@ -79,7 +79,7 @@ jobs:
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > files
           if [ -s files ] && [ "$(wc -l < files)" -lt 3000 ]; then
             if ! grep -qvE '\.md$' files; then echo "words=true" >> "$GITHUB_OUTPUT"
-            elif ! grep -qvE '\.md$|^examples/|^layout/|^usability/|^tests/atelier' files; then echo "page=true" >> "$GITHUB_OUTPUT"
+            elif ! grep -qvE '\.md$|^examples/studio|^layout/|^usability/|^tests/atelier' files; then echo "page=true" >> "$GITHUB_OUTPUT"
             fi
           fi
 
