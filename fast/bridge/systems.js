@@ -68,14 +68,14 @@ function unitOf(unit) {
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
   const { supply, extract, fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined, 'VENTILATION', 'a unit for several groups')
-  refuse(unit.evaporativeCooling !== 'NONE', 'VENTILATION', 'air that water cools as it evaporates')
-  refuse(unit.preheating !== undefined, 'VENTILATION', 'a coil that warms the air behind the exchanger')
-  const { recirculation: again } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
+  const { recirculation: again, preheating: warm } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
   return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), 1, 0, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
     ...(recirculates ? [...pair('inUseW'), ...atFresh, ...pair('whenEmptyW')] : [...pair('whenEmptyW'), ...pair('inUseW')]), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
     frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
-    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...NO_COILS]
+    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), 0]
 }
 /** The units and extractions of offices and teaching. A cold coil does not work in the DH. */
 export const systemsOfOffices = ventilation => [...lib.unitsOf(ventilation).map(unitOf), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, 0, ...sideOf(side)])]
+/** The units in whose stale air water evaporates in summer, each with its place in `systemsOfOffices`. The library has no humidifier for winter, and no water in the supply air. */
+export const waterInUnits = ventilation => lib.unitsOf(ventilation).flatMap(({ evaporativeCooling: water }, k) => water === 'NONE' ? [] : [[k, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]])
