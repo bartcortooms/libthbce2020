@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, whyBbioOnly, whyNoCep, withoutHomes } from './use-words.ts'
+import { whyBbioAlone, whyBbioOnly, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -68,6 +68,8 @@ const read: Partial<Record<Code, string>> = {
     'Pompes à chaleur communes sur air extérieur, pour les radiateurs du bâtiment et un ballon d’eau chaude : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23 et 9.14).',
   BOILER_BEHIND_PUMP:
     'Chaudières gaz à condensation derrière les pompes à chaleur, pour le même ballon ou un second, et pour les radiateurs : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
+  HOT_WATER_SUBSTATION:
+    'Seconde sous-station du réseau de chaleur, pour l’eau chaude seule : nombre, puissance et pertes. Elle perd de la chaleur toute l’année, et la première ne chauffe que les pièces (annexe III, § 8.28).',
   SHARED_HEATING_PIPES:
     'Tuyaux de chauffage entre la production commune et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
   HEAT_PUMP:
@@ -1187,6 +1189,13 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'This study was opened with a version of the page that only calculated the Bbio of a building in two zones. Open its file again.'
     )
   ],
+  USE_WITHOUT_CEP: () => [
+    L('les équipements n’ont pas été lus pour le Cep', 'the equipment was not read for Cep'),
+    L(
+      'Cette étude a été ouverte avec une version de la page qui ne calculait pas encore le Cep de ce bâtiment. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that did not calculate the Cep of this building yet. Open its file again.'
+    )
+  ],
   SEVERAL_GROUPS: () => [
     L('des logements en plusieurs groupes', 'homes in several groups'),
     L(
@@ -1305,13 +1314,6 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
           )
     ]
   },
-  SEVERAL_KINDS_OF_VENTILATION: () => [
-    L('deux sortes de ventilation ensemble', 'two kinds of ventilation together'),
-    L(
-      'Une ventilation double flux et une simple extraction servent le même groupe. Nous savons les additionner pour le DH, pas encore pour le Cep.',
-      'Balanced ventilation and extraction serve the same group. We can add them for DH, not yet for Cep.'
-    )
-  ],
   AIR_UNIT_COIL: () => [
     L('une batterie dans la ventilation double flux', 'a coil in the balanced ventilation'),
     L(
@@ -1406,8 +1408,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   SHARED_WITH_OTHER_BUILDING: () => [
     L('un équipement commun à un autre bâtiment', 'equipment shared with another building'),
     L(
-      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert ces bureaux et un autre bâtiment du fichier. Nous ne savons pas encore le calculer pour des bureaux. Le Bbio n’en dépend pas.',
-      'A boiler, a heat pump, a substation or a tank serves these offices and another building of the file. We cannot calculate that for offices yet. Bbio does not depend on it.'
+      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert ce bâtiment et un autre du fichier. Nous ne savons pas encore le calculer pour un tel bâtiment. Le Bbio n’en dépend pas.',
+      'A boiler, a heat pump, a substation or a tank serves this building and another one of the file. We cannot calculate that for such a building yet. Bbio does not depend on it.'
     )
   ],
   UNCLEAR_GENERATION: () => [
@@ -1513,8 +1515,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   HOT_WATER_NETWORK: () => [
     L('un réseau d’eau chaude commun', 'a shared hot-water network'),
     L(
-      'L’eau chaude passe par une boucle ou un autre réseau commun, ou vient d’une sous-station qui ne chauffe pas les pièces. Pour le Cep d’une étude, nous ne calculons ce réseau que derrière des chaudières gaz ou à bois, une sous-station ou des pompes à chaleur qui donnent le chauffage et l’eau chaude de tout le bâtiment.',
-      'The hot water runs through a loop or another shared network, or comes from a substation that does not heat the rooms. For the Cep of a study we only calculate that network behind gas or wood boilers, a substation or heat pumps for the heating and hot water of the whole building.'
+      'L’eau chaude passe par une boucle ou un autre réseau commun, ou vient d’une sous-station qui ne chauffe pas les pièces. Pour le Cep d’une étude, nous ne calculons ce réseau que derrière des chaudières gaz ou à bois, un réseau de chaleur ou des pompes à chaleur qui donnent le chauffage et l’eau chaude de tout le bâtiment.',
+      'The hot water runs through a loop or another shared network, or comes from a substation that does not heat the rooms. For the Cep of a study we only calculate that network behind gas or wood boilers, a heat network or heat pumps for the heating and hot water of the whole building.'
     )
   ],
   HOT_WATER_PIPES_OUTSIDE: () => [
@@ -1590,8 +1592,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
-      'Pour le chauffage de bureaux, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
-      'For the heating of offices we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
+      'Pour le chauffage d’un tel bâtiment, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of such a building we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
     )
   ],
   OFFICE_PREHEATING: () => [
@@ -1604,15 +1606,15 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_WATER: () => [
     L('l’eau chaude', 'the hot water'),
     L(
-      'Pour l’eau chaude de bureaux, nous savons calculer des ballons électriques dans le volume chauffé, ou celui de la machine du chauffage, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, ou des valeurs manquent.',
-      'For the hot water of offices we can calculate electric tanks in the heated volume, or that of the machine of the heating, if all of their values are in the file. Here it comes from other equipment, or values are missing.'
+      'Pour l’eau chaude d’un tel bâtiment, nous savons calculer des ballons électriques dans le volume chauffé, ou celui de la machine du chauffage, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, ou des valeurs manquent.',
+      'For the hot water of such a building we can calculate electric tanks in the heated volume, or that of the machine of the heating, if all of their values are in the file. Here it comes from other equipment, or values are missing.'
     )
   ],
   OFFICE_COOLING: () => [
     L('la climatisation', 'the cooling'),
     L(
-      'Ces bureaux ont une climatisation, ou leur ventilation refroidit l’air. Dans des bureaux, nous ne savons calculer que le froid d’un plancher, de ventilo-convecteurs ou d’unités intérieures, et celui de l’air soufflé, avec les machines sur l’air extérieur qui les chauffent aussi.',
-      'These offices have cooling, or their ventilation cools the air. In offices we can only calculate the cooling of a floor, of fan coils or of indoor units, and that of the supplied air, by machines on outdoor air that also heat them.'
+      'Ce bâtiment a une climatisation, ou sa ventilation refroidit l’air. Nous ne savons calculer que le froid d’un plancher, de ventilo-convecteurs ou d’unités intérieures, et celui de l’air soufflé, avec les machines sur l’air extérieur qui le chauffent aussi.',
+      'This building has cooling, or its ventilation cools the air. We can only calculate the cooling of a floor, of fan coils or of indoor units, and that of the supplied air, by machines on outdoor air that also heat it.'
     )
   ],
   OFFICE_AIR_TREATMENT: () => [
@@ -1774,11 +1776,9 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   const onlyBbio = (long: string) => [
     { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
   ]
+  // A group alone does not know that it has others beside it.
   const only = whyBbioOnly(study.last.declaration)
   if (only) return onlyBbio(only)
-  // A group alone does not know that it has others beside it.
-  const none = fig === 'cep' ? whyNoCep(study.last.declaration) : undefined
-  if (none) return [{ short: L('pas encore à partir d’une étude', 'not from a study yet'), long: none }]
   if (study.parts) {
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)

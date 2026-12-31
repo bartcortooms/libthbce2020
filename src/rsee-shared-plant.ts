@@ -17,17 +17,23 @@ export function emittersBySort(records: Records) {
   return { circuits: typed(1), electric: typed(0), emitters }
 }
 
+/** The numbers of the generations behind these emitters or taps of the group, undefined for one that leads to none. */
+export function numbersBehind(records: Records, side: 'Chaud' | 'ECS', items: readonly XmlNode[]) {
+  const name = side === 'Chaud' ? 'Id_Dist_1re' : 'Id_Dist_Primaire'
+  return items.map(item => {
+    const link = records.number(records.child(item, 'Distribution_Groupe_' + side), name)
+    const branch = records.list(records.input, `Distribution_Intergroupe_${side}_Collection`, 'Distribution_Intergroupe_' + side).find(pipes => link !== undefined && records.number(pipes, 'Index') === link)
+    return records.number(branch, 'Id_Gen')
+  })
+}
+
 /**
  * The one generation behind all emitters and taps of the group. The pipes lead to it: the file need not say that it belongs to the building.
  * `beside` are emitters that have another one of their own. Without `taps` the emitters alone decide.
  */
 export function generationBehind(records: Records, beside: readonly XmlNode[] = [], taps = true) {
-  const linked = (side: 'Chaud' | 'ECS', emitters: string, name: string) => records.list(records.group, emitters + '_Collection', emitters).filter(item => !beside.includes(item)).map(item => {
-    const link = records.number(records.child(item, 'Distribution_Groupe_' + side), name)
-    const branch = records.list(records.input, `Distribution_Intergroupe_${side}_Collection`, 'Distribution_Intergroupe_' + side).find(pipes => link !== undefined && records.number(pipes, 'Index') === link)
-    return records.number(branch, 'Id_Gen')
-  })
-  const numbers = new Set([...linked('Chaud', 'Emetteur', 'Id_Dist_1re'), ...(taps ? linked('ECS', 'Emetteur_ECS', 'Id_Dist_Primaire') : [])]), [number] = numbers
+  const linked = (side: 'Chaud' | 'ECS', emitters: string) => numbersBehind(records, side, records.list(records.group, emitters + '_Collection', emitters).filter(item => !beside.includes(item)))
+  const numbers = new Set([...linked('Chaud', 'Emetteur'), ...(taps ? linked('ECS', 'Emetteur_ECS') : [])]), [number] = numbers
   const found = records.list(records.input, 'Generation_Collection', 'Generation').find(item => number !== undefined && records.number(item, 'Index') === number)
   const generations = generationsOf(records), own = beside.map(item => generationOf(records, item, records.list(records.input, 'Generation_Collection', 'Generation')))
   return numbers.size === 1 && !own.includes(undefined) && !own.includes(found) && generations.every(item => item === found || own.includes(item)) ? found : undefined

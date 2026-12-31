@@ -8,7 +8,7 @@ import { prepareStandaloneGasHotWater, standaloneGasHotWaterHour, standaloneGasG
   type StandaloneGasHotWaterInstallation, type StandaloneGasHotWaterCheckpoint } from './standalone-gas-hot-water.js';
 import { askAirGenerations, askTogether, type OthersCarry, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import type { BesideInYear } from './energy-hour.js';
-import { sharedGasGenerationAmbient, requireSharedGasHeatingCheckpoint, serviceOfBoiler, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
+import { ambientsOf, requireSharedGasHeatingCheckpoint, serviceOfBoiler, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { advanceBoilersOfGroup, prepareBoilersOfGroup, withWaterOfOthers } from './unlike-homes.js';
 import { captureSolarizedBufferData, SolarizedBufferInputError } from '../core/building/solarized-buffer.js';
 import type { SolarizedBufferState } from '../core/building/solarized-buffer.js';
@@ -33,6 +33,7 @@ import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-s
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
+import { hasNoAirInlets } from '../core/ventilation/dh-double-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -1259,7 +1260,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       input.ecsEmitter?.groupId !== group.id || input.ecsEmitter.groupArea !== group.area) {
     throw new Error('Th-C supports one actual non-cooled group of a house or a flat, fixed double-flow or fixed/assessed-hygro SF, the fictitious lossless id_type 0 distribution and owned ECS.');
   }
-  if (input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
+  if (hasNoAirInlets(input.system) && input.airInlets !== 'NONE') {
     throw new Error('Residential Th-C fixed double-flow requires explicit airInlets NONE.');
   }
   requireResidentialDuctReferenceSurface(input.system, { partId: building.id, declaration: building.regulatoryReferenceSurface });
@@ -1345,7 +1346,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     { fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
       woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine });
   // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
-  // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`sharedGasGenerationAmbient`).
+  // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`ambientsOf`).
   if (sharedGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
       !sameInstalled(sharedGasPrepared!.installation.generator, generators.heating) || !sameInstalled(sharedGasPrepared!.installation.emitter, input.emitter))) {
     throw new Error('Shared gas requires its exact common boiler, radiator circuit, fixed SF/DF or assessed hygro and instantaneous gas ECS.');
@@ -1680,7 +1681,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const gasHour = gasStep?.generation;
       const sharedGasStep = sharedGasPrepared === undefined || hydraulicDemand === undefined ? undefined : advanceBoilersOfGroup(sharedGasPrepared, {
         endHour: hour, heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: fresh.heating, hotWaterWh: fresh.ecs, loopLossWh: loopLossOf(water) },
-        ambientTemperatureC: sharedGasGenerationAmbient(sharedGasPrepared.installation, plantHeats, climate.temperature),
+        ...ambientsOf(sharedGasPrepared.installation, plantHeats, climate.temperature),
         heating: { requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry, waterTemperatureC: hydraulicDemand.temperature.operatingWaterC },
         hotWaterCarryWh: state.carry.ecs.remainingEnergy, coldC: celsius(coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
       }, { rooms: { requestWh: heating.emitterEnergyRequest, meanAir: heating.meanTemperatures.air }, outdoorC: climate.temperature, restarting: relaunch.active }, state.sharedGasHeating!, beside);

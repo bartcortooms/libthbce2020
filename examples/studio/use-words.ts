@@ -35,8 +35,6 @@ interface UseWords {
   bbioOnly?: string
   /** Why a study of it has its Bbio alone. Nothing for the uses whose equipment is read. */
   noYear?: string
-  /** Why it has no Cep at all. Of offices only when they have several groups. Nothing where `bbioOnly` says it. */
-  noCep?: string
   compared: Partial<Record<Figure, Compared>>
 }
 const notYet = (use: string, inEnglish: string) =>
@@ -48,11 +46,6 @@ const envelopeAlone = (use: string, inEnglish: string) =>
   L(
     `D’une étude ${use}, l’Atelier ne calcule encore que le Bbio. Il ne lit pas encore les équipements dont dépendent le DH et le Cep.`,
     `Of a study ${inEnglish} the Atelier only calculates the Bbio so far. It does not read the equipment that DH and Cep depend on yet.`
-  )
-const cepNotYet = (use: string, inEnglish: string) =>
-  L(
-    `Nous ne calculons pas encore le Cep ${use} à partir d’une étude.`,
-    `We do not calculate the Cep ${inEnglish} from a study yet.`
   )
 /** No study of either kind of school was compared, and no file has shown how the kinds of rooms are numbered (AMB-471 and AMB-473). */
 const noSchool = (): Compared => ({
@@ -97,7 +90,6 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     empty: L('bureaux vides', 'empty offices'),
     occupied: L('bureaux occupés', 'offices in use'),
     rooms: L('bureaux, salles de réunion, circulations, sanitaires', 'offices, meeting rooms, circulation, toilets'),
-    noCep: cepNotYet('de bureaux en plusieurs groupes', 'of offices in several groups'),
     // The studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
     // predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".
     compared: {
@@ -150,8 +142,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'offices, circulation, classrooms, meeting rooms, rest rooms, toilets'
     ),
     noYear: envelopeAlone('d’école', 'of a school'),
-    noCep: cepNotYet('des écoles', 'of schools'),
-    compared: { bbio: noSchool() }
+    compared: { bbio: noSchool(), dh: noSchool(), cep: noSchool() }
   }),
   5: () => ({
     title: L('Un collège ou un lycée.', 'A secondary school.'),
@@ -170,8 +161,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'offices, circulation, classrooms, meeting rooms, library, staff rooms, computer rooms, conference rooms, toilets'
     ),
     noYear: envelopeAlone('de collège ou de lycée', 'of a secondary school'),
-    noCep: cepNotYet('des collèges et des lycées', 'of secondary schools'),
-    compared: { bbio: noSchool() }
+    compared: { bbio: noSchool(), dh: noSchool(), cep: noSchool() }
   }),
   7: () => ({
     title: L('Un bâtiment d’enseignement supérieur ou de recherche.', 'A building for higher education or research.'),
@@ -189,11 +179,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'bureaux, circulations, salles de cours, bibliothèque, amphithéâtres, salles informatiques, salles de réunion, sanitaires',
       'offices, circulation, classrooms, library, lecture halls, computer rooms, meeting rooms, toilets'
     ),
-    noCep: L(
-      'L’Atelier ne calcule pas encore le Cep d’un bâtiment d’enseignement supérieur à partir d’une étude. Dans la seule étude que nous avons comparée, notre bibliothèque de calcul le donne à moins de 1 % de celui du fichier.',
-      'The Atelier does not calculate the Cep of a building for higher education from a study yet. In the only study that we compared, our calculation library gives it within 1% of that of the file.'
-    ),
-    // docs/validation.md, "A building for higher education, Bbio predicted first" and "… DH predicted first".
+    // docs/validation.md, "A building for higher education, Bbio predicted first" "… DH predicted first" and "… Cep predicted first".
     compared: {
       bbio: {
         few: L(
@@ -213,6 +199,16 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
         far: L(
           'Avec la météo officielle, notre DH est 9 % au-dessus de celui de cette étude dans un groupe et 16 % dans l’autre. Ces écarts restent inexpliqués.',
           'With the official weather, our DH is 9% above that of this study in one group and 16% in the other. These differences remain unexplained.'
+        )
+      },
+      cep: {
+        few: L(
+          'Nous n’avons comparé notre Cep qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle, il est à moins de 1 % du sien.',
+          'We have compared our Cep with only one study of higher education. With the official weather, ours is within 1% of it.'
+        ),
+        far: L(
+          'Avec la météo officielle, nous comptons dans cette étude 2 % de chauffage en moins, 7 % de froid en plus, 2 % d’eau chaude en moins et 2 % d’éclairage en plus. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
+          'With the official weather, we count 2% less heating in this study, 7% more cooling, 2% less hot water and 2% more light. It has only one building and one machine: it says nothing about other equipment.'
         )
       }
     }
@@ -279,12 +275,9 @@ export const whyBbioOnly = (house: unknown) =>
 /** Why only the Bbio of a building can be calculated, whatever its study describes. Nothing when that depends on the equipment, or when it is declared. */
 export const whyBbioAlone = (house: unknown) =>
   whyBbioOnly(house) ?? ((house as Zoned | undefined)?.officeEquipment ? undefined : useWords(house)?.noYear)
-/** Why a building without homes has no Cep, whatever its equipment is. Nothing when that depends on the equipment. */
-export const whyNoCep = (house: unknown) =>
-  whyBbioOnly(house) ?? (isOffices(house) && !inGroups(house) ? undefined : useWords(house)?.noCep)
 /** Whether its DH follows the published text with both choices of the rules (AMB-485). */
 export const hasDhByText = (house: unknown) => withoutHomes(house) && !isOffices(house) && !whyBbioOnly(house)
-/** No study of offices in several groups was compared, for either figure (AMB-470 and AMB-481). */
+/** No study of offices in several groups was compared, for any figure (AMB-470, AMB-481 and AMB-490). */
 const noGroups = (): Compared => ({
   few: L(
     'Nous n’avons encore comparé notre calcul avec aucune étude de bureaux en plusieurs groupes.',
@@ -293,6 +286,8 @@ const noGroups = (): Compared => ({
 })
 /** On how little the figures of a building without homes rest. */
 export const comparedOf = (house: unknown, fig: Figure): Compared | undefined => {
-  if (isOffices(house) && inGroups(house)) return fig === 'cep' ? undefined : noGroups()
+  // Nothing is said of a figure that is never there.
+  if (fig !== 'bbio' && whyBbioAlone(house)) return
+  if (isOffices(house) && inGroups(house)) return noGroups()
   return useWords(house)?.compared[fig]
 }
