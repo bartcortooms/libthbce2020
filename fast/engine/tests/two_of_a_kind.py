@@ -187,3 +187,33 @@ def warm_floor_and_electric_heaters(plan, year, house, things):
         rules['energy-use-of-a-zone-or-building@building.Q_cef_gen_gr'] = 'all_of([generation-totals@generation.Q_cef_gen_1_50], [generation-totals@heater-generation.Q_cef_gen_1_50], [generation-totals@generation.Q_cef_gen_3_50])'
     plan['given'] = given + [{'input': k, 'is': v} for k, v in rules.items()]
     year['checks'] = [c for c in year['checks'] if 'radiator-pipes' not in str(c)] + [{'name': 'heat of the electric heaters, kWh', 'rule': 'kWh', 'of': ['joule-generator@heater/heating.Q_fou']}]
+
+
+# Factors of a window behind a venetian blind at the heights of the sun 0 to 75°, direct, diffuse and reflected, for Sw1, Sw2, Sw3, Tli or Tld, and Tlid. Then with vertical slats, for Th-D.
+FIXED = {'Sw1': ((0.22, 0.14, 0.07, 0.04, 0.03, 0.02), (0.1,) * 6, (0.13,) * 6), 'Sw2': ((0.05, 0.06, 0.07, 0.07, 0.06, 0.06), (0.06,) * 6, (0.055,) * 6), 'Sw3': ((0.01, 0.012, 0.014, 0.014, 0.012, 0.01), (0.01,) * 6, (0.011,) * 6),
+         'Tli': ((0.3, 0.2, 0.1, 0.06, 0.04, 0.03), (0.15,) * 6, (0.2,) * 6), 'Tlid': ((0.05, 0.06, 0.06, 0.05, 0.04, 0.03), None, (0.12,) * 6)}
+FOLLOWING = {'Sw1': ((0.02, 0.025, 0.03, 0.035, 0.04, 0.045), (0.03, 0.05, 0.07, 0.1, 0.13, 0.16), (0.03, 0.06, 0.09, 0.13, 0.17, 0.2)), 'Sw2': ((0.05, 0.05, 0.055, 0.055, 0.06, 0.06), (0.05, 0.055, 0.06, 0.06, 0.065, 0.065), (0.05, 0.05, 0.055, 0.055, 0.05, 0.05)),
+             'Sw3': ((0.01,) * 6, (0.01, 0.01, 0.01, 0.011, 0.012, 0.012), (0.01, 0.01, 0.01, 0.011, 0.011, 0.011)),
+             'Tli': ((0.03, 0.035, 0.04, 0.05, 0.06, 0.07), (0.04, 0.07, 0.1, 0.15, 0.2, 0.25), (0.04, 0.08, 0.13, 0.2, 0.26, 0.3)), 'Tlid': ((0.03, 0.035, 0.04, 0.045, 0.05, 0.06), None, (0.03, 0.05, 0.08, 0.12, 0.15, 0.17))}
+VERTICAL = {'Sw1': (0.02, 0.03, 0.035), 'Sw2': (0.05, 0.052, 0.054), 'Sw3': (0.01, 0.011, 0.012), 'Tli': (0.03, 0.04, 0.045), 'Tlid': (0.025, None, 0.03)}
+
+
+def slats(table, end):
+    return {f'{"Tld" if way == "Tli" and by != "dir" else way}_ap_{by}_{end}': list(x) if end == 's' else x for way, three in table.items() for by, x in zip(('dir', 'dif', 'ref'), three) if x is not None}
+
+
+def venetian_blinds(plan, year, house, things=None):
+    """The office with venetian blinds. On the south side outdoors, with a control that lowers them by the light, slats that follow the sun. On the west side indoors, with a control by the clock and fixed slats. On the north and east sides
+    outdoors, moved by hand."""
+    by_light = {'management': 'automatic', 'type_horl': 'twilight', 'slats': 'follow-the-sun', 'Eclim_auto_sv': 20000, 'Vventlim_auto_sv': 7} | slats(FOLLOWING, 's')
+    by_clock = {'management': 'automatic', 'type_horl': 'set-times', 'side': 'inside', 'Eclim_auto_sv': 30000, 'Vventlim_auto_sv': 7}
+    house['every_window'] |= {'protection': 'venetian-blind', 'type_horl': 'none', 'slats': 'fixed', 'gamma_s': [0, 15, 30, 45, 60, 75], 'Eclim_auto_sv': 0, 'Vventlim_auto_sv': 0,
+                              'Hj_debut_1': 8, 'Hj_debut_2': 7, 'Hj_debut_3': 6, 'Hj_fin_1': 17, 'Hj_fin_2': 19, 'Hj_fin_3': 21,
+                              # for the ratio of `shutter-automation`, which counts for shutters only
+                              'Eclim_auto': 0, 'Toph_1limh_auto': 26, 'Toph_1limb_auto': 24, 'Rprot1_auto_first': 0} | slats(FIXED, 's') | slats(VERTICAL, '90')
+    for w, own in zip(house['windows'], (by_light, by_clock)):
+        w |= own
+    for k in range(len(house['windows'])):
+        year['order'].setdefault('instead', {})[f'shutter-closing@w{k}'] = [f'shutter-automation@w{k}', f'venetian-blinds@w{k}']
+        # `management` in the house is that of the blinds.
+        plan.setdefault('given', []).append({'input': f'window-opening@w{k}.management', 'is': ['manual']})

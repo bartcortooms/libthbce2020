@@ -241,3 +241,25 @@ fn an_ordinary_last_day() {
     }
     assert!(a.slots[8735..].iter().any(|s| s.i_occ));
 }
+
+/// Venetian blinds, `venetian-blinds` and `window-factors`: a control by the light with slats that follow the sun, one by the clock indoors, and two sides by hand.
+#[test]
+fn an_office_with_venetian_blinds() {
+    let mut s = site();
+    let all = read("tests/other-uses.json");
+    let j = all.get("buildings").unwrap().get("office-with-venetian-blinds").unwrap();
+    s.offices = s.desk.timetables(&all.get("timetables").unwrap().text()).unwrap();
+    let mut v = building(&[zone(3, s.offices, &[office(&s, OFFICE_ROOMS)])]);
+    common::venetian_blinds(&mut v, j, 0.3, false);
+    let a = s.desk.building(s.place, s.rules, &v, &[], false).unwrap();
+    println!("office with venetian blinds: {:?}", &a[..5]);
+    compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);
+    // The first window: a roof, a motor, and more heat than falls on it.
+    let at = v.windows(4).position(|x| x == [3.0, 1.0, 2.0, 0.0]).unwrap();
+    for (place, wrong, why) in [(at - 13, 45.0, "not vertical"), (at + 2, 1.0, "a motor"), (at + 20, 0.99, "more heat or light passes")] {
+        let mut v = v.clone();
+        v[place] = wrong;
+        let e = s.desk.building(s.place, s.rules, &v, &[], false).unwrap_err();
+        assert!(e.contains(why), "{e}");
+    }
+}

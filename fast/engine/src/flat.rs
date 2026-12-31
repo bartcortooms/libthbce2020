@@ -114,6 +114,37 @@ pub(crate) fn factors(r: &mut Reader) -> R<Factors> {
     Ok(Factors { sw1, sw2, sw3, tli, tlid })
 }
 
+/// A window behind a venetian blind for one position of the sun or of the slats, `window-factors`: 14 numbers without a unit. `Sw1`, `Sw2` and `Sw3` for direct sunlight, then for diffuse and then for reflected sunlight, and `Tli_dir`,
+/// `Tlid_dir`, `Tld_dif`, `Tld_ref` and `Tlid_ref`.
+///
+/// A window whose protection is 3 has a venetian blind (`venetian-blinds`). Its list of numbers is that of a window with a roller blind, with this difference:
+/// - the five factors with the protection in place do not count: 0. The two conductances do, as for a shutter;
+/// - kind 0: people move it, and its slats stand at 45°. Kind 2: a control moves it, and its slats follow the sun or stand at 45°. Kind 1, a motor, is refused, and so is a window that is not vertical;
+/// - of the settings of a control only its clock with the hours, `Eclim_auto_sv` in lx and `Vventlim_auto_sv` in m/s count. The detector, the temperatures and `assumed` do not;
+/// - behind its mask, the last number of any window, stand 6 × 14 more: the values under the conditions c for the heights of the sun 0, 15, 30, 45, 60 and 75°, as `Slats::heights` says. The DH does not use them: 0 will do;
+/// - in the DH 14 more follow the ten factors of each window of the conditions e: with vertical slats, under the conditions e, and for direct light with the sun at a height of 0.
+pub(crate) fn slatted(r: &mut Reader) -> R<Slatted> {
+    let mut y = Slatted::default();
+    for s in &mut y.sun {
+        *s = r.list()?;
+    }
+    y.light = r.list()?;
+    y.check().map_err(|e| format!("flat: {e}"))?;
+    Ok(y)
+}
+
+/// The factors of the conditions e of each window, for the summer comfort: ten numbers, and 14 more for a venetian blind (`slatted`).
+pub(crate) fn summer_factors(r: &mut Reader, windows: &mut [Window]) -> R<()> {
+    for w in windows {
+        w.sp[1] = factors(r)?;
+        w.ap[1] = factors(r)?;
+        if let Some(s) = &mut w.slats {
+            s.vertical = Some(slatted(r)?);
+        }
+    }
+    Ok(())
+}
+
 /// Who opens a window, `window-opening` (pp. 253 to 264): one number, its noise class from 0 for BR1 to 2 for BR3, and
 /// - 0 more: people open it, `Has_Gestion_Auto_Ouverture` 0;
 /// - 3 more: a control opens it, and people can overrule it, 1;
@@ -164,7 +195,7 @@ impl Flat {
         let windows = r.many(10_000, |r| {
             let [area, alpha, beta, u_sp, u_ap] = r.list()?;
             let (sp, ap) = (factors(r)?, factors(r)?);
-            let protection = [Protection::None, Protection::Shutter, Protection::RollerBlind][r.index(2)?];
+            let protection = [Protection::None, Protection::Shutter, Protection::RollerBlind, Protection::Venetian][r.index(3)?];
             let outside = r.flag()?;
             let kind = r.index(2)?;
             let presence_detector = r.flag()?;
@@ -174,8 +205,8 @@ impl Flat {
             let [eclim_auto, toph_limh, toph_limb, vventlim_auto] = r.list()?;
             let clock = match clock { 0 => Clock::None, 1 => Clock::Twilight, _ => Clock::SetTimes(from, to) };
             let auto = Automation { presence_detector, clock, eclim_auto, toph_limh, toph_limb, vventlim_auto, assumed: r.flag()? };
-            Ok(Window {
-                area, alpha, beta, u_sp: (u_sp, u_sp), u_ap: (u_ap, u_ap), sp: [sp; 2], ap: [ap; 2], protection, outside,
+            let mut w = Window {
+                area, alpha, beta, u_sp: (u_sp, u_sp), u_ap: (u_ap, u_ap), sp: [sp; 2], ap: [ap; 2], slats: None, protection, outside,
                 control: match kind { 0 => Control::ByHand, 1 => Control::Motor, _ => Control::Automatic(auto) },
                 second: false,
                 rouvmax: r.num()?,
@@ -183,7 +214,21 @@ impl Flat {
                 passage: r.index(5)?,
                 masks: mask(r)?,
                 behind: false,
-            })
+            };
+            if protection == Protection::Venetian {
+                if beta != 90.0 {
+                    return Err("flat: a venetian blind on a window that is not vertical (p. 234)".into());
+                }
+                if kind == 1 {
+                    return Err("flat: a venetian blind is moved by hand, 0, or by its control, 2: a motor is no kind of its own (p. 182)".into());
+                }
+                let mut heights = [Slatted::default(); 6];
+                for y in &mut heights {
+                    *y = slatted(r)?;
+                }
+                w.slats = Some(Box::new(Slats { heights, vertical: None }));
+            }
+            Ok(w)
         })?;
         let inner = r.many(10_000, |r| {
             let [alpha, beta, opens] = r.list()?;

@@ -60,6 +60,56 @@ pub struct Factors {
     pub tlid: f64,
 }
 
+/// A window behind a venetian blind with its slats in one position: `window-factors`, pp. 233 to 244.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Slatted {
+    /// The three parts of the solar factor, `Sw1`, `Sw2` and `Sw3`, for direct, diffuse and reflected sunlight.
+    pub sun: [[f64; 3]; 3],
+    /// `Tli_dir`, `Tlid_dir`, `Tld_dif`, `Tld_ref` and `Tlid_ref`: transmission of direct light, the part of it that comes in diffuse, transmission of diffuse light and of reflected light, and the part of the last
+    /// that comes in diffuse.
+    pub light: [f64; 5],
+}
+
+impl Slatted {
+    /// The sunlight that comes in by the three ways, W/m² (`window-heat-and-light`, F_s1 to F_s3 with the protection in place).
+    pub fn sun(&self, r: &Rays) -> [f64; 3] {
+        std::array::from_fn(|k| self.sun[0][k] * r.d + self.sun[1][k] * r.f + self.sun[2][k] * r.r)
+    }
+    /// Direct, diffuse and reflected light behind it, lx (Flt1 to Flt3).
+    pub fn light(&self, r: &Rays) -> [f64; 3] {
+        let [dir, dir_dif, dif, refl, refl_dif] = self.light;
+        [(dir - dir_dif) * r.ed, dir_dif * r.ed + dif * r.ef + refl_dif * r.er, (refl - refl_dif) * r.er]
+    }
+    /// The conditions of `window-factors` for one position.
+    pub fn check(&self) -> Result<(), String> {
+        let [dir, dir_dif, dif, refl, refl_dif] = self.light;
+        let sun = self.sun.iter().all(|s| s.iter().all(|x| *x >= 0.0) && s.iter().sum::<f64>() <= 1.0 + 1e-9);
+        let light = [(dir_dif, dir), (0.0, dif), (refl_dif, refl)].iter().all(|(part, all)| *part >= 0.0 && part <= all && *all <= 1.0);
+        if sun && light { Ok(()) } else { Err("a venetian blind: more heat or light passes than falls on it, or more of it diffuse than all (Table 35, pp. 221 to 225)".into()) }
+    }
+}
+
+/// What a window with a venetian blind has in place of `Window::ap`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Slats {
+    /// Th-B and Th-C, conditions c: at the heights of the sun 0, 15, 30, 45, 60 and 75° of `profile_height` (Eq. 212). Only direct sunlight and direct light depend on that height. The rest depends on the position of the
+    /// slats: it is the value at 45° six times when they are fixed, and at 90° less the height when they follow the sun.
+    pub heights: [Slatted; 6],
+    /// Th-D, conditions e: the slats are vertical the whole year (p. 217). None if it is not calculated.
+    pub vertical: Option<Slatted>,
+}
+
+impl Slats {
+    /// A straight line between two heights, and the nearest one outside the table.
+    pub fn at(&self, height: f64) -> Slatted {
+        let x = (height / 15.0).clamp(0.0, 5.0);
+        let i = (x as usize).min(4);
+        let (a, b, t) = (&self.heights[i], &self.heights[i + 1], x - i as f64);
+        let mix = |a: f64, b: f64| (1.0 - t) * a + t * b;
+        Slatted { sun: std::array::from_fn(|j| std::array::from_fn(|k| mix(a.sun[j][k], b.sun[j][k]))), light: std::array::from_fn(|k| mix(a.light[k], b.light[k])) }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Window {
     pub area: f64,
@@ -70,6 +120,8 @@ pub struct Window {
     /// Bare window under the conditions c and e, and with its shutter closed under c and e.
     pub sp: [Factors; 2],
     pub ap: [Factors; 2],
+    /// For a venetian blind, and for nothing else. `ap` then does not count.
+    pub slats: Option<Box<Slats>>,
     pub protection: Protection,
     pub outside: bool,
     pub control: Control,
@@ -86,7 +138,7 @@ pub struct Window {
 
 /// What the sun through a window depends on: how the shutter is worked and how the window opens is not in it.
 pub fn same_glass(a: &Window, b: &Window) -> bool {
-    (a.area, a.alpha, a.beta, a.u_sp, a.u_ap, &a.masks, a.behind) == (b.area, b.alpha, b.beta, b.u_sp, b.u_ap, &b.masks, b.behind) && a.sp == b.sp && a.ap == b.ap
+    (a.area, a.alpha, a.beta, a.u_sp, a.u_ap, &a.masks, a.behind) == (b.area, b.alpha, b.beta, b.u_sp, b.u_ap, &b.masks, b.behind) && a.sp == b.sp && a.ap == b.ap && a.slats == b.slats
 }
 
 /// U for the real slope: Eqs. 294 and 295, p. 292.
@@ -322,7 +374,8 @@ pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc
     let by_season = calc == Calc::ThD && rules.window_factors == WindowFactors::Closest;
     let u = [u_of_a_window(w.u_sp, w.beta), u_of_a_window(w.u_ap, w.beta)];
     let sun = suns.get(rules, climate, View::new(w.alpha, w.beta, &w.masks), alb);
-    let cos_b = plane(0.0, w.beta).cos_b;
+    let p = plane(w.alpha, w.beta);
+    let cos_b = p.cos_b;
     // The cosine of 90° is not 0 in floating point. It is a trace here and changes nothing.
     let sky = if w.behind { 0.0 } else { 5.5 * cos_b.max(0.0) / 25.0 };
     let (k1, k2, k3) = light_weights(lit.kind);
@@ -342,13 +395,25 @@ pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc
                 let flt3 = (f.tli - f.tlid) * r.er;
                 k * (k1 * flt1 + k2 * flt2 + k3 * flt3)
             };
-            Pane {
+            let mut pane = Pane {
                 s1: [w.area * f[0].sw1 * i, w.area * f[1].sw1 * i],
                 s2: [w.area * (f[0].sw2 * i + u[0] * cold), w.area * (f[1].sw2 * i + u[1] * cold)],
                 s3: [w.area * f[0].sw3 * i, w.area * f[1].sw3 * i],
                 light: [light(&f[0]), light(&f[1])],
                 etp: r.ed + r.ef + r.er,
+            };
+            if let Some(s) = &w.slats {
+                let y = match (&s.vertical, calc) {
+                    (Some(v), Calc::ThD) => *v,
+                    _ => s.at(profile_height(&climate.sun[hour], &p)),
+                };
+                let (heat, lx) = (y.sun(r), y.light(r));
+                pane.s1[1] = w.area * heat[0];
+                pane.s2[1] = w.area * (heat[1] + u[1] * cold);
+                pane.s3[1] = w.area * heat[2];
+                pane.light[1] = k * (k1 * lx[0] + k2 * lx[1] + k3 * lx[2]);
             }
+            pane
         })
         .collect();
     WindowYear { panes, h: [w.area * u[0], w.area * u[1]] }

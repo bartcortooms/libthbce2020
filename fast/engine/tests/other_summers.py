@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, warm_floor_and_electric_heaters
+from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
 SPEC = HERE.parents[2] / 'spec'
@@ -346,7 +346,7 @@ def main():
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
     for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('office-with-mixed-air', OFFICE, with_mixed_air),
-                              ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves),
+                              ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
                               ('two-kinds-of-water-heater', SPLIT, two_kinds_of_water_heater),

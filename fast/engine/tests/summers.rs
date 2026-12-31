@@ -257,7 +257,21 @@ fn an_office_whose_windows_open_by_themselves() {
     assert_eq!(a[7], num(y.get("checks").unwrap(), "hours with a window open"));
 }
 
-/// The same with 19 °C in the mass of a day at the start, as in the air. The temperatures at the end of hours 1 and 48, of the air, the mass and as people feel them, are those of the
+/// The office with venetian blinds (`other-summers.json`), whose slats are vertical in this calculation, and which people and the bright light lower in the adaptive comfort period. `other-uses.json` has their settings.
+#[test]
+fn an_office_with_venetian_blinds() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let mut v = office(&s, t);
+    common::venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, true);
+    let y = other("office-with-venetian-blinds");
+    let a = s.run(&v);
+    println!("office with venetian blinds: {a:?}");
+    compare(&a, y.get("year").unwrap(), &["group"]);
+    assert_eq!(a[7], check(&y, "hours with a window open"));
+}
+
+/// The office with 19 °C in the mass of a day at the start, as in the air. The temperatures at the end of hours 1 and 48, of the air, the mass and as people feel them, are those of the
 /// program of the specification with 19 for `theta_mq_first`. The difference is gone long before the summer, so the DH is the same.
 #[test]
 fn an_office_that_starts_warm() {

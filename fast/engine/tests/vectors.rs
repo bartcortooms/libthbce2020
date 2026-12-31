@@ -110,7 +110,7 @@ fn sun(g: &G, r: &Rules) -> Out {
     let s = climate::sun_of_the_hour(r, g.n("I_Dn"), g.n("I_di"), g.n("gamma"), g.n("psi"));
     let p = plane(g.n("alpha"), g.n("beta"));
     let x = sun_on_a_surface(r, &s, &p, g.n("alb"), g.n("alb_ecl"));
-    Ok(vec![("E_Dn", v(s.e_dn)), ("E_di", v(s.e_di)), ("Drp", v(x.d)), ("Dfp", v(x.f)), ("Rrp", v(x.r)), ("Erp", v(x.ed)), ("Efp", v(x.ef)), ("Errp", v(x.er)), ("Q_er", v(sky_exchange(&p, g.n("T_eciel"), g.n("T_e"))))])
+    Ok(vec![("E_Dn", v(s.e_dn)), ("E_di", v(s.e_di)), ("Drp", v(x.d)), ("Dfp", v(x.f)), ("Rrp", v(x.r)), ("Erp", v(x.ed)), ("Efp", v(x.ef)), ("Errp", v(x.er)), ("gamma_p_b", v(profile_height(&s, &p))), ("Q_er", v(sky_exchange(&p, g.n("T_eciel"), g.n("T_e"))))])
 }
 
 fn walls(g: &G, _: &Rules) -> Out {
@@ -125,9 +125,12 @@ fn walls(g: &G, _: &Rules) -> Out {
 }
 
 fn windows(g: &G, _: &Rules) -> Out {
-    only(g.w("protection") != "venetian-blind", "venetian blinds")?;
+    let slats = g.w("protection") == "venetian-blind";
+    if slats && g.n("beta_b") != 90.0 {
+        return Err(Refused("not vertical: refused by `Flat::read`".into()));
+    }
     only(g.w("other_side") == "outdoors", "a buffer space")?;
-    only(g.n("Tli_ap_dir") == g.n("Tld_ap_dif") && g.n("Tlid_ap_dir") == g.n("Tlid_ap_ref"), "venetian blinds")?;
+    only(slats || g.n("Tli_ap_dir") == g.n("Tld_ap_dif") && g.n("Tlid_ap_dir") == g.n("Tlid_ap_ref"), "a shutter with other factors for each kind of light")?;
     let c = Closing { part: g.n("partGPM"), r_part: g.n("Rprot1_partGPM"), r_rest: g.n("Rprot1_1_partGPM") };
     let none = g.w("protection") == "none";
     let q = if none { 0.0 } else { c.ratio() };
@@ -135,13 +138,59 @@ fn windows(g: &G, _: &Rules) -> Out {
     let u = [u_of_a_window((g.n("U_sp_vert"), g.n("U_sp_horiz")), g.n("beta_b")), u_of_a_window((g.n("U_ap_vert"), g.n("U_ap_horiz")), g.n("beta_b"))];
     let hg = window_conductance(&[a * u[0], a * u[1]], !none && g.w("management") == "automatic", &if none { Closing::default() } else { c });
     let i = g.n("Drp_b") + g.n("Dfp_b") + g.n("Rrp_b");
-    let s = |k: &str| a * i * ((1.0 - q) * g.n(&format!("{k}_sp")) + q * g.n(&format!("{k}_ap_dir")));
+    let rays = Rays { d: g.n("Drp_b"), f: g.n("Dfp_b"), r: g.n("Rrp_b"), ed: g.n("Erp_b"), ef: g.n("Efp_b"), er: g.n("Errp_b") };
+    let behind = slatted(|k, by| g.n(&format!("{k}_ap_{by}")));
+    if slats {
+        behind.check()?;
+    }
+    let heat = if slats { behind.sun(&rays) } else { ["Sw1", "Sw2", "Sw3"].map(|k| i * g.n(&format!("{k}_ap_dir"))) };
+    let s = |k: usize| a * ((1.0 - q) * i * g.n(["Sw1_sp", "Sw2_sp", "Sw3_sp"][k]) + q * heat[k]);
     let sky = a * g.n("Q_er_b") / 25.0 * ((1.0 - q) * u[0] + q * u[1]);
     let light = |t: f64, d: f64| [(t - d) * g.n("Erp_b"), d * g.n("Erp_b") + t * g.n("Efp_b") + d * g.n("Errp_b"), (t - d) * g.n("Errp_b")];
-    let (x, y) = (light(g.n("Tli_sp"), g.n("Tlid_sp")), light(g.n("Tli_ap_dir"), g.n("Tlid_ap_dir")));
+    let (x, y) = (light(g.n("Tli_sp"), g.n("Tlid_sp")), if slats { behind.light(&rays) } else { light(g.n("Tli_ap_dir"), g.n("Tlid_ap_dir")) });
     let l = |k: usize| v(a * ((1.0 - q) * x[k] + q * y[k]));
     only(g.w("second_protection") == "absent" || g.n("Rprot2") == 0.0, "a second protection")?;
-    Ok(vec![("Rprot", v(q)), ("H_ges_b", v(hg)), ("F_s1_b", v(s("Sw1"))), ("F_s2_b", v(s("Sw2"))), ("F_s3_b", v(s("Sw3"))), ("F_tvc_b", v(sky)), ("Flt1_b", l(0)), ("Flt2_b", l(1)), ("Flt3_b", l(2))])
+    Ok(vec![("Rprot", v(q)), ("H_ges_b", v(hg)), ("F_s1_b", v(s(0))), ("F_s2_b", v(s(1))), ("F_s3_b", v(s(2))), ("F_tvc_b", v(sky)), ("Flt1_b", l(0)), ("Flt2_b", l(1)), ("Flt3_b", l(2))])
+}
+
+/// The 14 factors of a venetian blind by the names of the specification.
+fn slatted(of: impl Fn(&str, &str) -> f64) -> Slatted {
+    Slatted { sun: ["dir", "dif", "ref"].map(|by| ["Sw1", "Sw2", "Sw3"].map(|k| of(k, by))), light: [of("Tli", "dir"), of("Tlid", "dir"), of("Tld", "dif"), of("Tld", "ref"), of("Tlid", "ref")] }
+}
+fn window_factors(g: &G, _: &Rules) -> Out {
+    only(g.w("protection") == "venetian-blind", "no venetian blind: `Factors` are the input themselves")?;
+    let x = if g.w("calculation") == "Th-D" {
+        slatted(|k, by| g.n(&format!("{k}_ap_{by}_90")))
+    } else {
+        // In the engine the place in the list is the height, so another set of heights is not possible.
+        let mut order: Vec<usize> = (0..g.len("gamma_s")).collect();
+        let heights = g.l("gamma_s");
+        order.sort_by(|a, b| heights[*a].total_cmp(&heights[*b]));
+        only(order.iter().map(|i| heights[*i]).eq([0.0, 15.0, 30.0, 45.0, 60.0, 75.0]), "other heights than the six of Eq. 212")?;
+        let heights: [Slatted; 6] = std::array::from_fn(|i| slatted(|k, by| g.l(&format!("{k}_ap_{by}_s"))[order[i]]));
+        heights.iter().try_for_each(Slatted::check)?;
+        Slats { heights, vertical: None }.at(g.n("gamma_p_b"))
+    };
+    x.check()?;
+    let mut o = Vec::new();
+    for (names, sun) in [["Sw1_ap_dir", "Sw2_ap_dir", "Sw3_ap_dir"], ["Sw1_ap_dif", "Sw2_ap_dif", "Sw3_ap_dif"], ["Sw1_ap_ref", "Sw2_ap_ref", "Sw3_ap_ref"]].into_iter().zip(x.sun) {
+        o.extend(names.into_iter().zip(sun.map(v)));
+    }
+    o.extend(["Tli_ap_dir", "Tlid_ap_dir", "Tld_ap_dif", "Tld_ap_ref", "Tlid_ap_ref"].into_iter().zip(x.light.map(v)));
+    Ok(o)
+}
+
+fn venetian(g: &G, _: &Rules) -> Out {
+    a_use(g)?;
+    let control = if g.w("management") == "automatic" {
+        Control::Automatic(Automation { presence_detector: false, clock: Clock::None, eclim_auto: g.n("Eclim_auto_sv"), toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: g.n("Vventlim_auto_sv"), assumed: false })
+    } else {
+        Control::ByHand
+    };
+    let s = Shutter { protection: Protection::Venetian, outside: g.w("side") == "outside", control, second: false };
+    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max"), family: FAMILY[use_of(g)], p_occ: POCC[use_of(g)], p_derog: PDEROG[use_of(g)] };
+    let c = venetian_blinds(&s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"));
+    Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])
 }
 
 fn protection(g: &G) -> Result<Protection, Stop> {
@@ -149,7 +198,7 @@ fn protection(g: &G) -> Result<Protection, Stop> {
         "none" => Err(Skip("no shutter: not calculated".into())),
         "shutter" => Ok(Protection::Shutter),
         "roller-blind" => Ok(Protection::RollerBlind),
-        _ => Err(Skip("venetian blinds".into())),
+        _ => Err(Skip("another protection".into())),
     }
 }
 
@@ -1622,7 +1671,7 @@ fn vectors() {
     type A = fn(&G, &Rules) -> Out;
     let all: &[(&str, A)] = &[
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
-        ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
+        ("shutter-closing", shutter), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),

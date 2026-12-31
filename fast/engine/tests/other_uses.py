@@ -12,6 +12,8 @@ from pathlib import Path
 
 import yaml
 
+from two_of_a_kind import venetian_blinds
+
 HERE = Path(__file__).resolve().parent
 SPEC = HERE.parents[2] / 'spec'
 OFFICE = 'office-with-electric-radiators'
@@ -65,6 +67,8 @@ BUILDINGS['school-with-daylight-by-room'] = BUILDINGS['school'] | {'component': 
 
 # The same canteen, cooled to the normal setpoint only for the meals: people are there with a higher setpoint too, which raises the limits of Eq. 58 (p. 76).
 BUILDINGS['canteen-cooled-for-the-meals'] = BUILDINGS['canteen'] | {'cooled_from_to': [[8, 9], [12, 14]]}
+
+BUILDINGS['office-with-venetian-blinds'] = {'house': {}, 'build': venetian_blinds, 'rooms': [['office', 0.62, 0.8], ['meeting-room', 0.12, 0.7], ['circulation', 0.22, 0.15], ['toilets', 0.04, 0]]}
 
 
 def cooled_for_the_meals(times, meals):
@@ -120,6 +124,8 @@ def main():
             for key in ('Gest_ecl_projet', 'Grad_ecl_projet', 'Fr_Grad_ecl_projet'):
                 if key in v:
                     v[key] = ['1'] * len(kinds)
+        if 'build' in own:
+            own['build'](plan, plan['calculations']['Th-B'], house)
         (data / f'{name}-house.json').write_text(json.dumps(house))
         (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
         done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
