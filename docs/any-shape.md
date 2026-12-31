@@ -48,12 +48,12 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 
 | Part | Choice |
 | --- | --- |
-| Outline | A rectangle or an L with right angles, turned by any angle |
-| Levels | One, or two. The upper floor has the same outline, or one of its own: smaller, or over the garage |
-| Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable. A part of the top level can be open up to the slopes, beside rooms under the attic |
+| Outline | 4 to 24 corners with right angles, turned by any angle: a rectangle, an L, a T, a U, a cross or steps. One ring that does not cross or touch itself |
+| Levels | One, or two. The upper floor has the same outline, or one of its own with the same freedom: smaller, or over the garage |
+| Roof | Flat, an unheated attic under slopes of one pitch, with [gables or hips](any-shape/calculation.md#a-plan-with-several-inside-corners), or heated rooms under a centred gable. A part of the top level can be open up to the slopes, beside rooms under the attic |
 | Lower roof | Over what the upper floor leaves of the ground floor: flat, or an unheated attic |
 | Sides | Outside, or a party wall with a heated neighbour, over the whole side or a part of it |
-| Garage | One unheated garage against the ground floor, also in the hollow corner of an L. Rooms of the upper floor may stand on it |
+| Garage | One unheated garage against the ground floor, also in an inside corner. Rooms of the upper floor may stand on it |
 | Soil | Against walls of the ground floor, up to its ceiling |
 | Sunspace | One unheated glazed space (« véranda ») against one side of the ground floor |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
@@ -63,7 +63,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Roof windows | In the slopes over heated rooms |
 | Walls | One type for the house, for a side, or for a part of a side on one level or both. Inner walls that interrupt the insulation |
 
-A heated gable (`HEATED_GABLE`) needs a rectangle, a ground floor of the same outline below it and slopes that face the cardinal points. [Rooms that are open up to the slopes](any-shape/rooms.md#rooms-that-are-open-up-to-the-slopes) do not. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
+A heated gable (`HEATED_GABLE`) needs a rectangle, a ground floor of the same outline below it and slopes that face the cardinal points. [Rooms that are open up to the slopes](any-shape/rooms.md#rooms-that-are-open-up-to-the-slopes) do not, but the level they are on is a rectangle or an L. Slanted walls and a court that is closed on every side are not calculated. Any other shape is refused with a reason: `compileShape` and `measureShape` throw `HouseInputError`, and nothing is replaced by the nearest shape.
 
 ## Where each subject is
 
@@ -84,6 +84,7 @@ This guide has a page for each subject.
 | <a id="the-hot-water-tank-in-the-garage"></a>The hot water tank in the garage | [Floors, garage and unheated spaces of a shape](any-shape/rooms.md#the-hot-water-tank-in-the-garage) |
 | <a id="windows-in-the-slopes"></a>Windows in the slopes | [Walls, windows and shades of a shape](any-shape/walls.md#windows-in-the-slopes) |
 | <a id="how-it-is-calculated"></a>How it is calculated | [How a shape is calculated](any-shape/calculation.md#how-it-is-calculated) |
+| <a id="a-plan-with-several-inside-corners"></a>A plan with several inside corners | [How a shape is calculated](any-shape/calculation.md#a-plan-with-several-inside-corners) |
 | <a id="what-stays-with-the-caller"></a>What stays with the caller | [How a shape is calculated](any-shape/calculation.md#what-stays-with-the-caller) |
 | <a id="how-close-the-form-of-the-atelier-comes-to-a-real-study"></a>How close the form of the Atelier comes to a real study | [How close the form of the Atelier is](any-shape/accuracy.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) |
 | <a id="where-the-bbio-gap-comes-from"></a>Where the Bbio gap comes from | [How close the form of the Atelier is](any-shape/accuracy.md#where-the-bbio-gap-comes-from) |

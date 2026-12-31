@@ -26,17 +26,18 @@ const hair = 1e-6
 const next = (points: readonly PlanPoint[], i: number) => points[(i + 1) % points.length]!
 
 /** Whether a point lies inside an outline with right angles: a ray towards x crosses an odd number of its sides. */
-function holds(outline: readonly PlanPoint[], { xM, yM }: PlanPoint): boolean {
+export function holds(outline: readonly PlanPoint[], { xM, yM }: PlanPoint): boolean {
   return outline.filter((from, i) => {
     const to = next(outline, i)
-    return from.xM === to.xM && from.xM > xM && (from.yM > yM) !== (to.yM > yM)
+    // The two ends of an interior wall can differ in the last digit.
+    return Math.abs(from.xM - to.xM) < hair && from.xM > xM && (from.yM > yM) !== (to.yM > yM)
   }).length % 2 === 1
 }
 
 const ascending = (values: number[]) => [...new Set(values)].sort((a, b) => a - b)
 
 /** The area that lies inside the first outline and outside all the others, summed over the cells of their common grid. */
-function areaBeyond(inside: readonly PlanPoint[], ...others: (readonly PlanPoint[])[]): number {
+export function areaBeyond(inside: readonly PlanPoint[], ...others: (readonly PlanPoint[])[]): number {
   const all = [...inside, ...others.flat()]
   const xs = ascending(all.map(point => point.xM)), ys = ascending(all.map(point => point.yM))
   let area = 0
