@@ -4,7 +4,9 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, generation::{temperature_of_the_cold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
+use thbce::ground::GroundPump;
+use thbce::source::{through_the_exchanger, Flows, GroundWaterExchanger, Load, Source, SourceKind};
+use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, generation::{temperature_of_the_cold, ColdBy, Cooler, SharedCold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -475,7 +477,6 @@ fn local_fans(g: &G, _: &Rules) -> Out {
     }
     Ok(vec![("W_vent_loc_tot", v(watts.iter().sum())), ("W_vent_loc", watts), ("Q_v_recirc", flows)])
 }
-
 fn between_rooms(g: &G, _: &Rules) -> Out {
     let run = |k: [&str; 2]| MachineHour { q_fou: g.n(k[0]), q_cons: g.n(k[1]), ..Default::default() };
     let (cold, warm, called) = (run(["Q_fou_fr", "Q_cons_fr"]), run(["Q_fou_appel", "Q_cons_appel"]), g.b("appel_ch"));
@@ -745,6 +746,115 @@ fn shared_cold(g: &G, _: &Rules) -> Out {
     only(g.w("id_type") == "air", "water")?;
     let a = air_asked(g, "Q_sys_fr_ds", -1.0, |i| g.l("Rat_eff_fr_ds")[i] * g.l("A_gr")[i], "theta_i_mean");
     Ok(vec![("Q_sys_fr", v(-a.q)), ("theta_i_aval_eq", v(a.theta(false)))])
+}
+
+fn cold_pump(word: &str) -> Pump {
+    match word { "none" => Pump::None, "constant-speed" => Pump::ConstantSpeed, "constant-pressure" => Pump::ConstantPressure, _ => Pump::ReducedPressure }
+}
+const NO_COLD_PIPES: CoolingPipes = CoolingPipes { departure: 7.0, ret: 12.0, rise: 5.0, flow: FlowMode::Variable, by_return: false, pump: Pump::None, pump_power: 0.0, q_nom: 1.0, q_resid: 0.0, inside: 0.0, u_inside: 0.0, outside: 0.0, u_outside: 0.0, b: 1.0 };
+fn no_length() -> SharedPipes {
+    SharedPipes { groups: vec![], inside: 0.0, u_inside: 0.0, outside: 0.0, u_outside: 0.0, b: 1.0 }
+}
+fn shared_cold_water(g: &G, _: &Rules) -> Out {
+    only(g.w("id_type") != "air", "air")?;
+    let l = |k: &str, i: usize| g.l(k)[i];
+    let nets: Vec<_> = (0..g.len("Q_sys_fr_ds")).map(|i| {
+        let pipes = CoolingPipes { departure: l("theta_dep_dim_fr", i), ret: l("theta_ret_dim_fr", i), rise: -l("dtheta_em_dim_fr", i), q_resid: l("q_resid_ds", i), ..NO_COLD_PIPES };
+        (pipes, Water { runs: l("delta_fonct_ds", i) == 1.0, q_eff: l("q_eff_ds", i), departure: l("theta_dep_ds", i), ret: l("theta_ret_ds", i), mod_losses: l("delta_fonct_ds", i), q: -l("Q_sys_fr_ds", i), ..Water::default() })
+    }).collect();
+    only(nets.iter().all(|(p, _)| (p.departure + p.rise - p.ret).abs() < 1e-9), "design temperatures that do not fit each other")?;
+    let rooms = SharedCold { pipes: no_length(), pump: Pump::None, pump_power: 0.0, always_connected: true };
+    let w = rooms.hour(&nets, 30.0).water;
+    let coldest = Cooler { rooms: Some(rooms), with: None, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
+    Ok(vec![("Q_sys_ds_req_fr", v(-w.q)), ("theta_min_fr", v(coldest)), ("delta_fonct", v(f(w.runs))), ("theta_dep", v(w.departure)), ("theta_ret", v(w.ret)), ("q_eff", v(w.q_eff)), ("theta_moy", v((w.departure + w.ret) / 2.0))])
+}
+fn shared_cold_losses(g: &G, _: &Rules) -> Out {
+    let p = SharedPipes { groups: vec![], inside: g.n("L_vc"), u_inside: g.n("U_moyen_vc_fr"), outside: g.n("L_hvc"), u_outside: g.n("U_moyen_hvc_fr"), b: g.n("b_therm") };
+    if p.inside < 0.0 || p.outside < 0.0 || p.u_inside < 0.0 || p.u_outside < 0.0 || g.n("P_aux_fr") < 0.0 {
+        return Err(Refused("a length, a loss or a power below 0".into()));
+    }
+    // Every network with the mean temperature of the shared water, and its flow in the first.
+    let (n, runs) = (g.len("Q_sys_fr_ds"), g.b("delta_fonct"));
+    let nets: Vec<_> = (0..n).map(|i| {
+        let pipes = CoolingPipes { q_nom: g.l("q_nom_fr_ds")[i], ..NO_COLD_PIPES };
+        (pipes, Water { runs, q_eff: if i == 0 { g.n("q_eff") } else { 0.0 }, departure: g.n("theta_moy"), ret: g.n("theta_moy"), mod_losses: g.l("Mod_pertes_ds")[i], q: -g.l("Q_sys_fr_ds")[i], ..Water::default() })
+    }).collect();
+    only(!runs || g.n("q_eff") > 0.0, "water that runs without a flow")?;
+    let h = SharedCold { pipes: p, pump: cold_pump(g.w("id_circ_fr")), pump_power: g.n("P_aux_fr"), always_connected: true }.hour(&nets, g.n("theta_ext"));
+    Ok(vec![("Mod_pertes", v(h.water.mod_losses)), ("Mod_circ", v(h.water.mod_pump)), ("phi_pertes_vc_dp", v(-h.water.lost_inside)), ("phi_pertes_hvc_dp", v(-h.water.lost_outside)), ("W_aux", v(h.pump)), ("Q_sys_fr", v(-h.water.q))])
+}
+fn cold_losses(g: &G, _: &Rules) -> Out {
+    // The engine calculates the water and its losses at once: only the hours whose water its pipes can have.
+    let (q, dep, ret) = (-g.l("Q_sys_fr_em").iter().sum::<f64>(), g.n("theta_dep"), g.n("theta_ret"));
+    only(q > 0.0 && g.n("Mod_pertes") == 1.0 && ret > dep, "water that is at rest or runs for a part of the hour")?;
+    let c = CoolingPipes { departure: dep, ret, rise: ret - dep, pump: Pump::ConstantSpeed, pump_power: g.n("P_aux_fr") * g.n("Mod_circ"), inside: g.n("L_vc"), u_inside: g.n("U_moyen_vc_fr"), outside: g.n("L_hvc"), u_outside: g.n("U_moyen_hvc_fr"), b: g.n("b_therm"), ..NO_COLD_PIPES };
+    if c.check().is_err() {
+        return Err(Refused("pipes below 0".into()));
+    }
+    let w = c.hour(q, g.n("theta_i_mean"), g.n("theta_ext"));
+    Ok(vec![("phi_pertes_vc_ds", v(-w.lost_inside)), ("phi_pertes_hvc_ds", v(-w.lost_outside)), ("W_aux_ds", v(w.w_pump)), ("Q_sys_fr_ds", v(-w.q))])
+}
+/// The parts of `Cooling::hour` that say whether a machine is asked. It is alone on its rooms.
+fn cold_machine(g: &G, _: &Rules) -> Out {
+    only(g.len("id_priorite_fr_autre") == 0 && g.n("R_fonctecs") == 0.0, "several machines, or one that has warmed water")?;
+    let asks = if g.b("Aut_fr") { g.n("Q_req_tot_ar_fr") } else { 0.0 };
+    Ok(vec![("Rat_pngen_fr", v(1.0)), ("i_a_refroidi", v(f(asks > 0.0))), ("Q_req", v(asks))])
+}
+fn at_the_source(g: &G, theta_b: f64, kind: SourceKind, steps: [f64; 2], powers: [f64; 2]) -> Result<Source, Stop> {
+    let control = match (g.0.get("id_gest_captage").map(|x| x.str().unwrap()), g.0.get("id_gest_pompe_captage_cont_var").map(|x| x.str().unwrap())) { (Some("permanent"), _) => GroundPump::Permanent, (_, Some("variable-speed")) => GroundPump::Variable, _ => GroundPump::OnDemand };
+    Ok(Source::new(kind, [theta_b, theta_b, 1.0], steps, control, powers)?)
+}
+fn exchanger_there(g: &G) -> GroundWaterExchanger {
+    let flows = match g.w("type_echangeur") { "counter-current" => Flows::Against, "parallel" => Flows::SideBySide, _ => Flows::Crossed };
+    GroundWaterExchanger { ground: g.n("Qv_nappe_nom") / 3.6, second: g.n("Qv_inter_nom") * g.n("rho_inter") / 3600.0, heat: g.n("C_pe_inter"), ua: g.n("UA"), flows }
+}
+fn ground_water_exchanger(g: &G, _: &Rules) -> Out {
+    let e = exchanger_there(g);
+    let s = at_the_source(g, g.n("theta_b"), SourceKind::Exchanger(e), [5.0; 2], [0.0; 2])?;
+    let (departure, into) = if g.w("premier_pas") == "yes" { (12.0, 0.0) } else { (g.n("T_depart_amont_previous"), g.l("phi_rejet_gnr_previous").iter().sum()) };
+    let (back, leaves) = through_the_exchanger(&e, g.n("theta_b"), departure, s.runs(g.n("tau_charge_previous")), into);
+    Ok(vec![("T_retour_amont", v(back)), ("T_depart_amont", v(leaves))])
+}
+fn water_source(g: &G, rules: &Rules) -> Out {
+    let kind = match g.w("source") {
+        "probes" => SourceKind::Probes(g.n("R_b") / g.n("L")),
+        // What comes back from an exchanger is the ground water of the engine here.
+        _ => SourceKind::GroundWater,
+    };
+    let water = if g.w("source") == "ground-water-with-exchanger" { g.n("T_retour_amont") } else { g.n("theta_b") };
+    let mut s = at_the_source(g, water, kind, [g.n("delta_theta_Evap_CH"), g.n("delta_theta_Cond_FR")], [0.0; 2])?;
+    s.loads = g.l("phi_rejet_gnr_previous").iter().map(|phi| Load { nominal: 1.0, into: *phi, ..Load::default() }).collect();
+    s.end(rules);
+    s.begin(1, [true, true])?;
+    Ok(vec![("theta_amont", v(s.theta))])
+}
+fn source_pumps(g: &G, rules: &Rules) -> Out {
+    only(g.len("P_ngen") <= 3, "more than three machines")?;
+    let kind = match g.w("source") {
+        "probes" => SourceKind::Probes(0.0),
+        "soil" => SourceKind::Soil(0.0),
+        "ground-water-with-exchanger" => SourceKind::Exchanger(GroundWaterExchanger { ground: 1.0, second: 1.0, heat: 4180.0, ua: 1.0, flows: Flows::Against }),
+        _ => SourceKind::GroundWater,
+    };
+    let mut s = at_the_source(g, 10.0, kind, [5.0; 2], [g.n("P_pompes_captage"), if g.w("source") == "ground-water-with-exchanger" { g.n("P_pompes_inter") } else { 0.0 }])?;
+    // One machine for each use, so that the uses of the answer are the machines.
+    let loads: Vec<Load> = (0..g.len("P_ngen")).map(|k| {
+        let load = Load { nominal: g.l("P_ngen")[k], does: [k == 0, k == 1, k == 2], season: [true, true], left: 1.0, into: g.l("phi_rejet_gnr_previous")[k], ..Load::default() };
+        let tau = g.l("tau_charge_gnr")[k];
+        [Load { heating: tau, ..load }, Load { water: tau, ..load }, Load { cooling: tau, asked_for_cold: true, ..load }][k]
+    }).collect();
+    s.loads = loads.clone();
+    s.end(rules);
+    s.loads = loads;
+    let w = s.end(rules);
+    Ok(vec![("W_aux_am", v(w.iter().sum())), ("W_aux_am_gnr", w[..g.len("P_ngen")].to_vec())])
+}
+fn source_by_use(g: &G, rules: &Rules) -> Out {
+    only(g.n("tau_charge_ecs") == g.n("R_fonctecs"), "a load for hot water that is not the time for it")?;
+    let does = match g.w("id_fougen") { "heating" => [true, false, false], "hot-water" => [false, true, false], "heating-and-hot-water" => [true, true, false], "cooling" => [false, false, true], "heating-and-cooling" => [true, false, true], _ => [true, true, true] };
+    let l = Load { nominal: 1.0, does, season: [g.b("Aut_ch"), g.b("Aut_fr")], water: g.n("tau_charge_ecs"), left: g.n("R_pui_dispo"), heating: g.n("tau_charge_ch"), cooling: g.n("tau_charge_fr"), asked_for_cold: g.b("i_a_refroidi"), into: 0.0 };
+    let [heating, water, cooling] = l.parts(rules.ground_pump == GroundPumpHours::Always);
+    Ok(vec![("part_aux_ch", v(heating)), ("part_aux_ecs", v(water)), ("part_aux_fr", v(cooling))])
 }
 
 fn gen_cold_air(g: &G, _: &Rules) -> Out {
@@ -1442,7 +1552,8 @@ fn vectors() {
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
-        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
+        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("cooling-pipes-between-groups", shared_cold_water), ("losses-of-the-shared-cooling-pipes", shared_cold_losses), ("losses-of-the-cooling-pipes", cold_losses), ("demand-on-a-machine-that-cools", cold_machine),
+        ("heat-pump-ground-water-exchanger", ground_water_exchanger), ("heat-pump-water-source", water_source), ("heat-pump-source-pumps", source_pumps), ("source-electricity-by-use", source_by_use), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
         ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];

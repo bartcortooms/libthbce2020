@@ -431,9 +431,54 @@ def office_with_treated_air(plan, year, house, things):
     plan['given'] = [g for i, g in enumerate(plan['given']) if g.get('input') != 'energy-use-of-a-zone-or-building@building.Q_cef_gen_gr' or 'coils-generation' in g['is']]
 
 
+def on_ground_water(plan, year, house, things):
+    """The heat pump of the specification that heats, cools and warms a tank, on ground water behind an exchanger in place of outdoor air. Its tables are linear."""
+    source = ['ground-temperature-of-the-month', 'heat-pump-ground-water-exchanger', 'heat-pump-water-source']
+    things['pump']['runs'] = {k: v for k, v in things['pump']['runs'].items() if not k.startswith('heat-pump-air-source')} | dict.fromkeys([*source, 'heat-pump-source-pumps'], 'all')
+    tables = ('heat-pump-performance-table', 'cooling-machine-performance-table')
+    for thing in ('heating-data', 'cooling-data', 'hot-water-data'):
+        plan['things'][thing]['runs'] = {k: v for k, v in plan['things'][thing]['runs'].items() if k not in tables}
+    order = plan['order']
+    order['once'] = [s for s in order['once'] if not s.startswith(tables)]
+    order['hour'] = [t for s in order['hour'] for t in ([f'{c}@pump' for c in source] if s == 'heat-pump-air-source@pump' else ['heat-pump-source-pumps@pump'] if s == 'heat-pump-air-source-fans@pump' else [s])]
+    plan['given'] = [g for g in plan['given'] if 'performance-table' not in str(g)]
+    plan['data'] = [d for d in plan['data'] if d['component'] not in (*tables, 'heat-pump-air-source', 'heat-pump-air-source-fans')]
+    control = {'id_gest_captage': 'on-demand', 'id_gest_pompe_captage_cont_var': 'variable-speed'}
+    plan['data'] += [
+        row('pump', 'ground-temperature-of-the-month', id_mois_mini=2, theta_min_source=8, theta_max_source=14),
+        row('pump', 'heat-pump-ground-water-exchanger', Qv_nappe_nom=1.2, Qv_inter_nom=1.3, rho_inter=1010, C_pe_inter=3900, UA=1800, type_echangeur='counter-current', **control),
+        row('pump', 'heat-pump-water-source', source='ground-water-with-exchanger', R_b=0, L=1, delta_theta_Evap_CH=4, delta_theta_Cond_FR=5),
+        row('pump', 'heat-pump-source-pumps', source='ground-water-with-exchanger', P_pompes_captage=90, P_pompes_inter=60, P_ngen=[6900], **control),
+        row('heating-data', 'heat-pump-part-load-data', Pabs_pivot_usage=1.5, Pabs_pivot_ch=1.5),
+        row('cooling-data', 'heat-pump-part-load-data', Pabs_pivot_usage=1.3, Pabs_pivot_ch=1.5),
+    ]
+    # Each COP and power at the pivot, and what a kelvin more at the source and in the rooms or the tank changes.
+    for run, amont, pivot, (cop, more, less), (power, by_source, by_use) in (
+            ('heating', [3.5, 8.5, 13.5, 18.5], (8.5, 32.5), (4.7, 0.02, -0.015), (1.5, 0, 0.01)), ('hot-water', [3.5, 8.5, 13.5, 18.5], (8.5, 45), (3.2, 0.02, -0.012), (1.6, 0, 0.008)),
+            ('cooling', [7.5, 12.5, 17.5, 22.5], (12.5, 9.5), (5.5, -0.02, 0.02), (1.3, 0.015, 0))):
+        at = next(d['values'] for d in plan['data'] if d['at'] == f'pump/{run}' and d['component'] == 'heat-pump-at-full-load')
+        aval = at['Val_theta_aval']
+        at |= {'N_amont': 4} | {f'Val_theta_amont_{k + 1}': (amont + [0, 0])[k] for k in range(6)}
+        at |= {f'COP_util_{k + 1}': [cop * (1 + more * (amont[k] - pivot[0])) * (1 + less * (a - pivot[1])) if k < 4 else 0 for a in aval] for k in range(6)}
+        at |= {f'Pabs_util_{k + 1}': [power * (1 + by_source * (amont[k] - pivot[0])) * (1 + by_use * (a - pivot[1])) if k < 4 else 0 for a in aval] for k in range(6)}
+    plan['given'].append(rule('heat-pump-ground-water-exchanger@pump.premier_pas', '"yes" if ' + ' or '.join(
+        f'[season-of-a-generation@generation.{k}] > before("season-of-a-generation@generation", "{k}")' for k in ('Aut_ch', 'Aut_fr')) + ' else "no"'))
+
+
 # The buildings, and those that do not begin with the office.
-BASES = {'flats-on-a-heat-network': BLOCK}
-BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters}
+BASES = {'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank'}
+BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air}
+
+
+def calculated(there, name, plan, about):
+    """The answer of the program of the specification for a building, or nothing if it refuses."""
+    data = there / 'year' / 'buildings'
+    (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
+    (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
+    done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
+    print(name, done.stdout[-1500:], done.stderr[-2500:], flush=True)
+    answer = data / f'{name}.json'
+    return json.loads(answer.read_text()) if answer.exists() else None
 
 
 def main():
@@ -442,15 +487,26 @@ def main():
     shutil.copytree(SPEC, there, ignore=shutil.ignore_patterns('JOURNAL.md', '__pycache__', 'vectors'), dirs_exist_ok=True)
     # The first speed of a fan is a word, and the program knows only numbers as first values.
     join = there / 'tools' / 'join.py'
-    join.write_text(join.read_text().replace('FIRST = {', "FIRST = {'stopped': lambda join: ['stopped'], ", 1))
+    join.write_text(join.read_text().replace('FIRST = {', "FIRST = {'stopped': lambda join: ['stopped'], ", 1).replace(
+        # And no rule can ask for a result of the hour before.
+        "eval(self.code, {", "eval(self.code, {'before': lambda step, key: (get.prev.get(tuple(step.split('@'))) or {}).get(key, 0), ", 1))
     data = there / 'year' / 'buildings'
     file = HERE / 'other-energy.json'
     out = json.loads(file.read_text()) if file.exists() else {'about': 'Written by other_energy.py. All values are invented.', 'buildings': {}}
     for name in sys.argv[2:] or BUILDINGS:
         base = BASES.get(name, OFFICE)
-        house = json.loads((data / f'{base}-house.json').read_text())
         plan = yaml.safe_load((data / f'{base}.yaml').read_text())
         about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
+        if 'calculations' not in plan:
+            # A home of the specification, with other equipment.
+            for part in ('has_none', 'left_out', 'expected'):
+                about[part] = []
+            plan['building'] = name
+            BUILDINGS[name](plan, plan, {}, about['things'])
+            if found := calculated(there, name, plan, about):
+                out['buildings'][name] = {'year': found['year'], 'checks': found['checks']}
+            continue
+        house = json.loads((data / f'{base}-house.json').read_text())
         year = copy.deepcopy(plan['calculations']['Th-C'])
         year['hours'] = {'at-work': {'after': 200, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
         # What only this calculation has stands beside the order there, and beside the data here.
@@ -466,13 +522,10 @@ def main():
             year['checks'].append({'name': 'hours in which cooling may run', 'rule': 'hours at 1', 'of': [f'running-season-of-a-group@{groups[0]}.Aut_fr_eff']})
         plan['given'] = [g for g in plan['given'] if g.get('input') != 'cooling-lump-sum@building.DH'] + [rule('cooling-lump-sum@building.DH', f'all_of({", ".join([str(DH)] * len(house.get("groups", [0])))})')]
         (data / f'{name}-house.json').write_text(json.dumps(house))
-        (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
-        (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
-        done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
-        print(name, done.stdout[-1500:], done.stderr[-2500:], flush=True)
-        if not (data / f'{name}.json').exists():
+        found = calculated(there, name, plan, about)
+        if not found:
             continue
-        found = json.loads((data / f'{name}.json').read_text())['calculations']['Th-C']
+        found = found['calculations']['Th-C']
         out['buildings'][name] = {'house': house, 'year': found['year'], 'checks': found['checks']} if 'groups' in house else {'house': {'house': house['house']}, 'year': found['year'], 'checks': found['checks']}
     file.write_text(json.dumps(out, indent=1) + '\n')
 

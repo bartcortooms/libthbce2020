@@ -2,7 +2,7 @@
 
 mod common;
 use common::{air_unit_rooms, air_units, joined, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, warm_pipes, weather, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
-use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, Bath}, schedule};
+use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
 const BLOCK: &str = "block-of-flats-with-a-shared-boiler";
@@ -168,11 +168,11 @@ fn cells(t: &Table, aval: &[f64], amont: &[f64]) -> Vec<f64> {
     at.iter().map(|x| x.1 / x.0).chain(at.iter().map(|x| x.0 / 1000.0)).collect()
 }
 /// The machine of `year/house-cep.json` as `flat_plant::pump_use` reads it, and what it does for hot water: its table and its limits.
-fn heat_pump() -> (Vec<f64>, Vec<f64>) {
+fn heat_pump(heaviness: u8) -> (Vec<f64>, Vec<f64>) {
     let measured = [(-7.0, [2.8, 2.2], [1.7, 2.0]), (2.0, [3.5, 2.8], [1.55, 1.85]), (7.0, [4.6, 3.6], [1.5, 1.8])];
     let known = measured.iter().flat_map(|(amont, cop, pabs)| (0..2).map(move |k| Cell { amont: *amont, aval: [32.5, 42.5][k], cop: cop[k], pabs: pabs[k], proof: Proof::Certified })).collect();
     let table = performance_table(Machine::HeatingWater, &Known::Measured(known)).unwrap();
-    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(2)).unwrap();
+    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(heaviness)).unwrap();
     let machine = joined(&[&cells(&table, &[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, -20.0, 58.0]]);
     let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.9, pabs: 1.9 }).unwrap();
     (machine, joined(&[&cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -10.0, 62.0]]))
@@ -198,7 +198,7 @@ fn flats(s: &mut Site) -> Vec<f64> {
         })
         .collect();
     let fan = extraction(3.0, 2, [&[(105.0, 45.0), (30.0, 30.0), (15.0, 15.0)], &[(90.0, 45.0), (30.0, 15.0)]], [35.0, 60.0]);
-    let (machine, water) = heat_pump();
+    let (machine, water) = heat_pump(2);
     let machine = joined(&[&[6900.0, 2.0], &machine]);
     let generation = joined(&[
         &[1.0, 1.0],
@@ -240,7 +240,7 @@ fn one_home_in_three_ways() {
     let all = rooms(&house, g, &s, false, [120.0, 60.0], 3.0, 1.8);
     // Air, inlets, rooms, and behind them the emitter with the clock.
     let (inlets, part, emitter) = (all[1..7].to_vec(), all[7..all.len() - 8].to_vec(), all[all.len() - 8..all.len() - 2].to_vec());
-    let (machine, water) = heat_pump();
+    let (machine, water) = heat_pump(2);
     let pipes = [2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 0.6, 0.05, 25.0, 60.0, 0.25, 0.0, 0.0, 1.0];
     let taps = [900.0, 53.0, 5.0, 0.0, 1.0];
     let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 1200.0];
@@ -278,6 +278,131 @@ fn one_home_in_three_ways() {
     }
     near(shared[0], one[0], 1e-9);
     assert!(one[27] > 1.0 && one[0] > 20.0);
+}
+
+/// The cooling of the same machine, in `year/house-cooled.json`: its table and its numbers for part load, with the power at rest of its heating.
+fn that_cools() -> Vec<f64> {
+    let known = [(25.0, [3.9, 5.2], [1.7, 1.75]), (35.0, [3.1, 4.2], [1.9, 1.95])].iter().flat_map(|(amont, cop, pabs)| (0..2).map(move |k| Cell { amont: *amont, aval: [9.5, 20.5][k], cop: cop[k], pabs: pabs[k], proof: Proof::Certified })).collect();
+    let table = performance_table(Machine::CoolingWater, &Known::Measured(known)).unwrap();
+    let part = part_load(1.5, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(3)).unwrap();
+    joined(&[&cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]])
+}
+/// The house of `year/house.json` as a building of one group whose rooms generations heat and cool through pipes: `heat` and `cold` are its emitters and pipes, `coil` as in item 9 of a group.
+fn cooled_home(s: &Site, heat: &[[f64; 6]; 2], warm_pipes: [f64; 4], coil: f64, cold_pipes: [f64; 4], behind: &[f64]) -> Vec<f64> {
+    let j = read("../../spec/year/house.json");
+    let numbers = Numbers {
+        area: 100.0, reference: 100.0, volume: 250.0, adults: schedule::adult_equivalents(&Default::default(), 100.0, 1.0), q4: 0.5, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.2],
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
+    };
+    let part = common::part(j.get("house").unwrap(), &j, s.moisture, &numbers);
+    let [departure, ret, drop, flow] = warm_pipes;
+    let [cold_departure, cold_ret, rise, cold_flow] = cold_pipes;
+    // The litres of a house, and not those of flats.
+    let mut taps = hot_water(100.0, 1.0, Bath::Standard);
+    taps[0] = weekly_litres(100.0) * tap_correction(1.0, 0.0, 0.0, Bath::Standard).unwrap();
+    let group = joined(&[
+        &[0.0, 1.0, 120.0, 60.0, 20.0, 100.0, 1.0], &part, &heat[0], &[0.0, -9.5, 0.0, 0.0],
+        &[2.0, 2.0, 2.0, departure, ret, drop, 20.0, 15.0, -9.5, flow, 0.05, 30.0, 40.0, 0.25, 0.0, 0.0, 1.0],
+        &taps, &[0.0],
+        &[3.0], &heat[1], &[0.0, coil, 2.0, 0.0, 2.0, cold_departure, cold_ret, rise, cold_flow, 0.05, 30.0, 40.0, 0.25, 0.0, 0.0, 1.0],
+    ]);
+    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]);
+    let fan = joined(&[&[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets), &[15.0, 25.0, 0.0]]);
+    joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0], &group, &fan, behind])
+}
+/// Compares with the parts of a Cep in the order there, which is that here.
+fn same_uses(a: &[f64], year: &Json) {
+    for (x, k) in a[3..11].iter().zip(["ch", "fr", "ecs", "ecl", "auxvent", "auxdist", "deplacement", "mobilier"]) {
+        near(*x, year.get(&format!("O_Cef_imp_{k}_annuel")).map_or(0.0, |x| x.num().unwrap()), 1e-8);
+    }
+    near(a[0], per_year(year, "Cep"), 1e-8);
+}
+const NO_SHARED_PIPES: [f64; 7] = [0.0; 7];
+
+/// `cooled` of `year/expected-homes.json`: a heat pump that heats and cools the rooms with water, through fan coils whose own fans follow the need. An electric tank makes the hot water.
+#[test]
+fn a_home_with_fan_coils() {
+    let mut s = site();
+    let (machine, _) = heat_pump(3);
+    let behind = joined(&[
+        &[2.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &machine,
+        &[1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0, 0.0, 0.0],
+        &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(),
+        &[0.0; 3], &[1.0, 469.15, 1250.0],
+        &[0.0],
+        &[1.0, 0.0, 1.0, 1.0, 1.0, 3.0, 0.0, 90.0, 60.0, 35.0, 0.0, 1500.0, 1100.0, 750.0],
+        &[1.0, 0.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0],
+    ]);
+    let v = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 2.0, [7.0, 12.0, 5.0, 1.0], &behind);
+    let a = s.run(&v);
+    println!("home with fan coils: {a:?}");
+    timed("home with fan coils", || drop(s.run(&v)));
+    same_uses(&a, read("../../spec/year/expected-homes.json").get("runs").unwrap().get("cooled").unwrap().get("year").unwrap());
+}
+
+/// `reversible-heat-pump-with-a-tank.json`: a heat pump that also warms the tank, and heats and cools the floor.
+#[test]
+fn a_home_with_a_cooled_floor_and_a_tank() {
+    let mut s = site();
+    let v = reversible(&s, &joined(&[&[2.0], &heat_pump(3).0]), &of_the_tank(&performance_table(Machine::HotWater, &Known::Declared { cop: 2.7, pabs: 1.6 }).unwrap()), 2.0, &joined(&[&[0.0], &that_cools()]), &[]);
+    let a = s.run(&v);
+    println!("reversible heat pump with a tank: {a:?}");
+    let j = read(&format!("{BUILDINGS}/reversible-heat-pump-with-a-tank.json"));
+    same_uses(&a, j.get("year").unwrap().get("cep-of-a-building@building").unwrap());
+    let checks = |k: &str| num(j.get("checks").unwrap(), k);
+    for (x, k) in a[35..39].iter().zip(["heating asked of the generation, kWh", "heating given by the heat pump, kWh", "hot water asked of the tank, kWh", "hot water given by the tank, kWh"]) {
+        near(*x, checks(k), 1e-8);
+    }
+    near(a[46], checks("cold given by the heat pump, kWh"), 1e-8);
+    assert_eq!([a[40], a[42]], [checks("hours with hot water missing"), checks("heating season")]);
+}
+fn of_the_tank(t: &Table) -> Vec<f64> {
+    joined(&[&cells(t, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -15.0, 63.0]])
+}
+/// That home. `heater` and `cooler` begin with their kinds, `by` is the kind of the hot water, and `more` stands behind item 10 of the building.
+fn reversible(s: &Site, heater: &[f64], water: &[f64], by: f64, cooler: &[f64], more: &[f64]) -> Vec<f64> {
+    let kind = if by == 6.0 { vec![6.0, 2.0] } else { vec![by] };
+    let behind = joined(&[
+        &[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0],
+        &[1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0], &kind, &[180.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.4, 1080.0], water,
+        &[1.0, 1.0, 6900.0], heater,
+        &[1.0, 0.0, 1.0, 0.0], cooler,
+        &[0.0; 3], &[1.0, 469.15, 1250.0],
+        &[0.0, 0.0],
+        &[1.0, 0.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0],
+        more,
+    ]);
+    cooled_home(s, &[[0.5, 0.5, 0.0, 1.8, 0.0, 1.0], [0.2, 0.5, 0.0, -1.8, 0.0, 1.0]], [38.0, 31.0, 7.0, 0.7], 0.0, [18.0, 21.0, 3.0, 1.2], &behind)
+}
+
+/// The numbers of a table that is a line in both directions: the value at the pivot, what a kelvin more at the source adds to it as a part, and a kelvin more on the other side.
+fn lines(aval: &[f64], amont: &[f64], pivot: (f64, f64), cop: [f64; 3], power: [f64; 3]) -> Vec<f64> {
+    [cop, power].iter().flat_map(|[value, source, side]| aval.iter().flat_map(move |v| amont.iter().map(move |m| value * (1.0 + source * (m - pivot.0)) * (1.0 + side * (v - pivot.1))))).collect()
+}
+
+/// The same home with its machine on ground water, behind an exchanger.
+#[test]
+fn a_home_on_ground_water() {
+    let mut s = site();
+    let found = other("reversible-heat-pump-on-ground-water");
+    const WATER: [f64; 4] = [3.5, 8.5, 13.5, 18.5];
+    let warm = joined(&[&[4.0, 0.0, 2.0], &lines(&[23.5, 32.5, 42.5, 51.0, 60.0], &WATER, (8.5, 32.5), [4.7, 0.02, -0.015], [1.5, 0.0, 0.01]), &heat_pump(3).0[50..]]);
+    let tank = joined(&[&lines(&[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &WATER, (8.5, 45.0), [3.2, 0.02, -0.012], [1.6, 0.0, 0.008]), &[1.0, -15.0, 63.0]]);
+    let cold = joined(&[&[2.0, 0.0, 2.0, 5900.0], &lines(&[4.0, 9.5, 15.0, 20.5, 26.0], &[7.5, 12.5, 17.5, 22.5], (12.5, 9.5), [5.5, -0.02, 0.02], [1.3, 0.015, 0.0]), &that_cools()[50..]]);
+    // The ground water, its pumps, and the exchanger with the second circuit.
+    let source = [1.0, 3.0, 8.0, 14.0, 2.0, 4.0, 5.0, 2.0, 90.0, 60.0, 1.2, 1.3, 1010.0, 3900.0, 1800.0, 0.0];
+    let v = reversible(&s, &warm, &tank, 6.0, &cold, &source);
+    let a = s.run(&v);
+    println!("home on ground water: {a:?}");
+    timed("home on ground water", || drop(s.run(&v)));
+    let year = found.get("year").unwrap().get("cep-of-a-building@building").unwrap();
+    same_uses(&a, year);
+    near(a[46], num(found.get("checks").unwrap(), "cold given by the heat pump, kWh"), 1e-8);
+
+    let mut elsewhere = warm.clone();
+    elsewhere[1] = 1.0;
+    s.refused(&reversible(&s, &elsewhere, &tank, 6.0, &cold, &source), "on the same source");
+    s.refused(&reversible(&s, &warm, &tank, 6.0, &cold, &[]), "not in the list");
 }
 
 #[test]

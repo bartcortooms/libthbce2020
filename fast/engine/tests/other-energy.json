@@ -3327,6 +3327,61 @@
     "hours in which heating may run, work-rooms": 4560,
     "hours in which cooling may run": 3192
    }
+  },
+  "reversible-heat-pump-on-ground-water": {
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.0
+    },
+    "cep-of-a-building@building": {
+     "SREF": 100,
+     "O_Cef_imp": [
+      11.3504027386,
+      2.26037221624,
+      6.11953340083,
+      1.9987871736,
+      1.387,
+      0.445603765023,
+      0.0,
+      19.456528
+     ],
+     "O_Cef_imp_ch_annuel": 11.3504027386,
+     "O_Cef_imp_fr_annuel": 2.26037221624,
+     "O_Cef_imp_ecs_annuel": 6.11953340083,
+     "O_Cef_imp_ecl_annuel": 1.9987871736,
+     "O_Cef_imp_auxvent_annuel": 1.387,
+     "O_Cef_imp_auxdist_annuel": 0.445603765023,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 19.456528,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 23.5616992943,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 23.5616992943,
+     "O_Cep_annuel": 54.1919083768,
+     "O_Cepnr_annuel": 54.1919083768
+    }
+   },
+   "checks": {
+    "heating season": 5928,
+    "cooling season": 2809,
+    "heating asked of the generation, kWh": 4802.64966324,
+    "heating given by the heat pump, kWh": 4802.64966324,
+    "hours of a restart that do not count": 958,
+    "hours in which it cools": 615,
+    "cold given by the heat pump, kWh": 1072.72296797,
+    "hot water asked of the tank, kWh": 1318.0187429,
+    "hot water given by the tank, kWh": 1318.0187429,
+    "hours with hot water missing": 121,
+    "losses of the tank, kWh": 394.227879212,
+    "hours in which it warms the tank": 1337,
+    "heat of the heat pump for the tank, kWh": 1713.05157723
+   }
   }
  }
 }
