@@ -83,6 +83,11 @@ async function split(rollupOptions, ...plugins) {
   })
   return [result].flat()[0]
 }
+/** The code that makes the years of a zone from the packed weather, by itself. */
+async function weatherCode() {
+  const { output } = await split({ input: 'examples/studio/weather.ts', output: { format: 'es' } })
+  return output.map(part => part.code).join('\n')
+}
 const asScript = (code, id) => `<script${id ? ` id="${id}"` : ''}>${code.replace(/<\/script/gi, '<\\/script')}</script>`
 
 // The studio embeds its three open-licence typefaces so the page still works from disk, offline.
@@ -157,8 +162,8 @@ async function page(name, templateName, { code, inline = '', after = '', prepare
 await page('lab', 'index', { code: await bundle('lab') })
 const scripts = await studioScripts(),
   worker = JSON.stringify(scripts.worker).replaceAll('<', '\\u003c'),
-  /** The code that calculates, whole. */
-  calculating = scripts.common + worker
+  /** The code that calculates, whole. The page opens the weather for its worker, so that code is in neither of the two scripts. */
+  calculating = scripts.common + worker + (await weatherCode()) + (await readFile('examples/known-years.js', 'utf8'))
 const embedded = await fonts(faces.filter(face => !ofFormulas(face))),
   later = '<style>' + (await fonts(faces.filter(ofFormulas))) + '</style>'
 const licences = await Promise.all(
