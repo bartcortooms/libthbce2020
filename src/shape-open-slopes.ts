@@ -230,6 +230,15 @@ export function atticConstructions({ envelope }: ShapedHouse) {
     top: need(junctions.atticWallTop, 'junctions.atticWallTop'), foot: need(junctions.atticWallFoot, 'junctions.atticWallFoot') }
 }
 
+/** Which attic it is does not matter to its coefficient b, only to the message of an error. */
+const atticB = (attic: NonNullable<ShapedHouse['envelope']['attic']>, { ceilingM2, wallM2, outerM2 }: Slopes['attics'][number], buildingId: string, atticId: string) => {
+  const table = tableOf(attic, ceilingM2 + wallM2, outerM2)
+  return { table, b: selectAtticBFactor({ ...table, buildingId, atticId }).value }
+}
+/** The edges of the wall towards each attic: its top, and its foot with the b of that attic. */
+export const atticEdges = ({ attic }: ShapedHouse['envelope'], slopes: Slopes | undefined) => (slopes?.attics ?? []).map(one => ({
+  topM: 2 * slopes!.rakeM, footM: slopes!.span, b: atticB(need(attic, 'attic'), one, 'house', 'unheated-attic').b }))
+
 /**
  * AMB-144. The attics beside the open part: for each its ceiling, the wall towards the open rooms and the foot of that wall, with one
  * coefficient b from Annexe IV §1.5.2. The top of that wall meets the slopes, which look outdoors, so its edge has b = 1 (§1.4.1).
@@ -244,9 +253,10 @@ export function placeAttics(target: StudyDeclaration, house: ShapedHouse, slopes
     assumptions.push(...['psiValue', 'radiation.sfC', 'radiation.sfE'].map(field => claim(bridgePath + '.' + field, id, source)))
     return bridgePath
   }
-  for (const [i, { ceilingM2, outerM2, wallM2, facing }] of slopes.attics.entries()) {
+  for (const [i, one] of slopes.attics.entries()) {
+    const { ceilingM2, wallM2, facing } = one
     const mark = i ? '-' + (i + 1) : '', atticId = 'unheated-attic' + mark, roofId = buildingId + '-ceiling' + mark, wallId = buildingId + '-attic-wall' + mark
-    const table = tableOf(attic, ceilingM2 + wallM2, outerM2), b = selectAtticBFactor({ ...table, buildingId, atticId }).value
+    const { table, b } = atticB(attic, one, buildingId, atticId)
     const roofPath = 'building.envelope.roofs[' + roofs.length + ']', wallPath = 'building.envelope.walls[' + walls.length + ']'
     const annexAzimuth = annexBearing(facing, house.shape.rotationClockwiseDegrees), footId = wallId + '-foot'
     roofs.push({ id: roofId, name: roofId, groupId, area: ceilingM2, inclination: 0, orientation: 'H', uValue: ceiling.uValue, underAttic: true, bufferSpaceId: atticId,
