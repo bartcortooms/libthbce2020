@@ -70,6 +70,10 @@ const read: Partial<Record<Code, string>> = {
     'Chaudières gaz à condensation derrière les pompes à chaleur, pour le même ballon ou un second, et pour les radiateurs : nombre, puissance, rendements, pertes à l’arrêt et auxiliaires (annexe III, § 8.19 et 9.14).',
   HOT_WATER_SUBSTATION:
     'Seconde sous-station du réseau de chaleur, pour l’eau chaude seule : nombre, puissance et pertes. Elle perd de la chaleur toute l’année, et la première ne chauffe que les pièces (annexe III, § 8.28).',
+  HEAT_PUMP_BEFORE_SUBSTATION:
+    'Pompes à chaleur sur l’air extrait, qui chauffent d’abord le ballon d’eau chaude commun, et la sous-station du réseau de chaleur après elles : nombre, performance, limites, compresseur et auxiliaires, et leur place dans le ballon (annexe III, § 8.23 et 9.14, AMB-498).',
+  EXCHANGER_BESIDE_TANK:
+    'Ballon commun d’eau de chauffage, avec un échangeur à côté qui produit l’eau chaude : puissance, débit et pompe. Il est tenu à 60 °C s’il sert plusieurs logements, et sinon à 55 °C (annexe III, § 9.12 et tableau 288, AMB-499).',
   SHARED_HEATING_PIPES:
     'Tuyaux de chauffage entre la production commune et les logements : longueur, pertes et circulateur (annexe III, § 8.9 et 8.10).',
   HEAT_PUMP:

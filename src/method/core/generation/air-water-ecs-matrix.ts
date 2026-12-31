@@ -99,7 +99,8 @@ export interface ExtractedAirWaterEcsProduct {
   readonly service: 'ECS';
   /** `minimumOutdoorAirC` applies to the source, which is the extracted air here (`Theta_min_am`, p. 814). */
   readonly limits: EcsOperatingLimits;
-  readonly performance: EcsPivot;
+  /** One pair at the pivot, or several measured points in the order of Figure 127: water as in Figure 126 and air at 20, 15, 25, 10, 30 and 5 °C. */
+  readonly performance: EcsPivot | AirWaterHeatPumpEcsMeasuredCellsProduct['performance'];
 }
 type EcsPivot = AirWaterHeatPumpEcsConventionalProduct['performance'] | AirWaterHeatPumpEcsMeasuredPivotProduct['performance'];
 
@@ -128,6 +129,10 @@ const OUTDOOR_AIR_CELLS = (label: string): MatrixSpecBase => ({ label, figure: '
 /** ✅ §8.23.3.4.1, Tables 180 to 182 (p. 785). */
 const EXTRACTED_AIR_TABLE: PivotTable = { pivotColumn: ECS_EXTRACTED_AIR_PIVOT_COLUMN, maximumCop: 3.2, defaultCop: 2.56,
   copBySource: [.7, .8, .9, 1, 1.1, 1.2], powerBySource: [.85, .90, .95, 1, 1.05, 1.10] };
+/** ✅ Figure 127 (p. 784): the rows and columns that may be entered, by their number. */
+const EXTRACTED_AIR_CELLS = (label: string): MatrixSpecBase => ({ ...OUTDOOR_AIR_CELLS(label), figure: 'Figure 127', upstreamC: ECS_EXTRACTED_AIR_C,
+  pivotColumn: ECS_EXTRACTED_AIR_PIVOT_COLUMN, valUtilMax: EXTRACTED_AIR_TABLE.maximumCop,
+  selections: { downstream: OUTDOOR_AIR_CELLS(label).selections!.downstream, upstream: [[3], [2, 3], [2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5]] } });
 export interface PreparedAirWaterHeatPumpEcsProduct extends Omit<AirWaterHeatPumpEcsProduct, 'performanceStatus' | 'kind'> {
   readonly kind: AirWaterHeatPumpEcsProduct['kind'] | 'GROUND_SOURCE_WATER_ECS' | 'EXTRACTED_AIR_WATER_ECS';
   readonly cellProvenance: readonly (readonly PerformanceCellProvenance[])[];
@@ -212,8 +217,16 @@ function refuseSecondTable(ecs: object, label: string): void {
   }
 }
 
-/** AMB-171. The table of a machine on extracted air. The method gives it from one pair, and no whole measured table is read here. */
+/** The whole table from its measured part. A justified COP counts for 90 %, and a measured value stays. */
+function tableOfCells(performance: AirWaterHeatPumpEcsMeasuredCellsProduct['performance'], spec: MatrixSpecBase, table: PivotTable): Omit<PreparedEcsMatrix, 'limits'> {
+  const { usefulCop, absorbedPowerW, cellProvenance } = completeMeasuredCop(spec, performance, {
+    copDownstream: COP_BY_WATER, copUpstream: table.copBySource, powerDownstream: POWER_BY_WATER, powerUpstream: table.powerBySource });
+  return { cop: usefulCop, usefulEcsCop: usefulCop, absorbedPowerW, cellProvenance, inputPerformanceKind: 'MEASURED_CELLS' };
+}
+
+/** AMB-171. The table of a machine on extracted air, from one pair or from several measured points (Tables 180 to 182, p. 785). */
 export function prepareExtractedAirEcsMatrix(ecs: ExtractedAirWaterEcsProduct, label: string): PreparedEcsMatrix {
+  if (ecs.performance?.kind === 'MEASURED_CELLS') return { ...tableOfCells(ecs.performance, EXTRACTED_AIR_CELLS(`${label} ecs`), EXTRACTED_AIR_TABLE), limits: requireLimits(ecs.limits, label) };
   return { ...tableOfPivot(ecs.performance, EXTRACTED_AIR_TABLE, label, true), limits: requireLimits(ecs.limits, label) };
 }
 
@@ -266,9 +279,7 @@ export function prepareAirWaterEcsMatrix(
  */
 export function completeAirWaterEcsMatrix(ecs: AirWaterHeatPumpEcsMeasuredCellsProduct, label: string): PreparedEcsMatrix {
   refuseSecondTable(ecs, label);
-  const { usefulCop, absorbedPowerW, cellProvenance } = completeMeasuredCop(OUTDOOR_AIR_CELLS(`${label} ecs`), ecs.performance, {
-    copDownstream: COP_BY_WATER, copUpstream: OUTDOOR_AIR_TABLE.copBySource, powerDownstream: POWER_BY_WATER, powerUpstream: OUTDOOR_AIR_TABLE.powerBySource });
-  return { cop: usefulCop, usefulEcsCop: usefulCop, absorbedPowerW, cellProvenance, inputPerformanceKind: 'MEASURED_CELLS', limits: requireLimits(ecs.limits, label) };
+  return { ...tableOfCells(ecs.performance, OUTDOOR_AIR_CELLS(`${label} ecs`), OUTDOOR_AIR_TABLE), limits: requireLimits(ecs.limits, label) };
 }
 
 function bracket(value: number, points: readonly number[]): readonly [number, number, number] {

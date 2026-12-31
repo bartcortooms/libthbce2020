@@ -695,14 +695,23 @@ function layersOf(zones: StorageHour['zoneTemperaturesC']) {
     })
   )
 }
-const received = (heatWh: number, backupWh: number | undefined, byBoiler = false) =>
+type SecondHeater = 'ELECTRIC' | 'BOILER' | 'SUBSTATION'
+const received = (heatWh: number, backupWh: number | undefined, second: SecondHeater = 'ELECTRIC') =>
   row([
     label(L('Reçu', 'Received'), {
       note:
         some(backupWh) &&
-        (byBoiler
-          ? L(`dont ${n(backupWh, 0)} Wh de la chaudière`, `of which ${n(backupWh, 0)} Wh from the boiler`)
-          : L(`dont ${n(backupWh, 0)} Wh d’appoint électrique`, `of which ${n(backupWh, 0)} Wh of electric backup`))
+        {
+          BOILER: L(`dont ${n(backupWh, 0)} Wh de la chaudière`, `of which ${n(backupWh, 0)} Wh from the boiler`),
+          SUBSTATION: L(
+            `dont ${n(backupWh, 0)} Wh du réseau de chaleur`,
+            `of which ${n(backupWh, 0)} Wh from the heat network`
+          ),
+          ELECTRIC: L(
+            `dont ${n(backupWh, 0)} Wh d’appoint électrique`,
+            `of which ${n(backupWh, 0)} Wh of electric backup`
+          )
+        }[second]
     }),
     wh(heatWh)
   ])
@@ -739,8 +748,8 @@ const sortsOf = (heaters: NonNullable<StorageHour['heaters']>) =>
       )
     )
   )
-/** `byBoiler`: the second heater burns gas. With a tank of its own that one stands beside the first. */
-function tank(storage: StorageHour, byBoiler: boolean) {
+/** `second`: what warms the tank after its first heater. A boiler with a tank of its own stands beside the first. */
+function tank(storage: StorageHour, second: SecondHeater) {
   if (storage.heaters) return sortsOf(storage.heaters)
   return h(
     'div.tankRow',
@@ -762,7 +771,7 @@ function tank(storage: StorageHour, byBoiler: boolean) {
       undefined,
       undefined,
       [
-        received(storage.suppliedChargeWh, storage.backupChargeWh, byBoiler),
+        received(storage.suppliedChargeWh, storage.backupChargeWh, second),
         row([L('Puisé', 'Drawn'), wh(-storage.deliveredDrawWh)]),
         row([L('Perdu', 'Lost'), wh(-storage.signedStandingLossWh)]),
         some(storage.capSinkWh)
@@ -840,7 +849,9 @@ function hourOfHome(run: EnergyRun, before: EnergyRun | undefined, hour: number,
             tanks && tanks.length > 1
               ? L(`${n(top, 0)} °C en haut, en moyenne`, `${n(top, 0)} °C at the top on average`)
               : L(`${n(top, 0)} °C en haut`, `${n(top, 0)} °C at the top`),
-            recordOf(store, () => tank(store!, Boolean(it?.gasWh)))
+            recordOf(store, () =>
+              tank(store!, it?.gasWh ? 'BOILER' : store!.kind === 'HEAT_NETWORK_SUBSTATION' ? 'SUBSTATION' : 'ELECTRIC')
+            )
           )
         : fold(
             'water',

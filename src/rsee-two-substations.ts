@@ -1,5 +1,6 @@
 // Two substations of a heat network in a study file: one for the rooms of a whole building and one for its hot water, each a generation of its own (Annexe III §8.28, AMB-497).
 import { generationsOf } from './rsee-equipment.js'
+import { pumpedTankOf } from './rsee-heat-pump-tank.js'
 import { wholeLoopOf } from './rsee-loop.js'
 import type { Records } from './rsee-records.js'
 import type { SharedBoiler } from './rsee-shared-boiler.js'
@@ -18,6 +19,13 @@ const countOf = (records: Records, record: XmlNode) => {
 function directIn(records: Records, generation: XmlNode) {
   const [record, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? []
   return record?.name === 'Generateur_Reseau_Fourniture' && !others.length ? record : undefined
+}
+
+/** The substation behind the heat pumps of a tank (AMB-498). */
+function behindHeatPumps(records: Records, generation: XmlNode): Water | undefined {
+  const tanks = records.list(generation, 'Production_Stockage_ECS_Collection', 'Production_Stockage'), [tank] = tanks, pump = tank && pumpedTankOf(records, generation, tank)
+  const count = pump && countOf(records, pump.backup), service = records.number(pump?.backup, 'Id_Fou_Gen')
+  return tank && tanks.length === 1 && pump && count && (service === 3 || service === 4) && !records.any(generation, 'Generateur_Collection') ? { generation, record: pump.backup, tank, count, pump } : undefined
 }
 
 /** The substation for hot water, at the moment of use or behind equal tanks without a second heater. Its generation heats no rooms, so `Id_Fou_Gen` 4 comes to the same as 3 (Eq. 839). */
@@ -51,7 +59,7 @@ export function substationsApart(records: Records): SharedBoiler | undefined {
   if (!generation || !hot || generation === hot || generationsOf(records).some(item => item !== generation && item !== hot)) return undefined
   const place = records.number(generation, 'Pos_Gen'), space = (item: XmlNode) => records.number(item, 'Id_Et') ?? 0
   if ((place !== 0 && place !== 1) || records.number(hot, 'Pos_Gen') !== place || (place === 0 && space(hot) !== space(generation))) return undefined
-  const record = directIn(records, generation), count = record && countOf(records, record), water = waterIn(records, hot)
+  const record = directIn(records, generation), count = record && countOf(records, record), water = waterIn(records, hot) ?? behindHeatPumps(records, hot)
   if (!record || !count || !water || records.number(record, 'Id_Fou_Gen') !== 1 || records.any(generation, 'Production_Stockage_ECS_Collection') ||
       wholeLoopOf({ records }, records.building) === undefined || servesOtherBuilding(records, hot)) return undefined
   const { tank, ...apart } = water

@@ -21,6 +21,8 @@ export const wording = {
   SHARED_WOOD_BOILER: 'Wood boilers for all homes, outside the heated volume, that heat the radiators and a tank for hot water: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-280).',
   HEAT_NETWORK: 'Substation of a heat network that heats the radiators and the hot water of all homes, in a tank or at the moment of use: the number and the power, the losses, and the renewable part of the heat of the network, which stands with the building (Annexe III §8.28 and Tableau 333, AMB-251).',
   HOT_WATER_SUBSTATION: 'Substation of the heat network that heats the hot water alone, beside the one for the rooms: its number, power and losses, which count all year (Annexe III §8.28, AMB-497).',
+  HEAT_PUMP_BEFORE_SUBSTATION: 'Heat pumps on the extracted air that warm the shared hot-water tank first, and the substation of the heat network after them: number, performance, limits, compressor and auxiliaries, and the place of both in the tank (Annexe III §§8.23 and 9.14, AMB-498).',
+  EXCHANGER_BESIDE_TANK: 'A shared tank of heating water with an exchanger beside it that makes the hot water: its power, its flow and its pump. The tank is kept at 60 °C when it serves several homes, and at 55 °C otherwise (Annexe III §9.12 and Tableau 288, AMB-499).',
   SHARED_HEATING_PIPES: 'Heating pipes between the boilers and the homes: their length, the loss of the pipes and the pump (Annexe III §§8.9 and 8.10, AMB-218).',
   ELECTRIC_TANK: 'Hot-water tank that an electric element alone heats, with its power, thermostat and hours (Annexe III §§8.18 and 9.14).',
   WATER_HEATER: 'Heat pump water heater on outdoor or extracted air, with its performance, limits and auxiliaries (Annexe III §8.23).',
@@ -255,7 +257,9 @@ export function continuousIn(records: Records, machine: XmlNode, mode: Mode) {
 /** The compressor of a machine that only heats water. No emitter is involved: the 26 min of Tableau 216 are for hot water. */
 export function waterCompressorIn(records: Records, machine: XmlNode) {
   const kind = records.number(machine, 'Fonctionnement_Compresseur')
-  if (records.number(machine, 'Valeur_Declaree_Defaut') !== 1) return undefined
+  // 2 is the default. As in `compressorIn`, on and off has no value of its own that could be missing.
+  const declared = records.number(machine, 'Valeur_Declaree_Defaut')
+  if (declared !== 1 && !(declared === 2 && kind === 2)) return undefined
   if (kind === 2) return { compressorControl: 'ON_OFF' }
   const continuous = kind === 1 ? continuousIn(records, machine, '') : undefined
   return continuous && { compressorControl: 'VARIABLE', continuous }
@@ -313,11 +317,11 @@ function elementOf(reading: Reading, tank: XmlNode, id: string) {
 }
 
 /** How the tank is warmed: its thermostat, its hours and the electric element when it has one. With `boiler`, its second heater is one that the caller reads. */
-export function tankControlOf(reading: Reading, tank: XmlNode, id: string, boiler = false) {
+export function tankControlOf(reading: Reading, tank: XmlNode, id: string, boiler = false, /** Another one is only that of a tank of heating water (Table 288, AMB-499). */ setpointC = 55) {
   const { records, mapped, blockers } = reading, type = records.number(tank, 'Type_prod_stockage'), maximum = records.number(tank, 'Theta_Max'), relativeHeight = records.amount(tank, 'hech_base')
   const programming = programmes[records.number(tank, 'type_gest_th_base') ?? -1], hysteresis = hysteresisOf(records, tank, 'Base'), sensor = records.number(tank, 'z_reg_base')
   const element = type === 1 && !boiler ? elementOf(reading, tank, id) : undefined
-  if (records.number(tank, 'Theta_Cons') !== 55 || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor) ||
+  if (records.number(tank, 'Theta_Cons') !== setpointC || !positive(maximum) || relativeHeight === undefined || !programming || !hysteresis || !zone(sensor) ||
       (type === 1 && !boiler && !element)) return void blockers.add('TANK_CONTROL')
   mapped.add('TANK')
   return { element, maximumTemperature: maximum + 273.15, relativeHeight, controller: { baseSensorZone: sensor, programming, hysteresis } }
