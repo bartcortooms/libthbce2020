@@ -83,7 +83,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
-| `VENETIAN_BLIND` | A window has a Venetian blind |
+| `VENETIAN_BLIND` | A window with a Venetian blind is not vertical, or its slats or its control are not declared |
 | `SECOND_PROTECTION` | A window has a second protection, against glare |
 | `PRODUCT_WINDOW` | A window has light factors that belong to a product declaration |
 | `VEGETATED` | A wall or roof has plants on it |
@@ -111,7 +111,7 @@ Boxes of roller shutters count in all three, by their area and U-value: `buildin
 
 A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
 
-A veranda counts in all three, with its blinds and with walls that open.
+A veranda counts in all three, with its blinds and with walls that open. So do Venetian blinds, worked by hand or by a control, with slats that are fixed or follow the sun. A second protection against glare is refused.
 
 For the DH and the Cep it knows this equipment:
 

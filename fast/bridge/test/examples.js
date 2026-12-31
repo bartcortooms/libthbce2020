@@ -35,8 +35,4 @@ export function* examples() {
   for (const [name, house] of shapes()) yield [name, () => on(house, T.compileShape)]
   const combined = JSON.parse(readFileSync(new URL('../../../examples/combined-house.json', import.meta.url)))
   yield ['combined house', () => on(combined, T.compileShape)]
-  const plain = structuredClone(combined)
-  const { clear } = plain.envelope.windowTypes
-  for (const [id, type] of Object.entries(plain.envelope.windowTypes)) if (type.pmType === 'store_venitien') plain.envelope.windowTypes[id] = clear
-  yield ['combined house without its blind', () => on(plain, T.compileShape)]
 }
