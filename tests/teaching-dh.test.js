@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { calculateOfficeDhMaximum } from '../dist/method/core/regulatory/calculators/dh-maximum-office.js'
 import { prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+import { loadFast } from '../fast/index.js'
 import { equipment, groupId, office } from './office-of-the-specification.js'
 
 const copy = value => globalThis.structuredClone(value), weather = teachingClimate(siteOf(office))
@@ -26,11 +27,15 @@ const together = (declarations, options) => simulateGroups(declarations.map(stud
 
 describe('the DH of teaching', () => {
   it.each([[4, 900], [5, 900], [7, 900]])('has a value and a maximum in use %i', async (usage, maximum) => {
-    const { dh, limits } = await simulate(study(teaching(usage)), { indicators: ['dh'] })
+    // From the start that the text gives, and not from the one of the specification, for the calculation in Rust (docs/fast.md).
+    const declared = teaching(usage)
+    delete declared.officeEquipment.start
+    const { dh, limits } = await simulate(study(declared), { indicators: ['dh'] })
     expect(dh.status).toBe('computed')
     expect(dh.value.value ?? dh.value).toBeGreaterThan(0)
     expect(limits.dh.value.dhMaxRaw ?? limits.dh.value).toBeDefined()
     expect(JSON.stringify(limits.dh)).toContain(String(maximum))
+    expect((await loadFast()).dh(study(declared)).dh).toBeCloseTo(dh.value.value ?? dh.value, 3)
   }, 60000)
 
   it('has the maxima of the annexe (Chapter III.IV)', () => {

@@ -100,7 +100,9 @@ function yearsForm(redraw: () => void) {
     /** Years of summer comfort, for an envelope that has none. */
     idle: File[] = [],
     apart = false,
-    given = false
+    given = false,
+    /** Why there is no example to download. */
+    noModel = ''
 
   /** The workbook of the ministry holds every zone: the sheets of this house fill both places at once. */
   const unfold = async (set: Slots, asked: Mode, book: File) => {
@@ -222,7 +224,13 @@ function yearsForm(redraw: () => void) {
             {
               type: 'button',
               'aria-label': L('Télécharger un modèle, ', 'Download an example, ') + yearName[mode],
-              onclick: () => giveModel(set === start ? pair.reference! : own[0], mode)
+              onclick: async () => {
+                noModel = ''
+                await giveModel(set === start ? pair.reference! : own[0], mode).catch(error => {
+                  noModel = (error as Error).message
+                })
+                redraw()
+              }
             },
             L('Modèle à télécharger (.csv)', 'Example to download (.csv)')
           ),
@@ -284,6 +292,7 @@ function yearsForm(redraw: () => void) {
     ),
     both && apart ? h('h3', L('La maison avec ses changements', 'The house with its changes')) : null,
     places(slots),
+    noModel ? h('p.bad', { role: 'status' }, noModel) : null,
     both
       ? fold(
           'start',

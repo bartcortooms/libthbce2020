@@ -299,8 +299,22 @@ pub struct WindowYear {
     pub h: [f64; 2],
 }
 
-/// Components `window-factors` and `window-heat-and-light` for the whole year. `a_gr` is the lit floor.
-pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc, w: &Window, alb: [f64; 2], a_gr: f64) -> WindowYear {
+/// Where the light of a window goes: `type_baie_l` of `light_weights`, and the floor in m² over which it counts.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Daylight {
+    pub kind: u8,
+    pub floor: f64,
+}
+
+impl Daylight {
+    /// All of a home counts as one room.
+    pub fn home(a_gr: f64) -> Daylight {
+        Daylight { kind: 2, floor: a_gr }
+    }
+}
+
+/// Components `window-factors` and `window-heat-and-light` for the whole year.
+pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc, w: &Window, alb: [f64; 2], lit: Daylight) -> WindowYear {
     let e = (calc == Calc::ThD) as usize;
     let f = [w.sp[e], w.ap[e]];
     let by_season = calc == Calc::ThD && rules.window_factors == WindowFactors::Closest;
@@ -309,8 +323,8 @@ pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc
     let cos_b = plane(0.0, w.beta).cos_b;
     // The cosine of 90° is not 0 in floating point. It is a trace here and changes nothing.
     let sky = 5.5 * cos_b.max(0.0) / 25.0;
-    let (k1, k2, k3) = light_weights();
-    let k = w.area / a_gr;
+    let (k1, k2, k3) = light_weights(lit.kind);
+    let k = if lit.floor > 0.0 { w.area / lit.floor } else { 0.0 };
     let panes = sun
         .iter()
         .zip(&climate.air)

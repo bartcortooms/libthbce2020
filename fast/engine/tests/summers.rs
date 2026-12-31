@@ -1,0 +1,413 @@
+//! The summer comfort of buildings with several groups and of other uses: whole years of the specification, and those of `other-summers.json`, which `other_summers.py`
+//! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
+
+mod common;
+use common::{hot_weather, list, near, num, read, Numbers};
+use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule, table_78::ROOMS};
+
+const BUILDINGS: &str = "../../spec/year/buildings";
+const BLOCK: &str = "block-of-flats-with-a-shared-boiler";
+const OFFICE: &str = "office-with-electric-radiators";
+
+struct Site {
+    desk: Desk,
+    place: usize,
+    rules: usize,
+    moisture: f64,
+}
+fn site() -> Site {
+    let mut desk = Desk::new(schedule::read(&read("../../spec/year/scenarios.json")).unwrap());
+    let w = hot_weather();
+    let place = desk.place(&w).unwrap();
+    let rules = desk.rules("specification").unwrap();
+    Site { desk, place, rules, moisture: w[3] }
+}
+impl Site {
+    fn timetables(&mut self, name: &str) -> usize {
+        self.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{name}-timetables.json")).unwrap()).unwrap()
+    }
+    fn run(&mut self, v: &[f64]) -> Vec<f64> {
+        self.desk.building_dh(self.place, self.rules, v, &[], false).unwrap()
+    }
+}
+fn joined(parts: &[&[f64]]) -> Vec<f64> {
+    parts.concat()
+}
+/// A list with its length before it.
+fn listed(parts: &[Vec<f64>]) -> Vec<f64> {
+    let mut v = vec![parts.len() as f64];
+    v.extend(parts.iter().flatten());
+    v
+}
+
+/// What stands behind the rooms of a group: the areas in the sun, the windows, the slow masses, the emitter and the ceiling fans.
+/// A daily inertia of the class medium, a light one for two weeks and the default for a year.
+fn summer(g: &Json, area: f64, windows: [f64; 10], variation: f64, fans: &[Vec<f64>]) -> Vec<f64> {
+    let mut v: Vec<f64> = list(g, "walls").iter().map(|w| num(w, "A_k") * num(w, "S_f_c_k")).collect();
+    v.extend(list(g, "bridges").iter().map(|b| num(b, "l_l") * num(b, "S_f_c_l")));
+    for _ in list(g, "windows") {
+        v.extend(windows);
+    }
+    v.extend(slow(area));
+    v.extend([0.7, 0.5, 0.2, variation, 0.0, 1.0]);
+    v.extend(listed(fans));
+    v
+}
+fn slow(area: f64) -> [f64; 4] {
+    let (mq, c_mq) = thbce::room::daily_inertia("medium").unwrap();
+    let r = |a: f64| 1.0 / (9.1 * a * area);
+    let link = if mq > 2.0 { 1.0 / (r(2.0) - r(mq)) } else { 0.0 };
+    // 260 kJ/(m²·K) for the class light, and no more for the year.
+    [link, link, (260.0 - c_mq) * 1000.0 * area, 0.0]
+}
+
+/// The two groups of the block of flats, each with the numbers for its heating pipes and its hot water, and without its ventilation.
+fn block_group(s: &Site, i: usize, fans: &[Vec<f64>]) -> Vec<f64> {
+    let j = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
+    let house = j.get("house").unwrap();
+    let g = &list(&j, "groups")[i];
+    let own = g.get("house").unwrap();
+    let area = num(own, "A_gr");
+    let windows = [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0];
+    let numbers = Numbers {
+        area, reference: num(own, "SHAB_gr"), volume: num(own, "V"), adults: schedule::adult_equivalents_of_flats(&Default::default(), 480.0, 8.0) * area / 480.0, q4: 0.8, flows: [0.0; 2],
+        u: [1.3, 1.0], u_roof: [1.6, 1.3], factors: windows, shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
+    };
+    // Four homes in each group.
+    let n_max = 1.75 + 0.3 * (0.035 * area / 4.0 - 1.75);
+    let people = 4.0 * if area / 4.0 < 50.0 { 1.75 - 0.01875 * (50.0 - area / 4.0) } else { n_max };
+    let litres = people * f64::min(392.0, 40.0 * area / people) * tap_correction(1.0, 0.0, 0.0, [Bath::Standard, Bath::Showers][i]).unwrap();
+    let (inlets, flow, rest, metres) = [([360.0, 180.0], 0.8, 0.04, 100.0), ([240.0, 120.0], 0.5, 0.025, 70.0)][i];
+    let pipes = 6.0 * area / 80.0 * std::f64::consts::PI * 0.007 * 0.007;
+    joined(&[
+        &[(i == 0) as u8 as f64, 1.0, inlets[0], inlets[1], 20.0, 100.0, 1.0],
+        &common::part(house, g, s.moisture, &numbers),
+        &summer(g, area, windows, 0.4, fans),
+        &[0.0, litres, 53.0, 1163.0 * pipes * 3.0, 0.0, 1.0],
+        // Water of 55 and 45 °C that follows the weather, down to -9.5 °C, with a flow that changes and no pump.
+        &[1.0, 2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, flow, rest, 0.0, metres, 0.25, 0.0, 0.0, 1.0],
+    ])
+}
+/// The shared pipes for the heating and the loop for the hot water of the block.
+const BLOCK_PIPES: &[f64] = &[1.0, 2.0, 0.0, 1.0, 24.0, 0.25, 12.0, 0.2, 1.0, 1.0, 2.0, 0.0, 1.0, 0.0, 0.2, 24.0];
+/// The outlets of its flats: high and normal flow.
+const OUTLETS: [&[(f64, f64)]; 2] = [&[(105.0, 45.0), (30.0, 30.0), (15.0, 15.0)], &[(90.0, 45.0), (30.0, 15.0)]];
+
+/// Ducts of an unknown class with default sizes, and four times these terminals.
+fn homes_side(terminals: &[Vec<f64>]) -> Vec<f64> {
+    joined(&[&[3.0, 0.0, 0.0], &listed(&(0..4).flat_map(|_| terminals.to_vec()).collect::<Vec<_>>())])
+}
+fn block_outlets(i: usize) -> Vec<Vec<f64>> {
+    OUTLETS[i].iter().map(|(high, normal)| vec![*high, 0.0, *normal, 1.0, 0.0, 1.15, 0.0, 0.0]).collect()
+}
+fn block(timetables: usize, groups: &[Vec<f64>], systems: &[Vec<f64>], pipes: &[f64]) -> Vec<f64> {
+    joined(&[&[VERSION, 1.0, 2.0, timetables as f64, 1.0, 0.0, 100.0, 0.3], &listed(groups), &listed(systems), pipes])
+}
+
+/// `block-of-flats-with-a-shared-boiler.json`, calculation Th-D: two groups that share their air through a hall and their pipes, with one extract fan.
+#[test]
+fn the_block_of_flats() {
+    let mut s = site();
+    let t = s.timetables(BLOCK);
+    let groups = [block_group(&s, 0, &[]), block_group(&s, 1, &[])];
+    let fan = joined(&[&[0.0, 0.0, 0.0, 2.0, 0.0], &homes_side(&block_outlets(0)), &[1.0], &homes_side(&block_outlets(1))]);
+    let v = block(t, &groups, &[fan], BLOCK_PIPES);
+    let a = s.run(&v);
+    println!("block of flats: {a:?}");
+    timed("block of flats", || drop(s.run(&v)));
+    let j = read(&format!("{BUILDINGS}/{BLOCK}.json"));
+    let d = j.get("calculations").unwrap().get("Th-D").unwrap();
+    compare(&a, d.get("year").unwrap(), &["crossing-flats", "one-sided-flats"]);
+    for (i, name) in ["crossing-flats", "one-sided-flats"].iter().enumerate() {
+        assert_eq!(a[2 + 7 * i + 5], num(d.get("checks").unwrap(), &format!("hours with a window open, {name}")));
+    }
+}
+
+/// The DH and the three numbers of hours of each group, and which one is the highest.
+fn compare(a: &[f64], year: &Json, groups: &[&str]) {
+    let mut highest: f64 = 0.0;
+    for (at, name) in a[2..].chunks(7).zip(groups) {
+        let g = year.get(&format!("summer-degree-hours@{name}")).unwrap();
+        near(at[0], num(g, "DH"), 1e-9);
+        for (x, k) in at[1..4].iter().zip(["Nbh_inconf", "Nbh_inconf_1C", "Nbh_inconf_2C"]) {
+            assert_eq!(*x, num(g, k), "{k}");
+        }
+        highest = highest.max(at[0]);
+    }
+    assert!(highest > 100.0, "a year that tests nothing");
+    assert_eq!(a[0], highest);
+    assert_eq!(a[2 + 7 * a[1] as usize], highest);
+}
+
+fn timed(name: &str, mut f: impl FnMut()) {
+    let mut t: Vec<f64> = (0..15)
+        .map(|_| {
+            let start = std::time::Instant::now();
+            f();
+            start.elapsed().as_secs_f64() * 1e3
+        })
+        .collect();
+    t.sort_by(f64::total_cmp);
+    println!("{name}: {:.2} ms", t[7]);
+}
+
+/// Kinds of rooms: name, share of the group and of daylight, and the seven numbers of its lamps.
+type Rooms<'a> = &'a [(&'a str, f64, f64, [f64; 7])];
+const OFFICE_ROOMS: Rooms = &[
+    ("office", 0.62, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.012]),
+    ("meeting-room", 0.12, 0.7, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]),
+    ("circulation", 0.22, 0.15, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]),
+    ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+];
+
+/// A building of one group with the walls of the office, its electric radiators and a small tank with an element.
+/// `litres` of water at 40 °C a week, `plugs` an hour in its pipes, and the UA of its tank in W/K.
+struct Work<'a> {
+    usage: u8,
+    timetables: usize,
+    rooms: Rooms<'a>,
+    spread: bool,
+    q4: f64,
+    shutter: [f64; 3],
+    noise: f64,
+    fans: Vec<Vec<f64>>,
+    aired: Vec<Vec<f64>>,
+    litres: f64,
+    plugs: f64,
+    system: Vec<f64>,
+}
+fn work(s: &Site, j: &Json, w: &Work) -> Vec<f64> {
+    let house = j.get("house").unwrap();
+    let area = num(house, "A_gr");
+    let windows = [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02];
+    let numbers = Numbers { area, reference: num(house, "SU_gr"), volume: num(house, "V"), adults: 0.0, q4: w.q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5], factors: windows, shutter: w.shutter, opens: 0.3, noise: w.noise };
+    let mut v = vec![VERSION, 1.0, w.usage as f64, w.timetables as f64, 1.0, 0.0, 100.0, 0.3, 1.0];
+    v.extend([0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0]);
+    v.extend(common::part(house, j, s.moisture, &numbers));
+    v.extend([w.spread as u8 as f64, w.rooms.len() as f64]);
+    for (name, share, daylight, lamps) in w.rooms {
+        v.extend([ROOMS.iter().position(|x| x == name).unwrap() as f64, *share, *daylight]);
+        v.extend(lamps);
+    }
+    v.extend(list(j, "windows").iter().map(|w| w.get("type_baie_l").map_or(2.0, |x| x.num().unwrap())));
+    v.extend(summer(j, area, windows, 1.8, &w.fans));
+    v.extend(listed(&w.aired));
+    // One system for the whole group. The tank stands inside: 15 litres, warm all the time, with 5 K of hysteresis, a sensor in the lowest part and 2 kW.
+    let volume = 0.05 * area * std::f64::consts::PI * 0.007 * 0.007;
+    let ua = (0.1474 + 0.0719 * 15f64.powf(2.0 / 3.0)) * 1000.0 / (45.0 * 24.0);
+    v.extend([1.0, 1.0, 0.0, w.litres, w.litres, 53.0, 1163.0 * volume * w.plugs, 0.0, 1.0, 1.0, 0.0]);
+    v.extend([0.0, 15.0, ua, 0.0, 5.0, 1.0, 100.0, 55.0, 53.0, 0.0, 2000.0, 3.0, 24000.0]);
+    v.push(1.0);
+    v.extend(&w.system);
+    v.extend([0.0, 0.0]);
+    v
+}
+/// Ducts of an unknown class with default sizes. Each terminal: flow while in use, Crdbnr, and flow against heat.
+fn work_side(terminals: &[(f64, f64, f64)]) -> Vec<f64> {
+    joined(&[&[3.0, 0.0, 0.0], &listed(&terminals.iter().map(|(q, c, extra)| vec![*q, 0.0, *c, 1.15, *extra, 0.0]).collect::<Vec<_>>())])
+}
+/// The unit of the office, with the first numbers of `extra` for the terminals and the fans, and then its settings.
+fn work_unit(more: [f64; 2], fans: [f64; 2], settings: &[f64]) -> Vec<f64> {
+    let share = |q: f64, all: f64, more: f64| more * q / all;
+    joined(&[
+        &[1.0, 0.0],
+        settings,
+        &[1.0, 0.0],
+        &work_side(&[(150.0, 1.0, share(150.0, 1000.0, more[0])), (850.0, 1.0, share(850.0, 1000.0, more[0]))]),
+        &work_side(&[(600.0, 1.0, share(600.0, 1100.0, more[1])), (500.0, 0.8, share(500.0, 1100.0, more[1]))]),
+        &[0.6, 0.6, 0.0, 0.0, 350.0, 385.0],
+        &fans,
+        &[1.0, 0.75, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
+    ])
+}
+fn office(s: &Site, timetables: usize) -> Vec<f64> {
+    let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
+    let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
+    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: work_unit([0.0; 2], [0.0; 2], &[0.0]) })
+}
+
+/// `office-with-electric-radiators.json`, calculation Th-D: a balanced unit with an exchanger and a bypass, and the lamps of the project.
+#[test]
+fn the_office() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let v = office(&s, t);
+    let a = s.run(&v);
+    println!("office: {a:?}");
+    timed("office", || drop(s.run(&v)));
+    let j = read(&format!("{BUILDINGS}/{OFFICE}.json"));
+    let d = j.get("calculations").unwrap().get("Th-D").unwrap();
+    compare(&a, d.get("year").unwrap(), &["group"]);
+    let checks = d.get("checks").unwrap();
+    assert_eq!([a[7], a[9], a[10]], ["hours with a window open", "hours of the unit", "hours with the bypass open"].map(|k| num(checks, k)));
+}
+
+/// One of the buildings of `other-summers.json`, with its walls and windows from the office or the block.
+fn other(name: &str) -> Json {
+    thbce::json::parse(&std::fs::read_to_string("tests/other-summers.json").unwrap()).unwrap().get("buildings").unwrap().get(name).unwrap().clone()
+}
+fn check(j: &Json, k: &str) -> f64 {
+    num(j.get("checks").unwrap(), k)
+}
+/// The office with another use, other sizes and another system.
+fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
+    let mut s = site();
+    let timetables = s.timetables(OFFICE);
+    let found = other(name);
+    let Json::Obj(mut j) = read(&format!("{BUILDINGS}/{OFFICE}-house.json")) else { panic!() };
+    for (k, v) in &mut j {
+        if k == "house" {
+            *v = found.get("house").unwrap().clone();
+        }
+    }
+    let usage = found.get("house").unwrap().get("Usage_number").unwrap().str().unwrap().parse().unwrap();
+    let mut w = Work { usage, timetables, rooms: &[], spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres: 480.0 * 0.92625, plugs: 2.0, system: work_unit([0.0; 2], [0.0; 2], &[0.0]) };
+    changes(&mut w);
+    let v = work(&s, &Json::Obj(j), &w);
+    let a = s.run(&v);
+    println!("{name}: {a:?}");
+    compare(&a, found.get("year").unwrap(), &["group"]);
+    if w.aired.is_empty() {
+        // The specification also counts the hours in which people only air the rooms.
+        assert_eq!(a[7], check(&found, "hours with a window open"));
+    }
+    (a, found)
+}
+
+/// Extraction alone, which follows presence and does not stop, and rooms that people air by opening windows.
+#[test]
+fn a_school() {
+    other_work("school", |w| {
+        w.rooms = &[
+            ("classroom", 0.6, 0.85, [7.0, 0.2, 3.0, 2.0, 2.0, 0.0, 0.0]), ("office", 0.08, 0.7, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("documentation-centre", 0.07, 0.6, [8.0, 0.1, 4.0, 3.0, 1.0, 0.0, 0.0]),
+            ("circulation", 0.2, 0.3, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+        ];
+        w.noise = 1.0;
+        w.litres *= 0.2;
+        w.plugs = 3.0;
+        w.aired = vec![vec![500.0, 100.0, 60.0, 60.0], vec![0.0, 60.0, 10.0, 0.0]];
+        w.system = vec![0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0, 2.0, 300.0, 20.0, 0.9, 1.3, 0.0, 0.0, 120.0, 0.0, 1.0, 1.15, 0.0, 0.0];
+    });
+}
+
+/// A unit that runs faster at night against heat, with other settings outside the cooling season.
+#[test]
+fn a_canteen() {
+    let (a, found) = other_work("canteen", |w| {
+        w.rooms = &[("restaurant", 0.7, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("kitchen", 0.22, 0.3, [11.0, 0.1, 1.0, 2.0, 2.0, 0.0, 0.0]), ("service-room", 0.08, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
+        w.noise = 2.0;
+        w.litres *= 4.5;
+        w.system = work_unit([2000.0, 2200.0], [700.0, 800.0], &[2.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0, 1.0, 5.0, 25.0, 23.0, 4.0, 12.0]);
+    });
+    assert_eq!(a[11], check(&found, "hours of stronger ventilation"));
+}
+
+/// 8 m high, with ceiling fans.
+#[test]
+fn a_sports_hall() {
+    other_work("sports-hall", |w| {
+        w.rooms = &[("sports-hall", 0.75, 1.0, [8.0, 0.2, 4.0, 3.0, 1.0, 0.0, 0.0]), ("showers", 0.15, 0.4, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("circulation", 0.1, 0.25, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0])];
+        w.litres *= 13.2;
+        w.fans = vec![vec![6.0, 0.45 * 480.0, 1.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
+    });
+}
+
+/// One balanced unit for both groups of the block. The kitchens follow humidity, with a mean flow.
+#[test]
+fn flats_with_one_unit() {
+    let mut s = site();
+    let t = s.timetables(BLOCK);
+    let found = other("flats");
+    // Without inlets in the walls.
+    let groups = [0, 1].map(|i| {
+        let mut g = block_group(&s, i, &[]);
+        g[2..4].fill(0.0);
+        g
+    });
+    // High flow, 1 for a mean flow, normal or mean flow, and switches a day by hand and by a clock.
+    let side = |terminals: &[[f64; 5]]| {
+        let mut v = homes_side(&terminals.iter().map(|t| [t.as_slice(), &[1.15, 0.0, 0.0]].concat()).collect::<Vec<_>>());
+        v[0] = 1.0;
+        v
+    };
+    let unit = joined(&[
+        &[1.0, 0.0, 0.0, 2.0, 0.0],
+        &side(&[[105.0, 1.0, 40.0, 1.0, 0.0], [30.0, 0.0, 30.0, 1.0, 0.0], [15.0, 0.0, 15.0, 1.0, 0.0]]),
+        &side(&[[90.0, 0.0, 50.0, 1.0, 0.0], [60.0, 0.0, 40.0, 1.0, 0.0]]),
+        &[0.6, 0.6, 1.0],
+        &side(&[[90.0, 1.0, 35.0, 0.0, 1.0], [30.0, 0.0, 15.0, 1.0, 0.0]]),
+        &side(&[[120.0, 0.0, 60.0, 1.0, 1.0]]),
+        &[1.2, 1.2, 95.0, 100.0, 190.0, 205.0, 0.0, 0.0, 0.7, 0.8, 1.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
+    ]);
+    let a = s.run(&block(t, &groups, &[unit], BLOCK_PIPES));
+    println!("flats: {a:?}");
+    compare(&a, found.get("year").unwrap(), &["crossing-flats", "one-sided-flats"]);
+    assert_eq!(a[17], check(&found, "hours with the bypass open"));
+}
+
+/// One home as a building gives what the way in for a house gives, also with the first hour repeated as `flat_dh.rs` does. A group of two such homes gives it too.
+#[test]
+fn one_home_and_two() {
+    let mut s = site();
+    s.rules = s.desk.rules("").unwrap();
+    let j = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
+    let g = &list(&j, "groups")[1];
+    let windows = [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0];
+    let numbers = Numbers { area: 180.0, reference: 180.0, volume: 450.0, adults: 3.8, q4: 0.6, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.3], factors: windows, shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0 };
+    let part = common::part(j.get("house").unwrap(), g, s.moisture, &numbers);
+    let inlets = [1.0, 60.0, 30.0, 20.0, 100.0, 1.0];
+    let fans = vec![vec![2.0, 40.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 40.0, 0.0, 6000.0, 0.0]];
+    let behind = summer(g, 180.0, windows, 0.4, &fans);
+    // No ground heat exchanger, a tank with an element for so many litres and electric radiators.
+    let equipment = |n: f64| [0.0, 600.0 / n, 600.0 / n, 53.0, 6.0 / n, 0.0, 1.0, 1.0, 0.0, 0.0, 300.0 / n, 2.0 / n, 0.0, 5.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0 / n, 3.0, 9000.0 / n];
+    let cut = behind.len() - 10 - 1 - 12;
+    let house = joined(&[&part, &behind[..cut], &inlets, &behind[cut..cut + 10], &[0.0, 0.0, 0.0], &equipment(1.0), &behind[cut + 10..]]);
+    let want = s.desk.dh(s.place, s.rules, &house, &[], false).unwrap();
+    let mut building = |n: f64| {
+        let v = joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0], &inlets, &part, &behind, &[1.0, n], &equipment(n), &[0.0, 0.0, 0.0]]);
+        s.run(&v)
+    };
+    let (one, two) = (building(1.0), building(2.0));
+    println!("one home: {:?} {one:?}", &want[..5]);
+    near(one[0], want[0], 1e-9);
+    assert_eq!(one[3..6], want[1..4]);
+    near(two[0], one[0], 1e-9);
+    assert!(one[0] > 100.0);
+}
+
+/// Zones do not touch each other: an office above flats gives what it gives alone, and the highest DH is that of the building.
+#[test]
+fn flats_and_an_office() {
+    let mut s = site();
+    let (homes, desks) = (s.timetables(BLOCK), s.timetables(OFFICE));
+    let groups = [block_group(&s, 0, &[]), block_group(&s, 1, &[])];
+    let below = block(homes, &groups, &[], BLOCK_PIPES);
+    let above = office(&s, desks);
+    let zones = |v: &[f64], pipes: usize| v[2..v.len() - pipes].to_vec();
+    let both = joined(&[&[VERSION, 2.0], &zones(&below, BLOCK_PIPES.len()), &zones(&above, 2), BLOCK_PIPES]);
+    let (a, b, c) = (s.run(&below), s.run(&above), s.run(&both));
+    assert_eq!(c[2..16], a[2..16]);
+    assert_eq!(c[16..], b[2..]);
+    assert_eq!(c[0], a[0].max(b[0]));
+}
+
+#[test]
+fn what_is_refused() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let good = office(&s, t);
+    let units = work_unit([0.0; 2], [0.0; 2], &[0.0]);
+    let mut refused = |v: &[f64], why: &str| {
+        let e = s.desk.building_dh(s.place, s.rules, v, &[], false).unwrap_err();
+        assert!(e.contains(why), "{e}");
+    };
+    refused(&good[..good.len() - 1], "too short");
+    refused(&[good.clone(), vec![0.0]].concat(), "in place of");
+    let at = good.len() - 2 - units.len();
+    let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
+    refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0, 0.0]), "Table 75");
+    let mut low = units.clone();
+    low[1] = 1.0;
+    refused(&with(&low, &[0.0, 0.0]), "low pressure");
+    refused(&with(&units, &[1.0, 1.0, 0.0, 10.0, 0.2, 0.0, 0.0, 1.0, 0.0]), "no heater of their own");
+}

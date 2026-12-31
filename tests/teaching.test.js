@@ -249,7 +249,8 @@ it('refuses what is not calculated for teaching', async () => {
   const lamp = globalThis.structuredClone(declaration)
   lamp.building.zones[0].groups[0].roomLighting.locals[0].type = 'KITCHEN'
   expect(refusal(lamp, study).message).toMatch(/KITCHEN/)
-  expect((await loadFast()).bbio(study(declaration)).refused).toBe('NOT_A_HOUSE')
+  // The engine takes another week for 31 December (docs/fast.md).
+  expect((await loadFast()).bbio(study(declaration))).toMatchObject({ refused: 'RULE', reason: expect.stringContaining('last day of the year') })
 })
 
 it('has the highest Bbio of the regulation', () => {

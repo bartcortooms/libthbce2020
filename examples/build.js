@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { availableParallelism } from 'node:os'
 import process from 'node:process'
 import { Worker } from 'node:worker_threads'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
 import { cssVariables } from './studio/color.ts'
 import { packYears } from './weather/pack.js'
@@ -154,7 +154,11 @@ async function fonts(some) {
 }
 
 /** `inline` stands before the script of the page and `after` behind it: the page works before `after` has come. */
-async function page(name, templateName, { code, inline = '', after = '', prepare = style => style } = {}) {
+async function page(
+  name,
+  templateName,
+  { code, inline = '', after = '', prepare = style => style, file = name + '.html' } = {}
+) {
   const template = await readFile('examples/' + templateName + '.html', 'utf8')
   const style = await prepare(await readFile('examples/' + name + '.css', 'utf8'))
   const html = template
@@ -164,7 +168,7 @@ async function page(name, templateName, { code, inline = '', after = '', prepare
     .replace('</body>', () => inline + asScript(code) + after + '</body>')
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
     throw new Error(name + ' still loads an external script or stylesheet.')
-  await writeFile('dist/' + name + '.html', html)
+  await writeFile('dist/' + file, html)
 }
 
 await page('lab', 'index', { code: await bundle('lab') })
@@ -179,19 +183,37 @@ const licences = await Promise.all(
     readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
   )
 )
-// The open typical years are packed in the page and opened in the browser, one zone at a time.
+/**
+ * What the website loads when it is needed, as text by the name that examples/studio/pieces.ts asks for. The offline file
+ * carries all of it. The open typical years are packed for each zone: today is one part, because a visitor needs it at the
+ * first change, and the three warmer climates are another, because the list of climates needs them together.
+ */
 const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))
 const sets = zones.flatMap(zone => [
   [zone + '.now', zone],
   ...['2c', '27c', '4c'].map(level => [zone + '.' + level, zone + '.' + level])
 ])
 const packed = Object.fromEntries(sets.map(([key, file]) => [key, packYears(file)]))
+const parts = Object.fromEntries(
+  zones.flatMap(zone =>
+    [
+      ['now', ['now']],
+      ['future', ['2c', '27c', '4c']]
+    ].map(([name, levels]) => [
+      `weather-${zone}-${name}`,
+      JSON.stringify(Object.fromEntries(levels.map(level => [zone + '.' + level, packed[zone + '.' + level]])))
+    ])
+  )
+)
 /** The engine of the fast calculation, for figures beside a choice: docs/fast.md. */
 const engine =
   '<script id="fast-engine" type="text/plain">' +
   gzipSync(await readFile('fast/thbce.wasm'), { level: 9 }).toString('base64') +
   '</script>'
-const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
+const weather = JSON.stringify(packed)
+const carried = Object.entries(parts)
+  .map(([name, text]) => `<script id="${name}" type="application/json">${text}</script>`)
+  .join('')
 // What others wrote and the page carries comes with its licence: the typefaces, and the libraries that draw the model and
 // keep its words and controls up to date.
 licences.push('three.js\n' + (await readFile('node_modules/three/LICENSE', 'utf8')))
@@ -210,7 +232,7 @@ function calculate(tasks, done) {
   return Promise.all(
     Array.from({ length: Math.min(threads, queue.length) }, () => {
       const thread = new Worker(new URL('./known-years.js', import.meta.url), {
-        workerData: { weather: JSON.stringify(packed) }
+        workerData: { parts }
       })
       return new Promise((resolve, reject) => {
         const next = () => (queue.length ? thread.postMessage(queue.shift()) : resolve())
@@ -284,11 +306,35 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
       `<script id="${id}" type="application/json" data-build="${madeBy}">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   )
   .join('')
-await page('studio', 'studio', {
-  code: scripts.page,
-  inline: known + asScript(scripts.common, 'studio-shared'),
-  // More than half of the file, and the house of the opening needs none of it.
-  after:
-    later + '<script id="studio-worker" type="application/json">' + worker + '</script>' + weather + engine + notices,
-  prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
+/** The page without its parts. Both files below are this one, and only its list says that the parts are elsewhere. */
+const studio = ({ file, list = '', own = '' }) =>
+  page('studio', 'studio', {
+    file,
+    code: scripts.page,
+    inline: list + known + asScript(scripts.common, 'studio-shared'),
+    // The house of the opening needs none of it.
+    after:
+      later + '<script id="studio-worker" type="application/json">' + worker + '</script>' + own + engine + notices,
+    prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
+  })
+/** One file with everything, for use from disk without a network. */
+await studio({ file: 'studio.html', own: carried })
+
+/**
+ * The website: the page, with its parts beside it. The name of a part holds the digest of its content. So one that did not
+ * change is still there after an update, also for a page that was opened before it, and comes from the cache of the browser.
+ */
+const site = 'dist/site/'
+await rm(site, { recursive: true, force: true })
+await mkdir(site, { recursive: true })
+const list = { offline: { at: 'studio.html' } }
+for (const [name, text] of Object.entries(parts)) {
+  const digest = createHash('sha256').update(text).digest(),
+    at = `${name}.${digest.toString('hex').slice(0, 12)}.json`
+  list[name] = { at, integrity: 'sha256-' + digest.toString('base64') }
+  await writeFile(site + at, text)
+}
+await studio({
+  file: 'site/index.html',
+  list: '<script id="parts" type="application/json">' + JSON.stringify(list) + '</script>'
 })

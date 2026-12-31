@@ -5,7 +5,7 @@ import { figuresFor, quickFor, want } from './results.ts'
 import { mains, nearDh, tightest, tooClose } from './figures.ts'
 import { choices, possible, settingsOf } from './options.ts'
 import { bothEnds, otherEnd } from './ends.ts'
-import { state, emit } from './store.ts'
+import { state, emit, missed } from './store.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Probe } from './results.ts'
 import type { Figure, Figures, Inputs, Patch, WeatherFiles } from './types.ts'
@@ -195,6 +195,6 @@ export function look(
       ...(trial ? list(trial, fig) : []),
       ...others.flatMap(key => list(home, key))
     ],
-    { request, changed: () => emit('figures'), busy: () => state.busy }
+    { request, changed: () => emit('figures'), busy: () => state.busy, lost: missed }
   )
 }

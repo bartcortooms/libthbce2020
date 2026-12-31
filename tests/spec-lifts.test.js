@@ -36,7 +36,7 @@ describe('lifts', () => {
   const ofOffices = cases.filter(({ readings, given, expect: wanted }) => !readings && wanted !== 'refused' && given.Usage.every((usage, z) => usage === '3' || !given.C[z]) && given.C.filter(Boolean).length === 1)
   it('compares enough cases of offices', () => expect(ofOffices.length).toBeGreaterThan(4))
   it.each(ofOffices.map(item => ({ name: item.id, ...item })))('agrees in offices on $name', ({ given, expect: wanted }) => {
-    const z = given.C.findIndex(Boolean), part = given.Q / (given.Q + given.Q_autres[z]), year = liftYear(liftOf(given), part * TRIPS_IN_OFFICES * given.NB[z], part * OFFICE_LIFT_NIGHT_S)
+    const z = given.C.findIndex(Boolean), part = given.Q / (given.Q + given.Q_autres[z]), year = liftYear(liftOf(given), part * TRIPS_IN_OFFICES * given.NB[z], OFFICE_LIFT_NIGHT_S)
     for (const [ours, theirs] of [[year.starts, wanted.Ndem], [year.movingHoursPerDay, wanted.Tmobh], [year.movingWh, wanted.Etm], [year.stillWh, wanted.Eti]]) {
       expect(Math.abs(ours - theirs)).toBeLessThan(absolute * Math.max(1, Math.abs(theirs)))
     }
@@ -47,6 +47,15 @@ describe('lifts', () => {
   })
 
   const plain = { id: 'a', kind: 'GEARLESS', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 0.5, standby: { powerW: 100 } }
+  it('gives each of two lifts the whole night', () => {
+    // By hand: 42,000 trips a year, 21,000 for each lift, are 21,000 × 75 / (630 × 0.2) = 12,500 starts of 4.95 + 2 = 6.95 s. So 31,536,000 - 86,875 = 31,449,125 s of standstill.
+    // The nights have 7,092 h or 25,531,200 s. By day a stop is shorter than the 600 s of the step. By night 60 W go off, but for 600 s of each of 365 nights:
+    // (100 × 31,449,125 - 60 × (25,531,200 - 219,000)) / 3600 = 451,716.8 Wh for each lift.
+    const busy = { ...plain, zones: ['z'], standby: { powerW: 100, first: { dropW: 60, afterS: 600 } } }, year = liftYear(busy, 21000, OFFICE_LIFT_NIGHT_S)
+    expect(year.stillWh).toBeCloseTo(451716.8, 1)
+    const { liftsWh } = prepareOfficeLifts([busy, { ...busy, id: 'b' }], 42000, i => i === 1 ? 1 : 0, 1).hour(0)
+    expect(liftsWh).toBeCloseTo(2 * 451716.8 / (31449125 / 3600), 4)
+  })
   const sumOf = of => Array.from({ length: 8760 }, (_, i) => of(i)).reduce((sum, value) => sum + value, 0)
   it('spreads the year over the hours of offices', () => {
     // Table 4: 0.605 m² of desks with 0.1 person and 0.105 m² of meeting rooms with 0.42, at the busiest hour of the week.

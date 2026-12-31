@@ -256,8 +256,16 @@ export function bindSheet() {
       if (!dialog.open && document.activeElement === document.body) el('headline')?.focus({ preventScroll: true })
     })
   })
+  // A click beside the sheet closes it. The margin of the sheet is the dialog too, and a selection of its text can end
+  // outside: neither is a click beside it.
+  const beside = ({ target, clientX: x, clientY: y }: MouseEvent) => {
+    const { left, right, top, bottom } = dialog.getBoundingClientRect()
+    return target === dialog && (x < left || x > right || y < top || y > bottom)
+  }
+  let began = false
+  dialog.addEventListener('pointerdown', event => (began = beside(event)))
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close()
+    if (began && beside(event)) dialog.close()
   })
 }
 

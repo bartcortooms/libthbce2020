@@ -261,6 +261,13 @@ class BbioRun {
           areaM2: getRawValue(group.area),
           heatingSetpointC: setpoints.heating, // REQ-004/012/039, AMB-008 unchanged
           coolingSetpointC: setpoints.cooling,
+          setpointsAt: iteration => {
+            const { dayOfYear, hourOfDay } = scenarioTime(iteration);
+            return {
+              heating: getThBHeatingSetpointForUsage(usage, dayOfYear, hourOfDay),
+              cooling: getThBCoolingSetpointForUsage(usage, dayOfYear, hourOfDay),
+            };
+          },
           nbHOccRef: referenceWeekOccupiedHours(usage),
           runningMeanC,
           coolingStart: usesBbioRule(this.config.comparisonProfile, 'COOLING_START_THRESHOLD') &&

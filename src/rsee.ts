@@ -1106,7 +1106,11 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     // Mobile protection. Choix_PM_GPM: 0 none, 1–3 shutter, 4–6 roller blind, both automatic, manual, manual motorised (Annexe III §5.9.2, §5.9.3.2.5).
     // 7–9 Venetian blind: automatic with slats that follow the sun, manual, automatic with slats fixed at 45° (type-GPM-sv, p. 182).
     const protectionKind = read('Choix_PM_GPM')
-    const airClass = read('Typo_Permea_PM')
+    const airClassOfFile = read('Typo_Permea_PM')
+    // AMB-600: class 5 of Tableau 40 is a window without protection, so beside a protection it can only be the most open class of one.
+    const isOpenest = airClassOfFile === 5 && protectionKind >= 1 && protectionKind <= 9
+    const airClass = isOpenest ? 4 : airClassOfFile
+    if (isOpenest) mapped.add('PROTECTION_AIR_CLASS', 'Mobile protections with the air-passage class of a window without one (5). They have the most open class of a protection, which lets 75 % of the air through when it is closed (Annexe III Tableau 40, AMB-600).', 1)
     let protection = {}
     let suppliedSettings = false
     if (behindGlass && protectionKind >= 7 && protectionKind <= 9) {

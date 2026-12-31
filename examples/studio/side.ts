@@ -25,6 +25,7 @@ import { exampleChange } from './example-change.ts'
 import { answerGain, gainProbes } from './answer-gain.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
+import { addressOf } from './pieces.ts'
 import { useNames, useOf } from './uses.ts'
 import type { Offered } from './options.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
@@ -275,13 +276,14 @@ const repository = 'https://github.com/bartcortooms/libthbce2020'
 const outside = (address: string, words: string) =>
   h('a.link', { href: address, target: '_blank', rel: 'noopener' }, words)
 /** The last line of the page: where the code is, and where to say that something is wrong. */
-const sourceLine = () => [
+const sourceLine = (offline = addressOf('offline')) => [
   h(
     'span',
     L('Projet open source : ', 'Open source project: '),
     outside(repository, L('code sur GitHub', 'code on GitHub'))
   ),
-  outside(repository + '/issues', L('Signaler un problème', 'Report a problem'))
+  outside(repository + '/issues', L('Signaler un problème', 'Report a problem')),
+  offline ? h('a.link', { href: offline, download: '' }, L('Version hors ligne', 'Offline version')) : null
 ]
 /** The bar at the foot of a phone: the settings, or the answer of a trial that waits for one. */
 function renderFoot() {
