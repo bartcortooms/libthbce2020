@@ -50,12 +50,14 @@ function coverOf({ shape, envelope }: House, { spaces: [space, above] }: HouseFa
   if (space === 'upper' || shape.levels.length === 1) return between('roof', envelope.roof?.uValue, films.roof)
   return envelope.lowerRoof ? between('lower-roof', envelope.lowerRoof.uValue, films.roof) : between('lower-ceiling', envelope.lowerCeiling?.uValue, films.ceiling)
 }
-function constructionOf(house: House, face: HouseFace): Construction | undefined {
+/** The schema asks for a construction on every surface. This one has a name and says nothing else. */
+const UNKNOWN: Construction = { key: 'not-declared' }
+function constructionOf(house: House, face: HouseFace): Construction {
   const [space] = face.spaces, { sunspace } = house.envelope
-  if (face.normal[2] < -near) return floorOf(house, face)
+  if (face.normal[2] < -near) return floorOf(house, face) ?? UNKNOWN
   if (space === 'sunspace') return isUpright(face) ? { key: 'sunspace-walls', u: sunspace?.walls.uValue } : { key: 'sunspace-roof', u: sunspace?.roof.uValue }
   // The walls of a garage and the slopes over an attic have no U in the declaration.
-  if (space !== 'ground' && space !== 'upper') return undefined
+  if (space !== 'ground' && space !== 'upper') return UNKNOWN
   return isUpright(face) ? wallOf(house, face) : coverOf(house, face)
 }
 
@@ -92,7 +94,7 @@ function glassOf({ envelope, shape: { roof } }: House, { typeId, inSlope }: Hous
   return { u, solar: winter && winter.sw1 + winter.sw2 + winter.sw3, light: lightOf(type), opens: (type.aouvMaxFraction ?? 0) > 0 }
 }
 const writeGlass = (id: string, { u, solar, light }: Glass) => element('WindowType', { id }, text('Name', id), text('U-value', u, { unit: 'WPerSquareMeterK' }),
-  ...solar === undefined ? [] : [text('SolarHeatGainCoeff', solar, { unit: 'Fraction' })], ...light === undefined ? [] : [text('Transmittance', light, { type: 'Visible', unit: 'Fraction' })])
+  ...solar === undefined ? [] : [text('SolarHeatGainCoeff', solar, { unit: 'Fraction' })], ...light === undefined ? [] : [text('Transmittance', light, { type: 'Visible', surfaceType: 'Both', unit: 'Fraction' })])
 
 // ---- Surfaces
 const typeOf = ({ spaces, skin, normal, points }: HouseFace, buried: boolean, crawl: boolean) => {
@@ -129,7 +131,7 @@ class Surfaces {
   write(face: HouseFace, id: string): string {
     const construction = constructionOf(this.house, face), { shape, envelope } = this.house, type = typeOf(face, shape.earth !== undefined, envelope.crawlSpace !== undefined)
     const outside = type === 'ExteriorWall' || type === 'Roof'
-    return element('Surface', { id, surfaceType: type, constructionIdRef: construction && this.constructions.id(construction.key, construction), exposedToSun: String(outside) },
+    return element('Surface', { id, surfaceType: type, constructionIdRef: this.constructions.id(construction.key, construction), exposedToSun: String(outside) },
       ...face.spaces.map(space => element('AdjacentSpaceId', { spaceIdRef: space })), rectangular(face, face.points, false), planar(face.points),
       ...face.holes.map((hole, i) => this.opening(face, hole, id + '-opening-' + (i + 1))))
   }
@@ -201,7 +203,8 @@ function turnedTo(model: HouseModel, { rotationClockwiseDegrees }: HouseShape): 
 export function writeGbxml(house: House, { names = {} }: GbxmlExportOptions = {}): GbxmlExport {
   const { shape, site } = house, model = turnedTo(modelOf(shape), shape), surfaces = new Surfaces(house), said = { ...english, ...names }
   const written = model.faces.map((face, i) => surfaces.write(face, surfaceId(i))), { latitude, longitude, altitude } = site
-  const location = element('Location', {}, text('Longitude', longitude), text('Latitude', latitude), text('Elevation', altitude), text('CADModelAzimuth', 0))
+  // The schema asks for a postal code. It stays empty, because the declaration has none.
+  const location = element('Location', {}, text('ZipcodeOrPostalCode', ''), text('Longitude', longitude), text('Latitude', latitude), text('Elevation', altitude), text('CADModelAzimuth', 0))
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n` + element('gbXML', {
     xmlns: 'http://www.gbxml.org/schema', version: '7.03', useSIUnitsForResults: 'true', temperatureUnit: 'C', lengthUnit: 'Meters', areaUnit: 'SquareMeters', volumeUnit: 'CubicMeters',
     SurfaceReferenceLocation: 'InteriorSurface'

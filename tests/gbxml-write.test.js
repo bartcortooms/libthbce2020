@@ -187,7 +187,15 @@ describe('what a gbXML file says of a house', () => {
     expect(Number(one(material, 'R-value').text)).toBeCloseTo(1 / 0.2 - 0.17, 6)
     expect(Number(one(material, 'Thickness').text)).toBe(wall)
     // The walls of the garage have no U in the declaration.
-    expect(surfaces.filter(({ spaces: [first] }) => first === 'garage').every(({ construction }) => construction === undefined)).toBe(true)
+    expect(surfaces.filter(({ spaces: [first] }) => first === 'garage').every(({ construction }) => Number.isNaN(constructions.get(construction)))).toBe(true)
+  })
+  it('has what the schema requires, also where the house says nothing', () => {
+    const known = new Set(all(root, 'Construction').map(({ attributes }) => attributes.id))
+    expect(surfaces.every(({ construction }) => known.has(construction))).toBe(true)
+    expect(one(root, 'Campus', 'Location', 'ZipcodeOrPostalCode').text).toBe('')
+    const light = all(root, 'WindowType').flatMap(type => all(type, 'Transmittance'))
+    expect(light.length).toBeGreaterThan(0)
+    expect(light.every(({ attributes }) => attributes.surfaceType === 'Both')).toBe(true)
   })
   it('looks where the house looks, with north at the top', () => {
     const living = surfaces.find(({ openings }) => openings.some(({ points }) => Math.abs(areaOf(points) - 6.3) < 1e-6))
