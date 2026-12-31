@@ -12,6 +12,7 @@ import type { XmlNode } from '../xml.js'
 import type { GbxmlBuilding, GbxmlReading } from './types.js'
 
 export type * from './types.js'
+export { writeGbxml } from './write.js'
 
 /**
  * The angle of the y axis from the north (`CADModelAzimuth`). The schema counts an azimuth clockwise from the north. It does not

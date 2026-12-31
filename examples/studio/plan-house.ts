@@ -294,22 +294,25 @@ export function setThick(plan: Plan, metresThick: number) {
 const longest = 40,
   /** The shortest piece of wall, beside a corner. The text of a plan holds none that is shorter. */
   shortest = 0.1,
-  /** The narrowest wing: a room of 1.30 m, and never less than 2 m outside. */
-  narrowest = (plan: Outline) => Math.max(2, 1.3 + 2 * thickOf(plan))
-/** The least distance between two walls that face each other, across the rooms or across a court. */
-function closest(plan: Outline, across: 'rooms' | 'court') {
+  /** The narrowest wing outside. */
+  wing = 2
+/** The narrowest wing: a room of 1.30 m, and never less than 2 m outside. */
+export const narrowest = (plan: Outline) => Math.max(wing, 1.3 + 2 * thickOf(plan))
+/** The least distance between two walls that face each other, across the rooms or across a court, and which walls. */
+export function closest(plan: Outline, across: 'rooms' | 'court') {
   const count = plan.pts.length
-  let least = Infinity
+  let far = Infinity,
+    between: [number, number] | undefined
   for (let i = 0; i < count; i++)
     for (let j = 0; j < count; j++) {
       const [o, p] = [outward(plan, i), outward(plan, j)]
       if (o[0] !== -p[0] || o[1] !== -p[1]) continue
       const [a, b] = [boxOf(ends(plan, i)), boxOf(ends(plan, j))],
-        far = ((b.x0 - a.x0) * o[0] + (b.y0 - a.y0) * o[1]) * (across === 'rooms' ? -1 : 1),
+        off = ((b.x0 - a.x0) * o[0] + (b.y0 - a.y0) * o[1]) * (across === 'rooms' ? -1 : 1),
         over = o[0] ? Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) : Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)
-      if (far > 0 && over > 1e-6) least = Math.min(least, far)
+      if (off > 0 && over > 1e-6 && off < far) [far, between] = [off, [i, j]]
     }
-  return least
+  return { far, between }
 }
 /** Two inside corners that nearly touch across the rooms: the house would be cut in two there. */
 function pinched(plan: Outline) {
@@ -368,13 +371,13 @@ export function sound(plan: Outline, leastM2 = 20) {
         `A piece of wall of less than ${metres(shortest)} m would be left.`
       )
     )
-  if (plan.pts.length > 6 && closest(plan, 'court') < 1 - 1e-6)
+  if (plan.pts.length > 6 && closest(plan, 'court').far < 1 - 1e-6)
     refuse(
       L('Il resterait moins de 1 m entre deux murs, dehors.', 'Less than 1 m would be left between two walls, outside.')
     )
   if (
     Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) ||
-    (plan.pts.length > 6 && closest(plan, 'rooms') < narrowest(plan) - 1e-6) ||
+    (plan.pts.length > 6 && closest(plan, 'rooms').far < narrowest(plan) - 1e-6) ||
     areaOf(plan.pts) < leastM2 ||
     turnsBack(plan) ||
     pinched(plan) ||
