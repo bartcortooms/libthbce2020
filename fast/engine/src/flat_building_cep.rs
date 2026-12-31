@@ -432,6 +432,9 @@ impl Plant for GroupPlant<'_> {
     fn cool_the_floor(&mut self, i: usize, season: bool, h: &HourBalance, theta_iifr: f64) -> Result<(f64, f64), String> {
         self.own.as_mut().map_or(Ok((0.0, 0.0)), |(p, _)| p.cool_the_floor(i, season, h, theta_iifr))
     }
+    fn dries(&self) -> bool {
+        self.own.as_ref().is_some_and(|(p, _)| p.dries())
+    }
     fn has_pipes(&self) -> bool {
         self.of.pipes.is_some() || self.own.as_ref().is_some_and(|(p, _)| p.has_pipes())
     }
@@ -450,7 +453,7 @@ impl Plant for GroupPlant<'_> {
                 (n.conv, n.rad, n.q_sys_ch) = (0.0, 0.0, 0.0);
             }
             if *homes != 1.0 {
-                for x in [&mut n.conv, &mut n.rad, &mut n.q_sys_ch, &mut n.q_sys_fr] {
+                for x in [&mut n.conv, &mut n.rad, &mut n.q_sys_ch, &mut n.q_sys_fr, &mut one.latent] {
                     *x /= *homes;
                 }
             }

@@ -87,6 +87,8 @@ pub struct Asked {
     /// Hour of the year from 0.
     pub i: usize,
     pub need: Need,
+    /// Cold for the water that condenses, beside that of `need`, Wh, 0 or below.
+    pub latent: f64,
     pub now: Temperatures,
     pub aut_ch_eff: bool,
     pub aut_fr_eff: bool,
@@ -120,6 +122,10 @@ pub trait Plant {
     /// Cold that a floor gives to the air and to the surfaces without air conditioning, W, 0 or below. `season`: that of the heating.
     fn cool_the_floor(&mut self, _i: usize, _season: bool, _h: &HourBalance, _theta_iifr: f64) -> Result<(f64, f64), String> {
         Ok((0.0, 0.0))
+    }
+    /// An air conditioner cools the rooms, and dries their air.
+    fn dries(&self) -> bool {
+        false
     }
     /// Heating water runs through pipes: their losses count in the need of the season.
     fn has_pipes(&self) -> bool {
@@ -720,10 +726,16 @@ impl<'a> Group<'a> {
             now.check()?;
         }
 
-        let water = water_balance(&e, r.usage.moisture(i, r.n_adeq, r.room.a_gr), r.volume, flows.rho_int, omega);
+        let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
+        // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
+        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() {
+            water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, 1.0, coil_of_an_air_conditioner(n.q_sys_fr, now.i_mean), true)
+        } else {
+            (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0)
+        };
 
         // The equipment, whose losses warm the rooms in the next hour.
-        let asked = Asked { i, need: n, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
+        let asked = Asked { i, need: n, latent, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
         self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water };
         Ok(())
     }

@@ -111,6 +111,7 @@ rules! {
     lump_limit: LumpLimit = "cooling-lump-sum.above-the-high-threshold" { AsPrinted = "as-printed", None = "none" }
     /// Not a reading of the specification: at a change of the clock 28 days from 9 h to 9 h are not 672 hours.
     season_windows: SeasonWindows = "season-running-sums.window-after-a-clock-change" { Days = "whole-days", Hours = "last-672-hours" }
+    drying: Drying = "cooling-coils-of-the-emitters.emitters-that-dry-the-air" { EveryCoil = "every-coil-in-room-air", DeclaredFans = "only-with-declared-fans" }
     /// The minutes that a machine needs to go over from hot water to cooling. Without them is no option of the specification.
     change_over: ChangeOver = "heat-pump-in-an-hour.time-to-change-over" { AfterWater = "only-after-hot-water", None = "none-and-cooling-gets-the-whole-hour" }
     reversible_rest: ReversibleRest = "heat-pump-in-an-hour.rest-of-a-reversible-machine" { ByDemand = "heating-unless-it-cools", ByHeat = "heating-unless-it-gives-cold" }

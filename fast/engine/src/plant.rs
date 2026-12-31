@@ -239,6 +239,9 @@ impl<'a> HousePlant<'a> {
 }
 
 impl Plant for HousePlant<'_> {
+    fn dries(&self) -> bool {
+        self.e.cooling.is_some() && self.rules.drying == Drying::EveryCoil
+    }
     fn has_pipes(&self) -> bool {
         self.e.systems.iter().any(|s| !s.nets.is_empty())
     }
@@ -423,7 +426,7 @@ impl Plant for HousePlant<'_> {
         }
 
         // The cooling: `demand-on-a-machine-that-cools` and `heat-pump-in-an-hour`. What a machine cannot give is asked again in the next hour.
-        let cold_asked = -a.need.q_sys_fr;
+        let cold_asked = -(a.need.q_sys_fr + a.latent);
         let (mut cools, mut rests) = (false, true);
         if let Some(c) = &e.cooling {
             let ar = cold_asked + (self.cold.ar - self.cold.fou).max(0.0);

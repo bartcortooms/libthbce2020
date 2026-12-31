@@ -450,6 +450,29 @@ fn moisture(g: &G, _: &Rules) -> Out {
     Ok(vec![("omega_i_end", v(water_balance(&e, g.n("w_int_occ") + g.n("w_int"), g.n("V"), g.n("rho_int"), g.n("omega_i_fin"))))])
 }
 
+fn coil(g: &G, _: &Rules) -> Out {
+    only(g.len("batterie") == 1 && g.w("batterie") == "constant" && g.w("id_type") == "fictitious", "a coil with water, or several emitters")?;
+    let (air, dry) = coil_of_an_air_conditioner(g.n("Q_sys_fr_em"), g.n("theta_i_mean"));
+    Ok(vec![("Q_m_recirc_eff", v(air)), ("omega_sat", v(dry))])
+}
+fn drying(g: &G, _: &Rules) -> Out {
+    let mut e = Entering::default();
+    e.q = g.n("sum_Qma");
+    e.q_omega = g.n("sum_omega_Qma");
+    let shares = g.l("Rat_eff_fr");
+    let found: Vec<(f64, f64)> = shares
+        .iter()
+        .enumerate()
+        .map(|(k, part)| water_balance_with_drying(&e, g.n("w_int_occ") + g.n("w_int"), g.n("V"), g.n("rho_int"), g.n("omega_i_fin"), *part, (g.l("Q_m_recirc_eff")[k], g.l("omega_sat")[k]), g.b("id_bfr")))
+        .collect();
+    let end = if shares.iter().sum::<f64>() > 0.0 {
+        shares.iter().zip(&found).map(|(part, x)| part * x.0).sum()
+    } else {
+        water_balance(&e, g.n("w_int_occ") + g.n("w_int"), g.n("V"), g.n("rho_int"), g.n("omega_i_fin"))
+    };
+    Ok(vec![("omega_i_end", v(end)), ("Q_sys_lat_em", found.iter().map(|x| x.1).collect())])
+}
+
 fn extract(g: &G, r: &Rules) -> Out {
     only(g.w("Usage_number") == "1" && g.n("i_rafnoc_active") == 0.0, "a flat, or more air at night")?;
     let n = g.len("q_spec_rep_conv_pointe");
@@ -1255,7 +1278,7 @@ fn vectors() {
         ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
-        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
+        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
