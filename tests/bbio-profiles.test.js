@@ -47,6 +47,10 @@ describe('the Bbio comparison', () => {
     // Until the first such return nothing differs.
     for (let hour = 0; hour < half[0]; hour++) if (group(before, hour).occupied) expect(share(after, hour)).toBe(share(before, hour))
     expect(share(before, half[0])).toBe(0)
+    // A zone with a declaration of shared air has the rule too: here one group that shares it with nobody.
+    const { bbio: { initialHumidity, ...bbio }, ...house } = JSON.parse(JSON.stringify(bioclimaticDeclaration(study))), [{ id: zoneId }] = house.building.zones
+    const shared = compileBioclimatic({ ...house, bbio: { ...bbio, sharedZoneBbio: { zoneId, hall: 'NONE', airInlets: 'NONE', floorAboveGround: 0, initialHumidity } } }, study.climate)
+    expect((await bbioOf(withBbioProfile(shared, `${windows}+windows-on-return`))).bbio.value).toBeCloseTo(after.bbio.value, 6)
   })
 
   it('leaves the horizon out for walls and roofs, and keeps it for thermal bridges, windows and trees (AMB-365)', async () => {

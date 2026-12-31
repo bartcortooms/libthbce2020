@@ -542,7 +542,7 @@ describe('The files', () => {
     )
   for (const [size, language, usage, groups] of [[widths[0], 'fr', 4, 1]])
     it(
-      `${size[0]} px, ${language}: a building of use ${usage} has its Bbio, and no word of homes or of another use`,
+      `${size[0]} px, ${language}: a building of use ${usage} has its Bbio, what its file lacks for the rest, and no word of homes or of another use`,
       { timeout: 240000 },
       async () => {
         const { page, errors, close } = await visit(size, language),
@@ -588,7 +588,8 @@ describe('The files', () => {
         }
         for (const fig of ['dh', 'cep']) {
           await page.locator('#tab-' + fig).click()
-          expect(await page.locator('#image .reasons').innerText()).toMatch(/que le Bbio/)
+          // This file has no inertia. The page says what the file lacks, not that a school has no DH or Cep.
+          expect(await page.locator('#image .reasons').innerText()).toMatch(/^L’inertie séquentielle ou annuelle/)
           await sound(page, fig + ' of use ' + usage)
           await own(fig)
         }
