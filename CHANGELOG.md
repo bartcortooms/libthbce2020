@@ -28,6 +28,7 @@ Results of a declaration that 0.21.0 accepts change in two cases, the first two 
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
+- **The Atelier online loads in pieces.** It fetches the weather of a place when it is needed. The page as one file with everything stays: **Version hors ligne · Offline version**, in the last line of the website, downloads it, and `npm run lab` still writes it as `dist/studio.html`. The website is now in `dist/site`. When the weather does not come, the page says so and offers another try. No result changes.
 - **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
 - **A year of offices or teaching** takes about a fifth less time to calculate, and a year of homes a little less. The results are the same.
 

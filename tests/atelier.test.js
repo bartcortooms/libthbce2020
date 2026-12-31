@@ -1097,7 +1097,7 @@ describe('Waiting for a year', () => {
       weather = JSON.stringify({ 'H2b.now': packYears('H2b') })
     vi.stubGlobal('document', {
       documentElement: {},
-      getElementById: id => ({ textContent: id === 'open-weather' ? weather : '""' })
+      getElementById: id => ({ textContent: id === 'weather-H2b-now' ? weather : '""' })
     })
     vi.stubGlobal(
       'Worker',

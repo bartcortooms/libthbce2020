@@ -31,7 +31,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
 | --- | --- |
 | `src/` | The library. `src/method/` follows the method; the rest is the public interface ([API](docs/api.md)) |
 | `fast/` | [A second, faster calculation of the Bbio, DH and Cep](docs/fast.md) in Rust, compiled to WebAssembly. Experimental: the library is the reference |
-| `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, with Preact for words and controls ([live.ts](examples/studio/live.ts)) and our own drawing for the pictures ([dom.ts](examples/studio/dom.ts)), built into one offline HTML file by `examples/build.js` |
+| `examples/studio/`, `examples/studio.css` | The Atelier: TypeScript, with Preact for words and controls ([live.ts](examples/studio/live.ts)) and our own drawing for the pictures ([dom.ts](examples/studio/dom.ts)), built by `examples/build.js` into the website, which loads in pieces, and into one offline HTML file with everything |
 | `tests/` | Tests of both. `tests/atelier.test.js` is the one for the page |
 | `docs/` | Worked guides, interpretations, sources and known differences. [The list](docs/README.md) has every document: add a line for a new one |
 | `layout/` | Browser checks of the built page |
@@ -53,7 +53,7 @@ For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) g
   5. Leave the [studies kept aside](docs/validation.md#studies-kept-aside) alone.
 - **Tests:** before you add a test that calculates a year, look for one that already does and add your check to it. Try a rule by itself once, and not again beside every equipment, zone, width and language: a second case needs a reason that you can write beside it. A file that takes more than two minutes on GitHub gives something up before it gets more.
 - **Version:** a change in calculated results takes a version newer than the last release in the same pull request, with its line in the [changelog](CHANGELOG.md). Changes between two releases share one version. [Releases](docs/releases.md) has the rule and the procedure.
-- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It also holds the page to 5 MB gzipped and its first picture to 3 s at 10 Mbit/s ([weight.test.js](layout/weight.test.js)). It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
-- **Libraries:** the Atelier may use an open-source library where it clearly adds something and the page still works offline as one file. The calculation library stays free of runtime dependencies.
+- **Page:** look at it in a browser before and after a change of setting, at phone and desktop widths, in both languages. `layout/` checks that everything draws, that nothing overflows and that the page keeps still. It also holds a first visit to the website to 3.2 MB gzipped, the offline file to 5 MB, and the first picture to 3 s at 10 Mbit/s ([weight.test.js](layout/weight.test.js)). It does not see whether it is good. Colours are defined only in `examples/studio/color.ts`.
+- **Libraries:** the Atelier may use an open-source library where it clearly adds something and the offline file still holds everything. The page asks nothing of another server. The calculation library stays free of runtime dependencies.
 - Do not commit the regulatory weather files, real studies or anything else we may not redistribute.
 - `main` is published to GitHub Pages. Work through a pull request.

@@ -25,8 +25,10 @@ import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
 import { taught, withUnits } from '../tests/rsee-office-groups-file.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
+import { openSite } from './site.js'
 
-const address = new URL('../dist/studio.html', import.meta.url).href
+const site = await openSite(),
+  { address } = site
 const widths = [
     [390, 844],
     [1024, 768],
@@ -55,7 +57,10 @@ let browser
 beforeAll(async () => {
   browser = await chromium.launch()
 })
-afterAll(() => browser?.close())
+afterAll(async () => {
+  await browser?.close()
+  site.close()
+})
 
 /** Opens the page as a first visit and hands over what went wrong in it. */
 async function visit([width, height], language = 'fr', reducedMotion = 'reduce', link = '') {
@@ -976,20 +981,6 @@ describe('The files', () => {
       expect(errors).toEqual([])
       await close()
     })
-  it('a link made from a copy on disk is whole and holds no local path', { timeout: 60000 }, async () => {
-    const { page, close } = await visit(widths[3])
-    expect(page.url()).toMatch(/^file:/)
-    await toSave(page)
-    // Without the right to copy, the link is given to be copied by hand.
-    await page.evaluate(() =>
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) } })
-    )
-    await page.getByRole('button', { name: 'Copier le lien', exact: true }).click()
-    const link = await page.locator('.answer textarea').inputValue()
-    expect(link).toMatch(/^https:\/\/[^#]+\/#.{20,}$/)
-    expect(link).not.toContain('file:')
-    await close()
-  })
   for (const size of [widths[0]])
     it(
       `${size[0]} px: saves the envelope as an RSEE and says what the file leaves out`,

@@ -93,7 +93,11 @@ const chooseWeather = () =>
     { type: 'button', onclick: () => go({ sheet: 'weather' }) },
     L('Choisir vos années météo…', 'Choose your weather years…')
   )
-const again = () => h('button.primary', { type: 'button', onclick: retry }, L('Réessayer', 'Try again'))
+/** Where the site has changed since, only the page of today knows its files. */
+const again = (cls = 'button.primary') =>
+  state.unloaded?.gone
+    ? h(cls, { type: 'button', onclick: () => location.reload() }, L('Recharger la page', 'Reload the page'))
+    : h(cls, { type: 'button', onclick: retry }, L('Réessayer', 'Try again'))
 /** Where a house without a year of its own could not be calculated: to the one that was on screen before it. */
 const toEarlier = () => {
   const earlier = state.busy ? undefined : houseBefore()
@@ -484,7 +488,7 @@ function showFailure(root: HTMLElement, first: boolean) {
     state.notice
       ? h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Choisir…', 'Choose…'))
       : null,
-    first && state.error ? h('button.link', { type: 'button', onclick: retry }, L('Réessayer', 'Try again')) : null,
+    state.error && (first || state.unloaded) ? again('button.link') : null,
     earlier || !first
       ? h(
           'button.link',

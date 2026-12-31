@@ -16,7 +16,7 @@ beforeAll(async () => {
     { climateZone, zone } = siteOfDeclaration(house),
     place = climateZone ?? zone,
     packed = JSON.stringify({ [`${place}.${example.future}`]: packYears(place) })
-  vi.stubGlobal('document', { getElementById: id => (id === 'open-weather' ? { textContent: packed } : null) })
+  vi.stubGlobal('document', { getElementById: id => (id === 'weather-H2b-now' ? { textContent: packed } : null) })
   study = prepare(house, await loadClimate({ location: siteOf(house), ...(await openYears(place, example.future, 'text')) }))
 })
 

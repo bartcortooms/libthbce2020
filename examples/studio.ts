@@ -20,6 +20,7 @@ import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
 import { bindLight, letGo, markRows } from './studio/light.ts'
+import { soonNeeded } from './studio/weather-ahead.ts'
 import { keepStep, readAddress } from './studio/nav.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
 
@@ -59,6 +60,7 @@ function everything() {
   for (const [id, act] of parts) safely(id, act)
   keepStep()
   keepLater()
+  soonNeeded()
 }
 /** Several changes of one gesture are drawn together. */
 on('draw', () => {
