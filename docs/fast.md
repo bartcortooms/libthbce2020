@@ -89,7 +89,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
 | `LIBRARY` | The library itself does not calculate this study, and `reason` has its words. `study.preflight` cannot tell, because the library finds it at the start of the year: a machine that contradicts another, or a state before the first hour that is not possible |
-| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: an electric or solar tank that stays below 55 °C for more than a week, or a temperature of the rooms or of the heating water outside the range from -50 to 100 °C, or windows that lose more heat with open shutters than the rooms can give them |
+| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: a temperature of the rooms or of the heating water outside the range from -50 to 100 °C, or windows that lose more heat with open shutters than the rooms can give them |
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
@@ -106,7 +106,7 @@ For the DH and the Cep it knows this equipment:
 
 Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different equipment in one group, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
-The tank of a heat pump that stays below 55 °C for more than a week gives a result with `coldTank` (AMB-290). With an electric or solar tank that is so cold the fast calculation still stops, where the library goes on.
+A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 
 ### Flats
 

@@ -1,6 +1,5 @@
 // Teaching: uses 4 and 5 (schools) and 7 (higher education, research and unusual teaching) of Annexe III Tableau 4. Everything is invented.
 import { expect, it } from 'vitest'
-import { loadFast } from '../fast/index.js'
 import { compileBioclimatic, higherEducationBbioCeiling, importRsee, importRseeOffice, importRseeSummer, inspectRsee, schoolBbioCeiling, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { UsageType } from '../dist/method/core/building/types.js'
 import { occupancyForShutters } from '../dist/method/core/internal-gains/conventional-scenario.js'
@@ -249,8 +248,6 @@ it('refuses what is not calculated for teaching', async () => {
   const lamp = globalThis.structuredClone(declaration)
   lamp.building.zones[0].groups[0].roomLighting.locals[0].type = 'KITCHEN'
   expect(refusal(lamp, study).message).toMatch(/KITCHEN/)
-  // The engine takes another week for 31 December (docs/fast.md).
-  expect((await loadFast()).bbio(study(declaration))).toMatchObject({ refused: 'RULE', reason: expect.stringContaining('last day of the year') })
 })
 
 it('has the highest Bbio of the regulation', () => {

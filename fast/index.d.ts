@@ -53,7 +53,7 @@ export interface FastBbioParts extends FastBbio {
 export interface FastDh {
   readonly refused?: undefined
   readonly dh: number
-  /** The tank of a heat pump stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
+  /** The tank for hot water stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
   readonly coldTank?: true
 }
 
@@ -84,7 +84,7 @@ export interface FastCep {
   }
   /** kWh/m² a year that solar panels give, and the part of it that the house uses at once. */
   readonly panels?: { readonly production: number, readonly used: number }
-  /** The tank of a heat pump stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
+  /** The tank for hot water stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
   readonly coldTank?: true
 }
 
@@ -103,8 +103,7 @@ export interface FastCalculator {
   /** The same for a building in parts, instead of `simulateBbioParts`. It has no maximum. A refusal names the part. */
   bbioParts(declaration: BbioPartsDeclaration | BbioPartsWithoutLimit, climate: Climate): FastBbioParts | FastRefusal
   /**
-   * The DH of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its comfort profile. `STOPPED` is where the library mostly stops too,
-   * such as for a tank that is too small for the house and is not warmed by a heat pump.
+   * The DH of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its comfort profile. `STOPPED` is where the library mostly stops too.
    */
   dh(study: Study): FastDh | FastRefusal
   /** The Cep and the Cep,nr of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */
