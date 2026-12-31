@@ -77,8 +77,10 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       ? 'un seul groupe.'
       : `${groups.length} groupes, chacun avec ses températures, partagent l’air d’une zone. Elle a une seule pression intérieure, et l’air passe d’un groupe à l’autre par un hall (annexe III, § 5.5.3).`
   ),
-  HALL_GROUP: () =>
-    'Un groupe est marqué dans le fichier comme le hall de la zone, et l’air des autres groupes passe par lui. Le texte parle d’un espace de circulation (annexe III, § 5.5.3.1). Si ce groupe contient des logements, c’est peut-être une erreur de l’étude (AMB-215).',
+  HALL_GROUP: building =>
+    withoutHomes({ building })
+      ? 'Un groupe est marqué dans le fichier comme le hall de la zone, et l’air des autres groupes passe par lui. Le texte parle d’un espace de circulation (annexe III, § 5.5.3.1). Ses occupants, ses lampes et son débit suivent l’usage de la zone, comme pour les autres groupes (AMB-470).'
+      : 'Un groupe est marqué dans le fichier comme le hall de la zone, et l’air des autres groupes passe par lui. Le texte parle d’un espace de circulation (annexe III, § 5.5.3.1). Si ce groupe contient des logements, c’est peut-être une erreur de l’étude (AMB-215).',
   SEVERAL_DWELLINGS: ofZones(
     ({ dwellingInfo, usage, groups }) =>
       `${dwellingInfo!.numberOfDwellings} logements décrits ensemble, en une zone et ${groups.length > 1 ? `${groups.length} groupes` : 'un groupe'}. Ils sont calculés ensemble : les résultats sont ceux de l’ensemble et non d’un logement. L’occupation vient de leur nombre et de leur surface moyenne, ${n(floorOf(groups) / dwellingInfo!.numberOfDwellings, 1)} m² (annexe III, ${usage === 2 ? 'éq. 33 à 36, dont un dixième pour la circulation' : 'éq. 32'}).`
@@ -87,6 +89,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     ({ groups, infiltrationGeometry }) =>
       `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${[...new Set(groups.map(group => (group.surventilationTraversant ? 'oui' : 'non')))].join(' ou ')} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
   ),
+  PERMEABILITY_DEFAULT: () =>
+    'Le fichier demande la perméabilité par défaut de la méthode, et non une valeur mesurée : 0,6 m³/(h·m²) pour une maison, 1 pour des logements collectifs et 1,7 pour des bureaux, une école, l’enseignement supérieur, une cantine ou un gymnase (annexe III, § 5.6.3.3.3, tableau 30, AMB-572). Une valeur écrite à côté n’est pas utilisée.',
   PERMEABILITY_SAMPLING: () =>
     'Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3).',
   FAR_MASKS: () =>
@@ -142,7 +146,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   OPENING_HEIGHT_LIMIT: () =>
     'La hauteur entre le bas de l’ouverture la plus basse et le haut de la plus haute dépasse 15 m dans le fichier. La méthode ne laisse pas saisir plus de 15 m (annexe III, § 5.13.3.2.3, p. 266) : c’est la valeur utilisée. Il s’agit de la hauteur dans un même logement, ou dans un même local de grande hauteur. Celle d’un bâtiment a pu être saisie par erreur (AMB-442).',
   PERMEABILITY_FLAGS: () =>
-    'La perméabilité est marquée comme une valeur par défaut, ou mesurée avant des travaux restant à faire. La méthode remplace alors la valeur saisie par un défaut ou l’augmente de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Rien de cela n’est appliqué : le Q4Pa-surf est repris tel que saisi.',
+    'La perméabilité est marquée comme mesurée avant des travaux restant à faire. La méthode l’augmente alors de 0,3 m³/(h·m²) (annexe III, § 5.6.3.3.3). Ce n’est pas appliqué : le Q4Pa-surf est repris tel que saisi.',
   OPENING_RATIO_DEFAULT: () =>
     'Baies dont le ratio d’ouverture est marqué comme un défaut : le ratio du tableau 44 de l’annexe III pour leur type d’ouvrant est utilisé, et non celui écrit à côté (AMB-179). Le tableau ne compte pas une partie fixe de la baie.',
   OFFICE_ROOMS: ({ zones: [{ usage }] }) =>
@@ -348,22 +352,12 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /Only groups of homes can be the Hall/,
-    () => [
-      L('un groupe marqué comme hall', 'a group marked as the hall'),
-      L(
-        'Le fichier nomme un groupe comme le hall par lequel passe l’air des autres. Nous ne savons le calculer que pour des logements.',
-        'The file names a group as the hall through which the air of the others passes. We can only calculate that for homes.'
-      )
-    ]
-  ],
-  [
     /marked as the Hall/,
     () => [
       L('plusieurs halls dans une zone', 'several halls in one zone'),
       L(
-        'Le fichier nomme plusieurs groupes comme le hall par lequel l’air passe d’un logement à l’autre. La méthode n’en admet qu’un.',
-        'The file names several groups as the hall through which air passes from one home to another. The method allows only one.'
+        'Le fichier nomme plusieurs groupes comme le hall par lequel l’air passe d’un groupe à l’autre. La méthode n’en admet qu’un.',
+        'The file names several groups as the hall through which air passes from one group to another. The method allows only one.'
       )
     ]
   ],

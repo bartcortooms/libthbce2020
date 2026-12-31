@@ -10,7 +10,7 @@ import { total, yearsOfGroups, zoneOf, type ZoneOfGroups } from './groups-togeth
 import { haveOffices, simulateOfficeGroups } from './office-groups.js'
 
 export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | 'heatBudget' | 'heatBudgetDays'>, SettleOption {
-  /** The group that is itself the hall of the homes (Annexe III p. 133). Without one, a hall without walls or volume mixes the air. */
+  /** The group that is itself the hall of the zone (Annexe III p. 133). Without one, a hall without walls or volume mixes the air. */
   readonly hall?: { readonly groupId: string }
   /** The number of houses that each study stands for, in the same order, when it is a mean house. Flats say it themselves. */
   readonly houses?: readonly number[]
@@ -102,7 +102,7 @@ export function zoneOfGroups(studies: readonly Study[], { hall, houses }: Pick<G
  * Calculate the thermal groups of a zone of homes, from one study for each group: the summer comfort of each, and the consumption of all together. Air passes
  * between them in every hour, through the hall (Annexe III pp. 133 and 134). Each study declares its group as the only one of the zone, with its own
  * homes and the equipment of its mean home. Without `indicators`, only DH is calculated. Bbio is that of the whole zone, in a study of its own.
- * The groups can also be offices or higher education with their `officeEquipment`. Each has its consumption in `office` of its report.
+ * The groups can also be offices, a school or higher education with their `officeEquipment`. Each has its consumption in `office` of its report.
  */
 export async function simulateGroups(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions = {}): Promise<GroupsReport> {
   if (haveOffices(studies)) return simulateOfficeGroups(studies, { ...options, ...(hall && { hall }), ...(houses && { houses }) })

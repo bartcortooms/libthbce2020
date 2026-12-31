@@ -67,7 +67,13 @@ describe.each(Object.entries(wanted.hours))('the hour %s', (_, { h, expected }) 
 it('changes little with the readings of the library', () => {
   readings.ofTheSpecification = false
   const own = calculateOfficeEnergyYear(input)
+  const { unit } = equipment.ventilation, side = ({ terminals, ducts }) => ({ ducts, terminals: terminals.map(one => ({ ...one, flowInUse: one.flowInUse / 2, flowWhenEmpty: one.flowWhenEmpty / 2 })) }), fan = power => ({ ...power, inUseW: power.inUseW / 2, whenEmptyW: power.whenEmptyW / 2 })
+  expect([unit.supply.ducts.areaM2, unit.extract.ducts.areaM2]).toEqual(['DEFAULT', 'DEFAULT'])
+  const half = { ...unit, supply: side(unit.supply), extract: side(unit.extract), fans: { supply: fan(unit.fans.supply), extract: fan(unit.fans.extract) }, exchanger: { ...unit.exchanger, electricalPowerW: unit.exchanger.electricalPowerW / 2 } }
+  const halves = calculateOfficeEnergyYear({ ...input, equipment: { ...equipment, ventilation: { ...equipment.ventilation, unit: half, otherUnits: [half] } } })
   readings.ofTheSpecification = true
+  // Two units with half of the air each are one unit (AMB-573).
+  for (const [use, value] of Object.entries(own)) expect(halves[use], use).toBeCloseTo(value, 3)
   const sum = uses => uses.heating + uses.hotWater + uses.lighting + uses.ventilation
   expect(Math.abs(sum(own) / sum(year) - 1)).toBeLessThan(0.001)
 })
@@ -118,7 +124,8 @@ describe('the report', () => {
   it.each([
     ['without heating', own => without(own, 'heating'), 'The Cep of offices needs their heating and their hot water.'],
     ['without hot water', own => without(own, 'hotWater'), 'The Cep of offices needs their heating and their hot water.'],
-    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating or frostProtection in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.']
+    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating or frostProtection in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.'],
+    ['with coils in two units', own => { const unit = { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } }; return { ...own, ventilation: { ...own.ventilation, unit, otherUnits: [unit] } } }, 'The Cep is calculated when a coil warms or cools the air of one ventilation unit of the group. Each unit has pipes of its own to its coils (AMB-573).']
   ])('is refused %s', async (_, change, message) => {
     const refused = compileBioclimatic({ ...office, officeEquipment: change(equipment) }, study.climate)
     expect(refused.preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported', issues: [{ message }] } })

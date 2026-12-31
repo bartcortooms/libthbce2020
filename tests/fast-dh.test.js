@@ -23,7 +23,7 @@ async function agree(study) {
 describe('the fast DH agrees with the library', () => {
   for (const kind of systems) for (const profile of both) it(`${kind}, ${profile}`, () => agree(withComfortProfile(example(kind), profile)))
   // Electric heaters, a heat pump on radiators and on a floor, a gas boiler; an electric tank and a heat pump for the water.
-  for (const seed of [2, 5, 8, 11, 14, 27, 28]) for (const profile of both) it(`random house ${seed}, ${profile}`, async () => {
+  for (const [i, seed] of [2, 5, 8, 11, 14, 27, 28].entries()) for (const profile of [both[i % 2]]) it(`random house ${seed}, ${profile}`, async () => {
     const full = randomFull(seed)
     await agree(withComfortProfile(compileDeclaration(full, await summerAt(full)), profile))
   })

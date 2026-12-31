@@ -18,7 +18,8 @@ import { DhAdditionalInertiaHistory, DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, 
 import { resolveDhGroupInertia, type DhAdditionalInertiaParameters, type DhAdditionalInertiaStepInput, type DhAdditionalInertiaStepResult, type DhGroupInertiaInput } from '../core/thermal-model/dh-inertia.js';
 import { bbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
-import { prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
+import type { AutomaticWindow } from '../core/ventilation/automatic-bay-opening.js';
+import { controlSeasonOf, prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
 import type { InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { prepareOfficeVentilation, type OfficeVentilation, type OfficeVentilationResult } from '../core/ventilation/office-ventilation.js';
 import { createGroupDhAccumulator, type GroupDhHour } from '../indicators/dh/index.js';
@@ -39,7 +40,7 @@ import type { EnergyProfile } from './energy-comparison.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import type { AmongGroups } from './shared-plant-of-offices.js';
-import { airOfHour, groupsOfUnit, yearAlone, type GroupYear } from './shared-zone-dh.js';
+import { airOfHour, groupsOfUnits, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutCooling } from './office-hour.js';
 
 /** How the heating gives its heat to the rooms (Annexe III §8.1, Tables 82, 85 and 87). Its generator does not count in DH. */
@@ -63,8 +64,8 @@ export interface OfficeEquipment {
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
-  /** Windows that a control opens and shuts by its default settings, day and night (§5.13.3.1.3). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
-  readonly automaticWindows?: readonly string[];
+  /** Windows that a control opens and shuts, day and night (§5.13.3.1.3): the id for one with the default settings, or its own settings for each season (AMB-584). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
+  readonly automaticWindows?: readonly (string | AutomaticWindow)[];
   /** Our rules for DH that official results suggest: `closest`, or some of them by name. Omit for the published method. */
   readonly comfortProfile?: ComfortProfile;
   /** The same for the use of energy and the Cep. The allowance for cooling in the Cep takes the DH, with the rules of `comfortProfile`. */
@@ -133,7 +134,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
     { ...windowHypotheses(false, () => false), ...openingHypotheses(id => usesDhRule(profile, id)) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation), { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs, use = useScenario(zone.usage);
+  const ventilation = prepareOfficeVentilation(equipment.ventilation), use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment);
 
   const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, among);
@@ -171,11 +172,11 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const openingExchange = openings?.advance({ groupId, endHour, previousOperative: { endHour: iteration, temperature: operative }, previousAir: { endHour: iteration, temperature: state.air },
       outdoorTemperature: outdoor, windSpeed: metersPerSecond(climate.windSpeed), legalHour: hourOfDay, occupied: control.zoneOccupied,
       isHeatingSeasonWithoutCooling: authorization.heatingAuthorized && !authorization.coolingAuthorized, occupiedCoolingSetpoint: control.occupiedCoolingSetpointKelvin,
-      rawComfortLimit: control.rawComfortTemperatureKelvin, adaptiveComfortPeriod: control.adaptivePeriod,
+      controlSeason: controlSeasonOf(authorization), rawComfortLimit: control.rawComfortTemperatureKelvin, adaptiveComfortPeriod: control.adaptivePeriod,
       pm1Closures: openings.protectedBays.map(bay => integrator.getDhProtectedRprot(endHour, groupId, bay)) });
     const now = { hour: endHour, externalAir, previousAir, previousOperativeC: kelvinToCelsius(operative), inUse: use.isVentilated(dayOfYear, hourOfDay),
       legalHour: hourOfDay, heatingSeason: authorization.heatingAuthorized, coolingSeason: authorization.coolingAuthorized };
-    const air = ventilation.advance(now, sharedAs === undefined ? undefined : yield* groupsOfUnit(sharedAs, ventilation.onUnit(now)!));
+    const air = ventilation.advance(now, yield* groupsOfUnits(ventilation.onUnits(now)));
     const airHour = { hour: endHour, climate, externalAir, previousAir, ventilation: air, throughWindowsKgPerS: openingExchange?.massFlowKgPerS ?? 0 }, balance = yield* airOfHour(rooms.requestAir(airHour));
     const { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS, moist } = rooms.enteringAir(airHour, balance);
     const heating = calculateDhSingleEmitterHeatingStep({ emitter, heatingSetpoint: control.heatingSetpointKelvin, restart: { kind: 'NOT_APPLICABLE_TH_D' }, effectiveHeatingAuthorized: authorization.heatingAuthorized,

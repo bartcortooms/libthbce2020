@@ -10,7 +10,7 @@ import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
-import { isAtPlace, prepareTankPlace, tankAmbientConvention, type TankPlace } from '../core/thermal-model/tank-place.js';
+import { isAtPlace, prepareTankPlace, tankAmbientConvention, type RoomSeasons, type TankPlace } from '../core/thermal-model/tank-place.js';
 import { prepareHotWaterLoop, type LoopedSecondaryHour, type LoopedTankSecondaryDeclaration, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -91,6 +91,8 @@ export interface ThermodynamicWaterHeaterHourInput {
   readonly extractedAir?: ExtractedAirHour;
   /** AMB-300: the machine of the rooms, when it heats this tank too. */
   readonly roomMachine?: RoomMachineHour;
+  /** The seasons of the rooms. A machine that also heats the rooms needs them for the air around its tank. */
+  readonly seasons?: RoomSeasons;
 }
 
 /** ✅ Eq1948 ECS-only setpoint. */
@@ -139,6 +141,11 @@ export function resolveThermodynamicWaterHeaterCondenser(system: Pick<Thermodyna
 export const tankControllerConvention = (productionType: 0 | 1) => productionType === 0 ? 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const
   : 'AMB-312:PROGRAMMING_AND_EQ1813' as const;
 
+const isOnRoomMachine = ({ generator }: Pick<OtherWaterHeater, 'generator'>): boolean => 'idleRatio' in generator && generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE';
+/** What a report says about the air around the tank. */
+export const waterHeaterAmbientConvention = (heater: Pick<OtherWaterHeater, 'generator' | 'location'>, mode: 'TH_C' | 'TH_D', room20C: boolean) => tankAmbientConvention(heater.location,
+  isOnRoomMachine(heater) ? 'AMB-300:SEASONS_OF_THE_ROOMS' : room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C' : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C');
+
 /** One tank with its machine. The demand and the pipes are those of `part`, and each of its equal tanks gets the same share (Eq. 1952). */
 export function prepareThermodynamicWaterHeaterHour(
   system: ThermodynamicWaterHeaterSystem, mode: 'TH_C' | 'TH_D',
@@ -171,6 +178,8 @@ export function prepareThermodynamicWaterHeaterHour(
   }
   const generator = isTankElement(system.generator) ? system.generator : prepareThermodynamicWaterHeaterGenerator(system.generator);
   const tank = prepareThermodynamicWaterHeaterStorage(system.tank);
+  // AMB-300: one machine is one generation, so the air around it follows the seasons of the rooms (p. 670).
+  const ofRoomMachine = isOnRoomMachine(system);
   const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
   const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, room20C ? HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
   if (!isAtPlace(tank.position, system.location)) throw new Error('Thermodynamic water heater location and tank position must name the same place.');
@@ -213,7 +222,8 @@ export function prepareThermodynamicWaterHeaterHour(
     if (typeof previous?.previousDrawOccurred !== 'boolean') {
       throw new Error('Thermodynamic water heater requires the previous draw occurrence in its checkpoint.');
     }
-    const ambient = place.ambient(input.outdoorAirC);
+    if (ofRoomMachine && input.seasons === undefined) throw new Error('A tank on the machine of the rooms needs the seasons of the rooms.');
+    const ambient = place.ambient(input.outdoorAirC, ofRoomMachine ? input.seasons : undefined);
     const pipes = place.withOutsidePipe(calculateDhStorageSecondaryDistributionHour(secondary, {
       hour: input.endHour, groupId: tank.groupId, meanAirTemperature: input.meanAirTemperature,
       drawOccurred, previousDraw: { endHour: previous.endHour, occurred: previous.previousDrawOccurred },
@@ -256,8 +266,7 @@ export function prepareThermodynamicWaterHeaterHour(
     preparedSecondary: secondary, loopRecovery: loop?.recovered, volume: tank.volume,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
     standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
-    ambientConvention: tankAmbientConvention(system.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C'
-      : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
+    ambientConvention: waterHeaterAmbientConvention(system, mode, room20C),
     controllerConvention: tankControllerConvention(system.tank.productionType),
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
     condenserConvention: condenser.kind === 'AMB_063_CONVENTIONAL_UAHX'

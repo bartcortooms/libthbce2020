@@ -109,6 +109,7 @@ async function together(
 }
 /** The groups of a building without homes. Their Cep takes a second year, so that their DH does not wait for it. */
 async function officesTogether(
+  house: InParts,
   parts: readonly Study[],
   cepToo: boolean,
   { figs, days, progress, early }: Asked,
@@ -120,6 +121,7 @@ async function officesTogether(
         ? await simulateGroups(parts, {
             indicators: ['dh'],
             ...hours,
+            ...house.together,
             ...(progress ? { onProgress: progress } : {})
           })
         : undefined,
@@ -133,6 +135,7 @@ async function officesTogether(
     const year = await simulateGroups(parts, {
       indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'],
       ...hours,
+      ...house.together,
       // The year of the allowance and that of the energy are one to the page.
       ...(progress && {
         onProgress: ({ mode, completed, total }: Progress) =>
@@ -221,7 +224,7 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
   if (figs.some(fig => fig !== 'bbio') && installed.length === parts.length)
     try {
       const all = await (hasOfficeDh(house)
-          ? officesTogether(installed, cepToo, asked, report)
+          ? officesTogether(house, installed, cepToo, asked, report)
           : together(house, installed, cepToo, asked)),
         { amounts } = all
       ;({ years, energy } = all)

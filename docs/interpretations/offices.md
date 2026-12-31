@@ -50,6 +50,14 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-389 · Windows opened for fresh air** (§6.2.3.2.3 and §5.13, Eqs. 162, 256 and 413). In rooms without a system the declared flow is taken 1.7 times (Cfenb) in the hours of use. When people also open the windows against the heat, the larger of the two flows counts, not their sum.
   - *Why.* Eq. 256 takes the larger one.
   - *Doubt:* small.
+- **AMB-573 · Several balanced units for the same rooms** (Eqs. 156, 157 and 167, pp. 155 to 157; §5.6.3.8, Eqs. 173 and 174, pp. 159 and 160; §6.3.3, pp. 353 to 386; §6.12.3, p. 465). One group of offices or teaching can have several units: the first in `unit` and the rest in `otherUnits`. The text calculates every system `s` on its own and brings them together only in the rooms.
+  - *Own to each unit:* its ducts, stale air, exchanger with bypass, coils, fans, evaporation and extra ventilation. Extra ventilation is « une fonction d'un système de ventilation » (p. 465), so one unit can run at night while another stands still. All of them see the same rooms.
+  - *Added up:* the air drawn out and blown in, in the balance of the zone. The rooms get « un débit supplémentaire pour chaque débit spécifique soufflé », each with its own temperature and water (p. 159). The library adds these up to one flow with the same mass, heat and water. The electricity is the sum, after each unit has divided its own among its groups (Eq. 570).
+  - *Several groups.* A group can be on several units that also serve others. AMB-486 holds for each of them.
+  - *Bbio.* It does not change, because it has one conventional unit for every building (§6.1.3, p. 324).
+  - *What is not calculated:* the Cep when water warms or cools the air in more than one unit. Each unit then has pipes and pumps of its own, and a declaration has one circuit for these coils. DH needs no circuit and is calculated.
+  - *Check.* Two units with half of the air each have the energy of one unit in the Cep, for every use. Two groups that are both on two such units have the DH of one group on one unit.
+  - *Doubt:* small. No study with several units has been compared.
 - **AMB-390 · Heat of hot water** (§8.21 to §8.24 and §9.24). What tanks and pipes lose in the rooms is in the DH of offices when `officeEquipment.hotWater` describes electric tanks or the tank of the machine that heats the rooms (AMB-417). Pipes outside the heated rooms and other hot water are not calculated for offices yet, so their heat is left out.
   - *Effect:* a little too low. In two offices the heat of electric tanks raises DH by 1 to 2 %. Where DH is only 1 or 2 °C·h it adds up to 0.6.
 - **AMB-391 · Start of the year in Th-D.** The rooms start at 19 °C, the setpoint of heating (Eq. 837), with the humidity of the air outdoors. A declaration can give another start.
@@ -65,9 +73,24 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Why.* DH is counted only in the adaptive comfort period, when heating is never authorised (§4.6.3 and §13.5).
   - *Effect.* With heaters that only warm the air, the DH of four offices changes by at most 1 °C·h.
 - **AMB-394 · Windows of offices that open automatically.** (§5.13.3.1.3, Eqs. 246 and 247, p. 264). A file with six zeros for the settings of the control gets the default settings of the text. The windows then open and shut by the temperatures in Figure 62, day and night and in empty rooms, when it is at least 2 °C colder outdoors.
-  - *Why.* Six zeros would shut or open the windows at 0 °C, and the field beside them says that the default counts. People can overrule the control, as Table 41 has it. A file with other settings gets no DH.
-  - *Own readings.* The control opens over 1 °C, as by hand (AMB-217), and is shut at exactly the limit. Eq. 246 has no factor for noise and burglary on its part. In the Bbio every window counts as opened by hand (p. 262).
+  - *Why.* Six zeros would shut or open the windows at 0 °C, and the field beside them says that the default counts. People can overrule the control, as Table 41 has it. Settings of the project's own are in AMB-584.
+  - *Own readings.* The control opens over 1 °C, as by hand (AMB-217), and is shut at exactly the limit. Eq. 246 has no factor for noise and burglary on its part. In the Bbio every window counts as opened by hand (p. 262). The Cep has the control too, since version 0.22.0.
   - *Doubt: small. Effect:* large. In the one project with such windows DH is almost nothing. With windows that people open it would be about a hundred times as high.
+- **AMB-584 · Own settings of windows that open automatically** (§5.13.3.1.3, p. 264). The text lets the user give the settings « via des tableaux de paramètres distingués selon le type de saison », and it does not print these tables. A study file has six numbers for each season without names, such as `3 1 26 2 12 18`.
+  - *What the numbers are.* The method of 2012 prints the table (Tableau 37, p. 240): Δθop_1, Δθop_2, θop_base, Δθext_int, θei_seuil_bas and θei_seuil_haut. Its equation 343 (p. 241) makes the four temperatures of Figure 62 of them: θouv1 = θop_base + Δθop_1, θouv2 = θouv1 + Δθop_2, θfer1 = θop_base + Δθop_2 and θfer2 = θop_base. In our studies the numbers beside the code for default settings are those of this table, in its order. In a part of them one limit outdoors is 10 °C instead of 12.
+  - *Seasons.* Heating, between the seasons and cooling. A season with both heating and cooling takes the settings of heating, as in that table.
+  - *Which settings count.* The code beside the numbers (`Valeur_Declaree_Defaut_Ouverture_Baie_Auto`) decides: 1 for own settings, and 2 for the default ones of the text of 2020, also when other numbers stand beside it. The note `AUTOMATIC_WINDOWS_CODE` then says so. With another code the numbers are refused.
+  - *Order.* A window needs θfer2 < θfer1 ≤ θouv1 < θouv2, and a lower limit outdoors below the upper one. Other settings are refused, as in the [specification](../../spec/components/window-opening.yaml).
+  - *Effect.* In two invented offices the numbers of the table of 2012 give a DH within 1 % of the default settings of 2020 and a Cep within 0.3 %. Windows opened by hand give 1.6 and 2.8 times that DH.
+  - *Doubt: medium* for the meaning of the numbers, because the text of 2020 does not name them, and for the code. All windows of our studies with such numbers are opened by hand, so nothing has been compared.
+- **AMB-585 · Air inlets of offices and teaching** (§5.6.3.2, Table 21, p. 137, and Eqs. 141 to 149, pp. 147 to 150). `officeEquipment.ventilation.airInlets` has the inlets of the group as one, fixed or self-regulating. They let outdoor air in, or room air out, in the same balance of air as the leaks, in the DH and in the Cep.
+  - *Why.* The section names no use, and p. 136 has « La perméabilité et les entrées d’air sont définies au niveau du groupe ». The flow follows from the pressure alone, so nothing in it belongs to a home.
+  - *Height.* Air can move between storeys in these uses from 3 m of zone height (Eq. 138, p. 146). Half of the inlets then stand at a quarter of that height and half at three quarters, as p. 149 has it.
+  - *Several groups* can have different modules and reverse flows. All need the same kind and the same pressures (p. 150). Other groups are refused.
+  - *From a study file.* The codes are read as for homes ([AMB-200](ventilation.md)), and the modules of alike inlets are added together.
+  - *Bbio.* The inlets are left out, for the reasons in [AMB-165](openings.md): the Bbio has the conventional ventilation of the use. The text does not say it outright.
+  - *Effect: large.* In invented offices with a balanced unit, wide inlets lower the DH and raise the heating, because the wind blows through them.
+  - *Doubt:* small for the balance, medium for the Bbio. No study without homes that has inlets has been compared.
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.

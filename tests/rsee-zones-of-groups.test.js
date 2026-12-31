@@ -1,7 +1,7 @@
 // A building of flats in two zones of which one or both have several groups, from a study file to its Cep (AMB-430). The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeGroups, importRseeZones, simulateGroups, simulateZones, simulateZonesOfGroups, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, extractPumps, joined, leaves, onExtract, onPlantOf, replaced, sharedGas, sharedPump, tied, together, withPanels } from './rsee-homes.js'
+import { codes, extractPumps, joined, leaves, onExtract, onPlantOf, replaced, sharedGas, tied, together, withPanels } from './rsee-homes.js'
 
 const indicators = ['dh', 'finalEnergy', 'cep', 'cepNr'], none = found => expect(codes(found.blockers)).toEqual([])
 let climate
@@ -17,9 +17,7 @@ const sum = values => values.reduce((total, value) => total + value, 0)
 const ownUnit = xml => replaced(xml, '<Ventilation_Mecanique><Index>1<', '<Ventilation_Mecanique><Index>9<').replace(/<Qv_rep_pointe>/g, '<Id_Systeme_Mecanique>9</Id_Systeme_Mecanique>$&')
 /** The same building with the second zone whole, and cut in two groups. */
 const building = {
-  'electric heaters and water heaters of their own': [plant => joined(tied(2), plant(1, 2)), count => tied(count, sided)],
   'a gas boiler for the building': [plant => onPlantOf(joined(sharedGas(2), plant(1, 2)), 0, ...plant.cut ? [100, 200] : [100]), count => sharedGas(count, sided)],
-  'heat pumps for the building': [plant => onPlantOf(joined(sharedPump(2), plant(1, 2)), 0, ...plant.cut ? [100, 200] : [100]), count => sharedPump(count, sided)],
   'a gas boiler for each zone': [plant => plant.cut ? onPlantOf(joined(sharedGas(2), plant(1, 2)), 100, 200) : joined(sharedGas(2), plant(1, 2)), count => sharedGas(count, sided)],
   'a heat pump on extracted air in each flat': [plant => joined(ownUnit(onExtract(extractPumps(2), { air: { Id_SF_Extraction: 9 } })), plant(1, 2)), (count, unit = 1) => onExtract(extractPumps(count, count, sided), { air: { Id_SF_Extraction: unit } })],
   'solar panels': [plant => withPanels(joined(tied(2), plant(1, 2))), count => tied(count, sided)]

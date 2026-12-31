@@ -1,16 +1,37 @@
-import { readFileSync } from 'node:fs'
-import { basename } from 'node:path'
-import { URL } from 'node:url'
-
 // Which test files each parallel job of the workflow runs (`--shard=2/7`). A whole file goes to one job, so that its
 // set-up is calculated once and a year that its tests share stays shared.
-// times.json has the seconds of the slow files on GitHub, from the log of a full run. They only spread the work: a
-// number that is old, or missing for a new file, makes a job wait longer and never leaves a test out.
-const { split, files: seconds } = JSON.parse(readFileSync(new URL('times.json', import.meta.url), 'utf8'))
-export const timeOf = name => seconds[name] ?? 2
-
-/** Files that would keep one job busy for too long. Every job opens them and runs its part of their tests (part.js). */
-export const isSplit = path => /[\\/]tests[\\/][^\\/]+$/.test(path) && split.includes(basename(path))
+// Seconds on GitHub of the files that take the longest: Vitest gives each job as many files, and then one job works for
+// twice as long as another. A number that is old, or a slow file that is missing, makes a job wait and leaves no test out.
+const seconds = {
+  'fast-parts': 340,
+  'fast-cep': 310,
+  'atelier': 310,
+  'atelier-parts': 260,
+  'atelier-choices': 200,
+  'atelier-lessons': 180,
+  'rsee-heat-network': 150,
+  'buildings-one-plant': 150,
+  'shared-sunlit-space': 140,
+  'rsee-balanced': 130,
+  'fast-dh': 80,
+  'atelier-without-homes': 125,
+  'rsee-zones-of-groups': 120,
+  'atelier-adds-up': 115,
+  'atelier-plan': 130,
+  'any-shape': 105,
+  'atelier-uses': 95,
+  'groups-one-plant': 90,
+  'boiler-behind-heat-pump': 85,
+  'energy-profiles': 80,
+  'rules-on-page': 80,
+  'flats': 75,
+  'atelier-plant': 75,
+  'rsee-shared-pump': 75,
+  'automatic-shutters': 75,
+  'rsee-group-energy': 70,
+  'atelier-offices': 70
+}
+export const timeOf = name => seconds[name.replace('.test.js', '')] ?? 10
 
 /** The names of the files of each job: the slowest first, each to the job that has the least to do. */
 export function shareOut(names, count) {

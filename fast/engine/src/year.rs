@@ -330,7 +330,7 @@ pub struct Group<'a> {
     hourly: Past,
     by_hours: bool,
     at_once: bool,
-    warm_1: f64,
+    start_of_cooling: Option<StartOfCooling>,
     today: Day,
     opened: bool,
     // The hour that is being calculated.
@@ -389,7 +389,7 @@ impl<'a> Group<'a> {
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
-            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, warm_1: 0.0, today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
+            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
         }
     }
 
@@ -506,6 +506,7 @@ impl<'a> Group<'a> {
                 i_clim: r.i_clim,
                 adaptive,
                 nb_h_occ_ref: r.usage.schedule.nb_h_occ_ref,
+                warm_enough: self.start_of_cooling.as_ref().map(StartOfCooling::warm_enough),
                 aut_ch_eff_1: self.eff[j - 1],
             };
             let new = season_of_the_day(rules, &input, &self.sums, &self.season);
@@ -800,17 +801,16 @@ impl<'a> Group<'a> {
         let own = own_need(rules, calc, pipes);
         self.given = given;
         if self.by_hours {
-            let (cold, _) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
-            // Eq. 58, p. 76, takes the setpoint of this hour. The option `closest` was found with that of normal occupation.
-            let earlier = !thd && rules.cooling_start == CoolingStart::Closest;
-            let (_, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, if earlier { r.usage.theta_iifr_plus } else { slot.theta_iifr }, theta_rm);
+            let (cold, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
             let occ = slot.i_occ as u8 as f64;
             self.hourly.occ.push(occ);
             self.hourly.cold.push(occ * cold);
-            self.hourly.warm.push(occ * if earlier { self.warm_1 } else { warm });
+            self.hourly.warm.push(occ * warm);
             self.hourly.heat.push(if own { n.ch_brut } else { self.given.q_req_gen_ch });
             self.hourly.cool.push(if own { -n.fr_brut } else { self.given.q_req_gen_fr });
-            self.warm_1 = warm;
+        }
+        if let Some(s) = &mut self.start_of_cooling {
+            s.hour(w.op_free, warm_limit(rules, slot.theta_iifr, theta_rm), slot.i_occ);
         }
         if slot.i_occ {
             let (cold, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);

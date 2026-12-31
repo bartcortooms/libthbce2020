@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, whyBbioOnly, withoutHomes } from './use-words.ts'
+import { whyBbioOnly, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -301,6 +301,10 @@ const read: Partial<Record<Code, string>> = {
     'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
   AUTOMATIC_WINDOWS:
     'Des fenêtres qui s’ouvrent automatiquement, selon les réglages par défaut de l’annexe III : jour et nuit, aussi quand il n’y a personne (§ 5.13.3.1.3, AMB-394).',
+  AUTOMATIC_WINDOWS_OWN:
+    'Des fenêtres qui s’ouvrent automatiquement selon les réglages du fichier pour chaque saison (§ 5.13.3.1.3). Les six nombres sont lus dans l’ordre du tableau 37 de la méthode de 2012. Aucune étude avec de telles fenêtres n’a été comparée (AMB-584).',
+  AUTOMATIC_WINDOWS_CODE:
+    'Le fichier demande les réglages par défaut des fenêtres qui s’ouvrent automatiquement, avec d’autres nombres à côté de ce code. Les réglages par défaut de l’annexe III comptent (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW:
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
   OFFICE_HOT_WATER:
@@ -315,6 +319,12 @@ const read: Partial<Record<Code, string>> = {
     'Une seule machine sur l’air extérieur chauffe l’eau d’un plancher et l’eau chaude, et rafraîchit le plancher l’été si le bâtiment est climatisé (annexe III, § 8.7 à 8.10, 8.23.3 et 9.14, AMB-415 à AMB-419).',
   OFFICE_CIRCUITS:
     'Des machines sur l’air extérieur qui chauffent et rafraîchissent l’eau des ventilo-convecteurs, des planchers et de la centrale de ventilation, avec leurs canalisations et leurs pompes, et des émetteurs électriques à côté (annexe III, § 8.1.3, 8.7 à 8.12 et 8.23, AMB-422 à AMB-425).',
+  SEVERAL_UNITS:
+    'Plusieurs centrales double flux servent les mêmes locaux. Chacune est calculée séparément, puis leur air et leur électricité s’additionnent. Aucune étude avec de telles centrales n’a encore été comparée (AMB-573).',
+  SHARED_EXTRACTION:
+    'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Chacun a ses bouches et ses conduits, et une part du ventilateur selon l’air qu’il donne (annexe III, éq. 642). Aucune étude avec un tel système n’a encore été comparée (AMB-586).',
+  OFFICE_AIR_INLETS:
+    'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 à 149). Aucune étude sans logements qui en a n’a encore été comparée (AMB-585).',
   SHARED_UNIT:
     'Une même centrale double flux sert plusieurs groupes. Chacun a ses bouches et ses conduits, et les ventilateurs sont ceux de la centrale entière (AMB-486).',
   CONTROL_CONTRADICTED:
@@ -322,6 +332,10 @@ const read: Partial<Record<Code, string>> = {
   RUN_OPTION:
     'Le fichier demande à son logiciel une option (Simu/Option_Sensibilite) que ni le format publié ni l’annexe III n’expliquent. Elle n’est pas utilisée (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
+  SCHOOL_YEAR_NOT_COMPARED:
+    'Aucun DH ni Cep d’une école, d’un collège ou d’un lycée n’a encore été comparé avec ce calcul (AMB-570).',
+  NO_NOISE_CATEGORY:
+    'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
   NO_CEP_OF_GROUPS:
     'Un autre groupe de la zone a des équipements dont l’énergie n’est pas calculée. Les groupes partagent leur air et peut-être leurs équipements : aucun d’eux n’a donc de Cep.',
   SHARED_PLANT:
@@ -462,6 +476,24 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
   ],
+  SEVERAL_UNITS: () => [
+    L('Centrales de ventilation', 'Ventilation units'),
+    L(
+      'plusieurs pour les mêmes locaux : aucune étude semblable n’a été comparée',
+      'several for the same rooms: no study like this was compared'
+    )
+  ],
+  SHARED_EXTRACTION: () => [
+    L('Extraction d’air commune à plusieurs groupes', 'One extraction of air for several groups'),
+    L(
+      'ventilateur partagé selon l’air de chacun : aucune étude semblable n’a été comparée',
+      'its fan is divided by the air of each: no study like this was compared'
+    )
+  ],
+  OFFICE_AIR_INLETS: () => [
+    L('Entrées d’air, dans le DH et le Cep', 'Air inlets, in the DH and the Cep'),
+    L('comptées : aucune étude semblable n’a été comparée', 'counted: no study like this was compared')
+  ],
   SHARED_UNIT: () => [
     L('Centrale de ventilation', 'Ventilation unit'),
     L('une seule pour plusieurs groupes, chacun avec ses conduits', 'one for several groups, each with its own ducts')
@@ -560,7 +592,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   INITIAL_STATE: ({ last }) => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
     // Without homes the years of the equipment start at 19 °C (AMB-391).
-    withoutHomes(last.declaration) && !whyBbioAlone(last.declaration)
+    withoutHomes(last.declaration) && !whyBbioOnly(last.declaration)
       ? L('murs à 18 °C pour le Bbio, à 19 °C ensuite', 'walls at 18 °C for Bbio, at 19 °C for the others')
       : L('murs à 18 °C', 'walls at 18 °C')
   ],
@@ -996,6 +1028,20 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Air neuf traité en hiver', 'Fresh air treated in winter'),
     L('non compté, il s’arrête avant la période du DH', 'not counted, it stops before the period of DH')
   ],
+  AUTOMATIC_WINDOWS_OWN: () => [
+    L('Fenêtres automatiques', 'Automatic windows'),
+    L(
+      'réglages du fichier, dont l’ordre vient de la méthode de 2012 ; rien n’a été comparé',
+      'settings of the file, whose order comes from the method of 2012; nothing has been compared'
+    )
+  ],
+  AUTOMATIC_WINDOWS_CODE: () => [
+    L('Fenêtres automatiques', 'Automatic windows'),
+    L(
+      'réglages par défaut de la méthode, comme le demande le code ; le fichier a d’autres nombres à côté',
+      'default settings of the method, as the code asks; the file has other numbers beside it'
+    )
+  ],
   EXTRACTION_KEEPS_ITS_FLOW: () => [
     L('Surventilation par extraction', 'Extra ventilation by drawing air out'),
     L('non comptée : le débit reste celui d’habitude', 'not counted: the airflow stays the usual one')
@@ -1028,7 +1074,8 @@ const silent = new Set([
   'CANTEEN_NOT_COMPARED',
   'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
-  'TEACHING_DH_ONE_STUDY'
+  'TEACHING_DH_ONE_STUDY',
+  'SCHOOL_YEAR_NOT_COMPARED'
 ])
 /** Without homes these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
 const conventional = new Set([
@@ -1586,13 +1633,6 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'This study was opened with a version of the page that did not read the equipment of offices in several groups. Open its file again.'
     )
   ],
-  SHARED_EXTRACTION: () => [
-    L('une extraction commune à plusieurs groupes', 'one extraction for several groups'),
-    L(
-      'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Nous ne savons pas encore partager son ventilateur entre eux.',
-      'A system that only draws air out serves several groups. We cannot divide its fan among them yet.'
-    )
-  ],
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
@@ -1603,8 +1643,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier.',
-      'A coil warms the supplied air. We can only calculate it on a heat network or on machines with water circuits, with its temperatures and its water circuit in the file.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une seule des centrales qui servent les mêmes locaux.',
+      'A coil warms the supplied air. We can only calculate it on a heat network or on machines with water circuits, with its temperatures and its water circuit in the file, and in only one of the units that serve the same rooms.'
     )
   ],
   OFFICE_WATER: () => [
@@ -1666,8 +1706,15 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_VENTILATION_SYSTEM: () => [
     L('la ventilation', 'the ventilation'),
     L(
-      'Dans un bâtiment sans logements, nous savons calculer une centrale double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
-      'In a building without homes we can calculate one balanced unit with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'In a building without homes we can calculate balanced units with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+    )
+  ],
+  OFFICE_UNIT_CODE: () => [
+    L('un code de la centrale d’air sans explication', 'a code of the air handling unit without an explanation'),
+    L(
+      'Le fichier donne à une centrale d’air un code (Type_CTA_DAC) que le format publié n’explique pas. Nous ne savons pas ce qu’il change, donc nous ne la calculons pas.',
+      'The file gives an air handling unit a code (Type_CTA_DAC) that the published format does not explain. We do not know what it changes, so we do not calculate the unit.'
     )
   ],
   OFFICE_VENTILATION_VALUES: () => [
@@ -1680,8 +1727,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_WINDOW_SETTINGS: () => [
     L('les réglages des fenêtres automatiques', 'the settings of the automatic windows'),
     L(
-      'Des fenêtres s’ouvrent automatiquement selon des réglages propres. Nous ne calculons que les réglages par défaut de la méthode.',
-      'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
+      'Des fenêtres s’ouvrent automatiquement, et leurs réglages ne sont pas utilisables : le fichier ne dit pas s’ils sont propres ou par défaut, il en manque, ou leurs températures se contredisent.',
+      'Windows open automatically, and their settings cannot be used: the file does not say whether they are its own or the default ones, some are missing, or their temperatures contradict each other.'
     )
   ],
   OFFICE_CEILING_FANS: () => [
@@ -1689,6 +1736,13 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
     L(
       'Des brasseurs d’air, que nous ne calculons pas encore dans un bâtiment sans logements.',
       'Ceiling fans, which we do not calculate in a building without homes yet.'
+    )
+  ],
+  OFFICE_SUNLIT_SPACE: () => [
+    L('un espace tampon solarisé', 'a sunlit unheated space'),
+    L(
+      'Un espace non chauffé et ensoleillé, comme un hall vitré. Notre Bbio en tient compte. Dans un bâtiment sans logements, notre DH et notre Cep ne le calculent pas encore.',
+      'An unheated space in the sun, such as a glazed hall. Our Bbio counts it. In a building without homes our DH and Cep do not calculate it yet.'
     )
   ],
   OFFICE_PROTECTION: () => [
@@ -1780,26 +1834,24 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   const onlyBbio = (long: string) => [
     { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
   ]
-  // A group alone does not know that it has others beside it.
+  // Said again in the language of the page.
   const only = whyBbioOnly(study.last.declaration)
   if (only) return onlyBbio(only)
   if (study.parts) {
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
   }
-  // Said again in the language of the page.
-  const alone = whyBbioAlone(study.last.declaration)
-  if (alone) return onlyBbio(alone)
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(note => {
     const { code, message } = note
-    if (code === 'OFFICES' && fig === 'dh')
+    // Kept from a version that did not read the equipment of schools, or that of offices.
+    if (code === 'BBIO_ALONE' || (code === 'OFFICES' && fig === 'dh'))
       return {
         short: L('les équipements n’ont pas été lus', 'the equipment was not read'),
         long: L(
-          'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio des bureaux. Ouvrez de nouveau son fichier.',
-          'This study was opened with a version of the page that only calculated the Bbio of offices. Open its file again.'
+          'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio de ce bâtiment. Ouvrez de nouveau son fichier.',
+          'This study was opened with a version of the page that only calculated the Bbio of this building. Open its file again.'
         )
       }
     const [short, long] = why[code]?.(note) ?? [message, message]

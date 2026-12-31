@@ -11,7 +11,8 @@ import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.j
 import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/regulatory/calculators/dh-maximum-office.js'
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
-import { prepareOfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { areAutomaticOpeningSettings } from './method/core/ventilation/automatic-bay-opening.js'
+import { prepareOfficeVentilation, unitsOf } from './method/core/ventilation/office-ventilation.js'
 import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
 import { nameOf, type AmongGroups, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
@@ -33,8 +34,8 @@ import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js
 /** What sets the highest DH allowed (annexe à l'article R.172-4, chapter III.IV.3). */
 export interface OfficeDhFiling {
   permitDepositDate: string
-  /** Category of external constraint of Chapter V. Category 3 has no maximum. */
-  category: 1 | 2 | 3
+  /** Category of external constraint of Chapter V. Category 3 has no maximum. Without a category the maximum is not known, and the date still says which edition holds. */
+  category?: 1 | 2 | 3
 }
 
 type Shared = 'unit' | 'groupId' | 'degreeHours' | 'hoursAtOrAboveComfort' | 'hoursAtOrAboveComfortPlusOneDegree' | 'hoursAtOrAboveComfortPlusTwoDegrees' | 'calculationBasis' | 'weather'
@@ -67,10 +68,12 @@ function checked(part: keyof OfficeEquipment, check: () => unknown) {
 
 const sharedParts = { 'ventilation.unit': 'its ventilation unit', hotWater: 'its tanks of hot water', heating: 'its heaters' } as const
 /** @internal The first of these parts that the group shares with others, as the reason why it is not calculated alone. */
-export function sharedPart({ ventilation: { unit }, hotWater, heating }: OfficeEquipment, parts: readonly (keyof typeof sharedParts)[]): ResidentialUnsupportedReason | undefined {
-  const names = { 'ventilation.unit': unit === 'NONE' ? undefined : unit.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: sharedHeatersOf(heating)?.name }
+export function sharedPart({ ventilation, hotWater, heating }: OfficeEquipment, parts: readonly (keyof typeof sharedParts)[]): ResidentialUnsupportedReason | undefined {
+  const shared = unitsOf(ventilation).findIndex(({ sharedAs }) => sharedAs !== undefined)
+  const names = { 'ventilation.unit': shared === -1 ? undefined : unitsOf(ventilation)[shared]!.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: sharedHeatersOf(heating)?.name }
   const part = parts.find(key => names[key] !== undefined)
-  return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${part}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together, for offices and higher education.` }
+  const path = part === 'ventilation.unit' && shared > 0 ? `ventilation.otherUnits[${shared - 1}]` : part
+  return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${path}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together.` }
 }
 
 /** The storeys of a building without hot water can be those of a zone with other groups, so more than the area of this one. */
@@ -115,7 +118,11 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
-  if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
+  const ids = Array.isArray(automaticWindows) ? automaticWindows.map(window => typeof window === 'string' ? window : window?.id) : []
+  if (!Array.isArray(automaticWindows) || ids.some(id => !id || !opening.has(id)) || new Set(ids).size !== ids.length) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open, each once.')
+  if (automaticWindows.some(window => typeof window !== 'string' && ![window.heatingSeason, window.betweenSeasons, window.coolingSeason].every(areAutomaticOpeningSettings))) {
+    invalid('officeEquipment.automaticWindows', 'Give the own settings of a window for each of the three seasons, with its temperatures in the order of Annexe III Figures 61 and 62: shutAtC, shutsBelowC, opensAboveC and openAtC, and outdoorShutAtC below outdoorOpenAtC.')
+  }
   requireProfiles(equipment)
   const energyUnsupported = officeEnergyIssues(equipment, building)
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }

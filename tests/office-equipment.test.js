@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { calculateOfficeDhMaximum } from '../dist/method/core/regulatory/calculators/dh-maximum-office.js'
 import { computeDhManualShutterRprot } from '../dist/method/core/solar/dh-manual-shutter.js'
-import { prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+import { fanOfGroup, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
 import { calculateResidentialDhRawComfortInputs } from '../dist/method/indicators/dh/comfort-inputs.js'
 import { office, equipment, weather } from './office-of-the-specification.js'
 
@@ -55,6 +55,29 @@ describe('the balanced unit', () => {
   })
 })
 
+describe('several balanced units for the same rooms (AMB-573)', () => {
+  it('each treat their own air, and the rooms get the sum', () => {
+    const plain = flow => ({ terminals: [terminal(flow, 0, 0)], ducts: tight }), settings = { startHour: 21, endHour: 7, startsAboveC: 24, stopsBelowC: 22, smallestDifferenceK: 2, outdoorAboveC: 10 }
+    const strong = unitOf(), bare = unitOf({ exchanger: 'NONE', supply: plain(500), extract: plain(300), fans: { supply: fan(0), extract: fan(30, 0, 70) }, extraVentilation: { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings } })
+    const machine = ventilation(strong, { otherUnits: [bare] }), day = machine.advance(hour(1))
+    // 1000 m³/h at 24 °C and 500 at 20, with densities that follow from 1.2 kg/m³ at 19 °C in dry air: the heat and the mass of both together.
+    expect(day.units.map(({ supplied }) => supplied)).toEqual([expect.closeTo(24, 10), expect.closeTo(20, 10)])
+    const [warm, cool] = [1000 / 297, 500 / 293], { supplyFlow, supplyAir, extractFlow } = day.mechanical
+    expect(supplyAir.temperature).toBeCloseTo((24 * warm + 20 * cool) / (warm + cool), 10)
+    expect(supplyFlow / (273 + supplyAir.temperature)).toBeCloseTo(warm + cool, 10)
+    expect(supplyAir.humidityRatio).toBe(0.006)
+    expect([extractFlow, day.fansW]).toEqual([1300, 50])
+    // At night only the second has extra ventilation. Its fans run and the first stands still.
+    const night = machine.advance(hour(2, { legalHour: 23, inUse: false }))
+    expect(night.units.map(({ extraVentilation }) => extraVentilation)).toEqual([false, true])
+    expect(night.fansW).toBe(70)
+  })
+  it('need a first unit, and names that differ', () => {
+    expect(() => ventilation('NONE', { otherUnits: [unitOf()] })).toThrow(/beside the first one/)
+    expect(() => ventilation(unitOf({ sharedAs: 'a' }), { otherUnits: [unitOf({ sharedAs: 'a' })] })).toThrow(/same name/)
+  })
+})
+
 describe('air without a unit', () => {
   const none = 'NONE'
   it('adds up systems that only draw air out', () => {
@@ -62,6 +85,12 @@ describe('air without a unit', () => {
     const machine = prepareOfficeVentilation({ unit: none, extractOnly, airingByHand: none })
     expect(machine.advance(hour(1))).toMatchObject({ mechanical: { kind: 'extraction-only', extractFlow: 690 }, fansW: 110, airingKgPerS: 0 })
     expect(machine.advance(hour(2, { inUse: false }))).toMatchObject({ mechanical: { extractFlow: 90 }, fansW: 30 })
+  })
+  it('divides one fan by the air of each group (Eq. 642)', () => {
+    // By hand: 90 of 360 m³/h in use. Nobody draws air in empty hours, so the parts stay the same, or go to the one that does.
+    const of = (inUse, empty) => ({ terminals: [terminal(inUse, empty)], ducts: tight })
+    expect(fanOfGroup(fan(40, 20), [of(90, 0), of(270, 0)], 0)).toEqual({ inUseW: 10, whenEmptyW: 5 })
+    expect(fanOfGroup(fan(40, 20), [of(90, 0), of(270, 50)], 0)).toEqual({ inUseW: 10, whenEmptyW: 0 })
   })
   it('lets 1.7 times the flow through windows that people open for fresh air', () => {
     // §6.2.3.2.3: 1.7 × 1500 m³/h × 1.2 kg/m³ = 0.85 kg/s

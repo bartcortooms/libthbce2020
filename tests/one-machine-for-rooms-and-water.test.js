@@ -9,6 +9,7 @@ import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterG
 import { oneMachineForRoomsAndWater, timeLeftForRooms } from '../dist/method/core/generation/one-machine-for-rooms-and-water.js'
 import { sharesAsWritten } from '../dist/method/core/thermal-model/air-units-by-share.js'
 import { sharesOfTable } from '../dist/rsee-one-machine.js'
+import { waterHeaterAmbientConvention } from '../dist/method/simulation/thermodynamic-water-heater-tank-hour.js'
 import { branchOf, codes, component, cooled, leaves, replaced, run, table } from './rsee-homes.js'
 
 const copy = value => JSON.parse(JSON.stringify(value))
@@ -177,6 +178,23 @@ describe('a study file with such a machine', () => {
       expect(rest.every(row => unit(row) === 0 && row.electricityWh.ecs >= 30 - 1e-9)).toBe(true)
       expect(rows.filter(row => row.heatingAuthorized && row.storage.suppliedChargeWh === 0).every(row => row.electricityWh.ecs === 0 && unit(row) >= 30 - 1e-9)).toBe(true)
     }
+  })
+
+  // AMB-300, p. 670: one generation, so the air around the tank follows the seasons of the rooms.
+  it('has air around its tank that follows the seasons', () => {
+    // A machine that may not cool has no cooling season.
+    const seen = of => of.hours.energy.map(({ heatingAuthorized: heats, coolingAuthorized, storage }) => {
+      const cools = of === year && coolingAuthorized
+      return [heats === cools ? 23 : heats ? 20 : 26, +storage.ambientC.toFixed(9)]
+    })
+    for (const of of [year, warm]) expect(seen(of).filter(([wanted, found]) => wanted !== found).length).toBe(0)
+    expect([year, warm].map(of => [...new Set(seen(of).map(([, found]) => found))].sort())).toEqual([[20, 23, 26], [20, 23]])
+    for (const { dh, cep } of [year, warm]) expect([dh.detail.installedThermodynamicWaterHeater, cep.detail.pairedThermodynamicWaterHeater.thc].map(tank => tank.ambientConvention)).toEqual(Array(2).fill('AMB-300:SEASONS_OF_THE_ROOMS'))
+  })
+
+  it('keeps those seasons closest to official results, where a water heater alone has 20 °C', () => {
+    const alone = { ...water, idleRatio: { status: 'SOURCE_DEFAULT' } }
+    expect([water, alone].map(generator => waterHeaterAmbientConvention({ generator, location: 'HEATED_VOLUME' }, 'TH_C', true))).toEqual(['AMB-300:SEASONS_OF_THE_ROOMS', 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C'])
   })
 
   it('heats less in an hour with hot water, and catches up', () => {

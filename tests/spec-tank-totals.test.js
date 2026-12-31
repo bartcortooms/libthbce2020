@@ -92,26 +92,20 @@ const evaluate = g => hour(house({
 // It has no tank for the heating and no other setpoint.
 const done = cases.filter(({ expect, readings, given }) => expect !== 'refused' && !readings && given.id_fou_sto === 'hot-water' && given.theta_c_base === 55)
 const possible = done.filter(({ given: g }) => g.Q_w_sto_unit_report === 0 || g.theta_b4 <= 55)
-// The library stops the calculation where the page gives a message.
-const stops = possible.filter(item => item.expect.alerte_insuff === 1)
-const goesOn = possible.filter(item => item.expect.alerte_insuff !== 1)
 
 describe('the hours in which an electric hot water tank falls short', () => {
-  it.each(goesOn)('$id', ({ given, expect: wanted }) => {
+  it.each(possible)('$id', ({ given, expect: wanted }) => {
     const { checkpoint, reportAlert, service } = evaluate(given)
     expect(service.drawCarry).toBe(given.Q_w_sto_unit_report)
     expect(checkpoint.reportEventCount).toBe(wanted.nbh_report_e)
     // A reader's case has the count and not the warning.
     if (wanted.alerte_report !== undefined) expect(reportAlert).toBe(wanted.alerte_report === 1)
     expect(checkpoint.belowSetpointHours).toBe(wanted.nbh_temp_sto_insuff)
-  })
-
-  it.each(stops)('stops: $id', ({ given }) => {
-    expect(() => evaluate(given)).toThrow('more than168 consecutive hours')
+    if (wanted.alerte_insuff !== undefined) expect(checkpoint.setpointAlert === true).toBe(wanted.alerte_insuff === 1)
   })
 
   it('compares enough cases of both kinds', () => {
-    expect(goesOn.length).toBeGreaterThan(20)
-    expect(stops.length).toBeGreaterThan(1)
+    expect(possible.length).toBeGreaterThan(20)
+    expect(possible.filter(item => item.expect.alerte_insuff === 1).length).toBeGreaterThan(1)
   })
 })

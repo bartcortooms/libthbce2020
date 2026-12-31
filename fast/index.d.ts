@@ -89,7 +89,7 @@ export interface FastRefusal {
 
 export interface FastCalculator {
   /**
-   * The Bbio of a study that the library has prepared, with the rules of its profile, or a refusal, before anything is calculated but for `ALTITUDE` and `STOPPED`. For a refusal,
+   * The Bbio of a study that the library has prepared, for a house or for flats, also in several zones or groups, with the rules of its profile, or a refusal, before anything is calculated but for `ALTITUDE` and `STOPPED`. For a refusal,
    * ask the library: `simulate(study, { indicators: ['bbio'] })`. An error means a mistake in this calculation: use the library, and load this again.
    */
   bbio(study: Study): FastBbio | FastRefusal

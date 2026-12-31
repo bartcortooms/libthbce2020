@@ -43,6 +43,9 @@ describe('the DH of teaching', () => {
     }
     expect([maximum(7, '2026-05-01', 1), maximum(7, '2026-05-01', 1, 'H3', true), maximum(7, '2026-05-01', 2)]).toEqual([900, 2200, 2400])
     expect(() => maximum(7, '2026-04-30', 1)).toThrow(/higher education needs a real filing date from 2026-05-01/)
+    // Without a category the maximum is not known, and the date is still checked.
+    expect(maximum(4, '2022-07-01')).toBeUndefined()
+    expect(() => maximum(4, '2022-06-30')).toThrow(/schools needs a real filing date/)
     expect(() => maximum(4, '2022-06-30', 1)).toThrow(/schools needs a real filing date from 2022-07-01/)
   })
 
@@ -55,9 +58,6 @@ describe('the DH of teaching', () => {
 })
 
 describe('several groups of a zone', () => {
-  it.each([4, 5])('are refused for schools (use %i)', async usage => {
-    await expect(together(['a', 'b'].map(id => teaching(usage, { id, factor: 0.5, water: false })))).rejects.toThrow(/offices \(use 3\) and higher education \(use 7\), not for schools/)
-  })
   it.each([26, 27])('are refused for canteens (use %i), which have a Bbio only', async usage => {
     const canteen = id => {
       const { officeEquipment, ...rest } = teaching(7, { id, factor: 0.5 }), [zone] = rest.building.zones
@@ -96,9 +96,9 @@ describe('one ventilation unit for several groups', () => {
     const fan = { inUseW: fans, whenEmptyW: 0, ...(extra ? { extraW: fans } : {}) }
     const years = indoors.map((_, i) => prepareOfficeVentilation({ extractOnly: [], airingByHand: 'NONE', unit: { sharedAs: 'unit', supply: side(blown[i]), extract: side(drawn[i]), ductAmbientReductionFactor: 1, fans: { supply: fan, extract: fan },
       exchanger: { efficiency: 0.5, efficiencyStatus: 'CERTIFIED', electricalPowerW: 0, bypass: 'NONE' }, evaporativeCooling: evaporation, extraVentilation: extra ?? 'NONE' } }))
-    const groups = years.map((year, i) => year.onUnit({ hour: 1, inUse: true, legalHour: 2, heatingSeason: false, coolingSeason: seasons[i], isCooled: cooled[i], previousOperativeC: indoors[i],
-      externalAir: { temperature: outdoor, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 }, previousAir: { temperature: indoors[i], humidityRatio: 0.007, density: 1.2 } }))
-    return years.map((year, own) => year.advance(groups[own].now, { groups, own }).unit)
+    const groups = years.map((year, i) => year.onUnits({ hour: 1, inUse: true, legalHour: 2, heatingSeason: false, coolingSeason: seasons[i], isCooled: cooled[i], previousOperativeC: indoors[i],
+      externalAir: { temperature: outdoor, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 }, previousAir: { temperature: indoors[i], humidityRatio: 0.007, density: 1.2 } })[0].group)
+    return years.map((year, own) => year.advance(groups[own].now, new Map([['unit', { groups, own }]])).unit)
   }
 
   it('leaves the season of the unit to the groups with cooling, if there are any (Eqs. 410 and 411)', () => {

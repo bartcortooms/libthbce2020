@@ -282,7 +282,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
       intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 'intermediate', waterTemperatureC), 'boiler.hour.intermediateEfficiency');
       maximumPower = watts(positive(d.nominalPower * nominalEfficiencyPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));
       intermediatePower = watts(positive(d.intermediatePower * intermediateEfficiencyPercentPCS / system.intermediateEfficiencyPercentPCS, 'boiler.hour.intermediatePower'));
-      if (intermediatePower >= maximumPower) fail('boiler.hour.intermediatePower', 'Corrected intermediate capacity must remain below corrected nominal capacity.');
+      // AMB-574: warm water can make the power at part load the larger one. The boiler then cycles at every load.
       suppliedEnergy = wattHours(Math.min(requestedEnergy, maximumPower));
       const nominalLoss = maximumPower * (100 / nominalEfficiencyPercentPCS - 1);
       const intermediateLoss = intermediatePower * (100 / intermediateEfficiencyPercentPCS - 1);

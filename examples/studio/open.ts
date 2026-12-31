@@ -9,7 +9,8 @@ import { state, draw, go, emit } from './store.ts'
 import { exampleFile } from './example-file.ts'
 import { defaults } from './model.ts'
 import { buildingName, contentOf, kindOf, openStudy, whyNot, withResults } from './rsee.ts'
-import { houseOfHome } from './plan-import-brief.ts'
+import { isGbxml, readShape } from './gbxml-file.ts'
+import { houseOfHome, houseOfShape } from './plan-import-brief.ts'
 import { holdsHome, homeXmlOf } from './plan-import-zip.ts'
 import { canBeHome, recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
@@ -63,13 +64,17 @@ const savedHouse = (
   ...variantsOf(more)
 })
 
-/** A house drawn in Sweet Home 3D. It becomes the visitor's described house, and opens on its plan. */
-function homeHouse(xml: string): Entered {
-  const { brief, content, inputs } = houseOfHome(xml)
+/** A house drawn in another program. It becomes the visitor's described house, and opens on its plan. */
+function drawnHouse({ brief, content, inputs }: ReturnType<typeof houseOfHome>): Entered {
   return {
     made: { origin: 'described', name: '', content, inputs, files: {}, brief },
     view: { drawing: true }
   }
+}
+/** A gbXML file as an open house, from its bytes: it can be in UTF-16. Nothing when the file is something else. */
+async function shapeIn(file: File) {
+  if (!isGbxml(new Uint8Array(await file.slice(0, 20_000).arrayBuffer()))) return
+  return drawnHouse(houseOfShape(await readShape(new Uint8Array(await file.arrayBuffer()))))
 }
 /** The text of a Sweet Home 3D file, or nothing when the file is something else. */
 async function homeIn(file: File, start: string) {
@@ -87,7 +92,8 @@ async function take(
 ): Promise<Entered | 'weather' | undefined> {
   const found = recognise(name, text)
   if (found.kind === 'weather') return 'weather'
-  if (found.kind === 'home') return homeHouse(text)
+  if (found.kind === 'home') return drawnHouse(houseOfHome(text))
+  if (found.kind === 'gbxml') return drawnHouse(houseOfShape(await readShape(text)))
   if (found.kind === 'rsee') {
     const study = await openStudy(text, buildings => askBuilding(name, buildings))
     if (!study) return
@@ -145,6 +151,12 @@ export async function openFiles(files: File[]) {
       if (file.size > 3e6) {
         say()
         await painted()
+      }
+      const shape = await shapeIn(file)
+      if (mine !== turn) return
+      if (shape) {
+        last = shape
+        continue
       }
       const drawn = await homeIn(file, start)
       if (drawn === undefined) refuseBinary(file.name, start)
@@ -281,8 +293,8 @@ export function openSheet(): Child {
       L('Ouvrez le ', 'Open the '),
       h('b', L('fichier RSEE', 'RSEE file')),
       L(
-        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi le bâtiment est fait et par où passe sa chaleur. Une maison, un immeuble de logements, des bureaux, une école ou un bâtiment d’enseignement supérieur. Des deux derniers, nous ne calculons que le Bbio.',
-        ' of your RE2020 study (.xml): its three figures, what the building is made of and where its heat goes. A house, a block of flats, offices, a school or a building for higher education. Of the last two we only calculate the Bbio.'
+        ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi le bâtiment est fait et par où passe sa chaleur. Une maison, un immeuble de logements, des bureaux, une école ou un bâtiment d’enseignement supérieur.',
+        ' of your RE2020 study (.xml): its three figures, what the building is made of and where its heat goes. A house, a block of flats, offices, a school or a building for higher education.'
       )
     ),
     h(
@@ -336,6 +348,13 @@ export function openSheet(): Child {
     h(
       'ul.plainList',
       h('li', L('un plan de maison dessiné dans Sweet Home 3D (.sh3d)', 'a house plan drawn in Sweet Home 3D (.sh3d)')),
+      h(
+        'li',
+        L(
+          'une maison dessinée dans Revit ou un autre programme, exportée en gbXML (.xml)',
+          'a house drawn in Revit or another program, exported as gbXML (.xml)'
+        )
+      ),
       h('li', L('une maison enregistrée depuis l’Atelier (.json)', 'a house saved from the Atelier (.json)')),
       h(
         'li',

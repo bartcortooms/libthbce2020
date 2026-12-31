@@ -66,6 +66,13 @@ export function tankPlaceIssue(location: unknown, outsidePipe: unknown): TankPla
   return undefined;
 }
 
+/** The seasons of one generation, for the rooms that it heats or cools. */
+export interface RoomSeasons { readonly heating: boolean; readonly cooling: boolean }
+/** ✅ p. 670: the air around a generation in heated rooms, °C: in the heating season, in the cooling season, and in both or neither. */
+const AROUND_GENERATION_C = { heating: 20, cooling: 26, other: 23 };
+export const airAroundGenerationC = ({ heating, cooling }: RoomSeasons): number =>
+  heating === cooling ? AROUND_GENERATION_C.other : heating ? AROUND_GENERATION_C.heating : AROUND_GENERATION_C.cooling;
+
 /** The place of the tank in the form that the storage component takes. */
 export const tankPosition = (location: TankPlace) => location === 'HEATED_VOLUME' ? { kind: 'HEATED_VOLUME' as const }
   : { kind: 'OUTSIDE_HEATED_VOLUME' as const, bufferThermalCoefficient: location === 'OUTDOORS' ? 1 : location.bufferThermalCoefficient };
@@ -95,9 +102,11 @@ export function prepareTankPlace<T extends Omit<TankSecondaryDeclaration, 'drawS
      * below its setpoint. A tank outside takes the indoor convention there too.
      */
     startAmbient: indoor,
-    /** Annexe III §8.17.3.5.8, p. 670, last case. */
-    ambient: (outdoorAirC: Celsius | undefined): Kelvin => position.kind === 'HEATED_VOLUME' ? indoor
-      : celsiusToKelvin(celsius(mixed(position.bufferThermalCoefficient, outdoorAirC, indoorC))),
+    /** Annexe III §8.17.3.5.8, p. 670, last case. `seasons` are those of a generation that also heats or cools the rooms. */
+    ambient(outdoorAirC: Celsius | undefined, seasons?: RoomSeasons): Kelvin {
+      const insideC = seasons === undefined ? indoorC : airAroundGenerationC(seasons);
+      return celsiusToKelvin(celsius(position.kind === 'HEATED_VOLUME' ? insideC : mixed(position.bufferThermalCoefficient, outdoorAirC, insideC)));
+    },
     /** The part of the pipes that the existing calculation of §9.7 knows. */
     insidePipes: Object.freeze({ ...secondary, outsidePipe: 'NONE' as const }),
     /** Add the loss outside the heated volume (Eqs. 1730, 1731, 1733 and 1734, pp. 1071 and 1073). None of it warms the rooms. */

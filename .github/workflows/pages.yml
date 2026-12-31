@@ -12,8 +12,9 @@ permissions:
 concurrency:
   # A pull request is checked beside the publication of main, not in its queue.
   group: pages-${{ github.ref }}
-  # A new push to a pull request replaces its running check. On main every publication finishes.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A new push replaces the running check. On main too: the newest merge holds the ones before it, and pull requests need
+  # the machines. When the newest one fails, the page of the last publication that finished stays.
+  cancel-in-progress: true
 
 jobs:
   # After a merge main is often, file for file, what the pull request was checked as. Then that page is published at once.
@@ -59,6 +60,7 @@ jobs:
         run: echo "found=true" >> "$GITHUB_OUTPUT"
 
   # Whether a pull request changes nothing but documents. Then the calculation and the page are those of main, which were checked.
+  # And whether it changes only the page and documents: then the tests of the library alone have nothing new to find (tests/about-page.js).
   # A list that cannot be read, or is as long as GitHub shows at most (3000), counts as a change of everything.
   scope:
     if: github.event_name == 'pull_request'
@@ -68,6 +70,7 @@ jobs:
       pull-requests: read
     outputs:
       words: ${{ steps.files.outputs.words }}
+      page: ${{ steps.files.outputs.page }}
     steps:
       - id: files
         env:
@@ -75,8 +78,10 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > files
-          if [ -s files ] && [ "$(wc -l < files)" -lt 3000 ] && ! grep -qvE '\.md$' files; then
-            echo "words=true" >> "$GITHUB_OUTPUT"
+          if [ -s files ] && [ "$(wc -l < files)" -lt 3000 ]; then
+            if ! grep -qvE '\.md$' files; then echo "words=true" >> "$GITHUB_OUTPUT"
+            elif ! grep -qvE '\.md$|^examples/studio|^layout/|^usability/|^tests/atelier' files; then echo "page=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
   check:
@@ -85,6 +90,7 @@ jobs:
     uses: ./.github/workflows/checks.yml
     with:
       words: ${{ needs.scope.outputs.words == 'true' }}
+      page: ${{ needs.scope.outputs.page == 'true' }}
 
   build:
     needs: checked
@@ -134,7 +140,7 @@ jobs:
       fail-fast: false
       matrix:
         # Tests that belong together often come in twos or fours: a prime number of parts spreads them evenly.
-        part: [1/11, 2/11, 3/11, 4/11, 5/11, 6/11, 7/11, 8/11, 9/11, 10/11, 11/11]
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

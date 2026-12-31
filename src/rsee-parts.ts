@@ -3,7 +3,7 @@
 import { Ledger } from './rsee-account.js'
 import { withoutCeilings } from './rsee-ceilings.js'
 import { importRseeGroups, type RseeZoneOfGroups } from './rsee-groups.js'
-import { importRseeOffice, type RseeOfficeImport } from './rsee-office-summer.js'
+import { importRseeOffice, importRseeOfficeGroups, type RseeOfficeGroupsImport, type RseeOfficeImport } from './rsee-office-summer.js'
 import { NoteLines, Records } from './rsee-records.js'
 import type { RseeSummerImport } from './rsee-summer.js'
 import { groupsOf, importHousing, optionalOf, readStudy, refuse, resultsOf, zonesOf, type RseeFileResults, type RseeImport, type RseeImportOptions } from './rsee.js'
@@ -29,6 +29,8 @@ export interface RseePartsNote { readonly code: RseePartsCode, readonly message:
 /** One zone of homes with the study for DH of each of its groups. `options` is for `simulateGroups`, when there are several. */
 export type RseeZoneOfHomes = Pick<RseeZoneOfGroups, 'groups' | 'options'>
 
+type OfficesForDh = Omit<RseeOfficeImport, 'withoutCep'>
+
 export interface RseePartsImport {
   /** The homes and the offices for `simulateBbioParts`, which gives the Bbio of the building and of each part. */
   readonly bbio: BbioPartsWithoutLimit
@@ -39,8 +41,12 @@ export interface RseePartsImport {
   }
   readonly offices: {
     readonly envelope: RseeImport
-    /** Their study for DH. It has no Cep. Absent when `blockers` holds anything. */
-    readonly summer?: Omit<RseeOfficeImport, 'withoutCep'>
+    /** The study for DH of each group, for `simulateGroups`. They have no Cep. Empty when `blockers` holds anything. A group can have blockers of its own, and then none has a DH. */
+    readonly groups: readonly OfficesForDh[]
+    /** For `simulateGroups`, when there are several. */
+    readonly options: RseeOfficeGroupsImport['options']
+    /** The only group. Absent when there are several, or when `blockers` holds anything. */
+    readonly summer?: OfficesForDh
   }
   /** Why neither part has a DH: equipment that serves both, or may do so. */
   readonly blockers: readonly RseePartsNote[]
@@ -124,15 +130,19 @@ function zonesOfHomes(xml: string, envelope: RseeImport, options: RseeImportOpti
 }
 
 /** The scope says that these offices are a part, so `simulate` gives them no Cep. */
-function officesOf(xml: string, options: RseeImportOptions): NonNullable<RseePartsImport['offices']['summer']> {
-  const { withoutCep, declaration, ...read } = importRseeOffice(xml, options)
-  void withoutCep
-  return { ...read, ...(declaration ? { declaration: { ...declaration, building: ofPart(declaration.building, 'offices') } } : {}) }
+function officesOf(xml: string, options: RseeImportOptions): { readonly envelope: RseeImport, readonly groups: readonly OfficesForDh[], readonly options: RseeOfficeGroupsImport['options'] } {
+  const alone = importRseeOffice(xml, options), several = alone.envelope.declaration.building.zones[0]!.groups.length > 1
+  const together = several ? importRseeOfficeGroups(xml, options) : { groups: [alone], options: {} }
+  const groups = together.groups.map(({ withoutCep, declaration, ...read }) => {
+    void withoutCep
+    return { ...read, ...(declaration ? { declaration: { ...declaration, building: ofPart(declaration.building, 'offices') } } : {}) }
+  })
+  return { envelope: alone.envelope, groups, options: together.options }
 }
 
 /**
  * Import a building with homes and offices: its Bbio, and the DH of each part when no equipment serves both (AMB-460). The homes are one zone, or
- * two zones of flats, and the offices one zone with one group. Give `bbio` to `simulateBbioParts`, the studies of a zone of homes to `simulateGroups`, and that of the offices to `simulate`.
+ * two zones of flats, and the offices one zone. Give `bbio` to `simulateBbioParts`, and the studies of a zone of homes, or those of the offices, to `simulateGroups`.
  */
 export function importRseeParts(xml: string, options: RseeImportOptions = {}): RseePartsImport {
   const ledger = new Ledger(), { input, buildings, results, joined } = readStudy(xml, ledger), position = options.building ?? 0, building = buildings[position]
@@ -149,16 +159,16 @@ export function importRseeParts(xml: string, options: RseeImportOptions = {}): R
   const id = options.id ?? 'rsee-building-' + (position + 1), own = (part: string) => ({ ...options, building: position, id: id + '-' + part })
   const site: Site = { input, building, homes, offices, ledger, elsewhere: buildings.filter(item => item !== building).map(item => sideOf(input, item, zonesOf(ledger, item), ledger)) }
   const homesFile = fileOf(site, 'homes'), officesFile = fileOf(site, 'offices')
-  const envelope = plain(importHousing(homesFile, own('homes'))), summer = officesOf(officesFile, own('offices'))
+  const envelope = plain(importHousing(homesFile, own('homes'))), read = officesOf(officesFile, own('offices'))
   const blockers = sharedEquipment(site), blocked = blockers.length > 0
-  const parts = [bbioPartOf(envelope, 'homes'), bbioPartOf(summer.envelope, 'offices')], notCalculated = new NoteLines<RseePartsCode>(wording)
+  const parts = [bbioPartOf(envelope, 'homes'), bbioPartOf(read.envelope, 'offices')], notCalculated = new NoteLines<RseePartsCode>(wording)
   notCalculated.add('CEP_NOT_CALCULATED')
   notCalculated.add('BBIO_LIMIT_NOT_CALCULATED')
   const fileResults = resultsOf(results, ledger.text(building, 'Index'), position, joined.has(building))
   return {
     bbio: { buildingId: id, zoneIds: parts.flatMap(({ declaration }) => declaration.building.zones.map(zone => zone.id)), parts },
     homes: { envelope, zones: blocked ? [] : zonesOfHomes(homesFile, envelope, own('homes')) },
-    offices: { envelope: summer.envelope, ...(blocked ? {} : { summer }) },
+    offices: { envelope: read.envelope, groups: blocked ? [] : read.groups, options: blocked ? {} : read.options, ...(blocked || read.groups.length > 1 ? {} : { summer: read.groups[0]! }) },
     blockers, notCalculated: notCalculated.list(), ...(fileResults ? { fileResults } : {})
   }
 }

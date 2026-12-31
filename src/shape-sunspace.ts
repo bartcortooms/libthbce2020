@@ -8,6 +8,7 @@ import type { SolarizedBufferControllerStart } from './method/core/building/sola
 import type { Building } from './method/core/building/types.js'
 import { opaqueSurfaceFactorsOf } from './method/core/solar/opaque-surface-solar.js'
 import { initialAirByGroup } from './method/simulation/bbio-start.js'
+import { houseBoxes, houseShade, sectors, type Box } from './shape-shade.js'
 import { claim } from './shape-space.js'
 import { wallOf } from './shape-walls.js'
 import { contactsOf, distanceTo, garageOn, type LevelPlan, type PlanPoint } from './shape-step.js'
@@ -62,8 +63,6 @@ export interface SunspaceSurfaces {
 
 type Placed = HouseShape & { sunspace: ShapeSunspace }
 type Obstacle = NonNullable<ShapeSide['obstacle']>
-/** Something that stands on the plan, up to a height above the inside of the ground floor. */
-export interface Box { corners: readonly PlanPoint[], heightM: number }
 interface Plane { id: 'front' | 'left' | 'right' | 'roof', areaM2: number, pitchDegrees: number, eye: PlanPoint, centreM: number, normal: PlanPoint }
 
 const path = 'shape.sunspace', skin = 'envelope.sunspace', radians = Math.PI / 180, hair = 1e-9
@@ -168,11 +167,6 @@ function planesOf(shape: Placed): Plane[] {
 }
 
 const along = (a: PlanPoint, b: PlanPoint) => a.xM * b.xM + a.yM * b.yM
-/** Annexe III §3.2.3.14, Figure 10: 36 sectors of 10°, clockwise from the normal, each read in its middle. */
-const sectors = (normal: PlanPoint, angle: (ray: PlanPoint) => number) => Array.from({ length: 36 }, (_, i) => {
-  const turn = (-175 + 10 * i) * radians, cos = Math.cos(turn), sin = Math.sin(turn)
-  return angle({ xM: normal.xM * cos + normal.yM * sin, yM: normal.yM * cos - normal.xM * sin })
-})
 
 /** AMB-085, Eq. 22: a long obstacle across the direction `towards`, seen by a surface that may face another way. */
 function rowHorizon({ heightM, leaves }: Obstacle, distanceM: number, centreM: number, normal: PlanPoint, towards: PlanPoint): object[] {
@@ -199,16 +193,6 @@ function horizonsOf({ eye, centreM, normal, pitchDegrees }: Plane, shape: Placed
     return far === undefined ? 0 : Math.atan((heightM - centreM) / far) / radians
   })))
   return [...facing, ...horizon.some(angle => angle > 0) ? [{ kind: 'permanent', horizon }] : []]
-}
-
-/** The house itself: each level up to its ceiling, on its own outline. */
-function houseBoxes({ outline, levels, intermediateFloorM = 0 }: HouseShape): Box[] {
-  let elevation = 0
-  return levels.map(level => {
-    const heightM = elevation + level.heightM
-    elevation = heightM + intermediateFloorM
-    return { corners: level.outline ?? outline, heightM }
-  })
 }
 
 const partKeys = ['uValue', 'solarFactor', 'lightFactor', 'withBlinds', 'openShare']
@@ -272,7 +256,8 @@ function placeWall(target: StudyDeclaration, envelope: ShapeEnvelope, shape: Pla
   // AMB-105: the wall keeps its own shade, then takes the share of the sun that the sunspace lets through.
   const behind = { id: wallId, name: side.id, groupId: outer.groupId, area: areaM2, inclination: 90, uValue, orientation: outer.orientation,
     declaredEffectiveBoundary: { kind: 'DECLARED_EFFECTIVE', factorSource: 'DECLARED', bTherm: 1, bSolar: 1, bVoute: 0,
-      azimuthalMasks: side.obstacle ? rowHorizon(side.obstacle, side.obstacle.distanceM, middleM, facing, facing) : [], nearMasks: near,
+      azimuthalMasks: [...side.obstacle ? rowHorizon(side.obstacle, side.obstacle.distanceM, middleM, facing, facing) : [],
+        ...houseShade(shape)(0, sideAt(shape), sunspace.startM + sunspace.widthM / 2, middleM)], nearMasks: near,
       ...opaqueSurfaceFactorsOf(wall.colorClass, uValue, 'Wall ' + wallId) } } as unknown as Wall
   const wallPath = 'building.envelope.walls[' + index + '].'
   walls[index] = behind

@@ -40,7 +40,11 @@ const hasHeaterIndoors = (study: Ruled) =>
     component =>
       component.kind === 'THERMODYNAMIC_WATER_HEATER' &&
       [component.system, ...(component.system.others ?? [])].some(
-        ({ location }) => location === undefined || location === 'HEATED_VOLUME'
+        ({ location, generator }) =>
+          (location === undefined || location === 'HEATED_VOLUME') &&
+          // The machine of the rooms follows the seasons in both calculations (AMB-300).
+          (generator as { idleRatio?: { status: string } } | undefined)?.idleRatio?.status !==
+            'THAT_OF_THE_ROOM_MACHINE'
       )
   )
 /** Several equal heat pumps on one tank, which also heat the rooms. */
@@ -208,7 +212,6 @@ const heightOfFile = ({ building: { zones } }: Ruled) =>
       'The height from the bottom to the top of the open windows is that of the file. In the text it is 1.5 m up to 4 m.'
     )
   )
-/** Whether a direction stands on a limit of a wind sector, as near as the calculation looks. */
 /** Every building has lamps. The DH and the Cep of offices and teaching do not take the rule: see rulesFor. */
 const lampsNextHour = () => [
   L(
@@ -223,6 +226,7 @@ const seasonHour = () => [
     'In summer time the heating and cooling seasons start and end at 10 h. The text has 9 h all year.'
   )
 ]
+/** Whether a direction stands on a limit of a wind sector, as near as the calculation looks. */
 const onSectorLimit = (direction: number) => Math.abs(direction / 45 - Math.round(direction / 45)) * 45 < 1e-4
 /** A group that air crosses, with a window on the limit of two wind sectors and one that does not stand at right angles to it. */
 const sectorLimit = ({ building: { zones, envelope } }: Ruled) =>
@@ -315,11 +319,14 @@ const lightOfRooms = (study: Ruled) =>
       'Where daylight reaches only some of the rooms, those that it lights get more of it. The text shares the light among them only once.'
     )
   )
-const hasWindows = ({ building }: Ruled) => building.envelope.windows.length > 0
+/** Offices often have fixed windows only. */
+const hasOpenings = ({ building: { zones, envelope } }: Ruled) =>
+  envelope.windows.some(({ type, aouvMaxFraction }) => type !== 'door' && (aouvMaxFraction ?? 0) > 0) ||
+  groupsOf(zones).some(({ group }) => group.windowsToUnheatedSpaces?.some(each => each.aouvMaxFraction > 0))
 
 const returnHome = (study: Ruled) =>
   rule(
-    hasWindows(study),
+    hasOpenings(study),
     L(
       'Au retour des occupants, si l’air intérieur se rafraîchit, les fenêtres s’ouvrent à moitié dès 23 °C et en grand dès 25 °C. Le texte ne dit rien du retour.',
       'When people come back and it is cooling down indoors, windows open halfway from 23 °C and fully from 25 °C. The text says nothing about the return.'
@@ -327,7 +334,7 @@ const returnHome = (study: Ruled) =>
   )
 const windowsWhileHeating = (study: Ruled) =>
   rule(
-    hasWindows(study),
+    hasOpenings(study),
     L(
       'Pendant la saison de chauffage, tous les occupants ouvrent les fenêtres, dès 25 °C à l’intérieur. Dans le texte, une partie d’entre eux, dès 26 °C.',
       'In the heating season everybody who is there opens the windows, from 25 °C indoors. In the text some of them do, from 26 °C.'
@@ -345,7 +352,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
   bbio: {
     WINDOWS_ALL_YEAR: study =>
       rule(
-        hasWindows(study),
+        hasOpenings(study),
         L(
           'Les fenêtres peuvent s’ouvrir toute l’année contre la chaleur. Dans le texte, seulement en saison de refroidissement.',
           'Windows can be opened against the heat all year. In the text, only in the cooling season.'
@@ -353,7 +360,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     WINDOWS_ON_RETURN: study =>
       rule(
-        hasWindows(study),
+        hasOpenings(study),
         L(
           'Au retour des occupants, si l’air intérieur se rafraîchit, les fenêtres s’ouvrent à moitié dès 23 °C et en grand dès 25 °C. Dans le texte, elles partent fermées.',
           'When people come back and it is cooling down indoors, windows open halfway from 23 °C and fully from 25 °C. In the text they start shut.'
@@ -409,7 +416,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     WINDOWS_AT_SETPOINT: study =>
       rule(
-        hasWindows(study),
+        hasOpenings(study),
         L(
           'Les fenêtres s’ouvrent à la même température après des jours chauds, la nuit aussi. Dans le texte, cette température monte.',
           'Windows open at the same temperature after hot days, also at night. In the text that temperature rises.'
@@ -466,7 +473,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_BETWEEN_STOREYS: betweenStoreys,
     WINDOWS_FOLLOW_NIGHT: study =>
       rule(
-        hasWindows(study),
+        hasOpenings(study),
         L(
           'La nuit aussi, les fenêtres suivent la température intérieure. Dans le texte, elles gardent leur position du soir.',
           'Windows follow the indoor temperature at night too. In the text they keep their position of the evening.'

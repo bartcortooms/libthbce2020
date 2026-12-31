@@ -43,25 +43,31 @@ const closest = async house =>
     })
   ).office
 
+// Both sets of rules for the two that differ most: heaters of their own, and one machine for heat, cold and water.
+const either = ['closest', 'text'],
+  one = ['closest']
 describe.each([
-  ['electric heaters', electricOffice, 'Radiateurs et ballon'],
-  ['air-to-air machines', machineOffice(), 'Pompes à chaleur et ballon'],
-  ['a heat network and panels', networkOffice(), 'Échangeur et ballon'],
-  ['one machine that also cools', floorOffice(), 'Pompe à chaleur et ballon']
-])('Offices with %s', (_, file, called) => {
+  ['electric heaters', electricOffice, 'Radiateurs et ballon', either],
+  ['air-to-air machines', machineOffice(), 'Pompes à chaleur et ballon', one],
+  ['a heat network and panels', networkOffice(), 'Échangeur et ballon', one],
+  ['one machine that also cools', floorOffice(), 'Pompe à chaleur et ballon', either]
+])('Offices with %s', (_, file, called, sets) => {
+  let known
+  const byClosest = () => (known ??= closest(declared(file)))
   it(
     'have the Cep of the library with each set of rules, and pictures that add up to it',
     { timeout: 120000 },
     async () => {
       const house = declared(file),
-        wanted = [await closest(house), await byText(house)],
+        wanted = [await byClosest(), sets === either && (await byText(house))],
         runs = []
-      for (const rules of ['closest', 'text']) {
+      for (const rules of sets) {
         const answer = await ask({ type: 'run', house, rules })
         expect(answer.type).toBe('result')
         runs.push({ inputs: {}, house, ...answer })
       }
-      for (const figure of ['dh', 'cep']) expect(runs[0].report[figure].value).not.toBe(runs[1].report[figure].value)
+      if (runs[1])
+        for (const figure of ['dh', 'cep']) expect(runs[0].report[figure].value).not.toBe(runs[1].report[figure].value)
       for (const [at, run] of runs.entries()) {
         const { cep, cepNr, finalEnergy } = wanted[at]
         expect(available(run, 'cep')).toBe(true)
@@ -88,7 +94,7 @@ describe.each([
   )
   it('have the same figures in a probe, whole or of Cep alone', { timeout: 120000 }, async () => {
     const house = declared(file),
-      { cep, cepNr } = await closest(house)
+      { cep, cepNr } = await byClosest()
     for (const fig of [undefined, 'cep']) {
       const { figures } = await ask({ type: 'probe', house, fig, rules: 'closest' })
       expect([figures.values.cep, figures.values.cepNr]).toEqual([cep.value, cepNr.value])

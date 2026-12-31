@@ -43,10 +43,11 @@ export interface AirOfHour { readonly pressure: ZoneAirflowResult; readonly from
 
 /** At the start of an hour: a group tells what a sunlit space needs to know of it, and asks the same of the others around that space (AMB-371). */
 export interface SpaceRequest { readonly besideSpace: SolarizedBufferGroupHour }
-/** At the start of an hour: a group tells a ventilation unit that serves several groups how its rooms are, and gets all of them (AMB-486). */
-export interface UnitRequest { readonly onUnit: { readonly name: string; readonly group: GroupOnUnit } }
+/** At the start of an hour: a group tells each ventilation unit that also serves other groups how its rooms are, and gets all groups of each (AMB-486, AMB-573). */
+export interface UnitRequest { readonly onUnits: readonly { readonly name: string; readonly group: GroupOnUnit }[] }
+type GroupsByUnit = ReadonlyMap<string, GroupsOnUnit>;
 type Request = SpaceRequest | UnitRequest | AirBalanceRequest | PlantRequest | PlantOfOfficesRequest;
-type Answer = readonly SolarizedBufferGroupHour[] | GroupsOnUnit | AirOfHour | OthersOnPlantHour | AskOfGroup;
+type Answer = readonly SolarizedBufferGroupHour[] | GroupsByUnit | AirOfHour | OthersOnPlantHour | AskOfGroup;
 
 /** The year of one group. It asks for the balance of air of every hour, and with a common plant or sunlit space also for what the others do, and goes on with the answers. */
 export type GroupYear<R> = Generator<Request, R, Answer>;
@@ -57,9 +58,9 @@ export function* groupsAroundSpaces(own: SolarizedBufferGroupHour, others: boole
   return others ? [own, ...(yield { besideSpace: own }) as readonly SolarizedBufferGroupHour[]] : [own];
 }
 
-/** All groups of a shared ventilation unit in this hour. */
-export function* groupsOfUnit(name: string, group: GroupOnUnit): Generator<UnitRequest, GroupsOnUnit, unknown> {
-  return (yield { onUnit: { name, group } }) as GroupsOnUnit;
+/** All groups of each shared ventilation unit in this hour. All units are asked at once, so that no group waits for one that waits for it. */
+export function* groupsOfUnits(onUnits: UnitRequest['onUnits']): Generator<UnitRequest, GroupsByUnit | undefined, unknown> {
+  return onUnits.length === 0 ? undefined : (yield { onUnits }) as GroupsByUnit;
 }
 
 /** Asks for the balance of air. The answer to such a request is always that balance. */
@@ -208,12 +209,14 @@ function tellAroundSpaces<R>(members: readonly GroupInZone<R>[], steps: Step<R>[
   });
 }
 
-/** The groups of one ventilation unit tell each other how their rooms were an hour before. */
+/** The groups of each ventilation unit tell each other how their rooms were an hour before. */
 function tellOnUnits<R>(members: readonly GroupInZone<R>[], steps: Step<R>[]): void {
-  const told = steps.flatMap(({ done, value }, i) => done !== true && 'onUnit' in value ? [{ i, ...value.onUnit }] : []);
-  for (const { i, name } of told) {
-    const together = told.filter(other => other.name === name && members[other.i]!.building === members[i]!.building);
-    steps[i] = goOn(members[i]!, { groups: together.map(({ group }) => group), own: together.findIndex(other => other.i === i) });
+  const told = steps.flatMap(({ done, value }, i) => done !== true && 'onUnits' in value ? value.onUnits.map(one => ({ i, ...one })) : []);
+  for (const i of new Set(told.map(one => one.i))) {
+    steps[i] = goOn(members[i]!, new Map(told.filter(one => one.i === i).map(({ name }): [string, GroupsOnUnit] => {
+      const together = told.filter(other => other.name === name && members[other.i]!.building === members[i]!.building);
+      return [name, { groups: together.map(({ group }) => group), own: together.findIndex(other => other.i === i) }];
+    })));
   }
 }
 
@@ -257,7 +260,7 @@ function airOfZone<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], { pl
     steps[places[i]!] = step;
     if (step.done === true) return kelvinToCelsius(groups[i]!.endAir(step.value));
     if ('besideSpace' in step.value) return celsius(step.value.besideSpace.previousAirTemperatureC);
-    if ('onUnit' in step.value) return step.value.onUnit.group.now.previousAir.temperature;
+    if ('onUnits' in step.value) return step.value.onUnits[0]!.group.now.previousAir.temperature;
     if ('together' in step.value) return kelvinToCelsius(step.value.together.airK);
     return 'asked' in step.value ? kelvinToCelsius(kelvin(step.value.airK)) : step.value.zone.groups[0]!.previous.air.temperature;
   };

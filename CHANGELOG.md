@@ -2,6 +2,47 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.22.0
+
+### Calculated results
+
+Results of a declaration that 0.21.0 accepts change in three cases, the first three below. The reading of our studies of homes, offices and higher education gives the same declarations as before.
+
+- **Windows when people come home, closest to official results,** now follow equation 345 of the 2012 method in the Bbio of zones with a declaration of shared air too. Version 0.21.0 left the rule out there, by mistake. In eight buildings of studies the Bbio moves by at most 0.11 points, and all stay within 0.5 % of their file. The published calculation does not change, nor do DH and Cep. (AMB-364)
+- **The Cep of offices and teaching with windows that open automatically** counts that control, as their DH did. Until now the hours of the Cep had every window opened by hand, by mistake. In the one study that we have with such windows the Cep changes by less than 0.1 %. (AMB-394)
+- **One machine for the air of the rooms and the hot water of a home** has air around its tank that follows the seasons: 20 °C when the rooms may be heated, 26 °C when they may be cooled, and 23 °C otherwise. It was 23 °C all year, and 20 °C closest to official results. The Cep of two real buildings changes by 0.01 and 0.4 %, and closest to official results by 0.4 to 0.6 %. The time that the machine runs in these two studies fits this best. A water heater that stands alone does not change. (AMB-300)
+- **DH and Cep of schools from a study file.** `importRseeOfficeGroups` reads primary and secondary schools (uses 4 and 5) with their equipment, in one group or several. Until now a file of a school had its Bbio only. No real study of a school has been seen, so nothing has been compared. (AMB-570)
+- **Schools in several groups** have a DH and a Cep with `simulateGroups`, also with a ventilation unit, heaters or a tank for several groups. They were refused. (AMB-485)
+- **An office study with the date of its permit and no category of external constraint** keeps that date. Before, the date was dropped and the lifts made the trips of the edition of 2026. No study that we have changes. (AMB-571)
+- **A study file that asks for the default airtightness** gets that of the method for its use: 0.6 m³/(h·m²) for a house, 1 for flats and 1.7 for the other uses that are read. The value beside it was used, and a 0 there stopped the calculation. This was reported to us. No study that we have changes. (AMB-572)
+- **Offices, schools and other uses beside a sunlit unheated space** have a Bbio from their study file. The space started with rooms at 19 °C and the rooms themselves at 18 °C, so the calculation refused them. This was reported to us. Their DH does not have such a space yet, and the import says so with `OFFICE_SUNLIT_SPACE`. (AMB-246)
+- **A building without homes whose only group is marked as the hall of its zone** has a DH and a Cep from its study file. The mark changes nothing there, and it stopped the reading. This was reported to us. (AMB-215)
+- **Homes beside offices in several groups** have the DH of each group of the offices from their study file. Before, only the Bbio was there. This was reported to us. (AMB-460 and AMB-481)
+- **Several balanced ventilation units for the same rooms** of offices or teaching are calculated in the DH and the Cep, also from a study file. They were refused. There is no Cep yet when water warms or cools the air in more than one of them. No study that we have contains such rooms, so nothing has been compared. This was reported to us. (AMB-573)
+- **A group as the hall of offices or teaching.** When a study file marks one of several groups as the hall of their zone, its Bbio, DH and Cep are calculated. Such a file was refused as a whole. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-470 and AMB-481)
+- **Windows that open automatically by settings of their own,** in offices and teaching, are calculated in the DH and the Cep from a study file. The file was refused. When its code asks for the default settings and other numbers stand beside it, the default settings of the text count, and the import says so. No study that we have contains such windows, so nothing has been compared. This was reported to us. (AMB-584)
+- **Air inlets, and one extraction for several groups,** in offices and teaching, are calculated in the DH and the Cep from a study file. The file had its Bbio only. No study that we have contains them, so nothing has been compared. (AMB-585 and AMB-586)
+
+### Declarations and interface
+
+- **`officeEquipment.ventilation.airInlets`** describes the air inlets of a group of offices or teaching. The import says `OFFICE_AIR_INLETS` when it reads them, and `SHARED_EXTRACTION` is now a note and no longer a blocker. (AMB-585 and AMB-586)
+- **`officeEquipment.automaticWindows`** takes the id of a window, as before, or its own settings for each season: `{ id, heatingSeason, betweenSeasons, coolingSeason }`. The import has the new notes `AUTOMATIC_WINDOWS_OWN` and `AUTOMATIC_WINDOWS_CODE`. (AMB-584)
+- **A zone of offices or teaching** takes `hall: 'REAL'` with `hallGroupId` in `bbio.sharedZoneBbio`, and `simulateGroups` its option `hall`. The airflow follows from the use, so `hallVentilationSystems` is refused there. `importRseeOfficeGroups` and `offices` of `importRseeParts` give `options` with that group. (AMB-470)
+- **A house described by its shape can have any outline with right angles**, of 4 to 24 corners: a T, a U, a cross or steps, on both floors. It had to be a rectangle or an L, and those keep their results. In a court each wall and window gets the shade of the other parts of the house. Slanted walls and a closed court are refused, and so are rooms up to the slopes on a level with more than one inside corner. A [drawing](docs/drawing.md) is still a rectangle or an L, and the Atelier does not draw the new outlines yet. (AMB-575)
+- **`roof.ends`** of an unheated attic says whether the roof ends in `GABLES`, as it did and still does without it, or in `HIPS`. **`roof.outerM2`** gives the area of its slopes and gables together where it is known, in place of that rule. (AMB-576)
+- **`libthbce2020/gbxml`** is a new entry with `readGbxml`. It reads the levels, walls, rooms, openings, floors and roofs of a [gbXML](docs/gbxml.md) file in metres, and says what it joined, left out or doubts. It loads nothing of the calculation.
+- **An electric, solar or shared tank that stays below 55 °C for more than a week** no longer stops the calculation. The result carries the message of the method, as for heat pump water heaters. Results that existed do not change. (AMB-290)
+- **A boiler whose power at part load becomes the larger one with warm water** is calculated as the equations say. It stopped the calculation. (AMB-574)
+- **`officeEquipment.ventilation.otherUnits`** lists the balanced units beside the first one. The import says `SEVERAL_UNITS` when it reads them. (AMB-573)
+- **`importRseeParts`** gives the study of each group of the offices in `offices.groups`, for `simulateGroups`. `offices.summer` stays, and is there when they have one group.
+- **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
+- **`OFFICE_UNIT_CODE`** says that an air handling unit has a code (`Type_CTA_DAC`) that the published format does not explain. Such a file was refused before with a general reason.
+- **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
+- **The Atelier opens gbXML,** the export of Revit and other drawing programs, as the plan of a house. It takes the shape and not the U-values, says what it simplified or left out, and asks what the file does not say. The outline must be a rectangle or an L, on one or two floors.
+- **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
+- **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
+- **A year of offices or teaching** takes about a fifth less time to calculate, and a year of homes a little less. The results are the same.
+
 ## 0.21.0
 
 ### Calculated results

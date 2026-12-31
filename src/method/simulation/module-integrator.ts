@@ -473,11 +473,11 @@ export class ModuleIntegrator {
   // Annex III GPM: previous-hour FINAL operative per group (°C) — θop,fin(h−1)
   // for the automatic matrix's hysteresis columns (Figure 44)
   private prevHourOperativeByGroup: Map<string, number> = new Map();
-  // Rouv_θop_man(h−1) per group — the Figure 62 hysteresis memory for the
-  // bay-opening surventilation law (REQ-027, §5.13.3.1.1). Instance state:
+  // Rouv_θop_man(h−1) per group, and what else the windows of the next hour go by: Figure 62 (REQ-027, §5.13.3.1.1). Instance state:
   // reset with each ModuleIntegrator (one per simulation run).
-  private prevRouvThetaByGroup: Map<string, number> = new Map();
-  private ordinaryThBOpeningHistory = new Map<string, OpeningHistory>();
+  private readonly ordinaryThBOpeningHistory = new Map<string, OpeningHistory>();
+  /** The same for a zone with a declaration of shared air, whose windows are calculated apart from its leaks. */
+  private readonly sharedAirOpeningHistory = new Map<string, OpeningHistory>();
   private lastSingletonOpeningHour: number | undefined;
   private readonly lastSharedZoneOpeningHour = new Map<string, number>();
   // REQ-028: the physical lighting path reads per-group snapshots below.
@@ -506,6 +506,8 @@ export class ModuleIntegrator {
   private readonly fixedBays = new Map<Window, FixedBay>();
   private readonly surfacesInSun = new Map<object, MaskedSurface>();
   private readonly groupSurfaces = new Map<ThermalGroup, GroupSurfaces>();
+  private readonly roomLightings = new Map<ThermalGroup, RoomLightingInput>();
+  private readonly roomLightingBases = new Map<ThermalGroup, number>();
   private readonly bridgeDescriptions = new Map<LinearThermalBridge, ReturnType<DescribeBridge>>();
   /** Our hypotheses for automatic Venetian blinds. Both are false in the published method. */
   private readonly blindKeepsUValue: boolean;
@@ -1873,13 +1875,13 @@ export class ModuleIntegrator {
         const roomLighting = hasRooms(zone.usage)
           ? this.requireRoomLighting(group, zone.usage) : undefined;
         const daylight = groupDaylight(lightFluxes, getRawValue(group.area), groupWindows.length > 0, roomLighting !== undefined
-          ? { input: roomLighting, usage: zone.usage, context: `Group '${group.id}'` } : RESIDENTIAL_RATIO_ECL_NAT);
+          ? { input: roomLighting } : RESIDENTIAL_RATIO_ECL_NAT);
         const einat2 = daylight.others;
         if (roomLighting !== undefined) {
           // §7.1.3.6: local C2 branches precede the power sum. Only the
           // final reporting factor is weighted by unattenuated lighting power.
           const context = `Group '${group.id}'`;
-          const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, zone.usage, context);
+          const baseWPerM2 = this.preparedOnce(this.roomLightingBases, group, () => roomLightingBaseWPerM2(roomLighting, zone.usage, context));
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
           const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context, this.roomDaylight)
             : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context, this.roomDaylight);
@@ -2430,11 +2432,13 @@ export class ModuleIntegrator {
   }
 
   private requireRoomLighting(group: ThermalGroup, usage: UsageType): RoomLightingInput {
-    const { roomLighting } = group;
-    validateRoomLighting(roomLighting, usage, `Group '${group.id}'`);
-    // AMB-363. In offices the two editions differ in the light of a meeting room alone.
-    return usage === UsageType.OFFICE && roomLighting.edition === 'FROM_MAY_2026' && this.keepsMeetingRooms
-      ? { ...roomLighting, edition: 'BEFORE_MAY_2026' } : roomLighting;
+    return this.preparedOnce(this.roomLightings, group, () => {
+      const { roomLighting } = group;
+      validateRoomLighting(roomLighting, usage, `Group '${group.id}'`);
+      // AMB-363. In offices the two editions differ in the light of a meeting room alone.
+      return usage === UsageType.OFFICE && roomLighting.edition === 'FROM_MAY_2026' && this.keepsMeetingRooms
+        ? { ...roomLighting, edition: 'BEFORE_MAY_2026' } : roomLighting;
+    });
   }
 
   /**
@@ -2611,7 +2615,7 @@ export class ModuleIntegrator {
     // Rouv_θop_man(h) — Figure 62 hysteresis with per-group state, evaluated
     // in every occupied hour including the night (AMB-042 Option 3)
     // θop(h−2) is the temperature that the hour before went by.
-    const before = ordinaryHistory?.previous;
+    const before = ordinaryHistory === undefined ? this.sharedAirOpeningHistory.get(group.id) : ordinaryHistory.previous;
     const returnToCoolingRoom = usesBbioRule(this.bbioProfile, 'WINDOWS_ON_RETURN') && before !== undefined && !before.occupied && thetaOpPrev < before.operativeBefore;
     const transition = (prevRatio: number) => computeRouvThetaOpManualThB({
       thetaOpPrevC: thetaOpPrev, prevRatio, occupied, returnToCoolingRoom,
@@ -2627,8 +2631,7 @@ export class ModuleIntegrator {
       );
       rouvTheta = fromZero;
     } else if (history === 'OWNED_PREDECESSOR') {
-      const predecessor = ordinaryHistory === undefined
-        ? this.prevRouvThetaByGroup.get(group.id) : ordinaryHistory.previous?.ratio;
+      const predecessor = before?.ratio;
       if (predecessor === undefined || !Number.isFinite(predecessor) || predecessor < 0 || predecessor > 1) {
         throw new Error(`${openingContext} group '${group.id}' hour ${hour} has no owned opening-memory predecessor.`);
       }
@@ -2638,8 +2641,9 @@ export class ModuleIntegrator {
       // Those modes own separate controllers on their annual paths.
       throw new Error(`Group '${group.id}' requires mode-specific opening management.`);
     }
-    if (ordinaryHistory === undefined) this.prevRouvThetaByGroup.set(group.id, rouvTheta);
-    else ordinaryHistory.pending.set(group.id, { hour, ratio: rouvTheta, occupied, operativeBefore: thetaOpPrev });
+    const successor: OpeningHistory = { hour, ratio: rouvTheta, occupied, operativeBefore: thetaOpPrev };
+    if (ordinaryHistory === undefined) this.sharedAirOpeningHistory.set(group.id, successor);
+    else ordinaryHistory.pending.set(group.id, successor);
 
     // Table 40 and Eq. 239 limit the equivalent opening area of each bay.
     // Rouv is re-scaled to preserve the requested section up to the cap:

@@ -605,12 +605,11 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   if (source.joined.has(node)) noteJoined(mapped)
   const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, rooms, permitFromMay2026, origin, id })
-  const sunlit = sunlitPart(sunspaces.values(), ledger)
+  const initial = options.initial ?? initialDefault, sunlit = sunlitPart(sunspaces.values(), ledger, { rooms, initial })
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
   dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
 
-  const initial = options.initial ?? initialDefault
   if (!options.initial) {
     defaults.add('INITIAL_STATE', 'No starting state in the file. The thermal mass ' + (rooms ? 'and the air start' : 'starts') + ' at ' + initial.massC + ' °C and the indoor air holds ' +
       initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
@@ -668,9 +667,9 @@ const sunspaceOf = (item: XmlNode, index: number, id: string, notes: Pick<ZoneCo
 }
 
 /** The sunlit spaces that something faces. */
-function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger) {
+function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger, { rooms, initial }: { readonly rooms: UseOfRooms | undefined, readonly initial: typeof initialDefault }) {
   const solarizedBuffers = [...spaces].flatMap(({ item, space }) => {
-    const declared = space.declaration()
+    const declared = space.declaration(rooms && initial.massC)
     if (!declared) ledger.cover(item)
     return declared ?? []
   })
@@ -735,9 +734,20 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   return zones
 }
 
+/** Annexe III Tableau 30 (pp. 153 and 154), m³/(h·m²). */
+const defaultQ4PaSurf: Readonly<Record<1 | 2 | UseOfRooms, number>> = { 1: 0.6, 2: 1, 3: 1.7, 4: 1.7, 5: 1.7, 7: 1.7, 25: 1.7, 26: 1.7, 27: 1.7 }
+
 /** The airtightness that the file has for a group. The zone has one: see `airtightnessOfZone`. */
-export function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: string): number {
+export function airtightnessOf(group: XmlNode, { ledger, mapped, flats, rooms }: ZoneContext, label: string): number {
   const permeability = ledger.child(group, 'Permeabilite') ?? group
+  // AMB-572: 1 is an entered value, 0 the default of the method. That one is not raised for a sample or for works, as a measured one is.
+  if (choiceOf(ledger, permeability, 'Valeur_Saisie_Defaut_Q4PaSurf', [0, 1]) === 0) {
+    const value = defaultQ4PaSurf[rooms ?? (flats ? 2 : 1)], written = optionalOf(ledger, permeability, 'Q4PaSurf')
+    ledger.cover(permeability)
+    mapped.append('PERMEABILITY_DEFAULT', label + 'The file asks for the default airtightness of the method, not for a measured one: ' + value + ' m³/(h·m²) for this use (Annexe III §5.6.3.3.3, Tableau 30, AMB-572).' +
+      (written && written !== value ? ' The ' + written + ' written beside it is not used.' : ''))
+    return value
+  }
   const entered = numberOf(ledger, permeability, 'Q4PaSurf', 'Permeabilite')
   // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
   // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.
@@ -830,17 +840,18 @@ type ImportedGroup = ReturnType<typeof importGroup>
  * How the groups of one zone exchange air in Bbio: through a Hall without volume, or through the group that the file marks as the Hall (AMB-215).
  * As with one group, the inlets of the project are left out (AMB-165).
  */
-export function sharedAirOf(groups: readonly { readonly isHall: boolean, readonly hygieneFlow: number, readonly group: { readonly id: string, readonly area: number } }[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
+export function sharedAirOf(groups: readonly { readonly isHall: boolean, /** Absent where the use fixes the airflow (AMB-470). */ readonly hygieneFlow?: number, readonly group: { readonly id: string, readonly area: number } }[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
   const halls = groups.filter(({ isHall }) => isHall), [hall] = halls
   if (halls.length > 1) refuse('INVALID_FILE', prefix + halls.length + ' groups are marked as the Hall (Groupe/Is_Hall). A zone has one at most (Annexe III §5.5.3.1, p. 133).')
   mapped.append('SEVERAL_GROUPS', prefix + groups.length + ' groups with their own temperatures share the air of one zone. It has one indoor pressure, and air passes from group to group through a Hall (Annexe III §5.5.3, pp. 133 and 134).' +
     (hall ? '' : ' The file names no Hall, so the air is mixed in one without volume.'), groups.length)
   const base = { zoneId, airInlets: 'NONE', floorAboveGround }
   if (!hall) return { ...base, hall: 'FICTITIOUS' }
-  const { group: { id: groupId, area }, hygieneFlow } = hall, flow = { base: hygieneFlow, peak: hygieneFlow }
-  mapped.append('HALL_GROUP', prefix + 'Group ' + (groups.indexOf(hall) + 1) + ', with ' + area + ' m² of living area, is marked as the Hall of the zone (Groupe/Is_Hall 1). The air between the other groups passes through it, as the file says. ' +
-    'The text means a circulation space (Annexe III §5.5.3.1, p. 133). If this group holds homes, the mark may be a mistake in the study (AMB-215).', 1)
-  return { ...base, hall: 'REAL', hallGroupId: groupId, hallVentilationSystems: [{ systemId: groupId + '-conventional', groupId, supply: flow, extract: flow }] }
+  const { group: { id: groupId, area }, hygieneFlow } = hall, homes = hygieneFlow !== undefined, flow = homes && { base: hygieneFlow, peak: hygieneFlow }
+  mapped.append('HALL_GROUP', prefix + 'Group ' + (groups.indexOf(hall) + 1) + ', with ' + area + ' m² of ' + (homes ? 'living' : 'useful') + ' area, is marked as the Hall of the zone (Groupe/Is_Hall 1). The air between the other groups passes through it, as the file says. ' +
+    'The text means a circulation space (Annexe III §5.5.3.1, p. 133). ' +
+    (homes ? 'If this group holds homes, the mark may be a mistake in the study (AMB-215).' : 'Its people, lamps and airflow follow the use of the zone, as those of the other groups do (AMB-470).'), 1)
+  return { ...base, hall: 'REAL', hallGroupId: groupId, ...(flow && { hallVentilationSystems: [{ systemId: groupId + '-conventional', groupId, supply: flow, extract: flow }] }) }
 }
 
 /** Whether air can cross the homes of a zone in winter. Tableau 22 fixes a single-family house as through-ventilated, and leaves flats to the project. */

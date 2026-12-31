@@ -16,7 +16,8 @@ import { celsius, celsiusToKelvin, meters, squareMeters, watts, wattsPerKelvin, 
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { askTogether, nameOf, partOf, type AmongGroups, type AskOfGroup, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
 import type { OfficeHeating } from './office-heating.js';
-import { prepareMachineTank, type OfficeMachineTank, type RoomSeasons } from './office-one-machine.js';
+import type { RoomSeasons } from '../core/thermal-model/tank-place.js';
+import { prepareMachineTank, type OfficeMachineTank } from './office-one-machine.js';
 import { prepareElectricTankHour, type DhDirectJouleTankCheckpoint, type ElectricTankSystem } from './dh-direct-joule-tank-hour.js';
 
 /** The pipes from the tanks to the taps. */

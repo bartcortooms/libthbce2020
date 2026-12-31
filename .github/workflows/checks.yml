@@ -1,11 +1,15 @@
 name: Checks
 
-# The full check, shared by the publication of the page and the release. How the tests are shared out: tests/share.js and tests/part.js.
+# The full check, shared by the publication of the page and the release. How the tests are shared out: tests/share.js.
 on:
   workflow_call:
     inputs:
       words:
         description: Only documents changed (.md), so that only the tests that read documents run.
+        type: boolean
+        default: false
+      page:
+        description: Only the page and documents changed, so that the tests of the library alone do not run.
         type: boolean
         default: false
 
@@ -34,7 +38,7 @@ jobs:
       fail-fast: false
       matrix:
         # With the parts of the page (pages.yml) at most 20 jobs run at once, which is what GitHub allows.
-        part: [1/7, 2/7, 3/7, 4/7, 5/7, 6/7, 7/7]
+        part: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,9 +49,7 @@ jobs:
       - run: npm ci
       - run: npm run build && npx tsc -p tests && npx tsc -p examples
       # As `npm test`, with three files at a time: the machine is ours alone.
-      - run: npx vitest run --dir tests --shard=${{ matrix.part }} --maxWorkers=3 --testTimeout=60000
-        env:
-          TEST_PART: ${{ matrix.part }}
+      - run: npx vitest run --dir tests --shard=${{ matrix.part }} --maxWorkers=3 --testTimeout=60000 ${{ inputs.page && '$(node tests/about-page.js)' || '' }}
 
   # Every test that names a document outside a comment, also one that is added later.
   words:
@@ -67,7 +69,7 @@ jobs:
 
   # The Rust of the fast calculation: its own tests, and whether the file in the repository is what it gives.
   fast:
-    if: ${{ !inputs.words }}
+    if: ${{ !inputs.words && !inputs.page }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

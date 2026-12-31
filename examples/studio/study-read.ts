@@ -16,7 +16,7 @@ import {
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { requireOffice } from '../../dist/method/simulation/office-hour.js'
-import { whyBbioAlone, withoutHomes } from './use-words.ts'
+import { whyBbioOnly, withoutHomes } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
@@ -27,6 +27,7 @@ import type {
   RseeBuilding,
   RseeEnergyImport,
   RseeEnergyOptions,
+  RseeOfficeGroupsImport,
   RseeOfficeImport,
   RseePartsImport,
   RseeSummerImport,
@@ -378,37 +379,56 @@ function equipmentOfOffice(
     dated: true
   }
 }
+/** The groups of a building without homes, and what they have together. */
+type OfficeGroups = Pick<RseeOfficeGroupsImport, 'groups' | 'options'>
 /**
- * The groups of offices, or higher education in one group or several, with what their DH needs. The groups share their air, so what
+ * The groups of offices, a school or higher education, in one group or several, with what their DH needs. The groups share their air, so what
  * stands in the way of one stands in the way of all. They also share what makes their Cep.
  */
-function officeGroupsOf(text: string, position: number, options: RseeEnergyOptions, last: OpenedStudy['last']) {
-  const known = new Map<string, ReturnType<typeof importRseeOfficeGroups>>(),
+function officeGroupsOf(
+  text: string,
+  position: number,
+  options: RseeEnergyOptions,
+  last: OpenedStudy['last'],
+  reader: (own: RseeEnergyOptions) => OfficeGroups
+) {
+  const known = new Map<string, OfficeGroups>(),
     read = (own: RseeEnergyOptions) => {
       const key = JSON.stringify(own),
-        groups = known.get(key) ?? importRseeOfficeGroups(text, own)
+        groups = known.get(key) ?? reader(own)
       known.set(key, groups)
-      return groups.groups
+      return groups
     },
     printed = last.report.fileResults?.groups,
-    all = read(options).map((group, i) => ({
+    all = read(options).groups.map((group, i) => ({
       last: withResults(group.envelope, printed?.[i]),
-      equipment: equipmentOfOffice(text, position, options, own => read(own)[i])
+      equipment: equipmentOfOffice(text, position, options, own => read(own).groups[i])
     })),
     dh = once(all.flatMap(({ equipment }) => equipment.blocked.dh)),
     gaps = once(all.flatMap(({ equipment }) => equipment.blocked.cep)),
     // A group is also refused because of the equipment of another, which is then named.
     named = gaps.filter(note => note !== refused),
     cep = named.length ? named : gaps
-  return all.map(part => ({
-    ...part,
-    equipment: {
-      ...part.equipment,
-      declaration: dh.length ? undefined : part.equipment.declaration,
-      blocked: { dh, cep }
-    }
-  }))
+  return {
+    parts: all.map(part => ({
+      ...part,
+      equipment: {
+        ...part.equipment,
+        declaration: dh.length ? undefined : part.equipment.declaration,
+        blocked: { dh, cep }
+      }
+    })),
+    together: read(options).options
+  }
 }
+/** One group is the building itself. Several are its parts, with the one that is the hall if there is one. */
+const officesOf = (
+  last: OpenedStudy['last'],
+  { parts, together: shared }: Pick<ReturnType<typeof officeGroupsOf>, 'parts' | 'together'>
+) =>
+  parts.length > 1
+    ? { last, equipment: together(parts), parts, ...(shared.hall ? { shared: { together: shared } } : {}) }
+    : { last, equipment: parts[0].equipment }
 function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeEnergy(text, options),
     common = commonOf(text, position, options, [alone]),
@@ -521,7 +541,7 @@ function readUse(text: string, building: RseeBuilding, options: RseeEnergyOption
       own,
       read.uses.filter(item => item !== own)
     )
-  return { last, equipment: bbioAlone(whyBbioAlone(last.declaration)!) }
+  return { last, equipment: bbioAlone(whyBbioOnly(last.declaration)!) }
 }
 /** The homes or the offices of a building that has both, as a building of its own. */
 function readHomesOrOffices(
@@ -539,9 +559,15 @@ function readHomesOrOffices(
   if (use === 'homes') return { last, ...homesOf(text, building.position, read, last, dated) }
   if (read.blockers.length) return { last, equipment: sharedByBoth(read, dated) }
   // Without a common machine the file always gives the equipment of the offices, or what stands in its way.
-  const reader: OfficeReader = own => ({ ...importRseeParts(text, own).offices.summer!, withoutCep: [] })
-  const equipment = equipmentOfOffice(text, building.position, options, reader)
-  return { last, equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] } }
+  const groups = officeGroupsOf(text, building.position, options, last, own => {
+      const { groups: offices, options: shared } = importRseeParts(text, own).offices
+      return { groups: offices.map(group => ({ ...group, withoutCep: [] })), options: shared }
+    }),
+    parts = groups.parts.map(({ last: own, equipment }) => ({
+      last: own,
+      equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] }
+    }))
+  return officesOf(last, { parts, together: groups.together })
 }
 /** The buildings of a file with those of several uses that the library reads among the ones that open. */
 export const withMixed = (text: string, buildings: readonly RseeBuilding[]): readonly RseeBuilding[] =>
@@ -572,11 +598,13 @@ const bbioAlone = (why: string): StudyEquipment => ({
 /** A building with one use. */
 function readWhole(text: string, position: number, options: RseeEnergyOptions): ReadBuilding {
   const last = calculable(importRsee(text, options)),
-    alone = whyBbioAlone(last.declaration)
+    alone = whyBbioOnly(last.declaration)
   if (alone) return { last, equipment: bbioAlone(alone) }
   if (withoutHomes(last.declaration)) {
-    const parts = officeGroupsOf(text, position, options, last)
-    return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
+    return officesOf(
+      last,
+      officeGroupsOf(text, position, options, last, own => importRseeOfficeGroups(text, own))
+    )
   }
   const groups =
       divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)
