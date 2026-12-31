@@ -32,6 +32,7 @@ import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
 import { answerName, checkNumber, checkWord, inRange, unknown, unreadable } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
+import { groundTrouble, groundValues } from './ground-values.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -41,6 +42,7 @@ import type {
   ShapeSide,
   ShapeSurfaces
 } from '../../dist/index.js'
+import type { GroundAnswers } from './ground-values.ts'
 import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
@@ -74,7 +76,7 @@ export type Wet =
 export type Recharge = 'any' | 'night' | 'day'
 
 /** Everything a visitor can say of the house itself. Lengths are in metres, outside. */
-export interface Answers {
+export interface Answers extends GroundAnswers {
   place: string
   /** The three classes of altitude of the method (Annexe III §3.1.3.4). */
   altitude: 'low' | 'middle' | 'high'
@@ -190,7 +192,14 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   frontShift: [-19, 19, 0.1],
   rightShift: [-19, 19, 0.1],
   backShift: [-19, 19, 0.1],
-  leftShift: [-19, 19, 0.1]
+  leftShift: [-19, 19, 0.1],
+  // The machine, the probe and the ground of a heat pump there. The method cools with water of 15 to 25 °C (p. 973).
+  pumpCop: [2.5, 7, 0.1],
+  probeM: [20, 1000, 1],
+  groundWinter: [0, 25, 0.1],
+  groundSummer: [0, 25, 0.1],
+  floorWater: [15, 25, 0.1],
+  floorLimit: [5, 24.5, 0.1]
 }
 const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
@@ -304,7 +313,7 @@ export function read(text: string): Own {
     if (!Object.hasOwn(others, key)) checkAnswer(key, value)
     else if (!others[key](value)) unreadable(key)
   const described = own as Own,
-    why = described.plan && objection(described)
+    why = groundTrouble(described) ?? (described.plan && objection(described))
   if (why) throw new Refused(why)
   return described
 }
@@ -534,6 +543,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
   const { place, altitude, roof, ends, ceiling, recharge } = { ...always, ...own },
     answers: Answers = {
       ...plan,
+      ...groundValues(own),
       place,
       altitude,
       roof,

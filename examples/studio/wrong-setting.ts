@@ -122,7 +122,13 @@ const answers = (): Record<OfHouse, string> => ({
   apart: L('Autres pièces chauffées par leurs seuls radiateurs', 'Other rooms heated by their heaters alone'),
   cold: L('Puissance qu’il faut au séjour par grand froid', 'Power the living room needs in deep cold'),
   wet: L('Pièces d’eau', 'Wet rooms'),
-  recharge: L('Heures de chauffe du ballon', 'Hours when the tank heats')
+  recharge: L('Heures de chauffe du ballon', 'Hours when the tank heats'),
+  pumpCop: L('COP à 0/35 °C', 'COP at 0/35 °C'),
+  probeM: L('Longueur de sonde, en tout', 'Length of the probes, in all'),
+  groundWinter: L('Sol en fin d’hiver', 'Ground at the end of winter'),
+  groundSummer: L('Sol en fin d’été', 'Ground at the end of summer'),
+  floorWater: L('Eau envoyée dans le plancher l’été', 'Water sent into the floor in summer'),
+  floorLimit: L('Limite de l’eau de la sonde', 'Limit of the water from the probe')
 })
 export function answerName(key: Answer) {
   const [, side, what] = /^(front|right|back|left)([A-Z]\w+)$/.exec(key) ?? []

@@ -48,13 +48,36 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 ### A heat pump on the ground
 
-**Pompe à chaleur, source : sol · Heat pump, heat source: the ground** is a heat pump with the ground as its source of heat. It heats the radiators or the floor, and the page then asks whether the ground also cools that floor in summer. The [machine, the probe and the ground](../ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+**Pompe à chaleur, source : sol · Heat pump, heat source: the ground** is a heat pump with the ground as its source of heat. It heats the radiators or the floor, and the page then asks whether the ground also cools that floor in summer. The [machine, the probe and the ground](../ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. In a described house the visitor can [give their own](#your-probe-and-your-heat-pump). A described house has the same tank losses with both, so its DH does not move with the source of the heat.
 
 In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
 
 **A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. It matters far more for a floor that the ground cools: DH goes from 200 to 1,196 °C·h. Values for a collector would be invented too. So “Le calcul” shows these figures as those of the library's example, and a test calculates them again.
 
 **The floor cooled in summer** ([AMB-138 to AMB-140](../interpretations/heat-pumps.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. The box of the choice says that the effect depends on the ground and the probe, which are assumed, and that condensation is not calculated. When a comparison shows a Cep that falls by the summer allowance, it says that too: this is no electricity saved. If the house also buys less than before, because its heating changed, it says that the allowance is a part of the fall. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
+
+#### Your probe and your heat pump
+
+In a described house with such a heat pump, **Votre sonde et votre pompe · Your probe and your heat pump** is folded under the choice of the heating. Nobody has to open it: each value is marked as assumed until it is given, **Je ne sais plus · I am not sure** or an emptied field assumes it again, and each one that is asked counts in the number of assumed values of the house. The example is known in full, so it does not ask. The values are answers of the description, so they are saved with the house and go into links, and a variant can have its own. The rules are in [`ground-values.ts`](../../examples/studio/ground-values.ts).
+
+They stand in the order of what they do to the figures. We measured that in two houses, of 105 and 190 m², by the rules close to official:
+
+| Value | What it does | Assumed |
+| --- | --- | --- |
+| COP at 0/35 °C | From 3.8 to 5.2, Cep falls by 4.3 in the smaller house and by 3.5 in the larger one, about a tenth of it. DH does not move | 4.5 |
+| Ground at the end of summer | With a cooled floor and a limit of 16 °C, DH goes from 56 to 230 °C·h in the smaller house between ground of 10 to 12 °C and of 14 to 16 °C. Without a cooled floor Cep falls by 0.6 from 10 to 16 °C | 12 °C, or 2 °C more than the winter that was given |
+| Water sent into the floor in summer | DH from 56 to 134 °C·h in the smaller house from 18 to 22 °C | 18 °C |
+| Limit of the water from the probe | Nothing with cold ground, and up to 160 °C·h less DH for a limit 1.5 °C higher, with ground of 16 °C | 2 °C below the water sent into the floor |
+| Length of the probes | With the limit: in the larger house, ground of 14 °C and a limit of 16 °C, DH is 121 °C·h with 100 m, 93 with 150 m and 46 with 200 m. Cep falls by 0.2 to 0.3 from 100 to 300 m | 100 m |
+| Ground at the end of winter | Cep −1 from 8 to 12 °C | 10 °C, or 2 °C less than the summer that was given |
+
+This is the order with a cooled floor. Without one, the winter comes before the summer, and the water and the limit are not asked. The limit is asked only where the water from the probe can come near it: the ground of the summer plus the heat of the floor times the resistance of the probe, divided by its length (Annexe III, Eq. 1410). For that heat the page takes 55 W for each m² of slab, a value of our own above the most that these houses gave.
+
+- **The COP goes to heating alone.** Table 144 of Annexe III, with the standards of the tests, has NF EN 14511-2 for heating and NF EN 16147 for hot water, so a COP at 0/35 °C is one for heating. All four COPs of the example's table move in proportion, which is an assumption of our own, and the machine gives the same heat with less or more electricity. For hot water it keeps its COP of 3. The value counts as certified, as that of the example does.
+- **What the two temperatures are.** The method asks for the lowest and the highest temperature of the year where the pipes touch the natural ground, without a depth (§8.26). It works out itself how much colder the liquid gets while the machine runs. So a sensor read while the compressor runs would count that cold twice. The page says when to read it: the compressor stopped for hours, the liquid moving and the floor not being cooled. Below 7 °C in winter, or with more than 4 °C between the two, it says that these look like values of a running machine or of pipes near the surface. Both limits are ours, and the values are taken all the same.
+- **A report of the drilling** often gives one mean temperature. One click takes it for the whole year. The text allows equal values for a collector of constant temperature, and we assume that this holds for a deep probe.
+- **The cooling may look too good.** The ground beside a probe warms up over a summer of cooling. The method has only its yearly curve, and the page says so.
+- **What does not go together** is refused with a sentence: ground that is colder at the end of summer than at the end of winter, or a limit that is not below the water sent into the floor.
 
 ### A fan of its own in a bathroom
 
