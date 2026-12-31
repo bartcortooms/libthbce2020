@@ -76,6 +76,12 @@ pub fn sun_on_a_surface(rules: &Rules, s: &Sun, p: &Plane, alb: f64, alb_ecl: f6
     }
 }
 
+/// Height of the sun in degrees, seen in the vertical plane at right angles to a window: `gamma_p_b` of `sun-and-sky-on-a-surface` (Eq. 6, p. 40), and 90 when the sun is behind it as in Eq. 4.
+pub fn profile_height(s: &Sun, p: &Plane) -> f64 {
+    let cos = s.cos_p * p.cos_a + s.sin_p * p.sin_a;
+    if cos <= 0.0 { 90.0 } else { (s.sin_g / s.cos_g / cos).atan().to_degrees() }
+}
+
 /// Heat exchanged with the sky, W/m² (Eq. 17, p. 41).
 #[inline]
 pub fn sky_exchange(p: &Plane, t_sky: f64, t_e: f64) -> f64 {

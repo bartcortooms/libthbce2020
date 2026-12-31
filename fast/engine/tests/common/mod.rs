@@ -146,6 +146,42 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
 }
 
 /// The list of a building of `flat_building.rs`.
+/// Gives each window of an office its venetian blind, as `office-with-venetian-blinds` of `other-uses.json` describes it: `flat::slatted`. `v` is a building with these windows, `opens` the share of them that opens.
+pub fn venetian_blinds(v: &mut Vec<f64>, building: &Json, opens: f64, summer: bool) {
+    let factors = [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02];
+    // The 14 factors of one position of the slats.
+    let names = |end: &'static str| {
+        let sun = ["dir", "dif", "ref"].into_iter().flat_map(move |by| ["Sw1", "Sw2", "Sw3"].map(|k| format!("{k}_ap_{by}_{end}")));
+        sun.chain(["Tli_ap_dir", "Tlid_ap_dir", "Tld_ap_dif", "Tld_ap_ref", "Tlid_ap_ref"].map(|k| format!("{k}_{end}")))
+    };
+    let every = building.get("every_window").unwrap();
+    let mut at = 0;
+    let windows = list(building, "windows");
+    for (i, w) in windows.iter().enumerate() {
+        let get = |k: &str| w.get(k).or(every.get(k)).unwrap_or_else(|| panic!("no {k}"));
+        let n = |k: &str| get(k).num().unwrap();
+        let is = |k: &str, what: &str| (get(k).str() == Some(what)) as u8 as f64;
+        // The factors of the window, its protection with the settings, how it opens, and its mask.
+        at += v[at..].windows(35).position(|x| x[5..15] == factors && x[30..] == [0.0, opens, 0.0, 1.0, i as f64 + 1.0]).expect("a window of the office");
+        v[at + 10..at + 15].fill(0.0);
+        v[at + 15..at + 18].copy_from_slice(&[3.0, is("side", "outside"), 2.0 * is("management", "automatic")]);
+        let clock = is("type_horl", "twilight") + 2.0 * is("type_horl", "set-times");
+        let hours = ["Hj_debut_1", "Hj_debut_2", "Hj_debut_3", "Hj_fin_1", "Hj_fin_2", "Hj_fin_3"].map(n);
+        v[at + 18..at + 30].copy_from_slice(&joined(&[&[0.0, clock], &hours, &[n("Eclim_auto_sv"), 0.0, 0.0, n("Vventlim_auto_sv")]]));
+        at += 35;
+        // The summer comfort has no use for them.
+        let heights = if summer { vec![0.0; 84] } else { (0..6).flat_map(|h| names("s").map(move |k| get(&k).arr().unwrap()[h].num().unwrap())).collect() };
+        v.splice(at..at, heights);
+        at += 84;
+    }
+    if summer {
+        for _ in windows {
+            at += v[at..].windows(10).position(|x| *x == factors).expect("the factors of the conditions e") + 10;
+            v.splice(at..at, names("90").map(|k| num(every, &k)));
+            at += 14;
+        }
+    }
+}
 pub fn building(zones: &[Vec<f64>]) -> Vec<f64> {
     let mut v = vec![flat_building::VERSION, zones.len() as f64];
     v.extend(zones.iter().flatten());

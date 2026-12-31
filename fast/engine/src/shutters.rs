@@ -1,4 +1,4 @@
-//! How far shutters and roller blinds are closed: `shutter-closing` (pp. 187 to 217) and
+//! How far shutters and blinds are closed: `shutter-closing` (pp. 187 to 217), `venetian-blinds` (pp. 179 to 218) and
 //! `shutter-automation` (pp. 181 to 210), for the families of uses of Figure 34 (p. 195).
 
 use crate::rules::*;
@@ -10,6 +10,8 @@ pub enum Protection {
     None,
     Shutter,
     RollerBlind,
+    /// With slats: `venetian_blinds`, and `envelope::Slats` for what it lets through.
+    Venetian,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -151,6 +153,61 @@ pub fn warm_by_direction(two_before: Option<f64>, three_before: Option<f64>) -> 
     }
 }
 
+/// Component `venetian-blinds`, pp. 179 to 218. `jour_auto` is that of `day_of_the_control`. A blind has no memory, and its control asks nothing of the temperature: of its settings only the clock, the
+/// light and the wind count. Slats that follow the sun and fixed ones close alike. No option of `shutter-closing` counts here: the component has readings of its own, and this is the one it chose for each.
+pub fn venetian_blinds(s: &Shutter, h: &ShutterHour, etp: f64, jour_auto: bool) -> Closing {
+    // Table 33 (p. 182): the limits of people for light and wind.
+    const BRIGHT: f64 = 15000.0;
+    const WIND: f64 = 10.0;
+    // Table 34 (p. 218), on every day of the adaptive comfort period: bright light, in occupied and in empty rooms.
+    const COMFORT: [f64; 2] = [0.9, 0.7];
+    // [winter, between, summer][little light, bright]: the same for every family, and the ratio of empty rooms by day.
+    const OCC_DAY: [[f64; 2]; 3] = [[0.2, 0.6], [0.1, 0.4], [0.2, 0.7]];
+    const INOCC_DAY: [f64; 3] = [0.4, 0.2, 0.4];
+    // [family][winter, between, summer]
+    const OCC_NIGHT: [[f64; 3]; 6] = [[0.8; 3], [0.2, 0.1, 0.2], [0.2, 0.1, 0.2], [0.2, 0.1, 0.2], [0.8; 3], [0.2, 0.1, 0.2]];
+    const INOCC_NIGHT: [[f64; 3]; 6] = [[0.7; 3], [0.4, 0.2, 0.4], [0.9; 3], [0.4, 0.2, 0.4], [0.7; 3], [0.4, 0.2, 0.4]];
+    let season = if h.saison == 3 { 0 } else if h.saison == 1 { 2 } else { 1 };
+    let automatic = if let Control::Automatic(a) = &s.control { Some(a) } else { None };
+    let jour = if automatic.is_some() { jour_auto } else if h.i_occ_gpm == 1 { etp != 0.0 } else { h.i_occ_gpm == 0 };
+    let bright = etp >= BRIGHT;
+    let comfort = h.calc == Calc::ThD && h.adaptive && bright && jour;
+    let wind = s.outside && h.wind >= WIND;
+    let mut c = Closing::default();
+    if h.i_occ {
+        c.part = if automatic.is_some() { h.p_occ * h.p_derog } else { h.p_occ };
+        c.r_part = if wind { 0.0 } else if comfort { COMFORT[0] } else if jour { OCC_DAY[season][bright as usize] } else { OCC_NIGHT[h.family][season] };
+    }
+    c.r_rest = match automatic {
+        Some(a) if s.outside && h.wind >= a.vventlim_auto => 0.0,
+        // Figures 46 and 47 (pp. 205 and 206): only a summer night differs, between homes and the other uses.
+        Some(a) => match (season, jour) {
+            (0 | 1, false) => 1.0,
+            (_, false) => if h.family == 0 { 0.5 } else { 0.0 },
+            (0, _) => 0.0,
+            (1, _) => if etp >= a.eclim_auto { 0.5 } else { 0.0 },
+            _ => 1.0,
+        },
+        // Eq. 197: in an empty zone the wind raises nothing.
+        None if wind && h.i_occ => 0.0,
+        None if comfort => COMFORT[1],
+        None => if jour { INOCC_DAY[season] } else { INOCC_NIGHT[h.family][season] },
+    };
+    c
+}
+
+/// `Jour_auto` of `shutter-automation`, pp. 181 to 210: whether the clock of an automatic control says that it is day.
+pub fn day_of_the_control(rules: &Rules, a: &Automation, saison: u8, etp: f64, hleg: u8, hleg_deb: u8) -> bool {
+    let s = if saison == 3 { 0 } else if saison == 1 { 2 } else { 1 };
+    let clock = if rules.automation_clock == AutomationClock::Start { hleg_deb } else { hleg };
+    let hour = if clock == 0 { 24.0 } else { clock as f64 };
+    match a.clock {
+        Clock::None => true,
+        Clock::Twilight => etp != 0.0,
+        Clock::SetTimes(from, to) => from[s] < hour && hour <= to[s],
+    }
+}
+
 /// Component `shutter-automation`, pp. 181 to 210. `branch` is its memory: the room counts as warm. `homes`: family 0, whose table (Figure 44) differs from
 /// that of all others (Figure 45) only in summer nights.
 pub fn shutter_automation(rules: &Rules, a: &Automation, homes: bool, saison: u8, i_occ: bool, etp: f64, hleg: u8, hleg_deb: u8, theta_op_1: f64, branch: &mut bool) -> (bool, f64) {
@@ -168,13 +225,7 @@ pub fn shutter_automation(rules: &Rules, a: &Automation, homes: bool, saison: u8
         ],
     ];
     let s = if saison == 3 { 0 } else if saison == 1 { 2 } else { 1 };
-    let clock = if rules.automation_clock == AutomationClock::Start { hleg_deb } else { hleg };
-    let hour = if clock == 0 { 24.0 } else { clock as f64 };
-    let jour = match a.clock {
-        Clock::None => true,
-        Clock::Twilight => etp != 0.0,
-        Clock::SetTimes(from, to) => from[s] < hour && hour <= to[s],
-    };
+    let jour = day_of_the_control(rules, a, saison, etp, hleg, hleg_deb);
     let column = if !jour { 2 } else if etp >= a.eclim_auto { 1 } else { 0 };
     if theta_op_1 > a.toph_limh {
         *branch = true;

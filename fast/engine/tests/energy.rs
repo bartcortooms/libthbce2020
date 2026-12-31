@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, cells, heat_pump, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, block_boiler, block_generation, cells, heat_pump, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -735,6 +735,18 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
     assert_eq!(a[29], num(found.get("checks").unwrap(), "hours in which heating may run"));
     (a, found)
+}
+
+/// The office with the venetian blinds that `other-uses.json` describes (`other-energy.json`).
+#[test]
+fn an_office_with_venetian_blinds() {
+    let mut s = site();
+    let found = other("office-with-venetian-blinds");
+    let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &Work { dh: 500.0, ..office() });
+    venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, false);
+    let a = s.run(&v);
+    println!("office with venetian blinds: {a:?}");
+    compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
 }
 
 /// The unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors.

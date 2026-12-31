@@ -257,6 +257,7 @@ fn window(o: &Obj, noise: u8) -> R<Window> {
         u_ap: (u, u_flat.unwrap_or(u)),
         sp,
         ap: sp,
+        slats: None,
         protection: Protection::None,
         outside: true,
         control: Control::ByHand,
