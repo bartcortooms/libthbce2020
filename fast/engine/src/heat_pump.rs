@@ -29,6 +29,8 @@ pub enum Machine {
     HotWaterFromSoil,
     /// The air of the rooms to outdoor air. The EER stands in place of the COP, for the heat taken out of the rooms.
     CoolingAir,
+    /// Cold water to outdoor air.
+    CoolingWater,
 }
 
 /// The printed tables of a kind of machine, one entry for each row or column.
@@ -92,6 +94,15 @@ const COOLING_AIR: Printed = Printed {
     cop_max: 2.7,
 };
 
+/// Figure 132 and Tables 195 to 197, pp. 794 and 795.
+const COOLING_WATER: Printed = Printed {
+    aval: &[4.0, 9.5, 15.0, 20.5, 26.0],
+    rank_aval: &[5, 1, 3, 2, 4],
+    cop_aval: &[0.9, 1.0, 1.075, 1.15, 1.225],
+    pabs_aval: &[0.945, 1.0, 1.055, 1.11, 1.165],
+    ..COOLING_AIR
+};
+
 /// Source temperatures of the machines whose tables another program completes, and the column of the pivot. Their coefficients are not here.
 /// Figure 127, p. 785: stale air.
 const STALE_AIR: (&[f64], usize) = (&[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], 3);
@@ -116,6 +127,7 @@ fn printed(m: Machine) -> &'static Printed {
         // The rows are the same for every source.
         Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromSoil => &HOT_WATER,
         Machine::CoolingAir => &COOLING_AIR,
+        Machine::CoolingWater => &COOLING_WATER,
     }
 }
 

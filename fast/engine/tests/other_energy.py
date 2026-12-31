@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from other_summers import FLOWS, HERE, OFFICE, SPEC, UNIT, canteen, change, row, rule, school, sports_hall
+from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, canteen, change, row, rule, school, sports_hall
 
 SPLIT = 'home-with-split-units-and-a-water-heater-on-stale-air'
 DH = 500          # °C·h in place of the summer comfort, for each group
@@ -248,7 +248,106 @@ def the_machine(plan, year, things):
     ]
 
 
-BUILDINGS = {'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled}
+def on_a_heat_network(plan, year, house, things):
+    """The block of flats of the specification with two substations of a heat network in place of its boiler. They warm the rooms and the tank."""
+    it, heating, water = 'boiler', 'district-network-substation@boiler/heating', 'district-network-substation@boiler/hot-water'
+    things[it]['runs'] = {k: v for k, v in things[it]['runs'].items() if k in ('exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger')} | {'district-network-substation': ['heating', 'hot-water']}
+    things['gas']['is'] = 'the heat of the network that the generation uses, to be shared'
+    order = year['order']
+    order['once'].remove(f'boiler-performance@{it}')
+    order['end'] = [s for s in order['end'] if not s.startswith('yearly-')]
+    at = order['hour'].index(f'combustion-boiler@{it}')
+    order['hour'][at:at + 1] = [water, heating]
+    gone = ('combustion-boiler@', 'yearly-')
+    plan['given'] = [g for g in plan['given'] if not str(g.get('input', '')).startswith(gone)]
+    year['checks'] = [c for c in year['checks'] if 'combustion-boiler' not in str(c)]
+    plan['data'] = [d for d in plan['data'] if not d['component'].startswith(('combustion-boiler', 'boiler-performance', 'yearly-'))]
+    season = '[season-of-a-generation@generation.Aut_ch]'
+    plan['data'] += [row(f'{it}/{use}', 'district-network-substation', id_fonction=use) for use in ('heating', 'hot-water')]
+    plan['data'].append(row(it, 'district-network-substation', type_reseau='low-temperature-water', isolation_secondaire='2', P_Ess=8, R_dim=2))
+    change(plan, 'exchanger-of-a-tank-heater', P_max=16000)
+    plan['given'] += [
+        rule(f'{water}.Q_req', '[exchanger-of-a-tank-heater@boiler/base.Q_req]'), rule(f'{water}.R_puis_dispo', 1), rule(f'{water}.id_ECS_seule', f'1 - {season}'),
+        rule(f'{water}.theta_aval', '[exchanger-of-a-tank-heater@boiler/base.theta_aval]'),
+        rule(f'{heating}.Q_req', '[generation-control@generation/heating.Q_req]'), rule(f'{heating}.R_puis_dispo', f'1 - [{water}.R_fonctecs]'), rule(f'{heating}.id_ECS_seule', 0),
+        rule(f'{heating}.theta_aval', '[temperature-of-a-generation@generation.theta_aval_ch]'),
+        rule('heat-of-several-heaters@generation/heating.Q_cef_50', f'all_of([{heating}.W_aux_pro])'), rule('tank-totals@tank.W_aux_pro', f'[{water}.W_aux_pro]'), rule('tank-totals@tank.phi_vc_base', f'[{water}.phi_vc]'),
+        # Outside the season, in a restart and beside hot water for the whole hour the heating has no run.
+        {'all_0': heating, 'if': f'{season} == 0 or [heat-of-several-heaters@generation/heating.hors_compte][0] == 1 or [{water}.R_fonctecs] == 1'},
+    ]
+    change(plan, 'energy-use-of-a-zone-or-building', energie=['elec'] * 4 + ['reseau'] * 4)
+    for one in plan['data']:
+        if one['component'] == 'cep-of-a-building':
+            one['values'] |= {'RatENR_rdch': 0.4, 'energie': [{'gaz': 'reseau'}.get(e, e) for e in one['values']['energie']]}
+    for g in plan['given']:
+        if g.get('input') == 'cep-of-a-building@building.Q_imp':
+            g['is'] = g['is'].replace('_gaz', '_reseau')
+    year['checks'].append({'name': 'heat of the network, kWh', 'rule': 'kWh', 'of': [f'{heating}.Q_cons', f'{water}.Q_cons']})
+
+
+def office_with_treated_air(plan, year, house, things):
+    """The office of the specification, whose unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors. The radiators stay."""
+    pipes, coils, boiler = 'coil-pipes', 'coils-generation', 'coils-boiler'
+    things[pipes] = {'is': 'the pipes to both coils', 'part_of': coils, 'with': ['group', 'unit'], 'words': ['air-unit-pipes-that-heat'],
+                     'runs': {'pipes-to-an-air-handling-unit': 'all', 'temperatures-of-the-heating-pipes': 'all', 'losses-of-the-pipes-to-an-air-handling-unit': 'all', 'pipes-inside-or-outside': ['shared-heating']}}
+    things[coils] = copy.deepcopy(things['rooms-generation']) | {'is': 'the generation for the coils', 'with': [pipes]}
+    things[boiler] = copy.deepcopy(things['radiators']) | {'is': 'the electric boiler', 'part_of': coils, 'with': []}
+    things['unit']['runs']['winter-treatment-of-an-air-unit'] = 'all'
+    things['unit']['with'] += [pipes, coils]
+    order = year['order']
+    order['once'].append(f'pipes-inside-or-outside@{pipes}/shared-heating')
+    order['midnight'].insert(1, f'season-of-a-generation@{coils}')
+    air = order['instead']['extract-ventilation-of-a-dwelling']
+    air.insert(air.index('supply-ducts-of-an-air-unit@unit/neutral'), 'winter-treatment-of-an-air-unit@unit')
+    hour = order['hour']
+    chain = [s.replace('rooms-generation', coils).replace('radiators', boiler) for s in hour if 'rooms-generation' in s or 'radiators' in s]
+    hour[:0] = [f'{one}@{pipes}' for one in ('pipes-to-an-air-handling-unit', 'temperatures-of-the-heating-pipes', 'losses-of-the-pipes-to-an-air-handling-unit')]
+    at = hour.index('generation-totals@rooms-generation') + 1
+    hour[at:at] = chain
+    copies = [copy.deepcopy(d) | {'at': {'rooms-generation': coils, 'radiators': boiler}[d['at']]} for d in plan['data'] if d['at'] in ('rooms-generation', 'radiators')]
+    plan['data'] += copies
+    for d in copies:
+        change({'data': [d]}, 'temperature-of-a-generation', id_type='water')
+        change({'data': [d]}, 'air-around-the-generation', position='outside')
+        change({'data': [d]}, 'joule-generator', P_ngen=9000)
+    change(plan, 'exchanger-of-an-air-unit', Is_antigel='1', theta_s_ech_rep_LIM=5)
+    change(plan, 'demand-of-a-group-on-the-generators', id_fonction=['heating', 'heating'], Rat_surf_dess=None)
+    change(plan, 'pipes-between-groups', delta_fonct_ds=None, q_eff_ds=None, theta_dep_ds=None, theta_ret_ds=None)
+    change(plan, 'supply-ducts-of-an-air-unit', W_aux_chaudHR=None)
+    change(plan, 'recovered-losses', Rat_surf_dp=None, phi_pertes_vc_dp=None, phi_aux_vc_dp=None, Rat_surf_gen=[1, 1, 1])
+    change(plan, 'running-season-of-a-group', id_desservi_ch=[1, 1], id_desservi_fr=[0, 0], id_raccord_reseau=[0, 0], Aut_fr=[0, 0])
+    change(plan, 'energy-use-of-a-zone-or-building', poste=['ch', 'ch', 'ecs'], energie=['elec'] * 3, W_aux_dCTA=None)
+    kinds = dict(theta_dep_dim=50, theta_ret_dim=40, dtheta_em_dim=10)
+    plan['data'] += [
+        row('unit', 'winter-treatment-of-an-air-unit', Is_prechaud='1', T_ex_prechaud=15, T_cons_prechaud=18, type_hiver='none', omega_cons=0, i_rafnoc_active=0),
+        row(pipes, 'pipes-to-an-air-handling-unit', type_ventilation='balanced', id_type='water', id_prechaud='1', id_antigel='1', id_chaudHR='0', id_prefroid='0', Q_chaud_rec=0, Q_prefroid=0, Q_froid_rec=0,
+            q_souffle_max=[1100], A_gr=[480], id_gest='constant-departure', **kinds),
+        row(pipes, 'temperatures-of-the-heating-pipes', id_debit_ch='variable', id_gest_ch='constant-departure', id_circ_ch='constant-pressure', theta_dep_dim_ch=50, theta_ret_dim_ch=40, dtheta_em_dim_ch=10, q_nom_ch=0.8, q_resid=0.05,
+            theta_dep_ch_min=20, theta_ext_lim_ch=15, id_fonction_dp='heating', id_type_dp='collective'),
+        row(pipes, 'losses-of-the-pipes-to-an-air-handling-unit', id_type='water', U_moyen_vc=0.2, U_moyen_hvc=0.2, P_aux=30, b_therm=1),
+        row(f'{pipes}/shared-heating', 'pipes-inside-or-outside', place=['heated-room', 'unheated-or-outdoors'], landing=['heated', 'heated'], R_1=[0, 0], R_paroi=[0, 0], L=[20, 10]),
+    ]
+    year['checks'] += [{'name': 'heat of the coils, kWh', 'rule': 'kWh', 'of': [f'pipes-to-an-air-handling-unit@{pipes}.Q_sys_ch']}, {'name': 'heat against frost, kWh', 'rule': 'kWh', 'of': ['exchanger-of-an-air-unit@unit/neutral.Q_ag']},
+                       {'name': 'heat given to the coils, kWh', 'rule': 'kWh', 'of': [f'joule-generator@{boiler}/heating.Q_fou']}]
+    plan['given'] += [
+        rule('energy-use-of-a-zone-or-building@building.Q_cef_gen_gr', f'all_of([generation-totals@rooms-generation.Q_cef_gen_1_50], [generation-totals@{coils}.Q_cef_gen_1_50], [generation-totals@water-generation.Q_cef_gen_3_50])'),
+    ]
+    group, own = 'demand-of-a-group-on-the-generators@group', 'pipes-between-groups@group'
+    plan['given'] += [
+        rule(f'{group}.Q_sys_gr', f'all_of([heating-and-cooling-need@group.Q_sys_ch_em], [pipes-to-an-air-handling-unit@{pipes}.Q_sys_gr])'),
+        rule(f'{group}.Q_sys_ds_req', f'all_of([{own}.Q_sys_ds_req_ch], [pipes-to-an-air-handling-unit@{pipes}.Q_sys_ch])'),
+        rule(f'{group}.Q_sys_dp', f'all_of([{own}.Q_sys_ch], [losses-of-the-pipes-to-an-air-handling-unit@{pipes}.Q_sys_ch])'),
+        rule(f'{group}.Rat_surf_dess', f'all_of(1, [pipes-to-an-air-handling-unit@{pipes}.Rat_surf])'),
+        rule('recovered-losses@group.phi_vc_tot', f'all_of([generation-totals@rooms-generation.phi_vc_tot], [generation-totals@{coils}.phi_vc_tot], [generation-totals@water-generation.phi_vc_tot])'),
+        rule(f'pipes-to-an-air-handling-unit@{pipes}.i_relance_gr', '[restart-of-heating@group.i_relance]'),
+        *(rule(f'{own}.{k}', 'all_of(0)') for k in ('delta_fonct_ds', 'q_eff_ds', 'theta_dep_ds', 'theta_ret_ds')),
+    ]
+    plan['given'] = [g for i, g in enumerate(plan['given']) if g.get('input') != 'energy-use-of-a-zone-or-building@building.Q_cef_gen_gr' or 'coils-generation' in g['is']]
+
+
+# The buildings, and those that do not begin with the office.
+BASES = {'flats-on-a-heat-network': BLOCK}
+BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled}
 
 
 def main():
@@ -259,9 +358,10 @@ def main():
     file = HERE / 'other-energy.json'
     out = json.loads(file.read_text()) if file.exists() else {'about': 'Written by other_energy.py. All values are invented.', 'buildings': {}}
     for name in sys.argv[2:] or BUILDINGS:
-        house = json.loads((data / f'{OFFICE}-house.json').read_text())
-        plan = yaml.safe_load((data / f'{OFFICE}.yaml').read_text())
-        about = yaml.safe_load((there / 'buildings' / f'{OFFICE}.yaml').read_text())
+        base = BASES.get(name, OFFICE)
+        house = json.loads((data / f'{base}-house.json').read_text())
+        plan = yaml.safe_load((data / f'{base}.yaml').read_text())
+        about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
         year = copy.deepcopy(plan['calculations']['Th-C'])
         year['hours'] = {'at-work': {'after': 200, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
         # What only this calculation has stands beside the order there, and beside the data here.

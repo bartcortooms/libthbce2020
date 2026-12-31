@@ -64,7 +64,7 @@ pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
 pub(crate) fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
     let table = table(r, m)?;
     let [w_aux, d_fou0, lr, ccp] = r.list()?;
-    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, m == Machine::CoolingAir)?, duct_fan: 0.0 })
+    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, matches!(m, Machine::CoolingAir | Machine::CoolingWater))?, duct_fan: 0.0 })
 }
 
 fn hours(r: &mut Reader) -> R<TankHours> {

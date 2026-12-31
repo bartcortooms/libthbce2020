@@ -81,6 +81,20 @@ pub struct Moved {
     pub electricity: f64,
 }
 
+impl Moved {
+    /// `q` kg/s more blown in. Several systems may blow air into one group: their heat adds up by its mass, without the small part of the moisture in the capacity.
+    #[inline]
+    pub fn blow(&mut self, q: f64, t: f64, omega: f64) {
+        if q > 0.0 {
+            let all = self.q_souffle + q;
+            self.t_souffle = (self.q_souffle * self.t_souffle + q * t) / all;
+            // Two systems that blow in outdoor air: no rounding.
+            self.omega_souffle = if self.q_souffle == 0.0 || self.omega_souffle == omega { omega } else { (self.q_souffle * self.omega_souffle + q * omega) / all };
+            self.q_souffle = all;
+        }
+    }
+}
+
 /// What an hour of the rooms gives to the equipment.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Asked {
@@ -118,6 +132,10 @@ pub trait Plant {
     /// Cooling setpoint of a restart, or 100 °C.
     fn restart_cooling(&mut self, _i: usize, _aut_fr_eff: bool) -> f64 {
         crate::emitters::NO_COOLING_RESTART
+    }
+    /// Whether heating or cooling starts again in this hour (Eq. 848, p. 561), for the ventilation, which comes before `restart`. Only a group that a unit with coils serves says so.
+    fn starts_again(&self, _i: usize, _aut_ch_eff: bool, _aut_fr_eff: bool) -> bool {
+        false
     }
     /// Cold that a floor gives to the air and to the surfaces without air conditioning, W, 0 or below. `season`: that of the heating.
     fn cool_the_floor(&mut self, _i: usize, _season: bool, _h: &HourBalance, _theta_iifr: f64) -> Result<(f64, f64), String> {
@@ -262,6 +280,9 @@ struct Warmed {
     open_flow: f64,
     moved: Moved,
     water: f64,
+    /// The air that entered, the moisture that people and things made in kg/h.
+    entering: Entering,
+    made: f64,
 }
 
 /// One group of rooms during the year. An hour has the steps `seasons`, `begin`, `temperatures` and `end`, so that something can stand between them for all groups at once:
@@ -422,6 +443,26 @@ impl<'a> Group<'a> {
     #[inline(always)]
     pub fn may_heat(&self) -> bool {
         self.aut_ch_eff
+    }
+
+    /// Whether the cooling may run in this hour. Known after `begin`.
+    #[inline(always)]
+    pub fn may_cool(&self) -> bool {
+        self.r.i_clim && self.aut_fr_eff
+    }
+
+    /// Moisture of the air at the end of this hour. Known after `temperatures`.
+    #[inline(always)]
+    pub fn moisture(&self) -> f64 {
+        self.w.water
+    }
+
+    /// Component `air-for-the-balance-of-water`: `more` kg/s of air and of water in it enter than `temperatures` had, below 0 for less. It changes the moisture alone. The group has no coil of its own that dries the air.
+    pub fn enters_too(&mut self, more: [f64; 2]) {
+        let w = &mut self.w;
+        w.entering.q += more[0];
+        w.entering.q_omega += more[1];
+        w.water = water_balance(&w.entering, w.made, self.r.volume, w.flows.rho_int, self.omega);
     }
 
     /// Hour `i`, from 0: whether the group may be heated and cooled. It comes before `begin`.
@@ -740,7 +781,7 @@ impl<'a> Group<'a> {
 
         // The equipment, whose losses warm the rooms in the next hour.
         let asked = Asked { i, need: n, latent, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
-        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water };
+        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water, entering: e, made };
         Ok(())
     }
 

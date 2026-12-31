@@ -157,7 +157,7 @@ pub fn part_unit(place: f64, part: f64, more: [f64; 2], fans: [f64; 2], settings
         &work_side(&[(600.0 * part, 1.0, share(600.0, 1100.0, more[1])), (500.0 * part, 0.8, share(500.0, 1100.0, more[1]))]),
         &[0.6, 0.6, 0.0, 0.0, 350.0 * part, 385.0 * part],
         &fans,
-        &[1.0, 0.75, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
+        &[1.0, 0.75, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0, 0.0, 0.0],
     ])
 }
 pub const SCHOOL_ROOMS: Kinds = &[
@@ -166,3 +166,47 @@ pub const SCHOOL_ROOMS: Kinds = &[
 ];
 pub const CANTEEN_ROOMS: Kinds = &[("restaurant", 0.7, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("kitchen", 0.22, 0.3, [11.0, 0.1, 1.0, 2.0, 2.0, 0.0, 0.0]), ("service-room", 0.08, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
 pub const SPORTS_ROOMS: Kinds = &[("sports-hall", 0.75, 1.0, [8.0, 0.2, 4.0, 3.0, 1.0, 0.0, 0.0]), ("showers", 0.15, 0.4, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("circulation", 0.1, 0.25, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0])];
+
+/// `office-heated-and-cooled-by-its-air-units`: the rooms on the east and on the west side, which share a unit of type 4, and the meeting rooms with one of type 3.
+pub const AIR_UNITS: &str = "office-heated-and-cooled-by-its-air-units";
+pub fn air_unit_rooms(group: usize) -> Kinds<'static> {
+    const SIDE: Kinds = &[("office", 0.76, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.012]), ("circulation", 0.2, 0.0, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]), ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
+    const MEETINGS: Kinds = &[("meeting-room", 0.85, 0.8, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]), ("circulation", 0.15, 0.0, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0])];
+    [SIDE, SIDE, MEETINGS][group]
+}
+/// The list of its two units. `energy`: with the W of their exchangers, as the Cep reads them.
+pub fn air_units(energy: bool) -> Vec<f64> {
+    // Ducts of class B with default sizes. Each terminal: all its air, the fresh air with people, and the flow against heat.
+    let side = |terminals: &[[f64; 3]]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.iter().map(|[all, fresh, extra]| vec![*all, *fresh, 0.0, 1.0, 1.15, *extra, 0.0]).collect::<Vec<_>>())]);
+    let bypass = [1.0, 12.0, 24.0, 12.0, 22.0];
+    let sides = joined(&[
+        // Faster from 23 h to 6 h, from 24 °C on, down to 21 °C, with 3 K outdoors and at least 12 °C there.
+        &[4.0, 0.0, 1.0, 23.0, 6.0, 24.0, 21.0, 3.0, 12.0, 23.0, 6.0, 24.0, 21.0, 3.0, 12.0, 2.0, 0.0],
+        &side(&[[900.0, 170.0, 900.0]; 2]),
+        &side(&[[1900.0, 400.0, 1900.0]]),
+        &[0.6, 0.6, 1.0],
+        &side(&[[1000.0, 230.0, 1000.0]; 2]),
+        &side(&[[1900.0, 400.0, 1900.0]]),
+        &[0.6, 0.6, 1300.0, 1500.0, 110.0, 130.0, 0.0, 0.0, 1300.0, 1500.0],
+        // The rotary exchanger, and a mixing box with an optimised control.
+        &[1.0, 0.75, 2.0, -5.0, 0.0],
+        &bypass,
+        &[1.0, 1.0, -5.0, 14.0, 1.0, 38.0, 1.0, 16.0, 9.5],
+        if energy { &[40.0] } else { &[] },
+    ]);
+    let meetings = joined(&[
+        &[3.0, 0.0, 0.0, 1.0, 2.0],
+        &side(&[[850.0, 330.0, 0.0]]),
+        &side(&[[500.0, 200.0, 0.0], [400.0, 150.0, 0.0]]),
+        &[0.6, 0.6, 300.0, 350.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        &[1.0, 0.7, 2.0, 0.0, 0.0],
+        &bypass,
+        &[1.0, 0.0, -5.0, 14.0, 1.0, 0.0, 1.0, 0.0, 9.5],
+        if energy { &[0.0] } else { &[] },
+    ]);
+    listed(&[sides, meetings])
+}
+/// The warm water to both: 50 and 40 °C, a flow that changes and a pump that keeps the pressure.
+pub fn warm_pipes() -> Vec<f64> {
+    listed(&[(0.0, 2.2, 60.0, 30.0, 12.0), (1.0, 0.6, 25.0, 10.0, 8.0)].map(|(unit, flow, pump, inside, outside)| vec![unit, 2.0, 0.0, 2.0, 50.0, 40.0, 10.0, 20.0, 15.0, -9.5, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0]))
+}
