@@ -376,13 +376,13 @@ it('names what stands in the way of the DH of all groups', () => {
       expect.stringMatching(/One extraction of air.*no study like this/)
     ])
     const study = opened(
-      equippedFile(usage, [0.4, 0.6]).replace('<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<')
+      equippedFile(usage, [0.4, 0.6]).replace('<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>5<')
     )
     expect(standingOf(study, 'dh')).toBe('blocked')
     expect(study.parts.map(({ equipment }) => equipment.declaration)).toEqual([undefined, undefined])
     expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
-      [expect.stringMatching(/centrales double flux à débit fixe/)],
-      [expect.stringMatching(/balanced units with a fixed airflow/)]
+      [expect.stringMatching(/des centrales de traitement d’air/)],
+      [expect.stringMatching(/air handling units/)]
     ])
     // Nothing is said of a DH that is not there.
     expect(inBoth(() => wordsOf(partsWords(study))).join()).not.toMatch(

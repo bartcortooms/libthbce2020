@@ -7,6 +7,8 @@ import { installedLampPower, installedLampsWPerM2, lampFactorsOf } from '../dist
 import { coolByEvaporation } from '../dist/method/core/ventilation/evaporative-cooling.js'
 import { extraVentilationRuns, freshAirOf, prepareOfficeVentilation, staleAirOf } from '../dist/method/core/ventilation/office-ventilation.js'
 
+import { steeredFlow, steeredPower } from '../dist/method/core/ventilation/unit-by-need.js'
+
 const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8')).cases
   .filter(({ id, readings }) => !id.startsWith('refused') && !readings)
 
@@ -144,4 +146,23 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     expect(unit.blown.group).toBe(1000 * wanted.in_use)
   })
   it('compares many hours', () => expect([fresh, flows, hours].map(({ length }) => length > 25)).toEqual([true, true, true]))
+})
+
+describe('an air handling unit whose flow follows the temperature of the rooms (AMB-595)', () => {
+  const steers = cases('flows-of-an-air-handling-unit').filter(({ given: g }) => g.type_centrale === '4' && g.type_ete !== 'none' && g.Aut_adiab === 1 && g.in_use === 1 && g.i_rafnoc_active === 0)
+  it.each(steers.map(one => [one.id, one]))('moves the air of %s', (_, { given: g, expect: wanted }) => {
+    const temperatures = { roomsC: g.theta_s, roomsBeforeC: g.theta_s_1, baseC: Math.max(22, g.theta_i_base), by: { startsAfterK: g.delta_i1, overK: g.delta_i2 } }
+    g.theta_i_fin.forEach((_own, i) => {
+      const flow = (least, full, before, density) => steeredFlow({ least: density * Math.abs(least) / 3600, full: density * Math.abs(full) / 3600, before: Math.abs(before), ...temperatures })
+      expect(flow(g.q_souZN_cond[i], g.q_souCH_cond[i], g.q_m_sou_cond_1[i], g.rho_air_souffle_1[i])).toBeCloseTo(wanted.q_m_sou_cond_g[i], 9)
+      expect(flow(g.q_repZN_cond[i], g.q_repCH_cond[i], g.q_m_rep_cond_1[i], wanted.rho_i_fin[i])).toBeCloseTo(-wanted.q_m_rep_cond_g[i], 9)
+    })
+  })
+  const fans = cases('fans-of-an-air-handling-unit').filter(({ given: g }) => g.type_centrale === '4' && g.regle === 1 && g.in_use === 1 && g.i_rafnoc_active === 0), sum = values => values.reduce((a, b) => a + b, 0)
+  it.each(fans.map(one => [one.id, one]))('has the power of %s', (_, { given: g, expect: wanted }) => {
+    const volume = (flows, densities) => 3600 * sum(flows.map((flow, i) => Math.abs(flow) / densities[i]))
+    expect(steeredPower(g.Pvent_sou_ZN_occ, g.Pvent_sou_CH, volume(g.q_m_sou_cond_g, g.rho_air_souffle_1), sum(g.q_souZN_cond), sum(g.q_souCH_cond))).toBeCloseTo(wanted.Pvent_sou, 6)
+    expect(steeredPower(g.Pvent_rep_ZN_occ, g.Pvent_rep_CH, volume(g.q_m_rep_cond_g, g.rho_i_fin), -sum(g.q_repZN_cond), -sum(g.q_repCH_cond))).toBeCloseTo(wanted.Pvent_rep, 6)
+  })
+  it('compares many hours', () => expect([steers, fans].map(({ length }) => length > 40)).toEqual([true, true]))
 })
