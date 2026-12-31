@@ -147,8 +147,8 @@ export async function fastBbio(wasm) {
     const v = new Float64Array(memory.buffer, out(), 2 + 7 * studies.length)
     return studies.map((_, i) => v[2 + 7 * i])
   }
-  /** A block of flats on one boiler: all its homes, because the boiler and its pipes are those of all. */
-  const cepOnPlant = (study, prepared, options) => {
+  /** A block of flats that share a boiler or solar panels: all its homes, because that is what the boiler or the panels serve. */
+  const cepOfAllHomes = (study, prepared, options) => {
     const shared = accepted(() => sharedZone([study], {}, 'cep')), [dh] = dhOfEach([study], shared), { rules, numbers } = cepOfGroups([study], shared, timetables, [dh], study.climate)
     return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, rules, numbers, options), options?.hours, shared.homes[0])
   }
@@ -175,7 +175,7 @@ export async function fastBbio(wasm) {
      *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH, and STOPPED. */
     cep: orStopped('cep', (study, options) => {
       const prepared = preparedCep(study)
-      if (prepared.thc && plantIn(prepared.thc)) return cepOnPlant(study, prepared, options)
+      if (prepared.thc && (plantIn(prepared.thc) || prepared.thc.photovoltaic?.homes > 1)) return cepOfAllHomes(study, prepared, options)
       const several = isCepBuilding(prepared), rules = rulesOfCep(prepared)
       const numbers = several ? numbersOfCepBuilding(prepared, study.climate, timetables, options) : numbersOfCep(prepared, study.climate)
       requireLibrary(study, 'cep')
