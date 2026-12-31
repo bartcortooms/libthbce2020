@@ -120,4 +120,14 @@ describe('the rules of the equipment', () => {
     }
     expect([{ type: 1 }, { type: 0, capacityPerArea: 260 }, { type: 0, capacityPerArea: 2000 }].map(stored)).toEqual([false, false, true])
   })
+
+  it('names the rules for open windows only where a window opens', () => {
+    const study = built(exampleHouse('electric')), rules = share => {
+      const own = globalThis.structuredClone(study)
+      for (const window of own.building.envelope.windows) window.aouvMaxFraction = share
+      return figures.flatMap(fig => namedIn(fig, ruled(own)).filter(id => id.startsWith('WINDOWS_')))
+    }
+    expect(rules(0)).toEqual([])
+    expect(rules(0.5)).toEqual(expect.arrayContaining(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_IN_HEATING_SEASON']))
+  })
 })
