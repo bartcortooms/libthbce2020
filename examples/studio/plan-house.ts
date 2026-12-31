@@ -258,7 +258,7 @@ export function measuresOf(plan: Outline) {
   const { x0, x1, y0, y1 } = boxOf(plan.pts),
     width = cm(x1 - x0),
     depth = cm(y1 - y0),
-    hollow = plan.pts.findIndex((_, i) => plan.pts.length > 4 && inside(plan, i))
+    hollow = plan.pts.length === 6 ? plan.pts.findIndex((_, i) => inside(plan, i)) : -1
   if (hollow < 0) return { width, depth, corner: 'none' as const, cutWidth: undefined, cutDepth: undefined }
   const [x, y] = plan.pts[hollow],
     // The rectangle around the house has one corner that is no corner of the house.
@@ -296,13 +296,21 @@ const longest = 40,
   shortest = 0.1,
   /** The narrowest wing: a room of 1.30 m, and never less than 2 m outside. */
   narrowest = (plan: Outline) => Math.max(2, 1.3 + 2 * thickOf(plan))
-const onlyOne = () =>
-  refuse(
-    L(
-      'La page calcule un rectangle ou un L : un seul coin en moins.',
-      'The page calculates a rectangle or an L: one missing corner only.'
-    )
-  )
+/** The least distance between two walls that face each other, across the rooms or across a court. */
+function closest(plan: Outline, across: 'rooms' | 'court') {
+  const count = plan.pts.length
+  let least = Infinity
+  for (let i = 0; i < count; i++)
+    for (let j = 0; j < count; j++) {
+      const [o, p] = [outward(plan, i), outward(plan, j)]
+      if (o[0] !== -p[0] || o[1] !== -p[1]) continue
+      const [a, b] = [boxOf(ends(plan, i)), boxOf(ends(plan, j))],
+        far = ((b.x0 - a.x0) * o[0] + (b.y0 - a.y0) * o[1]) * (across === 'rooms' ? -1 : 1),
+        over = o[0] ? Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) : Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)
+      if (far > 0 && over > 1e-6) least = Math.min(least, far)
+    }
+  return least
+}
 /** Two walls that do not follow each other meet. */
 function crosses(plan: Outline) {
   const { pts } = plan,
@@ -319,7 +327,7 @@ function crosses(plan: Outline) {
 /** Refuses an outline that the page does not calculate. It takes a rectangle or an L with room inside. */
 export function sound(plan: Outline, leastM2 = 20) {
   const { width, depth, cutWidth = 0, cutDepth = 0 } = measuresOf(plan)
-  if (plan.pts.length > 6) onlyOne()
+  if (plan.pts.length > 10) refuse(L('La page dessine dix murs au plus.', 'The page draws ten walls at most.'))
   if (Math.max(width, depth) > longest)
     refuse(L(`Un mur mesure ${longest} m au plus.`, `A wall is ${longest} m long at most.`))
   if (plan.pts.some((_, i) => lengthOf(plan, i) < shortest - 1e-6))
@@ -329,7 +337,9 @@ export function sound(plan: Outline, leastM2 = 20) {
         `A piece of wall of less than ${metres(shortest)} m would be left.`
       )
     )
-  if (Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) || areaOf(plan.pts) < leastM2 || crosses(plan))
+  if (plan.pts.length > 6 && closest(plan, 'court') < 1 - 1e-6)
+    refuse(L('Il resterait moins de 1 m entre deux murs, dehors.', 'Less than 1 m would be left between two walls, outside.'))
+  if (Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) || (plan.pts.length > 6 && closest(plan, 'rooms') < narrowest(plan) - 1e-6) || areaOf(plan.pts) < leastM2 || crosses(plan))
     refuse(L('Il resterait trop peu de place à l’intérieur.', 'Too little room would be left inside.'))
 }
 /** Every wall keeps its way: a wall pulled past its neighbour would turn round. */
@@ -396,6 +406,28 @@ export function setLength(plan: Floor, i: number, metresLong: number) {
   moveWall(plan, far, (metresLong - lengthOf(plan, i)) * (ax * nx + ay * ny))
   plan.walls[i].given = true
 }
+/** Pushes a part of a wall in or out, with a new wall at each of its ends. What stood on it goes with it. */
+export function pushPart(plan: Floor, i: number, from: number, to: number, by: number) {
+  settleKnown(plan)
+  const [a] = ends(plan, i),
+    t = along(plan, i),
+    o = outward(plan, i),
+    wall = plan.walls[i],
+    spot = (u: number, v: number): XY => [cm(a[0] + t[0] * u + o[0] * v), cm(a[1] + t[1] * u + o[1] * v)],
+    { given: _, ...rest } = wall
+  for (const item of standing(plan)) {
+    if (item.wall !== wall.id) continue
+    const middle = item.at + item.w / 2
+    if (middle > to) Object.assign(item, { wall: 'p4', at: cm(item.at - to) })
+    else if (middle > from) Object.assign(item, { wall: 'p2', at: cm(Math.max(0, item.at - from)) })
+  }
+  plan.pts.splice(i + 1, 0, spot(from, 0), spot(from, by), spot(to, by), spot(to, 0))
+  plan.walls.splice(
+    ...([i, 1] as const),
+    ...[{ ...rest, id: wall.id }, { id: 'p1', given: true }, { ...rest, id: 'p2', given: true }],
+    ...[{ id: 'p3', given: true }, { ...rest, id: 'p4' }]
+  )
+}
 /** Two corners more in the place of one: a rectangle becomes an L. The hollow corner of an L is filled again. */
 export function cutCorner(plan: Floor, i: number) {
   settleKnown(plan)
@@ -411,7 +443,6 @@ export function cutCorner(plan: Floor, i: number) {
     plan.walls[i] = one
     return tidy(plan)
   }
-  if (count > 4) onlyOne()
   const part = (length: number) => Math.max(1, Math.round(length * 3.5) / 10),
     back = part(lengthOf(plan, before)),
     on = part(lengthOf(plan, i)),

@@ -39,9 +39,12 @@ interface Desk {
   /** A change that is being pulled, not given yet. */
   pulled?: Own | undefined
   guide?: { axis: 0 | 1; at: number } | undefined
+  /** The part of the chosen wall that can be pushed by itself, from its left end. */
+  part?: { from: number; to: number } | undefined
 }
 export const desk: Desk = { upstairs: false, refusals: 0 }
 export const goTo = (patch: Partial<Desk>) => {
+  if ('chosen' in patch || 'upstairs' in patch || 'walk' in patch) desk.part = undefined
   Object.assign(desk, { refused: undefined, field: undefined }, patch)
   draw()
 }

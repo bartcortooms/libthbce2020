@@ -184,7 +184,7 @@ function readRound(text: string, [x0, y0]: XY): Floor {
   let [x, y] = [x0, y0]
   text.split('.').forEach((leg, i, { length }) => {
     const [, heading, size, given] = /^([ensw])(\d{2,4})(k?)$/.exec(leg) ?? []
-    check(heading && (length === 4 || length === 6) && 'ew'.includes(heading) === (i % 2 === 0))
+    check(heading && length >= 4 && length <= 10 && length % 2 === 0 && 'ew'.includes(heading) === (i % 2 === 0))
     floor.pts.push([x, y])
     floor.walls.push({ id: 'm' + i, ...(given ? { given: true } : {}) })
     x = cm(x + (headings[heading][0] * Number(size)) / 100)

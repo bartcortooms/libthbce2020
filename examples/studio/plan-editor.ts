@@ -137,6 +137,13 @@ function hintNow(): { text: string; bad?: boolean } {
         'No door on the plan: a common entrance door is counted.'
       )
     }
+  if (desk.part)
+    return {
+      text: L(
+        'Tirez la partie marquée. Ses deux bouts glissent le long du mur.',
+        'Pull the marked part. Its two ends slide along the wall.'
+      )
+    }
   return { text: L('Tapez une longueur ou tirez un mur.', 'Type a length or pull a wall.') }
 }
 let shownNow = ''

@@ -1,6 +1,7 @@
 // What a described house loses along its junctions. The form does not ask how they are built, so it takes details that are
 // usual in a new house of masonry insulated inside, with a published coefficient for each. How they were chosen, and what
 // the sources are worth: docs/studio/own-house.md, "The junctions of a described house". No study of a real house was used.
+import { gablesIn } from './roof-any.ts'
 import { describedBy } from './own.ts'
 import { inside, lengthOf, type XY } from './plan-house.ts'
 import type { ShapedHouse } from '../../dist/index.js'
@@ -98,7 +99,7 @@ function gableShare(inputs: Inputs) {
     hollow = floor.pts.findIndex((_, i) => inside(floor, i)),
     // Where the roof ends: the short sides of a rectangle, or the end of each wing of an L.
     across = lengths[0] >= lengths[1] ? [1, 3] : [0, 2],
-    ends = hollow < 0 ? across : [(hollow + count - 2) % count, (hollow + 1) % count],
+    ends = answers.ends === 'hips' && answers.roof === 'attic' ? [] : count > 6 ? gablesIn(floor.pts) : hollow < 0 ? across : [(hollow + count - 2) % count, (hollow + 1) % count],
     // Of a side with a joined house, only the part that looks outdoors.
     free = (i: number) => {
       const { beyond, neighbour } = (top.sides ?? shape.sides)[i],
