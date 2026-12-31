@@ -2,7 +2,7 @@
 // gives the shape in metres and codes for what it joined, left out or doubts. Here stand what the plan takes of it, and the words.
 import { fixed, L } from './i18n.ts'
 import { metres, refuse, wallM } from './plan-house.ts'
-import { askOnly, many, quoted, squareMetres } from './plan-import-spaces.ts'
+import { askOnly, isGarage, many, quoted, squareMetres } from './plan-import-spaces.ts'
 import type {
   GbxmlBuilding,
   GbxmlLevel,
@@ -66,22 +66,39 @@ function goesOn({ line: [a, b] }: GbxmlWall, walls: readonly GbxmlWall[]) {
   if (!on) return 0
   return (on.line[1][0] - on.line[0][0]) * t[0] + (on.line[1][1] - on.line[0][1]) * t[1] > 0 ? 1 : -1
 }
+/** Whether a wall of a garage stands opposite one between the garage and the house. */
+function facesHouse({ line: [a, b], rooms }: GbxmlWall, walls: readonly GbxmlWall[]) {
+  const way = Math.atan2(b[1] - a[1], b[0] - a[0])
+  return walls.some(
+    ({ line: [c, d], beyond, rooms: its }) =>
+      beyond === 'space' &&
+      its.some(id => rooms.includes(id)) &&
+      Math.abs(Math.sin(way - Math.atan2(d[1] - c[1], d[0] - c[0]))) < 0.02
+  )
+}
 function wallsOf(level: GbxmlLevel, lines: GbxmlBuilding['lines']): HomeWall[] {
+  const garages = new Set(level.rooms.filter(({ name }) => isGarage(name)).map(({ id }) => id)),
+    ofGarage = ({ rooms }: GbxmlWall) => rooms.length > 0 && rooms.every(id => garages.has(id)),
+    house = level.walls.filter(wall => !ofGarage(wall))
   return level.walls
     .filter(({ inside }) => !inside)
     .map(wall => {
       const inner = wall.beyond === 'space',
         known = thickOf(wall, lines),
         thick = known ?? (inner ? innerM : wallM),
+        // A garage whose walls have no thickness in the file is as wide as its lines are apart, and as deep from the wall of the house.
+        bare = known === undefined && !inner && ofGarage(wall),
         [a, b] = [wall.line[0], wall.line[1]],
         long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
         // The outside is on the right of the way from one end to the other.
-        way = lines !== 'inside' ? 0 : inner ? goesOn(wall, level.walls) : 1,
+        side = () =>
+          inner ? goesOn(wall, house) : !bare || goesOn(wall, house) || facesHouse(wall, level.walls) ? 1 : -1,
+        way = lines === 'inside' ? side() : 0,
         out = (way * thick) / 2 / long,
         moved = ([x, y]: XY): XY => [x + out * (b[1] - a[1]), y - out * (b[0] - a[0])]
       return {
         ...{ line: [moved(a), moved(b)], thick, height: wall.height, slanted: wall.slanted },
-        ...(known === undefined && !inner ? { guessed: true as const } : {})
+        ...(known === undefined && !inner && !bare ? { guessed: true as const } : {})
       }
     })
 }

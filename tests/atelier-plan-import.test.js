@@ -128,11 +128,13 @@ describe('the outline', () => {
     expect(said(result)).not.toMatch('Murs extérieurs : ')
   })
   it('knows the walls that stand as drawn, and not the one that was simplified', () => {
-    const jut = [[10, 10], [990, 10], [990, 790], [700, 790], [700, 850], [500, 850], [500, 790], [10, 790]], // prettier-ignore
-      { plan, ...rest } = planOfHome(home(ring(jut))),
+    const chamfer = [[10, 10], [990, 10], [990, 690], [890, 790], [10, 790]], // prettier-ignore
+      { plan, ...rest } = planOfHome(home(ring(chamfer))),
       sure = plan.walls.map(({ given }, i) => [sideOf(plan, i), given === true])
-    expect(Object.fromEntries(sure)).toEqual({ front: false, right: true, back: true, left: true })
-    expect(said(rest)).toMatch('ramené à un rectangle : 1,3 m² retirés.')
+    expect(Object.fromEntries(sure)).toEqual({ front: false, right: false, back: true, left: true })
+    expect(said(rest)).toMatch('ramené à un rectangle : 0,5 m² ajoutés.')
+    // 1 m each way in the place of 1.41 m, and the thickness of the walls at both ends.
+    expect(said(rest)).toMatch('1 mur en biais ou courbe mis à angle droit. Tour de la maison : 35,4 m dessinés, 36,0 m')
     expect(planOfHome(home(ring(box))).plan.walls.every(({ given }) => given)).toBe(true)
   })
   it('keeps an L, whichever corner is missing', () => {
@@ -169,19 +171,37 @@ describe('the outline', () => {
     expect(refusal(home(open))).toMatch('passage de plus de 0,30 m')
     expect(refusal(home(wall(0, 0, 900, 0)))).toMatch('pas de murs qui ferment')
   })
-  it('simplifies a small bay, with the area before and after', () => {
-    // A bay of 2 by 1 m, outside, on a house of 80 m².
+  it('keeps a bay, a T and a U as they are drawn', () => {
     const bay = [[10, 10], [990, 10], [990, 790], [600, 790], [600, 890], [420, 890], [420, 790], [10, 790]], // prettier-ignore
-      result = planOfHome(home(ring(bay)))
-    expect(result.plan.pts).toHaveLength(4)
-    expect(said(result)).toMatch('Surface dessinée 82,0 m², reprise 80,0 m²')
+      t = [[10, 10], [1200, 10], [1200, 400], [800, 400], [800, 1000], [400, 1000], [400, 400], [10, 400]], // prettier-ignore
+      u = [[10, 10], [410, 10], [410, 400], [800, 400], [800, 10], [1200, 10], [1200, 1000], [10, 1000]] // prettier-ignore
+    for (const [corners, areaM2] of [[bay, 82], [t, 12.1 * 4.1 + 4.2 * 6], [u, 12.1 * 10.1 - 3.7 * 3.9]]) { // prettier-ignore
+      const result = planOfHome(home(ring(corners)))
+      expect(result.plan.pts).toHaveLength(8)
+      expect(areaOf(result.plan.pts)).toBeCloseTo(areaM2, 6)
+      expect(result.simplified).toEqual([])
+      expect(result.plan.walls.every(({ given }) => given)).toBe(true)
+    }
   })
-  it('refuses a T, a U and a round house with the size of the difference', () => {
-    const t = [[10, 10], [1200, 10], [1200, 400], [800, 400], [800, 1000], [400, 1000], [400, 400], [10, 400]], // prettier-ignore
-      circle = Array.from({ length: 2 }, (_, i) =>
-        wall(i ? 900 : 100, 500, i ? 100 : 900, 500, { arcExtent: Math.PI * 0.999 })
-      ).join('')
-    expect(refusal(home(ring(t)))).toMatch(/trop loin \(.* m² (ajoutés|retirés), soit \d+ %/)
+  it('brings nearer what the page does not calculate, and says by how much', () => {
+    // Wings of 1.90 m become 2 m wide: 0.10 m over the 5 m of each.
+    const wings = far => [[10, 10], [far, 10], [far, 510], [800, 510], [800, 10], [790 + far, 10], [790 + far, 1000], [10, 1000]], // prettier-ignore
+      narrow = planOfHome(home(ring(wings(180))))
+    expect(narrow.plan.pts).toHaveLength(8)
+    expect(plain(narrow.short.join())).toMatch('8 murs à angle droit : 1,0 m² ajoutés')
+    expect(plain(narrow.short.join())).toMatch('59,2 m² dans le fichier, 60,2 m² dans le plan (+1,7 %)')
+    // 32 walls: the smallest courts go, up to 24.
+    const comb = Array.from({ length: 8 }, (_, i) => [[10, 10], [230, 10], [230, 400], [360, 400]].map(([x, y]) => [x + 350 * i, y])).flat().slice(0, -2), // prettier-ignore
+      many = planOfHome(home(ring([...comb, [2680, 1000], [10, 1000]])))
+    expect(many.plan.pts).toHaveLength(24)
+    expect(plain(many.short.join())).toMatch('24 murs à angle droit : 8,6 m² ajoutés')
+    // A court of 3.80 m that is closed on every side.
+    const court = far => ring([[10, 10], [1490, 10], [1490, 1490], [10, 1490]]) + ring([[750 - far, 750 - far], [750 + far, 750 - far], [750 + far, 750 + far], [750 - far, 750 + far]]) + // prettier-ignore
+      room('Patio', [[760 - far, 760 - far], [740 + far, 760 - far], [740 + far, 740 + far], [760 - far, 740 + far]]) + room('Séjour', [[20, 20], [1480, 20], [1480, 380], [20, 380]]) // prettier-ignore
+    expect(plain(planOfHome(home(court(200))).short.join())).toMatch('14 m² ajoutés, cour fermée comprise')
+    expect(refusal(home(court(350)))).toMatch(/trop loin .*cour fermée comprise, soit \d+ %/)
+    expect(refusal(home(ring(wings(110))))).toMatch(/trop loin \(.* m² ajoutés, soit \d+ %/)
+    const circle = [100, 900].map(x => wall(x, 500, 1000 - x, 500, { arcExtent: Math.PI * 0.999 })).join('')
     expect(refusal(home(circle))).toMatch('trop loin')
   })
   it('takes a curved wall on the side that it bulges to', () => {
@@ -568,8 +588,8 @@ describe('the house that the page opens', () => {
     expect(() => planOfHome(floors(small), { slopes: true })).toThrow('un rectangle seulement')
   })
   it('leads on from a house that the page does not calculate', () => {
-    const cross = [[10, 10], [1510, 10], [1510, 510], [1010, 510], [1010, 1210], [510, 1210], [510, 510], [10, 510]] // prettier-ignore
-    expect(() => houseOfHome(home(ring(cross)))).toThrow(/trop loin.*dessiner un plan plus simple/)
+    const thin = [[10, 10], [110, 10], [110, 510], [800, 510], [800, 10], [900, 10], [900, 1000], [10, 1000]] // prettier-ignore
+    expect(() => houseOfHome(home(ring(thin)))).toThrow(/trop loin.*dessiner un plan plus simple/)
     const open = home(ring(box).replace(/<wall.*?<\/wall>/, ''))
     expect(() => houseOfHome(open)).toThrow(/Sweet Home 3D|pas de murs/)
   })
@@ -639,28 +659,39 @@ describe('a building from gbXML', () => {
   })
   it('comes back from the file that the page writes, with its outline, its openings and its garage', () => {
     const own = { width: 14, depth: 9, front: 20 },
-      drawn = edit => {
-        const plan = planBehind(describedBy({ own: write(own) }))
+      outline = pts => ({ pts, walls: pts.map((_, i) => ({ id: 'w' + i, given: true })), openings: [] }),
+      u = back => [[0, back], [5, back], [5, 4], [10, 4], [10, back], [15, back], [15, 10], [0, 10]], // prettier-ignore
+      t = [[4, 0], [9, 0], [9, 6], [14, 6], [14, 11], [0, 11], [0, 6], [4, 6]], // prettier-ignore
+      z = [[0, 0], [8, 0], [8, 4], [13, 4], [13, 11], [5, 11], [5, 7], [0, 7]], // prettier-ignore
+      drawn = (edit, more) => {
+        const plan = planBehind(describedBy({ own: write({ ...own, ...more }) }))
         edit(plan)
-        const inputs = describedInputs(withPlan(own, plan)),
+        const inputs = describedInputs(withPlan({ ...own, ...more }, plan)),
           { xml, notes } = gbxmlOf(declare(inputs))
         return { plan, inputs, notes, shape: describedBy(inputs).shape, result: reading(xml) }
       },
-      edits = [
-        plan => cutCorner(plan, 2),
-        plan => (plan.open = { wall: plan.walls[1].id, far: 5 }),
-        plan => (plan.garage = { wall: plan.walls[1].id, at: 1, w: 5, d: 3 })
+      cases = [
+        [plan => cutCorner(plan, 2)],
+        [plan => Object.assign(plan, outline(u(0))), { front: 0 }],
+        [plan => Object.assign(plan, outline(t))],
+        [plan => Object.assign(plan, outline(z))],
+        [plan => Object.assign(plan, outline(u(0)), { upper: outline(u(2)) }), { storeys: 'two' }],
+        [plan => (plan.open = { wall: plan.walls[1].id, far: 5 })],
+        // One end in line with the front of the house, and one in the middle of its side.
+        ...[0, 1].map(at => [plan => (plan.garage = { wall: plan.walls[1].id, at, w: 5, d: 3 })])
       ]
-    for (const edit of edits) {
-      const { plan, shape, result, inputs, notes } = drawn(edit),
-        sizes = list => list.map(([w, h]) => w.toFixed(1) + ' ' + h.toFixed(1)).sort()
-      expect(result.plan.pts).toHaveLength(plan.pts.length)
-      expect(areaOf(result.plan.pts)).toBeCloseTo(areaOf(plan.pts), 1)
+    for (const [edit, more = {}] of cases) {
+      const { plan, shape, result, inputs, notes } = drawn(edit, more),
+        sizes = list => list.map(sides => sides.map(value => Math.round(value * 100)).join(' ')).sort()
+      expect(new Set(result.plan.pts.map(String))).toEqual(new Set(plan.pts.map(String)))
+      expect(result.plan.upper?.pts.map(String).sort()).toEqual(plan.upper?.pts.map(String).sort())
+      expect(result.short.filter(words => words.includes('m²'))).toEqual([])
       // The file has north at the top, and the house stands askew in it.
-      expect(result.facts.front).toBe(20)
-      expect(Boolean(result.plan.garage)).toBe(Boolean(plan.garage))
-      expect(result.plan.openings).toHaveLength(shape.levels[0].openings.length)
-      if (!plan.garage) expect(sizes(result.plan.openings.map(({ w, h }) => [w, h]))).toEqual(sizes(shape.levels[0].openings.map(({ widthM, heightM }) => [widthM, heightM]))) // prettier-ignore
+      expect(result.facts.front).toBe(more.front === 0 ? undefined : 20)
+      expect(result.plan.garage && [result.plan.garage.at, result.plan.garage.w, result.plan.garage.d]).toEqual(plan.garage && [plan.garage.at, 5, 3]) // prettier-ignore
+      const read = [...result.plan.openings, ...(result.plan.upper?.openings ?? [])]
+      expect(read).toHaveLength(shape.levels.flatMap(({ openings }) => openings).length)
+      if (!plan.garage) expect(sizes(read.map(({ w, h }) => [w, h]))).toEqual(sizes(shape.levels.flatMap(({ openings }) => openings).map(({ widthM, heightM }) => [widthM, heightM]))) // prettier-ignore
       // Each code of the library has its words, and the door comes from the page.
       const { otherForm, leftOut } = gbxmlWords(notes, inputs)
       expect(new Set([...otherForm, ...leftOut]).size).toBe(notes.length + 1)

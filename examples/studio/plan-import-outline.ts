@@ -1,7 +1,6 @@
 // From drawn walls to the outline of a house. The sheet is cut into fields along the faces of the walls. What the outside
-// cannot reach is inside, so that inner walls need no recognising. Then the rectangle or the L that differs least from it is
-// taken, and how much it differs is kept, to be said.
-import { cm, next } from './plan-house.ts'
+// cannot reach is inside, so that inner walls need no recognising. plan-import-fit.ts makes a plan of what is found.
+import { next } from './plan-house.ts'
 import type { XY } from './plan-house.ts'
 import type { HomeWall } from './plan-import-home.ts'
 
@@ -21,6 +20,8 @@ interface Part {
   thick: number
   before: number
   after: number
+  /** The number of its wall. A curve has many parts. */
+  of: number
 }
 const minus = ([a, b]: XY, [c, d]: XY): XY => [a - c, b - d]
 const dot = ([a, b]: XY, [c, d]: XY) => a * c + b * d
@@ -72,12 +73,12 @@ function straighten(a: XY, b: XY): [XY, XY] {
 }
 const isSquare = ({ a, b }: Part) => Math.abs(a[0] - b[0]) < 1e-6 || Math.abs(a[1] - b[1]) < 1e-6
 function partsOf(walls: readonly HomeWall[], lean: number): Part[] {
-  return walls.flatMap(({ line, thick }) => {
+  return walls.flatMap(({ line, thick }, of) => {
     const pts = line.map(point => turn(point, -lean))
     return pts.slice(1).map((end, i): Part => {
       const [a, b] = pts.length === 2 ? straighten(pts[i], end) : [pts[i], end]
       // The pieces of a curve go on a little, so that they leave no slit.
-      return { a, b, thick, before: i ? thick / 4 : 0, after: i < pts.length - 2 ? thick / 4 : 0 }
+      return { a, b, thick, before: i ? thick / 4 : 0, after: i < pts.length - 2 ? thick / 4 : 0, of }
     })
   })
 }
@@ -141,6 +142,8 @@ export interface Fields {
   /** The area of each closed space. The first is none. */
   areas: number[]
   closed: { count: number; widest: number }
+  /** The pieces of walls that stand at no right angle to the others. */
+  slants: Part[]
 }
 const apart = (values: number[]) => {
   const list = values.sort((a, b) => a - b)
@@ -190,7 +193,7 @@ function linesOf(boxes: number[][][], parts: readonly Part[], axis: 0 | 1, extra
     )
   return { lines, faces }
 }
-const placeIn = (lines: readonly number[], value: number) => {
+export const placeIn = (lines: readonly number[], value: number) => {
   let [low, high] = [0, lines.length - 1]
   while (high - low > 1) {
     const middle = (low + high) >> 1
@@ -248,6 +251,7 @@ export function fieldsOf(
   if (count > mostFields) return
   const fields: Fields = {
     ...{ xs, ys, faces: [x.faces, y.faces], closed },
+    slants: parts.filter(part => !isSquare(part)),
     ...{ wall: new Float32Array(count), space: new Int32Array(count).fill(-1), areas: [0] }
   }
   parts.forEach((part, i) => cover(fields, part, boxes[i]))
@@ -314,6 +318,42 @@ function besides(fields: Fields, k: number, wanted: (k: number) => boolean) {
     for (let u = placeIn(xs, x - reach); u < wide && xs[u] < x + reach; u++) if (wanted(v * wide + u)) return true
   return false
 }
+/**
+ * The outer walls that stand at no right angle to the others: how many, and how much longer they get when steps along the sides of
+ * the sheet take their place, in metres.
+ */
+export function slantedWalls({ fields, holds }: Body) {
+  const outer = fields.slants.filter(part => {
+      const [x, y] = wayOf(part),
+        far = part.thick / 2 + 0.05,
+        sides = [far, -far].map(off =>
+          fieldAt(fields, [(part.a[0] + part.b[0]) / 2 - y * off, (part.a[1] + part.b[1]) / 2 + x * off])
+        )
+      return sides.some(k => k >= 0 && holds[k]) && sides.some(k => k < 0 || !holds[k])
+    }),
+    longerM = outer.reduce((sum, { a, b }) => {
+      const [x, y] = minus(b, a)
+      return sum + Math.abs(x) + Math.abs(y) - Math.hypot(x, y)
+    }, 0)
+  return { count: new Set(outer.map(({ of }) => of)).size, longerM }
+}
+/** The floor between the outer walls, with the inner walls that stand on it. */
+export function betweenM2({ fields, holds }: Body) {
+  let area = 0
+  holds.forEach((held, k) => {
+    if (held && !(fields.wall[k] && besides(fields, k, other => !holds[other]))) area += areaAt(fields, k)
+  })
+  return area
+}
+/** How thick the walls are that stand round some spaces and are not those of the house. */
+export function thickRound({ fields, holds }: Body, spaces: ReadonlySet<number>) {
+  const found = new Map<number, number>()
+  fields.wall.forEach((thick, k) => {
+    if (!thick || holds[k] || !besides(fields, k, other => spaces.has(fields.space[other]))) return
+    found.set(thick, (found.get(thick) ?? 0) + areaAt(fields, k))
+  })
+  return [...found].sort((a, b) => b[1] - a[1])[0]?.[0]
+}
 export function bodyOf(fields: Fields, without: ReadonlySet<number> = new Set()): Body | undefined {
   const { xs, wall, space } = fields,
     count = wall.length,
@@ -332,173 +372,4 @@ export function bodyOf(fields: Fields, without: ReadonlySet<number> = new Set())
     if (!best || body.areaM2 > best.areaM2) best = body
   }
   return best
-}
-
-// ---- The nearest rectangle or L
-type Corner = readonly [right: boolean, back: boolean]
-export interface Fit {
-  /** The box, and where the missing corner begins. */
-  x: [number, number]
-  y: [number, number]
-  cut?: { corner: Corner; x: number; y: number }
-}
-export interface Change {
-  added: number
-  removed: number
-}
-/** Measures how much a shape differs from the drawn house. */
-export function against({ fields: { xs, ys }, holds, areaM2 }: Body) {
-  const wide = xs.length,
-    sums = new Float64Array(wide * ys.length)
-  for (let j = 1; j < ys.length; j++)
-    for (let i = 1; i < wide; i++) {
-      const area = holds[(j - 1) * (wide - 1) + i - 1] * (xs[i] - xs[i - 1]) * (ys[j] - ys[j - 1])
-      sums[j * wide + i] = area + sums[(j - 1) * wide + i] + sums[j * wide + i - 1] - sums[(j - 1) * wide + i - 1]
-    }
-  // Lines lie on the fields, so that the nearest one is the line itself.
-  const spot = (lines: number[], value: number) => {
-      const i = placeIn(lines, value)
-      return lines[i + 1] - value < value - lines[i] ? i + 1 : i
-    },
-    inBox = ([x0, x1]: readonly number[], [y0, y1]: readonly number[]) => {
-      const [i, k, j, l] = [spot(xs, x0), spot(xs, x1), spot(ys, y0) * wide, spot(ys, y1) * wide]
-      return sums[l + k] - sums[j + k] - sums[l + i] + sums[j + i]
-    }
-  return ({ x, y, cut }: Fit): Change => {
-    let shape = (x[1] - x[0]) * (y[1] - y[0]),
-      both = inBox(x, y)
-    if (cut) {
-      const [u, v] = [cut.corner[0] ? [cut.x, x[1]] : [x[0], cut.x], cut.corner[1] ? [cut.y, y[1]] : [y[0], cut.y]]
-      shape -= (u[1] - u[0]) * (v[1] - v[0])
-      both -= inBox(u, v)
-    }
-    return { added: Math.max(0, shape - both), removed: Math.max(0, areaM2 - both) }
-  }
-}
-export const sizeOf = ({ added, removed }: Change) => added + removed
-/** Moves one line after another to where the shape differs least, until none helps. */
-function improve(start: Fit, faces: Fields['faces'], cost: (fit: Fit) => number) {
-  let [fit, now] = [start, cost(start)]
-  const tries: ((line: number) => Fit)[][] = [
-    [
-      line => ({ ...fit, x: [line, fit.x[1]] }),
-      line => ({ ...fit, x: [fit.x[0], line] }),
-      ...(start.cut ? [(line: number) => ({ ...fit, cut: { ...fit.cut!, x: line } })] : [])
-    ],
-    [
-      line => ({ ...fit, y: [line, fit.y[1]] }),
-      line => ({ ...fit, y: [fit.y[0], line] }),
-      ...(start.cut ? [(line: number) => ({ ...fit, cut: { ...fit.cut!, y: line } })] : [])
-    ]
-  ]
-  for (let round = 0; round < 12; round++) {
-    const before = now
-    tries.forEach((list, axis) => {
-      for (const make of list)
-        for (const line of faces[axis]) {
-          const other = make(line)
-          if (!stands(other)) continue
-          const its = cost(other)
-          if (its < now - 1e-6) [fit, now] = [other, its]
-        }
-    })
-    if (now >= before - 1e-6) break
-  }
-  return fit
-}
-/** A shape with a width and a depth, and a missing corner inside it. */
-const stands = ({ x, y, cut }: Fit) =>
-  x[1] - x[0] > 0.5 &&
-  y[1] - y[0] > 0.5 &&
-  (!cut || (cut.x > x[0] + 0.3 && cut.x < x[1] - 0.3 && cut.y > y[0] + 0.3 && cut.y < y[1] - 0.3))
-/** The least that a missing corner has to explain, in m². Below it the rectangle is taken. */
-const worthM2 = 0.5
-/** Enough lines to begin from. The search goes on over all of them. */
-const some = (lines: number[]) => lines.filter((_, i) => i % Math.ceil(lines.length / 80) === 0)
-export function fitOf(body: Body): { fit: Fit; change: Change } {
-  const { faces, xs, ys } = body.fields,
-    coarse = faces.map(some),
-    measure = against(body),
-    cost = (fit: Fit) => sizeOf(measure(fit)),
-    wide = xs.length - 1,
-    box = [Infinity, -Infinity, Infinity, -Infinity]
-  body.holds.forEach((held, k) => {
-    if (!held) return
-    const [i, j] = [k % wide, Math.floor(k / wide)]
-    box[0] = Math.min(box[0], xs[i])
-    box[1] = Math.max(box[1], xs[i + 1])
-    box[2] = Math.min(box[2], ys[j])
-    box[3] = Math.max(box[3], ys[j + 1])
-  })
-  const whole: Fit = { x: [box[0], box[1]], y: [box[2], box[3]] },
-    plain = improve(whole, faces, cost)
-  let best = plain
-  for (const start of [whole, plain])
-    for (const right of [false, true])
-      for (const back of [false, true]) {
-        let first: Fit | undefined,
-          least = Infinity
-        for (const x of coarse[0])
-          for (const y of coarse[1]) {
-            const fit: Fit = { ...start, cut: { corner: [right, back], x, y } }
-            if (!stands(fit)) continue
-            const its = cost(fit)
-            if (its < least) [first, least] = [fit, its]
-          }
-        if (!first) continue
-        const fit = improve(first, faces, cost)
-        if (cost(fit) < cost(best) - (best.cut ? 1e-6 : worthM2)) best = fit
-      }
-  return { fit: best, change: measure(best) }
-}
-/** The corners of a fit, counterclockwise from the left end of the front. */
-export function cornersOfFit({ x: [x0, x1], y: [y0, y1], cut }: Fit): XY[] {
-  const all: { corner: Corner; at: XY }[] = [
-    { corner: [false, false], at: [x0, y0] },
-    { corner: [true, false], at: [x1, y0] },
-    { corner: [true, true], at: [x1, y1] },
-    { corner: [false, true], at: [x0, y1] }
-  ]
-  return all.flatMap(({ corner, at }): XY[] => {
-    if (!cut || cut.corner[0] !== corner[0] || cut.corner[1] !== corner[1]) return [at]
-    const [level, upright]: XY[] = [
-        [cut.x, at[1]],
-        [at[0], cut.y]
-      ],
-      hollow: XY = [cut.x, cut.y]
-    // The front right and back left corners are reached along a level wall.
-    return corner[0] !== corner[1] ? [level, hollow, upright] : [upright, hollow, level]
-  })
-}
-export const rounded = (pts: readonly XY[], [x0, y0]: XY): XY[] => pts.map(([x, y]) => [cm(x - x0), cm(y - y0)])
-/** The walls of a shape that stand where the drawing has them, from corner to corner. */
-export function asDrawn({ fields, holds }: Body, fit: Fit): boolean[] {
-  const pts = cornersOfFit(fit),
-    near = 0.04,
-    held = (x: number, y: number) => {
-      const k = fieldAt(fields, [x, y])
-      return k >= 0 && Boolean(holds[k])
-    },
-    way = (i: number): XY => {
-      const [[ax, ay], [bx, by]] = [pts[i], pts[next(i, pts.length)]]
-      return [Math.sign(bx - ax), Math.sign(by - ay)]
-    }
-  return pts.map(([ax, ay], i) => {
-    const [bx, by] = pts[next(i, pts.length)],
-      [tx, ty] = way(i),
-      long = Math.abs(bx - ax) + Math.abs(by - ay),
-      // Just inside the line and just outside it. Outside is to the right of the way round.
-      along = (on: number, out: number) => held(ax + tx * on + ty * out, ay + ty * on - tx * out),
-      [before, after] = [way((i + pts.length - 1) % pts.length), way(next(i, pts.length))],
-      leftTurn = (a: XY, b: XY) => a[0] * b[1] - a[1] * b[0] > 0,
-      steps = Math.max(2, Math.ceil(long / 0.1))
-    for (let step = 0; step <= steps; step++) {
-      const on = near + ((long - 2 * near) * step) / steps
-      if (!along(on, -near) || along(on, near)) return false
-    }
-    // It ends where the plan has its corners.
-    return (
-      !(leftTurn(before, [tx, ty]) && along(-near, -near)) && !(leftTurn([tx, ty], after) && along(long + near, -near))
-    )
-  })
 }
