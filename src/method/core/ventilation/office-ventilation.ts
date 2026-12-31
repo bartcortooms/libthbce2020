@@ -492,7 +492,8 @@ function prepareUnit(machine: OfficeBalancedUnit) {
       room = staleAirOf(groups.map(({ extract, now }, i) => ({ ...drawn[i], kgPerS: drawnKgPerS[i], conductance: extract.conductance, indoorC: indoors[i], aroundC: arounds[i], humidity: now.previousAir.humidityRatio })), extractW, Math.max(drawnTotal, returned));
       stale = evaporates ? coolByEvaporation(room.staleC, room.humidity).temperatureC : room.staleC;
     }
-    const used = past || thrownOut === 0 ? 0 : efficiency;
+    // Nor without fresh air. The density behind the exchanger counts in the next hour (Eq. 564). AMB-386.
+    const used = past || Math.min(thrownOut, freshTotal) === 0 ? 0 : efficiency;
     const fresh = behindFrostCoil(machine.frostProtection, outdoor, unitNow.heatingSeason, stale, used);
     let preheating = 0, frost = 0, cold = 0, humidity = unitNow.outdoorHumidity, supplied = fresh + used * (stale - fresh); // Eq. 512
     if (blownTotal > 0) {
