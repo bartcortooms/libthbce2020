@@ -560,6 +560,20 @@ describe('The effect of each change', () => {
     expect(moveOf(home, rows.find(({ key }) => key === 'wall').inputs, 'dh')).toEqual({ least: 10, most: 10 })
   })
 
+  it('leaves out a choice that harms far more than it helps, unless it is ticked', () => {
+    const inputs = house({ storeys: 'two' }),
+      home = { inputs, files },
+      [fans, side] = [one(inputs, 'fans', 'both'), one(inputs, 'wallSide', 'outside')],
+      keys = ticked => rowsOf(home, ticked).map(({ key }) => key)
+    know(inputs, 60, 600, 50)
+    for (const { inputs: other } of everyOption(inputs)) know(other, 60, 600, 50)
+    // 125 °C·h are a tenth of their ceiling. 15 points are a quarter of theirs, and 21 points more than three tenths.
+    know(side.inputs, 75, 475, 50)
+    know(fans.inputs, 81, 475, 50)
+    expect(keys()).toEqual(['wallSide'])
+    expect(keys(new Set([fans.id]))).toEqual(['wallSide', 'fans'])
+  })
+
   it('ranks automatic shutters by the less favourable of their two years', () => {
     const inputs = house({ storeys: 'slopes' }),
       auto = one(inputs, 'shutters', 'auto').inputs

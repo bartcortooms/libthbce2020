@@ -85,20 +85,32 @@ export const isWide = ({ least, most }: Move, key: Judged) => most - least > 2 *
 
 // ---- Which changes are in the table
 export const isKnown = (home: Home, row: Row) => mains.every(fig => moveOf(home, row.inputs, fig))
-/** The next step of a setting where it helps one of the three figures, or the choice that helps each of them most. */
-export function rowsOf(home: Home): Row[] {
+/** What a choice does to a figure as a share of its ceiling: below zero is better. Nothing where the figures show nothing. */
+function shareBy(home: Home, { key, choice, inputs }: Row, fig: Figure) {
+  const effect = effectOf(key, fig, home, [choice]),
+    most = moveOf(home, inputs, fig)?.most ?? 0,
+    by = effect ? effect.worst.share - effect.own : 0
+  // Where the shutters of the house give two years, it helps in both.
+  return by > 0 || most < 0 ? by : 0
+}
+/** A choice that raises one figure by more than this many times what it takes off another is no advice. */
+const tooMuch = 3
+export const harms = (shares: readonly number[]) => Math.max(...shares) > tooMuch * -Math.min(...shares)
+/**
+ * The next step of a setting where it helps one of the three figures, or the choice that helps each of them most, without
+ * those that harm far more than they help. What the visitor ticked stays, whatever it does.
+ */
+export function rowsOf(home: Home, ticked: ReadonlySet<string> = new Set()): Row[] {
   return levers(home.inputs).flatMap(key => {
     const all = options(key, home.inputs),
-      kept = new Set<Row>()
-    for (const fig of mains) {
-      const by = all.map(row => {
-          const effect = effectOf(key, fig, home, [row.choice])
-          // Where the shutters of the house give two years, it helps in both.
-          return effect && (moveOf(home, row.inputs, fig)?.most ?? 0) < 0 ? effect.worst.share - effect.own : 0
-        }),
+      shares = new Map(all.map(row => [row, mains.map(fig => shareBy(home, row, fig))])),
+      sound = all.filter(row => !harms(shares.get(row)!)),
+      kept = new Set(all.filter(({ id }) => ticked.has(id)))
+    mains.forEach((_, at) => {
+      const by = sound.map(row => shares.get(row)![at]),
         least = Math.min(...by)
-      if (least < -slight) kept.add(all[by.findIndex(share => share < least + 1e-9)])
-    }
+      if (least < -slight) kept.add(sound[by.findIndex(share => share < least + 1e-9)])
+    })
     return [...kept]
   })
 }

@@ -130,7 +130,7 @@ function tableNow(): Table | undefined {
   const name = signature(state.inputs, state.files)
   if (table?.name === name) return table
   if (!everyOption(state.inputs).every(row => isKnown(state, row))) return
-  return (table = { name, rows: rowsOf(state), orders: {} })
+  return (table = { name, rows: rowsOf(state, ticked), orders: {} })
 }
 const inOrder = (now: Table) => (now.orders[state.fig] ??= sorted(state, now.rows, state.fig))
 /** The first ones. What is ticked further down stays in sight. */
@@ -285,7 +285,7 @@ function togetherWords(rows: Row[], { inputs, twice, why }: Joined): string {
       `Two choices are ticked for “${name}”. A house can only have one of them.`
     )
   }
-  if (!inputs) return L('Impossible ensemble : ', 'Not possible together: ') + why
+  if (!inputs) return L('Impossible ensemble. ', 'Not possible together. ') + why
   if (rows.length < 2) return ''
   const found = totals(state, rows, inputs)
   if (!found) return L('Calcul en cours…', 'Calculating…')
@@ -356,8 +356,8 @@ function notes(rows: Row[]) {
   return h(
     'p.note',
     L(
-      'Isolation, vitrage, étanchéité et poids passent au cran suivant de la liste. Ailleurs, c’est le choix qui aide le plus l’un des trois chiffres. Les prix et ce que votre terrain permet n’y sont pas.',
-      'Insulation, glazing, airtightness and weight take the next step of the list. Elsewhere it is the choice that helps one of the three figures most. Prices and what your plot allows are not in it.'
+      'Isolation, vitrage, étanchéité et poids passent au cran suivant de la liste. Ailleurs, c’est le choix qui aide le plus l’un des trois chiffres, sauf s’il nuit bien plus à un autre. Les prix et ce que votre terrain permet n’y sont pas.',
+      'Insulation, glazing, airtightness and weight take the next step of the list. Elsewhere it is the choice that helps one of the three figures most, unless it harms another far more. Prices and what your plot allows are not in it.'
     ),
     rows.some(({ key }) => equipmentKeys.includes(key as EquipmentKey))
       ? L(' Les appareils sont des exemples.', ' The equipment is an example.')
