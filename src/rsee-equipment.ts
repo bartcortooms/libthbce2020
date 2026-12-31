@@ -102,7 +102,7 @@ export const wording = {
   HEATING_PROGRAMME: 'A programme for heating or cooling, or a generation control which is not recognised.',
   WATER_TOO_COOL: 'The boiler makes water of one constant temperature, and that is below what the radiators need at their design point. The text does not allow this, and a constant temperature is only calculated for heat pumps (Annexe III Eq. 983, p. 665, with pp. 597 and 618).',
   EMITTER_CLASS: 'The class of emitters which the file gives to the heat pump does not match the emitters that it heats or cools: 1 is for heavy floors, 2 for radiators, 3 for fan coils and the default for water, 4 for air (Annexe III Tableau 216, p. 809, AMB-178).',
-  HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried.',
+  HEAT_PUMP_VALUES: 'Performances, limits, compressor or auxiliaries of the heat pump which are missing or in a form which is not carried. A table of performance must have the rows and columns that Annexe III prints for its use and its air (figures 117, 118, 126, 132 and 133, tableaux 364 and 372).',
   WATER_HEATER_VALUES: 'Performance, limits, compressor, auxiliaries or air of the heat pump water heater which are missing or in a form which is not carried. A table of performance must have the rows and columns that Annexe III prints for its air: 7 and 5 for outdoor air (figure 126), 7 and 6 for extracted air (figure 127).',
   EXTRACTED_AIR_BALANCED: 'A heat pump on the stale air of balanced ventilation. Whether it gets the air before or behind the heat exchanger changes the result, and neither the text nor the file says which.',
   EXTRACTED_AIR_UNITS: 'A heat pump on extracted air from a ventilation unit whose ducts differ in class or insulation. What the air loses on its way to the machine depends on both, and a mean does not follow it (AMB-189).',
@@ -202,10 +202,10 @@ export type Mode = '_Ch' | '_Fr' | '_Ecs' | ''
  * One performance mode as three matrices: COP or EER, absorbed power in kW and the status of each value.
  * `size`: the rows and columns that the text prints for this machine. Which temperature a column of a table of another size stands for is not known, so such a table has no values.
  */
-export function tables(records: Records, machine: XmlNode, mode: Mode, coefficient = 'Performance' + mode, size?: readonly [number, number]) {
+export function tables(records: Records, machine: XmlNode, mode: Mode, size: readonly [rows: number, columns: number], coefficient = 'Performance' + mode) {
   const read = (name: string) => matrixOf(records.text(machine, name + mode))
   const cop = matrixOf(records.text(machine, coefficient)), power = read('Pabs'), status = read('COR')
-  const fits = (table: readonly (readonly number[])[]) => { const rows = table.filter(row => row.length); return !size || (rows.length === size[0] && rows.every(row => row.length === size[1])) }
+  const fits = (table: readonly (readonly number[])[]) => { const rows = table.filter(row => row.length); return rows.length === size[0] && rows.every(row => row.length === size[1]) }
   if (![cop, power, status].every(fits)) return () => undefined
   return (row: number, column: number) => {
     const values = { cop: cop[row]?.[column], watts: 1000 * (power[row]?.[column] ?? 0), status: statuses[(status[row]?.[column] ?? 0) - 1] }
