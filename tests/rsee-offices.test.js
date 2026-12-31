@@ -98,7 +98,12 @@ it('reads several groups that share their air, for the Bbio only (AMB-470)', asy
   expect(codes(two.report.approximated)).toContain('OFFICE_GROUPS_NOT_COMPARED')
   // Alike groups pass no air to each other, so they have the needs of one group of their size.
   expect((await bbioOf(two)).bbio.value).toBeCloseTo((await bbioOf(importRsee(holding(sized(10))))).bbio.value, 8)
-  expect(refusal(holding(group, group.replace('<Is_Hall>0<', '<Is_Hall>1<')))).toBe('UNSUPPORTED_ELEMENT')
+  // The group that the file marks is the Hall, with the airflow of its use, and two of them cannot be.
+  const asHall = group.replace('<Is_Hall>0<', '<Is_Hall>1<'), withHall = importRsee(holding(group, asHall))
+  expect(withHall.declaration.bbio.sharedZoneBbio).toMatchObject({ hall: 'REAL', hallGroupId: 'rsee-building-1-group-2' })
+  expect(withHall.declaration.bbio.sharedZoneBbio).not.toHaveProperty('hallVentilationSystems')
+  expect(withHall.report.mapped.find(({ code }) => code === 'HALL_GROUP').message).toMatch(/^Group 2, with 100 m² of useful area.*AMB-470/)
+  expect(refusal(holding(asHall, asHall))).toBe('INVALID_FILE')
   // Alone it passes air to no other group, so the mark changes nothing (AMB-215).
   const marked = importRsee(file.replace('<Is_Hall>0<', '<Is_Hall>1<')), unmarked = importRsee(file)
   expect(marked.declaration).toEqual(unmarked.declaration)

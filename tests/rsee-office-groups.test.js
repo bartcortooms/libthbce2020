@@ -44,7 +44,9 @@ it('has no Cep when water warms the air in more than one unit of the same rooms,
 })
 
 it('gives the Cep of groups that share their heaters and their tank, which is that of one group (AMB-492)', async () => {
-  const two = importRseeOfficeGroups(equipped(0.25, 0.75)), one = importRseeOfficeGroups(equipped(1))
+  // The first of the two is marked as the Hall. Alike groups pass it no air, so that changes nothing (AMB-470).
+  const two = importRseeOfficeGroups(equipped(0.25, 0.75).replace('<SU>', '<Is_Hall>1</Is_Hall><SU>')), one = importRseeOfficeGroups(equipped(1))
+  expect([two.options, one.options]).toEqual([{ hall: { groupId: two.groups[0].declaration.building.zones[0].groups[0].id } }, {}])
   for (const { declaration: { officeEquipment: own }, mapped, withoutCep } of two.groups) {
     expect(withoutCep).toEqual([])
     expect(codes(mapped)).toContain('SHARED_PLANT')
@@ -54,7 +56,7 @@ it('gives the Cep of groups that share their heaters and their tank, which is th
   expect([heating.sharedAs, hotWater.sharedAs]).toEqual([undefined, undefined])
   // By hand: two networks of 3 m behind each of the two records of taps, and two of 1 m outside behind the second.
   expect(hotWater).toMatchObject({ needAreaM2: expect.closeTo(floorArea, 9), pipes: { lengthM: 12, outside: { lengthM: 2, bufferFactor: 1 } } })
-  const climate = teachingClimate(siteOf(one.groups[0].declaration)), cepOf = async ({ groups }) => (await simulateGroups(groups.map(({ declaration }) => compileBioclimatic(declaration, climate)), { indicators: ['cep'] })).cep.value
+  const climate = teachingClimate(siteOf(one.groups[0].declaration)), cepOf = async ({ groups, options }) => (await simulateGroups(groups.map(({ declaration }) => compileBioclimatic(declaration, climate)), { indicators: ['cep'], ...options })).cep.value
   const [split, whole] = [await cepOf(two), await cepOf(one)]
   expect(split).toBeCloseTo(whole, 5)
 }, 90000)

@@ -18,8 +18,11 @@ Results of a declaration that 0.21.0 accepts change in one case, the first below
 - **Homes beside offices in several groups** have the DH of each group of the offices from their study file. Before, only the Bbio was there. This was reported to us. (AMB-460 and AMB-481)
 - **Several balanced ventilation units for the same rooms** of offices or teaching are calculated in the DH and the Cep, also from a study file. They were refused. There is no Cep yet when water warms or cools the air in more than one of them. No study that we have contains such rooms, so nothing has been compared. This was reported to us. (AMB-573)
 
+- **A group as the hall of offices or teaching.** When a study file marks one of several groups as the hall of their zone, its Bbio, DH and Cep are calculated. Such a file was refused as a whole. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-470 and AMB-481)
+
 ### Declarations and interface
 
+- **A zone of offices or teaching** takes `hall: 'REAL'` with `hallGroupId` in `bbio.sharedZoneBbio`, and `simulateGroups` its option `hall`. The airflow follows from the use, so `hallVentilationSystems` is refused there. `importRseeOfficeGroups` and `offices` of `importRseeParts` give `options` with that group. (AMB-470)
 - **`officeEquipment.ventilation.otherUnits`** lists the balanced units beside the first one. The import says `SEVERAL_UNITS` when it reads them. (AMB-573)
 - **`importRseeParts`** gives the study of each group of the offices in `offices.groups`, for `simulateGroups`. `offices.summer` stays, and is there when they have one group.
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)

@@ -107,12 +107,12 @@ function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boole
 /** @internal The years of all groups of a zone of offices, hour by hour. Each has its own DH, and the air of the others where the balance of the zone brings it. */
 export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions): Promise<GroupsReport> {
   checkIndicators(indicators)
-  check(hall === undefined, 'hall', 'A group with rooms as the hall is not calculated. Leave this out, and a hall without walls or volume mixes the air.')
   check(houses === undefined, 'houses', 'Offices, schools and higher education have no houses.')
   const declared = declarationsOf(studies)
+  check(hall === undefined || (declared.length > 1 && declared.some(study => groupOf(study).id === hall.groupId)), 'hall.groupId', 'The hall is one of at least two groups of the zone.')
   if (indicators.some(key => key !== 'dh')) checkConsumption(declared)
   const among = sharedBy(declared, declared[0]!.officeEquipment?.photovoltaic !== undefined)
-  const groups = await yearsTogether(studies, { ...options, indicators }, { word: 'group', ids: declared.map(study => groupOf(study).id), homes: declared.map(() => 1), run: years => runGroupsOfZone(years),
+  const groups = await yearsTogether(studies, { ...options, indicators }, { word: 'group', ids: declared.map(study => groupOf(study).id), homes: declared.map(() => 1), run: years => runGroupsOfZone(years, hall?.groupId),
     // All are in the same hour, so the first tells how far they are.
     groupOf: i => among[i] ? { office: among[i] } : {}, beside: () => ({}), progressOf: i => i === 0 ? onProgress : undefined })
   const areas = declared.map(study => groupOf(study).area as number), areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)

@@ -77,7 +77,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 
-- **Bbio** is that of the whole zone: one declaration with all groups and `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)).
+- **Bbio** is that of the whole zone: one declaration with all groups and `bbio.sharedZoneBbio` ([AMB-470](interpretations/zones.md)). A group of circulation can be the hall through which the air passes: `hall: 'REAL'` with its `hallGroupId`, and the option `hall` of `simulateGroups`.
 - **DH** is that of each group. Declare a study for each, with the group as the only one of the zone and its own surfaces, rooms and `officeEquipment`. `simulateGroups` runs them together, as it does for [homes](collective.md#groups-that-share-their-air) ([AMB-481](interpretations/zones.md)):
 
 ```js

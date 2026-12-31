@@ -7,6 +7,7 @@ import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
 import type { ExtraVentilationSettings, OfficeAirSide, OfficeBalancedUnit, OfficeExtraVentilation, OfficeFan, OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
+import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { OfficeDhFiling } from './office-dh.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
@@ -451,6 +452,8 @@ export interface RseeOfficeGroupsImport {
   readonly envelope: RseeImport
   /** Each group in the order of the file, with its study. A Cep needs an empty `withoutCep` in every group. When one of them has a blocker, none has a DH, because they share their air. */
   readonly groups: readonly RseeOfficeImport[]
+  /** What `simulateGroups` needs besides the studies: the group that the file marks as the hall (AMB-470). */
+  readonly options: Pick<GroupsOptions, 'hall'>
 }
 
 /** The uses with a DH and a Cep: offices, primary and secondary schools, and higher education. */
@@ -478,7 +481,7 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
 
 /**
  * Import a building of offices, a school or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
- * `simulateGroups`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
+ * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
   const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
@@ -489,5 +492,6 @@ export function importRseeOfficeGroups(xml: string, options: RseeImportOptions =
     return studyOf(envelopeOfGroup(envelope, i, records.number(group, 'Is_Climatise') === 1), source.simulation, records, areaOf(envelope), among)
   })
   const whole = read({ energy: true, tanks: true }), energy = whole.every(({ withoutCep }) => !withoutCep.length), tanks = whole.every(({ approximated }) => !approximated.some(({ code }) => code === 'HOT_WATER_NOT_COUNTED'))
-  return { envelope, groups: energy && tanks ? whole : read({ energy, tanks }) }
+  const hallGroupId = [envelope.declaration.bbio.sharedZoneBbio ?? []].flat()[0]?.hallGroupId
+  return { envelope, groups: energy && tanks ? whole : read({ energy, tanks }), options: hallGroupId === undefined ? {} : { hall: { groupId: hallGroupId } } }
 }
