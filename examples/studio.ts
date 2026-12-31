@@ -3,7 +3,7 @@
 import { el, h } from './studio/dom.ts'
 import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
-import { dress, onLookChange } from './studio/look.ts'
+import { dress, onLookChange, onPrint } from './studio/look.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
 import { rememberKept } from './studio/kept-year.ts'
@@ -121,6 +121,7 @@ onLookChange(() => {
   dress()
   emit('language')
 })
+onPrint(everything)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but a menu opens inside the page. */
