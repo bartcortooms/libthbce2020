@@ -4,6 +4,10 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.22.0
 
+### Calculated results
+
+- **Windows when people come home, closest to official results,** now follow equation 345 of the 2012 method in the Bbio of zones with a declaration of shared air too. Version 0.21.0 left the rule out there, by mistake. In eight buildings of studies the Bbio moves by at most 0.11 points, and all stay within 0.5 % of their file. The published calculation does not change, nor do DH and Cep. (AMB-364)
+
 ### Declarations and the interface
 
 - **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
