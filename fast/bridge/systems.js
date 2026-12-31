@@ -1,0 +1,68 @@
+// The ventilation of the project, for each system the numbers that `system` in `engine/src/flat_building_dh.rs` reads. Every system here serves the only group of its zone.
+import * as lib from './library.js'
+import { list } from './layout.js'
+import { refuse } from './refusal.js'
+
+const DUCTS = ['A', 'B', 'C', 'DEFAULT'], PROVEN = ['DECLARED', 'JUSTIFIED', 'CERTIFIED']
+/** Hours a week at the high flow for one switch without a timer. */
+const HOURS_OF_A_SWITCH = 14
+/** Table 58. */
+const EXCESS = { UNCERTIFIED: 1.3, CERTIFIED_AUTOREGULATING: 1.15, DEFAULT: 1.3, SELF_REGULATING: 1.15 }, factorOf = (table, choice) => typeof choice === 'object' ? choice.evaluated : typeof choice === 'number' ? choice : table[choice]
+
+/** The outlets or inlets of flats, as one. `hours` at its high flow in a week. */
+function mouthOf({ ducts, leakageClass, assessment, baseFlow, peakFlow, overrun }, hours) {
+  const byFlow = ducts.kind === 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW'
+  refuse(!byFlow && ducts.kind !== 'DECLARED', 'VENTILATION', ducts.kind)
+  const [peak, assessed, flow, excess] = assessment ? [assessment.peakFlow, 1, assessment.equivalentFlow, assessment.overrunFactor] : [peakFlow, 0, baseFlow, factorOf(EXCESS, overrun)]
+  return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, byFlow ? 0 : ducts.heatedVolumeLeakageFraction, 1, peak, assessed, flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, byFlow ? 0 : ducts.area]
+}
+const extractionOf = ({ extract, hours }) => [0, 0, 0, 1, 0, ...mouthOf(extract, hours)]
+const UNIT = new Set(['kind', 'systemId', 'groupId', 'usage', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'extras', 'besideExtraction'])
+/** A unit that also blows air in, with an exchanger. */
+function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReductionFactor: around, ...rest }) {
+  for (const name of Object.keys(rest)) refuse(!UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
+  refuse(extras.preheating !== 'NONE', 'VENTILATION', 'a coil that warms the air behind the exchanger')
+  const { bypass } = exchanger, hours = fans.peakHoursPerWeek
+  return [1, 0, 0, 1, 0, ...mouthOf(extract, hours), ...mouthOf(supply, hours), extract.outsideDuctResistanceM2KPerW, supply.outsideDuctResistanceM2KPerW,
+    fans.extractBaseW, fans.supplyBaseW, fans.extractPeakW, fans.supplyPeakW, 0, 0, around, exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus), exchanger.exhaustFrostLimit, exchanger.frostProtection === 'NONE' ? 0 : 1,
+    ...(bypass.kind === 'NONE' ? [0] : [1, bypass.heatingOutdoorThreshold, bypass.heatingIndoorThreshold, bypass.otherOutdoorThreshold, bypass.otherIndoorThreshold])]
+}
+/** The systems of a mean home. */
+export function systemsOfFlats(system) {
+  if (['FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'].includes(system?.kind)) {
+    const units = lib.calculateExtractionUnits(system)
+    return [system, ...system.otherSystems ?? []].map(({ extract }, k) => extractionOf({ extract, hours: units[k].peakHoursPerWeek }))
+  }
+  refuse(system?.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW', 'VENTILATION', system?.kind)
+  return [balancedOf(system), ...(system.besideExtraction ? systemsOfFlats(system.besideExtraction) : [])]
+}
+
+/** Table 57. */
+const REDUCTION = { NONE: 1, PRESENCE: 0.9, COUNT_OR_CO2: 0.8 }
+/** The project gives the area of all ducts of a side together, so each terminal gets its part by flow. */
+function sideOf({ terminals, ducts }) {
+  const byFlow = ducts.areaM2 === 'DEFAULT', share = ducts.shareInHeatedVolume === 'DEFAULT' ? 0.75 : ducts.shareInHeatedVolume
+  const wider = terminals.some(({ extraFlow = 0, flowInUse }) => extraFlow > flowInUse), most = ({ extraFlow = 0, flowInUse }) => Math.max(extraFlow, flowInUse)
+  const all = terminals.reduce((sum, terminal) => sum + most(terminal), 0)
+  // The engine takes the larger of the two for each terminal and the library for all together.
+  refuse(!byFlow && wider && terminals.length > 1, 'VENTILATION', 'ducts of a given area for terminals of which some have more air against heat than in use')
+  const area = terminal => byFlow ? 0.05 * most(terminal) : wider ? Math.max(ducts.areaM2, 0.05 * all) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * most(terminal) / all
+  return [DUCTS.indexOf(ducts.leakageClass), 1, share, ...list(terminals.map(terminal => [terminal.flowInUse, terminal.flowWhenEmpty, factorOf(REDUCTION, terminal.control), factorOf(EXCESS, terminal.excess), terminal.extraFlow ?? 0, area(terminal)]))]
+}
+const WHEN = ['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS']
+const settingsOf = ({ startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC }) => [startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC]
+const extraOf = extra => extra === 'NONE' ? [0] : [1 + WHEN.indexOf(extra.when), ...settingsOf(extra.summer), ...settingsOf(extra.when === 'SUMMER_NIGHTS' || extra.when === 'SUMMER' ? extra.summer : extra.restOfYear)]
+const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling'])
+function unitOf(unit) {
+  for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
+  const { supply, extract, fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
+  refuse(unit.sharedAs !== undefined, 'VENTILATION', 'a unit for several groups')
+  refuse(unit.evaporativeCooling !== 'NONE', 'VENTILATION', 'air that water cools as it evaporates')
+  refuse(unit.preheating !== undefined, 'VENTILATION', 'a coil that warms the air behind the exchanger')
+  return [1, 0, ...extraOf(extraVentilation), 1, 0, ...sideOf(extract), ...sideOf(supply), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
+    ...pair('whenEmptyW'), ...pair('inUseW'), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
+    frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
+    ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC])]
+}
+/** The units and extractions of offices and teaching. A cold coil does not work in the DH. */
+export const systemsOfOffices = ventilation => [...lib.unitsOf(ventilation).map(unitOf), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, 0, ...sideOf(side)])]

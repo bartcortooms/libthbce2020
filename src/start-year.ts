@@ -2,6 +2,11 @@ import { weatherFor } from './climate.js'
 import { startResidentialBbio } from './method/authoring/residential-evaluation-house.js'
 import { startResidentialYear } from './method/authoring/residential-composed-evaluation.js'
 import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
+import { startOfficeDh } from './office-dh.js'
+import { calculateBuildingThermalBridgeRatio } from './method/indicators/bbio/thermal-bridge-ratio.js'
+import { AnnualSimulation } from './method/simulation/annual-simulation.js'
+import type { BuildingPartsBbioInput } from './method/simulation/building-parts-bbio.js'
+import { preflightBuildingPartsBbio } from './method/simulation/building-parts-bbio-preflight.js'
 import { planOf, type Study } from './study.js'
 
 /**
@@ -21,6 +26,19 @@ function start(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void {
     if (inputs === undefined) throw new Error('The library has not prepared the Bbio of this study.')
     return startResidentialBbio(inputs, weather)
   }
-  if (state.kind !== 'house') throw new Error('A study without equipment has no DH and no Cep.')
+  if (state.kind !== 'house') {
+    if (indicator !== 'dh' || state.office === undefined) throw new Error('A study without equipment has no DH and no Cep.')
+    return startOfficeDh(state.office, state.prepared.building, weather)
+  }
   startResidentialYear(indicator, state.request, weather, state.plan)
+}
+
+/** @internal The same for the Bbio of a building in parts, which `prepareBbioParts` gave. */
+export function startBbioParts(request: BuildingPartsBbioInput): void {
+  for (const { part } of preflightBuildingPartsBbio(request)) {
+    new SimulationDiagnostics().run(() => {
+      new AnnualSimulation(request, part).start()
+      calculateBuildingThermalBridgeRatio(part.building)
+    })
+  }
 }

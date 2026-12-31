@@ -20,7 +20,7 @@ import { ResidentialBbioPartInputError, type ResidentialBbioPartInput }
   from './method/core/regulatory/calculators/bbio-max-calculator.js'
 import {
   BuildingPartsBbioInputError, runBbioForBuildingParts,
-  type BbioBuildingPart, type BuildingBbioCeiling, type BuildingPartsBbioResult
+  type BbioBuildingPart, type BuildingBbioCeiling, type BuildingPartsBbioInput, type BuildingPartsBbioResult
 } from './method/simulation/building-parts-bbio.js'
 
 /**
@@ -203,47 +203,57 @@ function checkYears(parts: readonly (BbioPartDeclaration | BbioPartWithoutLimit)
 export async function simulateBbioParts(input: BbioPartsDeclaration, climate: Climate): Promise<BbioPartsReport>
 export async function simulateBbioParts(input: BbioPartsWithoutLimit, climate: Climate): Promise<BbioPartsNeedsReport>
 export async function simulateBbioParts(input: BbioPartsDeclaration | BbioPartsWithoutLimit, climate: Climate): Promise<BbioPartsReport | BbioPartsNeedsReport> {
-  const weather = weatherFor(climate).bbio
-  check(weather, 'climate', 'A complete Th-BC climate is required.')
   try {
-    requirePlainInstallationData(input, 'building')
-    const data = structuredClone(input)
-    fields(data, 'building', ['buildingId', 'zoneIds', 'parts'])
-    check(Array.isArray(data.parts) && data.parts.length, 'parts', 'At least one complete part is required.')
-    check(Array.isArray(data.zoneIds) && data.zoneIds.length, 'zoneIds', 'Declare the complete source zone inventory.')
-    const parts = data.parts.map((part, index) => preparePart(part, index, climate))
-    checkYears(data.parts)
-    const byId = new Map<string, Zone>()
-    for (const part of parts) {
-      for (const zone of part.building.zones) {
-        check(!byId.has(zone.id), 'parts', 'Duplicate source zone ' + zone.id)
-        byId.set(zone.id, zone)
-      }
-    }
-    const zones = data.zoneIds.map((id, i) => {
-      const owned = byId.get(id)
-      check(owned, 'zoneIds[' + i + ']', 'No part owns inventory zone ' + id)
-      return owned
-    })
-    const result = await runBbioForBuildingParts({
-      buildingId: data.buildingId, location: parts[0]!.building.location, zones, parts, climateData: weather.data
-    })
+    const { request, data } = requestOf(input, climate)
     // Keep only small detached reporting data. The internal child result
     // also carries its authored model, live climate and daylight series.
-    return reportOf(result, data, climate)
-  } catch (error) {
-    if (error instanceof InstallationCompositionError) {
-      throw new HouseInputError(error.inputPaths.map(path => ({ path, code: error.code, message: error.message })), error)
+    return reportOf(await runBbioForBuildingParts(request), data, climate)
+  } catch (error) { throw asInputError(error) }
+}
+
+/** @internal The parts as their years take them, with all that is checked before the first hour. The fast calculation asks this. */
+export function prepareBbioParts(input: BbioPartsDeclaration | BbioPartsWithoutLimit, climate: Climate): BuildingPartsBbioInput {
+  try { return requestOf(input, climate).request } catch (error) { throw asInputError(error) }
+}
+
+function requestOf(input: BbioPartsDeclaration | BbioPartsWithoutLimit, climate: Climate): { request: BuildingPartsBbioInput, data: BbioPartsDeclaration | BbioPartsWithoutLimit } {
+  const weather = weatherFor(climate).bbio
+  check(weather, 'climate', 'A complete Th-BC climate is required.')
+  requirePlainInstallationData(input, 'building')
+  const data = structuredClone(input)
+  fields(data, 'building', ['buildingId', 'zoneIds', 'parts'])
+  check(Array.isArray(data.parts) && data.parts.length, 'parts', 'At least one complete part is required.')
+  check(Array.isArray(data.zoneIds) && data.zoneIds.length, 'zoneIds', 'Declare the complete source zone inventory.')
+  const parts = data.parts.map((part, index) => preparePart(part, index, climate))
+  checkYears(data.parts)
+  const byId = new Map<string, Zone>()
+  for (const part of parts) {
+    for (const zone of part.building.zones) {
+      check(!byId.has(zone.id), 'parts', 'Duplicate source zone ' + zone.id)
+      byId.set(zone.id, zone)
     }
-    if (error instanceof ConsumerInputError) {
-      throw new HouseInputError(error.reasons.flatMap(({ inputPaths, code, message }) =>
-        inputPaths.map(path => ({ path, code, message }))), error)
-    }
-    if (error instanceof BuildingPartsBbioInputError || error instanceof ResidentialBbioPartInputError) {
-      throw new HouseInputError([{ code: 'INVALID_DECLARATION', path: 'parts', message: error.message }], error)
-    }
-    throw error
   }
+  const zones = data.zoneIds.map((id, i) => {
+    const owned = byId.get(id)
+    check(owned, 'zoneIds[' + i + ']', 'No part owns inventory zone ' + id)
+    return owned
+  })
+  return { request: { buildingId: data.buildingId, location: parts[0]!.building.location, zones, parts, climateData: weather.data }, data }
+}
+
+/** What the method throws about the declaration, as an error of the declaration. */
+function asInputError(error: unknown): unknown {
+  if (error instanceof InstallationCompositionError) {
+    return new HouseInputError(error.inputPaths.map(path => ({ path, code: error.code, message: error.message })), error)
+  }
+  if (error instanceof ConsumerInputError) {
+    return new HouseInputError(error.reasons.flatMap(({ inputPaths, code, message }) =>
+      inputPaths.map(path => ({ path, code, message }))), error)
+  }
+  if (error instanceof BuildingPartsBbioInputError || error instanceof ResidentialBbioPartInputError) {
+    return new HouseInputError([{ code: 'INVALID_DECLARATION', path: 'parts', message: error.message }], error)
+  }
+  return error
 }
 
 /** Invented study of two independently balanced wings with identical exterior assemblies. */
