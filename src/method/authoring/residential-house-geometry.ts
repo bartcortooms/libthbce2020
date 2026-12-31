@@ -71,7 +71,7 @@ export interface HouseJunction {
   faceIds: string[]; lengthM: number;
 }
 export interface DerivedResidentialHouseGeometry {
-  id: string; kind: 'RECTANGLE' | 'L_PLAN' | 'PARTIAL_UPPER_STOREY' | 'PITCHED_ROOF';
+  id: string; kind: 'RECTANGLE' | 'L_PLAN' | 'RIGHT_ANGLED_PLAN' | 'PARTIAL_UPPER_STOREY' | 'PITCHED_ROOF';
   pitchedRoof?: Omit<DerivedRectangularPitchedHouse, 'geometry'>;
   partialUpperStorey?: DerivedPartialUpperStorey;
   interiorVertices: HousePoint[]; faces: DerivedHouseFace[]; bays: DerivedHouseBay[]; junctions: HouseJunction[];
@@ -84,13 +84,32 @@ const subtract = (a: HousePoint, b: HousePoint): HousePoint => ({ xM: a.xM - b.x
 const polygonArea = (points: HousePoint[]) => points.reduce((sum, p, i) => sum + cross(p, points[(i + 1) % points.length]), 0) / 2;
 const length = (p: HousePoint) => Math.hypot(p.xM, p.yM);
 
+export type AdmittedOutline = 'RECTANGLE_OR_L' | 'RIGHT_ANGLED';
+/** The limit of a right-angled outline. It is ours: the method has none. */
+export const mostCorners = 24;
+const admitsCorners = (count: number, admitted: AdmittedOutline) => admitted === 'RIGHT_ANGLED' ? count >= 4 && count <= mostCorners : count === 4 || count === 6;
+/** `turns` is negative at a reentrant corner, and 0 where an edge goes straight on or back. */
+const admitsTurns = (turns: readonly number[], admitted: AdmittedOutline) => turns.every(turn => turn !== 0) &&
+  (admitted === 'RIGHT_ANGLED' || turns.filter(turn => turn < 0).length === (turns.length === 6 ? 1 : 0));
+/** Exact orthogonal segment intersection test, excluding the declared adjacent endpoints. */
+export function edgesMeet(points: readonly HousePoint[]): boolean {
+  for (let i = 0; i < points.length; i++) for (let j = i + 2; j < points.length; j++) {
+    if (i === 0 && j === points.length - 1) continue;
+    const a = points[i], b = points[(i + 1) % points.length], c = points[j], d = points[(j + 1) % points.length];
+    if (Math.max(Math.min(a.xM, b.xM), Math.min(c.xM, d.xM)) <= Math.min(Math.max(a.xM, b.xM), Math.max(c.xM, d.xM)) &&
+        Math.max(Math.min(a.yM, b.yM), Math.min(c.yM, d.yM)) <= Math.min(Math.max(a.yM, b.yM), Math.max(c.yM, d.yM))) return true;
+  }
+  return false;
+}
+
 /**
  * ✅ Annexe IV §1.3.5 Figures5/7: interior opposing faces own losses, not drawing perimeter.
  * ✅ Annexe III §3.2.3.11 Eq19: external wing side masks are infinite vertical planes;
  * their actual depth/clearance/receiver width are separate from thermal interior dimensions.
- * Each level must be a rectangle or L with a continuous offset.
+ * Each level must be a rectangle or L with a continuous offset. `RIGHT_ANGLED` admits any outline
+ * with right angles and up to 24 corners. Its caller adds what the lateral masks leave out: they are only the walls that meet in a reentrant corner.
  */
-export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGeometry): DerivedResidentialHouseGeometry {
+export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGeometry, admitted: AdmittedOutline = 'RECTANGLE_OR_L'): DerivedResidentialHouseGeometry {
   function fail(code: HouseGeometryIssue['code'], path: string, id: string, message: string): never {
     throw new HouseGeometryError({ code, inputPath: path, componentId: id, message });
   }
@@ -154,7 +173,7 @@ export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGe
   if (input.kind === 'ORTHOGONAL_PARTIAL_UPPER_STOREY') return derivePartialUpperStorey(input);
   for (const key of ['interiorHeightM', 'exteriorHeightM', 'rotationClockwiseDegrees']) numeric(input, key, `house.${key}`, houseId);
   if (input.kind !== 'ORTHOGONAL_SINGLE_LEVEL') fail('UNSUPPORTED_TOPOLOGY', 'house.kind', houseId, 'Only the admitted one-level orthogonal physical house is supported.');
-  if (!Array.isArray(input.exteriorVertices) || ![4, 6].includes(input.exteriorVertices.length) || !Array.isArray(input.faces) || !Array.isArray(input.bays))
+  if (!Array.isArray(input.exteriorVertices) || !admitsCorners(input.exteriorVertices.length, admitted) || !Array.isArray(input.faces) || !Array.isArray(input.bays))
     fail('UNSUPPORTED_TOPOLOGY', 'house.exteriorVertices', input.id, 'Declare four rectangle or six L vertices, with faces and explicit bays.');
   if (input.faces.length !== input.exteriorVertices.length) fail('MISSING_FACT', 'house.faces', input.id, 'Every exterior edge needs one actual face.');
   if (!input.continuity || typeof input.continuity !== 'object' || input.continuity.kind !== 'CONTINUOUS_OFFSET_JUNCTIONS')
@@ -186,14 +205,7 @@ export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGe
     return { xM: v.xM / length(v), yM: v.yM / length(v) };
   });
   if (!(polygonArea(points) > 0)) fail('INVALID_GEOMETRY', 'house.exteriorVertices', input.id, 'Order exterior vertices counterclockwise without duplicate closing vertex.');
-  // Exact orthogonal segment intersection test, excluding the declared adjacent endpoints.
-  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
-    if (j === i + 1 || (i === 0 && j === points.length - 1)) continue;
-    const a = points[i], b = points[(i + 1) % points.length], c = points[j], d = points[(j + 1) % points.length];
-    if (Math.max(Math.min(a.xM, b.xM), Math.min(c.xM, d.xM)) <= Math.min(Math.max(a.xM, b.xM), Math.max(c.xM, d.xM)) &&
-        Math.max(Math.min(a.yM, b.yM), Math.min(c.yM, d.yM)) <= Math.min(Math.max(a.yM, b.yM), Math.max(c.yM, d.yM)))
-      fail('INVALID_GEOMETRY', 'house.exteriorVertices', input.id, 'Non-adjacent exterior edges intersect.');
-  }
+  if (edgesMeet(points)) fail('INVALID_GEOMETRY', 'house.exteriorVertices', input.id, 'Non-adjacent exterior edges intersect.');
   const ids = new Set<string>();
   for (const [i, face] of input.faces.entries()) {
     if (!face.id?.trim() || ids.has(face.id) || !face.constructionId?.trim()) fail('CONFLICTING_DECLARATION', `house.faces[${i}]`, face.id, 'Unique face and construction identities are required.');
@@ -201,7 +213,7 @@ export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGe
     if (!(face.inwardOffsetM >= 0) || !face.offsetSource?.trim()) fail('MISSING_FACT', `house.faces[${i}].inwardOffsetM`, face.id, 'Declare the finite actual method interior offset and its source.');
   }
   const turns = directions.map((v, i) => cross(directions[(i + directions.length - 1) % directions.length], v));
-  if (turns.some(t => t === 0) || turns.filter(t => t < 0).length !== (points.length === 6 ? 1 : 0))
+  if (!admitsTurns(turns, admitted))
     fail('UNSUPPORTED_TOPOLOGY', 'house.exteriorVertices', input.id, 'Only a rectangle or one-reentrant-corner L is admitted.');
   const interior = points.map((p, i) => {
     const previous = (i + points.length - 1) % points.length;
@@ -211,6 +223,8 @@ export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGe
     const t = cross(subtract(second, first), b) / cross(a, b);
     return { xM: first.xM + t * a.xM, yM: first.yM + t * a.yM };
   });
+  // Between two reentrant corners the walls can meet although every single face keeps its length.
+  if (points.length > 6 && edgesMeet(interior)) fail('INVALID_GEOMETRY', 'house.exteriorVertices', input.id, 'A part of the plan is narrower than its two walls.');
   const rotation = input.rotationClockwiseDegrees * Math.PI / 180;
   const rotate = (p: HousePoint): HousePoint => ({ xM: p.xM * Math.cos(rotation) + p.yM * Math.sin(rotation), yM: -p.xM * Math.sin(rotation) + p.yM * Math.cos(rotation) });
   const faces: DerivedHouseFace[] = input.faces.map((face, i) => {
@@ -256,7 +270,7 @@ export function deriveResidentialHouseGeometry(input: PhysicalResidentialHouseGe
     { id: `${face.id}:roof`, kind: 'WALL_ROOF', faceIds: [face.id], lengthM: face.interiorLengthM },
     { id: `${input.faces[(i + faces.length - 1) % faces.length].id}:${face.id}:vertical`, kind: turns[i] < 0 ? 'REENTRANT_VERTICAL' : 'CONVEX_VERTICAL', faceIds: [input.faces[(i + faces.length - 1) % faces.length].id, face.id], lengthM: input.interiorHeightM },
   ]);
-  return { id: input.id, kind: points.length === 4 ? 'RECTANGLE' : 'L_PLAN', interiorVertices: interior.map(rotate), faces, bays, junctions, floorAreaM2, groundPerimeterM, volumeM3,
+  return { id: input.id, kind: points.length === 4 ? 'RECTANGLE' : points.length === 6 ? 'L_PLAN' : 'RIGHT_ANGLED_PLAN', interiorVertices: interior.map(rotate), faces, bays, junctions, floorAreaM2, groundPerimeterM, volumeM3,
     conventions: [{ source: 'Annexe IV §1.3.5 Figures5/7', description: 'Interior opposing faces own loss areas; exterior faces own receiving geometry.' }, { source: 'Annexe III §3.2.3.11 Eq19', description: 'Actual perpendicular reentrant wings form infinite lateral masks; no diffuse or reflected attenuation.' }] };
 }
 
