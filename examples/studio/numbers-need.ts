@@ -557,7 +557,7 @@ function steps(run: NeedRun, before: NeedRun | undefined, hour: number) {
       totalRow([
         L('Cette heure', 'This hour'),
         '',
-        [[amountOfPoints(total), unit(total >= 2 ? 'points' : 'point')], '.res']
+        [[amountOfPoints(total), unit(total >= 2 ? 'points' : L('point', 'points'))], '.res']
       ]),
       before ? quietRow([L('avant le changement', 'before the change'), '', amountOfPoints(was)]) : null,
       quietRow([L('sur l’année entière', 'over the whole year'), '', fixed(year)])

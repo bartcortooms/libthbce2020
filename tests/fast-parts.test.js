@@ -11,14 +11,16 @@ import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit,
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
 const indicators = [['Bbio', compare, withBbioProfile, 1e-8], ['DH', compareDh, withComfortProfile, 1e-6], ['Cep', compareCep, withEnergyProfile, 1e-8]]
-function agrees(name, study) {
-  for (const [indicator, run, withRules, limit] of indicators) for (const profile of both) it(`${name}, ${indicator}, ${profile}`, async () => {
+function agrees(name, study, profiles = both) {
+  for (const [indicator, run, withRules, limit] of indicators) for (const profile of profiles) it(`${name}, ${indicator}, ${profile}`, async () => {
     const found = await run(withRules(await study(), profile), 1e-6)
     expect(found.library ?? found.refused).toBeUndefined()
     expect(found.ledResult).toBeLessThan(limit)
     expect(found.first).toBeUndefined()
   })
 }
+/** Random houses that share a part, each with the rules of the text or with the closest ones, in turn. fast.test.js, fast-dh.test.js and fast-cep.test.js have every rule by itself. */
+const inTurn = (seeds, study) => { for (const [i, seed] of seeds.entries()) agrees(`random house ${seed}`, () => study(seed), [both[i % 2]]) }
 const compiled = async full => compileDeclaration(full, await yearsAt(full))
 
 describe('boxes of roller shutters', () => {
@@ -59,17 +61,17 @@ describe('a described house', () => {
 describe('ceiling fans', () => {
   // One type for the day and one for the night: by hand with automatic, automatic with by hand, and two thermostats. One fan: by hand or by thermostat
   // beside a heat pump with a tank, and automatic beside a boiler. One type for the night with a thermostat.
-  for (const seed of [2, 15, 31, 8, 14, 13, 34]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'fans')))
+  inTurn([2, 15, 31, 8, 14, 13, 34], seed => compiled(randomEnergy(seed, undefined, 'fans')))
 })
 
 describe('a pellet stove beside electric heaters', () => {
   // Rooms out of its reach that share the heaters of the bedrooms, such rooms with heaters of their own, and none with solar panels.
-  for (const seed of [0, 7, 15]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'stove')))
+  inTurn([0, 7, 15], seed => compiled(randomEnergy(seed, undefined, 'stove')))
 })
 
 describe('a gas water heater that stands alone', () => {
   // Too weak for some hours, in and outside the heated rooms, connected all the time or not.
-  for (const seed of [2, 3, 10]) agrees(`random house ${seed}`, async () => compiled(randomEnergy(seed, undefined, 'heater')))
+  inTurn([2, 3, 10], seed => compiled(randomEnergy(seed, undefined, 'heater')))
 })
 
 /** An example house of the library in the climate of the tests. */

@@ -8,11 +8,44 @@ permissions:
   contents: read
 
 jobs:
+  # The same files passed every check in their pull request, or when they were published: they are not checked again.
+  passed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      found: ${{ steps.find.outputs.found }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=page-$tree" --jq '.artifacts[]
+            | select(.expired | not) | .workflow_run | select(.head_repository_id == .repository_id) | .id')
+          for run in $runs; do
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion == "success"
+              and (.path | startswith(".github/workflows/pages.yml"))')
+            if [ "$passed" = true ]; then
+              echo "Checked in https://github.com/$GITHUB_REPOSITORY/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+
   check:
+    needs: passed
+    if: needs.passed.outputs.found != 'true'
     uses: ./.github/workflows/checks.yml
 
   release:
-    needs: check
+    needs: [passed, check]
+    if: ${{ !cancelled() && needs.passed.result == 'success' && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.passed.outputs.found == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

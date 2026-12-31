@@ -271,7 +271,7 @@ export function adds(run: ShownRun) {
   const more = {
     bbio: () => {
       const { total } = bbioAccount(run as NeedRun, span)
-      return `**${n(total, near === 1 ? 2 : total < 0.01 ? 4 : 3)} ${Math.abs(total) >= 2 ? 'points' : 'point'}**`
+      return `**${n(total, near === 1 ? 2 : total < 0.01 ? 4 : 3)} ${Math.abs(total) >= 2 ? 'points' : L('point', 'points')}**`
     },
     dh: () => `**${n(sum(run.curves.summer!.excess, span.from, span.to), 2)} °C·h**`,
     cep: () => `**${n(cepAccount(run as EnergyRun, span).total, near === 1 ? 2 : 4)} kWhep/m²**`

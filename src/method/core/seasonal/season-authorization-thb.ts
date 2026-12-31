@@ -60,6 +60,7 @@ import { logger } from '../../utils/logger.js';
 import {
   HOURS_PER_DAY,
   HOURS_PER_YEAR,
+  WINTER_LEGAL_OFFSET_HOURS,
   iterationAtLegalHourOfYear,
   scenarioTime,
 } from '../calendar/conventional-calendar.js';
@@ -69,12 +70,16 @@ export const SEUIL_DEBUT_DEGREE_HOURS = 40;
 /** Our hypothesis COOLING_START_THRESHOLD, for cooling in Th-B: 50 °C·h. The text has no such value. */
 export const HYPOTHESIS_COOLING_START_DEGREE_HOURS = 50;
 export type CoolingStartRule = 'OWN_HYPOTHESIS:COOLING_START';
+/** Our hypothesis SEASON_AT_8_UTC (AMB-542): the season changes at 8 h UTC the whole year, so at 10 h by the clock in summer time. */
+export type SeasonHourRule = 'OWN_HYPOTHESIS:SEASON_AT_8_UTC';
 /** Seuil_fin (ch and fr): 2 Wh/m² ✅ §4.6.2 Tableau 8 */
 export const SEUIL_FIN_NEEDS_WH_PER_M2 = 2;
 /** Seuil_Nb_redemarrage = 1 ✅ Eq. 67 */
 export const SEUIL_NB_REDEMARRAGE = 1;
 /** Decision hour: hlég = 9 h ✅ §4.6.3.1.1 */
 export const DECISION_HOUR = 9;
+/** The same hour in UTC in winter time. Our hypothesis SEASON_AT_8_UTC keeps it in summer time. */
+const DECISION_HOUR_UTC = DECISION_HOUR - WINTER_LEGAL_OFFSET_HOURS;
 
 export interface SeasonHourInput {
   /**
@@ -119,6 +124,7 @@ export class SeasonAuthorizationThB {
   private readonly nbHOccRef: number;
   private readonly runningMeanC: readonly number[];
   private readonly coolingStart: CoolingStartRule | undefined;
+  private readonly seasonHour: SeasonHourRule | undefined;
 
   // Hourly history (index = UTC iteration 0 … 8759)
   private dhCh: number[] = [];
@@ -165,6 +171,8 @@ export class SeasonAuthorizationThB {
     runningMeanC: readonly number[];
     /** Another rule than Eqs. 82–84 and 88 for the first day of cooling. */
     coolingStart?: CoolingStartRule | undefined;
+    /** Another hour than 9 h legal time for the decision and for the ends of the sums. */
+    seasonHour?: SeasonHourRule | undefined;
   }) {
     for (const name of ['areaM2', 'nbHOccRef', 'heatingSetpointC', 'coolingSetpointC'] as const) {
       requireFiniteInput(cfg[name], name);
@@ -182,6 +190,7 @@ export class SeasonAuthorizationThB {
     if (!Array.isArray(cfg.runningMeanC)) throw new Error('SeasonAuthorizationThB: runningMeanC must give θrm for each UTC day.');
     this.runningMeanC = cfg.runningMeanC;
     this.coolingStart = cfg.coolingStart;
+    this.seasonHour = cfg.seasonHour;
   }
 
   getAuthorization(): SeasonalAuthorization {
@@ -319,7 +328,7 @@ export class SeasonAuthorizationThB {
     // authorization effective from the legal hour-9 timestep onwards,
     // matching "la valeur obtenue est conservée … jusqu'à hlég = 9h le jour
     // j+1".
-    if (legal.hourOfDay === DECISION_HOUR - 1) {
+    if (this.decidesAfter(absHour, legal.hourOfDay)) {
       this.decide(legal.dayOfYear);
     }
 
@@ -361,8 +370,14 @@ export class SeasonAuthorizationThB {
     return iterationAtLegalHourOfYear(legalHour);
   }
 
-  /** UTC iteration of hlég = 9 h on legal day d (window bound) */
+  /** Whether the season is decided when this hour has passed. */
+  private decidesAfter(iteration: number, legalHour: number): boolean {
+    return this.seasonHour === undefined ? legalHour === DECISION_HOUR - 1 : iteration % HOURS_PER_DAY === DECISION_HOUR_UTC - 1;
+  }
+
+  /** UTC iteration of hlég = 9 h on legal day d (window bound), or of 8 h UTC with SEASON_AT_8_UTC. */
   private nineAm(d: number): number {
+    if (this.seasonHour !== undefined) return (d - 1) * HOURS_PER_DAY + DECISION_HOUR_UTC;
     return this.iterationAtLegal(d, DECISION_HOUR);
   }
 

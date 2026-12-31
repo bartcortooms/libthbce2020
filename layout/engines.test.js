@@ -29,10 +29,13 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
       )
     }, 60000)
     afterAll(() => browser?.close())
-    for (const [width, height] of [
-      [390, 844],
-      [1280, 800]
-    ])
+    // In Chromium the other files show the rest.
+    for (const [width, height] of name === 'chromium'
+      ? [[390, 844]]
+      : [
+          [390, 844],
+          [1280, 800]
+        ])
       it(`${width} px: calculates, draws the house and lets the sun go round it`, { timeout: 120000 }, async () => {
         const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }),
           page = await context.newPage(),

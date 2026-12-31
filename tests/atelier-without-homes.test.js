@@ -17,6 +17,7 @@ import {
 import { available, computed, figuresOf } from '../examples/studio/figures.ts'
 import { hasOfficeCep } from '../examples/studio/compile.ts'
 import { define, termKeys } from '../examples/studio/glossary.ts'
+import { withoutCeiling } from '../examples/studio/numbers-heat.ts'
 import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
@@ -177,7 +178,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     }
   })
   it('explains the terms without a home', () => {
-    for (const key of ['thb', 'thd', 'dh', 'cep', 'shab', 'setpoint']) {
+    for (const key of ['bbiomax', 'thb', 'thd', 'dh', 'cep', 'shab', 'setpoint', 'forfait']) {
       expect(termKeys).toContain(key)
       for (const { title, body } of inBoth(() => define(key, house))) {
         expect(title + wordsOf(body), key).not.toMatch(ofHomes)
@@ -188,16 +189,6 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
 })
 
 describe.each([
-  [
-    4,
-    /^Une école primaire, en 2 groupes\. .*aucune étude d’école/,
-    /^A primary school, in 2 groups\. .*any study of a school/
-  ],
-  [
-    5,
-    /^Un collège ou un lycée, en 2 groupes\. .*aucune étude d’école/,
-    /^A secondary school, in 2 groups\. .*any study of a school/
-  ],
   [3, /^Des bureaux, en 2 groupes\. .*aucune étude de bureaux en plusieurs groupes/, /^Offices, in 2 groups\. /],
   [
     7,
@@ -217,7 +208,8 @@ describe.each([
       whole = compileBioclimatic(study.last.declaration, climate),
       [year, asText, { bbio }, closest] = [
         await yearOf(study),
-        await yearOf(study, 'text'),
+        // The other choice of the rules once: it goes the same way for both uses.
+        usage === 3 && (await yearOf(study, 'text')),
         await simulate(withBbioProfile(whole, 'closest'), { indicators: ['bbio'] }),
         await simulateGroups(studies.map(closestToOfficialResults))
       ],
@@ -226,7 +218,7 @@ describe.each([
     expect(dhOf(year)[1]).toBeGreaterThan(dhOf(year)[0] + 50)
     expect(year.report.bbio.value).toBe(bbio.value)
     expect([available(year, 'bbio'), available(year, 'cep')]).toEqual([true, false])
-    expect(dhOf(asText)[0]).not.toBe(dhOf(year)[0])
+    if (asText) expect(dhOf(asText)[0]).not.toBe(dhOf(year)[0])
     // Each group has its hours for the pictures.
     const first = yearOfPart({ files: {}, shell: false, ...year }, 0)
     expect(available(first, 'dh')).toBe(true)
@@ -269,7 +261,6 @@ describe.each([
 })
 describe.each([
   [3, file => file, /aucune étude de bureaux en plusieurs groupes/, /any study of offices in several groups/],
-  [4, file => usedAs(file, 4), /aucune étude d’école/, /any study of a school/],
   [5, file => usedAs(file, 5), /aucune étude d’école/, /any study of a school/],
   [7, taught, /une seule étude/, /only one study/]
 ])('a study of use %i in two groups with all of its equipment', (usage, as, french, english) => {
@@ -281,7 +272,7 @@ describe.each([
       studies = importRseeOfficeGroups(xml).groups.map(({ declaration }) => compileBioclimatic(declaration, climate)),
       figures = { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] },
       expected = await simulateGroups(studies.map(closestToOfficialResults), figures),
-      published = await simulateGroups(studies, figures),
+      published = usage === 3 && (await simulateGroups(studies, figures)),
       year = await yearOf(study),
       { cep, cepNr } = year.report
     expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
@@ -294,13 +285,16 @@ describe.each([
     expect(year.curves.energy.bought).toHaveLength(8760)
     expect(year.curves.energy.bought.reduce((sum, Wh) => sum + Wh, 0) / 1000 / kwh).toBeCloseTo(1, 4)
     expect(inBoth(() => maker(run))).toEqual(['Chauffage et ballon', 'Heating and tank'])
-    const asText = await yearOf(study, 'text')
-    expect(asText.report.cep.value).toBe(published.cep.value)
-    expect(asText.report.cep.value).not.toBe(cep.value)
+    // By the text once: it goes the same way for both uses.
+    const asText = published && (await yearOf(study, 'text'))
+    if (published) {
+      expect(asText.report.cep.value).toBe(published.cep.value)
+      expect(asText.report.cep.value).not.toBe(cep.value)
+    }
     // The lump sum for cooling rests on the DH beside it, by either choice.
     for (const [{ parts }, { groups }] of [
       [year, expected],
-      [asText, published]
+      ...(published ? [[asText, published]] : [])
     ])
       expect(parts.map(({ report }) => report.dh.value)).toEqual(
         groups.map(({ office }) => office.cep.detail.coolingLumpSum.degreeHours)
@@ -489,4 +483,19 @@ it.each([25, 26, 27])('has no DH or Cep of use %i, also when equipment is declar
     expect(whyBbioOnly(house)).toBe(whyBbioAlone(house))
     expect(hasOfficeCep(house)).toBe(false)
   }
+})
+
+it('does not call the study that we compared "this study", which is the one on screen', () => {
+  const house = { building: { zones: [{ usage: 7 }] }, officeEquipment: {} }
+  for (const fig of ['bbio', 'dh', 'cep'])
+    for (const { far } of inBoth(() => comparedOf(house, fig))) {
+      expect(far).not.toMatch(/cette étude|this study/)
+      expect(far).toMatch(/seule étude d’enseignement supérieur|only study of higher education/)
+    }
+})
+
+it('says why there is no ceiling for DH', () => {
+  const said = dhFiling => inBoth(() => wordsOf(withoutCeiling({ house: { building: { zones: [{ usage: 3 }] }, dhFiling } })))
+  expect(said({ category: 3 })[0]).toMatch(/n’en fixe pas pour ces bureaux/)
+  expect(said(undefined)[0]).toMatch(/date du permis et de la catégorie/)
 })

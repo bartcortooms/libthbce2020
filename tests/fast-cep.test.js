@@ -10,6 +10,8 @@ import { turnWindows } from './turned-windows.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
+/** Each item with one of the two, in turn: every rule also has a test by itself below. */
+const inTurn = items => items.map((item, i) => [item, both[i % 2]])
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
 const random = async (seed, air, more, change) => { const full = randomEnergy(seed, air, more); change?.(full); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
@@ -26,7 +28,7 @@ describe('the fast Cep agrees with the library', () => {
   }
   // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
   // by humidity; a heat pump that blows warm air, with a heat pump for the water, extraction by humidity and panels.
-  for (const [seed, air] of [[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity']]) for (const profile of both) {
+  for (const [[seed, air], profile] of inTurn([[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity']])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air), profile)))
   }
 })
@@ -38,14 +40,14 @@ describe('a heat pump beside another heater for the water, an element in a tank,
   })
   // A tank that the heat pump of the rooms warms, with an element by day; a heat pump on radiators and another for the water, with an element at all times;
   // a gas boiler that also makes the hot water.
-  for (const seed of [1, 11, 17]) for (const profile of both) {
+  for (const [seed, profile] of inTurn([1, 11, 17])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'pumps'), profile)))
   }
 })
 
 describe('an electric heater behind a weak heat pump agrees with the library', () => {
   // A heat pump for the rooms alone, and one with a tank.
-  for (const seed of [2, 1]) for (const profile of both) {
+  for (const [seed, profile] of inTurn([2, 1])) {
     it(`random house ${seed}, ${profile}`, async () => {
       const study = withEnergyProfile(await random(seed, undefined, 'pumps backup'), profile)
       await agree(study)
@@ -58,7 +60,7 @@ describe('an electric heater behind a weak heat pump agrees with the library', (
 
 describe('several equal machines agree with the library', () => {
   // Heat pumps with a tank beside air conditioners, and one kind of machine that heats and cools.
-  for (const [seed, more] of [[1, 'pumps cooled several'], [2, 'cooled several']]) for (const profile of both) {
+  for (const [[seed, more], profile] of inTurn([[1, 'pumps cooled several'], [2, 'cooled several']])) {
     it(`random house ${seed}, ${more}, ${profile}`, async () => {
       const full = randomEnergy(seed, undefined, more), study = withEnergyProfile(compileDeclaration(full, await yearsAt(full)), profile)
       await agree(study)
@@ -72,7 +74,7 @@ describe('an electric heater without a tank agrees with the library', () => {
     return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
   // Beside a gas boiler and beside electric heaters.
-  for (const seed of [0, 4, 7]) for (const profile of both) {
+  for (const [seed, profile] of inTurn([0, 4, 7])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'instant'), profile)))
   }
 })
@@ -92,14 +94,14 @@ describe('a cooled house agrees with the library', () => {
     return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
   // The heat pump that heats the rooms also cools them; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
-  for (const seed of [24, 7, 11]) for (const profile of both) {
+  for (const [seed, profile] of inTurn([24, 7, 11])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'cooled'), profile)))
   }
 })
 
 describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water.
-  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7 }
+  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, SEASON_AT_8_UTC: 35 }
   const kinds = { 'cooling-standby': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id])).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {

@@ -178,8 +178,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our calculation with only one study of higher education. The Bbio is almost equal there, partly by chance: the heating is too low and the cooling too high.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio et notre éclairage sont à environ 1 % de ceux de cette étude. Notre chauffage y est 3 % plus bas et notre froid 12 % plus haut.',
-          'With the official weather and the rules close to official, our Bbio and our light are within about 1% of those of this study. Our heating is 3% lower there and our cooling 12% higher.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio et notre éclairage sont à environ 1 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée. Notre chauffage y est 3 % plus bas et notre froid 12 % plus haut.',
+          'With the official weather and the rules close to official, our Bbio and our light are within about 1% of those of the only study of higher education that we have compared. Our heating is 3% lower there and our cooling 12% higher.'
         )
       },
       dh: {
@@ -188,8 +188,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our DH with only one study of higher education. With the official weather and the rules close to official, ours is 6% higher in one group and 9% in the other, and these differences remain unexplained.'
         ),
         far: L(
-          'Selon le texte, notre DH est 9 % au-dessus de celui de cette étude dans un groupe et 16 % dans l’autre.',
-          'By the text, our DH is 9% above that of this study in one group and 16% in the other.'
+          'Selon le texte, notre DH est 9 % au-dessus de celui de la seule étude d’enseignement supérieur que nous avons comparée dans un groupe, et 16 % au-dessus dans l’autre.',
+          'By the text, our DH is 9% above that of the only study of higher education that we have compared in one group, and 16% above it in the other.'
         )
       },
       cep: {
@@ -198,8 +198,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our Cep with only one study of higher education. With the official weather, ours is within 1% of it.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, le chauffage, l’eau chaude et l’éclairage de cette étude sont chez nous à environ 2 % des siens, et le froid est 8 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
-          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of this study, and our cooling is 8% higher. It has only one building and one machine: it says nothing about other equipment.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre chauffage, notre eau chaude et notre éclairage sont à environ 2 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée, et notre froid est 8 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
+          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of the only study of higher education that we have compared, and our cooling is 8% higher. It has only one building and one machine: it says nothing about other equipment.'
         )
       }
     }
