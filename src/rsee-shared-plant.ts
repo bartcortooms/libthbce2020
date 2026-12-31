@@ -65,7 +65,26 @@ function homesBehind({ homes, sharing }: Reading, groups: number, groupsOfOthers
   return groups === sharing?.members ? sharing.homes : undefined
 }
 
+/** What a branch without length or pump is: nothing, or a point where waters meet. Undefined when it serves some of the homes on the plant, and `PIPES` for any other. */
+function withoutPipes(records: Records, branch: XmlNode, groups: number, homes: number | undefined): object | 'NONE' | 'PIPES' | undefined {
+  const type = records.number(branch, 'Type_Prim')
+  if (type === 0) return 'NONE'
+  if (type !== 2 || !['Lvc_Prim', 'Lhvc_Prim', 'Pcirc_Prim_Ch'].every(name => records.amount(branch, name) === 0)) return 'PIPES'
+  // Circuits of each home. Those of one group are the circuit of its mean home.
+  if (groups <= 1) return 'NONE'
+  return homes === undefined ? undefined : meetingPoint(homes)
+}
+
 const pumps = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']
+
+/**
+ * Where the waters of several groups meet without pipes in between (type 2 of Annexe III Table 99, p. 590). It loses nothing and has no pump
+ * (Eqs. 905 and 917), but the waters still mix there by their flows (Eqs. 906, 907 and 918, AMB-623).
+ */
+const meetingPoint = (homes: number) => ({ kind: 'SHARED_PIPES', homes, heatedLengthM: 0, heatedLinearUWattsPerMK: 0, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0,
+  bufferThermalCoefficient: 1, pumpControl: 'NO_PUMP', pumpPowerW: 0 })
+/** Whether these are pipes that lose heat or have a pump, and not only a point where waters meet. */
+export const hasPipes = (found: object | 'NONE') => found !== 'NONE' && ((found as { heatedLengthM: number }).heatedLengthM > 0 || (found as { unheatedLengthM: number }).unheatedLengthM > 0 || (found as { pumpPowerW: number }).pumpPowerW > 0)
 
 /** The pipes between the boilers and the circuits in the flats, as they stand in the building. 'NONE' without any, and undefined when a value is missing. */
 export function sharedPipesOf(reading: Reading, radiators: XmlNode, generation: XmlNode): object | 'NONE' | undefined {
@@ -74,12 +93,11 @@ export function sharedPipesOf(reading: Reading, radiators: XmlNode, generation: 
   if (!found || records.number(found.branch, 'Id_Gen') !== records.number(generation, 'Index') || (found.elsewhere && sharing?.plant?.generation !== generation)) return undefined
   const { branch, groups } = found, homes = homesBehind(reading, groups, found.groupsOfOthers), amount = (name: string) => records.amount(branch, name)
   const heatedLengthM = amount('Lvc_Prim'), unheatedLengthM = amount('Lhvc_Prim'), heatedU = amount('Umoyen_Vc_Prim_Ch'), unheatedU = amount('Umoyen_Hvc_Prim_Ch')
-  // None, or circuits of each home that have nothing between them (type 2 of Annexe III Table 99).
-  const type = records.number(branch, 'Type_Prim')
-  if (type === 0 || (type === 2 && heatedLengthM === 0 && unheatedLengthM === 0 && amount('Pcirc_Prim_Ch') === 0)) return 'NONE'
+  const bare = withoutPipes(records, branch, groups + found.groupsOfOthers, homes)
+  if (bare !== 'PIPES') return bare
   const pumpControl = pumps[records.number(branch, 'Gest_Circ_Prim_Ch') ?? -1], pumpPowerW = amount('Pcirc_Prim_Ch')
   const bufferThermalCoefficient = unheatedLengthM ? factorOf(reading, branch) : 1
-  if (type !== 1 || !pumpControl || [homes, heatedLengthM, unheatedLengthM, heatedU, unheatedU, pumpPowerW, bufferThermalCoefficient].includes(undefined)) return undefined
+  if (records.number(branch, 'Type_Prim') !== 1 || !pumpControl || [homes, heatedLengthM, unheatedLengthM, heatedU, unheatedU, pumpPowerW, bufferThermalCoefficient].includes(undefined)) return undefined
   return { kind: 'SHARED_PIPES', homes, heatedLengthM, heatedLinearUWattsPerMK: heatedU, unheatedLengthM, unheatedLinearUWattsPerMK: unheatedU,
     bufferThermalCoefficient, pumpControl, pumpPowerW: pumpControl === 'NO_PUMP' ? 0 : pumpPowerW }
 }
