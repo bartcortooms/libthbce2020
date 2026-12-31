@@ -23,12 +23,14 @@ Results of a declaration that 0.21.0 accepts change in two cases, the first two 
 
 - **A house described by its shape can have any outline with right angles**, of 4 to 24 corners: a T, a U, a cross or steps, on both floors. It had to be a rectangle or an L, and those keep their results. In a court each wall and window gets the shade of the other parts of the house. Slanted walls and a closed court are refused, and so are rooms up to the slopes on a level with more than one inside corner. A [drawing](docs/drawing.md) is still a rectangle or an L, and the Atelier does not draw the new outlines yet. (AMB-575)
 - **`roof.ends`** of an unheated attic says whether the roof ends in `GABLES`, as it did and still does without it, or in `HIPS`. (AMB-576)
+- **`libthbce2020/gbxml`** is a new entry with `readGbxml`. It reads the levels, walls, rooms, openings, floors and roofs of a [gbXML](docs/gbxml.md) file in metres, and says what it joined, left out or doubts. It loads nothing of the calculation.
 - **An electric, solar or shared tank that stays below 55 °C for more than a week** no longer stops the calculation. The result carries the message of the method, as for heat pump water heaters. Results that existed do not change. (AMB-290)
 - **A boiler whose power at part load becomes the larger one with warm water** is calculated as the equations say. It stopped the calculation. (AMB-574)
 - **`officeEquipment.ventilation.otherUnits`** lists the balanced units beside the first one. The import says `SEVERAL_UNITS` when it reads them. (AMB-573)
 - **`importRseeParts`** gives the study of each group of the offices in `offices.groups`, for `simulateGroups`. `offices.summer` stays, and is there when they have one group.
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
+- **The Atelier opens gbXML,** the export of Revit and other drawing programs, as the plan of a house. It takes the shape and not the U-values, says what it simplified or left out, and asks what the file does not say. The outline must be a rectangle or an L, on one or two floors.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
 - **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
 - **A year of offices or teaching** takes about a fifth less time to calculate, and a year of homes a little less. The results are the same.

@@ -5,7 +5,7 @@ import { fixed, L } from './i18n.ts'
 import { coveredSpaces, fieldAt, turn } from './plan-import-outline.ts'
 import type { XY } from './plan-house.ts'
 import type { Fields } from './plan-import-outline.ts'
-import type { HomeLevel, HomeOpening, HomeWall } from './plan-import-home.ts'
+import type { Home3D, HomeLevel, HomeOpening, HomeWall } from './plan-import-home.ts'
 
 /** What only the visitor can say. Areas are in words. */
 export type Question =
@@ -18,7 +18,23 @@ export interface ImportAnswers {
   spaces?: Record<string, boolean>
   slopes?: boolean
 }
+/** Where the drawing comes from, for what can be done about it there. */
+export interface Program {
+  name: string
+  save: string
+  /** The file has a type for each opening. */
+  typed?: true
+}
+export const programOf = ({ shape }: Pick<Home3D, 'shape'>): Program =>
+  shape
+    ? {
+        name: L('votre programme de dessin', 'your drawing program'),
+        save: L('exportez de nouveau', 'export again'),
+        typed: true
+      }
+    : { name: 'Sweet Home 3D', save: L('enregistrez', 'save') }
 export interface Lists {
+  program: Program
   /** The few of the simplified and unused things that change the figures most, each in one short sentence. */
   short: string[]
   questions: Question[]
@@ -254,11 +270,15 @@ export function sortSpaces(
     ]
   }
 }
-/** The floor between the walls of these spaces, and how much of it has a drawn room. */
+/** The floor between the walls of these spaces, without the void over a room below, and how much of it has a drawn room. */
 export function floorArea({ rooms }: HomeLevel, fields: Fields, lean: number, spaces: ReadonlySet<number>) {
   const inside = rooms.filter(({ name }) => !isOutdoors(name) && !isGarage(name)),
-    turned: XY[][] = inside.map(({ points }) => points.map(point => turn(point, -lean))),
-    covered = coveredSpaces(fields, ...turned),
+    turned = (list: typeof rooms): XY[][] => list.map(({ points }) => points.map(point => turn(point, -lean))),
+    covered = coveredSpaces(fields, ...turned(inside.filter(({ open }) => !open))),
+    all = inside.some(({ open }) => open) ? coveredSpaces(fields, ...turned(inside)) : covered,
     sum = (of: (space: number) => number) => [...spaces].reduce((all, space) => all + of(space), 0)
-  return { betweenM2: sum(space => fields.areas[space]), roomsM2: sum(space => covered.get(space) ?? 0) }
+  return {
+    betweenM2: sum(space => fields.areas[space] - (all.get(space) ?? 0) + (covered.get(space) ?? 0)),
+    roomsM2: sum(space => covered.get(space) ?? 0)
+  }
 }

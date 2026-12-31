@@ -6,6 +6,7 @@ import { parseXml, type XmlNode } from '../../dist/rsee-xml.js'
 import { L } from './i18n.ts'
 import { refuse } from './plan-house.ts'
 import type { XY } from './plan-house.ts'
+import type { LevelFacts, ShapeFacts } from './plan-import-gbxml.ts'
 
 export interface HomeLevel {
   id: string | undefined
@@ -15,6 +16,12 @@ export interface HomeLevel {
   walls: HomeWall[]
   rooms: HomeRoom[]
   openings: HomeOpening[]
+  // Only from a gbXML file:
+  /** The height of its rooms. The walls there go from floor to floor. */
+  ceiling?: number
+  /** Rooms of it lie under a sloping roof. */
+  sloped?: boolean
+  said?: LevelFacts
 }
 export interface HomeWall {
   /** The centre line: two points, and more along a curve. */
@@ -23,10 +30,14 @@ export interface HomeWall {
   height: number
   /** Its top slopes: a gable, or a wall under a slope. */
   slanted: boolean
+  /** The file does not say how thick it is. */
+  guessed?: true
 }
 export interface HomeRoom {
   name: string
   points: XY[]
+  /** The upper part of a room from below, without a floor here. */
+  open?: boolean
 }
 export interface HomeOpening {
   /** The middle of the hole in the wall. */
@@ -38,6 +49,8 @@ export interface HomeOpening {
   sill: number
   /** Its name, and the name of its model in the catalogue of the program. */
   words: string
+  /** Glass goes on beside it: at a corner it gets narrower, and does not move. */
+  held?: boolean
 }
 export interface Home3D {
   levels: HomeLevel[]
@@ -47,6 +60,8 @@ export interface Home3D {
   broken: number
   /** Hidden levels and hidden doors and windows. */
   hidden: number
+  /** What else was said of it, when it comes from a gbXML file and not from Sweet Home 3D. */
+  shape?: ShapeFacts
 }
 
 const most = { walls: 1500, openings: 1500, points: 20_000 },
