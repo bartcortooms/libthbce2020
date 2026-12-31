@@ -7,6 +7,7 @@ import { circuits, compareCepBuilding } from '../fast/bridge/test/compare-cep-bu
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
+import { groupStudy } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
@@ -180,4 +181,13 @@ it('the entry libthbce2020/fast gives the Cep of the report', async () => {
   expect(Object.keys(found)).toEqual(['cep', 'cepNr', 'dh', 'bought'])
   expect(found.cep).toBeCloseTo(report.cep.value, 4)
   expect(found.cepNr).toBeCloseTo(report.cepNr.value, 4)
+})
+
+// A house gives the engine the heat that its tank lost before the first hour. For flats and offices the engine works it out, so a difference in it stands in the first hour.
+// The offices above have such a tank too.
+it('two flats with an electric tank agree with the library from the first hour, closest to official results', async () => {
+  const found = await compareCepBuilding(withEnergyProfile(groupStudy('flats', 2, house => { Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 }) }), 'closest'), 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
 })
