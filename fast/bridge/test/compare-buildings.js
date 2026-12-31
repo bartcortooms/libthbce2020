@@ -1,0 +1,60 @@
+// The fast Bbio of flats, of several groups and of several zones beside the library. The engine cannot start each hour from the temperatures of the library
+// here, so each calculates by itself, and `first` is the first hour in which they part.
+//
+//   node fast/bridge/test/compare-buildings.js [first seed] [number of buildings]     random buildings
+//   node fast/bridge/test/compare-buildings.js <weather directory> <study file>...  imported studies, with the official years `<zone>_Th-BC.csv`
+//
+// Neither the studies nor that weather belong in this repository.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { hourColumns } from '../index.js'
+import { T, climateOf, fast, hoursApart } from './compare.js'
+import { randomBuilding } from './random-building.js'
+
+/** `points`: of Bbio, for the whole. `groups`: the largest difference of one group. `needs`: of the three needs of the whole, in kWh/m². */
+export async function compareBuilding(study, tolerance = 1e-7) {
+  let own
+  try { own = fast.bbio(study, { hours: true }) } catch (error) { return { refused: error.code ?? String(error), reason: error.message } }
+  const report = await T.simulate(study, { indicators: ['bbio'], hours: 'all' })
+  if (report.bbio?.value === undefined) return { library: JSON.stringify(report.bbio).slice(0, 300) }
+  const { value, detail: { components } } = report.bbio, hours = report.hours.bbio
+  const needs = Math.max(...Object.keys(components).map(name => Math.abs(components[name] - own[name])))
+  const ids = T.bioclimaticDeclaration(study).building.zones.flatMap(({ groups }) => groups.map(({ id }) => id))
+  const year = 8760 * hourColumns.length
+  const apart = ids.map((id, k) => hoursApart(hours.map(({ groups }) => ({ groups: [groups.find(({ groupId }) => groupId === id)] })), own.hours.subarray(k * year, (k + 1) * year), tolerance))
+  const parted = apart.flatMap(({ first }, group) => first ? [{ group, ...first }] : []).sort((a, b) => a.hour - b.hour)
+  return { value, fast: own.bbio, points: Math.abs(value - own.bbio), needs, most: Math.max(...apart.map(({ most }) => most)), ...(parted.length ? { first: parted[0] } : {}) }
+}
+
+async function* imported(weather, files) {
+  const years = new Map()
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8')
+    for (const { position } of T.inspectRsee(text).buildings) {
+      const name = [file, position]
+      try {
+        const { declaration } = T.importRsee(text, { building: position, permitDepositDate: '2025-01-01', automaticProtection: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 } })
+        const location = T.siteOf(declaration), { zone } = location
+        if (!years.has(zone)) years.set(zone, { csv: readFileSync(join(weather, zone + '_Th-BC.csv'), 'utf8'), source: 'official', id: zone })
+        yield [name.join(' '), declaration, await T.loadClimate({ location, thBC: years.get(zone) })]
+      } catch (error) { console.log(JSON.stringify({ name: name.join(' '), notImported: error.message.slice(0, 200) })) }
+    }
+  }
+}
+
+async function* random(from = 0, count = 8) {
+  const example = T.exampleHouse('electric'), base = T.bioclimaticDeclaration(T.compile(example, T.teachingClimate(T.siteOf(example))))
+  for (let seed = from; seed < from + count; seed++) {
+    const building = randomBuilding(seed, base)
+    yield [seed, building, await climateOf(building)]
+  }
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const [first, ...rest] = process.argv.slice(2), numbers = first === undefined || Number.isInteger(+first)
+  for await (const [name, declaration, climate] of numbers ? random(...[first, ...rest].filter(Boolean).map(Number)) : imported(first, rest)) for (const profile of ['published', 'closest']) {
+    let line
+    try { line = await compareBuilding(T.withBbioProfile(T.compileBioclimatic(declaration, climate), profile)) } catch (error) { line = { library: error.message.slice(0, 300) } }
+    console.log(JSON.stringify({ name, zones: declaration.building.zones.map(({ usage, groups }) => usage + ':' + groups.length).join(' '), profile, ...line }))
+  }
+}

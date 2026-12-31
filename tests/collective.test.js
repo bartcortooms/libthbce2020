@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
 import { compileBioclimatic, exampleCollective, simulate, siteOf, teachingClimate } from 'libthbce2020'
 
 const climate = teachingClimate(siteOf(exampleCollective()))
@@ -58,6 +59,8 @@ describe('Three flats in one shared pressure zone', () => {
       points += weightedWh / 180000
     }
     expect(result.bbio.value).toBeCloseTo(points, 9)
+    // The calculation in Rust, written from the specification alone, gives the same (docs/fast.md).
+    expect((await loadFast()).bbio(model).bbio).toBeCloseTo(result.bbio.value, 7)
     expect(result.hours.ledger.some(entry => entry.subjectId === 'middle')).toBe(true)
   }, 90000)
 
