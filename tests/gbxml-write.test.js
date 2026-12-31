@@ -175,6 +175,15 @@ describe.each(Object.entries(houses))('%s as gbXML', (_, target) => {
   })
 })
 
+describe('what a gbXML file says of a sunspace', () => {
+  it('has a resistance beside each U, for a program that reads no U', () => {
+    const { root } = contentsOf(writeGbxml(houses['a sunspace']).xml), materials = new Map(all(root, 'Material').map(node => [node.attributes.id, Number(one(node, 'R-value')?.text)]))
+    const parts = all(root, 'Construction').filter(node => one(node, 'Name').text.startsWith('sunspace')).map(node => [Number(one(node, 'U-value').text), materials.get(node.attributes.id + '-material')])
+    // 1 / U less the air on both faces: 0.34 for a floor, 0.14 for a roof and 0.17 for a wall.
+    expect(parts.sort(([a, r], [b, s]) => a - b || r - s)).toEqual([[0.5, expect.closeTo(1.66, 5)], [2.4, expect.closeTo(1 / 2.4 - 0.17, 5)], [2.4, expect.closeTo(1 / 2.4 - 0.14, 5)]])
+  })
+})
+
 describe('what a gbXML file says of a house', () => {
   const { xml, notes } = writeGbxml(combined, { names: { ground: 'Séjour & cuisine' } }), { root, surfaces, spaces } = contentsOf(xml)
   it('has the U of each wall, and its resistance without the air on its faces', () => {
@@ -187,7 +196,15 @@ describe('what a gbXML file says of a house', () => {
     expect(Number(one(material, 'R-value').text)).toBeCloseTo(1 / 0.2 - 0.17, 6)
     expect(Number(one(material, 'Thickness').text)).toBe(wall)
     // The walls of the garage have no U in the declaration.
-    expect(surfaces.filter(({ spaces: [first] }) => first === 'garage').every(({ construction }) => construction === undefined)).toBe(true)
+    expect(surfaces.filter(({ spaces: [first] }) => first === 'garage').every(({ construction }) => Number.isNaN(constructions.get(construction)))).toBe(true)
+  })
+  it('has what the schema requires, also where the house says nothing', () => {
+    const known = new Set(all(root, 'Construction').map(({ attributes }) => attributes.id))
+    expect(surfaces.every(({ construction }) => known.has(construction))).toBe(true)
+    expect(one(root, 'Campus', 'Location', 'ZipcodeOrPostalCode').text).toBe('')
+    const light = all(root, 'WindowType').flatMap(type => all(type, 'Transmittance'))
+    expect(light.length).toBeGreaterThan(0)
+    expect(light.every(({ attributes }) => attributes.surfaceType === 'Both')).toBe(true)
   })
   it('looks where the house looks, with north at the top', () => {
     const living = surfaces.find(({ openings }) => openings.some(({ points }) => Math.abs(areaOf(points) - 6.3) < 1e-6))

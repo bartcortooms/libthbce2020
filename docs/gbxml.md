@@ -76,7 +76,7 @@ const { xml, notes } = writeGbxml(house, { names: { ground: 'Rez-de-chaussée' }
 for (const { kind, code, metres } of notes) console.log(kind, code, metres) // 'other-form' 'INNER_FACES' 0.35
 ```
 
-**What is in it.** One space for each level, and the attic, the garage and the sunspace as unheated spaces, with area and volume. Every surface with its corners, what is on both sides, and its U where the declaration has one. Every window at its place with its U, its solar factor and its light transmission. The latitude, the longitude, the altitude and the orientation. No names, address or postal code.
+**What is in it.** One space for each level, and the attic, the garage and the sunspace as unheated spaces, with area and volume. Every surface with its corners, what is on both sides, and its U where the declaration has one. Every window at its place with its U, its solar factor and its light transmission. The latitude, the longitude, the altitude and the orientation. No names, address or postal code: the schema asks for a postal code, and its element is empty.
 
 **The spaces are closed.** A surface between two spaces is there once, with both, and its normal points out of the first. A test follows every edge of every space in the text of the file, without the reader: it belongs to two surfaces, in opposite directions.
 
@@ -84,13 +84,18 @@ The choices that are ours:
 
 - **Inner faces.** Walls and floors have no thickness, and lie where the calculation measures them. So the areas are those of `measureShape`. The house is lower by the thickness of the floor between its levels. A program that expects the middle of a wall finds the house smaller. The thickness is in the construction.
 - **True north.** The coordinates are turned, and `CADModelAzimuth` is 0. The schema does not say which way that angle counts.
-- **R beside U.** The U of the declaration includes the air on both faces. The material has the resistance without it, by the values of Annexe IV §1.3.2, Table 1. A slab has only its own resistance, because the soil is for the program to calculate.
+- **R beside U.** The U of the declaration includes the air on both faces. The material has the resistance without it, by the values of Annexe IV §1.3.2, Table 1. A slab has only its own resistance, because the soil is for the program to calculate. The floor of a sunspace has the resistance that follows from its U, with the soil if that U counts it. A program may read the resistance alone: OpenStudio does.
+- **What has no U in the declaration**, such as the walls of a garage and the slopes over an attic, has the construction `not-declared`, with a name and no values. The schema asks for a construction on every surface.
 - **A wall with a neighbour** is an `InteriorWall` with one space.
 - **The garage** keeps its outside width and depth, moved to the inner face of the wall of the house.
 - **The sunspace.** Each of its glazed sides is a window with an edge of 5 cm, so that something of the surface is left around it.
 
 `notes` lists what is in `other-form` and what is `left-out`, as codes. Left out are the thermal bridges with their ψ, the equipment, the airtightness, the inertia, the rooms, the shutters, what gives shade, the colours and the ceilings of the regulation. Of a sloping roof beside a smaller upper floor the declaration has an area and no planes: its ceiling is written as a flat roof (`LOWER_ATTIC_FLAT`).
 
-It was read back with our own reader and by the Atelier, and its elements were compared with those that Revit writes. No other program has opened it yet. The schema is not kept here. With a copy of it, `GBXML_SCHEMA=/path/to/schema.xsd npx vitest run tests/gbxml-write.test.js` also checks the file against it.
+It was read back with our own reader and by the Atelier, and its elements were compared with those that Revit writes. The files of the example, of described houses and of every shape in the tests are valid by the schema 7.03.
+
+**Opened by another program.** [OpenStudio](https://github.com/NatLabRockies/OpenStudio) 3.11.0 read 22 of these files, among them every shape in the tests. Every space is closed. The volumes, the areas, the direction and slope of each surface, the size, U, solar factor and light transmission of each window and the resistance of each wall, roof and slab are those of the file. A wall with a neighbour loses nothing there, a slab lies on the ground, and a window towards a sunspace belongs to both spaces. A `not-declared` construction, and a floor between two levels, has no resistance there: give them one before you calculate. No commercial program has opened a file yet.
+
+The schema is not kept here. With a copy of it, `GBXML_SCHEMA=/path/to/schema.xsd npx vitest run tests/gbxml-write.test.js` also checks the file against it.
 
 In the Atelier, open **Enregistrer · Save**, then **Données et formats techniques · Data and technical formats**, and save **La maison au format gbXML · The house in gbXML format**. The page then lists what the file says in another form and what it leaves out.

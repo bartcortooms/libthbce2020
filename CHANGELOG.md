@@ -9,6 +9,7 @@ Every calculated result is that of 0.24.0.
 ### Declarations and interface
 
 - **The fast calculation** (`libthbce2020/fast`) answers for more buildings. The air-to-air machine that warms the rooms may also heat the tank, and cool or not. Boilers or a heat pump of several homes may stand in the heated volume and warm several tanks, and a heat network may take its place, with a tank or without. Windows of homes, offices and teaching may have Venetian blinds, worked by hand or by a control, in the Bbio, the DH and the Cep. What it answered before does not change. [What it knows](docs/fast.md)
+- **The gbXML file of a house** (`libthbce2020/gbxml`) is now valid by the schema 7.03. Three things were missing: an empty element for the postal code, a construction for surfaces without a U, and the side of the glass that the light transmission is for. The walls, roof and floor of a sunspace now have a resistance beside their U, which OpenStudio reads.
 
 ## 0.24.0
 
