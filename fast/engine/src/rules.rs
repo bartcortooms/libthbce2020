@@ -119,6 +119,7 @@ rules! {
     air_between_storeys: AirBetweenStoreys = "AIR_BETWEEN_STOREYS" { Published = "published", Closest = "closest" }
     roof_by_slope: RoofBySlope = "ROOF_BY_SLOPE" { Published = "published", Closest = "closest" }
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
+    /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }

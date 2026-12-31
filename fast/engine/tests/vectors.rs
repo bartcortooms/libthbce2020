@@ -348,7 +348,7 @@ fn sums(g: &G, r: &Rules) -> Out {
 }
 
 fn season(g: &G, r: &Rules) -> Out {
-    let i = SeasonInput { calc: g.calc(), j: g.n("j") as i64, i_clim: g.b("i_clim"), adaptive: g.b("is_confort_adaptatif"), nb_h_occ_ref: g.n("Nb_h_occ_ref"), aut_ch_eff_1: g.b("Aut_ch_eff_1") };
+    let i = SeasonInput { calc: g.calc(), j: g.n("j") as i64, i_clim: g.b("i_clim"), adaptive: g.b("is_confort_adaptatif"), nb_h_occ_ref: g.n("Nb_h_occ_ref"), warm_enough: None, aut_ch_eff_1: g.b("Aut_ch_eff_1") };
     let s = Sums { jours_ch: g.n("jours_ch"), nb_h_occ_somme_ch: g.n("Nb_h_occ_somme_ch"), mg_dh_ch: g.n("MG_dh_ch"), mg_bch: g.n("MG_bch"), nb_h_occ_somme_fr: g.n("Nb_h_occ_somme_fr"), mg_dh_fr: g.n("MG_dh_fr"), mg_bfr: g.n("MG_bfr"), ..Sums::default() };
     let y = Season { aut_ch_pro: g.b("Aut_ch_pro_1"), aut_fr_pro: g.b("Aut_fr_pro_1"), saison: 3, nb_redemarrage: g.n("Nb_redemarrage_1") };
     let n = season_of_the_day(r, &i, &s, &y);

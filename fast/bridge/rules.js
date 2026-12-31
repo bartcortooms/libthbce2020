@@ -60,6 +60,7 @@ export const supportedCep = {
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
+  COOLING_START_THRESHOLD: 'engine',
   SEASON_AT_8_UTC: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
   TANK_ROOM_20C: 'engine',

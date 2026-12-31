@@ -483,7 +483,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'Windows follow the indoor temperature at night too. In the text they keep their position of the evening.'
         )
       ),
-    COOLING_START_THRESHOLD: study => startOfCooling(zone => isOfHomes(zone) && (zone.isCooled || hasFans(study)))(study),
+    COOLING_START_THRESHOLD: study =>
+      startOfCooling(zone => isOfHomes(zone) && (zone.isCooled || hasFans(study)))(study),
     WINDOWS_ON_RETURN: returnHome,
     WINDOWS_IN_HEATING_SEASON: windowsWhileHeating,
     NO_HALL_LIGHT: study =>
