@@ -10,14 +10,15 @@ const routes = new Map([
 ])
 for (const file of await readdir(new URL('../dist/site/', import.meta.url)))
   routes.set('/' + file, await read('site/' + file))
-const host = '127.0.0.1'
+const host = '127.0.0.1',
+  types = { json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8', woff2: 'font/woff2' }
 const server = createServer((request, response) => {
   const path = request.url.split('?', 1)[0],
     page = routes.get(path)
   if (!page) return response.writeHead(404).end()
   if (!['GET', 'HEAD'].includes(request.method)) return response.writeHead(405, { Allow: 'GET, HEAD' }).end()
   response.writeHead(200, {
-    'Content-Type': (path.endsWith('.json') ? 'application/json' : 'text/html') + '; charset=utf-8',
+    'Content-Type': types[path.split('.').pop()] ?? 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
     'Content-Length': page.byteLength,
     'X-Content-Type-Options': 'nosniff'

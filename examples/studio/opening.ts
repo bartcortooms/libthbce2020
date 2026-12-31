@@ -11,8 +11,8 @@ interface Packed {
   shell: boolean
   rules: Run['rules']
   report: AnnualReport
-  /** [figure, curve] in the order of the block. Each curve has 8,760 numbers of 32 bits. */
-  names: [keyof Curves, string][]
+  /** [figure, curve] in the order of the block. Each curve has 8,760 numbers of 32 bits. One with a number is the same as that one. */
+  names: [keyof Curves, string, number?][]
   /** The years of the parts of a building in parts: the report of each, and its curves as those of the whole. */
   parts?: ({ report: PartYear['report']; names: Packed['names'] } | null)[]
   /** Gzip of the block, as base64. */
@@ -50,7 +50,8 @@ export async function readOpening(text: string): Promise<Run> {
   let at = 0
   const take = (list: Packed['names']) => {
     const curves: Record<string, Record<string, Series>> = {}
-    for (const [figure, name] of list) (curves[figure] ??= {})[name] = new Float32Array(buffer, at++ * hours * 4, hours)
+    for (const [figure, name, same] of list)
+      (curves[figure] ??= {})[name] = new Float32Array(buffer, (same ?? at++) * hours * 4, hours)
     return curves as Curves
   }
   return {
