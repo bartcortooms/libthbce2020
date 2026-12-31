@@ -87,6 +87,8 @@ export type PerformanceCellProvenance = MeasuredPerformanceStatus |
 export type IdleRatioInput =
   | { readonly status: 'CERTIFIED' | 'JUSTIFIED'; readonly ratio: number }
   | { readonly status: 'SOURCE_DEFAULT' };
+/** The share of the cooling mode of a machine that also heats (AMB-318). `THAT_OF_THE_MACHINE`: it has one entered share for all its modes, that of its heating (AMB-560). */
+export type CoolingIdleRatioInput = IdleRatioInput | { readonly status: 'THAT_OF_THE_MACHINE' };
 export type CompressorControl =
   | { readonly kind: 'ON_OFF'; readonly emitterTypology: 1 | 2 | 3 | 4 }
   | { readonly kind: 'VARIABLE'; readonly emitterTypology: 1 | 2 | 3 | 4;
@@ -662,6 +664,11 @@ export function prepareContinuousControl(label: string, compressor: CompressorCo
  * ✅ §8.23.3.6.1 (mono-service heating Waux,0 = Taux × Pabs(ipivot, jpivot) of the mode),
  * §8.23.3.6.3 (LRcontmin/CcP statuses, Eqs1280–1281) and §8.23.3.6.4 coherence.
  */
+/** The power at rest in cooling under the rule STANDBY_OF_COOLING_MODE. `ofMachine` is that of the heating mode. */
+export function prepareCoolingIdlePower(label: string, idleRatio: CoolingIdleRatioInput = { status: 'SOURCE_DEFAULT' }, pivotAbsorbedPower: Watts, ofMachine: ReturnType<typeof prepareIdlePower>): ReturnType<typeof prepareIdlePower> {
+  return idleRatio.status === 'THAT_OF_THE_MACHINE' ? ofMachine : prepareIdlePower(label, 'COOLING', idleRatio, pivotAbsorbedPower);
+}
+
 export function prepareHeatingControl(label: string, idleRatio: IdleRatioInput, compressor: CompressorControl,
   pivotAbsorbedPower: Watts): PreparedHeatingControl {
   const { ratio, idlePowerPerMachine } = prepareIdlePower(label, 'HEATING', idleRatio, pivotAbsorbedPower);
