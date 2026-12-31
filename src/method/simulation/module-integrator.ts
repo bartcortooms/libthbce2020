@@ -401,6 +401,9 @@ const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhCo
 /** Our hypothesis NO_HORIZON_ON_WALLS (AMB-365), in the profile of whichever figure is calculated. Thermal bridges and windows keep their horizon. */
 const leavesWallsWithoutHorizon = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
   usesBbioRule(bbio, 'NO_HORIZON_ON_WALLS') || usesDhRule(comfort, 'NO_HORIZON_ON_WALLS') || usesEnergyRule(energy, 'NO_HORIZON_ON_WALLS');
+/** Our hypothesis WINDOW_FACTORS_BY_SEASON (AMB-541), for DH. */
+const takesWindowFactorsBySeason = (mode: CalculationMode, comfort?: DhComparisonProfile): boolean =>
+  mode === CalculationMode.TH_D && usesDhRule(comfort, 'WINDOW_FACTORS_BY_SEASON');
 /** Our hypothesis LAMPS_WARM_NEXT_HOUR (AMB-540), in the profile of whichever figure is calculated. */
 const lampsWarmNextHour = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
   usesBbioRule(bbio, 'LAMPS_WARM_NEXT_HOUR') || usesDhRule(comfort, 'LAMPS_WARM_NEXT_HOUR') || usesEnergyRule(energy, 'LAMPS_WARM_NEXT_HOUR');
@@ -424,7 +427,9 @@ interface FixedBay {
   readonly surface: FixedSurface;
   readonly uAp: ReturnType<typeof declaredBayUValue> | undefined;
   readonly inSun?: MaskedSurface;
-  readonly optics?: { readonly baySolar: ExteriorAirBaySolarProperties; readonly components: SwComponents; readonly protectedComponents?: SwComponents };
+  readonly optics?: { readonly baySolar: ExteriorAirBaySolarProperties; readonly components: SwComponents; readonly protectedComponents?: SwComponents;
+    /** Of the bare window outside the adaptive comfort period. Only with WINDOW_FACTORS_BY_SEASON. */
+    readonly outsideComfortPeriod?: SwComponents };
 }
 
 /** An opaque surface with one of the two ways to declare its exposure. */
@@ -509,6 +514,7 @@ export class ModuleIntegrator {
   private readonly assumedShutterLimits: boolean;
   /** AMB-365: walls, roofs and floors get the sun as if no horizon stood before them. Trees are a mask of their own (§3.2.3.15) and stay. */
   private readonly wallsWithoutHorizon: boolean;
+  private readonly windowFactorsBySeason: boolean;
   /** W of the lamps of each group in this hour and the one before, by hour. Only with LAMPS_WARM_NEXT_HOUR. */
   private readonly lampsOfHours: Map<number, ReadonlyMap<string, Watts>> | undefined;
   private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
@@ -640,6 +646,7 @@ export class ModuleIntegrator {
     this.blindKeepsUValue = blindKeepsUValue(bbioProfile, comfortProfile);
     this.blindAsInBbio = usesDhRule(comfortProfile, 'BLIND_AS_IN_BBIO');
     this.wallsWithoutHorizon = leavesWallsWithoutHorizon(bbioProfile, comfortProfile, energyProfile);
+    this.windowFactorsBySeason = takesWindowFactorsBySeason(this.mode, comfortProfile);
     if (lampsWarmNextHour(bbioProfile, comfortProfile, energyProfile)) this.lampsOfHours = new Map();
     this.assumedShutterLimits = takesAssumedShutterLimits(bbioProfile, comfortProfile, energyProfile);
     this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
@@ -1045,6 +1052,7 @@ export class ModuleIntegrator {
         inSun: prepareMaskedSurface({ surface, inclination: window.inclination, reveal: window.revealNearMask, azimuthalMasks, nearMasks,
           onHeadClearance: () => this.recordEq20Assumption(`Bay ${window.id}`) }, context),
         optics: { baySolar, components: factorsOf(window.assembledSolarFactors, context),
+          ...(this.windowFactorsBySeason ? { outsideComfortPeriod: requireBbioSwComponents(window.assembledSolarFactors, context) } : {}),
           ...(window.pmType === undefined || window.pmType === 'store_venitien' ? {}
             : { protectedComponents: factorsOf(window.protectedAssembledSolarFactors, `${context} with PM1 in place`) }) } };
     });
@@ -1625,7 +1633,8 @@ export class ModuleIntegrator {
             gains = { Fs1: watts(0), Fs2: watts(0), Fs3: watts(0), total: watts(0) };
           } else {
             // REQ-060: Th-C consumes explicit c-condition products, like Th-B (Eq223).
-            const { components, protectedComponents, baySolar } = bay.optics!;
+            const { protectedComponents, baySolar, outsideComfortPeriod } = bay.optics!;
+            const components = dhClimate?.adaptiveComfortPeriod === false && outsideComfortPeriod !== undefined ? outsideComfortPeriod : bay.optics!.components;
             if (venetianOptics !== undefined) {
               // ✅ Eqs219–221: distinct direct/diffuse/reflected protected factors;
               // the actual incident streams above already carry each mask once.

@@ -27,7 +27,8 @@ pub(crate) const GROUND: [f64; 2] = [0.2, 0.2];
 pub struct Place {
     pub(crate) climate: Climate,
     pub(crate) suns: Suns,
-    panes: Vec<(Window, f64, Rc<WindowYear>)>,
+    /// The sun through the windows of before, each with the rule for its factors: another study at the same place may ask for another rule.
+    panes: Vec<(Window, f64, WindowFactors, Rc<WindowYear>)>,
 }
 
 /// A house, ready for the Bbio.
@@ -230,14 +231,14 @@ impl Place {
     pub(crate) fn panes_of(&mut self, rules: &Rules, calc: Calc, f: &Flat) -> Vec<Rc<WindowYear>> {
         let mut panes = Vec::with_capacity(f.windows.len());
         for w in &f.windows {
-            let y = match self.panes.iter().find(|(o, a, _)| *a == f.area && same_glass(o, w)) {
-                Some(x) => x.2.clone(),
+            let y = match self.panes.iter().find(|(o, a, by, _)| *a == f.area && *by == rules.window_factors && same_glass(o, w)) {
+                Some(x) => x.3.clone(),
                 None => {
                     let y = Rc::new(window_year(rules, &mut self.suns, &self.climate, calc, w, GROUND, f.area));
                     if self.panes.len() >= 40 {
                         self.panes.remove(0);
                     }
-                    self.panes.push((w.clone(), f.area, y.clone()));
+                    self.panes.push((w.clone(), f.area, rules.window_factors, y.clone()));
                     y
                 }
             };
