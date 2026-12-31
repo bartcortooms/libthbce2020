@@ -148,8 +148,7 @@ export async function fastBbio(wasm) {
   }
   const ofGroups = (indicator, calculate) => (studies, options = {}) => {
     try {
-      const shared = accepted(() => sharedZone(studies, options, indicator === 'cep'))
-      for (const study of studies) requireLibrary(study, indicator)
+      const shared = accepted(() => sharedZone(studies, options, indicator))
       return calculate(studies, shared)
     } catch (error) {
       if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
@@ -161,8 +160,8 @@ export async function fastBbio(wasm) {
     /** The DH of each group of a zone of homes, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
     dhGroups: ofGroups('dh', (studies, shared) => ({ groups: dhOfEach(studies, shared).map(dh => ({ dh })) })),
     cepGroups: ofGroups('cep', (studies, shared) => {
-      const dhs = dhOfEach(studies, shared), { rules, numbers } = cepOfGroups(studies, shared, timetables, dhs)
-      return cepOfZone(studies, dhs, calculateCepBuilding(studies[0].climate, rules, numbers))
+      const dhs = dhOfEach(studies, shared), { rules, numbers } = cepOfGroups(studies, shared, timetables, dhs, studies[0].climate)
+      return cepOfZone(studies, shared, dhs, calculateCepBuilding(studies[0].climate, rules, numbers))
     }),
     calculateDh,
     calculateCep,

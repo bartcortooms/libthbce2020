@@ -1,6 +1,7 @@
 import { weatherFor } from './climate.js'
 import { startResidentialBbio } from './method/authoring/residential-evaluation-house.js'
-import { startResidentialYear } from './method/authoring/residential-composed-evaluation.js'
+import { peopleOfZone, sharedInZone, total, type ZoneOfGroups } from './groups-together.js'
+import { prepareEvaluation, startResidentialYear, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
 import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
 import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 import { startOfficeDh } from './office-dh.js'
@@ -19,6 +20,22 @@ import { planOf, type Study } from './study.js'
 export function startYear(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void {
   // The messages of the library go nowhere here, but without a place for them some become errors.
   new SimulationDiagnostics().run(() => start(study, indicator))
+}
+
+/**
+ * @internal The same for every group of a zone of homes, with what they know of the others: the people and the flats of the zone, and the common panels.
+ * Returns the plan of each, which counts them too.
+ */
+export function startGroups(zone: ZoneOfGroups, indicator: 'dh' | 'cep'): EvaluationPlan[] {
+  const people = peopleOfZone(zone), homesTogether = total(zone.homes), shared = indicator === 'cep' && zone.studies.length > 1 ? sharedInZone(zone) : undefined
+  return zone.studies.map((study, i) => {
+    const state = planOf(study)
+    if (state.kind !== 'house') throw new Error('Each group needs its installed equipment.')
+    const plan = people && indicator === 'cep' ? prepareEvaluation(state.request, shared?.panels ? { onPanels: homesTogether } : undefined, people.flats) : state.plan
+    new SimulationDiagnostics().run(() => { startResidentialYear(indicator, state.request, weatherFor(study.climate), plan, { ...people,
+      ...(shared?.panels && { panels: { homes: zone.homes[i]!, homesTogether, areaShare: zone.areas[i]! / total(zone.areas), other: [], own: [] } }) }) })
+    return plan
+  })
 }
 
 function start(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void {

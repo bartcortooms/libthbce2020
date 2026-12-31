@@ -95,7 +95,9 @@ describe('what the groups share for their consumption', () => {
     }
     const partOf = ({ hours }) => hours.energy.map(({ lifts }) => lifts.liftsWh), only = { indicators: ['finalEnergy'], hours: 'all' }
     const whole = partOf(await simulate(flats('whole', 5, { change: withLift(5) }), only))
-    const { groups } = await simulateGroups([flats('a', 2, { change: withLift(5) }), flats('b', 3, { change: withLift(5) })], only)
+    const studies = [flats('a', 2, { edit: strong, change: withLift(5) }), flats('b', 3, { change: withLift(5) })]
+    const { groups, cep } = await simulateGroups(studies, { indicators: ['finalEnergy', 'cep'], hours: 'all' })
+    expect((await loadFast()).cepGroups(studies).cep).toBeCloseTo(cep.value, 6)
     for (const part of groups.map(partOf)) part.forEach((wh, i) => expect(wh).toBeCloseTo(whole[i], 9))
     // A lift that only counts the flats of one group is refused.
     const wrong = await simulateGroups([flats('a', 2, { change: withLift(2) }), flats('b', 3, { change: withLift(2) })], only)

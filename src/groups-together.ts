@@ -103,16 +103,20 @@ function sharedBy(members: Members): Shared {
 
 /** @internal What the groups of one zone share for their consumption, after the checks of `simulateGroups`. */
 export const sharedInZone = (zone: ZoneOfGroups): Shared => sharedBy(membersOf([zone]))
+/** @internal The adults for each m² of a zone, and the flats that its lifts serve. A group that is alone in it has them already. */
+export function peopleOfZone({ declared: own, homes: count, areas: floor }: ZoneOfGroups) {
+  if (own.length === 1) return undefined
+  const averageDwellingArea = meanHomeArea(own, count), numberOfDwellings = total(count)
+  return { adultsPerM2: OccupancyCalculator.calculateDensity(zoneOf(own[0]!).usage, total(floor), averageDwellingArea, numberOfDwellings, own.length), flats: { numberOfDwellings, averageDwellingArea } }
+}
 
 /** One year of all groups side by side. What they ask of one plant, each hour knows of all (AMB-233). */
 async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked: Asked, { seasons, plants, air, circles, panels }: Shared): Promise<Report[]> {
   const { onProgress, ...each } = asked, { studies, declared, homes, areas, places, sharers } = members
   const spaces = spacesBeside(studies, declared, sharers.pathOf, homes.map((count, i) => count / zoneOf(declared[i]!).dwellingInfo!.numberOfDwellings))
-  // The people and the lifts are those of a zone. A group that is alone in it has them already.
-  const groups = zones.flatMap(({ declared: own, homes: count, areas: floor }) => {
-    if (own.length === 1) return [{}]
-    const averageDwellingArea = meanHomeArea(own, count), numberOfDwellings = total(count), adultsPerM2 = OccupancyCalculator.calculateDensity(zoneOf(own[0]!).usage, total(floor), averageDwellingArea, numberOfDwellings, own.length)
-    return own.map(() => ({ adultsPerM2, ...(needsYear(asked.indicators) ? { flats: { numberOfDwellings, averageDwellingArea } } : {}) }))
+  const groups = zones.flatMap(zone => {
+    const people = peopleOfZone(zone)
+    return zone.declared.map(() => people === undefined ? {} : { adultsPerM2: people.adultsPerM2, ...(needsYear(asked.indicators) ? { flats: people.flats } : {}) })
   })
   const plantOf = (i: number): Pick<BesideOthers, 'plant'> => {
     const own = plants.find(set => set.includes(i))

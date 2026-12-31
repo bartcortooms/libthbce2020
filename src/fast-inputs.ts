@@ -3,10 +3,10 @@
  * the library itself calculates with, so a house has no second reading. `index.ts` does not export these names.
  */
 export { planOf } from './study.js'
-export { startBbioParts, startYear } from './start-year.js'
+export { startBbioParts, startGroups, startYear } from './start-year.js'
 // For the groups of one zone of homes.
 export { zoneOfGroups } from './groups.js'
-export { meanHomeArea, sharedInZone } from './groups-together.js'
+export { peopleOfZone, sharedInZone } from './groups-together.js'
 export { meanHome } from './method/authoring/mean-home.js'
 export { prepareBbioParts } from './parts.js'
 export { rulesOfProfile } from './method/simulation/official-differences.js'

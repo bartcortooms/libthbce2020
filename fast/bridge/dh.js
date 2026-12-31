@@ -15,8 +15,8 @@ export const hourColumnsDh = ['heatingAuthorized', 'correctedComfortC', 'shutter
   'humidityKgPerKg', 'tankBottomC', 'tankTopC', 'pressurePa', 'season']
 
 /** The prepared building and declarations for the DH of a full study. */
-export function preparedDh(study) {
-  const plan = lib.planOf(study)
+export function preparedDh(study, ofGroup) {
+  const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
   const prepared = plan.kind === 'house' ? plan.plan.dh?.value : officesOf(study)
   refuse(!prepared?.building || !(prepared.declarations || prepared.equipment), 'NOT_PREPARED')
   refuse(!study.climate.available.dh, 'NO_WEATHER')

@@ -86,7 +86,7 @@ function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, eq
 }
 
 /** What a home uses in the shared parts of its building: lifts, car parks and the light of the halls. Everything else has to be absent. */
-export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition) {
+export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition, wholeZone = false) {
   const { ceilingFans, localElectricityProduction: local, lifts, carParks, occupantMobility, parkingLighting, parkingVentilation, commonAreaLighting, ...others } = installedUses, flats = zone.usage === 2
   void [occupantMobility, parkingLighting, parkingVentilation]
   refuse(ceilingFans !== (ceilingFan === undefined ? 'NONE' : 'CEILING_FAN'), 'FANS', ceilingFans)
@@ -97,7 +97,7 @@ export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, 
   refuse((local === 'PHOTOVOLTAIC') !== (photovoltaic !== undefined) || !['NONE', 'PHOTOVOLTAIC'].includes(local), 'EQUIPMENT', 'solar panels')
   refuse(lifts?.zones.length > 1, 'EQUIPMENT', 'lifts that serve several zones')
   // The engine gives the electricity of a whole lift, and panels would then cover the wrong part of it.
-  refuse(lifts !== undefined && photovoltaic !== undefined && lifts.zones[0].numberOfDwellings !== 1, 'EQUIPMENT', 'solar panels beside the lift of several homes')
+  refuse(!wholeZone && lifts !== undefined && photovoltaic !== undefined && lifts.zones[0].numberOfDwellings !== 1, 'EQUIPMENT', 'solar panels beside the lift of several homes')
   const own = lifts?.zones.find(({ id }) => id === zone.id)
   return { carParks, homes: own?.numberOfDwellings ?? 1, lifts: lifts ? liftsOf(lifts.lifts, peopleOnLifts(lib.OccupancyCalculator.calculateNadeq(zone.usage, own.averageDwellingArea, own.numberOfDwellings), zone.usage, edition)) : [0] }
 }
