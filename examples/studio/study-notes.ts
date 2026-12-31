@@ -315,6 +315,8 @@ const read: Partial<Record<Code, string>> = {
     'Une seule machine sur l’air extérieur chauffe l’eau d’un plancher et l’eau chaude, et rafraîchit le plancher l’été si le bâtiment est climatisé (annexe III, § 8.7 à 8.10, 8.23.3 et 9.14, AMB-415 à AMB-419).',
   OFFICE_CIRCUITS:
     'Des machines sur l’air extérieur qui chauffent et rafraîchissent l’eau des ventilo-convecteurs, des planchers et de la centrale de ventilation, avec leurs canalisations et leurs pompes, et des émetteurs électriques à côté (annexe III, § 8.1.3, 8.7 à 8.12 et 8.23, AMB-422 à AMB-425).',
+  SEVERAL_UNITS:
+    'Plusieurs centrales double flux servent les mêmes locaux. Chacune est calculée séparément, puis leur air et leur électricité s’additionnent. Aucune étude avec de telles centrales n’a encore été comparée (AMB-573).',
   SHARED_UNIT:
     'Une même centrale double flux sert plusieurs groupes. Chacun a ses bouches et ses conduits, et les ventilateurs sont ceux de la centrale entière (AMB-486).',
   CONTROL_CONTRADICTED:
@@ -465,6 +467,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   MEETING_ROOM_LIGHT: () => [
     L('Lumière des salles de réunion', 'Light in the meeting rooms'),
     L('500 lux, comme avant l’édition de 2026', '500 lux, as before the edition of 2026')
+  ],
+  SEVERAL_UNITS: () => [
+    L('Centrales de ventilation', 'Ventilation units'),
+    L('plusieurs pour les mêmes locaux, calculées chacune à part', 'several for the same rooms, each calculated on its own')
   ],
   SHARED_UNIT: () => [
     L('Centrale de ventilation', 'Ventilation unit'),
@@ -1608,8 +1614,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier.',
-      'A coil warms the supplied air. We can only calculate it on a heat network or on machines with water circuits, with its temperatures and its water circuit in the file.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une seule des centrales qui servent les mêmes locaux.',
+      'A coil warms the supplied air. We can only calculate it on a heat network or on machines with water circuits, with its temperatures and its water circuit in the file, and in only one of the units that serve the same rooms.'
     )
   ],
   OFFICE_WATER: () => [
@@ -1671,8 +1677,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_VENTILATION_SYSTEM: () => [
     L('la ventilation', 'the ventilation'),
     L(
-      'Dans un bâtiment sans logements, nous savons calculer une centrale double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
-      'In a building without homes we can calculate one balanced unit with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'In a building without homes we can calculate balanced units with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
     )
   ],
   OFFICE_VENTILATION_VALUES: () => [

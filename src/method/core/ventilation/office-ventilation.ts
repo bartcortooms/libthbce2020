@@ -1,8 +1,8 @@
 /**
- * The installed ventilation of a group of offices or teaching in one hour of Th-D or Th-C: one balanced unit of type 1, of its own or shared with other groups of the zone, systems that only draw air out,
+ * The installed ventilation of a group of offices or teaching in one hour of Th-D or Th-C: balanced units of type 1, each of its own or shared with other groups of the zone, systems that only draw air out,
  * extra ventilation against heat, and airing by hand.
  * @source ✅ Annexe III §6.2.3 (pp. 331–341, Eqs. 383–431, Tables 57–60), §6.3 (pp. 360–386), §6.12 (pp. 461–469, Eqs. 758–779), §6.7 (pp. 429–431).
- * Readings: AMB-386 to AMB-389, and AMB-486 for a unit that several groups share.
+ * Readings: AMB-386 to AMB-389, AMB-486 for a unit that several groups share, and AMB-573 for several units in one group.
  */
 import { celsius, cubicMetersPerHour, kilogramsPerKilogram, type CubicMetersPerHour } from '../../utils/units.js';
 import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, type HumidityAwareAirState } from './air-state.js';
@@ -99,6 +99,8 @@ export interface OfficeExtraction extends OfficeAirSide { readonly id: string; r
 
 export interface OfficeVentilation {
   readonly unit: 'NONE' | OfficeBalancedUnit;
+  /** More balanced units for the same rooms, each with its own machine, outlets and ducts (AMB-573). Omit for none. */
+  readonly otherUnits?: readonly OfficeBalancedUnit[];
   readonly extractOnly: readonly OfficeExtraction[];
   /** People open windows for fresh air in rooms without a system. Flows of the rooms in m³/h, before the factor for windows. */
   readonly airingByHand: 'NONE' | { readonly flowInUse: number; readonly flowWhenEmpty: number };
@@ -282,44 +284,33 @@ export function staleAirOf(drawn: readonly DrawnFromGroup[], fanW: number): { re
   return { staleC: meanOf(behindDucts, weights) + FAN_HEAT_FRACTION * fanW / (CP * sumOf(weights)), humidity: meanOf(drawn.map(({ humidity }) => humidity), weights) }; // Eqs. 472 to 474
 }
 
-/** The ventilation of one group through the year: `advance` takes the hours in order. */
-export function prepareOfficeVentilation(declaration: OfficeVentilation) {
-  if (!declaration || !Array.isArray(declaration.extractOnly)) throw new Error('Office ventilation needs unit, extractOnly and airingByHand.');
-  const { unit, airingByHand } = declaration;
-  const extractions = declaration.extractOnly.map(system => {
-    requireFan(system.fan, `extraction '${system.id}'`);
-    return { ...prepareSide(system, `extraction '${system.id}'`), fan: system.fan };
-  });
-  if (unit !== 'NONE' && unit.sharedAs !== undefined && (typeof unit.sharedAs !== 'string' || unit.sharedAs.trim() === '')) throw new Error('Office ventilation: unit.sharedAs is the name of a unit that several groups share.');
-  const prepared = unit === 'NONE' ? undefined : (() => {
-    const supply = prepareSide(unit.supply, 'supply'), extract = prepareSide(unit.extract, 'extract');
-    requireFan(unit.fans?.supply, 'supply'); requireFan(unit.fans.extract, 'extract');
-    requireAmount(unit.ductAmbientReductionFactor, 'ductAmbientReductionFactor', 1);
-    if (unit.evaporativeCooling !== 'NONE' && !Number.isFinite(unit.evaporativeCooling?.roomsAboveC)) throw new Error('Office ventilation: evaporativeCooling needs roomsAboveC.');
-    requireCoils(unit);
-    if (unit.extraVentilation === 'NONE') {
-      if (supply.hasExtra || extract.hasExtra) throw new Error('Office ventilation: extraFlow needs extraVentilation.');
-    } else {
-      if (!['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS'].includes(unit.extraVentilation.when)) throw new Error('Office ventilation: unknown extraVentilation.when.');
-      requireSettings(unit.extraVentilation.summer, 'summer'); requireSettings(unit.extraVentilation.restOfYear, 'restOfYear');
-    }
-    return { unit, supply, extract, efficiency: usefulEfficiency(unit.exchanger) };
-  })();
-  if (airingByHand !== 'NONE') {
-    requireAmount(airingByHand?.flowInUse, 'airingByHand.flowInUse'); requireAmount(airingByHand.flowWhenEmpty, 'airingByHand.flowWhenEmpty');
+/** One balanced unit through the year. It remembers the density of its air and the call for extra ventilation. */
+function prepareUnit(machine: OfficeBalancedUnit) {
+  if (machine.sharedAs !== undefined && (typeof machine.sharedAs !== 'string' || machine.sharedAs.trim() === '')) throw new Error('Office ventilation: unit.sharedAs is the name of a unit that several groups share.');
+  const ownSupply = prepareSide(machine.supply, 'supply'), ownExtract = prepareSide(machine.extract, 'extract');
+  requireFan(machine.fans?.supply, 'supply'); requireFan(machine.fans.extract, 'extract');
+  requireAmount(machine.ductAmbientReductionFactor, 'ductAmbientReductionFactor', 1);
+  if (machine.evaporativeCooling !== 'NONE' && !Number.isFinite(machine.evaporativeCooling?.roomsAboveC)) throw new Error('Office ventilation: evaporativeCooling needs roomsAboveC.');
+  requireCoils(machine);
+  if (machine.extraVentilation === 'NONE') {
+    if (ownSupply.hasExtra || ownExtract.hasExtra) throw new Error('Office ventilation: extraFlow needs extraVentilation.');
+  } else {
+    if (!['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS'].includes(machine.extraVentilation.when)) throw new Error('Office ventilation: unknown extraVentilation.when.');
+    requireSettings(machine.extraVentilation.summer, 'summer'); requireSettings(machine.extraVentilation.restOfYear, 'restOfYear');
   }
+  const efficiency = usefulEfficiency(machine.exchanger);
   /** Density of the supplied air in the previous hour (Eq. 564), kg/m³ of dry air at 20 °C. The year starts at 1.2. */
   let supplyDensity = 1.2;
-  let called = false, lastHour = 0;
+  let called = false;
 
   const bypassOpen = (outdoor: number, indoor: number, heatingSeason: boolean): boolean => {
-    if (prepared === undefined || prepared.unit.exchanger === 'NONE' || prepared.unit.exchanger.bypass === 'NONE') return false;
-    const { outdoorAboveC, indoorAboveC } = heatingSeason ? prepared.unit.exchanger.bypass.heatingSeason : prepared.unit.exchanger.bypass.restOfYear;
+    if (machine.exchanger === 'NONE' || machine.exchanger.bypass === 'NONE') return false;
+    const { outdoorAboveC, indoorAboveC } = heatingSeason ? machine.exchanger.bypass.heatingSeason : machine.exchanger.bypass.restOfYear;
     return outdoor < indoor && outdoor > outdoorAboveC && indoor > indoorAboveC;
   };
 
   /** ✅ Eqs. 410, 411, 762 and 765, AMB-486 and AMB-495: one group in its season is enough for the unit, but extra ventilation takes the settings of summer only when all are in theirs. */
-  function hourOfUnit(machine: OfficeBalancedUnit, nows: readonly OfficeVentilationHour[]) {
+  function hourOfUnit(nows: readonly OfficeVentilationHour[]) {
     const [first] = nows, operative = nows.map(now => now.previousOperativeC), heatingSeason = nows.some(now => now.heatingSeason), cooled = nows.filter(now => now.isCooled === true), coolingSeason = (cooled.length ? cooled : nows).some(now => now.coolingSeason);
     const extra = machine.extraVentilation === 'NONE' ? { called: false, runs: false } : extraVentilationRuns(machine.extraVentilation,
       { externalAir: first.externalAir, legalHour: first.legalHour, coolingSeason: nows.every(now => now.coolingSeason), previousOperativeC: Math.max(...operative) }, called, Math.min(...operative));
@@ -328,8 +319,8 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
   }
 
   /** The hour of the whole unit, and what this group gets of it. */
-  function unitHour({ unit: machine, efficiency }: NonNullable<typeof prepared>, { groups, own }: GroupsOnUnit) {
-    const unitNow = hourOfUnit(machine, groups.map(({ now }) => now)), { outdoor, extra } = unitNow;
+  function advance({ groups, own }: GroupsOnUnit) {
+    const unitNow = hourOfUnit(groups.map(({ now }) => now)), { outdoor, extra } = unitNow;
     const indoors = groups.map(({ now }) => now.previousAir.temperature as number), arounds = indoors.map(indoor => (1 - machine.ductAmbientReductionFactor) * indoor + machine.ductAmbientReductionFactor * outdoor); // Eq. 471
     const blown = groups.map(({ supply, now }) => supply.flow(now.inUse, extra)), drawn = groups.map(({ extract, now }) => extract.flow(now.inUse, extra));
     const drawnKgPerS = drawn.map(({ fan }, i) => createCtaDryAirState(celsius(indoors[i])).density * fan / 3600), drawnTotal = sumOf(drawnKgPerS); // Eqs. 443 and 452
@@ -365,27 +356,71 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
       electricityW: share * (supplyW + extractW + exchangerW) };
   }
 
-  const onUnit = (now: OfficeVentilationHour): GroupOnUnit | undefined => prepared && { supply: prepared.supply, extract: prepared.extract, now, supplyDensity };
+  return { name: machine.sharedAs, advance, onUnit: (now: OfficeVentilationHour): GroupOnUnit => ({ supply: ownSupply, extract: ownExtract, now, supplyDensity }) };
+}
+type UnitHour = ReturnType<ReturnType<typeof prepareUnit>['advance']>;
+type Mechanical = { readonly kind: 'extraction-only'; readonly extractFlow: CubicMetersPerHour } |
+  { readonly kind: 'explicit'; readonly supplyFlow: CubicMetersPerHour; readonly supplyAir: HumidityAwareAirState<'supply'>; readonly extractFlow: CubicMetersPerHour };
+
+const airOfUnit = ({ supplied, humidity, precoolingW }: UnitHour, externalAir: OfficeVentilationHour['externalAir']) =>
+  precoolingW > 0 ? createSupplyAirState(celsius(supplied), kilogramsPerKilogram(humidity)) : createSupplyAirStateFromExternal(celsius(supplied), externalAir);
+
+/**
+ * ✅ Eqs. 157, 167, 173 and 174, pp. 155 to 160: each unit brings its own mass of air, with its own temperature and water, and the group takes their sums. One flow of
+ * air with the same mass, heat and water stands for all of them. AMB-573.
+ */
+function suppliedBy(units: readonly UnitHour[], externalAir: OfficeVentilationHour['externalAir']) {
+  const flows = units.filter(({ blown }) => blown.group > 0).map(unit => ({ volume: unit.blown.group, air: airOfUnit(unit, externalAir), precooled: unit.precoolingW > 0 }));
+  const [first] = flows;
+  if (first === undefined) return undefined;
+  if (flows.length === 1) return { supplyFlow: cubicMetersPerHour(first.volume), supplyAir: first.air };
+  const masses = flows.map(({ volume, air }) => volume * air.density), mass = sumOf(masses);
+  const heats = flows.map(({ air }, i) => masses[i] * (CP + VENTILATION_CONSTANTS.WATER_VAPOR_SPECIFIC_HEAT * air.humidityRatio));
+  const mixedC = celsius(meanOf(flows.map(({ air }) => air.temperature as number), heats));
+  const supplyAir = flows.some(({ precooled }) => precooled) ? createSupplyAirState(mixedC, kilogramsPerKilogram(meanOf(flows.map(({ air }) => air.humidityRatio as number), masses))) : createSupplyAirStateFromExternal(mixedC, externalAir);
+  return { supplyFlow: cubicMetersPerHour(mass / supplyAir.density), supplyAir };
+}
+
+/** The balanced units of a group, the first one first. */
+export const unitsOf = ({ unit, otherUnits = [] }: Pick<OfficeVentilation, 'unit' | 'otherUnits'>): readonly OfficeBalancedUnit[] => unit === 'NONE' ? [] : [unit, ...otherUnits];
+
+/** Whether water warms or cools the air in this unit. */
+export const hasCoil = ({ preheating, frostProtection, precooling }: OfficeBalancedUnit) => (preheating ?? frostProtection ?? precooling) !== undefined;
+
+/** The ventilation of one group through the year: `advance` takes the hours in order. */
+export function prepareOfficeVentilation(declaration: OfficeVentilation) {
+  if (!declaration || !Array.isArray(declaration.extractOnly)) throw new Error('Office ventilation needs unit, extractOnly and airingByHand.');
+  const { airingByHand, otherUnits = [] } = declaration;
+  const extractions = declaration.extractOnly.map(system => {
+    requireFan(system.fan, `extraction '${system.id}'`);
+    return { ...prepareSide(system, `extraction '${system.id}'`), fan: system.fan };
+  });
+  if (!Array.isArray(otherUnits) || (declaration.unit === 'NONE' && otherUnits.length > 0)) throw new Error('Office ventilation: otherUnits is a list of balanced units beside the first one, which is unit.');
+  const units = unitsOf(declaration).map(prepareUnit), names = units.flatMap(({ name }) => name ?? []);
+  if (new Set(names).size < names.length) throw new Error('Office ventilation: two units of one group have the same name in sharedAs. Put the outlets of one unit together.');
+  if (airingByHand !== 'NONE') {
+    requireAmount(airingByHand?.flowInUse, 'airingByHand.flowInUse'); requireAmount(airingByHand.flowWhenEmpty, 'airingByHand.flowWhenEmpty');
+  }
+  let lastHour = 0;
   return {
-    /** What the other groups of a shared unit need to know before the hour. */
-    onUnit,
-    /** `shared` has all groups of a unit with `sharedAs`. */
-    advance(now: OfficeVentilationHour, shared?: GroupsOnUnit) {
+    /** What the other groups of each shared unit need to know before the hour. */
+    onUnits: (now: OfficeVentilationHour) => units.flatMap(({ name, onUnit }) => name === undefined ? [] : [{ name, group: onUnit(now) }]),
+    /** `shared` has all groups of each unit with `sharedAs`, by that name. */
+    advance(now: OfficeVentilationHour, shared?: ReadonlyMap<string, GroupsOnUnit>) {
       if (now.hour !== lastHour + 1) throw new Error(`Office ventilation takes the hours in order: expected ${lastHour + 1}, received ${now.hour}.`);
       lastHour = now.hour;
-      if (unit !== 'NONE' && unit.sharedAs !== undefined && shared === undefined) throw new Error('Office ventilation: a unit with sharedAs needs all of its groups in the same hour.');
-      const machine = prepared === undefined ? undefined : unitHour(prepared, shared ?? { groups: [onUnit(now)!], own: 0 });
+      const machines = units.map(({ name, onUnit, advance }) => {
+        const together = name === undefined ? { groups: [onUnit(now)], own: 0 } : shared?.get(name);
+        if (together === undefined) throw new Error('Office ventilation: a unit with sharedAs needs all of its groups in the same hour.');
+        return advance(together);
+      });
       const others = extractions.map(system => ({ flow: system.flow(now.inUse, false).group, fanW: fanPower(system.fan, now.inUse, false) }));
-      const extractFlow = cubicMetersPerHour(others.reduce((sum, { flow }) => sum + flow, machine?.drawn.group ?? 0));
-      const supplyFlow = machine?.blown.group ?? 0;
-      const mechanical: { readonly kind: 'extraction-only'; readonly extractFlow: CubicMetersPerHour } |
-        { readonly kind: 'explicit'; readonly supplyFlow: CubicMetersPerHour; readonly supplyAir: HumidityAwareAirState<'supply'>; readonly extractFlow: CubicMetersPerHour } =
-        machine === undefined || supplyFlow === 0 ? { kind: 'extraction-only', extractFlow }
-          : { kind: 'explicit', extractFlow, supplyFlow: cubicMetersPerHour(supplyFlow), supplyAir: machine.precoolingW > 0 ? createSupplyAirState(celsius(machine.supplied), kilogramsPerKilogram(machine.humidity)) : createSupplyAirStateFromExternal(celsius(machine.supplied), now.externalAir) };
-      return { mechanical, unit: machine,
+      const extractFlow = cubicMetersPerHour(others.reduce((sum, { flow }) => sum + flow, sumOf(machines.map(({ drawn }) => drawn.group))));
+      const supply = suppliedBy(machines, now.externalAir), mechanical: Mechanical = supply === undefined ? { kind: 'extraction-only', extractFlow } : { kind: 'explicit', extractFlow, ...supply };
+      return { mechanical, /** The first balanced unit, and all of them. */ unit: machines.at(0), units: machines,
         /** Eqs. 162 and 413: outdoor air through windows that people open for fresh air, kg/s. */
         airingKgPerS: airingByHand === 'NONE' ? 0 : now.externalAir.density * AIRING_FACTOR * (now.inUse ? airingByHand.flowInUse : airingByHand.flowWhenEmpty) / 3600,
-        fansW: others.reduce((sum, { fanW }) => sum + fanW, machine?.electricityW ?? 0) };
+        fansW: others.reduce((sum, { fanW }) => sum + fanW, sumOf(machines.map(({ electricityW }) => electricityW))) };
     },
   };
 }

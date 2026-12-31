@@ -10,6 +10,14 @@ export const cut = (...shares) => cutOf(officeFile, group, shares)
 export const taught = text => change(text.replace(/<Locaux_Bureau>(\d)<\/Locaux_Bureau>/g, (_, office) => `<Locaux_Universite>${[0, 6, 1, 7][office]}</Locaux_Universite>`),
   ['<Usage>3<', '<Usage>7<'], ['</Simu>', '<Date_depot_PC>2026-07-06</Date_depot_PC></Simu>'])
 
+/** The balanced unit cut into two alike ones, 1 and 3, each with half of the outlets, the ducts and the power (AMB-573). */
+export const twoUnits = text => {
+  const half = part => part.replace(/<(A_cond_rep|A_cond_souf|Qv_rep_occ|Qv_souf_occ|Qspec_rep_rafnoc|Qspec_souf_rafnoc|P_elec_ech|Pvent_\w+)>([\d.]+)</g, (_, name, value) => `<${name}>${value / 2}<`)
+  const both = (part, index) => half(part) + half(part).replace(`<${index}>1<`, `<${index}>3<`)
+  return text.replace(/<Ventilation_Mecanique><Index>1<.*?<\/Ventilation_Mecanique>/gs, part => both(part, 'Index'))
+    .replace(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<\/Bouche_Conduit>/gs, part => part.includes('<Id_Systeme_Mecanique>1<') ? both(part, 'Id_Systeme_Mecanique') : part)
+}
+
 /** Electric offices with a tank, in groups of these shares. One tap has its pipes in the rooms, the other has some outside. */
 const leaves = values => Object.entries(values).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
 const taps = (share, area) => '<Emetteur_ECS_Collection>' + [0.4, 0.6].map(part => `<Emetteur_ECS>${leaves({ Rat_em_e: part, nu_gr_em_e: part * area, part_em_e_mitigeur_thermo: 1, app_ecs: 1 })}<Distribution_Groupe_ECS>` +

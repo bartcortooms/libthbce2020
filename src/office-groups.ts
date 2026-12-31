@@ -11,7 +11,7 @@ import { assumedOfficeTanks, type OfficeElectricTanks } from './method/simulatio
 import type { OfficeHeating } from './method/simulation/office-heating.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { AmongGroups } from './method/simulation/shared-plant-of-offices.js'
-import type { OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
+import { unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
 import { runGroupsOfZone } from './method/simulation/shared-zone-dh.js'
 
 const isOffice = (study: Study) => { const plan = planOf(study); return plan.kind === 'bioclimatic' && plan.office !== undefined }
@@ -48,13 +48,13 @@ function declarationsOf(studies: readonly Study[]): readonly BioclimaticDeclarat
 
 /** AMB-486: the groups of one ventilation unit declare the same machine, each with its own outlets and ducts. */
 function checkSharedUnits(declared: readonly BioclimaticDeclaration[]) {
-  const units = declared.map(({ officeEquipment }) => { const unit = officeEquipment?.ventilation.unit; return unit === 'NONE' ? undefined : unit })
-  units.forEach((unit, i) => {
-    if (unit?.sharedAs === undefined) return
-    const path = `groups[${i}].officeEquipment.ventilation.unit`, others = units.filter((other, k) => k !== i && other?.sharedAs === unit.sharedAs)
+  const units = declared.flatMap(({ officeEquipment }, group) => officeEquipment ? unitsOf(officeEquipment.ventilation).map((unit, place) => ({ group, place, unit })) : [])
+  units.forEach(({ group, place, unit }) => {
+    if (unit.sharedAs === undefined) return
+    const path = `groups[${group}].officeEquipment.ventilation.${place === 0 ? 'unit' : `otherUnits[${place - 1}]`}`, others = units.filter(other => other.group !== group && other.unit.sharedAs === unit.sharedAs)
     check(others.length > 0, path + '.sharedAs', 'No other group of the zone has a unit with this name.')
     const machine = (whole: OfficeBalancedUnit) => ({ ...whole, supply: undefined, extract: undefined })
-    check(others.every(other => same(machine(other!), machine(unit))), path, 'The groups of one unit declare the same machine. Only their outlets and ducts are their own.')
+    check(others.every(other => same(machine(other.unit), machine(unit))), path, 'The groups of one unit declare the same machine. Only their outlets and ducts are their own.')
   })
 }
 

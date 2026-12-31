@@ -1,8 +1,8 @@
 // The DH of offices and higher education in one or several groups from a study file (AMB-486 and AMB-488). All files are invented.
 import { expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
-import { change, officeFile } from './rsee-office-file.js'
-import { cut, equipped, floorArea, group, taught, withUnits } from './rsee-office-groups-file.js'
+import { change, networkOffice, officeFile } from './rsee-office-file.js'
+import { cut, equipped, floorArea, group, taught, twoUnits, withUnits } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const codes = notes => notes.map(({ code }) => code)
@@ -11,11 +11,13 @@ const dhOf = async ({ groups }) => {
   return (await simulateGroups(studies)).groups.map(({ dh }) => dh.value)
 }
 
-it.each([['offices', text => text], ['higher education', taught]])('gives the DH of %s in two alike groups on one unit, which is that of one group', async (_, as) => {
-  const two = importRseeOfficeGroups(as(cut(0.25, 0.75))), one = importRseeOfficeGroups(as(cut(1)))
+// The second case also cuts the unit in two, and both groups are on both: that is still the DH of one group on one unit (AMB-573).
+it.each([['offices', text => text, text => text, ['unit-1'], 100], ['higher education', taught, twoUnits, ['unit-1', 'unit-3'], 50]])('gives the DH of %s in two alike groups on the same units, which is that of one group', async (_, as, cutUnits, names, inUseW) => {
+  const two = importRseeOfficeGroups(cutUnits(as(cut(0.25, 0.75)))), one = importRseeOfficeGroups(as(cut(1)))
   expect(two.groups.map(({ blockers }) => blockers)).toEqual([[], []])
   for (const { declaration, mapped, approximated } of two.groups) {
-    expect(declaration.officeEquipment.ventilation.unit).toMatchObject({ sharedAs: 'unit-1', fans: { supply: { inUseW: 100 }, extract: { inUseW: 90 } } })
+    const { unit, otherUnits = [] } = declaration.officeEquipment.ventilation
+    expect([unit, ...otherUnits]).toMatchObject(names.map(sharedAs => ({ sharedAs, fans: { supply: { inUseW }, extract: { inUseW: 0.9 * inUseW } } })))
     expect(codes(mapped)).toContain('SHARED_UNIT')
     // The tank that the text assumes serves the building, so both groups name it (§9.24).
     expect(declaration.officeEquipment.hotWater).toEqual({ kind: 'NONE_IN_THE_PROJECT' })
@@ -26,6 +28,19 @@ it.each([['offices', text => text], ['higher education', taught]])('gives the DH
   const [whole] = await dhOf(one)
   for (const value of await dhOf(two)) expect(value).toBeCloseTo(whole, 6)
 }, 90000)
+
+it('has no Cep when water warms the air in more than one unit of the same rooms, and one when it does so in one (AMB-573)', () => {
+  const both = twoUnits(networkOffice()), pipes = both.lastIndexOf('<Distribution_CTA_Chaud_Collection>'), end = '</Distribution_CTA_Chaud_Collection><Is_Prechaud>1<'
+  const first = both.slice(0, pipes) + both.slice(pipes).replace(/<Distribution_CTA_Chaud_Collection>.*?<\/Distribution_CTA_Chaud_Collection><Is_Prechaud>1</s, '<Is_Prechaud>0<')
+  expect(both).toContain(end)
+  const [two, one] = [both, first].map(file => importRseeOffice(file))
+  for (const { declaration: { officeEquipment: { ventilation } }, mapped } of [two, one]) {
+    expect(ventilation.otherUnits).toHaveLength(1)
+    expect(codes(mapped)).toContain('SEVERAL_UNITS')
+  }
+  expect([two, one].map(({ withoutCep }) => codes(withoutCep))).toEqual([['OFFICE_PREHEATING'], []])
+  expect(compileBioclimatic(one.declaration, teachingClimate(siteOf(one.declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
+})
 
 it('gives the Cep of groups that share their heaters and their tank, which is that of one group (AMB-492)', async () => {
   const two = importRseeOfficeGroups(equipped(0.25, 0.75)), one = importRseeOfficeGroups(equipped(1))

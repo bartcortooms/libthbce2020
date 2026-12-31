@@ -50,6 +50,14 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-389 · Windows opened for fresh air** (§6.2.3.2.3 and §5.13, Eqs. 162, 256 and 413). In rooms without a system the declared flow is taken 1.7 times (Cfenb) in the hours of use. When people also open the windows against the heat, the larger of the two flows counts, not their sum.
   - *Why.* Eq. 256 takes the larger one.
   - *Doubt:* small.
+- **AMB-573 · Several balanced units for the same rooms** (Eqs. 156, 157 and 167, pp. 155 to 157; §5.6.3.8, Eqs. 173 and 174, pp. 159 and 160; §6.3.3, pp. 353 to 386; §6.12.3, p. 465). One group of offices or teaching can have several units: the first in `unit` and the rest in `otherUnits`. The text calculates every system `s` on its own and brings them together only in the rooms.
+  - *Own to each unit:* its ducts, stale air, exchanger with bypass, coils, fans, evaporation and extra ventilation. Extra ventilation is « une fonction d'un système de ventilation » (p. 465), so one unit can run at night while another stands still. All of them see the same rooms.
+  - *Added up:* the air drawn out and blown in, in the balance of the zone. The rooms get « un débit supplémentaire pour chaque débit spécifique soufflé », each with its own temperature and water (p. 159). The library adds these up to one flow with the same mass, heat and water. The electricity is the sum, after each unit has divided its own among its groups (Eq. 570).
+  - *Several groups.* A group can be on several units that also serve others. AMB-486 holds for each of them.
+  - *Bbio.* It does not change, because it has one conventional unit for every building (§6.1.3, p. 324).
+  - *What is not calculated:* the Cep when water warms or cools the air in more than one unit. Each unit then has pipes and pumps of its own, and a declaration has one circuit for these coils. DH needs no circuit and is calculated.
+  - *Check.* Two units with half of the air each have the energy of one unit in the Cep, for every use. Two groups that are both on two such units have the DH of one group on one unit.
+  - *Doubt:* small. No study with several units has been compared.
 - **AMB-390 · Heat of hot water** (§8.21 to §8.24 and §9.24). What tanks and pipes lose in the rooms is in the DH of offices when `officeEquipment.hotWater` describes electric tanks or the tank of the machine that heats the rooms (AMB-417). Pipes outside the heated rooms and other hot water are not calculated for offices yet, so their heat is left out.
   - *Effect:* a little too low. In two offices the heat of electric tanks raises DH by 1 to 2 %. Where DH is only 1 or 2 °C·h it adds up to 0.6.
 - **AMB-391 · Start of the year in Th-D.** The rooms start at 19 °C, the setpoint of heating (Eq. 837), with the humidity of the air outdoors. A declaration can give another start.

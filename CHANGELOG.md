@@ -15,9 +15,11 @@ No result of a declaration that 0.21.0 accepts changes. The reading of our studi
 - **Offices, schools and other uses beside a sunlit unheated space** have a Bbio from their study file. The space started with rooms at 19 °C and the rooms themselves at 18 °C, so the calculation refused them. This was reported to us. Their DH does not have such a space yet, and the import says so with `OFFICE_SUNLIT_SPACE`. (AMB-246)
 - **A building without homes whose only group is marked as the hall of its zone** has a DH and a Cep from its study file. The mark changes nothing there, and it stopped the reading. This was reported to us. (AMB-215)
 - **Homes beside offices in several groups** have the DH of each group of the offices from their study file. Before, only the Bbio was there. This was reported to us. (AMB-460 and AMB-481)
+- **Several balanced ventilation units for the same rooms** of offices or teaching are calculated in the DH and the Cep, also from a study file. They were refused. There is no Cep yet when water warms or cools the air in more than one of them. No study that we have contains such rooms, so nothing has been compared. This was reported to us. (AMB-573)
 
 ### Declarations and interface
 
+- **`officeEquipment.ventilation.otherUnits`** lists the balanced units beside the first one. The import says `SEVERAL_UNITS` when it reads them. (AMB-573)
 - **`importRseeParts`** gives the study of each group of the offices in `offices.groups`, for `simulateGroups`. `offices.summer` stays, and is there when they have one group.
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
