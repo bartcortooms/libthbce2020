@@ -287,7 +287,7 @@ impl<'a> Running<'a> {
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
     pub fn before(&self, theta_e: f64) -> f64 {
         match self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.ua * (tank.now[0] - self.g.place.air(self.g.heat.is_some() || self.electric_tank_at_20(), false, theta_e)),
+            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.ua * (tank.now[0] - self.g.place.air(self.g.heat.is_some(), false, theta_e)),
             _ => 0.0,
         }
     }

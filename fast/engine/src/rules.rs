@@ -160,6 +160,7 @@ rules! {
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     /// The same for a tank in the heated volume that only an electric element heats, in the equipment of a group, in the list beside it and in a generation for several groups.
+    /// It holds from the first hour on: `recovery_start` keeps the 23 °C, as for the rule above.
     /// Its own rule, with a name of ours: the one above also holds in the summer comfort and outside the heated volume.
     electric_tank_room: ElectricTankRoom = "ELECTRIC_TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }

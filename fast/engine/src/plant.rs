@@ -302,7 +302,7 @@ impl Plant for HousePlant<'_> {
         let mut half = 0.0;
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &e.water {
             if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
-                half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own || electric_tank_at_20(self.rules, self.calc, e), false, self.climate.air[0].t_e));
+                half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, false, self.climate.air[0].t_e));
             }
         }
         if let WaterSource::Solar(heater) = &e.water {
