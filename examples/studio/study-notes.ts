@@ -302,9 +302,9 @@ const read: Partial<Record<Code, string>> = {
   AUTOMATIC_WINDOWS:
     'Des fenêtres qui s’ouvrent automatiquement, selon les réglages par défaut de l’annexe III : jour et nuit, aussi quand il n’y a personne (§ 5.13.3.1.3, AMB-394).',
   AUTOMATIC_WINDOWS_OWN:
-    'Des fenêtres qui s’ouvrent automatiquement selon les réglages du fichier pour chaque saison (§ 5.13.3.1.3). Les six nombres sont lus dans l’ordre du tableau 37 de la méthode de 2012. Aucune étude avec de telles fenêtres n’a été comparée (AMB-574).',
+    'Des fenêtres qui s’ouvrent automatiquement selon les réglages du fichier pour chaque saison (§ 5.13.3.1.3). Les six nombres sont lus dans l’ordre du tableau 37 de la méthode de 2012. Aucune étude avec de telles fenêtres n’a été comparée (AMB-584).',
   AUTOMATIC_WINDOWS_CODE:
-    'Le fichier demande les réglages par défaut des fenêtres qui s’ouvrent automatiquement, avec d’autres nombres à côté de ce code. Les réglages par défaut de l’annexe III comptent (AMB-574).',
+    'Le fichier demande les réglages par défaut des fenêtres qui s’ouvrent automatiquement, avec d’autres nombres à côté de ce code. Les réglages par défaut de l’annexe III comptent (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW:
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
   OFFICE_HOT_WATER:

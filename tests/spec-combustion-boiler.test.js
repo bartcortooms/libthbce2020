@@ -81,15 +81,10 @@ function hour (given) {
 // The library knows boilers for wood and for natural gas, condensing or not, and several equal ones (AMB-222). It follows the chosen option of every reading.
 const comparable = cases.filter(({ given, readings }) =>
   !readings && given.PCSI === (isWood(given) ? 1.08 : 1.11))
-// See the reading part-load-power-above-full-power: the library refuses such a boiler.
-const invertedPowers = ({ given }) => [given.theta_aval_ecs, given.theta_aval_ch].some(asked => {
-  const { nominal, intermediate, lowest } = water(given), waterC = Math.max(lowest, asked)
-  return given.P_int * corrected(given.R_pint, intermediate, waterC) / given.R_pint >= given.P_ngen * corrected(given.R_pn, nominal, waterC) / given.R_pn
-})
 // A wood boiler that worked in the hour before did so at 70 °C or more (p. 699). Some random cases say less, and the library refuses that.
 const wasTooCool = ({ given }) => isWood(given) &&
   ((given.R_fonctecs_1 > 0 && given.theta_aval_cr_ecs_1 < 70) || (given.Q_fou_ch_1 > 0 && given.theta_aval_cr_ch_1 < 70))
-const calculated = comparable.filter(item => item.expect !== 'refused' && !invertedPowers(item) && !wasTooCool(item))
+const calculated = comparable.filter(item => item.expect !== 'refused' && !wasTooCool(item))
 function agreesOnTheHeat (found, wanted) {
   near(found.ecs.suppliedEnergy, wanted.Q_fou_ecs, 'Q_fou_ecs')
   near(found.heating.suppliedEnergy, wanted.Q_fou_ch, 'Q_fou_ch')
@@ -144,11 +139,17 @@ describe('a boiler', () => {
     near(found.componentAmbientEnergy, wanted.phi_vc, 'phi_vc')
   })
 
-  it.each(comparable.filter(item => item.expect !== 'refused' && invertedPowers(item)))('refuses the calculated $id', ({ given }) => {
-    expect(() => hour(given)).toThrow(/power|Power/)
+  // AMB-574, and the reading part-load-power-above-full-power: 10 kW and 9.5 kW at part load, with 20 % and 90 %. Water of 100 °C gives 14 % and 76.6 %, so 7.0 and 8.1 kW.
+  it('cycles at every load when its power at part load is the larger one', () => {
+    const { given } = calculated.find(item => condenses(item.given) && item.given.id_fougen === 'heating' && item.given.R_dim === 1)
+    const found = hour({ ...given, P_ngen: 10, P_int: 9.5, R_pn: 20, R_pint: 90, Q_po_30: 0, Wveille: 10, Waux_int: 40, Waux_nom: 90, Aut_ch: 1, Q_req_ch: 20000, theta_aval_ch: 100 })
+    const part = 9500 * 76.6 / 90, load = 7000 / part
+    expect(found.heating.suppliedEnergy).toBeCloseTo(7000, 6)
+    expect(found.heating.thermalLossEnergy).toBeCloseTo(load * part * (100 / 76.6 - 1), 6)
+    expect(found.heating.auxiliaryEnergy).toBeCloseTo(load * 40 + (1 - load) * 10, 6)
   })
 
-  it.each(comparable.filter(item => item.expect !== 'refused' && !invertedPowers(item) && wasTooCool(item)))('refuses the hour before of $id', ({ given }) => {
+  it.each(comparable.filter(item => item.expect !== 'refused' && wasTooCool(item)))('refuses the hour before of $id', ({ given }) => {
     expect(() => hour(given)).toThrow(/corrected operating temperature/)
   })
 

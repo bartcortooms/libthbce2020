@@ -1,17 +1,26 @@
 // Reading a house drawn in Sweet Home 3D. Every home here is written by hand after the DTD of the program: none is a real one.
+import { Buffer } from 'node:buffer'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { setLanguage } from '../examples/studio/i18n.ts'
 import { compileShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { describedBy, onCompass, write } from '../examples/studio/own.ts'
 import { areaOf, indexOf, sideOf } from '../examples/studio/plan-house.ts'
-import { importSweetHome3D, planOfHome } from '../examples/studio/plan-import.ts'
+import { importSweetHome3D, planOfDrawing, planOfHome } from '../examples/studio/plan-import.ts'
 import { houseOfHome, ownOf, turnTo } from '../examples/studio/plan-import-brief.ts'
 import { readHome } from '../examples/studio/plan-import-home.ts'
 import { holdsHome, homeXmlOf, most } from '../examples/studio/plan-import-zip.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { canBeHome, recognise } from '../examples/studio/recognise.ts'
+import { readGbxml } from '../dist/gbxml/index.js'
+import { isGbxml, readShape } from '../examples/studio/gbxml-file.ts'
+import { homeOfShape, shapeOf } from '../examples/studio/plan-import-gbxml.ts'
+import { down, file, flat, metric, upright } from './gbxml-fixture.js'
 import { box, compass, home, opening, ring, room, tag, wall, zip } from './sweet-home-fixture.js'
+
+// A worker that never answers.
+const worker = vi.hoisted(() => ({ postMessage() {}, terminate: () => (worker.ended = true) }))
+vi.mock('../examples/studio-worker-factory.ts', () => ({ createWorker: () => worker }))
 
 /** French puts spaces that do not break a line before its signs. */
 const plain = text => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -572,5 +581,90 @@ describe('the house that the page opens', () => {
     expect(canBeHome('a.xml', '<?xml')).toBe(false)
     expect(recognise('Home.xml', home(drawn)).kind).toBe('home')
     expect(() => recognise('Home.xml', home(drawn).slice(0, 300))).toThrow('incomplet')
+  })
+})
+
+describe('a building from gbXML', () => {
+  // An L with a rectangle above. The lounge reaches through both floors, and a closed room upstairs has a window onto it.
+  const ell = [[0, 0], [12, 0], [12, 10], [7, 10], [7, 5], [0, 5]], back = [[7, 5], [12, 5], [12, 10], [7, 10]], front = [[0, 0], [12, 0], [12, 5], [0, 5]], // prettier-ignore
+    [bed, study] = [0, 8].map(x => [[x, 0], [x + 4, 0], [x + 4, 5], [x, 5]]),
+    pane = (a, b, low, high) => ({ type: 'FixedWindow', points: upright(a, b, low, high) }),
+    walls = (outline, low, high, rooms, holes = {}) => outline.map((a, i) => ({ type: 'ExteriorWall', rooms, points: upright(a, outline[(i + 1) % outline.length], low, high), holes: holes[i] })), // prettier-ignore
+    inner = (x, rooms, holes) => ({ type: 'InteriorWall', rooms, points: upright([x, 0], [x, 5], 2.8, 5.4), holes }),
+    drawn = (more = {}) => file({
+      storeys: [['ground', 0], ['up', 2.8]],
+      spaces: [
+        { id: 'lounge', storey: 'ground', m2: 60, m3: 200, points: flat(front, 0) },
+        { id: 'wing', storey: 'ground', m2: 25, m3: 62.5, points: flat(back, -0.5) },
+        { id: 'bed', storey: 'up', m2: 20, m3: 50, points: flat(bed, 2.8) },
+        { id: 'office', storey: 'up', m2: 20, m3: 50 }
+      ],
+      surfaces: [
+        ...walls(ell, 0, 2.8, ['lounge'], {
+          // Glass from corner to corner, in four panes and two rows.
+          0: [0, 3, 6, 9].flatMap(x => [pane([x, 0], [x + 3, 0], 0, 2), pane([x, 0], [x + 3, 0], 2, 2.5)])
+        }).filter((_, i) => ![2, 3].includes(i)),
+        { type: 'ExteriorWall', rooms: ['wing'], points: upright([12, 10], [7, 10], -0.5, 2.8), holes: [pane([11, 10], [9, 10], -0.5, 1.6)] },
+        { type: 'ExteriorWall', rooms: ['wing'], points: upright([7, 10], [7, 5], -0.5, 2.8) },
+        ...walls(front, 2.8, 5.4, ['lounge']),
+        inner(4, ['bed', 'lounge'], [pane([4, 1], [4, 2], 3.8, 4.8)]),
+        inner(8, ['lounge', 'office'], [pane([8, 1], [8, 2], 3.8, 4.8)]),
+        { type: 'SlabOnGrade', rooms: ['lounge'], points: down(front, 0) },
+        { type: 'SlabOnGrade', rooms: ['wing'], points: down(back, -0.5) },
+        ...[[bed, 'bed'], [study, 'office']].map(([points, id]) => ({ type: 'InteriorFloor', rooms: ['lounge', id], points: down(points, 2.8) })), // prettier-ignore
+        { type: 'Roof', rooms: ['wing'], points: flat(back, 2.8) },
+        { type: 'Roof', rooms: ['lounge'], points: flat(front, 5.4) }
+      ],
+      ...more
+    }),
+    reading = source => planOfDrawing(homeOfShape(shapeOf(readGbxml(source))))
+  it('keeps the void over a lounge in the house, and its glass in one piece', () => {
+    const result = reading(drawn()),
+      { plan, facts, questions } = result
+    expect(facts.storeys).toBe('two')
+    expect(plan.pts).toHaveLength(6)
+    expect(plan.upper.pts).toHaveLength(4)
+    expect(questions.filter(({ kind }) => kind === 'space')).toEqual([])
+    // 12 m of glass less the walls at its ends, in parts of 8 m at most. The window of the lower wing stands on its floor.
+    const glass = plan.openings.filter(({ level }) => level === 'ground')
+    expect(glass.filter(({ h }) => h === 2.5)).toHaveLength(2)
+    expect(glass.find(({ h }) => h === 2.1)).toMatchObject({ w: 2, sill: 0, kind: 'bay' })
+    expect(said(result)).toMatch('25 m² de sol sont 0,50 m plus bas')
+    expect(said(result)).toMatch('8 vitres jointives réunies en 1 fenêtre')
+    expect(said(result)).toMatch('même si le fichier donne des valeurs U')
+    expect(said(result)).toMatch('Le fichier a le nord en haut, ou ne le donne pas')
+    expect(said(result)).not.toMatch('Sweet Home')
+  })
+  it('is told from a study by its root element, in each encoding', () => {
+    const text = '<?xml version="1.0"?><!-- <RSET> --><g:gbXML xmlns:g="x">',
+      wide = Buffer.from('\ufeff' + text, 'utf16le')
+    expect([Buffer.from(text), wide, Buffer.from(wide).swap16(), Buffer.from('<RSET><gbXML/></RSET>')].map(isGbxml)).toEqual([true, true, true, false]) // prettier-ignore
+    expect(recognise('etude.xml', drawn()).kind).toBe('gbxml')
+  })
+  it('stops a reading that takes too long, and says what to do', async () => {
+    await expect(readShape(drawn(), 5)).rejects.toThrow('trop long à lire ici')
+    expect(worker.ended).toBe(true)
+  })
+  it('says in both languages why a file is refused', () => {
+    const why = source => {
+        try {
+          return shapeOf(readGbxml(source))
+        } catch (error) {
+          expect(error.constructor.name).toBe('Refused')
+          return plain(error.message)
+        }
+      },
+      nameless = drawn({ units: { ...metric, length: '' } })
+    expect(why(nameless)).toMatch('dans quelle unité sont ses longueurs')
+    expect(why('<!DOCTYPE a>' + drawn().replace(/^<\?.*?\?>/, ''))).toMatch('type de document')
+    vi.stubGlobal('document', { documentElement: {} })
+    try {
+      setLanguage('en')
+      expect(why(nameless)).toMatch('in which unit its lengths are')
+      expect(said(reading(drawn()))).not.toMatch(/ de | les |[éèà]/)
+    } finally {
+      setLanguage('fr')
+      vi.unstubAllGlobals()
+    }
   })
 })

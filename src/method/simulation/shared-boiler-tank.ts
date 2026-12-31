@@ -8,6 +8,7 @@ import { LONGEST_OWED_HOURS, drawersOf, preparePlateExchanger, type HotWaterPlat
 import { RETURN_DROP_K } from '../core/thermal-model/hot-water-loop.js';
 import { WATER_HEAT_CAPACITY } from '../core/thermal-model/tank-checks.js';
 import type { HotWaterLitres } from '../core/thermal-model/dh-joule-storage.js';
+import { reportColdTank } from './cold-tank.js';
 import { heatPumpThenSubstation, prepareHeatPumpOfTank, type AirOfTankPump, type HeatPumpOfTank } from './heat-pump-before-substation.js';
 import type { SharedBoilerHour } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import { celsiusToKelvin, wattHours, watts, type Celsius, type Kelvin, type WattHours, type Watts } from '../utils/units.js';
@@ -76,9 +77,9 @@ export function prepareSharedBoilerTank(raw: SharedBoilerTank, second: TankOwner
     const supplied = missingWh > 0 ? Math.min(suppliedWh / count, hour.currentControllerChargeRequest) : hour.currentControllerChargeRequest;
     return warmEnough(storage.finishHour(hour, wattHours(supplied), wattHours(hour.currentControllerChargeRequest - supplied)));
   };
-  /** Eq. 1959. */
+  /** Eq. 1959, whose message does not stop the year (AMB-290). Heat for hot water that stays owed does. */
   const warmEnough = (finished: FinishedTank): FinishedTank => {
-    if (finished.temperatureAlert) throw new Error(`${SHARED_LABEL}: the tank behind the boiler stayed below ${exchangerForHotWater ? 'its set temperature' : '55 °C'} for more than 168 hours.`);
+    reportColdTank('A tank behind the shared boiler', finished.belowSetpointHours, exchangerForHotWater ? 'its set temperature' : undefined);
     if ((finished.checkpoint.heatingWater?.owedHours ?? 0) > LONGEST_OWED_HOURS) throw new Error(`${SHARED_LABEL}: the tank of heating water could not give all the heat for hot water for more than ${LONGEST_OWED_HOURS} hours on end (Annexe III p. 1140).`);
     return finished;
   };

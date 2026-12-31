@@ -14,6 +14,7 @@ import type { DhStorageCheckpoint } from '../core/thermal-model/dh-joule-storage
 import { prepareSolarTank, SOLAR_TANK_FIRST_WATER_C, SOLAR_TANK_SETPOINT_C, type SolarTankState } from '../core/thermal-model/solar-tank.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, wattHours, watts, type Kelvin, type WattHours, type WattsPerKelvin } from '../utils/units.js';
 import type { HotWaterLitres } from '../core/thermal-model/dh-joule-storage.js';
+import { coldAlert, reportColdTank } from './cold-tank.js';
 import type { DhDirectJouleTankCheckpoint, DhDirectJouleTankHourInput } from './dh-direct-joule-tank-hour.js';
 
 export interface SolarTankSystem {
@@ -61,8 +62,6 @@ export interface SolarHour {
 const AMBIENT_C = 23;
 /** §11.1 (Eqs. 2362, 2364 and 2365): the share of the losses that warms the air, and the same for the surfaces, one hour later. */
 const RECOVERED_SHARE = 0.3;
-/** P. 1162: hours in a row below the set temperature before the method stops with an error. */
-const LONGEST_COLD_HOURS = 168;
 /** P. 1095: hours with hot water owed before the method warns. */
 const REPORT_ALERT_HOURS = 24;
 
@@ -187,14 +186,12 @@ export function prepareSolarTankHour(system: SolarTankSystem, mode: 'TH_C' | 'TH
     const owed = wattHours(hour.next.owedWh);
     const reportEventCount = previous.reportEventCount + (owed > 0 ? 1 : 0);
     const belowSetpointHours = hour.next.temperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0;
-    if (belowSetpointHours > LONGEST_COLD_HOURS) {
-      throw new Error('The solar tank stayed below its set temperature of 55 °C for more than 168 hours in a row (p. 1162). Its element is too small or may run too seldom.');
-    }
+    reportColdTank('A solar tank', belowSetpointHours);
     const standingLossEnergy = wattHours(hour.standingLossWh);
     const sensorLoss = declared.lossCoefficient * system.kit.backupShare / 2 * (hour.next.olderSensor - ambient);
     const checkpoint: DhDirectJouleTankCheckpoint = Object.freeze({ ...owner, endHour, tank: stored(endHour, hour.next),
       olderSensorTemperature: hour.next.olderSensor, previousSensorLoss: watts(sensorLoss), unservedDrawCarry: owed,
-      previousDrawOccurred: drawOccurred, reportEventCount, belowSetpointHours,
+      previousDrawOccurred: drawOccurred, reportEventCount, belowSetpointHours, ...coldAlert(previous, belowSetpointHours),
       tankRecoveredForNextHour: recovered(standingLossEnergy), origin: 'CALCULATED_SUCCESSOR' });
     const { element } = hour;
     return Object.freeze({ ...owner, endHour, ambient, demand, secondary: pipes, solar: Object.freeze(solar), machine, checkpoint,

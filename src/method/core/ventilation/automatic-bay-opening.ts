@@ -1,6 +1,6 @@
 /**
  * A window with an automatic control that opens it against the heat, with the default settings of the text or with settings of its own.
- * @source ✅ Annexe III §5.13.3.1.3 (p. 264), Eqs. 246 and 247, with Figures 61 and 62 and Eqs. 241 to 243. Readings: AMB-394, and AMB-574 for own settings.
+ * @source ✅ Annexe III §5.13.3.1.3 (p. 264), Eqs. 246 and 247, with Figures 61 and 62 and Eqs. 241 to 243. Readings: AMB-394, and AMB-584 for own settings.
  */
 import { DELTA_THETA_EXT_INT_AUTOMATIC_C, OPENING_WIDTH_C, THETA_EI_SEUIL_BAS_C, THETA_EI_SEUIL_HAUT_C } from './bay-opening.js';
 

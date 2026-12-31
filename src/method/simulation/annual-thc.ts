@@ -48,7 +48,7 @@ import { prepareResidentialThCSequence, captureHydronicPhotovoltaic, heatingOnly
   type ResidentialAirToAirHeatingThCConfiguration, type ResidentialCooledAirToAirThCConfiguration,
   assessResidentialCooledThC, ThCCooledGroupDeclarationError, validThCAssessedVentilationYear } from './residential-thc-hour.js';
 import { tankAmbientConvention } from '../core/thermal-model/tank-place.js';
-import { tankControllerConvention, resolveThermodynamicWaterHeaterCondenser, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
+import { tankControllerConvention, resolveThermodynamicWaterHeaterCondenser, waterHeaterAmbientConvention, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import { tanksOfCheckpoint, type WaterHeaterHour } from './water-heaters-hour.js';
 import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint, type prepareResidentialSharedThCSequence,
   type ResidentialSharedThCState } from './residential-thc-shared-hour.js';
@@ -1040,7 +1040,7 @@ function coolingHourLedger(cooledGroup: CooledGroupHour): ThCCoolingHourLedger {
 }
 /** What the result says of one sort of water heater, and of its tank at the end of the year. */
 const waterHeaterEcho = (heater: ThermodynamicWaterHeaterSystem | OtherWaterHeater, room20C: boolean) => ({ condenser: resolveThermodynamicWaterHeaterCondenser(heater),
-  ambientConvention: tankAmbientConvention(heater.location, room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C' : 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
+  ambientConvention: waterHeaterAmbientConvention(heater, 'TH_C', room20C),
   controllerConvention: tankControllerConvention(heater.tank.productionType),
   idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
   storageStandingLoss: resolveIndirectHpStandingLoss(heater.tank, CET_STORAGE_LABEL) });
@@ -1844,7 +1844,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
       ambientConvention: tankAmbientConvention(input.directJouleTank.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
       controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
       reportEventCount: previous.directJouleTank!.reportEventCount,
-      reportAlert: previous.directJouleTank!.reportEventCount > 24 } }),
+      reportAlert: previous.directJouleTank!.reportEventCount > 24, ...(previous.directJouleTank!.setpointAlert ? { setpointAlert: true as const } : {}) } }),
     ...(input.thermodynamicWaterHeater === undefined ? {} : { executedThermodynamicWaterHeater: {
       installation: globalThis.structuredClone(input.thermodynamicWaterHeater),
       ...waterHeaterEcho(input.thermodynamicWaterHeater, usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C')),
