@@ -4730,6 +4730,17 @@ describe('A phone', () => {
       await page.locator('[data-key="all3"]').click()
       expect(await page.locator('.option .cell:visible').count()).toBe(12)
       await sound(page, 'all three figures')
+      // The junctions have a row each, and a ψ that is typed is tried.
+      await page.locator('#aside .back').click()
+      await openRow(page, 'joint')
+      await sound(page, 'the thermal bridges')
+      await page.locator('#psi-wallFloor').fill('0.3')
+      await page.locator('#psi-wallFloor').press('Enter')
+      await calculated(page)
+      expect(await page.locator('.junctions tr', { has: page.locator('#psi-wallFloor') }).innerText()).toContain(
+        'votre valeur'
+      )
+      await sound(page, 'another ψ')
       expect(errors).toEqual([])
       await close()
     })
