@@ -516,7 +516,7 @@ function readProfile(indicator: ComparedIndicator, profile: string): readonly Di
 export const profileWords = (indicator: ComparedIndicator): readonly string[] =>
   [...new Set(Object.values(officialDifferences as Record<string, OfficialDifference>).flatMap(({ words }) => words[indicator] ?? []))];
 
-/** Whether the DH or the Cep of offices and teaching takes this rule. */
+/** Whether the DH or the Cep of offices and teaching takes this rule (AMB-531). */
 export const isForOffices = (id: DifferenceId, indicator: 'dh' | 'cep'): boolean => (officialDifferences[id] as OfficialDifference).offices?.includes(indicator) === true;
 
 /**
