@@ -210,7 +210,8 @@ describe.each([
       whole = compileBioclimatic(study.last.declaration, climate),
       [year, asText, { bbio }, closest] = [
         await yearOf(study),
-        await yearOf(study, 'text'),
+        // The other choice of the rules once: it goes the same way for both uses.
+        usage === 3 && (await yearOf(study, 'text')),
         await simulate(withBbioProfile(whole, 'closest'), { indicators: ['bbio'] }),
         await simulateGroups(studies.map(closestToOfficialResults))
       ],
@@ -219,7 +220,7 @@ describe.each([
     expect(dhOf(year)[1]).toBeGreaterThan(dhOf(year)[0] + 50)
     expect(year.report.bbio.value).toBe(bbio.value)
     expect([available(year, 'bbio'), available(year, 'cep')]).toEqual([true, false])
-    expect(dhOf(asText)[0]).not.toBe(dhOf(year)[0])
+    if (asText) expect(dhOf(asText)[0]).not.toBe(dhOf(year)[0])
     // Each group has its hours for the pictures.
     const first = yearOfPart({ files: {}, shell: false, ...year }, 0)
     expect(available(first, 'dh')).toBe(true)
@@ -272,7 +273,7 @@ describe.each([
       studies = importRseeOfficeGroups(xml).groups.map(({ declaration }) => compileBioclimatic(declaration, climate)),
       figures = { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] },
       expected = await simulateGroups(studies.map(closestToOfficialResults), figures),
-      published = await simulateGroups(studies, figures),
+      published = usage === 3 && (await simulateGroups(studies, figures)),
       year = await yearOf(study),
       { cep, cepNr } = year.report
     expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
@@ -285,13 +286,16 @@ describe.each([
     expect(year.curves.energy.bought).toHaveLength(8760)
     expect(year.curves.energy.bought.reduce((sum, Wh) => sum + Wh, 0) / 1000 / kwh).toBeCloseTo(1, 4)
     expect(inBoth(() => maker(run))).toEqual(['Chauffage et ballon', 'Heating and tank'])
-    const asText = await yearOf(study, 'text')
-    expect(asText.report.cep.value).toBe(published.cep.value)
-    expect(asText.report.cep.value).not.toBe(cep.value)
+    // By the text once: it goes the same way for both uses.
+    const asText = published && (await yearOf(study, 'text'))
+    if (published) {
+      expect(asText.report.cep.value).toBe(published.cep.value)
+      expect(asText.report.cep.value).not.toBe(cep.value)
+    }
     // The lump sum for cooling rests on the DH beside it, by either choice.
     for (const [{ parts }, { groups }] of [
       [year, expected],
-      [asText, published]
+      ...(published ? [[asText, published]] : [])
     ])
       expect(parts.map(({ report }) => report.dh.value)).toEqual(
         groups.map(({ office }) => office.cep.detail.coolingLumpSum.degreeHours)
