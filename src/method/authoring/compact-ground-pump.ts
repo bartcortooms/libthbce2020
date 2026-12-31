@@ -141,7 +141,7 @@ export function sharedPumpDeclaration(hp: HpTechnical | CompactGroundHeatPump | 
 }
 
 /** What the report says about the ground or the extracted air and about what is left out. Nothing for a heat pump on outdoor air. */
-export function groundPumpAssumptions(hp: HpTechnical | CompactGroundHeatPump | CompactExtractAirHeatPump, systemPath: string): readonly (readonly [string, string, string])[] {
+export function groundPumpAssumptions(hp: HpTechnical | CompactGroundHeatPump | CompactExtractAirHeatPump, systemPath: string, hasBufferTank: boolean): readonly (readonly [string, string, string])[] {
   if (isExtractAirPump(hp)) return extractAirPumpAssumptions(hp, systemPath);
   if (!isGroundPump(hp)) return [];
   const path = `${systemPath}.heatPump`;
@@ -150,6 +150,6 @@ export function groundPumpAssumptions(hp: HpTechnical | CompactGroundHeatPump | 
     ...(hp.groundCooling === undefined ? [] : [
       [`${path}.groundCooling`, hp.groundCooling.source, 'Size of the cooled floor and of the exchanger, flows, water temperatures and pump, as declared. The method has no default for them.'] as const,
       [`${path}.groundCooling`, 'docs/ground-heat-pump.md', 'The pipes to the floor are those of the heating circuit in heated rooms (AMB-138). Condensation on the floor is not calculated (AMB-140).'] as const]),
-    [path, 'docs/ground-heat-pump.md', 'A buffer tank for heating is not calculated (AMB-137). If the house has one, its heat losses are missing.']
+    ...(hasBufferTank ? [] : [[path, 'docs/buffer-tank.md', 'No buffer tank for heating is declared. If the house has one, its heat losses are missing (AMB-137).'] as const])
   ];
 }

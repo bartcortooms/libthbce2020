@@ -12,7 +12,7 @@ type Execution =
     readonly heating: Generation;
     readonly ecsRuntimeFraction: number;
     readonly heatingAvailableFraction: number;
-  } };
+  }; readonly bufferTank?: { readonly operatingWaterC: number } };
 
 /** One hour of space heating before backup. Full-load and available power are per machine. */
 export interface AirWaterHeatingResult {
@@ -81,7 +81,7 @@ export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly networkMeanC: number;
   /** Generation temperature used for the heating performance matrices and operating limits. */
   readonly operatingWaterC: number;
-  readonly waterTemperatureSource: 'CONSTANT' | 'RELAUNCH_MAXIMUM' | 'CARRY_PREDECESSOR' | 'NETWORK_MEAN';
+  readonly waterTemperatureSource: 'CONSTANT' | 'RELAUNCH_MAXIMUM' | 'CARRY_PREDECESSOR' | 'NETWORK_MEAN' | 'BUFFER_TANK';
   readonly limits: { readonly selector: 'NONE' } | {
     readonly selector: 'EITHER' | 'BOTH';
     /** The lowest temperature of the source: the outdoor air, or `θamont` of the ground for a ground-source machine. */
@@ -101,6 +101,10 @@ function activeLimitsOf(product: HydronicHeatingHeatPumpDeclaration | SharedHeat
     ? { selector: limits.selector, minimumOutdoorAirC: limits.minimumSourceC, maximumDepartureWaterC: limits.maximumWaterC }
     : { selector: limits.selector, minimumOutdoorAirC: limits.minimumOutdoorAirC, maximumDepartureWaterC: limits.maximumDepartureWaterC };
 }
+
+/** AMB-632: a buffer tank has the machine work at the temperature of its own water. */
+const waterOf = ({ operatingWaterC, source }: Demand['temperature'], buffer: { readonly operatingWaterC: number } | undefined) => buffer === undefined
+  ? { operatingWaterC, waterTemperatureSource: source } : { operatingWaterC: buffer.operatingWaterC, waterTemperatureSource: 'BUFFER_TANK' as const };
 
 /** Snapshot applied equipment choices once. No performance grid or mutable control object enters the trace. */
 export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDeclaration | SharedHeatPumpDeclaration['heating'], flowControl: HeatingFlowControl) {
@@ -125,8 +129,7 @@ export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDecl
       departureC: network.departureC,
       returnC: network.returnC,
       networkMeanC: network.generationNetworkMeanC,
-      operatingWaterC: temperature.operatingWaterC,
-      waterTemperatureSource: temperature.source,
+      ...waterOf(temperature, shared ? hour.bufferTank : undefined),
       limits: { ...activeLimits },
       // §8.23.3.7.2 Eq. 1293 applies to a shared machine. A heating-only unit owns its full hour.
       assignedFraction: shared ? hour.machine.heatingAvailableFraction : 1,

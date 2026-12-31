@@ -253,6 +253,7 @@ function groundOf({ kind, groundSource: source, groundCooling }, hydraulic) {
 const ON_WATER = new Set(['SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])
 export function sharedHeatPump(system, context, frost, several = false) {
   refuse(!ON_WATER.has(context.emitter?.kind), 'EQUIPMENT', context.emitter?.kind)
+  refuse(system.bufferTank !== undefined, 'EQUIPMENT', 'a buffer tank for heating')
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key) && !(several && OF_SEVERAL.has(key))), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
   return lib.prepareSharedHeatPump(system.heatPump, context, frost).machine
 }
