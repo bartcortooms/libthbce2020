@@ -61,7 +61,7 @@ import { changesBetween } from '../examples/studio/changes.ts'
 import { example as opened } from '../examples/studio/example-house.ts'
 import { direction, lessonFor } from '../examples/studio/lessons.ts'
 import { causeOf } from '../examples/studio/causes.ts'
-import { choices, settingsOf, signature } from '../examples/studio/options.ts'
+import { choices, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { begin, undo } from '../examples/studio/history.ts'
 import { adopt, openHouses, putBack, removeHouse, show } from '../examples/studio/house-list.ts'
@@ -624,6 +624,68 @@ describe('Atelier study files and links', () => {
     }
   })
 
+  it('names the setting that a file or a link cannot have, with its value and what is accepted', () => {
+    const data = snapshot(true, { ...session, start: undefined }),
+      mine = snapshot(true, { ...session, inputs: describedInputs({ rooms: 4 }), start: undefined }),
+      inHouse = patch => ({ ...data, current: { ...data.current, ...patch } }),
+      inOwn = own => ({ ...mine, current: { ...mine.current, own: JSON.stringify(own) } }),
+      said = study => {
+        try {
+          recognise('a.json', JSON.stringify(study))
+        } catch (error) {
+          return error.message.replaceAll('\u00a0', ' ')
+        }
+        return 'opened'
+      }
+    for (const [study, words] of [
+      [inHouse({ protectedU: 9.4 }), /^Uw volet fermé \(protectedU\) : 9,4 n’est pas possible\. L’Atelier accepte de 0,6 à [\d,]+ W\/\(m²·K\)\.$/],
+      [inHouse({ bay: 12, example: 'attic' }), /^Grande baie \(bay\) : 12 .* de 1 à 10 m²/],
+      [inHouse({ glass: '1.2' }), /^Vitrage \(glass\) : "1\.2" n’est pas possible/],
+      [inHouse({ inertia: 2.5 }), /\(inertia\) : 2,5 .* accepte 1, 2, 3, 4, 5\./],
+      [inHouse({ heat: 'coal' }), /^Chauffage \(heat\) : "coal" .*"pump", "floor"/],
+      [inHouse({ filing: '2021-01-01' }), /^Date du permis \(filing\)/],
+      [inHouse({ glas: 1 }), /ne connaît pas ce réglage : "glas"/],
+      [{ ...data, current: without(data.current, 'wall') }, /^Il manque un réglage : Murs \(wall\)\.$/],
+      [inHouse({ heat: 'logs', water: 'same' }), /\S \S+ \S/],
+      [inOwn({ rooms: 9 }), /^Pièces principales \(rooms\) : 9 /],
+      [inOwn({ width: 3 }), /^Largeur \(width\) : 3 .* de 5 à 20/],
+      [inOwn({ backGlass: 99 }), /^Fenêtres, derrière \(backGlass\) : 99 /],
+      [inOwn({ place: '99' }), /^Département \(place\) : "99" .*"01", "02", …, "95"/],
+      [inOwn({ plan: 'e1200' }), /^Le plan de la maison \(plan\) est abîmé\.$/],
+      [{ ...mine, current: { ...mine.current, psi: 'wallFloor:9' } }, /\(wallFloor\) : 9 .* de 0 à 1,5/],
+      [{ ...data, variants: [{ set: { wall: 0.1 } }, { set: { glass: 12 } }] }, /^Variante 2\. Vitrage \(glass\) : 12 /]
+    ])
+      expect(said(study), String(words)).toMatch(words)
+    // The text of a file is cut, and a link says the same.
+    expect(said(inHouse({ zone: 'x'.repeat(500) })).length).toBeLessThan(250)
+    const link = '#study=' + encodeURIComponent(JSON.stringify(inHouse({ protectedU: 9.4 })))
+    expect(() => readLink(link)).toThrow('protectedU')
+    vi.stubGlobal('document', { documentElement: {} })
+    setLanguage('en')
+    const english = said(inHouse({ protectedU: 9.4 }))
+    setLanguage('fr')
+    vi.unstubAllGlobals()
+    expect(english).toMatch(/^Uw shutter closed \(protectedU\): 9\.4 is not possible\. The Atelier takes 0\.6 to/)
+  })
+
+  it('takes a value between two steps of its slider as it is written, and says it in full', () => {
+    const odd = { protectedU: 2.35, glass: 2.667, bay: 7.25, wall: 0.2155, q4: 0.42, size: 80.5 },
+      data = snapshot(true, { ...session, start: undefined }),
+      { current } = readStudy({ ...data, current: { ...data.current, ...odd } }, true)
+    expect(current).toMatchObject(odd)
+    expect(readStudy(snapshot(true, { ...session, inputs: current }), true).current).toEqual(current)
+    expect(wordsFor('shutters', current)[1]).toBe('Uw volet fermé = 2,35 W/(m²·K)')
+    expect(wordsFor('glass', current)[1]).toBe('Uw = 2,667 W/(m²·K)')
+    expect(choices('glass', current)[0]).toMatchObject({ now: true, own: true })
+    const texts = Object.fromEntries(changesBetween(defaults, current).map(({ key, text }) => [key, text]))
+    expect(texts.bay).toContain('7,25 m²')
+    expect(declare(current).envelope.windowTypes.clear.uValue).toBe(2.667)
+    // Also in the description of a house.
+    const own = { width: 11.234, ceiling: 2.512, front: 32, backGlass: 2.3 },
+      mine = snapshot(true, { ...session, inputs: describedInputs(own), start: undefined })
+    expect(describedBy(readStudy(mine, true).current).answers).toMatchObject(own)
+  })
+
   // Until shutters were a setting, two packages of the rectangular house brought them and nothing else had any.
   const written = patch => {
     const data = snapshot(true, { inputs: { ...defaults }, fig: 'dh', near: 0 })
@@ -679,7 +741,6 @@ describe('Atelier study files and links', () => {
       { heat: 'logs', water: 'same' },
       { heat: 'pellet', water: 'tank', cooling: true },
       { size: 39 },
-      { size: 80.5 },
       { size: 201 },
       { size: 120, heat: 'air', water: 'tank' }
     ])
@@ -2356,7 +2417,8 @@ describe('A described house', () => {
     for (const text of [
       '{"width":3}',
       '{"width":"10"}',
-      '{"front":32}',
+      '{"front":356}',
+      '{"rooms":4.5}',
       '{"plan":"e1200"}',
       '{"place":"99"}',
       '{"x":1}',

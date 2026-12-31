@@ -1,10 +1,14 @@
 import { defaults } from './model.ts'
+import { rangeOf } from './ranges.ts'
 import type { Inputs } from './types.ts'
 
 // A roller shutter adds the same resistance whatever the window behind it: new glazing changes both U-values.
 /** The U-values of a window, bare and with its shutter closed. */
 type Pane = Pick<Inputs, 'glass' | 'protectedU'>
-const round = (value: number) => Math.min(3, Math.max(0.6, Math.round(value * 50) / 50))
+function round(value: number) {
+  const { min, max, step } = rangeOf('protectedU')
+  return Math.min(max, Math.max(min, Number((Math.round(value / step) * step).toFixed(2))))
+}
 
 /** Closed-window U in W/(m²·K) once the bare window goes from `glass` to `next`, on the 0.02 step of its control. */
 export function closedBehind(window: Pane, next: number) {

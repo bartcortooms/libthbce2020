@@ -4,7 +4,7 @@ import { L } from './i18n.ts'
 import { along, cm, floorOf, indexOf, inner, known, lengthOf, measuresOf, reach, sideOf } from './plan-house.ts'
 import {
   describe,
-  fits,
+  onStep,
   glassKeys,
   isJoined,
   lengthKeys,
@@ -129,7 +129,7 @@ export function withPlan(own: Own, plan: Plan): Own {
       given = [sure[level], sure[(level + 1) % 4]],
       answers: Own = { ...rest, ...(given[0] ? { width } : {}), ...(given[1] ? { depth } : {}) },
       same = describe(answers).answers
-    if ((!given[0] || fits('width', width)) && (!given[1] || fits('depth', depth)))
+    if ((!given[0] || onStep('width', width)) && (!given[1] || onStep('depth', depth)))
       if (Math.abs(same.width - width) < 0.005 && Math.abs(same.depth - depth) < 0.005) return answers
   }
   return { ...rest, plan: planText(plan) }
