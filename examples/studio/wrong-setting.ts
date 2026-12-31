@@ -122,7 +122,8 @@ const answers = (): Record<OfHouse, string> => ({
   apart: L('Autres pièces chauffées par leurs seuls radiateurs', 'Other rooms heated by their heaters alone'),
   cold: L('Puissance qu’il faut au séjour par grand froid', 'Power the living room needs in deep cold'),
   wet: L('Pièces d’eau', 'Wet rooms'),
-  recharge: L('Heures de chauffe du ballon', 'Hours when the tank heats')
+  recharge: L('Heures de chauffe du ballon', 'Hours when the tank heats'),
+  heatedFloors: L('Étages du plancher chauffant', 'Storeys of the heated floor')
 })
 export function answerName(key: Answer) {
   const [, side, what] = /^(front|right|back|left)([A-Z]\w+)$/.exec(key) ?? []

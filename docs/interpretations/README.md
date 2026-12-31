@@ -476,3 +476,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-621 | Several buildings on one generation of electric heaters | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
 | AMB-622 | The wind at windows below 60° | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
 | AMB-623 | Several groups without pipes in between | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
+| AMB-630 | Heated floors on two storeys | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
+| AMB-631 | Floors on two storeys, cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
