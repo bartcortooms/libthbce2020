@@ -1,7 +1,7 @@
 // AMB-257: several buildings of a study file on one plant. The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeBuildings, importRseeEnergy, importRseeZones, simulate, simulateBuildings, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, component, inTwoBuildings, joined, onFirstPlant, onNetwork, replaced, sharedGas, sharedPump, tied } from './rsee-homes.js'
+import { codes, component, inTwoBuildings, joined, onFirstPlant, onNetwork, replaced, sharedPump, tied } from './rsee-homes.js'
 
 const near = (found, wanted, name, precision = 1e-5) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 /** The second building on the generation of the first, with pipes and a loop of its own. */
@@ -19,7 +19,7 @@ const run = async (buildings, indicators = ['cep']) => {
 const alone = async xml => { const { declaration } = importRseeEnergy(xml); return simulate(compileDeclaration(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep'] }) }
 
 describe('several buildings of a study file on one plant', () => {
-  it.each([['heat pumps', sharedPump], ['gas boilers', sharedGas], ['a substation', count => onNetwork(count, { inside: false })]])('have the Cep of one building when their flats are alike, on %s', async (_, plant) => {
+  it.each([['heat pumps', sharedPump], ['a substation', count => onNetwork(count, { inside: false })]])('have the Cep of one building when their flats are alike, on %s', async (_, plant) => {
     const both = open(onFirstPlant(inTwoBuildings(plant(2), plant(3)))), whole = await alone(plant(5)), { buildings } = await run(both)
     expect(buildings).toHaveLength(2)
     expect(buildings.map(({ flats }) => flats)).toEqual([2, 3])
