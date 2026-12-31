@@ -18,6 +18,7 @@ import { prepareOfficeEcsDemand, type EcsOutlets } from '../core/thermal-model/d
 import { prepareIndirectHpStorage, type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { IntegratedTankJouleBackup } from '../core/thermal-model/indirect-tank-joule-backup.js';
 import { hotWaterLitres } from '../core/thermal-model/dh-joule-storage.js';
+import { airAroundGenerationC, type RoomSeasons } from '../core/thermal-model/tank-place.js';
 import type { ThCCoolingTemporalControl } from '../core/thermal-model/thc-cooling-emission.js';
 import { calculateHydronicRadiatorHydraulicHour, deriveUnderfloorIntergroupMaximum } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { ThermalGroup } from '../core/types.js';
@@ -76,11 +77,8 @@ export interface OfficeMachineTank {
 }
 
 const generatorId = 'machine', generationId = 'heating';
-/** ✅ p. 670: the air around a generation in heated rooms, in the heating season, in the cooling season, and in both or neither. */
-const AROUND_C = { heating: 20, cooling: 26, other: 23 };
-export interface RoomSeasons { readonly heating: boolean; readonly cooling: boolean }
-export function aroundMachineC({ location, bufferFactor = 1 }: Pick<OfficeAirWaterMachine, 'location' | 'bufferFactor'>, { heating, cooling }: RoomSeasons, outdoorC: number): number {
-  const inside = heating === cooling ? AROUND_C.other : heating ? AROUND_C.heating : AROUND_C.cooling;
+export function aroundMachineC({ location, bufferFactor = 1 }: Pick<OfficeAirWaterMachine, 'location' | 'bufferFactor'>, seasons: RoomSeasons, outdoorC: number): number {
+  const inside = airAroundGenerationC(seasons);
   return location === 'HEATED_VOLUME' ? inside : bufferFactor * outdoorC + (1 - bufferFactor) * inside;
 }
 

@@ -40,7 +40,10 @@ const hasHeaterIndoors = (study: Ruled) =>
     component =>
       component.kind === 'THERMODYNAMIC_WATER_HEATER' &&
       [component.system, ...(component.system.others ?? [])].some(
-        ({ location }) => location === undefined || location === 'HEATED_VOLUME'
+        ({ location, generator }) =>
+          (location === undefined || location === 'HEATED_VOLUME') &&
+          // The machine of the rooms follows the seasons in both calculations (AMB-300).
+          !('idleRatio' in generator && generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE')
       )
   )
 /** Several equal heat pumps on one tank, which also heat the rooms. */

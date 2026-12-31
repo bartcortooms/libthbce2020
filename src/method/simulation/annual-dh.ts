@@ -1588,6 +1588,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const cetHour = cetTank ? cetAssembly!.evaluate({ endHour: hour, previous: cetPrevious!,
       coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: forcing.coldWaterTemperature },
       meanAirTemperature: heating.thermal.meanTemperatures.air, outdoorAirC: forcing.climate.temperature,
+      seasons: { heating: forcing.heatingAuthorized, cooling: false }, // Nothing cools in DH (p. 1399).
       ...extractedAirOf(previousAir, forcing.climate.temperature) }) : undefined;
     const domesticHotWater = shared ? sharedHour!.secondary : directTank ? directHour!.secondary :
       cetTank ? cetHour!.secondary :
@@ -1997,7 +1998,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
         ambientConvention: directAssembly!.ambientConvention,
         reportEventCount: directCheckpoint!.reportEventCount,
         reportAlert: directCheckpoint!.reportEventCount > 24,
-        belowSetpointHours: directCheckpoint!.belowSetpointHours } } : {}),
+        belowSetpointHours: directCheckpoint!.belowSetpointHours, ...(directCheckpoint!.setpointAlert ? { setpointAlert: true as const } : {}) } } : {}),
     ...(cetTank ? { finalThermodynamicWaterHeaterCheckpoint: cetCheckpoint,
       installedThermodynamicWaterHeater: { kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER' as const,
         assemblyId: cetAssembly!.assemblyId, generationId: cetAssembly!.generationId,

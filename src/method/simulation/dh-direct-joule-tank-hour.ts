@@ -1,5 +1,6 @@
 /** REQ-073 / AMB-062: one owned, ECS-only direct-Joule tank assembly, in the heated volume or outside it (AMB-116). */
 import type { WeatherData } from '../core/climate/types.js';
+import { coldAlert, reportColdTank } from './cold-tank.js';
 import { prepareSolarTankHour, type SolarTankSystem } from './solar-tank-hour.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { calculateDirectJouleHour, type DirectJouleGenerator } from '../core/generation/direct-joule.js';
@@ -51,6 +52,8 @@ export interface DhDirectJouleTankCheckpoint {
   readonly previousDrawOccurred: boolean;
   readonly reportEventCount: number;
   readonly belowSetpointHours: number;
+  /** Once more than 168 hours in a row below the set temperature (AMB-290). */
+  readonly setpointAlert?: true;
   readonly tankRecoveredForNextHour: DhRecoveredWaterHeat;
   readonly origin: 'AMB-062:CONVENTIONAL_START' | 'CALCULATED_SUCCESSOR';
 }
@@ -257,15 +260,13 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
     const tankHour = { ...finished, checkpoint: Object.freeze({ ...finished.checkpoint, temperatures: Object.freeze([first, second, third, fourth] as const) }) };
     const reportEventCount = previous.reportEventCount + (plan.remainingDemand !== 0 ? 1 : 0);
     const belowSetpointHours = tankHour.checkpoint.temperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0;
-    if (belowSetpointHours > 168) {
-      throw new Error('Direct Joule tank stayed below its55°C setpoint for more than168 consecutive hours.');
-    }
+    reportColdTank('An electric tank', belowSetpointHours);
     const tankRecovery = recoveredShare * plan.standingLoss;
     const checkpoint: DhDirectJouleTankCheckpoint = Object.freeze({ ...owner, endHour: input.endHour,
       tank: tankHour.checkpoint, olderSensorTemperature: priorSensor,
       previousSensorLoss: plan.standingLossByZone[sensor! - 1],
       unservedDrawCarry: plan.remainingDemand, previousDrawOccurred: drawOccurred,
-      reportEventCount, belowSetpointHours,
+      reportEventCount, belowSetpointHours, ...coldAlert(previous, belowSetpointHours),
       tankRecoveredForNextHour: Object.freeze({ convective: watts(tankRecovery), radiative: watts(tankRecovery) }),
       origin: 'CALCULATED_SUCCESSOR' });
     return Object.freeze({ ...owner, endHour: input.endHour, ambient, demand, secondary: secondaryHour,

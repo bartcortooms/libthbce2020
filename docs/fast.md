@@ -106,7 +106,7 @@ For the DH and the Cep it knows this equipment:
 
 Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different equipment in one group, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
-The tank of a heat pump that stays below 55 °C for more than a week gives a result with `coldTank` (AMB-290).
+The tank of a heat pump that stays below 55 °C for more than a week gives a result with `coldTank` (AMB-290). With an electric or solar tank that is so cold the fast calculation still stops, where the library goes on.
 
 ## How close it is
 

@@ -284,7 +284,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-287 | Emitter class and constant water temperature that contradict the radiators, in a study file | [Radiators, electric heaters and heating pipes](emitters.md#radiators-and-heating-pipes) |
 | AMB-288 | Permits of 2022 and 2023 | [Results and ceilings](results.md#ceilings) |
 | AMB-289 | Ceilings of a building of flats | [Results and ceilings](results.md#ceilings) |
-| AMB-290 | A heat pump water heater that stays below 55 °C for a week | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
+| AMB-290 | A tank that stays below 55 °C for a week | [Heat pump and solar water heaters](water-heaters.md#heat-pump-water-heaters) |
 | AMB-291 | A machine for the air of the rooms and hot water that never cools | [Air-to-air heat pumps and cooling](air-to-air.md#machines-of-a-study-file) |
 | AMB-295 | Formulas and surface films of the crawl space | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
 | AMB-296 | Perimeter of the crawl space | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
@@ -454,3 +454,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-571 | A date without a category of external constraint | [Teaching](teaching.md#cep-of-teaching) |
 | AMB-572 | The default airtightness in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-573 | Several balanced units for the same rooms | [Offices](offices.md#dh-of-offices) |
+| AMB-574 | A boiler with more power at part load than at full load | [Boilers and stoves of a home](boilers.md#gas-boilers) |
