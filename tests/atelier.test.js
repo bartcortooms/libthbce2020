@@ -2625,8 +2625,8 @@ describe('A described house', () => {
         netM2: measureShape(shape).walls.reduce((sum, wall) => sum + wall.netM2, 0),
         along: shape.levels[0].openings.reduce((sum, { widthM }) => sum + widthM, 0)
       }
-    // A door of 1.94 m² at 1.1, boxes of 0.3 m at 0.8 and sills at 0.04 W/(m·K), in walls at 0.22 W/(m²·K).
-    const more = 1.94 * (1.1 - 0.22) + along * (0.3 * (0.8 - 0.22) + 0.04)
+    // A door of 1.94 m² at 1.1, boxes of 0.3 m at 0.8 and sills at 0.10 W/(m·K), in walls at 0.22 W/(m²·K).
+    const more = 1.94 * (1.1 - 0.22) + along * (0.3 * (0.8 - 0.22) + 0.1)
     expect(envelope.wall.uValue).toBeCloseTo(0.22 + more / netM2, 9)
     expect(envelope.wall.source).toMatch(/door of 1.94 m².*shutter boxes.*window sills/)
     for (const { assembledSolarFactors, bareLight } of Object.values(envelope.windowTypes)) {
@@ -2637,7 +2637,7 @@ describe('A described house', () => {
       expect(bareLight.tliSp).toBeLessThan(0.67 * 0.95)
     }
     const bare = declare({ ...describedInputs({}), shutters: false })
-    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22) + along * 0.04) / netM2, 9)
+    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22) + along * 0.1) / netM2, 9)
     // The example keeps its own.
     expect(declare(defaults).envelope.wall.uValue).toBe(0.22)
   })
