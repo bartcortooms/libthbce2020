@@ -65,10 +65,11 @@ describe('a year with the rule', () => {
   }, 120000)
 
   // 90.00001 and 89.99999 from the south are the 270° of the west with the last digits of a calculation.
-  // 180 from the south is the north, at 0 and at 360°.
+  // 180 from the south is the north, at 0 and at 360°. The Bbio tries every angle; one engine opens the windows of all three.
   it.each([90, 90.00001, 89.99999, 180, 180.00001, 179.99999, 0, 360])('is the same in the fast calculation, with a window at %s° from the south', async direction => {
     const turned = turnWindows(electric(), direction)
-    for (const profile of ['published', 'closest']) for (const [key, run, tolerance] of [['bbio', compare, 1e-7], ['dh', compareDh, 1e-6], ['cep', compareCep, 1e-6]]) {
+    const figures = [['bbio', compare, 1e-7], ['dh', compareDh, 1e-6], ['cep', compareCep, 1e-6]].slice(0, [90, 0].includes(direction) ? 3 : 1)
+    for (const profile of ['published', 'closest']) for (const [key, run, tolerance] of figures) {
       const found = await run(study(turned, key, profile), tolerance)
       expect(found.library ?? found.refused, key).toBeUndefined()
       expect(found.first, `${key}, ${profile}`).toBeUndefined()

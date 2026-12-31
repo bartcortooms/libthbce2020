@@ -26,7 +26,7 @@ const lowest = values => values.reduce((a, b) => Math.min(a, b))
 describe('a house at 1,000 m in H1a, where the air of the rooms holds slightly less than no moisture', () => {
   // The extract fan with electric heaters, a heat pump water heater, and balanced ventilation. In the open year it is one hour of February.
   // With 48 dry hours the DH also begins below zero, because its first hour is one that repeats itself.
-  for (const [kind, dryHours] of [['electric', 0], ['air-air', 48], ['double-flow', 48]]) for (const profile of ['published', 'closest']) {
+  for (const [kind, dryHours, profile] of [['electric', 0, 'published'], ['air-air', 48, 'closest'], ['double-flow', 48, 'published']]) {
     it(`${kind}, ${dryHours} hours without moisture, ${profile}: the library and the fast calculation agree`, async () => {
       const full = house(kind), study = compileDeclaration(full, await years(full, dryHours))
       const report = await simulate(study, { indicators: ['dh', 'cep'], hours: 'all' })

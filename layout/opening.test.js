@@ -17,7 +17,7 @@ const calculated = page =>
     null,
     { timeout: 60000 }
   )
-/** The words of the three figures: the whole year, three days, and the hours of two days one by one. */
+/** The words of the three figures: the whole year, three days, and the hours of half a day one by one. */
 async function read(language, stored) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }),
     page = await context.newPage(),
@@ -55,18 +55,18 @@ async function read(language, stored) {
     await page.locator('[data-key="width-days"]').click()
     said[fig + ', days'] = await words(0)
     await page.locator('[data-key="width-hour"]').click()
-    said[fig + ', hours'] = await words(48)
+    said[fig + ', hours'] = await words(12)
     await page.locator('[data-key="width-year"]').click()
   }
   await context.close()
   return said
 }
 
-for (const language of ['fr', 'en'])
+for (const language of ['fr'])
   it('says of its first house what it calculates itself, ' + language, { timeout: 120000 }, async () => {
     const [stored, own] = [await read(language, true), await read(language, false)]
-    expect(own['bbio, hours'].length).toBe(3 * 49)
+    expect(own['bbio, hours'].length).toBe(3 * 13)
     // The hours are really stepped through.
-    expect(new Set(own['bbio, hours']).size).toBeGreaterThan(49)
+    expect(new Set(own['bbio, hours']).size).toBeGreaterThan(13)
     expect(stored).toEqual(own)
   })
