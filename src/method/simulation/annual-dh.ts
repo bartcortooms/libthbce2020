@@ -36,7 +36,7 @@ import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
-import type { DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
+import { hasNoAirInlets, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -1001,7 +1001,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     requireIndependentCoolerBesideGas(input, [standaloneGasInput.directJouleHeatingInstallation.generator, standaloneGasPrepared.waterHeater]);
   }
   if ((gasInput !== undefined || sharedGasInput !== undefined || standaloneGasInput !== undefined) &&
-      system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
+      hasNoAirInlets(system) && input.airInlets !== 'NONE') {
     throw new Error('Gas Th-D double-flow requires explicit airInlets NONE, matching the paired Th-C installation.');
   }
   const standaloneGasEcsDemand = standaloneGasInput === undefined ? undefined : prepareDhMiEcsDemand(standaloneGasInput.ecsEmitter);

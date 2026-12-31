@@ -43,12 +43,6 @@ export function leavesOutWinter(records: Records): boolean {
   return units.length > 0 && winterOf(records, units) === undefined
 }
 
-/** AMB-434: whether a balanced unit stands beside extraction. */
-export function besideExtraction(records: Records): boolean {
-  const units = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique'), balanced = units.filter(unit => isBalanced(records, unit))
-  return balanced.length > 0 && balanced.length < units.length
-}
-
 /** p. 346, idstatut_echangeur: 0 declared by the maker, 1 justified and 2 certified. */
 const statuses = ['DECLARED', 'JUSTIFIED', 'CERTIFIED'] as const
 
