@@ -10,7 +10,10 @@ import type { VNode } from 'preact'
 import { L, fixed, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
-import { changesBetween, relevant } from './changes.ts'
+import { changesBetween, inertiaNames, relevant } from './changes.ts'
+import { classWith, isLight, outsideOf } from './wall-side.ts'
+import { hasJoint, usual } from './own-junctions.ts'
+import { readPsi } from './psi.ts'
 import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
@@ -147,10 +150,15 @@ const aboutFloor = (key: 'slab' | 'joint', inputs: Inputs) =>
           'Un plancher en béton qui entre dans les murs laisse fuir la chaleur le long des façades. Des rupteurs coupent ce passage : ils sont courants dans le neuf, et absents des maisons plus anciennes. Les autres jonctions ont les valeurs de détails courants, murs isolés par l’intérieur.',
           'A concrete floor that runs into the walls lets heat out along the outer walls. Thermal breaks cut that path: they are usual in new houses, and absent from older ones. The other junctions have the values of usual details, with walls insulated inside.'
         )
-      : L(
-          'La chaleur fuit davantage là où deux parois se rencontrent. Les valeurs sont celles de détails courants, murs isolés par l’intérieur. Elles se changent une à une.',
-          'More heat gets out where two surfaces meet. The values are those of usual details, with walls insulated inside. Each can be changed.'
-        )
+      : outsideOf(inputs)
+        ? L(
+            'La chaleur fuit davantage là où deux parois se rencontrent. Les valeurs sont celles de détails courants, murs isolés par l’extérieur. L’isolant passe alors devant le bord des planchers. Elles se changent une à une.',
+            'More heat gets out where two surfaces meet. The values are those of usual details, with walls insulated outside. The insulation then passes in front of the edges of the floors. Each can be changed.'
+          )
+        : L(
+            'La chaleur fuit davantage là où deux parois se rencontrent. Les valeurs sont celles de détails courants, murs isolés par l’intérieur. Elles se changent une à une.',
+            'More heat gets out where two surfaces meet. The values are those of usual details, with walls insulated inside. Each can be changed.'
+          )
 /** The glazing of the example houses has its own data, so nothing is said of it there. */
 const aboutGlass = (inputs: Inputs) =>
   isDescribed(inputs)
@@ -179,6 +187,41 @@ const onlyToday = (inputs: Inputs) =>
         ' Here only the summer temperatures of today are lowered. A part of the difference in DH comes from that, and not from the climate.'
       )
     : ''
+/** With insulation inside the edge of the upper floor counts for much, so the comparison says which one it takes. */
+export function floorEdgeInside(inputs: Inputs) {
+  if (!hasJoint({ ...inputs, wallSide: 'inside' }) || readPsi(inputs.psi).intermediateFloor !== undefined) return ''
+  return inputs.joint === usual.heavyFloor.psi
+    ? L(
+        ' Côté intérieur, le plancher d’étage est compté avec des rupteurs. Sans eux, la maison perdrait plus.',
+        ' On the inside, the upper floor counts with thermal breaks. Without them the house would lose more.'
+      )
+    : L(
+        ' Côté intérieur, le plancher d’étage est compté sans rupteurs. Avec eux, la maison perdrait moins.',
+        ' On the inside, the upper floor counts without thermal breaks. With them the house would lose less.'
+      )
+}
+/** What the masonry does, and where its insulation is. */
+function aboutMass(key: 'inertia' | 'wallSide', inputs: Inputs) {
+  if (key === 'wallSide')
+    return (
+      L(
+        'La place de l’isolant change les jonctions, le bord des fenêtres, la profondeur des vitres et souvent l’inertie. L’isolation, l’épaisseur des murs et leur couleur restent.',
+        'The place of the insulation changes the junctions, the edges of the windows, the depth of the glass and often the thermal mass. The insulation, the thickness of the walls and their colour stay.'
+      ) + (isLight(inputs) ? '' : floorEdgeInside(inputs))
+    )
+  return (
+    L(
+      'Dalle, murs et refends : plus ils sont lourds, plus ils absorbent la chaleur avant de la rendre.',
+      'Slab, walls and partitions: the heavier they are, the more heat they absorb before giving it back.'
+    ) +
+    (isDescribed(inputs) && isLight(inputs)
+      ? L(
+          ' Des murs légers ont leur isolant dans l’ossature : la page n’en demande pas la place.',
+          ' Light walls have their insulation in the frame: the page does not ask where it is.'
+        )
+      : '')
+  )
+}
 /** What a setting is, for those who meet it here for the first time. */
 function about(key: Offered, inputs: Inputs, exception: string) {
   switch (key) {
@@ -207,11 +250,6 @@ function about(key: Offered, inputs: Inputs, exception: string) {
       return L(
         'Une enveloppe seule n’a pas de plafond sans la date du permis de construire.',
         'A shell has no ceiling without the date of its building permit.'
-      )
-    case 'inertia':
-      return L(
-        'Dalle, murs et refends : plus ils sont lourds, plus ils absorbent la chaleur avant de la rendre.',
-        'Slab, walls and partitions: the heavier they are, the more heat they absorb before giving it back.'
       )
     case 'q4':
       return L(
@@ -282,9 +320,11 @@ function about(key: Offered, inputs: Inputs, exception: string) {
 const introOf = (key: Offered, inputs: Inputs, exception: string) =>
   key === 'slab' || key === 'joint'
     ? aboutFloor(key, inputs)
-    : key === 'glass'
-      ? aboutGlass(inputs)
-      : about(key, inputs, exception)
+    : key === 'inertia' || key === 'wallSide'
+      ? aboutMass(key, inputs)
+      : key === 'glass'
+        ? aboutGlass(inputs)
+        : about(key, inputs, exception)
 /** How thick an insulation of this R is. Bare concrete has none. */
 function asThickness(key: Offered, { wall, roof, slab }: Inputs) {
   if (key === 'wall' || key === 'roof')
@@ -613,10 +653,56 @@ function askKind(
 }
 /** The year on screen, if it is the one of this house: another one can still be on its way. */
 const current = (inputs: Inputs) => (state.run?.inputs.heat === inputs.heat ? state.run : undefined)
+/** What another side of the insulation does to the inertia, with the way to the other class. */
+function massNote(seen: Inputs) {
+  if (isLight(seen))
+    return L(
+      'Sans effet ici : une construction légère a son isolant dans l’ossature.',
+      'Without effect here: a light construction has its insulation in the frame.'
+    )
+  const start = startOf('wallSide').inputs,
+    { wallSide } = seen
+  if (state.trial?.setting !== 'wallSide' || wallSide === start.wallSide) return null
+  const name = ({ inertia }: Pick<Inputs, 'inertia'>) => inertiaNames()[inertia - 1],
+    other = { inertia: classWith(start, wallSide) },
+    outside = wallSide === 'outside',
+    act = (inertia: number, words: string) =>
+      h(
+        'button.link',
+        { type: 'button', 'data-key': 'side-inertia', onclick: () => attempt('wallSide', { wallSide, inertia }) },
+        words
+      )
+  if (start.inertia === other.inertia) return null
+  if (seen.inertia !== start.inertia)
+    return [
+      outside
+        ? L(
+            `La maçonnerie est alors du côté des pièces : la construction passe de ${name(start)} à ${name(seen)}. `,
+            `The masonry is then on the side of the rooms: the construction goes from ${name(start)} to ${name(seen)}. `
+          )
+        : L(
+            `La maçonnerie n’est plus du côté des pièces : la construction passe de ${name(start)} à ${name(seen)}. `,
+            `The masonry is no longer on the side of the rooms: the construction goes from ${name(start)} to ${name(seen)}. `
+          ),
+      act(start.inertia, L(`Garder « ${name(start)} »`, `Keep “${name(start)}”`))
+    ]
+  return [
+    outside
+      ? L(
+          `La construction reste ${name(start)}. Avec la maçonnerie du côté des pièces, elle compte en général une classe de plus. `,
+          `The construction stays ${name(start)}. With the masonry on the side of the rooms it usually counts one class heavier. `
+        )
+      : L(
+          `La construction reste ${name(start)}. Sans la maçonnerie du côté des pièces, elle compte en général une classe de moins. `,
+          `The construction stays ${name(start)}. Without the masonry on the side of the rooms it usually counts one class lighter. `
+        ),
+    act(other.inertia, L(`Prendre « ${name(other)} »`, `Take “${name(other)}”`))
+  ]
+}
 /** What holds for the choice in use, with the questions about it. They stand in the box of the choice, as the reason of a
  * change does. On a phone the question stands under the row of choices, and what is said under the answer. */
 function notesOn(key: Offered, form: Child, inputs: Inputs, small: boolean) {
-  const said = noteUnder(key, inputs, openMine, yearBefore(), current(inputs))
+  const said = key === 'wallSide' ? massNote(inputs) : noteUnder(key, inputs, openMine, yearBefore(), current(inputs))
   if (small) return { form, note: said && h('p.choiceNote', said) }
   return { form: null, note: (form || said) && h('div.noteHere', form, said && h('p', said)) }
 }
@@ -663,7 +749,12 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     on = (item: Choice) =>
       tried
         ? (Object.keys(after(item)) as Setting[]).every(
-            field => field === 'protectedU' || field === 'own' || after(item)[field] === tried[field]
+            field =>
+              field === 'protectedU' ||
+              field === 'own' ||
+              // Under the side of the insulation the inertia has a choice of its own.
+              (key === 'wallSide' && field === 'inertia') ||
+              after(item)[field] === tried[field]
           )
         : item.now
   const ceilings = key === 'zone',

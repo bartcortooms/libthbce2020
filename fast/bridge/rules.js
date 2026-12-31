@@ -79,7 +79,7 @@ export const supportedCep = {
   PANEL_TILT_AS_RADIANS: 'bridge',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
-  NO_HALL_LIGHT: 'bridge',
+  NO_HALL_LIGHT: 'engine',
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
   HOT_WATER_TIME_PER_MACHINE: 'bridge',
   CAR_PARK_DETECTED_ALL_DAY: 'bridge',

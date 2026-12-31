@@ -137,6 +137,35 @@ fn the_block_of_flats() {
     near(rest[4], checks("electricity of the lift, kWh"), by);
 }
 
+/// The rule NO_HALL_LIGHT in the same block, with a car park and with panels that make more than the building uses in the first 28 days, and then nothing.
+/// The movement of its timetable adds up to 7.2 on a weekday and 6 on a day of the weekend, so to 48 in a week. The year has 52 weeks, of which 5 with a factor of 0.7, and one Monday:
+/// 50.5 x 48 + 7.2 = 2431.2. The light is 2.19 W/m2 times that. The panels gave the part of the first four weeks, 192, and the grid the rest.
+#[test]
+fn a_block_without_the_light_of_its_halls() {
+    let mut s = site();
+    let adults = schedule::adult_equivalents_of_flats(&Default::default(), 480.0, 8.0);
+    let lift = [1.0, 1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 0.0, adults, 630.0];
+    // Ten places inside for homes, with 75 W each, no detection and no fans.
+    let park = [1.0, 2.0, 1.0, 10.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    let panels: Vec<f64> = (0..8760).map(|i| if i < 28 * 24 { 1e6 } else { 0.0 }).collect();
+    let v = block(&mut s, &joined(&[&lift, &park, &[1.0], &panels]));
+    let a = s.run(&v);
+    s.rules = s.desk.rules("specification,NO_HALL_LIGHT").unwrap();
+    let b = s.run(&v);
+    println!("light of the halls: {:?} {:?}", &a[52..], &b[52..]);
+    let (all, first) = (2.19 * 2431.2 / 1000.0, 2.19 * 192.0 / 1000.0);
+    // The Cep and the Cep,nr, the light as used and as bought, what the panels cover, and the kWh of the halls.
+    for (k, step) in [(0, 2.3 * (all - first)), (1, 2.3 * (all - first)), (6, all), (14, all - first), (27, first), (55, all * 480.0)] {
+        near(a[k] - b[k], step, 1e-8);
+    }
+    assert_eq!(b[55], 0.0);
+    // The lift, the light of the car park, and everything else.
+    assert!(b[56] > 0.0 && b[57] > 0.0);
+    for k in (0..a.len()).filter(|k| ![0, 1, 6, 14, 27, 55].contains(k)) {
+        near(b[k], a[k], 1e-9);
+    }
+}
+
 /// `flats-on-a-heat-network` of `other-energy.json`: two substations of 8 kW in place of the boiler.
 #[test]
 fn flats_on_a_heat_network() {

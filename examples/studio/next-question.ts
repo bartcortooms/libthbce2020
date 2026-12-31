@@ -23,6 +23,7 @@ const usual: readonly Decision[] = [
   'water',
   'wallColour',
   'roofColour',
+  'wallSide',
   'inertia',
   'q4',
   'joint',

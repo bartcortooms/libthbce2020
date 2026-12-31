@@ -7,7 +7,7 @@ import { circuits, compareCepBuilding } from '../fast/bridge/test/compare-cep-bu
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
-import { groupStudy } from './groups-fixture.js'
+import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
@@ -184,9 +184,12 @@ it('the entry libthbce2020/fast gives the Cep of the report', async () => {
 })
 
 // A house gives the engine the heat that its tank lost before the first hour. For flats and offices the engine works it out, so a difference in it stands in the first hour.
-// The offices above have such a tank too.
-it('two flats with an electric tank agree with the library from the first hour, closest to official results', async () => {
-  const found = await compareCepBuilding(withEnergyProfile(groupStudy('flats', 2, house => { Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 }) }), 'closest'), 1e-6)
+// The offices above have such a tank too. The lift follows the movement of people, also when the light of the halls is left out.
+it('two flats with an electric tank and a lift agree with the library from the first hour, closest to official results', async () => {
+  const flats = groupDeclaration('flats', 2, house => { Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 }) }), [{ id, dwellingInfo }] = flats.building.zones
+  Object.assign(flats.installation.house.thc.installedUses, { occupantMobility: 'LIFTS', lifts: { zones: [{ id, numberOfDwellings: 2, averageDwellingArea: dwellingInfo.averageDwellingArea }],
+    lifts: [{ id: 'lift', kind: 'HYDRAULIC', zones: [id], loadKg: 1000, speedMPerS: 1, travelM: 12, floors: 4, balance: 'DEFAULT', standby: 'DEFAULT' }] } })
+  const found = await compareCepBuilding(withEnergyProfile(compileDeclaration(flats, climateOfGroups), 'closest'), 1e-6)
   expect(found.library ?? found.reason).toBeUndefined()
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()

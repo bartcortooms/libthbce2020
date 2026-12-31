@@ -2,7 +2,8 @@
 import { colourChoices, colourWords, hasColour } from './colours.ts'
 import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, largestBay } from './model.ts'
-import { steps, inertiaNames, relevant, shutterWords } from './changes.ts'
+import { steps, inertiaNames, relevant, shutterWords, sideWords } from './changes.ts'
+import { toSide, wallSides } from './wall-side.ts'
 import { equipmentKeys, equipmentWords, offers, refusal, sizeOffer, sizes } from './equipment.ts'
 import { climateNames } from './climates.ts'
 import { bothOf, resistanceOf, transmittanceOf } from './insulation.ts'
@@ -45,6 +46,7 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   q4: L('Étanchéité à l’air', 'Airtightness'),
   slab: L('Isolation du sol', 'Ground floor insulation'),
   joint: L('Ponts thermiques', 'Thermal bridges'),
+  wallSide: L('Place de l’isolant des murs', 'Place of the wall insulation'),
   inertia: L('Poids de la construction', 'Weight of the construction'),
   width: L('Largeur de la maison', 'Width of the house'),
   turn:
@@ -60,7 +62,7 @@ export const groups = (inputs: Inputs) =>
       [L('Où et quand', 'Where and when'), ['zone', 'future', 'filing']],
       [
         L('Le bâti', 'The fabric'),
-        ['wall', 'roof', 'slab', 'glass', 'q4', 'joint', 'inertia', 'wallColour', 'roofColour']
+        ['wall', 'wallSide', 'roof', 'slab', 'glass', 'q4', 'joint', 'inertia', 'wallColour', 'roofColour']
       ],
       [L('Forme et fenêtres', 'Shape and windows'), ['example', 'size', 'width', 'turn', 'bay', 'open', 'shutters']],
       [L('Équipements', 'Equipment'), equipmentKeys]
@@ -247,6 +249,7 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
   },
   wallColour: inputs => colourWords('wallColour', inputs),
   roofColour: inputs => colourWords('roofColour', inputs),
+  wallSide: sideWords,
   inertia: ({ inertia }) => [
     inertiaNames()[inertia - 1],
     L('classe d’inertie quotidienne ', 'daily inertia class ') + inertia + L(' sur 5', ' of 5')
@@ -313,6 +316,7 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   wallColour: inputs => colourChoices('wallColour', inputs).map(wallColour => ({ wallColour })),
   roofColour: inputs =>
     hasColour('roofColour', inputs) ? colourChoices('roofColour', inputs).map(roofColour => ({ roofColour })) : [],
+  wallSide: inputs => wallSides.map(side => toSide(inputs, side)),
   inertia: () => [1, 2, 3, 4, 5].map(inertia => ({ inertia })),
   bay: inputs => [3, 6, 8.5, 11, 13.5, 16].filter(bay => bay <= largestBay(inputs.example)).map(bay => ({ bay })),
   width: () => [7, 10, 13, 16].map(width => ({ width })),

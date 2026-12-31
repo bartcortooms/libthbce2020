@@ -52,7 +52,7 @@
 //! - without a unit three powers of the extract fan. In homes at the normal and at the high flow (`Pventbase`, `Pventpointe` of `extract-fan`, pp. 406 to 408, or of `low-pressure-extract-fan`, pp. 397 to 399).
 //!   From use 3 on in empty and in occupied hours. Then with stronger ventilation, 0 without. A fan for several zones is given in each with its part.
 //!
-//! The use 2 needs timetables with `p_mob`: the light of its halls and stairs, `light-of-common-parts` (p. 502), follows it and is added without being asked for. The timetables that are built in do not have it.
+//! The use 2 needs timetables with `p_mob`: the light of its halls and stairs, `light-of-common-parts` (p. 502), follows it and is added without being asked for, unless the rule `NO_HALL_LIGHT` leaves it out. The timetables that are built in do not have it.
 //!
 //! A group: the items 1 to 4 of a group in `flat_building.rs`, where supply and extract have no effect. In item 4 each kind of rooms has the seven numbers for the lamps of the project behind its three, as in
 //! `flat_building_dh.rs`. Then, without a number of elements before it:
@@ -1168,7 +1168,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
 
         // What the building uses beside its rooms.
         for (z, sum) in zones.iter().zip(&mut out.halls) {
-            if z.usage == 2 {
+            if z.usage == 2 && rules.hall_light == HallLight::Published {
                 let wh = light_of_common_parts(z.usage, z.schedule.mobility[i], z.reference);
                 used[LIGHT] += wh;
                 *sum += wh;

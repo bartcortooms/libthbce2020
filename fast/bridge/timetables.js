@@ -30,9 +30,9 @@ const tables = {
 const nights = Array(7).fill(0), movedOnWorkdays = [...nights, 0.3, 0.1, 0.05, 0.05, 0.1, 0.15, 0.05, 0.05, 0.05, 0.1, 0.2, 0.1, 0.05, 0.05, 0.05, 0, 0]
 const moved = { week: week(movedOnWorkdays, movedOnWorkdays, [...nights, 0.2, 0.2, 0.1, 0.1, 0.1, 0.15, 0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.1, 0.05, 0.05, 0, 0]), year: year(0) }
 
-/** `dwellings`: the part of the zone that the homes themselves take (Rat_hab). Nobody lives in the rest, and nothing there gives heat. Flats draw hot water at other hours than houses (AMB-181). `halls`: 'LIT', or 'DARK' for the rule NO_HALL_LIGHT; the engine asks for them in the Cep. */
-export function timetablesOf(dwellings, flats = false, halls = undefined) {
-  const movement = halls === undefined ? {} : { p_mob: halls === 'LIT' ? moved : { week: week(Array(24).fill(0), Array(24).fill(0), Array(24).fill(0)), year: year(0) } }
+/** `dwellings`: the part of the zone that the homes themselves take (Rat_hab). Nobody lives in the rest, and nothing there gives heat. Flats draw hot water at other hours than houses (AMB-181). `moving`: also how much people move about, which the engine asks for in the Cep. */
+export function timetablesOf(dwellings, flats = false, moving = false) {
+  const movement = moving ? { p_mob: moved } : {}
   const one = dwellings === 1, of = home => one ? [home] : [home, 0]
   const shares = one ? {} : { Rat_loc: [dwellings, 1 - dwellings], is_hab: [1, 0] }
   return { values: { theta_iich_plus: 19, theta_iich_0: 16, theta_iich_minus: 16, theta_iifr_plus: 26, theta_iifr_0: 30, theta_iifr_minus: 30, ...shares,

@@ -132,6 +132,7 @@ export const decisions = [
   'roof',
   'glass',
   'q4',
+  'wallSide',
   'inertia',
   'slab',
   'joint',
