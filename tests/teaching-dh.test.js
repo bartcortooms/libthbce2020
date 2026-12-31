@@ -46,10 +46,12 @@ describe('the DH of teaching', () => {
     expect(() => maximum(4, '2022-06-30', 1)).toThrow(/schools needs a real filing date from 2022-07-01/)
   })
 
-  it('has no other rules', async () => {
-    const { dh } = await simulate(study(teaching(7, { change: { equipment: { comfortProfile: 'closest' } } })), { indicators: ['dh'] })
-    expect(dh).toMatchObject({ status: 'unsupported', reasons: [{ inputPaths: ['officeEquipment.comfortProfile'] }] })
-  })
+  it.each([4, 7])('has the closest rules of offices (use %i)', async usage => {
+    const dhOf = async equipment => (await simulate(study(teaching(usage, { change: { equipment } })), { indicators: ['dh'] })).dh
+    const [published, closest] = [await dhOf({}), await dhOf({ comfortProfile: 'closest' })]
+    expect(closest.value).not.toBe(published.value)
+    expect(closest.detail.calculationBasis.rules.map(({ id }) => id)).toContain('ROOM_DAYLIGHT_DIVIDED_TWICE')
+  }, 60_000)
 })
 
 describe('several groups of a zone', () => {

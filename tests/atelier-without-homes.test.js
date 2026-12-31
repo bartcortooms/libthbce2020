@@ -21,7 +21,7 @@ import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words
 import { adopt } from '../examples/studio/house-list.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 import { defaults } from '../examples/studio/model.ts'
-import { dhByText, hasBbioAlone, holdsNoHomes, lacksCepHere, noYearHere } from '../examples/studio/offices.ts'
+import { hasBbioAlone, holdsNoHomes, lacksCepHere, noYearHere } from '../examples/studio/offices.ts'
 import { maker } from '../examples/studio/energy.ts'
 import { homesTogether, kindOf, openStudy, reportBox, resultsOf, studySize } from '../examples/studio/rsee.ts'
 import { cepAccount } from '../examples/studio/accounts.ts'
@@ -34,7 +34,7 @@ import { printedParts, yearOfPart } from '../examples/studio/parts.ts'
 import { noteWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { shapeOfStudy } from '../examples/studio/study-shape.ts'
-import { comparedOf, hasDhByText, useWords, whyBbioAlone, whyBbioOnly } from '../examples/studio/use-words.ts'
+import { comparedOf, useWords, whyBbioAlone, whyBbioOnly } from '../examples/studio/use-words.ts'
 import { part } from './part-of-offices.js'
 import { equippedFile, roomsFile } from './rsee-teaching-file.js'
 import { change } from './rsee-office-file.js'
@@ -212,16 +212,14 @@ describe.each([
         await yearOf(study),
         await yearOf(study, 'text'),
         await simulate(withBbioProfile(whole, 'closest'), { indicators: ['bbio'] }),
-        // The library refuses other rules than those of the text for the DH of higher education (AMB-485).
-        await simulateGroups(usage === 3 ? studies.map(closestToOfficialResults) : studies)
+        await simulateGroups(studies.map(closestToOfficialResults))
       ],
       dhOf = ({ parts }) => parts.map(({ report }) => report.dh.value)
     expect(dhOf(year)).toEqual(closest.groups.map(({ dh }) => dh.value))
     expect(dhOf(year)[1]).toBeGreaterThan(dhOf(year)[0] + 50)
     expect(year.report.bbio.value).toBe(bbio.value)
     expect([available(year, 'bbio'), available(year, 'cep')]).toEqual([true, false])
-    if (usage === 7) expect(dhOf(asText)).toEqual(dhOf(year))
-    else expect(dhOf(asText)[0]).not.toBe(dhOf(year)[0])
+    expect(dhOf(asText)[0]).not.toBe(dhOf(year)[0])
     // Each group has its hours for the pictures.
     const first = yearOfPart({ files: {}, shell: false, ...year }, 0)
     expect(available(first, 'dh')).toBe(true)
@@ -236,8 +234,6 @@ describe.each([
     expect(en).toMatch(english)
     for (const words of [fr, en, ...inBoth(() => sizeOfPart(study, 1))]) expect(words).not.toMatch(ofHomes)
     expect(inBoth(() => sizeOfPart(study, 1))).toEqual(['75\u00a0m²', '75\u00a0m²'])
-    const [parText, byText] = inBoth(dhByText).map(words => words.replace(/\s+/g, ' '))
-    expect([fr.includes(parText), en.includes(byText)]).toEqual([usage === 7, usage === 7])
     expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
       true,
       false,
@@ -268,15 +264,15 @@ describe.each([
   [3, file => file, /aucune étude de bureaux en plusieurs groupes/, /any study of offices in several groups/],
   [7, taught, /une seule étude/, /only one study/]
 ])('a study of use %i in two groups with all of its equipment', (usage, as, french, english) => {
-  it('has the Cep of the building by the text, with its hours', async () => {
+  it('has the Cep of the building by the rules of the page, with its hours', async () => {
     const xml = as(withUnits()),
       study = opened(xml),
       house = JSON.parse(study.json),
       climate = teachingClimate(siteOf(house)),
-      expected = await simulateGroups(
-        importRseeOfficeGroups(xml).groups.map(({ declaration }) => compileBioclimatic(declaration, climate)),
-        { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] }
-      ),
+      studies = importRseeOfficeGroups(xml).groups.map(({ declaration }) => compileBioclimatic(declaration, climate)),
+      figures = { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] },
+      expected = await simulateGroups(studies.map(closestToOfficialResults), figures),
+      published = await simulateGroups(studies, figures),
       year = await yearOf(study),
       { cep, cepNr } = year.report
     expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
@@ -289,13 +285,19 @@ describe.each([
     expect(year.curves.energy.bought).toHaveLength(8760)
     expect(year.curves.energy.bought.reduce((sum, Wh) => sum + Wh, 0) / 1000 / kwh).toBeCloseTo(1, 4)
     expect(inBoth(() => maker(run))).toEqual(['Chauffage et ballon', 'Heating and tank'])
-    // The DH keeps the rules of the page, and the Cep does not have them.
     const asText = await yearOf(study, 'text')
-    expect(asText.report.cep.value).toBe(cep.value)
-    expect(asText.parts.map(({ report }) => report.dh.value)).toEqual(expected.groups.map(({ dh }) => dh.value))
-    expect(year.report.dh.value === asText.report.dh.value).toBe(usage === 7)
+    expect(asText.report.cep.value).toBe(published.cep.value)
+    expect(asText.report.cep.value).not.toBe(cep.value)
+    // The lump sum for cooling rests on the DH beside it, by either choice.
+    for (const [{ parts }, { groups }] of [
+      [year, expected],
+      [asText, published]
+    ])
+      expect(parts.map(({ report }) => report.dh.value)).toEqual(
+        groups.map(({ office }) => office.cep.detail.coolingLumpSum.degreeHours)
+      )
   }, 180000)
-  it('says whose it is, which rules it follows and on how little it rests', () => {
+  it('says whose it is and on how little it rests', () => {
     const study = opened(as(withUnits()))
     show(study)
     expect(lacksCepHere(state.inputs)).toBe(false)
@@ -303,8 +305,8 @@ describe.each([
     for (const [words, expected] of [
       [fr, french],
       [en, english],
-      [fr, /2 groupes.*Cep est celui du bâtiment entier.*suit seulement le texte publié/],
-      [en, /2 groups.*Cep is that of the whole building.*follows the published text only/]
+      [fr, /2 groupes.*Cep est celui du bâtiment entier/],
+      [en, /2 groups.*Cep is that of the whole building/]
     ])
       expect(words).toMatch(expected)
     for (const words of [fr, en]) {
@@ -330,7 +332,9 @@ describe.each([
 it('has the DH and the Cep of a school that is declared with its equipment', async () => {
   const school = part(4),
     year = await yearOf({ json: JSON.stringify(school) }),
-    { office } = await simulate(compileBioclimatic(school, teachingClimate(siteOf(school))), { indicators: ['cep'] })
+    { office } = await simulate(closestToOfficialResults(compileBioclimatic(school, teachingClimate(siteOf(school)))), {
+      indicators: ['cep']
+    })
   expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, true, true])
   expect(year.report.cep.value).toBe(office.cep.value)
 }, 90000)
@@ -346,17 +350,17 @@ it('says of schools that no study was compared, where one is declared with its e
     }
   }
 })
-it('has the DH of higher education in one group, by the text with both choices of the rules', async () => {
+it('has the DH of higher education in one group, by both choices of the rules', async () => {
   const study = opened(equippedFile(7, [1]))
   expect(study.parts).toBe(undefined)
   expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'blocked'])
   const [closest, text] = [await yearOf(study), await yearOf(study, 'text')]
   expect(computed(closest.report.dh)).toBe(true)
-  expect(closest.report.dh.value).toBe(text.report.dh.value)
+  expect(closest.report.dh.value).not.toBe(text.report.dh.value)
   expect(closest.report.bbio.value).not.toBe(text.report.bbio.value)
   expect(inBoth(() => wordsOf(homesTogether(study, 'dh', true)))).toEqual([
-    expect.stringMatching(/suit seulement le texte publié.*une seule étude/),
-    expect.stringMatching(/follows the published text only.*only one study/)
+    expect.stringMatching(/une seule étude/),
+    expect.stringMatching(/only one study/)
   ])
 }, 120000)
 it('names what stands in the way of the DH of all groups', () => {
@@ -374,28 +378,40 @@ it('names what stands in the way of the DH of all groups', () => {
     )
   }
 })
+/** The section with the DH and the Cep by the closest rules, and the numbers of the last cell of a row. */
+const closestRow = name =>
+  readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8')
+    .split('### Offices and higher education, DH and Cep with the closest rules')[1]
+    .split('\n')
+    .filter(line => line.startsWith(`| \`${name}\``))
+    .map(line => line.split('|').slice(1, -1))
+const numbersOf = cell => cell.match(/\d+/g)
 it('has the differences that the comparison of the DH of higher education gave', () => {
-  const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
-      '### A building for higher education, DH predicted first'
-    )[1],
-    now = table.match(/as published is now (\d+) and (\d+) % too high/).slice(1),
+  const [[, text, , closest]] = closestRow('rset-am'),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'dh'))[1]
-  for (const words of [few, far]) expect(words.match(/\d+/g)).toEqual(now)
+  expect(few.match(/\d+/g)).toEqual(numbersOf(closest))
+  expect(far.match(/\d+/g)).toEqual(numbersOf(text))
 })
 it('has the differences that the comparison of the Cep of higher education gave', () => {
-  const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
-      '### A building for higher education, Cep predicted first'
-    )[1],
-    row = name => table.match(new RegExp(`\\| ${name} \\| ([−+])([\\d.]+) %`)).slice(1),
+  const [, row] = closestRow('rset-am'),
+    [light, heating, cooling, cep] = row.slice(1).map(cell => Number(numbersOf(cell).at(-1))),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'cep') ?? {})[1]
-  expect(Number(row('Cep and Cep,nr of the zone')[1])).toBeLessThan(1)
   expect(few).toMatch(/within 1%/)
-  expect(['Heating', 'Cooling', 'Hot water', 'Lamps'].map(row)).toEqual([
-    ['−', far.match(/(\d+)% less heating/)[1]],
-    ['+', far.match(/(\d+)% more cooling/)[1]],
-    ['−', far.match(/(\d+)% less hot water/)[1]],
-    ['+', far.match(/(\d+)% more light/)[1]]
-  ])
+  expect(cep).toBeLessThan(1)
+  expect(far).toMatch(/heating, hot water and light are within about 2%/)
+  expect(Math.max(light, heating)).toBeLessThanOrEqual(2)
+  expect(far.match(/cooling is (\d+)% higher/)[1]).toBe(String(cooling))
+})
+it('has the differences that the comparison of the DH and the Cep of offices gave', () => {
+  const names = ['rset-n', 'rset-aa', 'rset-an', 'rset-ao'],
+    offices = { building: { zones: [{ usage: 3, groups: [{}] }] }, officeEquipment: {} },
+    [dh, cep] = ['dh', 'cep'].map(fig => inBoth(() => comparedOf(offices, fig))[1]),
+    last = at => names.map(name => Number(numbersOf(closestRow(name)[at].at(-1)).at(-1))),
+    network = closestRow('rset-g')[1]
+  expect(dh.few).toMatch(new RegExp(`within ${Math.max(...last(0))}% of theirs`))
+  expect(cep.far).toMatch(new RegExp(`within about ${Math.max(...last(1))}% of that of four`))
+  expect(cep.few).toMatch(new RegExp(`still ${numbersOf(network.at(-1))[1]}% too low`))
+  expect(cep.far).toMatch(new RegExp(`count ${numbersOf(network[2])[1]}% less heat from the network`))
 })
 it('has the figures that the comparison of one study of higher education gave', () => {
   // The row of the table: light, heating, cooling and Bbio, each before and with the rule for daylight.
@@ -462,6 +478,6 @@ it.each([25, 26, 27])('has no DH or Cep of use %i, also when equipment is declar
   for (const house of [declaration, equipped]) {
     expect(whyBbioAlone(house)).toMatch(/que le Bbio/)
     expect(whyBbioOnly(house)).toBe(whyBbioAlone(house))
-    expect([hasDhByText(house), hasOfficeCep(house)]).toEqual([false, false])
+    expect(hasOfficeCep(house)).toBe(false)
   }
 })

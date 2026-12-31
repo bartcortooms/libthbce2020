@@ -4,8 +4,7 @@ import { hasOfficeCep } from './compile.ts'
 import { saidOf } from './home-words.ts'
 import { isDeclaration } from './house-kind.ts'
 import { L } from './i18n.ts'
-import { rulesNote } from './rules.ts'
-import { hasDhByText, useWords, whyBbioAlone, withoutHomes } from './use-words.ts'
+import { useWords, whyBbioAlone, withoutHomes } from './use-words.ts'
 import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Declared, Figure, Inputs } from './types.ts'
 
@@ -59,24 +58,6 @@ function withoutEquipment(house: unknown, fig: Figure) {
         `The declaration ${of} does not have the equipment that DH needs.`
       )
 }
-/** Which rules their Cep follows, whatever the choice for the other two figures. */
-export const cepByText = (house: unknown) => {
-  const [of, inEnglish] = hasDhByText(house)
-    ? ['des bâtiments d’enseignement', 'buildings for teaching']
-    : ['des bureaux', 'offices']
-  return L(
-    `Le Cep ${of} suit seulement le texte publié : il n’a pas encore de règles proches de l’officiel.`,
-    `The Cep of ${inEnglish} follows the published text only: it has no rules close to official yet.`
-  )
-}
-/** Which rules the DH of teaching follows, whatever the choice. */
-export const dhByText = () =>
-  L(
-    'Le DH des bâtiments d’enseignement suit seulement le texte publié : aucun résultat n’appuie encore d’autres règles.',
-    'The DH of buildings for teaching follows the published text only: no results support other rules yet.'
-  )
-/** Under an account of DH whose equations are those of the text: whether some of what goes into them follows another rule. */
-export const dhRulesNote = (house: unknown) => (hasDhByText(house) ? rulesNote() && ' ' + dhByText() : rulesNote())
 /** Beside the DH: which hours count, against which limit, and what is left out. All of it differs from homes, or could be thought to. */
 export const howDhCounts = (house: Declared) =>
   L(
@@ -88,5 +69,4 @@ export const howDhCounts = (house: Declared) =>
         ' Il y a une climatisation, mais le DH se calcule comme si elle était éteinte.',
         ' There is cooling, but DH is calculated as if it were off.'
       )
-    : '') +
-  (hasDhByText(house) && rulesNote() ? ' ' + dhByText() : '')
+    : '')

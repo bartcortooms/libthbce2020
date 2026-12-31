@@ -19,6 +19,9 @@ import { prepareThCBayOpenings } from '../core/ventilation/dh-bay-opening.js';
 import { prepareOfficeVentilation, type OfficeBalancedUnit } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
+import { usesEnergyRule } from './energy-comparison.js';
+import { officeProfile } from './official-differences.js';
+import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { START_C, type OfficeEquipment } from './office-dh.js';
 import { NO_HEAT, prepareOfficeHeating, type OfficeHeating, type PreparedOfficeHeating } from './office-heating.js';
@@ -116,17 +119,21 @@ function usageOf({ zones: [{ usage }] }: Building): UseWithSummer {
   return usage;
 }
 
+const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, profile: ReturnType<typeof officeProfile>, timetable: ThCTimetable) =>
+  new ResidentialThCSeason(area, [], 0, cooled ? 'COOLED' : 'UNCOOLED', data.map<number>(row => row.temperature), undefined,
+    usesEnergyRule(profile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, timetable);
+
 /** The year of one group. It stops in every hour at the balance of the air of its zone, and before that at a ventilation unit that it shares (AMB-490). */
 export function* officeEnergyYear({ building: actual, weather, equipment, edition, among }: OfficeEnergyInput, onHour?: (hour: OfficeEnergyHour) => void): GroupYear<OfficeEnergyYear> {
   const { group, heating: declared, hotWater } = requireOfficeEnergy(actual, equipment), groupId = group.id, building = actual.zones[0].isCooled ? actual : withoutCooling(actual), usage = usageOf(building);
-  const use = useScenario(usage), timetable = officeTimetable(usage);
+  const use = useScenario(usage), timetable = officeTimetable(usage), profile = officeProfile('cep', equipment.energyProfile);
   const inertia = { id: groupId, area: squareMeters(group.area), inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) };
   const { programming } = resolveThCHeatingProgramming({ kind: declared.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } }, building.location);
   const heaters = prepareOfficeHeating(declared, equipment.heatingEmitter, group, building.location, among);
-  const season = new ResidentialThCSeason(group.area, [], 0, heaters.cooling ? 'COOLED' : 'UNCOOLED', weather.data.map<number>(row => row.temperature), undefined, undefined, timetable), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
-  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
+  const season = seasonOf(group.area, weather, heaters.cooling !== undefined, profile, timetable), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
+  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C, undefined, undefined, undefined, profile), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
   const windows = openingWindows(building.envelope.windows, groupId);
-  const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, undefined, equipment.automaticWindows);
+  const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, { ...windowHypotheses(false, () => false), ...openingHypotheses(id => usesEnergyRule(profile, id)) }, equipment.automaticWindows);
   const ventilation = prepareOfficeVentilation(equipment.ventilation), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage, among), liftsOf = liftsOfGroup(equipment.lifts, group.area, among?.zoneAreaM2, usage, edition);
   const { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs;
 

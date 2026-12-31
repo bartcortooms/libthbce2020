@@ -1,6 +1,7 @@
 // Daylight that is divided twice in a group where it does not reach the whole floor (AMB-510): a rule closest to official results.
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, simulate, siteOf, teachingClimate, withBbioProfile } from 'libthbce2020'
+import { installedLampsWPerM2 } from '../dist/method/core/lighting/office-lamps.js'
 import { roomLightingControlledWPerM2 } from '../dist/method/core/lighting/room-lighting.js'
 import { UsageType } from '../dist/method/core/building/types.js'
 import { saidOf } from '../examples/studio/rule-words.ts'
@@ -25,6 +26,17 @@ describe('the daylight of a room', () => {
     // 80 % of the floor has daylight. The office has 1000 / 0.8 = 1250 lux, and the passage 1000 × 0.6 / 0.8 = 750 lux, of which it takes 0.5 × 0.6 − 0.1 = 0.2.
     const office = 0.3 * (2800 - 1250) / 2100, passage = 1 - 0.7 * 50 / 600
     expect(lamps(input, 1000, RULE)).toBeCloseTo(0.5 * 8.5 * office + 0.5 * 1.5 * passage, 12)
+  })
+
+  it('is the same for the lamps that are installed, in the DH and the Cep', () => {
+    // A switch in both rooms (C1 = 0.9 and 0.7), and lamps of 10 and 4 W/m² that people switch by the light, as above.
+    const input = rooms(['OFFICE', 0.5, 1], ['SANITARY', 0.5, 0])
+    const own = { controlPowerWPerM2: 0, presenceControl: 1, daylightControl: 1, separateDaylightControl: false }
+    input.locals[0].lamps = { ...own, powerWPerM2: 10, desk: { illuminanceLux: 500, wattsPerM2PerLux: 0.02 } }
+    input.locals[1].lamps = { ...own, powerWPerM2: 4 }
+    const installed = rule => installedLampsWPerM2(input, UsageType.OFFICE, 200, 1, 'a', rule), toilets = 0.5 * 4 * 0.7
+    expect(installed()).toBeCloseTo(0.5 * 9 * (1 - 0.7 / 6) + toilets, 12)
+    expect(installed(RULE)).toBeCloseTo(0.5 * 9 * 0.65 + toilets, 12)
   })
 
   it('does not change where daylight reaches every room, or none', () => {
@@ -60,7 +72,11 @@ describe('the closest Bbio of a building with rooms', () => {
   })
 
   it('names the rule on the page only where it can change something', () => {
-    const said = declaration => saidOf.bbio.ROOM_DAYLIGHT_DIVIDED_TWICE({ building: declaration.building, installations: [] })
+    const said = ({ building }) => {
+      const [bbio, ...others] = ['bbio', 'dh', 'cep'].map(figure => saidOf[figure].ROOM_DAYLIGHT_DIVIDED_TWICE({ building, installations: [] }))
+      expect(others).toEqual([bbio, bbio])
+      return bbio
+    }
     expect(said(withDaylight(0))).toHaveLength(1)
     const lit = withDaylight(1)
     lit.building.zones[0].groups[0].roomLighting.locals[0].daylightAccessRatio = 1

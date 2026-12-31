@@ -105,22 +105,22 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec cinq études de bureaux. Même avec la météo officielle, des écarts de 6 à 14 % restent inexpliqués dans trois d’entre elles.',
-          'We have compared our DH with only five studies of offices. Even with the official weather, differences of 6 to 14% remain unexplained in three of them.'
+          'Nous n’avons comparé notre DH qu’avec cinq études de bureaux. Avec la météo officielle et les règles proches de l’officiel, il est à 4 % au plus du leur, mais ces règles ont été retenues après la lecture de leurs résultats.',
+          'We have compared our DH with only five studies of offices. With the official weather and the rules close to official, ours is within 4% of theirs, but these rules were taken after their results were read.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre DH est égal à celui d’une des cinq études, 9 % au-dessous dans une autre, et 6 et 14 % au-dessus dans deux autres. Dans la cinquième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
-          'With the official weather and the rules close to official, our DH equals that of one of the five studies, is 9% below it in another, and 6 and 14% above it in two others. The fifth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
+          'Notre DH est égal à celui d’une des cinq études, 4 % au-dessous dans une autre, et 1 et 3 % au-dessus dans deux autres. Dans la cinquième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
+          'Our DH equals that of one of the five studies, is 4% below it in another, and 1 and 3% above it in two others. The fifth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
         )
       },
       cep: {
         few: L(
-          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, des écarts de 8 % restent inexpliqués dans deux d’entre elles.',
-          'We have compared our Cep with only five studies of offices. Even with the official weather, differences of 8% remain unexplained in two of them.'
+          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, il reste 11 % trop bas dans l’une d’entre elles, qui est sur un réseau de chaleur.',
+          'We have compared our Cep with only five studies of offices. Even with the official weather, it is still 11% too low in one of them, which is on a heat network.'
         ),
         far: L(
-          'Avec la météo officielle, notre Cep est de 3 à 4 % au-dessus de celui de deux des cinq études. Dans la troisième, qui a du froid, il est 2 % au-dessous : nous y comptons 6 % de chauffage en moins et 15 % de froid en plus. Dans la quatrième, sur un réseau de chaleur, notre Cep est 8 % au-dessous : nous y comptons 18 % de chaleur du réseau en moins et 15 % d’éclairage en plus, et notre Cep,nr est 9 % au-dessus. Dans la cinquième, avec des ventilo-convecteurs, il est 8 % au-dessus : nous y comptons 31 % d’éclairage et 20 % de froid en plus.',
-          'With the official weather, our Cep is 3 to 4% above that of two of the five studies. In the third, which has cooling, it is 2% below: there we count 6% less heating and 15% more cooling. In the fourth, on a heat network, our Cep is 8% below: there we count 18% less heat from the network and 15% more light, and our Cep,nr is 9% above it. In the fifth, with fan coils, it is 8% above: there we count 31% more light and 20% more cooling.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Cep est à environ 3 % au plus de celui de quatre des cinq études, et notre éclairage à moins de 1 % dans quatre d’entre elles. Dans la cinquième, nous comptons 17 % de chaleur du réseau en moins. Selon le texte, l’écart de son Cep n’est que de 8 %, parce qu’un éclairage trop haut cache une partie de cette chaleur manquante. Là où il y a du froid, nous en comptons jusqu’à 15 % de plus. La règle sur la lumière du jour a été retenue après la lecture de ces résultats.',
+          'With the official weather and the rules close to official, our Cep is within about 3% of that of four of the five studies, and our light within 1% in four of them. In the fifth we count 17% less heat from the network. By the text its Cep is only 8% too low, because too much light hides a part of that missing heat. Where there is cooling, we count up to 15% more of it. The rule for daylight was taken after these results were read.'
         )
       }
     }
@@ -193,12 +193,12 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle, il est 9 % au-dessus du sien dans un groupe et 16 % dans l’autre, et ces écarts restent inexpliqués.',
-          'We have compared our DH with only one study of higher education. With the official weather, ours is 9% higher in one group and 16% in the other, and these differences remain unexplained.'
+          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle et les règles proches de l’officiel, il est 6 % au-dessus du sien dans un groupe et 9 % dans l’autre, et ces écarts restent inexpliqués.',
+          'We have compared our DH with only one study of higher education. With the official weather and the rules close to official, ours is 6% higher in one group and 9% in the other, and these differences remain unexplained.'
         ),
         far: L(
-          'Avec la météo officielle, notre DH est 9 % au-dessus de celui de cette étude dans un groupe et 16 % dans l’autre. Ces écarts restent inexpliqués.',
-          'With the official weather, our DH is 9% above that of this study in one group and 16% in the other. These differences remain unexplained.'
+          'Selon le texte, notre DH est 9 % au-dessus de celui de cette étude dans un groupe et 16 % dans l’autre.',
+          'By the text, our DH is 9% above that of this study in one group and 16% in the other.'
         )
       },
       cep: {
@@ -207,8 +207,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our Cep with only one study of higher education. With the official weather, ours is within 1% of it.'
         ),
         far: L(
-          'Avec la météo officielle, nous comptons dans cette étude 2 % de chauffage en moins, 7 % de froid en plus, 2 % d’eau chaude en moins et 2 % d’éclairage en plus. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
-          'With the official weather, we count 2% less heating in this study, 7% more cooling, 2% less hot water and 2% more light. It has only one building and one machine: it says nothing about other equipment.'
+          'Avec la météo officielle et les règles proches de l’officiel, le chauffage, l’eau chaude et l’éclairage de cette étude sont chez nous à environ 2 % des siens, et le froid est 8 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
+          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of this study, and our cooling is 8% higher. It has only one building and one machine: it says nothing about other equipment.'
         )
       }
     }
@@ -275,8 +275,6 @@ export const whyBbioOnly = (house: unknown) =>
 /** Why only the Bbio of a building can be calculated, whatever its study describes. Nothing when that depends on the equipment, or when it is declared. */
 export const whyBbioAlone = (house: unknown) =>
   whyBbioOnly(house) ?? ((house as Zoned | undefined)?.officeEquipment ? undefined : useWords(house)?.noYear)
-/** Whether its DH follows the published text with both choices of the rules (AMB-485). */
-export const hasDhByText = (house: unknown) => withoutHomes(house) && !isOffices(house) && !whyBbioOnly(house)
 /** No study of offices in several groups was compared, for any figure (AMB-470, AMB-481 and AMB-490). */
 const noGroups = (): Compared => ({
   few: L(

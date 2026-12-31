@@ -1,6 +1,6 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
-import { cepByText, howDhCounts } from './offices.ts'
+import { howDhCounts } from './offices.ts'
 import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
@@ -896,8 +896,7 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
             ? L('Le Cep est celui du bâtiment entier. ', 'Cep is that of the whole building. ')
             : '',
           fig === 'dh' ? howDhCounts(study.last.declaration) + ' ' : '',
-          comparedOf(study.last.declaration, fig)?.few,
-          fig === 'cep' ? ' ' + cepByText(study.last.declaration) : ''
+          comparedOf(study.last.declaration, fig)?.few
         )
   const count = homesIn(study),
     flats = flatsOf(study.last.declaration)
