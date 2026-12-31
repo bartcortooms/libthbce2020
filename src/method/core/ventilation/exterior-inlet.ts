@@ -1,6 +1,6 @@
 /** REQ-061: exterior-inlet characteristics and Eqs147–149 owner allocation, §5.6.3.2. */
 import type { CubicMetersPerHour, Length } from '../../utils/units.js';
-import { type FixedExteriorAirInlets, calculateFixedExteriorInletFlow, hasResidentialExteriorInletContext,
+import { type FixedExteriorAirInlets, calculateFixedExteriorInletFlow, hasResidentialExteriorInletContext, isInletUsage,
   validateFixedExteriorAirInlets } from './fixed-exterior-inlet.js';
 
 export interface PressureRegulatingExteriorAirInlets extends Omit<FixedExteriorAirInlets, 'kind'> {
@@ -66,7 +66,7 @@ export function validateExteriorAirInlets(input: ExteriorAirInlets): void {
 /** Complete declared inventory; the consuming zone also checks its actual owner set. */
 export function validateGroupedPressureRegulatingExteriorAirInlets(input: GroupedPressureRegulatingExteriorAirInlets): void {
   if (!input || input.kind !== 'group-pressure-regulating-exterior' ||
-      (input.usage !== 'INDIVIDUAL_HOUSE' && input.usage !== 'COLLECTIVE_HOUSING') ||
+      !isInletUsage(input.usage) ||
       !Number.isFinite(input.zoneHeight) || input.zoneHeight <= 0 || !Array.isArray(input.groups) || input.groups.length < 2 ||
       Object.keys(input).some(key => !['kind', 'usage', 'zoneHeight', 'lowerThresholdPa', 'upperThresholdPa', 'groups'].includes(key))) {
     throw new Error('Grouped pressure-regulating exterior inlets require residential usage, positive zoneHeight and a complete group inventory.');
