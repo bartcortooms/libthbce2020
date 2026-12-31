@@ -41,6 +41,8 @@ interface Desk {
   guide?: { axis: 0 | 1; at: number } | undefined
   /** The part of the chosen wall that can be pushed by itself, from its left end. */
   part?: { from: number; to: number } | undefined
+  /** What the pull does to the openings, in words. */
+  said?: string | undefined
 }
 export const desk: Desk = { upstairs: false, refusals: 0 }
 export const goTo = (patch: Partial<Desk>) => {

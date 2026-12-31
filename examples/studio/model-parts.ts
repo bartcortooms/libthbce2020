@@ -457,14 +457,11 @@ function tiles(bench: Bench, id: string, [a, b, c, d]: Corner[], holes: Vec[][] 
 }
 /** Any other outline: its slopes, and a triangle over each gable wall. */
 function putSlopes(bench: Bench, { footprint, height, pitch = 0, gables = [] }: Massing, base: number, more: Partial<Piece>) {
-  roofOver(footprint, gables).slopes.forEach(({ corners }, i) =>
-    bench.plane(
-      'roof:' + i,
-      'face',
-      corners.map(([p, z]): Corner => [p, base + height + z * pitch]),
-      more
-    )
-  )
+  roofOver(footprint, gables).slopes.forEach(({ corners }, i) => {
+    const raised = corners.map(([p, z]): Corner => [p, base + height + z * pitch])
+    bench.plane('roof:' + i, 'face', raised, more)
+    rows(bench, 'roof:' + i, raised, pitch)
+  })
   for (const i of gables) {
     const [a, b] = [footprint[i], footprint[(i + 1) % footprint.length]],
       half = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2
@@ -476,20 +473,33 @@ function putSlopes(bench: Bench, { footprint, height, pitch = 0, gables = [] }: 
     )
   }
 }
+/** Rows of tiles on a slope of any outline, each at one height. They begin at the eaves. */
+function rows(bench: Bench, id: string, corners: readonly Corner[], pitch: number) {
+  const low = Math.min(...corners.map(([, z]) => z)),
+    high = Math.max(...corners.map(([, z]) => z)),
+    step = 0.42 * pitch
+  for (let z = low + step; z < high - 0.01; z += step) {
+    const cuts = corners.flatMap(([p, a], i): Point[] => {
+      const [q, b] = corners[(i + 1) % corners.length]
+      return a > z !== b > z ? [lerp(p, q, (z - a) / (b - a))] : []
+    })
+    cuts.sort((p, q) => p[0] - q[0] || p[1] - q[1])
+    if (cuts.length > 1 && Math.abs(cuts[0][0] - cuts.at(-1)![0]) < 1e-6) cuts.sort((p, q) => p[1] - q[1])
+    for (let k = 0; k + 1 < cuts.length; k += 2)
+      bench.courses.push({ id, points: [at(cuts[k], z + SLAB + 0.004), at(cuts[k + 1], z + SLAB + 0.004)] })
+  }
+}
 function putWings(bench: Bench, massing: Massing, base: number, more: Partial<Piece>) {
   const { footprint, height, first = 0 } = massing,
     planes = overWings(footprint, height, massing.pitch!),
     { corner } = wingsOf(footprint)
   planes
     .filter(({ down }) => down)
-    .forEach(({ corners }, i) =>
-      bench.plane(
-        'roof:' + i,
-        'face',
-        corners.map(([p, z]): Corner => [p, z + base]),
-        more
-      )
-    )
+    .forEach(({ corners }, i) => {
+      const raised = corners.map(([p, z]): Corner => [p, z + base])
+      bench.plane('roof:' + i, 'face', raised, more)
+      rows(bench, 'roof:' + i, raised, massing.pitch!)
+    })
   for (const { corners } of planes.filter(plane => !plane.down)) {
     const [p, q] = [corners[0][0], corners[1][0]],
       way: Vec = p[0] === q[0] ? [p[0] - corner[0], 0, 0] : [0, p[1] - corner[1], 0],

@@ -1,8 +1,10 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
+import { movedWords, pushWithOpenings } from './plan-push.ts'
+import type { Moved } from './plan-push.ts'
 import { settleBeside } from './plan-sunspace.ts'
 import { phone } from './screen.ts'
 import { draw, state } from './store.ts'
-import { againstOf, along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, pushPart, boxOf, Refused, sideOf } from './plan-house.ts'
+import { againstOf, along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, boxOf, Refused, sideOf } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
 import { dial, frame, setOrigin, takesOpenings, underRoof } from './plan-sheet.ts'
@@ -57,26 +59,27 @@ function wallWith(floor: Floor, [x, y]: XY) {
 export function pushed(plan: Floor, id: string, by: number) {
   const { from, to } = desk.part!
   let middle: XY = [0, 0],
-    begins: XY = [0, 0]
+    begins: XY = [0, 0],
+    moved: Moved | undefined
   const own = tried(next => {
-    pushPart(next, indexOf(next, id), from, to, by)
+    moved = pushWithOpenings(next, indexOf(next, id), from, to, by)
     const i = indexOf(next, 'p2'),
       [a, b] = [next.pts[i], next.pts[i + 1]],
       { x0, y0 } = boxOf(next.pts)
     middle = [(a[0] + b[0]) / 2 - x0, (a[1] + b[1]) / 2 - y0]
     begins = [x0, y0]
-    for (const opening of next.openings) keepOn(next, opening, roomNow())
     settleGarage(next)
     settleBeside(next)
-  })
-  return { own, middle, begins }
+    // From here on the openings are those of the plan, also where they are supposed: they stay where one saw them.
+  }, true)
+  return { own, middle, begins, said: moved && movedWords(moved) }
 }
 /** Pushes it from the buttons beside the plan. */
 export function pushBy(id: string, by: number) {
   try {
-    const { own, middle } = pushed(seen().floor, id, by)
+    const { own, middle, said } = pushed(seen().floor, id, by)
     desk.part = undefined
-    keep(own)
+    keep(own, said)
     const wall = wallWith(seen().floor, middle)
     goTo({ chosen: wall ? { kind: 'wall', id: wall.id } : undefined })
   } catch (error) {
@@ -181,7 +184,8 @@ function pulledTo({ kind, id, from, plan, wall, part }: Drag, to: XY) {
       by = tenth((to[0] - from[0]) * nx + (to[1] - from[1]) * ny)
     if (!by) return
     desk.part = part
-    const { own, middle, begins } = pushed(plan, wall!, by)
+    const { own, middle, begins, said } = pushed(plan, wall!, by)
+    desk.said = said
     setOrigin(...begins)
     desk.pulled = own
     desk.chosen = { kind: 'wall', id: wallWith(seen().floor, middle)?.id ?? wall! }
@@ -383,7 +387,7 @@ export function listen(svg: SVGElement, redraw: () => void) {
       if (sideOf(plan, i) !== sideOf(seen().floor, i)) desk.chosen = undefined
     }
     if (event.type === 'pointercancel') return goTo({ pulled: undefined, guide: undefined })
-    keep(desk.pulled)
+    keep(desk.pulled, kind === 'part' ? desk.said : undefined)
   }
   svg.addEventListener('pointerup', stop)
   svg.addEventListener('pointercancel', stop)
