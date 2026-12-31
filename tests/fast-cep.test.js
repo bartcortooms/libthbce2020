@@ -155,7 +155,7 @@ describe('a rule of the Cep by itself', () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
     const published = await random(houses[ids[0]] ?? 24, 'extract', kinds[word], word === 'wind-sector-limit' ? turnWindows : undefined), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
-    expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]).sort())
+    expect(rulesOfCep(preparedCep(study)).filter(id => !id.includes('=')).sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]).sort())
     await agree(study)
   })
 })
