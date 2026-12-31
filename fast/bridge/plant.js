@@ -192,12 +192,13 @@ function backupOf(backup) {
   refuse(backup.kind !== 'DIRECT_JOULE_HEATING_BACKUP' || backup.identicalGenerators !== 1 || backup.generationManagement !== 'CASCADE', 'EQUIPMENT', 'a second heater for the rooms')
   return [1, backup.nominalPowerW]
 }
+/** Minutes that a machine needs to start, by what it heats or cools. */
+const startOf = ({ emitterTypology }) => [32, 19, 6, 2][emitterTypology - 1]
 /** The heat pump as a heater of the rooms: a table, its use at part load and its limits. */
 export function heatingPumpOf({ heating }) {
   const { compressor, limits, identicalMachines: machines } = heating, variable = compressor.kind !== 'ON_OFF'
-  const start = [32, 19, 6, 2][compressor.emitterTypology - 1]
   const range = limits.selector === 'NONE' ? limits : { selector: limits.selector, minimumOutdoorAirC: limits.minimumOutdoorAirC, maximumDownstreamWaterC: limits.maximumDepartureWaterC }
-  return [...heating.usefulCop.flat(), ...kilowatts(heating.absorbedPowerW, machines), machines * heating.idlePowerPerMachine, start,
+  return [...heating.usefulCop.flat(), ...kilowatts(heating.absorbedPowerW, machines), machines * heating.idlePowerPerMachine, startOf(compressor),
     variable ? heating.continuousMinimumLoadingRatio : 1, variable ? heating.continuousCopRatioAtMinimum : 1, ...limitsOf(range)]
 }
 const GROUND_PUMPS = ['PERMANENT', 'ON_DEMAND', 'ON_DEMAND_VARIABLE_SPEED']
@@ -256,7 +257,7 @@ export function coolingOf({ cooling, coolingGenerator, generators }, standby, pr
   const machine = prepared ? prepared : both ? reversible(generator, standby) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
   const emitter = lib.resolveThCCoolingEmitter(cooling.emitter), variable = of.compressor.kind !== 'ON_OFF'
   return [1, emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1,
-    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW, machine.identicalMachines), machine.identicalMachines * of.idlePowerPerMachine, 2,
+    CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW, machine.identicalMachines), machine.identicalMachines * of.idlePowerPerMachine, startOf(of.compressor),
     variable ? of.continuousMinimumLoadingRatio : 1, variable ? of.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumOutdoorAirC, minimumIndoorAirC])]
 }
 
@@ -329,7 +330,8 @@ export function heatersOf(declarations, given) {
 const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', ...Object.keys(STOVES)])
 /** What heats the rooms: shares of its heat, differences of temperature in K, and the heat asked for 1 W in the rooms. */
 export function emitterOf({ emitter }) {
-  refuse(!EMITTERS.has(emitter?.kind) && !lib.isAirUnitWithHeaters(emitter), 'EQUIPMENT', emitter?.kind)
-  const of = lib.resolveDhSingleHeatingEmitter(emitter)
+  const parts = emitter?.kind === 'EMITTERS_OF_PARTS'
+  refuse(!parts && !EMITTERS.has(emitter?.kind) && !lib.isAirUnitWithHeaters(emitter), 'EQUIPMENT', emitter?.kind)
+  const of = parts ? lib.resolveEmittersOfParts(emitter).equivalent : lib.resolveDhSingleHeatingEmitter(emitter)
   return [of.convectiveFraction, of.sensorAirFraction, raw(of.spatialVariation), raw(of.temporalVariation), raw(of.presenceCorrection), 1 / (1 - of.backLossFraction)]
 }

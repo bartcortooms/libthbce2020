@@ -1,6 +1,8 @@
 // The fast Cep of flats, offices and teaching beside the library, in the result and in every hour.
 //
 //   node fast/bridge/test/compare-cep-buildings.js rooms [first] [number]               the offices of the specification with other equipment and uses
+//   node fast/bridge/test/compare-cep-buildings.js units [first] [number]               the same with machines that heat and cool the air, and fans in their indoor units
+//   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
 //   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
 //
@@ -10,7 +12,7 @@ import { hourColumnsCepBuilding, hourColumnsCepGroup } from '../index.js'
 import { T, fast } from './compare.js'
 import { randomEnergy } from './compare-cep.js'
 import { yearsAt } from './compare-dh.js'
-import { imported, randomPart } from './compare-dh-buildings.js'
+import { imported, randomPart, withRecirculation } from './compare-dh-buildings.js'
 import { dice } from './random-house.js'
 
 /** What the library has of an hour in the columns of the fast calculation, and what counts as the size of a quantity. The first of each pair is of homes, the second of offices. */
@@ -61,8 +63,8 @@ export async function compareCepBuilding(study, tolerance = 1e-7) {
 }
 
 /** Other heaters, lifts, car parks and panels for the offices of `randomPart`, the same for the same number. */
-function randomOffices(seed) {
-  const declaration = randomPart(seed), { officeEquipment } = declaration, { chance, between, one, whole } = dice(seed + 6e6)
+function randomOffices(seed, part = randomPart) {
+  const declaration = part(seed), { officeEquipment } = declaration, { chance, between, one, whole } = dice(seed + 6e6)
   if (seed % 3 > 0) officeEquipment.heating.nominalPowerW *= one([0.3, 1, 1])
   if (chance(0.4)) officeEquipment.lifts = Array.from({ length: whole(1, 2) }, (_, k) => ({ id: 'lift-' + k, kind: one(['GEARED', 'GEARLESS', 'OTHER']), loadKg: one([630, 1000]), speedMPerS: 1, travelM: between(6, 20), floors: whole(2, 6),
     balance: one(['DEFAULT', 0.4]), standby: one(['DEFAULT', { powerW: 120, first: { dropW: 60, afterS: 300 } }]) }))
@@ -72,12 +74,30 @@ function randomOffices(seed) {
 }
 
 const count = (from, number) => Array.from({ length: number }, (_, k) => +from + k)
-export async function* rooms(from = 0, number = 5) {
+export async function* rooms(from = 0, number = 5, of = randomOffices) {
   for (const seed of count(from, +number)) {
-    const declaration = randomOffices(seed), climate = await yearsAt(declaration)
+    const declaration = of(seed), climate = await yearsAt(declaration)
     yield [seed, profile => T.compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...(profile === 'closest' ? { energyProfile: 'closest', comfortProfile: 'closest' } : {}) } }, climate)]
   }
 }
+
+const compressor = { kind: 'VARIABLE', emitterTypology: 3, continuous: { status: 'SOURCE_DEFAULT' } }
+const machine = { identicalMachines: 1, idleRatio: { status: 'CERTIFIED', ratio: 0.006 },
+  heating: { compressor, limits: { selector: 'NONE' }, performance: { kind: 'DECLARED_COP', declaredCopPivot: 4, absorbedPowerPivotW: 5000, nominalHeatingPowerAt7W: 20000 } },
+  cooling: { compressor, limits: { selector: 'NONE' }, nominalCoolingPowerW: 20000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 4, absorbedPowerPivotW: 5000 } } }
+/** Machines on outdoor air with one or two sets of indoor units, most with fans of their own, and sometimes an electric heater. */
+function withUnits(seed) {
+  const declaration = randomOffices(seed), { officeEquipment } = declaration, { chance, one } = dice(seed + 7e6), sets = one([[0.9], [0.5, 0.4]])
+  const fans = () => ({ control: one(['BY_HAND', 'NEVER_STOPS', 'STOPS_WITHOUT_NEED']), highSpeedW: 200, middleSpeedW: 100, lowSpeedW: 20, ...(chance(0.5) ? { veryLowSpeedW: 5 } : {}) }), fanned = chance(0.8)
+  declaration.building.zones[0].isCooled = true
+  delete officeEquipment.heatingEmitter
+  officeEquipment.heating = { kind: 'REVERSIBLE_AIR_TO_AIR', restart: officeEquipment.heating.restart, machine, cooling: { restart: 'FIXED_CLOCK' },
+    units: sets.map(servedAreaRatio => ({ ceilingBand: 'BELOW_4', heating: { servedAreaRatio, spatialClass: 'C', temporalControl: { status: 'CERTIFIED', variationK: 0.4 } }, cooling: { servedAreaRatio, temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'NO_TOTAL_SHUTOFF' } }, ...(fanned ? { fans: fans() } : {}) })),
+    ...(chance(0.4) ? { heaters: [{ servedAreaRatio: 0.1, nominalPowerW: 1000, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }] } : {}) }
+  return declaration
+}
+export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))
+export const units = (from, number) => rooms(from, number, withUnits)
 const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)
 export async function* flats(from = 0, number = 5, more = '') {
   for (const seed of count(from, +number)) {
@@ -89,7 +109,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }
