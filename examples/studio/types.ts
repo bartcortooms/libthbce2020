@@ -176,6 +176,8 @@ export interface Nearest {
   limit: number | undefined
   over: boolean
   share?: number | undefined
+  /** It is of the fast calculation. */
+  fast?: true | undefined
 }
 /** The full record of the hours stays in the worker. */
 export type AnnualReport = Omit<Report, 'hours'> & {

@@ -19,6 +19,7 @@ import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './
 import { phone } from './screen.ts'
 import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
+import { drop, dropSoon, hold, letGo } from './hand.ts'
 import { shownFigures } from './results.ts'
 import { isSection, largestBay } from './model.ts'
 import { inCentimetres, resistanceOf, whatRCounts, whichIsBetter } from './insulation.ts'
@@ -293,7 +294,15 @@ function exactly(key: Offered, inputs: Inputs) {
   return h(
     'div.exact',
     h('h3', L('Valeur exacte', 'Exact value')),
-    part(Sliders, { exact, inputs, onTry: patch => attempt(key, { ...all, ...patch }) }),
+    part(Sliders, {
+      exact,
+      inputs,
+      onHold: patch => hold(key, { ...all, ...patch }),
+      onTry: patch => {
+        attempt(key, { ...all, ...patch })
+        letGo()
+      }
+    }),
     key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null
   )
 }
@@ -392,23 +401,38 @@ interface Held {
   value: number
 }
 /** The exact values of a setting. Two scales of one value, such as R and U, move together while either is held. */
-const Sliders = ({ exact, inputs, onTry }: { exact: Exact[]; inputs: Inputs; onTry: (patch: Patch) => void }) => {
-  const [held, hold] = useState<Held>()
+const Sliders = ({
+  exact,
+  inputs,
+  onHold,
+  onTry
+}: {
+  exact: Exact[]
+  inputs: Inputs
+  onHold: (patch: Patch) => void
+  onTry: (patch: Patch) => void
+}) => {
+  const [held, carry] = useState<Held>()
+  // Nothing stays in the hand when the panel closes.
+  useEffect(() => drop, [])
   return exact.map(item =>
     part(Slider, {
       key: nameOfScale(item),
       exact: item,
       now: held?.field === item[0] ? held.value : inputs[item[0]],
       held: held?.on === nameOfScale(item) ? held.shown : undefined,
-      onHold: (shown, value) => hold({ on: nameOfScale(item), shown, field: item[0], value }),
+      onHold: (shown, value) => {
+        carry({ on: nameOfScale(item), shown, field: item[0], value })
+        onHold({ [item[0]]: value })
+      },
       onTry: value => {
-        hold(undefined)
+        carry(undefined)
         onTry({ [item[0]]: value })
       }
     })
   )
 }
-/** An exact value on a slider. It follows the hand, and is tried when it is let go. */
+/** An exact value on a slider. It follows the hand, and so do the figures. It is tried when it is let go. */
 const Slider = ({
   exact,
   now,
@@ -440,7 +464,10 @@ const Slider = ({
       value,
       style: { '--at': (100 * (value - min)) / (max - min) + '%' },
       oninput: event => onHold(event.target.valueAsNumber, valueOf(event.target.valueAsNumber)),
-      onchange: event => onTry(valueOf(event.target.valueAsNumber))
+      onchange: event => onTry(valueOf(event.target.valueAsNumber)),
+      // Back at the value where it was taken nothing has changed, and the browser says nothing.
+      onpointerup: dropSoon,
+      onpointercancel: dropSoon
     })
   )
 }

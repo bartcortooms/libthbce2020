@@ -102,6 +102,8 @@ function figuresSoon() {
   }, 200)
 }
 on('figures', figuresSoon)
+// The figures under a slider: they alone move, while it is in the hand.
+on('hand', () => safely('tabs', renderTabs))
 
 // The pictures are drawn at the room they have: another width or height is another drawing. The width is that of an empty
 // line over them. The pictures themselves change in height all the time, and Safari can report an error when what is
