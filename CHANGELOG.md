@@ -29,6 +29,7 @@ Results of a declaration that 0.20.0 accepts change in nine cases. The first is 
 - **The DH and the Cep of offices, higher education and schools, closest to official results,** follow the rules that offices support or that hold for every building. The Cep had none, and the DH of offices had two. In five studies of offices DH is now within 4 % of the file, where one was 14 % too high, and Cep within about 3 % in four. In the fifth, on a heat network, Cep goes from 8 to 11 % too low, because too much light hid a part of the heat that is missing. The calculation by the text does not change. (AMB-531)
 - **The power at rest in cooling of offices and teaching, closest to official results,** is that of the cooling mode, as in homes. In one study of offices the electricity for cooling was 15 % too high and is now 2 % too high, and Cep goes from 3 to 1 % too high. A machine whose file has one entered share for all its modes keeps that share, also in homes. The calculation by the text does not change. (AMB-318 and AMB-560)
 - **The Cep of a building for higher education** was predicted and then compared with its study: within 1 % of the file, with cooling 7 % too high.
+- Bbio, DH and Cep of offices take about a fifth less time, and those of homes up to 6 % less, with the same results.
 
 ### Declarations and interface
 
