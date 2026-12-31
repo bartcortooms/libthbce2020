@@ -1127,3 +1127,18 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 }
 /* Over the settings of the example: the way to its plan. */
 .exampleActs { margin: 0 0 14px; }
+/* Who asks the computer for more contrast: no grey words, and lines that are seen. The pictures keep their colours. */
+@media (prefers-contrast: more) {
+  :root[data-look] { --soft: var(--ink); --faint: var(--ink); --hair: var(--mark); --rule: var(--mark); --edge: var(--ink); --mark: var(--ink); }
+  .seg button[aria-pressed="true"], .pop > .readings, .bubble, .toastNote, dialog { outline: 1px solid var(--ink); outline-offset: -1px; }
+}
+/* Colours chosen by the computer, as the contrast themes of Windows. They take away every background and shadow, so what is
+   chosen gets their own colour of a choice, a box gets a line, and what is told by colour (bars, keys, pictures) keeps ours. */
+@media (forced-colors: active) {
+  :is(.gauge, .sumBar, .twoTrack, .reachTrack, .leverTrack, .exchangeBar, .keys i, .sw, .legend i, .lookButton i, #image > .frame, .strip) { forced-color-adjust: none; }
+  :is(#image > .frame, .strip) { color: var(--ink); } #image > .frame:not(:has(.halves, .split)) { background: var(--scene); }
+  :is(.seg button, .chip, .months button, .variants > button)[aria-pressed="true"], .months button[aria-pressed="true"] span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.tab[aria-selected="true"], .option[aria-checked="true"], .form[aria-pressed="true"]) { outline: 3px solid Highlight; outline-offset: -3px; }
+  .primary, .second, .setting, .seg, .toastNote, .bubble, .tip, .pop > .readings, .houseActs > summary, .houseList, .menu, dialog { border: 1px solid; }
+  input[type="range"]::-webkit-slider-thumb { border: 2px solid; } input[type="range"]::-moz-range-thumb { border: 2px solid; }
+}
