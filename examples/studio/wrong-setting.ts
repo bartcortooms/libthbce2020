@@ -123,7 +123,7 @@ const answers = (): Record<OfHouse, string> => ({
   cold: L('Puissance qu’il faut au séjour par grand froid', 'Power the living room needs in deep cold'),
   wet: L('Pièces d’eau', 'Wet rooms'),
   recharge: L('Heures de chauffe du ballon', 'Hours when the tank heats'),
-  heatedFloors: L('Plancher chauffant à l’étage', 'Heated floor upstairs'),
+  heatedFloors: L('Étages du plancher chauffant', 'Storeys of the heated floor'),
   buffer: L('Ballon tampon', 'Buffer tank'),
   bufferLitres: L('Volume du ballon tampon', 'Volume of the buffer tank'),
   bufferC: L('Température du ballon tampon', 'Temperature of the buffer tank')

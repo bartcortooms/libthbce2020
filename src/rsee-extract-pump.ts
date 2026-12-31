@@ -15,21 +15,22 @@ export function onExtractedAir(records: Records, generation: XmlNode, machine: X
   return machine.name === extractPump && records.number(machine, 'Sys_Thermo_ds') === 6 && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 3
 }
 
-// Table 361: how many temperatures of the water were tested, in the order of Annexe III. The column is that of air of 20 °C.
+// Table 361: how many temperatures of the water were tested, in the order of Annexe III. The column is that of air of 20 °C in the tables for extracted air alone (tableau 364, p. 1458, and 372, p. 1464).
+// Those for the mixture with outdoor air have one column more, for 0 °C, so their fourth is 15 °C (tableaux 363 and 371).
 const modes = {
-  _Ch: { waterC: [23.5, 32.5, 42.5, 51, 60], rows: [[1], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]] },
-  _Ecs: { waterC: [5, 15, 25, 35, 45, 55, 65], rows: [[4], [3, 4], [2, 3, 4], [2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]] }
+  _Ch: { columns: 5, waterC: [23.5, 32.5, 42.5, 51, 60], rows: [[1], [1, 2], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]] },
+  _Ecs: { columns: 6, waterC: [5, 15, 25, 35, 45, 55, 65], rows: [[4], [3, 4], [2, 3, 4], [2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]] }
 } as const
 const column = 3
 
 function performanceOf(records: Records, machine: XmlNode, mode: '_Ch' | '_Ecs') {
-  const status = records.number(machine, 'Statut_Donnee' + mode), { waterC, rows: choices } = modes[mode]
+  const status = records.number(machine, 'Statut_Donnee' + mode), { waterC, columns, rows: choices } = modes[mode]
   if (status === 2) {
     if (records.number(machine, 'Statut_Val_Pivot' + mode) === 2) return { kind: 'SOURCE_DEFAULT' }
     const pivot = pivotOf(records, machine, mode)
     return pivot?.kind === 'DECLARED_COP' ? pivot : undefined
   }
-  const rows: readonly number[] | undefined = choices[(records.number(machine, `Theta_Aval_Air_Extrait_Eau${mode}`) ?? 0) - 1], cell = tables(records, machine, mode), cells = rows?.map(row => cell(row, column))
+  const rows: readonly number[] | undefined = choices[(records.number(machine, `Theta_Aval_Air_Extrait_Eau${mode}`) ?? 0) - 1], cell = tables(records, machine, mode, [waterC.length, columns]), cells = rows?.map(row => cell(row, column))
   if (status !== 1 || !rows || !cells || cells.includes(undefined) || records.number(machine, `Theta_Amont_Air_Extrait_Eau${mode}`) !== 1) return undefined
   return { kind: 'MEASURED', waterTemperaturesC: rows.map(row => waterC[row]), cop: cells.map(item => item!.cop), absorbedPowerW: cells.map(item => item!.watts), performanceStatus: cells.map(item => item!.status) }
 }

@@ -51,7 +51,7 @@ function floorOf(records: Records, { floor, cooled }: Plant): OfficeHeatedFloor 
 const lists = ['Performance_Fr', 'Pabs_Fr', 'COR_Fr'] as const, choices = ['Theta_Aval_Air_Eau_Fr', 'Theta_Amont_Air_Eau_Fr'] as const
 /** AMB-418: the machine with the choice of temperatures that its cells have, when the choice that the file writes has cells without values. */
 function withFilledCells(records: Records, machine: XmlNode, note: NoteOfPlant): XmlNode {
-  const cell = tables(records, machine, '_Fr', lists[0]), all = [0, 1, 2, 3, 4], { downstream, upstream } = modes.coolingWater.matrix.selections!
+  const cell = tables(records, machine, '_Fr', [5, 5], lists[0]), all = [0, 1, 2, 3, 4], { downstream, upstream } = modes.coolingWater.matrix.selections!
   const complete = (rows: readonly number[] = [], columns: readonly number[] = []) => rows.length > 0 && columns.length > 0 && rows.every(row => columns.every(column => cell(row, column)))
   const [aval, amont] = choices.map(name => (records.number(machine, name) ?? 0) - 1) as [number, number]
   if (records.number(machine, 'Statut_Donnee_Fr') !== 1 || complete(downstream[aval], upstream[amont])) return machine
