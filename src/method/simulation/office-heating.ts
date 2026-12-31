@@ -119,7 +119,7 @@ function electric(heating: OfficeElectricHeating, emitter: OfficeHeatingEmitter,
 }
 
 /** The indoor units in the words of a unit that blows warm air. Its certified variation is at least 0.4 K, where that of an electric heater is 0.2 K. */
-function unitsOf({ convectionCategory, convectiveShare, spatialClass, ceilingBand, temporalControl }: OfficeHeatingEmitter, areaM2: number): DhSingleHeatingEmitterInput {
+export function unitsOf({ convectionCategory, convectiveShare, spatialClass, ceilingBand, temporalControl }: OfficeHeatingEmitter, areaM2: number): DhSingleHeatingEmitterInput {
   if (convectionCategory !== 'AIR_HEATING' || convectiveShare !== undefined) throw new Error("The indoor units of an air-to-air machine blow warm air: their heatingEmitter has convectionCategory 'AIR_HEATING' and no convectiveShare.");
   if (spatialClass !== 'B2' && spatialClass !== 'C') throw new Error("Indoor units that blow air have the spatialClass 'B2' or 'C' (Tableau 82).");
   // At most 100 m² for each unit (p. 531). Their number changes no result.

@@ -26,7 +26,7 @@ export async function compareDhBuilding(study, began = study, tolerance = 1e-7) 
 
 const EXTRA = { startHour: 22, endHour: 7, startsAboveC: 24, stopsBelowC: 21, smallestDifferenceK: 2, outdoorAboveC: 10 }
 /** Offices and teaching with other ventilation, water and lamps, the same for the same number. */
-function randomPart(seed) {
+export function randomPart(seed) {
   const { chance, between, one, whole } = dice(seed + 5e6), usage = [3, 3, 4, 5, 7][seed % 5], declaration = part(usage), { officeEquipment } = declaration, { ventilation } = officeEquipment, [group] = declaration.building.zones[0].groups
   if (usage < 5) group.roomLighting.edition = 'FROM_MAY_2026'
   delete officeEquipment.start
@@ -57,12 +57,12 @@ const count = (from, number) => Array.from({ length: number }, (_, k) => +from +
 const roomRules = new Set(['MEETING_ROOM_AT_500_LUX', 'ROOM_DAYLIGHT_DIVIDED_TWICE'])
 /** The engine starts with 18 °C in the mass, and the library with 19 (AMB-391), but it can be told. */
 export const asTheEngine = (officeEquipment, climate) => ({ ...officeEquipment, start: { airC: 19, surfaceC: 19, massC: 18, operativeC: 19, humidityKgPerKg: Math.max(0, weatherFor(climate).dh.data.getHour(0).humidityRatio) } })
-const closestOfRooms = 'hypotheses:' + [...new Set(Object.entries(T.officialDifferences).flatMap(([id, { closest = [], offices = [], words }]) => closest.includes('dh') && offices.includes('dh') && !roomRules.has(id) ? [words.dh] : []))].join('+')
+export const closestOf = key => 'hypotheses:' + [...new Set(Object.entries(T.officialDifferences).flatMap(([id, { closest = [], offices = [], words }]) => closest.includes(key) && offices.includes(key) && !roomRules.has(id) ? [words[key]] : []))].join('+')
 /** Each gives a name and the study by a profile. */
 export async function* rooms(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
     const declaration = randomPart(seed), climate = await yearFor(declaration)
-    const by = (equipment, profile) => T.compileBioclimatic({ ...declaration, officeEquipment: { ...equipment, ...(profile === 'closest' ? { comfortProfile: closestOfRooms } : {}) } }, climate)
+    const by = (equipment, profile) => T.compileBioclimatic({ ...declaration, officeEquipment: { ...equipment, ...(profile === 'closest' ? { comfortProfile: closestOf('dh') } : {}) } }, climate)
     yield [seed, profile => by(declaration.officeEquipment, profile), profile => by(asTheEngine(declaration.officeEquipment, climate), profile)]
   }
 }
@@ -75,18 +75,19 @@ export async function* flats(from = 0, number = 5) {
     yield [seed, homes(T.compileDeclaration(flat, await yearFor(flat)))]
   }
 }
-async function* imported(weather, ...files) {
+/** `by` gives the study of a home by a profile. */
+export async function* imported(weather, by, ...files) {
   const years = new Map(), read = (zone, scenario) => ({ csv: readFileSync(join(weather, `${zone}_${scenario}.csv`), 'utf8'), source: 'official', id: zone + scenario })
   for (const file of files) for (const { position } of T.inspectRsee(readFileSync(file, 'utf8')).buildings) try {
     const text = readFileSync(file, 'utf8'), { declaration } = T.importRseeEnergy(text, { building: position, permitDepositDate: '2025-01-01', automaticProtection: { eclimAutoLux: 20000, tophLimHighC: 26, tophLimLowC: 25 } })
     const location = T.siteOf(declaration), { zone } = location
     if (!years.has(zone)) years.set(zone, { thBC: read(zone, 'Th-BC'), thD: read(zone, 'Th-D') })
-    yield [file + ' ' + position, homes(T.compileDeclaration(declaration, await T.loadClimate({ location, ...years.get(zone) })))]
+    yield [file + ' ' + position, by(T.compileDeclaration(declaration, await T.loadClimate({ location, ...years.get(zone) })))]
   } catch (error) { console.log(JSON.stringify({ name: file + ' ' + position, notImported: error.message.slice(0, 200) })) }
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, flats }[kind] ?? ((...files) => imported(kind, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy, begunBy = studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareDhBuilding(studyBy(profile), begunBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

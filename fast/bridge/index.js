@@ -6,12 +6,13 @@
 // All variants of a house that share one climate object share its weather and the sun on their surfaces.
 import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
+import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh } from './cep-building.js'
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 export { Refused, refusals }
 export { supported, supportedCep, supportedDh, unsupported } from './rules.js'
-export { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep }
+export { cepOf, hourColumnsCep, hourColumnsCepBuilding, hourColumnsCepGroup, numbersOfCep, preparedCep, rulesOfCep }
 export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
 
@@ -37,7 +38,7 @@ export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters'
 
 export async function fastBbio(wasm) {
   const { instance } = await WebAssembly.instantiate(wasm, {})
-  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, building_dh: runBuildingDh, flat_cep: runCep } = instance.exports
+  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, building_dh: runBuildingDh, flat_cep: runCep, building_cep: runBuildingCep } = instance.exports
   const checked = result => {
     if (result >= 0) return result
     throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output(), failed())))
@@ -124,6 +125,11 @@ export async function fastBbio(wasm) {
     return { used: part(0, 6), bought: part(6, 12), fuel: part(12, 14), panels: part(14, 16), ...(v[16] ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(17) } : {}) }
   }
   /** `begun` when the library has begun a year with this DH in it. */
+  /** The same for flats, offices and teaching: the answer of the engine as it is. */
+  const calculateCepBuilding = (climate, ids, building, { hours = false } = {}) => {
+    const n = checked(runBuildingCep(placeOf(climate, 'Th-BC'), rulesFor(ids), ...give(building), hours ? 1 : 0))
+    return new Float64Array(memory.buffer, out(), n).slice()
+  }
   const dhOf = (study, options, begun = false) => {
     const prepared = preparedDh(study), several = isDhBuilding(prepared), rules = rulesOfDh(prepared)
     const numbers = several ? numbersOfDhBuilding(prepared, timetables, options) : numbersOfDh(prepared)
@@ -138,8 +144,14 @@ export async function fastBbio(wasm) {
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
      *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH, and STOPPED. */
     cep: orStopped('cep', (study, options) => {
-      const prepared = preparedCep(study), numbers = numbersOfCep(prepared, study.climate), rules = rulesOfCep(prepared)
+      const prepared = preparedCep(study), several = isCepBuilding(prepared), rules = rulesOfCep(prepared)
+      const numbers = several ? numbersOfCepBuilding(prepared, study.climate, timetables, options) : numbersOfCep(prepared, study.climate)
       requireLibrary(study, 'cep')
+      if (several) {
+        // Rooms that are cooled get no lump sum, and their DH may need what only the DH has not.
+        const { dh } = prepared.building.zones[0].isCooled && !prepared.thc ? { dh: 0 } : dhOf(study, { anyway: options?.anyway }, true)
+        return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, [...rules, ...rulesOfCepBuilding], withDh(numbers, dh), options), options?.hours)
+      }
       const { dh } = dhOf(study, {}, true), year = calculateCep(study.climate, rules, numbers, options)
       return { ...cepOf(prepared, dh, year), ...(year.coldTank ? { coldTank: true } : {}), ...(year.hours ? { hours: year.hours } : {}) }
     }),

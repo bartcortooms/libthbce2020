@@ -15,7 +15,7 @@ import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { energyComparisonBasis, usesEnergyRule, type EnergyComparisonBasis, type EnergyComparisonProfile } from './method/simulation/energy-comparison.js'
 import type { DhCalculationBasis } from './method/simulation/dh-comparison.js'
 import { officeProfile } from './method/simulation/official-differences.js'
-import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
+import { firstHourAlone, yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
 import { UsageType, type Building } from './method/core/building/types.js'
 import type { AnnexEdition } from './method/core/regulatory/annex-edition.js'
 import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.js'
@@ -114,6 +114,13 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
   } catch (error) {
     return refuse('officeEquipment', message(error))
   }
+}
+
+/** @internal The first hour of that year, with all that is checked before it. */
+export function startOfficeEnergy(equipment: OfficeEquipment, building: Building, weather: ResidentialEvaluationWeather, edition?: AnnexEdition): void {
+  const [refused] = officeEnergyIssues(equipment, building) ?? [sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating'])]
+  if (refused) throw new Error(refused.message)
+  firstHourAlone(officeEnergyYear({ building, weather: preparedWeather({ building }, weather, 'thc').data, equipment, ...(edition && { edition }) }))
 }
 
 /** The year of the equipment, with the light and the fans of the car parks. */

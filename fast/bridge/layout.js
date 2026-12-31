@@ -341,8 +341,8 @@ export function checkRooms({ zones }, ids, indicator = 'bbio') {
     // Installed lamps only follow the light that a room needs when a sensor or a dimmer does.
     refuse(usage === OFFICES && locals.some(({ type, lamps }) => type === 'MEETING_ROOM' && (indicator === 'bbio' || lamps.daylightControl > 1)) && (edition !== 'FROM_MAY_2026' || ids.includes('MEETING_ROOM_AT_500_LUX')), 'RULE', 'a meeting room of offices at 500 lx')
     refuse(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') && usage !== SPORTS && locals.some(({ daylightAccessRatio }) => daylightAccessRatio !== 1), 'RULE', 'ROOM_DAYLIGHT_DIVIDED_TWICE')
-    refuse(indicator === 'dh' && usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
-    refuse(indicator === 'bbio' && usage !== OFFICES, 'RULE', 'an ordinary week on the last day of the year for use ' + usage)
+    refuse(indicator !== 'bbio' && usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
+    refuse(indicator !== 'dh' && usage !== OFFICES, 'RULE', 'an ordinary week on the last day of the year for use ' + usage)
   }
 }
 

@@ -2,7 +2,9 @@ import { weatherFor } from './climate.js'
 import { startResidentialBbio } from './method/authoring/residential-evaluation-house.js'
 import { startResidentialYear } from './method/authoring/residential-composed-evaluation.js'
 import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
+import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 import { startOfficeDh } from './office-dh.js'
+import { startOfficeEnergy } from './office-energy.js'
 import { calculateBuildingThermalBridgeRatio } from './method/indicators/bbio/thermal-bridge-ratio.js'
 import { AnnualSimulation } from './method/simulation/annual-simulation.js'
 import type { BuildingPartsBbioInput } from './method/simulation/building-parts-bbio.js'
@@ -27,8 +29,11 @@ function start(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void {
     return startResidentialBbio(inputs, weather)
   }
   if (state.kind !== 'house') {
-    if (indicator !== 'dh' || state.office === undefined) throw new Error('A study without equipment has no DH and no Cep.')
-    return startOfficeDh(state.office, state.prepared.building, weather)
+    if (state.office === undefined) throw new Error('A study without equipment has no DH and no Cep.')
+    const { office, prepared: { building }, input } = state
+    if (indicator === 'cep') startOfficeEnergy(office.equipment, building, weather, annexEditionOf(input.dhFiling?.permitDepositDate))
+    // The lump sum for cooling in the Cep needs the DH too.
+    return startOfficeDh(office, building, weather)
   }
   startResidentialYear(indicator, state.request, weather, state.plan)
 }

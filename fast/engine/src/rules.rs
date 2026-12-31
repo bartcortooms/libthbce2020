@@ -178,13 +178,10 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("heat-of-several-heaters.only-heater-in-a-restart", "not-for-a-single-heater"),
     ("balanced-ventilation-of-a-dwelling.frost-without-a-coil", "never"),
     ("balanced-ventilation-of-a-dwelling.unequal-flows", "as-printed"),
-    ("heat-pump-in-an-hour.time-to-change-over", "none-and-cooling-gets-the-whole-hour"),
-    ("heat-pump-in-an-hour.rest-of-a-reversible-machine", "heating-unless-it-gives-cold"),
     ("heat-pump-hot-water-before-heating.season-for-hot-water-only", "not-the-heating-season"),
-    ("air-around-the-generation.season-of-cooling", "left-out"),
     ("combustion-boiler.losses-for-heating-in-a-restart", "warm-the-rooms"),
     ("source-electricity-by-use.hours-in-which-it-counts", "always"),
-    ("tank-totals.after-a-week-below-the-setpoint", "stops"),
+    ("cooling-coils-of-the-emitters.emitters-that-dry-the-air", "only-with-declared-fans"),
 ];
 
 impl Rules {
