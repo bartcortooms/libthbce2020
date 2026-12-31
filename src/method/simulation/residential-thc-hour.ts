@@ -1648,6 +1648,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
         meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature),
+        seasons: { heating: effectiveHeating.authorized, cooling: cooledOpening?.effectiveCooling.authorized === true },
         ...(sharedIdleW === undefined ? {} : { roomMachine: { idlePowerW: sharedIdleW, waterAlone: thcEffectiveSeasonType(effectiveHeating.authorized, cooledOpening?.effectiveCooling.authorized === true) === 'MID' } }) });
       const hotWaterTime = sharedIdleW === undefined ? {} : { hotWaterTime: thermodynamicWaterHeaterHour!.machine.loadingRatio };
       const tankHour = directTankHour !== undefined ? directTankHour : thermodynamicWaterHeaterHour; // At most one selected tank.
