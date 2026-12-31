@@ -209,7 +209,8 @@ export function tankComponent(reading: { mapped: Lines, approximated: Lines, hom
   const several = sorts.length > 1, servedBy = ({ serves }: Tank) => usual ? taps.records : serves.map(place => taps.records[place]!)
   const homesOn = (sort: Tank) => servedBy(sort).reduce((sum, item) => sum + item.homes, 0)
   if (several) mapped.add('WATER_HEATERS_OF_HOMES', sorts.length)
-  if (!outside && sorts.some(sort => sort.count !== homesOn(sort))) approximated.add('TANKS_AND_HOMES')
+  // A home with several records of taps counts at each (AMB-187), and is still one home.
+  if (!outside && sorts.some(sort => sort.count !== Math.min(homesOn(sort), homes))) approximated.add('TANKS_AND_HOMES')
   if (loop) loopNotes(reading, loop, outside)
   const represented = (sort: Tank, i: number) => sortOf(sort, servedBy(sort), homes, homesOn(sort) / sort.count, nameOfSort(id, i), groupId)
   const [first, ...others] = sorts.map((sort, i) => ({

@@ -462,3 +462,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-586 | One extraction fan for several groups of offices or teaching | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-587 | Air handling units that blow air from the rooms in again | [Offices](offices.md#dh-of-offices) |
 | AMB-605 | A sunlit unheated space without a floor, or with a surface that looks down | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-606 | Houses in several groups whose taps name them twice in a study file | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |

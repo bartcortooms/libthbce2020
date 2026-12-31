@@ -192,12 +192,17 @@ class SharedByGroups {
 }
 
 /** The number of homes of each group, from its taps, when they add up to those of the zone. */
+/**
+ * The homes of each group, by its records of taps. Houses can have several records each, and then the records of a group name the same houses (AMB-606):
+ * read so, the groups have the fewest houses that the file allows, so when these are the houses of the zone, no other reading fits.
+ */
 function homesOfGroups(records: Records, zone: XmlNode, flats: boolean): readonly number[] | undefined {
-  const homes = records.list(zone, 'Groupe_Collection', 'Groupe').map(group => {
+  const counts = records.list(zone, 'Groupe_Collection', 'Groupe').map(group => {
     const taps = records.list(group, 'Emetteur_ECS_Collection', 'Emetteur_ECS')
-    return taps.length ? sum(homesOnTaps(records, flats, taps) ?? [Number.NaN]) : Number.NaN
+    return (taps.length ? homesOnTaps(records, flats, taps) : undefined) ?? [Number.NaN]
   })
-  return sum(homes) === records.number(zone, 'NB_logement') ? homes : undefined
+  const apart = counts.map(sum), together = counts.map(of => new Set(of).size === 1 ? of[0]! : sum(of)), readings = flats ? [apart] : [apart, together]
+  return readings.find(homes => sum(homes) === records.number(zone, 'NB_logement'))
 }
 
 const blocked = (envelope: RseeImport, code: 'HOMES_OF_GROUPS' | 'SHARED_GENERATION_ELSEWHERE' | 'BALANCED_PART'): RseeSummerImport => {
