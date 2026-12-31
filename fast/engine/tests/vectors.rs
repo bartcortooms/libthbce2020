@@ -585,7 +585,7 @@ fn again(g: &G, r: &Rules) -> Out {
     let slots: Vec<Slot> = g.l("p_ch").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
     let x = restart(r, kind, &slots, 0, g.b("Aut_ch_eff"), g.n("theta_ext"), g.n("theta_base_ext"), g.n("theta_iich_plus"), g.n("theta_iich_relance_1"));
     let clock = match g.w("Type_pgrm_fr") { "1" => CoolingClock::FixedHours, "2" => CoolingClock::FixedHoursIndoor, _ => CoolingClock::None };
-    let slots: Vec<Slot> = g.l("p_fr").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
+    let slots: Vec<Slot> = g.l("p_fr").iter().map(|p| Slot { p_fr: *p as i8, ..Slot::default() }).collect();
     let y = restart_cooling(r, clock, &slots, 0, g.b("Aut_fr_eff"), g.n("theta_iifr_plus"), g.n("theta_iifr_relance_1"));
     Ok(vec![("theta_iich_relance", v(x)), ("theta_iifr_relance", v(y))])
 }
