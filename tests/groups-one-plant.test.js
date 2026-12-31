@@ -35,7 +35,7 @@ function group (kind, id, count, homes, { edit = () => {}, change = () => {} } =
   change(study)
   return compileDeclaration(study, climate)
 }
-/** Outside the heated volume, where the fast calculation knows a common boiler or tank too. */
+/** Outside the heated volume. */
 const outside = study => {
   if (boilerIn(study)) boilerIn(study).installation.generator.location = 'UNHEATED'
   else pumpIn(study).system.storage.position = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.6 }
@@ -69,20 +69,24 @@ describe('several groups as one', () => {
 
 /** Groups of equal flats against the uncut group. Only rounding is left, but it can open a window an hour earlier (AMB-217). */
 async function sameAsUncut (kind, counts, options) {
-  const whole = await simulate(group(kind, 'whole', 5, 5), { indicators: options.indicators }), cut = await simulateGroups(counts.map((count, i) => group(kind, `part-${i}`, count, 5)), options)
+  const studies = counts.map((count, i) => group(kind, `part-${i}`, count, 5)), whole = await simulate(group(kind, 'whole', 5, 5), { indicators: options.indicators }), cut = await simulateGroups(studies, options)
   expect(whole.finalEnergy.status).toBe('computed')
   for (const value of [cut.finalEnergy.value / 5, ...cut.groups.map(({ finalEnergy }) => finalEnergy.value)]) near(value, whole.finalEnergy.value, 'final energy', 1e-5)
-  return { whole, cut }
+  return { studies, whole, cut }
 }
 
 describe.each(['boiler', 'heat pump'])('groups on one %s', kind => {
   it('are the uncut group when it is cut in two', async () => {
     let years = 0
     const onProgress = ({ mode, completed, total }) => { if (mode === 'thc' && completed === total) years++ }
-    const { whole, cut } = await sameAsUncut(kind, [2, 3], { indicators, onProgress })
+    const { studies, whole, cut } = await sameAsUncut(kind, [2, 3], { indicators, onProgress })
     for (const { value } of [cut.cep, ...cut.groups.map(({ cep }) => cep)]) near(value, whole.cep.value, 'Cep', 1e-5)
     for (const { dh } of cut.groups) near(dh.value, whole.dh.value, 'DH', 1e-5)
     expect(years).toBe(1)
+    // The plant stands in the heated volume, so what it loses warms the rooms.
+    const fast = await loadFast()
+    fast.dhGroups(studies).groups.forEach(({ dh }, i) => expect(dh).toBeCloseTo(cut.groups[i].dh.value, 4))
+    expect(fast.cepGroups(studies).cep).toBeCloseTo(cut.cep.value, 4)
   }, 240000)
 
   // The first extracts more air, so it takes in that of the others. The last has more sun and lighter walls.

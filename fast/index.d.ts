@@ -127,7 +127,7 @@ export interface FastCalculator {
   cep(study: Study): FastCep | FastRefusal
   /** The DH of the groups of one zone of homes, from one study for each, as `simulateGroups` takes them. `hall`: the group that is the hall of the zone. */
   dhGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastDhGroups | FastRefusal
-  /** Their Cep together. Each group has equipment of its own, or they share a boiler or heat pump. Lifts and solar panels can be common too. */
+  /** Their Cep together. Each group has equipment of its own, or they share a boiler, a heat pump or a heat network. Lifts and solar panels can be common too. */
   cepGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastCepGroups | FastRefusal
 }
 

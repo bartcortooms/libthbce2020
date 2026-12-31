@@ -172,11 +172,16 @@ function boilerWater({ generator, tank, homes = 1, unlikeHomes, ecsOperatingWate
 }
 
 /** A tank, its exchanger and what the heat pump of the rooms gives it: a table and its limits. */
-export function warmedTank(tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure) {
-  const { chargeExchanger } = storage
-  return [...tankOf(tank, raw(storage.standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure),
-    1, chargeExchanger.relativeHeight, raw(chargeExchanger.effectiveUa), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
+export const warmedTank = (tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure, size = 1) =>
+  [...tankWithExchanger(tank, storage, departure, size), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
+/** `size` equal tanks as one, and the exchanger through which a generator warms it. */
+export function tankWithExchanger(tank, { standingLoss, chargeExchanger }, departure, size = 1) {
+  return [...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure)), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
 }
+/** The kinds of heat network in the order of the engine. */
+const NETWORKS = ['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']
+/** The substations of a heat network, with the number of their kind in front. */
+export const substationOf = ({ network, insulationClass, count, nominalPower, renewableShare }) => [3, NETWORKS.indexOf(network), insulationClass, nominalPower / 1000, count, renewableShare]
 /** The tank of a heat pump that also heats the rooms. */
 function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, context) {
   refuse(tank.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
