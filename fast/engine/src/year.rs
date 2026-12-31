@@ -410,6 +410,7 @@ pub struct Group<'a> {
     by_hours: bool,
     at_once: bool,
     start_of_cooling: Option<StartOfCooling>,
+    start_of_heating: Option<StartOfHeating>,
     today: Day,
     opened: bool,
     /// `None` for a group without a sunspace, which is nearly every one.
@@ -470,7 +471,8 @@ impl<'a> Group<'a> {
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
-            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
+            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default),
+            start_of_heating: (calc != Calc::ThD && r.usage.homes && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
         }
     }
 
@@ -610,6 +612,10 @@ impl<'a> Group<'a> {
             } else {
                 season_running_sums(rules, j as i64, r.room.a_gr, &self.past, self.season.nb_redemarrage, &self.sums)
             };
+            if let Some((cold, hours)) = self.start_of_heating.as_mut().and_then(|h| h.sums(s.nb_j_integration_ch > 0.0)) {
+                s.mg_dh_ch = cold;
+                s.nb_h_occ_somme_ch = hours;
+            }
             s.settle()?;
             self.sums = s;
             let input = SeasonInput {
@@ -966,6 +972,9 @@ impl<'a> Group<'a> {
         }
         if let Some(s) = &mut self.start_of_cooling {
             s.hour(w.op_free, warm_limit(rules, slot.theta_iifr, theta_rm), slot.i_occ);
+        }
+        if let Some(s) = &mut self.start_of_heating {
+            s.hour(w.op_free, slot.theta_iich, slot.i_occ);
         }
         if slot.i_occ {
             let (cold, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);

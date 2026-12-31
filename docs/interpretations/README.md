@@ -475,3 +475,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-620 | Windows while both seasons run | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
 | AMB-621 | Several buildings on one generation of electric heaters | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
 | AMB-622 | The wind at windows below 60° | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
+| AMB-625 | The day on which heating starts in autumn, and again in spring, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |

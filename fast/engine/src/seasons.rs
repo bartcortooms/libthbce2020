@@ -148,6 +148,7 @@ impl Past {
         };
         if let Some(d) = first {
             let from = from.max(nine(d - 1));
+            s.nb_j_integration_ch = (p.nb_j_integration_ch + 1.0).min(28.0);
             s.mg_dh_ch = sum(&self.cold, from);
             s.nb_h_occ_somme_ch = sum(&self.occ, from);
         }
@@ -223,6 +224,47 @@ impl StartOfCooling {
     pub fn warm_enough(&self) -> bool {
         let (sum, least) = self.sums();
         sum >= least
+    }
+}
+
+/// Rule `HEATING_START_SUM`: the cold that starts the heating of homes in autumn, and again in spring, in the Bbio and in the Cep. The published text is that of `season-running-sums` (p. 86, Eqs. 68 to 70).
+/// The sum begins on the same day as in the text. 28 days are added to the first, and then the day leaves that Eq. 70 prints, so the first two days stay in it beside the last 27.
+/// An hour compares its own setpoint with the temperature of the hour before, and the cold ends an hour before the decision.
+#[derive(Clone, Debug, Default)]
+pub struct StartOfHeating {
+    /// K below the setpoint in every hour of the year so far, and whether people were there.
+    under: Vec<(f64, bool)>,
+    before: Option<f64>,
+    /// The hours that had passed at the last decision, and at 9 h of the day where the running sum begins.
+    decided: usize,
+    first: Option<usize>,
+}
+
+impl StartOfHeating {
+    /// 27 days.
+    const LAST: usize = 648;
+    /// Two days.
+    const STAY: usize = 48;
+
+    /// The hour that ends: its mean operative temperature without power, the setpoint for heating of this hour, and whether people are there.
+    #[inline]
+    pub fn hour(&mut self, theta_op: f64, setpoint: f64, people: bool) {
+        let under = self.before.filter(|_| people).map_or(0.0, |t| (setpoint - t).max(0.0));
+        self.under.push((under, people));
+        self.before = Some(theta_op);
+    }
+
+    /// At 9 h, when a day more has ended. `runs`: the text adds up the cold today. The sum in °C·h and the hours with people, or none.
+    pub fn sums(&mut self, runs: bool) -> Option<(f64, f64)> {
+        let now = self.under.len();
+        let yesterday = std::mem::replace(&mut self.decided, now);
+        self.first = if runs { self.first.or(Some(yesterday)) } else { None };
+        let first = self.first?;
+        let stays = (first + Self::STAY).min(now);
+        let from = now.saturating_sub(Self::LAST).max(stays);
+        let cold = |a: usize, b: usize| self.under[a.saturating_sub(1)..b.saturating_sub(1)].iter().map(|x| x.0).sum::<f64>();
+        let people = |a: usize, b: usize| self.under[a..b].iter().filter(|x| x.1).count() as f64;
+        Some((cold(first, stays) + cold(from, now), people(first, stays) + people(from, now)))
     }
 }
 

@@ -272,6 +272,8 @@ class BbioRun {
           runningMeanC,
           coolingStart: usesBbioRule(this.config.comparisonProfile, 'COOLING_START_THRESHOLD') &&
             (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
+          heatingStart: usesBbioRule(this.config.comparisonProfile, 'HEATING_START_SUM') &&
+            (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:HEATING_START' : undefined,
           seasonHour: usesBbioRule(this.config.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
         }));
       }

@@ -2,13 +2,19 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
-## 0.24.1
+## 0.25.0
 
-Every calculated result is that of 0.24.0.
+### Calculated results
+
+Results of a declaration change in one case. The published calculation does not change.
+
+- **The day on which heating starts in autumn, and again in spring, closest to official results,** in the Bbio and the Cep of homes. An hour counts with the temperature of the hour before, the cold ends an hour before the decision, and the sum follows equation 70 of Annexe III (p. 86) as printed, so its first two days stay in it. Heating started one to five days early in 29 of the 86 starts that we compared, and now none is early or late. In our studies the Bbio of 31 of 84 buildings changes, by at most 0.45 %, and in all but two it falls. Only 4 of these come closer to the file and 27 move away: their mean difference goes from 0.16 to 0.25 %. The 46 buildings with homes that do not change are too low as well, by 0.19 % in the middle one. The middle one of the 31 goes from 0.10 to 0.19 % too low, so to the same place. We noticed this only after the count, and we do not know why nearly all homes come out a little low. The Cep of 22 of 66 buildings changes, by −0.31 to +0.06 %: 11 come closer to the file and 11 move away. DH does not change. (`HEATING_START_SUM`, AMB-625)
 
 ### Declarations and interface
 
-- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. The air-to-air machine that warms the rooms may also heat the tank, and cool or not. Windows of homes, offices and teaching may have Venetian blinds, worked by hand or by a control, in the Bbio, the DH and the Cep. What it answered before does not change. [What it knows](docs/fast.md)
+- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. The air-to-air machine that warms the rooms may also heat the tank, and cool or not. Windows of homes, offices and teaching may have Venetian blinds, worked by hand or by a control, in the Bbio, the DH and the Cep. What it answered before changes only by the rule above. [What it knows](docs/fast.md)
+- **`heating-start`** is a new word for the profiles of the Bbio and the Cep.
+- **The study import refuses a heat pump water heater whose table of performance has another size** than Annexe III prints for its air: 7 rows and 5 columns for outdoor air (figure 126, p. 782), 7 and 6 for extracted air (figure 127, p. 784). It took the value in the place of the pivot whatever the size, so it could take one that was measured at another temperature. The blocker is `WATER_HEATER_VALUES`. The same holds for the hot water of machines that also heat the rooms with outdoor air. Every such table in our study files has the right size.
 
 ## 0.24.0
 

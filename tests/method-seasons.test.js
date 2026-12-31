@@ -13,9 +13,9 @@ const comfortable = () => 21
 const none = () => 0
 
 /** Run a year. Temperature is the operative temperature without heating or cooling, needs are in Wh/m². */
-function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0, coolingStart }) {
+function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0, coolingStart, heatingStart }) {
   const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 168,
-    runningMeanC: Array.from({ length: 365 }, (_, i) => runningMean(i + 1)), coolingStart })
+    runningMeanC: Array.from({ length: 365 }, (_, i) => runningMean(i + 1)), coolingStart, heatingStart })
   const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({
     iteration, occupied: occupied(iteration), thetaOpZeroPowerC: temperature(iteration), qSysChWh: heating(iteration) * area, qSysFrWh: cooling(iteration) * area
   }).seasonType)
@@ -65,6 +65,24 @@ describe('heating season (§4.6.3, eqs. 76 to 81)', () => {
     const on = Array.from({ length: 182 }, (_, i) => i + 1).filter(d => types[24 * d - 1] === 3)
     expect(on.filter(d => d > 60)).toEqual([...Array.from({ length: 22 }, (_, i) => 61 + i), 102, 103, 104, 105, 106, 107, 108])
     expect(heatingEndDay).toBe(109)
+  })
+
+  // Our hypothesis HEATING_START_SUM (AMB-625), with somebody always home. 9h on day 252 is iteration 6031 in summer time. The clock changes back on day 302.
+  describe('by the hypothesis for its first day', () => {
+    const both = given => [year(given), year({ ...given, heatingStart: 'OWN_HYPOTHESIS:HEATING_START' })].map(({ heatingStartDay }) => heatingStartDay)
+    it('takes the temperature of the hour before, and leaves out the last hour', () => {
+      // 5 °C too cold from 5h UTC on day 255. At 9h, 7h UTC, on that day the text has 2 × 5 = 10 and on day 256 130. The limit is 20.
+      // At 11 °C too cold the text has 22 on day 255. The hour before leaves 11 of it, and without the last hour nothing.
+      const from = deficit => ({ temperature: iteration => iteration >= 254 * 24 + 5 ? 19 - deficit : 21 })
+      expect(both(from(5))).toEqual([256, 256])
+      expect(both(from(11))).toEqual([255, 256])
+    })
+    it('keeps the first two days in the sum', () => {
+      // 1.3 °C too cold in 12 hours of the first day of the sum, 15.6 °C·h, and in 22 hours before 9h on day 286, 28.6 °C·h.
+      // Four weeks hold only the 28.6, under a limit of 40. By the hypothesis both count, 44.2, and the limit is 40 × (48 + 648)/672 = 41.4.
+      const cold = iteration => (iteration >= 6040 && iteration < 6052) || (iteration >= 284 * 24 + 7 && iteration < 285 * 24 + 5)
+      expect(both({ temperature: iteration => cold(iteration) ? 17.7 : 21 })).toEqual([undefined, 286])
+    })
   })
 
   it('changes at 9h, legal time', () => {

@@ -397,6 +397,15 @@ const startOfCooling =
       )
     )
 
+const startOfHeating = ({ building }: Ruled) =>
+  rule(
+    building.zones.some(isOfHomes),
+    L(
+      'Pour remettre le chauffage en automne ou au printemps, chaque heure compte avec la température de l’heure d’avant. La somme garde ses deux premiers jours. Dans le texte, elle porte sur quatre semaines, et chaque heure compte avec sa propre température.',
+      'To bring the heating back in autumn or in spring, each hour counts with the temperature of the hour before. The sum keeps its first two days. In the text it takes four weeks, and each hour counts with its own temperature.'
+    )
+  )
+
 type Id = keyof typeof officialDifferences
 /** The sentence of a rule, for a building in which it can change something, or the rule whose sentence says it too. */
 type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
@@ -427,6 +436,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
     COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    HEATING_START_SUM: startOfHeating,
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
     MEETING_ROOM_AT_500_LUX: meetingRooms,
@@ -532,6 +542,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    HEATING_START_SUM: startOfHeating,
     SUMMER_SEASON_WITHOUT_COOLING: study =>
       rule(
         study.building.zones.some(zone => isOfHomes(zone) && !zone.isCooled) && hasShutters(study),
