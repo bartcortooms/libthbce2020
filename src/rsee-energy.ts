@@ -327,7 +327,7 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
     heatingProgramming: { kind: programme.kind, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } },
     heatingScenarioTail: { selectors: [0, 0, 0, 0, 0, 1], provenance: { source: 'Conventional schedule after the end of the year', id: id + '-tail' } },
     installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: study.building.zones[0]!.usage === 2 ? 'HALLS_AND_STAIRS' : 'NONE', parkingVentilation: carParks && ventilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: lifts ? 'LIFTS' : 'NONE', ...(lifts ? { lifts } : {}), ecsCirculation: 'NONE', electricalStorage: 'NONE' },
-    initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors with the windows closed' }, seasonHistory: [],
+    initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors, 18 °C in the mass, with the windows closed (AMB-034)' }, seasonHistory: [],
       state: { configurationId, buildingId, groupId, endHour: 0, thermal: roomsAtStart, humidity: 0.006, operativeTemperature: 292.15,
         openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })),
         shutterHistory: { previousMaximumC: 0, currentMaximumC: 'EMPTY' }, effectiveHeating: { utcDay: 0, authorized: true }, restartHeatingTarget: 0,

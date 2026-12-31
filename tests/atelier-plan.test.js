@@ -19,6 +19,7 @@ import {
   moveWall,
   nearest,
   pullWall,
+  pushPart,
   setLength,
   setThick,
   sound,
@@ -34,10 +35,13 @@ import { sunspaceTrouble } from '../examples/studio/plan-sunspace.ts'
 import { coveredBy, garageFacts, garageTrouble } from '../examples/studio/plan-garage.ts'
 import { insist, inRoof, place, settleOpenings, trouble } from '../examples/studio/plan-openings.ts'
 import { follow, lowerFacts, merge, raise, stepsOf, upperTrouble } from '../examples/studio/plan-upper.ts'
-import { typed } from '../examples/studio/plan-lengths.ts'
+import { typed } from '../examples/studio/field.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
 import { undecided } from '../examples/studio/own-range.ts'
 import { bridgesOf, withPsi } from '../examples/studio/junctions.ts'
+import { goneWords, pushWithOpenings } from '../examples/studio/plan-push.ts'
+import { EAVES, VERGE } from '../examples/studio/house-measures.ts'
+import { gablesIn, roofOver } from '../examples/studio/roof-any.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { state } from '../examples/studio/store.ts'
@@ -88,12 +92,14 @@ describe('The walls of a drawn plan', () => {
       expect(measuresOf(plan)).toMatchObject({ width: 12, depth: 10, corner, cutWidth: 4.2, cutDepth: 3.5 })
       // What was known of the whole walls is still known.
       expect(known(plan).filter(Boolean)).toHaveLength(2)
-      expect(() =>
-        cutCorner(
-          copy(plan),
-          plan.pts.findIndex((_, i) => !insideAt(plan, i))
-        )
-      ).toThrow(/un seul coin/)
+      // The library calculates any outline with right angles, so another corner can go too.
+      const more = copy(plan)
+      cutCorner(
+        more,
+        plan.pts.findIndex((_, i) => !insideAt(plan, i) && !insideAt(plan, (i + 1) % 6) && !insideAt(plan, (i + 5) % 6))
+      )
+      sound(more)
+      expect(more.pts).toHaveLength(8)
       cutCorner(
         plan,
         plan.pts.findIndex((_, i) => insideAt(plan, i))
@@ -129,11 +135,145 @@ describe('The walls of a drawn plan', () => {
       ['left', 12],
       ['down', 9]
     )
-    expect(() => walked(step)).toThrow(/un seul coin/)
+    // A U, with its court of 4 × 2 m in front.
+    expect(walked(step).pts).toHaveLength(8)
+    expect(areaOf(walked(step).pts)).toBeCloseTo(12 * 9 - 4 * 2, 9)
+    step[1] = { way: 'up', length: 7.5 }
+    step[3] = { way: 'down', length: 7.5 }
+    expect(() => walked(step)).toThrow(/trop peu de place/)
   })
   it('read a length as people write it', () => {
     expect(['8,40', '8.4', ' 8,40 m', '12', ',5'].map(typed)).toEqual([8.4, 8.4, 8.4, 12, 0.5])
     expect(['', 'abc'].map(typed)).toEqual([undefined, undefined])
+  })
+})
+/** A rectangle of 34 × 10 m with teeth of 1 m along its front: four walls more for each. */
+const comb = teeth => {
+  const plan = behind({ width: 14, depth: 10 })
+  setLength(plan, 0, 34)
+  plan.openings = []
+  for (let k = 0; k < teeth; k++) pushPart(plan, 4 * k, 2, 5, 1)
+  return plan
+}
+describe('A part of a wall pushed in or out', () => {
+  it('leaves the openings where they are, and names one that has no place left', () => {
+    const plan = behind({ width: 14, depth: 10 }),
+      was = copy(plan)
+    plan.openings = [
+      { id: 'a', wall: plan.walls[0].id, level: 'ground', kind: 'window', at: 1, w: 1.2, h: 1.25, sill: 0.9 },
+      { id: 'b', wall: plan.walls[0].id, level: 'ground', kind: 'bay', at: 6, w: 2, h: 2.15, sill: 0 },
+      // It stands over the end of the part, and is wider than what is left on either side.
+      { id: 'c', wall: plan.walls[0].id, level: 'ground', kind: 'bay', at: 8.5, w: 4, h: 2.15, sill: 0 },
+      ...plan.openings.filter(({ wall }) => wall !== plan.walls[0].id)
+    ]
+    const taken = pushWithOpenings(plan, 0, 5, 9.5, -3),
+      place = id => {
+        const { wall, at } = plan.openings.find(item => item.id === id),
+          [x, y] = plan.pts[plan.walls.findIndex(item => item.id === wall)]
+        return [x + at, y]
+      }
+    expect(plan.pts).toHaveLength(8)
+    expect(areaOf(plan.pts)).toBeCloseTo(140 - 4.5 * 3, 9)
+    expect(place('a')).toEqual([1, 0])
+    expect(place('b')).toEqual([6, 3])
+    const others = ({ openings, walls }) => openings.filter(({ wall }) => walls.slice(-3).some(({ id }) => id === wall))
+    expect(others(plan)).toEqual(others(was))
+    expect(taken.gone.map(({ id }) => id)).toEqual(['c'])
+    expect(goneWords(was, 0, taken)).toMatch(/mur du devant.*baie coulissante de 4,00 × 2,15.m, à 8,50.m du bout gauche/)
+  })
+  it('gives up to 24 walls, which the text of the plan holds', () => {
+    const plan = comb(5)
+    plan.walls[21].u = 0.2
+    plan.openings = [{ id: 'x', wall: plan.walls[20].id, level: 'ground', kind: 'window', at: 5, w: 1, h: 1, sill: 1 }]
+    plan.placed = ['ground']
+    sound(plan)
+    // The round begins at the first tooth, which stands two walls further.
+    const text = planText(plan),
+      again = readPlan(text)
+    expect(text).toMatch(/_i19-200_gw18-500-/)
+    expect(again.pts).toHaveLength(24)
+    expect(again.walls[19].u).toBe(0.2)
+    expect(planText(again)).toBe(text)
+    pushPart(plan, 20, 2, 5, 1)
+    expect(() => sound(plan)).toThrow(/24 murs au plus/)
+  })
+  it('is refused in words where the library would refuse the outline', () => {
+    const court = behind({ width: 14, depth: 10 })
+    pushPart(court, 0, 5, 9, -8.5)
+    expect(() => sound(court)).toThrow(/trop peu de place/)
+    const slit = behind({ width: 14, depth: 10 })
+    pushPart(slit, 0, 5, 5.8, -3)
+    expect(() => sound(slit)).toThrow(/moins de 1 m entre deux murs/)
+    // Two inside corners that nearly touch.
+    const neck = { pts: [[0, 0], [6, 0], [6, 5], [12, 5], [12, 11], [5, 11], [5, 6], [0, 6]] } // prettier-ignore
+    expect(() => sound(neck)).toThrow(/trop peu de place/)
+  })
+  it('leaves one lower roof in a court of the upper floor, sloping out of it', () => {
+    const plan = behind({ width: 14, depth: 11, storeys: 'two' })
+    raise(plan)
+    plan.upper.openings = []
+    pushPart(plan.upper, 0, 4.7, 9.4, -4)
+    const facts = lowerFacts(plan.upper, plan, { kind: 'attic', rise: 0.8 }, {
+      openings: [], ceiling: 2.5, between: 0.3, roof: 'attic', pitch: 35, joined: () => false
+    }) // prettier-ignore
+    // One slope over 4 m from the wall at its end, and none from the two walls that face each other.
+    expect(facts.outerM2).toBeCloseTo((4 - 0.35) * 4.7 * Math.hypot(1, 0.8 / 4), 6)
+    expect(facts.gableM).toBe(0)
+    // Along the sides the roof rises above the floor upstairs for a part only: a triangle of 0.5 m high over 2.5 m.
+    const sides = facts.hidden.filter(({ wall }) => wall !== 2)
+    expect(sides).toHaveLength(2)
+    for (const { areaM2 } of sides) expect(areaM2).toBeCloseTo(((4 - 0.35) * 0.5 ** 2) / (2 * 0.8), 6)
+  })
+  it('has the junctions of the declaration, for a U upstairs over a rectangle', () => {
+    const own = { width: 14, depth: 11, storeys: 'two' },
+      plan = behind(own)
+    raise(plan)
+    plan.upper.openings = []
+    pushPart(plan.upper, 0, 4.7, 9.4, -4)
+    const inputs = describedInputs(withPlan(own, plan)),
+      house = declare(inputs),
+      { rows, total } = bridgesOf(inputs),
+      lengths = {
+        // Between interior faces: around the U, around the rectangle, and six and four corners of 2.5 m.
+        wallRoof: 2 * (13.3 + 10.3) + 2 * 4,
+        wallFloor: 2 * (13.3 + 10.3),
+        outsideCorner: (6 + 4) * 2.5,
+        insideCorner: 2 * 2.5,
+        // The court is 4.7 m wide between the outer faces of its walls, and 5.4 m between the inner ones.
+        lowerWallRoof: 4.7,
+        roofStep: 2 * 4 + 5.4,
+        intermediateFloor: 2 * (13.3 + 10.3) + 2 * 4 - (2 * 4 + 5.4)
+      }
+    expect(Object.fromEntries(rows.map(({ kind, lengthM }) => [kind, lengthM]))).toEqual(
+      Object.fromEntries(Object.entries(lengths).map(([kind, lengthM]) => [kind, expect.closeTo(lengthM, 9)]))
+    )
+    const { linearThermalBridges } = declareShape(house, teachingClimate(siteOf(house))).building.envelope
+    expect(total).toBeCloseTo(
+      linearThermalBridges.reduce((sum, { length, psiValue, bFactor }) => sum + length * psiValue * bFactor, 0),
+      9
+    )
+  })
+  it('has the roof that the library measures, with gables and with hips', () => {
+    const plan = behind({ width: 14, depth: 10 })
+    pushWithOpenings(plan, 0, 4.7, 9.4, -4)
+    plan.placed = ['ground']
+    for (const ends of ['gables', 'hips']) {
+      const { shape, surfaces } = describedBy({ own: write(withPlan({ ends, pitch: 45 }, plan)) }),
+        outline = shape.outline.map(({ xM, yM }) => [xM, yM]),
+        gables = ends === 'hips' ? [] : gablesIn(outline),
+        inner = i => lengthOf({ pts: outline }, i) - 0.7,
+        triangles = gables.reduce((sum, i) => sum + inner(i) ** 2 / 4, 0),
+        { slopes } = roofOver(outline, gables),
+        inPlan = slopes.reduce((sum, { corners }) => sum + areaOf(corners.map(([p]) => p)), 0),
+        out = i => (gables.includes(i) ? VERGE : EAVES),
+        around = outline.reduce((sum, _, i) => sum + lengthOf({ pts: outline }, i) * out(i), 0),
+        // At an outside corner the two overhangs meet in a small rectangle; at an inside one they overlap.
+        corners = outline.reduce((sum, _, i) => sum + out(i) * out((i + 7) % 8) * (insideAt({ pts: outline }, i) ? -1 : 1), 0)
+      expect(gables).toHaveLength(ends === 'hips' ? 0 : 2)
+      expect(surfaces.atticOuterM2).toBeCloseTo(surfaces.footprintM2 * Math.SQRT2 + triangles, 9)
+      // The picture covers the house and its overhangs, without a gap.
+      expect(inPlan).toBeCloseTo(areaOf(outline) + around + corners, 6)
+    }
   })
 })
 const insideAt = ({ pts }, i) => {

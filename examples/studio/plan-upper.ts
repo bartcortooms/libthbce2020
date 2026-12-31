@@ -56,6 +56,8 @@ export interface Step {
   from: number
   to: number
   depth: number
+  /** Another wall of the upper floor stands opposite, as in a court. The roof there slopes from the walls that look out of it. */
+  opposite?: boolean
 }
 /** For each wall of the upper floor, the parts that stand on the ceiling below. */
 export const stepsOf = (upper: Floor, ground: Points): Step[][] =>
@@ -64,7 +66,7 @@ export const stepsOf = (upper: Floor, ground: Points): Step[][] =>
       o = outward(upper, i),
       length = lengthOf(upper, i),
       on = ([x, y]: XY, way: XY) => (x - a[0]) * way[0] + (y - a[1]) * way[1],
-      cuts = [0, length, ...ground.map(point => cm(on(point, t)))]
+      cuts = [0, length, ...[...ground, ...upper.pts].map(point => cm(on(point, t)))]
         .filter(u => u >= 0 && u <= length)
         .sort((p, q) => p - q),
       list: Step[] = []
@@ -73,19 +75,22 @@ export const stepsOf = (upper: Floor, ground: Points): Step[][] =>
         middle = (from + to) / 2
       if (to - from < 0.005) return
       if (!holds(ground, [a[0] + t[0] * middle + o[0] * 0.001, a[1] + t[1] * middle + o[1] * 0.001])) return
-      const depth = Math.min(
-          ...ground.flatMap((p, j) => {
-            const q = ground[next(j, ground.length)],
-              [u, v] = [on(p, t), on(q, t)],
-              away = on(p, o)
-            return close(on(q, o), away) && away > 0.001 && Math.min(u, v) < middle && Math.max(u, v) > middle
-              ? [cm(away)]
-              : []
-          })
-        ),
+      const far = (outline: Points) =>
+          Math.min(
+            ...outline.flatMap((p, j) => {
+              const q = outline[next(j, outline.length)],
+                [u, v] = [on(p, t), on(q, t)],
+                away = on(p, o)
+              return close(on(q, o), away) && away > 0.001 && Math.min(u, v) < middle && Math.max(u, v) > middle
+                ? [cm(away)]
+                : []
+            })
+          ),
+        depth = far(ground),
+        opposite = far(upper.pts) < depth - 0.005,
         last = list.at(-1)
-      if (last && close(last.to, from) && close(last.depth, depth)) last.to = to
-      else list.push({ from, to, depth })
+      if (last && close(last.to, from) && close(last.depth, depth) && Boolean(last.opposite) === opposite) last.to = to
+      else list.push({ from, to, depth, ...(opposite ? { opposite } : {}) })
     })
     return list
   })
@@ -206,7 +211,10 @@ interface Above {
 export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above: Above): LowerFacts {
   const steps = stepsOf(upper, ground.pts),
     { openings, ceiling, between, roof, pitch } = above,
-    all = steps.flat(),
+    walls = steps.flat(),
+    // Behind a hook of the upper floor no wall may look out. Then every stretch counts.
+    free = walls.filter(({ opposite }) => !opposite),
+    all = free.length ? free : walls,
     sills = openings
       .filter(({ wall, at, w }) => steps[wall].some(({ from, to }) => at < to && at + w > from))
       .map(({ sill }) => sill),
@@ -229,8 +237,10 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
     const count = upper.pts.length,
       length = lengthOf(upper, i),
       after = steps[next(i, count)][0],
-      hip = (end: Step | undefined) => end !== undefined && !inside(upper, next(i, count)) && end.from < 0.005
-    list.forEach(({ from, to, depth }, k) => {
+      hip = (end: Step | undefined) =>
+        end !== undefined && !end.opposite && !inside(upper, next(i, count)) && end.from < 0.005
+    list.forEach(({ from, to, depth, opposite }, k) => {
+      if (opposite) return
       cover((to - from) * depth, depth)
       const [a] = ends(upper, i),
         t = along(upper, i),
@@ -249,7 +259,7 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
     })
     // Round an outside corner the two slopes meet in a hip.
     const last = list.at(-1)
-    if (last && after && close(last.to, length) && hip(after)) {
+    if (last && !last.opposite && after && close(last.to, length) && hip(after)) {
       cover((last.depth * after.depth) / 2, last.depth)
       cover((last.depth * after.depth) / 2, after.depth)
     }
@@ -264,8 +274,21 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
     hidden: steps.flatMap((list, wall) => {
       if (!list.length) return []
       const [first, last] = reach(upper, wall),
-        long = list.reduce((sum, { from, to }) => sum + Math.max(0, Math.min(to, last) - Math.max(from, first)), 0)
-      return [{ wall, areaM2: long * Math.min(ceiling, Math.max(0, rise - between)) }]
+        length = lengthOf(upper, wall),
+        thick = thickOf(upper),
+        begins = inside(upper, wall) ? -thick : thick,
+        stops = length + (inside(upper, next(wall, upper.pts.length)) ? thick : -thick),
+        long = list.reduce((sum, { from, to }) => sum + Math.max(0, Math.min(to, last) - Math.max(from, first)), 0),
+        // Inside, a wall is longer beside an inside corner. A step before nothing but the end of the next wall hides no room.
+        behind = list.some(({ from, to }) => {
+          const start = from > 0 ? Math.max(from, begins) : begins,
+            end = to < length ? Math.min(to, stops) : stops
+          return end - start > 1e-9
+        })
+      const over = Math.max(0, rise - between),
+        // Along the side of a court the roof falls from its highest to its lowest point.
+        high = list.some(({ opposite }) => !opposite) ? over : over ** 2 / (2 * rise)
+      return behind ? [{ wall, areaM2: long * Math.min(ceiling, high) }] : []
     })
   }
 }
@@ -275,5 +298,7 @@ export function turns(upper: Floor, steps: Step[][], i: number, atEnd: boolean) 
     corner = atEnd ? next(i, count) : i,
     beside = atEnd ? next(i, count) : prev(i, count),
     edge = atEnd ? 0 : lengthOf(upper, beside)
-  return inside(upper, corner) || steps[beside].some(({ from, to }) => close(atEnd ? from : to, edge))
+  return (
+    inside(upper, corner) || steps[beside].some(({ from, to, opposite }) => !opposite && close(atEnd ? from : to, edge))
+  )
 }

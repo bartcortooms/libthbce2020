@@ -413,10 +413,10 @@
     "thC": {
       "airC": 19,
       "resolutionC": 19,
-      "massC": 19,
+      "massC": 18,
       "operativeC": 19,
       "humidityKgPerKg": 0.006,
-      "origin": "Invented teaching value: 19 °C everywhere at the start"
+      "origin": "Invented teaching value: 19 °C indoors and 18 °C in the mass at the start"
     },
     "thDStartupSeeds": [
       { "airC": 15, "resolutionC": 15, "massC": 15, "humidityKgPerKg": 0.006 },

@@ -3,7 +3,7 @@ import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
 import { closing, isLevel, metres, walked } from './plan-house.ts'
-import { typed } from './plan-lengths.ts'
+import { typed } from './field.ts'
 import { change, desk, goTo } from './plan-state.ts'
 import type { Way } from './plan-house.ts'
 

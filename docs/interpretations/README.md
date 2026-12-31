@@ -52,7 +52,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-027 | The direct luminous efficacy polynomial in §3.1.3.5 takes solar elevation in degrees in … | [Windows, daylight and what shades them](windows.md#light-and-sun-through-a-window) |
 | AMB-029 | The library leaves minority-use assimilation under article 2 of the arrêté outside its … | [Heat balance, people and heat storage](heat-balance.md#people-building-uses-and-mechanical-ventilation) |
 | AMB-031 | For wind-driven cross-ventilation, only openings inclined at least 60° from horizontal … | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
-| AMB-034 | Equation 365 needs the preceding end mass temperature, so Bbio requires an explicit … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
+| AMB-034 | The year starts with the rooms at 19 °C in the air and 18 °C in the mass | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
 | AMB-035 | The scope of the interpolation note in Annexe IV §1.5.2 remains unresolved | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
 | AMB-036 | A hot hour counts its whole excess above the limit towards the start of the cooling … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
 | AMB-037 | At the 09:00 legal-time decision, each four-week discomfort sum or mean need uses the … | [Heat balance, people and heat storage](heat-balance.md#initial-conditions-and-seasonal-controls) |
@@ -354,7 +354,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-388 | Water that evaporates in the stale air | [Offices](offices.md#dh-of-offices) |
 | AMB-389 | Windows opened for fresh air | [Offices](offices.md#dh-of-offices) |
 | AMB-390 | Heat of hot water | [Offices](offices.md#dh-of-offices) |
-| AMB-391 | Start of the year in Th-D | [Offices](offices.md#dh-of-offices) |
+| AMB-391 | Start of the year in Th-C and Th-D | [Offices](offices.md#dh-of-offices) |
 | AMB-392 | Codes for the equipment of offices in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-393 | Heating and the winter side of the air unit in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-394 | Windows of offices that open automatically | [Offices](offices.md#dh-of-offices) |

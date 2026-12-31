@@ -24,7 +24,7 @@ if (report.bbio?.status === 'computed') {
 }
 ```
 
-The example has 76 m² of reference floor area. With the synthetic climate it produces approximately 109.66 Bbio points and 5,741 kWh/year of final energy imports. These figures are useful for checking the example. They are unsuited to estimating an actual household bill.
+The example has 76 m² of reference floor area. With the synthetic climate it produces approximately 109.66 Bbio points and 5,744 kWh/year of final energy imports. These figures are useful for checking the example. They are unsuited to estimating an actual household bill.
 
 | Report key | What it measures | Unit |
 | --- | --- | --- |

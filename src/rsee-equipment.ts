@@ -357,8 +357,8 @@ export interface SummerStudy {
   }
 }
 
-/** The engine's own starting point: 19 °C indoors. */
-export const roomsAtStart = { endHour: 0, air: 292.15, resolution: 292.15, mass: 292.15 }
+/** AMB-034: the year starts with 19 °C in the air and 18 °C in the mass. */
+export const roomsAtStart = { endHour: 0, air: 292.15, resolution: 292.15, mass: 291.15 }
 
 /** An installation as it was read, for the study. */
 export interface Installed {

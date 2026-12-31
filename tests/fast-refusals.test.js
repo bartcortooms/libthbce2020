@@ -8,7 +8,7 @@ import { randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
 
-const exampleOf = kind => { const house = exampleHouse(kind); return globalThis.structuredClone(declaration(compile(house, teachingClimate(siteOf(house))))) }
+const exampleOf = (kind, edit = () => {}) => { const house = exampleHouse(kind); edit(house); return globalThis.structuredClone(declaration(compile(house, teachingClimate(siteOf(house))))) }
 const component = ({ installation: { components } }, name) => components.find(({ kind }) => kind === name)
 let fast
 beforeAll(async () => { fast = await loadFast() })
@@ -62,7 +62,8 @@ describe('a study that the library refuses with its figures', () => {
 
 it('a house on which the library stops during the year, because the water for the radiators would be too hot', async () => {
   // It comes back at 37.5 °C. With 60 litres an hour and 1.16 Wh for a litre and a degree, 5 kW needs water that leaves 72 K warmer.
-  const input = exampleOf('air-water'), { hydraulic } = component(input, 'SHARED_AIR_WATER_HEAT_PUMP')
+  // It starts warmer, or the first hour already asks for too much and nothing begins.
+  const input = exampleOf('air-water', ({ initial }) => { initial.thC.massC = 19 }), { hydraulic } = component(input, 'SHARED_AIR_WATER_HEAT_PUMP')
   Object.assign(hydraulic, { flowControl: 'CONSTANT_CONTINUOUS', nominalFlowM3PerHour: 0.06 })
   const study = compileDeclaration(input, teachingClimate(siteOf(input)))
   for (const key of ['dh', 'cep']) {

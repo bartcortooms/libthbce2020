@@ -1,6 +1,6 @@
 // The lengths beside the walls of the plan. Each is a field that looks like a length on a drawing, and the tab key goes
 // from one to the next round the house.
-import { field } from './field.ts'
+import { field, typed } from './field.ts'
 import { show } from './live.ts'
 import { L } from './i18n.ts'
 import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, thickOf } from './plan-house.ts'
@@ -12,11 +12,6 @@ import { attemptOwn, desk, goTo, seen, tried, triedValue } from './plan-state.ts
 import { wallName } from './plan-words.ts'
 import type { Floor, XY } from './plan-house.ts'
 
-/** Reads 8,40 or 8.4 or 8,40 m. */
-export function typed(text: string) {
-  const [digits] = text.replace(',', '.').match(/\d*\.?\d+/) ?? []
-  return digits ? Number(digits) : undefined
-}
 interface Box {
   x0: number
   x1: number
@@ -55,6 +50,14 @@ function obstacles(plan: Floor): Box[] {
       const spot = beside(plan, i)
       return around([spot(0, 0), spot(lengthOf(plan, i), thickOf(plan))])
     }),
+    ...(desk.part && desk.chosen?.kind === 'wall' && !desk.pulled
+      ? [
+          around(
+            [beside(plan, indexOf(plan, desk.chosen.id))((desk.part.from + desk.part.to) / 2, thickOf(plan) / 2)],
+            18
+          )
+        ]
+      : []),
     ...here.map(({ wall, at, w, kind }) => {
       const spot = beside(plan, indexOf(plan, wall))
       return around([spot(at, 0), spot(at + w, thickOf(plan) + (kind === 'door' ? w : 0))], 3)
@@ -92,7 +95,8 @@ function placed(plan: Floor, order: number[]) {
       o = outward(plan, i),
       t = along(plan, i),
       upright = Boolean(o[0]),
-      wide = Math.max(0, lengthOf(plan, i) * frame.k - long) / 2,
+      // A length that is longer than its wall may slide past the end of it.
+      wide = Math.max(28, lengthOf(plan, i) * frame.k - long) / 2,
       { id, joined } = plan.walls[i],
       within = -(thickOf(plan) * frame.k + 15),
       boxAt = (x: number, y: number): Box => {

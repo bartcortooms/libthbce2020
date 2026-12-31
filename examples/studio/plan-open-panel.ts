@@ -16,10 +16,11 @@ const give = (open: OpenRooms | undefined) =>
 /** Only under a roof with an unheated attic, on the floor that it lies on. */
 export function openFields(floor: Floor, i: number): Child {
   const { described, plan } = seen(),
-    { storeys, roof } = described.answers,
+    { storeys, roof, ends } = described.answers,
     gable = gablesOf(floor).find(item => item.i === i),
     onTop = storeys === 'one' || (storeys === 'two' && desk.upstairs)
-  if (roof !== 'attic' || !onTop || !gable) return null
+  // Behind a hip there is no gable that they could begin at.
+  if (roof !== 'attic' || !onTop || !gable || ends === 'hips') return null
   const { id } = floor.walls[i],
     { most } = gable,
     now = plan.open?.wall === id ? openOf(floor, plan.open) : undefined

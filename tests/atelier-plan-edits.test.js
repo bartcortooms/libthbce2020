@@ -9,6 +9,7 @@ import { cutCorner, indexOf, lengthOf, pullWall, Refused, setLength, setThick } 
 import { planOfHome } from '../examples/studio/plan-import.ts'
 import { ownOf } from '../examples/studio/plan-import-brief.ts'
 import { insist, keepOn, place } from '../examples/studio/plan-openings.ts'
+import { pushWithOpenings } from '../examples/studio/plan-push.ts'
 import { brought } from '../examples/studio/plan-own.ts'
 import { attemptOwn, desk, levelNow, roomNow, seen, tried, triedValue } from '../examples/studio/plan-state.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
@@ -132,6 +133,15 @@ function play(seed, steps) {
       const i = Math.floor(next() * seen().floor.pts.length),
         by = pick([size(-4, 4), size(-0.5, 0.5)])
       return tried(floor => pullWall(floor, i, by))
+    },
+    part: () => {
+      const { floor } = seen(),
+        i = Math.floor(next() * floor.pts.length),
+        from = size(0.5, 6),
+        to = from + size(1, 6),
+        by = size(-4, 4)
+      if (to > lengthOf(floor, i) - 0.5 || !by) return
+      return tried(now => void pushWithOpenings(now, i, from, to, by), true)
     },
     corner: () => {
       const i = Math.floor(next() * seen().floor.pts.length)
@@ -259,6 +269,6 @@ it('Houses and changes by lot end in a plan or in words', { timeout: 30000 + 100
   for (let seed = from; seed < from + count; seed++)
     for (const [name, times] of Object.entries(play(seed, 25))) all[name] = (all[name] ?? 0) + times
   // Each kind of change is made too, and not only refused.
-  expect(Object.keys(all)).toHaveLength(13)
+  expect(Object.keys(all)).toHaveLength(14)
   expect(Math.min(...Object.values(all))).toBeGreaterThan(2)
 })

@@ -1,7 +1,8 @@
 // The thermal bridges of a described house, one row for each kind of junction: where it is, its length, its ψ, what it
 // loses and where the value comes from. The lengths follow the plan. A ψ can be typed, and is tried like any exact value.
-import { useEffect, useState } from 'preact/hooks'
+import { useState } from 'preact/hooks'
 import { measureJunctions, type MeasuredJunction, type ShapedHouse } from '../../dist/index.js'
+import { field, typed } from './field.ts'
 import { h, part } from './live.ts'
 import { L, fixed, n, rich } from './i18n.ts'
 import { declare } from './model.ts'
@@ -65,38 +66,35 @@ interface Field {
   onTry: (value: number | undefined) => void
   blame: (words: string) => void
 }
+/** As short as it goes, to a thousandth: 0,26 and 0,054. */
+const written = (psi: number) => n(psi, 3)
 /** A ψ is tried when the field is left or with Enter. An empty field gives the usual value back. */
-const PsiField = ({ row, range: [min, max, digits], onTry, blame }: Field) => {
-  const shown = String(+row.psiValue.toFixed(3)),
-    [typed, type] = useState(shown)
-  useEffect(() => type(shown), [shown])
-  const tryIt = (event: Event) => {
-    const { value, valueAsNumber, validity } = event.target as HTMLInputElement,
-      number = +valueAsNumber.toFixed(digits)
-    if (value === shown) return blame('')
-    if (value === '' && !validity.badInput) {
-      blame('')
-      type(shown)
-      return onTry(undefined)
+const psiField = ({ row, range: [min, max, digits], onTry, blame }: Field) =>
+  field(
+    'psi-' + row.kind,
+    {
+      type: 'text',
+      inputmode: 'decimal',
+      autocomplete: 'off',
+      'aria-label': 'ψ, ' + junctionName(row.kind),
+      onkeydown: (event: KeyboardEvent) => {
+        if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
+      }
+    },
+    {
+      value: written(row.psiValue),
+      take(text) {
+        // The reader of numbers knows no sign, and a ψ below zero is not one above it.
+        const given = /[-−]/.test(text) ? NaN : typed(text),
+          number = given === undefined ? NaN : +given.toFixed(digits)
+        blame('')
+        if (!text.trim()) return onTry(undefined)
+        if (number === +row.psiValue.toFixed(3)) return
+        if (number >= min && number <= max) return onTry(number)
+        blame(L(`ψ va ici de ${n(min, 1)} à ${n(max, 1)}.`, `ψ goes from ${n(min, 1)} to ${n(max, 1)} here.`))
+      }
     }
-    if (!(number >= min && number <= max))
-      return blame(L(`ψ va ici de ${n(min, 1)} à ${n(max, 1)}.`, `ψ goes from ${n(min, 1)} to ${n(max, 1)} here.`))
-    blame('')
-    onTry(number)
-  }
-  return h('input', {
-    id: 'psi-' + row.kind,
-    type: 'number',
-    inputmode: 'decimal',
-    'aria-label': 'ψ, ' + junctionName(row.kind),
-    min,
-    max,
-    step: 0.01,
-    value: typed,
-    oninput: event => type(event.target.value),
-    onchange: tryIt
-  })
-}
+  )
 /** What the regulation asks, both ways: most people meet the ratio without the other one. */
 const limitWords = () =>
   L(
@@ -129,7 +127,7 @@ const Rows = ({ inputs, onTry }: { inputs: Inputs; onTry: (patch: Patch) => void
             h('td', fixed(row.lengthM, 1)),
             h(
               'td',
-              part(PsiField, {
+              psiField({
                 row,
                 range: rangeOf(row.kind, inputs),
                 blame,

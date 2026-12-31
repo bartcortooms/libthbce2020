@@ -61,9 +61,9 @@ export function numbersOfDh({ building, declarations }) {
 
 /** Changes with the layout that `engine/src/flat_building_dh.rs` reads. */
 const BUILDING_VERSION = 2
-/** The library starts offices at 19 °C, the mass of a day too, and everything else in a steady state (AMB-391). */
+/** The library starts offices with 19 °C in the air and 18 °C in the mass, and everything else in a steady state (AMB-039 and AMB-391). */
 export const rulesOfDhBuilding = ({ building, declarations, equipment }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor',
-  ...(declarations ? [] : ['group-heat-balance.start-of-the-summer-year=19-degrees-in-the-mass-too', ...rulesOfRooms(building, namesOf('dh', profileOf({ equipment })))])]
+  ...(declarations ? [] : ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass', ...rulesOfRooms(building, namesOf('dh', profileOf({ equipment })))])]
 export const isDhBuilding = ({ building }) => !isPlainHouse(building)
 
 /** The only group of a zone, up to its lamps, and what the sun does to it in the DH. A zone of one group has a balance of its own. `start`: air, mass and moisture before the year. */

@@ -108,7 +108,7 @@ const drawnKeys: readonly string[] = [
   'plan',
   ...lengthKeys,
   ...glassKeys,
-  ...['front', 'storeys', 'frontBeside', 'rightBeside', 'backBeside', 'leftBeside'],
+  ...['ends', 'front', 'storeys', 'frontBeside', 'rightBeside', 'backBeside', 'leftBeside'],
   ...['frontShift', 'rightShift', 'backShift', 'leftShift']
 ]
 export const partOf = (own: Own) =>
@@ -121,8 +121,8 @@ const beyondQuestions = ({ placed, upper, garage, open, thick, walls }: Plan) =>
 /** The description after a change of its plan. A rectangle without placed openings stays with the short questions. */
 export function withPlan(own: Own, plan: Plan): Own {
   const rest = without(own, ['plan', ...lengthKeys, ...(plan.placed.length ? glassKeys : [])]),
-    { width, depth, corner } = measuresOf(plan)
-  if (corner === 'none' && !beyondQuestions(plan)) {
+    { width, depth } = measuresOf(plan)
+  if (plan.pts.length === 4 && !beyondQuestions(plan)) {
     const sure = known(plan),
       level = plan.walls.findIndex((_, i) => along(plan, i)[0] !== 0),
       // Two walls of a rectangle face each other: one known length says both.

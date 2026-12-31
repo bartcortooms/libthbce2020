@@ -67,7 +67,7 @@ describe('heated floor with a small constant flow (issue 151)', () => {
     // 19 and 21 °C gave these results before the search was changed. Cep was taken again for AMB-161, and both for AMB-217.
     const expected = await annual([19, 21])
     expect(expected.dh).toBeCloseTo(1768.22543170052, 6)
-    expect(expected.cep).toBeCloseTo(105.34594247467, 6)
+    expect(expected.cep).toBeCloseTo(105.39491561855, 6)
     for (const seeds of [[15, 25], [10, 30]]) {
       const result = await annual(seeds)
       expect(result.dh).toBeCloseTo(expected.dh, 6)
