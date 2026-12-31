@@ -346,7 +346,8 @@ impl Plant for HousePlant<'_> {
         let air = &self.climate.air[a.i];
         let (theta_i, theta_e, base) = (a.now.i_mean, air.t_e, self.e.coldest.unwrap_or(self.climate.theta_base_ext));
         let season = a.aut_ch_eff;
-        let relance = self.again > 0.0;
+        // `i_relance` of the group holds for a restart of the heating and for one of the cooling (Eq. 848, p. 561). The second counts on a day with both seasons.
+        let relance = self.again > 0.0 || self.again_fr < NO_COOLING_RESTART;
         let e = &mut *self.e;
         let month = &mut self.months[h.imois as usize - 1];
         let before = [month.ch[0], month.ecs[0], month.pumps, month.ch[1], month.ecs[1], month.fr];
