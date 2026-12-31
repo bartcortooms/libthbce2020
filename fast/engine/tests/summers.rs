@@ -201,6 +201,37 @@ fn the_office() {
     assert_eq!([a[7], a[9], a[10]], ["hours with a window open", "hours of the unit", "hours with the bypass open"].map(|k| num(checks, k)));
 }
 
+/// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.
+fn mixing_unit(cold: &[f64]) -> Vec<f64> {
+    let side = |terminals: [[f64; 3]; 2]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.map(|[all, fresh, faster]| vec![all, fresh, 0.0, 1.0, 1.15, faster, 0.0]))]);
+    let nights = [22.0, 6.0, 24.0, 21.0, 2.0, 10.0];
+    joined(&[
+        &[2.0, 0.0, 1.0], &nights, &nights, &[1.0, 0.0],
+        &side([[150.0, 150.0, 150.0], [1650.0, 850.0, 2350.0]]), &side([[1000.0, 600.0, 1300.0], [900.0, 500.0, 1200.0]]),
+        &[0.6, 0.6, 600.0, 700.0, 0.0, 0.0, 0.0, 0.0, 900.0, 1000.0],
+        &[1.0, 0.75, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
+        &[1.0, 1.0, -5.0, 14.0, 1.0, 14.0, 21.0],
+        cold,
+    ])
+}
+
+/// The office with a unit of type 2: it mixes its air with that of the rooms, warms it to 21 °C below 14 °C outdoors with an electric coil, and runs faster in summer nights.
+#[test]
+fn an_office_with_mixed_air() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let j = read("tests/other-summers.json");
+    let y = j.get("buildings").unwrap().get("office-with-mixed-air").unwrap();
+    let house = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
+    let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
+    let v = work(&s, &house, &Work { usage: 3, timetables: t, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: mixing_unit(&[0.0]) });
+    let a = s.run(&v);
+    println!("office with mixed air: {a:?}");
+    compare(&a, y.get("year").unwrap(), &["group"]);
+    let checks = y.get("checks").unwrap();
+    assert_eq!([a[7], a[11]], ["hours with a window open", "hours of stronger ventilation"].map(|k| num(checks, k)));
+}
+
 /// The same with 19 °C in the mass of a day at the start, as in the air. The temperatures at the end of hours 1 and 48, of the air, the mass and as people feel them, are those of the
 /// program of the specification with 19 for `theta_mq_first`. The difference is gone long before the summer, so the DH is the same.
 #[test]
@@ -294,6 +325,21 @@ fn a_school() {
         w.plugs = 3.0;
         w.aired = vec![vec![500.0, 100.0, 60.0, 60.0], vec![0.0, 60.0, 10.0, 0.0]];
         w.system = vec![0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0, 2.0, 300.0, 20.0, 0.9, 1.3, 0.0, 0.0, 120.0, 0.0, 1.0, 1.15, 0.0, 0.0];
+    });
+}
+
+/// The office as a place where young children are looked after (use 12), with its unit.
+#[test]
+fn a_nursery() {
+    const ROOMS: Kinds = &[
+        ("playroom", 0.5, 0.9, [7.0, 0.2, 3.0, 3.0, 1.0, 0.0, 0.0]), ("rest-room", 0.2, 0.6, [5.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("office", 0.06, 0.7, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]),
+        ("circulation", 0.16, 0.2, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets-and-changing-rooms", 0.08, 0.3, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+    ];
+    other_work("nursery", |w| {
+        w.rooms = ROOMS;
+        w.noise = 1.0;
+        w.litres *= 0.714;
+        w.system = work_unit([0.0; 2], [0.0; 2], &[0.0]);
     });
 }
 
@@ -416,5 +462,7 @@ fn what_is_refused() {
     let mut low = units.clone();
     low[1] = 1.0;
     refused(&with(&low, &[0.0; 3]), "low pressure");
+    // A cold coil that works from 14 °C on, as the warm one does below it (Eq. 387).
+    refused(&with(&mixing_unit(&[1.0, 14.0, 14.0, 9.5]), &[0.0; 3]), "while the warm one may heat");
     refused(&with(&units, &[1.0, 1.0, 0.0, 10.0, 0.2, 0.0, 0.0, 1.0, 0.0]), "no heater of their own");
 }

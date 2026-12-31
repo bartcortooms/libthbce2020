@@ -97,11 +97,11 @@ const statesAhead = ({ at }: ThCTimetable, iteration: number) => Array.from({ le
 function coolingControl(cooling: PreparedOfficeHeating['cooling'], season: ResidentialThCSeason, timetable: ThCTimetable) {
   let target: Celsius = celsius(THC_COOLING_RELAUNCH_SENTINEL_C);
   return (iteration: number) => {
-    if (cooling === undefined) return { authorized: false, unitInSeason: season.inSeasonAsIfCooled(), restarting: false, ofRooms: {}, askOf: () => undefined };
+    if (cooling === undefined) return { authorized: false, ofUnit: { coolingSeason: season.inSeasonAsIfCooled() }, restarting: false, ofRooms: {}, askOf: () => undefined };
     const { authorized } = season.effectiveCoolingForNextHour(), scenarioLookahead = statesAhead(timetable, iteration);
     const restart = calculateThCCoolingRelaunch({ endHour: iteration + 1, programming: cooling.programming, effectiveCoolingAuthorized: authorized, previous: { endHour: iteration, target }, scenarioLookahead }, timetable);
     target = restart.target;
-    return { authorized, unitInSeason: authorized, restarting: restart.active, askOf: (askedWh: number) => ({ askedWh, authorized, restarting: restart.active }), ofRooms: { cooling: { emitter: cooling.emitter, coolingSetpoint: celsiusToKelvin(timetable.at(iteration).cooling), restartCoolingSetpoint: celsiusToKelvin(target), effectiveCoolingAuthorized: authorized } } };
+    return { authorized, ofUnit: { coolingSeason: authorized, ownCoolingSeason: season.getAuthorization().coolingAuthorized }, restarting: restart.active, askOf: (askedWh: number) => ({ askedWh, authorized, restarting: restart.active }), ofRooms: { cooling: { emitter: cooling.emitter, coolingSetpoint: celsiusToKelvin(timetable.at(iteration).cooling), restartCoolingSetpoint: celsiusToKelvin(target), effectiveCoolingAuthorized: authorized } } };
   };
 }
 
@@ -162,7 +162,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
       occupiedCoolingSetpoint: celsiusToKelvin(timetable.coolingC), pm1Closures: openings.protectedBays.map(bay => integrator.getThCProtectedRprot(endHour, groupId, bay)) });
     const previousAir = createBbioInternalAirState(kelvinToCelsius(thermal.air), bbioCalculatedWater(humidity)), externalAir = createWeatherExternalAirState(climate);
     const now = { hour: endHour, externalAir, previousAir, previousOperativeC: kelvinToCelsius(operative), inUse: use.isVentilated(dayOfYear, hourOfDay), legalHour: hourOfDay,
-      heatingSeason: authorized, coolingSeason: cold.unitInSeason, activeCooling: cold.authorized, isCooled: heaters.cooling !== undefined, restarting: restart.active || cold.restarting, neededBefore };
+      heatingSeason: authorized, ...cold.ofUnit, activeCooling: cold.authorized, isCooled: heaters.cooling !== undefined, restarting: restart.active || cold.restarting, neededBefore };
     const supplied = ventilation.advance(now, yield* groupsOfUnits(ventilation.onUnits(now)));
     const airHour = { hour: endHour, climate, externalAir, previousAir, ventilation: supplied, throughWindowsKgPerS: opened?.massFlowKgPerS ?? 0 }, air = rooms.enteringAir(airHour, yield* airOfHour(rooms.requestAir(airHour)));
     const heating = calculateThCHeatingStep({ groupId, endHour, inertia, previous: thermal, externalTemperature: outdoor,

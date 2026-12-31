@@ -4,6 +4,7 @@ import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
 import { airedBy, checkOffices, lampsOf, zoneOfOne } from './dh.js'
 import { fansOf } from './fans.js'
+import { circuitsOf } from './circuits.js'
 import { checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms } from './layout.js'
 import { coolingOf, emitterOf, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
@@ -29,6 +30,8 @@ function electricityOfFlats(system) {
 function electricityOfOffices(ventilation) {
   const units = lib.unitsOf(ventilation)
   for (const unit of units) refuse(unit.frostProtection !== undefined || unit.precooling !== undefined, 'VENTILATION', 'a coil in the ventilation of offices')
+  // The library has no Cep with such a unit yet (AMB-595).
+  for (const { recirculation } of units) refuse(recirculation?.follows !== undefined, 'VENTILATION', 'an air handling unit that heats or cools the rooms by their need')
   return [...units.map(({ exchanger }) => [exchanger === 'NONE' ? 0 : exchanger.electricalPowerW]), ...ventilation.extractOnly.map(({ fan }) => [fan.whenEmptyW, fan.inUseW, fan.extraW ?? 0])]
 }
 
@@ -66,13 +69,19 @@ function parksOf(installed, referenceM2, detectedAllDay) {
 }
 
 const CLIMATES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
-/** The whole list: one zone with one group that has equipment of its own, so no generation that heats or cools and no coil in a unit. `highest`: the DH from which the lump sum stays the same. `withDh` puts in the DH itself. */
-function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest }) {
+/** Where the DH stands: before the highest DH and what may follow that. */
+const placeOfDh = new WeakMap()
+export const withDh = (numbers, dh) => { numbers[placeOfDh.get(numbers)] = dh; return numbers }
+/** The whole list: one zone with one group, that has equipment of its own or `onWater`, the machines of `circuitsOf`. No coil in a unit. `highest`: the DH from which the lump sum stays the same. `withDh` puts in the DH itself. */
+function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest, unitFans = [], onWater: { pipes = [], cooledBy = [0], generations = [], coolers = [], roomsCooled = [] } = {} }) {
   const { rooms: numbers } = zoneOfOne(building, { ...rooms, start })
-  return complete([VERSION, ...numbers, ...emitter, ...programmer, 1, 1, homes, ...equipment, ...fans, ...aired, 0, ...list(systems), 0, 0, ...lifts, ...parks, ...panels,
-    CLIMATES.indexOf(building.location.climateZone), 0, highest])
+  const upToDh = [VERSION, ...numbers, ...emitter, ...programmer, pipes.length ? 0 : 1, 1, homes, ...equipment, ...pipes, ...fans, ...aired, ...cooledBy, ...list(systems), ...list(generations), ...list(coolers), ...lifts, ...parks, ...panels,
+    CLIMATES.indexOf(building.location.climateZone)]
+  // No machine for the air of several groups, then the group with fans in its emitters, and what cools its rooms through pipes.
+  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0])
+  placeOfDh.set(all, upToDh.length)
+  return all
 }
-export const withDh = (numbers, dh) => { numbers[numbers.length - 2] = dh; return numbers }
 
 /** What a home uses in the shared parts of its building: lifts, car parks and the light of the halls. Everything else has to be absent. */
 function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition) {
@@ -105,24 +114,36 @@ function numbersOfFlats(prepared, climate, timetables) {
 }
 
 const IDS = { generatorId: 'machine', generationId: 'rooms', groupId: 'g', indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR' }
+const CONTROLS = ['BY_HAND', 'NEVER_STOPS', 'STOPS_WITHOUT_NEED']
+/** The fans of the indoor units. They share the need by the floor that they serve, so that of the group decides on their speed: each counts here as if it had all of it. */
+function fanOfUnits(fans, cools) {
+  return [1, cools ? 1 : 0, 1 + CONTROLS.indexOf(fans.control), fans.veryLowSpeedW === undefined ? 0 : 1, fans.highSpeedW, fans.middleSpeedW, fans.lowSpeedW, fans.veryLowSpeedW ?? 0, fans.highSpeedM3PerHour ?? 0, fans.middleSpeedM3PerHour ?? 0, fans.lowSpeedM3PerHour ?? 0]
+}
 /** The heaters of offices and how they give their heat, for one of `tanks` equal parts of the group. */
-function heatingOfOffices({ heating, heatingEmitter }, area, tanks, standby) {
+function heatingOfOffices({ heating, heatingEmitter }, area, tanks, standby, location) {
+  if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
+    const { emitter, unitFans, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits })
+    return { emitter, unitFans, onWater, heater: [0], cooling: [0] }
+  }
   refuse(heating.sharedAs !== undefined || heating.heaters?.some(({ sharedAs }) => sharedAs !== undefined), 'EQUIPMENT', 'heaters for several groups of offices')
-  refuse(heating.fans !== undefined || heating.units?.some(({ fans }) => fans !== undefined), 'EQUIPMENT', 'indoor units with fans of their own')
   if (heating.kind === 'ELECTRIC') return { emitter: emitterOf({ emitter: lib.emitterOfOffices(heatingEmitter) }), heater: [3, heating.nominalPowerW / tanks], cooling: [0] }
   const { machine } = heating, identicalMachines = machine?.identicalMachines / tanks
   if (heating.kind === 'AIR_TO_AIR') {
     const pump = { ...lib.prepareAirToAirHeatPump({ ...IDS, ...machine, kind: 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', service: 'HEATING', category: 'NON_REVERSIBLE_HEATING' }), identicalMachines }
-    return { emitter: emitterOf({ emitter: lib.unitsThatOnlyHeat(heatingEmitter, area) }), heater: [4, ...heatingPumpOf({ heating: pump })], cooling: [0] }
+    return { emitter: emitterOf({ emitter: lib.unitsThatOnlyHeat(heatingEmitter, area) }), heater: [4, ...heatingPumpOf({ heating: pump })], cooling: [0], unitFans: heating.fans ? [fanOfUnits(heating.fans, false)] : [] }
   }
   refuse(heating.kind !== 'REVERSIBLE_AIR_TO_AIR', 'EQUIPMENT', heating.kind)
   const { units, heaters = [] } = heating, emission = lib.emittersOfUnits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission)
   const both = { ...IDS, ...machine, kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', service: 'HEATING_AND_COOLING', category: 'REVERSIBLE' }
   const found = lib.prepareAirToAirReversible(both, standby, 'AIR_OR_FAN_COILS'), pump = heatingPumpOf({ heating: { ...found, ...found.heating, identicalMachines } })
   const ofUnits = units.reduce((sum, _, k) => sum + ofRequest[k], 0)
+  // Each coil dries the air of its own rooms. In the engine one coil stands for all, which is the same when they are of one kind.
+  refuse(units.some(({ fans }) => (fans === undefined) !== (units[0].fans === undefined)), 'EQUIPMENT', 'indoor units with fans of their own beside others without')
+  refuse(units.some(({ fans }) => fans?.highSpeedM3PerHour !== undefined), 'EQUIPMENT', 'indoor units whose coil follows the need for cold')
   return { emitter: emitterOf({ emitter: emission }),
     heater: heaters.length ? [5, 1 + heaters.length, ofUnits, 2, ...pump, ...heaters.flatMap(({ nominalPowerW }, k) => [ofRequest[units.length + k], 0, nominalPowerW / tanks])] : [4, ...pump],
-    cooling: coolingOf({ cooling: { emitter: lib.coldEmitterOf(units), distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', programming: { kind: heating.cooling.restart } }, generators: { heating: both, cooling: both } }, standby, { ...found, identicalMachines }) }
+    cooling: coolingOf({ cooling: { emitter: lib.coldEmitterOf(units), distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', programming: { kind: heating.cooling.restart } }, generators: { heating: both, cooling: both } }, standby, { ...found, identicalMachines }),
+    unitFans: units.flatMap(({ fans }) => fans ? [fanOfUnits(fans, true)] : []) }
 }
 
 /** Offices and teaching. Equal tanks each serve the same part of the group, and so do its heaters then. */
@@ -134,9 +155,9 @@ function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}
   refuse(hotWater.kind === 'TANK_OF_THE_MACHINE', 'EQUIPMENT', 'the tank of a machine that also heats the rooms of offices')
   refuse(hotWater.sharedAs !== undefined, 'EQUIPMENT', 'tanks for several groups of offices')
   const tanks = hotWater.kind === 'NONE_IN_THE_PROJECT' ? lib.assumedOfficeTanks(area, hotWater.storeyAreasM2) : hotWater
-  const { emitter, heater, cooling } = heatingOfOffices(equipment, area, tanks.count, standbyOf(rules)), { humidityKgPerKg } = climate.hour('Th-BC', 0)
+  const { emitter, heater, cooling, unitFans, onWater } = heatingOfOffices(equipment, area, tanks.count, standbyOf(rules), building.location), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   return buildingOf({ building, highest: Math.min(highest, 1e9), homes: tanks.count, emitter,
-    rooms: { opens: undefined, timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf) },
+    unitFans, onWater, rooms: { opens: undefined, timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf) },
     // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
     start: [19, 18, Math.max(0, humidityKgPerKg)], programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, building.location),
     equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), systems: withElectricity(systemsOfOffices(ventilation), electricityOfOffices(ventilation)),

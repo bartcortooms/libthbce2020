@@ -221,6 +221,8 @@ function placeLines(plan: Floor, opening: Opening) {
     })
   )
 }
+/** How far a grip can be taken from its middle, in pixels. */
+const grip = 20
 /** The part of the chosen wall that can be pushed: marked on it, with a grip at each end. */
 function partShapes(plan: Floor) {
   const { part, chosen, pulled } = desk,
@@ -253,7 +255,10 @@ function partShapes(plan: Floor) {
       })
     ),
     ...[part.from, part.to].map((u, k) => {
-      const [cx, cy] = spot(u, thick / 2)
+      const [cx, cy] = spot(u, thick / 2),
+        // Of a narrow part the grips reach outwards, so that its middle still takes the pull.
+        over = Math.max(0, grip / frame.k - (part.to - part.from) / 6),
+        [hx, hy] = spot(k ? u + over : u - over, thick / 2)
       return s(
         'g.planCorner.on',
         {
@@ -265,7 +270,7 @@ function partShapes(plan: Floor) {
           ),
           style: { cursor: upright ? 'ns-resize' : 'ew-resize' }
         },
-        s('circle.hit', { cx, cy, r: 20 }),
+        s('circle.hit', { cx: hx, cy: hy, r: grip }),
         s('rect.dot', { x: cx - 5, y: cy - 5, width: 10, height: 10 })
       )
     })

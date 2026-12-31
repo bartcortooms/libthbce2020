@@ -59,6 +59,9 @@ describe('the balanced unit', () => {
     expect(hours.map(({ extraVentilation }) => extraVentilation)).toEqual([false, true, true, false, false])
     expect(hours.map(({ blown }) => blown.group)).toEqual([0, 2000, 2000, 0, 0])
     expect(hours[1]).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
+    // Eq. 762: the season of the group counts, and not that of the machines that cool.
+    const seasons = [[true, false], [false, true]].map(([coolingSeason, ownCoolingSeason]) => ventilation(unitOf(extra)).advance(hour(1, { legalHour: 23, inUse: false, coolingSeason, ownCoolingSeason })).unit.extraVentilation)
+    expect(seasons).toEqual([false, true])
   })
 })
 
@@ -109,6 +112,13 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     ;[400, 700, 1000, 1000, 700, 400, 100].forEach((flow, i) => expect(Math.abs(drawn[i] - flow)).toBeLessThan(3))
     expect(() => variable({ fans: { supply: fan(500), extract: fan(500) } })).toThrow(/freshInUseW/)
     expect(() => variable({ evaporativeCooling: { roomsAboveC: 23 } })).toThrow(/startsAfterK/)
+  })
+  it('draws out of the rooms the mass that it blows in when its flow follows their need, whatever its outlets draw (AMB-595)', () => {
+    const side = fresh => ({ terminals: [{ ...terminal(1000, 100), freshFlowInUse: fresh }], ducts: tight }), fans = { supply: { ...fan(500, 20), freshInUseW: 100 }, extract: { ...fan(500, 20), freshInUseW: 100 } }
+    const { mechanical, unit } = again('STANDARD', { supply: side(400), extract: side(300), fans, recirculation: { ...recirculation, follows: 'FLOW' }, exchanger: 'NONE' }).advance(at(14))
+    // Eq. 159: 400 m³/h of blown air, and as much mass at the 1.2 kg/m³ of the rooms. The unit itself still draws 300 m³/h (Eq. 451).
+    expect(mechanical.extractFlow * 1.2).toBeCloseTo(400 * mechanical.supplyAir.density, 9)
+    expect(unit.drawn.group).toBeCloseTo(300, 9)
   })
   it('is a unit with fresh air alone when all of its air must be fresh', () => {
     const all = { terminals: [{ ...terminal(1000, 1000), freshFlowInUse: 1000 }], ducts: tight }, plain = { terminals: [terminal(1000, 1000)], ducts: tight }
