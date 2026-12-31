@@ -122,26 +122,41 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
     expect(year({ temperature: iteration => iteration % 24 < 12 ? 21 : 40, occupied }).coolingStartDay).toBe(183)
   })
 
-  // Our hypothesis COOLING_START_THRESHOLD: 50 °C·h instead of 40, the excess of the hour before, and the first week counts.
+  // Our hypothesis COOLING_START_THRESHOLD (AMB-590): 27 days instead of 28, 40 × max(0.5; (occupied hours + 152)/672), the
+  // temperature of the hour before, and the first week counts. With somebody always home the limit is 40 × 800/672 = 47.62.
   // Summer time: 9h is the 8th hour of the day on the clock of the weather, and 7 hours of the day come before it.
   describe('by the hypothesis for its first day', () => {
     const coolingStart = 'OWN_HYPOTHESIS:COOLING_START', both = given => [year(given), year({ ...given, coolingStart })].map(({ coolingStartDay }) => coolingStartDay)
-    it('waits for 50 °C·h', () => {
+    it('adds 152 hours to the occupied ones', () => {
       // 0.6 °C too warm from day 101. At 9h on day 101 + n, 24 n + 7 hours count, and 24 n + 6 with the hour before:
-      // 0.6 × 79 = 47.4 on day 104 passes 40. 0.6 × 78 = 46.8 does not pass 50, and 0.6 × 102 = 61.2 on day 105 does.
+      // 0.6 × 79 = 47.4 on day 104 passes 40. 0.6 × 78 = 46.8 does not pass 47.62, and 0.6 × 102 = 61.2 on day 105 does.
       expect(both({ temperature: iteration => day(iteration) >= 101 ? 26.6 : 21 })).toEqual([104, 105])
+      // The same excess all year: 648 × 0.0735 = 47.628 is enough and 648 × 0.07345 = 47.596 is not. With 151 hours it
+      // would be, and with 153 neither. The 27 days are complete on day 28.
+      expect([26.0735, 26.07345].map(t => year({ temperature: () => t, coolingStart }).coolingStartDay)).toEqual([28, 183])
     })
-    it('takes the excess of the hour before the one in which somebody is home', () => {
-      // At home from 0h to 12h, half of the hours, so the thresholds are 20 and 25. One hour a day is 10 °C too warm.
-      const occupied = iteration => iteration % 24 < 12, warmAt = hour => iteration => day(iteration) >= 101 && iteration % 24 === hour ? 36 : 21
+    it('counts 27 days', () => {
+      // Two warm days, 101 and 128, with 24 × 1.5 = 36 °C·h each. The text still has all of the first and 7 h of the second
+      // at 9h on day 128: 46.5. The 27 days have 18 h and 6 h there, so 36, and only the second day on day 129. With 28 days
+      // that would be 27 + 36 = 63.
+      expect(both({ temperature: iteration => [101, 128].includes(day(iteration)) ? 27.5 : 21 })).toEqual([128, 183])
+    })
+    // At home from 0h to 12h, half of the hours, so the limits are 20 and 40 × (324 + 152)/672 = 28.3. One hour a day is 10 °C too warm.
+    const occupied = iteration => iteration % 24 < 12, warmAt = hour => iteration => day(iteration) >= 101 && iteration % 24 === hour ? 36 : 21
+    it('takes the temperature of the hour before the one in which somebody is home', () => {
       // The last hour of the day: nobody is home, but somebody is in the next one. 10, 20 and 30 on days 102, 103 and 104.
       expect(both({ temperature: warmAt(23), occupied })).toEqual([183, 104])
       // The last hour with somebody home: 10 and 20 on days 102 and 103. Nobody is home in the next one.
       expect(both({ temperature: warmAt(11), occupied })).toEqual([103, 183])
     })
+    it('compares it with the limit of the hour in which somebody is home', () => {
+      // The limit is 53.8 °C on odd days and 26 on even ones. The last hour of day 101 counts on day 102 with the limit of
+      // that day: 10, 20 and 30 on days 102, 104 and 106. With its own limit it would be 103, 105 and 107.
+      expect(year({ temperature: warmAt(23), occupied, runningMean: d => d % 2 ? 100 : 0, coolingStart }).coolingStartDay).toBe(106)
+    })
     it('counts the first week of the year', () => {
-      // 0.2 °C too warm, thresholds 20 and 25. In winter time 24 (j − 1) + 8 hours end at 9h on day j.
-      // From day 7 on: 4.8 (j − 7) ≥ 20 on day 12. From the first hour of the year, the first one aside: 0.2 × 175 = 35 on day 8.
+      // 0.2 °C too warm. Both limits are 20, since 176 + 152 hours are less than half of 672. In winter time 24 (j − 1) + 8 hours
+      // end at 9h on day j. From day 7 on: 4.8 (j − 7) ≥ 20 on day 12. From the first hour of the year, that one aside: 0.2 × 175 = 35 on day 8.
       expect(both({ temperature: () => 26.2 })).toEqual([12, 8])
     })
     it('leaves the later dates alone', () => {

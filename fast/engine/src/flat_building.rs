@@ -1,4 +1,4 @@
-//! The way in for the Bbio of a building with one or more zones of houses or flats, as numbers. A house of one group keeps its own way in, `flat.rs`.
+//! The way in for the Bbio of a building with one or more zones, as numbers: homes and the other uses of `usage::KNOWN`. A house of one group keeps its own way in, `flat.rs`.
 //!
 //! # The list of numbers
 //!
@@ -9,30 +9,41 @@
 //! 2. The number of zones, and then each zone.
 //!
 //! A zone:
-//! 1. Its use, `Usage_number`: 1 houses, 2 collective housing (component `kind-of-residential-building`).
+//! 1. Its use, `Usage_number` of Table 4 (p. 57): 1 houses, 2 collective housing (component `kind-of-residential-building`), 3 offices, 4 primary and 5 secondary
+//!    schools, 6 libraries, 7 universities, 25 municipal and school and 28 private sports halls, 26 school
+//!    canteens with one meal a day and 27 with three.
 //! 2. Its timetables: 0 for those of the method, which are built in, or the number that `Desk::timetables` gave. They hold the setpoints, the hours, the heat of
-//!    people and appliances, and the kinds of rooms with their shares (`zone-schedules`, `occupants-and-internal-gains`).
+//!    people and appliances, and the kinds of rooms with their shares (`zone-schedules`, `occupants-and-internal-gains`). A use from 3 on needs timetables of
+//!    its own, never 0, with `is_hab` 0 for each kind of rooms.
 //! 3. Flag: the groups share their air (`zone-air-balance` with `imaginary-hall`). That is what the text says of every zone. 0 gives each group a balance of
 //!    its own and no hall, for which the specification has no component.
 //! 4. Flag: air crosses the zone. 1 only if all its flats go through and their inside doors leave a gap: `logements_traversants_ete` and
-//!    `portes_detalonnees` of `zone-wind-leaks`. Not used for use 1.
+//!    `portes_detalonnees` of `zone-wind-leaks`. Only used for use 2: Table 22 decides for the others.
 //! 5. Altitude of the site, `z`, and 6. height of the lowest point of the zone above the ground, `h_plancher` (`zone-air-balance`).
 //! 7. The number of groups, and then each group.
 //!
 //! A group:
-//! 1. Flag: air crosses its flats through open windows, `flats_crossed` of `window-airflow`. Not used for use 1.
+//! 1. Flag: air crosses its flats through open windows, `flats_crossed` of `window-airflow`. Only used for use 2: Table 43 decides for the others.
 //! 2. Its air inlets, six numbers (`zone-air-balance`): flag self-regulating, `M`, `M_prime` (m³/h), `dP_1`, `dP_2` (Pa) and `r`. Without inlets: 0, 0, 0, 0, 0, 1.
 //!    The specification counts them in the Bbio (`bbio-ventilation`, reading inlets-of-the-project). With the option `none` of that reading they are ignored.
 //! 3. The list of `Flat::part` for the rooms of this group alone, from its own version number to its last inner window. In it:
-//!    - area: `A_gr`. Reference area: `SREF_gr` of `reference-area`, for both uses the living area.
+//!    - area: `A_gr`. Reference area: `SREF_gr` of `reference-area`, for the uses 1 and 2 the living area, for all others the useful area.
 //!    - adults: `N_adeq` of the whole zone times `A_gr / A_z`. `N_adeq` is in `occupants-and-internal-gains`: `schedule::adult_equivalents` for use 1,
-//!      and for use 2 `adult_equivalents_of_flats` with the area of the dwelling rooms, `A_z` times their share.
+//!      and for use 2 `adult_equivalents_of_flats` with the area of the dwelling rooms, `A_z` times their share. Not used from use 3 on: give 0.
 //!    - q4: `Q_4Pa_surf` of `zone-wind-leaks` after its corrections, see `air::q_4pa_surf`. The leaks of a zone are added up and shared out by area.
 //!    - height and band: `h_zone`, and the row of Table 23 from `air::wind_band`. They belong to the zone, so all its groups must have the same.
 //!    - draught: `Httf` of `window-airflow`. 1.5 for flats, both times.
 //!    - supply and extract: `q_spec_souffle` and `q_spec_repris` of `bbio-ventilation-flows` for the rooms of this group, both positive as for a house.
+//!      Not used from use 3 on, where they follow from use, reference area and hour: give 0.
 //!    - start: temperature of the air, 19 °C, of the mass, 18 °C, and the moisture outdoors in the first hour (`group-heat-balance`, `water-balance-of-a-group`).
 //!    - facets, windows and conductances: only what bounds this group. What stands between two dwellings: `contact-between-dwellings`.
+//! 4. Only from use 3 on, the rooms of this group for daylight and lamps (`rooms-and-lamps-of-other-uses`). A group of homes ends with 3.
+//!    - Flag `baies_type_1`: its halls of large volume have roof windows that are spread evenly. 0 without halls.
+//!    - The number of kinds of rooms, and for each three numbers: `type_local` as its place, from 0, in `table_78::ROOMS`, `Ratio_local`, its share of `A_gr`, and
+//!      `Ratio_ecl_nat`, the share of its floor that daylight reaches. A kind may come twice, with another share. These are the rooms of the group. Those of the
+//!      timetables, for people and appliances, are of the whole zone.
+//!    - For each window of the list in 3, in the same order, `type_baie_l` of `group-windows`: 1 a roof window that is spread evenly over a hall, 0 another
+//!      window of a hall, 2 a window of any other room.
 //!
 //! # The answer
 //!
@@ -43,13 +54,16 @@
 use crate::air::*;
 use crate::bbio::{bbio_of_a_zone_or_building, points};
 use crate::flat::*;
+use crate::lighting::{conventional_lamps, installed_lamps, Installed, Lamps};
 use crate::openings::windows_crossed;
 use crate::rules::*;
-use crate::schedule::schedule;
-use crate::usage::Use;
+use crate::calendar::Hour;
+use crate::schedule::{schedule, Schedule, Timetables};
+use crate::table_78::ROOMS;
+use crate::usage::{sleeps, Use, KNOWN};
 use crate::year::*;
 
-/// Changes with every change of the layout above. The part of a group also has the version of `flat.rs`.
+/// Changes with every change of the layout above that gives a list another meaning. Uses from 3 on came without one: a list for homes stays what it was. The part of a group also has the version of `flat.rs`.
 pub const VERSION: f64 = 1.0;
 
 /// A group of rooms of a zone.
@@ -58,6 +72,8 @@ pub struct GroupPart {
     pub crossed: bool,
     pub inlets: Inlets,
     pub flat: Flat,
+    /// `None` in homes.
+    pub lamps: Option<Lamps>,
 }
 
 #[derive(Clone, Debug)]
@@ -92,25 +108,68 @@ fn total(parts: &[(f64, [f64; 3])]) -> R<Total> {
     Ok(Total { bbio: points(needs), needs, reference })
 }
 
-fn group(r: &mut Reader) -> R<GroupPart> {
+/// The rooms and the windows of a group of another use than homes.
+/// `installed`: the lamps of the project follow the three numbers of each kind of rooms, for the summer comfort.
+fn lamps(r: &mut Reader, usage: u8, windows: usize, installed: bool) -> R<Lamps> {
+    let spread = r.flag()?;
+    let rooms = r.many(1000, |r| {
+        let room = r.index(ROOMS.len() - 1)?;
+        let [share, daylight] = r.list()?;
+        if !(0.0..=1.0).contains(&share) || !(0.0..=1.0).contains(&daylight) {
+            return Err("building: a share of a kind of rooms is not between 0 and 1".into());
+        }
+        let lit = if installed {
+            let l = Installed { power: r.num()?, idle: r.num()?, presence: r.index(4)? as u8, control: r.index(4)? as u8, divided: r.index(2)? == 2, wanted: r.num()?, per_lux: r.num()? };
+            if !(l.power >= 0.0 && l.idle >= 0.0 && l.wanted >= 0.0 && l.per_lux >= 0.0) || (usage, room) == (3, 0) && l.power > 0.0 && l.power < 10.0 && l.per_lux == 0.0 {
+                return Err("building: lamps with a power or a light that is not possible".into());
+            }
+            installed_lamps(usage, room, share, daylight, &l)
+        } else {
+            conventional_lamps(usage, room, share, daylight)
+        };
+        let x = lit.ok_or_else(|| format!("building: use {usage} has no rooms of the kind {} in Table 78", ROOMS[room]))?;
+        if spread && x.hall && daylight != 0.0 && daylight != 1.0 {
+            return Err("building: roof windows that are spread evenly light a whole hall".into());
+        }
+        Ok(x)
+    })?;
+    if rooms.is_empty() || rooms.iter().map(|x| x.share).sum::<f64>() > 1.0 + 1e-9 {
+        return Err("building: the kinds of rooms are missing, or more than the whole group".into());
+    }
+    let windows = (0..windows).map(|_| Ok(r.index(2)? as u8)).collect::<R<Vec<_>>>()?;
+    if !spread && windows.contains(&1) {
+        return Err("building: roof windows that are spread evenly in a group that has none".into());
+    }
+    Ok(Lamps { rooms, spread, windows })
+}
+
+fn group(r: &mut Reader, usage: u8, installed: bool) -> R<GroupPart> {
     let crossed = r.flag()?;
     let self_regulating = r.flag()?;
     let [m, m_prime, dp_1, dp_2, back] = r.list()?;
     if m < 0.0 || m_prime < 0.0 || !(0.0..=1.0).contains(&back) || self_regulating && !(dp_1 > 0.0 && dp_2 > dp_1) {
         return Err("building: air inlets with values that are not possible".into());
     }
-    Ok(GroupPart { crossed, inlets: Inlets { self_regulating, m, m_prime, dp_1, dp_2, r: back }, flat: Flat::part(r)? })
+    let flat = Flat::part(r)?;
+    let lamps = if usage > 2 { Some(lamps(r, usage, flat.windows.len(), installed)?) } else { None };
+    Ok(GroupPart { crossed, inlets: Inlets { self_regulating, m, m_prime, dp_1, dp_2, r: back }, flat, lamps })
 }
 
-fn zone(r: &mut Reader) -> R<ZonePart> {
-    let usage = r.index(2)? as u8;
-    if usage == 0 {
-        return Err("building: the use of a zone is 1 for houses or 2 for flats".into());
+/// `more` reads what follows each group. The Bbio needs nothing there.
+pub(crate) fn zone(r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut Reader, u8, &mut GroupPart) -> R<()>) -> R<ZonePart> {
+    let usage = r.index(28)? as u8;
+    if !KNOWN.iter().any(|x| x.0 == usage) {
+        let known: Vec<String> = KNOWN.iter().map(|x| format!("{} ({})", x.0, x.1)).collect();
+        return Err(format!("building: this program does not calculate use {usage}, only {}", known.join(", ")));
     }
     let timetables = r.index(10_000)?;
     let (shares_air, crossed) = (r.flag()?, r.flag()?);
     let [z, h_plancher] = r.list()?;
-    let groups = r.many(1000, group)?;
+    let groups = r.many(1000, |r| {
+        let mut g = group(r, usage, installed)?;
+        more(r, usage, &mut g)?;
+        Ok(g)
+    })?;
     let Some(first) = groups.first() else {
         return Err("building: a zone needs at least one group".into());
     };
@@ -128,14 +187,15 @@ pub fn read(v: &[f64]) -> R<Vec<ZonePart>> {
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION}"));
     }
-    let zones = r.many(1000, zone)?;
+    let zones = r.many(1000, |r| zone(r, false, &mut |_, _, _| Ok(())))?;
     r.end()?;
     if zones.is_empty() { Err("building: there is no zone".into()) } else { Ok(zones) }
 }
 
 impl ZonePart {
     /// The balance of the air of each group, with its share of the leaks of the zone: `zone-wind-leaks`.
-    fn balances(&self, rules: &Rules) -> R<Vec<AirBalance>> {
+    /// `inlets`: those in the façade count.
+    pub(crate) fn balances(&self, rules: &Rules, inlets: bool) -> R<Vec<AirBalance>> {
         let crossed = air_crosses(self.usage, self.crossed);
         let skins: Vec<Skin> = self.groups.iter().map(|g| Skin { facade: g.flat.facade, roof: g.flat.roof, q_4pa_surf: g.flat.q4 }).collect();
         let shared = shared_leaks(&skins);
@@ -145,12 +205,46 @@ impl ZonePart {
         let none = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
         let mut all = Vec::with_capacity(shared.len());
         for (g, (c_def_facade, c_def_toit)) in self.groups.iter().zip(shared) {
-            let leaks = Leaks { c_def_facade, c_def_toit, ..g.flat.leaks(rules, crossed) };
-            let inlets = if rules.bbio_inlets == BbioInlets::None { none } else { g.inlets };
+            let mut leaks = Leaks { c_def_facade, c_def_toit, ..g.flat.leaks(rules, crossed) };
+            if self.usage > 2 {
+                // Eq. 138 (p. 146). The rule AIR_BETWEEN_STOREYS is about homes.
+                leaks.vertical = !sleeps(self.usage) && g.flat.height >= 3.0;
+                leaks.roof_at = None;
+            }
+            let inlets = if inlets { g.inlets } else { none };
             let new = if self.shares_air { AirBalance::of_a_group } else { AirBalance::new };
             all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?);
         }
         Ok(all)
+    }
+}
+
+/// Works out the timetables of these zones once for each set of rules. `rules` is the number of `r`.
+pub(crate) fn make_schedules(rules: usize, r: &Rules, zones: impl Iterator<Item = usize>, homes: &Timetables, others: &[Timetables], hours: &[Hour], schedules: &mut Vec<(usize, usize, Schedule)>) -> R<()> {
+    for z in zones {
+        if z > others.len() {
+            return Err("building: no such timetables".into());
+        }
+        if !schedules.iter().any(|x| (x.0, x.1) == (rules, z)) {
+            schedules.push((rules, z, schedule(r, if z == 0 { homes } else { &others[z - 1] }, hours)));
+        }
+    }
+    Ok(())
+}
+
+impl ZonePart {
+    /// What its use decides, after `make_schedules`, with its timetables.
+    pub(crate) fn usage<'a>(&self, rules: usize, homes: &'a Timetables, others: &'a [Timetables], schedules: &'a [(usize, usize, Schedule)]) -> R<(&'a Timetables, Use<'a>)> {
+        let t = if self.timetables == 0 { homes } else { &others[self.timetables - 1] };
+        let s = schedules.iter().find(|x| (x.0, x.1) == (rules, self.timetables)).map(|x| &x.2).ok_or("building: no timetables")?;
+        if t.of_homes() != (self.usage <= 2) {
+            return Err("building: timetables of homes for another use, or the reverse".into());
+        }
+        Ok((t, match self.usage {
+            1 => Use::house(t, s),
+            2 => Use::flats(t, s),
+            n => Use::other(n, t, s),
+        }))
     }
 }
 
@@ -168,25 +262,19 @@ impl Desk {
     /// The Bbio of a building, whose zones do not touch each other's results.
     pub fn building_answer(&mut self, place: usize, rules: usize, zones: &[ZonePart], every_hour: bool) -> R<BuildingAnswer> {
         let r = &self.rules.get(rules).ok_or("flat: no such set of rules")?.1;
-        for z in zones {
-            if z.timetables > self.others.len() {
-                return Err("building: no such timetables".into());
-            }
-            if !self.schedules.iter().any(|x| (x.0, x.1) == (rules, z.timetables)) {
-                let t = if z.timetables == 0 { &self.timetables } else { &self.others[z.timetables - 1] };
-                self.schedules.push((rules, z.timetables, schedule(r, t, &self.hours)));
-            }
-        }
+        make_schedules(rules, r, zones.iter().map(|z| z.timetables), &self.timetables, &self.others, &self.hours, &mut self.schedules)?;
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
         let mut answers = Vec::with_capacity(zones.len());
         let mut every = Vec::new();
         for z in zones {
-            let t = if z.timetables == 0 { &self.timetables } else { &self.others[z.timetables - 1] };
-            let s = self.schedules.iter().find(|x| (x.0, x.1) == (rules, z.timetables)).map(|x| &x.2).ok_or("building: no timetables")?;
-            let usage = if z.usage == 1 { Use::house(t, s) } else { Use::flats(t, s) };
-            let ready: Vec<Ready> = z.groups.iter().zip(z.balances(r)?).map(|(g, b)| p.ready(r, &g.flat, b, windows_crossed(z.usage, g.crossed))).collect();
-            let rooms = ready.iter().zip(&z.groups).map(|(x, g)| x.rooms(r, usage, &self.hours, &p.climate, &g.flat, None)).collect::<R<Vec<_>>>()?;
-            let mut plants: Vec<BbioPlant> = z.groups.iter().map(|g| BbioPlant { climate: &p.climate, q_souffle: g.flat.supply, q_repris: g.flat.extract }).collect();
+            let usage = z.usage(rules, &self.timetables, &self.others, &self.schedules)?.1;
+            let s = usage.schedule;
+            let ready: Vec<Ready> = z.groups.iter().zip(z.balances(r, r.bbio_inlets != BbioInlets::None)?).map(|(g, b)| p.ready(r, &g.flat, g.lamps.as_ref(), b, windows_crossed(z.usage, g.crossed))).collect();
+            let rooms = ready.iter().zip(&z.groups).map(|(x, g)| x.rooms(r, usage, &self.hours, &p.climate, &g.flat, g.lamps.as_ref(), None)).collect::<R<Vec<_>>>()?;
+            let mut plants: Vec<BbioPlant> = z.groups.iter().map(|g| match z.usage {
+                1 | 2 => BbioPlant::constant(&p.climate, g.flat.supply, g.flat.extract),
+                n => BbioPlant::by_hours(&p.climate, s, bbio_flows_of_other_uses(n, g.flat.reference)),
+            }).collect();
             let mut hours: Vec<Vec<f64>> = vec![Vec::new(); z.groups.len()];
             let mut look = |k: usize, t: &Trace| {
                 if every_hour {

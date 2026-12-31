@@ -243,15 +243,15 @@ export const officialDifferences = {
     effect: 'None: its shutters are worked by hand'
   },
   COOLING_START_THRESHOLD: {
-    subject: 'First day of cooling, Bbio',
+    subject: 'First day of cooling, Bbio and Cep',
     status: 'OWN_HYPOTHESIS',
-    changes: 'Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too.',
-    published: 'It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on.',
+    changes: 'The heat above the comfort limit is added up over 27 days, and an hour with somebody home counts the temperature of the hour before. Cooling starts at 40 °C·h × (occupied hours of those days + 152) / (occupied hours of four weeks), and at 20 °C·h at least. That is about 50 °C·h in a home. The first week of the year counts too.',
+    published: 'The sum takes four weeks from the seventh day on, and an hour with somebody home counts its own temperature. The limit is 40 °C·h × (occupied hours of the sum) / (occupied hours of four weeks), and 20 °C·h at least.',
     source: 'Annexe III §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88',
-    appliesTo: 'Homes that are too warm before 2 July',
-    words: { bbio: 'cooling-start' }, closest: ['bbio'], confidence: 'MEDIUM',
-    evidence: 'The figure of 50 has no source in the text: it was found by fitting. The studies had no part in that. The rule changes 17 of their 62 buildings outside the study with Venetian blinds, in six studies, and nine of the 17 are in one study. The cooling need before July then fits the files in all 17, and the cooling of the year is on average about half as far off. The first week only matters in very light houses in a warm climate. Somebody else calculated the sum from hourly results of six groups in three blocks of flats ([issue 444](https://github.com/bartcortooms/libthbce2020/issues/444)). The limit lies between 47.6 and 51.2 °C·h there. Only four groups in two buildings narrow it, both in zone H3. They do not test which hour is counted, nor the first week. The rule is close, but not exact. We compared the first day of cooling in 31 cases, many of them close to the limit. It is right in 25, one to three days off in four, and 18 and 20 days off in two houses that stay just under the limit for weeks. For DH and Cep we found nothing that asks for it.',
-    effect: 'None: it warms up fast enough for both. In the 17 buildings Bbio changes by less than 0.7 %, nearly always downwards'
+    appliesTo: 'Homes that are too warm before 2 July. For the Cep only homes with cooling or with ceiling fans',
+    words: { bbio: 'cooling-start', cep: 'cooling-start' }, closest: ['bbio', 'cep'], confidence: 'MEDIUM',
+    evidence: 'The 152 hours have no source in the text: they were found by fitting, and lie between 151.9 and 152.5. The 27 days can come from equation 84, which as printed also takes away the day after the oldest one. The rule was found in the Bbio, where it gives the first day of cooling in all 31 cases that we compared: 23 forms of one invented house and eight of one building of a study. The text gives it in 11, and 50 °C·h over four weeks, our rule before, in 25. It then also gave the first day in the Cep of three cooled houses in the south, which had no part in finding it. We invented those three. All this is with the temperatures of the rooms given. Where our own temperatures differ a little, a home that stays just under the limit can start weeks later: with them one of the three does. Somebody else calculated the sum from hourly results of six groups in three blocks of flats ([issue 444](https://github.com/bartcortooms/libthbce2020/issues/444)). Over four weeks the limit lies between 47.6 and 51.2 °C·h there. For other uses we have no start to compare, so they keep the text. DH keeps it too ([AMB-590](interpretations/seasons.md#heating-and-cooling-seasons)).',
+    effect: 'None: it warms up fast enough for both. Against the text it changes the Bbio of 20 of 84 buildings in our studies, each downwards and by less than 0.8 %: 13 come closer to the file and seven move away. The Cep of two cooled houses in the south is 4 and 7 % lower with it'
   },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',
@@ -294,8 +294,8 @@ export const officialDifferences = {
     source: 'Annexe III §5.13.3.1, figure 62',
     appliesTo: 'Windows that open',
     words: { dh: 'windows', cep: 'windows' }, closest: ['dh', 'cep'], confidence: 'HIGH',
-    evidence: 'With the rules for the setpoint, the return and the heating season it fits every hour that we compared, for DH in seven buildings and for Cep in one house. In DH 14,029 hours decide, and none is right if the windows keep their position at night. In the hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) 93.1 % of the hours fit, and 76.4 % if they keep it.',
-    effect: 'With the rule before'
+    evidence: 'With the rules for the setpoint, the return and the heating season it fits every hour that we compared, for DH in seven buildings and for Cep in one house. In DH 14,029 hours decide, and none is right if the windows keep their position at night. In the hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) 93.1 % of the hours fit, and 76.4 % if they keep it. It also fits every hour before the cooling season in the Cep of three air-conditioned houses in the south, which we invented.',
+    effect: 'With the rule before. In an air-conditioned house in the south rooms stay warmer at night, so cooling starts earlier. With the first day of cooling of the text that raised Cep by some 4 points ([issue 533](https://github.com/bartcortooms/libthbce2020/issues/533)). `COOLING_START_THRESHOLD` puts that day later'
   },
   WINDOWS_IN_HEATING_SEASON: {
     subject: 'Windows opened by hand in the heating season, DH and Cep',

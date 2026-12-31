@@ -116,11 +116,11 @@ describe('what is refused', () => {
   })
   it('is the fast calculation', async () => {
     const fast = await loadFast()
-    // A house with `homes: 1` is the ordinary machine. Flats are refused.
+    // A house with `homes: 1` is the ordinary machine. Several homes on it are refused.
     const one = globalThis.structuredClone(house)
     heatingPumpIn(one).installation.homes = 1
     near(fast.dh(compileDeclaration(one, climate)).dh, (await simulate(compileDeclaration(house, climate), { indicators: ['dh'] })).dh.value, 'dh', 1e-6)
     const several = compileDeclaration(flats(({ installation }) => { installation.homes = homes }), climate)
-    expect([fast.dh(several).refused, fast.cep(several).refused]).toEqual(['NOT_A_HOUSE', 'EQUIPMENT'])
+    expect([fast.dh(several).refused, fast.cep(several).refused]).toEqual(['EQUIPMENT', 'EQUIPMENT'])
   })
 })

@@ -2,12 +2,12 @@
 import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
-import { timetablesOf } from './timetables.js'
+import { timetablesOf, timetablesOfUse } from './timetables.js'
 
 const VERSION = 17
-/** The same for a building of flats, of several groups or of several zones, which `engine/src/flat_building.rs` reads. */
+/** The same for a building of flats, of another use, of several groups or of several zones, which `engine/src/flat_building.rs` reads. */
 const BUILDING_VERSION = 1
-const HOUSE = 1, FLATS = 2, COOLING = 26
+const HOUSE = 1, FLATS = 2, OFFICES = 3, SPORTS = 25, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
 export const raw = value => typeof value === 'number' ? value : value?.value ?? Number(value)
@@ -22,9 +22,12 @@ export function preparedBbio(study) {
 }
 
 /** The ids of the rules that a study asks for in place of the published ones. */
-export function rulesOf({ bbio }) {
-  return rulesOfProfile('bbio', bbio.comparisonProfile, supported)
+export function rulesOf({ building, bbio }) {
+  const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
+  // This one was found in homes, and the library keeps it for them.
+  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? ids.filter(id => id !== 'COOLING_START_THRESHOLD') : ids
 }
+export const namesOf = (indicator, profile) => profile === undefined || profile === 'published' ? [] : lib.rulesOfProfile(indicator, profile) ?? []
 export function rulesOfProfile(indicator, profile, known) {
   if (profile === undefined || profile === 'published') return []
   const ids = lib.rulesOfProfile(indicator, profile)
@@ -168,7 +171,7 @@ function slopeOf({ walls, windows, roofs }, groups) {
   return area > 0 ? sum / area : 0
 }
 
-const list = rows => [rows.length, ...rows.flat()]
+export const list = rows => [rows.length, ...rows.flat()]
 const rows = parts => list(parts.map(({ row }) => row))
 const BANDS = ['BELOW_15_M', 'FROM_15_TO_50_M', 'ABOVE_50_M']
 
@@ -181,13 +184,14 @@ const fields = Object.fromEntries(Object.entries({
   envelope: 'buildingId walls windows floors roofs linearThermalBridges pointThermalBridges vrBoxes q4PaSurf windExposure',
   zone: 'id name usage groups isHeated isCooled infiltrationGeometry dwellingInfo effectiveQ4PaSurf',
   dwellingInfo: 'numberOfDwellings averageDwellingArea numberOfMainRooms dwellingAreaFraction', infiltrationGeometry: 'hZone pressureHeightBand winterTraversant',
-  group: 'id name zoneId area volume height inertiaClass customInertia heatingSetpoint coolingSetpoint openingStackHeight residentialBbioVentilationSystems windowsToUnheatedSpaces windowSpan regulatoryReferenceSurface surventilationTraversant',
+  group: 'id name zoneId area volume height inertiaClass customInertia heatingSetpoint coolingSetpoint openingStackHeight residentialBbioVentilationSystems windowsToUnheatedSpaces windowSpan regulatoryReferenceSurface surventilationTraversant roomLighting',
   walls: part + 'opaqueSolar isInterior mixedGroundVoid grossArea', roofs: part + 'opaqueSolar underAttic atticBFactor', floors: part + 'type perimeter',
   windows: `id name groupId area uValue orientation inclination bFactor type openingType noiseZone aouvMaxFraction assembledSolarFactors baySolar bareLight revealNearMask
     pmType pmAirPassageClass uValueWithPM protectedAssembledSolarFactors protectedLightTransmission pmStoreIsExterior hasSecondPM pmMotorized pmDetecPres
-    gpmControl gpmClockType gpmDaySchedule gpmAutoController manualVenetianOptics manualVenetianOpticsThC manualVenetianOpticsThD product buffered nonSolarizedBuffer`,
+    gpmControl gpmClockType gpmDaySchedule gpmAutoController manualVenetianOptics manualVenetianOpticsThC manualVenetianOpticsThD product buffered nonSolarizedBuffer lights`,
   vrBoxes: 'id name groupId area uValue configuration windowId bFactor bufferSpaceId',
   linearThermalBridges: 'id name type groupIds bFactor ratioPsiBoundary psiValue length radiation',
+  roomLighting: 'kind edition locals evidenceRef', room: 'id type areaRatio daylightAccessRatio lamps',
   sharedZoneBbio: 'zoneId hall airInlets floorAboveGround initialHumidity', airInlets: 'kind usage groupId module reverseFlowFactor highPressureModule lowerThresholdPa upperThresholdPa groups'
 }).map(([kind, names]) => [kind, new Set(names.trim().split(/\s+/))]))
 export function known(kind, item) {
@@ -198,7 +202,7 @@ export function known(kind, item) {
 export const hasNormalWind = ({ windExposure }) => windExposure === 'average' || windExposure?.kind === 'SOURCE_NORMAL_SCREENING'
 
 /** What a building has once, and what would be passed over in silence. */
-function checkBuilding(building) {
+export function checkBuilding(building) {
   const { envelope } = building
   refuse(building.solarizedBuffers?.length > 0, 'SOLARIZED_BUFFER')
   refuse(envelope.pointThermalBridges.length > 0, 'POINT_BRIDGE')
@@ -207,7 +211,7 @@ function checkBuilding(building) {
   known('building', building); known('envelope', envelope)
   for (const zone of building.zones) {
     known('zone', zone); known('dwellingInfo', zone.dwellingInfo); known('infiltrationGeometry', zone.infiltrationGeometry)
-    refuse(zone.infiltrationGeometry === undefined || zone.dwellingInfo === undefined, 'INCOMPLETE', 'zone ' + zone.id)
+    refuse(zone.infiltrationGeometry === undefined || (zone.dwellingInfo === undefined && !lib.hasRooms(zone.usage)), 'INCOMPLETE', 'zone ' + zone.id)
     for (const group of zone.groups) {
       refuse(group.heatingSetpoint !== undefined && group.heatingSetpoint !== 19, 'SETPOINT', 'heating')
       refuse(group.coolingSetpoint !== undefined && group.coolingSetpoint !== COOLING, 'SETPOINT', 'cooling')
@@ -218,7 +222,7 @@ function checkBuilding(building) {
 }
 
 /** The facade and the roof through which the air of a group leaks, and their leaks. */
-function leaksOf(building, zone, group) {
+export function leaksOf(building, zone, group) {
   const q4 = building.envelope.q4PaSurf ?? zone.effectiveQ4PaSurf
   const { facadeAreaM2, roofAreaM2 } = lib.classifyGroupLossSurfaces(building, group.id)
   return { q4, facadeAreaM2, roofAreaM2, any: q4 * (facadeAreaM2 + roofAreaM2) > 0 }
@@ -243,7 +247,7 @@ function surfacesOf(building, group, noise, opens) {
 }
 
 /** `people`: adult equivalents in the group. `numbers` and `summer` are those of `roomsOf`. */
-function partOf(building, zone, group, { people, reference, noise, opens }) {
+export function partOf(building, zone, group, { people, reference, noise, opens }) {
   const { q4, facadeAreaM2, roofAreaM2 } = leaksOf(building, zone, group)
   const { masks, windows, facets, opaque, bays } = surfacesOf(building, group, noise, opens)
   const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group), area = raw(group.area)
@@ -264,9 +268,9 @@ function partOf(building, zone, group, { people, reference, noise, opens }) {
   return { numbers, summer: () => [...facets, ...windows].flatMap(part => part.summer()) }
 }
 
-const peopleOf = ({ usage, dwellingInfo: { averageDwellingArea, numberOfDwellings } }) => lib.OccupancyCalculator.calculateNadeq(usage, averageDwellingArea, numberOfDwellings)
+export const peopleOf = ({ usage, dwellingInfo: { averageDwellingArea, numberOfDwellings } }) => lib.OccupancyCalculator.calculateNadeq(usage, averageDwellingArea, numberOfDwellings)
 /** A house of one group, which has a way of its own into the engine. DH and Cep have no other. */
-const isPlainHouse = ({ zones }) => zones.length === 1 && zones[0].groups.length === 1 && zones[0].usage === HOUSE
+export const isPlainHouse = ({ zones }) => zones.length === 1 && zones[0].groups.length === 1 && zones[0].usage === HOUSE
 
 /**
  * The rooms of a house and what is around them, for each calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
@@ -310,34 +314,67 @@ function inletsOfGroup(inlets, group) {
   return inletsOf(own.kind === 'none' ? 'NONE' : { ...inlets, ...own }, group.id)
 }
 
+/** The kinds of rooms by their place in `table_78::ROOMS` of the engine. */
+const ROOMS = { OFFICE: 0, MEETING_ROOM: 1, CIRCULATION: 2, SANITARY: 3, CLASSROOM: 4, REST_ROOM: 5, COMPUTER_ROOM: 7, LECTURE_HALL: 8, MULTIPURPOSE_ROOM: 8, LIBRARY: 9, STAFF_ROOM: 10,
+  SERVICE_ROOM: 12, RESTAURANT: 17, KITCHEN: 18, SHOWERS: 21, SPORTS_HALL: 29 }
+const PRIMARY_SCHOOL = 4, TOILETS_AND_CHANGING_ROOMS = 6
+const roomOf = (type, usage) => usage === PRIMARY_SCHOOL && type === 'SANITARY' ? TOILETS_AND_CHANGING_ROOMS : ROOMS[type]
+/** `type_baie_l` of the engine is the place in this list. */
+const LIGHTS = ['LARGE_ROOM', 'LARGE_ROOM_EVENLY', 'OTHER_ROOMS']
+/** The rooms of a group and which of them each window lights. `lampsOf` gives the installed lamps of a room, for the DH alone. */
+export function lightOf(building, { usage }, { id, roomLighting }, lampsOf = () => []) {
+  known('roomLighting', roomLighting)
+  const windows = building.envelope.windows.filter(({ groupId }) => groupId === id).map(({ lights = 'OTHER_ROOMS' }) => LIGHTS.indexOf(lights))
+  return [windows.includes(1) ? 1 : 0, ...list(roomLighting.locals.map(room => {
+    known('room', room)
+    return [roomOf(room.type, usage), room.areaRatio, room.daylightAccessRatio, ...lampsOf(room)]
+  })), ...windows]
+}
+
+/**
+ * Readings of the library for uses with rooms that the engine does not have, so that its answer would be another. It gives a meeting room of offices the 50 lx of
+ * the edition of May 2026 (AMB-363), and the last 25 hours of the year, which stand in no timetable, the first week of January, which is a holiday in every use but offices.
+ */
+export function checkRooms({ zones }, ids, indicator = 'bbio') {
+  for (const { usage, groups } of zones) for (const { roomLighting } of lib.hasRooms(usage) ? groups : []) {
+    const { edition, locals } = roomLighting
+    // Installed lamps only follow the light that a room needs when a sensor or a dimmer does.
+    refuse(usage === OFFICES && locals.some(({ type, lamps }) => type === 'MEETING_ROOM' && (indicator === 'bbio' || lamps.daylightControl > 1)) && (edition !== 'FROM_MAY_2026' || ids.includes('MEETING_ROOM_AT_500_LUX')), 'RULE', 'a meeting room of offices at 500 lx')
+    refuse(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') && usage !== SPORTS && locals.some(({ daylightAccessRatio }) => daylightAccessRatio !== 1), 'RULE', 'ROOM_DAYLIGHT_DIVIDED_TWICE')
+    refuse(indicator === 'dh' && usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
+    refuse(indicator === 'bbio' && usage !== OFFICES, 'RULE', 'an ordinary week on the last day of the year for use ' + usage)
+  }
+}
+
 function zoneOf(building, bbio, zone, { noise, timetables }) {
   const shared = [bbio.sharedZoneBbio ?? []].flat().find(({ zoneId }) => zoneId === zone.id)
   known('sharedZoneBbio', shared)
   const leaks = zone.groups.map(group => leaksOf(building, zone, group))
   refuse(!(shared ? leaks.some(({ any }) => any) : leaks.every(({ any }) => any)), 'NO_LEAK')
-  const flats = zone.usage === FLATS, people = peopleOf(zone), area = zone.groups.reduce((sum, group) => sum + raw(group.area), 0)
+  const flats = zone.usage === FLATS, rooms = lib.hasRooms(zone.usage), people = rooms ? 0 : peopleOf(zone), area = zone.groups.reduce((sum, group) => sum + raw(group.area), 0)
   const alone = building.zones.length === 1 && zone.groups.length === 1
   const groups = zone.groups.map(group => {
     const reference = group.regulatoryReferenceSurface?.value ?? (alone ? building.regulatoryReferenceSurface.value : NaN)
     const { numbers } = partOf(building, zone, group, { people: people * raw(group.area) / area, reference, noise })
     return [flats && group.surventilationTraversant ? 1 : 0, ...inletsOfGroup(shared?.airInlets ?? 'NONE', group),
-      ...numbers(flowsOf(group), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity))]
+      ...numbers(rooms ? [0, 0] : flowsOf(group), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity)), ...(rooms ? lightOf(building, zone, group) : [])]
   })
-  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction)) : 0, shared ? 1 : 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0,
+  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction, true)) : rooms ? timetables(timetablesOfUse(zone.usage)) : 0, shared ? 1 : 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0,
     ...(shared ? [raw(building.location.altitude), raw(shared.floorAboveGround)] : [0, 0]), ...list(groups)]
 }
 
 /**
- * Every number of a house, or of a building with flats, several groups or several zones, for the Bbio, or a refusal. Nothing is calculated for an hour here.
- * `timetables` gives the timetables of a zone to the engine and returns their number there.
+ * Every number of a house, or of a building with flats, another use, several groups or several zones, for the Bbio, or a refusal. Nothing is calculated for an hour here.
+ * `timetables` gives the timetables of a zone to the engine and returns their number there. `anyway` is for a comparison: the engine calculates by its own readings in place of a refusal by `checkRooms`.
  */
-export function numbersOf({ building, bbio }, timetables = () => 0) {
+export function numbersOf({ building, bbio }, timetables = () => 0, { anyway = false } = {}) {
   known('bbio', bbio)
   if (isPlainHouse(building) && bbio.sharedZoneBbio === undefined) {
     const { group, numbers } = roomsOf(building)
     return complete(numbers(flowsOf(group), startOf(bbio, group, bbio.initialHumidity)))
   }
-  for (const { usage } of building.zones) refuse(usage !== HOUSE && usage !== FLATS, 'NOT_A_HOUSE', 'use ' + usage)
+  for (const { usage } of building.zones) refuse(usage !== HOUSE && usage !== FLATS && !lib.hasRooms(usage), 'NOT_A_HOUSE', 'use ' + usage)
+  if (!anyway) checkRooms(building, namesOf('bbio', bbio.comparisonProfile))
   for (const { hall } of [bbio.sharedZoneBbio ?? []].flat()) refuse(hall !== 'NONE' && hall !== 'FICTITIOUS', 'SHARED_AIR')
   checkBuilding(building)
   const noise = lib.resolveBayOpeningNoiseExposure(building)

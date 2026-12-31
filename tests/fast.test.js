@@ -65,7 +65,7 @@ describe('a refusal', () => {
   const window = change => ({ envelope: { windows: [first] } }) => { Object.assign(first, change) }
   /** What brings each code about, in the building or the Bbio declaration of a study that is not refused. */
   const changes = {
-    NOT_A_HOUSE: building => { building.zones[0].usage = 3 },
+    NOT_A_HOUSE: building => { building.zones[0].usage = 8 },
     SHARED_AIR: (_, bbio) => { bbio.sharedZoneBbio = { hall: 'REAL' } },
     SOLARIZED_BUFFER: building => { building.solarizedBuffers = [{}] },
     BUFFER_WINDOW: window({ buffered: true }),
@@ -107,7 +107,7 @@ describe('a refusal', () => {
     const report = await simulate(study, { indicators: ['bbio'] })
     expect((await loadFast()).bbio(study).bbio).toBeCloseTo(report.bbio.value, 6)
   })
-  it('SEVERAL_ZONES and NOT_A_HOUSE, for the DH and the Cep of what only the Bbio has', async () => {
+  it('SEVERAL_ZONES and NOT_A_HOUSE, for the Cep of what only the Bbio and the DH have', async () => {
     const { building } = preparedBbio(await randomStudy(2)), [zone] = building.zones, of = zones => () => roomsOf({ ...building, zones })
     expect(of([zone, zone])).toThrow(expect.objectContaining({ code: 'SEVERAL_ZONES' }))
     expect(of([{ ...zone, usage: 2 }])).toThrow(expect.objectContaining({ code: 'NOT_A_HOUSE' }))

@@ -121,6 +121,8 @@ const FLAT_WEEKEND_ECS = Object.freeze([0, 0, 0, 0, 0, 0, 0, .028, .029, 0, 0, 0
   0, 0, 0, 0, 0, .01146666666, .01146666666, .0286666666, .01146666666, .01146666666, .01146666666, 0]);
 /** @source ✅ Official scenarios workbook, sheet LC, rows 134–138: as sheet MI but for the first week of April. */
 const FLAT_ANNUAL_ECS = Object.freeze(ANNUAL_ECS.map((weeks, month) => month === 3 ? Object.freeze([1.05, ...weeks.slice(1)]) : weeks));
+/** @internal The same tables for the fast calculation, which takes each week and month of flats from here. */
+export const FLAT_ECS = { week: [...Array.from({ length: 5 }, () => FLAT_WEEKDAY_ECS), FLAT_WEEKEND_ECS, FLAT_WEEKEND_ECS], year: FLAT_ANNUAL_ECS } as const;
 /** @source ✅ REQ-037 Reading3: §4.1.3.1 52-week vector + §3.1.3.3 legal time; days365/366 no corrector (AMB-315). */
 const TRAILING_DAY_NO_ANNUAL_CORRECTOR = 1;
 function residentialEcsFactors(usage: DhMiEcsDemandEmitter['usage'], day: number, weekday: number, hour: number) {
