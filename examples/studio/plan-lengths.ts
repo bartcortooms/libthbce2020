@@ -55,6 +55,14 @@ function obstacles(plan: Floor): Box[] {
       const spot = beside(plan, i)
       return around([spot(0, 0), spot(lengthOf(plan, i), thickOf(plan))])
     }),
+    ...(desk.part && desk.chosen?.kind === 'wall' && !desk.pulled
+      ? [
+          around(
+            [beside(plan, indexOf(plan, desk.chosen.id))((desk.part.from + desk.part.to) / 2, thickOf(plan) / 2)],
+            18
+          )
+        ]
+      : []),
     ...here.map(({ wall, at, w, kind }) => {
       const spot = beside(plan, indexOf(plan, wall))
       return around([spot(at, 0), spot(at + w, thickOf(plan) + (kind === 'door' ? w : 0))], 3)
@@ -92,7 +100,8 @@ function placed(plan: Floor, order: number[]) {
       o = outward(plan, i),
       t = along(plan, i),
       upright = Boolean(o[0]),
-      wide = Math.max(0, lengthOf(plan, i) * frame.k - long) / 2,
+      // A length that is longer than its wall may slide past the end of it.
+      wide = Math.max(28, lengthOf(plan, i) * frame.k - long) / 2,
       { id, joined } = plan.walls[i],
       within = -(thickOf(plan) * frame.k + 15),
       boxAt = (x: number, y: number): Box => {

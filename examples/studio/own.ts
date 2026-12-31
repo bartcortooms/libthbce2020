@@ -85,6 +85,8 @@ export interface Answers {
   cutWidth: number
   cutDepth: number
   roof: 'attic' | 'flat'
+  /** How a pitched roof over an attic ends. */
+  ends: 'gables' | 'hips'
   pitch: number
   ceiling: number
   /** Habitable area. */
@@ -195,6 +197,7 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   storeys: ['one', 'two', 'slopes'],
   corner: ['none', 'front-right', 'back-right', 'back-left', 'front-left'],
   roof: ['attic', 'flat'],
+  ends: ['gables', 'hips'],
   // One bathroom, then two, as the question lists them.
   wet: [
     'shared',
@@ -418,14 +421,33 @@ export function backOf(plan: DrawnPlan, floor: Floor, i: number) {
     [[x, y]] = ends(floor, i)
   return { front: y - y0, right: x1 - x, back: y1 - y, left: x - x0 }[sideOf(floor, i)]
 }
-const idOf = (floor: Floor, i: number, up: boolean) => sideOf(floor, i) + (inner(floor, i) ? '-inner' : '') + (up ? '-up' : '') // prettier-ignore
+const idOf = (floor: Floor, i: number, up: boolean) => {
+  const base = (k: number) => sideOf(floor, k) + (inner(floor, k) ? '-inner' : ''),
+    // A U has two walls in front. The second one has a letter of its own.
+    before = floor.pts.filter((_, k) => k < i && base(k) === base(i)).length
+  return base(i) + (before ? '-' + String.fromCodePoint(97 + before) : '') + (up ? '-up' : '')
+}
 /** The upper floor of a drawn plan, where it has walls of its own. */
 const upperOf = ({ storeys }: Pick<Answers, 'storeys'>, drawn: DrawnPlan | undefined) =>
   storeys === 'two' ? drawn?.upper : undefined
 /** The storeys of the house that have an outline: the ground floor, and an upper floor with walls of its own. */
 function storeysOf(answers: Plan & Pick<Answers, 'storeys'>, drawn: DrawnPlan | undefined): [Storey, Storey?] {
   const upper = upperOf(answers, drawn),
-    ground = layOut(answers)
+    ground: Storey =
+      drawn && drawn.pts.length > 6
+        ? {
+            outline: drawn.pts.map(([xM, yM]) => ({ xM, yM })),
+            sides: drawn.pts.map((_, i) => ({
+              ...{
+                id: idOf(drawn, i, false),
+                name: sideOf(drawn, i),
+                inner: inner(drawn, i),
+                length: lengthOf(drawn, i)
+              },
+              back: backOf(drawn, drawn, i)
+            }))
+          }
+        : layOut(answers)
   if (!upper) return [ground]
   return [
     ground,
@@ -440,10 +462,11 @@ function storeysOf(answers: Plan & Pick<Answers, 'storeys'>, drawn: DrawnPlan | 
 }
 
 /** Habitable area of each level, in proportion of its floor under 1.80 m or more. */
-function floorsOf(plan: Plan & Pick<Answers, 'storeys' | 'pitch'>, wallM: number, upper?: Floor) {
+function floorsOf(plan: Plan & Pick<Answers, 'storeys' | 'pitch'>, wallM: number, upper?: Floor, drawn?: Floor) {
   const { width, depth, corner, cutWidth, cutDepth, storeys, pitch } = plan,
     [w, d] = [width - 2 * wallM, depth - 2 * wallM],
-    floor = w * d - (corner === 'none' ? 0 : cutWidth * cutDepth)
+    floor =
+      drawn && drawn.pts.length > 6 ? areaOf(innerOf(drawn)) : w * d - (corner === 'none' ? 0 : cutWidth * cutDepth)
   if (storeys === 'one') return [floor]
   if (storeys === 'two') return [floor, upper ? areaOf(innerOf(upper)) : floor]
   const span = Math.min(w, d),
@@ -456,7 +479,7 @@ const usualWet = (rooms: number): Wet => (rooms > 5 ? 'two' : 'one')
 /** Width and depth of a house of some 80 to 110 m². */
 const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [9, 8], slopes: [10, 8] }
 /** What is assumed whatever the other answers are. */
-const always = { place: '37', altitude: 'low', roof: 'attic', ceiling: 2.5, recharge: 'any' } as const
+const always = { place: '37', altitude: 'low', roof: 'attic', ends: 'gables', ceiling: 2.5, recharge: 'any' } as const
 /** Every answer: the ones given, and what is assumed of the others. What cannot stand beside another answer gives way. */
 export const settle = (own: Own): Answers => settled(own).answers
 /** The walls of the questions, or those of a drawn plan. */
@@ -481,7 +504,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     { storeys } = lengths,
     pitch = own.pitch ?? (storeys === 'slopes' ? 45 : 35),
     plan = { ...lengths, pitch },
-    inside = floorsOf(plan, thickOf(drawn), upperOf(lengths, drawn)),
+    inside = floorsOf(plan, thickOf(drawn), upperOf(lengths, drawn), drawn),
     most = total(inside),
     area = Math.min(own.area ?? Math.round(most * kept), Math.floor(most)),
     { rooms = Math.min(7, Math.max(2, Math.round(area / 25) + 1)) } = own
@@ -496,12 +519,13 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, roof, ceiling, recharge } = { ...always, ...own },
+  const { place, altitude, roof, ends, ceiling, recharge } = { ...always, ...own },
     answers: Answers = {
       ...plan,
       place,
       altitude,
       roof,
+      ends,
       ceiling,
       area,
       front: storeys === 'slopes' ? (Math.round(front / 90) % 4) * 90 : front,
@@ -584,7 +608,7 @@ export function checkPlan(plan: DrawnPlan, answers: Answers) {
   }
   const { cutWidth = 0, cutDepth = 0, ...lengths } = measuresOf(plan)
   if (
-    floorsOf({ ...answers, ...lengths, cutWidth, cutDepth }, thickOf(plan), upperOf(answers, plan)).some(
+    floorsOf({ ...answers, ...lengths, cutWidth, cutDepth }, thickOf(plan), upperOf(answers, plan), plan).some(
       area => area < 1
     )
   )
@@ -789,15 +813,17 @@ function wallsOf(answers: Answers, [ground, upper = ground]: [Storey, Storey?], 
     wallM = thickOf(drawn),
     list: Wall[] = []
   for (const level of storeys === 'one' ? [0] : [0, 1]) {
-    const { sides } = level ? upper : ground
+    const { sides } = level ? upper : ground,
+      // An upper floor without walls of its own has those of the ground floor.
+      floor = (level && upperOf(answers, drawn)) || drawn
     sides.forEach((side, i) => {
       // The inside corner lies further along than the wall outside, on the two sides that meet there.
       const before = sides[(i + sides.length - 1) % sides.length],
-        [from, to] = besideGarage(
-          side.inner && before.inner ? 0 : wallM,
-          side.length - (side.inner && !before.inner ? 0 : wallM),
-          level === 0 && drawn ? coveredBy(drawn, i) : undefined
-        ),
+        [start, end] =
+          floor && floor.pts.length > 6
+            ? reach(floor, i)
+            : [side.inner && before.inner ? 0 : wallM, side.length - (side.inner && !before.inner ? 0 : wallM)],
+        [from, to] = besideGarage(start, end, level === 0 && drawn ? coveredBy(drawn, i) : undefined),
         margin = spared / 2
       if (level === 0 || storeys === 'two')
         return list.push({
@@ -922,7 +948,7 @@ export function ownWallsOnly(inputs: Inputs) {
   )
 }
 const roofOf = (
-  { storeys, roof, pitch, width, depth }: Answers,
+  { storeys, roof, ends, pitch, width, depth }: Answers,
   windows: ShapeRoofWindow[],
   open: ReturnType<typeof openOf>
 ): HouseShape['roof'] =>
@@ -934,6 +960,7 @@ const roofOf = (
     : roof === 'attic'
       ? {
           ...{ kind: 'UNHEATED_ATTIC', pitchDegrees: pitch },
+          ...(ends === 'hips' && !open ? { ends: 'HIPS' as const } : {}),
           ...(open
             ? {
                 openSlopes: {
@@ -955,7 +982,7 @@ export function shapeOf(
   const [ground, upper] = storeysOf(answers, plan),
     wallM = thickOf(plan),
     { storeys, ceiling, area, rooms } = answers,
-    floors = floorsOf(answers, wallM, upperOf(answers, plan)),
+    floors = floorsOf(answers, wallM, upperOf(answers, plan), plan),
     byFloor = roomsBy(rooms, floors.length),
     garage = plan?.garage && garageOf(answers, plan),
     above = upperOf(answers, plan),

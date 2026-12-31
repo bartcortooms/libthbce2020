@@ -16,7 +16,11 @@ export function wallsLine({ plan, answers }: Described) {
   return h(
     'span',
     `${metres(width)} × ${metres(depth)} m`,
-    corner === 'none' ? '' : L(', en L', ', an L'),
+    plan && plan.pts.length > 6
+      ? L(`, ${plan.pts.length} murs`, `, ${plan.pts.length} walls`)
+      : corner === 'none'
+        ? ''
+        : L(', en L', ', an L'),
     guess
       ? h('span.guessed', L(`, ${guess} longueur${guess > 1 ? 's' : ''} supposée${guess > 1 ? 's' : ''}`, `, ${guess} assumed length${guess > 1 ? 's' : ''}`)) // prettier-ignore
       : null
