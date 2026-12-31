@@ -108,7 +108,7 @@ describe('the rules of the equipment', () => {
   })
 
   it('names it in offices too, but not for a machine with one entered share for all its modes', () => {
-    const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return said({ building, installations: [], offices: [officeEquipment] }) }
+    const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return namedIn('cep', { building, installations: [], offices: [officeEquipment] }).filter(id => water.includes(id)) }
     expect([electricOffice, circuitsOffice(), floorOffice(), floorOffice(['<Statut_Taux_Ch>0<', '<Statut_Taux_Ch>3<'])].map(inOffices)).toEqual([[], ['STANDBY_OF_COOLING_MODE'], [], ['STANDBY_OF_COOLING_MODE']])
   })
 
