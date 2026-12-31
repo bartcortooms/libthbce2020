@@ -87,7 +87,7 @@ The page also says what article 22 of the [order of 4 August 2021](https://aida.
 | Wall and light ceiling or slope | 0.04 and 0.07 | Along the eaves and along a gable, averaged by length | Th-U 5/5, p. 58 |
 | Outside corner | 0.02 | Any wall insulated inside | Th-U 5/5, p. 70 |
 | Inside corner | 0.16 | By the insulation of the wall: 0.14 to 0.18 | Th-U 5/5, p. 70 |
-| Window sill | 0.10 | All details of the page for masonry, by the fixing and the insulation behind the sill: 0 to 0.20. Until 0.22.0 the form took 0.04, one good detail, by mistake | Th-U 5/5, p. 78 |
+| Window sill | 0.10 | All details of the page for masonry, by the fixing and the insulation behind the sill: 0 to 0.20. Until 31 December 2026 the form took 0.04, one good detail, by mistake | Th-U 5/5, p. 78 |
 | Lintel and jambs | 0 | Window in line with the insulation | Th-U 5/5, p. 79 |
 | Shared wall and front | 0.195 | Half of 0.39, masonry of 20 cm on masonry: 0.36 to 0.41 | Th-U 5/5, p. 72 |
 | Shared wall and light ceiling under an attic | 0.11 | Half of 0.215, between a wall that stops under the ceiling (0.05) and one that rises into the attic (0.38) | Th-U 5/5, p. 67 |
