@@ -174,7 +174,8 @@ pub fn venetian_blinds(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jo
     let jour_manu = if h.i_occ_gpm == 1 { etp != 0.0 } else { h.i_occ_gpm == 0 };
     let jour = if automatic.is_some() && rules.blind_day == BlindDay::Clock { jour_auto } else { jour_manu };
     let bright = etp >= BRIGHT;
-    let comfort = h.calc == Calc::ThD && h.adaptive && bright && jour;
+    let as_in_bbio = automatic.is_some() && rules.blind_as_in_bbio == BlindAsInBbio::Closest;
+    let comfort = h.calc == Calc::ThD && h.adaptive && bright && jour && !as_in_bbio;
     let wind = s.outside && h.wind >= WIND;
     let mut c = Closing::default();
     if h.i_occ {

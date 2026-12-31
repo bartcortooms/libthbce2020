@@ -146,8 +146,9 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
 }
 
 /// The list of a building of `flat_building.rs`.
-/// Gives each window of an office its venetian blind, as `office-with-venetian-blinds` of `other-uses.json` describes it: `flat::slatted`. `v` is a building with these windows, `opens` the share of them that opens.
-pub fn venetian_blinds(v: &mut Vec<f64>, building: &Json, opens: f64, summer: bool) {
+/// Gives each window of an office its venetian blind, as `office-with-venetian-blinds` of `other-uses.json` describes it: `flat::slatted`. `v` is a building with these windows, `opens` the share of them that opens. `heights`: with the 6 x 14 factors, which the summer comfort has no use for
+/// without the rule BLIND_AS_IN_BBIO.
+pub fn venetian_blinds(v: &mut Vec<f64>, building: &Json, opens: f64, summer: bool, heights: bool) {
     let factors = [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02];
     // The 14 factors of one position of the slats.
     let names = |end: &'static str| {
@@ -169,8 +170,7 @@ pub fn venetian_blinds(v: &mut Vec<f64>, building: &Json, opens: f64, summer: bo
         let hours = ["Hj_debut_1", "Hj_debut_2", "Hj_debut_3", "Hj_fin_1", "Hj_fin_2", "Hj_fin_3"].map(n);
         v[at + 18..at + 30].copy_from_slice(&joined(&[&[0.0, clock], &hours, &[n("Eclim_auto_sv"), 0.0, 0.0, n("Vventlim_auto_sv")]]));
         at += 35;
-        // The summer comfort has no use for them.
-        let heights = if summer { vec![0.0; 84] } else { (0..6).flat_map(|h| names("s").map(move |k| get(&k).arr().unwrap()[h].num().unwrap())).collect() };
+        let heights = if !heights { vec![0.0; 84] } else { (0..6).flat_map(|h| names("s").map(move |k| get(&k).arr().unwrap()[h].num().unwrap())).collect() };
         v.splice(at..at, heights);
         at += 84;
     }

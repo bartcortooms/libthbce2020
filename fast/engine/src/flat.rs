@@ -121,8 +121,10 @@ pub(crate) fn factors(r: &mut Reader) -> R<Factors> {
 /// - the five factors with the protection in place do not count: 0. The two conductances do, as for a shutter;
 /// - kind 0: people move it, and its slats stand at 45°. Kind 2: a control moves it, and its slats follow the sun or stand at 45°. Kind 1, a motor, is refused, and so is a window that is not vertical;
 /// - of the settings of a control only its clock with the hours, `Eclim_auto_sv` in lx and `Vventlim_auto_sv` in m/s count. The detector, the temperatures and `assumed` do not;
-/// - behind its mask, the last number of any window, stand 6 × 14 more: the values under the conditions c for the heights of the sun 0, 15, 30, 45, 60 and 75°, as `Slats::heights` says. The DH does not use them: 0 will do;
+/// - behind its mask, the last number of any window, stand 6 × 14 more: the values under the conditions c for the heights of the sun 0, 15, 30, 45, 60 and 75°, as `Slats::heights` says. The DH does not use them: 0 will do.
+///   Only with the rule BLIND_AS_IN_BBIO it does, for a blind with a control, and then it refuses a height with nothing but 0;
 /// - in the DH 14 more follow the ten factors of each window of the conditions e: with vertical slats, under the conditions e, and for direct light with the sun at a height of 0.
+///   They are always there, also when that rule leaves them out.
 pub(crate) fn slatted(r: &mut Reader) -> R<Slatted> {
     let mut y = Slatted::default();
     for s in &mut y.sun {
@@ -134,12 +136,19 @@ pub(crate) fn slatted(r: &mut Reader) -> R<Slatted> {
 }
 
 /// The factors of the conditions e of each window, for the summer comfort: ten numbers, and 14 more for a venetian blind (`slatted`).
-pub(crate) fn summer_factors(r: &mut Reader, windows: &mut [Window]) -> R<()> {
+pub(crate) fn summer_factors(rules: &Rules, r: &mut Reader, windows: &mut [Window]) -> R<()> {
     for w in windows {
         w.sp[1] = factors(r)?;
         w.ap[1] = factors(r)?;
         if let Some(s) = &mut w.slats {
-            s.vertical = Some(slatted(r)?);
+            let vertical = slatted(r)?;
+            if rules.blind_as_in_bbio == BlindAsInBbio::Closest && matches!(w.control, Control::Automatic(_)) {
+                if s.heights.contains(&Slatted::default()) {
+                    return Err("flat: the rule BLIND_AS_IN_BBIO needs the 6 x 14 factors of an automatic venetian blind in the summer comfort too, and a height has only 0".into());
+                }
+            } else {
+                s.vertical = Some(vertical);
+            }
         }
     }
     Ok(())

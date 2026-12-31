@@ -39,7 +39,7 @@ impl FlatDh {
         let r = &mut Reader { v, at: 0 };
         let mut rooms = Flat::part(r)?;
         let summer = (0..rooms.facets.len()).map(|_| r.num()).collect::<R<Vec<_>>>()?;
-        summer_factors(r, &mut rooms.windows)?;
+        summer_factors(rules, r, &mut rooms.windows)?;
         let inlets = inlets(r)?;
         let slow = r.list()?;
         let heat = emitter(r)?;
