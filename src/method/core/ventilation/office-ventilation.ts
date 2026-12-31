@@ -257,8 +257,10 @@ export interface OfficeVentilationHour {
   readonly inUse: boolean;
   readonly legalHour: number;
   readonly heatingSeason: boolean;
-  /** Aut_fr,pro of the group: for a unit without cooled groups it is the season of its passive cooling (Eq. 411). */
+  /** Aut_fr,eff of a cooled group (Eq. 410). For a unit without cooled groups Aut_fr,pro, the season of its passive cooling (Eq. 411). */
   readonly coolingSeason: boolean;
+  /** Aut_fr,pro of the group, for extra ventilation (Eqs. 762 and 765). Without it, `coolingSeason`. */
+  readonly ownCoolingSeason?: boolean;
   /** Whether machines may cool. False or absent in Th-D (p. 1396). */
   readonly activeCooling?: boolean;
   /** Whether the group is brought back to its temperature in this hour, and whether it needed heat or cold in the hour before (Eq. 849 and Table 61). For units with recirculation. */
@@ -425,7 +427,7 @@ function prepareUnit(machine: OfficeBalancedUnit) {
   function hourOfUnit(nows: readonly OfficeVentilationHour[]) {
     const [first] = nows, operative = nows.map(now => now.previousOperativeC), heatingSeason = nows.some(now => now.heatingSeason), cooled = nows.filter(now => now.isCooled === true), coolingSeason = (cooled.length ? cooled : nows).some(now => now.coolingSeason);
     const extra = machine.extraVentilation === 'NONE' ? { called: false, runs: false } : extraVentilationRuns(machine.extraVentilation,
-      { externalAir: first.externalAir, legalHour: first.legalHour, coolingSeason: nows.every(now => now.coolingSeason), previousOperativeC: Math.max(...operative) }, called, Math.min(...operative));
+      { externalAir: first.externalAir, legalHour: first.legalHour, coolingSeason: nows.every(now => now.ownCoolingSeason ?? now.coolingSeason), previousOperativeC: Math.max(...operative) }, called, Math.min(...operative));
     called = extra.called;
     const occupied = nows.some(now => now.inUse);
     // ✅ The condition before Eqs. 421 and 444, pp. 365 and 369, for an air handling unit. With extra ventilation the ducts leak as at the full flow (AMB-587).
@@ -524,6 +526,13 @@ const airOfUnit = (unit: UnitHour, externalAir: OfficeVentilationHour['externalA
   hasOwnWater(unit) ? createSupplyAirState(celsius(unit.supplied), kilogramsPerKilogram(unit.humidity)) : createSupplyAirStateFromExternal(celsius(unit.supplied), externalAir);
 
 /**
+ * ✅ Eqs. 156 and 159, p. 155: what the air balance of the rooms loses to the unit, m³/h of their air. A unit with a variable flow draws out the mass that it blows in,
+ * whatever its outlets draw for its own fan and exchanger (Eq. 451). AMB-595.
+ */
+const drawnFromRooms = (unit: UnitHour, { recirculation }: OfficeBalancedUnit, { externalAir, previousAir }: OfficeVentilationHour) => recirculation?.follows !== 'FLOW' ? unit.drawn.group
+  : unit.blown.group === 0 ? 0 : unit.blown.group * airOfUnit(unit, externalAir).density / previousAir.density;
+
+/**
  * ✅ Eqs. 157, 167, 173 and 174, pp. 155 to 160: each unit brings its own mass of air, with its own temperature and water, and the group takes their sums. One flow of
  * air with the same mass, heat and water stands for all of them. AMB-573.
  */
@@ -555,7 +564,7 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
     return { ...prepareSide(system, `extraction '${system.id}'`), fan: system.fan };
   });
   if (!Array.isArray(otherUnits) || (declaration.unit === 'NONE' && otherUnits.length > 0)) throw new Error('Office ventilation: otherUnits is a list of balanced units beside the first one, which is unit.');
-  const units = unitsOf(declaration).map(prepareUnit), names = units.flatMap(({ name }) => name ?? []);
+  const balanced = unitsOf(declaration), units = balanced.map(prepareUnit), names = units.flatMap(({ name }) => name ?? []);
   if (new Set(names).size < names.length) throw new Error('Office ventilation: two units of one group have the same name in sharedAs. Put the outlets of one unit together.');
   if (airingByHand !== 'NONE') {
     requireAmount(airingByHand?.flowInUse, 'airingByHand.flowInUse'); requireAmount(airingByHand.flowWhenEmpty, 'airingByHand.flowWhenEmpty');
@@ -574,7 +583,7 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
         return advance(together);
       });
       const others = extractions.map(system => ({ flow: system.flow(now.inUse, false).group, fanW: fanPower(system.fan, now.inUse, false) }));
-      const extractFlow = cubicMetersPerHour(others.reduce((sum, { flow }) => sum + flow, sumOf(machines.map(({ drawn }) => drawn.group))));
+      const extractFlow = cubicMetersPerHour(others.reduce((sum, { flow }) => sum + flow, sumOf(machines.map((unit, i) => drawnFromRooms(unit, balanced[i]!, now)))));
       const supply = suppliedBy(machines, now.externalAir), mechanical: Mechanical = supply === undefined ? { kind: 'extraction-only', extractFlow } : { kind: 'explicit', extractFlow, ...supply };
       return { mechanical, /** The first balanced unit, and all of them. */ unit: machines.at(0), units: machines,
         /** Eqs. 162 and 413: outdoor air through windows that people open for fresh air, kg/s. */
