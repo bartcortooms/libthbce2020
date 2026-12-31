@@ -2896,6 +2896,20 @@ describe('The plan of the visitor’s house', () => {
       await page.keyboard.press('ArrowDown')
       await calculated(page)
       expect(await lengths(page)).toHaveLength(8)
+      // The grips at its ends leave the middle of the narrowest part free.
+      await page.locator('[data-key="plan-undo"]').click()
+      await page.locator('#plan-length-m0').focus()
+      await page.locator('[data-key="plan-part"]').click()
+      await page.locator('#plan-part-wide').fill('1')
+      await page.locator('#plan-part-wide').press('Enter')
+      const narrow = await page.locator('.planPart .band').boundingBox(),
+        middle = [narrow.x + narrow.width / 2, narrow.y + narrow.height / 2]
+      expect(await page.evaluate(at => Boolean(document.elementFromPoint(...at).closest('.planPart')), middle)).toBe(
+        true
+      )
+      await page.locator('[data-key="plan-part-in"]').click()
+      await calculated(page)
+      expect(await lengths(page)).toHaveLength(8)
       await page.reload()
       await calculated(page)
       expect(await page.locator('.house3d').count()).toBeGreaterThan(0)
