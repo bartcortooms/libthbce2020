@@ -99,8 +99,12 @@ describe('a sunlit space that touches both zones', () => {
       differing = await run(declarations)
     }, 120000)
 
+    let known
+    /** Homes that are alike in both zones, calculated once. */
+    const alikeZones = () => (known ??= run(zonesIn(besideHall(joined(flats(2), still(flats(3))))).map(({ declaration }) => declaration)))
+
     it('is the space of one building when the homes are alike', async () => {
-      const alike = await run(zonesIn(besideHall(joined(flats(2), still(flats(3))))).map(({ declaration }) => declaration)), alone = await simulate(compiled([importRseeEnergy(besideHall(flats(5))).declaration])[0], { indicators: figures })
+      const alike = await alikeZones(), alone = await simulate(compiled([importRseeEnergy(besideHall(flats(5))).declaration])[0], { indicators: figures })
       for (const zone of alike.zones) for (const key of figures) near(zone[key].value, alone[key].value, key, 1e-5)
     }, 120000)
     it('does not depend on the order of the zones', async () => {
@@ -115,12 +119,12 @@ describe('a sunlit space that touches both zones', () => {
       const { zones } = importRseeGroups(besideHall(joined(flats(2), together(still(flats(1)), still(flats(2)))))), all = zones.flatMap(({ energy }) => energy)
       for (const { blockers } of all) expect(codes(blockers)).toEqual([])
       const [first, second, third] = compiled(all.map(({ declaration }) => declaration)), cut = await simulateZonesOfGroups([{ groups: [first] }, { groups: [second, third] }], { indicators: figures })
-      const whole = await run(zonesIn(besideHall(joined(flats(2), still(flats(3))))).map(({ declaration }) => declaration))
+      const whole = await alikeZones()
       for (const [z, { groups }] of cut.zones.entries()) for (const group of groups) for (const key of figures) near(group[key].value, whole.zones[z][key].value, key, 1e-5)
     }, 120000)
     it('changes the zone beside it', async () => {
       // The first zone keeps its homes and gets better insulated neighbours. Only the hall lies between them, and it is a little warmer or colder for that.
-      const others = await run(zonesIn(besideHall(joined(flats(2), still(flats(3))))).map(({ declaration }) => declaration))
+      const others = await alikeZones()
       expect(others.zones[0].finalEnergy.value).not.toBeCloseTo(differing.zones[0].finalEnergy.value, 3)
       near(others.zones[0].finalEnergy.value, differing.zones[0].finalEnergy.value, 'first zone', 0.05)
     }, 120000)
