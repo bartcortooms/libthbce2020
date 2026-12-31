@@ -26,7 +26,7 @@ const anotherFailed = (word: Together['word']) => new ConsumerInputError({ code:
   message: word === 'group' ? 'Another group of this zone cannot be calculated. The groups share their air, so none of them has a result.'
     : word === 'zone' ? 'The other zone of this building cannot be calculated. They share a boiler, a heat pump or a sunlit space, so neither has a result.'
       : word === 'member' ? 'Another group of this building cannot be calculated. The building needs all of them, so none has a result.'
-      : 'Another zone on this plant cannot be calculated. One plant serves all of these buildings, so none of them has a result.' })
+      : 'Another zone of these buildings cannot be calculated. They share what heats them, so none of them has a result.' })
 
 /** Where the years wait until all are there. When one cannot come, none has a result. */
 class Meeting<Result> {

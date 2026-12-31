@@ -6,6 +6,7 @@ import { Ledger } from './rsee-account.js'
 import { warmsNoRoom } from './rsee-direct-substation.js'
 import { powerOf } from './rsee-heaters.js'
 import { energyBeside, permitOf, type EnergyPlace, type RseeEnergyImport, type RseeEnergyOptions } from './rsee-energy.js'
+import { heaterGenerationsOf } from './common-plant.js'
 import { withoutCeilings } from './rsee-ceilings.js'
 import { Records } from './rsee-records.js'
 import { dividedInto, equipmentBeside, permitDate, type PlantOfBuildings, type Sharing } from './rsee-summer.js'
@@ -113,7 +114,7 @@ function zonesBeside(xml: string, options: RseeEnergyOptions, common?: Omit<Plan
   }) }
 }
 
-/** Every building of the file that stands on one plant with the one asked for. */
+/** Every building of the file that stands on one plant or one electric generation with the one asked for. */
 export interface RseeBuildingsImport {
   /** Each of them in the order of the file, as `importRseeZones` gives one. `simulateBuildings` takes the declarations of their zones. */
   readonly buildings: readonly RseeZonesImport[]
@@ -134,12 +135,44 @@ function plantBehind({ input, buildings }: ReturnType<typeof readHomes>, ledger:
 }
 
 /**
+ * The one electric generation that is always connected and heats the building and others, and the positions of all of them (AMB-621).
+ * A building that has more than one with others, or of which it heats one zone alone, keeps its own season.
+ */
+function heatersBehind({ input, buildings }: ReturnType<typeof readHomes>, ledger: Ledger, position: number): readonly number[] | undefined {
+  const reached = buildings.map(building => zonesOf(ledger, building).flatMap(zone => groupsOf(ledger, zone).map(group => new Records(input, building, zone, group))))
+    .map(groups => ({ groups, behind: groups.map(generationsBehind) })), [records] = reached[position]!.groups
+  const servedBy = (item: XmlNode) => reached.flatMap(({ behind }, i) => behind.some(own => own.has(records!.number(item, 'Index'))) ? [i] : [])
+  const common = generationsIn(input, ledger).filter(item => powerOf(records!, item) !== undefined && servedBy(item).length > 1), own = common.filter(item => servedBy(item).includes(position)), [generation] = own
+  if (!generation || own.length !== 1 || records!.number(generation, 'Idraccord_Reseau_Gen') !== 1) return undefined
+  const positions = servedBy(generation), index = records!.number(generation, 'Index')
+  const alone = common.every(item => item === generation || !servedBy(item).some(i => positions.includes(i)))
+  return alone && positions.every(i => reached[i]!.behind.every(own => own.has(index))) ? positions : undefined
+}
+/** A building whose electric heaters stand on the generation of several, or undefined when a zone is not carried or its heaters are part of something else. */
+function onCommonHeaters(building: RseeZonesImport, generationId: string): RseeZonesImport | undefined {
+  const zones = building.zones.map((zone): RseeEnergyImport | undefined => {
+    const { declaration } = zone, [own, ...more] = declaration ? heaterGenerationsOf(declaration) : []
+    if (!declaration || own === undefined || more.length) return undefined
+    const change = (value: unknown): unknown => Array.isArray(value) ? value.map(change) : value === null || typeof value !== 'object' ? value
+      : Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'generationId' && item === own ? generationId : change(item)]))
+    return { ...zone, declaration: { ...declaration, installation: change(declaration.installation) as typeof declaration.installation } }
+  })
+  return zones.every(zone => zone !== undefined) ? { ...building, zones } : undefined
+}
+
+/**
  * Import a building of flats with every other building on the same boilers, heat pump or substation, each with one or two zones (AMB-257).
+ * Homes on one generation of electric heaters that is always connected come together too, because the text gives them one heating season (AMB-621).
  * A building that shares nothing comes back alone.
  */
 export function importRseeBuildings(xml: string, options: RseeEnergyOptions = {}): RseeBuildingsImport {
-  const asked = importRseeZones(xml, options), ledger = new Ledger(), { positions, place, members } = plantBehind(readHomes(xml, ledger), ledger, asked.envelope.report.building.position)
-  if (place === undefined) return { buildings: [asked] }
+  const asked = importRseeZones(xml, options), ledger = new Ledger(), source = readHomes(xml, ledger), { position } = asked.envelope.report.building
+  const { positions, place, members } = plantBehind(source, ledger, position)
+  if (place === undefined) {
+    const heated = heatersBehind(source, ledger, position), name = heated && `rsee-buildings-${heated.map(i => i + 1).join('-')}-heating-generation`
+    const together = heated?.map(building => onCommonHeaters(building === position ? asked : importRseeZones(xml, { ...options, building }), name!)) ?? []
+    return { buildings: together.length && together.every(item => item !== undefined) ? together : [asked] }
+  }
   const homes = positions.reduce((sum, building) => sum + importRseeZones(xml, { ...options, building }).envelope.report.building.dwellings, 0)
   const numbers = positions.map(position => position + 1).join('-')
   return { buildings: positions.map(building => zonesBeside(xml, { ...options, building }, { place, generationId: `rsee-buildings-${numbers}-generation`, members, homes })) }

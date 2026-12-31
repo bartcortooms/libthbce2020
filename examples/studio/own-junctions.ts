@@ -23,8 +23,8 @@ export const usual = {
   outsideCorner: { psi: 0.02, source: thU + 'p. 70' },
   /** By the insulation of the wall: 0.14 to 0.18. */
   insideCorner: { psi: 0.16, source: thU + 'p. 70' },
-  /** With 6 cm of insulation behind it; 2 to 10 cm give 0.13 to 0. The lintel and the jambs have 0 (p. 79). */
-  sill: { psi: 0.04, source: thU + 'p. 78' }
+  /** Every detail of the page for masonry: 0 to 0.20. The lintel and the jambs have 0 (p. 79). */
+  sill: { psi: 0.1, source: thU + 'p. 78, middle of its details' }
 } as const
 /**
  * A wall that two houses share: one wall of masonry, 20 cm thick. The guide "Exemples de solutions acoustiques" of the ministry

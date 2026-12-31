@@ -1432,6 +1432,7 @@ describe('The visitor’s own weather', () => {
  * What the page of December 2026 wrote in a browser, in files and in links, with the figures that it showed for them.
  * The figures were taken again for AMB-217: windows open over 1 °C, for AMB-049: ceiling fans count in Cep, and for
  * AMB-238: the opening height of two storeys is the real one. The files do not hold a height, so they follow the rule.
+ * Then for the window sills: their ψ is the middle of the published range, 0.10 in place of 0.04.
  */
 const earlier = JSON.parse(await readFile(new URL('../tests/old-page.json', import.meta.url), 'utf8'))
 /** Opens the page in a browser that holds this already. */
@@ -3926,7 +3927,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,2'
+      const start = '46,7'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -4754,7 +4755,7 @@ describe('A changed figure', () => {
   it('has the former width of a band that moved clearly, and of no other', { timeout: 120000 }, async () => {
     const { page, close } = await visit(widths[2])
     expect(await page.locator('.former, .formerKey').count()).toBe(0)
-    await choose(page, 'wall', 3)
+    await choose(page, 'wall', 0)
     // The walls and the heating in winter, and the walls in summer where the picture is large.
     expect(await page.locator('#image path.former').count()).toBeGreaterThanOrEqual(2)
     expect(await page.locator('#image path.former').count()).toBeLessThan(8)
@@ -5430,7 +5431,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,2/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,7/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

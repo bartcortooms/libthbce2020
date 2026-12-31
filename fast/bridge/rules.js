@@ -5,6 +5,7 @@
 export const supported = {
   WINDOWS_ALL_YEAR: 'engine',
   WINDOWS_ON_RETURN: 'engine',
+  WINDOWS_WITH_BOTH_SEASONS: 'engine',
   BRIDGE_HORIZONTAL_SUN: 'engine',
   NO_HORIZON_ON_WALLS: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
@@ -52,6 +53,7 @@ export const supportedCep = {
   WINDOWS_ON_RETURN: 'engine',
   WINDOWS_FOLLOW_NIGHT: 'engine',
   WINDOWS_IN_HEATING_SEASON: 'engine',
+  WINDOWS_WITH_BOTH_SEASONS: 'engine',
   NO_HORIZON_ON_WALLS: 'engine',
   BRIDGE_HORIZONTAL_SUN: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
