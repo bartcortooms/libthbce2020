@@ -12,27 +12,30 @@ const TANK = { tankId: 'tank', count: 1, volume: 500, maximumTemperature: 363.15
   controller: { baseSensorZone: 3, programming: 'PERMANENT', hysteresis: { status: 'ENTERED', kelvin: 4 } } }
 
 /** `count` flats on the plant: `kind` boiler, network or pump, `inside` the heated volume or not, with a tank or not. */
-export function homesOnPlant(climate, { kind, inside, tank, equal = 1, apart }, count, id) {
+export function homesOnPlant(climate, { kind, inside, tank, equal = 1, apart, bare }, count, id) {
   const house = kind === 'pump' ? T.exampleHouse('air-water') : T.exampleCombi()
   if (id === 'group-0') Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 })
   const flats = flatsOf(T.declaration(T.compile(house, climate)), count), study = JSON.parse(JSON.stringify(flats).replaceAll(`"${flats.building.zones[0].groups[0].id}"`, `"${id}"`))
   if (kind === 'pump') {
     const { system, hydraulic, start } = pumpIn(study)
     system.homes = HOMES
-    hydraulic.intergroup = PIPES
+    if (equal > 1) system.tanks = equal
+    if (!bare) hydraulic.intergroup = PIPES
     system.storage.position = inside ? { kind: 'HEATED_VOLUME' } : { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.6 }
     delete start.thc.connected.storage
     return T.compileDeclaration(study, climate)
   }
   const { installation, hotWater } = boilerIn(study), { generator } = installation
   Object.assign(installation, { homes: HOMES, unheatedBufferFactor: 0.6 })
-  installation.hydraulic.intergroup = PIPES
-  hotWater.declaration.primaryNetwork = LOOP
+  if (!bare) {
+    installation.hydraulic.intergroup = PIPES
+    hotWater.declaration.primaryNetwork = LOOP
+  }
   Object.assign(generator, { location: inside ? 'HEATED_VOLUME' : 'UNHEATED', count: equal })
   if (tank) {
     delete installation.ecsOperatingWaterC
     delete installation.ecsOperatingWaterSource
-    installation.tank = TANK
+    installation.tank = { ...TANK, count: equal }
     for (const equipment of [study.scenario.equipment, study.actualEquipment]) equipment.domesticHotWater = 'GAS_BOILER_STORAGE'
   }
   return T.compileDeclaration(kind === 'network' ? onHeatNetwork(study, ({ installation: { generator: substation } }) => {
@@ -40,8 +43,8 @@ export function homesOnPlant(climate, { kind, inside, tank, equal = 1, apart }, 
     if (apart) substation.hotWaterSubstation = { network: 'HIGH_TEMPERATURE_WATER', insulationClass: 2, count: 2, nominalPower: 20000 }
   }) : study, climate)
 }
-export const PLANTS = [false, true].flatMap(inside => [{ kind: 'pump' }, { kind: 'boiler' }, { kind: 'boiler', tank: true }, { kind: 'network' }, { kind: 'network', equal: 2 }, { kind: 'network', tank: true }, { kind: 'network', apart: true }, { kind: 'network', tank: true, apart: true }].map(plant => ({ ...plant, inside })))
-export const nameOf = ({ kind, inside, tank, equal = 1, apart }) => [equal > 1 ? equal + ' × ' + kind : kind, tank && 'tank', apart && 'apart', inside ? 'inside' : 'outside'].filter(Boolean).join(' ')
+export const PLANTS = [false, true].flatMap(inside => [{ kind: 'pump' }, { kind: 'pump', equal: 2 }, { kind: 'pump', bare: true }, { kind: 'boiler' }, { kind: 'boiler', equal: 2 }, { kind: 'boiler', bare: true }, { kind: 'boiler', tank: true }, { kind: 'boiler', tank: true, equal: 3 }, { kind: 'network' }, { kind: 'network', equal: 2 }, { kind: 'network', tank: true }, { kind: 'network', apart: true }, { kind: 'network', tank: true, apart: true }].map(plant => ({ ...plant, inside })))
+export const nameOf = ({ kind, inside, tank, equal = 1, apart, bare }) => [equal > 1 ? equal + ' × ' + kind : kind, tank && 'tank', apart && 'apart', bare && 'without common pipes', inside ? 'inside' : 'outside'].filter(Boolean).join(' ')
 
 /** The largest difference in the DH of a group, in degree hours, and that in the Cep. */
 export async function comparePlant(plant, climate = T.teachingClimate(T.siteOf(T.exampleCombi()))) {
