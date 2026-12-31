@@ -12,7 +12,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Declarations and interface
 
-- **The fast calculation** (`libthbce2020/fast`) has verandas with walls that open, and the Cep of offices with water that evaporates in the stale air.
+- **The fast calculation** (`libthbce2020/fast`) has verandas with walls that open, and the Cep of offices with water that evaporates in the stale air. New are `dhGroups` and `cepGroups`, for several thermal groups of homes in one zone, each with equipment of its own.
 
 ## 0.23.0
 

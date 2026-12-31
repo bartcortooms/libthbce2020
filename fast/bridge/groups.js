@@ -76,7 +76,7 @@ export function cepOfGroups(studies, shared, timetables, dhs) {
   const area = sum(parts.map(({ whole }) => whole.regulatoryReferenceSurface.value))
   return { rules: [...rulesOfCep(first), ...rulesOfCepBuilding(first)],
     numbers: complete([VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, dark ? 'DARK' : 'LIT', timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
-      ...list(systems), 0, 0, 0, ...parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), 0, CLIMATES.indexOf(building.location.climateZone), ...dhs, 1250, 0, 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
+      ...list(systems), 0, 0, 0, ...parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), 0, CLIMATES.indexOf(building.location.climateZone), ...dhs.flatMap(dh => [dh, 1250]), 0, 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
 }
 /** The Cep of the zone, from the answer of the engine. */
 export function cepOfZone(studies, dhs, answer) {

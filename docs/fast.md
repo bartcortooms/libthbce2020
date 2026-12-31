@@ -77,7 +77,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
 | `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
-| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
+| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone of homes go to `dhGroups` and `cepGroups`, one study for each |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
@@ -128,6 +128,8 @@ Radiators that heat with computers (for the Cep), air conditioners of different 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 
 ### Flats
+
+**Several groups of homes in one zone:** `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take one study for each group, as `simulateGroups` does, with `{ hall: { groupId } }` where a group is the hall. The library calculates the mean home of each group. The engine needs whole groups here, because the air of the zone is shared out by their size. So the rooms and the flows are multiplied by the number of homes again, and each home has its own equipment. A generation, air-to-air machines, solar panels or a lift for several groups are refused (`EQUIPMENT`). In five invented zones the DH is within 4e-7 °C·h. The Cep is within 3e-10 kWh/m², or within 5e-5 where the library moves as much by itself.
 
 The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels beside a lift of several homes are refused. A boiler or heat pump for several homes, and several groups that share their air are refused.
 

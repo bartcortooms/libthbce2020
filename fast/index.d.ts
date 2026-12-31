@@ -88,6 +88,21 @@ export interface FastCep {
   readonly coldTank?: true
 }
 
+/** The DH of each group of a zone of homes, in the order in which they were given: `report.groups[i].dh.value` of `simulateGroups`. */
+export interface FastDhGroups {
+  readonly refused?: undefined
+  readonly groups: readonly { readonly dh: number }[]
+}
+
+/** The Cep and the Cep,nr of a zone of homes in several groups, `report.cep.value` and `report.cepNr.value` of `simulateGroups`, with the DH of each group. */
+export interface FastCepGroups {
+  readonly refused?: undefined
+  readonly cep: number
+  readonly cepNr: number
+  readonly areaM2: number
+  readonly groups: readonly { readonly dh: number, readonly coldTank?: true }[]
+}
+
 export interface FastRefusal {
   readonly refused: FastRefusalCode
   /** The same in words, with the part of the building where there is one. */
@@ -108,6 +123,10 @@ export interface FastCalculator {
   dh(study: Study): FastDh | FastRefusal
   /** The Cep and the Cep,nr of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */
   cep(study: Study): FastCep | FastRefusal
+  /** The DH of the groups of one zone of homes, from one study for each, as `simulateGroups` takes them. `hall`: the group that is the hall of the zone. */
+  dhGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastDhGroups | FastRefusal
+  /** Their Cep together. Each group needs equipment of its own: a boiler, heaters, panels or a lift for several groups are refused. */
+  cepGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastCepGroups | FastRefusal
 }
 
 /**
