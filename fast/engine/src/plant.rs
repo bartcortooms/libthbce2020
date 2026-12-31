@@ -206,6 +206,8 @@ pub struct HousePlant<'a> {
     again_fr: f64,
     water: Demand,
     q_w_before: f64,
+    /// Heat for the hot water of this hour with the losses in its pipes, Wh.
+    pub q_2nd: f64,
     boiler: BoilerState,
     gas: GasHeaterState,
     again: f64,
@@ -234,6 +236,7 @@ impl<'a> HousePlant<'a> {
             again_fr: NO_COOLING_RESTART,
             water: Demand::default(),
             q_w_before: 0.0,
+            q_2nd: 0.0,
             boiler: BoilerState::default(),
             gas: GasHeaterState::default(),
             again: 0.0,
@@ -343,7 +346,8 @@ impl Plant for HousePlant<'_> {
         let air = &self.climate.air[a.i];
         let (theta_i, theta_e, base) = (a.now.i_mean, air.t_e, self.e.coldest.unwrap_or(self.climate.theta_base_ext));
         let season = a.aut_ch_eff;
-        let relance = self.again > 0.0;
+        // `i_relance` of the group holds for a restart of the heating and for one of the cooling (Eq. 848, p. 561). The second counts on a day with both seasons.
+        let relance = self.again > 0.0 || self.again_fr < NO_COOLING_RESTART;
         let e = &mut *self.e;
         let month = &mut self.months[h.imois as usize - 1];
         let before = [month.ch[0], month.ecs[0], month.pumps, month.ch[1], month.ecs[1], month.fr];
@@ -359,6 +363,7 @@ impl Plant for HousePlant<'_> {
         let (w_in, w_out) = e.taps.hour(rules, q_w, self.q_w_before, theta_i, theta_e);
         self.q_w_before = q_w;
         let w_asked = q_w + w_in + w_out;
+        self.q_2nd = w_asked;
         let w_req = w_asked + (self.water.ar - self.water.fou).max(0.0);
 
         // A tank before its heater.
@@ -410,11 +415,16 @@ impl Plant for HousePlant<'_> {
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);
             }
             WaterSource::HeatingPump { tank, exchanger, table, limits, counted } => {
-                let HeatSource::Pump(machine) = &e.systems[0].source else { return Err("hot water: the first heating system has no heat pump".into()) };
+                let (w_aux, duct_fan) = match &e.systems[0].source {
+                    HeatSource::Pump(machine) => (machine.part.w_aux, machine.duct_fan),
+                    // The summer comfort counts no electricity, and the heat for the tank does not depend on the power at rest.
+                    HeatSource::Joule(power) if power.is_infinite() && self.calc == Calc::ThD => (0.0, 0.0),
+                    _ => return Err("hot water: the energy use needs the heat pump of the rooms, which also warms the tank".into()),
+                };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
-                let m = hot_water_first(machine.part.w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
-                month.ecs[0] += m.q_cons + machine.duct_fan * m.tau;
+                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                month.ecs[0] += m.q_cons + duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
                 load = GroundLoad { water: m.tau, taken: m.taken, ..load };
                 month.ecs[0] += tank.end([m.q_fou, 0.0, 0.0, 0.0]);

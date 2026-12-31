@@ -550,6 +550,60 @@
    "checks": {
     "heat of the electric heaters, kWh": 1379.69847285
    }
+  },
+  "block-with-its-boiler-inside": {
+   "house": {
+    "Usage_number": "2",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_z": 480,
+    "SU_gr": [
+     300,
+     180
+    ],
+    "SHAB_gr": [
+     300,
+     180
+    ],
+    "Nb_lgt": 8,
+    "inertia": "medium",
+    "h_zone": 11.2,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     0.8,
+     0.8
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.7,
+    "dz_ouv": 1.5,
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "year": {
+    "summer-degree-hours@crossing-flats": {
+     "DH": 486.433124815,
+     "Nbh_inconf": 186.0,
+     "Nbh_inconf_1C": 139.0,
+     "Nbh_inconf_2C": 112.0
+    },
+    "summer-degree-hours@one-sided-flats": {
+     "DH": 743.077044662,
+     "Nbh_inconf": 253.0,
+     "Nbh_inconf_1C": 178.0,
+     "Nbh_inconf_2C": 145.0
+    }
+   },
+   "checks": {
+    "hours with a window open, crossing-flats": 1521,
+    "hours with a window open, one-sided-flats": 1401,
+    "heat of the boiler and the tank inside, kWh": 2207.47261826
+   }
   }
  }
 }

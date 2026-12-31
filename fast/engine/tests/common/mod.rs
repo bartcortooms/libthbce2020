@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 use std::f64::consts::PI;
+use thbce::boiler::*;
 use thbce::heat_pump::*;
 use thbce::pipes::{tap_correction, weekly_litres, Bath};
 use thbce::ventilation::{duct_class, extract_flows, BaseFlow, Ducts, Extract, Outlet};
@@ -311,6 +312,20 @@ pub fn two_kinds_of_water_heater() -> ([f64; 6], Vec<f64>, Vec<f64>) {
 
 /// The house of `year/buildings/house-with-floor-heating-and-radiators.yaml` with electric heaters in place of the radiators, of `two_of_a_kind.py`: its emitter for heating, the heat pump with its tank and the pipes of the floor
 /// as `flat_plant::heaters` reads them, and the electric heaters in the list of `beside.rs`.
+/// The emitters of that home, and its equipment with one machine for the air and a tank of 180 litres. `heating` is the way in `flat_plant::heaters` that heats its rooms: its unit with electric heaters beside it if nothing is given.
+pub fn one_machine_for_air_and_water(heating: Option<&[f64]>) -> ([f64; 6], Vec<f64>) {
+    let (emitter, first, _) = two_kinds_of_water_heater();
+    let litres = weekly_litres(100.0);
+    let lost = 1163.0 * 6.0 * 100.0 / 80.0 * PI * 0.007 * 0.007 * 3.0;
+    let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.7, pabs: 1.6 }).unwrap();
+    let own = joined(&[
+        &[0.0, litres * tap_correction(1.0, 0.0, 0.0, Bath::Standard).unwrap(), litres, 53.0, lost, 0.0, 1.0, 1.0, 0.0, 2.0],
+        &[180.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.4, 1080.0],
+        &cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -15.0, 63.0, 1.0],
+        heating.unwrap_or(&first[first.len() - 64..]),
+    ]);
+    (emitter, own)
+}
 pub fn warm_floor_and_electric_heaters() -> ([f64; 6], Vec<f64>, Vec<f64>) {
     let (floor, rest) = (56.0 / 108.0, 52.0 / 108.0);
     let litres = weekly_litres(108.0);
@@ -334,3 +349,73 @@ pub fn warm_floor_and_electric_heaters() -> ([f64; 6], Vec<f64>, Vec<f64>) {
 /// The numbers and the inlets of that house, and its extract terminal.
 pub const FLOOR: &str = "house-with-floor-heating-and-radiators";
 pub const FLOOR_AIR: ([f64; 2], [f64; 8]) = ([60.0, 30.0], [135.0, 1.0, 60.0, 1.0, 0.0, 1.1, 0.0, 0.0]);
+
+/// The machine of `year/house-cep.json` as `flat_plant::pump_use` reads it, and what it does for hot water: its table and its limits.
+pub fn heat_pump(heaviness: u8) -> (Vec<f64>, Vec<f64>) {
+    let measured = [(-7.0, [2.8, 2.2], [1.7, 2.0]), (2.0, [3.5, 2.8], [1.55, 1.85]), (7.0, [4.6, 3.6], [1.5, 1.8])];
+    let known = measured.iter().flat_map(|(amont, cop, pabs)| (0..2).map(move |k| Cell { amont: *amont, aval: [32.5, 42.5][k], cop: cop[k], pabs: pabs[k], proof: Proof::Certified })).collect();
+    let table = performance_table(Machine::HeatingWater, &Known::Measured(known)).unwrap();
+    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(heaviness)).unwrap();
+    let machine = joined(&[&cells(&table, &[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, -20.0, 58.0]]);
+    let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.9, pabs: 1.9 }).unwrap();
+    (machine, joined(&[&cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -10.0, 62.0]]))
+}
+
+/// Its gas boiler as a heater of a generation: the nominal power, the kind, and the boiler.
+pub fn block_boiler() -> Vec<f64> {
+    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
+    vec![40000.0, 1.0, 40.0, 12.0, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]
+}
+/// The generation of `block-of-flats-with-a-shared-boiler`, with its pipes and its tank, that stands at `place`: the flag inside, and `b`.
+pub fn block_generation(place: [f64; 2], heater: &[f64]) -> Vec<f64> {
+    joined(&[
+        &place,
+        // 24 m of shared pipes inside and 12 m outside, with a pump of 45 W that keeps the pressure. The groups stay connected and the water follows them.
+        &[1.0, 2.0, 0.0, 1.0, 24.0, 0.25, 12.0, 0.2, 1.0, 2.0, 45.0, 1.0, 1.0, 0.0, 0.0],
+        &[1.0, 2.0, 0.0, 1.0, 1.0, 0.2, 24.0, 12.0, 1.0, 20.0, 0.0, 0.0],
+        &[1.0, 500.0, 2.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.5, 3000.0],
+        &[1.0, 1.0],
+        heater,
+    ])
+}
+
+/// Equipment of one home, and the same as a generation of the building.
+pub struct OneHome {
+    pub own: Vec<f64>,
+    /// The heating pipes, and what the pipes of the hot water lose, of the group whose heaters are elsewhere.
+    pub pipes: Vec<f64>,
+    pub taps: [f64; 5],
+    /// The list of generations, with this one. It has no pipes between groups and stands inside.
+    pub generation: Vec<f64>,
+}
+const HOME_PIPES: [f64; 17] = [2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 0.6, 0.05, 25.0, 60.0, 0.25, 0.0, 0.0, 1.0];
+const HOME_TAPS: [f64; 5] = [900.0, 53.0, 5.0, 0.0, 1.0];
+/// A heat pump for the rooms and the tank, with 1 kW of backup.
+pub fn home_with_a_heat_pump() -> OneHome {
+    let (machine, water) = heat_pump(2);
+    let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 1200.0];
+    // No ground, the litres with those before the correction, inside, a tank with the heat pump of the rooms, then the heating with its backup.
+    let own = joined(&[&[0.0, 900.0], &HOME_TAPS, &[1.0, 0.0, 2.0], &tank, &water, &[1.0, 1.0], &HOME_PIPES, &[1.0, 0.0], &machine, &[1.0, 1000.0]]);
+    let generation = joined(&[
+        &[1.0],
+        &[1.0, 0.0, 1.0, 1.0, 0.0],
+        &[0.0; 7],
+        &[0.0, 1.0, 0.0, 0.0],
+        &[1.0, 1.0, 0.0, 0.0],
+        &[0.0; 7],
+        &[2.0],
+        &tank,
+        &water,
+        &[1.0, 2.0, 6900.0, 2.0],
+        &machine,
+        &[1000.0, 0.0, 1000.0],
+    ]);
+    OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
+}
+/// The boiler of the block for the rooms, which also warms the water while it is drawn.
+pub fn home_with_a_boiler() -> OneHome {
+    let boiler = block_boiler();
+    let own = joined(&[&[0.0, 900.0], &HOME_TAPS, &[1.0, 0.0, 3.0, 53.0, 2.0], &HOME_PIPES, &[1.0, 0.0], &boiler[2..], &[1.0, 0.0]]);
+    let generation = joined(&[&[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0], &[0.0; 7], &[4.0, 53.0, 0.0, 1.0], &boiler]);
+    OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
+}
