@@ -7,7 +7,7 @@
 import { celsius, wattHours, type Celsius, type WattHours } from '../../utils/units.js';
 import type { AirGenerationAsked } from '../generation/air-to-air-generations.js';
 import type { GroupOnCoolingPipes } from './cooling-pipes.js';
-import { sharedHeatingPipesHour, type SharedHeatingPipes, type SharedHeatingPipesHour } from './shared-heating-pipes.js';
+import { sharedHeatingPipesHour, WATER_AT_REST_C, type SharedHeatingPipes, type SharedHeatingPipesHour } from './shared-heating-pipes.js';
 
 /** The heating circuits of all flats of a zone in one hour. */
 export interface ZoneCircuitHour {
@@ -138,7 +138,7 @@ export interface PipesOfTwoZonesHour extends SharedHeatingPipesHour {
 export function pipesOfTwoZonesHour(pipes: SharedHeatingPipes, own: ZoneCircuitHour, { zone, other }: PlantBeside, outdoorAirC: Celsius): PipesOfTwoZonesHour {
   const both = [own, other.circuit], sum = (key: 'flowM3PerHour' | 'nominalFlowM3PerHour' | 'residualFlowM3PerHour') => both.reduce((total, circuit) => total + circuit[key], 0);
   const needed = sum('flowM3PerHour');
-  if (needed === 0) return { insideLossWh: 0, outsideLossWh: 0, pumpWh: 0, warmingWh: 0, meanWaterC: celsius(own.departureC) };
+  if (needed === 0) return { insideLossWh: 0, outsideLossWh: 0, pumpWh: 0, warmingWh: 0, meanWaterC: WATER_AT_REST_C };
   const departureC = Math.max(own.departureC, other.circuit.departureC), flow = Math.max(needed, sum('residualFlowM3PerHour'));
   const returnC = (both.reduce((total, circuit) => total + circuit.flowM3PerHour * circuit.returnC, 0) + (flow - needed) * departureC) / flow;
   const meanWaterC = celsius((departureC + returnC) / 2);

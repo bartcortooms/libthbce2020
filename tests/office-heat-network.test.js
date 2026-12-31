@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { createWeatherExternalAirState, createBbioInternalAirState } from '../dist/method/core/ventilation/air-state.js'
-import { preheatingOf, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+import { behindWarmCoil, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
 import { prepareOfficeHeating } from '../dist/method/simulation/office-heating.js'
 import { office, equipment, weather } from './office-of-the-specification.js'
 
@@ -31,6 +31,15 @@ describe('one hour of the network', () => {
     expect(hour.recovered.convective).toBeCloseTo((630 + 12.832944) / 2, 4)
     expect(hour.recovered.radiative).toBeCloseTo(hour.recovered.convective, 9)
   })
+  it('asks for the pipes and the coil too, which keeps the season of the heating open (Eq. 2499)', () => {
+    // 5000 + 3000 + 1050 Wh. In an hour in which only the coil asks, nothing flows in the shared pipes.
+    expect(prepare().advance(need(1, 5000, 3000)).freshHeatWh).toBeCloseTo(9050, 6)
+    expect(prepare().advance(need(1, 0, 3000)).freshHeatWh).toBeCloseTo(3000, 6)
+  })
+  it('has water of 20 °C while nothing flows, whatever the rooms are at (Table 99)', () => {
+    // 0.6 × 105 + 0.4 × 20 = 71 °C, with 20 °C around it.
+    for (const indoorC of [15, 20, 24]) expect(prepare().advance(need(1, 0, 0, { indoorC })).networkWh, indoorC).toBeCloseTo(2.195888 * 51, 3)
+  })
   it('has the highest temperature of its water in a restart: 60 °C, that of the coil', () => {
     const hour = prepare().advance(need(1, 5000, 3000, { restarting: true }))
     // 0.6 × 105 + 0.4 × 60 = 87 °C.
@@ -56,11 +65,23 @@ describe('the coil that warms the supplied air', () => {
   const cases = JSON.parse(readFileSync('spec/vectors/winter-treatment-of-an-air-unit.json', 'utf8')).cases.filter(({ given, readings, expect: wanted }) => given.Is_prechaud === '1' && !readings && Number.isFinite(wanted?.Q_prechaud))
   it('has the cases of the specification', () => expect(cases.length).toBeGreaterThan(20))
   it.each(cases.map(one => [one.id, one]))('%s', (_, { given, expect: wanted }) => {
-    expect(preheatingOf({ outdoorBelowC: given.T_ex_prechaud, supplyC: given.T_cons_prechaud }, given.theta_ext, given.Aut_ch === 1, given.i_rafnoc_active === 1, given.theta_souf2, given.q_m_sou_cond)).toBeCloseTo(wanted.Q_prechaud, 6)
+    const behind = behindWarmCoil({ outdoorBelowC: given.T_ex_prechaud, supplyC: given.T_cons_prechaud }, given.theta_ext, given.Aut_ch === 1, given.i_rafnoc_active === 1, given.theta_souf2)
+    expect(1006 * given.q_m_sou_cond * (behind - given.theta_souf2)).toBeCloseTo(wanted.Q_prechaud, 6)
   })
   it('brings the air to its temperature', () => {
     // 1.2 kg/m³ × 1000 m³/h × 1006 J/(kg·K) × 13 K.
     expect(run(5)).toMatchObject({ supplied: expect.closeTo(18, 9), preheatingW: expect.closeTo(1.2 * 1000 / 3600 * 1006 * 13, 3) })
+  })
+  it('gives the air its temperature while the unit stands still, which counts in the next hour (AMB-386)', () => {
+    const clock = { ...unit, supply: { ...side, terminals: [{ ...side.terminals[0], flowWhenEmpty: 0 }] }, extract: { ...side, terminals: [{ ...side.terminals[0], flowWhenEmpty: 0 }] } }
+    const hourAfterRest = preheating => {
+      const air = prepareOfficeVentilation({ unit: { ...clock, preheating }, extractOnly: [], airingByHand: 'NONE' })
+      const at = (hour, inUse) => air.advance({ hour, inUse, externalAir: createWeatherExternalAirState({ temperature: 5, humidityRatio: 0.004 }), previousAir: createBbioInternalAirState(20, 0.006), previousOperativeC: 20, legalHour: 10, heatingSeason: true, coolingSeason: false }).unit
+      expect(at(1, false).preheatingW).toBe(0)
+      return at(2, true).preheatingW
+    }
+    // Dry air of 18 °C has 1.2 × 293 / 291 kg/m³, and at 5 °C it would have 1.2 × 293 / 278: × 1000 m³/h / 3600 × 1006 × 13 K.
+    expect(hourAfterRest(unit.preheating)).toBeCloseTo(1.2 * 293 / 291 * 1000 / 3600 * 1006 * 13, 3)
   })
   it('is off in mild weather and outside the heating season', () => {
     expect(run(15)).toMatchObject({ supplied: 15, preheatingW: 0 })
