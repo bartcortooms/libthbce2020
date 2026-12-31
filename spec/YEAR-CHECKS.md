@@ -61,6 +61,8 @@ Not shown: one invented house in one invented year. No published Cep or DH has b
 
 ## Four more homes
 
+**The results of `flats` changed on 31 December 2026.** Its file took `Pocc`, the share of the windows that people can reach, from the house: 0.5. Figure 34 (p. 195) gives 0.7 for flats. The windows open further: the two `DH` went from 506.831 and 858.110 to 504.759 and 825.090 °C·h, and the Cep from 88.714 to 88.877. What the table and the text below say of `flats` was measured before that.
+
 **What looks odd, and why**
 
 | What | Where it comes from | The other choice gives |

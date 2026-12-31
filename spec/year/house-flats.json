@@ -13,6 +13,7 @@
   "about": "In place of the values with these names in house.json. They describe the building, so they count in the summer comfort too.",
   "in": ["Th-C", "Th-D"],
   "Usage_number": "2",
+  "Pocc": 0.7,
   "A_z": 200,
   "SU_gr": [120, 80],
   "SHAB_gr": [120, 80],
@@ -198,7 +199,7 @@
    "energie": ["elec", "elec", "elec", "elec"]
   },
   "cooling-lump-sum": {
-   "DH": [506.83, 858.11],
+   "DH": [504.76, 825.09],
    "Groupe_is_climatise": [0, 0],
    "Seuil_haut": [1250, 1250],
    "Usage_number": ["2", "2"]

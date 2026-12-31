@@ -111,6 +111,18 @@ rules! {
     lump_limit: LumpLimit = "cooling-lump-sum.above-the-high-threshold" { AsPrinted = "as-printed", None = "none" }
     /// Not a reading of the specification: at a change of the clock 28 days from 9 h to 9 h are not 672 hours.
     season_windows: SeasonWindows = "season-running-sums.window-after-a-clock-change" { Days = "whole-days", Hours = "last-672-hours" }
+    drying: Drying = "cooling-coils-of-the-emitters.emitters-that-dry-the-air" { EveryCoil = "every-coil-in-room-air", DeclaredFans = "only-with-declared-fans" }
+    /// The minutes that a machine needs to go over from hot water to cooling. Without them is no option of the specification.
+    change_over: ChangeOver = "heat-pump-in-an-hour.time-to-change-over" { AfterWater = "only-after-hot-water", None = "none-and-cooling-gets-the-whole-hour" }
+    reversible_rest: ReversibleRest = "heat-pump-in-an-hour.rest-of-a-reversible-machine" { ByDemand = "heating-unless-it-cools", ByHeat = "heating-unless-it-gives-cold" }
+    water_alone: WaterAlone = "heat-pump-hot-water-before-heating.season-for-hot-water-only" { NeitherSeason = "neither-season", NotHeating = "not-the-heating-season" }
+    /// Not a reading of the specification: whether the air around a machine that also cools follows its cooling season.
+    cooling_air: CoolingAir = "air-around-the-generation.season-of-cooling" { Counts = "counts", LeftOut = "left-out" }
+    /// Not a reading of the specification: what a boiler loses for the rooms in a restart in which it does not count.
+    restart_losses: RestartLosses = "combustion-boiler.losses-for-heating-in-a-restart" { TakenOff = "taken-off", WarmTheRooms = "warm-the-rooms" }
+    ground_pump: GroundPumpHours = "source-electricity-by-use.hours-in-which-it-counts" { InSeason = "in-its-season", Always = "always" }
+    /// Not a reading of the specification: whether the calculation ends when a tank stays below its setpoint for more than 168 hours (p. 1162).
+    cold_week: ColdWeek = "tank-totals.after-a-week-below-the-setpoint" { Message = "message", Stops = "stops" }
     // Rules that official results seem to follow and the published text does not have. Each has the id that the register of the
     // library gives it (`officialDifferences`). None belongs to a named set: a caller asks for each.
     windows_all_year: WindowsAllYear = "WINDOWS_ALL_YEAR" { Published = "published", Closest = "closest" }
@@ -166,6 +178,13 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("heat-of-several-heaters.only-heater-in-a-restart", "not-for-a-single-heater"),
     ("balanced-ventilation-of-a-dwelling.frost-without-a-coil", "never"),
     ("balanced-ventilation-of-a-dwelling.unequal-flows", "as-printed"),
+    ("heat-pump-in-an-hour.time-to-change-over", "none-and-cooling-gets-the-whole-hour"),
+    ("heat-pump-in-an-hour.rest-of-a-reversible-machine", "heating-unless-it-gives-cold"),
+    ("heat-pump-hot-water-before-heating.season-for-hot-water-only", "not-the-heating-season"),
+    ("air-around-the-generation.season-of-cooling", "left-out"),
+    ("combustion-boiler.losses-for-heating-in-a-restart", "warm-the-rooms"),
+    ("source-electricity-by-use.hours-in-which-it-counts", "always"),
+    ("tank-totals.after-a-week-below-the-setpoint", "stops"),
 ];
 
 impl Rules {

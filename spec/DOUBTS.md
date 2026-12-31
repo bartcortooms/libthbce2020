@@ -15,7 +15,7 @@ Of 3,104 readings 662 have a doubt: 187 high and 475 medium. Readings that rest 
 
 ## Which of these change a result?
 
-31 of the 591 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.
+32 of the 591 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -31,20 +31,20 @@ Of 3,104 readings 662 have a doubt: 187 high and 475 medium. Readings that rest 
 | [16](doubts/clear-effect.md#artificial-lighting.curve-for-dwellings) | In a home with ordinary switches, at how much daylight do people stop using the lamps?<br>[Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml) | medium | DH in the house large-windows: +30 on 426 (+7.0 %) |
 | [17](doubts/clear-effect.md#long-heat-storage.slow-mass-with-more-exchange-area) | What is the resistance between the daily mass and a slow mass, when the printed difference can be 0 or negative?<br>[Heat stored over two weeks and over the year](components/long-heat-storage.yaml) | medium | DH in the house large-windows: +29 on 426 (+6.9 %) |
 | [18](doubts/clear-effect.md#temperature-of-a-generation.new-demand-with-a-rest) | A heater could not give all the heat in the hour before, and now there is new demand too. Does it work at the water temperature of this hour or at that of the hour before?<br>[Temperature at which the heaters must work](components/temperature-of-a-generation.yaml) | medium | Cep of flats: +5.98 on 89 (+6.7 %) |
-| [19](doubts/clear-effect.md#exchanger-of-a-tank-heater.heater-without-an-exchanger) | At which temperature does a heater work that is connected to the tank by pipes?<br>[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml) | medium | Cep with a tank for the heating: −5.77 on 92 (−6.3 %) |
-| [20](doubts/clear-effect.md#extract-ventilation-of-a-dwelling.area-of-the-ducts) | If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.<br>[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml) | medium | DH in the house large-windows: +27 on 426 (+6.3 %) |
-| [21](doubts/clear-effect.md#window-opening.start-of-opening) | People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?<br>[How far a window is opened against the heat](components/window-opening.yaml) | medium | DH in the house large-windows: +25 on 426 (+5.9 %) |
-| [22](doubts/clear-effect.md#occupancy-for-shutters.words-or-loops) | Which empty hours count as an absence by day?<br>[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml) | medium | DH of an office: −24 on 420 (−5.6 %) |
-| [23](doubts/clear-effect.md#season-of-the-day.cooling-season-in-summer-comfort) | When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?<br>[Heating season, cooling season or neither](components/season-of-the-day.yaml) | medium | DH in the house large-windows: +23 on 426 (+5.4 %) |
-| [3](doubts/clear-effect.md#zone-air-balance.origin-of-the-altitudes) | The balance of the air flows finds one pressure for the building. Does it hold at sea level, or at the floor of the building?<br>[The pressure inside a zone and the air it drives through leaks and inlets](components/zone-air-balance.yaml) | high | DH of the second group of flats: −43 on 858 (−5.1 %) |
+| [19](doubts/clear-effect.md#season-of-the-day.cooling-season-in-summer-comfort) | When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?<br>[Heating season, cooling season or neither](components/season-of-the-day.yaml) | medium | DH of the second group of flats: +52 on 825 (+6.3 %) |
+| [20](doubts/clear-effect.md#exchanger-of-a-tank-heater.heater-without-an-exchanger) | At which temperature does a heater work that is connected to the tank by pipes?<br>[Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml) | medium | Cep with a tank for the heating: −5.77 on 92 (−6.3 %) |
+| [21](doubts/clear-effect.md#extract-ventilation-of-a-dwelling.area-of-the-ducts) | If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.<br>[Air that the installed extract ventilation draws out of a dwelling](components/extract-ventilation-of-a-dwelling.yaml) | medium | DH in the house large-windows: +27 on 426 (+6.3 %) |
+| [22](doubts/clear-effect.md#window-opening.start-of-opening) | People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?<br>[How far a window is opened against the heat](components/window-opening.yaml) | medium | DH in the house large-windows: +25 on 426 (+5.9 %) |
+| [23](doubts/clear-effect.md#occupancy-for-shutters.words-or-loops) | Which empty hours count as an absence by day?<br>[Whether an empty zone counts as empty by day or by night](components/occupancy-for-shutters.yaml) | medium | DH of an office: −24 on 420 (−5.6 %) |
 | [24](doubts/clear-effect.md#wood-stove.heat-of-the-fan) | Does the electricity of the fan, or a part of the losses, warm the room?<br>[Wood stove or insert that heats a house](components/wood-stove.yaml) | medium | Cep with a stove and solar hot water: −3.98 on 90 (−4.4 %) |
 | [25](doubts/clear-effect.md#combustion-boiler.figure-of-the-correction) | Does warmer water make the boiler better or worse?<br>[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml) | medium | Cep with a boiler: −3.28 on 83 (−3.9 %) |
+| [26](doubts/clear-effect.md#group-gains.window-loss-of-the-light-walls) | Does heat on the light walls lose a part through the windows, as heat on the windows does?<br>[Where the heat gains of a group go](components/group-gains.yaml) | medium | DH with a stove and solar hot water in the house large-windows: −18 on 475 (−3.7 %) |
 
 The others:
 
 | Questions | What we know of the effect |
 | --- | --- |
-| 38 | Measured: less than 1% in every building |
+| 37 | Measured: less than 1% in every building |
 | 62 | Measured, but none of our buildings comes where it matters |
 | 204 | No number: none of our buildings has this equipment or this use |
 | 178 | No number: it is about an input, which the project or the program gives |
@@ -69,11 +69,11 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 
 ## The full entries
 
-<a id="strong-evidence-for-another-answer-and-a-clear-effect"></a><a id="weaker-evidence-and-a-clear-effect"></a>**[A clear effect](doubts/clear-effect.md):** all 31, 8 with strong evidence and 23 with weaker evidence. Each has the evidence, the effect and the readings that change together.
+<a id="strong-evidence-for-another-answer-and-a-clear-effect"></a><a id="weaker-evidence-and-a-clear-effect"></a>**[A clear effect](doubts/clear-effect.md):** all 32, 8 with strong evidence and 24 with weaker evidence. Each has the evidence, the effect and the readings that change together.
 
 <a id="a-clear-effect-but-no-evidence-for-the-other-answer"></a>**[A clear effect, but no evidence for the other answer](doubts/no-evidence.md):** 58 options. We see no real doubt there, but a wrong answer would cost most.
 
-<a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 560** are in tables by chapter. A question about several components stands under one of them.
+<a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 559** are in tables by chapter. A question about several components stands under one of them.
 
 | Sheets | About | Strong evidence, effect unknown | Small effect, or none in our buildings | Weaker evidence, effect unknown |
 | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 | 8.1 to 8.16 | [Heating and cooling: emission, seasons and pipes](doubts/8-emission-and-pipes.md) | 14 | 14 | 23 |
 | 8.17 to 8.22 | [Heating and cooling: control, boilers and stoves](doubts/8-control-boilers-and-stoves.md) | 9 | 6 | 24 |
 | 8.23 to 8.33 | [Heating and cooling: heat pumps, networks, cooling with the ground, and ceiling fans](doubts/8-heat-pumps-and-other.md) | 24 | 7 | 27 |
-| 9.5 to 9.14 | [Hot water: needs, pipes and tanks](doubts/9-pipes-and-tanks.md) | 3 | 14 | 20 |
+| 9.5 to 9.14 | [Hot water: needs, pipes and tanks](doubts/9-pipes-and-tanks.md) | 3 | 13 | 20 |
 | 9.15 to 9.24 | [Hot water: sun, waste water, and data from tests](doubts/9-solar-and-waste-water.md) | 12 | 2 | 19 |
 | 10.1 to 13.6 | [Lifts, car parks, recovered losses, solar electricity and results](doubts/10-to-13-other-uses-and-results.md) | 6 | 10 | 18 |
 | 16.1 to 16.11 | [Named products and special systems, 16.1 to 16.11](doubts/16-named-products-1.md) | 18 | – | 34 |

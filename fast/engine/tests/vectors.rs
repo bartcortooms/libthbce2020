@@ -4,7 +4,7 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, air_systems::{self, Terminal}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
+use thbce::{air::*, air_systems::{self, Terminal}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, generation::{Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -321,7 +321,7 @@ fn people(g: &G, r: &Rules) -> Out {
         let rooms = (0..n).map(|i| Local { share: at("Rat_loc", i), people: Some(([at("N_occ_nom", i) * at("Q_max_occ", i), at("N_occ_nom", i) * at("w_max_occ", i)], table(at("t_a_occ", i), at("t_s_occ", i)))),
             q_max_proc: at("Q_max_proc", i), w_max_proc: at("w_max_proc", i), t_ch: table(at("t_a_ch", i), at("t_s_ch", i)), t_w: table(at("t_a_w", i), at("t_s_w", i)) }).collect();
         let t = Timetables { occ: table(1.0, g.n("i_occ_zone")), ch: one(), fr: one(), light: one(), ecs: one(), t_occ: one(), t_ch: one(), t_w: one(), theta_iich: [20.0; 3], theta_iifr: [26.0; 3],
-            q_max_occ: 0.0, w_max_occ: 0.0, q_max_proc: 0.0, w_max_proc: 0.0, share: 0.0, other_rooms: rooms, vent: Some(one()) };
+            q_max_occ: 0.0, w_max_occ: 0.0, q_max_proc: 0.0, w_max_proc: 0.0, share: 0.0, other_rooms: rooms, vent: Some(one()), mob: None };
         let s = schedule(r, &t, &calendar::year()[..1]);
         let usage = Use::other(use_of(g) as u8 + 1, &t, &s);
         return Ok(vec![("N_adeq", v(0.0)), ("heat", v(usage.heat(0, 0.0, area))), ("moisture", v(usage.moisture(0, 0.0, area)))]);
@@ -332,7 +332,7 @@ fn people(g: &G, r: &Rules) -> Out {
     let adults = if g.w("Usage_number") == "1" { adult_equivalents(r, zone, g.n("Nb_lgt")) } else { adult_equivalents_of_flats(r, zone * share, g.n("Nb_lgt")) };
     let slot = Slot { people: if g.b("i_occ_zone") { at("t_a_occ", home) * at("t_s_occ", home) } else { 0.0 }, appliances: at("t_a_ch", home) * at("t_s_ch", home), moisture: at("t_a_w", home) * at("t_s_w", home), ..Slot::default() };
     let other_rooms = (0..n).filter(|i| *i != home).map(|i| [at("Rat_loc", i) * at("Q_max_proc", i) * at("t_a_ch", i) * at("t_s_ch", i), at("Rat_loc", i) * at("w_max_proc", i) * at("t_a_w", i) * at("t_s_w", i)]).collect();
-    let schedule = Schedule { slots: vec![slot], nb_h_occ_ref: 0.0, other_rooms };
+    let schedule = Schedule { slots: vec![slot], nb_h_occ_ref: 0.0, other_rooms, mobility: vec![] };
     let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), family: 0, p_occ: 0.0, p_derog: 0.0, share, fan_shares: [1.0; 3], sleeps: true };
     let people = adults * area / zone;
     Ok(vec![("N_adeq", v(adults)), ("heat", v(usage.heat(0, people, area))), ("moisture", v(usage.moisture(0, people, area)))])
@@ -388,9 +388,10 @@ fn zone_hour(g: &G, r: &Rules) -> Out {
     let table = |k: &str| same_all_year(g.n(&format!("p_a_{k}")), g.n(&format!("p_s_{k}")));
     let set = |k: &str| ["plus", "0", "minus"].map(|x| g.n(&format!("theta_{k}_{x}")));
     let t = Timetables { occ: table("occ"), ch: table("ch"), fr: table("fr"), light: table("light"), ecs: table("ECS"), t_occ: table("occ"), t_ch: table("occ"), t_w: table("occ"), theta_iich: set("iich"), theta_iifr: set("iifr"),
-        q_max_occ: 0.0, w_max_occ: 0.0, q_max_proc: 0.0, w_max_proc: 0.0, share: 0.0, other_rooms: vec![], vent: Some(table("vent")) };
-    let s = schedule(r, &t, &calendar::year()[..1]).slots[0];
-    Ok(vec![("i_hebergement", v(f(thbce::usage::sleeps(use_of(g) as u8 + 1)))), ("theta_iich", v(s.theta_iich)), ("theta_iifr", v(s.theta_iifr)), ("p_ch", v(s.p_ch as f64)), ("p_fr", v(s.p_fr as f64)), ("I_vent", v(s.i_vent)), ("ah", v(s.ah)), ("i_occ_zone", v(f(s.i_occ))), ("I_ecl", v(s.i_ecl)), ("p_ch_s", v(s.p_ch_s as f64)), ("p_fr_s", v(s.p_fr_s as f64))])
+        q_max_occ: 0.0, w_max_occ: 0.0, q_max_proc: 0.0, w_max_proc: 0.0, share: 0.0, other_rooms: vec![], vent: Some(table("vent")), mob: Some(table("mob")) };
+    let all = schedule(r, &t, &calendar::year()[..1]);
+    let s = all.slots[0];
+    Ok(vec![("Uk", v(all.mobility[0])), ("i_hebergement", v(f(thbce::usage::sleeps(use_of(g) as u8 + 1)))), ("theta_iich", v(s.theta_iich)), ("theta_iifr", v(s.theta_iifr)), ("p_ch", v(s.p_ch as f64)), ("p_fr", v(s.p_fr as f64)), ("I_vent", v(s.i_vent)), ("ah", v(s.ah)), ("i_occ_zone", v(f(s.i_occ))), ("I_ecl", v(s.i_ecl)), ("p_ch_s", v(s.p_ch_s as f64)), ("p_fr_s", v(s.p_fr_s as f64))])
 }
 
 fn time(g: &G, _: &Rules) -> Out {
@@ -447,6 +448,29 @@ fn moisture(g: &G, _: &Rules) -> Out {
     e.q = g.n("sum_Qma");
     e.q_omega = g.n("sum_omega_Qma");
     Ok(vec![("omega_i_end", v(water_balance(&e, g.n("w_int_occ") + g.n("w_int"), g.n("V"), g.n("rho_int"), g.n("omega_i_fin"))))])
+}
+
+fn coil(g: &G, _: &Rules) -> Out {
+    only(g.len("batterie") == 1 && g.w("batterie") == "constant" && g.w("id_type") == "fictitious", "a coil with water, or several emitters")?;
+    let (air, dry) = coil_of_an_air_conditioner(g.n("Q_sys_fr_em"), g.n("theta_i_mean"));
+    Ok(vec![("Q_m_recirc_eff", v(air)), ("omega_sat", v(dry))])
+}
+fn drying(g: &G, _: &Rules) -> Out {
+    let mut e = Entering::default();
+    e.q = g.n("sum_Qma");
+    e.q_omega = g.n("sum_omega_Qma");
+    let shares = g.l("Rat_eff_fr");
+    let found: Vec<(f64, f64)> = shares
+        .iter()
+        .enumerate()
+        .map(|(k, part)| water_balance_with_drying(&e, g.n("w_int_occ") + g.n("w_int"), g.n("V"), g.n("rho_int"), g.n("omega_i_fin"), *part, (g.l("Q_m_recirc_eff")[k], g.l("omega_sat")[k]), g.b("id_bfr")))
+        .collect();
+    let end = if shares.iter().sum::<f64>() > 0.0 {
+        shares.iter().zip(&found).map(|(part, x)| part * x.0).sum()
+    } else {
+        water_balance(&e, g.n("w_int_occ") + g.n("w_int"), g.n("V"), g.n("rho_int"), g.n("omega_i_fin"))
+    };
+    Ok(vec![("omega_i_end", v(end)), ("Q_sys_lat_em", found.iter().map(|x| x.1).collect())])
 }
 
 fn extract(g: &G, r: &Rules) -> Out {
@@ -584,7 +608,7 @@ fn again(g: &G, r: &Rules) -> Out {
     let slots: Vec<Slot> = g.l("p_ch").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
     let x = restart(r, kind, &slots, 0, g.b("Aut_ch_eff"), g.n("theta_ext"), g.n("theta_base_ext"), g.n("theta_iich_plus"), g.n("theta_iich_relance_1"));
     let clock = match g.w("Type_pgrm_fr") { "1" => CoolingClock::FixedHours, "2" => CoolingClock::FixedHoursIndoor, _ => CoolingClock::None };
-    let slots: Vec<Slot> = g.l("p_fr").iter().map(|p| Slot { p_ch: *p as i8, ..Slot::default() }).collect();
+    let slots: Vec<Slot> = g.l("p_fr").iter().map(|p| Slot { p_fr: *p as i8, ..Slot::default() }).collect();
     let y = restart_cooling(r, clock, &slots, 0, g.b("Aut_fr_eff"), g.n("theta_iifr_plus"), g.n("theta_iifr_relance_1"));
     Ok(vec![("theta_iich_relance", v(x)), ("theta_iifr_relance", v(y))])
 }
@@ -746,7 +770,7 @@ fn use_limits(g: &G) -> UseLimits {
 }
 
 fn hour_of_pump(g: &G, r: &Rules) -> Out {
-    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0 && (g.w("id_fougen") != "cooling" || g.n("R_puis_dispo") == 1.0), "another source, several machines, or cooling after hot water")?;
+    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0, "another source or several machines")?;
     let mut l = use_limits(g);
     if g.w("id_fougen") == "cooling" {
         l = UseLimits { kind: l.kind, cools: true, amont: g.n("theta_max_am"), aval: g.n("theta_min_av") };
@@ -757,18 +781,19 @@ fn hour_of_pump(g: &G, r: &Rules) -> Out {
     }
     only(g.n("D_eq") == 0.5, "another lost time than the 0.5 of the text")?;
     let p = PartLoad { w_aux: g.n("W_aux_0"), d_fou0: g.n("D_fou0"), lr: g.n("LRcontmin_util"), ccp: g.n("Ccp_util") };
-    let m = in_an_hour(r, &p, &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("en_service"), g.n("R_puis_dispo"))?;
+    let run = if g.w("id_fougen") == "cooling" { cool_in_an_hour } else { in_an_hour };
+    let m = run(r, &p, &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("en_service"), g.n("R_puis_dispo"))?;
     Ok(vec![("Q_fou", v(m.q_fou)), ("Q_cons", v(m.q_cons)), ("tau_charge", v(m.tau))])
 }
 
-fn water_first(g: &G, _: &Rules) -> Out {
-    only(g.n("R_dim") == 1.0 && g.w("services") == "heating-and-hot-water" && g.b("en_service") && g.n("Aut_fr") == 0.0, "several machines, cooling, or a machine that is off")?;
+fn water_first(g: &G, r: &Rules) -> Out {
+    only(g.n("R_dim") == 1.0 && g.b("en_service"), "several machines, or a machine that is off")?;
     let l = use_limits(g);
     l.check()?;
     if !(g.n("Pabs_pc") > 0.0 && g.n("Pfou_pc_brut") > 0.0 && g.n("Q_req") >= 0.0 && g.n("W_aux_0") >= 0.0) {
         return Err(Skip("values that the tables of the engine cannot give".into()));
     }
-    let m = hot_water_first(g.n("W_aux_0"), &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("Aut_ch"));
+    let m = hot_water_first(g.n("W_aux_0"), &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("Aut_ch") || g.w("services") == "three-services" && g.b("Aut_fr") && r.water_alone == WaterAlone::NeitherSeason);
     Ok(vec![("Q_fou", v(m.q_fou)), ("Q_cons", v(m.q_cons)), ("tau_charge", v(m.tau))])
 }
 
@@ -933,15 +958,20 @@ fn boiler_hour(g: &G, _: &Rules) -> Out {
     }
     let mut s = BoilerState { r_ecs: g.n("R_fonctecs_1"), q_fou_ch: g.n("Q_fou_ch_1"), theta_ecs: g.n("theta_aval_cr_ecs_1"), theta_ch: g.n("theta_aval_cr_ch_1") };
     let o = b.hour(&i, &mut s)?;
-    Ok(vec![("Q_fou_ecs", v(o.q_fou_ecs)), ("Q_fou_ch", v(o.q_fou_ch)), ("Q_cef_1_engen", v(o.fuel_ch)), ("Q_cef_3_engen", v(o.fuel_ecs)), ("Q_cef_1_50", v(o.w_ch)), ("Q_cef_3_50", v(o.w_ecs)), ("phi_vc", v(o.phi_vc)), ("R_fonctecs", v(s.r_ecs))])
+    Ok(vec![("Q_fou_ecs", v(o.q_fou_ecs)), ("Q_fou_ch", v(o.q_fou_ch)), ("Q_cef_1_engen", v(o.fuel_ch)), ("Q_cef_3_engen", v(o.fuel_ecs)), ("Q_cef_1_50", v(o.w_ch)), ("Q_cef_3_50", v(o.w_ecs)), ("phi_vc", v(o.phi_vc)), ("phi_vc_ch", v(o.phi_vc_ch)), ("R_fonctecs", v(s.r_ecs))])
+}
+
+fn around(g: &G, _: &Rules) -> Out {
+    only(g.w("collecteurs_partages") == "no", "solar collectors that homes share")?;
+    let place = if g.w("position") == "inside" { Place::Inside } else { Place::Outside(g.n("b_therm")) };
+    Ok(vec![("theta_amb", v(place.air(g.b("Aut_ch"), g.b("Aut_fr"), g.n("theta_ext"))))])
 }
 
 fn lump(g: &G, r: &Rules) -> Out {
     let mut o = vec![];
     for i in 0..g.len("DH") {
         only(g.l("Groupe_is_climatise")[i] == 0.0, "a group with cooling")?;
-        only(["1", "2"].contains(&g.words("Usage_number")[i]), "another use")?;
-        o.push(house::cooling_lump_sum(r, g.l("DH")[i], g.l("Seuil_haut")[i], g.w("zone_climatique"), g.n("Alt"))?);
+        o.push(house::lump_sum_of_a_use(r, g.words("Usage_number")[i].parse().unwrap(), g.l("DH")[i], g.l("Seuil_haut")[i], g.w("zone_climatique"), g.n("Alt"))?);
     }
     Ok(vec![("Cef_fr_elec_refroidissement", o)])
 }
@@ -1154,18 +1184,90 @@ fn shared_losses(g: &G, _: &Rules) -> Out {
     }
     let on = if g.b("delta_fonct") { g.l("Mod_pertes_ds").into_iter().fold(0.0, f64::max) } else { 0.0 };
     let (a, b) = p.losses(on, g.n("theta_moy"), g.n("theta_ext"));
-    Ok(vec![("phi_pertes_vc_dp", v(a)), ("phi_pertes_hvc_dp", v(b))])
+    let pump = [("none", Pump::None), ("constant-speed", Pump::ConstantSpeed), ("constant-pressure", Pump::ConstantPressure), ("reduced-pressure", Pump::ReducedPressure)].into_iter().find(|x| x.0 == g.w("id_circ_ch"));
+    let share = pump.map_or(f64::NAN, |x| x.1.share(g.n("q_eff") / g.l("q_nom_ch_ds").iter().sum::<f64>()));
+    if on == 0.0 {
+        return Ok(vec![("phi_pertes_vc_dp", v(a)), ("phi_pertes_hvc_dp", v(b))]);
+    }
+    if g.n("P_aux_ch") < 0.0 {
+        return Err(Refused("a power below 0".into()));
+    }
+    Ok(vec![("phi_pertes_vc_dp", v(a)), ("phi_pertes_hvc_dp", v(b)), ("W_aux", v(on * share * g.n("P_aux_ch")))])
+}
+
+fn mobility_light(g: &G, _: &Rules) -> Out {
+    let hours = g.l("p_a_mob").iter().zip(g.l("p_s_mob")).map(|(a, b)| light_of_common_parts(g.w("Usage_number").parse().unwrap(), a * b, g.n("SREF_zn"))).collect();
+    Ok(vec![("W_cef_ecl_parties_communes", hours)])
+}
+
+fn a_lift(g: &G, _: &Rules) -> Out {
+    let yes = |k: &str| g.w(k) == "yes";
+    let standby = match g.w("veille_connue") {
+        "nothing" => None,
+        "power" => Some([g.n("Pti_saisi"), 0.0, 86400.0, 0.0, 86400.0]),
+        "first-step" => Some([g.n("Pti_saisi"), g.n("dP1_saisi"), g.n("T1_saisi"), 0.0, 86400.0]),
+        _ => Some(["Pti_saisi", "dP1_saisi", "T1_saisi", "dP2_saisi", "T2_saisi"].map(|k| g.n(k))),
+    };
+    let drive = match g.w("TechMac") { "geared" => Drive::Geared, "gearless" => Drive::Gearless, "hydraulic" => Drive::Hydraulic, _ => Drive::Other };
+    let l = Lift { drive, load: g.n("Q"), speed: g.n("V"), height: g.n("H"), floors: g.n("netage"), balance: yes("Cp_connu").then(|| g.n("Cp_saisi")), standby };
+    only(g.l("C").iter().all(|c| *c == 1.0), "a zone without the lift")?;
+    let others = g.l("Q_autres");
+    let zones: Vec<LiftZone> = g.words("Usage").iter().enumerate().map(|(i, u)| LiftZone { usage: u.parse().unwrap(), people: g.l("NB")[i], mobility_of_the_year: g.l("Uk_annuel")[i], load_of_all: l.load + others[i] }).collect();
+    let y = l.year(&zones)?;
+    Ok(vec![("Pti", v(y.waiting)), ("Ndem", v(y.starts)), ("Tmobh", v(y.motion)), ("Emoy", v(y.round_trip)), ("Etm", v(y.moving)), ("Eti", v(y.still)), ("Pcab", v(y.hour(g.l("Uk").into_iter())))])
+}
+
+fn park(g: &G, kind: usize, light: f64, detection: [Vec<[f64; 2]>; 2], fans: ParkFans) -> CarPark {
+    CarPark { kind, inside: g.w("Type") == "int", spaces: g.n("Npl"), levels: 1.0, light, always_lit: false, detection, fans }
+}
+fn park_hour(g: &G) -> calendar::Hour {
+    calendar::Hour { hleg_deb: (g.n("h_jour") - 1.0) as u8, ..Default::default() }
+}
+fn park_light(g: &G, _: &Rules) -> Out {
+    only(g.n("NbjO") == 1.0, "a day on which nobody comes")?;
+    only((1.0..=24.0).contains(&g.n("h_jour")), "an hour that is not there")?;
+    let ranges = |x: &str| {
+        let (from, to) = (g.l(&format!("PlagD{x}_debut")), g.l(&format!("PlagD{x}_fin")));
+        g.words(&format!("detection_{x}")).iter().enumerate().filter(|(_, w)| **w == "yes").map(|(i, _)| [from[i], to[i]]).collect::<Vec<_>>()
+    };
+    let light = if g.w("par_defaut") == "yes" { CarPark::usual_light(g.w("Type") == "int", g.n("Npl")) } else { g.n("Pecins_saisi") };
+    let p = CarPark { always_lit: g.n("Ex") == 1.0, ..park(g, g.n("Typeusage") as usize, light, [ranges("se"), ranges("we")], ParkFans::None) };
+    p.check()?;
+    Ok(vec![("Pecapp", v(p.light(&calendar::Hour { jsem: g.n("jsem") as u8, ..park_hour(g) })))])
+}
+fn park_fans(g: &G, _: &Rules) -> Out {
+    only(g.n("NbjO") == 1.0, "a day on which nobody comes")?;
+    let kind = match g.w("Usage_number").parse::<u8>().unwrap() { 1 | 2 | 8..=11 => 2, 13 | 15 | 16 | 17 | 20 | 21 | 22 | 28 => 1, _ => 0 };
+    let fans = if g.w("Vent") != "yes" {
+        ParkFans::None
+    } else if g.b("IsParamVentilationDefaut") {
+        CarPark::usual_fans(kind, g.n("Npl"), g.b("Reg"))
+    } else if kind == 2 {
+        ParkFans::Homes { power: g.n("Pvent600_saisi"), control: g.b("Reg") }
+    } else {
+        ParkFans::Speeds { flows: [g.n("Dvent1_saisi"), g.n("Dvent2_saisi")], powers: [g.n("Pvent1_saisi"), g.n("Pvent2_saisi")] }
+    };
+    only((1.0..=24.0).contains(&g.n("h_jour")), "an hour that is not there")?;
+    let p = CarPark { levels: g.n("Net"), ..park(g, kind, 1.0, [vec![], vec![]], fans) };
+    p.check()?;
+    Ok(vec![("Pvent", v(p.fans(&park_hour(g))))])
 }
 
 fn shared_taps(g: &G, _: &Rules) -> Out {
-    let traced = match g.w("Type_reseau") { "loop" => false, "none" => return Err(Skip("no shared pipes".into())), _ => true };
+    let kind = match g.w("Type_reseau") { "loop" => LoopKind::Loop, "none" => LoopKind::None, _ => LoopKind::Traced };
     only(g.n("depart_ballon") == 0.0, "water that leaves a tank")?;
-    only(g.l("i_ecs").contains(&1.0), "hours without hot water, which a year tests")?;
-    let l = SharedTaps { groups: vec![], traced, u: g.n("U_prim_e"), inside: g.n(if traced { "L_vc_prim_trac_e" } else { "L_vc_prim_bcl_e" }) };
-    if l.u < 0.0 || l.inside < 0.0 {
-        return Err(Refused("a length or a loss below 0".into()));
+    let pipe = |k: &str| g.n(&format!("L_{k}_prim_{}_e", if kind == LoopKind::Traced { "trac" } else { "bcl" }));
+    let l = Loop { groups: vec![], kind, u: g.n("U_prim_e"), inside: pipe("vc"), outside: pipe("hvc"), b: g.n("b_therm"), pump: g.n("P_circ_e"), stops: g.b("Type_gest_circ_e"), own_heater: g.b("Is_rechauf_bcl_e") };
+    if [l.u, l.inside, l.outside, l.pump].iter().any(|x| *x < 0.0) {
+        return Err(Refused("a length, a loss or a power below 0".into()));
     }
-    Ok(vec![("phi_pertes_vc_prim_e", v(l.loss(g.l("theta_2nd_e").into_iter().fold(f64::MIN, f64::max))))])
+    let (departure, on) = (g.l("theta_2nd_e").into_iter().fold(f64::MIN, f64::max), g.l("i_ecs").contains(&1.0));
+    let y = l.hour(g.l("Q_w_2nd_e").iter().sum(), departure, on, &Outside { theta_e: g.n("theta_ext"), theta_cw: g.n("theta_cw"), hleg_deb: 0 });
+    if on && kind != LoopKind::None {
+        // The summer comfort has a function of its own for what warms the rooms.
+        assert!((SharedTaps { groups: vec![], traced: kind == LoopKind::Traced, u: l.u, inside: l.inside }.loss(departure) - y.inside).abs() < 1e-9);
+    }
+    Ok(vec![("phi_pertes_vc_prim_e", v(y.inside)), ("phi_pertes_hvc_prim_e", v(y.outside)), ("W_rechauffe", v(y.heater)), ("W_aux_dp_e", v(y.distribution)), ("Q_w_prim_e", v(y.asks)), ("theta_entrant_prim_e", v(y.enters))])
 }
 
 #[test]
@@ -1176,14 +1278,14 @@ fn vectors() {
         ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
-        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
+        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
-        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
+        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
-        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
+        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
     let only_one = std::env::var("ONLY").ok();
     let (mut right, mut wrong, mut values, mut lax, mut left) = (0, 0, 0, 0, 0);

@@ -107,3 +107,62 @@ pub fn building(zones: &[Vec<f64>]) -> Vec<f64> {
     v.extend(zones.iter().flatten());
     v
 }
+
+pub fn joined(parts: &[&[f64]]) -> Vec<f64> {
+    parts.concat()
+}
+/// A list with its length before it.
+pub fn listed(parts: &[Vec<f64>]) -> Vec<f64> {
+    let mut v = vec![parts.len() as f64];
+    v.extend(parts.iter().flatten());
+    v
+}
+
+/// Kinds of rooms: name, share of the group and of daylight, and the seven numbers of its lamps.
+pub type Kinds<'a> = &'a [(&'a str, f64, f64, [f64; 7])];
+pub const OFFICE_ROOMS: Kinds = &[
+    ("office", 0.62, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.012]),
+    ("meeting-room", 0.12, 0.7, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]),
+    ("circulation", 0.22, 0.15, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]),
+    ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+];
+
+/// The same as numbers, with how many there are before them.
+pub fn room_kinds(rooms: Kinds) -> Vec<f64> {
+    listed(&rooms.iter().map(|(name, share, daylight, lamps)| joined(&[&[thbce::table_78::ROOMS.iter().position(|x| x == name).unwrap() as f64, *share, *daylight], lamps])).collect::<Vec<_>>())
+}
+/// Equipment as `flat_plant::heaters` reads it: electric radiators of 24 kW, and a tank with an element that stands inside, 15 litres, warm all the time,
+/// with 5 K of hysteresis, a sensor in the lowest part and 2 kW. `litres` of water at 40 °C a week, and `plugs` an hour in its pipes.
+pub fn small_tank_and_radiators(area: f64, litres: f64, plugs: f64) -> Vec<f64> {
+    let volume = 0.05 * area * std::f64::consts::PI * 0.007 * 0.007;
+    let ua = (0.1474 + 0.0719 * 15f64.powf(2.0 / 3.0)) * 1000.0 / (45.0 * 24.0);
+    vec![0.0, litres, litres, 53.0, 1163.0 * volume * plugs, 0.0, 1.0, 1.0, 0.0, 0.0, 15.0, ua, 0.0, 5.0, 1.0, 100.0, 55.0, 53.0, 0.0, 2000.0, 3.0, 24000.0]
+}
+/// Ducts of an unknown class with default sizes. Each terminal: flow while in use, Crdbnr, and flow against heat.
+pub fn work_side(terminals: &[(f64, f64, f64)]) -> Vec<f64> {
+    joined(&[&[3.0, 0.0, 0.0], &listed(&terminals.iter().map(|(q, c, extra)| vec![*q, 0.0, *c, 1.15, *extra, 0.0]).collect::<Vec<_>>())])
+}
+/// The unit of the office, with the first numbers of `extra` for the terminals and the fans, and then its settings.
+pub fn work_unit(more: [f64; 2], fans: [f64; 2], settings: &[f64]) -> Vec<f64> {
+    part_unit(0.0, 1.0, more, fans, settings)
+}
+/// The same for the group at `place` in the zone, with a part of the flows and the powers.
+pub fn part_unit(place: f64, part: f64, more: [f64; 2], fans: [f64; 2], settings: &[f64]) -> Vec<f64> {
+    let share = |q: f64, all: f64, more: f64| more * q / all;
+    joined(&[
+        &[1.0, 0.0],
+        settings,
+        &[1.0, place],
+        &work_side(&[(150.0 * part, 1.0, share(150.0, 1000.0, more[0])), (850.0 * part, 1.0, share(850.0, 1000.0, more[0]))]),
+        &work_side(&[(600.0 * part, 1.0, share(600.0, 1100.0, more[1])), (500.0 * part, 0.8, share(500.0, 1100.0, more[1]))]),
+        &[0.6, 0.6, 0.0, 0.0, 350.0 * part, 385.0 * part],
+        &fans,
+        &[1.0, 0.75, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
+    ])
+}
+pub const SCHOOL_ROOMS: Kinds = &[
+    ("classroom", 0.6, 0.85, [7.0, 0.2, 3.0, 2.0, 2.0, 0.0, 0.0]), ("office", 0.08, 0.7, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("documentation-centre", 0.07, 0.6, [8.0, 0.1, 4.0, 3.0, 1.0, 0.0, 0.0]),
+    ("circulation", 0.2, 0.3, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+];
+pub const CANTEEN_ROOMS: Kinds = &[("restaurant", 0.7, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("kitchen", 0.22, 0.3, [11.0, 0.1, 1.0, 2.0, 2.0, 0.0, 0.0]), ("service-room", 0.08, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
+pub const SPORTS_ROOMS: Kinds = &[("sports-hall", 0.75, 1.0, [8.0, 0.2, 4.0, 3.0, 1.0, 0.0, 0.0]), ("showers", 0.15, 0.4, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("circulation", 0.1, 0.25, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0])];

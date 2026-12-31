@@ -96,7 +96,7 @@ pub struct DhAnswer {
     pub dh: f64,
     /// Hours of the adaptive comfort period with people in which the limit is reached, and 1 and 2 K above it.
     pub hours: [f64; 3],
-    /// The tank of a heat pump stayed below 55 °C for more than a week (AMB-290).
+    /// The tank stayed below 55 °C for more than a week (AMB-290).
     pub cold_tank: bool,
 }
 
@@ -157,8 +157,8 @@ impl Place {
         rooms.first_hour_only = false;
         rooms.follow = follow;
         let mut e = with_density(&h.equipment, rho);
-        // After more than a week below its setpoint the method gives a message. The library stops there, but for the tank of a heat pump (AMB-290).
-        let goes_on = matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
+        // After more than a week below its setpoint the method gives a message (p. 1162). The library stops there, but for the tank of a heat pump (AMB-290).
+        let goes_on = rules.cold_week == ColdWeek::Message || matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
         let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
         let mut cold = 0;
         let mut too_small = false;
