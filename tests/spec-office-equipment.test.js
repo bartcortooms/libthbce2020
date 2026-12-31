@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { BUREAUX_LIGHTING_PARAMETERS, roomsOf } from '../dist/method/core/lighting/room-lighting.js'
 import { installedLampPower, installedLampsWPerM2, lampFactorsOf } from '../dist/method/core/lighting/office-lamps.js'
 import { coolByEvaporation } from '../dist/method/core/ventilation/evaporative-cooling.js'
-import { extraVentilationRuns, prepareOfficeVentilation, staleAirOf } from '../dist/method/core/ventilation/office-ventilation.js'
+import { extraVentilationRuns, freshAirOf, prepareOfficeVentilation, staleAirOf } from '../dist/method/core/ventilation/office-ventilation.js'
+
+import { steeredFlow, steeredPower } from '../dist/method/core/ventilation/unit-by-need.js'
 
 const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8')).cases
   .filter(({ id, readings }) => !id.startsWith('refused') && !readings)
@@ -109,4 +111,58 @@ describe('the flows through terminals and ducts', () => {
     return { terminals: g.q_spec_occ.map((flowInUse, i) => ({ id: String(i), flowInUse, flowWhenEmpty: g.q_spec_inocc[i], control: controls[g.regulation[i]] ?? g.Crdbnr_eval[i], excess: excess[g.composants[i]] ?? g.Cdep_eval[i] })),
       ducts: { leakageClass: g.Cletres === 'DEF' ? 'DEFAULT' : g.Cletres, areaM2: own ? g.A_cond_projet : 'DEFAULT', shareInHeatedVolume: own ? g.Ratfuitevc_projet : 'DEFAULT', resistanceM2KPerW: 0.6 } }
   }
+})
+
+describe('an air handling unit that blows air from the rooms in again (AMB-587)', () => {
+  const inUse = ({ i_rafnoc_active, neutre_g }) => i_rafnoc_active === 0 && neutre_g.every(own => own === 0), sum = values => values.reduce((a, b) => a + b, 0)
+  const fresh = cases('fresh-air-of-an-air-handling-unit').filter(({ given: g }) => g.calcul === 'first' && inUse(g) && g.Aut_adiab === 0 && sum(g.q_m_rep_cond_g) < 0 &&
+    // At its full flow, as the units of type 2 are when they run.
+    sum(g.q_m_sou_cond_g) > 0 && g.q_m_sou_cond_g.every((flow, i) => Math.abs(flow - g.q_m_sou_plein_g[i]) < 1e-9))
+  it.each(fresh.map(one => [one.id, one]))('takes the fresh air of %s', (_, { given: g, expect: wanted }) => {
+    const blownKgPerS = sum(g.q_m_sou_cond_g), indoorC = sum(g.theta_i_fin.map((own, i) => own * g.q_m_rep_cond_g[i])) / sum(g.q_m_rep_cond_g)
+    const found = freshAirOf({ control: g.Type_regul_AN === 'standard' ? 'STANDARD' : 'OPTIMISED', leastFreshAirUpToC: g.T_ENC, allFreshAirAtC: g.T_ENF },
+      { blownKgPerS, leastKgPerS: sum(g.q_m_sou_cond_g.map((flow, i) => flow * g.Taux_AN_min[i])), outdoorC: g.theta_an, indoorC, occupied: g.occupied === 1 })
+    expect(found).toBeCloseTo(wanted.q_m_air_neuf, 9)
+  })
+  const unitWith = (supply, extract) => prepareOfficeVentilation({ unit: { supply, extract, ductAmbientReductionFactor: 1, fans: { supply: { inUseW: 0, whenEmptyW: 0 }, extract: { inUseW: 0, whenEmptyW: 0 } }, exchanger: 'NONE',
+    evaporativeCooling: 'NONE', extraVentilation: 'NONE', recirculation: { control: 'STANDARD', leastFreshAirUpToC: 10, allFreshAirAtC: 18 } }, extractOnly: [], airingByHand: 'NONE' })
+  const now = changes => ({ hour: 1, inUse: true, legalHour: 1, heatingSeason: false, coolingSeason: false, previousOperativeC: 20, externalAir: { temperature: 5, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 },
+    previousAir: { temperature: 20, humidityRatio: 0.007, density: 1.2 }, ...changes })
+  const flows = cases('air-handling-unit-flows').filter(({ given: g }) => g.Isouf === '1' && g.recyclage === 'yes' && Number.isInteger(g.I_vent) && sum(g.q_souffle_CH) > 0 && g.q_rafnoc === 0)
+  it.each(flows.map(one => [one.id, one]))('moves the air of %s', (_, { given: g, expect: wanted }) => {
+    const own = g.Is_surf_cond_def === '0', side = { terminals: g.q_souffle_CH.map((flowInUse, i) => ({ id: String(i), flowInUse, flowWhenEmpty: g.q_souffle_ZN_inocc[i], freshFlowInUse: g.q_souffle_ZN_occ[i], control: 'NONE', excess: g.composants[i] === 'default' ? 'DEFAULT' : g.composants[i] === 'self-regulating' ? 'SELF_REGULATING' : g.Cdep_eval[i] })),
+      ducts: { leakageClass: g.Cletres === 'DEF' ? 'DEFAULT' : g.Cletres, areaM2: own ? g.A_cond_projet : 'DEFAULT', shareInHeatedVolume: own ? g.Ratfuitevc_projet : 'DEFAULT', resistanceM2KPerW: 0.6 } }
+    const { unit } = unitWith(side, side).advance(now({ inUse: g.I_vent === 1 })), [group, fan] = g.I_vent === 1 ? ['q_spec_CH', 'q_cond_CH'] : ['q_spec_ZN', 'q_cond_ZN']
+    expect(unit.blown.group).toBeCloseTo(wanted[group], 5)
+    expect(unit.blown.fan).toBeCloseTo(wanted[fan], 5)
+    if (g.I_vent === 1 && unit.blown.fan > 0) expect(unit.freshShare).toBeCloseTo(Math.min(1, wanted.Taux_AN_min), 9)
+  })
+  const hours = cases('hours-of-an-air-handling-unit').filter(({ given: g }) => Number.isInteger(g.I_vent) && Number.isInteger(g.I_vent_1))
+  it.each(hours.map(one => [one.id, one]))('runs in the hour of %s', (_, { given: g, expect: wanted }) => {
+    const terminal = { id: 'one', flowInUse: 1000, flowWhenEmpty: 0, control: 'NONE', excess: 1 }, ducts = { leakageClass: 'A', areaM2: 0, shareInHeatedVolume: 1, resistanceM2KPerW: 1 }
+    const machine = unitWith({ terminals: [{ ...terminal, freshFlowInUse: 300 }], ducts }, { terminals: [terminal], ducts })
+    machine.advance(now({ inUse: g.I_vent_1 > 0 }))
+    const { unit } = machine.advance(now({ hour: 2, inUse: g.I_vent > 0, restarting: g.i_relance_gr.some(own => own > 0), neededBefore: [...g.Q_sys_ch_1, ...g.Q_sys_fr_1].some(own => own !== 0) }))
+    expect(unit.blown.group).toBe(1000 * wanted.in_use)
+  })
+  it('compares many hours', () => expect([fresh, flows, hours].map(({ length }) => length > 25)).toEqual([true, true, true]))
+})
+
+describe('an air handling unit whose flow follows the temperature of the rooms (AMB-595)', () => {
+  const steers = cases('flows-of-an-air-handling-unit').filter(({ given: g }) => g.type_centrale === '4' && g.type_ete !== 'none' && g.Aut_adiab === 1 && g.in_use === 1 && g.i_rafnoc_active === 0)
+  it.each(steers.map(one => [one.id, one]))('moves the air of %s', (_, { given: g, expect: wanted }) => {
+    const temperatures = { roomsC: g.theta_s, roomsBeforeC: g.theta_s_1, baseC: Math.max(22, g.theta_i_base), by: { startsAfterK: g.delta_i1, overK: g.delta_i2 } }
+    g.theta_i_fin.forEach((_own, i) => {
+      const flow = (least, full, before, density) => steeredFlow({ least: density * Math.abs(least) / 3600, full: density * Math.abs(full) / 3600, before: Math.abs(before), ...temperatures })
+      expect(flow(g.q_souZN_cond[i], g.q_souCH_cond[i], g.q_m_sou_cond_1[i], g.rho_air_souffle_1[i])).toBeCloseTo(wanted.q_m_sou_cond_g[i], 9)
+      expect(flow(g.q_repZN_cond[i], g.q_repCH_cond[i], g.q_m_rep_cond_1[i], wanted.rho_i_fin[i])).toBeCloseTo(-wanted.q_m_rep_cond_g[i], 9)
+    })
+  })
+  const fans = cases('fans-of-an-air-handling-unit').filter(({ given: g }) => g.type_centrale === '4' && g.regle === 1 && g.in_use === 1 && g.i_rafnoc_active === 0), sum = values => values.reduce((a, b) => a + b, 0)
+  it.each(fans.map(one => [one.id, one]))('has the power of %s', (_, { given: g, expect: wanted }) => {
+    const volume = (flows, densities) => 3600 * sum(flows.map((flow, i) => Math.abs(flow) / densities[i]))
+    expect(steeredPower(g.Pvent_sou_ZN_occ, g.Pvent_sou_CH, volume(g.q_m_sou_cond_g, g.rho_air_souffle_1), sum(g.q_souZN_cond), sum(g.q_souCH_cond))).toBeCloseTo(wanted.Pvent_sou, 6)
+    expect(steeredPower(g.Pvent_rep_ZN_occ, g.Pvent_rep_CH, volume(g.q_m_rep_cond_g, g.rho_i_fin), -sum(g.q_repZN_cond), -sum(g.q_repCH_cond))).toBeCloseTo(wanted.Pvent_rep, 6)
+  })
+  it('compares many hours', () => expect([steers, fans].map(({ length }) => length > 40)).toEqual([true, true]))
 })

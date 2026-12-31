@@ -7,7 +7,7 @@ import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
 import { cubicMetersPerHour } from './method/utils/units.js'
-import { fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeRecirculation, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
@@ -44,6 +44,10 @@ const wording = {
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
   SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
   SHARED_EXTRACTION: 'A system that only draws air out of several groups. Each has its own outlets and ducts, and a part of the fan by the air that it gives (Annexe III Eq. 642, AMB-586). No study with such a system has been compared.',
+  OFFICE_RECIRCULATION: 'An air handling unit with a constant flow that blows air from the rooms in again (type 2, Annexe III §6.3.3.4.3). How much of its air is fresh follows from the hour and the temperatures (Eqs. 432 to 441, AMB-587). No study with such a unit has been compared.',
+  OFFICE_UNIT_BY_NEED: 'An air handling unit that heats or cools the rooms by their need, with the temperature of its air (type 3) or with its flow (type 4). In the period in which DH is counted there is no heating and no cooling, so the first calculation of the hour is enough (Annexe III §6.3.3.1.5, AMB-595). No study with such a unit has been compared.',
+  FRESH_SHARE_CONTRADICTED: 'An air handling unit has a share of fresh air (T_aux_AN) that differs from the one that follows from its flows. The text of 2020 does not use that field, so the flows count (Annexe III Eq. 393, AMB-587).',
+  OFFICE_UNIT_CODE_UNUSED: 'A balanced unit with fresh air alone (type 1) and the code Type_CTA_DAC 1. Annexe III speaks of a CTA DAC for a unit that blows air from the rooms in again, and has nothing more to calculate for a unit of type 1. So the code is left out (AMB-601).',
   OFFICE_AIR_INLETS: 'Air inlets with their total module and what they let out again (Annexe III Eqs. 141 to 149, AMB-585). No study without homes that has them has been compared.',
   // Carried with a stated simplification.
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
@@ -77,6 +81,7 @@ const wording = {
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey.',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',
+  OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need. The second calculation of the hour, with its coils, is not there yet (Annexe III §6.3.3.5, AMB-595).',
   OFFICE_LIFTS: 'Escalators, or a lift whose values are missing.',
   OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
@@ -84,8 +89,8 @@ const wording = {
   // No DH.
   OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
-  OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
-  OFFICE_UNIT_CODE: 'An air handling unit with the code Type_CTA_DAC 1. The published format does not explain this code, and Annexe III has nothing with this name for such a unit. Its effect is not known, so it is not calculated.',
+  OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units, air handling units, systems that only draw air out and airing by hand: natural or hybrid ventilation, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
+  OFFICE_UNIT_CODE: 'An air handling unit of another type than 1 with the code Type_CTA_DAC. The published format does not explain this code. Its effect is not known, so the unit is not calculated (AMB-601).',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
@@ -161,8 +166,16 @@ function shareInside(records: Records, mouths: readonly XmlNode[], areas: readon
   return total > 0 && shares.every(share => share <= 1) ? shares.reduce((sum, share, i) => sum + share * areas[i]!, 0) / total : undefined
 }
 
+/** The fresh air of an outlet of a unit that blows air from the rooms in again: at least that of empty hours, and no more than all. Undefined when the flows are missing or contradict each other. */
+function freshFlowOf(records: Records, mouth: XmlNode, direction: Direction, all: number | undefined, both: boolean): { readonly freshFlowInUse?: number } | undefined {
+  if (!all) return undefined
+  if (direction === 'rep' && !both) return {}
+  const freshFlowInUse = records.amount(mouth, `Qv_${direction}_ZN_occ`)
+  return freshFlowInUse === undefined || Math.max(freshFlowInUse, records.amount(mouth, `Qv_${direction}_ZN_inocc`) ?? 0) > all ? undefined : { freshFlowInUse }
+}
+
 /** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
-function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Direction): OfficeAirSide | undefined {
+function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Direction, recirculation?: OfficeBalancedUnit['recirculation']): OfficeAirSide | undefined {
   const [first] = mouths, { records, approximated } = reading
   if (!first) return undefined
   const shared = (name: string) => mouths.every(mouth => records.amount(mouth, name) === records.amount(first, name)) ? records.amount(first, name) : undefined
@@ -171,11 +184,13 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
   const share = shareInside(records, mouths, areas)
   if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {
-    const flowInUse = records.amount(mouth, `Qv_${direction}_occ`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_inocc`), excess = overrunOf(records, mouth), control = controlOf(reading, mouth)
+    const recirculates = recirculation !== undefined, [use, empty] = recirculates ? ['CH', 'ZN_inocc'] : ['occ', 'inocc'], flowInUse = records.amount(mouth, `Qv_${direction}_${use}`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_${empty}`)
+    // p. 337: people do not control the flow of a unit that blows air from the rooms in again.
+    const excess = overrunOf(records, mouth), control = recirculates ? 'NONE' : controlOf(reading, mouth), fresh = recirculates ? freshFlowOf(records, mouth, direction, flowInUse, recirculation.follows === 'FLOW') : {}
     const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
-    if (!plain || flowInUse === undefined || flowWhenEmpty === undefined || !excess || control === undefined) return undefined
+    if (!plain || flowInUse === undefined || flowWhenEmpty === undefined || !excess || control === undefined || !fresh) return undefined
     const extraFlow = records.amount(mouth, `Qspec_${direction}_rafnoc`) ?? 0
-    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow }
+    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow, ...fresh }
   })
   if (terminals.includes(undefined)) return undefined
   if (withArea === 0) approximated.add('DUCT_AREA_DEFAULT')
@@ -185,9 +200,10 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
 
 const withoutExtra = (side: OfficeAirSide): OfficeAirSide => ({ ...side, terminals: side.terminals.map(terminal => ({ ...terminal, extraFlow: 0 })) })
 
-function fanOf(records: Records, system: XmlNode, direction: Direction): OfficeFan {
-  const power = (name: string) => records.amount(system, name) ?? 0
-  return { inUseW: power(`Pvent_${direction}_occ`), whenEmptyW: power(`Pvent_${direction}_inocc`), extraW: power('Pvent_rafnoc_' + direction) }
+function fanOf(records: Records, system: XmlNode, direction: Direction, recirculation?: OfficeBalancedUnit['recirculation']): OfficeFan {
+  const power = (name: string) => records.amount(system, name) ?? 0, recirculates = recirculation !== undefined
+  return { inUseW: power(`Pvent_${direction}_${recirculates ? 'CH' : 'occ'}`), whenEmptyW: power(`Pvent_${direction}_${recirculates ? 'ZN_inocc' : 'inocc'}`), extraW: power('Pvent_rafnoc_' + direction),
+    ...(recirculation?.follows === 'FLOW' ? { freshInUseW: power(`Pvent_${direction}_ZN_occ`) } : {}) }
 }
 
 /** Six numbers: the first and the last hour, start above, stop below, smallest difference and lowest outdoor temperature (§6.12, AMB-392). */
@@ -250,28 +266,55 @@ function noteAirTreatment({ records, mapped, approximated }: Reading, system: Xm
   if (!records.off(system, 'Type_Humidification_Ete')) mapped.add('EVAPORATIVE_COOLING')
 }
 
-function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Direction) => readonly XmlNode[]): OfficeBalancedUnit | undefined {
-  const { records } = reading, supply = sideOf(reading, mouthsOf('souf'), 'souf'), extract = sideOf(reading, mouthsOf('rep'), 'rep')
-  const exchanger = exchangerOf(records, system), extraVentilation = extraVentilationOf(records, system), ductAmbientReductionFactor = coldAroundDucts(records, system)
-  const evaporates = records.number(system, 'Type_Humidification_Ete') === 2, roomsAboveC = records.number(system, 'Theta_i_base')
-  if (ductAmbientReductionFactor === undefined || ductAmbientReductionFactor > 1) return undefined
-  if (!supply || !extract || !exchanger || !extraVentilation || (evaporates && roomsAboveC === undefined)) return undefined
-  noteAirTreatment(reading, system)
-  const plain = extraVentilation === 'NONE' ? withoutExtra : (side: OfficeAirSide) => side
-  return { supply: plain(supply), extract: plain(extract), ductAmbientReductionFactor, exchanger, extraVentilation,
-    fans: { supply: fanOf(records, system, 'souf'), extract: fanOf(records, system, 'rep') }, evaporativeCooling: evaporates ? { roomsAboveC: roomsAboveC! } : 'NONE', ...coilsOf(records, system) }
+/** Types 2 to 4 of p. 353, by what the unit changes for the need of the rooms. */
+const followedBy = { 2: undefined, 3: 'TEMPERATURE', 4: 'FLOW' } as const
+const isRecirculating = (records: Records, system: XmlNode) => (records.number(system, 'Type_Ventilation_Mecanique') ?? 0) in followedBy
+/** How a unit of types 2 to 4 takes its fresh air (Tableau 61): Type_Regulation 0 is standard and 1 optimised. */
+function recirculationOf(records: Records, system: XmlNode): OfficeBalancedUnit['recirculation'] {
+  const follows = followedBy[records.number(system, 'Type_Ventilation_Mecanique') as keyof typeof followedBy], control = (['STANDARD', 'OPTIMISED'] as const)[records.number(system, 'Type_Regulation') ?? 0], leastFreshAirUpToC = records.number(system, 'T_ENC'), allFreshAirAtC = records.number(system, 'T_ENF')
+  return control && leastFreshAirUpToC !== undefined && allFreshAirAtC !== undefined && leastFreshAirUpToC <= allFreshAirAtC ? { control, leastFreshAirUpToC, allFreshAirAtC, ...(follows ? { follows } : {}) } : undefined
+}
+/** Above which temperature of the rooms water evaporates, and for a variable flow how that flow then rises. 'NONE' without water, and undefined when a value is missing. */
+function evaporationOf(records: Records, system: XmlNode, recirculation: OfficeBalancedUnit['recirculation']): OfficeBalancedUnit['evaporativeCooling'] | undefined {
+  if (records.number(system, 'Type_Humidification_Ete') !== 2) return 'NONE'
+  const roomsAboveC = records.number(system, 'Theta_i_base'), startsAfterK = records.amount(system, 'Delta_Theta_i_1'), overK = records.amount(system, 'Delta_Theta_i_2')
+  if (roomsAboveC === undefined) return undefined
+  if (recirculation?.follows !== 'FLOW') return { roomsAboveC }
+  return startsAfterK === undefined || overK === undefined ? undefined : { roomsAboveC, flow: { startsAfterK, overK } }
+}
+function noteRecirculation({ records, approximated }: Reading, system: XmlNode, { terminals }: OfficeAirSide, { follows }: OfficeRecirculation) {
+  const total = (flow: (terminal: OfficeAirSide['terminals'][number]) => number) => terminals.reduce((sum, terminal) => sum + flow(terminal), 0)
+  const written = records.amount(system, 'T_aux_AN') ?? 0, share = total(terminal => terminal.freshFlowInUse ?? 0) / total(terminal => terminal.flowInUse)
+  approximated.add(follows ? 'OFFICE_UNIT_BY_NEED' : 'OFFICE_RECIRCULATION')
+  // The format does not say whether it is a part or a percentage.
+  if (written && [written, written / 100].every(value => Math.abs(value - share) > 0.01)) approximated.add('FRESH_SHARE_CONTRADICTED')
 }
 
-/** Whether the file has only what `OfficeVentilation` can say: balanced units of type 1 (§6.3), extraction alone and airing by hand. */
+function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Direction) => readonly XmlNode[]): OfficeBalancedUnit | undefined {
+  const { records } = reading, recirculates = isRecirculating(records, system), recirculation = recirculates ? recirculationOf(records, system) : undefined
+  const supply = sideOf(reading, mouthsOf('souf'), 'souf', recirculation), extract = sideOf(reading, mouthsOf('rep'), 'rep', recirculation)
+  if (recirculates && !recirculation) return undefined
+  const exchanger = exchangerOf(records, system), extraVentilation = extraVentilationOf(records, system), ductAmbientReductionFactor = coldAroundDucts(records, system)
+  const evaporativeCooling = evaporationOf(records, system, recirculation)
+  if (ductAmbientReductionFactor === undefined || ductAmbientReductionFactor > 1) return undefined
+  if (!supply || !extract || !exchanger || !extraVentilation || !evaporativeCooling) return undefined
+  noteAirTreatment(reading, system)
+  if (recirculation) noteRecirculation(reading, system, supply, recirculation)
+  const plain = extraVentilation === 'NONE' ? withoutExtra : (side: OfficeAirSide) => side
+  return { supply: plain(supply), extract: plain(extract), ductAmbientReductionFactor, exchanger, extraVentilation, ...(recirculation ? { recirculation } : {}),
+    fans: { supply: fanOf(records, system, 'souf', recirculation), extract: fanOf(records, system, 'rep', recirculation) }, evaporativeCooling, ...coilsOf(records, system) }
+}
+
+/** Whether the file has only what `OfficeVentilation` can say: balanced units of types 1 to 4 (§6.3), extraction alone and airing by hand. */
 function isKnownVentilation(records: Records, systems: readonly XmlNode[], mouths: readonly XmlNode[]) {
   const kind = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') ?? 0
   const link = (mouth: XmlNode) => systems.find(system => records.number(system, 'Index') === records.number(mouth, 'Id_Systeme_Mecanique'))
   return !records.any(records.group, 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection') &&
     !records.any(records.zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection') &&
-    systems.every(system => [0, 1].includes(kind(system)) && [0, 2].includes(records.number(system, 'Type_Humidification_Ete') ?? 0) && records.off(system, 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) &&
+    systems.every(system => [0, 1, 2, 3, 4].includes(kind(system)) && [0, 2].includes(records.number(system, 'Type_Humidification_Ete') ?? 0) && records.off(system, 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) &&
     mouths.every(mouth => {
       const system = link(mouth), direction = records.number(mouth, 'Type_Bouche_Conduit') ?? 0
-      return system !== undefined && (direction === 0 || (direction === 1 && kind(system) === 1))
+      return system !== undefined && (direction === 0 || (direction === 1 && kind(system) !== 0))
     })
 }
 
@@ -321,13 +364,16 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   const elsewhere = new Set(records.list(records.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== records.group)
     .flatMap(group => records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(mouth => records.number(mouth, 'Id_Systeme_Mecanique'))))
   const isShared = (system: XmlNode) => elsewhere.has(records.number(system, 'Index'))
-  const isUnexplained = !systems.every(system => records.off(system, 'Type_CTA_DAC')), isKnown = isKnownVentilation(records, systems, mouths)
+  // AMB-601: a unit of type 1 has nothing that this code could change.
+  const coded = systems.filter(system => !records.off(system, 'Type_CTA_DAC')), isPlain = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1 && records.number(system, 'Type_CTA_DAC') === 1
+  const isUnexplained = !coded.every(isPlain), isKnown = isKnownVentilation(records, systems, mouths)
   if (isUnexplained) blockers.add('OFFICE_UNIT_CODE')
   if (!isKnown) blockers.add('OFFICE_VENTILATION_SYSTEM')
   if (isUnexplained || !isKnown) return undefined
+  if (coded.length) approximated.add('OFFICE_UNIT_CODE_UNUSED', coded.length)
   const mouthsOf = (system: XmlNode) => (direction: Direction) => mouths.filter(mouth => records.number(mouth, 'Id_Systeme_Mecanique') === records.number(system, 'Index') &&
     (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
-  const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1, balanced = systems.filter(isBalanced)
+  const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1 || isRecirculating(records, system), balanced = systems.filter(isBalanced)
   const missing = missingSpaces(records, balanced)
   if (missing.length) return void common.add('VENTILATION_SPACE_MISSING', undefined, missing)
   const units = balanced.map(system => {

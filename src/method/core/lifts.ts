@@ -59,7 +59,7 @@ const fastest = 2.5, lightest = 75, fewestFloors = 2
 const daysInYear = 365, secondsInHour = 3600, hoursInYear = 24 * daysInYear
 /** Eq. 2294: the nights of homes. Every zone here is of flats, so the mean of Eq. 2296 has this value too. */
 const nightS = 8 * daysInYear * secondsInHour
-/** Eq. 2295: 12 hours of every day, 48 of every weekend and 24 of nine other days count as night where nobody lives. The three add up as printed (AMB-421). */
+/** Eq. 2295: 12 hours of every day, 48 of every weekend and 24 of nine other days count as night where nobody lives. The three add up as printed. Every lift stands still through the whole of them, also beside others (AMB-421). */
 export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * secondsInHour
 /** Table 310, pp. 1300 and 1301: trips that one person makes in a year, by the use of the zone. */
 export const TRIPS_OF_USE = { [UsageType.COLLECTIVE_HOUSING]: 1582.4, [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608 } as const
@@ -157,7 +157,7 @@ export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movem
   const load = lifts.reduce((sum, { loadKg }) => sum + loadKg, 0), ofYear = Array.from({ length: hoursInYear }, (_, i) => movementAt(i)).reduce((sum, value) => sum + value, 0)
   let movingWh = 0, stillWh = 0
   for (const lift of lifts) {
-    const part = lift.loadKg / load, year = liftYear(lift, part * trips * people, part * OFFICE_LIFT_NIGHT_S)
+    const part = lift.loadKg / load, year = liftYear(lift, part * trips * people, OFFICE_LIFT_NIGHT_S)
     requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of this building need more trips than the lifts can make in a year.')
     const hours = byHour(year)
     movingWh += hours.movingWh

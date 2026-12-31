@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { change, networkOffice, officeFile } from './rsee-office-file.js'
-import { aired, cut, equipped, floorArea, taught, twoUnits, withUnits } from './rsee-office-groups-file.js'
+import { aired, cut, equipped, floorArea, taught, recirculating, twoUnits, withUnits } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const codes = notes => notes.map(({ code }) => code)
@@ -45,15 +45,16 @@ it('has no Cep when water warms the air in more than one unit of the same rooms,
 
 it('gives the Cep of groups that share their heaters and their tank, which is that of one group (AMB-492)', async () => {
   // One fan draws air out of the toilets of both, and air comes in through inlets (AMB-585 and AMB-586).
+  // Their unit blows air from the rooms in again (AMB-587).
   // The first of the two is marked as the Hall. Alike groups pass it no air, so that changes nothing (AMB-470).
-  const two = importRseeOfficeGroups(aired(equipped(0.25, 0.75), 0.25, 0.75).replace('<SU>', '<Is_Hall>1</Is_Hall><SU>')), one = importRseeOfficeGroups(aired(equipped(1), 1))
+  const two = importRseeOfficeGroups(recirculating(aired(equipped(0.25, 0.75), 0.25, 0.75)).replace('<SU>', '<Is_Hall>1</Is_Hall><SU>')), one = importRseeOfficeGroups(recirculating(aired(equipped(1), 1)))
   const airOf = ({ groups }) => groups.map(({ declaration: { officeEquipment: { ventilation: { airInlets, extractOnly: [{ fan }] } } } }) => [airInlets.module, fan.inUseW, fan.whenEmptyW])
   expect([airOf(two), airOf(one)]).toEqual([[[150, 3, 2.75], [450, 9, 8.25]], [[600, 12, 11]]].map(groups => groups.map(values => values.map(value => expect.closeTo(value, 9)))))
   expect([two.options, one.options]).toEqual([{ hall: { groupId: two.groups[0].declaration.building.zones[0].groups[0].id } }, {}])
   for (const { declaration: { officeEquipment: own }, mapped, approximated, withoutCep } of two.groups) {
     expect(withoutCep).toEqual([])
     expect(codes(mapped)).toContain('SHARED_PLANT')
-    expect(codes(approximated)).toEqual(expect.arrayContaining(['OFFICE_AIR_INLETS', 'SHARED_EXTRACTION']))
+    expect(codes(approximated)).toEqual(expect.arrayContaining(['OFFICE_AIR_INLETS', 'SHARED_EXTRACTION', 'OFFICE_RECIRCULATION']))
     expect([own.heating, own.hotWater]).toMatchObject([{ kind: 'ELECTRIC', sharedAs: 'heaters-5', nominalPowerW: 6000 }, { kind: 'ELECTRIC_TANKS', sharedAs: 'tank-8', volumeL: 100 }])
   }
   const { heating, hotWater } = one.groups[0].declaration.officeEquipment

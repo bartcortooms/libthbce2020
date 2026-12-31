@@ -11,7 +11,7 @@ npm run studio
 
 This builds the pages, serves them only on 127.0.0.1 and prints the addresses. Press Ctrl+C to stop. The first build also calculates the years behind the list of settings, which takes a few minutes. Later builds reuse them.
 
-`npm run lab` builds without serving. Then open `dist/studio.html` from disk, or `dist/lab.html` for a first encounter with thermal mass over two days. The package of a release has no Atelier: build the offline page from a checkout.
+`npm run lab` builds without serving. Then open `dist/studio.html`, the offline file, from disk, or `dist/lab.html` for a first encounter with thermal mass over two days. The package of a release has no Atelier: build the offline page from a checkout.
 
 `npm run choices` prints a [design shortlist](choices.md) with a shared climate and illustrative quotes.
 

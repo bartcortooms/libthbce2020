@@ -50,7 +50,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 820 kB, or 310 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 1050 kB, or 390 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -98,7 +98,7 @@ A described house (`compileShape`) may have overhangs, fins, a pergola, a garage
 For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, a heat pump on the ground (water in probes or refrigerant in pipes) with its tank, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A stove for pellets or for logs may heat the day rooms and part of the bedrooms, with electric heaters for the rest. So may air-to-air heat pumps.
-- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
+- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Indoor units with fans of their own are refused (`EQUIPMENT`), so their Cep is not compared with the library. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
 - **Ceiling fans:** one type, or several types in rooms for the day and for the night, each with any of the three controls. In a house with cooling they count for the DH only, as the method asks.
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger, without electric coils.
@@ -158,10 +158,7 @@ In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0
 
 **The DH of flats, offices and teaching** has the second comparison too. In 16 invented offices and schools with other ventilation, lamps and hot water it differs by less than 0.0001 °C·h, with both sets of rules. In 17 random blocks of flats the largest difference is 0.25 °C·h, and 16 of them differ by less than 0.0001. In the homes and offices of real studies that it does not refuse the largest is 1.4 %, in a block of flats and in a house. A change of one part in ten billion in the U-value of the walls moves the DH of that block by 2 % in this calculation itself.
 
-**The Cep of flats, offices and teaching** has the second comparison too. In 64 invented offices and schools and 18 random blocks of flats, with both sets of rules, the result agrees to 1e-9 and each hour to 1e-7 of its size. There are two exceptions, both where the library does not follow the [specification](../spec/README.md), and neither is settled yet:
-
-- **A ventilation unit that draws air out while it blows none in.** The library warms air in the exchanger that does not flow. Its density counts in the next hour. The Cep differs by at most 0.004 kWh/m² and the DH by 0.05 °C·h.
-- **Two lifts or more that move so often that they hardly wait by day.** The library gives each only a part of the nights (Eq. 2296). The Cep differs by up to 1.4 kWh/m² where the waiting lifts save power in steps.
+**The Cep of flats, offices and teaching** has the second comparison too. In 64 invented offices and schools and 18 random blocks of flats, with both sets of rules, the result agrees to 1e-9 and each hour to 1e-7 of its size. In five blocks of flats from real studies the two drift apart in spring by up to 0.07 kWh/m², as in houses.
 
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 
