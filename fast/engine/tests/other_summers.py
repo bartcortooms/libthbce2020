@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from two_of_a_kind import SPLIT, two_kinds_of_water_heater
+from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
 SPEC = HERE.parents[2] / 'spec'
@@ -341,7 +341,8 @@ def main():
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
-                              ('two-kinds-of-water-heater', SPLIT, two_kinds_of_water_heater)]:
+                              ('two-kinds-of-water-heater', SPLIT, two_kinds_of_water_heater),
+                              ('warm-floor-and-electric-heaters', FLOOR, warm_floor_and_electric_heaters)]:
         if name not in (sys.argv[2:] or [name]):
             continue
         # A home of the specification without a file of its own has the rooms of the known house.

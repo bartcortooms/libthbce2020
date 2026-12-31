@@ -94,8 +94,8 @@
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, 19 °C in the mass of a day too, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
 use crate::air_systems::*;
-use crate::beside::{self, Beside, Host};
 use crate::air_units::{Follows, FreshControl, Handler, HandlerSide};
+use crate::beside::{self, Beside, Host};
 use crate::climate::Climate;
 use crate::envelope::Opaque;
 use crate::fans::{FanControl, FanUse, Fans};

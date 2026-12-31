@@ -1,8 +1,13 @@
 """Homes with more equipment than one kind for each use, for other_summers.py and other_energy.py: each function changes a building of the specification, for either calculation. All values are invented."""
 import copy
 import re
+from pathlib import Path
 
+import yaml
+
+SPEC = Path(__file__).resolve().parents[3] / 'spec'
 SPLIT = 'home-with-split-units-and-a-water-heater-on-stale-air'
+FLOOR = 'house-with-floor-heating-and-radiators'
 
 
 def change_at(plan, thing, component, **values):
@@ -53,3 +58,67 @@ def two_kinds_of_water_heater(plan, year, house, things):
     for n, thing in enumerate(('water-generation', 'water-generation-2')):
         given.append({'input': f'generation-control@{thing}/hot-water.Q_sys', 'is': f'all_of([hot-water-pipes-of-a-group@group.Q_w_2nd_e][{n}])'})
     year['checks'] += [c | {'name': c['name'] + ', the second kind', 'of': [second(one) for one in c['of']]} for c in copy.deepcopy(year['checks']) if second(str(c)) != str(c)]
+
+
+def warm_floor_and_electric_heaters(plan, year, house, things):
+    """The house with a heated floor below and radiators above, whose radiators are electric: a generation of their own beside the heat pump, as in the home with split units."""
+    kind = 'Th-D' if year['home'].startswith('dh') else 'Th-C'
+    names = {'radiator-generation': 'heater-generation', 'radiators': 'heater', 'radiator-network': 'heater-network'}
+    known = yaml.safe_load((SPEC / 'year' / 'buildings' / f'{SPLIT}.yaml').read_text())
+    theirs = yaml.safe_load((SPEC / 'buildings' / f'{SPLIT}.yaml').read_text())['things']
+    renamed = lambda x: eval(re.sub(rf"({'|'.join(names)})(?=[/'.\]])", lambda m: names[m[1]], repr(x)))
+    for old, new in names.items():
+        things[new] = renamed(theirs[old])
+    del things['radiator-pipes']
+    for one in things.values():
+        one['with'] = [w for w in one.get('with', []) if w != 'radiator-pipes']
+    things['radiators']['with'] = ['heater-network']
+    things['shared-pipes']['with'].remove('radiators')
+    things['group']['with'] += ['heater-generation', 'heater-network']
+
+    # The order: what the heaters do stands with the same step of the heat pump, and all of it before the generations are added up.
+    order = year['order']
+    order['hour'] = [s for s in order['hour'] if not s.endswith('@radiator-pipes')]
+    for after, new in (('air-around-the-generation@generation', ['air-around-the-generation@heater-generation']), ('pipes-between-groups@shared-pipes', ['pipes-between-groups@heater-network']), ('generation-totals@generation', [
+            'generation-control@heater-generation/heating', 'temperature-of-a-generation@heater-generation', 'joule-generator@heater/heating', 'heat-of-several-heaters@heater-generation/heating', 'generation-totals@heater-generation'])):
+        at = order['hour'].index(after) + 1
+        order['hour'][at:at] = new
+    if kind == 'Th-C':
+        order['midnight'].insert(0, 'season-of-a-generation@heater-generation')
+    else:
+        year['without'] = year.get('without', []) + ['season-of-a-generation@heater-generation']
+
+    plan['data'] = [d for d in plan['data'] if d['at'] != 'radiator-pipes']
+    plan['data'] += [renamed(d) for d in known['data'] if d['at'].partition('/')[0] in names and kind in d.get('in', [kind])]
+    change_at(plan, 'heater', 'joule-generator', P_ngen=3000)
+    change_at(plan, 'heater-network', 'pipes-between-groups', A_gr=[108])
+    change_at(plan, 'radiators', 'equivalent-emitter-of-a-group', appliance='joule')
+    change_at(plan, 'shared-pipes', 'pipes-between-groups', A_gr=[108], q_resid_ds=[0], theta_dep_dim_ch=[35], theta_ret_dim_ch=[30], dtheta_em_dim_ch=[5])
+    change_at(plan, 'group', 'recovered-losses', Rat_surf_gen=[1, 1])
+    change_at(plan, 'group', 'running-season-of-a-group', id_desservi_ch=[1, 1], id_desservi_fr=[0, 0], id_raccord_reseau=[0, 0], Aut_fr=[0, 0])
+    change_at(plan, 'group', 'demand-of-a-group-on-the-generators', id_fonction=['heating', 'heating'], Rat_surf_dess=[1, 1])
+    change_at(plan, 'building', 'energy-use-of-a-zone-or-building', poste=['ch', 'ch', 'ecs'], energie=['elec'] * 3)
+
+    # What the heaters take from the group, as in that home, and the lists with one network of water.
+    demand, shared = 'demand-of-a-group-on-the-generators@group', 'pipes-between-groups@shared-pipes'
+    given = [g for g in plan['given'] if 'radiator-pipes' not in str(g) and not str(g.get('input')).startswith((shared, 'energy-use'))]
+    for g in known['calculations'][kind]['given']:
+        for key in ([g['input']] if isinstance(g.get('input'), str) else g.get('input', [])):
+            if key.partition('@')[2].startswith('radiator-'):
+                given.append(renamed({**g, 'input': key}))
+    of_need = lambda thing: f'[heating-and-cooling-need@{thing}.Q_sys_ch_em]'
+    rules = {
+        'temperatures-of-the-heating-pipes@floor-pipes.theta_i_mean': '[group-heat-balance@group/real-power.theta_i_mean]',
+        f'{shared}.theta_i_mean': 'all_of([group-heat-balance@group/real-power.theta_i_mean])',
+        f'{shared}.Rat_eff_ch_ds': 'all_of([equivalent-emitter-of-a-group@group.Rat_eff_ch][0])',
+        f'{shared}.Q_sys_ch_ds': 'all_of([losses-of-the-heating-pipes@floor-pipes.Q_sys_ch_ds])',
+        f'{shared}.i_relance_ds': 'all_of([restart-of-heating@group.i_relance])' if kind == 'Th-C' else 'all_of(0)',
+        f'{demand}.Q_sys_gr': f'all_of({of_need("floor")}, {of_need("radiators")})',
+        f'{demand}.Q_sys_ds_req': f'all_of([{shared}.Q_sys_ds_req_ch], [pipes-between-groups@heater-network.Q_sys_ds_req_ch])',
+        f'{demand}.Q_sys_dp': f'all_of([{shared}.Q_sys_ch], [pipes-between-groups@heater-network.Q_sys_ch])',
+    }
+    if kind == 'Th-C':
+        rules['running-season-of-a-group@group.Aut_ch'] = 'all_of([season-of-a-generation@generation.Aut_ch], [season-of-a-generation@heater-generation.Aut_ch])'
+        rules['energy-use-of-a-zone-or-building@building.Q_cef_gen_gr'] = 'all_of([generation-totals@generation.Q_cef_gen_1_50], [generation-totals@heater-generation.Q_cef_gen_1_50], [generation-totals@generation.Q_cef_gen_3_50])'
+    plan['given'] = given + [{'input': k, 'is': v} for k, v in rules.items()]
+    year['checks'] = [c for c in year['checks'] if 'radiator-pipes' not in str(c)] + [{'name': 'heat of the electric heaters, kWh', 'rule': 'kWh', 'of': ['joule-generator@heater/heating.Q_fou']}]

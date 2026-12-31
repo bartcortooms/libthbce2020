@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, two_kinds_of_water_heater, warm_pipes, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -480,24 +480,42 @@ fn one_home_and_two() {
     assert_eq!(one[3..6], want[1..4]);
     near(two[0], one[0], 1e-9);
     assert!(one[0] > 100.0);
+    // One of the two in the group, and its equal beside it with half of the heating.
+    let v = joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0], &inlets, &part, &behind, &[1.0, 1.0], &equipment(2.0), &[0.0; 6], &[1.0, 0.0, 0.5, 1.0], &equipment(2.0)]);
+    near(s.run(&v)[0], one[0], 1e-9);
 }
 
-/// The house of `year/house.json` with its own equipment, one extract fan and `beside`, the last list of the building. `emitter` is what heats its rooms.
-fn house_with(s: &Site, emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<f64> {
-    let j = read("../../spec/year/house.json");
+/// A house of the specification.
+struct House {
+    file: String,
+    area: f64,
+    q4: f64,
+    inlets: [f64; 2],
+    outlets: Vec<Vec<f64>>,
+    /// Thickness of its floors, and the height between its highest and its lowest opening, m.
+    heights: [f64; 2],
+}
+fn known_house() -> House {
+    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]).to_vec();
+    House { file: "../../spec/year/house.json".into(), area: 100.0, q4: 0.5, inlets: [120.0, 60.0], outlets, heights: [0.3, 2.0] }
+}
+/// It with its own equipment, one extract fan and `beside`, the last list of the building. `emitter` is what heats its rooms.
+fn house_with(s: &Site, house: &House, emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<f64> {
+    let (j, area) = (read(&house.file), house.area);
     let windows = [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0];
     let numbers = Numbers {
-        area: 100.0, reference: 100.0, volume: 250.0, adults: schedule::adult_equivalents(&Default::default(), 100.0, 1.0), q4: 0.5, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.2],
+        area, reference: area, volume: 2.5 * area, adults: schedule::adult_equivalents(&Default::default(), area, 1.0), q4: house.q4, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.2],
         factors: windows, shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
     };
-    let mut behind = summer(&j, 100.0, windows, 1.8, &[]);
+    let mut behind = summer(&j, area, windows, 1.8, &[]);
     let at = behind.len() - 7;
     behind[at..at + 6].copy_from_slice(emitter);
-    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]);
+    let mut part = common::part(j.get("house").unwrap(), &j, s.moisture, &numbers);
+    part[15..17].fill(thbce::openings::draught_height(&Default::default(), true, house.heights[1]));
     joined(&[
-        &[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0],
-        &[0.0, 1.0, 120.0, 60.0, 20.0, 100.0, 1.0], &common::part(j.get("house").unwrap(), &j, s.moisture, &numbers), &behind, &[1.0, 1.0], own,
-        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets),
+        &[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, house.heights[0], 1.0],
+        &[0.0, 1.0], &house.inlets, &[20.0, 100.0, 1.0], &part, &behind, &[1.0, 1.0], own,
+        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&house.outlets),
         &[0.0; 5], beside,
     ])
 }
@@ -507,7 +525,7 @@ fn house_with(s: &Site, emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<
 fn a_home_with_two_kinds_of_water_heater() {
     let mut s = site();
     let (emitter, first, second) = two_kinds_of_water_heater();
-    let v = house_with(&s, &emitter, &first, &joined(&[&[1.0], &second]));
+    let v = house_with(&s, &known_house(), &emitter, &first, &joined(&[&[1.0], &second]));
     let a = s.run(&v);
     println!("two kinds of water heater: {a:?}");
     timed("two kinds of water heater", || drop(s.run(&v)));
@@ -516,13 +534,34 @@ fn a_home_with_two_kinds_of_water_heater() {
     assert_eq!(a[7], check(&found, "hours with a window open"));
 
     let mut refused = |more: &[f64], why: &str| {
-        let e = s.desk.building_dh(s.place, s.rules, &house_with(&s, &emitter, &first, more), &[], false).unwrap_err();
+        let e = s.desk.building_dh(s.place, s.rules, &house_with(&s, &known_house(), &emitter, &first, more), &[], false).unwrap_err();
         assert!(e.contains(why), "{e}");
     };
     let mut none = second.clone();
     none[2] = 0.0;
     refused(&joined(&[&[1.0], &none]), "a number of 1 or more");
     refused(&[1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 0.0], "neither heats nor makes hot water");
+}
+
+/// A heat pump warms the floor below, and electric heaters the rooms above (`other-summers.json`).
+#[test]
+fn a_house_with_a_warm_floor_and_electric_heaters() {
+    let mut s = site();
+    let (emitter, pump, heaters) = warm_floor_and_electric_heaters();
+    let house = House { file: format!("{BUILDINGS}/{FLOOR}-house.json"), area: 108.0, q4: 0.4, inlets: FLOOR_AIR.0, outlets: vec![FLOOR_AIR.1.to_vec()], heights: [0.2, 4.9] };
+    let a = s.run(&house_with(&s, &house, &emitter, &pump, &joined(&[&[1.0], &heaters])));
+    println!("warm floor and electric heaters: {a:?}");
+    compare(&a, other("warm-floor-and-electric-heaters").get("year").unwrap(), &["group"]);
+
+    let mut refused = |at: usize, value: f64, why: &str| {
+        let mut more = heaters.clone();
+        more[at] = value;
+        let e = s.desk.building_dh(s.place, s.rules, &house_with(&s, &house, &emitter, &pump, &joined(&[&[1.0], &more])), &[], false).unwrap_err();
+        assert!(e.contains(why), "{e}");
+    };
+    refused(1, 1.1, "leave nothing for the first");
+    refused(1, 0.0, "or neither");
+    refused(1, -0.1, "not below 0");
 }
 
 /// Zones do not touch each other: an office above flats gives what it gives alone, and the highest DH is that of the building.

@@ -308,3 +308,29 @@ pub fn two_kinds_of_water_heater() -> ([f64; 6], Vec<f64>, Vec<f64>) {
     let second = heater(0.6, 4.0, Bath::Showers, [8.0, 0.012], [100.0, 1.1], [3.0, 0.25], 3.0, 7.0);
     ([0.95 * unit + 0.7 * rest, 0.5, 0.2 * rest, 1.8, 0.0, 1.0], joined(&[&first, &rooms]), joined(&[&[0.0, 0.0, 3.0], &second, &[0.0]]))
 }
+
+/// The house of `year/buildings/house-with-floor-heating-and-radiators.yaml` with electric heaters in place of the radiators, of `two_of_a_kind.py`: its emitter for heating, the heat pump with its tank and the pipes of the floor
+/// as `flat_plant::heaters` reads them, and the electric heaters in the list of `beside.rs`.
+pub fn warm_floor_and_electric_heaters() -> ([f64; 6], Vec<f64>, Vec<f64>) {
+    let (floor, rest) = (56.0 / 108.0, 52.0 / 108.0);
+    let litres = weekly_litres(108.0);
+    let lost = 1163.0 * 6.0 * 108.0 / 80.0 * PI * 0.007 * 0.007 * 3.0;
+    let measured = [(-7.0, [2.9, 2.3], [2.0, 2.35]), (2.0, [3.7, 2.9], [1.8, 2.15]), (7.0, [4.9, 3.7], [1.7, 2.05])];
+    let known = measured.iter().flat_map(|(amont, cop, pabs)| (0..2).map(move |k| Cell { amont: *amont, aval: [32.5, 42.5][k], cop: cop[k], pabs: pabs[k], proof: Proof::Certified })).collect();
+    let table = performance_table(Machine::HeatingWater, &Known::Measured(known)).unwrap();
+    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(1)).unwrap();
+    let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.6, pabs: 1.7 }).unwrap();
+    let pump = joined(&[
+        &[0.0, litres, litres, 53.0, lost, 0.0, 1.0, 1.0, 0.0, 2.0],
+        &[190.0, 1.5, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.35, 1140.0],
+        &cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -20.0, 63.0, 1.0],
+        // Water of 35 and 30 °C that follows the weather, with a constant flow and a pump of 45 W.
+        &[1.0, 0.0, 2.0, 1.0, 35.0, 30.0, 5.0, 20.0, 15.0, -9.5, 0.4, 0.0, 45.0, 8.0, 0.25, 0.0, 0.0, 1.0, 1.0, 0.0],
+        &cells(&table, &[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, -20.0, 60.0, 0.0],
+    ]);
+    let heaters = [0.0, rest, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 3.0, 3000.0];
+    ([0.5 * floor + 0.7 * rest, 0.5, 0.2 * rest, 1.8, 0.0, floor / (1.0 - 0.22 * 0.19) + rest], pump, heaters.to_vec())
+}
+/// The numbers and the inlets of that house, and its extract terminal.
+pub const FLOOR: &str = "house-with-floor-heating-and-radiators";
+pub const FLOOR_AIR: ([f64; 2], [f64; 8]) = ([60.0, 30.0], [135.0, 1.0, 60.0, 1.0, 0.0, 1.1, 0.0, 0.0]);

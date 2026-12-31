@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, canteen, change, row, rule, school, sports_hall
-from two_of_a_kind import SPLIT, two_kinds_of_water_heater
+from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, warm_floor_and_electric_heaters
 
 DH = 500          # °C·h in place of the summer comfort, for each group
 
@@ -600,9 +600,9 @@ def on_ground_water(plan, year, house, things):
 
 # The buildings, and those that do not begin with the office.
 BASES = {'office-with-water-in-its-air': 'office-heated-and-cooled-by-its-air-units', 'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank',
-         'two-kinds-of-water-heater': SPLIT}
+         'two-kinds-of-water-heater': SPLIT, 'warm-floor-and-electric-heaters': FLOOR}
 BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit,
-             'office-with-water-in-its-air': with_water_in_its_air, 'two-kinds-of-water-heater': two_kinds_of_water_heater}
+             'office-with-water-in-its-air': with_water_in_its_air, 'two-kinds-of-water-heater': two_kinds_of_water_heater, 'warm-floor-and-electric-heaters': warm_floor_and_electric_heaters}
 
 
 def calculated(there, name, plan, about):

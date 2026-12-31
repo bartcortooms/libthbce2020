@@ -5895,6 +5895,94 @@
     "electricity of the water heater, kWh, the second kind": 972.77661888,
     "hours in which heating may run": 5784
    }
+  },
+  "warm-floor-and-electric-heaters": {
+   "house": {
+    "house": {
+     "Usage_number": "1",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 108.0,
+     "A_z": 108.0,
+     "SU_gr": 108.0,
+     "SHAB_gr": 108.0,
+     "V": 270.0,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 5.3,
+     "h_plancher": 0.2,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      0.4
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.5,
+     "dz_ouv": 4.9,
+     "flats_crossed": "no",
+     "tall": "houses",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 195,
+     "q_spec_rep_conv_base": 105,
+     "q_spec_souffle_conv_pointe": 195,
+     "q_spec_souffle_conv_base": 105
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.717391304348
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.717391304348
+    },
+    "cep-of-a-building@building": {
+     "SREF": 108.0,
+     "O_Cef_imp": [
+      17.2861433148,
+      0.0,
+      8.44221948505,
+      2.0015767312,
+      1.02740740741,
+      0.931666666667,
+      0.0,
+      19.456528
+     ],
+     "O_Cef_imp_ch_annuel": 17.2861433148,
+     "O_Cef_imp_fr_annuel": 0.717391304348,
+     "O_Cef_imp_ecs_annuel": 8.44221948505,
+     "O_Cef_imp_ecl_annuel": 2.0015767312,
+     "O_Cef_imp_auxvent_annuel": 1.02740740741,
+     "O_Cef_imp_auxdist_annuel": 0.931666666667,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 19.456528,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 30.4064049095,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 30.4064049095,
+     "O_Cep_annuel": 69.9347312918,
+     "O_Cepnr_annuel": 69.9347312918
+    }
+   },
+   "checks": {
+    "heating season": 5496,
+    "heating asked of the generation, kWh": 1645.75209591,
+    "heating given by the heat pump, kWh": 1645.75209591,
+    "hours of a restart that do not count": 802,
+    "hot water asked of the tank, kWh": 1362.59802863,
+    "hot water given by the tank, kWh": 1362.59802863,
+    "hours with hot water missing": 2,
+    "losses of the tank, kWh": 432.917389895,
+    "heat of the heat pump for the tank, kWh": 1796.36130824,
+    "heat of the electric heaters, kWh": 1450.11976786,
+    "hours in which heating may run": 5496
+   }
   }
  }
 }

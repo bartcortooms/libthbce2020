@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, cells, joined, lines, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_pipes, weather, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, cells, joined, lines, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -227,15 +227,16 @@ const HOUSE: Numbers = Numbers {
     area: 100.0, reference: 100.0, volume: 250.0, adults: f64::NAN, q4: 0.5, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.2],
     factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
 };
-/// That house, with one extract fan and equipment of its own: `emitter`, the equipment and what cools, and `beside`, the last list of the building.
-fn house_with(s: &Site, emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<f64> {
-    let j = read("../../spec/year/house.json");
-    let part = common::part(j.get("house").unwrap(), &j, s.moisture, &Numbers { adults: schedule::adult_equivalents(&Default::default(), 100.0, 1.0), ..HOUSE });
-    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]);
+/// A house, with the thickness of its floors and the height between its highest and its lowest opening, with one extract fan of these two powers and equipment of its own: `emitter`, the equipment and what cools, and `beside`, the last list of the building.
+fn house_with(s: &Site, file: &str, numbers: Numbers, heights: [f64; 2], air: ([f64; 2], Vec<Vec<f64>>, [f64; 2]), emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<f64> {
+    let j = read(file);
+    let mut part = common::part(j.get("house").unwrap(), &j, s.moisture, &Numbers { adults: schedule::adult_equivalents(&Default::default(), numbers.area, 1.0), ..numbers });
+    part[15..17].fill(thbce::openings::draught_height(&Default::default(), true, heights[1]));
+    let (inlets, outlets, fan) = air;
     joined(&[
-        &[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0],
-        &[0.0, 1.0, 120.0, 60.0, 20.0, 100.0, 1.0], &part, emitter, &[0.0, -9.5, 1.0, 1.0], own, &[0.0, 0.0],
-        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets), &[15.0, 25.0, 0.0],
+        &[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, heights[0], 1.0],
+        &[0.0, 1.0], &inlets, &[20.0, 100.0, 1.0], &part, emitter, &[0.0, -9.5, 1.0, 1.0], own, &[0.0, 0.0],
+        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets), &fan, &[0.0],
         // No generation, lift, car park or panels, and the climate zone with a DH.
         &[0.0; 5], &[1.0, 500.0, 1250.0],
         &[0.0; 6], beside,
@@ -248,7 +249,8 @@ fn a_home_with_two_kinds_of_water_heater() {
     let mut s = site();
     let (emitter, first, second) = two_kinds_of_water_heater();
     let own = joined(&[&[1.0], &first, &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 0.0, 1.0], &split_unit()[1]]);
-    let v = house_with(&s, &emitter, &own, &joined(&[&[1.0], &second]));
+    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]).to_vec();
+    let v = house_with(&s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], ([120.0, 60.0], outlets, [15.0, 25.0]), &emitter, &own, &joined(&[&[1.0], &second]));
     let a = s.run(&v);
     println!("two kinds of water heater: {a:?}");
     timed("two kinds of water heater", || drop(s.run(&v)));
@@ -258,6 +260,23 @@ fn a_home_with_two_kinds_of_water_heater() {
     assert_eq!(a[29], checks("hours in which heating may run"));
     // The kind that has the most of them.
     assert_eq!(a[32], checks("hours with hot water missing").max(checks("hours with hot water missing, the second kind")));
+}
+
+/// A heat pump warms the floor below, and electric heaters the rooms above (`other-energy.json`).
+#[test]
+fn a_house_with_a_warm_floor_and_electric_heaters() {
+    let mut s = site();
+    let (emitter, pump, heaters) = warm_floor_and_electric_heaters();
+    let air = (FLOOR_AIR.0, vec![FLOOR_AIR.1.to_vec()], [12.0, 20.0]);
+    // Nothing cools.
+    let v = house_with(&s, &format!("{BUILDINGS}/{FLOOR}-house.json"), Numbers { area: 108.0, reference: 108.0, volume: 270.0, q4: 0.4, ..HOUSE }, [0.2, 4.9], air, &emitter, &joined(&[&[1.0], &pump, &[0.0]]), &joined(&[&[1.0], &heaters]));
+    let mut a = s.run(&v);
+    println!("warm floor and electric heaters: {a:?}");
+    // The specification has the lump sum under the cooling.
+    a[4] += a[25];
+    let j = other("warm-floor-and-electric-heaters");
+    same_uses(&a, j.get("year").unwrap().get("cep-of-a-building@building").unwrap());
+    assert_eq!(a[29], num(j.get("checks").unwrap(), "hours in which heating may run"));
 }
 
 /// One home with a heat pump for its rooms and its tank and an electric backup, and solar panels. As a building it gives what the way in for a house gives,

@@ -504,6 +504,52 @@
     "heat of the water heater, kWh, the second kind": 1093.4676877,
     "electricity of the water heater, kWh, the second kind": 970.293501061
    }
+  },
+  "warm-floor-and-electric-heaters": {
+   "house": {
+    "Usage_number": "1",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 108.0,
+    "A_z": 108.0,
+    "SU_gr": 108.0,
+    "SHAB_gr": 108.0,
+    "V": 270.0,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 5.3,
+    "h_plancher": 0.2,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     0.4
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.5,
+    "dz_ouv": 4.9,
+    "flats_crossed": "no",
+    "tall": "houses",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 195,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 195,
+    "q_spec_souffle_conv_base": 105
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 466.008132642,
+     "Nbh_inconf": 174.0,
+     "Nbh_inconf_1C": 135.0,
+     "Nbh_inconf_2C": 104.0
+    }
+   },
+   "checks": {
+    "heat of the electric heaters, kWh": 1379.69847285
+   }
   }
  }
 }
