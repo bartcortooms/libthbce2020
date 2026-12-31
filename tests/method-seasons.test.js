@@ -3,6 +3,7 @@
 // beside its sequence from table 8: 40 °C·h to start, a mean of 2 Wh/m² to stop, one restart. Setpoints are 19 and 26 °C.
 import { describe, expect, it } from 'vitest'
 import { runningMeanByDay } from '../dist/method/core/climate/running-mean.js'
+import { ResidentialThCSeason } from '../dist/method/simulation/thc-hourly-controls.js'
 import { SeasonAuthorizationThB } from '../dist/method/core/seasonal/season-authorization-thb.js'
 import { SeasonAuthorizationThD } from '../dist/method/core/seasonal/season-authorization-thd.js'
 
@@ -234,5 +235,27 @@ describe('cooling season in Th-D (§4.6.3.2, eqs. 87 to 90, AMB-088)', () => {
     const hourlyControls = Array(HOURS).fill({ adaptivePeriod: true, heatingSetpointC: 19, coolingSetpointC: 26 })
     const seasons = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: 100, nbHOccRef: 168, hourlyControls, runningMeanC: Array(365).fill(0) })
     expect(() => seasons.pushHour({ iteration: 0, occupied: true, thetaOpZeroPowerC: 30, qSysChWh: 0, qSysFrWh: 1 })).toThrow('active cooling is disabled')
+  })
+})
+
+describe('two zones on one generation that is always connected (eqs. 78 and 839 to 841, p. 88 and 554)', () => {
+  const timetable = { heatingC: 19, coolingC: 26, referenceWeekOccupiedHours: 168, at: () => ({ heating: 19, cooling: 26, occupied: true }) }
+  /** The days on which each zone is in a heating season of its own that its equipment follows, up to day 100. No zone ever needs heat. `cold`: how much each is too cold from 9h on day 70. */
+  function ownDays(cold, hypothesis) {
+    const own = [[], []]
+    const zones = own.map((mine, i) => new ResidentialThCSeason(100, [], 0, 'UNCOOLED', Array(8760).fill(0), { own: mine, others: d => own[1 - i][d] === true }, hypothesis, timetable))
+    for (let iteration = 0; iteration < 100 * 24; iteration++) for (const [i, zone] of zones.entries())
+      zone.append({ iteration, occupied: true, thetaOpZeroPowerC: iteration >= 69 * 24 + 8 ? 19 - cold[i] : 21, qSysChWh: 0 })
+    return own.map(mine => mine.flatMap((on, d) => on && d >= 57 ? [d + 1] : []))
+  }
+  const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
+
+  it.each([undefined, 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE'])('lets a zone restart only after a day on which nothing heated it (%s)', hypothesis => {
+    // Both stop at 9h on day 57. The first zone is 2 °C too cold from day 70: 48 °C·h on day 71, for a threshold of 20. It is on for seven days,
+    // so its heaters run on days 72 to 78, and those of the second zone with them. The second gathers 7.2 °C·h a day: 14.4 on day 72, and 21.6 on
+    // day 73 would pass 21.4. But the heating ran on the day before, and does until day 78. The sum begins again on day 80: 7.2, 14.4 and 21.6 on day 82.
+    expect(ownDays([2, 0.3], hypothesis)).toEqual([days(72, 78), days(83, 89)])
+    // Without the other zone the second starts on day 73.
+    expect(ownDays([-2, 0.3], hypothesis)).toEqual([[], days(74, 80)])
   })
 })

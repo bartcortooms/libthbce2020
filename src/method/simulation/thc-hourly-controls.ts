@@ -104,13 +104,13 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective cooling-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
-  protected override springRestartFirstTestDay(ownStopDay: number): number | undefined {
-    if (this.hypothesis !== undefined && this.shared?.others(ownStopDay - 1) !== true) return super.springRestartFirstTestDay(ownStopDay);
-    // AMB-054/REQ-060: first complete legal09h-to09h window AFTER actual effective stop.
-    for (let index = ownStopDay; index < this.effectiveByUtcDay.length; index++) {
-      if (!this.effectiveByUtcDay[index]) return index + 2;
-    }
-    return undefined;
+  /** Eq. 78 asks every day whether the heating was off the day before. Others on the same generation can make it run again, and then the test and its sum begin afresh after the next stop. */
+  protected override springRestartFirstTestDay(ownStopDay: number, day: number): number | undefined {
+    // The equipment follows at the next UTC day (AMB-207), so on the day of its own stop the group is still heated. Under the hypothesis it is not, unless another one is.
+    let firstOff = this.hypothesis !== undefined && this.shared?.others(ownStopDay - 1) !== true ? ownStopDay : ownStopDay + 1;
+    for (let past = ownStopDay + 1; past < day; past++) if (this.effectiveByUtcDay[past - 1]) firstOff = past + 1;
+    // AMB-054: the first complete day from 9 h to 9 h without heating.
+    return firstOff < day ? firstOff + 1 : undefined;
   }
   /** Tells the others the own season of the day that starts at `iteration`, if a day does: once an hour early, because their next hour may begin before ours, and once at its start. */
   private tellSeason(iteration: number): void {
