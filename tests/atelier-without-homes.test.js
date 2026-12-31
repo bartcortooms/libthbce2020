@@ -367,12 +367,22 @@ it('has the DH of higher education in one group, by both choices of the rules', 
 }, 120000)
 it('names what stands in the way of the DH of all groups', () => {
   for (const usage of [3, 7]) {
-    const study = opened(equippedFile(usage, [0.4, 0.6], { extraction: true }))
+    // One fan for the toilets of both groups is calculated, and the page says that nothing like it was compared.
+    const shared = opened(equippedFile(usage, [0.4, 0.6], { extraction: true }))
+    expect(standingOf(shared, 'dh')).toBe('ready')
+    const notes = () => otherwise(shared).flatMap(({ what, how }) => [what, how])
+    expect(inBoth(() => notes().join(' '))).toEqual([
+      expect.stringMatching(/Extraction d’air commune.*aucune étude semblable/),
+      expect.stringMatching(/One extraction of air.*no study like this/)
+    ])
+    const study = opened(
+      equippedFile(usage, [0.4, 0.6]).replace('<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<')
+    )
     expect(standingOf(study, 'dh')).toBe('blocked')
     expect(study.parts.map(({ equipment }) => equipment.declaration)).toEqual([undefined, undefined])
     expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
-      [expect.stringMatching(/plusieurs groupes.*partager son ventilateur/)],
-      [expect.stringMatching(/several groups.*divide its fan/)]
+      [expect.stringMatching(/centrales double flux à débit fixe/)],
+      [expect.stringMatching(/balanced units with a fixed airflow/)]
     ])
     // Nothing is said of a DH that is not there.
     expect(inBoth(() => wordsOf(partsWords(study))).join()).not.toMatch(

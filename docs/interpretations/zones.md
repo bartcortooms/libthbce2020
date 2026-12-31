@@ -89,6 +89,13 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *What is not calculated:* a shared unit whose air a coil warms or cools.
   - *Check.* Two alike parts of 30 and 70 % on one unit have the energy of the whole, for every use. The Cep of [one study](../validation.md#a-building-for-higher-education-cep-predicted-first) in two groups on one unit agrees within 1 %.
   - *Doubt:* small. *Effect:* none known.
+- **AMB-586 · One extraction fan for several groups of offices or teaching** (§6.5.3, Eqs. 636, 637 and 642, p. 407). Each group declares its own outlets and ducts in `extractOnly`, and its part of the fan. `importRseeOfficeGroups` divides the fan of a study file.
+  - *The parts* go by the air that the system draws out of each group: « En résidentiel et en non résidentiel, la répartition par groupe est définie comme suit ». That is the air of the rooms, without the leaks of the ducts outside them. Eq. 642 prints its sum over the systems. We take it over the groups of one system, because only then do the parts add up to the fan, and Eq. 618 (p. 395) has it so.
+  - *Two parts.* The groups of a zone are in use in the same hours, so each has one part for the hours of use and one for the others.
+  - *Our choice.* When the fan uses electricity in empty hours without drawing air, the parts are those of the hours of use. The text then divides by zero. It changes only which group has that electricity, and not the Cep of the zone.
+  - *DH.* The heat of this fan leaves with the air, so its division changes no DH.
+  - *Check.* Two alike groups of 25 and 75 % on one extraction have the Cep of the whole.
+  - *Doubt:* small. No study with such a system has been compared.
 - **AMB-492 · Electric heaters and tanks for several groups of offices or higher education** (§8.4.2, Eqs. 839 to 841, pp. 554 and 555, §8.17.3, Eqs. 988 to 1004 and 1014 to 1016, pp. 666 to 672, §9.8, Eqs. 1762 to 1765, p. 1085, §9.24, p. 1294, and Eqs. 1961 and 2362). Each group describes the same equipment under one name (`sharedAs`), with its own emitters, taps and pipes.
   - *What it uses* goes by what each group asks for in the hour. When none asks, and only something is left from before or lost, it goes by the floor area that the heaters serve (Eqs. 890 and 990 to 998).
   - *What it cannot give* in an hour is a shortfall that the whole makes up in the next one, as Eqs. 1014 to 1016 have it for the generation.

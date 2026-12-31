@@ -13,7 +13,8 @@ import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
 import { requireBayOpeningFraction } from '../core/ventilation/bay-opening-fraction.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
-import type { OfficeVentilationResult } from '../core/ventilation/office-ventilation.js';
+import type { ExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
+import type { OfficeAirInlets, OfficeVentilation, OfficeVentilationResult } from '../core/ventilation/office-ventilation.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { metersPerSecond, watts, wattsPerKelvin, type Length, type WattsPerKelvin } from '../utils/units.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
@@ -67,12 +68,22 @@ export interface OfficeAirHour {
   readonly throughWindowsKgPerS: number;
 }
 
+/** ✅ §5.6.3.2.2, p. 149: the inlets are at the heights of the zone, a quarter and three quarters of it when air moves between its storeys. */
+function airInletsOf(zone: Zone, groupId: string, declared: OfficeAirInlets | undefined): 'none' | ExteriorAirInlets {
+  if (declared === undefined) return 'none';
+  const zoneHeight = zone.infiltrationGeometry === undefined ? zone.groups[0]!.height : zone.infiltrationGeometry.hZone;
+  if (zoneHeight === undefined) throw new Error('Air inlets need the height of the zone.');
+  return { ...declared, usage: 'WITHOUT_HOMES', groupId, zoneHeight };
+}
+
 /** What stays the same all year: the walls, the leaks and the ways of the heat. */
 export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis: WattsPerKelvin; readonly Hgmqs: WattsPerKelvin },
-  equipment: { readonly windExposure: InfiltrationScreeningDeclaration; readonly floorAboveGround: Length }) {
+  equipment: { readonly windExposure: InfiltrationScreeningDeclaration; readonly floorAboveGround: Length; readonly ventilation: Pick<OfficeVentilation, 'airInlets'> }) {
   const zone = building.zones[0], groupId = zone.groups[0].id, geometry = prepareInfiltrationGeometry(building, equipment.windExposure).get(groupId)!;
   const transmission = HeatTransferCalculator.calculateExternalHeatTransfer(buildGroupEnvelopeTransmission(building.envelope, groupId, new Set([groupId]), building.id));
   const massSource = HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(transmission.HTH_k + transmission.HTH_pt), inertia.Hgmqs);
+
+  const airInlets = airInletsOf(zone, groupId, equipment.ventilation.airInlets);
 
   /** Sun, people, appliances, lamps and hot water, sent to the air, the surfaces and the mass (§5.21.3.10). Eq. 361 gives the loss through the glazing. */
   const routeGains = (iteration: number, integrator: ModuleIntegrator, solar: SolarGainResult, water: DhRecoveredWaterHeat) => {
@@ -90,7 +101,7 @@ export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis:
   };
 
   /** What the balance of the air of the zone needs from these rooms (§§5.6 and 6.7). */
-  const requestAir = ({ hour, climate, externalAir, previousAir, ventilation }: OfficeAirHour): AirBalanceRequest => ({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets: 'none',
+  const requestAir = ({ hour, climate, externalAir, previousAir, ventilation }: OfficeAirHour): AirBalanceRequest => ({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
     siteAltitude: building.location.altitude, floorAboveGround: equipment.floorAboveGround, externalAir, windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
     groups: [{ geometry, previous: { groupId, endHour: hour - 1, air: previousAir }, mechanical: ventilation.mechanical }] } });
 
@@ -102,6 +113,7 @@ export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis:
     const inlets = [
       ...(ventilation.mechanical.kind === 'explicit' ? [{ id: 'supply', massFlowKgPerS: flow.supplyMassFlow, air: ventilation.mechanical.supplyAir }] : []),
       ...flow.components.filter(part => part.massFlow > 0).map(part => ({ id: part.id, massFlowKgPerS: part.massFlow, air: externalAir })),
+      ...flow.passiveInlets.filter(part => part.massFlow > 0).map(part => ({ id: `inlet-${part.id}`, massFlowKgPerS: part.massFlow, air: externalAir })),
       ...(throughWindows > 0 ? [{ id: 'windows', massFlowKgPerS: throughWindows, air: externalAir }] : []), ...fromGroups];
     let heatCapacityFlow = 0, enteringAirCorrectionW = 0;
     for (const inlet of inlets) {

@@ -4,7 +4,9 @@
  * @source ✅ Annexe III §6.2.3 (pp. 331–341, Eqs. 383–431, Tables 57–60), §6.3 (pp. 360–386), §6.12 (pp. 461–469, Eqs. 758–779), §6.7 (pp. 429–431).
  * Readings: AMB-386 to AMB-389, AMB-486 for a unit that several groups share, and AMB-573 for several units in one group.
  */
-import { celsius, cubicMetersPerHour, kilogramsPerKilogram, type CubicMetersPerHour } from '../../utils/units.js';
+import { validateExteriorAirInlets, type PressureRegulatingExteriorAirInlets } from './exterior-inlet.js';
+import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
+import { celsius, cubicMetersPerHour, kilogramsPerKilogram, meters, type CubicMetersPerHour } from '../../utils/units.js';
 import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, type HumidityAwareAirState } from './air-state.js';
 import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, saturatedKgPerKg } from './evaporative-cooling.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
@@ -95,7 +97,11 @@ export interface OfficeBalancedUnit {
   readonly precooling?: { readonly outdoorAboveC: number; readonly supplyC: number; readonly coilWaterC: number };
 }
 
+/** `fan` is the part of this group. `fanOfGroup` gives it for a system that draws air out of several groups (AMB-586). */
 export interface OfficeExtraction extends OfficeAirSide { readonly id: string; readonly fan: OfficeFan }
+
+/** The air inlets of the group as one: `module` is their total flow at 20 Pa in m³/h (§5.6.3.2, AMB-585). */
+export type OfficeAirInlets = Omit<FixedExteriorAirInlets, 'usage' | 'groupId' | 'zoneHeight'> | Omit<PressureRegulatingExteriorAirInlets, 'usage' | 'groupId' | 'zoneHeight'>;
 
 export interface OfficeVentilation {
   readonly unit: 'NONE' | OfficeBalancedUnit;
@@ -104,6 +110,8 @@ export interface OfficeVentilation {
   readonly extractOnly: readonly OfficeExtraction[];
   /** People open windows for fresh air in rooms without a system. Flows of the rooms in m³/h, before the factor for windows. */
   readonly airingByHand: 'NONE' | { readonly flowInUse: number; readonly flowWhenEmpty: number };
+  /** Openings in the windows or walls through which outdoor air comes in by itself. All groups of a zone have inlets of one kind, which open at the same pressures. Omit for none. */
+  readonly airInlets?: OfficeAirInlets;
 }
 
 /** ✅ Table 57, p. 335. */
@@ -169,6 +177,20 @@ function prepareSide(side: OfficeAirSide, name: string) {
 const fanPower = (fan: OfficeFan, inUse: boolean, extra: boolean): number => extra ? fan.extraW ?? 0 : inUse ? fan.inUseW : fan.whenEmptyW;
 function requireFan(fan: OfficeFan, name: string) {
   requireAmount(fan?.inUseW, `${name} fan inUseW`); requireAmount(fan.whenEmptyW, `${name} fan whenEmptyW`); requireAmount(fan.extraW ?? 0, `${name} fan extraW`);
+}
+
+/**
+ * ✅ Eq. 642, p. 407: the part of a group in the fan of a system that draws air out of several, by the air that each gives. `sides` has the outlets and ducts of all of them.
+ * Hours without any air take the parts of the hours of use, and a system that never draws air has equal parts (AMB-586).
+ */
+export function fanOfGroup(fan: OfficeFan, sides: readonly OfficeAirSide[], own: number): OfficeFan {
+  const prepared = sides.map((side, i) => prepareSide(side, `extraction of group ${i + 1}`));
+  const partOf = (inUse: boolean) => {
+    const flows = prepared.map(side => side.flow(inUse, false).group), whole = flows.reduce((sum, flow) => sum + flow, 0);
+    return whole > 0 ? flows[own]! / whole : undefined;
+  };
+  const inUse = partOf(true) ?? partOf(false) ?? 1 / sides.length;
+  return { inUseW: fan.inUseW * inUse, whenEmptyW: fan.whenEmptyW * (partOf(false) ?? inUse) };
 }
 
 /** ✅ Eqs. 396–398: what a declared efficiency counts for. */
@@ -390,7 +412,8 @@ export const hasCoil = ({ preheating, frostProtection, precooling }: OfficeBalan
 /** The ventilation of one group through the year: `advance` takes the hours in order. */
 export function prepareOfficeVentilation(declaration: OfficeVentilation) {
   if (!declaration || !Array.isArray(declaration.extractOnly)) throw new Error('Office ventilation needs unit, extractOnly and airingByHand.');
-  const { airingByHand, otherUnits = [] } = declaration;
+  const { airingByHand, otherUnits = [], airInlets } = declaration;
+  if (airInlets !== undefined) validateExteriorAirInlets({ ...airInlets, usage: 'WITHOUT_HOMES', groupId: 'group', zoneHeight: meters(1) });
   const extractions = declaration.extractOnly.map(system => {
     requireFan(system.fan, `extraction '${system.id}'`);
     return { ...prepareSide(system, `extraction '${system.id}'`), fan: system.fan };
