@@ -7,6 +7,7 @@ import type { InParts } from './parts.ts'
 import type { ColourChoice } from './colours.ts'
 import type { WallSide } from './wall-side.ts'
 import type { Own } from './own.ts'
+import type { PaneKey } from './plan-house.ts'
 import type { Brief } from './plan-import-brief.ts'
 import type {
   BbioHour,
@@ -504,7 +505,12 @@ export interface Variant {
   given?: string | undefined
   set: Patch
   /** Of a described house, the answers that differ. Null takes an answer away. */
-  own?: { [Key in keyof Own]?: Own[Key] | null } | undefined
+  own?:
+    | ({ [Key in keyof Own]?: Own[Key] | null } & {
+        /** The kinds of glazing that differ, as text. See `planDifference` in panes.ts. */
+        panes?: Partial<Record<PaneKey, string | null>>
+      })
+    | undefined
   /** Weather files of its own. They are never written down. */
   files?: WeatherFiles | undefined
 }

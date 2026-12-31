@@ -5,7 +5,9 @@
 // slopes, and an opening is its kind (`r` lies in the slope over its wall), its wall, its place, width, height and sill.
 // `~` marks one that is assumed. A place can be negative, for what is out of sight and no longer over its wall or its floor:
 // whoever brings it back decides in words what becomes of it.
+// A window that has another glazing than the others ends with its letter, B or C, before that mark.
 // Between the walls and the openings stand, where the plan has them:
+//   kB2800-540-670.C1300         these other kinds of glazing: see panes.ts
 //   w28                          how thick the outer walls are, where somebody said so. They are assumed otherwise
 //   u0-300.e700.n600.w700.s600   an upper floor with walls of its own, from its first corner. The openings of `t` are then on its walls
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
@@ -35,6 +37,7 @@ import { garageFits } from './plan-garage.ts'
 import { sunspaceFits } from './plan-sunspace.ts'
 import { mostPergolas, pergolaFits } from './plan-pergola.ts'
 import { openingWidths } from './plan-openings.ts'
+import { paneKeys, paneText, readPane } from './panes.ts'
 import { leastUpperM2 } from './plan-upper.ts'
 import type {
   Cover,
@@ -46,6 +49,7 @@ import type {
   Opening,
   OpenRooms,
   OpeningKind,
+  PaneKey,
   Pergola,
   Plan,
   Sunspace,
@@ -123,7 +127,7 @@ const pergolaText = ({ at, w, d, height, cover, assumed }: Pergola, spot: number
   ].join('.') + (assumed ? '~' : '')
 /** One text for one plan. */
 export function planText(plan: Plan): string {
-  const { upper, lower, garage, sunspace, pergolas = [], open } = plan,
+  const { upper, lower, garage, sunspace, pergolas = [], open, panes } = plan,
     { x0, y0 } = boxOf(plan.pts),
     ground = round(plan),
     above = upper && round(upper),
@@ -135,8 +139,13 @@ export function planText(plan: Plan): string {
       shadeSides
         .flatMap(side => (shades[side] ? [side[0] + whole(shades[side].out) + '-' + whole(shades[side].gap)] : []))
         .join(''),
-    opening = ({ kind, wall, at, w, h, sill, shades, assumed }: Opening, spots: Map<string, number>) =>
-      kind[0] + [spots.get(wall)!, ...[at, w, h, sill].map(whole)].join('-') + shaded(shades) + (assumed ? '~' : ''),
+    opening = ({ kind, wall, at, w, h, sill, shades, pane, assumed }: Opening, spots: Map<string, number>) =>
+      [
+        kind[0] + [spots.get(wall)!, ...[at, w, h, sill].map(whole)].join('-'),
+        shaded(shades),
+        pane ?? '',
+        assumed ? '~' : ''
+      ].join(''),
     level = (name: Level) =>
       letters[name] +
       all
@@ -145,6 +154,7 @@ export function planText(plan: Plan): string {
         .join('.')
   return [
     ground.text,
+    ...(panes ? ['k' + paneKeys.flatMap(key => (panes[key] ? [key + paneText(panes[key])] : [])).join('.')] : []),
     ...(plan.thick === undefined ? [] : ['w' + whole(plan.thick)]),
     ...(above ? [`u${whole(above.first[0] - x0)}-${whole(above.first[1] - y0)}.${above.text}`] : []),
     ...(above && lower && (lower.kind ?? lower.rise ?? lower.u) ? [lowerText(lower)] : []),
@@ -175,18 +185,21 @@ function readShades(text: string): Shades | undefined {
 }
 function readOpening(text: string, level: Level, id: string, walls: number): Opening {
   const [, letter, wall, ...sizes] =
-      /^([wbdr])(\d\d?)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})((?:[olr]\d{1,3}-\d{1,3})*)(~?)$/.exec(text) ?? [],
+      /^([wbdr])(\d\d?)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})((?:[olr]\d{1,3}-\d{1,3})*)([BC]?)(~?)$/.exec(text) ??
+      [],
     assumed = sizes.pop(),
+    pane = sizes.pop() as PaneKey | '' | undefined,
     shades = readShades(sizes.pop() ?? '')
   check(
     letter && Number(wall) < walls && (letter !== 'd' || level !== 'slopes') && (letter !== 'r' || level === 'slopes')
   )
   const [at, w, h, sill] = sizes.map(size => Number(size) / 100)
   check(w >= openingWidths[0] && w <= openingWidths[1] && h >= 0.3 && h <= 4)
-  check(!shades || letter === 'w' || letter === 'b')
+  check(!(shades || pane) || letter === 'w' || letter === 'b')
   return {
     ...{ id, wall: 'm' + wall, level, kind: kinds[letter], at, w, h, sill },
     ...(shades ? { shades } : {}),
+    ...(pane ? { pane } : {}),
     ...(assumed ? { assumed: true } : {})
   }
 }
@@ -313,6 +326,18 @@ function readBeside(plan: Plan, section: string) {
     plan.garage = readGarage(section, count)
   }
 }
+/** The other kinds of glazing, each once and in the order of their letters. */
+function readPanes(text: string): NonNullable<Plan['panes']> {
+  const panes: Plan['panes'] = {}
+  for (const item of text.slice(1).split('.')) {
+    const key = item[0] as PaneKey
+    check(paneKeys.includes(key) && !panes[key])
+    const pane = readPane(key, item.slice(1))
+    check(pane)
+    panes[key] = pane
+  }
+  return panes
+}
 /** A section that comes before the openings. */
 function readPart(plan: Plan, section: string) {
   if (section[0] === 'w' && plan.thick === undefined) {
@@ -339,7 +364,8 @@ export function readPlan(text: string): Plan {
     if (!level) {
       // Each once, and before the openings.
       check(!plan.placed.length)
-      readPart(plan, section)
+      if (section[0] === 'k' && !plan.panes) plan.panes = readPanes(section)
+      else readPart(plan, section)
       continue
     }
     check(!plan.placed.includes(level))
@@ -349,6 +375,11 @@ export function readPlan(text: string): Plan {
     check(list.length <= mostOpenings)
     list.forEach((item, i) => floor.openings.push(readOpening(item, level, level[0] + i, floor.walls.length)))
   }
+  check(
+    [plan, ...(plan.upper ? [plan.upper] : [])].every(({ openings }) =>
+      openings.every(({ pane }) => !pane || plan.panes?.[pane])
+    )
+  )
   // Which windows stand behind the one and under the other is known only once they have their places.
   check((!plan.sunspace && !plan.pergolas) || plan.placed.includes('ground'))
   return plan

@@ -43,7 +43,7 @@ In the report, **positive losses leave the room**. Negative ventilation loss mea
 
 ## Which elements matter?
 
-Each line records the group or zone, citation and a breakdown by month. A `direct` line comes from that component. A `pro-rata` line uses the element's share of the heat-transfer coefficient. An `aggregate` line cannot be attributed further at that calculation step. For example, when a shutter changes the effective window conductance the solver can supply a group total. Never subdivide that total using static window proportions.
+Each line records the group or zone, citation and a breakdown by month. A `direct` line comes from that component. A `pro-rata` line uses the element's share of the heat-transfer coefficient. An `aggregate` line cannot be attributed further at that calculation step. Never subdivide it with proportions of your own. Where a shutter or a blind changes the conductance of a window, its line has that of each hour.
 
 Window IDs may repeat. `bayIndex` connects an individual window line to the original window array and its [hourly observation](bays.md). Zero contributions can be absent. To compare the window category, sum the available individual and aggregate lines once per design. A change in the annual contribution of a wall includes changes to room temperature and control as well as any change in the wall itself.
 
