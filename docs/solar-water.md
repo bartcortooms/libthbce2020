@@ -18,9 +18,9 @@ In the synthetic year, with Bbio at 109.66 points for all three:
 
 | Hot water | Electricity for hot water (kWh) | Cep and Cep,nr (kWhep/m²) | DH (°C·h) |
 | --- | ---: | ---: | ---: |
-| Electric tank of 200 L (`electric`) | 1,859.8 | 183.6 | 1,748 |
-| The tank of the kit and its element, without collectors | 1,348.1 | 172.0 | 1,707 |
-| The kit with 4 m² of collectors | 193.7 | 134.3 | 1,781 |
+| Electric tank of 200 L (`electric`) | 1,859.8 | 183.7 | 1,748 |
+| The tank of the kit and its element, without collectors | 1,348.1 | 172.1 | 1,707 |
+| The kit with 4 m² of collectors | 193.7 | 134.4 | 1,781 |
 
 A part of the gain comes from the tank itself, which loses less heat than the electric tank with its default loss. The collectors take the rest. DH rises with them, because a tank at 80 °C in the heated volume warms the house in summer.
 

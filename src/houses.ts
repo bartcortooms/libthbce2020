@@ -109,8 +109,8 @@ function startup(): Pick<Electric['initial'], 'hourZeroConvention' | 'bayOpening
     hourZeroConvention: { kind: 'EMPTY_SHUTTER_HISTORY_HEATING_AUTHORIZED',
       source: lesson('start in winter with no shutter history') },
     bayOpeningRatio: 0,
-    thC: { airC: 19, resolutionC: 19, massC: 19, operativeC: 19, humidityKgPerKg: 0.006,
-      origin: lesson('uniform 19 °C with windows closed at the initial instant') },
+    thC: { airC: 19, resolutionC: 19, massC: 18, operativeC: 19, humidityKgPerKg: 0.006,
+      origin: lesson('19 °C indoors and 18 °C in the mass, with windows closed at the initial instant') },
     thDStartupSeeds: [
       { airC: 15, resolutionC: 15, massC: 15, humidityKgPerKg: 0.006 },
       { airC: 25, resolutionC: 25, massC: 25, humidityKgPerKg: 0.006 }
@@ -238,7 +238,7 @@ function withHeatRecovery(id: string): Electric & WithTank & { ventilation: Doub
     initial: {
       ...start,
       thC: { ...start.thC, previousSupplyDensityKgPerM3: 1.21,
-        origin: lesson('19 °C with windows closed, 1.21 kg/m³ supply air') },
+        origin: lesson('19 °C indoors and 18 °C in the mass, windows closed, 1.21 kg/m³ supply air') },
       thDStartupSeeds: start.thDStartupSeeds.map((seed, index) => ({
         ...seed, previousSupplyDensityKgPerM3: index === 0 ? 1.23 : 1.18
       }))

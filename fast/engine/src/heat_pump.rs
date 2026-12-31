@@ -31,6 +31,12 @@ pub enum Machine {
     CoolingAir,
     /// Cold water to outdoor air.
     CoolingWater,
+    /// Ground water to the water of the heating and to hot water.
+    HeatingFromGroundWater,
+    HotWaterFromGroundWater,
+    /// Cold water to water in the ground, and to ground water.
+    CoolingToProbes,
+    CoolingToGroundWater,
 }
 
 /// The printed tables of a kind of machine, one entry for each row or column.
@@ -110,11 +116,19 @@ const STALE_AIR: (&[f64], usize) = (&[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], 3);
 const PROBES: (&[f64], usize) = (&[-6.5, -1.5, 3.5, 8.5, 13.5], 1);
 /// Figures 124 and 130, pp. 778 and 790: refrigerant in the soil, by the temperature of the test bath.
 const SOIL: (&[f64], usize) = (&[-4.0, 1.5, 4.0, 6.5], 2);
+/// Figures 120 and 129, pp. 770 and 788: ground water.
+const GROUND_WATER: (&[f64], usize) = (&[3.5, 8.5, 13.5, 18.5], 1);
+/// Figure 135, p. 800, and Figure 138, p. 806: what takes the heat of the rooms.
+const TO_PROBES: (&[f64], usize) = (&[2.5, 12.5, 22.5, 32.5, 42.5], 3);
+const TO_GROUND_WATER: (&[f64], usize) = (&[7.5, 12.5, 17.5, 22.5], 1);
 fn completed_elsewhere(m: Machine) -> Option<(&'static [f64], usize)> {
     match m {
         Machine::HotWaterFromStaleAir => Some(STALE_AIR),
         Machine::HeatingFromProbes | Machine::HotWaterFromProbes => Some(PROBES),
         Machine::HeatingFromSoil | Machine::HotWaterFromSoil => Some(SOIL),
+        Machine::HeatingFromGroundWater | Machine::HotWaterFromGroundWater => Some(GROUND_WATER),
+        Machine::CoolingToProbes => Some(TO_PROBES),
+        Machine::CoolingToGroundWater => Some(TO_GROUND_WATER),
         _ => None,
     }
 }
@@ -122,12 +136,12 @@ fn completed_elsewhere(m: Machine) -> Option<(&'static [f64], usize)> {
 /// The printed table of a machine that takes its heat from the air outdoors, or gives it there. For another source only its rows count.
 fn printed(m: Machine) -> &'static Printed {
     match m {
-        Machine::HeatingWater | Machine::HeatingFromProbes | Machine::HeatingFromSoil => &HEATING_WATER,
+        Machine::HeatingWater | Machine::HeatingFromProbes | Machine::HeatingFromGroundWater | Machine::HeatingFromSoil => &HEATING_WATER,
         Machine::HeatingAir => &HEATING_AIR,
         // The rows are the same for every source.
-        Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromSoil => &HOT_WATER,
+        Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromGroundWater | Machine::HotWaterFromSoil => &HOT_WATER,
         Machine::CoolingAir => &COOLING_AIR,
-        Machine::CoolingWater => &COOLING_WATER,
+        Machine::CoolingWater | Machine::CoolingToProbes | Machine::CoolingToGroundWater => &COOLING_WATER,
     }
 }
 
@@ -410,6 +424,8 @@ pub struct MachineHour {
     pub tau: f64,
     /// Heat taken from the source, Wh (Eqs. 1332 and 1333).
     pub taken: f64,
+    /// Electricity of its compressor, Wh, without what it uses at rest. A machine that cools gives it to the source too.
+    pub run: f64,
 }
 
 /// Component `heat-pump-in-an-hour` on outdoor air, for heating, for cooling or for hot water alone. `full` is power
@@ -444,7 +460,7 @@ pub fn in_an_hour(rules: &Rules, p: &PartLoad, limits: &UseLimits, full: (f64, f
             (at_least * (1.0 - (p.lr - lr) / p.lr), at_least * 0.5 * x * (1.0 - x) / p.d_fou0)
         }
     };
-    Ok(MachineHour { q_fou: given, q_cons: if called { run + start + rest } else { 0.0 }, tau: given / able, taken: (given - run - start).max(0.0) })
+    Ok(MachineHour { q_fou: given, q_cons: if called { run + start + rest } else { 0.0 }, tau: given / able, taken: (given - run - start).max(0.0), run: run + start })
 }
 
 /// Component `heat-pump-in-an-hour` for the cooling of a machine that may have made hot water first: `left` is the part of the hour after it.
@@ -467,5 +483,5 @@ pub fn hot_water_first(w_aux: f64, limits: &UseLimits, full: (f64, f64), amont: 
     let given = q_req.min(able);
     let lr = if able > 0.0 { given / able } else { 0.0 };
     let rest = if rooms_season { 0.0 } else { (1.0 - lr) * w_aux };
-    MachineHour { q_fou: given, q_cons: full.0 * lr + rest, tau: lr, taken: (given - (full.0 - w_aux) * lr).max(0.0) }
+    MachineHour { q_fou: given, q_cons: full.0 * lr + rest, tau: lr, taken: (given - (full.0 - w_aux) * lr).max(0.0), run: (full.0 - w_aux) * lr }
 }

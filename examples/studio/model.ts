@@ -1,5 +1,6 @@
 // From the controls to an editable declaration. Every edited value is recorded in the source text,
 // so a saved input says which numbers are studio hypotheses.
+import { gablesIn, roofOver } from './roof-any.ts'
 import { withFans } from './fans.ts'
 import type { Colour } from './colours.ts'
 import { shadesOf, type Shades } from './shades.ts'
@@ -342,6 +343,8 @@ export interface Massing {
   pergolas?: { corners: Point[]; height: number; cover: Cover; guess?: boolean }[]
   /** The ground against walls of the ground floor and against the garage. */
   soil?: Strip[]
+  /** The walls with a gable over them, for a roof that is neither the two slopes of a rectangle nor the two wings of an L. */
+  gables?: number[]
   /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
   guess?: {
     roof?: boolean
@@ -563,8 +566,16 @@ function volume({
     [width, depth] = [0, 1].map(axis => Math.max(...footprint.map(point => point[axis]))),
     ridgeAxis = roof.kind === 'HEATED_GABLE' ? roof.ridgeAlong : width >= depth ? 'x' : 'y',
     pitch = roof.kind === 'FLAT' ? 0 : Math.tan((roof.pitchDegrees * Math.PI) / 180),
+    hips = roof.kind === 'UNHEATED_ATTIC' && roof.ends === 'HIPS',
+    gables = pitch && (hips || footprint.length > 6) ? (hips ? [] : gablesIn(footprint)) : undefined,
     // Over an L the wider wing has the highest ridge.
-    span = footprint.length === 4 ? (ridgeAxis === 'x' ? depth : width) : Math.max(...wingsOf(footprint).widths)
+    span = gables
+      ? 2 * roofOver(footprint, gables).top
+      : footprint.length === 4
+        ? ridgeAxis === 'x'
+          ? depth
+          : width
+        : Math.max(...wingsOf(footprint).widths)
   return {
     footprint,
     faces: sides.map(({ id }) => id),
@@ -599,6 +610,7 @@ function volume({
           pitch,
           ridge: height + (span / 2) * pitch,
           ridgeAxis,
+          ...(gables ? { gables } : {}),
           attic: roof.kind === 'UNHEATED_ATTIC'
         }
       : {})

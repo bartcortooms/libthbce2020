@@ -247,7 +247,7 @@ impl HousePlant<'_> {
 
 impl Plant for HousePlant<'_> {
     fn dries(&self) -> bool {
-        self.e.cooling.is_some() && self.rules.drying == Drying::EveryCoil
+        self.e.cooling.is_some()
     }
     fn has_pipes(&self) -> bool {
         self.e.systems.iter().any(|s| !s.nets.is_empty())

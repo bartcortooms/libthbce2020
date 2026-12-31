@@ -218,9 +218,40 @@ pub struct Unit {
     /// How cold it is around the ducts outside the heated volume: 0 as in the rooms, 1 as outdoors.
     pub b_et: f64,
     pub exchanger: AirExchanger,
+    pub treatment: Treatment,
+}
+
+/// What stands behind the supply fan of a unit that does not follow the needs of the rooms, type 1 or 2.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Treatment {
     pub warm: Option<WarmCoil>,
     /// Only in the energy calculation.
     pub cold: Option<ColdCoil>,
+}
+
+/// The air behind it with its moisture, and the heat and the cold that its coils give, Wh, both above 0.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Treated {
+    pub t: f64,
+    pub omega: f64,
+    pub heat: f64,
+    pub cold: f64,
+}
+
+impl Treatment {
+    /// `q` kg/s of air behind the fan. `season`: that of the heating, and whether something may cool a group of the unit. Not for an hour of stronger ventilation, in which all of it rests (Eq. 778, p. 469).
+    #[inline]
+    pub fn hour(&self, (t, omega): (f64, f64), q: f64, t_e: f64, season: [bool; 2]) -> Treated {
+        let mut y = Treated { t, omega, ..Default::default() };
+        if let Some(c) = self.warm.filter(|c| season[0] && t_e < c.below) {
+            (y.t, y.heat) = c.hour(y.t, q);
+        }
+        // Component cooling-season-of-an-air-unit, for a unit with cooled groups.
+        if let Some(c) = self.cold.filter(|c| season[1] && t_e > c.above) {
+            (y.t, y.omega, y.cold) = c.hour((y.t, y.omega), q);
+        }
+        y
+    }
 }
 
 /// The preheating coil of `winter-treatment-of-an-air-unit` (pp. 380 and 381), behind the supply fan: it warms the air to `to` °C while it is colder outdoors than `below`.
@@ -373,6 +404,11 @@ pub fn behind_the_duct(t: f64, around: f64, h: f64, q: f64) -> (f64, f64) {
 }
 
 impl AirSystem {
+    /// The coils behind the supply fan of a unit of type 1 or 2.
+    pub fn treatment(&self) -> Treatment {
+        self.handler.as_ref().map(|h| h.treatment).or(self.unit.map(|u| u.treatment)).unwrap_or_default()
+    }
+
     /// The air of an hour, added to `moved` for the groups of the zone. `occupied`: `I_vent` is above 0. `aut_ch`: a group of the unit is in its heating season.
     #[inline]
     pub fn hour(&mut self, rules: &Rules, air: &Air, hleg_deb: u8, occupied: bool, aut_ch: bool, rooms: &[Before], moved: &mut [Moved]) -> SystemHour {
@@ -412,29 +448,23 @@ impl AirSystem {
         );
         let fresh: f64 = self.groups.iter().map(|g| g.rho * g.supply.hour(occupied, extra).1 / 3600.0).sum();
         let x = u.exchanger.hour(rules, stale, (air.t_e, fresh), aut_ch, extra);
-        let (mut leaves, mut omega) = (behind_the_fan(x.fresh, fan_supply, fresh), air.we);
-        let (mut heat, mut cold) = (C_PA * fresh * (x.warmed - air.t_e), 0.0);
-        if let Some(c) = u.warm.filter(|c| aut_ch && !extra && air.t_e < c.below) {
-            let more;
-            (leaves, more) = c.hour(leaves, fresh);
-            heat += more;
+        let mut y = Treated { t: behind_the_fan(x.fresh, fan_supply, fresh), omega: air.we, ..Default::default() };
+        if !extra {
+            y = u.treatment.hour((y.t, y.omega), fresh, air.t_e, [aut_ch, self.groups.iter().any(|g| rooms[g.group].cools)]);
         }
-        // Component cooling-season-of-an-air-unit, for a unit with cooled groups.
-        if let Some(c) = u.cold.filter(|c| !extra && air.t_e > c.above && self.groups.iter().any(|g| rooms[g.group].cools)) {
-            (leaves, omega, cold) = c.hour((leaves, omega), fresh);
-        }
+        let heat = C_PA * fresh * (x.warmed - air.t_e) + y.heat;
         for g in &mut self.groups {
             let (spec, cond) = g.supply.hour(occupied, extra);
             g.blown = spec;
             let t;
-            (t, g.rho) = behind_the_duct(leaves, around(rooms[g.group].theta_i), g.h_supply, g.rho * cond / 3600.0);
-            let q = rho_moist(t, omega) * spec / 3600.0;
+            (t, g.rho) = behind_the_duct(y.t, around(rooms[g.group].theta_i), g.h_supply, g.rho * cond / 3600.0);
+            let q = rho_moist(t, y.omega) * spec / 3600.0;
             if q > 0.0 {
                 runs = true;
-                moved[g.group].blow(q, t, omega);
+                moved[g.group].blow(q, t, y.omega);
             }
         }
-        SystemHour { runs, past: x.past, extra, heat, cold }
+        SystemHour { runs, past: x.past, extra, heat, cold: y.cold }
     }
 
     /// The second calculation of a unit with coils: see `Handler::coils`.

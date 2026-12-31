@@ -51,9 +51,8 @@ pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
         Machine::HotWater | Machine::HotWaterFromProbes => 35,
         Machine::HotWaterFromStaleAir => 42,
-        Machine::HotWaterFromSoil => 28,
-        Machine::HeatingFromSoil => 20,
-        Machine::CoolingAir => 20,
+        Machine::HotWaterFromSoil | Machine::HotWaterFromGroundWater => 28,
+        Machine::HeatingFromSoil | Machine::HeatingFromGroundWater | Machine::CoolingAir | Machine::CoolingToGroundWater => 20,
         _ => 25,
     };
     let cells = |r: &mut Reader| (0..n).map(|_| r.num()).collect::<R<Vec<f64>>>();
@@ -64,7 +63,7 @@ pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
 pub(crate) fn pump_use(r: &mut Reader, m: Machine) -> R<PumpUse> {
     let table = table(r, m)?;
     let [w_aux, d_fou0, lr, ccp] = r.list()?;
-    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, matches!(m, Machine::CoolingAir | Machine::CoolingWater))?, duct_fan: 0.0 })
+    Ok(PumpUse { table, part: PartLoad { w_aux, d_fou0, lr, ccp }, limits: limits(r, matches!(m, Machine::CoolingAir | Machine::CoolingWater | Machine::CoolingToProbes | Machine::CoolingToGroundWater))?, duct_fan: 0.0 })
 }
 
 fn hours(r: &mut Reader) -> R<TankHours> {

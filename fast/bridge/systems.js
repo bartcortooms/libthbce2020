@@ -42,29 +42,33 @@ export function systemsOfFlats(system) {
 /** Table 57. */
 const REDUCTION = { NONE: 1, PRESENCE: 0.9, COUNT_OR_CO2: 0.8 }
 /** The project gives the area of all ducts of a side together, so each terminal gets its part by flow. */
-function sideOf({ terminals, ducts }) {
+function sideOf({ terminals, ducts }, recirculates = false) {
   const byFlow = ducts.areaM2 === 'DEFAULT', share = ducts.shareInHeatedVolume === 'DEFAULT' ? 0.75 : ducts.shareInHeatedVolume
   const wider = terminals.some(({ extraFlow = 0, flowInUse }) => extraFlow > flowInUse), most = ({ extraFlow = 0, flowInUse }) => Math.max(extraFlow, flowInUse)
   const all = terminals.reduce((sum, terminal) => sum + most(terminal), 0)
   // The engine takes the larger of the two for each terminal and the library for all together.
   refuse(!byFlow && wider && terminals.length > 1, 'VENTILATION', 'ducts of a given area for terminals of which some have more air against heat than in use')
   const area = terminal => byFlow ? 0.05 * most(terminal) : wider ? Math.max(ducts.areaM2, 0.05 * all) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * most(terminal) / all
-  return [DUCTS.indexOf(ducts.leakageClass), 1, share, ...list(terminals.map(terminal => [terminal.flowInUse, terminal.flowWhenEmpty, factorOf(REDUCTION, terminal.control), factorOf(EXCESS, terminal.excess), terminal.extraFlow ?? 0, area(terminal)]))]
+  return [DUCTS.indexOf(ducts.leakageClass), 1, share, ...list(terminals.map(terminal => [terminal.flowInUse, ...(recirculates ? [terminal.freshFlowInUse ?? terminal.flowInUse] : []), terminal.flowWhenEmpty, recirculates ? 1 : factorOf(REDUCTION, terminal.control), factorOf(EXCESS, terminal.excess), terminal.extraFlow ?? 0, area(terminal)]))]
 }
 const WHEN = ['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS']
 const settingsOf = ({ startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC }) => [startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC]
 const extraOf = extra => extra === 'NONE' ? [0] : [1 + WHEN.indexOf(extra.when), ...settingsOf(extra.summer), ...settingsOf(extra.when === 'SUMMER_NIGHTS' || extra.when === 'SUMMER' ? extra.summer : extra.restOfYear)]
-const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling'])
+const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling', 'recirculation'])
+/** `Type_ventilation_mecaniq` of a unit that blows air of the rooms in again. */
+const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
 function unitOf(unit) {
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
   const { supply, extract, fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined, 'VENTILATION', 'a unit for several groups')
   refuse(unit.evaporativeCooling !== 'NONE', 'VENTILATION', 'air that water cools as it evaporates')
   refuse(unit.preheating !== undefined, 'VENTILATION', 'a coil that warms the air behind the exchanger')
-  return [1, 0, ...extraOf(extraVentilation), 1, 0, ...sideOf(extract), ...sideOf(supply), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
-    ...pair('whenEmptyW'), ...pair('inUseW'), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
+  const { recirculation: again } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
+  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), 1, 0, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
+    ...(recirculates ? [...pair('inUseW'), ...atFresh, ...pair('whenEmptyW')] : [...pair('whenEmptyW'), ...pair('inUseW')]), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
     frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
-    ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]), ...NO_COILS]
+    ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
+    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...NO_COILS]
 }
 /** The units and extractions of offices and teaching. A cold coil does not work in the DH. */
 export const systemsOfOffices = ventilation => [...lib.unitsOf(ventilation).map(unitOf), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, 0, ...sideOf(side)])]

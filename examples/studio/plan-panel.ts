@@ -31,7 +31,8 @@ import {
 import { importBrief } from './plan-import-brief.ts'
 import { giveLength, typed } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
-import { cut, remove } from './plan-pull.ts'
+import { beginPart, cut, pushBy, remove } from './plan-pull.ts'
+import { partLimits } from './plan-push.ts'
 import { bearingOf, facing, openingsHere, takesOpenings, underRoof } from './plan-sheet.ts'
 import {
   answerHere,
@@ -416,6 +417,43 @@ const insulationOf = ({ id, u }: Wall) =>
         place
       )
   )
+/** A part of a wall that goes in or out by itself: a rectangle becomes a U or a T. */
+function partOf(plan: Floor, i: number) {
+  const { id } = plan.walls[i],
+    { part } = desk
+  if (!part)
+    return lengthOf(plan, i) < 4
+      ? null
+      : h(
+          'div.planActs',
+          button(L('Pousser une partie du mur', 'Push a part of the wall'), 'part', () => beginPart(id))
+        )
+  const { least, beside } = partLimits,
+    long = lengthOf(plan, i),
+    put = (from: number, to: number) =>
+      from < beside - 1e-6 || to > long - beside + 1e-6 || to - from < least - 1e-6
+        ? goTo({
+            refused: L(
+              `Une partie mesure ${metres(least)} m au moins, et laisse ${metres(beside)} m de mur de chaque côté.`,
+              `A part is ${metres(least)} m wide at least, and leaves ${metres(beside)} m of wall on each side.`
+            )
+          })
+        : goTo({ part: { from, to } })
+  return [
+    field('part-from', L('Partie à pousser, depuis la gauche', 'Part to push, from the left'), part.from, 'm', value =>
+      put(value, value + part.to - part.from)
+    ),
+    field('part-wide', L('Sa largeur', 'Its width'), part.to - part.from, 'm', value =>
+      put(part.from, part.from + value)
+    ),
+    h(
+      'div.planActs',
+      button(L('Rentrer de 1 m', 'In by 1 m'), 'part-in', () => pushBy(id, -1)),
+      button(L('Sortir de 1 m', 'Out by 1 m'), 'part-out', () => pushBy(id, 1)),
+      button(L('Laisser le mur droit', 'Leave the wall straight'), 'part-none', () => goTo({ part: undefined }), 'link')
+    )
+  ]
+}
 function wallPanel(plan: Floor, i: number) {
   const { answers, own } = seen().described,
     { id, joined, soil } = plan.walls[i],
@@ -435,6 +473,7 @@ function wallPanel(plan: Floor, i: number) {
         guess: !known(plan)[i]
       }
     ),
+    joined ? null : partOf(plan, i),
     openingList(plan, i),
     openFields(plan, i),
     joined ? shiftOf(plan, i) : insulationOf(plan.walls[i]),
@@ -540,7 +579,7 @@ function northPanel() {
 }
 function cornerPanel(plan: Floor, at: number) {
   const hollow = inside(plan, at),
-    one = hollow || plan.pts.length === 4
+    one = !hollow || plan.pts.length === 6
   return [
     head(
       hollow ? L('Coin rentrant', 'Inside corner') : L('Coin', 'Corner'),
@@ -552,12 +591,20 @@ function cornerPanel(plan: Floor, at: number) {
           button(
             hollow
               ? L('Remplir ce coin', 'Fill this corner')
-              : L('Enlever ce coin, pour un L', 'Remove this corner, for an L'),
+              : plan.pts.length > 4
+                ? L('Enlever ce coin', 'Remove this corner')
+                : L('Enlever ce coin, pour un L', 'Remove this corner, for an L'),
             'cut',
             () => cut(at)
           )
         )
-      : h('p.planNote', L('La page calcule un seul coin en moins.', 'The page calculates one missing corner only.'))
+      : h(
+          'p.planNote',
+          L(
+            'Pour remplir ce creux, tirez son mur du fond jusqu’au bout.',
+            'To fill this hollow, pull its far wall to the end.'
+          )
+        )
   ]
 }
 const garageLine = ({ garage }: Plan) =>
@@ -631,6 +678,22 @@ const thickLine = (plan: Plan) =>
     (value, place) => attemptOwn(() => tried((_, whole) => setThick(whole, value / 100)), place),
     { digits: 0, guess: plan.thick === undefined }
   )
+/** Rooms without a ceiling begin at a gable, so with them there is nothing to choose. */
+function roofEnds({ open }: Plan) {
+  const { roof, storeys, ends } = seen().described.answers
+  return roof !== 'attic' || storeys === 'slopes' || open
+    ? null
+    : choice(
+        'ends',
+        L('Le toit finit', 'The roof ends'),
+        [
+          ['gables', L('par des pignons', 'in gables')],
+          ['hips', L('par des croupes', 'in hips')]
+        ],
+        ends,
+        value => answerHere({ ends: value as 'gables' | 'hips' })
+      )
+}
 function wholePanel(plan: Plan) {
   const guesses = openingsHere(plan).filter(({ assumed }) => assumed).length,
     count = L(`${guesses} ouverture${guesses > 1 ? 's' : ''}`, `${guesses} opening${guesses > 1 ? 's' : ''}`)
@@ -652,6 +715,7 @@ function wholePanel(plan: Plan) {
     sunspaceLine(plan),
     pergolaLines(plan),
     thickLine(plan),
+    roofEnds(plan),
     guesses
       ? h(
           'div.planLine',

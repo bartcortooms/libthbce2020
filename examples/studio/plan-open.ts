@@ -9,6 +9,7 @@ export const openLimits = { least: 1.5, spare: 1.5 } as const
 const usualFar = 5
 /** The gables of the attic over this floor, each with how far the straight roof behind it goes. */
 export function gablesOf(floor: Floor): { i: number; most: number }[] {
+  if (floor.pts.length > 6) return []
   const count = floor.pts.length,
     hollow = floor.pts.findIndex((_, i) => inside(floor, i))
   if (hollow >= 0) {

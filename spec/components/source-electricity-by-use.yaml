@@ -170,6 +170,27 @@ readings:
       sign: outvoted
       would_choose: by-the-demands
       against: 'Eq. 1960 (p. 1163) divides everything else that the same machine uses by the demands of the hour, and p. 687 says that the fans and pumps follow the loads of the services. For a tank these are the demands.'
+  heat-and-cold-in-one-hour:
+    kind: contradiction
+    question: Can a machine have a load for heating in an hour in which it was asked for cold?
+    where: Page 667 against p. 668 and Eq. 979, pp. 651 and 652
+    options:
+      never:
+        says: No. A machine that is asked for cold gives no heat to the rooms in that hour, and this component refuses a load for heating beside i_a_refroidi = 1.
+      machines-that-bring-heat-from-room-to-room:
+        says: 'Yes, for the two kinds of heat-moved-between-rooms, a DRV system and a thermofrigopompe. If they work for the heating, their load is that of the heating, and they were asked for cold all the same.'
+        effect: not-calculated
+    chosen: never
+    because: >
+      Page 667 says of a machine for cold and heat that in an hour in which both are asked only the cold is given, and that the indicator ida_refroidi serves to exclude the heating or not.
+      Against it, p. 668 has a rule of its own for DRV systems and thermofrigopompes, whose way of working is known only when the heating is calculated. If the heat of the cooling is not enough, Eq. 979 sets their load to 0 (p. 651) and then adds that of the heating (p. 652). It leaves the cold as it was, and does not change the indicator.
+      Then this component cannot be used in such an hour as it stands, although electricity-at-the-source of heat-moved-between-rooms says what it should give: all under cooling, by the first line of Eq. 1055. That line asks for the indicator only, and not for a load. No machine has both loads at once, because Eq. 979 keeps one of them.
+    status: The condition here follows p. 667 alone. Somebody who reads pp. 650 to 652, 667, 668 and 687 anew should say whether it has to make an exception for the two kinds. No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: machines-that-bring-heat-from-room-to-room
+      against: 'Page 668 names these two kinds apart from the machines of p. 667, and Eq. 979 (p. 652) gives them a load for heating in an hour in which cold was asked.'
 
 domain:
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }

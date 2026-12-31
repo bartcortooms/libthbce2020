@@ -204,13 +204,14 @@ function head(pen: Pen, massing: Massing, sides: Side[], base: number) {
   if (ridge !== undefined && !attic) crown(pen, massing, sides, base)
 }
 /** Metres that the slopes rise for each metre in plan. */
-function climbOf({ footprint, pitch, ridge = 0, height, ridgeAxis }: Massing) {
-  if (footprint.length > 4) return pitch ?? 0
+function climbOf({ gables, footprint, pitch, ridge = 0, height, ridgeAxis }: Massing) {
+  if (gables || footprint.length > 4) return pitch ?? 0
   const across = footprint.map(point => point[ridgeAxis === 'x' ? 1 : 0])
   return (2 * (ridge - height)) / (Math.max(...across) - Math.min(...across))
 }
 /** Whether the roof ends over this wall in a gable. */
-function endsRoof({ footprint, ridgeAxis }: Massing, side: Side) {
+function endsRoof({ gables, first = 0, footprint, ridgeAxis }: Massing, side: Side) {
+  if (gables) return gables.includes(side.edge - first)
   const alongX = Math.abs(side.way[0]) < 0.5
   if (footprint.length === 4) return alongX !== (ridgeAxis === 'x')
   const { corner, ends, widths } = wingsOf(footprint),

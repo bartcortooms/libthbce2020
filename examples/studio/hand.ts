@@ -1,4 +1,4 @@
-// The house under a slider, while it is in the hand: its figures move along. They are those of the library for the house on
+// The house under a slider or on the plan, while it is in the hand: its figures move along. They are those of the library for the house on
 // screen, plus the step that the fast calculation finds from that house to this one, so nothing jumps when the hand takes
 // the slider. The library calculates the year when it is let go, as after any change, and its figure takes their place.
 import { bothEnds } from './ends.ts'
@@ -36,12 +36,14 @@ const live = () =>
 export const followed = () => Boolean(hand?.seen && live())
 export function hold(setting: Offered, patch: Patch) {
   const from = startOf(setting),
-    { files } = from,
     run = from === state ? ownYear() : state.start?.run
+  take(wouldBe(setting, patch), from.files, isFact() ? undefined : run)
+}
+/** A house under the hand on its plan. What is drawn goes for every house it is compared with, so no year stands beside it. */
+export const holdPlan = (inputs: Inputs) => take(inputs, state.files)
+function take(inputs: Inputs, files: Base['files'], before?: Run) {
   hand = {
-    inputs: wouldBe(setting, patch),
-    files,
-    before: isFact() ? undefined : run,
+    ...{ inputs, files, before },
     held: true,
     seen: live() ? hand!.seen : undefined
   }

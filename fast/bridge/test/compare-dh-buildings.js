@@ -1,6 +1,7 @@
 // The fast DH of flats, offices and teaching beside the library, in the result and in every hour.
 //
 //   node fast/bridge/test/compare-dh-buildings.js rooms [first] [number]               the offices of the specification with other ventilation, lamps, water and uses
+//   node fast/bridge/test/compare-dh-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
 //   node fast/bridge/test/compare-dh-buildings.js flats [first seed] [number]          random houses as flats
 //   node fast/bridge/test/compare-dh-buildings.js <weather directory> <study file>...  imported studies of flats, with the official years `<zone>_Th-BC.csv` and `<zone>_Th-D.csv`
 //
@@ -51,16 +52,30 @@ export function randomPart(seed) {
   return declaration
 }
 
+/** The same offices with an air handling unit that blows air of the rooms in again: of type 2, or with `byNeed` of type 3 or 4. */
+export function withRecirculation(seed, byNeed = false) {
+  const declaration = randomPart(seed), { ventilation } = declaration.officeEquipment, { one, between } = dice(seed + 8e6), { unit } = ventilation
+  // An office without a unit would say nothing about it.
+  if (unit === 'NONE') return withRecirculation(seed + 1000, byNeed)
+  unit.recirculation = { control: one(['STANDARD', 'OPTIMISED']), leastFreshAirUpToC: between(0, 10), allFreshAirAtC: between(12, 18), ...(byNeed ? { follows: one(['TEMPERATURE', 'FLOW']) } : {}) }
+  for (const name of ['supply', 'extract']) {
+    for (const terminal of unit[name].terminals) Object.assign(terminal, { freshFlowInUse: terminal.flowInUse, flowInUse: terminal.flowInUse * 2.5, control: 'NONE' })
+    unit.fans[name].freshInUseW = unit.fans[name].inUseW / 2
+  }
+  return declaration
+}
+
 const yearFor = async declaration => summerAt(declaration)
 const count = (from, number) => Array.from({ length: number }, (_, k) => +from + k)
 /** Each gives a name and the study by a profile. */
-export async function* rooms(from = 0, number = 5) {
+export async function* rooms(from = 0, number = 5, of = randomPart) {
   for (const seed of count(from, +number)) {
-    const declaration = randomPart(seed), climate = await yearFor(declaration)
+    const declaration = of(seed), climate = await yearFor(declaration)
     const by = (equipment, profile) => T.compileBioclimatic({ ...declaration, officeEquipment: { ...equipment, ...(profile === 'closest' ? { comfortProfile: 'closest' } : {}) } }, climate)
     yield [seed, profile => by(declaration.officeEquipment, profile)]
   }
 }
+export const handling = (from, number) => rooms(from, number, seed => withRecirculation(seed, seed % 2 === 1))
 const homes = study => profile => T.withComfortProfile(study, profile)
 export async function* flats(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
@@ -82,7 +97,7 @@ export async function* imported(weather, by, ...files) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareDhBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

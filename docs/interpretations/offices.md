@@ -43,6 +43,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Doubt:* small.
 - **AMB-387 · Extra ventilation** (§6.12, Eqs. 758 to 779, pp. 461 to 469). The rooms ask for it above one temperature until they are below another. That call is remembered through hours in which the clock or the air outdoors keeps the fans off. While it runs, the air goes past the heat exchanger, also in a unit without a bypass, and no water evaporates.
   - *Why.* The two temperatures form a loop that keeps its state, and the text gives the condition of the hour apart from it. Without going past the exchanger, the stale air would warm the fresh air that has to cool.
+  - *Which season.* Extra ventilation takes the season of the group itself, which changes at 9 h. Eq. 762 (p. 466) prints `Aut_fr,pro`, and so does Eq. 765 for the choice between the settings of summer and of the rest of the year. The machines that cool follow at the next midnight in UTC (`Aut_fr,eff`, AMB-207), and water that evaporates goes with them in a cooled office (Eq. 410). Until version 0.23.0 extra ventilation in the Cep of a cooled office took the season of the machines, by mistake.
   - *Doubt:* small to medium for a unit without a bypass.
 - **AMB-388 · Water that evaporates in the stale air** (§6.3.3.4.2, Eqs. 476 to 485, pp. 363 and 375). The formula for saturated air takes the water in grams, and the search goes in steps of 0.1 g/kg with a straight line in the last one. The humidifier reaches 80 % (Tableau 61). Air that is already more humid than that passes unchanged.
   - *Why.* With kilograms the air would never be saturated.
@@ -60,7 +61,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Doubt:* small. No study with several units has been compared.
 - **AMB-390 · Heat of hot water** (§8.21 to §8.24 and §9.24). What tanks and pipes lose in the rooms is in the DH of offices when `officeEquipment.hotWater` describes electric tanks or the tank of the machine that heats the rooms (AMB-417). Pipes outside the heated rooms and other hot water are not calculated for offices yet, so their heat is left out.
   - *Effect:* a little too low. In two offices the heat of electric tanks raises DH by 1 to 2 %. Where DH is only 1 or 2 °C·h it adds up to 0.6.
-- **AMB-391 · Start of the year in Th-D.** The rooms start at 19 °C, the setpoint of heating (Eq. 837), with the humidity of the air outdoors. A declaration can give another start.
+- **AMB-391 · Start of the year in Th-C and Th-D.** The rooms start with 19 °C in the air and 18 °C in the mass, as in homes ([AMB-034](heat-balance.md#initial-conditions-and-seasonal-controls)), and with the humidity of the air outdoors. A declaration can give another start. Until version 0.23.0 the mass started at 19 °C too.
   - *Doubt:* none for the result. It is gone long before the first warm day, except from storage over the year, whose first temperature the text gives.
 - **AMB-392 · Codes for the equipment of offices in a study file** (`importRseeOffice`). The published format does not explain its codes. We read them in the order of the tables: leaks of ducts (Tableau 59), excess of the flow (Tableau 58), control of the flow (Tableau 57), and presence and daylight for lamps (Tableaux 78 and 79). The efficiency of an exchanger has the order that p. 346 prints: 0 declared, 1 justified, 2 certified. The six numbers of extra ventilation are the two hours, the temperature that starts it, the one that stops it, the smallest difference and the lowest temperature outdoors. Ducts without an area get the default of Eq. 424 with the share in the heated volume of the file. The ducts outside it are in the open air.
   - *Why.* Files that write a value beside a code agree with this order.
@@ -110,7 +111,8 @@ Section and equation numbers are those of Annexe III unless another source is na
     - The condition for warmer rooms prints the same symbol twice (pp. 367 and 371). We compare the end of the hour before with that of one hour earlier, as the words beside it say.
     - Eq. 449 takes the largest of two negative flows. We take the larger flow, as for the air blown in: p. 370 calls the two profiles identical.
     - The flow goes on from that of the hour before, but never outside the two flows of this hour (Figure 73).
-  - *Doubt: medium* for the last point, small for the rest. No study with such a unit has been compared.
+  - *Air that type 4 draws out of the rooms.* For the air balance of the rooms it is the mass that the unit blows in (Eq. 159, p. 155, « dans le cas d’une CTA à débits variables »). Eq. 451 (p. 371) contradicts this: there the outlets draw out a flow of their own. We use that one inside the unit, for its fan and its exchanger, and Eq. 159 for the rooms. Until version 0.23.0 the rooms lost the flow of the outlets, by mistake. The specification has the same reading (`air-drawn-out-by-a-variable-unit`).
+  - *Doubt: medium* for the last two points, small for the rest. No study with such a unit has been compared.
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.
