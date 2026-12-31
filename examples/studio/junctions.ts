@@ -6,7 +6,8 @@ import { field, typed } from './field.ts'
 import { h, part } from './live.ts'
 import { L, fixed, n, rich } from './i18n.ts'
 import { declare } from './model.ts'
-import { hasJoint } from './own-junctions.ts'
+import { hasJoint, leastInsulation } from './own-junctions.ts'
+import { resistanceOf } from './insulation.ts'
 import { describedBy } from './own.ts'
 import { psiRange, readPsi, writePsi, type Given } from './psi.ts'
 import { junctionName } from './junction-names.ts'
@@ -16,7 +17,13 @@ import type { Inputs, Patch } from './types.ts'
 function sourceWords({ source, psiValue, b }: MeasuredJunction) {
   const page = /Th-U 5\/5.*?p\. (\d+)/.exec(source)?.[1],
     from = source.includes('teaching value of our own')
-      ? L('valeur à nous, sans source', 'our own value, without a source')
+      ? L('valeur à nous, sans source', 'our own value, without a source') +
+        (source.includes('bare one has 0.77')
+          ? L(
+              ' : acrotère isolé. Sans isolant, 0,77 (Th-U 5/5, p. 59)',
+              ': insulated parapet. A bare one has 0.77 (Th-U 5/5, p. 59)'
+            )
+          : '')
       : source.includes('chosen by the visitor') && !(page && psiValue === 0.75)
         ? L('votre valeur', 'your value')
         : page
@@ -101,6 +108,14 @@ const limitWords = () =>
     'L’article 22 de l’arrêté du 4 août 2021 demande l’un ou l’autre : plus de 15 °C en hiver sur toutes les faces intérieures, ou un ratio ψ d’au plus 0,33 avec un ψ moyen d’au plus 0,6 au bord des planchers d’étage.',
     'Article 22 of the order of 4 August 2021 asks for one or the other: more than 15 °C in winter on every inside face, or a ratio ψ of at most 0.33 with a mean ψ of at most 0.6 at the edges of upper floors.'
   )
+/** The tables start at an insulation that some houses do not have. */
+const poorWords = ({ wall, slab }: Inputs) =>
+  resistanceOf('wall', wall) < 2 || (slab >= leastInsulation && slab < 1.4)
+    ? L(
+        'Ses tableaux supposent un isolant d’au moins R = 2 dans les murs et 1,4 sous le sol. Ici il y en a moins : leurs valeurs sont donc moins sûres. ',
+        'Its tables suppose an insulation of at least R = 2 in the walls and 1.4 under the ground floor. Here there is less, so their values are less certain. '
+      )
+    : ''
 const Rows = ({ inputs, onTry }: { inputs: Inputs; onTry: (patch: Patch) => void }) => {
   const { rows, total, ratio } = bridgesOf(inputs),
     [fault, blame] = useState('')
@@ -170,9 +185,12 @@ const Rows = ({ inputs, onTry }: { inputs: Inputs; onTry: (patch: Patch) => void
     h(
       'small',
       L(
-        'ψ est en W/(m·K). Les longueurs suivent le plan. Les appuis des fenêtres comptent avec les murs. ',
-        'ψ is in W/(m·K). The lengths follow the plan. Window sills count with the walls. '
-      ) + limitWords()
+        'ψ est en W/(m·K). Les longueurs suivent le plan. Le bord des fenêtres compte avec les murs. ',
+        'ψ is in W/(m·K). The lengths follow the plan. The edges of the windows count with the walls. '
+      ) +
+        L('Th-U 5/5 : édition de 2001, copie non officielle. ', 'Th-U 5/5: edition of 2001, unofficial copy. ') +
+        poorWords(inputs) +
+        limitWords()
     )
   ]
 }
