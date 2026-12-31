@@ -383,6 +383,27 @@ impl<'a> Group<'a> {
         self.season.aut_fr_pro
     }
 
+    /// Whether the group is in its own heating season, `Aut_ch_pro`. Known after `seasons`.
+    #[inline(always)]
+    pub fn own_heating_season(&self) -> bool {
+        self.season.aut_ch_pro
+    }
+
+    /// Whether the equipment takes over the season in hour `i`, as `seasons` does it: at the first hour of a day in Th-C.
+    #[inline(always)]
+    pub fn equipment_follows(&self, i: usize) -> bool {
+        let h = &self.r.hours[i];
+        let decides = if self.r.rules.season_hour == SeasonHour::Closest { h.ihj == 9 } else { h.hleg_deb == 9 };
+        self.r.calc == Calc::ThC && h.ihj == 1 || self.at_once && (decides || i == 0)
+    }
+
+    /// Component `running-season-of-a-group`: the season of the generation for a group that is always connected to it. Between `seasons` and `begin` of an
+    /// hour in which `equipment_follows`.
+    pub fn heats_with(&mut self, i: usize, season: bool) {
+        self.aut_ch_eff = season;
+        self.eff[self.r.hours[i].j as usize] = season;
+    }
+
     /// What the equipment is asked for in this hour. Known after `temperatures`.
     #[inline(always)]
     pub fn asked(&self) -> &Asked {

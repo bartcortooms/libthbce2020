@@ -1,4 +1,5 @@
 //! Bbio, DH, Cep and Cep,nr of an ordinary new French house by the method Th-BCE 2020, and the Bbio and DH of flats, offices and some other uses (`flat_building.rs` and `flat_building_dh.rs`).
+//! `flat_building_cep.rs` has the Cep and Cep,nr of blocks of flats.
 //! Every function names the component of the specification that it follows, and its pages.
 
 pub mod air;
@@ -9,17 +10,20 @@ pub mod bbio;
 pub mod boiler;
 pub mod calendar;
 pub mod climate;
+pub mod common_parts;
 pub mod cooled_floor;
 pub mod emitters;
 pub mod envelope;
 pub mod fans;
 pub mod flat;
 pub mod flat_building;
+pub mod flat_building_cep;
 pub mod flat_building_dh;
 pub mod flat_cep;
 pub mod flat_dh;
 pub mod flat_plant;
 pub mod gas_water;
+pub mod generation;
 pub mod ground;
 pub mod heat_pump;
 pub mod house;
@@ -48,3 +52,4 @@ pub mod ventilation;
 #[cfg(target_arch = "wasm32")]
 pub mod web;
 pub mod year;
+mod zones;

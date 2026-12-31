@@ -40,7 +40,7 @@ impl Place {
             Place::Outside(b) => b * theta_e + (1.0 - b) * inside,
         }
     }
-    fn is_inside(self) -> bool {
+    pub(crate) fn is_inside(self) -> bool {
         self == Place::Inside
     }
 }

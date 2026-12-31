@@ -131,6 +131,19 @@ pub enum Pump {
     ReducedPressure,
 }
 
+impl Pump {
+    /// Eq. 908 (p. 599), and the same for the pipes of a group: its power as a share of that at the design flow, for the part `x` of that flow.
+    #[inline(always)]
+    pub fn share(self, x: f64) -> f64 {
+        match self {
+            Pump::None => 0.0,
+            Pump::ConstantSpeed => 1.0,
+            Pump::ConstantPressure => x.powf(2.0 / 3.0),
+            Pump::ReducedPressure => (0.5 * x + 0.5 * x * x).powf(2.0 / 3.0),
+        }
+    }
+}
+
 /// A network of heating pipes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HeatingPipes {
@@ -217,12 +230,7 @@ impl HeatingPipes {
         };
         let ret = departure - drop;
         let x = q_eff / self.q_nom;
-        let mod_pump = match self.pump {
-            Pump::None => 0.0,
-            Pump::ConstantSpeed => mod_losses,
-            Pump::ConstantPressure => mod_losses * x.powf(2.0 / 3.0),
-            Pump::ReducedPressure => mod_losses * (0.5 * x + 0.5 * x * x).powf(2.0 / 3.0),
-        };
+        let mod_pump = mod_losses * self.pump.share(x);
         let mean = (ret + departure) / 2.0;
         let around = self.b * theta_e + (1.0 - self.b) * theta_i;
         let lost_inside = mod_losses * self.u_inside * self.inside * (mean - theta_i).max(0.0);

@@ -73,9 +73,7 @@
 //!
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
-use crate::air::*;
 use crate::air_systems::*;
-use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::envelope::Opaque;
 use crate::fans::{FanControl, FanUse, Fans};
@@ -88,13 +86,15 @@ use crate::pipes::*;
 use crate::plant::{Equipment, HousePlant};
 use crate::room::*;
 use crate::rules::*;
-use crate::schedule::Schedule;
+use crate::calendar::Hour;
+use crate::schedule::{Schedule, Timetables};
 use crate::seasons::Calc;
 use crate::storage::Storage;
 use crate::summer::Limits;
 use crate::usage::{fan_shares, of_homes, plugs, teaches};
 use crate::ventilation::{duct_class, BaseFlow, Outlet};
 use crate::year::*;
+use crate::zones::{Ground, Walk};
 use std::ops::Range;
 
 /// Changes with every change of the layout above.
@@ -172,7 +172,7 @@ pub struct DhBuilding {
     pub taps: Vec<SharedTaps>,
 }
 
-fn ventilators(r: &mut Reader, usage: u8, area: f64) -> R<Vec<Fans>> {
+pub(crate) fn ventilators(r: &mut Reader, usage: u8, area: f64) -> R<Vec<Fans>> {
     let l = fans(r)?;
     let sum = |used: FanUse| l.iter().filter(|f| f.used == used).map(|f| f.rooms / area).sum::<f64>();
     // The conditions of the component, pp. 994 to 998.
@@ -246,8 +246,16 @@ fn side(rules: &Rules, r: &mut Reader, usage: u8, living: f64, low: bool) -> R<(
     Ok((Side::new(&terminals, building, leak, project.then_some(share), low)?, switched, !project && !terminals.is_empty()))
 }
 
-/// `served`: how many systems each group has, and whether one of them has the default ducts.
-fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)]) -> R<AirSystem> {
+/// Electricity of a system, W: of all fans in an empty hour, in an occupied one, and while they run faster, and of the exchanger while the air goes through it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct AirPower {
+    pub fans: [f64; 2],
+    pub extra: f64,
+    pub exchanger: f64,
+}
+
+/// `served`: how many systems each group has, and whether one of them has the default ducts. `power`: what the use of energy needs follows, as `flat_building_cep.rs` describes it.
+pub(crate) fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)], power: bool) -> R<(AirSystem, AirPower)> {
     let (balanced, low) = (r.flag()?, r.flag()?);
     if low && (balanced || zone.usage > 2) {
         return Err("building: low pressure is for extraction in homes".into());
@@ -300,11 +308,23 @@ fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bo
     } else {
         None
     };
-    Ok(AirSystem { groups, extra, unit })
+    let mut used = AirPower::default();
+    if let (true, Some(u)) = (power, &unit) {
+        used = AirPower { fans: u.fans.map(|f| f[0] + f[1]), extra: u.fans_extra[0] + u.fans_extra[1], exchanger: r.num()? };
+    } else if power {
+        // Component `extract-fan`, Eqs. 640 to 645 and 779, and `low-pressure-extract-fan` with the same mean (pp. 397 to 408).
+        let [low, high, extra] = r.list()?;
+        let week = fans_of_homes([low; 2], [high; 2], most)[0];
+        used = AirPower { fans: if zone.usage > 2 { [low, high] } else { [week; 2] }, extra, exchanger: 0.0 };
+    }
+    if used.fans.iter().chain([&used.extra, &used.exchanger]).any(|w| *w < 0.0) {
+        return Err("building: a ventilation system with a power below 0".into());
+    }
+    Ok((AirSystem { groups, extra, unit }, used))
 }
 
 /// Groups of the building, each once in the list and in `taken`.
-fn members(r: &mut Reader, total: usize, taken: &mut [bool]) -> R<Vec<usize>> {
+pub(crate) fn members(r: &mut Reader, total: usize, taken: &mut [bool]) -> R<Vec<usize>> {
     let l = r.many(total, |r| r.index(total - 1))?;
     if l.is_empty() || l.iter().any(|k| std::mem::replace(&mut taken[*k], true)) {
         return Err("building: shared pipes need groups, and a group belongs to one network of each kind".into());
@@ -324,7 +344,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
             Ok(())
         })?;
         let mut served = vec![(0, false); zone.groups.len()];
-        let systems = r.many(1000, |r| system(rules, r, &zone, &mut served))?;
+        let systems = r.many(1000, |r| Ok(system(rules, r, &zone, &mut served, false)?.0))?;
         // By default each would have the ducts of all the living area.
         if zone.usage == 1 && served.iter().any(|(n, default)| *n > 1 && *default) {
             return Err("building: a group of a house with several ventilation systems needs the area of the ducts of each".into());
@@ -429,12 +449,12 @@ impl Plant for Running<'_> {
     }
 }
 
-fn times(g: Given, homes: f64) -> Given {
+pub(crate) fn times(g: Given, homes: f64) -> Given {
     if homes == 1.0 { g } else { Given { recup_conv: g.recup_conv * homes, recup_rad: g.recup_rad * homes, q_req_gen_ch: g.q_req_gen_ch * homes, q_req_gen_fr: g.q_req_gen_fr * homes, used: g.used.map(|x| x * homes) } }
 }
 
 /// Component `recovered-losses` (pp. 1338 and 1339): half of it goes to the air of the next hour.
-fn recovered(rules: &Rules, heat: f64) -> Given {
+pub(crate) fn recovered(rules: &Rules, heat: f64) -> Given {
     let half = if rules.recovery == Recovery::ThCOnly { 0.0 } else { 0.5 * heat };
     Given { recup_conv: half, recup_rad: half, ..Default::default() }
 }
@@ -460,22 +480,9 @@ pub struct DhOfBuilding {
     rho: Vec<f64>,
 }
 
-/// What does not change during the year.
-struct Ground<'a> {
-    rules: &'a Rules,
-    hours: &'a [Hour],
-    climate: &'a Climate,
-    building: &'a DhBuilding,
-    rooms: &'a [Rooms<'a>],
-    /// The groups of each zone.
-    ranges: &'a [Range<usize>],
-    /// The hot water of the zone of each group is on, by the hour: not in the holidays of schools (Eq. 47, p. 62).
-    warm: &'a [Option<Vec<bool>>],
-}
-
-/// The year of all zones side by side: they touch each other only through pipes that they share. An hour has the order of YEAR.md, and that of p. 134 for the hall.
-fn year(x: &Ground, rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfBuilding> {
-    let (rules, building) = (x.rules, x.building);
+/// The year of all zones side by side: they touch each other only through pipes that they share. `zones.rs` has their rooms.
+fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfBuilding> {
+    let rules = x.rules;
     let n = x.rooms.len();
     let parts: Vec<&Summer> = building.zones.iter().flat_map(|z| &z.summer).collect();
     let mut equipment: Vec<Option<Equipment>> = parts.iter().map(|s| if let Heaters::Own { equipment, .. } = &s.heaters { Some(equipment.clone()) } else { None }).collect();
@@ -494,12 +501,9 @@ fn year(x: &Ground, rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfB
         g.rho = *rho;
     }
     let mut gs: Vec<Group> = x.rooms.iter().zip(&mut plants).map(|(r, p)| Group::new(r, p.before())).collect();
-    let mut guess = vec![FIRST_PRESSURE; n];
-    let mut moved = vec![Moved::default(); n];
     let mut given = vec![Given::default(); n];
-    let mut before: Vec<Before> = Vec::with_capacity(n);
-    let (mut states, mut flows, mut hall) = (Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
     let mut out = DhOfBuilding { groups: vec![GroupDh::default(); n], systems: vec![[0; 3]; systems.iter().map(Vec::len).sum()], ..Default::default() };
+    let mut walk = Walk::new(x, systems);
     let mut cold = vec![0u32; n];
     let mut waters = Vec::new();
     // Eqs. 1740 to 1745: the loss of a loop is the same in every hour in which it is warm.
@@ -509,60 +513,16 @@ fn year(x: &Ground, rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfB
     };
     let loops: Vec<(f64, f64)> = building.taps.iter().map(|l| (l.loss(l.groups.iter().map(theta_of).fold(f64::MIN, f64::max)), l.groups.iter().map(|k| x.rooms[*k].room.a_gr).sum())).collect();
 
-    for (i, h) in x.hours.iter().enumerate() {
+    for i in 0..x.hours.len() {
         let air = &x.climate.air[i];
-        let mut place = 0;
-        for (z, range) in x.ranges.iter().enumerate() {
-            let slot = &x.rooms[range.start].usage.schedule.slots[i];
-            before.clear();
-            for k in range.clone() {
-                gs[k].seasons(i)?;
-                gs[k].begin(i);
-                let (theta_i, omega) = gs[k].air();
-                plants[k].air(i, theta_i, omega, gs[k].may_heat());
-                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season() });
-                let through = parts[k].aired[(slot.i_vent > 0.0) as usize];
-                moved[k] = Moved { q_aeration: if through > 0.0 { aired(through, air) } else { 0.0 }, ..Default::default() };
-            }
-            // The ventilation of the project. A unit has its heating season if one of its groups has: `season-of-a-network`.
-            for s in &mut systems[z] {
-                let season = s.groups.iter().any(|g| gs[range.start + g.group].may_heat());
-                let a = s.hour(rules, air, h.hleg_deb, slot.i_vent > 0.0, season, &before, &mut moved[range.clone()]);
-                for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
-                    *n += yes as u32;
-                }
-                place += 1;
-            }
-            states.clear();
-            states.extend(range.clone().map(|k| (&x.rooms[k].balance, before[k - range.start].theta_i, before[k - range.start].omega, moved[k].q_souffle + moved[k].q_repris)));
-            if building.zones[z].zone.shares_air {
-                zone_air_balance(&states, air.t_e, air.we, air.wind, guess[range.start], &mut flows, &mut hall);
-                guess[range.start] = flows[0].p_ib;
-            } else {
-                flows.clear();
-                hall.clear();
-                for (s, guess) in states.iter().zip(&mut guess[range.clone()]) {
-                    let f = s.0.solve(air.t_e, air.we, air.wind, s.1, s.2, s.3, *guess);
-                    *guess = f.p_ib;
-                    flows.push(f);
-                    hall.push(0.0);
-                }
-            }
-            for k in range.clone() {
-                if hall[k - range.start] <= NO_FLOW {
-                    gs[k].temperatures(i, &mut plants[k], moved[k], flows[k - range.start], None)?;
-                }
-            }
-            if hall.iter().any(|q| *q > NO_FLOW) {
-                let mix = imaginary_hall(range.clone().map(|k| (hall[k - range.start], gs[k].asked().now.i_end, before[k - range.start].omega)));
-                for k in range.clone() {
-                    let q = hall[k - range.start];
-                    if q > NO_FLOW {
-                        gs[k].temperatures(i, &mut plants[k], moved[k], flows[k - range.start], mix.map(|(theta, omega)| Arrival { q, theta, omega }))?;
-                    }
-                }
-            }
+        for g in &mut gs {
+            g.seasons(i)?;
         }
+        walk.hour(x, i, &mut gs, &mut plants, |place, a| {
+            for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
+                *n += yes as u32;
+            }
+        })?;
         // The equipment, whose losses warm the rooms in the next hour.
         for k in 0..n {
             given[k] = plants[k].hour(gs[k].asked())?;
@@ -589,7 +549,7 @@ fn year(x: &Ground, rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfB
             }
         }
         for (l, (loss, area)) in building.taps.iter().zip(&loops) {
-            if l.groups.iter().any(|k| x.warm[*k].as_ref().is_none_or(|w| w[i])) {
+            if l.groups.iter().any(|k| warm[*k].as_ref().is_none_or(|w| w[i])) {
                 for k in &l.groups {
                     warm_up(&mut given[*k], recovered(rules, 0.6 * (x.rooms[*k].room.a_gr / area * loss)));
                 }
@@ -604,7 +564,7 @@ fn year(x: &Ground, rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfB
         }
         if x.rooms[0].first_hour_only {
             out.end = gs.iter().map(|g| (g.out.end, g.out.end_op)).collect();
-            out.rho = systems.iter().flatten().flat_map(|s| &s.groups).map(|g| g.rho).collect();
+            out.rho = walk.systems.iter().flatten().flat_map(|s| &s.groups).map(|g| g.rho).collect();
             return Ok(out);
         }
     }
@@ -614,9 +574,14 @@ fn year(x: &Ground, rho: &[f64], mut look: impl FnMut(usize, &Trace)) -> R<DhOfB
     Ok(out)
 }
 
-fn warm_up(g: &mut Given, more: Given) {
+pub(crate) fn warm_up(g: &mut Given, more: Given) {
     g.recup_conv += more.recup_conv;
     g.recup_rad += more.recup_rad;
+}
+
+/// Eqs. 47 and 48: whether the hot water of a school is on, by the hour. It is off in the holidays. Nothing for another use, where it is always on.
+pub(crate) fn school_days(usage: u8, t: &Timetables, hours: &[Hour]) -> Option<Vec<bool>> {
+    teaches(usage).then(|| hours.iter().map(|h| h.m == 0 || t.occ.year[h.m as usize - 1][h.s as usize - 1] != 0.0).collect())
 }
 
 impl Desk {
@@ -641,8 +606,7 @@ impl Desk {
         let mut ready = sun.iter().zip(&panes);
         for (z, balances) in b.zones.iter().zip(&balances) {
             let (t, usage) = z.zone.usage(rules, &self.timetables, &self.others, &self.schedules)?;
-            // Eqs. 47 and 48: 0 in the holidays of a school.
-            let holidays = teaches(z.zone.usage).then(|| self.hours.iter().map(|h| if h.m == 0 { true } else { t.occ.year[h.m as usize - 1][h.s as usize - 1] != 0.0 }).collect::<Vec<bool>>());
+            let holidays = school_days(z.zone.usage, t, &self.hours);
             for ((g, s), balance) in z.zone.groups.iter().zip(&z.summer).zip(balances) {
                 let f = &g.flat;
                 let (opaque, panes) = ready.next().ok_or("building: a group without its sun")?;
@@ -680,8 +644,10 @@ impl Desk {
                 });
             }
         }
+        let shares_air: Vec<bool> = b.zones.iter().map(|z| z.zone.shares_air).collect();
+        let aired: Vec<[f64; 2]> = b.zones.iter().flat_map(|z| &z.summer).map(|s| s.aired).collect();
         let mut rho = vec![1.2; b.zones.iter().flat_map(|z| &z.systems).map(|s| s.groups.len()).sum()];
-        let ground = |rooms: &[Rooms], rho: &[f64], look: &mut dyn FnMut(usize, &Trace)| year(&Ground { rules: r, hours: &self.hours, climate, building: b, rooms, ranges: &ranges, warm: &warm }, rho, look);
+        let ground = |rooms: &[Rooms], rho: &[f64], look: &mut dyn FnMut(usize, &Trace)| year(&Ground { rules: r, hours: &self.hours, climate, rooms, ranges: &ranges, shares_air: &shares_air, aired: &aired }, b, &warm, rho, look);
         if r.summer_start == SummerStart::Steady {
             // The first hour is repeated until it ends as it began.
             let mut state = vec![([19.0, 19.0, 18.0, climate.air[0].we], 19.0); rooms.len()];
