@@ -40,6 +40,7 @@ Results of a declaration that 0.20.0 accepts change in five cases. The first is 
 - **`importRsee` reads school canteens and sports halls** (uses 25, 26 and 27) for their Bbio, with permits from 1 May 2026. We have seen no real file with these uses, and the numbers of the rooms of sports halls are uncertain. (AMB-504 and AMB-505)
 - **`importRseeUses` reads a building with several uses,** such as a school with its canteen and sports hall, for the Bbio of the building and of each part. (AMB-506)
 - **The Atelier opens canteens, sports halls and buildings with several uses** from a study, for their Bbio, with one part at a time in the picture. It says why their DH and Cep are missing.
+- **The kWh beside the months of a large building are no longer cut off in the Atelier.** They stand in MWh where four digits do not fit.
 - **The share of a tank that its second heater warms** counts from a study file only when the file marks it as entered, and is one half otherwise. A share beside the code of the default was used before. One office changes: its hot water goes from 44 to 1 % above the file, and its Cep from 2.5 % above to 2 % below. (AMB-496)
 - **`importRseeOfficeGroups`** also reads what the Cep of each group needs, with heaters, tanks, lifts and panels that the groups share.
 

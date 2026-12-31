@@ -15,7 +15,7 @@ import {
 } from 'libthbce2020'
 import { available, computed, figuresOfRun } from '../examples/studio/figures.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
-import { wholeOf } from '../examples/studio/home-words.ts'
+import { shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { defaults } from '../examples/studio/model.ts'
 import { buildingName, homesTogether, openStudy, resultsOf, studySize, takeBuilding } from '../examples/studio/rsee.ts'
@@ -25,6 +25,7 @@ import { studyTitle } from '../examples/studio/study.ts'
 import { reasonsFor } from '../examples/studio/study-notes.ts'
 import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/studio/study-read.ts'
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
+import { useWords } from '../examples/studio/use-words.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
 import { besideOffices, besideTwoZones, flats, mixed, offices, onOneHeater, withResults } from './rsee-mixed-file.js'
 import { besideEachOther, equippedFile, roomsFile } from './rsee-teaching-file.js'
@@ -312,5 +313,43 @@ describe('a school with its canteen and its sports hall', () => {
   it('still reads the other part of a declaration that was saved without a list', () => {
     const { declaration } = opened(mixed).last
     expect(usesOf({ ...declaration, beside: besideOf(declaration)[0] })).toEqual(['homes', 'offices'])
+  })
+})
+
+describe('the words for a building agree in French', () => {
+  const zones = (...usages) => usages.map(usage => ({ usage, groups: [{}], dwellingInfo: { numberOfDwellings: 4 } })),
+    alone = [1, 2, 3, 4, 5, 7, 25, 26, 27].map(usage => ({ building: { zones: zones(usage) } })),
+    // The same with another use beside it, then a building in two zones and in two groups.
+    beside = alone.map(house => ({
+      ...house,
+      beside: [{ use: house.building.zones[0].usage === 3 ? 'homes' : 'offices' }]
+    })),
+    parts = ['zones', 'groups'].flatMap(division => [0, 1].map(part => ({ ...alone[1], part, division }))),
+    feminine = { article: /^(la |l’école )/, this: /^cette /, it: 'elle', held: 'la', e: 'e' },
+    masculine = { article: /^le /, this: /^(ce|cet) /, it: 'il', held: 'le', e: '' }
+
+  it('has one name in the singular, and the pronouns and endings of its gender', () => {
+    const named = new Set()
+    for (const house of [...alone, ...beside, ...parts])
+      for (const words of [wholeOf(house), shownIn(house, 'dh')]) {
+        const { article, this: these, ...own } = [feminine, masculine].find(({ e }) => e === words.e)
+        named.add(words.the)
+        expect(words.the).toMatch(article)
+        expect(words.this).toMatch(these)
+        expect(words).toMatchObject(own)
+      }
+    expect([...named]).toEqual(
+      expect.arrayContaining([
+        ...['la maison', 'le bâtiment', 'le logement moyen', 'la partie bureaux', 'l’école primaire'],
+        ...['la cantine', 'le gymnase', 'la partie logements', 'le groupe 2']
+      ])
+    )
+  })
+  it('says with the right ending that nobody is there', () => {
+    for (const { building } of alone.slice(2)) {
+      const { this: name, assumedEmpty } = useWords({ building }),
+        ending = /^cette /.test(name) ? 'supposée vide' : /^ces /.test(name) ? 'supposés vides' : 'supposé vide'
+      expect(assumedEmpty).toMatch(new RegExp(` ${ending}$`))
+    }
   })
 })

@@ -606,6 +606,8 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .months > button, .months > div { min-width: 0; padding: 2px 0 2px 5px; border-left: 1px solid var(--rule); white-space: nowrap; overflow: hidden; }
 .months b { font-weight: 400; margin-right: 6px; }
 .months span { color: var(--faint); }
+/* No amount of a month is cut: see drawMonths in strip.ts. */
+.months.bare :is(span, em, small) { display: none; }
 .months em { font-style: normal; color: var(--accent); font-weight: 600; }
 .months button:hover { background: var(--tint); }
 .months button[aria-pressed="true"], .months button[aria-pressed="true"] span { background: var(--accent); color: var(--paper); }
