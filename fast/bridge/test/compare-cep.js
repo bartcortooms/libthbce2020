@@ -1,4 +1,4 @@
-// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several, fans, stove, heater, high]
+// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several, fans, stove, heater, high, together]
 import { hourColumnsCep, preparedCep } from '../index.js'
 import { T, fast } from './compare.js'
 import { examples, randomFull, yearsAt } from './compare-dh.js'
@@ -59,17 +59,25 @@ export async function compareCep(study, tolerance = 1e-8) {
   return { value: report.cep.value, result: apart(own), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: apart(led), ...hoursApart(rows, led.hours, tolerance) }
 }
 
+/** The heat pump that heats the air of the rooms also heats the tank, in place of the machine of its own that the tank had (AMB-300). */
+function heatWaterToo({ installation: { components, services } }) {
+  const [rooms, water] = [services.HEATING, services.DOMESTIC_HOT_WATER].map(name => components.find(({ id }) => id === name))
+  if (!rooms.generator?.kind?.startsWith('AIR_OUTDOOR_RECYCLED_AIR') || water.system?.generator?.upstreamSource !== 'EXTERIOR_AIR') throw new Error('This house has no two machines that can be one.')
+  water.system.generator.idleRatio = { status: 'THAT_OF_THE_ROOM_MACHINE', generatorId: rooms.generator.generatorId }
+}
 /** As `randomFull`, with what only the energy use reads. `more` with the word `cooled`: also with an air conditioner. */
 export const randomEnergy = (seed, air, more = '') => {
   const full = withEnergy(seed, randomFull(seed, air, more), examples)
   const cooled = more.includes('cooled') ? withCooling(seed, full, examples) : full
+  if (more.includes('together')) heatWaterToo(cooled)
   return more.includes('several') ? withSeveral(seed, cooled) : cooled
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [from = 0, count = 8] = process.argv.slice(2, 4).map(Number), more = process.argv[4], lines = []
   for (let seed = from; seed < from + count; seed++) {
-    const full = randomEnergy(seed, undefined, more)
+    let full
+    try { full = randomEnergy(seed, undefined, more) } catch (error) { console.log(JSON.stringify({ seed, not: error.message })); continue }
     for (const profile of ['published', 'closest']) {
       let line
       try { line = await compareCep(T.withEnergyProfile(T.compileDeclaration(full, await yearsAt(full)), profile)) }
