@@ -214,4 +214,5 @@ def main():
     file.write_text(json.dumps(out, indent=1) + '\n')
 
 
-main()
+if __name__ == '__main__':
+    main()

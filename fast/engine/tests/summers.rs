@@ -2,8 +2,8 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{hot_weather, list, near, num, read, Numbers};
-use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule, table_78::ROOMS};
+use common::{hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, work_unit, Kinds, Numbers, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
 const BLOCK: &str = "block-of-flats-with-a-shared-boiler";
@@ -30,16 +30,6 @@ impl Site {
         self.desk.building_dh(self.place, self.rules, v, &[], false).unwrap()
     }
 }
-fn joined(parts: &[&[f64]]) -> Vec<f64> {
-    parts.concat()
-}
-/// A list with its length before it.
-fn listed(parts: &[Vec<f64>]) -> Vec<f64> {
-    let mut v = vec![parts.len() as f64];
-    v.extend(parts.iter().flatten());
-    v
-}
-
 /// What stands behind the rooms of a group: the areas in the sun, the windows, the slow masses, the emitter and the ceiling fans.
 /// A daily inertia of the class medium, a light one for two weeks and the default for a year.
 fn summer(g: &Json, area: f64, windows: [f64; 10], variation: f64, fans: &[Vec<f64>]) -> Vec<f64> {
@@ -151,21 +141,12 @@ fn timed(name: &str, mut f: impl FnMut()) {
     println!("{name}: {:.2} ms", t[7]);
 }
 
-/// Kinds of rooms: name, share of the group and of daylight, and the seven numbers of its lamps.
-type Rooms<'a> = &'a [(&'a str, f64, f64, [f64; 7])];
-const OFFICE_ROOMS: Rooms = &[
-    ("office", 0.62, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.012]),
-    ("meeting-room", 0.12, 0.7, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]),
-    ("circulation", 0.22, 0.15, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]),
-    ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
-];
-
 /// A building of one group with the walls of the office, its electric radiators and a small tank with an element.
 /// `litres` of water at 40 °C a week, `plugs` an hour in its pipes, and the UA of its tank in W/K.
 struct Work<'a> {
     usage: u8,
     timetables: usize,
-    rooms: Rooms<'a>,
+    rooms: Kinds<'a>,
     spread: bool,
     q4: f64,
     shutter: [f64; 3],
@@ -184,41 +165,18 @@ fn work(s: &Site, j: &Json, w: &Work) -> Vec<f64> {
     let mut v = vec![VERSION, 1.0, w.usage as f64, w.timetables as f64, 1.0, 0.0, 100.0, 0.3, 1.0];
     v.extend([0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0]);
     v.extend(common::part(house, j, s.moisture, &numbers));
-    v.extend([w.spread as u8 as f64, w.rooms.len() as f64]);
-    for (name, share, daylight, lamps) in w.rooms {
-        v.extend([ROOMS.iter().position(|x| x == name).unwrap() as f64, *share, *daylight]);
-        v.extend(lamps);
-    }
+    v.push(w.spread as u8 as f64);
+    v.extend(room_kinds(w.rooms));
     v.extend(list(j, "windows").iter().map(|w| w.get("type_baie_l").map_or(2.0, |x| x.num().unwrap())));
     v.extend(summer(j, area, windows, 1.8, &w.fans));
     v.extend(listed(&w.aired));
     // One system for the whole group. The tank stands inside: 15 litres, warm all the time, with 5 K of hysteresis, a sensor in the lowest part and 2 kW.
-    let volume = 0.05 * area * std::f64::consts::PI * 0.007 * 0.007;
-    let ua = (0.1474 + 0.0719 * 15f64.powf(2.0 / 3.0)) * 1000.0 / (45.0 * 24.0);
-    v.extend([1.0, 1.0, 0.0, w.litres, w.litres, 53.0, 1163.0 * volume * w.plugs, 0.0, 1.0, 1.0, 0.0]);
-    v.extend([0.0, 15.0, ua, 0.0, 5.0, 1.0, 100.0, 55.0, 53.0, 0.0, 2000.0, 3.0, 24000.0]);
+    v.extend([1.0, 1.0]);
+    v.extend(small_tank_and_radiators(area, w.litres, w.plugs));
     v.push(1.0);
     v.extend(&w.system);
     v.extend([0.0, 0.0]);
     v
-}
-/// Ducts of an unknown class with default sizes. Each terminal: flow while in use, Crdbnr, and flow against heat.
-fn work_side(terminals: &[(f64, f64, f64)]) -> Vec<f64> {
-    joined(&[&[3.0, 0.0, 0.0], &listed(&terminals.iter().map(|(q, c, extra)| vec![*q, 0.0, *c, 1.15, *extra, 0.0]).collect::<Vec<_>>())])
-}
-/// The unit of the office, with the first numbers of `extra` for the terminals and the fans, and then its settings.
-fn work_unit(more: [f64; 2], fans: [f64; 2], settings: &[f64]) -> Vec<f64> {
-    let share = |q: f64, all: f64, more: f64| more * q / all;
-    joined(&[
-        &[1.0, 0.0],
-        settings,
-        &[1.0, 0.0],
-        &work_side(&[(150.0, 1.0, share(150.0, 1000.0, more[0])), (850.0, 1.0, share(850.0, 1000.0, more[0]))]),
-        &work_side(&[(600.0, 1.0, share(600.0, 1100.0, more[1])), (500.0, 0.8, share(500.0, 1100.0, more[1]))]),
-        &[0.6, 0.6, 0.0, 0.0, 350.0, 385.0],
-        &fans,
-        &[1.0, 0.75, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
-    ])
 }
 fn office(s: &Site, timetables: usize) -> Vec<f64> {
     let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
@@ -278,10 +236,7 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
 #[test]
 fn a_school() {
     other_work("school", |w| {
-        w.rooms = &[
-            ("classroom", 0.6, 0.85, [7.0, 0.2, 3.0, 2.0, 2.0, 0.0, 0.0]), ("office", 0.08, 0.7, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("documentation-centre", 0.07, 0.6, [8.0, 0.1, 4.0, 3.0, 1.0, 0.0, 0.0]),
-            ("circulation", 0.2, 0.3, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
-        ];
+        w.rooms = SCHOOL_ROOMS;
         w.noise = 1.0;
         w.litres *= 0.2;
         w.plugs = 3.0;
@@ -294,7 +249,7 @@ fn a_school() {
 #[test]
 fn a_canteen() {
     let (a, found) = other_work("canteen", |w| {
-        w.rooms = &[("restaurant", 0.7, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("kitchen", 0.22, 0.3, [11.0, 0.1, 1.0, 2.0, 2.0, 0.0, 0.0]), ("service-room", 0.08, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
+        w.rooms = CANTEEN_ROOMS;
         w.noise = 2.0;
         w.litres *= 4.5;
         w.system = work_unit([2000.0, 2200.0], [700.0, 800.0], &[2.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0, 1.0, 5.0, 25.0, 23.0, 4.0, 12.0]);
@@ -306,7 +261,7 @@ fn a_canteen() {
 #[test]
 fn a_sports_hall() {
     other_work("sports-hall", |w| {
-        w.rooms = &[("sports-hall", 0.75, 1.0, [8.0, 0.2, 4.0, 3.0, 1.0, 0.0, 0.0]), ("showers", 0.15, 0.4, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("circulation", 0.1, 0.25, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0])];
+        w.rooms = SPORTS_ROOMS;
         w.litres *= 13.2;
         w.fans = vec![vec![6.0, 0.45 * 480.0, 1.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
     });

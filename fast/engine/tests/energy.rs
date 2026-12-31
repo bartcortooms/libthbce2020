@@ -1,11 +1,12 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{list, near, num, read, weather, Numbers};
+use common::{joined, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, weather, work_unit, Kinds, Numbers, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
 const BLOCK: &str = "block-of-flats-with-a-shared-boiler";
+const OFFICE: &str = "office-with-electric-radiators";
 
 struct Site {
     desk: Desk,
@@ -28,12 +29,6 @@ impl Site {
         let e = self.desk.building_cep(self.place, self.rules, v, &[], false).unwrap_err();
         assert!(e.contains(why), "{e}");
     }
-}
-fn joined(parts: &[&[f64]]) -> Vec<f64> {
-    parts.concat()
-}
-fn listed(parts: &[Vec<f64>]) -> Vec<f64> {
-    joined(&[&[parts.len() as f64], &parts.concat()])
 }
 fn per_year(year: &Json, k: &str) -> f64 {
     num(year, &format!("O_{k}_annuel"))
@@ -274,6 +269,203 @@ fn what_is_refused() {
     let mut other = good.clone();
     other[3] = 0.0;
     assert!(desk.building_cep(place, rules, &other, &[], false).unwrap_err().starts_with("CEP-NO-MOBILITY"));
+}
+
+/// A building of another use with one group, the walls of the office, its electric radiators and a small tank with an element.
+struct Work<'a> {
+    usage: u8,
+    rooms: Kinds<'a>,
+    spread: bool,
+    q4: f64,
+    shutter: [f64; 3],
+    noise: f64,
+    fans: Vec<Vec<f64>>,
+    aired: Vec<Vec<f64>>,
+    /// Water at 40 °C a week, and how often an hour it fills its pipes.
+    litres: f64,
+    plugs: f64,
+    /// The ventilation with its powers.
+    system: Vec<f64>,
+    /// The list of its lifts.
+    lifts: Vec<f64>,
+    dh: f64,
+}
+fn office() -> Work<'static> {
+    let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
+    Work { usage: 3, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), lifts: vec![0.0], dh: 420.314169643 }
+}
+fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
+    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let house = j.get("house").unwrap();
+    let area = num(house, "A_gr");
+    let numbers = Numbers {
+        area, reference: num(house, "SU_gr"), volume: num(house, "V"), adults: 0.0, q4: w.q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: w.shutter, opens: 0.3, noise: w.noise,
+    };
+    joined(&[
+        &[VERSION, 1.0, w.usage as f64, t as f64, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
+        &common::part(house, j, s.moisture, &numbers),
+        &[w.spread as u8 as f64],
+        &room_kinds(w.rooms),
+        &list(j, "windows").iter().map(|w| w.get("type_baie_l").map_or(2.0, |x| x.num().unwrap())).collect::<Vec<_>>(),
+        // Radiant panels with an optimiser, and equipment of the group for both services.
+        &[0.7, 0.5, 0.2, 1.8, 0.0, 1.0, 2.0, -9.5, 1.0, 1.0, 1.0],
+        &small_tank_and_radiators(area, w.litres, w.plugs),
+        &[0.0],
+        &listed(&w.fans),
+        &listed(&w.aired),
+        &[1.0],
+        &w.system,
+        &[0.0],
+        &w.lifts,
+        &[0.0, 0.0, 1.0, w.dh, 1150.0],
+    ])
+}
+/// The answer beside the year of the specification: heating, cooling, hot water, light, fans, distribution, lifts and appliances, and what they cost together.
+fn compare(a: &[f64], year: &Json, checks: &Json) {
+    let cep = year.get("cep-of-a-building@building").unwrap();
+    for (x, k) in a[3..11].iter().zip(list(cep, "O_Cef_imp")) {
+        near(*x, k.num().unwrap(), 1e-8);
+    }
+    near(a[0], per_year(cep, "Cep"), 1e-8);
+    near(a[1], per_year(cep, "Cepnr"), 1e-8);
+    near(a[2], num(cep, "SREF"), 0.0);
+    assert_eq!(a[29], num(checks, "hours with hot water missing"));
+}
+
+/// `office-with-electric-radiators.json`, calculation Th-C.
+#[test]
+fn the_office() {
+    let mut s = site();
+    let v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &office());
+    let a = s.run(&v);
+    println!("office: {a:?}");
+    timed("office", || drop(s.run(&v)));
+    let j = read(&format!("{BUILDINGS}/{OFFICE}.json"));
+    let year = |k: &str| j.get("calculations").unwrap().get(k).unwrap();
+    compare(&a, year("Th-C").get("year").unwrap(), year("Th-C").get("checks").unwrap());
+}
+
+/// One of the buildings of `other-energy.json`: the office with another use, other sizes and another system. The answer behind its first eight uses.
+fn other(name: &str) -> Json {
+    thbce::json::parse(&std::fs::read_to_string("tests/other-energy.json").unwrap()).unwrap().get("buildings").unwrap().get(name).unwrap().clone()
+}
+fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
+    let mut s = site();
+    let found = other(name);
+    let own = found.get("house").unwrap().get("house").unwrap();
+    let Json::Obj(mut j) = read(&format!("{BUILDINGS}/{OFFICE}-house.json")) else { panic!() };
+    j.iter_mut().find(|x| x.0 == "house").unwrap().1 = own.clone();
+    let mut w = Work { usage: own.get("Usage_number").unwrap().str().unwrap().parse().unwrap(), litres: 480.0 * 0.92625, dh: 500.0, ..office() };
+    changes(&mut w);
+    let v = work(&mut s, &Json::Obj(j), &w);
+    let a = s.run(&v);
+    println!("{name}: {a:?}");
+    compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
+    assert_eq!(a[26], num(found.get("checks").unwrap(), "hours in which heating may run"));
+    (a, found)
+}
+
+/// Extraction alone, whose fan runs slower while the school is empty, rooms that people air by opening windows, and a lift.
+#[test]
+fn a_school_with_a_lift() {
+    let (a, found) = other_work("school", |w| {
+        w.rooms = SCHOOL_ROOMS;
+        w.noise = 1.0;
+        w.litres *= 0.2;
+        w.plugs = 3.0;
+        w.aired = vec![vec![500.0, 100.0, 60.0, 60.0], vec![0.0, 60.0, 10.0, 0.0]];
+        w.system = vec![0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0, 2.0, 300.0, 20.0, 0.9, 1.3, 0.0, 0.0, 120.0, 0.0, 1.0, 1.15, 0.0, 0.0, 20.0, 110.0, 0.0];
+        w.lifts = vec![1.0, 2.0, 1000.0, 0.6, 6.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 60.0, 1000.0];
+    });
+    near(*a.last().unwrap(), num(found.get("checks").unwrap(), "electricity of the lift, kWh"), 1e-8);
+}
+
+/// A unit that runs faster at night against heat, in the whole year.
+#[test]
+fn a_canteen() {
+    other_work("canteen", |w| {
+        w.rooms = CANTEEN_ROOMS;
+        w.noise = 2.0;
+        w.litres *= 4.5;
+        w.system = joined(&[&work_unit([2000.0, 2200.0], [700.0, 800.0], &[2.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0, 1.0, 5.0, 25.0, 23.0, 4.0, 12.0]), &[0.0]]);
+    });
+}
+
+/// 8 m high, with ceiling fans, whose electricity counts as ventilation.
+#[test]
+fn a_sports_hall() {
+    other_work("sports-hall", |w| {
+        w.rooms = SPORTS_ROOMS;
+        w.litres *= 13.2;
+        w.fans = vec![vec![6.0, 0.45 * 480.0, 1.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
+    });
+}
+
+/// The reversible heat pump of `home-with-split-units-and-a-water-heater-on-stale-air.yaml`, from outdoor air to that of the rooms, as `flat_plant::pump_use` reads it: as it heats, and as it cools.
+fn split_unit() -> [Vec<f64>; 2] {
+    let table = |m, aval: f64, points: &[[f64; 3]]| {
+        performance_table(m, &Known::Measured(points.iter().map(|[amont, cop, pabs]| Cell { amont: *amont, aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap()
+    };
+    let part = |pabs: f64| part_load(pabs, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.25, ratio: 1.1, proof: Proof::Certified }, Some(4)).map(|p| [p.w_aux, p.d_fou0, p.lr, p.ccp]).unwrap();
+    let warm = table(Machine::HeatingAir, 20.0, &[[-7.0, 2.6, 1.45], [2.0, 3.3, 1.3], [7.0, 4.2, 1.2]]);
+    let cold = table(Machine::CoolingAir, 27.0, &[[25.0, 4.8, 1.0], [35.0, 3.5, 1.2]]);
+    [
+        joined(&[&cells(&warm, &[5.0, 10.0, 15.0, 20.0, 25.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &part(warm.pabs_pivot), &[1.0, -20.0, 30.0]]),
+        joined(&[&cells(&cold, &[22.0, 27.0, 32.0, 37.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &part(cold.pabs_pivot), &[1.0, 46.0, 10.0]]),
+    ]
+}
+/// An office in two parts. A reversible heat pump heats and cools the meeting rooms, and electric radiators heat the rest. Each has its own unit and its own small tank.
+#[test]
+fn an_office_cooled_in_one_part() {
+    let mut s = site();
+    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let found = other("partly-cooled-office");
+    let j = found.get("house").unwrap();
+    let house = j.get("house").unwrap();
+    let [warm, cold] = split_unit();
+    let part = |i: usize| {
+        let g = &list(j, "groups")[i];
+        let own = g.get("house").unwrap();
+        let area = num(own, "A_gr");
+        let numbers = Numbers {
+            area, reference: area, volume: num(own, "V"), adults: 0.0, q4: 1.0, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
+            factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: [2.0, 1.0, 0.0], opens: 0.3, noise: 0.0,
+        };
+        let mut own = small_tank_and_radiators(area, 1.25 * area * 0.92625, 2.0);
+        own.truncate(own.len() - 2);
+        // Warm and cold air with a clock for the heat, or radiant panels of 16 kW.
+        let (emitter, machines) = if i == 0 {
+            ([0.95, 0.5, 0.0, 1.8, 0.0, 1.0], joined(&[&[4.0], &warm, &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0, 1.0], &cold]))
+        } else {
+            ([0.7, 0.5, 0.2, 1.8, 0.0, 1.0], vec![3.0, 16000.0, 0.0])
+        };
+        joined(&[
+            &[0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
+            &common::part(house, g, s.moisture, &numbers),
+            &[0.0],
+            &room_kinds(OFFICE_ROOMS),
+            &vec![2.0; list(g, "windows").len()],
+            &emitter,
+            &[2.0, -9.5, 1.0, 1.0, 1.0],
+            &own,
+            &machines,
+            &[0.0, 0.0],
+        ])
+    };
+    let unit = |i: usize| joined(&[&part_unit(i as f64, [0.3, 0.7][i], [0.0; 2], [0.0; 2], &[0.0]), &[0.0]]);
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[part(0), part(1)]), &listed(&[unit(0), unit(1)]), &[0.0; 4], &[1.0, 500.0, 1150.0, 500.0, 1150.0]]);
+    let a = s.run(&v);
+    println!("partly cooled: {a:?}");
+    timed("partly cooled", || drop(s.run(&v)));
+    let (year, checks) = (found.get("year").unwrap(), found.get("checks").unwrap());
+    let cep = year.get("cep-of-a-building@building").unwrap();
+    for (x, k) in a[3..11].iter().zip(list(cep, "O_Cef_imp")) {
+        near(*x, k.num().unwrap(), 1e-8);
+    }
+    near(a[0], per_year(cep, "Cep"), 1e-8);
+    assert_eq!([a[26], a[27], a[33], a[34]], [num(checks, "hours in which heating may run, meeting-rooms"), num(checks, "hours in which cooling may run"), num(checks, "hours in which heating may run, work-rooms"), 0.0]);
+    assert!(a[4] > 0.5 && a[25] == 0.0 && a[32] > 0.0);
 }
 
 fn timed(name: &str, mut f: impl FnMut()) {
