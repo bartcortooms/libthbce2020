@@ -928,15 +928,15 @@ function requireCheckpoint(input: DirectFamilyThCConfiguration, checkpoint: Resi
     throw new Error('Instantaneous Th-C cannot carry an unselected tank checkpoint.');
   }
   if (cet !== undefined) {
-    const expected = cet.initialCheckpoint();
-    const actual = state.thermodynamicWaterHeater;
+    const actual = state.thermodynamicWaterHeater, former = cet.formerStart !== undefined && sameInstalled(actual, cet.formerStart) ? cet.formerStart : undefined;
+    const expected = former ?? cet.initialCheckpoint();
     if (!actual || (['assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'] as const)
       .some(key => actual[key] !== expected[key]) || actual.endHour !== state.endHour ||
         state.carry?.ecs?.remainingEnergy !== cet.drawCarryOf(actual) ||
         (state.endHour === 0 && !sameInstalled(actual, expected))) {
       throw new Error('Th-C thermodynamic water heater requires its owned AMB-062 conventional tank predecessor at hour0.');
     }
-    const recovery = cet.startRecovery();
+    const recovery = former?.recoveredForNextHour ?? cet.startRecovery();
     if (state.endHour === 0 && (state.recoveredWaterHeat.convective !== recovery.convective ||
         state.recoveredWaterHeat.radiative !== recovery.radiative)) {
       throw new Error('Th-C thermodynamic water heater first recovery must equal its conventional tank predecessor.');
@@ -1654,11 +1654,13 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const fanElectricity = indoorFans === undefined || fanNeeds === undefined ? wattHours(0) : indoorFanElectricity(indoorFans, fanNeeds);
       const directTankHour = tank?.evaluate({ endHour: hour, climate, previous: state.directJouleTank!, coldWaterBasis: 'SITE_CORRECTED',
         coldWater: { endHour: hour, temperature: coldWaterTemperature }, meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature });
+      // AMB-300: a machine that does not cool has no cooling season, also when another one cools the rooms.
+      const machineCools = reversibleHeating && cooledOpening?.effectiveCooling.authorized === true;
       const thermodynamicWaterHeaterHour = cet?.evaluate({ endHour: hour, previous: state.thermodynamicWaterHeater!,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature },
         meanAirTemperature: heating.meanTemperatures.air, outdoorAirC: climate.temperature, ...extractedAirOf(previousAir, climate.temperature),
-        seasons: { heating: effectiveHeating.authorized, cooling: cooledOpening?.effectiveCooling.authorized === true },
-        ...(sharedIdleW === undefined ? {} : { roomMachine: { idlePowerW: sharedIdleW, waterAlone: thcEffectiveSeasonType(effectiveHeating.authorized, cooledOpening?.effectiveCooling.authorized === true) === 'MID' } }) });
+        seasons: { heating: effectiveHeating.authorized, cooling: machineCools },
+        ...(sharedIdleW === undefined ? {} : { roomMachine: { idlePowerW: sharedIdleW, waterAlone: !effectiveHeating.authorized && !machineCools } }) });
       const hotWaterTime = sharedIdleW === undefined ? {} : { hotWaterTime: thermodynamicWaterHeaterHour!.machine.loadingRatio };
       const tankHour = directTankHour !== undefined ? directTankHour : thermodynamicWaterHeaterHour; // At most one selected tank.
       const demand = tankHour === undefined ? drawAtTaps() : tankHour.demand;

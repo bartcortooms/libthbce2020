@@ -7,6 +7,7 @@ import { circuits, compareCepBuilding, network } from '../fast/bridge/test/compa
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
+import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
@@ -15,6 +16,19 @@ const both = ['published', 'closest']
 /** Each item with one of the two, in turn: every rule also has a test by itself below. */
 const inTurn = items => items.map((item, i) => [item, both[i % 2]])
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
+/** The electric tank stands beside the heated rooms. */
+function tankOutside(study) {
+  const full = declaration(study), { installation: { components, house }, building: { zones: [{ usage, groups: [group] }] } } = full
+  const { system, start } = components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER'), place = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.4 }
+  system.location = { ...place, source: 'test' }
+  system.secondary.outsidePipe = { length: 1 }
+  system.tank.position = place
+  // Its losses warm no room, before the first hour neither.
+  const tank = prepareDirectJouleTankHour(system, 'TH_C', { group, usage }).initialCheckpoint()
+  start.thc.directJouleTank = tank
+  house.thc.initialCheckpoint.state.recoveredWaterHeat = tank.tankRecoveredForNextHour
+  return compileDeclaration(full, study.climate)
+}
 const random = async (seed, air, more, change) => { const full = randomEnergy(seed, air, more); change?.(full); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
@@ -26,7 +40,9 @@ async function agree(study) {
 
 describe('the fast Cep agrees with the library', () => {
   for (const kind of ['electric', 'air-air', 'electric-pv', 'air-water', 'gas', 'double-flow']) for (const profile of both) {
-    it(`example ${kind}, ${profile}`, () => agree(withEnergyProfile(example(kind), profile)))
+    // Closest to official results, the air around such a tank is at 20 °C only in the heated volume.
+    const outside = kind === 'electric-pv' && profile === 'closest'
+    it(`example ${kind}, ${profile}${outside ? ', with its tank outside' : ''}`, () => agree(withEnergyProfile(outside ? tankOutside(example(kind)) : example(kind), profile)))
   }
   // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
   // by humidity; a heat pump that blows warm air, with a heat pump for the water, extraction by humidity and panels.
