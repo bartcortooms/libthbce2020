@@ -1,6 +1,6 @@
 # Read and write a building as gbXML
 
-Revit, Rhino and other drawing programs can write a building as [gbXML](https://www.gbxml.org/). `libthbce2020/gbxml` reads such a file and describes the building in metres and degrees: its levels, walls, rooms, openings, floors and roofs. It calculates nothing. It does not load the calculation or need the Atelier, so another website can use it alone. `writeGbxml` [writes a described house](#write-a-described-house) for such a program.
+Revit, Rhino and other drawing programs can write a building as [gbXML](https://www.gbxml.org/). `libthbce2020/gbxml` reads such a file and describes the building in metres and degrees: its levels, walls, rooms, openings, floors and roofs. It calculates nothing. It does not load the calculation or need the Atelier, so another website can use it alone. `writeGbxml` [writes a described house](#write-a-described-house) for such a program, and weighs as much again.
 
 ```js
 import { readGbxml } from 'libthbce2020/gbxml'
