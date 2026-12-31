@@ -605,7 +605,7 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   if (source.joined.has(node)) noteJoined(mapped)
   const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, rooms, permitFromMay2026, origin, id })
-  const initial = options.initial ?? initialDefault, sunlit = sunlitPart(sunspaces.values(), ledger, rooms && initial.massC)
+  const initial = options.initial ?? initialDefault, sunlit = sunlitPart(sunspaces.values(), ledger, { rooms, initial })
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
   dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
@@ -667,9 +667,9 @@ const sunspaceOf = (item: XmlNode, index: number, id: string, notes: Pick<ZoneCo
 }
 
 /** The sunlit spaces that something faces. */
-function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger, roomsInBbioC: number | undefined) {
+function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger, { rooms, initial }: { readonly rooms: UseOfRooms | undefined, readonly initial: typeof initialDefault }) {
   const solarizedBuffers = [...spaces].flatMap(({ item, space }) => {
-    const declared = space.declaration(roomsInBbioC)
+    const declared = space.declaration(rooms && initial.massC)
     if (!declared) ledger.cover(item)
     return declared ?? []
   })

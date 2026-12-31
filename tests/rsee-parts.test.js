@@ -69,7 +69,9 @@ describe('homes and offices in one building of a study file', () => {
     const { offices: { groups, summer }, bbio } = importRseeParts(besideOffices(flats, officesInGroups)), alone = importRseeOfficeGroups(officesInGroups, named('offices')).groups
     expect(summer).toBeUndefined()
     expect(groups.map(({ blockers }) => blockers)).toEqual([[], []])
-    expect(groups.map(({ declaration }) => declaration)).toEqual(alone.map(({ declaration }) => asPart(declaration, 'offices')))
+    // The car park belongs to the whole building, so it is not in the study of a part.
+    const withoutParking = ({ officeEquipment: { carParks, ...own }, ...rest }) => { expect(carParks).toBeDefined(); return { ...rest, officeEquipment: own } }
+    expect(groups.map(({ declaration }) => declaration)).toEqual(alone.map(({ declaration }) => asPart(withoutParking(declaration), 'offices')))
     expect(bbio.parts[1].declaration.bbio.sharedZoneBbio).toBeDefined()
   })
 
