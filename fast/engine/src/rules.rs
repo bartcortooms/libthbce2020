@@ -167,6 +167,8 @@ rules! {
     /// It holds from the first hour on: `recovery_start` keeps the 23 °C, as for the rule above.
     /// Its own rule, with a name of ours: the one above also holds in the summer comfort and outside the heated volume.
     electric_tank_room: ElectricTankRoom = "ELECTRIC_TANK_ROOM_20C" { Published = "published", Closest = "closest" }
+    /// `closest`: the light of halls and stairs in flats, use 2 (`light-of-common-parts`, pp. 502 and 503), is no part of the use of the building. Lifts and car parks keep theirs.
+    hall_light: HallLight = "NO_HALL_LIGHT" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
 }
