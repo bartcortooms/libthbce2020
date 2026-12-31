@@ -448,8 +448,8 @@ impl<'a> Running<'a> {
                     let mut load = if k == 0 { first_load } else { Load { left: 1.0, does: [true, false, false], season: [season, false], ..Default::default() } };
                     load.nominal = *nominal;
                     if cooled {
-                        // It cannot give the cold, and only rests.
-                        out.electricity[0] += if season && cold.rests { m.part.w_aux } else { 0.0 };
+                        // It cannot give the cold, and only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819).
+                        out.electricity[0] += if season && cold.rests { m.part.w_aux * free } else { 0.0 };
                     } else if !left_out && free > 0.0 {
                         let am = from(*source, sources);
                         let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, self.theta), am, self.theta, asks, season, free)?;
