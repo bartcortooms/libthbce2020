@@ -1589,8 +1589,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   HEAT_PUMP_VALUES: () => [
     L('des valeurs de la pompe à chaleur', 'values of the heat pump'),
     L(
-      'Performances, limites, compresseur ou auxiliaires de la pompe à chaleur absents, ou écrits sous une forme non prise en charge.',
-      'Performances, limits, compressor or auxiliaries of the heat pump that are missing or written in a form that is not supported.'
+      'Performances, limites, compresseur ou auxiliaires de la pompe à chaleur absents, ou écrits sous une forme non prise en charge. Une table de performance doit avoir les lignes et les colonnes que l’annexe III imprime pour son usage et son air.',
+      'Performances, limits, compressor or auxiliaries of the heat pump that are missing or written in a form that is not supported. A table of performance must have the rows and columns that Annexe III prints for its use and its air.'
     )
   ],
   WATER_HEATER_VALUES: () => [
