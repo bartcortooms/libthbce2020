@@ -143,7 +143,7 @@ fn shutter(g: &G, r: &Rules) -> Out {
         _ => Control::ByHand,
     };
     let s = Shutter { protection: protection(g)?, outside: g.w("side") == "outside", control, second: g.w("second_protection") == "present" };
-    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max") };
+    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max"), p_occ: 0.5, p_derog: 0.25 };
     let c = shutter_closing(r, &s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"), g.n("Rprot1_auto"));
     // Without anyone at home the share moved by people has no effect.
     Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])

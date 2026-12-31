@@ -1,5 +1,5 @@
 use std::rc::Rc;
-use thbce::{air::*, calendar, envelope::*, invented, json, openings::*, room::*, rules::Rules, schedule, seasons::Calc, shutters::*, solar::Masks, year::*};
+use thbce::{air::*, calendar, envelope::*, invented, json, openings::*, room::*, rules::Rules, schedule, seasons::Calc, shutters::*, solar::Masks, usage, year::*};
 
 #[test]
 fn bbio_of_the_invented_house() {
@@ -42,12 +42,11 @@ fn bbio_of_the_invented_house() {
     let inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 20.0, dp_2: 100.0, r: 1.0 };
     let q = bbio_ventilation_flow(165.0, 90.0);
     let rooms = Rooms {
-        rules: &rules, calc: Calc::ThB, hours: &hours, schedule: &sch, climate: &climate, opaque: &o, windows: &windows, panes: &panes,
+        rules: &rules, calc: Calc::ThB, hours: &hours, usage: usage::Use::house(&tt, &sch), climate: &climate, opaque: &o, windows: &windows, panes: &panes,
         room: Room::new(100.0, am, cm, o.h, 18.0).unwrap(),
         balance: AirBalance::new(&rules, leaks, inlets, 100.0, 0.3, 2.5).unwrap(),
-        volume: 250.0, a_z: 100.0, n_adeq: schedule::adult_equivalents(&rules, 100.0, 1.0),
-        q_occ: tt.q_max_occ, w_occ: tt.w_max_occ, q_proc: tt.q_max_proc, w_proc: tt.w_max_proc,
-        theta_iifr_plus: tt.theta_iifr[0], i_clim: true, httf: draught_height(&rules, true, 2.0), heat: Emitter::BBIO, cold: Emitter::BBIO, limits: None, fans: &[], storage: None, omega_first: None, start: None, op_start: 19.0, inner: &[], h_bays: 0.0, follow: None, first_hour_only: false,
+        volume: 250.0, n_adeq: schedule::adult_equivalents(&rules, 100.0, 1.0),
+        i_clim: true, httf: draught_height(&rules, true, 2.0), heat: Emitter::BBIO, cold: Emitter::BBIO, limits: None, fans: &[], storage: None, omega_first: None, start: None, op_start: 19.0, inner: &[], h_bays: 0.0, follow: None, first_hour_only: false,
     };
     let mut plant = BbioPlant { climate: &climate, q_souffle: q, q_repris: q };
     let t0 = std::time::Instant::now();

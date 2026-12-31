@@ -170,10 +170,10 @@ impl AirBalance {
         // Net mass flow into the house and its slope. It falls when the pressure rises.
         let net = |p: f64| {
             let (mut f, mut d) = (mech, 0.0);
+            let c = cube_roots_of(&leak, p);
             for (i, pn) in leak.iter().enumerate() {
                 let dp = pn - p;
-                let a = dp.abs();
-                let c = cube_root(a);
+                let c = c[i];
                 let k = if i == 4 { self.k_roof } else { self.k_facade };
                 let rho = if dp > 0.0 { rho_e } else { rho_i };
                 f += rho * k * c * c * dp.signum();
@@ -224,9 +224,10 @@ impl AirBalance {
             }
         }
         let mut out = AirFlows { p_ib: p, rho_int: rho_i, ..Default::default() };
+        let c = cube_roots_of(&leak, p);
         for (i, pn) in leak.iter().enumerate() {
             let dp = pn - p;
-            let c = cube_root(dp.abs());
+            let c = c[i];
             let m = (if dp > 0.0 { rho_e } else { -rho_i }) * if i == 4 { self.k_roof } else { self.k_facade } * c * c;
             out.q_m_def += m;
             out.q_m_neuf_def += m.max(0.0);
@@ -251,6 +252,20 @@ pub fn cube_root(a: f64) -> f64 {
         y *= (r + 2.0 * a) / (2.0 * r + a);
     }
     y
+}
+
+/// `cube_root` of the size of each difference with `p`. The first four go side by side, which gives the same numbers sooner.
+#[inline(always)]
+fn cube_roots_of(at: &[f64; 5], p: f64) -> [f64; 5] {
+    let a = [(at[0] - p).abs(), (at[1] - p).abs(), (at[2] - p).abs(), (at[3] - p).abs()];
+    let mut y = a.map(|a| f64::from_bits(a.to_bits() / 3 + 0x2A9F_7893_0000_0000));
+    for _ in 0..2 {
+        for (y, a) in y.iter_mut().zip(&a) {
+            let r = *y * *y * *y;
+            *y *= (r + 2.0 * a) / (2.0 * r + a);
+        }
+    }
+    [y[0], y[1], y[2], y[3], cube_root((at[4] - p).abs())]
 }
 
 /// The conventional balanced ventilation of the Bbio for a home: `bbio-ventilation-flows`, pp. 332 to 338.

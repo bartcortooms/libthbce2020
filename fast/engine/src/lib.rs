@@ -37,6 +37,7 @@ pub mod solar_water;
 pub mod storage;
 pub mod summer;
 pub mod tank;
+pub mod usage;
 pub mod ventilation;
 #[cfg(target_arch = "wasm32")]
 pub mod web;

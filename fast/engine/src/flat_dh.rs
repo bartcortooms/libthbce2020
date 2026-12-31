@@ -14,6 +14,7 @@ use crate::schedule::{Schedule, Timetables};
 use crate::seasons::Calc;
 use crate::storage::Storage;
 use crate::summer::Limits;
+use crate::usage::Use;
 use crate::year::*;
 
 /// Values of one hour of the answer.
@@ -98,7 +99,7 @@ impl Place {
             rules,
             calc: Calc::ThD,
             hours,
-            schedule,
+            usage: Use::house(t, schedule),
             climate,
             opaque: &opaque,
             windows: &f.windows,
@@ -106,13 +107,7 @@ impl Place {
             room: Room::new(f.area, f.inertia.0, f.inertia.1, f.h, glass)?,
             balance: f.balance(rules, h.inlets)?,
             volume: f.volume,
-            a_z: f.area,
             n_adeq: f.adults,
-            q_occ: t.q_max_occ,
-            w_occ: t.w_max_occ,
-            q_proc: t.q_max_proc,
-            w_proc: t.w_max_proc,
-            theta_iifr_plus: t.theta_iifr[0],
             i_clim: false,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: h.heat,

@@ -12,6 +12,7 @@ use crate::schedule::{schedule, Schedule, Timetables};
 use crate::seasons::{Calc, Dates};
 use crate::shutters::*;
 use crate::solar::Masks;
+use crate::usage::Use;
 use crate::year::*;
 use std::rc::Rc;
 
@@ -259,7 +260,7 @@ impl Place {
             rules,
             calc: Calc::ThB,
             hours,
-            schedule,
+            usage: Use::house(t, schedule),
             climate: &self.climate,
             opaque: &opaque,
             windows: &f.windows,
@@ -267,13 +268,7 @@ impl Place {
             room: Room::new(f.area, f.inertia.0, f.inertia.1, f.h, glass)?,
             balance: f.balance(rules, inlets)?,
             volume: f.volume,
-            a_z: f.area,
             n_adeq: f.adults,
-            q_occ: t.q_max_occ,
-            w_occ: t.w_max_occ,
-            q_proc: t.q_max_proc,
-            w_proc: t.w_max_proc,
-            theta_iifr_plus: t.theta_iifr[0],
             i_clim: true,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: Emitter::BBIO,

@@ -17,6 +17,7 @@ use crate::storage::{two_week_capacity, Storage};
 use crate::summer::Limits;
 use crate::tank::*;
 use crate::ventilation::*;
+use crate::usage::Use;
 use crate::year::*;
 use std::rc::Rc;
 
@@ -306,7 +307,7 @@ impl Engine {
             rules,
             calc,
             hours: &self.hours,
-            schedule: &self.schedule,
+            usage: Use::house(t, &self.schedule),
             climate: &climate,
             opaque: &opaque_year,
             windows: &shell.windows,
@@ -314,13 +315,7 @@ impl Engine {
             room: Room::new(shell.area, a_mq, c_mq, opaque_year.h, glass)?,
             balance: AirBalance::new(rules, leaks, inlets, shell.site.altitude, shell.above_ground, shell.height)?,
             volume: shell.volume,
-            a_z: shell.area,
             n_adeq,
-            q_occ: t.q_max_occ,
-            w_occ: t.w_max_occ,
-            q_proc: t.q_max_proc,
-            w_proc: t.w_max_proc,
-            theta_iifr_plus: t.theta_iifr[0],
             i_clim: calc == Calc::ThB,
             httf: draught_height(rules, true, shell.openings),
             heat,
