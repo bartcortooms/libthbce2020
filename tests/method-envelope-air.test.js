@@ -142,12 +142,16 @@ describe('window opening (AIII §5.13, pp. 253–269)', () => {
     for (const [outside, share] of [[10, 0], [14, 0.5], [18, 1], [25.1, 1], [29.9, 1], [30.1, 0]]) expect(computeModExtManualThB(outside, 27, 26, 'GENERAL_RULE')).toBeCloseTo(share, 12)
   })
 
-  it('is half open on return to a room that cools down, within the lines of figure 62 (AMB-364)', () => {
-    const ratio = thetaOpPrevC => computeRouvThetaOpManualThB({
-      thetaOpPrevC, prevRatio: 0, occupied: true, thetaIifrC: 26, isHeatingSeasonWithoutCooling: false, halfOpenOnReturn: true
+  it('opens on return to a room that cools down as equation 345 of 2012 has it (AMB-364)', () => {
+    const ratio = (thetaOpPrevC, prevRatio = 0, isHeatingSeasonWithoutCooling = false, heatingSeasonRiseC = 1) => computeRouvThetaOpManualThB({
+      thetaOpPrevC, prevRatio, occupied: true, thetaIifrC: 26, isHeatingSeasonWithoutCooling, heatingSeasonRiseC, returnToCoolingRoom: true
     })
-    // Below 22.5 °C the closing line, from 0 at 22 to 1 at 23 °C, is lower than a half. Above 24.5 °C the opening line, from 0 at 24 to 1 at 25 °C, is higher.
-    for (const [theta, share] of [[21.9, 0], [22, 0], [22.3, 0.3], [22.5, 0.5], [23, 0.5], [24.45, 0.5], [24.7, 0.7], [25, 1], [26, 1]]) expect(ratio(theta), `${theta} °C`).toBeCloseTo(share, 12)
+    // From shut: shut below 23 °C, where windows begin to shut, half open up to 25 °C, where they are fully open.
+    for (const [theta, share] of [[21.9, 0], [22.3, 0], [22.9, 0], [23, 0.5], [24.45, 0.5], [24.9, 0.5], [25, 1], [26, 1]]) expect(ratio(theta), `${theta} °C`).toBe(share)
+    // From open, the line on which windows shut is the most, from 1 at 23 to 0 at 22 °C.
+    expect([ratio(22.7, 1), ratio(22.7, 0.2), ratio(24.9, 1)]).toEqual([expect.closeTo(0.7, 12), 0.2, 0.5])
+    // In the heating season both are 1 to 2 °C higher.
+    expect([24.9, 25, 25.9, 26].map(theta => ratio(theta, 0, true, 0))).toEqual([0, 0.5, 0.5, 1])
   })
 
   it('follows the inside temperature with hysteresis, figure 62 (AMB-217)', () => {
@@ -166,6 +170,9 @@ describe('window opening (AIII §5.13, pp. 253–269)', () => {
       expect(ratio(21.9 + shift, 1, heating)).toBe(0)
     }
     expect(ratio(27, 1, false, false)).toBe(0)
+    // Our hypothesis for the heating season: open from 25 to 26 °C, and shut from 25 to 24 °C as printed.
+    const ours = (thetaOpPrevC, prevRatio) => computeRouvThetaOpManualThB({ thetaOpPrevC, prevRatio, occupied: true, thetaIifrC: 26, isHeatingSeasonWithoutCooling: true, heatingSeasonRiseC: 0 })
+    expect([[25, 0], [25.4, 0], [26, 0], [25, 1], [24.6, 1], [24, 1]].map(([theta, before]) => ours(theta, before))).toEqual([0, 0.4, 1, 1, 0.6, 0].map(share => expect.closeTo(share, 12)))
   })
 
   it('moves air by wind and buoyancy, eq. 251 and table 41: Cw 0.001, Cst 0.0035', () => {

@@ -124,11 +124,12 @@ rules! {
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
     wind_sector_limit: WindSectorLimit = "WIND_SECTOR_LIMIT" { Published = "published", Closest = "closest" }
     wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
-    // The same, for the summer comfort alone.
+    // The same, for the summer comfort. The rules for windows are also for the energy use, but for the setpoint.
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     windows_night: WindowsNight = "WINDOWS_FOLLOW_NIGHT" { Published = "published", Closest = "closest" }
+    windows_heating_season: WindowsHeatingSeason = "WINDOWS_IN_HEATING_SEASON" { Published = "published", Closest = "closest" }
     fans_setpoint: FansSetpoint = "FANS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     slow_storage: SlowStorage = "SLOW_STORAGE_STANDS_STILL" { Published = "published", Closest = "closest" }
     // The same, for the energy use alone.

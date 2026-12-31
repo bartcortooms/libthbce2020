@@ -63,30 +63,30 @@ export const officialDifferences = {
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun',
     words: { dh: 'opaque-sun' }, closest: ['dh'], dhOfOffices: true, confidence: 'HIGH',
-    evidence: 'With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices it rests on few files, and it is the only rule that their DH takes: of four studies two come much closer, one moves from 1 % to 9 % below its file, and the fourth has almost no DH.',
+    evidence: 'It fits every hour that we compared, in four buildings. With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices it rests on few files, and it is the only rule that their DH takes: of four studies two come much closer, one moves from 1 % to 9 % below its file, and the fourth has almost no DH.',
     effect: 'DH 7 % lower'
   },
   WINDOWS_ALL_YEAR: {
     subject: 'Windows opened by hand, Bbio',
     status: 'OWN_HYPOTHESIS',
-    changes: 'Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them.',
+    changes: 'Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors and are fully open at 26 °C, and everybody who is at home opens them. They shut from 25 °C down to 24 °C, as printed.',
     published: 'They stay shut on every day without the authorisation to cool.',
     source: 'Annexe III §5.13.3.1.2, equation 244',
     appliesTo: 'Windows that open',
     words: { bbio: 'windows-all-year' }, closest: ['bbio'], confidence: 'HIGH',
-    evidence: 'It explains the cooling need of spring in homes with windows that open. Somebody else compared our rules with hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Outside the heating season they fit in 97.2 % of the 26,007 hours read. With windows that stay shut until cooling is authorised it is 65.5 %. The part on the heating season could not be tested there, and has no source in the text.',
-    effect: 'Bbio 2.6 points lower'
+    evidence: 'It explains the cooling need of spring in homes with windows that open. It fits every hour that we compared, in three buildings. The part on the heating season rests on one house, because windows open so rarely then. Up to version 0.20.0 windows shut 1 °C lower in the heating season, which fits none of the hours that decide. Somebody else compared our rules with hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). There they fit in 97.2 % of the 26,007 hours read outside the heating season, and in 65.5 % with windows that stay shut until cooling is authorised.',
+    effect: 'Bbio 8.0 points lower'
   },
   WINDOWS_ON_RETURN: {
-    subject: 'Windows when people come home, Bbio',
+    subject: 'Windows when people come home',
     status: 'OWN_HYPOTHESIS',
-    changes: 'In the first hour in which somebody is home again, the windows are half open if the room cools down, within the two lines of figure 62. If it does not cool down, they start from shut. This holds outside the heating season.',
-    published: 'They always start from shut, because an absence shuts them. The text has no other rule for the return.',
+    changes: 'In the first hour in which somebody is home again, and if the room cools down, windows are half open from 23 °C indoors and fully open from 25 °C. Below 23 °C they are no more open than they were. If the room does not cool down, they start from where they were. In the Bbio that is shut. In DH and Cep the position runs on by the same rules while nobody is home, although the windows are shut then.',
+    published: 'The text has no rule for the return. In the Bbio windows start from shut, because an absence shuts them. In DH and Cep the library keeps the position from before the absence.',
     source: 'Annexe III §5.13.3.1, figure 62, and §5.13.3.1.2, equation 245',
     appliesTo: 'Windows that open',
-    words: { bbio: 'windows-on-return' }, closest: ['bbio'], confidence: 'MEDIUM',
-    evidence: 'Somebody else found it in hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). With it the openings of the Bbio fit in all but 4 of the 26,007 hours read, and without it in 97.2 %. It was seen from 23 to 24.45 °C indoors. The method of 2012 prints nearly the same rule. Our studies hardly test it: of 76 buildings, 25 come closer in Bbio and 20 move away, and the mean difference goes from 0.21 to 0.20 %.',
-    effect: 'Less than 0.001 points. In real buildings at most 0.5 %, up or down'
+    words: { bbio: 'windows-on-return', dh: 'windows-on-return', cep: 'windows-on-return' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    evidence: 'The method of 2012 prints this rule (equation 345). It fits every hour that we compared: the Bbio in three buildings, DH in seven, Cep in one house. Somebody else saw the half open windows first, in hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). Versions 0.17.0 to 0.20.0 had it for the Bbio alone, half open between two lines from 22 to 25 °C. That does not fit below 23 °C and above 24.5 °C. No return in the heating season tests it.',
+    effect: 'None on the Bbio of the electric example house, nor on its DH and Cep, with teaching weather. In real studies, together with the two other rules for windows in DH: Bbio by up to 0.4 %, Cep by up to 0.3 %, and DH mostly by less than 1 %, but by up to 7 %'
   },
   NO_HORIZON_ON_WALLS: {
     subject: 'Shade of the horizon on walls and roofs',
@@ -96,7 +96,7 @@ export const officialDifferences = {
     source: 'Annexe III §3.2.1, p. 34',
     appliesTo: 'Walls and roofs with a horizon that gives shade',
     words: { bbio: 'no-horizon-on-walls', dh: 'no-horizon-on-walls', cep: 'no-horizon-on-walls' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
-    evidence: 'It fits the sun on the walls of one block of flats exactly and holds in a second. Somebody else calculated that sun again from hourly results, for four groups in two blocks of flats ([issue 453](https://github.com/bartcortooms/libthbce2020/issues/453)). Without the horizon it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and with it in 23 to 40 %. The sun on thermal bridges is right with the horizon in 99.3 % of the hours or more. Our studies do not decide it. In 49 buildings the Bbio changes by at most 0.6 points of a percent. Their heating comes a little closer on average, and the Bbio moves a little further below the files. DH does not come closer on average either. For Cep nothing hourly is compared, and its closest calculation keeps the horizon: in our studies 18 of 47 values come closer without it and 29 move away.',
+    evidence: 'It fits every hour that we compared, in the Bbio of one block of flats and the DH of two: more than 2,000 sunny hours decide for each group, and none is right with the horizon. Somebody else calculated that sun again from hourly results, for four groups in two blocks of flats ([issue 453](https://github.com/bartcortooms/libthbce2020/issues/453)). Without the horizon it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and with it in 23 to 40 %. The sun on thermal bridges is right with the horizon in 99.3 % of the hours or more. Our studies do not decide it. In 49 buildings the Bbio changes by at most 0.6 points of a percent. Their heating comes a little closer on average, and the Bbio moves a little further below the files. DH does not come closer on average either. For Cep nothing hourly is compared, and its closest calculation keeps the horizon: in our studies 18 of 47 values come closer without it and 29 move away.',
     effect: 'None: it has a free horizon'
   },
   SHUTTER_DAY_ENDS_AT_21_UTC: {
@@ -107,7 +107,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.3.2.1, equation 175',
     appliesTo: 'Shutters and blinds after a hot day',
     words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
-    evidence: 'It explains the night in two groups that we compared, but over 20 values of DH it brings as many closer as it moves away. The hourly check of somebody else settles it, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). With a day that ends at 21 UTC the shutters are right in all 8,828 night hours of the adaptive comfort period, with one that ends at 20 or 22 UTC in 99 %, and at midnight UTC in 97.2 %. It compares positions of shutters, not the effect on DH.',
+    evidence: 'It fits every night hour that we compared in the adaptive comfort period, for ten groups in six buildings. That is summer time only, so 22:00 in winter is not tested. Over 20 values of DH it brings as many closer as it moves away. The hourly check of somebody else says the same, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). With a day that ends at 21 UTC the shutters are right in all 8,828 night hours of the adaptive comfort period, with one that ends at 20 or 22 UTC in 99 %, and at midnight UTC in 97.2 %. It compares positions of shutters, not the effect on DH.',
     effect: 'None'
   },
   BRIDGE_HORIZONTAL_SUN: {
@@ -118,7 +118,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.18.3, equation 298',
     appliesTo: 'Thermal bridges declared without an orientation',
     words: { bbio: 'bridge-sun', dh: 'bridge-sun' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
-    evidence: 'Isolated in the Bbio. In DH it holds in studies that had no part in finding it. Somebody else calculated the sun on the bridges again from hourly results, for two groups in one block of flats in zone H3 with 34 simplified bridges of 163 and 5 of 46 ([issue 456](https://github.com/bartcortooms/libthbce2020/issues/456)). With the rule it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and by the text in 3 to 4 %. These bridges have no horizon in the file, and the same solar factor in winter and summer. So it does not test the shade on such a bridge, nor which factor counts in summer.',
+    evidence: 'Isolated in the Bbio. It fits every hour that we compared, in two buildings. In DH it holds in studies that had no part in finding it. Somebody else calculated the sun on the bridges again from hourly results, for two groups in one block of flats in zone H3 with 34 simplified bridges of 163 and 5 of 46 ([issue 456](https://github.com/bartcortooms/libthbce2020/issues/456)). With the rule it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and by the text in 3 to 4 %. These bridges have no horizon in the file, and the same solar factor in winter and summer. So it does not test the shade on such a bridge, nor which factor counts in summer.',
     effect: 'Bbio 2.4 points higher, DH 4 % higher'
   },
   DOUBLE_FLOW_AIR_MASS: {
@@ -162,7 +162,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.6.3.1.4, equation 138, and §5.6.3.3.1',
     appliesTo: 'Heated zones of 3 m or more',
     words: { bbio: 'air-between-storeys', dh: 'air-between-storeys', cep: 'air-between-storeys' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
-    evidence: 'It explains nearly all of the difference in the heating of the Bbio. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH takes the rule for those hourly flows, and our studies with zones of 10 m or more support it. The counts are not the reason: they hardly change. Lower zones come no closer in DH, and nobody has compared their hours (AMB-366).',
+    evidence: 'It explains nearly all of the difference in the heating of the Bbio. In a building with two zones of 10.9 m, half of the hours that we compared are within 0.9 and 1.8 % in the Bbio and within 0.5 % in DH. By the text that is 9 and 29 %, and 8 and 6 %. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH takes the rule for those hourly flows, and our studies with zones of 10 m or more support it. The counts are not the reason: they hardly change. Lower zones come no closer in DH, and nobody has compared their hours (AMB-366).',
     effect: 'None: it has one storey. The house that the Atelier opens with has two, and its DH goes from 215 to 217 °C·h. In 47 real buildings our heating was 1 to 19 % too low'
   },
   ROOF_BY_SLOPE: {
@@ -205,8 +205,8 @@ export const officialDifferences = {
     published: 'The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower.',
     source: 'Annexe III §5.10.3.5.2, equation 211, p. 232',
     appliesTo: 'Automatic Venetian blinds',
-    words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared.',
+    words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    evidence: 'The heat loss of the windows fits every hour that we compared, for two groups in one building, in the Bbio and in DH. It stays the same all year, while the blinds go up and down, and by the text it would be up to 11 % lower. DH and the Bbio also fit in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared.',
     effect: 'None: it has no such blind'
   },
   BLIND_AS_IN_BBIO: {
@@ -217,7 +217,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218',
     appliesTo: 'Automatic Venetian blinds',
     words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'It fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are not compared.',
+    evidence: 'The position and the slats at 45° fit every hour that we compared, in one building. DH fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are not compared.',
     effect: 'None: it has no such blind'
   },
   ASSUMED_SHUTTER_LIMITS: {
@@ -228,7 +228,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193',
     appliesTo: 'Automatic shutters and roller blinds whose temperature limits are assumed',
     words: { bbio: 'shutter-limits', dh: 'shutter-limits', cep: 'shutter-limits' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
-    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. Somebody else compared the rule with hourly results for two blocks of flats in zone H3, which are in none of our studies ([issue 412](https://github.com/bartcortooms/libthbce2020/issues/412)). In summer it fits in all 14,014 hours read, and the rule of the text in 89 to 96.5 %. No study gives the settings of its control, and no written source is known for the values',
+    evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. It fits every hour that we compared in one house with no part in it, where 106 decide and none is right by the text. Somebody else compared the rule with hourly results for two blocks of flats in zone H3, which are in none of our studies ([issue 412](https://github.com/bartcortooms/libthbce2020/issues/412)). In summer it fits in all 14,014 hours read, and the rule of the text in 89 to 96.5 %. No study gives the settings of its control, and no written source is known for the values',
     effect: 'None: its shutters are worked by hand'
   },
   COOLING_START_THRESHOLD: {
@@ -271,20 +271,31 @@ export const officialDifferences = {
     published: 'They rise with the comfort limit, by what it is above the cooling setpoint.',
     source: 'Annexe III §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546',
     appliesTo: 'Windows that open',
-    words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Most studies come closer. One block of flats moves away. Somebody else compared our rules with hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). They fit in 93.1 % of the 24,591 hours of the DH, and in 65.6 % if the temperatures rise with the comfort limit.',
+    words: { dh: 'windows' }, closest: ['dh'], confidence: 'HIGH',
+    evidence: 'With the rules for the night, the return and the heating season it fits every hour that we compared, in seven buildings: 15,389 hours decide between the two, and none is right if the temperatures rise with the comfort limit. Somebody else compared it with hourly results for three blocks of flats ([issue 443](https://github.com/bartcortooms/libthbce2020/issues/443)). There 93.1 % of the 24,591 hours of the DH fit without the rule for the return, and 65.6 % if the temperatures rise.',
     effect: 'With the next rule, DH 0.5 % higher. In other homes it can be lower'
   },
   WINDOWS_FOLLOW_NIGHT: {
-    subject: 'Windows opened by hand at night, DH',
+    subject: 'Windows opened by hand at night, DH and Cep',
     status: 'OWN_HYPOTHESIS',
     changes: 'People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day.',
     published: 'The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042).',
     source: 'Annexe III §5.13.3.1, figure 62',
     appliesTo: 'Windows that open',
-    words: { dh: 'windows' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Most studies come closer. One block of flats moves away. In the same hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) our rules fit in 93.1 % of the hours, and in 76.4 % if the windows keep their position at night.',
+    words: { dh: 'windows', cep: 'windows' }, closest: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'With the rules for the setpoint, the return and the heating season it fits every hour that we compared, for DH in seven buildings and for Cep in one house. In DH 14,029 hours decide, and none is right if the windows keep their position at night. In the hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) 93.1 % of the hours fit, and 76.4 % if they keep it.',
     effect: 'With the rule before'
+  },
+  WINDOWS_IN_HEATING_SEASON: {
+    subject: 'Windows opened by hand in the heating season, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'In the heating season windows start to open at 25 °C indoors and are fully open at 26 °C, and everybody who is at home opens them. They shut from 25 °C down to 24 °C, as printed.',
+    published: 'They are fully open at 27 °C and start at 26 °C (AMB-217). Half of the people in a house and 70 % of those in flats open them, as in the rest of the year.',
+    source: 'Annexe III §5.13.3.1, equations 240 and 243',
+    appliesTo: 'Windows that open',
+    words: { dh: 'windows-heating-season', cep: 'windows-heating-season' }, closest: ['dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'It fits every hour that we compared, in one house. In that season few hours are warm enough: 103 decide in DH and 78 in Cep, and the text is right in none.',
+    effect: 'DH the same, Cep 0.1 % higher'
   },
   HOUSE_HEIGHT_AS_ENTERED: {
     subject: 'Opening height of a house, 4 m or less',
@@ -338,7 +349,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.32.3.2.4, equations 1646 and 1647',
     appliesTo: 'Ceiling fans worked by hand or by a thermostat',
     words: { dh: 'fans' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Our own studies have fans in one building only, worked by hand, and it fits well there. The rest was reported by somebody else, from hourly results for two blocks of flats in zone H3 ([issue 442](https://github.com/bartcortooms/libthbce2020/issues/442)). The temperatures stay the same in all 3,333 hours read there, and with the rule of the text 1,411 would be right. In one of the two, fans worked by hand by day have the right speed in all 6,680 hours, and by the text in 5,922. The other has fans with a thermostat ([issue 455](https://github.com/bartcortooms/libthbce2020/issues/455)). For them only the temperatures show it: they run at night only, when both rules give the same. A fully automatic control starts at a temperature of its own, so both rules give the same for it.',
+    evidence: 'Our own studies have fans in one building only, worked by hand, and it fits every hour that we compared there: 677 hours decide, and the text is right in none. The rule was found there too. The rest was reported by somebody else, from hourly results for two blocks of flats in zone H3 ([issue 442](https://github.com/bartcortooms/libthbce2020/issues/442)). The temperatures stay the same in all 3,333 hours read there, and with the rule of the text 1,411 would be right. In one of the two, fans worked by hand by day have the right speed in all 6,680 hours, and by the text in 5,922. The other has fans with a thermostat ([issue 455](https://github.com/bartcortooms/libthbce2020/issues/455)). For them only the temperatures show it: they run at night only, when both rules give the same. A fully automatic control starts at a temperature of its own, so both rules give the same for it.',
     effect: 'DH 4 % lower, with one fan'
   },
   SMALL_HEAT_PUMP_IN_FROST: {
