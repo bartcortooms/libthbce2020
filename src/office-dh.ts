@@ -6,7 +6,7 @@ import type { ComfortRecording } from './method/simulation/comfort-hour.js'
 import type { ResidentialAssumption, ResidentialDhValue, ResidentialEvaluationWeather, ResidentialIndicatorOutcome, ResidentialUnsupportedReason }
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
-import { UsageType, type Building } from './method/core/building/types.js'
+import type { Building } from './method/core/building/types.js'
 import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.js'
 import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/regulatory/calculators/dh-maximum-office.js'
 import { ClimateZone } from './method/core/regulatory/types.js'
@@ -16,7 +16,8 @@ import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
 import { nameOf, type AmongGroups, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
 import { officeDhYear, type OfficeDhYear, type OfficeEquipment } from './method/simulation/office-dh.js'
-import { officeDhProfile, resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
+import { resolveDhCalculationBasis, type DhCalculationBasis, type DhComparisonProfile } from './method/simulation/dh-comparison.js'
+import { officeProfile, officeProfileWords } from './method/simulation/official-differences.js'
 import { PhotovoltaicDeclarationError, prepareBuildingPhotovoltaic } from './method/core/generation/photovoltaic-field.js'
 import { CalculationMode } from './method/utils/constants.js'
 import { CarParkDeclarationError, prepareCarParks } from './method/core/car-park.js'
@@ -53,7 +54,7 @@ export interface OfficeDhPlan {
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'start'] satisfies (keyof OfficeEquipment)[]
+const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'start'] satisfies (keyof OfficeEquipment)[]
 
 /** Refuses a part of the equipment by its path when its own check does. */
 function checked(part: keyof OfficeEquipment, check: () => unknown) {
@@ -78,10 +79,13 @@ const zoneOfStoreys = ({ hotWater }: OfficeEquipment, areaM2: number): AmongGrou
   return { zoneAreaM2: storeys > 1.01 * areaM2 ? storeys : areaM2, onTanksM2: areaM2, onHeatersM2: areaM2 }
 }
 
-/** What the DH of teaching does not have yet. */
-function equipmentIssue({ comfortProfile = 'published' }: OfficeEquipment, usage: UsageType): ResidentialUnsupportedReason | undefined {
-  return comfortProfile === 'published' || usage === UsageType.OFFICE ? undefined
-    : { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.comfortProfile'], message: 'The DH of teaching follows the published method only. No results of teaching support other rules for it yet.' }
+/** The rules that a figure of offices and teaching can take. The others are about homes, or were found in homes only. */
+function requireProfiles({ comfortProfile, energyProfile }: OfficeEquipment) {
+  for (const [key, name, profile] of [['dh', 'comfortProfile', comfortProfile], ['cep', 'energyProfile', energyProfile]] as const) {
+    if ((profile ?? 'published') !== 'published' && officeProfile(key, profile) === undefined) {
+      invalid('officeEquipment.' + name, `The ${key === 'dh' ? 'DH' : 'Cep'} of offices and teaching takes 'published', 'closest', or 'hypotheses:' with one or more of these words: ${officeProfileWords(key).join(', ')}. The other rules are about homes, or were found in homes only.`)
+    }
+  }
 }
 
 const hasOwnEmitters = (heating: OfficeHeating | undefined) => heating?.kind === 'AIR_TO_WATER_CIRCUITS' || heating?.kind === 'REVERSIBLE_AIR_TO_AIR'
@@ -112,14 +116,9 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
   if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
-  const { comfortProfile = 'published' } = equipment
-  if (comfortProfile !== 'published' && officeDhProfile(comfortProfile) === undefined) {
-    invalid('officeEquipment.comfortProfile', "The DH of offices takes 'published', 'closest', or 'hypotheses:' with opaque-sun or meeting-room-light. The other rules were found in homes.")
-  }
-  const issue = equipmentIssue(equipment, zone.usage)
+  requireProfiles(equipment)
   const energyUnsupported = officeEnergyIssues(equipment, building)
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }
-  if (issue !== undefined) return { ...plan, unsupported: [issue] }
   try {
     requireOffice(building)
     return plan
@@ -231,7 +230,7 @@ function maximumOf(filing: OfficeDhFiling | undefined, building: Building, airCo
 
 /** The profile as asked, with the rules that it means in offices. */
 function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCalculationBasis {
-  const basis = resolveDhCalculationBasis(officeDhProfile(comfortProfile), building, CalculationMode.TH_D)
+  const basis = resolveDhCalculationBasis(officeProfile('dh', comfortProfile), building, CalculationMode.TH_D)
   return basis.kind === 'OWN_HYPOTHESES' ? { ...basis, profile: comfortProfile as DhComparisonProfile } : basis
 }
 

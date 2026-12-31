@@ -435,7 +435,7 @@ The rule divides the illuminance once more by the share of the floor that daylig
 - **Higher education agrees.** The light and the Bbio of [`rset-am`](#a-building-for-higher-education-bbio-predicted-first) stay within 1 or 2 % of the file. We did not read its results again. The second figures in its row are the first ones with the change in our own results, so they may be 0.5 % off.
 - **The second division alone does not fit.** Without the share of the room the light is 10 % too low in `rset-g` and 12 % in `rset-ao`. In place of the steps of p. 495 the rule takes away far too much. So we need a factor that no page has, and we do not know why it is there.
 - **What stays unexplained** is the cooling of `rset-g`, 18 % too high, and its heating, 5 % too low.
-- **It is one of the closest rules for the Bbio only.** The calculation by the text does not change, nor do the DH and the Cep.
+- **It is one of the closest rules only.** The calculation by the text does not change. The [DH and the Cep](#offices-and-higher-education-dh-and-cep-with-the-closest-rules) took the rule later.
 
 The [DH](#the-dh-of-a-fifth-office) of `rset-ao` followed. While we read the light of its Bbio by month, a script also showed us the light of its Cep, so the prediction of [that Cep](#an-office-with-fan-coils-and-a-lift-cep-predicted-first) was not blind for light.
 
@@ -474,7 +474,7 @@ The DH of both groups of `rset-am` was predicted on 30 December 2026, with a ran
 - **Our DH is too high, as in most offices.** No cause is known for what remains, and no rule was changed.
 - **Since then heat stored over two weeks follows a mean of 24 temperatures** ([AMB-047](interpretations/heat-balance.md#heat-storage)). This building stores heat that way. Its DH as published was then 8 and 15 % too high, and 4 and 6 % with the winter solar factor. The table has the figures of the prediction.
 - **The hot water tank and its pipes warm the rooms too.** Both groups share one tank, which was not counted at first. With it ([AMB-492](interpretations/zones.md)) our DH as published is now 9 and 16 % too high, and 6 and 8 % with the winter solar factor. The DH of the file was known when this was added. The reason for it is the text, and it does not bring us closer.
-- **The winter solar factor helps here too.** This is weak support, because it is one building. The closest rules stay refused for teaching ([AMB-485](interpretations/teaching.md#dh-of-teaching)).
+- **The winter solar factor helps here too.** This is weak support, because it is one building. Teaching [took the closest rules of offices](#offices-and-higher-education-dh-and-cep-with-the-closest-rules) later.
 - **The file contradicts itself about some outlets of the large group.** They have the code of a control by the number of people, and beside it the factor 1 of outlets without one. We chose the code before the DH was read ([AMB-488](interpretations/offices.md)). The factor 1 would lower our DH by about 2 % there. That is less than the other differences, so the result does not decide it, and we keep the code.
 - **The opening height is 8.75 m, as entered.** With 1.5 m the DH would be 34 and 47 % too high. In the Bbio the entered height came closer too ([AMB-442](interpretations/openings.md)).
 - **The result does not test the shared unit.** A unit for each group would change our DH by less than 1 % ([AMB-486](interpretations/zones.md)).
@@ -515,8 +515,8 @@ The DH of the same five files was calculated and predicted on 29 December 2026, 
 | `rset-g`, two files | almost none, as in the files | almost none | Missed: a hundred times too high at first |
 
 - **`rset-g` was our mistake.** All its windows open automatically, and we calculated them as opened by hand. The text has default settings for such a control, which also opens windows at night and in empty offices (§5.13.3.1.3, [AMB-394](interpretations/offices.md#dh-of-offices)). With them almost no DH is left. The cause was found after reading the result, but it needs no rule of ours. It does not explain the Bbio of this study, where the text counts every window as opened by hand.
-- **The winter solar factor rested on two of these four studies.** `rset-an` and `rset-n` come much closer with it. `rset-aa` moves away, and `rset-g` says nothing. We take it because the equation is the same for every use, and homes support it well. The other rules for homes are refused for offices.
-- **`rset-an` remains 13 % too high, without a cause.** The heat of its lamps on desks and that of its fans would explain the difference together. The text counts both (pp. 481 and 482, Eqs. 474 and 519), and no other study here can test them. No rule was added.
+- **The winter solar factor rested on two of these four studies.** `rset-an` and `rset-n` come much closer with it. `rset-aa` moves away, and `rset-g` says nothing. We take it because the equation is the same for every use, and homes support it well. Other rules [followed later](#offices-and-higher-education-dh-and-cep-with-the-closest-rules).
+- **`rset-an` remained 13 % too high.** Its windows towards an unheated space explain most of it, as we [found later](#offices-and-higher-education-dh-and-cep-with-the-closest-rules). At first we knew no cause. The heat of its lamps on desks and that of its fans would explain the difference together. The text counts both (pp. 481 and 482, Eqs. 474 and 519), and no other study here can test them. No rule was added.
 - **The hot water of `rset-an` came later.** On 30 December 2026 the [tank of its machine](interpretations/offices.md#cep-of-offices) (AMB-417) was added. The heat of the pipes to the taps raises its DH by 0.7 %: 46 % above the file as published, and 14 % with the closest rule. The table keeps the figures of the prediction.
 - **The adaptive comfort period agrees to the hour** in all four studies, and so does the highest DH allowed.
 - **The horizon says nothing here.** Without its shade on walls and roofs, the Bbio of `rset-aa` and `rset-g` changes by at most 0.01 % and the DH of `rset-aa` by about 1 %. The other two studies do not change.
@@ -536,11 +536,11 @@ The DH of `rset-ao` was predicted on 30 December 2026, before its DH was read. T
 - **Two inputs were added before it**, both from the text. Supply and extract ducts with different shares in the heated volume count as one duct ([AMB-420](interpretations/offices.md#dh-of-offices)). A hot water tank outside the heated rooms warms them only through its pipes ([AMB-396](interpretations/offices.md#cep-of-offices)).
 - **The winter solar factor now has three of five studies behind it.** It takes away two thirds of the difference here.
 - **An input was overlooked, and read later.** The ventilation unit names an unheated space for its ducts outside the heated rooms. The import took them as outdoors. With the space, the DH as published is about 1 % lower, and the closest one stays the same within 0.1 %. The table keeps the figures of the prediction.
-- **The remaining 6 % have no known cause**, and no rule was added for them. Lamps that burn less would lower our DH, and [our light](#a-fifth-office-and-light-where-daylight-hardly-reaches) is too high here. But lamps 20 % weaker take away only about 2 %.
+- **The remaining 6 % had no known cause.** The [rule for daylight](#offices-and-higher-education-dh-and-cep-with-the-closest-rules) takes them away. Lamps that burn less would lower our DH, and [our light](#a-fifth-office-and-light-where-daylight-hardly-reaches) is too high here. But lamps 20 % weaker take away only about 2 %.
 
 ### An office, Cep predicted first
 
-The [Cep of offices](parts.md#energy-and-cep) could then be calculated with electric heaters only, which left one of the four studies: `rset-aa`. Every use and its range was written down on 30 December 2026, before its energy results were read. There are no closest rules for the Cep of offices.
+The [Cep of offices](parts.md#energy-and-cep) could then be calculated with electric heaters only, which left one of the four studies: `rset-aa`. Every use and its range was written down on 30 December 2026, before its energy results were read. There were no closest rules for the Cep of offices then.
 
 | Figure | As published, against the file | Prediction |
 | --- | ---: | --- |
@@ -592,7 +592,7 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 | Cep and Cep,nr | +2.5 % | Met |
 
 - **The hot water was our mistake.** We let the electric element warm 99 % of the tank, a number that the file holds beside the code of the default. The format of the file allows two codes only, and 0 is that of the default, one half ([AMB-496](interpretations/hot-water.md#tanks-pipes-and-taps-of-a-study-file)). We had named this case beforehand, with 7 %. With one half, hot water is 1 % above the file and Cep 2 % below it, instead of 2.5 % above. DH does not change. The table keeps the figures of the prediction.
-- **Cooling differs in June only.** The cooling need of July, August and September agrees within the rounding of the file. In June it is twice as high here, so our season of cooling starts earlier. In the Bbio of this study cooling also starts too early, in May, and the rules closest to official for the Bbio take most of that away. They come from homes and are not used for the Cep.
+- **Cooling differs in June only.** The cooling need of July, August and September agrees within the rounding of the file. In June it is twice as high here, so our season of cooling starts earlier. In the Bbio of this study cooling also starts too early, in May, and the rules closest to official for the Bbio take most of that away. They come from homes and are not used for the Cep. The later start of cooling is not among them: only homes have it.
 - **Heating is another cause.** What the rooms need is 6 % too low over the year. It agrees in April and May. Most of the difference is in January and February, by 9 %, and in October 12 % of a small need is missing. In the Bbio heating is 1 % off, so the cause lies in what only the Cep has, such as the ventilation unit, the floor or the restart after a night. We do not know which.
 - **Cep is closer than its parts.** Too little heating outweighs too much cooling.
 
@@ -618,6 +618,37 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **A part of the cause was an input that we had overlooked.** The unit names an unheated space for its ducts outside the heated rooms, and the import took them as outdoors. We found it in the code, not by looking for the difference. With the space, heating is within 2 % of the file, cooling is 20 % higher instead of 14 %, and Cep is 8 % higher instead of 11 %. The table keeps the figures of the prediction. The cause of the cooling is still unknown.
 - **Light is the largest part**, 3.8 of the 8.2 points of the prediction. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
 - No rule was added.
+
+### Offices and higher education, DH and Cep with the closest rules
+
+On 31 December 2026 the DH and the Cep of these buildings got more of the [rules closest to official results](official-results.md). [AMB-531](interpretations/offices.md#dh-of-offices) says which, and why. We knew the results of all studies, and some of them helped to find or to choose the rules. So this shows how well the rules describe them, and is no test. Each rule was calculated by itself first. The calculation by the text and the Bbio do not change. The figures are ours of today against the files, with the official weather.
+
+| Study | DH, by the text | DH, closest before | DH, closest |
+| --- | ---: | ---: | ---: |
+| `rset-n` | +9 % | 0 % | +1 % |
+| `rset-aa` | +1 % | −6 % | −4 % |
+| `rset-an` | +46 % | +14 % | +3 % |
+| `rset-ao` | +20 % | +7 % | 0 % |
+| `rset-g`, two files | almost none | almost none | almost none |
+| `rset-am`, two groups | +9, +16 % | none | +6, +9 % |
+
+The Cep had no closest rules before.
+
+| Study | Light, text → closest | Heating | Cooling | Cep |
+| --- | ---: | ---: | ---: | ---: |
+| `rset-n` | +11 → 0 % | 0 → +1 % | +21 → +3 %, a small lump sum | +4 → 0 % |
+| `rset-aa` | −3 → −4 % | −2 → −2 % | none | +3 → +3 % |
+| `rset-an` | +1 → +1 % | −6 → −6 % | +15 → +15 % | −2 → −2 % |
+| `rset-ao` | +31 → 0 % | −1 → +4 % | +20 → +15 % | +8 → +3 % |
+| `rset-g`, two files | +15 → 0 % | −18 → −17 %, heat of the network | none | −8 → −11 % |
+| `rset-am` | +2 → −1 % | −2 → −1 % | +7 → +8 % | 0 → 0 % |
+
+- **The light agrees in every study with rooms in the dark.** It is the same rule as in the Bbio, on lamps that are installed instead of conventional ones. It was found in the Bbio only, so for the lamps of the Cep it is a check, although we had seen their totals.
+- **`rset-g` moves away.** Too much light hid a part of the heat that is missing there. With the right light the Cep is 11 % too low, all of it [heat of the network](#more-offices-cep-predicted-first). Its Cep,nr, in which that heat counts little, goes from 9 % too high to within 1 %. The cause of the missing heat is still unknown.
+- **`rset-an` had windows towards an unheated space.** With the rule for them its DH falls by a tenth. This is the second study that supports it.
+- **Slow heat storage does not fit offices.** The rule was found in one study of homes. In `rset-aa`, the only office with such storage, it would bring the DH from 1 to 30 % above the file. That is also a doubt about the rule for homes.
+- **Some rules are taken without support from these studies.** The sun on thermal bridges raises the DH of three of them by 0.3 to 3 %, a little away from the file in `rset-am`. Equipment that follows the season at once raises Cep by at most 0.5 %. Both are certain in homes and work in the same way here.
+- **What stays unexplained:** cooling that is 15 % too high in two offices, the DH of higher education, and the heat of `rset-g`.
 
 ## Imported study files
 
@@ -652,7 +683,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Offices without hot water, §9.24 | Assumes small electric tanks, as printed ([AMB-397](interpretations/offices.md#cep-of-offices)) | Cep of an office without hot water: higher here, by 5 % in the one study | Suspected from [one study](#an-office-cep-predicted-first). Its file counts no electricity for hot water |
 | Offices whose machine cools water too: its power at rest in cooling, §8.23.3.6.1, p. 808 | Takes that of heating, by default 2 % of what the machine absorbs in heating, as printed. The rule for homes ([AMB-318](interpretations/air-to-air.md)) takes 1 % of what it absorbs in cooling | Electricity for cooling and Cep of an office: higher here | Open. The rule for homes could explain a part of the cooling of [`rset-ao`](#an-office-with-fan-coils-and-a-lift-cep-predicted-first), but does not help [`rset-an`](#an-office-with-one-machine-cep-predicted-first). So the rule is not used for offices |
 | Offices on a heat network, §§8.7 to 8.12 | Calculates the pipes, the coil and their heat in the rooms as printed ([AMB-412](interpretations/offices.md#cep-of-offices)) | Heat of the network and Cep of an office: lower here | Suspected from [one study](#more-offices-cep-predicted-first). Its heating need is a little lower here too |
-| Rooms of offices that daylight does not reach, or hardly, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495), and divides the daylight of the other rooms once ([AMB-510](interpretations/offices.md#bbio-of-offices)) | Light in the Bbio and the Cep: higher here | Suspected from [three studies](#a-fifth-office-and-light-where-daylight-hardly-reaches), by 18 to 22 % of the light in the Bbio. [Daylight that is divided twice](#daylight-that-is-divided-twice) explains it, but only half of that rule has a sentence in the text |
+| Rooms of offices that daylight does not reach, or hardly, §7.1.3 | Lets their lamps burn in full while people are there (C2 = 1, p. 495), and divides the daylight of the other rooms once ([AMB-510](interpretations/offices.md#bbio-of-offices)) | Light in the Bbio and the Cep: higher here | Suspected from [three studies](#a-fifth-office-and-light-where-daylight-hardly-reaches), by 18 to 22 % of the light in the Bbio. [Daylight that is divided twice](#daylight-that-is-divided-twice) explains it, in the Bbio, the DH and the Cep, but only half of that rule has a sentence in the text |
 | Default standby loss of gas water heaters, Eq. 1123, Table 127 | Applies the default as printed. An entered value replaces it | Hot-water consumption: higher here | Isolated above 10 kW: they count no loss, as [`withEnergyProfile`](comfort-comparison.md#the-words) can do. Entered values give a difference too, of which we do not know the rule, [#74](https://github.com/bartcortooms/libthbce2020/issues/74) |
 | Hot water of a gas or wood boiler outside the heating season, §8.19.3.3, Eqs. 1090 and 1092–1098 | As printed: the boiler works on and off at part load, where it loses less ([AMB-314](interpretations/boilers.md)) | Fuel for hot water: 2 to 5 % lower here over the year, all of it outside the heating season | Likely, from [official results](official-results.md): in four studies they fit a boiler at full load for a part of the hour, whose loss for the rest counts as it is ([AMB-381](interpretations/boilers.md)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words) |
 | Gas boiler behind a shared heat pump, in the same tank, §§8.19.3.3 and 9.14 | As printed: outside the heating season the boiler loses heat only in an hour of work and the one after it ([AMB-227](interpretations/shared-heat-pumps.md)) | Gas for hot water: lower here in two studies, by 10 to 40 % | Open. In one study a boiler that rests warm in every summer hour would explain it, and in the other it would not |

@@ -5,7 +5,7 @@ import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutt
 import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
 import { Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
-import { officialDifferences } from '../../dist/method/simulation/official-differences.js'
+import { isForOffices, type officialDifferences } from '../../dist/method/simulation/official-differences.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from '../../dist/index.js'
 import type { Figure } from './types.ts'
@@ -15,7 +15,10 @@ type Building = BioclimaticDeclaration['building']
 export interface Ruled {
   building: Building
   installations: readonly StudyDeclaration['installation'][]
+  /** The equipment of offices and teaching, group by group. */
+  offices?: readonly OfficeEquipment[]
 }
+type OfficeEquipment = NonNullable<BioclimaticDeclaration['officeEquipment']>
 const componentsOf = ({ installations }: Ruled) => installations.flatMap(({ components }) => components)
 interface FanControls {
   fan?: { control?: string; types?: readonly { control?: string }[] }
@@ -49,19 +52,22 @@ const sharesHour = (study: Ruled) =>
     return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
   })
 /** A car park with presence detection for a part of the day or of the week. */
-const detectsInPart = (study: Ruled) =>
-  study.installations.some(({ house }) => {
-    const { thc } = house as {
-      thc?: { installedUses: { carParks?: { parks: readonly CarPark[] } } }
-    }
-    return thc?.installedUses.carParks?.parks.some(({ lighting: { presenceDetection: hours } }) => {
+const detectsInPart = ({ installations, offices = [] }: Ruled) =>
+  [
+    ...installations.map(
+      ({ house }) =>
+        (house as { thc?: { installedUses: { carParks?: { parks: readonly CarPark[] } } } }).thc?.installedUses.carParks
+    ),
+    ...offices.map(({ carParks }) => carParks)
+  ].some(carParks =>
+    carParks?.parks.some(({ lighting: { presenceDetection: hours } }) => {
       if (hours === 'NONE') return false
       const given = [hours.weekdays, hours.weekend].map(ranges =>
         ranges.reduce((sum, [start, end]) => sum + end - start, 0)
       )
       return Math.max(...given) > 0 && Math.min(...given) < 24
     })
-  })
+  )
 /** A gas water heater whose loss at rest nobody declared. */
 const hasUnknownLoss = (study: Ruled) =>
   componentsOf(study).some(
@@ -80,7 +86,9 @@ const hasUnknownFrost = (study: Ruled) =>
     return machine?.kind === 'AIR_OUTDOOR_WATER_HEATING' && machine.performance !== undefined
   })
 type Machine = { kind?: string; performance?: object }
-const hasPanels = (study: Ruled) => componentsOf(study).some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
+const hasPanels = (study: Ruled) =>
+  componentsOf(study).some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC') ||
+  (study.offices ?? []).some(({ photovoltaic }) => photovoltaic)
 /** What holds for some part of the equipment, however deep it is declared. */
 const anywhere = (value: unknown, fits: (part: Record<string, unknown>) => boolean): boolean =>
   typeof value === 'object' &&
@@ -108,7 +116,6 @@ const storesOverYear = ({ installations }: Ruled) =>
   })
 const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = Building['zones']
-const isOfOffices = ({ usage }: Zones[number]) => usage === UsageType.OFFICE
 const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
 /** Uses that air always crosses through open windows (Annexe III, Tableau 43). In flats the group says it. */
@@ -273,6 +280,14 @@ const hasRoomsInTheDark = ({ building: { zones } }: Ruled) =>
     const shares = roomLighting?.locals.map(({ daylightAccessRatio }) => daylightAccessRatio) ?? []
     return usage !== UsageType.SPORTS_FACILITY && shares.some(share => share < 1) && shares.some(share => share > 0)
   })
+const lightOfRooms = (study: Ruled) =>
+  rule(
+    hasRoomsInTheDark(study),
+    L(
+      'Quand le jour n’atteint qu’une partie des locaux, ceux qu’il éclaire en reçoivent davantage. Le texte partage la lumière une seule fois entre eux.',
+      'Where daylight reaches only some of the rooms, those that it lights get more of it. The text shares the light among them only once.'
+    )
+  )
 const hasWindows = ({ building }: Ruled) => building.envelope.windows.length > 0
 
 const returnHome = (study: Ruled) =>
@@ -330,14 +345,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         )
       ),
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
-    ROOM_DAYLIGHT_DIVIDED_TWICE: study =>
-      rule(
-        hasRoomsInTheDark(study),
-        L(
-          'Quand le jour n’atteint qu’une partie des locaux, ceux qu’il éclaire en reçoivent davantage. Le texte partage la lumière une seule fois entre eux.',
-          'Where daylight reaches only some of the rooms, those that it lights get more of it. The text shares the light among them only once.'
-        )
-      ),
+    ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
     MEETING_ROOM_AT_500_LUX: meetingRooms,
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     ROOF_BY_SLOPE: study =>
@@ -406,6 +414,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'In summer automatic Venetian blinds work as for Bbio, with slats at 45° or following the sun. In the text the slats are closed, and people lower more blinds in the sun.'
         )
       ),
+    ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
     MEETING_ROOM_AT_500_LUX: meetingRooms,
     BLIND_KEEPS_U_VALUE: blindKeepsU,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
@@ -542,6 +551,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'Presence detection controls the light of the car park at every hour. In the text it does so in the given hours only.'
         )
       ),
+    ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
+    MEETING_ROOM_AT_500_LUX: meetingRooms,
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
@@ -551,10 +562,11 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
 /** The rules that change something in this building, each with what the text says. */
 export function rulesFor(fig: Figure, study: Ruled): readonly string[] {
   const { zones } = study.building,
-    // The DH of offices takes only the rules that offices support.
-    ofOffices = fig === 'dh' && zones.every(isOfOffices),
+    // The DH and the Cep of offices and teaching take only the rules that are marked for them.
+    without = fig !== 'bbio' && !zones.some(isOfHomes),
+    taken = (id: Id) => !without || isForOffices(id, fig),
     said = (Object.entries(saidOf[fig]) as [Id, Said][]).flatMap(([id, words]) =>
-      'saidWith' in words || (ofOffices && !('dhOfOffices' in officialDifferences[id])) ? [] : words(study)
+      'saidWith' in words || !taken(id) ? [] : words(study)
     )
   return fig === 'cep'
     ? [

@@ -72,6 +72,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
+| DH | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
 | DH | `meeting-room-light` | `MEETING_ROOM_AT_500_LUX` | Yes |
 | DH | `blind-u-value` | `BLIND_KEEPS_U_VALUE` | Yes |
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
@@ -90,6 +91,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
+| Cep | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
+| Cep | `meeting-room-light` | `MEETING_ROOM_AT_500_LUX` | Yes |
 | Cep | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
@@ -110,7 +113,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `panel-sky` | `PANEL_TILT_AS_RADIANS` | Yes |
 <!-- end -->
 
-`closest` takes the rules that [official results seem to follow](official-results.md), as this version knows them. The [Atelier](rsee.md) shows it for a study. In offices `officeEquipment.comfortProfile` takes the same names, but there `closest` has the rule `OPAQUE_WINTER_FACTOR` alone, and the words of other rules are refused: they were found in homes.
+`closest` takes the rules that [official results seem to follow](official-results.md), as this version knows them. The [Atelier](rsee.md) shows it for a study. In offices and teaching `officeEquipment.comfortProfile` has the choice for DH and `officeEquipment.energyProfile` the one for Cep. They take the same names, but `closest` has fewer rules there, and the words of the others are refused ([AMB-531](interpretations/offices.md#dh-of-offices)).
 
 ## The rules, one by one
 
@@ -154,7 +157,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `DRAW_BY_THE_SECOND_TANK` | The water of an hour leaves in steps of at most one quarter of the second tank, the one that it leaves. | A step is at most a quarter of the smaller of the two tanks. §9.14, equation 1949, against §9.9, equations 1794 and 1797 | A heat pump and a boiler with a tank each, where the second tank is larger than the first and at most twice as large |
 | `BOILER_ELECTRICITY_ON_ONE_LINE` | The electric power of the boiler follows one line, from its power at rest to that at full load, by the heat that it gives. Its power at part load is not used. | It follows two lines, from rest to the power at part load and from there to full load. The two equations name a power that the text does not explain, and we take that at part load. §8.19.3.3, equations 1093 and 1096 | Gas and wood boilers, also behind a heat pump |
 | `WOOD_BOILER_LOSS_OF_2012` | The default is that of the method of 2012 for boilers loaded by hand: 8.5 % × P^−0.4 of the nominal power P in kW, which is 1.9 % at 40 kW. It holds for water at 70 °C and does not follow the temperatures. | The default is 14 % × P^−0.28 of the nominal power P in kW, which is 5 % at 40 kW, for water 30 °C warmer than the air. At 70 °C it is about twice as large. §8.19.3.1.4, equation 1074 and table 118, and equation 1080 | Wood boilers without a declared loss at rest |
-| `EQUIPMENT_FOLLOWS_AT_ONCE` | The equipment follows the season of the group in the hour in which it changes. | It follows at the start of the next day. §8.4.3, equations 839 to 841 | All homes |
+| `EQUIPMENT_FOLLOWS_AT_ONCE` | The equipment follows the season of the group in the hour in which it changes. | It follows at the start of the next day. §8.4.3, equations 839 to 841 | All homes, offices and teaching |
 | `STANDBY_OF_COOLING_MODE` | In cooling the machine takes the share of its own cooling mode, 1 % by default, of the power that it absorbs in cooling at its rating point. | It takes the power at rest of its heating mode in cooling too: 2 % by default of the power that it absorbs in heating. §8.23.3.6.1, equations 1277 to 1279, p. 808 | Air-to-air machines on outdoor air that heat and cool, and heat pumps that warm and cool the water of a floor |
 | `INVERTER_CURVE_POINTS` | The efficiency is read at the loads that the text lists for a measured curve (5, 10, 25, 50, 75 and 100 %), with straight lines between them. That gives less between 10 and 25 % of load. | It rises in a straight line to 90 % at a load of 20 %, and stays there. §12.4.3, case 1 | Solar panels behind an inverter with default values |
 | `PANEL_TILT_AS_RADIANS` | The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less. | The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°. §12.3.3.1, equations 2369 and 2370 | Solar panels |
@@ -180,7 +183,7 @@ A house can be hotter than the air outside on a spring day before the cooling se
 
 `WINDOWS_ON_RETURN` is about the hour in which people come home. It lets in more air when the rooms are cooling down ([AMB-364](interpretations/openings.md)). DH and Cep have it too, and there the position of the windows also moves on while nobody is home. In the Bbio the windows stay shut on days without the authorisation to cool, unless `WINDOWS_ALL_YEAR` is there as well.
 
-`COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH and Cep keep the published start.
+`COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH and Cep keep the published start, and so do offices, teaching and other uses without homes in the Bbio.
 
 ```sh
 node bin/study.js --example shell --only bbio

@@ -12,7 +12,7 @@ import type {
   OfficeEnergyRow,
   Report
 } from '../../dist/index.js'
-import type { EnergyCurves, Run, Series, Use } from './types.ts'
+import type { EnergyCurves, Series, Use } from './types.ts'
 
 type OfficeUses = OfficeEnergyDetail['uses']
 /** The names that the report of a home has for the same uses. */
@@ -108,9 +108,7 @@ function primaryOf(value: OfficeCepValue, energy: OfficeEnergyDetail) {
     },
     coolingForfait: {
       lowerThreshold: coolingLumpSum.from,
-      finalKwhPerM2: coolingLumpSum.finalKWhPerM2,
-      // The DH that decides on it follows the text, whatever the rules of the DH on the page.
-      degreeHours: coolingLumpSum.degreeHours
+      finalKwhPerM2: coolingLumpSum.finalKWhPerM2
     }
   }
 }
@@ -204,8 +202,3 @@ export function energyOfOffices({ office: rows }: Pick<HourlyResults, 'office'>)
 /** The hours of all groups of a building together. */
 export const energyOfOfficeGroups = ({ groups }: Pick<GroupsReport, 'groups'>): EnergyCurves =>
   curvesTogether(groups.map(({ hours }) => [energyOfOffices(hours as HourlyResults)!, 1]))
-
-/** The DH behind the summer allowance of offices, which can be another than the one on the page. */
-export const degreesBehind = (run: Pick<Run, 'report'>) =>
-  (run.report.cep as unknown as { detail?: { coolingForfait?: { degreeHours?: number } } } | undefined)?.detail
-    ?.coolingForfait?.degreeHours

@@ -22,8 +22,8 @@ export interface OfficialDifference {
   readonly words: Readonly<Partial<Record<ComparedIndicator, string>>>;
   /** The calculations that take it in the profile `closest`. */
   readonly closest: readonly ComparedIndicator[];
-  /** Set when the DH of offices may take the rule too. The others were found in homes and are refused there. */
-  readonly dhOfOffices?: true;
+  /** The calculations of offices and teaching that may take the rule too. The others are refused there, and the Bbio takes all of its rules for every use. */
+  readonly offices?: readonly ('dh' | 'cep')[];
   /** How sure we are that official results follow it. `UNTESTED`: it only shows how much a rule weighs. */
   readonly confidence: 'HIGH' | 'MEDIUM' | 'LOW' | 'UNTESTED';
   readonly evidence: string;
@@ -62,8 +62,8 @@ export const officialDifferences = {
     published: 'The summer factor Sf-e applies during the adaptive comfort period.',
     source: 'Annexe III §5.17.3.3, equations 289–292',
     appliesTo: 'Opaque surfaces in the sun',
-    words: { dh: 'opaque-sun' }, closest: ['dh'], dhOfOffices: true, confidence: 'HIGH',
-    evidence: 'It fits every hour that we compared, in four buildings. With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices it rests on few files, and it is the only rule that their DH takes: of four studies two come much closer, one moves from 1 % to 9 % below its file, and the fourth has almost no DH.',
+    words: { dh: 'opaque-sun' }, closest: ['dh'], offices: ['dh'], confidence: 'HIGH',
+    evidence: 'It fits every hour that we compared, in four buildings. With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices and higher education it rests on few files: of the six studies four come much closer with it, one moves from 1 % above its file to 6 % below, and one has almost no DH.',
     effect: 'DH 7 % lower'
   },
   WINDOWS_ALL_YEAR: {
@@ -95,7 +95,7 @@ export const officialDifferences = {
     published: 'The horizon shades windows, walls, roofs and thermal bridges.',
     source: 'Annexe III §3.2.1, p. 34',
     appliesTo: 'Walls and roofs with a horizon that gives shade',
-    words: { bbio: 'no-horizon-on-walls', dh: 'no-horizon-on-walls', cep: 'no-horizon-on-walls' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    words: { bbio: 'no-horizon-on-walls', dh: 'no-horizon-on-walls', cep: 'no-horizon-on-walls' }, closest: ['bbio', 'dh'], offices: ['dh'], confidence: 'HIGH',
     evidence: 'It fits every hour that we compared, in the Bbio of one block of flats and the DH of two: more than 2,000 sunny hours decide for each group, and none is right with the horizon. Somebody else calculated that sun again from hourly results, for four groups in two blocks of flats ([issue 453](https://github.com/bartcortooms/libthbce2020/issues/453)). Without the horizon it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and with it in 23 to 40 %. The sun on thermal bridges is right with the horizon in 99.3 % of the hours or more. Our studies do not decide it. In 49 buildings the Bbio changes by at most 0.6 points of a percent. Their heating comes a little closer on average, and the Bbio moves a little further below the files. DH does not come closer on average either. For Cep nothing hourly is compared, and its closest calculation keeps the horizon: in our studies 18 of 47 values come closer without it and 29 move away.',
     effect: 'None: it has a free horizon'
   },
@@ -106,7 +106,7 @@ export const officialDifferences = {
     published: 'The highest temperature is that of the day before, and the day ends at midnight.',
     source: 'Annexe III §5.9.3.2.1, equation 175',
     appliesTo: 'Shutters and blinds after a hot day',
-    words: { dh: 'shutter-day' }, closest: ['dh'], confidence: 'HIGH',
+    words: { dh: 'shutter-day' }, closest: ['dh'], offices: ['dh'], confidence: 'HIGH',
     evidence: 'It fits every night hour that we compared in the adaptive comfort period, for ten groups in six buildings. That is summer time only, so 22:00 in winter is not tested. Over 20 values of DH it brings as many closer as it moves away. The hourly check of somebody else says the same, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). With a day that ends at 21 UTC the shutters are right in all 8,828 night hours of the adaptive comfort period, with one that ends at 20 or 22 UTC in 99 %, and at midnight UTC in 97.2 %. It compares positions of shutters, not the effect on DH.',
     effect: 'None'
   },
@@ -117,7 +117,7 @@ export const officialDifferences = {
     published: 'The length is shared equally between four vertical bridges facing the four cardinal directions.',
     source: 'Annexe III §5.18.3, equation 298',
     appliesTo: 'Thermal bridges declared without an orientation',
-    words: { bbio: 'bridge-sun', dh: 'bridge-sun' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    words: { bbio: 'bridge-sun', dh: 'bridge-sun' }, closest: ['bbio', 'dh'], offices: ['dh'], confidence: 'HIGH',
     evidence: 'Isolated in the Bbio. It fits every hour that we compared, in two buildings. In DH it holds in studies that had no part in finding it. Somebody else calculated the sun on the bridges again from hourly results, for two groups in one block of flats in zone H3 with 34 simplified bridges of 163 and 5 of 46 ([issue 456](https://github.com/bartcortooms/libthbce2020/issues/456)). With the rule it is right in all of the more than 4,100 sunny hours of each group, in the Bbio and in DH, and by the text in 3 to 4 %. These bridges have no horizon in the file, and the same solar factor in winter and summer. So it does not test the shade on such a bridge, nor which factor counts in summer.',
     effect: 'Bbio 2.4 points higher, DH 4 % higher'
   },
@@ -177,24 +177,24 @@ export const officialDifferences = {
     effect: 'None: its roof is flat'
   },
   ROOM_DAYLIGHT_DIVIDED_TWICE: {
-    subject: 'Daylight in rooms, where it does not reach the whole floor, Bbio',
+    subject: 'Daylight in rooms, where it does not reach the whole floor',
     status: 'OWN_HYPOTHESIS',
     changes: 'The daylight is divided a second time by the share of the floor that it reaches, and multiplied by the share of the room itself. The steps for rooms with little daylight follow as published.',
     published: 'The light of the windows is divided once by the floor that daylight reaches. A sentence on p. 484 prints a second division, but its units do not close and the formula after it has one. Nothing multiplies by the share of the room.',
     source: 'Annexe III §7.1.3.4, equation 784, pp. 483 and 484, and §7.1.3.6.6, p. 495',
     appliesTo: 'Offices, teaching and canteens with rooms that daylight does not reach altogether',
-    words: { bbio: 'room-daylight' }, closest: ['bbio'], confidence: 'MEDIUM',
-    evidence: 'In three studies of offices daylight reaches 44 to 60 % of the floor, and our light was 18 to 22 % too high. With the rule it is within 3 % over the year and closer in every month, and their Bbio is within 2 % where it was 5 to 10 % too high. In two others it reaches 94 % and all of the floor, and the light is within 1 %. In the one study of higher education it goes from 2 % too high to about 1 % too low. The results of all six were known before we tried it, so none is a test. The second division alone, as printed, takes away too much: the light is then 10 and 12 % too low in two studies.',
+    words: { bbio: 'room-daylight', dh: 'room-daylight', cep: 'room-daylight' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'In three studies of offices daylight reaches 44 to 60 % of the floor, and our light was 18 to 22 % too high. With the rule it is within 3 % over the year and closer in every month, and their Bbio is within 2 % where it was 5 to 10 % too high. In two others it reaches 94 % and all of the floor, and the light is within 1 %. In the one study of higher education it goes from 2 % too high to about 1 % too low. The results of all six were known before we tried it, so none is a test. The second division alone, as printed, takes away too much: the light is then 10 and 12 % too low in two studies. In the Cep the light of the lamps that are installed comes from 11 and 31 % too high to within 1 % in two of the three offices. In the third, a building with a heat network, it comes from 15 % too high to within 1 % as well, and its Cep moves away from the file, because its need for heat is too low.',
     effect: 'None: homes have no rooms in this sense'
   },
   MEETING_ROOM_AT_500_LUX: {
-    subject: 'Light of meeting rooms in offices, Bbio and DH',
+    subject: 'Light of meeting rooms in offices',
     status: 'OWN_HYPOTHESIS',
     changes: 'A meeting room needs 500 lux whatever the date of the permit, as in the editions before 2026.',
     published: 'It needs 500 lux for a permit before 1 May 2026, and 50 lux from that day on.',
     source: 'Annexe III §7.1.3.6.3, table 78, p. 488',
     appliesTo: 'Offices with a meeting room and a permit from 1 May 2026',
-    words: { bbio: 'meeting-room-light', dh: 'meeting-room-light' }, closest: ['bbio', 'dh'], dhOfOffices: true, confidence: 'LOW',
+    words: { bbio: 'meeting-room-light', dh: 'meeting-room-light', cep: 'meeting-room-light' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'LOW',
     evidence: 'No result shows it. All studies of offices that we compared have an earlier permit, and those with a meeting room fit 500 lux. The 50 lux are probably a misprint, so we keep 500 until a study with a newer permit shows otherwise.',
     effect: 'None: it has no meeting rooms'
   },
@@ -205,8 +205,8 @@ export const officialDifferences = {
     published: 'The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower.',
     source: 'Annexe III §5.10.3.5.2, equation 211, p. 232',
     appliesTo: 'Automatic Venetian blinds',
-    words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
-    evidence: 'The heat loss of the windows fits every hour that we compared, for two groups in one building, in the Bbio and in DH. It stays the same all year, while the blinds go up and down, and by the text it would be up to 11 % lower. DH and the Bbio also fit in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared.',
+    words: { bbio: 'blind-u-value', dh: 'blind-u-value' }, closest: ['bbio', 'dh'], offices: ['dh'], confidence: 'HIGH',
+    evidence: 'The heat loss of the windows fits every hour that we compared, for two groups in one building, in the Bbio and in DH. It stays the same all year, while the blinds go up and down, and by the text it would be up to 11 % lower. DH and the Bbio also fit in one study with four buildings, the only one with such blinds that we compared. All have slats at 45°. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). The heat loss of the windows fits in all 15,579 hours read with the blind down, and by the text in 9 % of them for the Bbio and 2 % for DH. For Cep nothing is compared. One study of offices has such blinds, with slats that follow the sun. With this rule and the next its DH rounds to that of the file, and without both it is 0.3 % higher.',
     effect: 'None: it has no such blind'
   },
   BLIND_AS_IN_BBIO: {
@@ -216,8 +216,8 @@ export const officialDifferences = {
     published: 'The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light.',
     source: 'Annexe III §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218',
     appliesTo: 'Automatic Venetian blinds',
-    words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'The position and the slats at 45° fit every hour that we compared, in one building. DH fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are not compared.',
+    words: { dh: 'blind-as-in-bbio' }, closest: ['dh'], offices: ['dh'], confidence: 'MEDIUM',
+    evidence: 'The position and the slats at 45° fit every hour that we compared, in one building. DH fits in one study with four buildings, the only one with such blinds that we compared. Somebody else compared it with hourly results for one group of homes in zone H3, with fixed slats ([issue 446](https://github.com/bartcortooms/libthbce2020/issues/446)). In summer sun with somebody home the position fits in all 12,984 values, and by the text in none. The light through the lowered blind fits slats at 45° exactly when no direct sun reaches the window, and is 40 % off with closed ones. With direct sun about 4.5 % is unexplained. Slats that follow the sun are compared in one study of offices only, by the DH of the year.',
     effect: 'None: it has no such blind'
   },
   ASSUMED_SHUTTER_LIMITS: {
@@ -227,7 +227,7 @@ export const officialDifferences = {
     published: 'The text has no value for the two limits, so the caller assumes them. The control goes by the temperature of the hour before. Between the limits the room stays what it last was, warm or cool.',
     source: 'Annexe III §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193',
     appliesTo: 'Automatic shutters and roller blinds whose temperature limits are assumed',
-    words: { bbio: 'shutter-limits', dh: 'shutter-limits', cep: 'shutter-limits' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    words: { bbio: 'shutter-limits', dh: 'shutter-limits', cep: 'shutter-limits' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
     evidence: 'Found by fitting to the summer of one study, rset-w. Then tested on 30 groups in five studies that had no part in it. DH was 2.8 % too high there on average, and in none within 1 %. With the rule it is 0.3 % too high, and 23 are within 1 %. One group gets further off. Bbio and Cep change by less than 1 %. Bbio comes a little closer on average, and Cep gets a little further off. It fits every hour that we compared in one house with no part in it, where 106 decide and none is right by the text. Somebody else compared the rule with hourly results for two blocks of flats in zone H3, which are in none of our studies ([issue 412](https://github.com/bartcortooms/libthbce2020/issues/412)). In summer it fits in all 14,014 hours read, and the rule of the text in 89 to 96.5 %. No study gives the settings of its control, and no written source is known for the values',
     effect: 'None: its shutters are worked by hand'
   },
@@ -260,7 +260,7 @@ export const officialDifferences = {
     published: 'It does so in the given hours only. In the others the light burns at full power.',
     source: 'Annexe III §10.4.3, equations 2351 to 2353',
     appliesTo: 'Car parks with presence detection for a part of the day or of the week',
-    words: { cep: 'car-park-detection' }, closest: ['cep'], confidence: 'HIGH',
+    words: { cep: 'car-park-detection' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
     evidence: 'The files print a building with its car park and without. That difference fits in every building of two studies, which give the same short hours for every day. Perhaps the hours in the file mean something else than those of the text.',
     effect: 'None: it has no car park. In the two studies Cep is 2 to 5 % lower with it'
   },
@@ -315,8 +315,8 @@ export const officialDifferences = {
     published: 'Only windows on the outdoors can air a home against the heat.',
     source: 'Annexe III §5.13.1, p. 255',
     appliesTo: 'Windows of a study file that open towards an unheated space',
-    words: { bbio: 'buffer-windows', dh: 'buffer-windows', cep: 'buffer-windows' }, closest: ['bbio', 'dh', 'cep'], confidence: 'MEDIUM',
-    evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. No other study that we can read has such windows.',
+    words: { bbio: 'buffer-windows', dh: 'buffer-windows', cep: 'buffer-windows' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'One study with two groups: DH comes within 2 % of the file with it, and is about 16 % too high without. The only other study with such windows is one of offices. Its DH comes from 14 to 3 % above the file with it, and its Cep hardly changes.',
     effect: 'None: it has none'
   },
   WIND_SECTOR_LIMIT: {
@@ -338,7 +338,7 @@ export const officialDifferences = {
     source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
     appliesTo: 'Homes that store more heat over the year than over two weeks, such as those on a floor against the ground',
     words: { dh: 'slow-storage' }, closest: ['dh'], confidence: 'MEDIUM',
-    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule in the zone that has more than 100 °C·h. Tiny disturbances alone move it by up to 5 % there, so DH does not show which hours the mean keeps. The mean by the hour does: in both zones the rule fits every hour that we compared, and the text fits none. Versions 0.17.0 to 0.20.0 kept 322 times the temperature of hour 336 instead, after a report on other buildings ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)). That fits none of these hours. The report read a list of temperatures, which is not the mean that the mass follows, and none of its groups stores heat over the year.',
+    evidence: 'Found on one study with two zones, the only one with such storage that we compared. DH was less than half of the file, and is within about 1 % with the rule in the zone that has more than 100 °C·h. Tiny disturbances alone move it by up to 5 % there, so DH does not show which hours the mean keeps. The mean by the hour does: in both zones the rule fits every hour that we compared, and the text fits none. Versions 0.17.0 to 0.20.0 kept 322 times the temperature of hour 336 instead, after a report on other buildings ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)). That fits none of these hours. The report read a list of temperatures, which is not the mean that the mass follows, and none of its groups stores heat over the year. Offices do not take the rule: in the one study of offices with such storage DH is 1 % above its file by the text, and would be 30 % above it.',
     effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
   },
   FANS_AT_SETPOINT: {
@@ -424,9 +424,9 @@ export const officialDifferences = {
     changes: 'The equipment follows the season of the group in the hour in which it changes.',
     published: 'It follows at the start of the next day.',
     source: 'Annexe III §8.4.3, equations 839 to 841',
-    appliesTo: 'All homes',
-    words: { cep: 'season-at-once' }, closest: ['cep'], confidence: 'HIGH',
-    evidence: 'It fits in every home that we compared, with and without cooling, at the start and at the end of the season.',
+    appliesTo: 'All homes, offices and teaching',
+    words: { cep: 'season-at-once' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
+    evidence: 'It fits in every home that we compared, with and without cooling, at the start and at the end of the season. The Cep of offices and teaching takes it because their equipment follows the same equations. It changes that by 0.5 % at most, so their files do not test it.',
     effect: 'Cep at most 0.3 higher'
   },
   STANDBY_OF_COOLING_MODE: {
@@ -447,7 +447,7 @@ export const officialDifferences = {
     published: 'It rises in a straight line to 90 % at a load of 20 %, and stays there.',
     source: 'Annexe III §12.4.3, case 1',
     appliesTo: 'Solar panels behind an inverter with default values',
-    words: { cep: 'inverter-points' }, closest: ['cep'], confidence: 'HIGH',
+    words: { cep: 'inverter-points' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
     evidence: 'With the next rule it explains the electricity of panels to within about 0.3 % of the year.',
     effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
   },
@@ -458,7 +458,7 @@ export const officialDifferences = {
     published: 'The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°.',
     source: 'Annexe III §12.3.3.1, equations 2369 and 2370',
     appliesTo: 'Solar panels',
-    words: { cep: 'panel-sky' }, closest: ['cep'], confidence: 'HIGH',
+    words: { cep: 'panel-sky' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
     evidence: 'With it the production fits closely, at a tilt of 30°. Other tilts are not compared.',
     effect: 'None: it has no panels. Panels give 1 to 2 % less with both rules'
   }
@@ -515,6 +515,21 @@ function readProfile(indicator: ComparedIndicator, profile: string): readonly Di
 /** The words that the names of a calculation can have, each once. */
 export const profileWords = (indicator: ComparedIndicator): readonly string[] =>
   [...new Set(Object.values(officialDifferences as Record<string, OfficialDifference>).flatMap(({ words }) => words[indicator] ?? []))];
+
+/** Whether the DH or the Cep of offices and teaching takes this rule (AMB-531). */
+export const isForOffices = (id: DifferenceId, indicator: 'dh' | 'cep'): boolean => (officialDifferences[id] as OfficialDifference).offices?.includes(indicator) === true;
+
+/**
+ * The rules that the DH or the Cep of offices and teaching takes from a profile. `closest` keeps those that are marked for it.
+ * A profile that names another rule gives nothing, because that rule is about homes or was found in homes only.
+ */
+export function officeProfile(indicator: 'dh' | 'cep', profile: unknown): ComparisonProfile | undefined {
+  const rules = rulesOfProfile(indicator, profile), known = rules?.filter(id => isForOffices(id, indicator));
+  if (!rules || !known?.length || (profile !== CLOSEST && known.length !== rules.length)) return undefined;
+  return `${PREFIX}${[...new Set(known.map(id => (officialDifferences[id] as OfficialDifference).words[indicator]))].join('+')}`;
+}
+/** The words that such a profile can have. */
+export const officeProfileWords = (indicator: 'dh' | 'cep'): readonly string[] => profileWords(indicator).filter(word => officeProfile(indicator, PREFIX + word) !== undefined);
 
 export const unknownProfile = (indicator: ComparedIndicator, name: string, value: unknown): string =>
   `Unknown ${name} profile ${JSON.stringify(value) ?? String(value)}. Choose published, closest, or "hypotheses:" and one or more of these words with a + between them: ` +

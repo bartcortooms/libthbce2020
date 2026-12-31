@@ -443,3 +443,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-510 | Daylight of a room in a group that it does not reach altogether | [Offices](offices.md#bbio-of-offices) |
 | AMB-520 | A window on the limit of two wind sectors | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
 | AMB-530 | Windows in the heating season, closest to official results | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-531 | Closest rules in the DH and the Cep of offices and teaching | [Offices](offices.md#dh-of-offices) |

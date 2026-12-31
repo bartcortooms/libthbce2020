@@ -7,7 +7,6 @@ import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
-import { degreesBehind } from './office-energy.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
 import { hasLift } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
@@ -105,16 +104,9 @@ function sentence(run: ShownRun, fig: Figure) {
       ([name, item]) =>
         `${n(f.sources[words[name][1]] / 1000, 0)} kWh ${L('d’' + words[name][0], 'of ' + words[name][0]).replace(/^d’(?=[gbc])/, 'de ')} × ${n(item.factor, 1)}`
     )
-  const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor,
-    byText = degreesBehind(run)
-  // Of a building in parts, one DH above the threshold is enough. The page can show offices another DH than that of their Cep.
-  const [whose, which] = run.parts
-    ? withoutHomes(run.house)
-      ? ['un DH selon le texte', 'a DH by the text']
-      : ['un DH', 'a DH']
-    : byText === undefined
-      ? ['le DH', 'DH']
-      : [`le DH selon le texte, ${n(byText, 0)},`, `DH by the text, ${n(byText, 0)},`]
+  const allowance = (detail.coolingForfait?.finalKwhPerM2 ?? 0) * detail.byCarrier.electricity.factor
+  // Of a building in parts, one DH above the threshold is enough.
+  const [whose, which] = run.parts ? ['un DH', 'a DH'] : ['le DH', 'DH']
   return (
     L(
       `Cep, en kWh d’énergie primaire par m² : ${terms.length > 1 ? '(' + terms.join(' + ') + ')' : terms[0]} ÷ ${n(detail.referenceSurface.value, 0)} m²`,

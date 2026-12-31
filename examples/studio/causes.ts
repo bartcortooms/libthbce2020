@@ -1,6 +1,5 @@
 // Why a figure moved, in two or three sentences written from the two years. The lesson of the setting comes first, when
 // these years show it. Otherwise the sentences give what was measured on the way of the change, and no other cause.
-import { degreesBehind } from './office-energy.ts'
 import { buildingWords } from './offices.ts'
 import { saidOf } from './home-words.ts'
 import { describedBy } from './own.ts'
@@ -191,8 +190,7 @@ function twoWays(a: EnergyRun, b: EnergyRun, bought: [before: number, after: num
     byAllowance = visible('cep', after.allowance - before.allowance)
   if (byPurchases * byAllowance >= 0 || (bought[1] - bought[0]) * byPurchases <= 0) return ''
   const wins = (after.allowance + after.bought - before.allowance - before.bought) * byAllowance > 0,
-    // The allowance of offices has a DH of its own, by the text.
-    [from, to] = [a, b].map(run => degreesBehind(run) ?? figuresOf(run.report).values.dh)
+    [from, to] = [a, b].map(run => figuresOf(run.report).values.dh)
   return L(
     `On achète ${instead(bought[1], bought[0], 'kWh')} par an : ${signed(byPurchases, 1)} dans le Cep. Le forfait d’été suit le DH, qui passe de ${n(from, 0)} à ${n(to, 0)} : ${signed(byAllowance, 1)}. **Ici, ${wins ? 'le forfait l’emporte' : 'les achats l’emportent'}.**`,
     `${instead(bought[1], bought[0], 'kWh')} are bought a year: ${signed(byPurchases, 1)} in Cep. The summer allowance follows DH, which goes from ${n(from, 0)} to ${n(to, 0)}: ${signed(byAllowance, 1)}. **Here ${wins ? 'the allowance wins' : 'the purchases win'}.**`

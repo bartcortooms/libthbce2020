@@ -5,8 +5,8 @@ import { h, part, show } from './live.ts'
 import { el } from './dom.ts'
 import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
-import { hasDhByText, withoutHomes } from './use-words.ts'
-import { cepByText, dhByText, noYearHere } from './offices.ts'
+import { withoutHomes } from './use-words.ts'
+import { noYearHere } from './offices.ts'
 import { figureOf, otherAssumption } from './other-assumption.ts'
 import { ofStudy } from './rsee.ts'
 import { rulesFor, type Ruled } from './rule-words.ts'
@@ -20,6 +20,7 @@ import { hasOfficeCep, hasOfficeDh, isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
 import { besideOf } from './uses.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
+import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Run } from './types.ts'
 
 const lists = new WeakMap<object, Ruled>()
@@ -37,7 +38,10 @@ export function ruledOf(house: Run['house']): Ruled {
         ? {
             building: bioclimaticDeclaration(study).building,
             // The equipment of a building in parts is declared part by part.
-            installations: parts.flatMap(each => (each && 'installation' in each ? [each.installation] : []))
+            installations: parts.flatMap(each => (each && 'installation' in each ? [each.installation] : [])),
+            offices: [house, ...parts].flatMap(
+              each => (each as BioclimaticDeclaration | undefined)?.officeEquipment ?? []
+            )
           }
         : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
   lists.set(house, made)
@@ -49,19 +53,8 @@ function inside() {
   if (!run) return null
   const { zone } = run.report.climate.location,
     less = fig === 'bbio' ? 0 : loweredIn(zone, run.inputs, 'closest')
-  if (fig !== 'bbio' && withoutHomes(run.house)) {
-    if (!(fig === 'cep' ? hasOfficeCep : hasOfficeDh)(run.house)) return h('p', noYearHere(run.house, fig))
-    if (fig === 'cep' || hasDhByText(run.house))
-      return h(
-        'p',
-        (fig === 'cep' ? cepByText(run.house) : dhByText()) +
-          // Where the choice lowers the summer year as well, the figure can change by that alone.
-          (less
-            ? L(' Ici ce choix ne change que la météo d’été. ', ' Here this choice changes only the summer weather. ') +
-              loweredWords(zone, less)
-            : L(' Ce choix ne le change donc pas.', ' So this choice does not change it.'))
-      )
-  }
+  if (fig !== 'bbio' && withoutHomes(run.house) && !(fig === 'cep' ? hasOfficeCep : hasOfficeDh)(run.house))
+    return h('p', noYearHere(run.house, fig))
   let list: readonly string[]
   try {
     const { house } = run.whole ?? run,

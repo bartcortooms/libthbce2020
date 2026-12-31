@@ -118,7 +118,6 @@ describe('the report', () => {
   it.each([
     ['without heating', own => without(own, 'heating'), 'The Cep of offices needs their heating and their hot water.'],
     ['without hot water', own => without(own, 'hotWater'), 'The Cep of offices needs their heating and their hot water.'],
-    ['with rules closest to official results', own => ({ ...own, comfortProfile: 'closest' }), 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.'],
     ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating or frostProtection in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.']
   ])('is refused %s', async (_, change, message) => {
     const refused = compileBioclimatic({ ...office, officeEquipment: change(equipment) }, study.climate)
@@ -127,6 +126,20 @@ describe('the report', () => {
     expect(found.office).toBeUndefined()
     for (const key of ['cep', 'finalEnergy']) expect(found[key]).toMatchObject({ status: 'unsupported', reasons: [{ message }] })
   })
+
+  it('follows the rules closest to official results, with the DH of the same rules in its lump sum', async () => {
+    const run = async own => (await simulate(compileBioclimatic({ ...office, officeEquipment: { ...equipment, ...own } }, study.climate), { indicators: ['dh', 'cep'] }))
+    const [closest, cepAlone] = [await run({ comfortProfile: 'closest', energyProfile: 'closest' }), await run({ energyProfile: 'closest' })]
+    const rules = ({ office: { cep } }) => cep.detail.comparison?.rules.map(({ id }) => id)
+    expect(rules(closest)).toEqual(['ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'CAR_PARK_DETECTED_ALL_DAY',
+      'WINDOWS_TO_UNHEATED_SPACES', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS'])
+    expect(rules(report)).toBeUndefined()
+    for (const { dh, office: { cep } } of [closest, cepAlone, report]) expect(cep.detail.coolingLumpSum.degreeHours).toBe(dh.value)
+    // The choice for one figure leaves the other alone.
+    expect(cepAlone.dh.value).toBe(report.dh.value)
+    expect(closest.dh.value).not.toBe(report.dh.value)
+    expect(cepAlone.office.cep.value).not.toBe(report.office.cep.value)
+  }, 90000)
 
   it('refuses heaters that it does not know', () => {
     for (const heating of [{ kind: 'GAS' }, { kind: 'ELECTRIC', nominalPowerW: 0, restart: 'OPTIMIZER' }, { kind: 'ELECTRIC', nominalPowerW: 100, restart: 'NEVER' }]) {

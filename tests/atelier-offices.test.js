@@ -1,6 +1,13 @@
 // The year of offices in the Atelier: what its worker gives the pictures and the accounts of their Cep.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { compileBioclimatic, importRseeOffice, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import {
+  closestToOfficialResults,
+  compileBioclimatic,
+  importRseeOffice,
+  simulate,
+  siteOf,
+  teachingClimate
+} from '../dist/index.js'
 import { cepAccount } from '../examples/studio/accounts.ts'
 import { annual, maker } from '../examples/studio/energy.ts'
 import { available } from '../examples/studio/figures.ts'
@@ -28,6 +35,13 @@ const byText = async house =>
       indicators: ['dh', 'finalEnergy', 'cep', 'cepNr']
     })
   ).office
+/** With the rules closest to official results, as the page calculates it. */
+const closest = async house =>
+  (
+    await simulate(closestToOfficialResults(compileBioclimatic(house, teachingClimate(siteOf(house)))), {
+      indicators: ['dh', 'finalEnergy', 'cep', 'cepNr']
+    })
+  ).office
 
 describe.each([
   ['electric heaters', electricOffice, 'Radiateurs et ballon'],
@@ -35,43 +49,46 @@ describe.each([
   ['a heat network and panels', networkOffice(), 'Échangeur et ballon'],
   ['one machine that also cools', floorOffice(), 'Pompe à chaleur et ballon']
 ])('Offices with %s', (_, file, called) => {
-  it('have the Cep of the text with both rules, and pictures that add up to it', { timeout: 120000 }, async () => {
-    const house = declared(file),
-      { cep, cepNr, finalEnergy } = await byText(house),
-      runs = []
-    for (const rules of ['closest', 'text']) {
-      const answer = await ask({ type: 'run', house, rules })
-      expect(answer.type).toBe('result')
-      runs.push({ inputs: {}, house, ...answer })
+  it(
+    'have the Cep of the library with each set of rules, and pictures that add up to it',
+    { timeout: 120000 },
+    async () => {
+      const house = declared(file),
+        wanted = [await closest(house), await byText(house)],
+        runs = []
+      for (const rules of ['closest', 'text']) {
+        const answer = await ask({ type: 'run', house, rules })
+        expect(answer.type).toBe('result')
+        runs.push({ inputs: {}, house, ...answer })
+      }
+      for (const figure of ['dh', 'cep']) expect(runs[0].report[figure].value).not.toBe(runs[1].report[figure].value)
+      for (const [at, run] of runs.entries()) {
+        const { cep, cepNr, finalEnergy } = wanted[at]
+        expect(available(run, 'cep')).toBe(true)
+        expect([run.report.cep.value, run.report.cepNr.value]).toEqual([cep.value, cepNr.value])
+        const account = cepAccount(run),
+          sum = partsOf(run, 'cep').reduce((total, [size]) => total + size, 0)
+        expect(account.total).toBeCloseTo(cep.value, 6)
+        expect(account.nr).toBeCloseTo(cepNr.value, 6)
+        expect(Math.abs(sum - cep.value)).toBeLessThan(0.2)
+        expect(maker(run)).toBe(called)
+        // All hours together buy what the year does. The summer allowance is no purchase.
+        const hours = cepAccount(run, { from: 0, to: 8760 }),
+          allowance = account.rows.find(({ use }) => use === 'allowance')?.points ?? 0
+        expect(hours.total).toBeCloseTo(cep.value - allowance, 3)
+        expect(hours.kwh).toBeCloseTo(finalEnergy.value + (finalEnergy.detail.networkHeatKWh ?? 0), 2)
+        const flows = annual(run)
+        expect(flows.given / 1000).toBeCloseTo(finalEnergy.detail.heatingKWh, 2)
+        expect(flows.pv?.counted / 1000 || 0).toBeCloseTo(
+          Object.values(finalEnergy.detail.photovoltaic?.covered ?? {}).reduce((total, kWh) => total + kWh, 0),
+          2
+        )
+      }
     }
-    const [closest, text] = runs
-    // The rules change the other two figures alone.
-    expect(closest.report.dh.value).not.toBe(text.report.dh.value)
-    for (const run of runs) {
-      expect(available(run, 'cep')).toBe(true)
-      expect([run.report.cep.value, run.report.cepNr.value]).toEqual([cep.value, cepNr.value])
-      const account = cepAccount(run),
-        sum = partsOf(run, 'cep').reduce((total, [size]) => total + size, 0)
-      expect(account.total).toBeCloseTo(cep.value, 6)
-      expect(account.nr).toBeCloseTo(cepNr.value, 6)
-      expect(Math.abs(sum - cep.value)).toBeLessThan(0.2)
-      expect(maker(run)).toBe(called)
-      // All hours together buy what the year does. The summer allowance is no purchase.
-      const hours = cepAccount(run, { from: 0, to: 8760 }),
-        allowance = account.rows.find(({ use }) => use === 'allowance')?.points ?? 0
-      expect(hours.total).toBeCloseTo(cep.value - allowance, 3)
-      expect(hours.kwh).toBeCloseTo(finalEnergy.value + (finalEnergy.detail.networkHeatKWh ?? 0), 2)
-      const flows = annual(run)
-      expect(flows.given / 1000).toBeCloseTo(finalEnergy.detail.heatingKWh, 2)
-      expect(flows.pv?.counted / 1000 || 0).toBeCloseTo(
-        Object.values(finalEnergy.detail.photovoltaic?.covered ?? {}).reduce((total, kWh) => total + kWh, 0),
-        2
-      )
-    }
-  })
+  )
   it('have the same figures in a probe, whole or of Cep alone', { timeout: 120000 }, async () => {
     const house = declared(file),
-      { cep, cepNr } = await byText(house)
+      { cep, cepNr } = await closest(house)
     for (const fig of [undefined, 'cep']) {
       const { figures } = await ask({ type: 'probe', house, fig, rules: 'closest' })
       expect([figures.values.cep, figures.values.cepNr]).toEqual([cep.value, cepNr.value])
@@ -99,7 +116,7 @@ it('gives offices whose heating is not calculated a Bbio and a DH', async () => 
 it('shows the machine that also cools with the heat it takes from the air, its cooling and no summer allowance', async () => {
   const house = declared(floorOffice()),
     run = { inputs: {}, house, ...(await ask({ type: 'run', house, rules: 'closest' })) },
-    { finalEnergy } = await byText(house),
+    { finalEnergy } = await closest(house),
     flows = annual(run),
     { rows } = cepAccount(run)
   expect(rows.some(({ use }) => use === 'allowance')).toBe(false)

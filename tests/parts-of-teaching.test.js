@@ -141,8 +141,8 @@ describe('the light of meeting rooms in offices (AMB-363)', () => {
     const said = edition => {
       const { building } = clone(work.declaration)
       if (edition) building.zones[0].groups[0].roomLighting.edition = edition
-      return ['bbio', 'dh'].map(figure => saidOf[figure].MEETING_ROOM_AT_500_LUX({ building, installations: [] }).length)
+      return ['bbio', 'dh', 'cep'].map(figure => saidOf[figure].MEETING_ROOM_AT_500_LUX({ building, installations: [] }).length)
     }
-    expect([undefined, 'BEFORE_MAY_2026', 'FROM_MAY_2026'].map(said)).toEqual([[0, 0], [0, 0], [1, 1]])
+    expect([undefined, 'BEFORE_MAY_2026', 'FROM_MAY_2026'].map(said)).toEqual([[0, 0, 0], [0, 0, 0], [1, 1, 1]])
   })
 })
