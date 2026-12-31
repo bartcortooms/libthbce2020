@@ -21,6 +21,19 @@ export function generationsOf({ installation }: StudyDeclaration): ReadonlyMap<s
   return found
 }
 
+/** The generations of electric heaters that warm the rooms, also of those beside a heat pump. Each consumes what it supplies (Annexe III Eqs. 1065 to 1070). */
+export function heaterGenerationsOf({ installation }: StudyDeclaration): ReadonlySet<string> {
+  const found = new Set<string>()
+  const visit = (value: unknown) => {
+    if (value === null || typeof value !== 'object') return
+    const { kind, service, generationId } = value as Record<string, unknown>
+    if (kind === 'DIRECT_JOULE' && service === 'HEATING' && typeof generationId === 'string') found.add(generationId)
+    Object.values(value).forEach(visit)
+  }
+  installation.components.forEach(visit)
+  return found
+}
+
 const BOILER = 'NATURAL_GAS_CONDENSING_COMBI_BOILER'
 const WOOD = 'WOOD_BOILER'
 const SUBSTATION = 'HEAT_NETWORK_SUBSTATION'

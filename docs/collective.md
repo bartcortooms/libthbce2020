@@ -198,6 +198,8 @@ report.buildings.map(building => building.cep.value)
 
 Each building has its own Cep. In every hour each pays for the part of the heat that it asks for. The same holds for a [heat network](#on-a-heat-network) and for [one heat pump](#one-heat-pump-for-the-building). [AMB-256](interpretations/shared-boilers.md) gives the equations.
 
+Houses or blocks of flats can also stand on one generation of electric heaters. Give these the same `generationId`, and `PERMANENT` as the connection in `seasonalNetworkConnections`. All are then heated for as long as one of them is in its season, and share nothing else ([AMB-621](interpretations/shared-boilers.md)).
+
 ### On wood boilers
 
 Boilers that burn logs, pellets or wood chips can take the place of the gas boilers. The component is a `WOOD_BOILER`. It has the fields of the boiler component, and only its generator differs:
