@@ -460,4 +460,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-584 | Own settings of windows that open automatically | [Offices](offices.md#dh-of-offices) |
 | AMB-585 | Air inlets of offices and teaching | [Offices](offices.md#dh-of-offices) |
 | AMB-586 | One extraction fan for several groups of offices or teaching | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-587 | Air handling units that blow air from the rooms in again | [Offices](offices.md#dh-of-offices) |
 | AMB-590 | The first day of cooling, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |

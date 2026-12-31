@@ -112,11 +112,14 @@ export function download(name: string, value: unknown, type = 'application/json'
   setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
 
-/** One floating tooltip for all charts. Content is a node or plain text. */
+/**
+ * One floating tooltip for all charts. Content is a node or plain text. It follows the pointer, so it is not read aloud: what
+ * the keyboard reaches has the same words as its own name.
+ */
 let tip: HTMLElement | undefined
 export function tooltip(event?: MouseEvent, content?: Node | string) {
   if (!tip) {
-    tip = h('div.tip', { role: 'status' })
+    tip = h('div.tip', { 'aria-hidden': 'true' })
     document.body.append(tip)
   }
   if (content === undefined || content === null) {
