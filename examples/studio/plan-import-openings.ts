@@ -64,6 +64,9 @@ interface Counts {
   shaped: number
   garage: number
   trimmed: number
+  /** Glazed walls that ended in the thickness of the next wall, and what they lost. */
+  narrowed: number
+  narrowedM2: number
 }
 const kindOf = ({ words, sill, h }: HomeOpening): OpeningKind => {
   if (sill < 0.25 && isDoor(words) && !isGlazed(words)) return 'door'
@@ -110,6 +113,13 @@ function besideOthers(floor: Floor, opening: Opening) {
   }
   return trimmed
 }
+/** How wide an opening can be between the ends of its wall, and where it begins. */
+function widthOn({ w, held }: HomeOpening, on: number, from: number, to: number) {
+  if (!held) return { w: cm(w), wanted: on - cm(w) / 2 }
+  const begin = Math.max(from, cm(on - w / 2)),
+    end = Math.min(to, cm(on + w / 2))
+  return { w: cm(Math.max(0, end - begin)), wanted: begin }
+}
 /** Puts one opening on the plan, or says in which count it goes. */
 function putOpening(
   floor: Floor,
@@ -126,8 +136,8 @@ function putOpening(
       'Solid door upstairs: the page does not calculate one.'
     )
   const [from, to] = reach(floor, wall.i),
-    [w, h, sill] = [cm(drawn.w), cm(drawn.h), cm(Math.max(0, drawn.sill))],
-    wanted = wall.on - w / 2,
+    [h, sill] = [cm(drawn.h), cm(Math.max(0, drawn.sill))],
+    { w, wanted } = widthOn(drawn, wall.on, from, to),
     opening: Opening = {
       ...{ id: level[0] + floor.openings.length, wall: floor.walls[wall.i].id, level, kind },
       ...{ at: cm(Math.max(from, Math.min(wanted, to - w))), w, h, sill }
@@ -141,6 +151,10 @@ function putOpening(
   if (why) return why
   floor.openings.push(opening)
   if (off > 0.02) counts.moved++
+  if (drawn.w - w > 0.02) {
+    counts.narrowed++
+    counts.narrowedM2 += (drawn.w - w) * h
+  }
   if (wall.turned) counts.turned++
   if (isShaped(drawn.words)) counts.shaped++
   return
@@ -161,12 +175,21 @@ function tell(
         : [])
     ].join(', ')
   if (kinds) lists.read.push(L(`${floorName} : ${kinds}.`, `${floorName}: ${kinds}.`))
-  // The format says that it is a door, not what it is made of.
+  // Sweet Home 3D says that it is a door, not what it is made of. gbXML tells windows and doors apart, so only doors are asked.
   const guess = [
     ...(doors ? [L(`${doors} pour ${doors > 1 ? 'pleines' : 'pleine'}`, `${doors} for solid`)] : []),
     ...(bays ? [L(`${bays} pour ${bays > 1 ? 'vitrées' : 'vitrée'}`, `${bays} for glazed`)] : [])
   ].join(L(' et ', ' and '))
-  if (guess)
+  if (lists.program.typed) {
+    if (doors)
+      askOnly(
+        lists,
+        L(
+          `${floorName} : ${many(doors, ['porte supposée pleine', 'portes supposées pleines'])}. Est-ce juste ?`,
+          `${floorName}: ${many(doors, ['door', 'doors'])} assumed to be solid. Is that right?`
+        )
+      )
+  } else if (guess)
     askOnly(
       lists,
       L(
@@ -178,6 +201,13 @@ function tell(
     if (count) list.push(L(`${floorName} : ${many(count, fr)}.`, `${floorName}: ${many(count, en)}.`))
   }
   say(lists.simplified, counts.moved, ['ouverture décalée de 0,50 m au plus, hors de l’angle', 'ouvertures décalées de 0,50 m au plus, hors de l’angle'], ['opening moved by 0.50 m at most, out of the corner', 'openings moved by 0.50 m at most, out of the corner']) // prettier-ignore
+  if (counts.narrowed)
+    lists.simplified.push(
+      L(
+        `${floorName} : ${many(counts.narrowed, ['vitrage rétréci', 'vitrages rétrécis'])} à l’angle, de l’épaisseur du mur voisin : ${fixed(counts.narrowedM2, 1)} m² en moins.`,
+        `${floorName}: ${many(counts.narrowed, ['glazed part', 'glazed parts'])} made narrower at the corner, by the thickness of the next wall: ${fixed(counts.narrowedM2, 1)} m² less.`
+      )
+    )
   say(lists.simplified, counts.trimmed, ['ouverture rétrécie, parce qu’elle en chevauchait une autre', 'ouvertures rétrécies, parce qu’elles en chevauchaient une autre'], ['opening made narrower, because it overlapped another', 'openings made narrower, because they overlapped another']) // prettier-ignore
   say(lists.simplified, counts.turned, ['ouverture d’un mur en biais ou courbe, mise sur un mur droit', 'ouvertures de murs en biais ou courbes, mises sur un mur droit'], ['opening of a slanted or curved wall, put on a straight one', 'openings of slanted or curved walls, put on a straight one']) // prettier-ignore
   say(lists.simplified, counts.shaped, ['ouverture ronde ou triangulaire, comptée comme un rectangle', 'ouvertures rondes ou triangulaires, comptées comme des rectangles'], ['round or triangular opening, counted as a rectangle', 'round or triangular openings, counted as rectangles']) // prettier-ignore
@@ -208,7 +238,18 @@ export function addOpenings(
   lists: Lists
 ): Glass {
   const floor = (level === 'two' && plan.upper) || plan,
-    counts: Counts = { inner: 0, outside: 0, loose: 0, moved: 0, turned: 0, shaped: 0, garage: 0, trimmed: 0 },
+    counts: Counts = {
+      inner: 0,
+      outside: 0,
+      loose: 0,
+      moved: 0,
+      turned: 0,
+      shaped: 0,
+      garage: 0,
+      trimmed: 0,
+      narrowed: 0,
+      narrowedM2: 0
+    },
     glass: Glass = { drawn: 0, read: 0, drawnM2: 0, readM2: 0 },
     refused = new Map<string, { count: number; areaM2: number }>(),
     before = new Set(floor.openings)
