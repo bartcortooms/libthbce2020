@@ -3,8 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>Atelier Th-BCE · libthbce2020</title>
+  <script>
+    // The look of the first moment, before the rest of the page has come. studio/look.ts finds the same one.
+    (() => {
+      let look
+      try { look = localStorage.getItem('studio.look') } catch { /* storage can be unavailable from disk */ }
+      if (look !== 'day' && look !== 'night') look = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+      document.documentElement.dataset.look = look
+    })()
+  </script>
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./studio.ts"></script>
 </head>
