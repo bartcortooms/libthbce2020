@@ -16,16 +16,16 @@ import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { WrittenShare } from './method/core/thermal-model/air-units-by-share.js'
 
-/** The measured pivot of one use, the only cell that is read: the places in the tables of Figures 118, 133 and 126. */
+/** The measured pivot of one use, the only cell that is read: the places in the tables of Figures 118, 133 and 126, and the size of these. */
 const pivots = {
-  _Ch: { row: 3, column: 3, chosen: ['Theta_Aval_Air_Extrait_Air_Recycle_Ch', 'Theta_Amont_Air_Extrait_Air_Recycle_Ch'] },
-  _Fr: { row: 1, column: 3, chosen: ['Theta_Aval_Air_Exterieur_Air_Recycle_Fr', 'Theta_Amont_Air_Exterieur_Air_Recycle_Fr'] },
-  _Ecs: { row: 4, column: 2, chosen: ['Theta_Aval_Air_Eau_Ecs', 'Theta_Amont_Air_Eau_Ecs'] }
+  _Ch: { row: 3, column: 3, size: [5, 5], chosen: ['Theta_Aval_Air_Extrait_Air_Recycle_Ch', 'Theta_Amont_Air_Extrait_Air_Recycle_Ch'] },
+  _Fr: { row: 1, column: 3, size: [4, 5], chosen: ['Theta_Aval_Air_Exterieur_Air_Recycle_Fr', 'Theta_Amont_Air_Exterieur_Air_Recycle_Fr'] },
+  _Ecs: { row: 4, column: 2, size: [7, 5], chosen: ['Theta_Aval_Air_Eau_Ecs', 'Theta_Amont_Air_Eau_Ecs'] }
 } as const
 type Use = keyof typeof pivots
 function pivotOf(records: Records, machine: XmlNode, use: Use) {
-  const { row, column, chosen } = pivots[use]
-  return records.number(machine, 'Statut_Donnee' + use) === 1 && chosen.every(name => records.number(machine, name) === 1) ? tables(records, machine, use as Mode, 'Performance' + use, use === '_Ecs' ? [7, 5] : undefined)(row, column) : undefined
+  const { row, column, size, chosen } = pivots[use]
+  return records.number(machine, 'Statut_Donnee' + use) === 1 && chosen.every(name => records.number(machine, name) === 1) ? tables(records, machine, use as Mode, size)(row, column) : undefined
 }
 
 /** One use for the rooms, without limits of temperature: those of such a machine have not been met in a file. */
