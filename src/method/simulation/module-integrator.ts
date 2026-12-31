@@ -2507,6 +2507,11 @@ export class ModuleIntegrator {
     return getRawValue(surface.value);
   }
 
+  /** A flat window without a direction has no azimuth, and so no sector (AMB-622). */
+  private openingAzimuth(orientation: EnvelopeOrientation): number | undefined {
+    return orientation === Orientation.HORIZONTAL ? undefined : this.orientationToAzimuth(orientation);
+  }
+
   private openingRules() {
     return openingHypotheses(id => usesBbioRule(this.bbioProfile, id));
   }
@@ -2657,7 +2662,7 @@ export class ModuleIntegrator {
     // Table 40 and Eq. 239 limit the equivalent opening area of each bay.
     // Rouv is re-scaled to preserve the requested section up to the cap:
     // Aouv,b = MIN(Rouv·Aouvmax,b ; Aouvmax_ac_PM,b).
-    const openings: Array<{ azimuthDeg: number; tiltDeg: number; areaM2: number }> = [];
+    const openings: Array<{ azimuthDeg: number | undefined; tiltDeg: number; areaM2: number }> = [];
     const bayOpenings: NaturalVentilationOpeningTrace['bayOpenings'][number][] = [];
     let aouvTotal = 0;
     let aouvRequested = 0;
@@ -2716,7 +2721,7 @@ export class ModuleIntegrator {
       }
       if (aouvB > 0) {
         openings.push({
-          azimuthDeg: this.orientationToAzimuth(w.orientation),
+          azimuthDeg: this.openingAzimuth(w.orientation),
           tiltDeg: w.inclination !== undefined ? Number(w.inclination) : 90,
           areaM2: aouvB,
         });
@@ -2727,7 +2732,7 @@ export class ModuleIntegrator {
     // Our hypothesis WINDOWS_TO_UNHEATED_SPACES. They have no shutter here, and stand in the totals of a trace, not in its list of bays.
     for (const { area, aouvMaxFraction, orientation, inclination, noiseZone } of bufferWindows) {
       const open = iocc * poccOuv * computeCpr(hourOfDay, noiseZone, isHeatingSeasonWithoutCooling, occupied) * modExt * rouvTheta * area * aouvMaxFraction;
-      if (open > 0) openings.push({ azimuthDeg: this.orientationToAzimuth(orientation), tiltDeg: inclination, areaM2: open });
+      if (open > 0) openings.push({ azimuthDeg: this.openingAzimuth(orientation), tiltDeg: inclination, areaM2: open });
       aouvTotal += open;
       aouvRequested += open;
     }
@@ -2741,8 +2746,8 @@ export class ModuleIntegrator {
         `Missing prevalidated §5.13 opening inputs for group '${group.id}' (${group.name}).`
       );
     }
-    const { traversant, httf } = openingInputs;
-    const sors = traversant ? computeSors(openings, this.openingRules().limitInSectorBefore) : 0;
+    const { traversant, httf } = openingInputs, { limitInSectorBefore, roofWindowsInSectors } = this.openingRules();
+    const sors = traversant ? computeSors(openings, limitInSectorBefore, roofWindowsInSectors) : 0;
 
     // Vvent,c = Cvent × Vent (§3.2.3.8, Cvent = 0.9 conventional), the
     // same local wind correction the GPM law uses.

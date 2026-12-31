@@ -341,6 +341,17 @@ export const officialDifferences = {
     evidence: 'Reported by somebody else for one building, from hourly results of a group of flats in zone H3 with windows at 270° ([issue 500](https://github.com/bartcortooms/libthbce2020/issues/500)). In a second building, rset-u, the rule fits the air through the windows in every hour that we compared in DH, and in all but one in the Bbio. The text fits in almost none of the hours in which the two differ. In a third, rset-ad, the rule fits 95 % of the hours that we could compare in DH, and the text one hour, although the DH of the year gets further from the file: 1.5 % below, where it was 0.2 %. Cep takes the rule because it calculates this air in the same way. It was not compared by itself.',
     effect: 'None: its walls stand at right angles'
   },
+  ROOF_WINDOWS_IN_WIND_SECTORS: {
+    subject: 'Wind through a home with roof windows',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A window below 60° counts in the wind sector of its direction, like one in a façade. A window that lies flat has the direction that the study file gives it. Without one it stays as published.',
+    published: 'Windows below 60° have no sector. They count as sheltered from the wind, as the text says and equation 252 has it. Equation 253 prints the opposite.',
+    source: 'Annexe III §5.13.3.2.6, equations 252 and 253, pp. 269 and 270',
+    appliesTo: 'Groups that air can cross, with a window below 60° that opens and has a direction',
+    words: { bbio: 'roof-windows-in-wind', dh: 'roof-windows-in-wind', cep: 'roof-windows-in-wind' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    evidence: 'The text contradicts itself: the sentence and equation 252 leave windows below 60° out of the sectors, and equation 253 prints the opposite condition. In one building of a study, every hour in which it makes a difference fits the direction that the file gives the window, 3,076 hours of the Bbio and the DH. In one house that we invented to tell the readings apart, with a flat window and sloping ones, all 2,870 such hours fit it too, and no other reading that we tried fits any. We wrote down what each reading predicts before we compared that house. In our studies the Bbio of 11 of 13 buildings comes closer to the file, from 0.27 to 0.17 % on average, and the DH of nine of ten homes, from 0.8 to 0.2 %. Reported in [issue 565](https://github.com/bartcortooms/libthbce2020/issues/565). Cep takes the rule because it calculates this air in the same way. It was not compared by itself ([AMB-622](interpretations/openings.md#how-far-a-window-can-open)).',
+    effect: 'None: it has no roof windows'
+  },
   LAMPS_WARM_NEXT_HOUR: {
     subject: 'Heat of the lamps in the rooms',
     status: 'OWN_HYPOTHESIS',

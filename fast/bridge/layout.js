@@ -51,6 +51,8 @@ export function rulesOfProfile(indicator, profile, known) {
 
 // Annexe III counts directions clockwise from the south.
 const annex = orientation => orientation === 'H' ? 0 : (lib.orientationToRepositoryAzimuth(orientation) + 180) % 360
+// NO_DIRECTION of the engine: a flat window without a direction has no wind sector (AMB-622).
+const annexOfWindow = orientation => orientation === 'H' ? 1080 : annex(orientation)
 
 function masksOf({ reveal, near = [], azimuthal = [], where }) {
   let contour, masks = near
@@ -175,7 +177,7 @@ function windowOf(window, { masks, noise, opens: allowed, automatic }) {
   refuse(opens !== 0 && exposed === undefined, 'INCOMPLETE', where + ' noise')
   const u = raw(window.uValue), covers = window.pmType !== undefined
   const shutter = shutterOf(window, where)
-  return { row: [raw(window.area), annex(window.orientation), raw(window.inclination), u, covers ? raw(window.uValueWithPM) : u,
+  return { row: [raw(window.area), annexOfWindow(window.orientation), raw(window.inclination), u, covers ? raw(window.uValueWithPM) : u,
     ...both('c'), ...shutter,
     opens, ...openerOf(window, exposed ?? 0, automatic),
     covers ? PASSAGE[window.pmAirPassageClass] : 0,
@@ -292,7 +294,7 @@ export function partOf(building, zone, group, { people, reference, ...windowsBy 
   const band = zone.usage === FLATS && !winterTraversant && pressureHeightBand === undefined ? 0 : BANDS.indexOf(pressureHeightBand)
   if (band < 0) throw new Refused('SITE_WIND', String(pressureHeightBand))
   const inner = (group.windowsToUnheatedSpaces ?? []).map(({ area, aouvMaxFraction, orientation, inclination, noiseZone }) =>
-    [annex(orientation), inclination, area * aouvMaxFraction, NOISE[noiseZone]])
+    [annexOfWindow(orientation), inclination, area * aouvMaxFraction, NOISE[noiseZone]])
   const numbers = (flows, start) => [VERSION, area, reference, raw(group.volume), people, amqSurf, cmqSurf, opaque, bays,
     q4, facadeAreaM2, roofAreaM2, slopeOf(building.envelope, zone.groups), raw(hZone), band,
     ...[undefined, { heightAsEntered: true }].map(rule => raw(lib.resolveOpeningStackHeight(zone.usage, group, rule))),

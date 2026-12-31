@@ -204,19 +204,24 @@ pub fn open_area(rouv_b: f64, aouvmax_b: f64, rprot: f64, passage: f64) -> f64 {
 /// A direction this near to a limit stands on it, in degrees. The library has the same figure.
 const ON_THE_LIMIT: f64 = 1e-4;
 
+/// The direction of a flat window that has none: three whole turns, so that only the wind tells it from a direction of 0° (AMB-622).
+pub const NO_DIRECTION: f64 = 1080.0;
+
 /// The two ways of p. 270 to put a direction in one of four groups, for the windows of one group of rooms.
 pub struct Quadrants {
     limit_before: bool,
+    /// ROOF_WINDOWS_IN_WIND_SECTORS: windows below 60° have a sector too.
+    roof: bool,
     /// Counted from the first window, so that façades at right angles keep the order of the sum and so its last digits.
     shift: Option<[usize; 2]>,
 }
 impl Quadrants {
     pub fn new(rules: &Rules) -> Self {
-        Quadrants { limit_before: rules.wind_sector_limit == WindSectorLimit::Closest, shift: None }
+        Quadrants { limit_before: rules.wind_sector_limit == WindSectorLimit::Closest, roof: rules.roof_windows == RoofWindows::Closest, shift: None }
     }
-    /// None for a window in the roof.
+    /// None for a window in the roof as published, and always for a flat one without a direction.
     pub fn of(&mut self, alpha: f64, beta: f64) -> Option<(usize, usize)> {
-        if beta < 60.0 {
+        if beta < 60.0 && (!self.roof || alpha == NO_DIRECTION) {
             return None;
         }
         let at = |alpha: f64| {

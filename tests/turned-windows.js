@@ -4,3 +4,11 @@ export function turnWindows (saved, onLimit = 90) {
     .forEach((window, i) => { window.orientation = [165, 255, 75, onLimit, 345][i % 5] })
   return saved
 }
+
+/** Two windows of a house in the roof, both turned to the south: one at 45° and one flat, with the direction given or without one. */
+export function windowsInRoof (saved, ofFlat = 0) {
+  const [slope, flat] = saved.building.envelope.windows.filter(({ aouvMaxFraction }) => aouvMaxFraction > 0)
+  Object.assign(slope, { inclination: 45, orientation: 0 })
+  Object.assign(flat, { inclination: 0, orientation: ofFlat })
+  return saved
+}
