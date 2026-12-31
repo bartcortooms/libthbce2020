@@ -37,8 +37,8 @@ The synthetic year gives these results. Both houses score **109.66 Bbio points**
 
 | House | Hot-water gas (kWh) | Total gas (kWh) | Total electricity (kWh) | Final energy (kWh) | Cep and Cep,nr (kWhep/m²) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Combi | 1,503.07 | 5,380.04 | 520.52 | 5,900.56 | 96.44 |
-| Electric panels and dedicated heater | 2,462.52 | 2,462.52 | 3,942.44 | 6,404.96 | 161.61 |
+| Combi | 1,503.07 | 5,383.23 | 520.54 | 5,903.77 | 96.49 |
+| Electric panels and dedicated heater | 2,462.52 | 2,462.52 | 3,945.81 | 6,408.33 | 161.71 |
 
 The combi burns about 3,877 kWh of gas for space heating. The dedicated heater uses about 959 kWh more gas for hot water, even though its house buys much less gas overall. The two houses have different emitters and heat gains, so this is a comparison of complete installations.
 

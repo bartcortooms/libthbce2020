@@ -61,7 +61,7 @@ export function numbersOfDh({ building, declarations }) {
 
 /** Changes with the layout that `engine/src/flat_building_dh.rs` reads. */
 const BUILDING_VERSION = 1
-/** The library starts offices at 19 °C and everything else in a steady state (AMB-391). */
+/** The library starts offices with 19 °C in the air and 18 °C in the mass, and everything else in a steady state (AMB-039 and AMB-391). */
 export const rulesOfDhBuilding = ({ declarations }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...(!declarations ? ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass'] : [])]
 export const isDhBuilding = ({ building }) => !isPlainHouse(building)
 

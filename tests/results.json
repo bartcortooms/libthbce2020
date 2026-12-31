@@ -4,170 +4,170 @@
     "electric": {
       "bbio": 109.66494,
       "dh": 1747.68256,
-      "finalEnergy": 5740.95362,
-      "cep": 183.63939,
-      "cepNr": 183.63939
+      "finalEnergy": 5744.32838,
+      "cep": 183.74152,
+      "cepNr": 183.74152
     },
     "air-air": {
       "bbio": 109.66494,
       "dh": 1768.22543,
-      "finalEnergy": 4347.10758,
-      "cep": 131.5572,
-      "cepNr": 131.5572
+      "finalEnergy": 4348.46546,
+      "cep": 131.5983,
+      "cepNr": 131.5983
     },
     "air-water": {
       "bbio": 109.66494,
       "dh": 1769.72502,
-      "finalEnergy": 3608.3782,
-      "cep": 119.10092,
-      "cepNr": 119.10092
+      "finalEnergy": 3609.93668,
+      "cep": 119.14808,
+      "cepNr": 119.14808
     },
     "gas": {
       "bbio": 109.66494,
       "dh": 1747.68256,
-      "finalEnergy": 5828.1454,
-      "cep": 125.52415,
-      "cepNr": 125.52415
+      "finalEnergy": 5831.43666,
+      "cep": 125.56835,
+      "cepNr": 125.56835
     },
     "pellet": {
       "bbio": 109.66494,
       "dh": 1747.68256,
-      "finalEnergy": 6558.15086,
-      "cep": 154.0227,
-      "cepNr": 112.21681
+      "finalEnergy": 6562.00406,
+      "cep": 154.09159,
+      "cepNr": 112.249
     },
     "electric-pv": {
       "bbio": 109.66494,
       "dh": 1747.68256,
-      "finalEnergy": 5364.83114,
-      "cep": 172.25673,
-      "cepNr": 172.25673
+      "finalEnergy": 5368.20557,
+      "cep": 172.35885,
+      "cepNr": 172.35885
     },
     "double-flow": {
       "bbio": 109.66494,
       "dh": 1805.62519,
-      "finalEnergy": 4956.08463,
-      "cep": 159.88677,
-      "cepNr": 159.88677
+      "finalEnergy": 4959.43894,
+      "cep": 159.98828,
+      "cepNr": 159.98828
     },
     "pitched": {
       "bbio": 114.61009,
       "dh": 1809.07538,
-      "finalEnergy": 5764.89859,
-      "cep": 184.36404,
-      "cepNr": 184.36404
+      "finalEnergy": 5768.26784,
+      "cep": 184.466,
+      "cepNr": 184.466
     },
     "attic": {
       "bbio": 104.0723,
       "dh": 1699.22554,
-      "finalEnergy": 5402.53102,
-      "cep": 173.39765,
-      "cepNr": 173.39765
+      "finalEnergy": 5405.91385,
+      "cep": 173.50002,
+      "cepNr": 173.50002
     },
     "drawing": {
       "bbio": 115.5615,
       "dh": 1753.87348,
-      "finalEnergy": 5962.1335,
-      "cep": 190.33299,
-      "cepNr": 190.33299
+      "finalEnergy": 5965.49878,
+      "cep": 190.43483,
+      "cepNr": 190.43483
     },
     "shutters": {
       "bbio": 101.33064,
       "dh": 1201.66545,
-      "finalEnergy": 6084.4236,
-      "cep": 193.50219,
-      "cepNr": 193.50219
+      "finalEnergy": 6087.79907,
+      "cep": 193.60434,
+      "cepNr": 193.60434
     },
     "floor-cooling": {
       "bbio": 109.66494,
       "dh": 1769.72502,
-      "finalEnergy": 4555.92232,
-      "cep": 137.8766,
-      "cepNr": 137.8766
+      "finalEnergy": 4557.42538,
+      "cep": 137.92208,
+      "cepNr": 137.92208
     },
     "floor-cet": {
       "bbio": 109.66494,
       "dh": 1768.22543,
-      "finalEnergy": 3193.95603,
-      "cep": 106.5592,
-      "cepNr": 106.5592
+      "finalEnergy": 3195.5888,
+      "cep": 106.60861,
+      "cepNr": 106.60861
     },
     "floor-pv": {
       "bbio": 109.66494,
       "dh": 1768.22543,
-      "finalEnergy": 2908.75705,
-      "cep": 97.92817,
-      "cepNr": 97.92817
+      "finalEnergy": 2910.38407,
+      "cep": 97.97741,
+      "cepNr": 97.97741
     },
     "variable-flow": {
       "bbio": 109.66494,
       "dh": 1769.72502,
-      "finalEnergy": 3362.52296,
-      "cep": 111.66056,
-      "cepNr": 111.66056
+      "finalEnergy": 3363.91817,
+      "cep": 111.70279,
+      "cepNr": 111.70279
     },
     "logs": {
       "bbio": 109.66494,
       "dh": 1747.68256,
-      "finalEnergy": 6326.99639,
-      "cep": 172.96369,
-      "cepNr": 151.10891
+      "finalEnergy": 6330.71084,
+      "cep": 173.05071,
+      "cepNr": 151.17641
     },
     "air-unit": {
       "bbio": 109.66494,
       "dh": 1768.22543,
-      "finalEnergy": 3854.66522,
-      "cep": 126.55434,
-      "cepNr": 126.55434
+      "finalEnergy": 3856.79874,
+      "cep": 126.61891,
+      "cepNr": 126.61891
     },
     "combi": {
       "bbio": 109.66494,
       "dh": 1728.17231,
-      "finalEnergy": 5900.5641,
-      "cep": 96.4427,
-      "cepNr": 96.4427
+      "finalEnergy": 5903.77136,
+      "cep": 96.48526,
+      "cepNr": 96.48526
     },
     "gas-water": {
       "bbio": 109.66494,
       "dh": 1733.45862,
-      "finalEnergy": 6404.95904,
-      "cep": 161.61224,
-      "cepNr": 161.61224
+      "finalEnergy": 6408.33378,
+      "cep": 161.71437,
+      "cepNr": 161.71437
     },
     "solar-water": {
       "bbio": 109.66494,
       "dh": 1781.26234,
-      "finalEnergy": 4111.23074,
-      "cep": 134.31883,
-      "cepNr": 134.31883
+      "finalEnergy": 4114.60555,
+      "cep": 134.42096,
+      "cepNr": 134.42096
     },
     "extract-water": {
       "bbio": 109.66494,
       "dh": 1768.12351,
-      "finalEnergy": 4651.93318,
-      "cep": 150.68219,
-      "cepNr": 150.68219
+      "finalEnergy": 4655.30417,
+      "cep": 150.78421,
+      "cepNr": 150.78421
     },
     "ground-source": {
       "bbio": 109.66494,
       "dh": 1769.72502,
-      "finalEnergy": 2264.7339,
-      "cep": 78.438,
-      "cepNr": 78.438
+      "finalEnergy": 2265.53413,
+      "cep": 78.46222,
+      "cepNr": 78.46222
     },
     "extract-heat-pump": {
       "bbio": 109.66494,
       "dh": 1769.72502,
-      "finalEnergy": 3713.65101,
-      "cep": 122.28681,
-      "cepNr": 122.28681
+      "finalEnergy": 3716.77917,
+      "cep": 122.38147,
+      "cepNr": 122.38147
     },
     "ground-cooling": {
       "bbio": 109.66494,
       "dh": 199.85639,
-      "finalEnergy": 2158.79564,
-      "cep": 65.33197,
-      "cepNr": 65.33197
+      "finalEnergy": 2159.53109,
+      "cep": 65.35423,
+      "cepNr": 65.35423
     },
     "shell": {
       "bbio": 109.66494

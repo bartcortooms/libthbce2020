@@ -711,10 +711,11 @@ describe('Atelier study files and links', () => {
     // All were taken again for AMB-217: windows open over 1 °C.
     // Those of the attic were taken again for AMB-238: its windows on two storeys span 4.65 m, no longer 1.5 m.
     // DH and Cep were taken again when electric tanks stopped heating on a rounding difference.
+    // The Cep of all was taken again when the mass came to start the year at 18 °C (AMB-034).
     for (const [patch, bbio, dh, cep] of [
-      [{ system: 'shutters' }, 72.43484234852075, 804.4896301896267, 161.75947250980542],
-      [{ system: 'gas' }, 80.54788776524785, 1341.0989816711462, 112.66498335664653],
-      [{ example: 'attic', system: 'electric' }, 80.2478447311282, 1526.8792578557411, 159.48862475190532]
+      [{ system: 'shutters' }, 72.43484234852075, 804.4896301896267, 161.86237976700178],
+      [{ system: 'gas' }, 80.54788776524785, 1341.0989816711462, 112.70889737145376],
+      [{ example: 'attic', system: 'electric' }, 80.2478447311282, 1526.8792578557411, 159.59132803961666]
     ]) {
       const values = await figuresOnly(readStudy(written(patch), true).current)
       for (const [key, was] of Object.entries({ bbio, dh, cep }))
@@ -736,11 +737,12 @@ describe('Atelier study files and links', () => {
   // The Cep of the cooled house for AMB-077: its windows follow the season of the house.
   // Those of the house with panels for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
   // Since 0.7.0 the boiler of the attic counts each hour at rest once (AMB-098).
+  // The Cep of all was taken again when the mass came to start the year at 18 °C (AMB-034).
   it.each([
-    ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.05944307238846, 82.05944307238846],
-    ['drawing', 'logs', 80.64281645253527, 1007.3501448344914, 168.96411733349, 146.6474293041101],
-    ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.37090143520072, 121.37090143520072],
-    ['attic', 'combi', 73.3451916056398, 938.597389784793, 87.25107668467152, 87.25107668467152]
+    ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.09568063912775, 82.09568063912775],
+    ['drawing', 'logs', 80.64281645253527, 1007.3501448344914, 169.05130253386588, 146.71505319916525],
+    ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.40756002682228, 121.40756002682228],
+    ['attic', 'combi', 73.3451916056398, 938.597389784793, 87.2940218320572, 87.2940218320572]
   ])(
     'gives an old file of the house %s with the package %s the figures it had',
     { timeout: 60000 },
@@ -766,7 +768,7 @@ describe('Atelier study files and links', () => {
     for (const [key, was] of Object.entries({
       bbio: 80.41416501733968,
       dh: 1589.0406052477406,
-      cep: 159.45590855635143
+      cep: 159.5586118440628
     }))
       expect(values[key], key).toBeCloseTo(was, 5)
   })

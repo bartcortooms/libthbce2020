@@ -129,8 +129,6 @@ Three readings of the library are missing in the engine, and a study that needs 
 - **Daylight that is divided twice** (`ROOM_DAYLIGHT_DIVIDED_TWICE`, AMB-510), a rule of `closest`. It counts where daylight reaches only a part of a room.
 - **An ordinary week on 31 December** (AMB-480). The engine takes the first week of January, which is a holiday in every use but offices. So the Bbio of teaching, canteens and sports halls is refused. In their DH that day counts for nothing.
 
-There is one more difference, without effect. The library starts the summer year of offices with 19 °C everywhere (AMB-391), and the engine with 18 °C in the mass. The DH was the same in every study that we compared.
-
 ## How close it is
 
 The two are compared in two ways.

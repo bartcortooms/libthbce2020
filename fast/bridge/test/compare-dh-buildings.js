@@ -7,18 +7,17 @@
 // Neither the studies nor that weather belong in this repository.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { weatherFor } from '../../../dist/climate.js'
 import { flatsOf } from '../../../tests/flats-fixture.js'
 import { part } from '../../../tests/part-of-offices.js'
 import { T, fast } from './compare.js'
 import { dhHoursApart, notReported, randomFull, summerAt } from './compare-dh.js'
 import { dice } from './random-house.js'
 
-/** `value` and `result` in degree hours; `result` is the difference. `first` is the first hour in which the two part. `began` is the study for the library, where it has to start in another state. */
-export async function compareDhBuilding(study, began = study, tolerance = 1e-7) {
+/** `value` and `result` in degree hours; `result` is the difference. `first` is the first hour in which the two part. */
+export async function compareDhBuilding(study, tolerance = 1e-7) {
   let own
   try { own = fast.dh(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
-  const report = await T.simulate(began, { indicators: ['dh'], hours: 'all' })
+  const report = await T.simulate(study, { indicators: ['dh'], hours: 'all' })
   if (report.dh?.value === undefined) return { library: JSON.stringify(report.dh).slice(0, 300) }
   const { value } = report.dh, { most, first } = dhHoursApart(report.hours.comfort, own.hours, tolerance, notReported(study))
   return { value, fast: own.dh, result: Math.abs(value - own.dh), most, ...(first ? { first } : {}) }
@@ -55,15 +54,13 @@ const yearFor = async declaration => summerAt(declaration)
 const count = (from, number) => Array.from({ length: number }, (_, k) => +from + k)
 /** The rules of the closest profile that the engine has for these rooms. */
 const roomRules = new Set(['MEETING_ROOM_AT_500_LUX', 'ROOM_DAYLIGHT_DIVIDED_TWICE'])
-/** The engine starts with 18 °C in the mass, and the library with 19 (AMB-391), but it can be told. */
-export const asTheEngine = (officeEquipment, climate) => ({ ...officeEquipment, start: { airC: 19, surfaceC: 19, massC: 18, operativeC: 19, humidityKgPerKg: Math.max(0, weatherFor(climate).dh.data.getHour(0).humidityRatio) } })
 const closestOfRooms = 'hypotheses:' + [...new Set(Object.entries(T.officialDifferences).flatMap(([id, { closest = [], offices = [], words }]) => closest.includes('dh') && offices.includes('dh') && !roomRules.has(id) ? [words.dh] : []))].join('+')
 /** Each gives a name and the study by a profile. */
 export async function* rooms(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
     const declaration = randomPart(seed), climate = await yearFor(declaration)
     const by = (equipment, profile) => T.compileBioclimatic({ ...declaration, officeEquipment: { ...equipment, ...(profile === 'closest' ? { comfortProfile: closestOfRooms } : {}) } }, climate)
-    yield [seed, profile => by(declaration.officeEquipment, profile), profile => by(asTheEngine(declaration.officeEquipment, climate), profile)]
+    yield [seed, profile => by(declaration.officeEquipment, profile)]
   }
 }
 const homes = study => profile => T.withComfortProfile(study, profile)
@@ -87,9 +84,9 @@ async function* imported(weather, ...files) {
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [kind, ...rest] = process.argv.slice(2), from = { rooms, flats }[kind] ?? ((...files) => imported(kind, ...files))
-  for await (const [name, studyBy, begunBy = studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
+  for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
-    try { line = await compareDhBuilding(studyBy(profile), begunBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }
+    try { line = await compareDhBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }
     console.log(JSON.stringify({ name, profile, ...line }))
   }
 }

@@ -20,13 +20,13 @@ for (const design of [exampleHouse('electric'), house]) {
 | --- | ---: | ---: |
 | Bbio, points | 109.66 | 109.66 |
 | DH, °C·h | 1,747.68 | 1,747.68 |
-| Electricity imported, kWh | 5,740.95 | 4,666.03 |
-| Wood imported, kWh | 0 | 1,660.96 |
-| Total imported final energy, kWh | 5,740.95 | 6,327.00 |
-| Cep, kWh of primary energy per m² | 183.64 | 172.96 |
-| Cep,nr, kWh of non-renewable primary energy per m² | 183.64 | 151.11 |
+| Electricity imported, kWh | 5,744.33 | 4,668.26 |
+| Wood imported, kWh | 0 | 1,662.45 |
+| Total imported final energy, kWh | 5,744.33 | 6,330.71 |
+| Cep, kWh of primary energy per m² | 183.74 | 173.05 |
+| Cep,nr, kWh of non-renewable primary energy per m² | 183.74 | 151.18 |
 
-**Why do purchases rise while Cep falls?** The stove burns more fuel than the heat it supplies. The example buys about 1,075 kWh less electricity and adds 1,661 kWh of wood. The [primary energy calculation](energy.md) weights electricity by 2.3 and wood by 1 for Cep, with wood contributing zero to Cep,nr. The difference between the two indicators here is 1,660.96 / 76 ≈ 21.85 kWh/m². The two houses have the same conventional Th-B needs. Their DH values coincide in this run.
+**Why do purchases rise while Cep falls?** The stove burns more fuel than the heat it supplies. The example buys about 1,075 kWh less electricity and adds 1,662 kWh of wood. The [primary energy calculation](energy.md) weights electricity by 2.3 and wood by 1 for Cep, with wood contributing zero to Cep,nr. The difference between the two indicators here is 1,662.45 / 76 ≈ 21.85 kWh/m². The two houses have the same conventional Th-B needs. Their DH values coincide in this run.
 
 ## Reproduce one hour by hand
 

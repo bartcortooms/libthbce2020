@@ -629,12 +629,9 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('non comptés', 'not counted')
   ],
   SECOND_PROTECTION: () => [L('Second volet ou store', 'Second shutter or blind'), L('non compté', 'not counted')],
-  INITIAL_STATE: ({ last }) => [
+  INITIAL_STATE: () => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
-    // Without homes the years of the equipment start at 19 °C (AMB-391).
-    withoutHomes(last.declaration) && !whyBbioOnly(last.declaration)
-      ? L('murs à 18 °C pour le Bbio, à 19 °C ensuite', 'walls at 18 °C for Bbio, at 19 °C for the others')
-      : L('murs à 18 °C', 'walls at 18 °C')
+    L('murs à 18 °C', 'walls at 18 °C')
   ],
   // The equipment.
   HOT_WATER_REPRESENTED: () => [
