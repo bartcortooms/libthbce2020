@@ -615,8 +615,8 @@ export function shiftOfWeather(fig: Figure, zone: string, by: Rules = rules()) {
         )),
     cep: () =>
       L(
-        'À elle seule, elle a changé le Cep de 9 % au plus dans les études que nous avons comparées.',
-        'By itself it changed the Cep by at most 9 % in the studies that we compared.'
+        'À elle seule, elle a changé le Cep de 10 % au plus dans les études que nous avons comparées.',
+        'By itself it changed the Cep by at most 10 % in the studies that we compared.'
       )
   }[fig]()
   // Among those studies this year put some Bbio and DH above their maximum, and no Cep.
