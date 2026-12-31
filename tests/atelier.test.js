@@ -2764,10 +2764,7 @@ describe('What an opened study can be compared for', () => {
 })
 
 describe('How much the weather of the page moves a figure', () => {
-  const study = (climateZone, example = false) => ({
-    example,
-    last: { report: { verdict: { complete: true, differences: [], weather: { climateZone } } } }
-  })
+  const study = (climateZone, example = false) => ({ example, last: { report: { verdict: { complete: true, differences: [], weather: { climateZone } } } } })
   /** What the page says about the weather, in French and in English. */
   const said = (fig, opened, inputs = {}) => {
     const before = state.inputs
@@ -2782,16 +2779,11 @@ describe('How much the weather of the page moves a figure', () => {
     }
   }
   const zoneNames = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
-  const sizes = {
-    bbio: () => '11 %',
-    dh: zone => ({ H1c: '1 à 14 %', H2d: '10 à 28 %' })[zone] ?? '18 %',
-    cep: () => '9 %'
-  }
+  const sizes = { bbio: () => '11 %', dh: zone => ({ H1c: '1 à 14 %', H2d: '10 à 28 %' })[zone] ?? '18 %', cep: () => '9 %' }
 
   it.each(['bbio', 'dh', 'cep'])('goes with %s and with the zone', fig => {
     for (const zone of zoneNames) {
-      const [fr, en] = said(fig, study(zone)),
-        size = sizes[fig](zone)
+      const [fr, en] = said(fig, study(zone)), size = sizes[fig](zone)
       expect(fr, zone).toContain(size)
       expect(en, zone).toContain(size.replace('à', 'to'))
       expect(fr.match(/\d+ %/g), zone).toHaveLength(1)
@@ -2813,26 +2805,13 @@ describe('How much the weather of the page moves a figure', () => {
   })
 
   it('asks for the weather of the rules that a year is calculated with, and leaves an opened file as it is', async () => {
-    vi.stubGlobal('document', {
-      getElementById: () => ({ textContent: JSON.stringify({ 'H1c.now': packYears('H1c') }) })
-    })
+    vi.stubGlobal('document', { getElementById: () => ({ textContent: JSON.stringify({ 'H1c.now': packYears('H1c') }) }) })
     try {
-      const inputs = { ...defaults, zone: 'H1c' },
-        text = 'h,te0 (C)\n0,1.0\n',
+      const inputs = { ...defaults, zone: 'H1c' }, text = 'h,te0 (C)\n0,1.0\n',
         files = { bc: new File([text], 'bc.csv'), d: new File([text], 'd.csv') },
-        ids = await Promise.all(
-          ['closest', 'text'].map(async by => {
-            const { weather } = await request(inputs, {}, by)
-            return [weather.rules, weather.thD.id]
-          })
-        ),
-        own = await Promise.all(
-          ['closest', 'text'].map(async by => (await request({ ...inputs, climate: 'csv' }, files, by)).weather.thD.csv)
-        )
-      expect(ids).toEqual([
-        ['closest', 'open-H1c.now-heatwave-lowered'],
-        ['text', 'open-H1c.now-heatwave']
-      ])
+        ids = await Promise.all(['closest', 'text'].map(async by => { const { weather } = await request(inputs, {}, by); return [weather.rules, weather.thD.id] })),
+        own = await Promise.all(['closest', 'text'].map(async by => (await request({ ...inputs, climate: 'csv' }, files, by)).weather.thD.csv))
+      expect(ids).toEqual([['closest', 'open-H1c.now-heatwave-lowered'], ['text', 'open-H1c.now-heatwave']])
       expect(own[0]).toBe(own[1])
       expect(own[0]).toContain('1.0')
     } finally {
@@ -2841,16 +2820,10 @@ describe('How much the weather of the page moves a figure', () => {
   })
 
   it('is not said of another weather, nor of the study that the page wrote', () => {
-    for (const fig of ['bbio', 'dh', 'cep'])
-      for (const zone of ['H1c', 'H2b']) {
-        const others = [
-          said(fig, study(zone), { climate: 'csv' }),
-          said(fig, study(zone), { future: '2c' }),
-          said(fig, study(zone, true)),
-          said(fig, study(zone, true), { future: '2c' })
-        ]
-        for (const words of others.flat()) expect(words).not.toMatch(/\d %|Ne jugez|do not judge/)
-      }
+    for (const fig of ['bbio', 'dh', 'cep']) for (const zone of ['H1c', 'H2b']) {
+      const others = [said(fig, study(zone), { climate: 'csv' }), said(fig, study(zone), { future: '2c' }), said(fig, study(zone, true)), said(fig, study(zone, true), { future: '2c' })]
+      for (const words of others.flat()) expect(words).not.toMatch(/\d %|Ne jugez|do not judge/)
+    }
   })
 })
 
