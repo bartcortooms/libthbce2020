@@ -12,11 +12,13 @@ No result of a declaration that 0.21.0 accepts changes. The reading of our studi
 - **Schools in several groups** have a DH and a Cep with `simulateGroups`, also with a ventilation unit, heaters or a tank for several groups. They were refused. (AMB-485)
 - **An office study with the date of its permit and no category of external constraint** keeps that date. Before, the date was dropped and the lifts made the trips of the edition of 2026. No study that we have changes. (AMB-571)
 
-### Declarations and interface
+### Declarations and the interface
 
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED` and `NO_NOISE_CATEGORY`.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
+- **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
+- **A year of offices or teaching** takes about a fifth less time to calculate, and a year of homes a little less. The results are the same.
 
 ## 0.21.0
 

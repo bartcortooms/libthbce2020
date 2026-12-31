@@ -180,6 +180,7 @@ pub struct HourBalance {
     pub rad: Temperatures,
 }
 
+#[derive(Clone, Copy, Debug, Default)]
 pub struct HourInput {
     pub h_gei: f64,
     pub theta_ei_eq: f64,

@@ -13,6 +13,7 @@ use crate::room::*;
 use crate::rules::*;
 use crate::schedule::{Schedule, Timetables};
 use crate::seasons::Calc;
+use crate::usage::Use;
 use crate::year::*;
 
 /// Values of one hour of the answer.
@@ -84,7 +85,7 @@ impl Place {
             rules,
             calc: Calc::ThC,
             hours,
-            schedule,
+            usage: Use::house(t, schedule),
             climate,
             opaque: &opaque,
             windows: &f.windows,
@@ -92,14 +93,9 @@ impl Place {
             room: Room::new(f.area, f.inertia.0, f.inertia.1, f.h, glass)?,
             balance: f.balance(rules, h.inlets)?,
             volume: f.volume,
-            a_z: f.area,
             n_adeq: f.adults,
-            q_occ: t.q_max_occ,
-            w_occ: t.w_max_occ,
-            q_proc: t.q_max_proc,
-            w_proc: t.w_max_proc,
-            theta_iifr_plus: t.theta_iifr[0],
             i_clim: h.cold.is_some(),
+            crossed: true,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
             heat: h.heat,
             cold: h.cold.unwrap_or(Emitter::BBIO),
@@ -126,11 +122,11 @@ impl Place {
         run(&rooms, &mut plant, |t| {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
             too_small |= cold > 168;
-            let [heating, water, pumps, gas_heating, gas_water, cooling] = t.used;
+            let [heating, water, pumps, gas_heating, gas_water, cooling] = *t.used;
             // Ceiling fans count with the ventilation (p. 1386).
             let used = [heating, water, t.asked.lamps, t.moved.electricity + t.fans, pumps, cooling];
             // The panels serve every use of the hour alike, also the appliances, which do not count in the Cep.
-            let all = used.iter().sum::<f64>() + rooms.a_z * rooms.q_proc * schedule.slots[t.i].appliances;
+            let all = used.iter().sum::<f64>() + rooms.room.a_gr * rooms.usage.q_proc * schedule.slots[t.i].appliances;
             let made = h.panels.get(t.i).copied().unwrap_or(0.0);
             let own = made.min(all);
             let share = if all > 0.0 { own / all } else { 0.0 };
