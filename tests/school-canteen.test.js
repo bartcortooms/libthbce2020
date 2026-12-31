@@ -135,6 +135,18 @@ it('is a part of a school building', async () => {
   expect([...new Set(between25And29(30).map(({ hourOfDay }) => hourOfDay))].sort()).toEqual([14, 19])
   for (const [setpoint, share] of [[30, 0.9], [26, 0]]) for (const { hour, groups: [group] } of between25And29(setpoint)) for (const { opening } of group.bays) expect(opening.rouv, `${setpoint} °C, hour ${hour}`).toBeCloseTo(share, 12)
   expect(between25And29(26).length).toBeGreaterThan(0)
+  // AMB-581, Eqs. 57 to 61, 84 and 88. Cooling starts at 9 h on the day when four weeks have 40 °C·h above the limit, less when fewer people came than
+  // the 65 h of an ordinary week. The limit is 0.33 × the running mean of the outdoor temperature + 20.8 °C, and at least the setpoint of the hour.
+  const mean = [0], nine = day => hours.bbio.findIndex(({ dayOfYear, hourOfDay }) => dayOfYear === day && hourOfDay === 9)
+  for (let day = 1; day < 183; day++) mean.push(0.8 * mean[day - 1] + 0.2 * hours.bbio.slice(24 * day - 24, 24 * day).reduce((sum, { outdoorC }) => sum + outdoorC, 0) / 24)
+  const startsBy = setpointOf => from(8, 182).find(day => {
+    const peopled = hours.bbio.slice(Math.max(nine(7), nine(day) - 672), nine(day)).filter(({ groups: [group] }) => group.occupied)
+    const excess = peopled.reduce((sum, { hour, groups: [group] }) => sum + Math.max(0, group.freeOperativeC - Math.max(setpointOf(group), 0.33 * mean[Math.floor(hour / 24)] + 20.8)), 0)
+    return excess >= 40 * Math.max(0.5, peopled.length / (4 * 65))
+  })
+  const start = hours.bbio.find(({ groups: [group] }) => group.coolingAuthorized)
+  expect([start.dayOfYear, start.hourOfDay]).toEqual([startsBy(group => group.coolingSetpointC), 9])
+  expect(startsBy(() => 26)).toBe(start.dayOfYear - 1)
   const early = canteen(ONE)
   early.regulatoryInput.permitDepositDate = '2026-04-30'
   await expect(run(early)).rejects.toThrow(/2026-05-01/)
