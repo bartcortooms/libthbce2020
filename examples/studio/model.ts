@@ -343,9 +343,9 @@ export interface Massing {
   pergolas?: { corners: Point[]; height: number; cover: Cover; guess?: boolean }[]
   /** The ground against walls of the ground floor and against the garage. */
   soil?: Strip[]
-  /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
   /** The walls with a gable over them, for a roof that is neither the two slopes of a rectangle nor the two wings of an L. */
   gables?: number[]
+  /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
   guess?: {
     roof?: boolean
     lower?: boolean

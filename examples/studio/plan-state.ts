@@ -5,7 +5,8 @@ import { settleBeside } from './plan-sunspace.ts'
 import { L } from './i18n.ts'
 import { draw, state } from './store.ts'
 import { checkPlan, describe, describedBy, levelsOf, objection, roomFor, write } from './own.ts'
-import { give } from './own-form.ts'
+import { give, wouldGive } from './own-form.ts'
+import { drop, holdPlan, letGo } from './hand.ts'
 import { floorOf, metres, nearest, openingsOf, Refused, sound, tidy } from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { settleOpenings } from './plan-openings.ts'
@@ -176,6 +177,17 @@ export function keep(next: Own, said?: string) {
   past.push({ was, is })
   ahead.length = 0
   give(own => withPart(own, JSON.parse(is) as Own), {}, said)
+}
+/** The figures beside the plan move along with what is pulled on it. */
+export const figuresFollow = (next: Own) => holdPlan(wouldGive(own => withPart(own, JSON.parse(written(next)) as Own)))
+/** The hand lets go: of the house that was pulled, or of nothing. */
+export function release(next?: Own, said?: string) {
+  if (!next) return drop()
+  try {
+    keep(next, said)
+  } finally {
+    letGo()
+  }
 }
 function turn(from: Turn[], to: Turn[], key: keyof Turn) {
   const step = from.at(-1)!

@@ -264,9 +264,18 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
     hidden: steps.flatMap((list, wall) => {
       if (!list.length) return []
       const [first, last] = reach(upper, wall),
-        long = list.reduce((sum, { from, to }) => sum + Math.max(0, Math.min(to, last) - Math.max(from, first)), 0)
-      // A step no longer than the thickness of the wall beside it hides nothing of the rooms.
-      return long < 1e-6 ? [] : [{ wall, areaM2: long * Math.min(ceiling, Math.max(0, rise - between)) }]
+        length = lengthOf(upper, wall),
+        thick = thickOf(upper),
+        begins = inside(upper, wall) ? -thick : thick,
+        stops = length + (inside(upper, next(wall, upper.pts.length)) ? thick : -thick),
+        long = list.reduce((sum, { from, to }) => sum + Math.max(0, Math.min(to, last) - Math.max(from, first)), 0),
+        // Inside, a wall is longer beside an inside corner. A step before nothing but the end of the next wall hides no room.
+        behind = list.some(({ from, to }) => {
+          const start = from > 0 ? Math.max(from, begins) : begins,
+            end = to < length ? Math.min(to, stops) : stops
+          return end - start > 1e-9
+        })
+      return behind ? [{ wall, areaM2: long * Math.min(ceiling, Math.max(0, rise - between)) }] : []
     })
   }
 }

@@ -19,7 +19,19 @@ import {
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
 import { dial, frame, setOrigin, takesOpenings, underRoof } from './plan-sheet.ts'
-import { answerHere, change, changeOpenings, desk, goTo, keep, roomNow, seen, tried } from './plan-state.ts'
+import {
+  answerHere,
+  change,
+  changeOpenings,
+  desk,
+  figuresFollow,
+  goTo,
+  keep,
+  release,
+  roomNow,
+  seen,
+  tried
+} from './plan-state.ts'
 import { leastStep } from './plan-upper.ts'
 import { describe, describedBy } from './own.ts'
 import { L } from './i18n.ts'
@@ -391,6 +403,8 @@ export function listen(svg: SVGElement, redraw: () => void) {
         desk.pulled = { ...describedBy(state.inputs).own, front: turned((-angle * 180) / Math.PI) }
       } else desk.pulled = pulledTo(drag, metresAt(event))
       desk.refused = undefined
+      if (desk.pulled) figuresFollow(desk.pulled)
+      else release()
     } catch (error) {
       if (!(error instanceof Refused)) throw error
       // The house stays at the last place that was possible, and says why.
@@ -409,15 +423,19 @@ export function listen(svg: SVGElement, redraw: () => void) {
     }
     if (kind === 'corner') desk.chosen = undefined
     if (kind === 'partEnd') return draw()
+    // Back where it was taken, the part is still there to be pushed.
+    if (!desk.pulled) return kind === 'part' ? draw() : undefined
     if (kind === 'part') desk.part = undefined
-    if (!desk.pulled) return
     // A wall that went past the front has another place in the list.
     if (kind === 'wall') {
       const i = indexOf(plan, id)
       if (sideOf(plan, i) !== sideOf(seen().floor, i)) desk.chosen = undefined
     }
-    if (event.type === 'pointercancel') return goTo({ pulled: undefined, guide: undefined })
-    keep(desk.pulled, kind === 'part' ? desk.said : undefined)
+    if (event.type === 'pointercancel') {
+      release()
+      return goTo({ pulled: undefined, guide: undefined })
+    }
+    release(desk.pulled, kind === 'part' ? desk.said : undefined)
   }
   svg.addEventListener('pointerup', stop)
   svg.addEventListener('pointercancel', stop)

@@ -2854,6 +2854,53 @@ describe('The plan of the visitor’s house', () => {
       await close()
     }
   )
+  it(
+    'lets a finger push a part of a wall, with its figures, and takes it back at once',
+    { timeout: 180000 },
+    async () => {
+      const link = '#study=' + encodeURIComponent(JSON.stringify(snapshot(true, {
+        inputs: describedInputs({ width: 14, depth: 10, storeys: 'one' }), start: undefined, fig: 'bbio', near: 0, hour: null
+      }))), // prettier-ignore
+        { page, errors, close } = await visit(widths[0], 'fr', 'reduce', link),
+        touch = await page.context().newCDPSession(page),
+        finger = (type, x, y) =>
+          touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+      await drawIt(page)
+      await calculated(page)
+      const before = await lengths(page),
+        openings = await page.locator('.planOpening').count()
+      await page.locator('#plan-length-m0').focus()
+      await page.locator('[data-key="plan-part"]').click()
+      const mark = await page.locator('.planPart .band').boundingBox(),
+        [x, y, metre] = [mark.x + mark.width / 2, mark.y + mark.height / 2, mark.width / 4.7]
+      await finger('touchStart', x, y)
+      for (let step = 1; step <= 8; step++) await finger('touchMove', x, y - (step * 3 * metre) / 8)
+      // Its figures follow before the finger leaves.
+      await page.waitForFunction(() => document.body.dataset.hand)
+      expect(await page.locator('.planWall').count()).toBe(8)
+      await finger('touchEnd')
+      await calculated(page)
+      expect(await lengths(page)).toHaveLength(8)
+      expect(await hint(page)).toMatch(/m² habitables de moins/)
+      expect(await page.locator('.planOpening').count()).toBe(openings)
+      expect(await hidden(page)).toEqual([])
+      // The arrows do the same, and a reload keeps the shape.
+      await page.locator('[data-key="plan-undo"]').click()
+      await calculated(page)
+      expect(await lengths(page)).toEqual(before)
+      await page.locator('#plan-length-m0').focus()
+      await page.locator('[data-key="plan-part"]').click()
+      await page.locator('[data-key="plan-part-part"]').focus()
+      await page.keyboard.press('ArrowDown')
+      await calculated(page)
+      expect(await lengths(page)).toHaveLength(8)
+      await page.reload()
+      await calculated(page)
+      expect(await page.locator('.house3d').count()).toBeGreaterThan(0)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('is one description with the questions, there and back and after a reload', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await drawIt(page)

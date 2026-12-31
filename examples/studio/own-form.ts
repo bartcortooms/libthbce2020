@@ -121,14 +121,21 @@ function follow(before: Inputs, after: Inputs) {
 }
 /** What an answer moved besides itself, in one line. */
 export const gaveWay = () => moved.join(' ')
+/** A house after an answer, before any equipment gives way. */
+function answeredBy(inputs: Inputs, change: (own: Own, inputs: Inputs) => Own, also: Partial<Inputs>) {
+  const before = describedBy(inputs).own,
+    { own, words } = brought(before, change({ ...before }, inputs)),
+    zone = zoneFor(own) === zoneFor(before) ? inputs.zone : zoneFor(own)
+  return { inputs: { ...inputs, ...also, zone, own: write(own) }, words }
+}
+/** The house on screen as it will be once such an answer is given. */
+export const wouldGive = (change: (own: Own) => Own) => allowed(answeredBy(state.inputs, change, {}).inputs)
 /** Every answer goes this way, from a question or from the plan: into the description, and to the calculation. */
 export function give(change: (own: Own, inputs: Inputs) => Own, also: Partial<Inputs> = {}, said?: string) {
   const next = (inputs: Inputs): Inputs => {
-    const before = describedBy(inputs).own,
-      { own, words } = brought(before, change({ ...before }, inputs)),
-      zone = zoneFor(own) === zoneFor(describedBy(inputs).own) ? inputs.zone : zoneFor(own)
+    const { inputs: after, words } = answeredBy(inputs, change, also)
     said ??= words
-    return { ...inputs, ...also, zone, own: write(own) }
+    return after
   }
   // A house that the page cannot calculate is refused here, before anything changes.
   describedBy(next(state.inputs))
