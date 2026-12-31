@@ -169,3 +169,21 @@ export interface GbxmlRefusal {
   facts: Record<string, string | number>
 }
 export type GbxmlReading = { building: GbxmlBuilding; refused?: undefined } | GbxmlRefusal
+
+// ---- Writing
+export type GbxmlExportCode =
+  // In another form
+  | 'INNER_FACES' | 'FLOOR_THICKNESS' | 'GROUND_FLOOR' | 'CRAWL_SPACE' | 'PARTY_WALL' | 'GARAGE_BOX' | 'LOWER_ATTIC_FLAT' | 'ATTIC_FROM_PITCH' | 'SOLAR_FACTOR' | 'SUNSPACE_FRAME'
+  // Left out
+  | 'THERMAL_BRIDGES' | 'EQUIPMENT' | 'AIR' | 'INERTIA' | 'ROOMS' | 'REGULATION' | 'SHUTTERS' | 'SHADES' | 'COLOURS'
+export interface GbxmlExportNote {
+  kind: 'other-form' | 'left-out'
+  code: GbxmlExportCode
+  /** The length that it is about. */
+  metres?: number
+}
+export interface GbxmlExportOptions {
+  /** What the spaces are called in the file. In English without it. */
+  names?: Partial<Record<'ground' | 'upper' | 'attic' | 'garage' | 'sunspace', string>>
+}
+export interface GbxmlExport { xml: string; notes: GbxmlExportNote[] }

@@ -1023,6 +1023,22 @@ describe('The files', () => {
         await close()
       }
     )
+  it('390 px: saves a described house as gbXML and says what the file leaves out', { timeout: 60000 }, async () => {
+    const inputs = describedInputs({ storeys: 'two' }),
+      study = JSON.stringify(snapshot(true, { inputs, start: undefined, fig: 'bbio', near: 0, hour: null })),
+      { page, errors, close } = await visit(widths[0], 'fr', 'reduce', '#study=' + encodeURIComponent(study))
+    await toSave(page)
+    await page.getByText('Données et formats techniques').click()
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /gbXML/ }).click()
+    ])
+    expect(file.suggestedFilename()).toBe('atelier-maison-decrite-tours-gbxml.xml')
+    expect(await page.locator('.exportNotes').innerText()).toMatch('Les ponts thermiques et leurs ψ')
+    await sound(page, 'the volumes saved')
+    expect(errors).toEqual([])
+    await close()
+  })
 })
 
 describe('A year on its way', () => {

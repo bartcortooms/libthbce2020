@@ -71,7 +71,7 @@ The choices that are ours:
 - The plan takes the thickness that most of the outer walls have, by their length, and says so when they differ. One outside 15 to 60 cm is no wall of a house: 35 cm stays assumed, and the list says so. A new wall of the program is 7.5 cm. The insulation stays assumed at any thickness.
 - The area of the drawn rooms is passed on in `facts.roomsM2`, but the page takes no more than the inside of the plan, and the list says so when that is less.
 - With an upper floor under the slopes, only windows on the gables are taken, and only over a rectangle.
-- A garage is one only if a room is named so. A compass that points up is as in a new file, so it counts as not answered.
+- A garage is one only if a room is named so. A compass that points up is as in a new file, so it counts as not answered, unless the house stands askew on the sheet.
 - A door is taken for solid or glazed by its name, because the format has no field for it. This is asked, not said to be read.
 - A window higher than the ceiling is cut there, and goes on upstairs when there is a floor.
 
@@ -85,7 +85,7 @@ Revit and other programs export a building as [gbXML](../gbxml.md). The same but
 - **A room through both floors**, such as a stairwell or a high living room, is only on its lowest level in the file. Upstairs we add it again as a void: it is in the house and has no floor there. Otherwise a closed room with a window onto it is taken for a garden, and the outline of the upper floor is wrong.
 - **A lower or higher part of the floor** is put level with the rest, with its windows. The page gives its area and the difference.
 - **Glazed walls** are written pane by pane. Touching panes that fill a rectangle become one window. Two rows of nearly the same width do too, with their total area. Such a window is at most 8 m wide, and gets narrower at a corner by the thickness of the next wall.
-- **Thickness** follows from the distance between the line of a wall and its room, when they were drawn apart. Otherwise it is that of the construction. Without either, 35 cm stays assumed.
+- **Thickness** follows from the distance between the line of a wall and its room, when they were drawn apart. Otherwise it is that of the construction. Without either, 35 cm stays assumed. In a file whose lines are inner faces, the wall between a house and its garage goes outwards with the outer wall that it continues.
 - **The height of the rooms** is their volume divided by their area, except under a sloping roof.
 - **The ground floor** is the lowest level whose outer walls are mostly not in the soil.
 - **Left out or assumed:** roof windows, the slopes of the roof, soil against a wall, and what lies under the ground floor. The page says so with the size.

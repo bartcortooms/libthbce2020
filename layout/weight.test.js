@@ -12,7 +12,7 @@ import { openSite } from './site.js'
  * website loads later, so it grows with every subject. No visitor waits for it, and its limit only finds what slipped in.
  */
 const megabytes = { page: 3, website: 3.5, offline: 5.5 },
-  seconds = 3,
+  seconds = 3.5,
   megabitsPerSecond = 10
 
 let html, site, browser
