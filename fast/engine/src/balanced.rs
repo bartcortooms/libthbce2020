@@ -104,6 +104,7 @@ impl Balanced {
             omega_souffle: we,
             q_repris: rho_room(theta_i, omega_i) * q_extract / 3600.0,
             electricity,
+            ..Default::default()
         };
         UnitHour { moved, rejected }
     }

@@ -533,8 +533,8 @@ it('names a rule only where the building has what it applies to', () => {
     expect([kinds[2], limited(), limited({ temperaturesAssumed: true })].map(parts => says(fig, /25\s°C (?:et|and) 24\s°C.*26\s°C (?:et|and) 25\s°C/, parts)), fig).toEqual([false, false, true])
   // Half of the roof at 24° and half flat: 12° on average. A quarter of it: 6°.
   const roof = (sloped, all) => ({ roofs: [surface(undefined, { area: sloped, inclination: 24 }), surface(undefined, { area: all - sloped })] })
-  // The first day of cooling is a rule for every home, in the Bbio alone.
-  expect(['bbio', 'dh', 'cep'].map(fig => rulesFor(fig, study()).some(line => /50 °C·h/.test(line)))).toEqual([true, false, false])
+  // The first day of cooling is a rule for every home in the Bbio, and for this cooled one in the Cep (AMB-590).
+  expect(['bbio', 'dh', 'cep'].map(fig => rulesFor(fig, study()).some(line => /50 °C·h/.test(line)))).toEqual([true, false, true])
   expect([roof(50, 100), roof(25, 100), { ...roof(50, 100), winterTraversant: false }].map(parts => says('bbio', /pente|slope/, parts))).toEqual([true, false, false])
 })
 

@@ -25,7 +25,7 @@ const theirs = {
   humidityKgPerKg: [0.01, hour => hour.end.humidityKgPerKg]
 }
 
-function hoursApart(rows, ours, tolerance, without = []) {
+export function dhHoursApart(rows, ours, tolerance, without = []) {
   const width = hourColumnsDh.length
   let most = 0, first
   rows.forEach((row, hour) => hourColumnsDh.forEach((name, k) => {
@@ -37,20 +37,26 @@ function hoursApart(rows, ours, tolerance, without = []) {
   return { most, ...(first ? { first } : {}) }
 }
 
+/** The report of the library does not have the heat that the pipes, their pump and the boiler leave in the rooms, nor the air of rooms that are aired by hand. The temperatures show whether it is right. */
+export function notReported(study) {
+  const { declarations } = preparedDh(study)
+  if (!declarations) return ['openingFlowKgS']
+  return declarations.emitter.kind.includes('HYDRONIC') || declarations.standaloneGasHotWaterInstallation ? ['heatToAirW', 'heatToSurfacesW'] : []
+}
+
 /** As `compare` for the Bbio. `value`, `result` and `ledResult` are in degree hours, and `result` and `ledResult` are differences. */
 export async function compareDh(study, tolerance = 1e-8) {
   const report = await T.simulate(study, { indicators: ['dh'], hours: 'all' })
   if (report.dh?.value === undefined) return { library: JSON.stringify(report.dh).slice(0, 300) }
   const rows = report.hours.comfort
-  // The report of the library does not have the heat that the pipes, their pump and the boiler leave in the rooms. The temperatures show whether it is right.
-  const { emitter, standaloneGasHotWaterInstallation: gasHeater } = preparedDh(study).declarations, without = emitter.kind.includes('HYDRONIC') || gasHeater ? ['heatToAirW', 'heatToSurfacesW'] : []
+  const without = notReported(study)
   let own, led
   try {
     own = fast.dh(study, { hours: true })
     led = fast.dh(study, { hours: true, follow: Float64Array.from(rows.flatMap(({ end }) => [end.airC, end.surfaceC, end.massC, end.humidityKgPerKg])) })
   } catch (error) { return { refused: error.code ? error.message : String(error) } }
-  const { value } = report.dh, free = hoursApart(rows, own.hours, tolerance, without)
-  return { value, result: Math.abs(value - own.dh), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: Math.abs(value - led.dh), ...hoursApart(rows, led.hours, tolerance, without) }
+  const { value } = report.dh, free = dhHoursApart(rows, own.hours, tolerance, without)
+  return { value, result: Math.abs(value - own.dh), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: Math.abs(value - led.dh), ...dhHoursApart(rows, led.hours, tolerance, without) }
 }
 
 const climates = new Map()

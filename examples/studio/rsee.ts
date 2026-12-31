@@ -91,6 +91,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   ),
   PERMEABILITY_DEFAULT: () =>
     'Le fichier demande la perméabilité par défaut de la méthode, et non une valeur mesurée : 0,6 m³/(h·m²) pour une maison, 1 pour des logements collectifs et 1,7 pour des bureaux, une école, l’enseignement supérieur, une cantine ou un gymnase (annexe III, § 5.6.3.3.3, tableau 30, AMB-572). Une valeur écrite à côté n’est pas utilisée.',
+  PROTECTION_AIR_CLASS: () =>
+    'Volets ou stores dont le fichier donne la classe de passage d’air 5, celle d’une fenêtre sans protection. Ils sont calculés avec la classe la plus ouverte d’une protection, qui laisse passer 75 % de l’air une fois fermée (annexe III, tableau 40, AMB-600).',
   PERMEABILITY_SAMPLING: () =>
     'Perméabilité mesurée par échantillonnage : la valeur saisie est multipliée par 1,2, comme le fait la méthode (annexe III, § 5.6.3.3.3).',
   FAR_MASKS: () =>

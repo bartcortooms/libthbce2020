@@ -1,4 +1,4 @@
-//! The timetables and setpoints of a home, hour by hour.
+//! The timetables and setpoints of a zone, hour by hour.
 //! Components `zone-schedules` (pp. 57 to 63), `occupancy-for-shutters` (p. 62),
 //! `occupants-and-internal-gains` (pp. 60 and 61) and `weekly-occupied-hours` (p. 85).
 
@@ -31,16 +31,27 @@ pub struct Timetables {
     pub w_max_occ: f64,
     pub q_max_proc: f64,
     pub w_max_proc: f64,
-    /// Share of the zone that the rooms above take. 1 in a house.
+    /// Share of the zone that the rooms above take. 1 in a house, and 0 in another use than homes, whose rooms are all in `other_rooms`.
     pub share: f64,
     /// The other kinds of rooms of the zone: in collective housing halls and stairs.
     pub other_rooms: Vec<Local>,
+    /// `p_vent`: the hours of the ventilation. Only for other uses than homes.
+    pub vent: Option<Table>,
 }
 
-/// Rooms where nobody lives or works: their share of the zone, the heat of appliances in W/m² and their moisture in kg/h per m² with their timetables.
+impl Timetables {
+    /// They are for the uses 1 and 2.
+    pub fn of_homes(&self) -> bool {
+        self.vent.is_none()
+    }
+}
+
+/// A kind of rooms that is no dwelling: its share of the zone, the heat of appliances in W/m² and their moisture in kg/h per m² with their timetables.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Local {
     pub share: f64,
+    /// The people, in other uses than homes: heat in W and moisture in kg/h per m² when all are there (`N_occ_nom` times `Q_max_occ` and `w_max_occ`), and when they are.
+    pub people: Option<([f64; 2], Table)>,
     pub q_max_proc: f64,
     pub w_max_proc: f64,
     pub t_ch: Table,
@@ -53,7 +64,10 @@ pub struct Slot {
     pub i_occ: bool,
     /// 1 occupied, 0 empty by day, -1 night or holidays.
     pub i_occ_gpm: i8,
-    pub i_ecl: bool,
+    /// Lighting is allowed: 1 or 0, and in other uses than homes also a share of the hour.
+    pub i_ecl: f64,
+    /// Share of the ventilation of occupied hours. Not used for homes.
+    pub i_vent: f64,
     pub theta_iich: f64,
     pub theta_iifr: f64,
     pub p_ch: i8,
@@ -72,7 +86,7 @@ pub struct Slot {
 pub struct Schedule {
     pub slots: Vec<Slot>,
     pub nb_h_occ_ref: f64,
-    /// Heat and moisture of the other kinds of rooms in each hour, W and kg/h per m² of the zone. Empty in a zone of one kind.
+    /// Heat and moisture of the other kinds of rooms in each hour, W and kg/h per m² of the zone. Empty in a home without such rooms.
     pub other_rooms: Vec<[f64; 2]>,
 }
 
@@ -126,7 +140,8 @@ pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
         slots.push(Slot {
             i_occ,
             i_occ_gpm: occupancy_for_shutters(rules, a(&t.occ), &t.occ.week[d], k + 1),
-            i_ecl: a(&t.light) * w(&t.light) != 0.0,
+            i_ecl: a(&t.light) * w(&t.light),
+            i_vent: t.vent.as_ref().map_or(0.0, |v| a(v) * w(v)),
             theta_iich: pick(&t.theta_iich, p_ch),
             theta_iifr: pick(&t.theta_iifr, p_fr),
             p_ch,
@@ -139,7 +154,13 @@ pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
             moisture: a(&t.t_w) * w(&t.t_w),
         });
         if !t.other_rooms.is_empty() {
-            let add = |sum: [f64; 2], l: &Local| [sum[0] + l.share * l.q_max_proc * (a(&l.t_ch) * w(&l.t_ch)), sum[1] + l.share * l.w_max_proc * (a(&l.t_w) * w(&l.t_w))];
+            let add = |sum: [f64; 2], l: &Local| {
+                let [q, m] = match &l.people {
+                    Some((most, there)) if i_occ => most.map(|x| l.share * x * (a(there) * w(there))),
+                    _ => [0.0; 2],
+                };
+                [sum[0] + q + l.share * l.q_max_proc * (a(&l.t_ch) * w(&l.t_ch)), sum[1] + m + l.share * l.w_max_proc * (a(&l.t_w) * w(&l.t_w))]
+            };
             other_rooms.push(t.other_rooms.iter().fold([0.0; 2], add));
         }
     }
@@ -184,9 +205,9 @@ fn table_of(t: &Json, name: &str, ok: impl Fn(f64) -> bool) -> Result<Table, Str
     Ok(out)
 }
 
-/// Reads the timetables of a zone with homes in the form of `year/scenarios.json` of the specification. Rat_loc, is_hab, Q_max_occ, w_max_occ, Q_max_proc
+/// Reads the timetables of a zone in the form of `year/scenarios.json` of the specification. Rat_loc, is_hab, Q_max_occ, w_max_occ, Q_max_proc
 /// and w_max_proc have one value for each kind of rooms, and t_occ, t_ch and t_w then have `rooms`, a list of tables in the same order. Without
-/// Rat_loc there is one kind.
+/// Rat_loc there is one kind. With is_hab 0 for every kind it is another use than homes: then N_occ_nom and p_vent are read too, and p_light may be a share.
 pub fn read(v: &Json) -> Result<Timetables, String> {
     let part = |x: f64| (0.0..=1.0).contains(&x);
     let bit = |x: f64| x == 0.0 || x == 1.0;
@@ -196,16 +217,24 @@ pub fn read(v: &Json) -> Result<Timetables, String> {
     let num = |k: &str| of(k, 0);
     let kinds = values.get("Rat_loc").and_then(Json::arr).map_or(1, |l| l.len());
     let (mut home, mut share) = (0, 1.0);
-    if kinds != 1 {
+    let homes_none = values.get("is_hab").is_some() && (0..kinds).all(|i| of("is_hab", i) == Ok(0.0));
+    let adds_up = || -> Result<(), String> {
+        let shares = (0..kinds).map(|i| of("Rat_loc", i)).collect::<Result<Vec<_>, _>>()?;
+        if shares.iter().any(|x| *x < 0.0) || (shares.iter().sum::<f64>() - 1.0).abs() > 1.0 / 900.0 {
+            return Err("timetables: the shares of the kinds of rooms do not add up to 1".into());
+        }
+        Ok(())
+    };
+    if homes_none {
+        adds_up()?;
+        share = 0.0;
+    } else if kinds != 1 {
         // The conditions of the component occupants-and-internal-gains.
         let homes: Vec<usize> = (0..kinds).filter(|i| of("is_hab", *i) == Ok(1.0)).collect();
         if kinds != 2 || homes.len() != 1 {
             return Err("timetables: a zone with homes has dwelling rooms, and at most one other kind of rooms".into());
         }
-        let all = of("Rat_loc", 0)? + of("Rat_loc", 1)?;
-        if (0..2).any(|i| of("Rat_loc", i).is_ok_and(|x| x < 0.0)) || (all - 1.0).abs() > 1.0 / 900.0 {
-            return Err("timetables: the shares of the kinds of rooms do not add up to 1".into());
-        }
+        adds_up()?;
         home = homes[0];
         share = of("Rat_loc", home)?;
     }
@@ -214,7 +243,7 @@ pub fn read(v: &Json) -> Result<Timetables, String> {
         occ: table(tables, "p_occ", bit)?,
         ch: table(tables, "p_ch", sign)?,
         fr: table(tables, "p_fr", sign)?,
-        light: table(tables, "p_light", bit)?,
+        light: table(tables, "p_light", |x| if homes_none { part(x) } else { bit(x) })?,
         ecs: table(tables, "p_ECS", |x| x >= 0.0)?,
         t_occ: table_of_rooms(tables, "t_occ", home, part)?,
         t_ch: table_of_rooms(tables, "t_ch", home, part)?,
@@ -227,13 +256,20 @@ pub fn read(v: &Json) -> Result<Timetables, String> {
         w_max_proc: of("w_max_proc", home)?,
         share,
         other_rooms: (0..kinds)
-            .filter(|i| *i != home)
+            .filter(|i| homes_none || *i != home)
             .map(|i| {
-                Ok(Local { share: of("Rat_loc", i)?, q_max_proc: of("Q_max_proc", i)?, w_max_proc: of("w_max_proc", i)?, t_ch: table_of_rooms(tables, "t_ch", i, part)?, t_w: table_of_rooms(tables, "t_w", i, part)? })
+                let people = if homes_none {
+                    let n = of("N_occ_nom", i)?;
+                    Some(([n * of("Q_max_occ", i)?, n * of("w_max_occ", i)?], table_of_rooms(tables, "t_occ", i, part)?))
+                } else {
+                    None
+                };
+                Ok(Local { share: of("Rat_loc", i)?, people, q_max_proc: of("Q_max_proc", i)?, w_max_proc: of("w_max_proc", i)?, t_ch: table_of_rooms(tables, "t_ch", i, part)?, t_w: table_of_rooms(tables, "t_w", i, part)? })
             })
             .collect::<Result<_, String>>()?,
+        vent: if homes_none { Some(table(tables, "p_vent", part)?) } else { None },
     };
-    if [t.q_max_occ, t.w_max_occ, t.q_max_proc, t.w_max_proc].iter().any(|x| *x < 0.0) || t.other_rooms.iter().any(|l| l.q_max_proc < 0.0 || l.w_max_proc < 0.0) {
+    if [t.q_max_occ, t.w_max_occ, t.q_max_proc, t.w_max_proc].iter().any(|x| *x < 0.0) || t.other_rooms.iter().any(|l| l.q_max_proc < 0.0 || l.w_max_proc < 0.0 || l.people.as_ref().is_some_and(|p| p.0.iter().any(|x| *x < 0.0))) {
         return Err("timetables: a heat or moisture is negative".into());
     }
     for c in t.theta_iich {

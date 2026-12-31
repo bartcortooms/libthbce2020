@@ -54,3 +54,46 @@ export function randomBuilding(seed, base) {
   Object.assign(first.bbio, shared.length ? { sharedZoneBbio: shared } : {}, apart.length ? { initialHumidity: apart } : {})
   return first
 }
+
+const ROOMS = { 3: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 4: ['CLASSROOM', 'OFFICE', 'MEETING_ROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'],
+  5: ['CLASSROOM', 'MEETING_ROOM', 'COMPUTER_ROOM', 'MULTIPURPOSE_ROOM', 'OFFICE', 'LIBRARY', 'STAFF_ROOM', 'CIRCULATION', 'SANITARY'],
+  7: ['CLASSROOM', 'LECTURE_HALL', 'COMPUTER_ROOM', 'LIBRARY', 'OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'],
+  25: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM'] }
+export const usesWithRooms = Object.keys(ROOMS).map(Number)
+
+/** The rooms of a group, which take the whole floor or a part of it. In a sports building every window lights the hall or the other rooms. */
+function light({ chance, between, one }, usage, group, windows) {
+  const rooms = ROOMS[usage].filter(() => chance(0.7)), hall = usage === 25, kinds = [...(hall ? ['SPORTS_HALL'] : []), ...(rooms.length ? rooms : [ROOMS[usage][0]])]
+  const inRoof = windows.filter(({ inclination }) => inclination < 60), evenly = hall && inRoof.length > 0 && chance(0.5)
+  for (const window of windows) if (hall) window.lights = chance(0.3) ? 'OTHER_ROOMS' : evenly && inRoof.includes(window) ? 'LARGE_ROOM_EVENLY' : 'LARGE_ROOM'
+  const sizes = kinds.map(() => between(0.1, 1)), all = sizes.reduce((sum, size) => sum + size) * one([1, 1.1])
+  group.roomLighting = { kind: 'DECLARED_LOCAL_COLLECTION', evidenceRef: source, ...(usage === 3 || usage === 4 ? { edition: 'FROM_MAY_2026' } : {}),
+    locals: kinds.map((type, k) => ({ id: type + k, type, areaRatio: sizes[k] / all, daylightAccessRatio: evenly && k === 0 ? 1 : one([0, 1, between(0.005, 1)]) })) }
+}
+
+/** The first zone of a random building in another use. */
+export function randomRooms(seed, base) {
+  const random = dice(seed + 9e6), usage = usesWithRooms[seed % usesWithRooms.length], building = randomBuilding(seed, base), { building: whole, bbio } = building, [zone] = whole.zones
+  const ids = zone.groups.map(({ id }) => id), own = ({ groupId, groupIds = [groupId] }) => ids.includes(groupIds[0]), moisture = [bbio.initialHumidity ?? [], bbio.sharedZoneBbio ?? []].flat()
+    .flatMap(item => item.initialHumidity ?? item).filter(({ groupId }) => ids.includes(groupId))
+  whole.zones = [zone]
+  for (const [kind, items] of Object.entries(whole.envelope)) if (Array.isArray(items)) whole.envelope[kind] = items.filter(own)
+  zone.usage = usage
+  delete zone.dwellingInfo
+  Object.assign(zone.infiltrationGeometry, { winterTraversant: true, pressureHeightBand: zone.infiltrationGeometry.pressureHeightBand ?? 'FROM_15_TO_50_M' })
+  const factor = random.one([1, 4])
+  for (const group of zone.groups) {
+    for (const name of ['residentialBbioVentilationSystems', 'surventilationTraversant']) delete group[name]
+    group.openingStackHeight = { kind: 'GENERAL' }
+    group.regulatoryReferenceSurface.basis = 'SU'
+    light(random, usage, group, whole.envelope.windows.filter(({ groupId }) => groupId === group.id))
+    // Large enough for more air than the least, or small.
+    group.area *= factor; group.volume *= factor; group.regulatoryReferenceSurface.value *= factor
+  }
+  for (const items of Object.values(whole.envelope)) if (Array.isArray(items)) for (const item of items) for (const size of ['area', 'length']) if (item[size] !== undefined) item[size] *= factor
+  Object.assign(whole.regulatoryReferenceSurface, { basis: 'SU', value: zone.groups.reduce((sum, group) => sum + group.regulatoryReferenceSurface.value, 0) })
+  delete bbio.sharedZoneBbio
+  delete bbio.initialHumidity
+  Object.assign(bbio, zone.groups.length > 1 ? { sharedZoneBbio: { zoneId: zone.id, hall: 'FICTITIOUS', airInlets: 'NONE', floorAboveGround: random.whole(0, 20), initialHumidity: moisture } } : { initialHumidity: moisture })
+  return building
+}

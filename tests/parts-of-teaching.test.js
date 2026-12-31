@@ -1,6 +1,7 @@
 // Schools, higher education and offices as parts of one building, and the light of meeting rooms by the date of the permit. Everything is invented.
 import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, exampleBbioParts, simulate, simulateBbioParts, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { equipment, office } from './office-of-the-specification.js'
 import { c2Generic } from '../dist/method/core/lighting/einat.js'
 import { saidOf } from '../examples/studio/rule-words.ts'
@@ -110,8 +111,13 @@ describe('the light of meeting rooms in offices (AMB-363)', () => {
     own.building.regulatoryReferenceSurface.scope = { kind: 'whole-building' }
     own.building.zones[0].groups[0].roomLighting.edition = 'FROM_MAY_2026'
     own.bbio.initialHumidity = start('office-group')
-    const report = await simulate(compileBioclimatic(own, climate), { indicators: ['bbio'] })
+    const study = compileBioclimatic(own, climate), report = await simulate(study, { indicators: ['bbio'] })
     expect(report.bbio.value).toBeCloseTo(may.totalBbio, 9)
+    // The calculation in Rust, written from the specification alone (docs/fast.md). It has no meeting room at 500 lux.
+    const fast = await loadFast(), inParts = date => fast.bbioParts(together(wing('office', 3, filed(date, 1))), climate)
+    expect(fast.bbio(study).bbio).toBeCloseTo(may.totalBbio, 6)
+    expect(inParts('2026-05-01').parts[0].bbio).toBeCloseTo(may.totalBbio, 6)
+    expect(inParts('2026-04-30')).toMatchObject({ refused: 'RULE', reason: expect.stringContaining("part 'office'") })
     expect(report.assumptions.some(({ source }) => source === 'AMB-363')).toBe(true)
   }, 90000)
 

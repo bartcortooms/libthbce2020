@@ -16,8 +16,8 @@ export const supported = {
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
   SEASON_AT_8_UTC: 'engine',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses and flats are calculated (NOT_A_HOUSE)',
-  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses and flats are calculated (NOT_A_HOUSE)',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices, teaching or a canteen has daylight in a part of it, the study is refused (RULE)',
+  MEETING_ROOM_AT_500_LUX: 'changes nothing in homes. Offices with a meeting room at 500 lx are refused (RULE)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a home with one is refused (VENETIAN_BLIND)'
 }
 
@@ -42,10 +42,10 @@ export const supportedDh = {
   SEASON_AT_8_UTC: 'engine',
   FANS_AT_SETPOINT: 'engine',
   SLOW_STORAGE_STANDS_STILL: 'engine',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
-  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses are calculated (NOT_A_HOUSE)',
-  BLIND_AS_IN_BBIO: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)',
-  BLIND_KEEPS_U_VALUE: 'changes nothing: a house with a Venetian blind is refused (VENETIAN_BLIND)'
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices or teaching has daylight in a part of it, the study is refused (RULE)',
+  MEETING_ROOM_AT_500_LUX: 'changes nothing in homes. Offices with a meeting room at 500 lx and lamps that follow the daylight are refused (RULE)',
+  BLIND_AS_IN_BBIO: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)',
+  BLIND_KEEPS_U_VALUE: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)'
 }
 /** Known, for the Cep. `bridge`: it changes a product, before the engine begins. */
 export const supportedCep = {
@@ -60,6 +60,7 @@ export const supportedCep = {
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
+  COOLING_START_THRESHOLD: 'engine',
   SEASON_AT_8_UTC: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
   TANK_ROOM_20C: 'engine',

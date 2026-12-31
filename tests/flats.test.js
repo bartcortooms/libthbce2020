@@ -10,6 +10,7 @@ import { prepareDhMiEcsDemand } from '../dist/method/core/thermal-model/dh-ecs-d
 import { getResidentialDhWaterDraw } from '../dist/method/core/thermal-model/dh-domestic-hot-water.js'
 import { commonPartsLight } from '../dist/method/core/common-parts-light.js'
 import { simulateResidentialDhInstallation } from '../dist/method/simulation/annual-dh.js'
+import { loadFast } from '../fast/index.js'
 import { flatsOf, resize } from './flats-fixture.js'
 
 const climate = teachingClimate(siteOf(exampleHouse('electric')))
@@ -96,17 +97,20 @@ describe('light of halls and stairs', () => {
 })
 
 describe('equal flats and one flat', () => {
+  // The calculation in Rust, written from the specification alone, has the DH of flats with this equipment (docs/fast.md).
+  const inRust = new Set(['electric heaters and a tank', 'balanced ventilation', 'an air unit and a heat pump water heater'])
   it.each([
     ['electric heaters and a tank', () => exampleHouse('electric')], ['balanced ventilation', () => exampleHouse('double-flow')],
     ['an air unit and a heat pump water heater', () => exampleHouse('air-air')], ['a combi boiler', exampleCombi],
     ['a ground source heat pump that cools', exampleGroundCooling]
-  ])('have the same results per m², with %s', async (_, example) => {
+  ])('have the same results per m², with %s', async (name, example) => {
     const study = declared(example()), one = await run(flatsOf(study, 1)), three = await run(flatsOf(study, 3))
     for (const key of ['bbio', 'dh', 'cep', 'cepNr']) {
       expect(one[key].status, key).toBe('computed')
       expect(three[key].value / one[key].value, key).toBeCloseTo(1, 9)
     }
     expect(three.flats).toBe(3)
+    if (inRust.has(name)) expect((await loadFast()).dh(compileDeclaration(flatsOf(study, 3), climate)).dh).toBeCloseTo(three.dh.value, 3)
   }, 60000)
 
   it('agree with a calculation of the whole building at once', async () => {

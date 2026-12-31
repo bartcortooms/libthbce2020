@@ -2,6 +2,7 @@
 // here, so each calculates by itself, and `first` is the first hour in which they part.
 //
 //   node fast/bridge/test/compare-buildings.js [first seed] [number of buildings]     random buildings
+//   node fast/bridge/test/compare-buildings.js rooms [first seed] [number]          the same in the other uses: offices, teaching, canteens and sports halls
 //   node fast/bridge/test/compare-buildings.js <weather directory> <study file>...  imported studies, with the official years `<zone>_Th-BC.csv`
 //
 // Neither the studies nor that weather belong in this repository.
@@ -9,15 +10,18 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { hourColumns } from '../index.js'
 import { T, climateOf, fast, hoursApart } from './compare.js'
-import { randomBuilding } from './random-building.js'
+import { randomBuilding, randomRooms } from './random-building.js'
+
+/** The last 25 hours of the year have another week in the two calculations, but for homes and offices (`checkRooms`), so the hours are compared up to there. */
+const LAST_DAY = 8735
 
 /** `points`: of Bbio, for the whole. `groups`: the largest difference of one group. `needs`: of the three needs of the whole, in kWh/m². */
 export async function compareBuilding(study, tolerance = 1e-7) {
   let own
-  try { own = fast.bbio(study, { hours: true }) } catch (error) { return { refused: error.code ?? String(error), reason: error.message } }
+  try { own = fast.bbio(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? String(error), reason: error.message } }
   const report = await T.simulate(study, { indicators: ['bbio'], hours: 'all' })
   if (report.bbio?.value === undefined) return { library: JSON.stringify(report.bbio).slice(0, 300) }
-  const { value, detail: { components } } = report.bbio, hours = report.hours.bbio
+  const { value, detail: { components } } = report.bbio, rooms = T.bioclimaticDeclaration(study).building.zones.some(({ usage }) => usage > 3), hours = report.hours.bbio.slice(0, rooms ? LAST_DAY : 8760)
   const needs = Math.max(...Object.keys(components).map(name => Math.abs(components[name] - own[name])))
   const ids = T.bioclimaticDeclaration(study).building.zones.flatMap(({ groups }) => groups.map(({ id }) => id))
   const year = 8760 * hourColumns.length
@@ -42,17 +46,22 @@ async function* imported(weather, files) {
   }
 }
 
-async function* random(from = 0, count = 8) {
+/** The rules of the closest profile that the engine has for these rooms. */
+const roomRules = new Set(['MEETING_ROOM_AT_500_LUX', 'ROOM_DAYLIGHT_DIVIDED_TWICE'])
+const closestWords = new Set(Object.entries(T.officialDifferences).flatMap(([id, { closest = [], words }]) => closest.includes('bbio') && !roomRules.has(id) ? [words.bbio] : []))
+const profilesOf = rooms => ['published', rooms ? 'hypotheses:' + [...closestWords].join('+') : 'closest']
+
+async function* random(of, from = 0, count = 8) {
   const example = T.exampleHouse('electric'), base = T.bioclimaticDeclaration(T.compile(example, T.teachingClimate(T.siteOf(example))))
   for (let seed = from; seed < from + count; seed++) {
-    const building = randomBuilding(seed, base)
+    const building = of(seed, base)
     yield [seed, building, await climateOf(building)]
   }
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [first, ...rest] = process.argv.slice(2), numbers = first === undefined || Number.isInteger(+first)
-  for await (const [name, declaration, climate] of numbers ? random(...[first, ...rest].filter(Boolean).map(Number)) : imported(first, rest)) for (const profile of ['published', 'closest']) {
+  const [first, ...rest] = process.argv.slice(2), rooms = first === 'rooms', numbers = rooms || first === undefined || Number.isInteger(+first)
+  for await (const [name, declaration, climate] of rooms ? random(randomRooms, ...rest.map(Number)) : numbers ? random(randomBuilding, ...[first, ...rest].filter(Boolean).map(Number)) : imported(first, rest)) for (const profile of profilesOf(rooms)) {
     let line
     try { line = await compareBuilding(T.withBbioProfile(T.compileBioclimatic(declaration, climate), profile)) } catch (error) { line = { library: error.message.slice(0, 300) } }
     console.log(JSON.stringify({ name, zones: declaration.building.zones.map(({ usage, groups }) => usage + ':' + groups.length).join(' '), profile, ...line }))

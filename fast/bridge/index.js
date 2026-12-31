@@ -6,7 +6,7 @@
 // All variants of a house that share one climate object share its weather and the sun on their surfaces.
 import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
-import { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh } from './dh.js'
+import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 export { Refused, refusals }
@@ -16,9 +16,8 @@ export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
 
 /** The library is the reference: a study that it refuses at the start of the year has no answer here either. Whatever it throws there is a refusal. */
-function requireLibrary(study, indicator) {
-  try { lib.startYear(study, indicator) } catch (error) { throw new Refused('LIBRARY', error.message) }
-}
+const accepted = ask => { try { return ask() } catch (error) { throw new Refused('LIBRARY', error.message) } }
+const requireLibrary = (study, indicator) => accepted(() => lib.startYear(study, indicator))
 
 /** A house that the engine cannot calculate with, or a function of the library that the bridge asks for a value, is a refusal too.
  *  What JavaScript or WebAssembly throws by itself is a mistake here, and stays an error, unless the library refuses the study too. */
@@ -38,7 +37,7 @@ export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters'
 
 export async function fastBbio(wasm) {
   const { instance } = await WebAssembly.instantiate(wasm, {})
-  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, flat_cep: runCep } = instance.exports
+  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, building_dh: runBuildingDh, flat_cep: runCep } = instance.exports
   const checked = result => {
     if (result >= 0) return result
     throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output(), failed())))
@@ -100,13 +99,22 @@ export async function fastBbio(wasm) {
   const calculateAny = (climate, { prepared, rules, numbers }, options) => isBuilding(prepared)
     ? calculateBuilding(climate, rules, numbers, prepared.building.zones.map(({ groups }) => groups.length), options)
     : calculate(climate, rules, numbers, options)
-  const handOver = prepared => ({ prepared, numbers: numbersOf(prepared, timetables), rules: rulesOf(prepared) })
+  const handOver = (prepared, options) => ({ prepared, numbers: numbersOf(prepared, timetables, options), rules: rulesOf(prepared) })
   /** The same for the DH, with numbers that `numbersOfDh` gave. `follow` has the moisture of the air as a fourth number of each hour. */
   const calculateDh = (climate, ids, house, { hours = false, follow } = {}) => {
     const where = placeOf(climate, 'Th-D'), set = rulesFor(ids)
     const n = checked(runDh(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
     const v = new Float64Array(memory.buffer, out(), n).slice(), [dh, atLimit, oneAbove, twoAbove, cold] = v
     return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(cold ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(5) } : {}) }
+  }
+  /** The same for flats, offices and teaching. The hours are those of each group in turn. */
+  const calculateDhBuilding = (climate, ids, building, { hours = false } = {}) => {
+    const n = checked(runBuildingDh(placeOf(climate, 'Th-D'), rulesFor(ids), ...give(building), hours ? 1 : 0))
+    const v = new Float64Array(memory.buffer, out(), n).slice(), groups = [{ at: 2 }].map(({ at }) => {
+      const [dh, atLimit, oneAbove, twoAbove, cold] = v.subarray(at, at + 7)
+      return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(cold ? { coldTank: true } : {}) }
+    })
+    return { ...groups[0], ...(hours ? { hours: v.subarray(n - 8760 * hourColumnsDh.length) } : {}) }
   }
   /** Wh of the year, with numbers that `numbersOfCep` gave. */
   const calculateCep = (climate, ids, house, { hours = false, follow } = {}) => {
@@ -117,8 +125,10 @@ export async function fastBbio(wasm) {
   }
   /** `begun` when the library has begun a year with this DH in it. */
   const dhOf = (study, options, begun = false) => {
-    const prepared = preparedDh(study), numbers = numbersOfDh(prepared), rules = rulesOfDh(prepared)
+    const prepared = preparedDh(study), several = isDhBuilding(prepared), rules = rulesOfDh(prepared)
+    const numbers = several ? numbersOfDhBuilding(prepared, timetables, options) : numbersOfDh(prepared)
     if (!begun) requireLibrary(study, 'dh')
+    if (several) return calculateDhBuilding(study.climate, [...rules, ...rulesOfDhBuilding(prepared)], numbers, options)
     return calculateDh(study.climate, rules, numbers, options)
   }
   return {
@@ -138,9 +148,29 @@ export async function fastBbio(wasm) {
     dh: orStopped('dh', (study, options) => dhOf(study, options)),
     /** @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
     bbio: orStopped('bbio', (study, options) => {
-      const given = handOver(preparedBbio(study))
+      const given = handOver(preparedBbio(study), options)
       requireLibrary(study, 'bbio')
       return calculateAny(study.climate, given, options)
-    })
+    }),
+    /** The Bbio of a building in parts, each calculated by itself, as `simulateBbioParts`. A refusal names the part.
+     *  @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
+    bbioParts(declaration, climate, options) {
+      const request = accepted(() => lib.prepareBbioParts(declaration, climate)), start = () => accepted(() => lib.startBbioParts(request))
+      const within = (id, work) => {
+        try { return work() } catch (error) {
+          if (error instanceof Refused) throw new Refused(error.code, `part '${id}'` + (error.where === undefined ? '' : ', ' + error.where))
+          start()
+          throw MISTAKES.some(kind => error instanceof kind) ? error : new Refused('STOPPED', `part '${id}', ${error.message}`)
+        }
+      }
+      const given = request.parts.map(({ id, building, regulatoryInput, ...bbio }) => {
+        void regulatoryInput
+        return { id, m2: building.regulatoryReferenceSurface.value, part: within(id, () => handOver({ building, bbio }, options)) }
+      })
+      start()
+      const parts = given.map(({ id, m2, part }) => ({ id, referenceM2: m2, ...within(id, () => calculateAny(climate, part, options)) }))
+      const all = parts.reduce((sum, { referenceM2 }) => sum + referenceM2, 0), mean = name => parts.reduce((sum, part) => sum + part.referenceM2 * part[name], 0) / all
+      return { bbio: mean('bbio'), heatingNeeds: mean('heatingNeeds'), coolingNeeds: mean('coolingNeeds'), lightingNeeds: mean('lightingNeeds'), parts }
+    }
   }
 }

@@ -99,6 +99,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
 | Cep | `meeting-room-light` | `MEETING_ROOM_AT_500_LUX` | Yes |
 | Cep | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
+| Cep | `cooling-start` | `COOLING_START_THRESHOLD` | Yes |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
 | Cep | `windows` | `WINDOWS_FOLLOW_NIGHT` | Yes |
@@ -148,7 +149,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `BLIND_KEEPS_U_VALUE` | The blind does not change the U-value of its window, also when it is down. | The window has the U-value of a covered one while the control has the blind down altogether, and for the part that people lower. §5.10.3.5.2, equation 211, p. 232 | Automatic Venetian blinds |
 | `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
 | `ASSUMED_SHUTTER_LIMITS` | The room counts as warm above 25 °C and as cool below 24 °C, by the temperature of two hours before. Between the two it counts as warm while the temperature falls, and as cool while it rises. | The text has no value for the two limits, so the caller assumes them. The control goes by the temperature of the hour before. Between the limits the room stays what it last was, warm or cool. §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193 | Automatic shutters and roller blinds whose temperature limits are assumed |
-| `COOLING_START_THRESHOLD` | Cooling starts when the heat above the comfort limit over four weeks reaches 50 °C·h. An hour with somebody home counts the excess of the hour before. The first week of the year counts too. | It starts at 40 °C·h. An hour with somebody home counts its own excess, from the seventh day on. §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88 | Homes that are too warm before 2 July |
+| `COOLING_START_THRESHOLD` | The heat above the comfort limit is added up over 27 days, and an hour with somebody home counts the temperature of the hour before. Cooling starts at 40 °C·h × (occupied hours of those days + 152) / (occupied hours of four weeks), and at 20 °C·h at least. That is about 50 °C·h in a home. The first week of the year counts too. | The sum takes four weeks from the seventh day on, and an hour with somebody home counts its own temperature. The limit is 40 °C·h × (occupied hours of the sum) / (occupied hours of four weeks), and 20 °C·h at least. §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88 | Homes that are too warm before 2 July. For the Cep only homes with cooling or with ceiling fans |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |
@@ -193,7 +194,7 @@ A house can be hotter than the air outside on a spring day before the cooling se
 
 `WINDOWS_ON_RETURN` is about the hour in which people come home. It lets in more air when the rooms are cooling down ([AMB-364](interpretations/openings.md)). DH and Cep have it too, and there the position of the windows also moves on while nobody is home. In the Bbio the windows stay shut on days without the authorisation to cool, unless `WINDOWS_ALL_YEAR` is there as well.
 
-`COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH and Cep keep the published start, and so do offices, teaching and other uses without homes in the Bbio.
+`COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH keeps the published start, and so do offices, teaching and other uses without homes.
 
 ```sh
 node bin/study.js --example shell --only bbio

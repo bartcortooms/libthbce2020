@@ -1,0 +1,217 @@
+"""Calculates the summer comfort (Th-D) of four buildings that the specification has not, with its own program spec/tools/join.py, which reads the components.
+Each has one thing that the block of flats and the office of the specification have not. All values are invented.
+
+    python3 fast/engine/tests/other_summers.py FOLDER [NAME]    # an empty folder for a copy of the specification. Writes tests/other-summers.json
+"""
+import copy
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+SPEC = HERE.parents[2] / 'spec'
+OFFICE, BLOCK = 'office-with-electric-radiators', 'block-of-flats-with-a-shared-boiler'
+FLOWS, UNIT, EXTRA = 'ventilation-flows-outside-homes', 'flows-of-a-balanced-ventilation-unit', 'ducts-for-extra-ventilation'
+STEPS = ['stale-air-of-an-air-unit@unit/neutral', 'exchanger-of-an-air-unit@unit/neutral', 'supply-fan-of-an-air-unit@unit/neutral', 'supply-ducts-of-an-air-unit@unit/neutral']
+
+
+def row(at, component, **values):
+    return {'at': at, 'component': component, 'source': 'invented', 'values': values}
+
+
+def rule(key, value):
+    return {'input': key, 'is': value}
+
+
+def change(plan, component, **values):
+    """Other values for the inputs of a component. None takes an input away, so that it gets its value from a result."""
+    for one in plan['data']:
+        if one['component'] == component:
+            for key in list(one['values']):
+                if key in values:
+                    if values[key] is None:
+                        del one['values'][key]
+                    else:
+                        one['values'][key] = values[key]
+
+
+def without(plan, *components):
+    plan['data'] = [one for one in plan['data'] if one['component'] not in components]
+
+
+def no_given(plan, *heads):
+    plan['given'] = [g for g in plan['given'] if not any(str(g.get('input', '')).startswith(h) for h in heads)]
+
+
+def rooms(plan, *kinds):
+    """Kinds of rooms: name, share, share in daylight, W/m² of the lamps and of their control, and the codes of the three controls."""
+    name, share, daylight, power, idle, presence, control, divided = zip(*kinds)
+    zero = [0] * len(kinds)
+    new = {'type_local': name, 'Ratio_local': share, 'Ratio_ecl_nat': daylight, 'P_ecl_tot_projet': power, 'P_ecl_aux_projet': idle, 'Gest_ecl_projet': presence, 'Grad_ecl_projet': control,
+           'Fr_Grad_ecl_projet': divided, 'Ei_proj': zero, 'Eff_ecl_immo_projet': zero}
+    for component in ('rooms-and-lamps-of-other-uses', 'artificial-lighting-of-other-uses'):
+        change(plan, component, **{k: list(v) for k, v in new.items()})
+
+
+def school(plan, year, house, things):
+    """An extract fan that follows presence, and rooms that people air by opening windows: one of them must lose more air than it gets."""
+    house['house'] |= {'Usage_number': '5', 'Pocc': 0.7, 'expo_BR': 'BR2'}
+    rooms(plan, ['classroom', 0.6, 0.85, 7, 0.2, '3', '2', '2'], ['office', 0.08, 0.7, 6, 0.1, '1', '1', '1'], ['documentation-centre', 0.07, 0.6, 8, 0.1, '4', '3', '1'],
+          ['circulation', 0.2, 0.3, 3, 0.1, '3', '0', '1'], ['toilets', 0.05, 0, 4, 0.1, '3', '0', '1'])
+    del things['unit']
+    things['group']['with'].remove('unit')
+    things['group']['runs'] |= {FLOWS: ['extract'], 'airing-flow-outside-homes': 'all', 'ventilation-by-opening-windows': 'all', 'window-airflow': 'all'}
+    year['order']['instead']['extract-ventilation-of-a-dwelling'] = [f'{FLOWS}@group/extract']
+    year['order']['instead']['window-airflow'] = ['airing-flow-outside-homes@group', 'ventilation-by-opening-windows@group', 'window-airflow@group']
+    year['order']['instead']['running-season-of-a-group'] = ['running-season-of-a-group@building']
+    plan['data'] = [one for one in plan['data'] if one['at'] not in ('unit', 'group/supply')]
+    change(plan, FLOWS, q_spec_occ=[300, 120], q_spec_inocc=[20, 0], regulation=['presence', 'none'], composants=['default', 'self-regulating'])
+    plan['data'] += [row('group', 'airing-flow-outside-homes', q_fournir_occ=[500, 0], q_extraire_occ=[100, 60], q_fournir_inocc=[60, 10], q_extraire_inocc=[60, 0]),
+                     row('group', 'ventilation-by-opening-windows', I_climatique='no', T_air_out=0)]
+    no_given(plan, 'air-entering-a-group')
+    plan['given'] += [
+        rule('air-entering-a-group@group.q_m', 'all_of([zone-air-balance.q_m_neuf_def], [zone-air-balance.q_m_neuf_EA], [window-airflow.Qma_j])'),
+        rule('air-entering-a-group@group.theta_o', 'all_of(0, [outdoor-climate.theta_ext], 0)'),
+        rule('air-entering-a-group@group.omega_o', 'all_of(0, 0, 0)'),
+        rule('air-entering-a-group@group.origin', ['leaks', 'inlets', 'windows']),
+        rule('window-airflow@group.q_m_aeration', 'all_of([ventilation-by-opening-windows@group.q_m_aeration])'),
+        rule('zone-air-balance@building.q_m_spec_souffle', 'all_of([ventilation-by-opening-windows@group.q_m_spec_souffle])'),
+        rule('zone-air-balance@building.q_m_spec_repris', f'all_of([{FLOWS}@group/extract.q_m_spec_repris] + [ventilation-by-opening-windows@group.q_m_spec_repris])'),
+    ]
+
+
+def canteen(plan, year, house, things):
+    """The unit of the office, which runs faster at night against heat, all year, with other settings outside the cooling season."""
+    house['house'] |= {'Usage_number': '26', 'Pocc': 0.9, 'h_zone': 2.9, 'expo_BR': 'BR3'}
+    rooms(plan, ['restaurant', 0.7, 0.8, 9, 0.2, '4', '4', '1'], ['kitchen', 0.22, 0.3, 11, 0.1, '1', '2', '2'], ['service-room', 0.08, 0, 5, 0.1, '3', '0', '1'])
+    things['unit']['runs']['extra-ventilation'] = 'all'
+    things['group']['runs'][EXTRA] = ['extract', 'supply']
+    year['order']['once'] += [f'{EXTRA}@group/extract', f'{EXTRA}@group/supply']
+    year['order']['instead']['extract-ventilation-of-a-dwelling'].insert(0, 'extra-ventilation@unit')
+    change(plan, FLOWS, Is_surf_cond_def='0', Ratfuitevc_projet=0.75, A_cond_projet=None, i_rafnoc_active=None, q_rafnoc=None)
+    change(plan, UNIT, i_rafnoc_active=None, P_vent_rafnoc_rep=700, P_vent_rafnoc_souf=800)
+    change(plan, 'exchanger-of-an-air-unit', i_rafnoc_active=None)
+    plan['data'] += [
+        row('group', EXTRA, Usage_number='other', SHAB_gr=0, Is_surf_cond_def='1'),
+        row('group/extract', EXTRA, Isouf='0', q_spec_rafnoc=[300, 1700], q_spec_conv_pointe=[150, 850], A_cond_projet=[0, 0]),
+        row('group/supply', EXTRA, Isouf='1', q_spec_rafnoc=[1200, 1000], q_spec_conv_pointe=[600, 500], A_cond_projet=[0, 0]),
+        row('unit', 'extra-ventilation', Is_rafnoc='2', hleg_deb_rafnoc_ete=22, hleg_fin_rafnoc_ete=6, hleg_deb_rafnoc_mis=1, hleg_fin_rafnoc_mis=5, theta_sd_dec_rafnoc_ete=24, theta_sd_dec_rafnoc_mis=25,
+            theta_sd_arr_rafnoc_ete=21, theta_sd_arr_rafnoc_mis=23, Dtheta_lim_rafnoc_ete=2, Dtheta_lim_rafnoc_mis=4, theta_ext_rafnoc_ete=10, theta_ext_rafnoc_mis=12),
+    ]
+    plan['given'].append(rule('extra-ventilation@unit.Aut_fr_pro', 'all_of([season-of-the-day.Aut_fr_pro])'))
+    year['checks'].append({'name': 'hours of stronger ventilation', 'rule': 'hours at 1', 'of': ['extra-ventilation@unit.i_rafnoc_active']})
+
+
+def sports_hall(plan, year, house, things):
+    """8 m high, with ceiling fans: some with a thermostat and some by hand."""
+    house['house'] |= {'Usage_number': '25', 'Pocc': 0.9, 'h_zone': 8.0, 'V': 2900}
+    rooms(plan, ['sports-hall', 0.75, 1, 8, 0.2, '4', '3', '1'], ['showers', 0.15, 0.4, 5, 0.1, '3', '0', '1'], ['circulation', 0.1, 0.25, 3, 0.1, '3', '1', '1'])
+    things['group']['runs'] |= {'ceiling-fans': 'all', 'summer-comfort-limit': 'all'}
+    year['order']['instead']['summer-comfort-limit'] = ['summer-comfort-limit@group', 'ceiling-fans@group', 'summer-comfort-limit@group']      # the first gives the fans what does not hang on them
+    change(plan, 'recovered-losses', phi_th_BA_vc=None)
+    plan['data'].append(row('group', 'ceiling-fans', is_climatise_gr=0, Vol=2900, theta_rm_first=19, N_br_p=[6, 3], Rat_br_p_fourni=[0.45, 0.2], Us_p=['day', 'day'], mode_gestion_br_p=['thermostat', 'manual'], Dtheta_op_1_br_p=[1, 1],
+                            Dtheta_op_2_br_p=[2, 2], Dtheta_op_3_br_p=[0, 0], theta_op_dec_br_p_aut=[0, 0], type_P_elec_br_p_max=['certified', 'declared'], P_elec_br_p_max=[90, 60],
+                            type_Qv_air_br_p_max=['justified', 'declared'], Qv_air_br_p_max=[25000, 16000]))
+    plan['given'] += [{'input': 'summer-comfort-limit@group.dtheta_corr_syst', 'is': '[ceiling-fans@group.dtheta_op_BA]', 'first_pass': 0},
+                      rule('ceiling-fans@group.Aut_fr_pro', '[season-of-the-day.Aut_fr_pro]'),
+                      rule('recovered-losses@group.phi_th_BA_vc', '[ceiling-fans@group.phi_th_BA_vc]')]
+    year['checks'].append({'name': 'hours with fans', 'rule': 'hours above 0', 'of': ['ceiling-fans@group.W_abs_BA']})
+
+
+def flats(plan, year, house, things):
+    """One balanced unit for both groups of the block. The kitchens follow humidity, with their mean flow from an assessment."""
+    large, small = 'crossing-flats', 'one-sided-flats'
+    flows = 'balanced-ventilation-flows'
+    for one in (large, small):
+        del things[one]['runs']['extract-ventilation-of-a-dwelling']
+        things[one]['runs'][flows] = ['extract', 'supply']
+        things[one]['with'].append('unit')
+    del things['building']['runs']['extract-fan']
+    office = yaml.safe_load((SPEC / 'year' / 'buildings' / f'{OFFICE}.yaml').read_text())
+    unit = yaml.safe_load((SPEC / 'buildings' / f'{OFFICE}.yaml').read_text())['things']['unit']
+    things['unit'] = unit | {'with': [large, small]}
+    without(plan, 'extract-ventilation-of-a-dwelling', 'extract-fan')
+    plan['data'] += [one for one in office['data'] if one['at'] == 'unit' and one['component'] != 'season-of-a-network']
+    change(plan, UNIT, usage='home', Dugd=None, Pvent_base_rep=95, Pvent_pointe_rep=190, Pvent_base_sou=100, Pvent_pointe_sou=205, Pvent_occ_rep=0, Pvent_occ_sou=0)
+    change(plan, 'stale-air-of-an-air-unit', R_rep=[0.6, 1.2], b_et=0.7, theta_i_moy=[0, 0], omega_i_end=[0, 0])
+    change(plan, 'supply-ducts-of-an-air-unit', R_sou=[0.6, 1.2], q_souffle_max=[600, 480])
+    change(plan, 'exchanger-of-an-air-unit', statut_echangeur='justified', epsilon_saisi=0.8)
+    change(plan, 'zone-air-balance', M=[0, 0], M_prime=[0, 0])
+    # High flow, normal flow, mean flow of an assessment or 0, and switches by hand and with a clock in a day.
+    terminals = {(large, 'extract'): [(105, 45, 40, 1, 0), (30, 30, 0, 1, 0), (15, 15, 0, 1, 0)], (small, 'extract'): [(90, 45, 35, 0, 1), (30, 15, 0, 1, 0)],
+                 (large, 'supply'): [(90, 50, 0, 1, 0), (60, 40, 0, 1, 0)], (small, 'supply'): [(120, 60, 0, 1, 1)]}
+    for (group, side), kinds in terminals.items():
+        kinds = kinds * 4
+        high, normal, mean, manual, timed = (list(x) for x in zip(*kinds))
+        plan['data'].append(row(f'{group}/{side}', flows, Isouf='01'[side == 'supply'], q_spec_conv_pointe=high, q_base_hygiene=[0 if m else n for n, m in zip(normal, mean)], Qvarep_spec=mean,
+                                debit_de_base=['assessment' if m else 'hygiene' for m in mean], n_manual=manual, n_timed=timed, composants=['self-regulating'] * len(kinds), Cdep_eval=[1] * len(kinds)))
+    for group in (large, small):
+        plan['data'].append(row(group, flows, Usage_number='2', SHAB_gr=0, Cletres='B', Is_surf_cond_def='1', A_cond_projet=0, Ratfuitevc_projet=0, i_rafnoc_active=0, q_rafnoc=0))
+    order = year['order']
+    order['hour'].remove('extract-fan@building')
+    order['instead'] = {
+        f'extract-ventilation-of-a-dwelling@{large}': [f'{flows}@{g}/{s}' for g in (large, small) for s in ('extract', 'supply')] + [f'{UNIT}@unit/neutral', *STEPS],
+        f'extract-ventilation-of-a-dwelling@{small}': [],
+        f'running-season-of-a-group@{large}': [f'running-season-of-a-group@{large}', f'running-season-of-a-group@{small}', 'season-of-a-network@unit'],
+        f'running-season-of-a-group@{small}': [],
+    }
+    without(plan, 'air-entering-a-group')
+    both = lambda side, output: 'all_of(' + ', '.join(f'[{flows}@{g}/{side}.{output}]' for g in (large, small)) + ')'
+    plan['given'].append(rule(f'{UNIT}@unit/neutral.Dugd', 'all_of(' + ', '.join(f'[{flows}@{g}/{s}.Dugd]' for g in (large, small) for s in ('extract', 'supply')) + ')'))
+    for head, key, side, output in [(UNIT, 'q_spec_repris', 'extract', 'q_spec'), (UNIT, 'q_repris_cond', 'extract', 'q_cond'), (UNIT, 'q_spec_souffle', 'supply', 'q_spec'), (UNIT, 'q_souffle_cond', 'supply', 'q_cond'),
+                                    ('stale-air-of-an-air-unit', 'A_cond_rep', 'extract', 'A_cond'), ('stale-air-of-an-air-unit', 'Ratfuitevc_rep', 'extract', 'Ratfuitevc'),
+                                    ('supply-ducts-of-an-air-unit', 'A_cond_souffle', 'supply', 'A_cond'), ('supply-ducts-of-an-air-unit', 'Ratfuitevc_souffle', 'supply', 'Ratfuitevc'),
+                                    ('supply-ducts-of-an-air-unit', 'q_spec_souffle', 'supply', 'q_spec')]:
+        plan['given'].append(rule(f'{head}@unit/neutral.{key}', both(side, output)))
+    ducts = 'supply-ducts-of-an-air-unit@unit/neutral'
+    for i, g in enumerate((large, small)):
+        plan['given'] += [
+            rule(f'air-entering-a-group@{g}.q_m', f'all_of(own([zone-air-balance.q_m_neuf_def]), own([zone-air-balance.q_m_neuf_EA]), [window-airflow@{g}.Qma_j], [{ducts}.q_m_spec_souffle][{i}])'),
+            rule(f'air-entering-a-group@{g}.theta_o', f'all_of(0, own([zone-air-balance.T_neuf_EA]), 0, [{ducts}.T_air_souffle][{i}])'),
+            rule(f'air-entering-a-group@{g}.omega_o', f'all_of(0, 0, 0, [{ducts}.omega_air_souffle])'),
+            rule(f'air-entering-a-group@{g}.origin', ['leaks', 'inlets', 'windows', 'system']),
+        ]
+    plan['given'] += [rule('zone-air-balance@building.q_m_spec_souffle', f'all_of([{ducts}.q_m_spec_souffle])'), rule('zone-air-balance@building.q_m_spec_repris', f'all_of([{UNIT}@unit/neutral.q_m_spec_repris])')]
+    year['checks'].append({'name': 'hours with the bypass open', 'rule': 'hours at 1', 'of': ['exchanger-of-an-air-unit@unit/neutral.delta_bypass']})
+
+
+def main():
+    folder = Path(sys.argv[1])
+    there = folder / 'spec'
+    shutil.copytree(SPEC, there, ignore=shutil.ignore_patterns('JOURNAL.md', '__pycache__', 'vectors'), dirs_exist_ok=True)
+    data = there / 'year' / 'buildings'
+    file = HERE / 'other-summers.json'
+    out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats)]:
+        if name not in (sys.argv[2:] or [name]):
+            continue
+        house = json.loads((data / f'{base}-house.json').read_text())
+        plan = yaml.safe_load((data / f'{base}.yaml').read_text())
+        about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
+        year = copy.deepcopy(plan['calculations']['Th-D'])
+        year['checks'] = [c for c in year['checks'] if 'window' in c['name']]
+        year['hours'] = {'adaptive': {'after': 4000, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
+        plan |= {'building': name, 'house': f'{name}-house.json', 'calculations': {'Th-D': year}}
+        plan['data'] = [one for one in plan['data'] if 'Th-D' in one.get('in', ['Th-D'])]
+        plan['given'] = [one for one in plan.get('given', []) if 'Th-D' in one.get('in', ['Th-D'])]
+        for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
+            about[part] = []
+        build(plan, year, house, about['things'])
+        (data / f'{name}-house.json').write_text(json.dumps(house))
+        (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
+        (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
+        done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
+        print(name, done.stdout[-1500:], done.stderr[-2500:])
+        if not (data / f'{name}.json').exists():
+            continue
+        found = json.loads((data / f'{name}.json').read_text())['calculations']['Th-D']
+        numbers = {step: {k: v for k, v in values.items() if not isinstance(v, list)} for step, values in found['year'].items()}
+        out['buildings'][name] = {'house': house['house'], 'year': numbers, 'checks': found['checks']}
+    file.write_text(json.dumps(out, indent=1) + '\n')
+
+
+main()
