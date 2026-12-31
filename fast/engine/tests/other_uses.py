@@ -1,0 +1,102 @@
+"""Calculates the Bbio of a school, a sports hall and a canteen with the program of the specification, spec/tools/join.py, which reads the components.
+The specification itself has whole years of offices only. All values are invented, and each building has something that the others have not.
+
+    python3 fast/engine/tests/other_uses.py FOLDER     # an empty folder for a copy of the specification. Writes tests/other-uses.json
+"""
+import copy
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+SPEC = HERE.parents[2] / 'spec'
+OFFICE = 'office-with-electric-radiators'
+
+
+def timetables(office):
+    """Those of the office with three kinds of rooms, Wednesday afternoon free, a whole month of holidays, and shares of light and of ventilation."""
+    t = copy.deepcopy(office)
+    t['values'] |= {'Rat_loc': [0.6, 0.1, 0.3], 'is_hab': [0, 0, 0], 'N_occ_nom': [0.5, 0.1, 0], 'Q_max_occ': [75, 90, 0], 'w_max_occ': [0.045, 0.055, 0],
+                    'Q_max_proc': [4, 15, 1], 'w_max_proc': [0, 0.001, 0.0005]}
+    tables = t['tables']
+    for name in ('t_occ', 't_ch', 't_w'):
+        tables[name]['rooms'] = tables[name]['rooms'][:3]
+    for name in ('p_occ', 'p_vent', 'p_light'):
+        tables[name]['week'][2][13:] = [0] * 11
+        tables[name]['year'][6] = [0] * 4
+    for day in tables['p_light']['week'][:5]:
+        day[8] = day[8] * 0.5
+    for day in tables['p_vent']['week'][:5]:
+        day[7] = 0.4
+    return t
+
+
+# What differs from the office: numbers of the house, of all windows and of single windows, windows that come with it, and the kinds of rooms.
+BUILDINGS = {
+    'school': {
+        'house': {'Usage_number': '5', 'Pocc': 0.7, 'expo_BR': 'BR2', 'origine_Q_4Pa': 'default'},
+        'every_window': {'protection': 'shutter', 'drive': 'motor'},
+        'rooms': [['classroom', 0.6, 0.85], ['office', 0.08, 0.7], ['documentation-centre', 0.07, 0.6], ['circulation', 0.2, 0.3], ['toilets', 0.05, 0]],
+    },
+    'sports-hall': {
+        'house': {'Usage_number': '25', 'Pocc': 0.9, 'h_zone': 8.0, 'V': 2900},
+        'windows': {'south': {'type_baie_l': 0}, 'north': {'type_baie_l': 0}},
+        'more': [{'name': 'roof', 'A_b': 24, 'alpha_b': 0, 'beta_b': 0, 'type_baie_l': 1, 'l_p': 1, 'h_p': 1, 'd_hm': 0, 'd_hp': 0}],
+        'rooms': [['sports-hall', 0.75, 1], ['showers', 0.15, 0.4], ['circulation', 0.1, 0.25]],
+        'spread': 'yes',
+    },
+    'canteen': {
+        'house': {'Usage_number': '26', 'Pocc': 0.9, 'h_zone': 2.9, 'expo_BR': 'BR3'},
+        'every_window': {'drive': 'motor'},
+        'rooms': [['restaurant', 0.7, 0.8], ['kitchen', 0.22, 0.3], ['service-room', 0.08, 0]],
+    },
+}
+
+
+def main():
+    folder = Path(sys.argv[1])
+    there = folder / 'spec'
+    shutil.copytree(SPEC, there, ignore=shutil.ignore_patterns('JOURNAL.md', '__pycache__', 'vectors'), dirs_exist_ok=True)
+    data = there / 'year' / 'buildings'
+    office = json.loads((data / f'{OFFICE}-house.json').read_text())
+    times = timetables(json.loads((data / f'{OFFICE}-timetables.json').read_text()))
+    (data / 'other-timetables.json').write_text(json.dumps(times))
+    out = {'about': 'Written by other_uses.py. Buildings and timetables are invented.', 'timetables': times, 'buildings': {}}
+    for name, own in BUILDINGS.items():
+        house = copy.deepcopy(office)
+        house['house'] |= own['house']
+        house['every_window'] |= own.get('every_window', {})
+        for w in house['windows']:
+            w |= own.get('windows', {}).get(w['name'], {})
+        house['windows'] += own.get('more', [])
+        plan = yaml.safe_load((data / f'{OFFICE}.yaml').read_text())
+        plan |= {'house': f'{name}-house.json', 'timetables': 'other-timetables.json', 'calculations': {'Th-B': plan['calculations']['Th-B']}}
+        plan['data'] = [row for row in plan['data'] if 'Th-B' in row.get('in', ['Th-B'])]
+        kinds, shares, daylight = zip(*own['rooms'])
+        for row in plan['data']:
+            v = row['values']
+            for key, value in {'type_local': kinds, 'Ratio_local': shares, 'Ratio_ecl_nat': daylight}.items():
+                if key in v:
+                    v[key] = list(value)
+            if 'baies_type_1' in v:
+                v['baies_type_1'] = own.get('spread', 'no')
+            for key in ('P_ecl_tot_projet', 'P_ecl_aux_projet', 'Ei_proj', 'Eff_ecl_immo_projet'):      # no effect in the Bbio
+                if key in v:
+                    v[key] = [0] * len(kinds)
+            for key in ('Gest_ecl_projet', 'Grad_ecl_projet', 'Fr_Grad_ecl_projet'):
+                if key in v:
+                    v[key] = ['1'] * len(kinds)
+        (data / f'{name}-house.json').write_text(json.dumps(house))
+        (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
+        done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
+        print(name, done.stdout[-1500:], done.stderr[-1500:])
+        found = json.loads((data / f'{name}.json').read_text())['calculations']['Th-B']
+        out['buildings'][name] = {**{k: house[k] for k in ('house', 'walls', 'bridges', 'windows', 'every_window')}, 'rooms': own['rooms'], 'spread': own.get('spread', 'no'), 'year': found['year'], 'checks': found['checks']}
+    (HERE / 'other-uses.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+
+
+main()

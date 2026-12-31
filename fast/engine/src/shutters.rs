@@ -1,8 +1,9 @@
 //! How far shutters and roller blinds are closed: `shutter-closing` (pp. 187 to 217) and
-//! `shutter-automation` (pp. 181 to 210), for a house, which is family 1 of Figure 34 (p. 195).
+//! `shutter-automation` (pp. 181 to 210), for the families of uses of Figure 34 (p. 195).
 
 use crate::rules::*;
 use crate::seasons::Calc;
+use crate::shutter_tables::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Protection {
@@ -39,28 +40,6 @@ pub enum Clock {
     SetTimes([f64; 3], [f64; 3]),
 }
 
-// Tables 33 and 35 to 38 (pp. 207 to 212) for a house: [protection][type-GPM 1 to 4][row 1 to 4].
-const OCC0: [[[f64; 4]; 4]; 2] = [
-    [[0.1, 0.1, 0.2, 0.3], [0.1, 0.1, 0.2, 0.3], [0.15, 0.15, 0.2, 0.25], [0.1, 0.1, 0.2, 0.3]],
-    [[0.1, 0.1, 0.2, 0.3], [0.1, 0.1, 0.2, 0.3], [0.1, 0.1, 0.15, 0.2], [0.1, 0.1, 0.2, 0.3]],
-];
-const ECL1: [[[f64; 4]; 4]; 2] = [
-    [[1e5, 1e5, 5e4, 3e4], [1e5, 1e5, 6e4, 4e4], [1e5, 1e5, 8e4, 6e4], [1e5, 1e5, 6e4, 4e4]],
-    [[6e4, 6e4, 4e4, 3e4], [1e5, 6e4, 5e4, 3e4], [1e5, 8e4, 6e4, 4e4], [1e5, 6e4, 5e4, 3e4]],
-];
-const OCC_PM2: [[[f64; 4]; 4]; 2] = [
-    [[0.1, 0.1, 0.2, 0.5], [0.1, 0.1, 0.2, 0.5], [0.15, 0.15, 0.2, 0.4], [0.1, 0.1, 0.2, 0.4]],
-    [[0.1, 0.1, 0.2, 0.5], [0.1, 0.1, 0.2, 0.5], [0.1, 0.1, 0.15, 0.4], [0.1, 0.1, 0.2, 0.5]],
-];
-/// The night values do not depend on the season.
-const OCC_NIGHT: [[f64; 4]; 2] = [[0.9, 0.8, 0.8, 0.9], [0.1, 0.1, 0.1, 0.1]];
-/// Empty rooms, moved by hand or by a motor.
-const INOCC_DAY: [[[f64; 4]; 2]; 2] = [
-    [[0.2, 0.2, 0.2, 0.4], [0.1, 0.1, 0.2, 0.5]],
-    [[0.1, 0.2, 0.3, 0.4], [0.1, 0.2, 0.3, 0.6]],
-];
-const INOCC_NIGHT: [[f64; 2]; 2] = [[0.7, 0.8], [0.2, 0.1]];
-
 /// One window with a shutter, as the calculation of an hour needs it.
 #[derive(Clone, Copy, Debug)]
 pub struct Shutter {
@@ -82,6 +61,7 @@ pub struct ShutterHour {
     pub wind: f64,
     pub topj_1_max: f64,
     /// Figure 34 (p. 195) for the use of the zone: `usage::Use`.
+    pub family: usize,
     pub p_occ: f64,
     pub p_derog: f64,
 }
@@ -105,6 +85,7 @@ impl Closing {
 #[inline]
 pub fn shutter_closing(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jour_auto: bool, rprot1_auto: f64) -> Closing {
     let p = (s.protection == Protection::RollerBlind) as usize;
+    let u = h.family;
     // type-GPM: automatic with a detector, automatic, by hand, by a motor.
     let (kind, automatic) = match s.control {
         Control::Automatic(a) => (if a.presence_detector { 0 } else { 1 }, Some(a)),
@@ -124,19 +105,21 @@ pub fn shutter_closing(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jo
     let blind_outside = s.outside && (p == 1 || rules.shutter_wind == ShutterWind::LikeBlinds);
     let wind_manu = blind_outside && h.wind >= 10.0 && !(hot_d && rules.wind_hot_day == WindHotDay::NotRaised);
     let motor = kind == 3;
-    let hot_day_value: f64 = if motor { 0.8 } else { 0.7 }; // Table 34, p. 217
-    let hot_night = |x: f64| if p == 1 { 0.5 } else { x.min(0.7) };
+    let hot_night = |x: f64| {
+        let (most, fixed) = HOT_NIGHT[p][u];
+        if fixed { most } else { x.min(most) }
+    };
     let mut c = Closing::default();
     if h.i_occ {
         c.part = if automatic.is_some() { h.p_occ * h.p_derog } else { h.p_occ };
         if !wind_manu {
             c.r_part = if !jour {
-                if hot_d { hot_night(OCC_NIGHT[p][kind]) } else { OCC_NIGHT[p][kind] }
+                if hot_d { hot_night(OCC_NIGHT[p][u][kind][row]) } else { OCC_NIGHT[p][u][kind][row] }
             } else if s.second && !hot_d {
-                OCC_PM2[p][kind][row]
+                OCC_PM2[p][u][kind][row]
             } else {
-                let r0 = if hot_d { hot_day_value.max(OCC0[p][kind][row]) } else { OCC0[p][kind][row] };
-                let e = ECL1[p][kind][row];
+                let r0 = if hot_d { HOT_DAY_OCC[u][motor as usize].max(OCC0[p][u][kind][row]) } else { OCC0[p][u][kind][row] };
+                let e = ECL1[p][u][kind][row];
                 if etp >= e { 1.0 } else { r0 + (1.0 - r0) * etp / e }
             };
         }
@@ -148,10 +131,10 @@ pub fn shutter_closing(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jo
             if empty_wind {
                 0.0
             } else if jour {
-                let x = INOCC_DAY[p][motor as usize][row];
-                if hot_d { hot_day_value.max(x) } else { x }
+                let x = INOCC_DAY[p][u][motor as usize][row];
+                if hot_d { HOT_DAY_INOCC[u][motor as usize].max(x) } else { x }
             } else {
-                let x = INOCC_NIGHT[p][motor as usize];
+                let x = INOCC_NIGHT[p][u][motor as usize][row];
                 if hot_d { hot_night(x) } else { x }
             }
         }
@@ -168,8 +151,9 @@ pub fn warm_by_direction(two_before: Option<f64>, three_before: Option<f64>) -> 
     }
 }
 
-/// Component `shutter-automation`, pp. 181 to 210, for a home. `branch` is its memory: the room counts as warm.
-pub fn shutter_automation(rules: &Rules, a: &Automation, saison: u8, i_occ: bool, etp: f64, hleg: u8, hleg_deb: u8, theta_op_1: f64, branch: &mut bool) -> (bool, f64) {
+/// Component `shutter-automation`, pp. 181 to 210. `branch` is its memory: the room counts as warm. `homes`: family 0, whose table (Figure 44) differs from
+/// that of all others (Figure 45) only in summer nights.
+pub fn shutter_automation(rules: &Rules, a: &Automation, homes: bool, saison: u8, i_occ: bool, etp: f64, hleg: u8, hleg_deb: u8, theta_op_1: f64, branch: &mut bool) -> (bool, f64) {
     // [occupied][season][column: dark-ish day, bright day, night][cool, warm]
     const T: [[[[f64; 2]; 3]; 3]; 2] = [
         [
@@ -197,5 +181,6 @@ pub fn shutter_automation(rules: &Rules, a: &Automation, saison: u8, i_occ: bool
     } else if theta_op_1 < a.toph_limb {
         *branch = false;
     }
-    (jour, T[i_occ as usize][s][column][*branch as usize])
+    let ratio = if s == 2 && column == 2 && !homes { 0.0 } else { T[i_occ as usize][s][column][*branch as usize] };
+    (jour, ratio)
 }

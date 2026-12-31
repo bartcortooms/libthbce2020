@@ -5,6 +5,7 @@ use crate::air::*;
 use crate::calendar::{Hour, HOURS};
 use crate::climate::{adaptive_comfort_period, running_mean, Air, Climate, Sun};
 use crate::envelope::*;
+use crate::lighting::Lamps;
 use crate::openings::OpeningKind;
 use crate::room::*;
 use crate::rules::*;
@@ -29,7 +30,7 @@ pub struct Place {
     pub(crate) climate: Climate,
     pub(crate) suns: Suns,
     /// The sun through the windows of before, each with the rule for its factors: another study at the same place may ask for another rule.
-    panes: Vec<(Window, f64, WindowFactors, Rc<WindowYear>)>,
+    panes: Vec<(Window, Daylight, WindowFactors, Rc<WindowYear>)>,
 }
 
 /// A house, ready for the Bbio.
@@ -92,7 +93,7 @@ impl Reader<'_> {
         }
         Ok(a)
     }
-    pub fn many<T>(&mut self, most: usize, f: impl Fn(&mut Self) -> R<T>) -> R<Vec<T>> {
+    pub fn many<T>(&mut self, most: usize, mut f: impl FnMut(&mut Self) -> R<T>) -> R<Vec<T>> {
         let n = self.index(most)?;
         (0..n).map(|_| f(self)).collect()
     }
@@ -207,7 +208,7 @@ pub(crate) struct Ready {
 
 impl Ready {
     /// The rooms for the Bbio, with the conventional equipment.
-    pub(crate) fn rooms<'a>(&'a self, rules: &'a Rules, usage: Use<'a>, hours: &'a [Hour], climate: &'a Climate, f: &'a Flat, follow: Option<&'a [[f64; 4]]>) -> R<Rooms<'a>> {
+    pub(crate) fn rooms<'a>(&'a self, rules: &'a Rules, usage: Use<'a>, hours: &'a [Hour], climate: &'a Climate, f: &'a Flat, lamps: Option<&'a Lamps>, follow: Option<&'a [[f64; 4]]>) -> R<Rooms<'a>> {
         let glass: f64 = f.windows.iter().map(|w| w.area).sum();
         let [air0, mass0, omega0] = f.start;
         Ok(Rooms {
@@ -223,6 +224,7 @@ impl Ready {
             balance: self.balance.clone(),
             volume: f.volume,
             n_adeq: f.adults,
+            lamps,
             i_clim: true,
             crossed: self.crossed,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
@@ -289,17 +291,22 @@ impl Place {
     }
 
     /// The windows of a house over the year, kept for the next house that has the same.
-    pub(crate) fn panes_of(&mut self, rules: &Rules, calc: Calc, f: &Flat) -> Vec<Rc<WindowYear>> {
+    /// `lamps`: the rooms of another use than homes, among which the light is divided.
+    pub(crate) fn panes_of(&mut self, rules: &Rules, calc: Calc, f: &Flat, lamps: Option<&Lamps>) -> Vec<Rc<WindowYear>> {
         let mut panes = Vec::with_capacity(f.windows.len());
-        for w in &f.windows {
-            let y = match self.panes.iter().find(|(o, a, by, _)| *a == f.area && *by == rules.window_factors && same_glass(o, w)) {
+        for (k, w) in f.windows.iter().enumerate() {
+            let lit = match lamps {
+                None => Daylight::home(f.area),
+                Some(l) => Daylight { kind: l.windows[k], floor: l.daylit(l.windows[k] != 2, f.area) },
+            };
+            let y = match self.panes.iter().find(|(o, a, by, _)| *a == lit && *by == rules.window_factors && same_glass(o, w)) {
                 Some(x) => x.3.clone(),
                 None => {
-                    let y = Rc::new(window_year(rules, &mut self.suns, &self.climate, calc, w, GROUND, f.area));
+                    let y = Rc::new(window_year(rules, &mut self.suns, &self.climate, calc, w, GROUND, lit));
                     if self.panes.len() >= 40 {
                         self.panes.remove(0);
                     }
-                    self.panes.push((w.clone(), f.area, rules.window_factors, y.clone()));
+                    self.panes.push((w.clone(), lit, rules.window_factors, y.clone()));
                     y
                 }
             };
@@ -308,19 +315,19 @@ impl Place {
         panes
     }
 
-    /// The sun on the walls and through the windows of some rooms for the Bbio. `crossed`: air can cross them through open windows.
-    pub(crate) fn ready(&mut self, rules: &Rules, f: &Flat, balance: AirBalance, crossed: bool) -> Ready {
+    /// The sun on the walls and through the windows of some rooms for the Bbio. `crossed`: air can cross them through open windows. `lamps`: as in `Rooms`.
+    pub(crate) fn ready(&mut self, rules: &Rules, f: &Flat, lamps: Option<&Lamps>, balance: AirBalance, crossed: bool) -> Ready {
         let phi_sh = heat_on_facets(rules, &mut self.suns, &self.climate, &f.facets, GROUND);
-        let panes = self.panes_of(rules, Calc::ThB, f);
+        let panes = self.panes_of(rules, Calc::ThB, f, lamps);
         Ready { opaque: Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh }, panes, balance, crossed }
     }
 
     /// The Bbio of one house. `look` gets `LOOK` numbers of every hour.
     pub fn bbio(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, f: &Flat, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK])) -> R<BbioAnswer> {
         let inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
-        let ready = self.ready(rules, f, f.balance(rules, inlets)?, true);
-        let rooms = ready.rooms(rules, Use::house(t, schedule), hours, &self.climate, f, follow)?;
-        let mut plant = BbioPlant { climate: &self.climate, q_souffle: f.supply, q_repris: f.extract };
+        let ready = self.ready(rules, f, None, f.balance(rules, inlets)?, true);
+        let rooms = ready.rooms(rules, Use::house(t, schedule), hours, &self.climate, f, None, follow)?;
+        let mut plant = BbioPlant::constant(&self.climate, f.supply, f.extract);
         Ok(BbioAnswer::new(run(&rooms, &mut plant, |t| look(&look_at(rules, t)))?, f.reference))
     }
 }

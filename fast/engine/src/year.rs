@@ -7,7 +7,9 @@ use crate::envelope::*;
 use crate::fans::*;
 use crate::openings::*;
 use crate::room::*;
+use crate::lighting::Lamps;
 use crate::rules::*;
+use crate::schedule::Schedule;
 use crate::seasons::*;
 use crate::shutters::*;
 use crate::storage::Storage;
@@ -26,8 +28,10 @@ pub struct Rooms<'a> {
     pub room: Room,
     pub balance: AirBalance,
     pub volume: f64,
-    /// Adult equivalents in the group.
+    /// Adult equivalents in the group. 0 in other uses than homes, whose people are in the timetables.
     pub n_adeq: f64,
+    /// The rooms with their lamps, for the uses from 3 on. Homes have none here.
+    pub lamps: Option<&'a Lamps>,
     pub i_clim: bool,
     /// Air can cross the group through its open windows: `openings::windows_crossed`.
     pub crossed: bool,
@@ -71,6 +75,8 @@ pub struct Moved {
     pub t_souffle: f64,
     pub omega_souffle: f64,
     pub q_repris: f64,
+    /// Outdoor air through windows that people open for fresh air, `q_m_aeration` of `ventilation-by-opening-windows`: not in homes.
+    pub q_aeration: f64,
     /// Electricity of the fans and of the exchanger, Wh.
     pub electricity: f64,
 }
@@ -135,16 +141,30 @@ pub trait Plant {
 /// The conventional ventilation of the Bbio (p. 325).
 pub struct BbioPlant<'a> {
     pub climate: &'a Climate,
-    pub q_souffle: f64,
-    pub q_repris: f64,
+    /// Air blown in and drawn out in m³/h, both positive: in an hour that counts as empty and in one that counts as occupied (`Slot::i_vent`).
+    flows: [[f64; 2]; 2],
+    schedule: Option<&'a Schedule>,
+}
+
+impl<'a> BbioPlant<'a> {
+    /// The flows of a home, the same in every hour.
+    pub fn constant(climate: &'a Climate, q_souffle: f64, q_repris: f64) -> Self {
+        BbioPlant { climate, flows: [[q_souffle, q_repris]; 2], schedule: None }
+    }
+
+    /// Those of a use from 3 on, by the hours of its ventilation: `bbio_flows_of_other_uses`, as much in as out.
+    pub fn by_hours(climate: &'a Climate, schedule: &'a Schedule, (empty, occupied): (f64, f64)) -> Self {
+        BbioPlant { climate, flows: [[empty; 2], [occupied; 2]], schedule: Some(schedule) }
+    }
 }
 
 impl Plant for BbioPlant<'_> {
     #[inline]
     fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, _aut_ch: bool) -> Moved {
         let a = &self.climate.air[i];
-        let (t, s, r) = bbio_ventilation(a.t_e, a.we, self.q_souffle, self.q_repris, theta_i, omega_i);
-        Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, electricity: 0.0 }
+        let [q_souffle, q_repris] = self.flows[self.schedule.is_some_and(|s| s.slots[i].i_vent > 0.0) as usize];
+        let (t, s, r) = bbio_ventilation(a.t_e, a.we, q_souffle, q_repris, theta_i, omega_i);
+        Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, ..Default::default() }
     }
 }
 
@@ -339,7 +359,7 @@ impl<'a> Group<'a> {
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
-            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, warm_1: 0.0, today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
         }
@@ -349,6 +369,18 @@ impl<'a> Group<'a> {
     #[inline(always)]
     pub fn air(&self) -> (f64, f64) {
         (self.theta_i, self.omega)
+    }
+
+    /// Operative temperature at the end of the hour before, without the variations of the emitter.
+    #[inline(always)]
+    pub fn operative(&self) -> f64 {
+        self.op1
+    }
+
+    /// Whether the group is in its cooling season. Known after `seasons`.
+    #[inline(always)]
+    pub fn cooling_season(&self) -> bool {
+        self.season.aut_fr_pro
     }
 
     /// What the equipment is asked for in this hour. Known after `temperatures`.
@@ -482,7 +514,7 @@ impl<'a> Group<'a> {
         }
 
         // Windows: how far shutters are closed and panes open.
-        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: self.topj_1, p_occ: r.usage.p_occ, p_derog: r.usage.p_derog };
+        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: self.topj_1, family: r.usage.family, p_occ: r.usage.p_occ, p_derog: r.usage.p_derog };
         let oh = OpeningHour {
             calc,
             cooled: r.i_clim && calc == Calc::ThC,
@@ -530,7 +562,7 @@ impl<'a> Group<'a> {
                     } else {
                         a
                     };
-                    let x = shutter_automation(rules, a, saison, slot.i_occ, p.etp, h.hleg, h.hleg_deb, op1, &mut branch[k]);
+                    let x = shutter_automation(rules, a, r.usage.family == 0, saison, slot.i_occ, p.etp, h.hleg, h.hleg_deb, op1, &mut branch[k]);
                     jour = x.0;
                     auto = x.1;
                 }
@@ -573,7 +605,16 @@ impl<'a> Group<'a> {
                 self.out.first_open = i + 1;
             }
         }
-        let lamps = r.usage.lamps(rules, slot, light, r.room.a_gr);
+        let lamps = match r.lamps {
+            None => r.usage.lamps(rules, slot, light, r.room.a_gr),
+            Some(l) => {
+                let mut by_room = [0.0; 2];
+                for (b, kind) in bays.iter().zip(&l.windows) {
+                    by_room[(*kind == 2) as usize] += b[3];
+                }
+                l.power(slot.i_ecl, by_room, r.room.a_gr)
+            }
+        };
         self.b = Begun { h_ges, s1, s2, s3, total, a1, a2, lamps, limit, fans_wh, saison, sun_first, shut_first };
     }
 
@@ -591,6 +632,12 @@ impl<'a> Group<'a> {
         let mut open_flow = 0.0;
         if b.total > 0.0 {
             open_flow = window_airflow(rules, r.crossed, b.total, &b.a1, &b.a2, r.httf, air.wind, air.t_e, theta_i).1;
+        }
+        // Eq. 256 (p. 271): the larger of the two, not their sum.
+        if moved.q_aeration > open_flow {
+            open_flow = moved.q_aeration;
+        }
+        if open_flow > 0.0 {
             e.add(open_flow, air.t_e, air.we);
         }
         if moved.q_souffle > 0.0 {

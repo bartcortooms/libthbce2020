@@ -1,7 +1,8 @@
-//! Bbio, DH, Cep and Cep,nr of an ordinary new French house by the method Th-BCE 2020.
+//! Bbio, DH, Cep and Cep,nr of an ordinary new French house by the method Th-BCE 2020, and the Bbio and DH of flats, offices and some other uses (`flat_building.rs` and `flat_building_dh.rs`).
 //! Every function names the component of the specification that it follows, and its pages.
 
 pub mod air;
+pub mod air_systems;
 pub mod api;
 pub mod balanced;
 pub mod bbio;
@@ -14,6 +15,7 @@ pub mod envelope;
 pub mod fans;
 pub mod flat;
 pub mod flat_building;
+pub mod flat_building_dh;
 pub mod flat_cep;
 pub mod flat_dh;
 pub mod flat_plant;
@@ -33,11 +35,13 @@ pub mod room;
 pub mod rules;
 pub mod schedule;
 pub mod seasons;
+pub mod shutter_tables;
 pub mod shutters;
 pub mod solar;
 pub mod solar_water;
 pub mod storage;
 pub mod summer;
+pub mod table_78;
 pub mod tank;
 pub mod usage;
 pub mod ventilation;
