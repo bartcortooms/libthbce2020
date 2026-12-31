@@ -415,11 +415,19 @@ export function listen(svg: SVGElement, redraw: () => void) {
   })
   const stop = (event: PointerEvent) => {
     if (!drag) return
-    const { kind, id, moved, plan } = drag
+    const { kind, id, moved, plan, wall, part } = drag
     drag = undefined
     if (!moved && event.type === 'pointerup') {
       choose(kind, id)
       return draw()
+    }
+    if (event.type === 'pointercancel') {
+      release()
+      // What was chosen under way can be a wall of the house that is not kept.
+      return goTo({
+        ...{ pulled: undefined, guide: undefined, chosen: wall === undefined ? undefined : { kind: 'wall', id: wall } },
+        part
+      })
     }
     if (kind === 'corner') desk.chosen = undefined
     if (kind === 'partEnd') return draw()
@@ -431,12 +439,16 @@ export function listen(svg: SVGElement, redraw: () => void) {
       const i = indexOf(plan, id)
       if (sideOf(plan, i) !== sideOf(seen().floor, i)) desk.chosen = undefined
     }
-    if (event.type === 'pointercancel') {
-      release()
-      return goTo({ pulled: undefined, guide: undefined })
-    }
     release(desk.pulled, kind === 'part' ? desk.said : undefined)
   }
+  // Browsers do not heed touch-action on a part of a drawing: a finger that pulls a wall would scroll the page.
+  svg.addEventListener(
+    'touchstart',
+    event => {
+      if ((event.target as Element).closest('[data-grab]')) event.preventDefault()
+    },
+    { passive: false }
+  )
   svg.addEventListener('pointerup', stop)
   svg.addEventListener('pointercancel', stop)
   // A pull does not select the words of the page.

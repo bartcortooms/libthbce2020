@@ -836,7 +836,7 @@ select, .rsee input { padding: 6px 8px; }
 .planGrid { stroke: var(--hair); stroke-width: 1; fill: none; } .planInside { fill: var(--paper); } .planJoined { fill: var(--track); stroke: var(--edge); }
 .planWall .band { fill: var(--mark); } .planWall.guess .band { fill: var(--rule); } .planWall:hover .band { fill: var(--soft); } .planWall.on .band, .planWall:focus-visible .band { fill: var(--accent); } .planWall .hit { stroke: transparent; stroke-width: 22px; fill: none; }
 .planEdge { fill: none; stroke: var(--ink); stroke-width: 1.2; pointer-events: none; } .planEdge.guess { stroke: var(--mark); }
-.planDrawing [data-grab] { cursor: grab; touch-action: none; } .planDrawing [data-grab]:focus { outline: none; }
+.planDrawing [data-grab] { cursor: grab; } .planDrawing [data-grab]:focus { outline: none; }
 .planOpening .gap { fill: var(--paper); } .planOpening:hover .gap { fill: var(--tint); } .planOpening .jamb { stroke: var(--ink); stroke-width: 1.2; fill: none; } .planOpening .pane { stroke: var(--cooling); stroke-width: 2.2; fill: none; } .planOpening.door .pane { stroke: var(--soft); stroke-width: 1.2; }
 .planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; }
 .planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
