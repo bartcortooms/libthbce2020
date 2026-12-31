@@ -463,6 +463,37 @@ fn split_unit() -> [Vec<f64>; 2] {
         joined(&[&cells(&cold, &[22.0, 27.0, 32.0, 37.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &part(cold.pabs_pivot), &[1.0, 46.0, 10.0]]),
     ]
 }
+/// A part of the office of `partly_cooled`, 0 the meeting rooms and 1 the work rooms. `served`: what heats it, whether it makes its hot water, and homes. `machines` stand in its own equipment.
+fn office_part(j: &Json, i: usize, moisture: f64, served: &[f64; 3], emitter: &[f64; 6], machines: &[f64], cooled: &[f64]) -> Vec<f64> {
+    let g = &list(j, "groups")[i];
+    let own = g.get("house").unwrap();
+    let area = num(own, "A_gr");
+    let numbers = Numbers {
+        area, reference: area, volume: num(own, "V"), adults: 0.0, q4: 1.0, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: [2.0, 1.0, 0.0], opens: 0.3, noise: 0.0,
+    };
+    let mut own = small_tank_and_radiators(area, 1.25 * area * 0.92625, 2.0);
+    own.truncate(own.len() - 2);
+    joined(&[
+        &[0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
+        &common::part(j.get("house").unwrap(), g, moisture, &numbers),
+        &[0.0],
+        &room_kinds(OFFICE_ROOMS),
+        &vec![2.0; list(g, "windows").len()],
+        emitter,
+        &[2.0, -9.5],
+        served,
+        &own,
+        machines,
+        &[0.0; 2],
+        cooled,
+    ])
+}
+
+fn office_unit(i: usize) -> Vec<f64> {
+    joined(&[&part_unit(i as f64, [0.3, 0.7][i], [0.0; 2], [0.0; 2], &[0.0]), &[0.0]])
+}
+
 /// An office in two parts. A reversible heat pump heats and cools the meeting rooms, and electric radiators heat the rest. Each has its own unit and its own small tank.
 #[test]
 fn an_office_cooled_in_one_part() {
@@ -470,39 +501,16 @@ fn an_office_cooled_in_one_part() {
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
     let found = other("partly-cooled-office");
     let j = found.get("house").unwrap();
-    let house = j.get("house").unwrap();
     let [warm, cold] = split_unit();
-    let part = |i: usize| {
-        let g = &list(j, "groups")[i];
-        let own = g.get("house").unwrap();
-        let area = num(own, "A_gr");
-        let numbers = Numbers {
-            area, reference: area, volume: num(own, "V"), adults: 0.0, q4: 1.0, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
-            factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: [2.0, 1.0, 0.0], opens: 0.3, noise: 0.0,
-        };
-        let mut own = small_tank_and_radiators(area, 1.25 * area * 0.92625, 2.0);
-        own.truncate(own.len() - 2);
-        // Warm and cold air with a clock for the heat, or radiant panels of 16 kW.
-        let (emitter, machines) = if i == 0 {
-            ([0.95, 0.5, 0.0, 1.8, 0.0, 1.0], joined(&[&[4.0], &warm, &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0, 1.0], &cold]))
-        } else {
-            ([0.7, 0.5, 0.2, 1.8, 0.0, 1.0], vec![3.0, 16000.0, 0.0])
-        };
-        joined(&[
-            &[0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
-            &common::part(house, g, s.moisture, &numbers),
-            &[0.0],
-            &room_kinds(OFFICE_ROOMS),
-            &vec![2.0; list(g, "windows").len()],
-            &emitter,
-            &[2.0, -9.5, 1.0, 1.0, 1.0],
-            &own,
-            &machines,
-            &[0.0; 3],
-        ])
-    };
-    let unit = |i: usize| joined(&[&part_unit(i as f64, [0.3, 0.7][i], [0.0; 2], [0.0; 2], &[0.0]), &[0.0]]);
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[part(0), part(1)]), &listed(&[unit(0), unit(1)]), &[0.0; 5], &[1.0, 500.0, 1150.0, 500.0, 1150.0]]);
+    let own_split = joined(&[&[4.0], &warm, &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0, 1.0], &cold]);
+    let warm_air = [0.95, 0.5, 0.0, 1.8, 0.0, 1.0];
+    let meeting = office_part(j, 0, s.moisture, &[1.0; 3], &warm_air, &own_split, &[0.0]);
+    // The same machine as one for the air of several groups, here of one.
+    let shared = office_part(j, 0, s.moisture, &[3.0, 1.0, 1.0], &warm_air, &[0.0; 2], &[2.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0]);
+    // Radiant panels of 16 kW.
+    let work = office_part(j, 1, s.moisture, &[1.0; 3], &[0.7, 0.5, 0.2, 1.8, 0.0, 1.0], &[3.0, 16000.0, 0.0], &[0.0]);
+    let office = |meeting: Vec<f64>| joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[meeting, work.clone()]), &listed(&[0, 1].map(office_unit)), &[0.0; 5], &[1.0, 500.0, 1150.0, 500.0, 1150.0]]);
+    let (v, shared) = (office(meeting), office(shared));
     let a = s.run(&v);
     println!("partly cooled: {a:?}");
     timed("partly cooled", || drop(s.run(&v)));
@@ -514,6 +522,51 @@ fn an_office_cooled_in_one_part() {
     near(a[0], per_year(cep, "Cep"), 1e-8);
     assert_eq!([a[29], a[30], a[36], a[37]], [num(checks, "hours in which heating may run, meeting-rooms"), num(checks, "hours in which cooling may run"), num(checks, "hours in which heating may run, work-rooms"), 0.0]);
     assert!(a[4] > 0.5 && a[28] == 0.0 && a[35] > 0.0);
+    let b = s.run(&joined(&[&shared, &[1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], &warm, &[1.0], &cold]));
+    for (x, y) in b[..19].iter().zip(&a) {
+        near(*x, *y, 1e-12);
+    }
+}
+
+/// The office in two parts with an air-air machine for both: in one hour it can cool the meeting rooms and give that heat to the others.
+#[test]
+fn an_office_with_one_machine_for_its_air() {
+    let mut s = site();
+    // In that year each group has a network of its own, although the specification chooses one for all.
+    s.rules = s.desk.rules("specification,temperature-of-a-generation.one-shared-network-or-several=one-each,demand-and-temperature-for-cooling.one-shared-network-or-several=one-each").unwrap();
+    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let found = other("office-with-one-machine-for-its-air");
+    // The specification has four equal split units.
+    let four = |mut m: Vec<f64>, cells: usize| {
+        m[cells..2 * cells + 1].iter_mut().for_each(|x| *x *= 4.0);
+        m
+    };
+    let [warm, cold] = split_unit();
+    let (warm, cold) = (four(warm, 25), four(cold, 20));
+    let parts = [0, 1].map(|i| office_part(found.get("house").unwrap(), i, s.moisture, &[3.0, 1.0, 1.0], &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], &[0.0; 2], &[2.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0]));
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&parts), &listed(&[0, 1].map(office_unit)), &[0.0; 5], &[1.0, 500.0, 1150.0, 500.0, 1150.0],
+        &[1.0, 2.0, 0.0, 1.0, 2.0, 0.0, 1.0, 0.0, 1.0, 1.0], &warm, &[1.0], &cold]);
+    let a = s.run(&v);
+    println!("one machine for the air: {a:?}");
+    timed("one machine for the air", || drop(s.run(&v)));
+    let (year, checks) = (found.get("year").unwrap(), found.get("checks").unwrap());
+    let cep = year.get("cep-of-a-building@building").unwrap();
+    for (x, k) in a[3..11].iter().zip(list(cep, "O_Cef_imp")) {
+        near(*x, k.num().unwrap(), 1e-8);
+    }
+    near(a[0], per_year(cep, "Cep"), 1e-8);
+    // The machine: heat asked and given, hours in which some was missing, the same for cold, and hours in which the heat of the meeting rooms was enough.
+    let machine = &a[a.len() - 7..];
+    for (x, k) in [(0, "heat asked of the machine, kWh"), (1, "heat of the machine, kWh"), (4, "cold of the machine, kWh")] {
+        near(machine[x], num(checks, k), 1e-8);
+    }
+    assert!(machine[6] > 5.0, "{machine:?}");
+    // Without the list of machines, or with a group in it that says otherwise.
+    s.refused(&v[..v.len() - 10 - warm.len() - 1 - cold.len()], "CEP-HEATER");
+    let mut other = v.clone();
+    let end = v.len() - warm.len() - 1 - cold.len();
+    other[end - 8] = 1.0;
+    s.refused(&other, "building");
 }
 
 /// `office-heated-and-cooled-by-its-air-units.json`, calculation Th-C: two units heat and cool three groups, with water of a boiler and of a cooling machine outdoors.

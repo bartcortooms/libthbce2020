@@ -193,35 +193,19 @@ def partly_cooled(plan, year, house, things):
     the_machine(plan, year, things)
 
 
-def the_machine(plan, year, things):
-    """The split unit of the home of the specification, in place of the radiators of the meeting rooms. Its powers are those of its tables."""
-    group, generation, pump = 'meeting-rooms', 'rooms-generation-m', 'outdoor-unit'
-    split = yaml.safe_load((SPEC / 'year' / 'buildings' / f'{SPLIT}.yaml').read_text())
-    of_split = yaml.safe_load((SPEC / 'buildings' / f'{SPLIT}.yaml').read_text())['things']
-    del things['radiators-m']
-    things[pump] = of_split[pump] | {'part_of': generation}
-    things[generation] = of_split['air-generation'] | {'part_of': 'building'}
+def air_that_warms_and_cools(plan, year, things, group, area):
+    """The group has indoor units for warm and cold air, which also dry it."""
     things[group]['words'] = ['emitters-without-pipes', 'season-with-cooling']
     del things[group]['runs']['water-balance-of-a-group']
     things[group]['runs'] |= {k: 'all' for k in ('equivalent-cooling-emitter-of-a-group', 'cooling-coils-of-the-emitters', 'water-balance-with-drying', 'cooling-need-with-drying', 'cooling-pipes-between-groups')}
     order = year['order']
-    order['instead']['water-balance-of-a-group@meeting-rooms'] = [f'{c}@{group}' for c in ('cooling-coils-of-the-emitters', 'water-balance-with-drying', 'cooling-need-with-drying')]
-    order['once'] += [f'equivalent-cooling-emitter-of-a-group@{group}', f'heat-pump-performance-table@{pump}/heating', f'cooling-machine-performance-table@{pump}', f'heat-pump-part-load-data@{pump}/heating', f'heat-pump-part-load-data@{pump}/cooling']
-    hour = [s for s in order['hour'] if not (s.partition('@')[2].startswith((generation, 'radiators-m')))]
-    hour.insert(hour.index(f'demand-of-a-group-on-the-generators@{group}'), f'cooling-pipes-between-groups@{group}')
-    at = next(i for i, s in enumerate(hour) if s.startswith('generation-control@'))
-    theirs = [s for s in split['calculations']['Th-C']['order']['hour'] if s.partition('@')[2].partition('/')[0] in ('air-generation', pump)]
-    order['hour'] = hour[:at] + [s.replace('@air-generation', f'@{generation}') for s in theirs] + hour[at:]
-    gone = ('radiators-m', generation)
-    plan['data'] = [d for d in plan['data'] if not d['at'].startswith(gone)]
-    for d in split['data']:
-        thing, _, run = d['at'].partition('/')
-        if thing in ('air-generation', pump) and 'Th-C' in d.get('in', ['Th-C']):
-            plan['data'].append(copy.deepcopy(d) | {'at': (generation if thing == 'air-generation' else thing) + (f'/{run}' if run else '')})
+    order['instead'][f'water-balance-of-a-group@{group}'] = [f'{c}@{group}' for c in ('cooling-coils-of-the-emitters', 'water-balance-with-drying', 'cooling-need-with-drying')]
+    order['once'].append(f'equivalent-cooling-emitter-of-a-group@{group}')
+    order['hour'].insert(order['hour'].index(f'demand-of-a-group-on-the-generators@{group}'), f'cooling-pipes-between-groups@{group}')
     compact = {'equivalent-cooling-emitter-of-a-group': dict(Rat_s_fr=[1], Rat_t_fr=[1], convection=['cold-air'], spatial_source=['class'], class_em=['B'], h_sp=[2.8], delta_vs_own=[0], temporal_source=['default'], full_stop=['yes'], delta_vt_own=[0]),
                'cooling-coils-of-the-emitters': dict(batterie=['constant'], id_type=['fictitious'], id_gest_fr=['constant-departure'], theta_dep_dim_fr=[7], theta_ret_dim_fr=[12], dtheta_em_dim_fr=[-5], Q_m_recirc=[0]),
                'water-balance-with-drying': dict(Q_m_recirc=[0]),
-               'cooling-pipes-between-groups': dict(id_type='air', delta_fonct_ds=[0], q_eff_ds=[0], theta_dep_ds=[0], theta_ret_ds=[0], q_resid_ds=[0], theta_dep_dim_fr=[0], theta_ret_dim_fr=[0], dtheta_em_dim_fr=[-1], A_gr=[144])}
+               'cooling-pipes-between-groups': dict(id_type='air', delta_fonct_ds=[0], q_eff_ds=[0], theta_dep_ds=[0], theta_ret_ds=[0], q_resid_ds=[0], theta_dep_dim_fr=[0], theta_ret_dim_fr=[0], dtheta_em_dim_fr=[-1], A_gr=[area])}
     plan['data'] += [row(group, component, **values) for component, values in compact.items()]
     for d in plan['data']:
         if d['at'] != group:
@@ -237,12 +221,95 @@ def the_machine(plan, year, things):
             d['values'] = {'Rat_surf_dess': [1, 1]}
     demand = f'demand-of-a-group-on-the-generators@{group}'
     plan['given'] += [
-        rule('demand-of-a-group-on-the-generators@work-rooms.Q_sys_gr', 'all_of([heating-and-cooling-need@work-rooms.Q_sys_ch_em])'),
-        rule(f'heat-pump-air-source@{pump}.T_air_extrait', 0),
         rule(f'{demand}.id_fonction', "all_of('heating', 'cooling')"),
         rule(f'{demand}.Q_sys_gr', f'all_of([heating-and-cooling-need@{group}.Q_sys_ch_em], [cooling-need-with-drying@{group}.Q_sys_fr_tot_em])'),
         rule(f'{demand}.Q_sys_ds_req', f'all_of([pipes-between-groups@{group}.Q_sys_ds_req_ch], [cooling-pipes-between-groups@{group}.Q_sys_ds_req_fr])'),
         rule(f'{demand}.Q_sys_dp', f'all_of([pipes-between-groups@{group}.Q_sys_ch], [cooling-pipes-between-groups@{group}.Q_sys_fr])'),
+    ]
+
+
+def one_machine_for_the_air(plan, year, house, things):
+    """The office in two parts, with four equal outdoor units for the indoor units of both. They can cool the meeting rooms, which have larger windows here, and give that heat to the work rooms."""
+    partly_cooled(plan, year, house, things)
+    groups, generation, pump = ['meeting-rooms', 'work-rooms'], 'rooms-generation-m', 'outdoor-unit'
+    house['groups'][1]['house']['i_clim'] = 1
+    for w in house['groups'][1]['windows']:
+        w['cooled'] = 'yes'
+    for w in house['groups'][0]['windows']:
+        w['A_b'], w['l_p'] = 76, 38
+    # The work rooms leave their radiators.
+    gone = ('rooms-generation-w', 'radiators-w')
+    for thing in gone:
+        del things[thing]
+    order = year['order']
+    for part in ('once', 'midnight', 'hour'):
+        order[part] = [s for s in order[part] if s.partition('@')[2].partition('/')[0] not in gone]
+    # One season for the machine, from those of both groups.
+    order['midnight'].sort(key=lambda s: not s.startswith('season-of-a-generation@'))
+    for thing in things.values():
+        if 'with' in thing:
+            thing['with'] = [generation if x == gone[0] else x for x in thing['with'] if x != gone[1]]
+    plan['data'] = [d for d in plan['data'] if d['at'].partition('/')[0] not in gone]
+    plan['given'] = [g for g in plan['given'] if g.get('input') != 'demand-of-a-group-on-the-generators@work-rooms.Q_sys_gr' and gone[0] not in str(g.get('input'))]
+    air_that_warms_and_cools(plan, year, things, 'work-rooms', 336)
+    change(plan, 'season-of-a-generation', id_desservi_ch=[1, 1], id_desservi_fr=[1, 1], i_clim=[1, 1])
+    change(plan, 'cooling-lump-sum', Groupe_is_climatise=[1, 1])
+    change(plan, 'energy-use-of-a-zone-or-building', poste=['ch', 'fr', 'ecs', 'ecs'], energie=['elec'] * 4)
+    for d in plan['data']:
+        if d['at'].startswith(pump) and 'R_dim' in d['values']:
+            d['values']['R_dim'] = 4
+    # What the two groups ask for. Each has a network of its own here, so their air counts by demand: the option one-each of one-shared-network-or-several.
+    of_both = lambda component, name: 'all_of(' + ', '.join(f'[{component}@{g}.{name}]' for g in groups) + ')'
+    warm, cold = 'pipes-between-groups', 'cooling-pipes-between-groups'
+    plan['given'] = [g for g in plan['given'] if g.get('input') not in ('energy-use-of-a-zone-or-building@building.Q_cef_gen_gr', f'generation-totals@{generation}.id_relance_ch')]
+    plan['given'] += [rule(f'season-of-a-generation@{generation}.{x}', of_both('season-of-the-day', x)) for x in ('Aut_ch_pro', 'Aut_fr_pro')]
+    plan['given'] += [rule(f'temperature-of-a-generation@{generation}.{x}', of_both(warm, x)) for x in ('i_relance', 'Q_sys_ch', 'A_dess_ch', 'theta_max_ch', 'theta_moy', 'theta_i_aval_eq')]
+    plan['given'] += [rule(f'demand-and-temperature-for-cooling@{generation}.{x}', of_both(cold, x)) for x in ('i_relance', 'Q_sys_fr', 'A_dess_fr', 'theta_min_fr', 'delta_fonct', 'theta_moy', 'theta_i_aval_eq')]
+    # The machine works for the heating or for the cooling, which decides after both runs.
+    both = 'heat-moved-between-rooms'
+    things[pump]['runs'][both] = 'all'
+    order['hour'].insert(order['hour'].index(f'heat-pump-in-an-hour@{pump}/heating') + 1, f'{both}@{pump}')
+    plan['given'] += [
+        rule(f'generation-control@{generation}/heating.Q_sys', of_both(warm, 'Q_sys_ch')),
+        rule(f'generation-control@{generation}/heating.i_a_refroidi', 0),
+        rule(f'generation-control@{generation}/heating.id_encl', 1),
+        rule(f'heat-of-several-heaters@{generation}/heating.Q_fou', f'all_of([{both}@{pump}.Q_fou_ch])'),
+        rule(f'heat-of-several-heaters@{generation}/heating.Q_cef_50', f'all_of([{both}@{pump}.Q_cef_1_50])'),
+        rule(f'generation-totals@{generation}.Q_cef_1_50', f'all_of([{both}@{pump}.Q_cef_1_50])'),
+        rule(f'generation-totals@{generation}.Q_cef_2_50', f'all_of([{both}@{pump}.Q_cef_2_50])'),
+        rule(f'source-electricity-by-use@{pump}.tau_charge_fr', f'[{both}@{pump}.tau_charge_fr]'),
+        # That component refuses a load for the heating in an hour in which cold was asked. Such a machine has one, but no fans of its own at the source here, so it has no effect.
+        rule(f'source-electricity-by-use@{pump}.tau_charge_ch', f'0 if [demand-on-a-machine-that-cools@{pump}.i_a_refroidi] == 1 else [{both}@{pump}.tau_charge_ch]'),
+        rule(f'generation-totals@{generation}.id_relance_ch', f'[temperature-of-a-generation@{generation}.id_relance_ch]'),
+        rule('energy-use-of-a-zone-or-building@building.Q_cef_gen_gr', f'all_of([generation-totals@{generation}.Q_cef_gen_1_50], [generation-totals@{generation}.Q_cef_gen_2_50], '
+             '[generation-totals@water-generation-m.Q_cef_gen_3_50], [generation-totals@water-generation-w.Q_cef_gen_3_50])')]
+    year['checks'] += [{'name': 'heat of the machine, kWh', 'rule': 'kWh', 'of': [f'{both}@{pump}.Q_fou_ch']}, {'name': 'heat asked of the machine, kWh', 'rule': 'kWh', 'of': [f'generation-control@{generation}/heating.Q_req_tot_sr']}]
+
+
+def the_machine(plan, year, things):
+    """The split unit of the home of the specification, in place of the radiators of the meeting rooms. Its powers are those of its tables."""
+    group, generation, pump = 'meeting-rooms', 'rooms-generation-m', 'outdoor-unit'
+    split = yaml.safe_load((SPEC / 'year' / 'buildings' / f'{SPLIT}.yaml').read_text())
+    of_split = yaml.safe_load((SPEC / 'buildings' / f'{SPLIT}.yaml').read_text())['things']
+    del things['radiators-m']
+    things[pump] = of_split[pump] | {'part_of': generation}
+    things[generation] = of_split['air-generation'] | {'part_of': 'building'}
+    air_that_warms_and_cools(plan, year, things, group, 144)
+    order = year['order']
+    order['once'] += [f'heat-pump-performance-table@{pump}/heating', f'cooling-machine-performance-table@{pump}', f'heat-pump-part-load-data@{pump}/heating', f'heat-pump-part-load-data@{pump}/cooling']
+    hour = [s for s in order['hour'] if not (s.partition('@')[2].startswith((generation, 'radiators-m')))]
+    at = next(i for i, s in enumerate(hour) if s.startswith('generation-control@'))
+    theirs = [s for s in split['calculations']['Th-C']['order']['hour'] if s.partition('@')[2].partition('/')[0] in ('air-generation', pump)]
+    order['hour'] = hour[:at] + [s.replace('@air-generation', f'@{generation}') for s in theirs] + hour[at:]
+    gone = ('radiators-m', generation)
+    plan['data'] = [d for d in plan['data'] if not d['at'].startswith(gone)]
+    for d in split['data']:
+        thing, _, run = d['at'].partition('/')
+        if thing in ('air-generation', pump) and 'Th-C' in d.get('in', ['Th-C']):
+            plan['data'].append(copy.deepcopy(d) | {'at': (generation if thing == 'air-generation' else thing) + (f'/{run}' if run else '')})
+    plan['given'] += [
+        rule('demand-of-a-group-on-the-generators@work-rooms.Q_sys_gr', 'all_of([heating-and-cooling-need@work-rooms.Q_sys_ch_em])'),
+        rule(f'heat-pump-air-source@{pump}.T_air_extrait', 0),
         {'all_0': f'heat-pump-in-an-hour@{pump}/cooling', 'if': f'[demand-on-a-machine-that-cools@{pump}.appel] == 0'},
         rule(f'generation-totals@{generation}.id_relance_ch', f'0 if [restart-of-heating@{group}.theta_iich_relance] == 0 else [temperature-of-a-generation@{generation}.id_relance_ch]'),
     ]
@@ -347,7 +414,7 @@ def office_with_treated_air(plan, year, house, things):
 
 # The buildings, and those that do not begin with the office.
 BASES = {'flats-on-a-heat-network': BLOCK}
-BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled}
+BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-one-machine-for-its-air': one_machine_for_the_air}
 
 
 def main():

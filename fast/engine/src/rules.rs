@@ -105,6 +105,9 @@ rules! {
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
     recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
     restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
+    /// The air at a machine that warms or cools the air of several groups: their mean by floor area (Eq. 898, p. 595), or by what each asks for (Eqs. 1012 and 1013, p. 672).
+    air_networks_that_heat: WarmAirNetworks = "temperature-of-a-generation.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
+    air_networks_that_cool: ColdAirNetworks = "demand-and-temperature-for-cooling.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
     /// `by-the-share-of-each-kind-of-room`: the factor of `lighting::share_the_daylight`, which no text has.
     room_daylight: RoomDaylight = "artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part" { Once = "divided-once", ByRoom = "by-the-share-of-each-kind-of-room" }
     office_meetings: OfficeMeetings = "rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building" { AsPrinted = "as-printed", AsOthers = "like-other-meeting-rooms" }
