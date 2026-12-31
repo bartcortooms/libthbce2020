@@ -108,11 +108,10 @@ function numbersOfFlats(prepared, climate, timetables) {
   refuse((zone.isCooled === true) !== (thc.cooling !== undefined), 'COOLING', 'without the machine')
   for (const [name, value] of Object.entries(thc)) refuseField(value !== undefined && !fields.has(name), name)
   refuse(!hasNormalWind(thc), 'SITE_WIND')
-  const { lifts, carParks } = sharedUsesOf(thc, zone, prepared.edition), dark = rules.has('NO_HALL_LIGHT')
-  refuse(dark && lifts[0] > 0, 'RULE', 'NO_HALL_LIGHT beside a lift')
+  const { lifts, carParks } = sharedUsesOf(thc, zone, prepared.edition)
   const context = contextOf(prepared, rules, group), equipment = { ...thc, sharedHp: thc.sharedSystem }
   return buildingOf({ building, highest: 1250, lifts, beside: besideOf(equipment, context),
-    rooms: { opens: openedBays(thc.bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, dark ? 'DARK' : 'LIT')), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id) },
+    rooms: { opens: openedBays(thc.bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, true)), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id) },
     start: startOf(thc.initialCheckpoint).rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location),
     equipment: [...heatersOf(equipment, context), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE'),
     systems: withElectricity(systemsOfFlats(system), electricityOfFlats(system)), parks: parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(thc.photovoltaic, climate, rules) })

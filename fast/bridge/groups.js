@@ -30,8 +30,8 @@ export function sharedZone(studies, { hall } = {}, indicator = 'dh') {
   return { homes, plans: lib.startGroups(zone, indicator), air: studies.length === 1 ? 0 : hall ? 2 + ids.indexOf(hall.groupId) : 1,
     adultsPerM2: lib.peopleOfZone(zone)?.adultsPerM2 }
 }
-function onlyTimetable(prepared, dark, timetables) {
-  const [first, ...others] = prepared.map(({ building: { zones: [{ usage, dwellingInfo }] } }) => timetablesOf(dwellingInfo.dwellingAreaFraction ?? 1, usage === 2, dark))
+function onlyTimetable(prepared, moving, timetables) {
+  const [first, ...others] = prepared.map(({ building: { zones: [{ usage, dwellingInfo }] } }) => timetablesOf(dwellingInfo.dwellingAreaFraction ?? 1, usage === 2, moving))
   refuse(others.some(other => JSON.stringify(other) !== JSON.stringify(first)), 'EQUIPMENT', 'groups with another share of rooms that are lived in')
   return timetables(first)
 }
@@ -57,13 +57,13 @@ export function dhOfGroups(studies, shared, timetables) {
   })
   const common = plantIn(prepared[0].declarations) ? commonPipesInSummer(prepared[0].declarations, everyPlace(parts)) : { heating: [], water: [] }
   return { rules: [...rulesOfDh(prepared[0]), ...rulesOfDhBuilding(prepared[0])],
-    numbers: complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, undefined, timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
+    numbers: complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, false, timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
       ...list(parts.flatMap(({ declarations, own }) => systemsOfFlats(declarations.system, own))), ...list(common.heating), ...list(common.water), 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
 }
 
 /** Every number of the zone for the Cep with the DH of each group, and its rules. */
 export function cepOfGroups(studies, shared, timetables, dhs, climate) {
-  const prepared = studies.map((study, i) => preparedCep(study, shared.plans[i])), [first] = prepared, { building, thc: { floorAboveGround, installedUses } } = first, rules = rulesHere(first), dark = rules.has('NO_HALL_LIGHT')
+  const prepared = studies.map((study, i) => preparedCep(study, shared.plans[i])), [first] = prepared, { building, thc: { floorAboveGround, installedUses } } = first, rules = rulesHere(first)
   let lifts = [0]
   for (const { thc, building: { zones: [zone] }, edition } of prepared) {
     refuse((zone.isCooled === true) !== (thc.cooling !== undefined), 'COOLING', 'without the machine')
@@ -72,7 +72,6 @@ export function cepOfGroups(studies, shared, timetables, dhs, climate) {
     // The lifts stand in every group in the same words, with all flats of the zone, and so do the panels.
     lifts = sharedUsesOf(thc, zone, edition, true).lifts
   }
-  refuse(dark && lifts[0] > 0, 'RULE', 'NO_HALL_LIGHT beside a lift')
   const parts = partsOf(prepared, shared, ({ thc }) => ({ opens: openedBays(thc.bayOpenings), inlets: thc.airInlets, start: startOf(thc.initialCheckpoint).rooms })), beside = []
   const groups = parts.flatMap(({ thc, own, meanGroup, rooms }, i) => {
     const context = contextOf(prepared[i], rules, meanGroup), equipment = { ...thc, sharedHp: thc.sharedSystem }
@@ -84,7 +83,7 @@ export function cepOfGroups(studies, shared, timetables, dhs, climate) {
   const systems = parts.flatMap(({ thc: { system }, own }) => withElectricity(systemsOfFlats(system, own), electricityOfFlats(system).map(watts => watts.map(value => own.homes * value))))
   const area = sum(parts.map(({ whole }) => whole.regulatoryReferenceSurface.value))
   return { rules: [...rulesOfCep(first), ...rulesOfCepBuilding(first)],
-    numbers: complete([VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, dark ? 'DARK' : 'LIT', timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
+    numbers: complete([VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, true, timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
       ...list(systems), ...list(plantIn(first.thc) ? [generationOf(first.thc, everyPlace(parts), contextOf(first, rules, parts[0].meanGroup))] : []), 0, ...lifts, ...parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), ...panelsOf(first.thc.photovoltaic && { ...first.thc.photovoltaic, homes: 1 }, climate, rules), CLIMATES.indexOf(building.location.climateZone), ...dhs.flatMap(dh => [dh, 1250]), 0, 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
 }
 /** The Cep of the zone, from the answer of the engine. */
