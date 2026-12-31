@@ -1,6 +1,6 @@
-# Read the shape of a building from gbXML
+# Read and write a building as gbXML
 
-Revit, Rhino and other drawing programs can write a building as [gbXML](https://www.gbxml.org/). `libthbce2020/gbxml` reads such a file and describes the building in metres and degrees: its levels, walls, rooms, openings, floors and roofs. It calculates nothing. It does not load the calculation or need the Atelier, so another website can use it alone. It has 25 kB, or 11 kB with gzip.
+Revit, Rhino and other drawing programs can write a building as [gbXML](https://www.gbxml.org/). `libthbce2020/gbxml` reads such a file and describes the building in metres and degrees: its levels, walls, rooms, openings, floors and roofs. It calculates nothing. It does not load the calculation or need the Atelier, so another website can use it alone. `writeGbxml` [writes a described house](#write-a-described-house) for such a program.
 
 ```js
 import { readGbxml } from 'libthbce2020/gbxml'
@@ -64,3 +64,33 @@ The names, units and types of surfaces come from the [schema](https://github.com
 - **Below a raised floor** is open air or a crawl space: the schema has one word for both.
 
 It was tried on five files from Revit 2016 and 2017, two of them of whole houses. In both, the joined walls have the total area of their pieces. Files from other programs, Rhino among them, have not been tried.
+
+## Write a described house
+
+`writeGbxml` writes a house that is [described by its shape](any-shape.md), for a program that draws or calculates energy. It takes a declaration that `measureShape` accepts, and needs no weather.
+
+```js
+import { writeGbxml } from 'libthbce2020/gbxml'
+
+const { xml, notes } = writeGbxml(house, { names: { ground: 'Rez-de-chaussée' } })
+for (const { kind, code, metres } of notes) console.log(kind, code, metres) // 'other-form' 'INNER_FACES' 0.35
+```
+
+**What is in it.** One space for each level, and the attic, the garage and the sunspace as unheated spaces, with area and volume. Every surface with its corners, what is on both sides, and its U where the declaration has one. Every window at its place with its U, its solar factor and its light transmission. The latitude, the longitude, the altitude and the orientation. No names, address or postal code.
+
+**The spaces are closed.** A surface between two spaces is there once, with both, and its normal points out of the first. A test follows every edge of every space in the text of the file, without the reader: it belongs to two surfaces, in opposite directions.
+
+The choices that are ours:
+
+- **Inner faces.** Walls and floors have no thickness, and lie where the calculation measures them. So the areas are those of `measureShape`. The house is lower by the thickness of the floor between its levels. A program that expects the middle of a wall finds the house smaller. The thickness is in the construction.
+- **True north.** The coordinates are turned, and `CADModelAzimuth` is 0. The schema does not say which way that angle counts.
+- **R beside U.** The U of the declaration includes the air on both faces. The material has the resistance without it, by the values of Annexe IV §1.3.2, Table 1. A slab has only its own resistance, because the soil is for the program to calculate.
+- **A wall with a neighbour** is an `InteriorWall` with one space.
+- **The garage** keeps its outside width and depth, moved to the inner face of the wall of the house.
+- **The sunspace.** Each of its glazed sides is a window with an edge of 5 cm, so that something of the surface is left around it.
+
+`notes` lists what is in `other-form` and what is `left-out`, as codes. Left out are the thermal bridges with their ψ, the equipment, the airtightness, the inertia, the rooms, the shutters, what gives shade, the colours and the ceilings of the regulation. Of a sloping roof beside a smaller upper floor the declaration has an area and no planes: its ceiling is written as a flat roof (`LOWER_ATTIC_FLAT`).
+
+It was read back with our own reader and by the Atelier, and its elements were compared with those that Revit writes. No other program has opened it yet. The schema is not kept here. With a copy of it, `GBXML_SCHEMA=/path/to/schema.xsd npx vitest run tests/gbxml-write.test.js` also checks the file against it.
+
+In the Atelier, open **Enregistrer · Save**, then **Données et formats techniques · Data and technical formats**, and save **La maison au format gbXML · The house in gbXML format**. The page then lists what the file says in another form and what it leaves out.

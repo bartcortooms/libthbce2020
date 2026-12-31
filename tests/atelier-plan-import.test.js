@@ -5,7 +5,9 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { compileShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { describedBy, onCompass, write } from '../examples/studio/own.ts'
-import { areaOf, indexOf, sideOf } from '../examples/studio/plan-house.ts'
+import { areaOf, cutCorner, indexOf, sideOf } from '../examples/studio/plan-house.ts'
+import { planBehind, withPlan } from '../examples/studio/plan-own.ts'
+import { gbxmlOf, gbxmlWords } from '../examples/studio/gbxml-write.ts'
 import { importSweetHome3D, planOfDrawing, planOfHome } from '../examples/studio/plan-import.ts'
 import { houseOfHome, ownOf, turnTo } from '../examples/studio/plan-import-brief.ts'
 import { readHome } from '../examples/studio/plan-import-home.ts'
@@ -634,6 +636,36 @@ describe('a building from gbXML', () => {
     expect(said(result)).toMatch('même si le fichier donne des valeurs U')
     expect(said(result)).toMatch('Le fichier a le nord en haut, ou ne le donne pas')
     expect(said(result)).not.toMatch('Sweet Home')
+  })
+  it('comes back from the file that the page writes, with its outline, its openings and its garage', () => {
+    const own = { width: 14, depth: 9, front: 20 },
+      drawn = edit => {
+        const plan = planBehind(describedBy({ own: write(own) }))
+        edit(plan)
+        const inputs = describedInputs(withPlan(own, plan)),
+          { xml, notes } = gbxmlOf(declare(inputs))
+        return { plan, inputs, notes, shape: describedBy(inputs).shape, result: reading(xml) }
+      },
+      edits = [
+        plan => cutCorner(plan, 2),
+        plan => (plan.open = { wall: plan.walls[1].id, far: 5 }),
+        plan => (plan.garage = { wall: plan.walls[1].id, at: 1, w: 5, d: 3 })
+      ]
+    for (const edit of edits) {
+      const { plan, shape, result, inputs, notes } = drawn(edit),
+        sizes = list => list.map(([w, h]) => w.toFixed(1) + ' ' + h.toFixed(1)).sort()
+      expect(result.plan.pts).toHaveLength(plan.pts.length)
+      expect(areaOf(result.plan.pts)).toBeCloseTo(areaOf(plan.pts), 1)
+      // The file has north at the top, and the house stands askew in it.
+      expect(result.facts.front).toBe(20)
+      expect(Boolean(result.plan.garage)).toBe(Boolean(plan.garage))
+      expect(result.plan.openings).toHaveLength(shape.levels[0].openings.length)
+      if (!plan.garage) expect(sizes(result.plan.openings.map(({ w, h }) => [w, h]))).toEqual(sizes(shape.levels[0].openings.map(({ widthM, heightM }) => [widthM, heightM]))) // prettier-ignore
+      // Each code of the library has its words, and the door comes from the page.
+      const { otherForm, leftOut } = gbxmlWords(notes, inputs)
+      expect(new Set([...otherForm, ...leftOut]).size).toBe(notes.length + 1)
+      expect(otherForm.at(-1)).toMatch('porte d’entrée')
+    }
   })
   it('is told from a study by its root element, in each encoding', () => {
     const text = '<?xml version="1.0"?><!-- <RSET> --><g:gbXML xmlns:g="x">',

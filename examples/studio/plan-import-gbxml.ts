@@ -57,6 +57,15 @@ const innerM = 0.1
 function thickOf({ toRoomM = 0, thick }: GbxmlWall, lines: GbxmlBuilding['lines']) {
   return lines !== 'inside' && toRoomM > onLineM ? 2 * toRoomM : thick
 }
+/** Whether a wall between two rooms goes on as an outer wall, or as one the other way round: that of a house behind its garage. */
+function goesOn({ line: [a, b] }: GbxmlWall, walls: readonly GbxmlWall[]) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    t: XY = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
+    off = ([x, y]: XY) => Math.abs((x - a[0]) * t[1] - (y - a[1]) * t[0]),
+    on = walls.find(({ line, beyond, inside }) => beyond !== 'space' && !inside && line.every(p => off(p) < onLineM))
+  if (!on) return 0
+  return (on.line[1][0] - on.line[0][0]) * t[0] + (on.line[1][1] - on.line[0][1]) * t[1] > 0 ? 1 : -1
+}
 function wallsOf(level: GbxmlLevel, lines: GbxmlBuilding['lines']): HomeWall[] {
   return level.walls
     .filter(({ inside }) => !inside)
@@ -67,7 +76,8 @@ function wallsOf(level: GbxmlLevel, lines: GbxmlBuilding['lines']): HomeWall[] {
         [a, b] = [wall.line[0], wall.line[1]],
         long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
         // The outside is on the right of the way from one end to the other.
-        out = lines === 'inside' && !inner ? thick / 2 / long : 0,
+        way = lines !== 'inside' ? 0 : inner ? goesOn(wall, level.walls) : 1,
+        out = (way * thick) / 2 / long,
         moved = ([x, y]: XY): XY => [x + out * (b[1] - a[1]), y - out * (b[0] - a[0])]
       return {
         ...{ line: [moved(a), moved(b)], thick, height: wall.height, slanted: wall.slanted },
