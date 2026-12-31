@@ -1,11 +1,12 @@
 // What a described house loses along its junctions. The form does not ask how they are built, so it takes details that are
-// usual in a new house of masonry insulated inside, with a published coefficient for each. How they were chosen, and what
+// usual in a new house of masonry, insulated inside or outside, with a published coefficient for each. How they were chosen, and what
 // the sources are worth: docs/studio/own-house.md, "The junctions of a described house". No study of a real house was used.
 import { gablesIn } from './roof-any.ts'
 import { describedBy } from './own.ts'
 import { inside, lengthOf, type XY } from './plan-house.ts'
 import type { ShapedHouse } from '../../dist/index.js'
 import { readPsi } from './psi.ts'
+import { isLight, outsideOf } from './wall-side.ts'
 import type { Inputs } from './types.ts'
 
 const thU = 'Règles Th-U 5/5 (2001 edition, unofficial copy), '
@@ -24,7 +25,29 @@ export const usual = {
   /** By the insulation of the wall: 0.14 to 0.18. */
   insideCorner: { psi: 0.16, source: thU + 'p. 70' },
   /** Every detail of the page for masonry: 0 to 0.20. The lintel and the jambs have 0 (p. 79). */
-  sill: { psi: 0.1, source: thU + 'p. 78, middle of its details' }
+  sill: { psi: 0.1, source: thU + 'p. 78, middle of its details' },
+  lintel: { psi: 0, source: thU + 'p. 79' },
+  jamb: { psi: 0, source: thU + 'p. 79' }
+} as const
+/** The same with the insulation on the outside of the masonry, of R 3 where the tables go by its resistance: they end there. */
+export const usualOutside = {
+  /** Slab insulated below, with an insulating break at its edge and near the level of the ground: 0.16 to 0.40, by how far down the insulation of the wall goes. */
+  slab: { psi: 0.28, source: thU + 'p. 13, PB-TP-E4' },
+  /** A floor of 16 to 20 cm, as inside: 0.06 to 0.07. The insulation passes in front of it. */
+  heavyFloor: { psi: 0.07, source: thU + 'p. 48, walls insulated outside' },
+  eaves: { psi: 0.05, source: thU + 'p. 60' },
+  /** The masonry of the gable goes on into the attic: 0.29 to 0.31 for walls of 20 to 25 cm. */
+  gable: { psi: 0.3, source: thU + 'p. 60' },
+  /** 0.15 less 0.04. */
+  outsideCorner: { psi: 0.11, source: thU + 'p. 71' },
+  insideCorner: { psi: 0.03, source: thU + 'p. 71' },
+  /** The foot of an upper wall on a heavy floor, with the insulation of the lower roof beside it. */
+  roofStep: { psi: 0.03, source: thU + 'p. 65' },
+  /** Every detail of the page for masonry, at R 3: 0.10 to 0.29. */
+  sill: { psi: 0.2, source: thU + 'p. 80, middle of its details' },
+  /** Of a window at the outer face of the masonry. */
+  lintel: { psi: 0.05, source: thU + 'p. 81' },
+  jamb: { psi: 0.03, source: thU + 'p. 81' }
 } as const
 /**
  * A wall that two houses share: one wall of masonry, 20 cm thick. The guide "Exemples de solutions acoustiques" of the ministry
@@ -54,12 +77,22 @@ export const shared = {
   /** The wall stops under a slab that is insulated above. */
   flatRoof: { psi: 0.02, source: thU + 'p. 66' }
 } as const
+/** Of the shared wall only its front changes with the insulation outside. The page has no house that stands out. */
+const sharedOutside = {
+  facade: { psi: 0.06, source: thU + 'p. 73' },
+  shift: { psi: 0.06, source: thU + 'p. 73, taken for a house that stands out too' }
+} as const
 /** Values of our own: no source was found for these three. */
 export const ours = {
   ridge: { psi: 0.05, source: 'teaching value of our own' },
   /** The edge of a flat roof, as in the example house. */
   flatRoof: { psi: 0.18, source: 'teaching value of our own' },
-  /** Where a wall or the roof of a garage meets the wall of the house, which is insulated inside. */
+  /** The same with the insulation outside, up and over a parapet. The page has one that is bare on the side of the roof. */
+  flatRoofOutside: {
+    psi: 0.18,
+    source: 'teaching value of our own for an insulated parapet, a bare one has 0.77: ' + thU + 'p. 59'
+  },
+  /** Where a wall or the roof of a garage meets the wall of the house. Outside, as if the insulation went on behind it. */
   garageEdge: { psi: 0.05, source: 'teaching value of our own' },
   /** The top and the foot of the wall between open rooms and the attic, taken like a gable. */
   atticWall: { psi: 0.07, source: usual.gable.source + ', taken for the wall towards the attic too' }
@@ -74,9 +107,17 @@ export const old = {
 } as const
 /** Below this resistance, in m²·K/W, a floor counts as not insulated. */
 export const leastInsulation = 0.5
-/** A light or very light construction has a light floor between its levels, without this junction of concrete. */
+/**
+ * Whether the edge of the upper floor is a question. A light construction has a light floor there, and insulation outside passes
+ * in front of the concrete.
+ */
 export const hasJoint = (inputs: Inputs) =>
-  inputs.inertia > 2 && describedBy(inputs).surfaces.bridgesM.intermediateFloor > 0
+  !isLight(inputs) && !outsideOf(inputs) && describedBy(inputs).surfaces.bridgesM.intermediateFloor > 0
+
+type Detail = { readonly psi: number; readonly source: string }
+type Details = Record<'slab' | 'eaves' | 'gable' | 'outsideCorner' | 'insideCorner', Detail>
+/** The usual details of this house, by the side of its insulation. */
+const detailsOf = (inputs: Inputs): Details => (outsideOf(inputs) ? usualOutside : usual)
 
 /** A coefficient with the sun on it: 0.6 for a medium colour × ψ × Rse 0.04 (Annexe IV, Formula 274). */
 function junction({ psi, source }: { psi: number; source: string }) {
@@ -119,14 +160,15 @@ function gableShare(inputs: Inputs) {
     edge = (i: number) => free(i) * along(i)
   return open > 1e-9 ? ends.reduce((sum, i) => sum + edge(i), 0) / open : 0
 }
-const slopedEdge = (share: number) => ({
-  psi: usual.eaves.psi + (usual.gable.psi - usual.eaves.psi) * share,
-  source: usual.gable.source + ', eaves and gables by length'
+const slopedEdge = (share: number, { eaves, gable }: Details) => ({
+  psi: eaves.psi + (gable.psi - eaves.psi) * share,
+  source: gable.source + ', eaves and gables by length'
 })
+const flatEdge = (inputs: Inputs) => (outsideOf(inputs) ? ours.flatRoofOutside : ours.flatRoof)
 function roofEdge(inputs: Inputs) {
   const { storeys, roof } = describedBy(inputs).answers
-  if (storeys !== 'slopes' && roof === 'flat') return ours.flatRoof
-  return slopedEdge(gableShare(inputs))
+  if (storeys !== 'slopes' && roof === 'flat') return flatEdge(inputs)
+  return slopedEdge(gableShare(inputs), detailsOf(inputs))
 }
 /** What only a drawn house has: a lower roof beside a smaller upper floor, and a garage. */
 function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
@@ -136,14 +178,19 @@ function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
       ? {
           lowerWallRoof: junction(
             lower.kind === 'flat'
-              ? ours.flatRoof
+              ? flatEdge(inputs)
               : slopedEdge(
                   lower.gableM /
-                    Math.max(1e-9, surfaces.step.lowerWallRoofM - (surfaces.partyBridgesM?.lowerWallRoof ?? 0))
+                    Math.max(1e-9, surfaces.step.lowerWallRoofM - (surfaces.partyBridgesM?.lowerWallRoof ?? 0)),
+                  detailsOf(inputs)
                 )
           ),
           // The upper wall stands on the edge of the floor between the levels, with the lower ceiling on its other side.
-          roofStep: junction({ ...floor, source: floor.source + ', taken for the foot of an upper wall too' })
+          roofStep: junction(
+            outsideOf(inputs)
+              ? usualOutside.roofStep
+              : { ...floor, source: floor.source + ', taken for the foot of an upper wall too' }
+          )
         }
       : {}),
     ...(shape.garage ? { garageEdge: junction(ours.garageEdge) } : {}),
@@ -162,44 +209,50 @@ function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
 /** Each house takes half (Annexe IV §5.3: ψ1 = ψ2 = 0.5 ψ). The slab has no value for this place, and keeps that of an outdoor wall. */
 const half = ({ psi, source }: { psi: number; source: string }) =>
   junction({ psi: psi / 2, source: source + ', half for each house' })
-function besideNeighbour({ answers, surfaces }: ReturnType<typeof describedBy>) {
+function besideNeighbour(inputs: Inputs) {
+  const { answers, surfaces } = describedBy(inputs),
+    outside = outsideOf(inputs)
   if (!surfaces.partyBridgesM) return {}
   const { recesses, steps } = surfaces.partyBridgesM
   const top = answers.storeys === 'slopes' ? shared.slope : answers.roof === 'attic' ? shared.attic : shared.flatRoof
   return {
-    partyWallCorner: half(shared.facade),
+    partyWallCorner: half(outside ? sharedOutside.facade : shared.facade),
     partyWallRoof: half(top),
-    ...(recesses ? { partyWallRecess: junction(shared.recess) } : {}),
-    ...(steps ? { partyWallStep: junction(shared.step) } : {})
+    ...(recesses ? { partyWallRecess: outside ? half(sharedOutside.shift) : junction(shared.recess) } : {}),
+    ...(steps ? { partyWallStep: outside ? half(sharedOutside.shift) : junction(shared.step) } : {})
   }
 }
 const chosen = 'chosen by the visitor'
+/** The edge of the floor between the levels: by its own question, or as the walls make it. */
+function floorEdge(inputs: Inputs, given: number | undefined) {
+  const { joint } = inputs,
+    outside = outsideOf(inputs)
+  if (outside || isLight(inputs)) {
+    if (given !== undefined) return { psi: given, source: chosen }
+    return outside ? usualOutside.heavyFloor : usual.lightFloor
+  }
+  if (joint === usual.heavyFloor.psi) return usual.heavyFloor
+  return {
+    psi: joint,
+    source: 'chosen by the visitor (0.75 without thermal breaks, the middle of 0.72 to 0.78: Th-U 5/5, p. 47)'
+  }
+}
 export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'] {
-  const { joint, slab } = inputs,
-    given = readPsi(inputs.psi),
-    floor =
-      inputs.inertia <= 2
-        ? given.intermediateFloor === undefined
-          ? usual.lightFloor
-          : { psi: given.intermediateFloor, source: chosen }
-        : joint === usual.heavyFloor.psi
-          ? usual.heavyFloor
-          : {
-              psi: joint,
-              source: 'chosen by the visitor (0.75 without thermal breaks, the middle of 0.72 to 0.78: Th-U 5/5, p. 47)'
-            }
+  const given = readPsi(inputs.psi),
+    details = detailsOf(inputs),
+    floor = floorEdge(inputs, given.intermediateFloor)
   const all: ShapedHouse['envelope']['junctions'] = {
     wallRoof: junction(roofEdge(inputs)),
-    wallFloor: junction(slab < leastInsulation ? old.slab : usual.slab),
-    outsideCorner: junction(usual.outsideCorner),
-    insideCorner: junction(usual.insideCorner),
+    wallFloor: junction(inputs.slab < leastInsulation ? old.slab : details.slab),
+    outsideCorner: junction(details.outsideCorner),
+    insideCorner: junction(details.insideCorner),
     intermediateFloor: junction(floor),
     ridge: junction(ours.ridge),
     ...(describedBy(inputs).surfaces.openSlopes
       ? { atticWallTop: junction(ours.atticWall), atticWallFoot: junction(ours.atticWall) }
       : {}),
     ...besideHouse(inputs, floor),
-    ...besideNeighbour(describedBy(inputs))
+    ...besideNeighbour(inputs)
   }
   // What the visitor gave takes the place of the usual detail, where this house has that junction.
   for (const [kind, psi] of Object.entries(given) as [keyof typeof all, number][])

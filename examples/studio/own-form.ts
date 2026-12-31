@@ -62,6 +62,7 @@ import {
 import { describedMassing } from './own-massing.ts'
 import { howFar } from './estimate.ts'
 import { setBackOf } from './own-glass.ts'
+import { outsideOf } from './wall-side.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { overGarage } from './plan-upper.ts'
@@ -860,7 +861,7 @@ function rechargeQuestion(own: Own, answers: Answers) {
 const productWords = (inputs: Inputs) => {
   const { solar, light } = typicalGlazing,
     { doorM2, shape } = describedBy(inputs),
-    back = setBackOf(shape.wallThicknessM)
+    back = setBackOf(shape.wallThicknessM, outsideOf(inputs))
   return L(
     `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(back * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
     `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(back * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`

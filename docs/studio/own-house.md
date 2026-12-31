@@ -29,7 +29,7 @@ Part of [Residential studio](../studio.md).
 | Hot water | The heat pump of the heating, a heat pump water heater on outside or extracted air, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
 | Colour of the walls, and of the roof over heated rooms | Light, medium, dark, black | Medium walls and a light roof |
 | When the tank heats | At any time, at night from 0 to 5 h, in the afternoon from 11 to 17 h | The three programmes of the method (Annexe III, Eqs. 1810 to 1812). Not asked for the heat pump water heater, nor for an electric tank above 100 m²: a few hours a day may leave them cold, and the calculation then stops ([the hot water of a described house](equipment.md#the-hot-water-of-a-described-house)) |
-| Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, reduced by the wall around it ([below](#the-windows-of-a-described-house)), an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. Usual junctions ([below](#the-junctions-of-a-described-house)). The door, the boxes and the window sills are averaged into the U of the walls |
+| Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, reduced by the wall around it ([below](#the-windows-of-a-described-house)), an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. Usual junctions ([below](#the-junctions-of-a-described-house)). The door, the boxes and the edges of the windows are averaged into the U of the walls |
 | Rooms | Two to seven main rooms, one or two bathrooms, up to two separate WCs | The air flow, the assessed ventilation, the rooms around a stove |
 | Living room, only with a stove or [one air unit](equipment.md#one-unit-in-the-living-room) | From 10 m² to what the other rooms leave of the ground floor, 100 m² at most | The stove heats this room alone, and the others with the electric panels ([the living room around a stove](equipment.md#the-living-room-around-a-stove)) |
 | Bathrooms, rooms with their heaters alone, power the living room needs in the cold: only with one air unit | In m² and in W, within what the floors hold | The rooms around the unit, and whether it helps to heat them ([one unit in the living room](equipment.md#one-unit-in-the-living-room)) |
@@ -68,14 +68,7 @@ The setting **Ponts thermiques · Thermal bridges** gives their losses together,
 
 The page also says what article 22 of the [order of 4 August 2021](https://aida.ineris.fr/reglementation/arrete-040821-relatif-exigences-performance-energetique-environnementale) asks: more than 15 °C in winter on every inside face, or a ratio ψ of at most 0.33 W/(m²·K) together with a mean ψ of at most 0.6 W/(m·K) at the edges of upper floors. It does not judge the house by it.
 
-**Not there yet: walls insulated outside.** All values are for insulation inside. With it outside, one choice has to change several things together, or the house does not exist:
-
-- the edge of an upper floor, 0.06 to 0.13 by the insulation and the floor (Th-U 5/5, p. 48), so that thermal breaks have no meaning any more;
-- outside corners, 0.15 with an insulation of R 2 and below zero from R 2.5 (p. 71), and inside corners, 0.03. A ψ below zero is refused today;
-- the slab, by how far the insulation goes down (pp. 12 to 14), and the roof: light ceilings and gables (p. 60), the parapet of a flat roof (p. 59);
-- the windows: sills, lintels and jambs (pp. 80 and 81), which then lose more than the walls count now, and the depth of the glass in the wall, which changes its shade;
-- the inertia, because the masonry is then on the side of the rooms;
-- the party wall (p. 73), and the edges of a garage and a sunspace, for which we have no source.
+The values below are for insulation inside. [Walls insulated on the outside](#walls-insulated-on-the-outside) have others.
 
 | Junction | ψ, W/(m·K) | Detail | Source |
 | --- | ---: | --- | --- |
@@ -113,6 +106,42 @@ The lengths of eaves and gables come from the floor under each roof as it is dra
 **A wall shared with a joined house** is taken as one wall of masonry, 20 cm thick, and each house counts half of its junctions, as Annexe IV §5.3 divides them (ψ1 = ψ2 = 0.5 ψ). The ministry's [examples of acoustic solutions](https://www.ecologie.gouv.fr/sites/default/files/documents/dgaln_exemples_de_solutions_acoustiques_janvier_2014.pdf) of 2014 show a single wall in solutions 12, 13 and 15 for terraced houses, and two leaves with 3 cm of soft material between them in solution 14. We found no source that says which is more common, and Th-U gives no coefficient for two leaves. For the slab on the ground it has no cross wall. Only the default of Annexe IV §5.3 exists there (0.24, so 0.12 for each house), and defaults are not used here. The floor between the levels loses nothing along the shared wall.
 
 **What the sources are worth.** Th-U 5/5 is an older edition of the rules (*Règles Th-U, fascicule 5/5, Ponts thermiques*, 2001, for the regulation of 2000), read in an [unofficial copy](http://goldfinger.007.free.fr/RT2000/Th-U/Regles%20TH-U%205_5.pdf). Its values are defaults too, but one for each detail and thickness. The [Avis Technique](https://www.rector.fr/wp-inside/uploads/2022/12/atec-rupteurs-thermomax-thermosten-3-1-16-8868_v3.pdf) covers the products of one maker. The ministry's list says which details are accepted and not how common they are. A floor between levels without thermal breaks (0.72 to 0.78, Th-U 5/5, p. 47) would exceed the 0.6 that [article 22](https://aida.ineris.fr/reglementation/arrete-040821-relatif-exigences-performance-energetique-environnementale) allows on average.
+
+### Walls insulated on the outside
+
+**Place de l’isolant des murs · Place of the wall insulation** stands under the insulation of the walls, for a described house of masonry: *côté intérieur · on the inside*, which is assumed, or *côté extérieur · on the outside*. The U of the walls, their thickness and colour, the outer dimensions and so the living area stay. A ψ that the visitor gave stays too. A file of before this setting opens with the inside, as one assumed value more. What changes ([wall-side.ts](../../examples/studio/wall-side.ts)):
+
+| What | Inside | Outside | Detail outside | Source |
+| --- | ---: | ---: | --- | --- |
+| Wall and ground slab | 0.16 | 0.28 | Insulating break at the edge of the slab, near ground level, masonry below: 0.16 to 0.40 by how far down the insulation goes | Th-U 5/5, p. 13 |
+| Wall and floor between levels | 0.26 or 0.75 | 0.07 | Floor of 16 to 20 cm: 0.06 to 0.07. The insulation passes in front, so nobody is asked about thermal breaks | Th-U 5/5, p. 48 |
+| Eaves and gable, light ceiling | 0.04 and 0.07 | 0.05 and 0.30 | The masonry of the gable goes on into the attic: 0.29 to 0.31 | Th-U 5/5, p. 60 |
+| Outside corner | 0.02 | 0.11 | 0.15 at R 2, less 0.04 at R 3. It stays above zero | Th-U 5/5, p. 71 |
+| Inside corner | 0.16 | 0.03 | | Th-U 5/5, p. 71 |
+| Foot of an upper wall on the ceiling below | 0.26 | 0.03 | Heavy floor | Th-U 5/5, p. 65 |
+| Shared wall and front, each house | 0.195 | 0.03 | Half of 0.06, shared wall of 20 cm | Th-U 5/5, p. 73 |
+| The same, where one house stands out | 0.13 and 0.21 | 0.03 | **Our own choice**: that of two houses in line, p. 74 has insulation inside only | |
+| Edge of a flat roof | 0.18 | 0.18 | **Our own teaching value**, for a parapet insulated all round. A bare one has 0.77 | (Th-U 5/5, p. 59) |
+| Window sill | 0.10 | 0.20 | All details for masonry at R 3: 0.10 to 0.29 | Th-U 5/5, p. 80 |
+| Lintel, jambs | 0 | 0.05, 0.03 | Window at the outer face of the masonry. All positions: 0 to 0.11, and 0 to 0.09 | Th-U 5/5, p. 81 |
+| From the outer face to the glass | 20 cm | 15 cm | **Our assumption**, in a wall of 35 cm: the same window behind the insulation and its render | |
+| Inertia | class 3 | class 4 | 5 points for the wall in place of 1 | Annexe IV §6.4.1.2.4 |
+
+The ridge, the edges of a garage and a sunspace and the wall towards the attic keep the values above. For a garage that supposes that the insulation goes on behind its wall, and we have no source. An uninsulated slab keeps 0.31. The tables go by the resistance of the insulation up to R 3 and end there, so a better insulated wall has the value of R 3. Below R 2 in the walls or 1.4 under the slab the list of junctions says that the values are less certain, for either side. No value is below zero: the method gives ψ from zero up (Annexe III §5.19.2), and the page refuses another.
+
+**The inertia follows while it is assumed.** A wall of masonry has 5 points on the side of the rooms and 1 behind insulation, where there is more than 0.9 m² of wall for each m² of floor (Annexe IV, Table 97). Medium is 9 to 12 points and heavy 13 to 18 (Table 100), so those 4 points make every medium class a heavy one. With less wall the difference is 3 points, and a house of 9 points stays medium. The page says that the class changes and can put it back. An inertia that the visitor chose stays, and the page says that one class more is usual.
+
+**It is not always better.** In our house of two storeys with the usual answers, the junctions and the edges of the windows let out more than with insulation inside and thermal breaks. The heavier construction then lowers the DH, and whether the Bbio falls depends on the climate:
+
+| Zone, closest to official results | Bbio inside | Bbio outside | DH inside | DH outside |
+| --- | ---: | ---: | ---: | ---: |
+| H1a | 66.7 | 68.3 | 652 | 556 |
+| H2b | 64.7 | 63.9 | 685 | 513 |
+| H3 | 73.4 | 62.7 | 1342 | 1136 |
+
+Without thermal breaks the same house has a Bbio of 76.7 in H2b. The sentence beside the choice is written from the two years on screen.
+
+**A light construction is not asked.** Its insulation is in the frame, and these values are those of masonry. If a house becomes light later, the answer stays without effect, and the page says so. Walls of concrete, insulation on both sides and the position of the window are not there yet, and the model does not draw the insulation.
 
 ### A joined house that is not in line
 

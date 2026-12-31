@@ -3234,7 +3234,7 @@ describe('A described house', () => {
     ],
     ['south beside an inside corner', 0, { corner: true }, 0.55 + 0.45 * 0.95, 0.4 * 0.9 + 0.6 * 0.95, 1]
   ])('takes the shade of the wall around a window to the %s', (_, towards, more, winter, summer, lit) => {
-    const kept = inWall({ widthM: 1.2, heightM: 1.2, towards, wallM: 0.35, cooled: false, corner: false, ...more })
+    const kept = inWall({ widthM: 1.2, heightM: 1.2, towards, wallM: 0.35, setBackM: 0.2, cooled: false, corner: false, ...more })
     expect(kept.winter).toBeCloseTo(winter, 9)
     expect(kept.summer).toBeCloseTo(summer, 9)
     expect(kept.light).toBeCloseTo(0.95 * lit, 4)

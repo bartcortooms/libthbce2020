@@ -5,7 +5,8 @@ import { declare, houses, largestBay } from './model.ts'
 import { packages } from './packages.ts'
 import { equipmentKeys, isEquipment, refusal, sizeRange, sizes } from './equipment.ts'
 import { zones, climates } from './weather.ts'
-import { read, write } from './own.ts'
+import { decisions, read, write } from './own.ts'
+import { wallSides } from './wall-side.ts'
 import { partHere, state } from './store.ts'
 import { isInParts } from './parts.ts'
 import { isDrawn } from './time.ts'
@@ -73,6 +74,7 @@ const controls: Setting[] = [
   'example',
   ...equipmentKeys,
   'shutters',
+  'wallSide',
   'wallColour',
   'roofColour',
   'climate',
@@ -101,6 +103,8 @@ const modern = (input: any) =>
         zone: 'H2b',
         future: 'now',
         side: input.open,
+        // Before the side of the insulation was a setting, every described house had it inside.
+        wallSide: 'inside',
         // Before the colours were settings every house had its own.
         wallColour: 'usual',
         roofColour: 'usual',
@@ -168,6 +172,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
       (typeof input.shutters === 'boolean' || (mine && ['motor', 'auto'].includes(input.shutters)))
   )
   check(colourKeys.every(key => ['usual', ...colours].includes(input[key])))
+  check(wallSides.includes(input.wallSide) && (mine || input.wallSide === 'inside'))
   checkNumbers(input)
   check(isPsi(input.psi) && (mine || !input.psi))
   check(input.bay <= largestBay(input.example))
@@ -176,7 +181,9 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   if (custom) check(typeof input.json === 'string')
   if (mine) {
     check(typeof input.own === 'string' && input.own.length < 4096)
-    input.own = write(read(input.own))
+    const own = read(input.own)
+    // Of the example every value is given, also one that was no setting yet when it was saved.
+    input.own = write(own.example ? { ...own, decided: [...decisions] } : own)
   }
   // An old custom editor buffer must never follow a generated example.
   const inputs = { json: '', own: '', ...input }
@@ -208,8 +215,10 @@ const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 
 const isName = (name: unknown) => typeof name === 'string' && name.length > 0 && name.length <= 60
 /** The settings of a house as a file has them: without the text of what it is not. */
 function plainly(input: Inputs) {
-  // A house with the usual junctions is written as before there was a choice, and an older page opens it.
-  const written = controls.filter(key => key !== 'psi' || input.psi),
+  // A house with the usual junctions, or insulated inside, is written as before there was a choice, and an older page opens it.
+  const written = controls.filter(
+      key => (key !== 'psi' || input.psi) && (key !== 'wallSide' || input.wallSide !== 'inside')
+    ),
     values = Object.fromEntries(written.map(key => [key, input[key]])) as unknown as Inputs
   if (isDeclaration(input)) values.json = input.json
   if (isDescribed(input)) values.own = input.own

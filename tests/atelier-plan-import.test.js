@@ -692,9 +692,9 @@ describe('a building from gbXML', () => {
       const read = [...result.plan.openings, ...(result.plan.upper?.openings ?? [])]
       expect(read).toHaveLength(shape.levels.flatMap(({ openings }) => openings).length)
       if (!plan.garage) expect(sizes(read.map(({ w, h }) => [w, h]))).toEqual(sizes(shape.levels.flatMap(({ openings }) => openings).map(({ widthM, heightM }) => [widthM, heightM]))) // prettier-ignore
-      // Each code of the library has its words, and the door comes from the page.
+      // Each code of the library has its words. The door and the place of the insulation come from the page.
       const { otherForm, leftOut } = gbxmlWords(notes, inputs)
-      expect(new Set([...otherForm, ...leftOut]).size).toBe(notes.length + 1)
+      expect(new Set([...otherForm, ...leftOut]).size).toBe(notes.length + 2)
       expect(otherForm.at(-1)).toMatch('porte d’entrée')
     }
   })

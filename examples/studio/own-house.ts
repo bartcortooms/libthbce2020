@@ -2,7 +2,8 @@
 import { sunspaceMade } from './plan-sunspace.ts'
 import { describedBy, garageOf, inSlopesOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
 import { inSlope, inWall, setBackOf, typicalRoofWindow } from './own-glass.ts'
-import { junctionsOf, usual } from './own-junctions.ts'
+import { junctionsOf, usual, usualOutside } from './own-junctions.ts'
+import { outsideOf } from './wall-side.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
 import { inTheCold } from './air-living.ts'
@@ -33,10 +34,11 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     { answers, shape } = describedBy(inputs),
     { front } = answers,
     wallM = shape.wallThicknessM,
+    setBackM = setBackOf(wallM, outsideOf(inputs)),
     under = Boolean(overhang) || shadedBy(inputs, opening.id),
     corner = !under && (Boolean(fins) || typeId.endsWith('-corner')),
     towards = front + turns[sideId.split('-')[0] as SideName],
-    kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner, under }),
+    kept = inWall({ widthM, heightM, towards, wallM, setBackM, cooled: inputs.cooling, corner, under }),
     // One sixth of the sun that comes in is first absorbed by the window, as in the example.
     parts = (left: number) => ({ sw1: (solar * left * 5) / 6, sw2: (solar * left) / 6, sw3: 0 }),
     { bareLight } = clear as { bareLight: { tliSp: number; tlidSp: number } },
@@ -46,16 +48,14 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     ...(typeId.startsWith('casement') ? { aouvMaxFraction: inputs.side / 100, openingType: 'française' } : {}),
     assembledSolarFactors: { c: parts(kept.winter), e: parts(kept.summer) },
     bareLight: { ...bareLight, tliSp, tlidSp: (bareLight.tlidSp * tliSp) / bareLight.tliSp },
-    ...(corner
-      ? { besideCorner: { tlw: light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: setBackOf(wallM) } }
-      : {}),
-    ...(under ? { underOverhang: { tlw: light, glazingToExteriorPlaneM: setBackOf(wallM) } } : {}),
+    ...(corner ? { besideCorner: { tlw: light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: setBackM } } : {}),
+    ...(under ? { underOverhang: { tlw: light, glazingToExteriorPlaneM: setBackM } } : {}),
     source:
       clear.source +
       ' · ' +
       note(
         `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
-          `${setBackOf(wallM)} m behind its face (${under ? 'without correction, under an overhang or a pergola: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
+          `${setBackM} m behind its face (${under ? 'without correction, under an overhang or a pergola: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
       ) +
       (typeId.startsWith('casement')
         ? ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
@@ -126,30 +126,44 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
     windowTypes
   }
 }
+/** What the walls lose around the windows, in W/K, by the side of their insulation. */
+function windowEdges(openings: readonly ShapeOpening[], outside: boolean) {
+  const { sill, lintel, jamb } = outside ? usualOutside : usual,
+    along = openings.reduce((sum, { widthM }) => sum + widthM, 0),
+    up = openings.reduce((sum, { heightM }) => sum + 2 * heightM, 0)
+  return {
+    lost: (sill.psi + lintel.psi) * along + jamb.psi * up,
+    words:
+      `${along.toFixed(1)} m of window sills (ψ = ${sill.psi}, ${sill.source})` +
+      (outside
+        ? `, as many of lintels (ψ = ${lintel.psi}) and ${up.toFixed(1)} m of jambs (ψ = ${jamb.psi}, ${jamb.source})`
+        : '')
+  }
+}
 /**
- * The entrance door, the boxes of the shutters and the window sills. The shape has no place for them, so they are counted in
- * the walls, by area: the walls keep their U, and what they lose has these three in it.
+ * The entrance door, the boxes of the shutters and the edges of the windows. The shape has no place for them, so they are
+ * counted in the walls, by area: the walls keep their U, and what they lose has these three in it.
  */
-function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) {
+function withDoorBoxesAndEdges(wall: House['envelope']['wall'], inputs: Inputs) {
   const { surfaces, shape, doorM2 } = describedBy(inputs),
     area = surfaces.walls.reduce((sum, { netM2 }) => sum + netM2, 0),
-    along = shape.levels.flatMap(({ openings }) => openings).reduce((sum, { widthM }) => sum + widthM, 0),
+    openings = shape.levels.flatMap(level => level.openings),
+    along = openings.reduce((sum, { widthM }) => sum + widthM, 0),
     boxM2 = inputs.shutters ? along * typicalBox.heightM : 0,
+    edges = windowEdges(openings, outsideOf(inputs)),
     { uValue } = wall as { uValue: number }
   if (!area) return wall
   return {
     ...wall,
     uValue:
       uValue +
-      ((typicalDoor.uValue - uValue) * doorM2 + (typicalBox.uValue.inWall - uValue) * boxM2 + usual.sill.psi * along) /
-        area,
+      ((typicalDoor.uValue - uValue) * doorM2 + (typicalBox.uValue.inWall - uValue) * boxM2 + edges.lost) / area,
     source:
       wall.source +
       ' · ' +
       note(
         `wall U = ${uValue} averaged with a door of ${Number(doorM2.toFixed(2))} m² (Ud = ${typicalDoor.uValue}), ` +
-          `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall}) and ${along.toFixed(1)} m of window ` +
-          `sills (ψ = ${usual.sill.psi}, ${usual.sill.source})`
+          `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall}) and ${edges.words}`
       )
   }
 }
@@ -167,7 +181,7 @@ function wallTypesOf({ shape }: Described, wall: House['envelope']['wall'], inpu
           uValue: Number(name.slice(1)) / 1000,
           source: note('insulation of this wall, chosen by the visitor')
         }
-        return [name, withDoorBoxesAndSills(own as typeof wall, inputs)]
+        return [name, withDoorBoxesAndEdges(own as typeof wall, inputs)]
       })
     )
   }
@@ -238,7 +252,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     limits: { maxima },
     shape,
     envelope: {
-      wall: withDoorBoxesAndSills(wall, inputs),
+      wall: withDoorBoxesAndEdges(wall, inputs),
       ...wallTypesOf(described, wall, inputs),
       slab: { ...slab, effectiveFloorResistance: inputs.slab, wallThickness: shape.wallThicknessM },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'

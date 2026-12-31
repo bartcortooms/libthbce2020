@@ -10,6 +10,7 @@ import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.t
 import { cityOf } from './weather.ts'
 import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { hasJoint } from './own-junctions.ts'
+import { heavierBySide, isLight } from './wall-side.ts'
 import { readPsi } from './psi.ts'
 import { junctionName } from './junction-names.ts'
 import { climateNames } from './climates.ts'
@@ -59,6 +60,15 @@ export const steps = (): Record<SteppedSetting, Step[]> => ({
     [0.26, L('avec rupteurs', 'thermal breaks')]
   ]
 })
+/** The side of the insulation, and what is on the other one. */
+export const sideWords = (inputs: Inputs): [words: string, value: string] => [
+  inputs.wallSide === 'outside' ? L('côté extérieur', 'on the outside') : L('côté intérieur', 'on the inside'),
+  isLight(inputs)
+    ? L('sans effet : construction légère', 'without effect: light construction')
+    : inputs.wallSide === 'outside'
+      ? L('maçonnerie côté pièces', 'masonry on the side of the rooms')
+      : L('maçonnerie derrière l’isolant', 'masonry behind the insulation')
+]
 export const inertiaNames = () => [
   L('très légère', 'very light'),
   L('légère', 'light'),
@@ -105,6 +115,7 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
       ? plain(L(`${given.length} valeurs ψ à vous`, `${given.length} ψ values of yours`))
       : plain(given.map(([kind, value]) => 'ψ = ' + n(value, 2) + ', ' + lower(junctionName(kind))).join(' · '))
   },
+  wallSide: inputs => plain(sideWords(inputs)[0]),
   inertia: ({ inertia }) => ({
     name: inertiaNames()[inertia - 1],
     symbol: L('classe d’inertie', 'inertia class'),
@@ -187,6 +198,7 @@ const labels = (): Record<Setting, string> => ({
   slab: L('Sol', 'Ground floor'),
   joint: L('Ponts thermiques', 'Thermal bridges'),
   psi: L('Ponts thermiques', 'Thermal bridges'),
+  wallSide: L('Place de l’isolant des murs', 'Place of the wall insulation'),
   inertia: L('Construction', 'Construction'),
   width: L('Largeur', 'Width'),
   bay: L('Grande baie', 'Large window'),
@@ -203,6 +215,11 @@ const labels = (): Record<Setting, string> => ({
   own: L('Description', 'Description')
 })
 
+/** Of the settings that only a described house has, those that this one uses. */
+function inMine(key: Setting, inputs: Inputs) {
+  if (key === 'joint') return hasJoint(inputs)
+  return key !== 'wallSide' || !isLight(inputs) || inputs.wallSide === 'outside'
+}
 /** Which settings a given house actually uses: a change to one it ignores is not a change to the house. */
 export function relevant(key: Setting, inputs: Inputs) {
   const type = inputs.example
@@ -210,14 +227,13 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (key === 'own') return type === 'mine'
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
-  if (['slab', 'psi'].includes(key)) return type === 'mine'
-  if (key === 'joint') return type === 'mine' && hasJoint(inputs)
+  if (['slab', 'psi', 'joint', 'wallSide'].includes(key)) return type === 'mine' && inMine(key, inputs)
+  if (key === 'wall' && type === 'mine') return !ownWallsOnly(inputs)
   if (key === 'side') return ['rectangle', 'shell', 'mine'].includes(type)
   if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'
   if (key === 'width' || key === 'size') return type === 'rectangle' || type === 'shell'
   if (key === 'protectedU') return inputs.shutters
   if (key === 'roofColour') return hasColour(key, inputs)
-  if (key === 'wall' && type === 'mine') return !ownWallsOnly(inputs)
   if (key === 'turn') return !isSection(type) && type !== 'mine'
   if (key === 'bay') return type !== 'mine'
   if (key === 'filing') return type === 'shell'
@@ -235,6 +251,8 @@ interface Bundles {
   grown: boolean
   /** Another heating can bring another hot water. */
   heated: boolean
+  /** Masonry on the side of the rooms makes the construction heavier. */
+  massed: boolean
 }
 const differs = (key: Setting, before: Inputs, after: Inputs) =>
   key === 'own' && before.own && after.own ? facts(before.own) !== facts(after.own) : before[key] !== after[key]
@@ -255,21 +273,25 @@ const bundlesOf = (before: Inputs, after: Inputs): Bundles => ({
   grown:
     differs('size', before, after) &&
     (['bay', 'width'] as const).every(key => sizeOffer(after.size, before).patch[key] === after[key]),
-  heated: heats(before, after)
+  heated: heats(before, after),
+  massed: heavierBySide(before, after)
 })
 /** Whether a setting is told with another one, or not used by this house. */
-function silent(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles) {
+function silent(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated, massed }: Bundles) {
   const withSize = grown && relevant('size', after)
   // Another kind of house says it already.
   if (key === 'own') return differs('example', before, after)
   if (key === 'bay') return withSize || shortened
   if (key === 'width') return withSize
   if (key === 'water') return heated
+  if (key === 'inertia') return massed
   // Without shutters there is no closed one, whatever value waits behind the setting.
   return key === 'protectedU' && (follows || !relevant(key, after))
 }
 /** What came along with a change, in words. */
-function along(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles) {
+function along(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated, massed }: Bundles) {
+  if (key === 'wallSide' && massed)
+    return 'construction ' + [before, after].map(({ inertia }) => inertiaNames()[inertia - 1]).join(' → ')
   if (key === 'glass' && follows && differs('protectedU', before, after) && relevant('protectedU', after))
     return L('volet fermé ', 'shutter closed ') + n(before.protectedU, 2) + ' → ' + n(after.protectedU, 2)
   if ((key === 'example' && shortened) || (key === 'size' && grown))
@@ -281,7 +303,12 @@ function along(key: Setting, before: Inputs, after: Inputs, { follows, shortened
   return ''
 }
 /** The inputs that undo one change. */
-function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortened, grown, heated }: Bundles): Patch {
+function backTo(
+  key: Setting,
+  before: Inputs,
+  after: Inputs,
+  { follows, shortened, grown, heated, massed }: Bundles
+): Patch {
   if (key === 'example') {
     // A declaration brings everything of its own: going back restores all of it together.
     if ([before.example, after.example].some(type => type === 'custom' || type === 'mine'))
@@ -307,6 +334,7 @@ function backTo(key: Setting, before: Inputs, after: Inputs, { follows, shortene
   }
   if (key === 'size' && grown) return picked(before, 'size', 'bay', 'width')
   if (key === 'heat' && heated) return picked(before, 'heat', 'water')
+  if (key === 'wallSide' && massed) return picked(before, 'wallSide', 'inertia')
   return picked(before, key)
 }
 /** Which answers of a description differ, in words. */
