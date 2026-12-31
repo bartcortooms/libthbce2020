@@ -1,4 +1,4 @@
-// What a visitor sees of a plan that was read from a Sweet Home 3D file, beside that plan: in a few lines what was simplified or
+// What a visitor sees of a plan that was read from a Sweet Home 3D or gbXML file, beside that plan: in a few lines what was simplified or
 // left out, and what the file does not say and only they can know. An answer that changes what counts as the house reads the file
 // again. The file itself is never kept: only its walls, rooms, doors and windows, with the house, so that a reload finds them.
 import { cross, fold } from './controls.ts'
@@ -11,10 +11,13 @@ import { give } from './own-form.ts'
 import { boxOf, cm, Refused, refuse } from './plan-house.ts'
 import { readHome } from './plan-import-home.ts'
 import { planOfDrawing } from './plan-import.ts'
+import { homeOfShape } from './plan-import-gbxml.ts'
+import { programOf } from './plan-import-spaces.ts'
 import { withPlan } from './plan-own.ts'
 import { goTo } from './plan-state.ts'
 import { onScreen } from './house-list.ts'
 import { draw, state } from './store.ts'
+import type { GbxmlBuilding } from '../../dist/gbxml/index.js'
 import type { Home3D } from './plan-import-home.ts'
 import type { PlanImport } from './plan-import.ts'
 import type { ImportAnswers, Question } from './plan-import-spaces.ts'
@@ -76,8 +79,8 @@ function calculable(drawing: Home3D) {
   try {
     return ownOf(planOfDrawing(drawing))
   } catch (error) {
-    // Some reasons say already what to do in Sweet Home 3D.
-    if (!(error instanceof Refused) || error.message.includes('Sweet Home')) throw error
+    // Some reasons say already what to do in the program that drew it.
+    if (!(error instanceof Refused) || error.message.includes(programOf(drawing).name)) throw error
     return refuse(
       error.message +
         L(
@@ -87,13 +90,15 @@ function calculable(drawing: Home3D) {
     )
   }
 }
-/** The house of a `Home.xml`, for the page to open. Throws `Refused` with the reason. */
-export function houseOfHome(xml: string) {
-  const drawing = readHome(xml),
-    given = calculable(drawing),
+function houseOf(drawing: Home3D, kind: string) {
+  const given = calculable(drawing),
     brief: Brief = { drawing, given, answers: {}, noted: {} }
-  return { brief, content: 'sweet home ' + write(given), inputs: describedInputs(given) }
+  return { brief, content: kind + ' ' + write(given), inputs: describedInputs(given) }
 }
+/** The house of a `Home.xml`, for the page to open. Throws `Refused` with the reason. */
+export const houseOfHome = (xml: string) => houseOf(readHome(xml), 'sweet home')
+/** The same for a building read from a gbXML file. */
+export const houseOfShape = (building: GbxmlBuilding) => houseOf(homeOfShape(building), 'gbxml')
 const here = () => onScreen().brief
 /** The house on screen began as a file. */
 export const fromFile = () => Boolean(here())
@@ -180,13 +185,16 @@ function advised(key: string, words: string, bad: boolean, advice: string) {
     now === bad ? advice : undefined
   )
 }
-const named = () =>
-  L(
-    'Dans Sweet Home 3D, dessinez les pièces et nommez-les (« terrasse », « garage »…). Enregistrez, puis rouvrez le fichier.',
-    'In Sweet Home 3D, draw the rooms and name them (“terrace”, “garage”…). Save, then open the file again.'
+function named() {
+  const { name, save } = programOf(here()!.drawing)
+  return L(
+    `Dans ${name}, dessinez les pièces et nommez-les (« terrasse », « garage »…), ${save}, puis rouvrez le fichier.`,
+    `In ${name}, draw the rooms and name them (“terrace”, “garage”…), ${save}, then open the file again.`
   )
+}
 function asked(question: Question): Child {
-  const { answers } = here()!
+  const { answers, drawing } = here()!,
+    { name: program, save } = programOf(drawing)
   if (question.kind === 'space') {
     const { key, areaM2, where, counted } = question,
       said = answers.spaces?.[key],
@@ -241,8 +249,8 @@ function asked(question: Question): Child {
         L('Un garage est-il compris dans ces murs ?', 'Is there a garage within these walls?'),
         true,
         L(
-          'Il est compté comme chauffé. Dans Sweet Home 3D, nommez sa pièce « garage », enregistrez, puis rouvrez le fichier.',
-          'It is counted as heated. In Sweet Home 3D, name its room “garage”, save, then open the file again.'
+          `Il est compté comme chauffé. Dans ${program}, nommez sa pièce « garage », ${save}, puis rouvrez le fichier.`,
+          `It is counted as heated. In ${program}, name its room “garage”, ${save}, then open the file again.`
         )
       )
 }

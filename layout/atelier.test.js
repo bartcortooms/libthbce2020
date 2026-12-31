@@ -24,6 +24,7 @@ import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYe
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
 import { taught, withUnits } from '../tests/rsee-office-groups-file.js'
+import { file as gbxml, rectangle } from '../tests/gbxml-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
@@ -5609,6 +5610,11 @@ describe('A house drawn in Sweet Home 3D', () => {
     await page.locator('[data-key="import-down-kept-no"]').click()
     expect(await page.locator('.planBrief .bad').innerText()).toMatch('Le plan a changé')
     expect(await area()).toBe(thicker)
+    // A gbXML file goes the same way. Its worker reads it, here in the UTF-16 of Revit.
+    const buffer = Buffer.from('\ufeff' + gbxml(rectangle), 'utf16le')
+    await chooseBeside(page, { name: 'maison.xml', mimeType: 'text/xml', buffer })
+    await page.locator('.planBrief', { hasText: 'La page ne prend que la forme' }).waitFor()
+    expect(await page.locator('#plan-front').evaluate(node => node.classList.contains('guess'))).toBe(true)
     await close()
   })
 })

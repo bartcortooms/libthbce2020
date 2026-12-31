@@ -272,7 +272,7 @@ function dropPlan() {
 /** Chooses the file of a plan. What is wrong with it is said where every file is opened. */
 const chooseHome = () => {
   const input = document.createElement('input')
-  Object.assign(input, { type: 'file', accept: '.sh3d', onchange: () => void openFiles([...input.files!]) })
+  Object.assign(input, { type: 'file', accept: '.sh3d,.xml', onchange: () => void openFiles([...input.files!]) })
   input.click()
 }
 /** The way to the plan, beside the questions it takes over. */
@@ -292,10 +292,16 @@ const planEntry = ({ plan }: Described) => [
     h(
       'button.second',
       { type: 'button', 'data-key': 'open-plan', onclick: chooseHome },
-      L('Ouvrir un plan Sweet Home 3D', 'Open a Sweet Home 3D plan')
+      L('Ouvrir un plan Sweet Home 3D ou gbXML', 'Open a Sweet Home 3D or gbXML plan')
     ),
     ' ',
-    h('small', L('fichier .sh3d, qui reste chez vous', '.sh3d file, which stays with you'))
+    h(
+      'small',
+      L(
+        'fichier .sh3d, ou .xml exporté de Revit ou d’un autre programme, qui reste chez vous',
+        '.sh3d file, or .xml exported from Revit or another program, which stays with you'
+      )
+    )
   ),
   plan
     ? h(

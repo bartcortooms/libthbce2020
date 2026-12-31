@@ -12,7 +12,7 @@ else for (const { name, walls, rooms } of building.levels) console.log(name, wal
 
 It takes text or bytes, in UTF-8 or UTF-16, in Node.js and in a browser. The file goes nowhere. A house of 2 MB takes about 0.1 s. For a file from a stranger use a worker: one made to be slow can take some ten seconds.
 
-The Atelier does not open these files yet.
+The Atelier [opens these files](studio/plan.md#a-plan-from-gbxml) as the plan of a house. It takes only the shape.
 
 ## What it gives
 

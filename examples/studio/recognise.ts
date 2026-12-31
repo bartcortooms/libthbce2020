@@ -1,5 +1,6 @@
 // What a file holds, found from its content first and its name second, and what to say of one that cannot be opened.
 import { siteOf, teachingClimate } from '../../dist/index.js'
+import { rootOf } from './gbxml-file.ts'
 import { L } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { isExpanded, prepare } from './compile.ts'
@@ -14,6 +15,8 @@ export type Found =
   | { kind: 'weather' }
   /** The plan of a Sweet Home 3D file, taken out of it. */
   | { kind: 'home' }
+  /** A building of another drawing program. A worker reads it. */
+  | { kind: 'gbxml' }
   | { kind: 'saved'; study: Study }
   | { kind: 'declaration'; inputs: Inputs }
 
@@ -67,8 +70,8 @@ const refusals = {
     ),
   unknown: () =>
     L(
-      'Ce n’est ni une étude RE2020 (.xml), ni un plan Sweet Home 3D (.sh3d), ni une maison enregistrée (.json), ni une année météo (.csv).',
-      'This is neither an RE2020 study (.xml), nor a Sweet Home 3D plan (.sh3d), nor a saved house (.json), nor a weather year (.csv).'
+      'Ce n’est ni une étude RE2020 (.xml), ni un plan Sweet Home 3D (.sh3d) ou gbXML (.xml), ni une maison enregistrée (.json), ni une année météo (.csv).',
+      'This is neither an RE2020 study (.xml), nor a Sweet Home 3D (.sh3d) or gbXML (.xml) plan, nor a saved house (.json), nor a weather year (.csv).'
     )
 }
 const refuse = (why: keyof typeof refusals, cause?: unknown): never => {
@@ -139,8 +142,9 @@ function weatherOf(
       : {}
 }
 
-/** An XML file: the text of a plan, taken out of its archive or not, or else a study. */
+/** An XML file: the text of a plan, taken out of its archive or not, a building in gbXML, or else a study. */
 function markup(text: string): Found {
+  if (rootOf(text) === 'gbXML') return { kind: 'gbxml' }
   if (!whole(text)) return refuse('cut')
   return /^\uFEFF?\s*(<\?[^>]*\?>\s*)?<home[\s>]/.test(text) ? { kind: 'home' } : { kind: 'rsee', text }
 }
