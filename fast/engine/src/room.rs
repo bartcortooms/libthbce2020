@@ -8,7 +8,7 @@ const H_CI: f64 = 2.5;
 const H_RS: f64 = 6.6;
 const H_IS: f64 = H_CI + H_RS;
 pub const C_A: f64 = 1006.0;
-const C_V: f64 = 1830.0;
+pub const C_V: f64 = 1830.0;
 const H_FG: f64 = 2_500_000.0;
 
 /// Classes of the daily inertia (Table 53, p. 313): heavy surface and heat capacity per m² of floor.

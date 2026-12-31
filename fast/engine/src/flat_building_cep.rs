@@ -132,9 +132,9 @@
 //!
 //! These errors begin with a code that stays the same:
 //! - `CEP-FROST-COIL`: a coil against frost in a balanced unit without pipes from a generation.
-//! - `CEP-COLD-COIL`: a coil that cools the fresh air of a balanced unit, if nothing else cools a group of the unit: the generation of the coil then has no season (Eq. 839, p. 554), and the text does not say whether such a group counts as cooled.
+//! - `CEP-COLD-COIL`: a coil that cools the air of a unit of type 1 or 2, if nothing else cools a group of the unit. The text itself does not allow it (Eq. 389, p. 359, and p. 383).
 //! - `CEP-COIL`: a coil of a ventilation unit without pipes from a generation, or pipes without such a coil.
-//! - `AIR-UNIT`: a ventilation unit that keeps a constant temperature, or one with coils in homes.
+//! - `AIR-UNIT`: a ventilation unit of type 2, 3 or 4 in homes.
 //! - `CEP-NO-MOBILITY`: flats or a zone with a lift whose timetables have no `p_mob`.
 //! - `CEP-HEATER`: heaters or a kind of hot water that do not go together, or that are given twice or not at all.
 //! - `CEP-COOLED-FLOOR`: a floor that the ground cools, for more than one home.
@@ -581,8 +581,8 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
         let by_unit: Vec<[bool; 2]> = all.iter().map(|b: &Behind| b.by_unit).collect();
         let systems = r.many(1000, |r| system(rules, r, &zone, &mut served, &by_unit, true))?;
         served_by_units(systems.iter().map(|s| &s.0), &by_unit)?;
-        if systems.iter().any(|(s, _)| s.unit.is_some_and(|u| u.cold.is_some()) && s.groups.iter().all(|g| all[g.group].cold.is_none())) {
-            return Err("CEP-COLD-COIL: a ventilation unit with a coil that cools the fresh air of rooms that nothing cools".into());
+        if systems.iter().any(|(s, _)| s.treatment().cold.is_some() && s.groups.iter().all(|g| all[g.group].cold.is_none())) {
+            return Err("CEP-COLD-COIL: a ventilation unit with a coil that cools the fresh air, and no other cooling in its rooms (Eq. 389)".into());
         }
         if zone.usage == 1 && served.iter().any(|(n, default)| *n > 1 && *default) {
             return Err("building: a group of a house with several ventilation systems needs the area of the ducts of each".into());
@@ -598,9 +598,9 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let mut units = warm_coils(systems());
     let mut on = Vec::new();
     let generations = r.many(1000, |r| generation(r, &groups, &mut heated, &mut watered, &mut units, &mut on))?;
-    let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.unit.is_some_and(|u| u.cold.is_some()), false)).collect();
+    let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.treatment().cold.is_some(), false)).collect();
     let mut coolers = r.many(1000, |r| cooler(r, &mut cold_units, &mut on))?;
-    if systems().zip(&units).any(|(s, u)| u.0 != u.1 && s.unit.is_some_and(|u| u.exchanger.coil && u.warm.is_none())) {
+    if systems().zip(&units).any(|(s, u)| u.0 != u.1 && s.unit.is_some_and(|u| u.exchanger.coil && u.treatment.warm.is_none())) {
         return Err("CEP-FROST-COIL: a coil against frost in a ventilation unit has no pipes from a generation".into());
     }
     if units.iter().chain(&cold_units).any(|u| u.0 != u.1) {

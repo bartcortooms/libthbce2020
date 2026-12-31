@@ -724,6 +724,16 @@ fn an_office_with_one_machine_for_its_air() {
 /// `office-heated-and-cooled-by-its-air-units.json`, calculation Th-C: two units heat and cool three groups, with water of a boiler and of a cooling machine outdoors.
 #[test]
 fn the_office_with_air_units() {
+    office_with_air_units(false);
+}
+
+/// The same with a second unit for the meeting rooms, of type 2, whose coils have pipes from the same boiler and the same machine (`other-energy.json`).
+#[test]
+fn an_office_with_a_second_air_unit() {
+    office_with_air_units(true);
+}
+
+fn office_with_air_units(second: bool) {
     let mut s = site();
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
     let j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
@@ -751,18 +761,38 @@ fn the_office_with_air_units() {
         })
         .collect();
     let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 45.0, p_int: 13.5, r_nom: Efficiency::Certified(88.0), r_int: Efficiency::Certified(97.5), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
-    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm_pipes(), &[0.0, 0.0, 1.0, 45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]]);
+    let (mut units, mut warm) = (air_units(true), warm_pipes());
+    if second {
+        let side = |terminals: &[[f64; 2]]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.iter().map(|[all, fresh]| vec![*all, *fresh, 0.0, 1.0, 1.15, 0.0, 0.0]).collect::<Vec<_>>())]);
+        units[0] += 1.0;
+        units.extend(joined(&[
+            &[2.0, 0.0, 0.0, 1.0, 2.0], &side(&[[550.0, 300.0]]), &side(&[[300.0, 200.0], [250.0, 80.0]]),
+            &[0.6, 0.6, 190.0, 220.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            &[1.0, 0.7, 2.0, 0.0, 0.0, 1.0, 12.0, 24.0, 12.0, 22.0],
+            &[1.0, 0.0, -5.0, 14.0, 1.0, 12.0, 20.0, 1.0, 20.0, 16.0, 9.5, 0.0],
+        ]));
+        warm[0] += 1.0;
+        let meeting = warm[warm.len() - 18..].to_vec();
+        warm.push(2.0);
+        warm.extend(&meeting[1..]);
+    }
+    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm, &[0.0, 0.0, 1.0, 45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]]);
     let measured = [(9.5, 25.0, 3.9, 5.2), (9.5, 35.0, 3.1, 5.8), (20.5, 25.0, 5.2, 5.4), (20.5, 35.0, 4.2, 6.0)];
     let table = performance_table(Machine::CoolingWater, &Known::Measured(measured.iter().map(|(aval, amont, cop, pabs)| Cell { amont: *amont, aval: *aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap();
     let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(4)).unwrap();
     let cold = |unit: f64, flow: f64, pump: f64, inside: f64, outside: f64| vec![unit, 2.0, 0.0, 2.0, 7.0, 12.0, 5.0, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0];
-    let cooler = joined(&[&listed(&[cold(0.0, 3.0, 90.0, 30.0, 12.0), cold(1.0, 0.8, 35.0, 10.0, 8.0)]), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &air_units(true), &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[0.0, 1150.0, 0.0, 1150.0, 0.0, 1150.0]]);
+    let dh = if second { 500.0 } else { 1150.0 };
+    let mut coils = vec![cold(0.0, 3.0, 90.0, 30.0, 12.0), cold(1.0, 0.8, 35.0, 10.0, 8.0)];
+    if second {
+        coils.push(cold(2.0, 0.8, 35.0, 10.0, 8.0));
+    }
+    let cooler = joined(&[&listed(&coils), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat()]);
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
-    let j = read(&format!("{BUILDINGS}/{AIR_UNITS}.json"));
-    let d = j.get("calculations").unwrap().get("Th-C").unwrap();
+    let j = if second { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
+    let d = if second { j.get("buildings").unwrap().get("office-with-a-second-air-unit").unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
     let year = d.get("year").unwrap().get("cep-of-a-building@building").unwrap();
     let checks = |k: &str| num(d.get("checks").unwrap(), k);
     near(a[0], per_year(year, "Cep"), 1e-8);

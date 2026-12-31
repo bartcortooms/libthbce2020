@@ -88,14 +88,22 @@ pub struct Moved {
 }
 
 impl Moved {
-    /// `q` kg/s more blown in. Several systems may blow air into one group: their heat adds up by its mass, without the small part of the moisture in the capacity.
+    /// `q` kg/s more blown in. Several systems may blow air into one group: what enters is then one flow with the heat and the moisture of all of them (`Entering::add`).
     #[inline]
     pub fn blow(&mut self, q: f64, t: f64, omega: f64) {
         if q > 0.0 {
             let all = self.q_souffle + q;
-            self.t_souffle = (self.q_souffle * self.t_souffle + q * t) / all;
-            // Two systems that blow in outdoor air: no rounding.
-            self.omega_souffle = if self.q_souffle == 0.0 || self.omega_souffle == omega { omega } else { (self.q_souffle * self.omega_souffle + q * omega) / all };
+            let (mut a, mut b) = (self.q_souffle, q);
+            // Two systems that blow in the same air, such as that outdoors: no rounding.
+            if a == 0.0 || self.omega_souffle == omega {
+                self.omega_souffle = omega;
+            } else {
+                let mixed = (a * self.omega_souffle + b * omega) / all;
+                a *= C_A + C_V * self.omega_souffle;
+                b *= C_A + C_V * omega;
+                self.omega_souffle = mixed;
+            }
+            self.t_souffle = (a * self.t_souffle + b * t) / (a + b);
             self.q_souffle = all;
         }
     }

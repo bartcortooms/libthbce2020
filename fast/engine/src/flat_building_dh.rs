@@ -51,7 +51,7 @@
 //! A ventilation system serves groups of its zone. A unit for several zones is given in each zone with its part of the power of the fans by floor area (p. 321, reading unit-for-several-zones).
 //! A system without fans is not here, and a fan that only blows air in is one with a unit and no outlets.
 //! 1. What it is, by `Type_ventilation_mecaniq`: 0 extraction alone, 1 a balanced unit, which also blows air in, 3 a unit whose coils heat or cool the rooms, with a constant flow and a temperature that varies, 4 the same with a flow that varies.
-//!    2, a unit with a constant temperature, is not calculated. 3 and 4 are for the uses from 3 on, and have their own numbers in 4 and 5.
+//!    2 is a unit with a constant flow whose air follows the temperature outdoors, as in 1, and which can blow air of the rooms in again. 2, 3 and 4 are for the uses from 3 on, and have their own numbers in 4 and 5.
 //! 2. Flag: extraction at low pressure (Table 60, p. 340). Only for extraction in homes.
 //! 3. Stronger ventilation against heat, `Is_rafnoc` of `extra-ventilation` (p. 462): 0 none, 1 to 4. With 1 to 4 twelve numbers, first those of the cooling season: `hleg_deb`, `hleg_fin`, `theta_sd_dec`,
 //!    `theta_sd_arr`, `Dtheta_lim` and `theta_ext`, and then those outside it. Give the first six twice for 1 and 3. It counts in the summer comfort only here, and not in `flat_dh.rs`.
@@ -69,10 +69,11 @@
 //!    - flag: a coil that warms the fresh air by the temperature outdoors, `winter-treatment-of-an-air-unit` (p. 381), and with 1 `T_ex_prechaud` and `T_cons_prechaud` in °C;
 //!    - flag: one that cools it, `precooling-coil-of-an-air-unit` (p. 383), and with 1 `T_ex_prefroid`, `T_cons_prefroid` and `theta_dim_fr` in °C. It has no effect in the summer comfort.
 //!
-//! For 3 and 4, `air_units.rs` (pp. 331 to 395):
+//! For 2, 3 and 4, `air_units.rs` (pp. 331 to 395):
 //! - in 4 each terminal has `q_CH`, the flow while the unit heats or cools, `q_ZN_occ` and `q_ZN_inocc`, the fresh air that the rooms need, `Crdbnr`, 1 with a mixing box, `Cdep`, `q_rafnoc` and `A_cond_projet`;
 //! - in 5 the W of the extract and of the supply fan at `q_CH`, at `q_ZN_occ`, at `q_ZN_inocc` and with stronger ventilation; then `b_et`, the exchanger and the bypass as above; flag mixing box, and with 1 flag `Type_regul_AN` optimised,
 //!   `T_ENC` and `T_ENF` in °C (`fresh-air-of-an-air-handling-unit`, p. 368); flag warm coil, and with 1 its nominal supply temperature `theta_nom`, which counts for 4 only; flag cold coil, and with 1 its `theta_nom` and `theta_dim_fr`, the mean temperature of its water at design.
+//!   In a unit of type 2 the two flags have what they have in a balanced unit: with 1 `T_ex_prechaud` and `T_cons_prechaud`, and with 1 `T_ex_prefroid`, `T_cons_prefroid` and `theta_dim_fr`. Its warm coil may be without pipes, and is then electric.
 //!   A cold coil has no effect in the summer comfort.
 //!
 //! # The answer
@@ -86,7 +87,7 @@
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, 19 °C in the mass of a day too, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
 use crate::air_systems::*;
-use crate::air_units::{FreshControl, Handler, HandlerSide};
+use crate::air_units::{Follows, FreshControl, Handler, HandlerSide};
 use crate::climate::Climate;
 use crate::envelope::Opaque;
 use crate::fans::{FanControl, FanUse, Fans};
@@ -217,7 +218,7 @@ impl UnitPipes {
 
 /// Each system has a warm coil or one against frost.
 pub(crate) fn warm_coils<'a>(systems: impl Iterator<Item = &'a AirSystem>) -> Vec<(bool, bool)> {
-    systems.map(|s| (s.unit.is_some_and(|u| u.exchanger.coil || u.warm.is_some()) || s.handler.as_ref().is_some_and(|h| h.warm.is_some() || h.exchanger.coil), false)).collect()
+    systems.map(|s| (s.unit.is_some_and(|u| u.exchanger.coil || u.treatment.warm.is_some()) || s.handler.as_ref().is_some_and(|h| h.warm.is_some() || h.treatment.warm.is_some() || h.exchanger.coil), false)).collect()
 }
 
 pub(crate) fn ventilators(r: &mut Reader, usage: u8, area: f64) -> R<Vec<Fans>> {
@@ -328,8 +329,18 @@ fn unit_exchanger(r: &mut Reader) -> R<(f64, AirExchanger)> {
     Ok((b_et, AirExchanger { efficiency, coldest, coil, bypass }))
 }
 
-/// A unit of type 3 or 4 behind its stronger ventilation. `by_unit`: whether the coils of a unit heat each group of the zone, and cool it.
-fn unit_with_coils(r: &mut Reader, zone: &ZonePart, varies: bool, extra: Option<Extra>, by_unit: &[[bool; 2]]) -> R<AirSystem> {
+/// What prepares the air of a unit of type 1 or 2 by the temperature outdoors. `power`: the use of energy, in which its cold coil works.
+fn treatment(r: &mut Reader, power: bool) -> R<Treatment> {
+    let warm = if r.flag()? { Some(WarmCoil { below: r.num()?, to: r.num()? }) } else { None };
+    let cold = if r.flag()? { Some(ColdCoil { above: r.num()?, to: r.num()?, water: r.num()? }) } else { None };
+    if cold.is_some_and(|c| c.to < c.water + 2.0) || warm.is_some_and(|w| cold.is_some_and(|c| c.above <= w.below)) {
+        return Err("building: a cold coil that cannot be as cold as it is set, or that cools while the warm one may heat".into());
+    }
+    Ok(Treatment { warm, cold: cold.filter(|_| power) })
+}
+
+/// A unit of type 2, 3 or 4 behind its stronger ventilation. `by_unit`: whether the coils of a unit heat each group of the zone, and cool it.
+fn handling_unit(r: &mut Reader, zone: &ZonePart, follows: Follows, extra: Option<Extra>, by_unit: &[[bool; 2]], power: bool) -> R<AirSystem> {
     let mut sides = Vec::new();
     let mut raw = Vec::new();
     let mut groups = r.many(zone.groups.len(), |r| {
@@ -354,13 +365,18 @@ fn unit_with_coils(r: &mut Reader, zone: &ZonePart, varies: bool, extra: Option<
             s.least = least.map(|q| if *all == 0.0 { 1.0 } else { (q / all).min(1.0) });
         }
     }
-    let warm = if r.flag()? { Some(r.num()?) } else { None };
-    let cold = if r.flag()? { Some(r.list()?) } else { None };
+    let (mut warm, mut cold, mut prepares) = (None, None, Treatment::default());
+    if follows == Follows::Nothing {
+        prepares = treatment(r, power)?;
+    } else {
+        warm = if r.flag()? { Some(r.num()?) } else { None };
+        cold = if r.flag()? { Some(r.list()?) } else { None };
+    }
     for g in &mut groups {
         let [heats, cools] = by_unit[g.group];
         (g.heats, g.cools) = (heats && warm.is_some(), cools && cold.is_some());
     }
-    let handler = Handler::new(varies, sides, fans, b_et, exchanger, mixing, warm, cold)?;
+    let handler = Handler::new(follows, sides, fans, b_et, exchanger, mixing, warm, cold, prepares)?;
     Ok(AirSystem { groups, extra, unit: None, handler: Some(Box::new(handler)) })
 }
 
@@ -394,8 +410,8 @@ pub struct AirPower {
 /// `served`: how many systems each group has, and whether one of them has the default ducts. `power`: what the use of energy needs follows, as `flat_building_cep.rs` describes it.
 pub(crate) fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)], by_unit: &[[bool; 2]], power: bool) -> R<(AirSystem, AirPower)> {
     let what = r.index(4)?;
-    if what == 2 || what > 2 && zone.usage < 3 {
-        return Err("AIR-UNIT: a unit that keeps a constant temperature, or a unit with coils in homes".into());
+    if what > 1 && zone.usage < 3 {
+        return Err("AIR-UNIT: a unit of type 2, 3 or 4 in homes".into());
     }
     let (balanced, low) = (what == 1, r.flag()?);
     if low && (what > 0 || zone.usage > 2) {
@@ -406,8 +422,8 @@ pub(crate) fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mu
     if extra.is_some() && low {
         return Err("building: a system at low pressure has no stronger ventilation against heat".into());
     }
-    if what > 2 {
-        let s = unit_with_coils(r, zone, what == 4, extra, by_unit)?;
+    if what > 1 {
+        let s = handling_unit(r, zone, [Follows::Nothing, Follows::Temperature, Follows::Flow][what - 2], extra, by_unit, power)?;
         once(&s.groups)?;
         for g in &s.groups {
             served[g.group].0 += 1;
@@ -443,16 +459,12 @@ pub(crate) fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mu
         let second: [f64; 2] = r.list()?;
         let fans_extra: [f64; 2] = r.list()?;
         let (b_et, exchanger) = unit_exchanger(r)?;
-        let warm = if r.flag()? { Some(WarmCoil { below: r.num()?, to: r.num()? }) } else { None };
-        let cold = if r.flag()? { Some(ColdCoil { above: r.num()?, to: r.num()?, water: r.num()? }) } else { None };
-        if cold.is_some_and(|c| c.to < c.water + 2.0) || warm.is_some_and(|w| cold.is_some_and(|c| c.above <= w.below)) {
-            return Err("building: a cold coil that cannot be as cold as it is set, or that cools while the warm one may heat".into());
-        }
+        let treatment = treatment(r, power)?;
         if first.iter().chain(&second).chain(&fans_extra).any(|p| *p < 0.0) {
             return Err("building: a fan or the exchanger of a ventilation unit is not possible".into());
         }
         let fans = if zone.usage > 2 { [first, second] } else { [fans_of_homes(first, second, most); 2] };
-        Some(Unit { fans, fans_extra, b_et, exchanger, warm, cold: cold.filter(|_| power) })
+        Some(Unit { fans, fans_extra, b_et, exchanger, treatment })
     } else {
         None
     };
