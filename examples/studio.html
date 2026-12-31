@@ -3,8 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>Atelier Th-BCE · libthbce2020</title>
+  <meta name="description" content="Voyez comment la RE2020 juge un bâtiment : d’où viennent son Bbio, son confort d’été (DH) et son énergie (Cep), en images et heure par heure. Outil pédagogique non officiel, sans valeur d’attestation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Atelier Th-BCE : comprendre la RE2020 en images">
+  <meta property="og:description" content="D’où viennent le Bbio, le confort d’été (DH) et l’énergie (Cep) d’un bâtiment, heure par heure. Outil pédagogique non officiel, sans valeur d’attestation.">
+  <script>
+    // The look of the first moment, before the rest of the page has come. studio/look.ts finds the same one.
+    (() => {
+      let look
+      try { look = localStorage.getItem('studio.look') } catch { /* storage can be unavailable from disk */ }
+      if (look !== 'day' && look !== 'night') look = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+      document.documentElement.dataset.look = look
+    })()
+  </script>
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./studio.ts"></script>
 </head>
@@ -30,7 +43,7 @@
     <p id="said" class="offscreen" role="status"></p>
   </div>
   <nav id="foot"></nav>
-  <div id="toast" role="status" hidden></div>
+  <div id="toast" role="status"></div>
   <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <noscript>Cet atelier a besoin de JavaScript. Il fonctionne hors ligne, sans envoyer vos données.</noscript>
 </body>
