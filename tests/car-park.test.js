@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { compile, exampleHouse, compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate, declaration as declared } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { carParksHour, prepareCarParks } from '../dist/method/core/car-park.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
@@ -145,9 +146,9 @@ describe('the car park of a study file', () => {
 
 it('counts a car park with every kind of heating', async () => {
   const house = exampleHouse('electric'), climate = teachingClimate(siteOf(house)), compiled = compile(house, climate)
-  const shared = parkingLighting => {
+  const shared = (parkingLighting, change = {}) => {
     const study = globalThis.structuredClone(declared(compiled))
-    Object.assign(study.installation.house.thc.installedUses, { parkingLighting, carParks: { projectReferenceAreaM2: 1000, parks: [park({})] } })
+    Object.assign(study.installation.house.thc.installedUses, { parkingLighting, carParks: { projectReferenceAreaM2: 1000, parks: [park(change)] } })
     return compileDeclaration(study, climate)
   }
   const of = async input => (await simulate(input, { indicators: ['finalEnergy'] })).finalEnergy
@@ -155,4 +156,8 @@ it('counts a car park with every kind of heating', async () => {
   // 1,000 W all year for 1,000 m², so 8,760 Wh for each m² of the house.
   expect(result.detail.annual.electricity.consumed.lighting - alone.detail.annual.electricity.consumed.lighting).toBeCloseTo(8760 * area, 2)
   expect((await of(shared('NONE'))).status).not.toBe('computed')
+  // The fast calculation has the same, and a fifth of the light with detection all day, which no range of its engine reaches.
+  const fast = await loadFast(), light = change => fast.cep(shared('CAR_PARK', change)).bought.lighting, allDay = [[0, 24]]
+  expect(light({})).toBeCloseTo(result.detail.annual.electricity.consumed.lighting / 1000 / area, 8)
+  expect(light({}) - light({ lighting: { ...park({}).lighting, presenceDetection: { weekdays: allDay, weekend: allDay } } })).toBeCloseTo(0.8 * 8.76, 8)
 }, 60000)

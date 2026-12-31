@@ -119,6 +119,7 @@ For the DH and the Cep it knows this equipment:
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half.
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger, without electric coils.
 - **Solar panels** on the house, for the Cep.
+- **A car park that several houses share,** for the Cep: its light and its fans.
 
 Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different equipment in one group, a boiler behind a heat pump, a boiler with a tank, electric heaters beside a heat pump that only heats, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
@@ -147,10 +148,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 
 Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
-Two things of the library are missing here, and a study that needs one is refused with `RULE`:
-
-- **The rest room of a primary school** with a permit before May 2026, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
-- **A car park whose lamps are detected all day and stay on while it is closed**, with the rule `CAR_PARK_DETECTED_ALL_DAY` of `closest`.
+Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 
 ## How close it is
 
@@ -175,7 +173,7 @@ In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0
 
 **The DH of flats, offices and teaching** has the second comparison too. In 16 invented offices and schools with other ventilation, lamps and hot water it differs by less than 0.0001 °C·h, with both sets of rules. In 17 random blocks of flats the largest difference is 0.25 °C·h, and 16 of them differ by less than 0.0001. In the homes and offices of real studies that it does not refuse the largest is 1.4 %, in a block of flats and in a house. A change of one part in ten billion in the U-value of the walls moves the DH of that block by 2 % in this calculation itself.
 
-**The Cep of flats, offices and teaching** has the second comparison too. In 64 invented offices and schools and 18 random blocks of flats, with both sets of rules, the result agrees to 1e-9 and each hour to 1e-7 of its size. The same holds for 20 more offices and schools with indoor units, water circuits or air of the rooms that is blown in again. Of seven blocks of flats from real studies two agree as well. In the other five the two drift apart in spring, as in houses: by 0.07 kWh/m² in one and by at most 0.01 in the others.
+**The Cep of flats, offices and teaching** has the second comparison too. In 64 invented offices and schools and 18 random blocks of flats, with both sets of rules, the result agrees to 1e-9 and each hour to 1e-7 of its size. The same holds for 20 more offices and schools with indoor units, water circuits or air of the rooms that is blown in again. From real studies there are seven blocks of flats, and 13 houses that share a car park. Some agree as well. In the others the two drift apart in spring, as in other houses: by 0.07 kWh/m² in one block and in one house, and by at most 0.02 in the rest.
 
 One difference is known. The library gives the motor of a rotary heat exchanger in offices and teaching no electricity in hours without air, and the fast calculation gives it its power then too, as equations 496 and 497 (p. 378) do. It shows only in a unit that stands still outside the hours of use and declares that power.
 
