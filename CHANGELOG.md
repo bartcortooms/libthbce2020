@@ -17,6 +17,7 @@ A declaration that 0.24.0 accepts has the same results. One kind of study file i
 - **The gbXML file of a house** (`libthbce2020/gbxml`) is now valid by the schema 7.03. Three things were missing: an empty element for the postal code, a construction for surfaces without a U, and the side of the glass that the light transmission is for. The walls, roof and floor of a sunspace now have a resistance beside their U, which OpenStudio reads.
 - **The study import refuses a heat pump water heater whose table of performance has another size** than Annexe III prints for its air: 7 rows and 5 columns for outdoor air (figure 126, p. 782), 7 and 6 for extracted air (figure 127, p. 784). It took the value in the place of the pivot whatever the size, so it could take one that was measured at another temperature. The blocker is `WATER_HEATER_VALUES`. The same holds for the hot water of machines that also heat the rooms with outdoor air. Every such table in our study files has the right size.
 - **The study import does the same for the heat pumps of the rooms**, for heating and for cooling, and for a heat pump on extracted air. A table for the mixture of extracted and outdoor air has one column more in front (tableau 363, p. 1458), so its fourth column is 15 °C and not 20 °C. Such a table is refused with `HEAT_PUMP_VALUES` instead of read one column off.
+- **The study file that `exportRsee` writes** has a department from 1 to 9 without a zero in front, as the format asks. Another program could refuse the file of a house there.
 
 ## 0.24.0
 
