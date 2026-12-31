@@ -20,6 +20,7 @@ import { hasOfficeCep, hasOfficeDh, isExpanded, prepare } from './compile.ts'
 import { plantOf } from './plant-year.ts'
 import { besideOf } from './uses.ts'
 import { bioclimaticDeclaration, declaration, siteOf, teachingClimate } from '../../dist/index.js'
+import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Run } from './types.ts'
 
 const lists = new WeakMap<object, Ruled>()
@@ -37,7 +38,10 @@ export function ruledOf(house: Run['house']): Ruled {
         ? {
             building: bioclimaticDeclaration(study).building,
             // The equipment of a building in parts is declared part by part.
-            installations: parts.flatMap(each => (each && 'installation' in each ? [each.installation] : []))
+            installations: parts.flatMap(each => (each && 'installation' in each ? [each.installation] : [])),
+            offices: [house, ...parts].flatMap(
+              each => (each as BioclimaticDeclaration | undefined)?.officeEquipment ?? []
+            )
           }
         : (({ building, installation }) => ({ building, installations: [installation] }))(declaration(study))
   lists.set(house, made)

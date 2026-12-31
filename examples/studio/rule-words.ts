@@ -15,7 +15,10 @@ type Building = BioclimaticDeclaration['building']
 export interface Ruled {
   building: Building
   installations: readonly StudyDeclaration['installation'][]
+  /** The equipment of offices and teaching, group by group. */
+  offices?: readonly OfficeEquipment[]
 }
+type OfficeEquipment = NonNullable<BioclimaticDeclaration['officeEquipment']>
 const componentsOf = ({ installations }: Ruled) => installations.flatMap(({ components }) => components)
 interface FanControls {
   fan?: { control?: string; types?: readonly { control?: string }[] }
@@ -49,19 +52,22 @@ const sharesHour = (study: Ruled) =>
     return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
   })
 /** A car park with presence detection for a part of the day or of the week. */
-const detectsInPart = (study: Ruled) =>
-  study.installations.some(({ house }) => {
-    const { thc } = house as {
-      thc?: { installedUses: { carParks?: { parks: readonly CarPark[] } } }
-    }
-    return thc?.installedUses.carParks?.parks.some(({ lighting: { presenceDetection: hours } }) => {
+const detectsInPart = ({ installations, offices = [] }: Ruled) =>
+  [
+    ...installations.map(
+      ({ house }) =>
+        (house as { thc?: { installedUses: { carParks?: { parks: readonly CarPark[] } } } }).thc?.installedUses.carParks
+    ),
+    ...offices.map(({ carParks }) => carParks)
+  ].some(carParks =>
+    carParks?.parks.some(({ lighting: { presenceDetection: hours } }) => {
       if (hours === 'NONE') return false
       const given = [hours.weekdays, hours.weekend].map(ranges =>
         ranges.reduce((sum, [start, end]) => sum + end - start, 0)
       )
       return Math.max(...given) > 0 && Math.min(...given) < 24
     })
-  })
+  )
 /** A gas water heater whose loss at rest nobody declared. */
 const hasUnknownLoss = (study: Ruled) =>
   componentsOf(study).some(
@@ -80,7 +86,9 @@ const hasUnknownFrost = (study: Ruled) =>
     return machine?.kind === 'AIR_OUTDOOR_WATER_HEATING' && machine.performance !== undefined
   })
 type Machine = { kind?: string; performance?: object }
-const hasPanels = (study: Ruled) => componentsOf(study).some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
+const hasPanels = (study: Ruled) =>
+  componentsOf(study).some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC') ||
+  (study.offices ?? []).some(({ photovoltaic }) => photovoltaic)
 /** What holds for some part of the equipment, however deep it is declared. */
 const anywhere = (value: unknown, fits: (part: Record<string, unknown>) => boolean): boolean =>
   typeof value === 'object' &&

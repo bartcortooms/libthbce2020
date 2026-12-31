@@ -621,7 +621,7 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 
 ### Offices and higher education, DH and Cep with the closest rules
 
-On 31 December 2026 the DH and the Cep of these buildings got more of the [rules closest to official results](official-results.md). [AMB-531](interpretations/offices.md#dh-of-offices) says which, and why. We knew the results of all studies, so this shows how well the rules describe them and is no test. Each rule was calculated by itself first. The calculation by the text and the Bbio do not change. The figures are ours of today against the files, with the official weather.
+On 31 December 2026 the DH and the Cep of these buildings got more of the [rules closest to official results](official-results.md). [AMB-531](interpretations/offices.md#dh-of-offices) says which, and why. We knew the results of all studies, and some of them helped to find or to choose the rules. So this shows how well the rules describe them, and is no test. Each rule was calculated by itself first. The calculation by the text and the Bbio do not change. The figures are ours of today against the files, with the official weather.
 
 | Study | DH, by the text | DH, closest before | DH, closest |
 | --- | ---: | ---: | ---: |
