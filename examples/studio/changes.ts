@@ -4,7 +4,7 @@ import { resistanceOf } from './insulation.ts'
 import type { Insulated } from './insulation.ts'
 import { colourWords, hasColour } from './colours.ts'
 import { closedBehind } from './glazing.ts'
-import { L, lower, n } from './i18n.ts'
+import { L, inFull, lower, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
@@ -91,7 +91,7 @@ interface Reading {
 const physical = (key: SteppedSetting, symbol: string, unit: string) => (inputs: Inputs) => ({
   name: stepName(key, inputs[key]),
   symbol,
-  number: n(inputs[key], 2),
+  number: inFull(inputs[key], 2),
   unit
 })
 const insulated = (key: Insulated) => (inputs: Inputs) => ({
@@ -125,12 +125,12 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
   shutters: inputs => plain(shutterWords(inputs)),
   wallColour: inputs => plain(colourWords('wallColour', inputs)[0]),
   roofColour: inputs => plain(colourWords('roofColour', inputs)[0]),
-  protectedU: ({ protectedU }) => plain(n(protectedU, 2), uUnit),
-  width: ({ width, size }) => plain(n(width, 1) + ' × ' + n((80 * size) / defaults.size / width, 2), 'm'),
-  size: ({ size }) => plain(n(size, 0), 'm²'),
-  bay: ({ bay }) => plain(n(bay, 1), 'm²'),
-  open: ({ open }) => plain(n(open, 0), '%'),
-  side: ({ side }) => plain(n(side, 0), '%'),
+  protectedU: ({ protectedU }) => plain(inFull(protectedU, 2), uUnit),
+  width: ({ width, size }) => plain(inFull(width, 1) + ' × ' + n((80 * size) / defaults.size / width, 2), 'm'),
+  size: ({ size }) => plain(inFull(size, 0), 'm²'),
+  bay: ({ bay }) => plain(inFull(bay, 1), 'm²'),
+  open: ({ open }) => plain(inFull(open, 0), '%'),
+  side: ({ side }) => plain(inFull(side, 0), '%'),
   turn: ({ turn, example }) =>
     plain(
       isDrawn(example)
@@ -180,7 +180,8 @@ export interface Change {
   back: Patch
 }
 
-const labels = (): Record<Setting, string> => ({
+/** The settings by name, also those that go with another one. */
+export const labels = (): Record<Setting, string> => ({
   example: L('Maison', 'House'),
   size: L('Surface', 'Area'),
   heat: L('Chauffage', 'Heating'),
@@ -293,9 +294,9 @@ function along(key: Setting, before: Inputs, after: Inputs, { follows, shortened
   if (key === 'wallSide' && massed)
     return 'construction ' + [before, after].map(({ inertia }) => inertiaNames()[inertia - 1]).join(' → ')
   if (key === 'glass' && follows && differs('protectedU', before, after) && relevant('protectedU', after))
-    return L('volet fermé ', 'shutter closed ') + n(before.protectedU, 2) + ' → ' + n(after.protectedU, 2)
+    return L('volet fermé ', 'shutter closed ') + inFull(before.protectedU, 2) + ' → ' + inFull(after.protectedU, 2)
   if ((key === 'example' && shortened) || (key === 'size' && grown))
-    return L('grande baie ', 'large window ') + n(before.bay, 1) + ' → ' + n(after.bay, 1) + ' m²'
+    return L('grande baie ', 'large window ') + inFull(before.bay, 1) + ' → ' + inFull(after.bay, 1) + ' m²'
   if (key === 'heat' && heated)
     return [labels().water.toLowerCase(), reading('water', before).number, '→', reading('water', after).number].join(
       ' '
@@ -352,9 +353,11 @@ function ownWords(before: Inputs, after: Inputs) {
           ? L('fenêtres', 'windows')
           : key === 'front'
             ? L('orientation', 'orientation')
-            : /(Beside|Away|Shift)$/.test(key)
-              ? L('ce qui est à côté', 'what stands beside it')
-              : L('réponses', 'answers')
+            : key === 'heatedFloors'
+              ? L('plancher chauffant', 'heated floor')
+              : /(Beside|Away|Shift)$/.test(key)
+                ? L('ce qui est à côté', 'what stands beside it')
+                : L('réponses', 'answers')
     )
   return [...new Set(words)].join(', ')
 }

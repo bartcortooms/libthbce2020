@@ -1,7 +1,7 @@
 // AMB-184: electric heaters and a heat pump water heater in each home of a study file.
 import { describe, expect, it } from 'vitest'
 import { importRseeEnergy, importRseeSummer } from 'libthbce2020'
-import { branchOf, codes, emitterOf, replaced, extracted, heatersOf, study, component, run, twoWaterHeaters } from './rsee-homes.js'
+import { branchOf, codes, emitterOf, replaced, extracted, matrix, outdoor, heatersOf, study, component, run, twoWaterHeaters } from './rsee-homes.js'
 
 describe('electric heaters and a heat pump water heater of a study file', () => {
   const alone = importRseeEnergy(study())
@@ -93,6 +93,15 @@ describe('electric heaters and a heat pump water heater of a study file', () => 
     expect(blocked('<Pvent_Gaine>0<', '<Pvent_Gaine>5<')).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<Id_SF_Extraction>1<', '<Id_SF_Extraction>2<', study(1, { water: extracted }))).toEqual(['WATER_HEATER_VALUES'])
     expect(blocked('<z_reg_appoint>2<', '<z_reg_appoint>5<')).toEqual(['TANK_CONTROL'])
+  })
+
+  it('are refused when a table has another size than the text prints for that air', () => {
+    // Figure 126, p. 782: 7 rows and 5 columns for outdoor air. Figure 127, p. 784: 7 rows and 6 columns for extracted air.
+    // The third column is 7 °C in the first and 15 °C in the second, so a table of the other size does not say at what temperature it was measured.
+    const as = (water, columns, column, rows = ' ;') => ({ ...water, machine: { ...water.machine, ...Object.fromEntries([['Performance', 2.9], ['Pabs', 0.4], ['COR', 1]].map(([name, value]) => [name, matrix(columns, column, value) + rows])) } })
+    const blocked = water => codes(importRseeEnergy(study(1, { water })).blockers)
+    expect([as(outdoor, 5, 2), as(extracted, 6, 3)].map(blocked)).toEqual([[], []])
+    for (const water of [as(outdoor, 6, 2), as(outdoor, 6, 3), as(outdoor, 4, 2), as(extracted, 5, 3), as(outdoor, 5, 2, ' ;0 0 0 0 0')]) expect(blocked(water)).toEqual(['WATER_HEATER_VALUES'])
   })
 })
 

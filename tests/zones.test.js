@@ -60,8 +60,10 @@ describe('what two zones share', () => {
   })
 
   it('gives both the longest heating season when the common heaters are always connected, and each its own with isolation', async () => {
-    const options = { indicators: ['finalEnergy'], hours: 'all' }, days = ({ hours }) => hours.energy.filter(row => row.hour % 24 === 0 && row.heatingAuthorized).length
-    const permanent = await run(declarationsOf(shared(1)), options), isolated = await run(declarationsOf(shared(0)), options)
+    const options = { indicators: ['finalEnergy', 'cep'], hours: 'all' }, days = ({ hours }) => hours.energy.filter(row => row.hour % 24 === 0 && row.heatingAuthorized).length
+    // Strong enough for every hour: where they are not, the text divides their heat by what each zone asks, and the library by area (AMB-233).
+    const strong = connection => declarationsOf(shared(connection)).map(zone => { zone.installation.components[0].generator.nominalPower *= 5; return zone })
+    const permanent = await run(strong(1), options), isolated = await run(strong(0), options)
     const [first, second] = permanent.zones
     // Annexe III Eqs. 839 and 840.
     expect(first.hours.energy.map(row => row.heatingAuthorized)).toEqual(second.hours.energy.map(row => row.heatingAuthorized))
@@ -72,6 +74,8 @@ describe('what two zones share', () => {
     expect(days(isolated.zones[0])).toBeLessThan(days(isolated.zones[1]))
     expect(first.finalEnergy.value).toBeGreaterThan(isolated.zones[0].finalEnergy.value)
     expect(second.finalEnergy.value).toBeCloseTo(isolated.zones[1].finalEnergy.value, 9)
+    const fast = await loadFast()
+    for (const [connection, { cep }] of [[1, permanent], [0, isolated]]) expect(fast.cepZones(strong(connection).map(compiled)).cep, String(connection)).toBeCloseTo(cep.value, 3)
   }, 120000)
 
   it('shares a lift by the load that serves each zone', async () => {

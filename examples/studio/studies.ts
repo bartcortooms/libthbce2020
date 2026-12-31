@@ -1,9 +1,13 @@
 // A study records settings and what was on screen, never results or weather files.
 import { colourKeys, colours } from './colours.ts'
 import { L, language, type Language } from './i18n.ts'
-import { declare, houses, largestBay } from './model.ts'
+import { declare, houses } from './model.ts'
 import { packages } from './packages.ts'
-import { equipmentKeys, isEquipment, refusal, sizeRange, sizes } from './equipment.ts'
+import { equipmentKeys, equipmentValues, refusal, sizes } from './equipment.ts'
+import { labels } from './changes.ts'
+import { junctionName } from './junction-names.ts'
+import { numberSettings, rangeOf } from './ranges.ts'
+import { checkDate, checkKeys, checkNumber, checkWord, ofVariant, unknown, WrongSetting } from './wrong-setting.ts'
 import { zones, climates } from './weather.ts'
 import { decisions, read, write } from './own.ts'
 import { wallSides } from './wall-side.ts'
@@ -13,8 +17,9 @@ import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { applied, differenceOf, firstOf, fitted, settled } from './variants.ts'
-import { isPsi } from './psi.ts'
-import type { Figure, Inputs, Near, NumberSetting, Part, Patch, Period, Setting, State, Variant } from './types.ts'
+import { isKind, psiRange, readPsi, writePsi } from './psi.ts'
+import type { Junction } from './psi.ts'
+import type { Figure, Inputs, Near, Part, Patch, Period, Setting, State, Variant } from './types.ts'
 
 const format = 'atelier-thbce/2',
   oldFormat = 'atelier-thbce/1'
@@ -54,22 +59,6 @@ const oldViews: Record<string, [Figure, Near]> = {
 /** The declaration of a large building of flats takes several MiB. */
 export const maxBytes = 20 * 1024 * 1024
 const prefix = '#study='
-const ranges: Record<NumberSetting, [min: number, max: number, step: number]> = {
-  size: [...sizeRange, 1],
-  width: [6, 16, 0.5],
-  bay: [1, 16, 0.5],
-  wall: [0.08, 0.6, 0.01],
-  roof: [0.06, 0.5, 0.01],
-  glass: [0.7, 3, 0.05],
-  protectedU: [0.6, 3, 0.02],
-  open: [0, 100, 5],
-  side: [0, 100, 5],
-  turn: [0, 270, 90],
-  inertia: [1, 5, 1],
-  q4: [0.1, 1.7, 0.05],
-  slab: [0.1, 8, 0.01],
-  joint: [0.1, 1, 0.01]
-}
 const controls: Setting[] = [
   'example',
   ...equipmentKeys,
@@ -82,7 +71,7 @@ const controls: Setting[] = [
   'future',
   'filing',
   'psi',
-  ...(Object.keys(ranges) as NumberSetting[])
+  ...numberSettings
 ]
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
 function separate({ system, ...input }: any) {
@@ -137,47 +126,49 @@ function exact(value: object, keys: string[]) {
 
 export const shareable = (input: Inputs) => !isDeclaration(input) && input.climate === 'open'
 
-function checkNumbers(input: Record<string, number>) {
-  for (const [key, [min, max, step]] of Object.entries(ranges)) {
-    const value = input[key]
-    check(
-      Number.isFinite(value) &&
-        value >= min &&
-        value <= max &&
-        Math.abs((value - min) / step - Math.round((value - min) / step)) < 1e-8
-    )
-  }
+/** Every setting of a house can be what it is, or the reason says which one cannot, and what it can be. */
+function checkValues(input: Record<string, unknown>, mine: boolean) {
+  const names = labels(),
+    words: Partial<Record<Setting, readonly unknown[]>> = {
+      example: houses().map(([key]) => key),
+      ...equipmentValues(),
+      climate: ['open', 'csv'],
+      zone: zones,
+      future: climates,
+      shutters: mine ? [true, false, 'motor', 'auto'] : [true, false],
+      ...Object.fromEntries(colourKeys.map(key => [key, ['usual', ...colours]])),
+      wallSide: mine ? wallSides : ['inside']
+    }
+  for (const [key, values] of Object.entries(words)) checkWord(names[key as Setting], key, input[key], values)
+  for (const key of numberSettings)
+    checkNumber(names[key], key, input[key], rangeOf(key, input.example as Inputs['example']))
+  checkDate(names.filing, 'filing', input.filing)
 }
-function checkDate(date: unknown) {
-  check(
-    date === '' ||
-      (typeof date === 'string' &&
-        /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-        date >= '2022-01-01' &&
-        Number.isFinite(Date.parse(date)) &&
-        new Date(date).toISOString().slice(0, 10) === date)
-  )
+/** The ψ of the junctions, in the one way that the page writes them. */
+function readJunctions(text: unknown, mine: boolean) {
+  check(typeof text === 'string' && (mine || !text))
+  const given = readPsi(text)
+  for (const [kind, value] of Object.entries(given)) {
+    if (!isKind(kind)) unknown(kind)
+    checkNumber(junctionName(kind as Junction), kind, value, { min: psiRange[0], max: psiRange[1], unit: 'W/(m·K)' })
+  }
+  return writePsi(given)
+}
+/** What does not go together is said by the equipment, in words. */
+function checkTogether(input: Inputs) {
+  const why = ['shell', 'custom'].includes(input.example) ? undefined : refusal(input)
+  if (why) throw new WrongSetting(why)
 }
 function readControls(saved: unknown, fromLink: boolean): Inputs {
   const input = modern(saved)
   const custom = isDeclaration(input)
   const mine = isDescribed(input)
-  exact(input, [...controls, ...(custom ? ['json'] : mine ? ['own'] : [])])
+  check(input && typeof input === 'object' && !Array.isArray(input))
+  checkKeys(input, [...controls, ...(custom ? ['json'] : mine ? ['own'] : [])], key => labels()[key as Setting] ?? key)
   check(!fromLink || shareable(input))
-  check(houses().some(([key]) => key === input.example) && isEquipment(input))
-  check(
-    ['open', 'csv'].includes(input.climate) &&
-      zones.includes(input.zone) &&
-      climates.includes(input.future) &&
-      (typeof input.shutters === 'boolean' || (mine && ['motor', 'auto'].includes(input.shutters)))
-  )
-  check(colourKeys.every(key => ['usual', ...colours].includes(input[key])))
-  check(wallSides.includes(input.wallSide) && (mine || input.wallSide === 'inside'))
-  checkNumbers(input)
-  check(isPsi(input.psi) && (mine || !input.psi))
-  check(input.bay <= largestBay(input.example))
-  check(['shell', 'custom'].includes(input.example) || !refusal(input))
-  checkDate(input.filing)
+  checkValues(input, mine)
+  input.psi = readJunctions(input.psi, mine)
+  checkTogether(input)
   if (custom) check(typeof input.json === 'string')
   if (mine) {
     check(typeof input.own === 'string' && input.own.length < 4096)
@@ -257,7 +248,7 @@ function readVariants(value: Study, house: Inputs, fromLink: boolean): Pick<Stud
   check(Array.isArray(variants) && variants.length > 0 && variants.length <= 30)
   check(!Object.hasOwn(value, 'variant') || (Number.isInteger(variant) && variant! >= 0 && variant! < variants.length))
   return {
-    variants: variants.map(item => readVariant(item, house, fromLink)),
+    variants: variants.map((item, i) => ofVariant(i + 1, () => readVariant(item, house, fromLink))),
     ...(variant === undefined ? {} : { variant })
   }
 }

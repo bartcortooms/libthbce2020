@@ -5,7 +5,7 @@ import { backupControlOf, file, heaterName, positive, tankControlOf, tanksOf, ty
 import { machineOf, onOutdoorAir, wallsOf } from './rsee-heat-pump.js'
 import type { Records } from './rsee-records.js'
 import { gasCondensing } from './rsee-shared-boiler.js'
-import { emittersBySort, factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
+import { emittersBySort, factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy, hasPipes } from './rsee-shared-plant.js'
 import type { Sharing } from './rsee-summer.js'
 import { tankValues } from './rsee-tanks.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -137,7 +137,7 @@ export function sharedPumpForYear(reading: Reading, names: Names, shared: Shared
   if (!heatPump || !control || !boilers || !heaters || !secondary || !emitter) return undefined
   const { pipes, primaryNetwork, position } = around
   mapped.add('SHARED_HEAT_PUMP', count)
-  if (pipes !== 'NONE') mapped.add('SHARED_HEATING_PIPES')
+  if (hasPipes(pipes)) mapped.add('SHARED_HEATING_PIPES')
   approximated.add('CHARGE_EXCHANGER')
   const homes = sharing?.homes ?? reading.homes, assemblyId = plantId + '-tank-assembly', { boilerBackup, backup } = boilers
   const storage = {

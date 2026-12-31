@@ -21,6 +21,7 @@ const own: Own = {
   roof: 'attic',
   wet: 'one',
   recharge: 'any',
+  heatedFloors: 'slab',
   frontBeside: 'open',
   rightBeside: 'open',
   backBeside: 'open',

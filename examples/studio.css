@@ -689,6 +689,8 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .exact input[type="range"] { width: 100%; }
 .exact input[type="date"] { display: block; padding: 6px 8px; margin: 5px 0; }
 .exact output { float: right; font-weight: 600; }
+.oldWindows { list-style: none; margin: 5px 0; padding: 0; } .oldWindows li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0; } .oldWindows .link { text-align: left; } .oldWindows .link[aria-pressed="true"] { font-weight: 600; } .oldWindows span { flex: none; }
+@media (max-width: 959px) { .oldWindows .link { min-height: 44px; } .oldWindows li { padding: 0; } }
 .typed { display: flex; align-items: center; gap: 8px; margin: 5px 0; } .typed input { width: 84px; padding: 6px 8px; font: inherit; }
 .junctions { margin: 5px 0; } .junctions th small { display: block; } .junctions td { white-space: nowrap; } .junctions :is(th, td):last-child { padding-right: 0; }
 .junctions input { width: 66px; padding: 5px 6px; font: inherit; text-align: right; } .junctions + .bad + .link { display: block; margin-bottom: 6px; }

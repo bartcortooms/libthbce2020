@@ -18,10 +18,11 @@ import { UsageType } from './method/core/building/types.js'
 import { outsideTankStatements } from './method/core/thermal-model/tank-place.js'
 import { hotWaterLoopStatements } from './method/core/thermal-model/hot-water-loop.js'
 import { residentialAssumptionsUsed } from './method/authoring/residential-evaluation-trace.js'
+import { heatedFloorStatements } from './method/authoring/heated-floors.js'
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
 import type { ResidentialAssumption, ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
 
-export const version = '0.24.1'
+export const version = '0.25.0'
 
 export interface SimulationOptions extends Recording {
   /** Omit to calculate all house indicators, or only Bbio for an envelope-only study. */
@@ -60,9 +61,9 @@ function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], bui
   })]
 }
 
-/** AMB-116, AMB-118 and AMB-119: what is not counted for a hot water tank outside the heated rooms. AMB-195: the flow of a loop. */
-const withTankOutside = (installation: { components?: readonly object[] } | undefined): ResidentialAssumption[] =>
-  [...outsideTankStatements(installation?.components ?? []), ...hotWaterLoopStatements(installation?.components ?? [])].map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
+/** AMB-116, AMB-118 and AMB-119: what is not counted for a hot water tank outside the heated rooms. AMB-195: the flow of a loop. AMB-630: heated floors on two storeys. */
+const withEquipmentNotes = (installation: { components?: readonly object[] } | undefined): ResidentialAssumption[] =>
+  [...outsideTankStatements(installation?.components ?? []), ...hotWaterLoopStatements(installation?.components ?? []), ...heatedFloorStatements(installation?.components ?? [])].map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
 
 /** Only beside a result that uses the installed ventilation, so the declaration has passed its checks. */
 function reportedVentilation({ dh, finalEnergy }: RawIndicators, request: Parameters<typeof extractionsOf>[0]): Pick<Report, 'extractions' | 'supply'> {
@@ -135,7 +136,7 @@ export async function simulateBeside(study: Study, options: SimulationOptions, s
     // years stay internal and are never cloned or serialized into the report.
     const { usage, dwellingInfo } = request.building.zones[0]!
     const flats = usage === UsageType.COLLECTIVE_HOUSING && dwellingInfo ? { flats: dwellingInfo.numberOfDwellings } : {}
-    return { ...metadata, ...flats, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withTankOutside(request.installation)], assumptionWarnings, limits,
+    return { ...metadata, ...flats, ...structuredClone({ scenario, actualEquipment, assumptions: [...withRevealsUncounted(assumptions, request.building), ...withEquipmentNotes(request.installation)], assumptionWarnings, limits,
       ...measures(result) }), ...reportedVentilation(result, request), ...finish(result) }
   }
 

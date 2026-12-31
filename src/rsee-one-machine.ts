@@ -25,7 +25,7 @@ const pivots = {
 type Use = keyof typeof pivots
 function pivotOf(records: Records, machine: XmlNode, use: Use) {
   const { row, column, chosen } = pivots[use]
-  return records.number(machine, 'Statut_Donnee' + use) === 1 && chosen.every(name => records.number(machine, name) === 1) ? tables(records, machine, use as Mode)(row, column) : undefined
+  return records.number(machine, 'Statut_Donnee' + use) === 1 && chosen.every(name => records.number(machine, name) === 1) ? tables(records, machine, use as Mode, 'Performance' + use, use === '_Ecs' ? [7, 5] : undefined)(row, column) : undefined
 }
 
 /** One use for the rooms, without limits of temperature: those of such a machine have not been met in a file. */

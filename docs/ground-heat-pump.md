@@ -160,9 +160,9 @@ hp: {
 | --- | --- |
 | `supplyWaterC` | Water that leaves for the floor, 15 to 25 °C. The control keeps it half a degree warmer |
 | `warmestGroundWaterC` | The ground cools only while its water is colder than this. Lower than `supplyWaterC` |
-| `floor.exchangeWPerK` | Heat that the floor takes up for each degree between the room and the water, for the whole floor |
+| `floor.exchangeWPerK` | Heat that the floor takes up for each degree between the room and the water, for all cooled floors together |
 | `floor.exchangeAtLowFlowWPerK` | The same at 30 % of the flow |
-| `floor.shareFromBelow` | Share of the heat in the water that comes from below the floor, not from the room |
+| `floor.shareFromBelow` | Share of the heat in the water that comes from below the floor, not from the room. With [heated floors on both storeys](floor-cooling.md#heated-floors-on-both-storeys) it is that of all floors together (AMB-631) |
 | `exchanger` | Size of the exchanger, and the flow of the water of the ground through it |
 | `pump` | The pump of the floor: `CONSTANT_SPEED`, `VARIABLE_CONSTANT_PRESSURE` or `VARIABLE_REDUCED_PRESSURE`. The pump of the ground is that of `groundSource` |
 
