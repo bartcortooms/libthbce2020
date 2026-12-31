@@ -5,6 +5,7 @@ import type { Quick } from './quick.ts'
 import type { OnePlant } from './plant-year.ts'
 import type { InParts } from './parts.ts'
 import type { ColourChoice } from './colours.ts'
+import type { WallSide } from './wall-side.ts'
 import type { Own } from './own.ts'
 import type { Brief } from './plan-import-brief.ts'
 import type {
@@ -96,6 +97,8 @@ export interface Inputs extends Equipment {
   glass: number
   /** Roller shutters on every window. `protectedU` is the U-value of a window behind a closed one. */
   shutters: Shutters
+  /** The side of the masonry with the insulation of the walls. Of a described house: see wall-side.ts. */
+  wallSide: WallSide
   wallColour: ColourChoice
   roofColour: ColourChoice
   protectedU: number

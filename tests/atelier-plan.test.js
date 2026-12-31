@@ -1407,7 +1407,7 @@ describe('A sunspace against the house', () => {
 describe('The example that the page opens with', () => {
   it('has an answer to every question, so that nothing in it is assumed', () => {
     const { answers, own } = describedBy(example)
-    expect(own.decided).toHaveLength(16)
+    expect(own.decided).toHaveLength(17)
     expect(assumed(example)).toBe(0)
     expect(isEstimate(example)).toBe(false)
     expect(answers).toMatchObject({ area: 105, storeys: 'two', rooms: 5 })

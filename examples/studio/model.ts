@@ -34,6 +34,7 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   glass: 1.25,
   protectedU: 1.06,
   shutters: true,
+  wallSide: 'inside',
   wallColour: 'usual',
   roofColour: 'usual',
   open: 40,
