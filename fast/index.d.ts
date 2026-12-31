@@ -73,6 +73,8 @@ export interface FastCep {
     readonly pumps: number
     /** What an air conditioner uses. */
     readonly cooling: number
+    /** The lifts of flats, offices and teaching: the part of one home in flats. Absent for a house. */
+    readonly lifts?: number
     /** The lump sum of a house that is hot in summer and has no air conditioning. */
     readonly coolingLumpSum: number
     readonly heatingGas: number
@@ -105,7 +107,7 @@ export interface FastCalculator {
    * such as for a tank that is too small for the house and is not warmed by a heat pump.
    */
   dh(study: Study): FastDh | FastRefusal
-  /** The Cep and the Cep,nr of a full study, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */
+  /** The Cep and the Cep,nr of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */
   cep(study: Study): FastCep | FastRefusal
 }
 

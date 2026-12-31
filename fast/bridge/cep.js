@@ -18,12 +18,14 @@ export const hourColumnsCep = ['heatingAuthorized', 'season', 'openAreaM2', 'air
 /** The prepared building and declarations for the Cep of a full study. */
 export function preparedCep(study) {
   const plan = lib.planOf(study)
-  const prepared = plan.kind === 'house' ? plan.plan.thc?.value : officesOf(plan)
+  const prepared = plan.kind === 'house' ? ofPermit(plan) : officesOf(plan)
   refuse(!(prepared?.thc || prepared?.equipment) || !prepared.building, 'NOT_PREPARED')
   refuse(!study.climate.available.thc || !hasColdWater(study.climate), 'NO_WEATHER')
   return prepared
 }
 
+/** A home, with the edition of the text that holds for its permit, which changes the trips of its lifts. */
+const ofPermit = ({ plan, request }) => plan.thc?.value && { ...plan.thc.value, edition: lib.annexEditionOf(request.permitDepositDate) }
 /** Offices and teaching, with the edition of the text that holds for their permit and the DH above which their lump sum for cooling stays the same. */
 function officesOf({ input, prepared, office }) {
   if (!office || !prepared.building) return undefined
@@ -128,9 +130,9 @@ export function numbersOfCep(prepared, climate) {
   for (const [name, value] of Object.entries(thc)) refuseField(value !== undefined && !fields.has(name), name)
   refuse(!hasNormalWind(thc), 'SITE_WIND')
   usesOf(thc)
-  const { zone, group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
+  const { group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
   const context = contextOf(prepared, rules, group)
-  const equipment = equipmentOf({ ...thc, sharedHp: sharedSystem }, context), start = startOf(thc.initialCheckpoint)
+  const equipment = equipmentOf({ ...thc, sharedHp: thc.sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
     ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, standbyOf(rules)), ...panelsOf(thc.photovoltaic, climate, rules),
     // In the year of the energy, only the fans of a group without cooling run (p. 993).

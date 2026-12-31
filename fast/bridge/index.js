@@ -150,7 +150,7 @@ export async function fastBbio(wasm) {
       if (several) {
         // Rooms that are cooled get no lump sum, and their DH may need what only the DH has not.
         const { dh } = prepared.building.zones[0].isCooled && !prepared.thc ? { dh: 0 } : dhOf(study, { anyway: options?.anyway }, true)
-        return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, [...rules, ...rulesOfCepBuilding], withDh(numbers, dh), options), options?.hours)
+        return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, [...rules, ...rulesOfCepBuilding(prepared)], withDh(numbers, dh), options), options?.hours)
       }
       const { dh } = dhOf(study, {}, true), year = calculateCep(study.climate, rules, numbers, options)
       return { ...cepOf(prepared, dh, year), ...(year.coldTank ? { coldTank: true } : {}), ...(year.hours ? { hours: year.hours } : {}) }

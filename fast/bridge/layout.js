@@ -25,8 +25,19 @@ export function preparedBbio(study) {
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
   // This one was found in homes, and the library keeps it for them.
-  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? ids.filter(id => id !== 'COOLING_START_THRESHOLD') : ids
+  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => id !== 'COOLING_START_THRESHOLD'), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }
+const has500Lux = ({ usage, groups }) => {
+  const old = usage === OFFICES ? groups.filter(({ roomLighting }) => roomLighting.edition !== 'FROM_MAY_2026') : []
+  refuse(old.length > 0 && old.length < groups.length, 'RULE', 'offices with rooms of two editions of the text')
+  return old.length > 0
+}
+/**
+ * Readings of the library in rooms of other uses than homes, as options of the engine. The last 25 hours of the year stand in no timetable: they are an ordinary week (AMB-315, AMB-480).
+ * A meeting room of offices needs 500 lx before the edition of May 2026, and closest to official results, and then 50 lx (AMB-363). `ids`: the rules of the profile.
+ */
+export const rulesOfRooms = ({ zones }, ids) => ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable',
+  ...(ids.includes('MEETING_ROOM_AT_500_LUX') || zones.some(has500Lux) ? ['rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building=like-other-meeting-rooms'] : [])]
 export const namesOf = (indicator, profile) => profile === undefined || profile === 'published' ? [] : lib.rulesOfProfile(indicator, profile) ?? []
 export function rulesOfProfile(indicator, profile, known) {
   if (profile === undefined || profile === 'published') return []
@@ -332,17 +343,13 @@ export function lightOf(building, { usage }, { id, roomLighting }, lampsOf = () 
 }
 
 /**
- * Readings of the library for uses with rooms that the engine does not have, so that its answer would be another. It gives a meeting room of offices the 50 lx of
- * the edition of May 2026 (AMB-363), and the last 25 hours of the year, which stand in no timetable, the first week of January, which is a holiday in every use but offices.
+ * Readings of the library for uses with rooms that the engine does not have, so that its answer would be another.
  */
 export function checkRooms({ zones }, ids, indicator = 'bbio') {
   for (const { usage, groups } of zones) for (const { roomLighting } of lib.hasRooms(usage) ? groups : []) {
     const { edition, locals } = roomLighting
-    // Installed lamps only follow the light that a room needs when a sensor or a dimmer does.
-    refuse(usage === OFFICES && locals.some(({ type, lamps }) => type === 'MEETING_ROOM' && (indicator === 'bbio' || lamps.daylightControl > 1)) && (edition !== 'FROM_MAY_2026' || ids.includes('MEETING_ROOM_AT_500_LUX')), 'RULE', 'a meeting room of offices at 500 lx')
     refuse(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') && usage !== SPORTS && locals.some(({ daylightAccessRatio }) => daylightAccessRatio !== 1), 'RULE', 'ROOM_DAYLIGHT_DIVIDED_TWICE')
     refuse(indicator !== 'bbio' && usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
-    refuse(indicator !== 'dh' && usage !== OFFICES, 'RULE', 'an ordinary week on the last day of the year for use ' + usage)
   }
 }
 

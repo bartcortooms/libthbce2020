@@ -1,7 +1,7 @@
 // Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
 // a new rule in the register is in neither list, so the test fails until somebody decides.
 
-/** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for the one with a reason. */
+/** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for those with a reason and for `bridge`: that asks the engine for an option under another name, or changes what goes in. */
 export const supported = {
   WINDOWS_ALL_YEAR: 'engine',
   WINDOWS_ON_RETURN: 'engine',
@@ -17,7 +17,7 @@ export const supported = {
   LAMPS_WARM_NEXT_HOUR: 'engine',
   SEASON_AT_8_UTC: 'engine',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices, teaching or a canteen has daylight in a part of it, the study is refused (RULE)',
-  MEETING_ROOM_AT_500_LUX: 'changes nothing in homes. Offices with a meeting room at 500 lx are refused (RULE)',
+  MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a home with one is refused (VENETIAN_BLIND)'
 }
 
@@ -43,11 +43,11 @@ export const supportedDh = {
   FANS_AT_SETPOINT: 'engine',
   SLOW_STORAGE_STANDS_STILL: 'engine',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices or teaching has daylight in a part of it, the study is refused (RULE)',
-  MEETING_ROOM_AT_500_LUX: 'changes nothing in homes. Offices with a meeting room at 500 lx and lamps that follow the daylight are refused (RULE)',
+  MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_AS_IN_BBIO: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)'
 }
-/** Known, for the Cep. `bridge`: it changes a product, before the engine begins. */
+/** Known, for the Cep. `bridge`: it changes a product or a part of the building, before the engine begins. */
 export const supportedCep = {
   WINDOWS_ON_RETURN: 'engine',
   WINDOWS_FOLLOW_NIGHT: 'engine',
@@ -69,12 +69,12 @@ export const supportedCep = {
   STANDBY_OF_COOLING_MODE: 'bridge',
   INVERTER_CURVE_POINTS: 'bridge',
   PANEL_TILT_AS_RADIANS: 'bridge',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
-  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses are calculated (NOT_A_HOUSE)',
-  NO_HALL_LIGHT: 'changes nothing: it is about flats, and only houses are calculated (NOT_A_HOUSE)',
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing in homes. Where a room of offices or teaching has daylight in a part of it, the study is refused (RULE)',
+  MEETING_ROOM_AT_500_LUX: 'bridge',
+  NO_HALL_LIGHT: 'bridge',
   TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
   HOT_WATER_TIME_PER_MACHINE: 'bridge',
-  CAR_PARK_DETECTED_ALL_DAY: 'changes nothing: a car park is refused (EQUIPMENT)',
+  CAR_PARK_DETECTED_ALL_DAY: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
   WOOD_BOILER_LOSS_OF_2012: 'changes nothing: a wood boiler is refused (EQUIPMENT)',
   DRAW_BY_THE_SECOND_TANK: 'changes nothing: a second tank is refused (EQUIPMENT)'

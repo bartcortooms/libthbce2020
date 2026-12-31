@@ -1,7 +1,7 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms } from './layout.js'
 import { emitterOf, equipmentOf, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
@@ -60,9 +60,10 @@ export function numbersOfDh({ building, declarations }) {
 }
 
 /** Changes with the layout that `engine/src/flat_building_dh.rs` reads. */
-const BUILDING_VERSION = 1
-/** The library starts offices at 19 °C and everything else in a steady state (AMB-391). */
-export const rulesOfDhBuilding = ({ declarations }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...(!declarations ? ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass'] : [])]
+const BUILDING_VERSION = 2
+/** The library starts offices at 19 °C, the mass of a day too, and everything else in a steady state (AMB-391). */
+export const rulesOfDhBuilding = ({ building, declarations, equipment }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor',
+  ...(declarations ? [] : ['group-heat-balance.start-of-the-summer-year=19-degrees-in-the-mass-too', ...rulesOfRooms(building, namesOf('dh', profileOf({ equipment })))])]
 export const isDhBuilding = ({ building }) => !isPlainHouse(building)
 
 /** The only group of a zone, up to its lamps, and what the sun does to it in the DH. A zone of one group has a balance of its own. `start`: air, mass and moisture before the year. */
@@ -78,7 +79,7 @@ export function zoneOfOne(building, { opens, timetables, floorAboveGround, inlet
 }
 const inSummer = (building, { summer, systems, ...rooms }) => {
   const { rooms: numbers, solar } = zoneOfOne(building, rooms)
-  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0])
+  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0])
 }
 
 /** Flats: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */

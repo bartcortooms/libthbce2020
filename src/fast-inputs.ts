@@ -29,6 +29,7 @@ export { emitterOf as emitterOfOffices, unitsOf as unitsThatOnlyHeat } from './m
 export { emittersOfUnits } from './method/simulation/office-air-units.js'
 export { coldEmitterOf } from './method/simulation/office-circuits.js'
 export { mostPeoplePerM2 } from './method/simulation/office-lifts.js'
+export { tripsOf } from './method/core/lifts.js'
 export { highestDegreeHours } from './office-energy.js'
 export { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 export { resolveEmittersOfParts } from './method/core/thermal-model/dh-heating-emission.js'
