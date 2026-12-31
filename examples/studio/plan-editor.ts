@@ -139,10 +139,13 @@ function hintNow(): { text: string; bad?: boolean } {
     }
   if (desk.part)
     return {
-      text: desk.pulled && desk.said ? desk.said : L(
-        'Tirez la partie marquée. Ses deux bouts glissent le long du mur.',
-        'Pull the marked part. Its two ends slide along the wall.'
-      )
+      text:
+        desk.pulled && desk.said
+          ? desk.said
+          : L(
+              'Tirez la partie marquée. Ses deux bouts glissent le long du mur.',
+              'Pull the marked part. Its two ends slide along the wall.'
+            )
     }
   return { text: L('Tapez une longueur ou tirez un mur.', 'Type a length or pull a wall.') }
 }

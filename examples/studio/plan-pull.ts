@@ -1,16 +1,29 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
-import { movedWords, pushWithOpenings } from './plan-push.ts'
-import type { Moved } from './plan-push.ts'
+import { areaWords, goneWords, narrowedWords, partLimits, pushWithOpenings } from './plan-push.ts'
 import { settleBeside } from './plan-sunspace.ts'
 import { phone } from './screen.ts'
 import { draw, state } from './store.ts'
-import { againstOf, along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, boxOf, Refused, sideOf } from './plan-house.ts'
+import {
+  againstOf,
+  along,
+  cm,
+  cutCorner,
+  indexOf,
+  lengthOf,
+  outward,
+  pullWall,
+  boxOf,
+  Refused,
+  sideOf
+} from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
 import { dial, frame, setOrigin, takesOpenings, underRoof } from './plan-sheet.ts'
 import { answerHere, change, changeOpenings, desk, goTo, keep, roomNow, seen, tried } from './plan-state.ts'
 import { leastStep } from './plan-upper.ts'
-import { describedBy } from './own.ts'
+import { describe, describedBy } from './own.ts'
+import { L } from './i18n.ts'
+import type { Taken } from './plan-push.ts'
 import type { Against, Floor, Opening, XY } from './plan-house.ts'
 
 /** What stands against a wall from outside. */
@@ -60,9 +73,9 @@ export function pushed(plan: Floor, id: string, by: number) {
   const { from, to } = desk.part!
   let middle: XY = [0, 0],
     begins: XY = [0, 0],
-    moved: Moved | undefined
+    taken: Taken = { gone: [], narrowedM2: 0 }
   const own = tried(next => {
-    moved = pushWithOpenings(next, indexOf(next, id), from, to, by)
+    taken = pushWithOpenings(next, indexOf(next, id), from, to, by)
     const i = indexOf(next, 'p2'),
       [a, b] = [next.pts[i], next.pts[i + 1]],
       { x0, y0 } = boxOf(next.pts)
@@ -70,9 +83,20 @@ export function pushed(plan: Floor, id: string, by: number) {
     begins = [x0, y0]
     settleGarage(next)
     settleBeside(next)
-    // From here on the openings are those of the plan, also where they are supposed: they stay where one saw them.
+    // From here on the openings are those of the plan, also where they are assumed: they stay where one saw them.
   }, true)
-  return { own, middle, begins, said: moved && movedWords(moved) }
+  const after = describe(own),
+    ceiled =
+      seen().plan.open && !after.plan?.open
+        ? L('Toutes les pièces ont de nouveau un plafond.', 'Every room has a ceiling again.')
+        : undefined,
+    said = [
+      goneWords(plan, indexOf(plan, id), taken),
+      narrowedWords(taken),
+      ceiled,
+      areaWords(describedBy(state.inputs).answers.area, after.answers.area)
+    ]
+  return { own, middle, begins, said: said.filter(Boolean).join(' ') || undefined }
 }
 /** Pushes it from the buttons beside the plan. */
 export function pushBy(id: string, by: number) {
@@ -174,8 +198,14 @@ function pulledTo({ kind, id, from, plan, wall, part }: Drag, to: XY) {
       long = lengthOf(plan, i)
     desk.part =
       id === '0'
-        ? { from: Math.max(0.5, Math.min(tenth(part!.from + by), part!.to - 1)), to: part!.to }
-        : { from: part!.from, to: Math.min(long - 0.5, Math.max(tenth(part!.to + by), part!.from + 1)) }
+        ? {
+            from: Math.max(partLimits.beside, Math.min(tenth(part!.from + by), part!.to - partLimits.least)),
+            to: part!.to
+          }
+        : {
+            from: part!.from,
+            to: Math.min(long - partLimits.beside, Math.max(tenth(part!.to + by), part!.from + partLimits.least))
+          }
     return
   }
   if (kind === 'part') {

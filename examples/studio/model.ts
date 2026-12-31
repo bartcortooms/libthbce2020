@@ -569,7 +569,13 @@ function volume({
     hips = roof.kind === 'UNHEATED_ATTIC' && roof.ends === 'HIPS',
     gables = pitch && (hips || footprint.length > 6) ? (hips ? [] : gablesIn(footprint)) : undefined,
     // Over an L the wider wing has the highest ridge.
-    span = gables ? 2 * roofOver(footprint, gables).top : footprint.length === 4 ? (ridgeAxis === 'x' ? depth : width) : Math.max(...wingsOf(footprint).widths)
+    span = gables
+      ? 2 * roofOver(footprint, gables).top
+      : footprint.length === 4
+        ? ridgeAxis === 'x'
+          ? depth
+          : width
+        : Math.max(...wingsOf(footprint).widths)
   return {
     footprint,
     faces: sides.map(({ id }) => id),

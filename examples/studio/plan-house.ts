@@ -311,6 +311,23 @@ function closest(plan: Outline, across: 'rooms' | 'court') {
     }
   return least
 }
+/** Two inside corners that nearly touch across the rooms: the house would be cut in two there. */
+function pinched(plan: Outline) {
+  const hollow = plan.pts.flatMap((p, i) => {
+    const [a, b] = [outward(plan, prev(i, plan.pts.length)), outward(plan, i)]
+    return inside(plan, i) ? [{ p, away: [a[0] + b[0], a[1] + b[1]] }] : []
+  })
+  return hollow.some(({ p, away }) =>
+    hollow.some(other => {
+      const far = [0, 1].map(axis => (p[axis] - other.p[axis]) * away[axis])
+      return (
+        other.away.every((way, axis) => way === -away[axis]) &&
+        Math.min(...far) > -1e-6 &&
+        Math.max(...far) < narrowest(plan) - 1e-6
+      )
+    })
+  )
+}
 /** Two walls that do not follow each other meet. */
 function crosses(plan: Outline) {
   const { pts } = plan,
@@ -324,10 +341,24 @@ function crosses(plan: Outline) {
     }
   return false
 }
-/** Refuses an outline that the page does not calculate. It takes a rectangle or an L with room inside. */
+/** The most walls of a floor that the library calculates. */
+export const mostWalls = 24
+/** A wall that runs back along the one before it. */
+const turnsBack = (plan: Outline) =>
+  plan.pts.some((_, i) => {
+    const [[ax, ay], [bx, by]] = [along(plan, prev(i, plan.pts.length)), along(plan, i)]
+    return ax * bx + ay * by < 0
+  })
+/** Refuses an outline that the page does not calculate. It takes any with right angles and room inside. */
 export function sound(plan: Outline, leastM2 = 20) {
   const { width, depth, cutWidth = 0, cutDepth = 0 } = measuresOf(plan)
-  if (plan.pts.length > 10) refuse(L('La page dessine dix murs au plus.', 'The page draws ten walls at most.'))
+  if (plan.pts.length > mostWalls)
+    refuse(
+      L(
+        `La page calcule une maison de ${mostWalls} murs au plus.`,
+        `The page calculates a house of ${mostWalls} walls at most.`
+      )
+    )
   if (Math.max(width, depth) > longest)
     refuse(L(`Un mur mesure ${longest} m au plus.`, `A wall is ${longest} m long at most.`))
   if (plan.pts.some((_, i) => lengthOf(plan, i) < shortest - 1e-6))
@@ -338,8 +369,17 @@ export function sound(plan: Outline, leastM2 = 20) {
       )
     )
   if (plan.pts.length > 6 && closest(plan, 'court') < 1 - 1e-6)
-    refuse(L('Il resterait moins de 1 m entre deux murs, dehors.', 'Less than 1 m would be left between two walls, outside.'))
-  if (Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) || (plan.pts.length > 6 && closest(plan, 'rooms') < narrowest(plan) - 1e-6) || areaOf(plan.pts) < leastM2 || crosses(plan))
+    refuse(
+      L('Il resterait moins de 1 m entre deux murs, dehors.', 'Less than 1 m would be left between two walls, outside.')
+    )
+  if (
+    Math.min(width - cutWidth, depth - cutDepth) < narrowest(plan) ||
+    (plan.pts.length > 6 && closest(plan, 'rooms') < narrowest(plan) - 1e-6) ||
+    areaOf(plan.pts) < leastM2 ||
+    turnsBack(plan) ||
+    pinched(plan) ||
+    crosses(plan)
+  )
     refuse(L('Il resterait trop peu de place à l’intérieur.', 'Too little room would be left inside.'))
 }
 /** Every wall keeps its way: a wall pulled past its neighbour would turn round. */
@@ -414,7 +454,8 @@ export function pushPart(plan: Floor, i: number, from: number, to: number, by: n
     o = outward(plan, i),
     wall = plan.walls[i],
     spot = (u: number, v: number): XY => [cm(a[0] + t[0] * u + o[0] * v), cm(a[1] + t[1] * u + o[1] * v)],
-    { given: _, ...rest } = wall
+    rest = { ...wall }
+  delete rest.given
   for (const item of standing(plan)) {
     if (item.wall !== wall.id) continue
     const middle = item.at + item.w / 2
@@ -424,8 +465,15 @@ export function pushPart(plan: Floor, i: number, from: number, to: number, by: n
   plan.pts.splice(i + 1, 0, spot(from, 0), spot(from, by), spot(to, by), spot(to, 0))
   plan.walls.splice(
     ...([i, 1] as const),
-    ...[{ ...rest, id: wall.id }, { id: 'p1', given: true }, { ...rest, id: 'p2', given: true }],
-    ...[{ id: 'p3', given: true }, { ...rest, id: 'p4' }]
+    ...[
+      { ...rest, id: wall.id },
+      { id: 'p1', given: true },
+      { ...rest, id: 'p2', given: true }
+    ],
+    ...[
+      { id: 'p3', given: true },
+      { ...rest, id: 'p4' }
+    ]
   )
 }
 /** Two corners more in the place of one: a rectangle becomes an L. The hollow corner of an L is filled again. */

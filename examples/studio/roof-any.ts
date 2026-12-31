@@ -1,4 +1,4 @@
-// ESSAI, non versé. The roof of one pitch over any right-angled outline, with gables or hips.
+// The roof of one pitch over any right-angled outline, with gables or hips.
 // At a place the roof is as high as half the largest square around it that fits in the outline. A gable wall does not
 // count for that square: its wing is taken as longer, and the roof is cut off again at the wall.
 import { EAVES, VERGE } from './house-measures.ts'
@@ -64,9 +64,7 @@ function boxesIn(pts: readonly Point[]): Box[] {
   const all = pairs(pts.map(([x]) => x)).flatMap(([x0, x1]) =>
     pairs(pts.map(([, y]) => y)).flatMap(([y0, y1]) => (holds(pts, [x0, x1, y0, y1]) ? [[x0, x1, y0, y1] as Box] : []))
   )
-  return all.filter(
-    a => !all.some(b => b !== a && b[0] <= a[0] && b[1] >= a[1] && b[2] <= a[2] && b[3] >= a[3])
-  )
+  return all.filter(a => !all.some(b => b !== a && b[0] <= a[0] && b[1] >= a[1] && b[2] <= a[2] && b[3] >= a[3]))
 }
 /** Each side of a box as a slope: metres in from it. */
 const sidesOf = ([x0, x1, y0, y1]: Box): [number, number, number][] => [[1, 0, -x0], [-1, 0, x1], [0, 1, -y0], [0, -1, y1]] // prettier-ignore
@@ -82,7 +80,9 @@ const cutAlong = (cells: Point[][], line: Plane) =>
       cell.flatMap((p, i) => {
         const [d, e] = [sides[i] * sign, at(sides, i + 1) * sign],
           here = d > -1e-7 ? [p] : []
-        return (d > 1e-7 && e < -1e-7) || (d < -1e-7 && e > 1e-7) ? [...here, lerp(p, at(cell, i + 1), d / (d - e))] : here
+        return (d > 1e-7 && e < -1e-7) || (d < -1e-7 && e > 1e-7)
+          ? [...here, lerp(p, at(cell, i + 1), d / (d - e))]
+          : here
       })
     return [half(1), half(-1)]
   })
@@ -154,7 +154,10 @@ export function roofOver(pts: readonly Point[], gables: readonly number[]) {
       return planes.find(plane => plane.every((v, i) => Math.abs(v - found[i]) < 1e-4))!
     }
   for (const cell of cells) {
-    const middle: Point = [0, 1].map(axis => cell.reduce((sum, p) => sum + p[axis], 0) / cell.length) as [number, number],
+    const middle: Point = [0, 1].map(axis => cell.reduce((sum, p) => sum + p[axis], 0) / cell.length) as [
+        number,
+        number
+      ],
       plane = planeAt(middle)
     over.set(plane, [...(over.get(plane) ?? []), cell])
   }

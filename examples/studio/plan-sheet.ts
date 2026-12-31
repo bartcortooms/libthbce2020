@@ -235,19 +235,34 @@ function partShapes(plan: Floor) {
     s(
       'g.planPart',
       {
-        ...handle('part', 'part', true, L('Partie du mur. Flèches pour la pousser.', 'Part of the wall. Arrows push it.')),
+        ...handle(
+          'part',
+          'part',
+          true,
+          L('Partie du mur. Flèches pour la pousser.', 'Part of the wall. Arrows push it.')
+        ),
         style: { cursor: upright ? 'ew-resize' : 'ns-resize' }
       },
-      s('path.band', { d: line([spot(part.from, 0), spot(part.to, 0), spot(part.to, thick), spot(part.from, thick)]) + 'Z' }),
+      s('path.band', {
+        d: line([spot(part.from, 0), spot(part.to, 0), spot(part.to, thick), spot(part.from, thick)]) + 'Z'
+      }),
       s('path.hit', { d: line([spot(part.from, thick / 2), spot(part.to, thick / 2)]) }),
-      s('path.planPartWay', { d: arrow(1) + arrow(-1), transform: `translate(${x} ${y})` + (upright ? ' rotate(90)' : '') })
+      s('path.planPartWay', {
+        d: arrow(1) + arrow(-1),
+        transform: `translate(${x} ${y})` + (upright ? ' rotate(90)' : '')
+      })
     ),
     ...[part.from, part.to].map((u, k) => {
       const [cx, cy] = spot(u, thick / 2)
       return s(
         'g.planCorner.on',
         {
-          ...handle('partEnd', k, false, k ? L('Fin de la partie', 'End of the part') : L('Début de la partie', 'Start of the part')),
+          ...handle(
+            'partEnd',
+            k,
+            false,
+            k ? L('Fin de la partie', 'End of the part') : L('Début de la partie', 'Start of the part')
+          ),
           style: { cursor: upright ? 'ns-resize' : 'ew-resize' }
         },
         s('circle.hit', { cx, cy, r: 20 }),

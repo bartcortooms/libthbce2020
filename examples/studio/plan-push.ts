@@ -1,131 +1,127 @@
-// ESSAI, non versé. The openings of a house of which a part of a wall goes in or out. Those on other walls stay where they
-// are. On the pushed wall each keeps its place if it fits, or else moves or shrinks as little as it can.
-import { L, n } from './i18n.ts'
+// A part of a wall goes in or out by itself, so that a rectangle becomes a U, a T or a Z. The openings on the other walls stay
+// where they are. On the pushed wall each keeps its place if it fits. Otherwise it moves, or shrinks where the page assumed
+// it, as little as it can. One that has no place left goes, and the page says which.
+import { fixed, L, n } from './i18n.ts'
 import { coveredBy } from './plan-garage.ts'
-import { cm, pushPart, reach, sideOf } from './plan-house.ts'
+import { cm, metres, pushPart, reach } from './plan-house.ts'
+import { kindName, wallName } from './plan-words.ts'
 import type { Floor, Opening } from './plan-house.ts'
 
-/** An opening that nobody placed may shrink to this width and no further. */
-const least = 0.6
-/** Wall that stays beside a window that the page places again. */
-const beside = 0.2
-/** Less than this is not worth a window of its own, in m². */
-const spare = 0.4
-type Gap = [from: number, to: number]
-const size = ({ w, h }: Pick<Opening, 'w' | 'h'>) => w * h
+/** The shortest part, and what stays of the wall at each side of it, in metres. */
+export const partLimits = { least: 1, beside: 0.5 } as const
+/** An assumed window shrinks to this width and no further. */
+const narrow = 0.6
+/** Wall that stays beside a window that has to move, where there is room for it. */
+const clear = 0.2
 
 /** The free stretches of a wall, for one level. */
-function gapsOf(floor: Floor, i: number, level: Opening['level']): Gap[] {
+function gapsOf(floor: Floor, i: number, level: Opening['level']) {
   const [first, last] = reach(floor, i),
     { id } = floor.walls[i],
     covered = level === 'ground' ? coveredBy(floor, i) : undefined,
-    taken: Gap[] = [
-      ...floor.openings.filter(item => item.wall === id && item.level === level).map(({ at, w }): Gap => [at, at + w]),
-      ...(covered ? [covered] : [])
-    ].toSorted((a, b) => a[0] - b[0]),
-    gaps: Gap[] = []
+    taken = [
+      ...floor.openings.filter(item => item.wall === id && item.level === level).map(({ at, w }) => [at, at + w]),
+      ...(covered ? [covered] : []),
+      [last, last]
+    ].sort((a, b) => a[0] - b[0]),
+    gaps: [from: number, to: number][] = []
   let from = first
-  for (const [a, b] of [...taken, [last, last] as Gap]) {
+  for (const [a, b] of taken) {
     if (a - from > 0.01) gaps.push([from, a])
     from = Math.max(from, b)
   }
   return gaps
 }
-export interface Moved {
-  /** How many openings lost their place, in how many the page gave the area back, and on which side, in m². */
-  gone: number
-  back: number
-  elsewhere: number
-  lost: number
+/** Where a wall of the pushed part begins on the wall that was. */
+interface Stretch {
+  k: number
+  start: number
+}
+/** The place on the pushed wall that changes the opening the least. */
+function nearestPlace(floor: Floor, stretches: Stretch[], { kind, level, assumed, at, w }: Opening) {
+  const least = assumed && kind !== 'door' ? Math.min(narrow, w) : w - 0.005,
+    places = stretches.flatMap(({ k, start }) =>
+      gapsOf(floor, k, level).flatMap(([a, b]) => {
+        const wide = Math.min(w, Math.floor((b - a + 1e-6) * 100) / 100)
+        if (wide < least) return []
+        const free = Math.min(clear, Math.max(0, (b - a - wide) / 2)),
+          from = Math.max(a + free, Math.min(at + (w - wide) / 2 - start, b - wide - free)),
+          moved = Math.abs(start + from + wide / 2 - at - w / 2)
+        return [{ wall: floor.walls[k].id, at: cm(from), w: cm(wide), cost: moved + (w - wide) * 2 }]
+      })
+    ),
+    best = places.sort((a, b) => a.cost - b.cost)[0]
+  return best && { wall: best.wall, at: best.at, w: best.w }
+}
+/** What the push took from the openings: those that had to go, and the area that others lost as they shrank, in m². */
+export interface Taken {
+  gone: Opening[]
+  narrowedM2: number
 }
 /** Pushes the part and settles what stood on the wall. */
-export function pushWithOpenings(floor: Floor, i: number, from: number, to: number, by: number): Moved {
-  const wall = floor.walls[i].id,
-    here = floor.openings.filter(item => item.wall === wall),
-    before = here.map(item => ({ ...item }))
-  floor.openings = floor.openings.filter(item => item.wall !== wall)
+export function pushWithOpenings(floor: Floor, i: number, from: number, to: number, by: number): Taken {
+  const { id } = floor.walls[i],
+    here = floor.openings.filter(({ wall }) => wall === id),
+    waiting: Opening[] = [],
+    gone: Opening[] = []
+  let narrowedM2 = 0
+  floor.openings = floor.openings.filter(({ wall }) => wall !== id)
   pushPart(floor, i, from, to, by)
-  // The three parts of the wall that was, each with where it begins on it.
-  const parts = [
-      { k: i, start: 0 },
-      { k: i + 2, start: from },
-      { k: i + 4, start: to }
-    ],
-    waiting: Opening[] = []
-  for (const item of before) {
-    const part = parts.find(({ k, start }) => {
+  const stretches = [
+    { k: i, start: 0 },
+    { k: i + 2, start: from },
+    { k: i + 4, start: to }
+  ]
+  for (const item of here) {
+    const home = stretches.find(({ k, start }) => {
       const [a, b] = reach(floor, k)
       return item.at >= start + a - 0.005 && item.at + item.w <= start + b + 0.005
     })
-    if (part) floor.openings.push({ ...item, wall: floor.walls[part.k].id, at: cm(item.at - part.start) })
+    if (home) floor.openings.push({ ...item, wall: floor.walls[home.k].id, at: cm(item.at - home.start) })
     else waiting.push(item)
   }
-  const lost = new Map<Opening['level'], number>(),
-    lose = (level: Opening['level'], area: number) => lost.set(level, (lost.get(level) ?? 0) + area)
-  let gone = 0
-  // The door comes first: it stays on its side of the house.
-  for (const item of waiting.toSorted((a, b) => Number(b.kind === 'door') - Number(a.kind === 'door') || b.w - a.w)) {
-    const fixed = !item.assumed || item.kind === 'door',
-      places = parts.flatMap(({ k, start }) =>
-        gapsOf(floor, k, item.level).flatMap(([a, b]) => {
-          const w = Math.min(item.w, Math.floor((b - a + 1e-6) * 100) / 100)
-          if (w < (fixed ? item.w - 0.005 : Math.min(least, item.w))) return []
-          // Clear of the corner where there is room for that.
-          const clear = Math.min(beside, Math.max(0, (b - a - w) / 2)),
-            at = Math.max(a + clear, Math.min(item.at + (item.w - w) / 2 - start, b - w - clear)),
-            moved = Math.abs(start + at + w / 2 - item.at - item.w / 2)
-          return [{ k, at, w, cost: moved + (item.w - w) * 2 }]
-        })
-      ),
-      best = places.toSorted((a, b) => a.cost - b.cost)[0]
-    if (best) {
-      floor.openings.push({ ...item, wall: floor.walls[best.k].id, at: cm(best.at), w: cm(best.w) })
-      lose(item.level, (item.w - best.w) * item.h)
-    } else {
-      gone++
-      if (item.kind !== 'door') lose(item.level, size(item))
-    }
+  // The door comes first, then what somebody placed, then the widest.
+  const rank = ({ kind, assumed }: Opening) => (kind === 'door' ? 0 : assumed ? 2 : 1)
+  for (const item of waiting.sort((a, b) => rank(a) - rank(b) || b.w - a.w)) {
+    const place = nearestPlace(floor, stretches, item)
+    if (place) {
+      floor.openings.push({ ...item, ...place })
+      narrowedM2 += (item.w - place.w) * item.h
+    } else gone.push(item)
   }
-  const result: Moved = { gone, back: 0, elsewhere: 0, lost: 0 },
-    side = sideOf(floor, i)
-  for (const [level, area] of lost) {
-    let left = area
-    for (const own of [true, false])
-      while (left >= spare) {
-        const free = floor.pts
-            .map((_, k) => k)
-            .filter(k => (sideOf(floor, k) === side) === own && !floor.walls[k].joined)
-            .flatMap(k => gapsOf(floor, k, level).map(([a, b]) => ({ k, a, room: b - a - 2 * beside })))
-            .toSorted((a, b) => b.room - a.room)[0],
-          // A window of the ordinary height, or a tall one where that would be too wide.
-          [h, sill, kind] = !free || left / 1.2 <= free.room ? ([1.2, 0.95, 'window'] as const) : ([2.1, 0.05, 'bay'] as const),
-          w = free ? Math.min(cm(left / h), cm(free.room)) : 0
-        if (!free || w < least - 0.2) break
-        floor.openings.push({
-          ...{ id: 'n' + floor.openings.length + level, wall: floor.walls[free.k].id, level, kind, w, h, sill },
-          ...{ at: cm(free.a + beside + (free.room - w) / 2), assumed: true }
-        })
-        left -= w * h
-        result[own ? 'back' : 'elsewhere'] += w * h
-      }
-    result.lost += Math.max(0, left)
-  }
-  return result
+  return { gone, narrowedM2 }
 }
-/** One line, and only when an opening had to go or the house has less glass than before. */
-export function movedWords({ gone, back, elsewhere, lost }: Moved): string | undefined {
-  if (!gone && lost < spare) return
-  const m2 = (value: number) => n(value, 1) + '\u00a0m²'
-  return [
-    gone
-      ? gone > 1
-        ? L(`${gone} ouvertures n’avaient plus de place sur ce mur.`, `${gone} openings no longer had room on this wall.`)
-        : L('Une ouverture n’avait plus de place sur ce mur.', 'One opening no longer had room on this wall.')
-      : '',
-    back ? L(`${m2(back)} de fenêtres remis du même côté.`, `${m2(back)} of windows put back on the same side.`) : '',
-    elsewhere ? L(`${m2(elsewhere)} de fenêtres remis sur un autre côté.`, `${m2(elsewhere)} of windows put back on another side.`) : '',
-    lost >= spare ? L(`${m2(lost)} de fenêtres en moins.`, `${m2(lost)} of windows less.`) : ''
-  ]
-    .filter(Boolean)
-    .join(' ')
+/** Less glass than this is not worth a sentence, in m². */
+const little = 0.4
+/** Windows that the page assumed and that are narrower now. */
+export const narrowedWords = ({ narrowedM2 }: Taken) =>
+  narrowedM2 < little
+    ? undefined
+    : L(
+        `Fenêtres supposées plus étroites : ${n(narrowedM2, 1)} m² de moins.`,
+        `Assumed windows made narrower: ${n(narrowedM2, 1)} m² less.`
+      )
+/** Which openings went, each by its size and by where it was on the wall before the push. */
+export function goneWords(floor: Floor, i: number, { gone }: Taken): string | undefined {
+  if (!gone.length) return
+  const list = gone.map(
+    ({ kind, level, at, w, h }) =>
+      `${kindName(kind).toLowerCase()} ${L('de', 'of')} ${fixed(w, 2)} × ${fixed(h, 2)} m` +
+      (level === 'ground' ? '' : L(' à l’étage', ' upstairs')) +
+      L(`, à ${metres(at)} m du bout gauche`, `, ${metres(at)} m from the left end`)
+  )
+  return L(
+    `Enlevé, faute de place (${wallName(floor, i).toLowerCase()}) : ${list.join(' ; ')}.`,
+    `Removed for want of room (${wallName(floor, i).toLowerCase()}): ${list.join('; ')}.`
+  )
+}
+/** A figure per m² says little of a change of shape when the house has another area after it. */
+export function areaWords(before: number, after: number): string | undefined {
+  const more = Math.round(after - before),
+    size = Math.abs(more)
+  if (!more) return
+  return L(
+    `${size} m² habitables de ${more < 0 ? 'moins' : 'plus'} : le Bbio et le Cep comptent par m².`,
+    `${size} m² of living area ${more < 0 ? 'less' : 'more'}: Bbio and Cep count per m².`
+  )
 }

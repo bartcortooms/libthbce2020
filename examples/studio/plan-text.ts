@@ -18,7 +18,19 @@
 //   v0-150-400-300.h250.b~       the sunspace: its wall, place, width, depth, height, with outside b(linds) or n(one)
 //   p0-150-400-300.h250.s~       a pergola, up to four of them: the same, with s(lats), f(ull roof), c(loth), l(eaves) or n(ot counted) on it
 import { shadeFits, shadeSides, type Shades } from './shades.ts'
-import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
+import {
+  along,
+  areaOf,
+  boxOf,
+  cm,
+  floorOf,
+  lengthOf,
+  levels,
+  mostWalls,
+  openingsOf,
+  sound,
+  thickFits
+} from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
 import { sunspaceFits } from './plan-sunspace.ts'
 import { mostPergolas, pergolaFits } from './plan-pergola.ts'
@@ -163,7 +175,7 @@ function readShades(text: string): Shades | undefined {
 }
 function readOpening(text: string, level: Level, id: string, walls: number): Opening {
   const [, letter, wall, ...sizes] =
-      /^([wbdr])(\d)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})((?:[olr]\d{1,3}-\d{1,3})*)(~?)$/.exec(text) ?? [],
+      /^([wbdr])(\d\d?)-(-?\d{1,4})-(\d{2,3})-(\d{2,3})-(\d{1,3})((?:[olr]\d{1,3}-\d{1,3})*)(~?)$/.exec(text) ?? [],
     assumed = sizes.pop(),
     shades = readShades(sizes.pop() ?? '')
   check(
@@ -178,13 +190,13 @@ function readOpening(text: string, level: Level, id: string, walls: number): Ope
     ...(assumed ? { assumed: true } : {})
   }
 }
-/** Four or six walls that turn at each corner, from a first corner back to it. */
+/** An even number of walls that turn at each corner, from a first corner back to it. */
 function readRound(text: string, [x0, y0]: XY): Floor {
   const floor: Floor = { pts: [], walls: [], openings: [] }
   let [x, y] = [x0, y0]
   text.split('.').forEach((leg, i, { length }) => {
     const [, heading, size, given] = /^([ensw])(\d{2,4})(k?)$/.exec(leg) ?? []
-    check(heading && length >= 4 && length <= 10 && length % 2 === 0 && 'ew'.includes(heading) === (i % 2 === 0))
+    check(heading && length >= 4 && length <= mostWalls && length % 2 === 0 && 'ew'.includes(heading) === (i % 2 === 0))
     floor.pts.push([x, y])
     floor.walls.push({ id: 'm' + i, ...(given ? { given: true } : {}) })
     x = cm(x + (headings[heading][0] * Number(size)) / 100)
@@ -217,7 +229,7 @@ function readLower(text: string): LowerRoof {
 }
 function readSoil(text: string, walls: Plan['walls']) {
   for (const item of text.slice(1).split('.')) {
-    const [, wall, height] = /^(\d)-(\d{2,3})$/.exec(item) ?? [],
+    const [, wall, height] = /^(\d\d?)-(\d{2,3})$/.exec(item) ?? [],
       here = walls[Number(wall)]
     check(wall && here && !here.soil && metric(height) >= 0.1)
     here.soil = metric(height)
@@ -226,7 +238,7 @@ function readSoil(text: string, walls: Plan['walls']) {
 const wallLimits = [0.05, 3] as const
 function readInsulation(text: string, walls: Plan['walls']) {
   for (const item of text.slice(1).split('.')) {
-    const [, wall, digits] = /^(\d)-(\d{2,4})$/.exec(item) ?? [],
+    const [, wall, digits] = /^(\d\d?)-(\d{2,4})$/.exec(item) ?? [],
       here = walls[Number(wall)],
       u = Number(digits) / 1000
     check(wall && here && !here.u && u >= wallLimits[0] && u <= wallLimits[1])
@@ -244,7 +256,7 @@ function readGarageOpening(text: string): GarageOpening {
 function readGarage(section: string, walls: number): Garage {
   const [text, ...openings] = section.split('+')
   const [, wall, at, w, d, height, roof, insulated, assumed] =
-    /^c(\d)-(-?\d{1,4})-(\d{3,4})-(\d{3,4})(?:\.h(\d{3}))?(?:\.([fs]|l\d{0,3}))?(?:\.([in]))?(~?)$/.exec(text) ?? []
+    /^c(\d\d?)-(-?\d{1,4})-(\d{3,4})-(\d{3,4})(?:\.h(\d{3}))?(?:\.([fs]|l\d{0,3}))?(?:\.([in]))?(~?)$/.exec(text) ?? []
   check(wall && Number(wall) < walls)
   const garage: Garage = {
     ...{ wall: 'm' + wall, at: metric(at), w: metric(w), d: metric(d) },
@@ -260,7 +272,7 @@ function readGarage(section: string, walls: number): Garage {
 }
 function readSunspace(text: string, walls: number): Sunspace {
   const [, wall, at, w, d, height, blinds, assumed] =
-    /^v(\d)-(\d{1,4})-(\d{3,4})-(\d{3})(?:\.h(\d{3}))?(?:\.([bn]))?(~?)$/.exec(text) ?? []
+    /^v(\d\d?)-(\d{1,4})-(\d{3,4})-(\d{3})(?:\.h(\d{3}))?(?:\.([bn]))?(~?)$/.exec(text) ?? []
   check(wall && Number(wall) < walls)
   const sunspace: Sunspace = {
     ...{ wall: 'm' + wall, at: metric(at), w: metric(w), d: metric(d) },
@@ -274,7 +286,7 @@ function readSunspace(text: string, walls: number): Sunspace {
 const covers: Record<string, Cover> = { s: 'slats', f: 'full', c: 'cloth', l: 'leaves', n: 'none' }
 function readPergola(text: string, walls: number): Pergola {
   const [, wall, at, w, d, height, cover, assumed] =
-    /^p(\d)-(\d{1,4})-(\d{3,4})-(\d{2,3})(?:\.h(\d{3}))?(?:\.([sfcln]))?(~?)$/.exec(text) ?? []
+    /^p(\d\d?)-(\d{1,4})-(\d{3,4})-(\d{2,3})(?:\.h(\d{3}))?(?:\.([sfcln]))?(~?)$/.exec(text) ?? []
   check(wall && Number(wall) < walls)
   const pergola: Pergola = {
     ...{ wall: 'm' + wall, at: metric(at), w: metric(w), d: metric(d) },
@@ -286,7 +298,7 @@ function readPergola(text: string, walls: number): Pergola {
   return pergola
 }
 function readOpen(text: string, walls: number): OpenRooms {
-  const [, wall, far, assumed] = /^h(\d)-(\d{3,4})(~?)$/.exec(text) ?? []
+  const [, wall, far, assumed] = /^h(\d\d?)-(\d{3,4})(~?)$/.exec(text) ?? []
   check(wall && Number(wall) < walls)
   return { wall: 'm' + wall, far: metric(far), ...(assumed ? { assumed: true } : {}) }
 }

@@ -97,9 +97,10 @@ function gableShare(inputs: Inputs) {
     count = floor.pts.length,
     lengths = floor.pts.map((_, i) => lengthOf(floor, i)),
     hollow = floor.pts.findIndex((_, i) => inside(floor, i)),
-    // Where the roof ends: the short sides of a rectangle, or the end of each wing of an L.
-    across = lengths[0] >= lengths[1] ? [1, 3] : [0, 2],
-    ends = answers.ends === 'hips' && answers.roof === 'attic' ? [] : count > 6 ? gablesIn(floor.pts) : hollow < 0 ? across : [(hollow + count - 2) % count, (hollow + 1) % count],
+    hips = shape.roof.kind === 'UNHEATED_ATTIC' && shape.roof.ends === 'HIPS',
+    // Where the roof ends: at the end of each wing of an L, or by the rule for any other outline.
+    wings = count === 6 ? [(hollow + count - 2) % count, (hollow + 1) % count] : gablesIn(floor.pts),
+    ends = hips ? [] : wings,
     // Of a side with a joined house, only the part that looks outdoors.
     free = (i: number) => {
       const { beyond, neighbour } = (top.sides ?? shape.sides)[i],

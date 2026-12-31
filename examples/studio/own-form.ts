@@ -869,7 +869,8 @@ export function assumed(inputs: Inputs) {
     drawn: readonly string[] = [...(plan ? lengthKeys : []), ...(placesWindows(described) ? glassKeys : [])],
     slopes = answers.storeys === 'slopes'
   const asked = answerKeys.filter(key => {
-    if (drawn.includes(key)) return false
+    // How the roof ends is no question of the form: only the plan offers it, and gables are the usual answer.
+    if (key === 'ends' || drawn.includes(key)) return false
     const side = sideNames.find(name => key.startsWith(name) && key !== 'front')
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
     if (side && key.endsWith('Shift')) return answers[`${side}Beside`] === 'joined'

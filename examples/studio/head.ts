@@ -37,7 +37,7 @@ import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { houseSwitch } from './houses.ts'
 import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
-import { compared, describedBy } from './own.ts'
+import { compared } from './own.ts'
 import { assumedWords, isEstimate, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { canAnswer, openNext } from './next-question.ts'
@@ -493,27 +493,12 @@ const headline = () => {
  * A house under its ceilings here can still be over those for carbon. That is said wherever a ceiling is judged: under the
  * verdict, and on a phone under the picture, which it would push off the screen.
  */
-/** A figure per m² says little of a change of shape alone when the house has less or more floor after it. */
-function floorWords(): [string, string] {
-  const [before, now] = [yearBefore(), state.run]
-  if (!before || !now || before.inputs.example !== 'mine' || now.inputs.example !== 'mine') return ['', '']
-  const more = Math.round(describedBy(now.inputs).answers.area - describedBy(before.inputs).answers.area)
-  return more
-    ? [
-        `${Math.abs(more)} m² habitables de ${more < 0 ? 'moins' : 'plus'} qu’avant : le Bbio et le Cep comptent par m². `,
-        `${Math.abs(more)} m² of living area ${more < 0 ? 'less' : 'more'} than before: Bbio and Cep count per m². `
-      ]
-    : ['', '']
-}
 export const uncounted = () => {
-  const item = current(),
-    [fr, en] = floorWords()
+  const item = current()
   return item && verdict(item).judged.length
     ? p(
-        fr +
-          'Le carbone des matériaux, aussi limité par la [[re2020|RE2020]], n’est pas calculé ici.',
-        en +
-          'The carbon of the materials, which [[re2020|RE2020]] also limits, is not calculated here.',
+        'Le carbone des matériaux, aussi limité par la [[re2020|RE2020]], n’est pas calculé ici.',
+        'The carbon of the materials, which [[re2020|RE2020]] also limits, is not calculated here.',
         'uncounted'
       )
     : null

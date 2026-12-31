@@ -32,6 +32,7 @@ import { importBrief } from './plan-import-brief.ts'
 import { giveLength, typed } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
 import { beginPart, cut, pushBy, remove } from './plan-pull.ts'
+import { partLimits } from './plan-push.ts'
 import { bearingOf, facing, openingsHere, takesOpenings, underRoof } from './plan-sheet.ts'
 import {
   answerHere,
@@ -421,17 +422,30 @@ function partOf(plan: Floor, i: number) {
   const { id } = plan.walls[i],
     { part } = desk
   if (!part)
-    return lengthOf(plan, i) < 4 || desk.upstairs
+    return lengthOf(plan, i) < 4
       ? null
-      : h('div.planActs', button(L('Pousser une partie du mur', 'Push a part of the wall'), 'part', () => beginPart(id)))
-  const long = lengthOf(plan, i),
+      : h(
+          'div.planActs',
+          button(L('Pousser une partie du mur', 'Push a part of the wall'), 'part', () => beginPart(id))
+        )
+  const { least, beside } = partLimits,
+    long = lengthOf(plan, i),
     put = (from: number, to: number) =>
-      from < 0.5 - 1e-6 || to > long - 0.5 + 1e-6 || to - from < 1 - 1e-6
-        ? goTo({ refused: L('Cette partie dépasserait du mur.', 'This part would go past the wall.') })
+      from < beside - 1e-6 || to > long - beside + 1e-6 || to - from < least - 1e-6
+        ? goTo({
+            refused: L(
+              `Une partie mesure ${metres(least)} m au moins, et laisse ${metres(beside)} m de mur de chaque côté.`,
+              `A part is ${metres(least)} m wide at least, and leaves ${metres(beside)} m of wall on each side.`
+            )
+          })
         : goTo({ part: { from, to } })
   return [
-    field('part-from', L('Partie à pousser, depuis la gauche', 'Part to push, from the left'), part.from, 'm', value => put(value, value + part.to - part.from)),
-    field('part-wide', L('Sa largeur', 'Its width'), part.to - part.from, 'm', value => put(part.from, part.from + value)),
+    field('part-from', L('Partie à pousser, depuis la gauche', 'Part to push, from the left'), part.from, 'm', value =>
+      put(value, value + part.to - part.from)
+    ),
+    field('part-wide', L('Sa largeur', 'Its width'), part.to - part.from, 'm', value =>
+      put(part.from, part.from + value)
+    ),
     h(
       'div.planActs',
       button(L('Rentrer de 1 m', 'In by 1 m'), 'part-in', () => pushBy(id, -1)),
@@ -584,7 +598,13 @@ function cornerPanel(plan: Floor, at: number) {
             () => cut(at)
           )
         )
-      : h('p.planNote', L('Pour remplir ce creux, tirez son mur du fond jusqu’au bout.', 'To fill this hollow, pull its far wall to the end.'))
+      : h(
+          'p.planNote',
+          L(
+            'Pour remplir ce creux, tirez son mur du fond jusqu’au bout.',
+            'To fill this hollow, pull its far wall to the end.'
+          )
+        )
   ]
 }
 const garageLine = ({ garage }: Plan) =>
@@ -658,6 +678,22 @@ const thickLine = (plan: Plan) =>
     (value, place) => attemptOwn(() => tried((_, whole) => setThick(whole, value / 100)), place),
     { digits: 0, guess: plan.thick === undefined }
   )
+/** Rooms without a ceiling begin at a gable, so with them there is nothing to choose. */
+function roofEnds({ open }: Plan) {
+  const { roof, storeys, ends } = seen().described.answers
+  return roof !== 'attic' || storeys === 'slopes' || open
+    ? null
+    : choice(
+        'ends',
+        L('Le toit finit', 'The roof ends'),
+        [
+          ['gables', L('par des pignons', 'in gables')],
+          ['hips', L('par des croupes', 'in hips')]
+        ],
+        ends,
+        value => answerHere({ ends: value as 'gables' | 'hips' })
+      )
+}
 function wholePanel(plan: Plan) {
   const guesses = openingsHere(plan).filter(({ assumed }) => assumed).length,
     count = L(`${guesses} ouverture${guesses > 1 ? 's' : ''}`, `${guesses} opening${guesses > 1 ? 's' : ''}`)
@@ -679,18 +715,7 @@ function wholePanel(plan: Plan) {
     sunspaceLine(plan),
     pergolaLines(plan),
     thickLine(plan),
-    seen().described.answers.roof === 'attic' && seen().described.answers.storeys !== 'slopes'
-      ? choice(
-          'ends',
-          L('Le toit finit', 'The roof ends'),
-          [
-            ['gables', L('par des pignons', 'in gables')],
-            ['hips', L('par des croupes', 'in hips')]
-          ],
-          seen().described.answers.ends,
-          value => answerHere({ ends: value as 'gables' | 'hips' })
-        )
-      : null,
+    roofEnds(plan),
     guesses
       ? h(
           'div.planLine',

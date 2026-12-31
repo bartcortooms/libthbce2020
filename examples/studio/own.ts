@@ -438,7 +438,12 @@ function storeysOf(answers: Plan & Pick<Answers, 'storeys'>, drawn: DrawnPlan | 
         ? {
             outline: drawn.pts.map(([xM, yM]) => ({ xM, yM })),
             sides: drawn.pts.map((_, i) => ({
-              ...{ id: idOf(drawn, i, false), name: sideOf(drawn, i), inner: inner(drawn, i), length: lengthOf(drawn, i) },
+              ...{
+                id: idOf(drawn, i, false),
+                name: sideOf(drawn, i),
+                inner: inner(drawn, i),
+                length: lengthOf(drawn, i)
+              },
               back: backOf(drawn, drawn, i)
             }))
           }
@@ -460,7 +465,8 @@ function storeysOf(answers: Plan & Pick<Answers, 'storeys'>, drawn: DrawnPlan | 
 function floorsOf(plan: Plan & Pick<Answers, 'storeys' | 'pitch'>, wallM: number, upper?: Floor, drawn?: Floor) {
   const { width, depth, corner, cutWidth, cutDepth, storeys, pitch } = plan,
     [w, d] = [width - 2 * wallM, depth - 2 * wallM],
-    floor = drawn && drawn.pts.length > 6 ? areaOf(innerOf(drawn)) : w * d - (corner === 'none' ? 0 : cutWidth * cutDepth)
+    floor =
+      drawn && drawn.pts.length > 6 ? areaOf(innerOf(drawn)) : w * d - (corner === 'none' ? 0 : cutWidth * cutDepth)
   if (storeys === 'one') return [floor]
   if (storeys === 'two') return [floor, upper ? areaOf(innerOf(upper)) : floor]
   const span = Math.min(w, d),
@@ -807,19 +813,17 @@ function wallsOf(answers: Answers, [ground, upper = ground]: [Storey, Storey?], 
     wallM = thickOf(drawn),
     list: Wall[] = []
   for (const level of storeys === 'one' ? [0] : [0, 1]) {
-    const { sides } = level ? upper : ground
+    const { sides } = level ? upper : ground,
+      // An upper floor without walls of its own has those of the ground floor.
+      floor = (level && upperOf(answers, drawn)) || drawn
     sides.forEach((side, i) => {
       // The inside corner lies further along than the wall outside, on the two sides that meet there.
       const before = sides[(i + sides.length - 1) % sides.length],
         [start, end] =
-          level === 0 && drawn && drawn.pts.length > 6
-            ? reach(drawn, i)
+          floor && floor.pts.length > 6
+            ? reach(floor, i)
             : [side.inner && before.inner ? 0 : wallM, side.length - (side.inner && !before.inner ? 0 : wallM)],
-        [from, to] = besideGarage(
-          start,
-          end,
-          level === 0 && drawn ? coveredBy(drawn, i) : undefined
-        ),
+        [from, to] = besideGarage(start, end, level === 0 && drawn ? coveredBy(drawn, i) : undefined),
         margin = spared / 2
       if (level === 0 || storeys === 'two')
         return list.push({
@@ -956,7 +960,7 @@ const roofOf = (
     : roof === 'attic'
       ? {
           ...{ kind: 'UNHEATED_ATTIC', pitchDegrees: pitch },
-          ...(ends === 'hips' ? { ends: 'HIPS' as const } : {}),
+          ...(ends === 'hips' && !open ? { ends: 'HIPS' as const } : {}),
           ...(open
             ? {
                 openSlopes: {

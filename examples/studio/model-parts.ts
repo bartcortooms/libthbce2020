@@ -456,7 +456,12 @@ function tiles(bench: Bench, id: string, [a, b, c, d]: Corner[], holes: Vec[][] 
   }
 }
 /** Any other outline: its slopes, and a triangle over each gable wall. */
-function putSlopes(bench: Bench, { footprint, height, pitch = 0, gables = [] }: Massing, base: number, more: Partial<Piece>) {
+function putSlopes(
+  bench: Bench,
+  { footprint, height, pitch = 0, gables = [] }: Massing,
+  base: number,
+  more: Partial<Piece>
+) {
   roofOver(footprint, gables).slopes.forEach(({ corners }, i) => {
     const raised = corners.map(([p, z]): Corner => [p, base + height + z * pitch])
     bench.plane('roof:' + i, 'face', raised, more)

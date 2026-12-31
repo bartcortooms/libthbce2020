@@ -265,7 +265,8 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
       if (!list.length) return []
       const [first, last] = reach(upper, wall),
         long = list.reduce((sum, { from, to }) => sum + Math.max(0, Math.min(to, last) - Math.max(from, first)), 0)
-      return [{ wall, areaM2: long * Math.min(ceiling, Math.max(0, rise - between)) }]
+      // A step no longer than the thickness of the wall beside it hides nothing of the rooms.
+      return long < 1e-6 ? [] : [{ wall, areaM2: long * Math.min(ceiling, Math.max(0, rise - between)) }]
     })
   }
 }

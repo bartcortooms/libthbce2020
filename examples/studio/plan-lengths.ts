@@ -56,7 +56,12 @@ function obstacles(plan: Floor): Box[] {
       return around([spot(0, 0), spot(lengthOf(plan, i), thickOf(plan))])
     }),
     ...(desk.part && desk.chosen?.kind === 'wall' && !desk.pulled
-      ? [around([beside(plan, indexOf(plan, desk.chosen.id))((desk.part.from + desk.part.to) / 2, thickOf(plan) / 2)], 18)]
+      ? [
+          around(
+            [beside(plan, indexOf(plan, desk.chosen.id))((desk.part.from + desk.part.to) / 2, thickOf(plan) / 2)],
+            18
+          )
+        ]
       : []),
     ...here.map(({ wall, at, w, kind }) => {
       const spot = beside(plan, indexOf(plan, wall))
