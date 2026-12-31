@@ -63,7 +63,7 @@ Roof windows are spread evenly if their centres are less than the height of the 
 An office with `officeEquipment` also has a DH, and so has a school or a building for higher education, with its own [numbers and maximum](interpretations/teaching.md#dh-of-teaching). Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
 
 - `lamps` in every room of `roomLighting`: the installed power and the controls (§7.1.3.2).
-- `officeEquipment.ventilation`: a balanced unit or none, more of them in `otherUnits` ([AMB-573](interpretations/offices.md)), systems that only draw air out, airing by hand (§6.2.3, §6.3 and §6.12), and air inlets in `airInlets` ([AMB-585](interpretations/offices.md)).
+- `officeEquipment.ventilation`: a balanced unit or none, more of them in `otherUnits` ([AMB-573](interpretations/offices.md)), each with fresh air alone or with `recirculation` ([AMB-587](interpretations/offices.md)), systems that only draw air out, airing by hand (§6.2.3, §6.3 and §6.12), and air inlets in `airInlets` ([AMB-585](interpretations/offices.md)).
 - `officeEquipment.heatingEmitter`, `slowInertia`, `floorAboveGround` and `windExposure`.
 - `dhFiling`, with the date of the permit and the category of external constraint, for the highest DH allowed: 1150 °C·h in category 1, 2400 with cooling in zones H2d and H3, 2600 in category 2 and none in category 3 (annex to article R. 172-4, chapter III, IV 3). With the date alone there is no highest DH, and the date still decides the edition of the text ([AMB-571](interpretations/teaching.md)).
 

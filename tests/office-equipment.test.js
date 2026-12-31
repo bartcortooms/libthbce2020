@@ -55,6 +55,43 @@ describe('the balanced unit', () => {
   })
 })
 
+describe('an air handling unit that blows air from the rooms in again (AMB-587)', () => {
+  // It moves 1000 m³/h, of which 400 are fresh in use and 100 in empty hours. The rooms have 20 °C.
+  const recirculation = { control: 'STANDARD', leastFreshAirUpToC: 10, allFreshAirAtC: 18 }, supply = { terminals: [{ ...terminal(1000, 100, 2000), freshFlowInUse: 400 }], ducts: tight }, extract = { terminals: [terminal(1000, 100, 2000)], ducts: tight }
+  const again = (control = 'STANDARD', more = {}) => ventilation(unitOf({ supply, extract, fans: { supply: fan(0), extract: fan(0) }, recirculation: { ...recirculation, control }, ...more }))
+  const at = (outdoor, changes = {}) => hour(1, { externalAir: air(outdoor), previousAir: air(20, 1.2, 0.01), ...changes })
+  it.each([
+    ['the least fresh air when it is cold', 'STANDARD', 5, 0.4, 18.8], // 0.6 × 20 + 0.4 × (5 + 0.8 × 15)
+    ['more of it when it is milder', 'STANDARD', 14, 0.7, 19.16], // 0.4 + 0.6 × 4 / 8, and 0.3 × 20 + 0.7 × 18.8
+    ['the least again above the second limit', 'STANDARD', 19, 0.4, 19.92],
+    ['fresh air alone while that is colder than the rooms, when the control is optimised', 'OPTIMISED', 19, 1, 19.8],
+    ['the least when it is warmer outdoors than in the rooms, with either control', 'OPTIMISED', 30, 0.4, 20.8]
+  ])('takes %s', (_, control, outdoor, freshShare, supplied) => {
+    const { unit, mechanical } = again(control).advance(at(outdoor))
+    expect([unit.freshShare, unit.supplied, unit.blown.group]).toEqual([freshShare, supplied, 1000].map(value => expect.closeTo(value, 9)))
+    expect(mechanical.supplyAir.humidityRatio).toBeCloseTo(freshShare * 0.006 + (1 - freshShare) * 0.01, 12)
+  })
+  it('also runs in an empty hour with a restart, or after one that needed heat, and then takes the least fresh air of empty hours', () => {
+    const machine = again(), night = (number, changes) => machine.advance({ ...at(14, { inUse: false, ...changes }), hour: number }).unit
+    const hours = [at(14), ...[{ neededBefore: true }, {}, { neededBefore: true }, { restarting: true }]].map((changes, i) => i ? night(i + 1, changes) : machine.advance(changes).unit)
+    // The first empty hour follows one with people, so what that one needed does not count.
+    expect(hours.map(({ blown }) => blown.group)).toEqual([1000, 100, 100, 1000, 1000])
+    expect(hours.map(({ freshShare }) => freshShare)).toEqual([0.7, 1, 1, 0.1, 0.1].map(value => expect.closeTo(value, 9)))
+  })
+  it('is a unit with fresh air alone when all of its air must be fresh', () => {
+    const all = { terminals: [{ ...terminal(1000, 1000), freshFlowInUse: 1000 }], ducts: tight }, plain = { terminals: [terminal(1000, 1000)], ducts: tight }
+    const [one, other] = [again('STANDARD', { supply: all, extract: plain }), ventilation(unitOf({ supply: plain, extract: plain }))].map(machine => machine.advance(at(5)))
+    expect(one).toEqual(other)
+  })
+  it('needs its flows and limits, and no control by people', () => {
+    expect(() => again('STANDARD', { supply: extract })).toThrow(/freshFlowInUse/)
+    expect(() => again('OTHER')).toThrow(/control/)
+    expect(() => again('STANDARD', { recirculation: { ...recirculation, allFreshAirAtC: 5 } })).toThrow(/no higher/)
+    expect(() => again('STANDARD', { extract: { terminals: [{ ...terminal(1000, 100), control: 'PRESENCE' }], ducts: tight } })).toThrow(/p. 337/)
+    expect(() => again('STANDARD', { recirculation: undefined })).toThrow(/needs recirculation/)
+  })
+})
+
 describe('several balanced units for the same rooms (AMB-573)', () => {
   it('each treat their own air, and the rooms get the sum', () => {
     const plain = flow => ({ terminals: [terminal(flow, 0, 0)], ducts: tight }), settings = { startHour: 21, endHour: 7, startsAboveC: 24, stopsBelowC: 22, smallestDifferenceK: 2, outdoorAboveC: 10 }
