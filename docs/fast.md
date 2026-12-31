@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio, and the DH, Cep and Cep,nr for the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio of houses and of flats, in one or several zones and thermal groups. It has the DH, Cep and Cep,nr of a house with the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -27,6 +27,10 @@ if (answer.refused) {
 
 The library reads, checks and completes the study as always, which takes about 1 ms. Any compiled study will do: a house, a shell, a described shape, an import. `bbio` is in points and the three needs are in kWh/m², with the names of `report.bbio.detail.components`. The rules are those of the study: the published method, `closestToOfficialResults` or a profile of `withBbioProfile`.
 
+A block of flats takes longer: about 8 ms for each thermal group.
+
+A building of several uses (`simulateBbioParts`) has no fast calculation: the library takes homes there only beside another use, and this one knows only homes.
+
 `fast.dh(study)` gives `{ dh }` in °C·h, or a refusal, with the rules of the comfort profile of the study. It needs a climate with a year for Th-D and a study with its equipment.
 
 `fast.cep(study)` gives `{ cep, cepNr, dh, bought }`, with the rules of the energy profile for the year and those of the comfort profile for the DH. Its climate needs both years. `cep` and `cepNr` are primary energy and `bought` is final energy, all in kWh/m² a year. With solar panels there is also `panels`: what they give, and what the house uses of it at once.
@@ -46,7 +50,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 610 kB, or 226 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 690 kB, or 260 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -57,9 +61,9 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
 | `RULE` | The profile has a rule that this calculation does not know |
-| `SEVERAL_ZONES` | The building has more than one zone or thermal group |
-| `NOT_A_HOUSE` | The use is not a house of one or two dwellings |
-| `SHARED_AIR` | Air is shared between groups or a hall |
+| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
+| `NOT_A_HOUSE` | The use is not a house of one or two dwellings. The Bbio has flats too |
+| `SHARED_AIR` | The groups of a zone share their air through a hall that is a group of its own. A hall without volume is calculated |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space is calculated hour by hour |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
@@ -123,14 +127,20 @@ The library itself refused the other random houses. In 330 earlier ones the Bbio
 
 In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In two later houses it was 0.31 and 0.44 points, and there too each hour agreed to 1e-8 from the temperatures of the library. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
 
+**Flats, several groups and several zones** have only the second comparison, each by itself. In 54 random buildings of one to six groups the Bbio differs by at most 0.015 points, and in nine of ten by less than 0.001. In 66 homes and blocks of flats from real studies it is at most 0.04 points by the text and 0.07 with the rules of `closest`. Two causes are known, and neither is corrected yet:
+
+- **People who come home**, with the rules of `closest`, where a zone has a declaration of shared air. The library then leaves out its rule `windows-on-return` ([AMB-364](interpretations/openings.md)), and the fast calculation has it. It makes up to 0.05 points. The random buildings above with such a zone were compared without that rule.
+- **The sun exactly on the edge of an obstacle.** Both count that as shade, but the fast calculation rounds some angles the other way and has sun. Weather files and studies give angles in hundredths of a degree, so it happens. In one block of flats it made about 0.01 points. It can happen in a house too, and in the DH and the Cep.
+
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 
 **How sure a DH is.** [When a tiny change moves a result](small-changes.md) explains this and the other causes. In some houses the DH of the library itself moves by several °C·h when a wall changes by one part in a hundred billion. It is no error of either calculation: in the method the windows follow the temperature of the hour before, and a difference that small can grow to about 1 °C between April and June ([AMB-217](interpretations/openings.md)). The fast calculation then moves as far, not always at the same change, and neither is surer than that there. We changed all U-values by up to one part in 200 million, 24 times for each of the 115 choices of the two houses with which the Atelier opens. With the rules of `closest` the DH moved by more than 3 °C·h in 24 of them, and by 12.9 at most: the example with inertia class 5 gives 173 to 186. With the published rules it did in 42, and by 22 at most. It is not only the heavy houses: with the published rules the example with class 2 moves by 9.6. These are of the fast calculation. For the example, with class 4 and with class 5, the library moves over the same range.
 
-[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
+[tests/fast.test.js](../tests/fast.test.js) does both for the example houses and one random house in each climate zone, with both sets of rules, and for each rule of `closest` alone. [collective.test.js](../tests/collective.test.js) and [zones.test.js](../tests/zones.test.js) compare the Bbio of flats, with the years that they calculate anyway. [fast-dh.test.js](../tests/fast-dh.test.js) and [fast-cep.test.js](../tests/fast-cep.test.js) do it for the DH and the Cep, and [fast-parts.test.js](../tests/fast-parts.test.js) for parts that only some houses have. For more houses:
 
 ```sh
 npm run fast:compare -- 0 330   # the first number and how many; about ten minutes
+npm run fast:compare-buildings -- 0 40 # flats, and houses of several groups; about five minutes
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
 npm run fast:speed              # sixty variants of three houses

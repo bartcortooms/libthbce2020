@@ -2,6 +2,12 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.22.0
+
+### Declarations and the interface
+
+- **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
+
 ## 0.21.0
 
 ### Calculated results

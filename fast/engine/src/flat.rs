@@ -12,6 +12,7 @@ use crate::schedule::{schedule, Schedule, Timetables};
 use crate::seasons::{Calc, Dates};
 use crate::shutters::*;
 use crate::solar::Masks;
+use crate::usage::Use;
 use crate::year::*;
 use std::rc::Rc;
 
@@ -177,9 +178,14 @@ impl Flat {
 impl Flat {
     /// Leaks and inlets of the house. The heights count from the floor of the zone: a common height above the sea only moves the pressure indoors.
     pub(crate) fn balance(&self, rules: &Rules, inlets: Inlets) -> R<AirBalance> {
+        AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, self.leaks(rules, true), inlets, 0.0, 0.0, self.height)
+    }
+
+    /// The leaks of these rooms by themselves. `crossed`: air can cross the zone, by `air_crosses`.
+    pub(crate) fn leaks(&self, rules: &Rules, crossed: bool) -> Leaks {
         let k = 4f64.powf(2.0 / 3.0);
-        let (cp_v, cp_s, mut cp_t) = pressure_coefficients(self.band);
-        if rules.roof_by_slope == RoofBySlope::Closest && self.roof > 0.0 {
+        let (cp_v, cp_s, mut cp_t) = if crossed { pressure_coefficients(self.band) } else { NOT_CROSSED };
+        if crossed && rules.roof_by_slope == RoofBySlope::Closest && self.roof > 0.0 {
             let from_vertical = 90.0 - self.slope;
             // A roof of 10° counts as flat, also a rounding error away from it.
             if from_vertical <= 80.0 - 1e-9 {
@@ -187,9 +193,64 @@ impl Flat {
             }
         }
         let vertical = rules.air_between_storeys == AirBetweenStoreys::Closest && self.height >= 3.0;
-        let leaks = Leaks { cp_v, cp_s, cp_t, c_def_facade: self.facade * self.q4 / k, c_def_toit: self.roof * self.q4 / k, vertical, roof_at: vertical.then_some(self.height) };
-        AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, leaks, inlets, 0.0, 0.0, self.height)
+        Leaks { cp_v, cp_s, cp_t, c_def_facade: self.facade * self.q4 / k, c_def_toit: self.roof * self.q4 / k, vertical, roof_at: vertical.then_some(self.height) }
     }
+}
+
+/// What the Bbio needs of some rooms beside their list of numbers, ready before the first hour.
+pub(crate) struct Ready {
+    opaque: Opaque,
+    panes: Vec<Rc<WindowYear>>,
+    balance: AirBalance,
+    crossed: bool,
+}
+
+impl Ready {
+    /// The rooms for the Bbio, with the conventional equipment.
+    pub(crate) fn rooms<'a>(&'a self, rules: &'a Rules, usage: Use<'a>, hours: &'a [Hour], climate: &'a Climate, f: &'a Flat, follow: Option<&'a [[f64; 4]]>) -> R<Rooms<'a>> {
+        let glass: f64 = f.windows.iter().map(|w| w.area).sum();
+        let [air0, mass0, omega0] = f.start;
+        Ok(Rooms {
+            rules,
+            calc: Calc::ThB,
+            hours,
+            usage,
+            climate,
+            opaque: &self.opaque,
+            windows: &f.windows,
+            panes: &self.panes,
+            room: Room::new(f.area, f.inertia.0, f.inertia.1, f.h, glass)?,
+            balance: self.balance.clone(),
+            volume: f.volume,
+            n_adeq: f.adults,
+            i_clim: true,
+            crossed: self.crossed,
+            httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
+            heat: Emitter::BBIO,
+            cold: Emitter::BBIO,
+            limits: None,
+            fans: &[],
+            storage: None,
+            omega_first: Some(omega0),
+            start: Some([air0, air0, mass0, omega0]),
+            op_start: air0,
+            inner: &f.inner,
+            h_bays: f.h_bays,
+            follow,
+            first_hour_only: false,
+        })
+    }
+}
+
+/// The numbers of one hour of the answer.
+pub(crate) fn look_at(rules: &Rules, t: &Trace) -> [f64; LOOK] {
+    let sum = |k: usize| t.bays.iter().map(|b| b[k]).sum::<f64>();
+    [
+        t.asked.aut_ch_eff as u8 as f64, t.aut_fr as u8 as f64, sum(4), sum(5), t.input.h_gei, t.input.h_ges,
+        t.gains.f_s1, t.input.phi_sl, t.gains.f_s3, t.input.phi_sh, t.asked.lamps, t.free.op_mean(rules),
+        t.asked.need.q_sys_ch, -t.asked.need.q_sys_fr, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end, t.asked.now.op_end(rules),
+        t.open_flow, t.omega,
+    ]
 }
 
 impl Place {
@@ -247,61 +308,20 @@ impl Place {
         panes
     }
 
+    /// The sun on the walls and through the windows of some rooms for the Bbio. `crossed`: air can cross them through open windows.
+    pub(crate) fn ready(&mut self, rules: &Rules, f: &Flat, balance: AirBalance, crossed: bool) -> Ready {
+        let phi_sh = heat_on_facets(rules, &mut self.suns, &self.climate, &f.facets, GROUND);
+        let panes = self.panes_of(rules, Calc::ThB, f);
+        Ready { opaque: Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh }, panes, balance, crossed }
+    }
+
     /// The Bbio of one house. `look` gets `LOOK` numbers of every hour.
     pub fn bbio(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, f: &Flat, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK])) -> R<BbioAnswer> {
-        let phi_sh = heat_on_facets(rules, &mut self.suns, &self.climate, &f.facets, GROUND);
-        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh };
-        let panes = self.panes_of(rules, Calc::ThB, f);
         let inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
-        let glass: f64 = f.windows.iter().map(|w| w.area).sum();
-        let [air0, mass0, omega0] = f.start;
-        let rooms = Rooms {
-            rules,
-            calc: Calc::ThB,
-            hours,
-            schedule,
-            climate: &self.climate,
-            opaque: &opaque,
-            windows: &f.windows,
-            panes: &panes,
-            room: Room::new(f.area, f.inertia.0, f.inertia.1, f.h, glass)?,
-            balance: f.balance(rules, inlets)?,
-            volume: f.volume,
-            a_z: f.area,
-            n_adeq: f.adults,
-            q_occ: t.q_max_occ,
-            w_occ: t.w_max_occ,
-            q_proc: t.q_max_proc,
-            w_proc: t.w_max_proc,
-            theta_iifr_plus: t.theta_iifr[0],
-            i_clim: true,
-            httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
-            heat: Emitter::BBIO,
-            cold: Emitter::BBIO,
-            limits: None,
-            fans: &[],
-            storage: None,
-            omega_first: Some(omega0),
-            start: Some([air0, air0, mass0, omega0]),
-            op_start: air0,
-            inner: &f.inner,
-            h_bays: f.h_bays,
-            follow,
-            first_hour_only: false,
-        };
+        let ready = self.ready(rules, f, f.balance(rules, inlets)?, true);
+        let rooms = ready.rooms(rules, Use::house(t, schedule), hours, &self.climate, f, follow)?;
         let mut plant = BbioPlant { climate: &self.climate, q_souffle: f.supply, q_repris: f.extract };
-        let r = run(&rooms, &mut plant, |t| {
-            let sum = |k: usize| t.bays.iter().map(|b| b[k]).sum::<f64>();
-            look(&[
-                t.asked.aut_ch_eff as u8 as f64, t.aut_fr as u8 as f64, sum(4), sum(5), t.input.h_gei, t.input.h_ges,
-                t.gains.f_s1, t.input.phi_sl, t.gains.f_s3, t.input.phi_sh, t.asked.lamps, t.free.op_mean(rules),
-                t.asked.need.q_sys_ch, -t.asked.need.q_sys_fr, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end, t.asked.now.op_end(rules),
-                t.open_flow, t.omega,
-            ])
-        })?;
-        let year = |k: usize| r.months.iter().map(|m| m[k]).sum::<f64>() / 1000.0 / f.reference;
-        let needs = [year(0), year(1), year(2)];
-        Ok(BbioAnswer { bbio: 2.0 * (needs[0] + needs[1]) + 5.0 * needs[2], needs, months: r.months, dates: r.dates })
+        Ok(BbioAnswer::new(run(&rooms, &mut plant, |t| look(&look_at(rules, t)))?, f.reference))
     }
 }
 
@@ -314,6 +334,12 @@ pub struct BbioAnswer {
 }
 
 impl BbioAnswer {
+    pub(crate) fn new(r: RoomsResult, reference: f64) -> BbioAnswer {
+        let year = |k: usize| r.months.iter().map(|m| m[k]).sum::<f64>() / 1000.0 / reference;
+        let needs = [year(0), year(1), year(2)];
+        BbioAnswer { bbio: crate::bbio::points(needs), needs, months: r.months, dates: r.dates }
+    }
+
     pub fn numbers(&self) -> Vec<f64> {
         let d = &self.dates;
         let mut v = vec![self.bbio, self.needs[0], self.needs[1], self.needs[2], d.debut_ch as f64, d.fin_ch as f64, d.debut_fr as f64, d.fin_fr as f64];
@@ -329,6 +355,9 @@ pub struct Desk {
     /// The published rules of the library with the additional ones that were asked for, and their timetable.
     pub(crate) rules: Vec<(String, Rules, Schedule)>,
     pub(crate) places: Vec<Option<Place>>,
+    /// Timetables of zones beside `timetables`, for `flat_building.rs`, and what each set of rules makes of them.
+    pub(crate) others: Vec<Timetables>,
+    pub(crate) schedules: Vec<(usize, usize, Schedule)>,
 }
 
 impl Desk {
@@ -338,7 +367,7 @@ impl Desk {
     }
 
     pub fn new(timetables: Timetables) -> Desk {
-        Desk { timetables, hours: crate::calendar::year(), rules: Vec::new(), places: Vec::new() }
+        Desk { timetables, hours: crate::calendar::year(), rules: Vec::new(), places: Vec::new(), others: Vec::new(), schedules: Vec::new() }
     }
 
     pub fn place(&mut self, v: &[f64]) -> R<usize> {
@@ -358,13 +387,15 @@ impl Desk {
         }
     }
 
-    /// Ids of the register with commas between them, or nothing for the published method.
+    /// Ids of the register with commas between them, or nothing for the published method. With `specification` first, the choices of the specification
+    /// take the place of those of the library.
     pub fn rules(&mut self, ids: &str) -> R<usize> {
         if let Some(i) = self.rules.iter().position(|x| x.0 == ids) {
             return Ok(i);
         }
-        let mut r = Rules::named("library-published")?;
-        for id in ids.split(',').filter(|x| !x.is_empty()) {
+        let start = ids.split(',').next().filter(|x| *x == "specification");
+        let mut r = Rules::named(start.unwrap_or("library-published"))?;
+        for id in ids.split(',').skip(start.is_some() as usize).filter(|x| !x.is_empty()) {
             // An id of the register, or a reading with its option: `summer-comfort-limit.outside-the-period=forced-to-zero`.
             let (key, option) = id.split_once('=').unwrap_or((id, "closest"));
             r.set(key, option)?;

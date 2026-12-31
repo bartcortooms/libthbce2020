@@ -1,6 +1,6 @@
 {
   "name": "libthbce2020",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "private": true,
   "license": "MIT",
   "files": [
@@ -44,6 +44,7 @@
     "fast": "node tools/fast.js",
     "fast:check": "node tools/fast.js --check",
     "fast:compare": "npm run build && node fast/bridge/test/compare.js",
+    "fast:compare-buildings": "npm run build && node fast/bridge/test/compare-buildings.js",
     "fast:compare-dh": "npm run build && node fast/bridge/test/compare-dh.js",
     "fast:compare-cep": "npm run build && node fast/bridge/test/compare-cep.js",
     "fast:speed": "npm run build && node fast/bridge/test/speed.js",

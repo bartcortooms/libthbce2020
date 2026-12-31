@@ -22,7 +22,7 @@ const scale = { heatingAuthorized: 1, coolingAuthorized: 1, shutters: 1, openAre
   lightingW: 100, freeOperativeC: 20, heatingW: 1000, coolingW: 1000, airC: 20, surfaceC: 20, massC: 20, operativeC: 20 }
 
 /** The largest difference of all hours, and the first above the tolerance. */
-function hoursApart(theirHours, ours, tolerance) {
+export function hoursApart(theirHours, ours, tolerance) {
   const width = hourColumns.length
   let most = 0, first
   theirHours.forEach(({ groups: [group] }, hour) => {

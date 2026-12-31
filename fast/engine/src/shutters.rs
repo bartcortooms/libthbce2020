@@ -81,6 +81,9 @@ pub struct ShutterHour {
     pub i_occ_gpm: i8,
     pub wind: f64,
     pub topj_1_max: f64,
+    /// Figure 34 (p. 195) for the use of the zone: `usage::Use`.
+    pub p_occ: f64,
+    pub p_derog: f64,
 }
 
 /// Results of `shutter-closing`: the share moved by hand, and the closing ratio in it and in the rest.
@@ -125,7 +128,7 @@ pub fn shutter_closing(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jo
     let hot_night = |x: f64| if p == 1 { 0.5 } else { x.min(0.7) };
     let mut c = Closing::default();
     if h.i_occ {
-        c.part = if automatic.is_some() { 0.5 * 0.25 } else { 0.5 };
+        c.part = if automatic.is_some() { h.p_occ * h.p_derog } else { h.p_occ };
         if !wind_manu {
             c.r_part = if !jour {
                 if hot_d { hot_night(OCC_NIGHT[p][kind]) } else { OCC_NIGHT[p][kind] }

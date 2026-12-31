@@ -2,9 +2,12 @@
 import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
+import { timetablesOf } from './timetables.js'
 
 const VERSION = 17
-const HOUSE = 1, COOLING = 26
+/** The same for a building of flats, of several groups or of several zones, which `engine/src/flat_building.rs` reads. */
+const BUILDING_VERSION = 1
+const HOUSE = 1, FLATS = 2, COOLING = 26
 /** Heat from an inner surface to the rooms, and m² of inner surfaces for each m² of floor. */
 const SURFACE_WM2K = 9.1, INNER_SURFACES = 4.5
 export const raw = value => typeof value === 'number' ? value : value?.value ?? Number(value)
@@ -154,11 +157,11 @@ function windowOf(window, { masks, noise, opens: allowed }) {
     masks.add({ reveal: window.revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where })], summer: () => both('e') }
 }
 
-/** Mean slope of the surfaces that count as roof for the wind, from the horizontal. */
-function slopeOf({ walls, windows, roofs }) {
+/** Mean slope of the surfaces of a zone that count as roof for the wind, from the horizontal. */
+function slopeOf({ walls, windows, roofs }, groups) {
   let area = 0, sum = 0
   for (const surface of [...walls, ...windows, ...roofs]) {
-    if (lib.classifyLossSurface(surface.inclination, surface.id) !== 'roof') continue
+    if (!groups.some(({ id }) => id === surface.groupId) || lib.classifyLossSurface(surface.inclination, surface.id) !== 'roof') continue
     area += raw(surface.area)
     sum += raw(surface.area) * surface.inclination
   }
@@ -177,14 +180,15 @@ const fields = Object.fromEntries(Object.entries({
   bbio: 'initialization initialHumidity comparisonProfile sharedZoneBbio',
   envelope: 'buildingId walls windows floors roofs linearThermalBridges pointThermalBridges vrBoxes q4PaSurf windExposure',
   zone: 'id name usage groups isHeated isCooled infiltrationGeometry dwellingInfo effectiveQ4PaSurf',
-  dwellingInfo: 'numberOfDwellings averageDwellingArea numberOfMainRooms', infiltrationGeometry: 'hZone pressureHeightBand winterTraversant',
-  group: 'id name zoneId area volume height inertiaClass customInertia heatingSetpoint coolingSetpoint openingStackHeight residentialBbioVentilationSystems windowsToUnheatedSpaces windowSpan',
+  dwellingInfo: 'numberOfDwellings averageDwellingArea numberOfMainRooms dwellingAreaFraction', infiltrationGeometry: 'hZone pressureHeightBand winterTraversant',
+  group: 'id name zoneId area volume height inertiaClass customInertia heatingSetpoint coolingSetpoint openingStackHeight residentialBbioVentilationSystems windowsToUnheatedSpaces windowSpan regulatoryReferenceSurface surventilationTraversant',
   walls: part + 'opaqueSolar isInterior mixedGroundVoid grossArea', roofs: part + 'opaqueSolar underAttic atticBFactor', floors: part + 'type perimeter',
   windows: `id name groupId area uValue orientation inclination bFactor type openingType noiseZone aouvMaxFraction assembledSolarFactors baySolar bareLight revealNearMask
     pmType pmAirPassageClass uValueWithPM protectedAssembledSolarFactors protectedLightTransmission pmStoreIsExterior hasSecondPM pmMotorized pmDetecPres
     gpmControl gpmClockType gpmDaySchedule gpmAutoController manualVenetianOptics manualVenetianOpticsThC manualVenetianOpticsThD product buffered nonSolarizedBuffer`,
   vrBoxes: 'id name groupId area uValue configuration windowId bFactor bufferSpaceId',
-  linearThermalBridges: 'id name type groupIds bFactor ratioPsiBoundary psiValue length radiation'
+  linearThermalBridges: 'id name type groupIds bFactor ratioPsiBoundary psiValue length radiation',
+  sharedZoneBbio: 'zoneId hall airInlets floorAboveGround initialHumidity', airInlets: 'kind usage groupId module reverseFlowFactor highPressureModule lowerThresholdPa upperThresholdPa groups'
 }).map(([kind, names]) => [kind, new Set(names.trim().split(/\s+/))]))
 export function known(kind, item) {
   for (const [name, value] of Object.entries(item ?? {})) refuse(value !== undefined && !fields[kind].has(name), 'UNKNOWN_FIELD', [kind, item.id, name].filter(Boolean).join(' '))
@@ -193,56 +197,90 @@ export function known(kind, item) {
 /** The library takes the word, or the choice of the exposure that the method gives to every site. Both mean the same. */
 export const hasNormalWind = ({ windExposure }) => windExposure === 'average' || windExposure?.kind === 'SOURCE_NORMAL_SCREENING'
 
-/**
- * The rooms and what is around them, for either calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
- * air, mass and moisture before the first hour. `opens`: the windows that open, where not all do. `summer`: what only the DH reads.
- */
-export function roomsOf(building, opens) {
-  refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
-  const [zone] = building.zones, [group] = zone.groups, { envelope } = building
-  refuse(zone.usage !== HOUSE, 'NOT_A_HOUSE')
+/** What a building has once, and what would be passed over in silence. */
+function checkBuilding(building) {
+  const { envelope } = building
   refuse(building.solarizedBuffers?.length > 0, 'SOLARIZED_BUFFER')
   refuse(envelope.pointThermalBridges.length > 0, 'POINT_BRIDGE')
   // The library calculates every site as an average one, also where a building does not say so.
   refuse(envelope.windExposure !== undefined && envelope.windExposure !== 'average', 'SITE_WIND')
-  refuse(group.heatingSetpoint !== 19, 'SETPOINT', 'heating')
-  refuse(group.coolingSetpoint !== undefined && group.coolingSetpoint !== COOLING, 'SETPOINT', 'cooling')
-  known('building', building); known('zone', zone); known('group', group); known('envelope', envelope)
-  known('dwellingInfo', zone.dwellingInfo); known('infiltrationGeometry', zone.infiltrationGeometry)
+  known('building', building); known('envelope', envelope)
+  for (const zone of building.zones) {
+    known('zone', zone); known('dwellingInfo', zone.dwellingInfo); known('infiltrationGeometry', zone.infiltrationGeometry)
+    refuse(zone.infiltrationGeometry === undefined || zone.dwellingInfo === undefined, 'INCOMPLETE', 'zone ' + zone.id)
+    for (const group of zone.groups) {
+      refuse(group.heatingSetpoint !== undefined && group.heatingSetpoint !== 19, 'SETPOINT', 'heating')
+      refuse(group.coolingSetpoint !== undefined && group.coolingSetpoint !== COOLING, 'SETPOINT', 'cooling')
+      known('group', group)
+    }
+  }
   for (const kind of ['walls', 'roofs', 'floors', 'windows', 'vrBoxes', 'linearThermalBridges']) for (const item of envelope[kind] ?? []) known(kind, item)
-  const masks = new Masks(), noise = lib.resolveBayOpeningNoiseExposure(building)
-  const q4 = envelope.q4PaSurf ?? zone.effectiveQ4PaSurf
+}
+
+/** The facade and the roof through which the air of a group leaks, and their leaks. */
+function leaksOf(building, zone, group) {
+  const q4 = building.envelope.q4PaSurf ?? zone.effectiveQ4PaSurf
   const { facadeAreaM2, roofAreaM2 } = lib.classifyGroupLossSurfaces(building, group.id)
-  refuse(!(q4 * (facadeAreaM2 + roofAreaM2) > 0), 'NO_LEAK')
-  const windows = envelope.windows.map(window => windowOf(window, { masks, noise, opens }))
+  return { q4, facadeAreaM2, roofAreaM2, any: q4 * (facadeAreaM2 + roofAreaM2) > 0 }
+}
+
+/** The surfaces of one group, and what they let through in W/K: walls and bridges, and boxes of shutters. */
+function surfacesOf(building, group, noise, opens) {
+  const { envelope } = building, masks = new Masks(), own = items => items.filter(({ groupId }) => groupId === group.id)
+  const windows = own(envelope.windows).map(window => windowOf(window, { masks, noise, opens }))
   const facets = [
-    ...envelope.walls.map(wall => facetOf(wall, 'Wall', masks)), ...envelope.roofs.map(roof => facetOf(roof, 'Roof', masks)),
-    ...envelope.floors.map(floor => facetOf(floor, 'Floor', masks))
-  ].filter(Boolean).concat(envelope.linearThermalBridges.flatMap(bridge => facetsOfBridge(bridge, masks)))
+    ...own(envelope.walls).map(wall => facetOf(wall, 'Wall', masks)), ...own(envelope.roofs).map(roof => facetOf(roof, 'Roof', masks)),
+    ...own(envelope.floors).map(floor => facetOf(floor, 'Floor', masks))
+  ].filter(Boolean).concat(envelope.linearThermalBridges.filter(({ groupIds }) => groupIds.includes(group.id)).flatMap(bridge => facetsOfBridge(bridge, masks)))
   let opaque = 0, bays = 0
-  for (const part of lib.buildGroupEnvelopeTransmission(envelope, group.id, new Set([group.id]), building.id)) {
+  const groups = new Set(building.zones.flatMap(zone => zone.groups.map(({ id }) => id)))
+  for (const part of lib.buildGroupEnvelopeTransmission(envelope, group.id, groups, building.id)) {
     if (part.kind === 'opaque') opaque += part.area * part.uKBeta * part.bTherm
     else if (part.kind === 'linear-bridge') opaque += part.length * part.psi * part.bTherm
     else if (part.family === 'vr-box') bays += part.area * part.uSp * part.bTherm
   }
+  return { masks, windows, facets, opaque, bays }
+}
+
+/** `people`: adult equivalents in the group. `numbers` and `summer` are those of `roomsOf`. */
+function partOf(building, zone, group, { people, reference, noise, opens }) {
+  const { q4, facadeAreaM2, roofAreaM2 } = leaksOf(building, zone, group)
+  const { masks, windows, facets, opaque, bays } = surfacesOf(building, group, noise, opens)
   const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group), area = raw(group.area)
   // The hourly heat balance divides by these three. `Room::new` in the engine has the same limits.
   refuse(opaque === 0 && facets.some(({ row: [sun, sky], summer }) => sun !== 0 || sky !== 0 || summer()[0] !== 0), 'SUN_WITHOUT_LOSS')
   refuse(opaque >= SURFACE_WM2K * (amqSurf * area), 'LOSS')
   refuse(windows.reduce((sum, { row: [size] }) => sum + size, 0) >= INNER_SURFACES * area, 'GLASS')
-  const { averageDwellingArea, numberOfDwellings } = zone.dwellingInfo
-  const { hZone, pressureHeightBand } = zone.infiltrationGeometry
-  const band = BANDS.indexOf(pressureHeightBand)
+  const { hZone, pressureHeightBand, winterTraversant } = zone.infiltrationGeometry
+  // Wind that cannot cross a zone has the same effect at any height, and then no band is declared.
+  const band = zone.usage === FLATS && !winterTraversant && pressureHeightBand === undefined ? 0 : BANDS.indexOf(pressureHeightBand)
   if (band < 0) throw new Refused('SITE_WIND', String(pressureHeightBand))
   const inner = (group.windowsToUnheatedSpaces ?? []).map(({ area, aouvMaxFraction, orientation, inclination, noiseZone }) =>
     [annex(orientation), inclination, area * aouvMaxFraction, NOISE[noiseZone]])
-  const numbers = (flows, start) => [VERSION,
-    raw(group.area), building.regulatoryReferenceSurface.value, raw(group.volume),
-    lib.OccupancyCalculator.calculateNadeq(zone.usage, averageDwellingArea, numberOfDwellings), amqSurf, cmqSurf, opaque, bays,
-    q4, facadeAreaM2, roofAreaM2, slopeOf(envelope), raw(hZone), band,
+  const numbers = (flows, start) => [VERSION, area, reference, raw(group.volume), people, amqSurf, cmqSurf, opaque, bays,
+    q4, facadeAreaM2, roofAreaM2, slopeOf(building.envelope, zone.groups), raw(hZone), band,
     ...[undefined, { heightAsEntered: true }].map(rule => raw(lib.resolveOpeningStackHeight(zone.usage, group, rule))),
     ...flows, ...start, ...list(masks.blocks), ...rows(facets), ...rows(windows), ...list(inner)]
-  return { zone, group, numbers, summer: () => [...facets, ...windows].flatMap(part => part.summer()) }
+  return { numbers, summer: () => [...facets, ...windows].flatMap(part => part.summer()) }
+}
+
+const peopleOf = ({ usage, dwellingInfo: { averageDwellingArea, numberOfDwellings } }) => lib.OccupancyCalculator.calculateNadeq(usage, averageDwellingArea, numberOfDwellings)
+/** A house of one group, which has a way of its own into the engine. DH and Cep have no other. */
+const isPlainHouse = ({ zones }) => zones.length === 1 && zones[0].groups.length === 1 && zones[0].usage === HOUSE
+
+/**
+ * The rooms of a house and what is around them, for each calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
+ * air, mass and moisture before the first hour. `opens`: the windows that open, where not all do. `summer`: what only the DH reads.
+ */
+export function roomsOf(building, opens) {
+  refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
+  const [zone] = building.zones, [group] = zone.groups
+  refuse(!isPlainHouse(building), 'NOT_A_HOUSE')
+  refuse(group.heatingSetpoint === undefined, 'SETPOINT', 'heating')
+  checkBuilding(building)
+  refuse(!leaksOf(building, zone, group).any, 'NO_LEAK')
+  const noise = lib.resolveBayOpeningNoiseExposure(building)
+  return { zone, group, ...partOf(building, zone, group, { people: peopleOf(zone), reference: building.regulatoryReferenceSurface.value, noise, opens }) }
 }
 
 /** The list for the engine, once every number in it is one. */
@@ -252,16 +290,66 @@ export function complete(values) {
   return numbers
 }
 
-/** Every number of a house for the Bbio, or a refusal. Nothing is calculated for an hour here. */
-export function numbersOf({ building, bbio }) {
-  refuse(bbio.sharedZoneBbio !== undefined, 'SHARED_AIR')
-  known('bbio', bbio)
-  const { group, numbers } = roomsOf(building)
-  const { initialization, initialHumidity } = bbio, { air, mass } = initialization?.fixed ?? {}
-  refuse(initialization?.mode !== 'fixed' || !Number.isFinite(mass) || initialHumidity?.length !== 1, 'START')
-  const { supply, extract } = lib.resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems)
-  return complete(numbers([raw(supply), raw(extract)], [air === 'setpoint' ? raw(group.heatingSetpoint) : air, mass, raw(initialHumidity[0].humidity)]))
+/** Air, mass and moisture before the first hour. `moisture`: the list of the zone or of the building. */
+function startOf({ initialization }, group, moisture) {
+  const { air, mass } = initialization?.fixed ?? {}, own = Array.isArray(moisture) ? moisture.filter(({ groupId }) => groupId === group.id) : []
+  refuse(initialization?.mode !== 'fixed' || !Number.isFinite(mass) || own.length !== 1, 'START')
+  return [air === 'setpoint' ? raw(group.heatingSetpoint) : air, mass, raw(own[0].humidity)]
 }
+function flowsOf(group) {
+  const { supply, extract } = lib.resolveAuthoredResidentialBbioVentilationFlows(group.id, group.residentialBbioVentilationSystems)
+  return [raw(supply), raw(extract)]
+}
+
+/** The inlets of one group, from the list of its zone or those of its only group. */
+function inletsOfGroup(inlets, group) {
+  if (!['group-fixed-exterior', 'group-pressure-regulating-exterior'].includes(inlets.kind)) return inletsOf(inlets, group.id)
+  known('airInlets', inlets)
+  const own = inlets.groups.find(({ groupId }) => groupId === group.id)
+  refuse(own === undefined, 'VENTILATION', 'air inlets')
+  return inletsOf(own.kind === 'none' ? 'NONE' : { ...inlets, ...own }, group.id)
+}
+
+function zoneOf(building, bbio, zone, { noise, timetables }) {
+  const shared = [bbio.sharedZoneBbio ?? []].flat().find(({ zoneId }) => zoneId === zone.id)
+  known('sharedZoneBbio', shared)
+  const leaks = zone.groups.map(group => leaksOf(building, zone, group))
+  refuse(!(shared ? leaks.some(({ any }) => any) : leaks.every(({ any }) => any)), 'NO_LEAK')
+  const flats = zone.usage === FLATS, people = peopleOf(zone), area = zone.groups.reduce((sum, group) => sum + raw(group.area), 0)
+  const alone = building.zones.length === 1 && zone.groups.length === 1
+  const groups = zone.groups.map(group => {
+    const reference = group.regulatoryReferenceSurface?.value ?? (alone ? building.regulatoryReferenceSurface.value : NaN)
+    const { numbers } = partOf(building, zone, group, { people: people * raw(group.area) / area, reference, noise })
+    return [flats && group.surventilationTraversant ? 1 : 0, ...inletsOfGroup(shared?.airInlets ?? 'NONE', group),
+      ...numbers(flowsOf(group), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity))]
+  })
+  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction)) : 0, shared ? 1 : 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0,
+    ...(shared ? [raw(building.location.altitude), raw(shared.floorAboveGround)] : [0, 0]), ...list(groups)]
+}
+
+/**
+ * Every number of a house, or of a building with flats, several groups or several zones, for the Bbio, or a refusal. Nothing is calculated for an hour here.
+ * `timetables` gives the timetables of a zone to the engine and returns their number there.
+ */
+export function numbersOf({ building, bbio }, timetables = () => 0) {
+  known('bbio', bbio)
+  if (isPlainHouse(building) && bbio.sharedZoneBbio === undefined) {
+    const { group, numbers } = roomsOf(building)
+    return complete(numbers(flowsOf(group), startOf(bbio, group, bbio.initialHumidity)))
+  }
+  for (const { usage } of building.zones) refuse(usage !== HOUSE && usage !== FLATS, 'NOT_A_HOUSE', 'use ' + usage)
+  for (const { hall } of [bbio.sharedZoneBbio ?? []].flat()) refuse(hall !== 'NONE' && hall !== 'FICTITIOUS', 'SHARED_AIR')
+  checkBuilding(building)
+  const noise = lib.resolveBayOpeningNoiseExposure(building)
+  return complete([BUILDING_VERSION, ...list(building.zones.map(zone => zoneOf(building, bbio, zone, { noise, timetables })))])
+}
+
+/**
+ * Whether the numbers of a study go in by `building_bbio`. The library has two readings there that a house does not need: heights count from the floor of
+ * the zone (AMB-170), and declared air inlets count.
+ */
+export const isBuilding = ({ building, bbio }) => !isPlainHouse(building) || bbio.sharedZoneBbio !== undefined
+export const rulesOfBuilding = ['zone-air-balance.origin-of-the-altitudes=from-the-floor', 'bbio-ventilation.inlets-of-the-project=as-designed']
 
 const WEATHER = ['outdoorC', 'skyC', 'humidityKgPerKg', 'windMs', 'directNormalWm2', 'diffuseHorizontalWm2', 'solarElevationRad', 'solarAzimuthRad',
   'directNormalLux', 'diffuseHorizontalLux', 'coldWaterC']

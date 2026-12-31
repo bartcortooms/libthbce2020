@@ -4,6 +4,7 @@
 pub mod air;
 pub mod api;
 pub mod balanced;
+pub mod bbio;
 pub mod boiler;
 pub mod calendar;
 pub mod climate;
@@ -12,6 +13,7 @@ pub mod emitters;
 pub mod envelope;
 pub mod fans;
 pub mod flat;
+pub mod flat_building;
 pub mod flat_cep;
 pub mod flat_dh;
 pub mod flat_plant;
@@ -37,6 +39,7 @@ pub mod solar_water;
 pub mod storage;
 pub mod summer;
 pub mod tank;
+pub mod usage;
 pub mod ventilation;
 #[cfg(target_arch = "wasm32")]
 pub mod web;
