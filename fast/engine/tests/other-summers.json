@@ -1,0 +1,199 @@
+{
+ "about": "Written by other_summers.py. All values are invented.",
+ "buildings": {
+  "canteen": {
+   "house": {
+    "Usage_number": "26",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 2.9,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR3",
+    "Pocc": 0.9,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 223.592051602,
+     "Nbh_inconf": 88.0,
+     "Nbh_inconf_1C": 61.0,
+     "Nbh_inconf_2C": 46.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 513,
+    "hours of stronger ventilation": 789
+   }
+  },
+  "flats": {
+   "house": {
+    "Usage_number": "2",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_z": 480,
+    "SU_gr": [
+     300,
+     180
+    ],
+    "SHAB_gr": [
+     300,
+     180
+    ],
+    "Nb_lgt": 8,
+    "inertia": "medium",
+    "h_zone": 11.2,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     0.8,
+     0.8
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.7,
+    "dz_ouv": 1.5,
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "year": {
+    "summer-degree-hours@crossing-flats": {
+     "DH": 461.796943228,
+     "Nbh_inconf": 189.0,
+     "Nbh_inconf_1C": 138.0,
+     "Nbh_inconf_2C": 106.0
+    },
+    "summer-degree-hours@one-sided-flats": {
+     "DH": 689.254181849,
+     "Nbh_inconf": 249.0,
+     "Nbh_inconf_1C": 175.0,
+     "Nbh_inconf_2C": 142.0
+    }
+   },
+   "checks": {
+    "hours with a window open, crossing-flats": 2325,
+    "hours with a window open, one-sided-flats": 2122,
+    "hours with the bypass open": 1985
+   }
+  },
+  "school": {
+   "house": {
+    "Usage_number": "5",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 6.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR2",
+    "Pocc": 0.7,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 444.602372164,
+     "Nbh_inconf": 183.0,
+     "Nbh_inconf_1C": 106.0,
+     "Nbh_inconf_2C": 73.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 8760
+   }
+  },
+  "sports-hall": {
+   "house": {
+    "Usage_number": "25",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 2900,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 8.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.9,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 225.920690918,
+     "Nbh_inconf": 90.0,
+     "Nbh_inconf_1C": 56.0,
+     "Nbh_inconf_2C": 47.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 869,
+    "hours with fans": 85
+   }
+  }
+ }
+}

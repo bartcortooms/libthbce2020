@@ -1,4 +1,4 @@
-//! Component `ceiling-fans` (pp. 989 to 1002): the fans of the house in one hour, for the summer comfort and the energy use.
+//! Component `ceiling-fans` (pp. 989 to 1002): the fans of a group in one hour, for the summer comfort and the energy use.
 
 use crate::calendar::Hour;
 use crate::rules::*;
@@ -62,17 +62,21 @@ pub struct FanHour {
     pub theta_rm_1: f64,
 }
 
-/// All fans of a house, with their positions of the hour before.
+/// All fans of a group, with their positions of the hour before.
 pub struct AllFans<'a> {
     types: &'a [Fans],
     at: Vec<Position>,
     area: f64,
     volume: f64,
+    /// Share of the area that is occupied by night, by day, and where the two are not told apart: `usage::FAN_SHARES`.
+    shares: [f64; 3],
+    /// People stay the night: they do not want full speed then, and do not touch a fan that they work by hand.
+    sleeps: bool,
 }
 
 impl<'a> AllFans<'a> {
-    pub fn new(types: &'a [Fans], area: f64, volume: f64) -> Self {
-        AllFans { types, at: vec![Position::Off; types.len()], area, volume }
+    pub fn new(types: &'a [Fans], area: f64, volume: f64, shares: [f64; 3], sleeps: bool) -> Self {
+        AllFans { types, at: vec![Position::Off; types.len()], area, volume, shares, sleeps }
     }
 
     /// How much warmer people accept the room, K, and the electricity, W, which all becomes heat of the air in the next hour.
@@ -91,7 +95,7 @@ impl<'a> AllFans<'a> {
                 FanControl::Automatic(k, own) => (k, own),
             };
             let v1 = from + start;
-            let quiet = fan.used != FanUse::Day && night;
+            let quiet = self.sleeps && fan.used != FanUse::Day && night;
             *at = if off {
                 Position::Off
             } else if quiet && fan.control == FanControl::Manual && asleep {
@@ -117,13 +121,13 @@ impl<'a> AllFans<'a> {
             let power = fan.power.0 * [1.0, 1.1, 1.2][fan.power.1 as usize];
             let flow = fan.flow.0 * [1.0, 0.9, 0.8][fan.flow.1 as usize];
             electricity += speed * power * fan.count;
-            // Eqs. 1656 to 1661. The share that is occupied is that of a house (Table 257).
+            // Eqs. 1656 to 1661.
             let share = (15.0 * fan.count).min(fan.rooms) / self.area;
             let v = 0.0032 * speed * flow * fan.count / (self.volume * share);
             if v > 0.2 {
                 let d = x.theta_rm_1 - x.theta_i_1;
                 let felt = 1.8322 * (0.0361 * d).exp() * v.ln() + 3.0498 * (0.0368 * d).exp();
-                warmer += share * felt / [0.4, 0.6, 1.0][fan.used as usize];
+                warmer += share * felt / self.shares[fan.used as usize];
             }
         }
         (warmer, electricity)

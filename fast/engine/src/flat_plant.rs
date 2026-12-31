@@ -92,7 +92,7 @@ fn place(r: &mut Reader) -> R<Place> {
 }
 
 /// The pipes of the heating, and the outdoor temperature of the coldest day for their water.
-fn network(r: &mut Reader) -> R<(HeatingPipes, f64)> {
+pub(crate) fn network(r: &mut Reader) -> R<(HeatingPipes, f64)> {
     let flow = [FlowMode::Continuous, FlowMode::Intermittent, FlowMode::Variable][r.index(2)?];
     let regulation = [Regulation::ConstantDeparture, Regulation::ConstantReturn, Regulation::OutdoorTemperature][r.index(2)?];
     let pump = [Pump::None, Pump::ConstantSpeed, Pump::ConstantPressure, Pump::ReducedPressure][r.index(3)?];
@@ -251,8 +251,13 @@ fn heaters_with_shares(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
 }
 
 /// Everything but the emitters of the rooms, whose heat this only passes on.
-pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
+pub(crate) fn equipment(rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let (flows, balanced) = air(r)?;
+    Ok(Equipment { flows, balanced, ..heaters(rules, r, heat)? })
+}
+
+/// The same without the ventilation, which moves no air then.
+pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let ground = ground(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
@@ -309,8 +314,8 @@ pub(crate) fn equipment(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equ
         return Err("flat: the hot water needs the heat pump or the boiler of the heating".into());
     }
     Ok(Equipment {
-        flows,
-        balanced,
+        flows: ExtractFlows::default(),
+        balanced: None,
         ground,
         asked: shares.iter().map(|share| share * heat.asked).collect(),
         shares,

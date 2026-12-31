@@ -1097,7 +1097,7 @@ describe('Waiting for a year', () => {
       weather = JSON.stringify({ 'H2b.now': packYears('H2b') })
     vi.stubGlobal('document', {
       documentElement: {},
-      getElementById: id => ({ textContent: id === 'open-weather' ? weather : '""' })
+      getElementById: id => ({ textContent: id === 'weather-H2b-now' ? weather : '""' })
     })
     vi.stubGlobal(
       'Worker',
@@ -1971,7 +1971,7 @@ describe('What a study asks and what stops its figures', () => {
     ]
     for (const [pair, words] of [
       [['<Epsilon>0.8<', '<Epsilon>0<'], /échangeur/],
-      [['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>2<'], /une autre ventilation/],
+      [['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>5<'], /une autre ventilation/],
       [automatic('24 23 22 21 10 2'), /réglages ne sont pas utilisables/]
     ]) {
       const study = opened(replacing(officeFile, pair))
@@ -2237,7 +2237,9 @@ describe('What a file holds', () => {
     expect(modeOf(years.bc.name) + modeOf(years.d.name)).toBe('bcd')
     // A zone that the workbook does not hold is never replaced by another.
     await expect(yearsOf(file, 'H3', ['bc', 'd'])).rejects.toThrow(/H3_Th-BC ni H3_Th-D/)
-    await expect(yearsOf(new File(['PK not a zip'], 'a.xlsx'), 'H2b', ['bc'])).rejects.toThrow(/ne se lit pas/)
+    // No zip, one that is cut off, and one whose packed bytes are damaged: the same sentence for all.
+    for (const bytes of ['PK not a zip', book.subarray(60), Buffer.from(book.map((byte, i) => (i > 50 && i < 80 ? 255 - byte : byte)))])
+      await expect(yearsOf(new File([bytes], 'a.xlsx'), 'H2b', ['bc'])).rejects.toThrow(/ne se lit pas/)
   })
   it('is refused with what to do, and never with the words of a parser', () => {
     for (const [name, start, words] of [

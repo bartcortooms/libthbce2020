@@ -123,6 +123,7 @@ export class SeasonAuthorizationThB {
   private readonly areaM2: number;
   private readonly heatingSetpointC: number;
   private readonly coolingSetpointC: number;
+  private readonly setpointsAt: ((iteration: number) => { heating: number; cooling: number }) | undefined;
   private readonly nbHOccRef: number;
   private readonly runningMeanC: readonly number[];
   private readonly coolingStart: CoolingStartRule | undefined;
@@ -167,6 +168,8 @@ export class SeasonAuthorizationThB {
     areaM2: number;
     heatingSetpointC: number;
     coolingSetpointC: number;
+    /** θiich(h) and θiifr(h) of Eqs. 56 to 61 (AMB-581). Without it the two above hold in every hour. */
+    setpointsAt?: ((iteration: number) => { heating: number; cooling: number }) | undefined;
     /** Nb_h_occ_ref: occupied hours of a reference week (Eq. 66) */
     nbHOccRef: number;
     /** θrm of each UTC day (Eq. 57), from `runningMeanByDay` */
@@ -188,6 +191,7 @@ export class SeasonAuthorizationThB {
     this.areaM2 = cfg.areaM2;
     this.heatingSetpointC = cfg.heatingSetpointC;
     this.coolingSetpointC = cfg.coolingSetpointC;
+    this.setpointsAt = cfg.setpointsAt;
     this.nbHOccRef = cfg.nbHOccRef;
     if (!Array.isArray(cfg.runningMeanC)) throw new Error('SeasonAuthorizationThB: runningMeanC must give θrm for each UTC day.');
     this.runningMeanC = cfg.runningMeanC;
@@ -224,9 +228,9 @@ export class SeasonAuthorizationThB {
   /** Th-B allows sparse or repeated diagnostic hours. Annual Th-D requires consecutive hours. */
   protected requiresSequentialHours(): boolean { return false; }
 
-  /** Th-B uses fixed targets. Th-D supplies hourly scenario setpoints. */
-  protected getHourSetpoints(_iteration: number): { heating: number; cooling: number } {
-    return { heating: this.heatingSetpointC, cooling: this.coolingSetpointC };
+  /** ✅ The setpoints of the hour (Eqs. 56 to 61, pp. 75 to 77). Th-C and Th-D have their own timetable. */
+  protected getHourSetpoints(iteration: number): { heating: number; cooling: number } {
+    return this.setpointsAt?.(iteration) ?? { heating: this.heatingSetpointC, cooling: this.coolingSetpointC };
   }
 
   /** Th-B/Th-D: own and effective seasons coincide; Th-C supplies its daily propagation history. */

@@ -82,12 +82,18 @@ pub fn sky_exchange(p: &Plane, t_sky: f64, t_e: f64) -> f64 {
     5.5 * (t_sky - t_e) * p.cos_b.max(0.0)
 }
 
-/// Component `shading-by-horizon`, pp. 49 and 50: 1 if the sun stands above the horizon of its sector.
+/// Whole billionths of a degree. An angle that was given in hundredths of a degree is the same number here, however it was turned into radians and back.
+fn billionths(degrees: f64) -> i64 {
+    (degrees * 1e9).round() as i64
+}
+
+/// Component `shading-by-horizon`, pp. 49 and 50: 1 if the sun stands above the horizon of its sector. On the edge itself it is in the shade, and on the
+/// edge of two sectors it belongs to the next one.
 pub fn above_horizon(s: &Sun, alpha: f64, sectors: &[f64]) -> f64 {
-    let phi = s.psi.to_degrees() - alpha;
-    let behind = phi + 180.0 - 360.0 * ((phi + 180.0) / 360.0).floor();
-    let i = (behind / 10.0).floor() as usize;
-    if s.gamma > sectors.get(i).copied().unwrap_or(0.0).to_radians() { 1.0 } else { 0.0 }
+    const DEGREE: i64 = 1_000_000_000;
+    let behind = (billionths(s.psi.to_degrees() - alpha) + 180 * DEGREE).rem_euclid(360 * DEGREE);
+    let edge = sectors.get((behind / (10 * DEGREE)) as usize).copied().unwrap_or(0.0);
+    if billionths(s.gamma.to_degrees()) > billionths(edge) { 1.0 } else { 0.0 }
 }
 
 /// The trees have leaves in the hours 2162 to 6552 (p. 50).
@@ -170,4 +176,26 @@ pub fn year_on_a_surface(rules: &Rules, sun: &[Sun], alpha: f64, beta: f64, mask
         out.push(r);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::f64::consts::PI;
+
+    /// The answer may not hang on the way in which degrees became radians.
+    #[test]
+    fn the_sun_on_an_edge() {
+        for radians in [|x: f64| x.to_radians(), |x: f64| x * PI / 180.0, |x: f64| x / 180.0 * PI] {
+            let sun = |gamma: f64, psi: f64| Sun { gamma: radians(gamma), psi: radians(psi), ..Sun::default() };
+            assert_eq!(above_horizon(&sun(3.72, 0.0), 0.0, &[3.72; 36]), 0.0);
+            assert_eq!(above_horizon(&sun(3.73, 0.0), 0.0, &[3.72; 36]), 1.0);
+            // 10° to 170° from the direction of the surface: the edges of the sectors 20 to 36.
+            for k in 19..36 {
+                let mut sectors = [90.0; 36];
+                sectors[k] = 0.0;
+                assert_eq!(above_horizon(&sun(30.0, 10.0 * (k as f64 - 18.0) - 23.41), -23.41, &sectors), 1.0);
+            }
+        }
+    }
 }

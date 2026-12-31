@@ -8,6 +8,8 @@ pub struct Limits {
     pub theta_iifr_plus: f64,
     /// Higher limit through ceiling fans, K.
     pub correction: f64,
+    /// Homes, and health establishments with beds: at night the limit does not adapt (p. 1401). `usage::of_homes`.
+    pub home: bool,
 }
 
 impl Limits {
@@ -22,7 +24,7 @@ impl Limits {
             SummerMinimum::AlwaysPlusTwo => plus + 2.0,
         };
         let hour = if rules.summer_day == SummerDay::Start { h.hleg_deb } else { h.hleg };
-        let day = hour > 6 && hour <= 22;
+        let day = hour > 6 && hour <= 22 || !self.home;
         let limit = if rules.summer_limit == SummerLimit::Sheet45 { c1 } else if day { day_limit } else { plus };
         (limit + self.correction, if adaptive || rules.summer_outside == SummerOutside::AsCalculated { (limit - plus).max(0.0) } else { 0.0 })
     }

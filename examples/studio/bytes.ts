@@ -14,9 +14,9 @@ export function unshuffle(values: Uint8Array) {
 }
 export const gzip = async (bytes: Uint8Array<ArrayBuffer>, by: CompressionStream | DecompressionStream) =>
   new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(by)).arrayBuffer())
+/** TypeScript does not know it yet. Browsers have it since September 2025, and it takes a hundredth of the time. */
+const { fromBase64 } = Uint8Array as { fromBase64?: (text: string) => Uint8Array<ArrayBuffer> }
+const unbase64 = (text: string) =>
+  fromBase64 ? fromBase64.call(Uint8Array, text) : Uint8Array.from(atob(text), char => char.charCodeAt(0))
 /** What is in a gzip written as base64. */
-export const gunzip = (text: string) =>
-  gzip(
-    Uint8Array.from(atob(text), char => char.charCodeAt(0)),
-    new DecompressionStream('gzip')
-  )
+export const gunzip = (text: string) => gzip(unbase64(text), new DecompressionStream('gzip'))

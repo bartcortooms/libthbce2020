@@ -1,4 +1,4 @@
-import type { Study } from '../dist/index.js'
+import type { BbioPartsDeclaration, BbioPartsWithoutLimit, Climate, Study } from '../dist/index.js'
 
 /** Why the fast calculation leaves a study to the library. docs/fast.md says what each code means. */
 export type FastRefusalCode =
@@ -42,6 +42,11 @@ export interface FastBbio {
   readonly heatingNeeds: number
   readonly coolingNeeds: number
   readonly lightingNeeds: number
+}
+
+/** The Bbio of a building in parts and of each part, as `simulateBbioParts` has them. */
+export interface FastBbioParts extends FastBbio {
+  readonly parts: readonly (Omit<FastBbio, 'refused'> & { readonly id: string })[]
 }
 
 /** The degree hours of discomfort in summer, °C·h: `report.dh.value`. */
@@ -89,12 +94,14 @@ export interface FastRefusal {
 
 export interface FastCalculator {
   /**
-   * The Bbio of a study that the library has prepared, for a house or for flats, also in several zones or groups, with the rules of its profile, or a refusal, before anything is calculated but for `ALTITUDE` and `STOPPED`. For a refusal,
+   * The Bbio of a study that the library has prepared, for a house, flats or offices, also in several zones or groups, with the rules of its profile, or a refusal, before anything is calculated but for `ALTITUDE` and `STOPPED`. For a refusal,
    * ask the library: `simulate(study, { indicators: ['bbio'] })`. An error means a mistake in this calculation: use the library, and load this again.
    */
   bbio(study: Study): FastBbio | FastRefusal
+  /** The same for a building in parts, instead of `simulateBbioParts`. It has no maximum. A refusal names the part. */
+  bbioParts(declaration: BbioPartsDeclaration | BbioPartsWithoutLimit, climate: Climate): FastBbioParts | FastRefusal
   /**
-   * The DH of a full study, in the same way, with the rules of its comfort profile. `STOPPED` is where the library mostly stops too,
+   * The DH of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its comfort profile. `STOPPED` is where the library mostly stops too,
    * such as for a tank that is too small for the house and is not warmed by a heat pump.
    */
   dh(study: Study): FastDh | FastRefusal

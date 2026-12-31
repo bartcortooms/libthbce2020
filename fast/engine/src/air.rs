@@ -53,12 +53,17 @@ pub struct Skin {
     pub q_4pa_surf: f64,
 }
 
-/// Eq. 150 with pp. 153 and 154: leaks at 4 Pa in m³/h per m² for a use with homes. `measured` gives the result of a test and whether it was made on a
+/// Eq. 150 with pp. 153 and 154: leaks at 4 Pa in m³/h per m² for uses 1 to 28. `measured` gives the result of a test and whether it was made on a
 /// sample; without one Table 30 gives the value, to which nothing is added. `unfinished`: work that can still make leaks remains to be done.
 pub fn q_4pa_surf(usage: u8, measured: Option<(f64, bool)>, unfinished: bool) -> f64 {
     match measured {
         Some((q, sampled)) => (if sampled { 1.2 * q } else { q }) + if unfinished { 0.3 } else { 0.0 },
-        None => if usage == 1 { 0.6 } else { 1.0 },
+        None => match usage {
+            1 => 0.6,
+            2 => 1.0,
+            17 | 22..=24 => 3.0,
+            _ => 1.7,
+        },
     }
 }
 
@@ -435,4 +440,17 @@ fn cube_roots() {
         assert!((cube_root(a) / a.cbrt() - 1.0).abs() < 3e-14, "{a} {}", cube_root(a) / a.cbrt() - 1.0);
         a *= 1.0137;
     }
+}
+
+/// Table 56-1 (pp. 334 and 335): air in m³/h per m² of reference area in occupied hours and in empty ones, for the uses 3 to 28.
+const AIR_BY_USE: [(f64, f64); 26] = [
+    (4.0, 0.42), (7.2, 0.38), (4.7, 0.38), (5.6, 0.46), (7.4, 0.6), (3.0, 3.0), (2.0, 2.2), (8.0, 0.0), (7.0, 0.0), (4.7, 0.75), (10.0, 0.5), (10.0, 0.5), (10.0, 0.5),
+    (10.0, 0.5), (3.7, 0.0), (6.7, 6.7), (4.5, 4.5), (4.5, 4.5), (4.5, 0.0), (4.0, 0.3), (3.1, 0.0), (3.1, 0.0), (3.0, 0.0), (8.0, 0.3), (8.0, 0.3), (3.0, 0.0),
+];
+
+/// `bbio-ventilation-flows` for the uses 3 to 28 (p. 334): the flow in m³/h of an empty hour and of an occupied one, as much in as out. `sref`: `SREF_gr`.
+/// The least flow of 60 m³/h is that of each group (reading floor-of-60).
+pub fn bbio_flows_of_other_uses(usage: u8, sref: f64) -> (f64, f64) {
+    let (occupied, empty) = AIR_BY_USE[usage as usize - 3];
+    ((empty * sref).max(60.0), occupied * sref)
 }

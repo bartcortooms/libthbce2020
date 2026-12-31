@@ -1,11 +1,12 @@
 // That the page also works in the engines of Firefox and Safari: it opens, calculates and draws the model under the sun.
 // BROWSERS="firefox webkit" names them. Without it Chromium is taken, as in the rest of this folder.
 import process from 'node:process'
-import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as playwright from 'playwright'
+import { openSite } from './site.js'
 
-const address = new URL('../dist/studio.html', import.meta.url).href
+const site = await openSite(),
+  { address } = site
 /** The share of the canvas that has ink on it, and a sum that another light changes. */
 const inkOf = canvas => {
   const { width, height } = canvas,
@@ -18,6 +19,8 @@ const inkOf = canvas => {
   }
   return { share: inked / (width * height), sum }
 }
+
+afterAll(() => site.close())
 
 for (const name of (process.env.BROWSERS ?? 'chromium').split(' '))
   describe(name, () => {

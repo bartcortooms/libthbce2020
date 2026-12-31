@@ -77,7 +77,7 @@ impl Place {
         let f = &h.rooms;
         let phi_sh = heat_on_facets(rules, &mut self.suns, &self.climate, &f.facets, GROUND);
         let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh };
-        let panes = self.panes_of(rules, Calc::ThC, f);
+        let panes = self.panes_of(rules, Calc::ThC, f, None);
         let glass: f64 = f.windows.iter().map(|w| w.area).sum();
         let climate = &self.climate;
         let [air, mass, moisture] = f.start;
@@ -94,6 +94,7 @@ impl Place {
             balance: f.balance(rules, h.inlets)?,
             volume: f.volume,
             n_adeq: f.adults,
+            lamps: None,
             i_clim: h.cold.is_some(),
             crossed: true,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],
@@ -125,7 +126,7 @@ impl Place {
             let [heating, water, pumps, gas_heating, gas_water, cooling] = *t.used;
             // Ceiling fans count with the ventilation (p. 1386).
             let used = [heating, water, t.asked.lamps, t.moved.electricity + t.fans, pumps, cooling];
-            // The panels serve every use of the hour alike, also the appliances, which do not count in the Cep.
+            // Component `own-electricity-of-a-building`, pp. 1392 to 1394: the panels serve every use of the hour alike, also the appliances, which do not count in the Cep.
             let all = used.iter().sum::<f64>() + rooms.room.a_gr * rooms.usage.q_proc * schedule.slots[t.i].appliances;
             let made = h.panels.get(t.i).copied().unwrap_or(0.0);
             let own = made.min(all);

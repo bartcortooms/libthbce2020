@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio of houses and of flats, in one or several zones and thermal groups. It has the DH, Cep and Cep,nr of a house with the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the DH, Cep and Cep,nr of a house with the most common equipment, and the DH of flats, offices and teaching in one thermal group. The engine also knows the Bbio of teaching, canteens and sports halls, but [one reading keeps them out](#offices-teaching-canteens-and-sports-halls). The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -29,7 +29,7 @@ The library reads, checks and completes the study as always, which takes about 1
 
 A block of flats takes longer: about 8 ms for each thermal group.
 
-A building of several uses (`simulateBbioParts`) has no fast calculation: the library takes homes there only beside another use, and this one knows only homes.
+`fast.bbioParts(declaration, climate)` gives the Bbio of a building of several uses, where the library has `simulateBbioParts`: `{ bbio, heatingNeeds, coolingNeeds, lightingNeeds, parts }`, with the same four for each part and its `id`. It gives no maximum. A refusal names the part.
 
 `fast.dh(study)` gives `{ dh }` in °C·h, or a refusal, with the rules of the comfort profile of the study. It needs a climate with a year for Th-D and a study with its equipment.
 
@@ -50,7 +50,7 @@ import address from 'libthbce2020/fast.wasm?url' // the form of Vite
 const fast = await loadFast(address)
 ```
 
-The file has 690 kB, or 260 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
+The file has 820 kB, or 310 kB with gzip. The main entry of the library neither loads it nor grows by it. A page with a content security policy has to allow `'wasm-unsafe-eval'`.
 
 ## What it refuses
 
@@ -60,9 +60,9 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know |
+| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text about these rooms in a way that this calculation does not have. [Which](#offices-teaching-canteens-and-sports-halls) |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
-| `NOT_A_HOUSE` | The use is not a house of one or two dwellings. The Bbio has flats too |
+| `NOT_A_HOUSE` | Cep: the use is not a house of one or two dwellings. Bbio: the use is none that the library has |
 | `SHARED_AIR` | The groups of a zone share their air through a hall that is a group of its own. A hall without volume is calculated |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space is calculated hour by hour |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
@@ -108,6 +108,29 @@ Radiators that heat with computers (for the Cep), air conditioners of different 
 
 The tank of a heat pump that stays below 55 °C for more than a week gives a result with `coldTank` (AMB-290). With an electric or solar tank that is so cold the fast calculation still stops, where the library goes on.
 
+### Flats
+
+The DH of flats is that of the mean home, as in the library: one zone with one group, with the equipment of one home. A boiler or heat pump for several homes, water heaters of several kinds, and several groups that share their air are refused.
+
+### Offices, teaching, canteens and sports halls
+
+For the DH of offices and teaching it knows, in one group:
+
+- **Lamps** with their controls by presence and daylight, and lamps on the desks.
+- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Systems that only extract. Rooms that are aired by hand.
+- **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
+- **Heating** through one kind of electric heater, indoor unit, radiator or heated floor. What makes the heat does not count.
+
+Units, tanks or heaters for several groups, water that evaporates in the air, a coil that warms the air, the tank of a machine that also heats the rooms, a machine that describes its own emitters, and windows that a control opens are refused.
+
+Three readings of the library are missing in the engine, and a study that needs one is refused with `RULE`:
+
+- **500 lux in the meeting rooms of offices**, for permits before May 2026 and with the rule `MEETING_ROOM_AT_500_LUX` (AMB-363). The engine has 50 lux. In the DH it counts only for lamps that follow the daylight. Most offices of today are refused for this.
+- **Daylight that is divided twice** (`ROOM_DAYLIGHT_DIVIDED_TWICE`, AMB-510), a rule of `closest`. It counts where daylight reaches only a part of a room.
+- **An ordinary week on 31 December** (AMB-480). The engine takes the first week of January, which is a holiday in every use but offices. So the Bbio of teaching, canteens and sports halls is refused. In their DH that day counts for nothing.
+
+There is one more difference, without effect. The library starts the summer year of offices with 19 °C everywhere (AMB-391), and the engine with 18 °C in the mass. The DH was the same in every study that we compared.
+
 ## How close it is
 
 The two are compared in two ways.
@@ -129,6 +152,8 @@ In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0
 
 **Flats, several groups and several zones** have only the second comparison, each by itself. In 54 random buildings of one to six groups the Bbio differs by at most 0.015 points, and in nine of ten by less than 0.001. In 66 homes and blocks of flats from real studies it is at most 0.04 points by the text and 0.07 with the rules of `closest`. One cause is known and not corrected yet: **the sun exactly on the edge of an obstacle.** Both count that as shade, but the fast calculation rounds some angles the other way and has sun. Weather files and studies give angles in hundredths of a degree, so it happens. In one block of flats it made about 0.01 points. It can happen in a house too, and in the DH and the Cep.
 
+**The DH of flats, offices and teaching** has the second comparison too. In 16 invented offices and schools with other ventilation, lamps and hot water it differs by less than 0.0001 °C·h, with both sets of rules. In 17 random blocks of flats the largest difference is 0.25 °C·h, and 16 of them differ by less than 0.0001. In the homes and offices of real studies that it does not refuse the largest is 1.4 %, in a block of flats and in a house. A change of one part in ten billion in the U-value of the walls moves the DH of that block by 2 % in this calculation itself.
+
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 
 **How sure a DH is.** [When a tiny change moves a result](small-changes.md) explains this and the other causes. In some houses the DH of the library itself moves by several °C·h when a wall changes by one part in a hundred billion. It is no error of either calculation: in the method the windows follow the temperature of the hour before, and a difference that small can grow to about 1 °C between April and June ([AMB-217](interpretations/openings.md)). The fast calculation then moves as far, not always at the same change, and neither is surer than that there. We changed all U-values by up to one part in 200 million, 24 times for each of the 115 choices of the two houses with which the Atelier opens. With the rules of `closest` the DH moved by more than 3 °C·h in 24 of them, and by 12.9 at most: the example with inertia class 5 gives 173 to 186. With the published rules it did in 42, and by 22 at most. It is not only the heavy houses: with the published rules the example with class 2 moves by 9.6. These are of the fast calculation. For the example, with class 4 and with class 5, the library moves over the same range.
@@ -138,7 +163,9 @@ In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0
 ```sh
 npm run fast:compare -- 0 330   # the first number and how many; about ten minutes
 npm run fast:compare-buildings -- 0 40 # flats, and houses of several groups; about five minutes
+npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
+npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
 npm run fast:speed              # sixty variants of three houses
 ```

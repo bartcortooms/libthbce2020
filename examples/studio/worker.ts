@@ -32,7 +32,7 @@ interface Listener {
   progress: (share: number, done: Partial<Record<Figure, number>>) => void
   /** A figure of the year is there before the rest. It is among those of results.ts. */
   early: () => void
-  failed: (message: string) => void
+  failed: (message: string, error?: unknown) => void
   /** A file has to be chosen first: the sentence that says which. */
   missing: (words: string) => void
   /** The records of a day have come. */
@@ -103,11 +103,11 @@ function stop() {
   days.clear()
   pending.clear()
 }
-function fail(message: string) {
+function fail(message: string, error?: unknown) {
   stop()
   wanted = undefined
   job = undefined
-  tell.failed(message)
+  tell.failed(message, error)
 }
 /** The year is gone through once for each figure, in this order. */
 const passes: [mode: Progress['mode'], figure: Figure][] = [
@@ -247,7 +247,7 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
     pending.clear()
     engine().postMessage({ type: 'run', run: mine, house, ...weather })
   } catch (error) {
-    if (mine === number) fail((error as Error).message)
+    if (mine === number) fail((error as Error).message, error)
   }
 }
 
@@ -272,6 +272,6 @@ async function hold(run: Run) {
     job = { silent: true, target: run }
     engine().postMessage({ type: 'run', run: mine, house, ...weather })
   } catch (error) {
-    if (mine === number) fail((error as Error).message)
+    if (mine === number) fail((error as Error).message, error)
   }
 }

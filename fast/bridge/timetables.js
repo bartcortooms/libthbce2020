@@ -1,5 +1,8 @@
+// The timetables of a zone, in the form that the engine reads (`schedule::read`): those of other uses than homes are the ones of the library.
 // The timetables of a home with a part of its zone for halls and stairs, in the form that the engine reads (`schedule::read`). The engine has the same
 // ones built in for a zone without such a part (`engine/src/timetables.json`), and a test holds the two together.
+
+import * as lib from './library.js'
 
 const week = (workday, wednesday, weekend) => [workday, workday, wednesday, workday, workday, weekend, weekend]
 /** One value for each week of the 12 months. The last week of the year is a holiday. */
@@ -24,10 +27,48 @@ const tables = {
   t_ch: appliances, t_w: appliances
 }
 
-/** `dwellings`: the part of the zone that the homes themselves take (Rat_hab). Nobody lives in the rest, and nothing there gives heat. */
-export function timetablesOf(dwellings) {
+/** `dwellings`: the part of the zone that the homes themselves take (Rat_hab). Nobody lives in the rest, and nothing there gives heat. Flats draw hot water at other hours than houses (AMB-181). */
+export function timetablesOf(dwellings, flats = false) {
   const one = dwellings === 1, of = home => one ? [home] : [home, 0]
   const shares = one ? {} : { Rat_loc: [dwellings, 1 - dwellings], is_hab: [1, 0] }
   return { values: { theta_iich_plus: 19, theta_iich_0: 16, theta_iich_minus: 16, theta_iifr_plus: 26, theta_iifr_0: 30, theta_iifr_minus: 30, ...shares,
-    Q_max_occ: of(90), w_max_occ: of(0.055), Q_max_proc: of(5.7), w_max_proc: of(0) }, tables }
+    Q_max_occ: of(90), w_max_occ: of(0.055), Q_max_proc: of(5.7), w_max_proc: of(0) }, tables: flats ? { ...tables, p_ECS: lib.FLAT_ECS } : tables }
+}
+
+/** The library keeps the factor of each week in a row for each week of a month, and the engine in a list for each month. */
+const byMonth = table => table[0].map((_, month) => table.flatMap(row => row[month] ?? []))
+const turned = ({ week, year }) => ({ week, year: byMonth(year) })
+const pair = (week, year) => turned({ week, year })
+/** The first legal day of each week of the year, by month, and the seven days of a week. */
+const firstDays = () => {
+  const months = Array.from({ length: 12 }, () => [])
+  for (let day = 1; day <= 364; day++) {
+    const { month, weekOfMonth } = lib.conventionalMonthWeek(day)
+    months[month - 1][weekOfMonth - 1] ??= day
+  }
+  return months
+}
+/** Offices keep their tables in a file of their own in the library (AMB-472). That of the hot water gives an hour only. */
+function ofOffices() {
+  const of = lib.offices, water = lib.useScenario(3).hotWaterFactors, monday = Array.from({ length: 7 }, (_, k) => k + 1).find(day => lib.getDayType(day) === 0)
+  const state = pair(of.BUREAUX_ZONE_SETPOINT_SCENARIO_MATRIX, of.BUREAUX_ZONE_SETPOINT_ANNUAL)
+  return { heating: of.BUREAUX_SETPOINTS.heating, cooling: of.BUREAUX_SETPOINTS.cooling,
+    occupancy: pair(of.BUREAUX_ZONE_OCCUPANCY_MATRIX, of.BUREAUX_ZONE_OCCUPANCY_ANNUAL), heatingState: state, coolingState: state,
+    ventilation: pair(of.BUREAUX_ZONE_VENTILATION_MATRIX, of.BUREAUX_ZONE_VENTILATION_ANNUAL), lighting: pair(of.BUREAUX_ZONE_LIGHTING_MATRIX, of.BUREAUX_ZONE_LIGHTING_ANNUAL),
+    hotWater: { week: Array.from({ length: 7 }, (_, day) => Array.from({ length: 24 }, (_, hour) => water(monday + day, hour).weekly)), year: firstDays().map(weeks => weeks.map(day => water(day, 0).annual)) },
+    rooms: of.BUREAUX_LOCALS.map(room => ({ ...room, occupants: pair(room.occupantRateWeekly, room.occupantRateAnnual), equipment: pair(room.equipmentRatioWeekly, room.equipmentRatioAnnual) })) }
+}
+const ofOthers = use => ({ ...use, ...Object.fromEntries(['occupancy', 'heatingState', 'coolingState', 'ventilation', 'lighting', 'hotWater'].map(name => [name, turned(use[name])])),
+  rooms: use.rooms.map(room => ({ ...room, occupants: turned(room.occupants), equipment: turned(room.equipment) })) })
+
+/** The timetables of a use that is not a home, with the rooms of its zone. */
+export function timetablesOfUse(usage) {
+  const use = usage === 3 ? ofOffices() : ofOthers(lib.timetablesOfUses[usage]), { heating, cooling, rooms } = use, each = of => rooms.map(of), several = tables => ({ rooms: tables })
+  const equipment = several(each(room => room.equipment))
+  return { values: { theta_iich_plus: heating.normal, theta_iich_0: heating.reducedShort, theta_iich_minus: heating.reducedLong,
+    theta_iifr_plus: cooling.normal, theta_iifr_0: cooling.reducedShort, theta_iifr_minus: cooling.reducedLong,
+    Rat_loc: each(room => room.ratLocal), is_hab: each(() => 0), N_occ_nom: each(room => room.noccNomPerM2), Q_max_occ: each(room => room.qMaxOccW), w_max_occ: each(room => room.omegaMaxOccKgPerH),
+    Q_max_proc: each(room => room.qMaxProcWPerM2), w_max_proc: each(() => 0) },
+  tables: { p_occ: use.occupancy, p_ch: use.heatingState, p_fr: use.coolingState, p_light: use.lighting, p_vent: use.ventilation, p_ECS: use.hotWater,
+    t_occ: several(each(room => room.occupants)), t_ch: equipment, t_w: equipment } }
 }

@@ -4,9 +4,10 @@
 // of the furniture are not opened either. The file comes from outside, so nothing it says of itself is taken for true.
 import { L } from './i18n.ts'
 import { refuse } from './plan-house.ts'
+import { BadZip, entriesOf, LargeZip, textOf } from './zip.ts'
 
-/** What a file can be at most. Homes full of furniture have some hundreds of entries, and the text of a plan is under 1 MB. */
-export const most = { file: 300e6, entries: 10_000, xml: 20e6 }
+/** What a file can be at most. The text of a plan is under 1 MB. */
+export const most = { file: 300e6, xml: 20e6 }
 
 const unreadable = () =>
   refuse(L('Ce fichier ne se lit pas comme un fichier Sweet Home 3D.', 'This does not read as a Sweet Home 3D file.'))
@@ -20,64 +21,6 @@ const tooOld = () =>
     )
   )
 
-interface Entry {
-  flags: number
-  method: number
-  packed: number
-  at: number
-}
-/** The end of the directory: 22 bytes and a comment of 65 535 at most. */
-function endOf(view: DataView) {
-  const last = view.byteLength - 22
-  for (let at = last; at >= Math.max(0, last - 0xffff); at--) if (view.getUint32(at, true) === 0x06054b50) return at
-  return unreadable()
-}
-/** The entries with one of these names. A name that is there twice says two things. */
-function entriesOf(view: DataView, names: readonly string[]) {
-  const end = endOf(view),
-    count = view.getUint16(end + 10, true),
-    found = new Map<string, Entry>(),
-    text = new TextDecoder()
-  // 65 535 entries stand for the larger kind of zip, which no plan needs.
-  if (count > most.entries) return tooLarge()
-  let at = view.getUint32(end + 16, true)
-  for (let left = count; left > 0; left--) {
-    if (view.getUint32(at, true) !== 0x02014b50) return unreadable()
-    const long = view.getUint16(at + 28, true),
-      name = text.decode(new Uint8Array(view.buffer, view.byteOffset + at + 46, long))
-    if (names.includes(name)) {
-      if (found.has(name)) return unreadable()
-      found.set(name, {
-        flags: view.getUint16(at + 8, true),
-        method: view.getUint16(at + 10, true),
-        packed: view.getUint32(at + 20, true),
-        at: view.getUint32(at + 42, true)
-      })
-    }
-    at += 46 + long + view.getUint16(at + 30, true) + view.getUint16(at + 32, true)
-  }
-  return found
-}
-/** Unpacks an entry and counts what comes out: the size that the file states can be anything. */
-async function unpack(view: DataView, { flags, method, packed, at }: Entry, limit: number) {
-  if (flags & 1 || ![0, 8].includes(method) || view.getUint32(at, true) !== 0x04034b50) return unreadable()
-  const from = view.byteOffset + at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true),
-    raw = new Blob([new Uint8Array(view.buffer as ArrayBuffer, from, packed)]).stream(),
-    reader = (method ? raw.pipeThrough(new DecompressionStream('deflate-raw')) : raw).getReader(),
-    text = new TextDecoder()
-  let words = '',
-    size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) return words + text.decode()
-    size += value.byteLength
-    if (size > limit) {
-      await reader.cancel().catch(() => undefined)
-      return tooLarge()
-    }
-    words += text.decode(value, { stream: true })
-  }
-}
 /** Whether a zip holds a home of Sweet Home 3D, new or old. */
 export function holdsHome(bytes: Uint8Array) {
   try {
@@ -95,10 +38,11 @@ export async function homeXmlOf(bytes: Uint8Array, limits = most): Promise<strin
     const entries = entriesOf(view, ['Home.xml', 'Home']),
       plan = entries.get('Home.xml')
     if (!plan) return entries.has('Home') ? tooOld() : unreadable()
-    return await unpack(view, plan, limits.xml)
+    return await textOf(view, plan, limits.xml)
   } catch (error) {
     // A place outside the file, or packed data that is none.
-    if (error instanceof RangeError || error instanceof TypeError) return unreadable()
+    if (error instanceof BadZip || error instanceof RangeError || error instanceof TypeError) return unreadable()
+    if (error instanceof LargeZip) return tooLarge()
     throw error
   }
 }

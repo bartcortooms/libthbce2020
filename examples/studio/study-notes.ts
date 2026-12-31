@@ -323,6 +323,10 @@ const read: Partial<Record<Code, string>> = {
     'Plusieurs centrales double flux servent les mêmes locaux. Chacune est calculée séparément, puis leur air et leur électricité s’additionnent. Aucune étude avec de telles centrales n’a encore été comparée (AMB-573).',
   SHARED_EXTRACTION:
     'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Chacun a ses bouches et ses conduits, et une part du ventilateur selon l’air qu’il donne (annexe III, éq. 642). Aucune étude avec un tel système n’a encore été comparée (AMB-586).',
+  OFFICE_RECIRCULATION:
+    'Une centrale à débit constant qui souffle de nouveau une partie de l’air repris (type 2, annexe III, § 6.3.3.4.3). La part d’air neuf dépend de l’heure et des températures (éq. 432 à 441). Aucune étude avec une telle centrale n’a encore été comparée (AMB-587).',
+  FRESH_SHARE_CONTRADICTED:
+    'La part d’air neuf écrite pour la centrale (T_aux_AN) n’est pas celle de ses débits. Le texte de 2020 n’utilise pas ce champ : ses débits comptent (annexe III, éq. 393, AMB-587).',
   OFFICE_AIR_INLETS:
     'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 à 149). Aucune étude sans logements qui en a n’a encore été comparée (AMB-585).',
   SHARED_UNIT:
@@ -489,6 +493,14 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'ventilateur partagé selon l’air de chacun : aucune étude semblable n’a été comparée',
       'its fan is divided by the air of each: no study like this was compared'
     )
+  ],
+  OFFICE_RECIRCULATION: () => [
+    L('Centrale qui souffle de nouveau l’air des locaux', 'A unit that blows air from the rooms in again'),
+    L('calculée : aucune étude semblable n’a été comparée', 'calculated: no study like this was compared')
+  ],
+  FRESH_SHARE_CONTRADICTED: () => [
+    L('Part d’air neuf de la centrale', 'Share of fresh air of the unit'),
+    L('le fichier se contredit : ses débits comptent', 'the file contradicts itself: its flows count')
   ],
   OFFICE_AIR_INLETS: () => [
     L('Entrées d’air, dans le DH et le Cep', 'Air inlets, in the DH and the Cep'),
@@ -1706,8 +1718,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_VENTILATION_SYSTEM: () => [
     L('la ventilation', 'the ventilation'),
     L(
-      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
-      'In a building without homes we can calculate balanced units with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, avec ou sans recyclage de l’air, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'In a building without homes we can calculate balanced units with a fixed airflow, with or without air from the rooms that is blown in again, systems that only draw air out and airing through windows. This file describes other ventilation.'
     )
   ],
   OFFICE_UNIT_CODE: () => [

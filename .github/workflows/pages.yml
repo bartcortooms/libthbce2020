@@ -104,11 +104,11 @@ jobs:
       - uses: ./.github/actions/page
         with:
           keep: 'true'
-      - name: Stage only the standalone app
+      - name: Stage the website and its offline file
         id: stage
         run: |
-          mkdir _site
-          cp dist/studio.html _site/index.html
+          cp -r dist/site _site
+          cp dist/studio.html _site/studio.html
           echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       # For the browser checks of this run, which also use the compiled library.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
