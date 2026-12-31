@@ -455,3 +455,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-572 | The default airtightness in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-573 | Several balanced units for the same rooms | [Offices](offices.md#dh-of-offices) |
 | AMB-574 | Own settings of windows that open automatically | [Offices](offices.md#dh-of-offices) |
+| AMB-585 | Air inlets of offices and teaching | [Offices](offices.md#dh-of-offices) |
+| AMB-586 | One extraction fan for several groups of offices or teaching | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |

@@ -321,6 +321,10 @@ const read: Partial<Record<Code, string>> = {
     'Des machines sur l’air extérieur qui chauffent et rafraîchissent l’eau des ventilo-convecteurs, des planchers et de la centrale de ventilation, avec leurs canalisations et leurs pompes, et des émetteurs électriques à côté (annexe III, § 8.1.3, 8.7 à 8.12 et 8.23, AMB-422 à AMB-425).',
   SEVERAL_UNITS:
     'Plusieurs centrales double flux servent les mêmes locaux. Chacune est calculée séparément, puis leur air et leur électricité s’additionnent. Aucune étude avec de telles centrales n’a encore été comparée (AMB-573).',
+  SHARED_EXTRACTION:
+    'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Chacun a ses bouches et ses conduits, et une part du ventilateur selon l’air qu’il donne (annexe III, éq. 642). Aucune étude avec un tel système n’a encore été comparée (AMB-586).',
+  OFFICE_AIR_INLETS:
+    'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 à 149). Aucune étude sans logements qui en a n’a encore été comparée (AMB-585).',
   SHARED_UNIT:
     'Une même centrale double flux sert plusieurs groupes. Chacun a ses bouches et ses conduits, et les ventilateurs sont ceux de la centrale entière (AMB-486).',
   CONTROL_CONTRADICTED:
@@ -478,6 +482,17 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'plusieurs pour les mêmes locaux : aucune étude semblable n’a été comparée',
       'several for the same rooms: no study like this was compared'
     )
+  ],
+  SHARED_EXTRACTION: () => [
+    L('Extraction d’air commune à plusieurs groupes', 'One extraction of air for several groups'),
+    L(
+      'ventilateur partagé selon l’air de chacun : aucune étude semblable n’a été comparée',
+      'its fan is divided by the air of each: no study like this was compared'
+    )
+  ],
+  OFFICE_AIR_INLETS: () => [
+    L('Entrées d’air, dans le DH et le Cep', 'Air inlets, in the DH and the Cep'),
+    L('comptées : aucune étude semblable n’a été comparée', 'counted: no study like this was compared')
   ],
   SHARED_UNIT: () => [
     L('Centrale de ventilation', 'Ventilation unit'),
@@ -1616,13 +1631,6 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
     L(
       'Cette étude a été ouverte avec une version de la page qui ne lisait pas les équipements de bureaux en plusieurs groupes. Ouvrez de nouveau son fichier.',
       'This study was opened with a version of the page that did not read the equipment of offices in several groups. Open its file again.'
-    )
-  ],
-  SHARED_EXTRACTION: () => [
-    L('une extraction commune à plusieurs groupes', 'one extraction for several groups'),
-    L(
-      'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Nous ne savons pas encore partager son ventilateur entre eux.',
-      'A system that only draws air out serves several groups. We cannot divide its fan among them yet.'
     )
   ],
   OFFICE_HEATING: () => [

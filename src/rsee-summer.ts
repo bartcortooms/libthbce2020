@@ -244,7 +244,7 @@ export const labelOf = (ventilation: { readonly kind?: string } | undefined) =>
 const usageOf = ({ flats }: Reading) => flats ? 'COLLECTIVE_HOUSING' : 'INDIVIDUAL_HOUSE'
 
 /** Annexe III Table 21: a fixed inlet has a module M. A self-regulating one has M up to ΔP1 and M′ above ΔP2 (AMB-200). */
-function inletLawOf(records: Records, inlet: XmlNode) {
+export function inletLawOf(records: Records, inlet: XmlNode) {
   const type = records.number(inlet, 'Type_entree_air'), reverseFlowFactor = records.amount(inlet, 'R_f'), module = records.amount(inlet, type === 1 ? 'Module_1' : 'Module')
   if (reverseFlowFactor === undefined || reverseFlowFactor > 1 || module === undefined) return undefined
   if (type === 0) return { kind: 'fixed-exterior' as const, module, reverseFlowFactor }
