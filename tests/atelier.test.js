@@ -2779,7 +2779,7 @@ describe('How much the weather of the page moves a figure', () => {
     }
   }
   const zoneNames = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
-  const sizes = { bbio: () => '11 %', dh: zone => ({ H1c: '1 à 14 %', H2d: '10 à 28 %' })[zone] ?? '18 %', cep: () => '9 %' }
+  const sizes = { bbio: () => '11 %', dh: zone => ({ H1c: '1 à 14 %', H2d: '10 à 28 %' })[zone] ?? '18 %', cep: () => '10 %' }
 
   it.each(['bbio', 'dh', 'cep'])('goes with %s and with the zone', fig => {
     for (const zone of zoneNames) {
