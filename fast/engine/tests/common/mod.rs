@@ -26,8 +26,15 @@ pub fn near(a: f64, b: f64, by: f64) {
 
 /// The invented winter year as `Place::new` takes it.
 pub fn weather() -> Vec<f64> {
-    let c = invented::weather(false).climate(&Rules::default(), 100.0, "45").unwrap();
-    let mut v = vec![0.0];
+    weather_of(false)
+}
+/// That with the hot spell, for the summer comfort.
+pub fn hot_weather() -> Vec<f64> {
+    weather_of(true)
+}
+fn weather_of(hot: bool) -> Vec<f64> {
+    let c = invented::weather(hot).climate(&Rules::default(), 100.0, "45").unwrap();
+    let mut v = vec![hot as u8 as f64];
     for (a, s) in c.air.iter().zip(&c.sun) {
         v.extend([a.t_e, a.t_sky, a.we, a.wind / 0.9, s.i_dn, s.i_di, s.gamma, s.psi, s.e_dn, s.e_di, a.theta_cw]);
     }
