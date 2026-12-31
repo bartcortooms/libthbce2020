@@ -332,10 +332,9 @@ describe.each([
 it('has the DH and the Cep of a school that is declared with its equipment', async () => {
   const school = part(4),
     year = await yearOf({ json: JSON.stringify(school) }),
-    { office } = await simulate(
-      closestToOfficialResults(compileBioclimatic(school, teachingClimate(siteOf(school)))),
-      { indicators: ['cep'] }
-    )
+    { office } = await simulate(closestToOfficialResults(compileBioclimatic(school, teachingClimate(siteOf(school)))), {
+      indicators: ['cep']
+    })
   expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, true, true])
   expect(year.report.cep.value).toBe(office.cep.value)
 }, 90000)
@@ -379,28 +378,40 @@ it('names what stands in the way of the DH of all groups', () => {
     )
   }
 })
+/** The section with the DH and the Cep by the closest rules, and the numbers of the last cell of a row. */
+const closestRow = name =>
+  readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8')
+    .split('### Offices and higher education, DH and Cep with the closest rules')[1]
+    .split('\n')
+    .filter(line => line.startsWith(`| \`${name}\``))
+    .map(line => line.split('|').slice(1, -1))
+const numbersOf = cell => cell.match(/\d+/g)
 it('has the differences that the comparison of the DH of higher education gave', () => {
-  const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
-      '### A building for higher education, DH predicted first'
-    )[1],
-    now = table.match(/as published is now (\d+) and (\d+) % too high/).slice(1),
+  const [[, text, , closest]] = closestRow('rset-am'),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'dh'))[1]
-  for (const words of [few, far]) expect(words.match(/\d+/g)).toEqual(now)
+  expect(few.match(/\d+/g)).toEqual(numbersOf(closest))
+  expect(far.match(/\d+/g)).toEqual(numbersOf(text))
 })
 it('has the differences that the comparison of the Cep of higher education gave', () => {
-  const table = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').split(
-      '### A building for higher education, Cep predicted first'
-    )[1],
-    row = name => table.match(new RegExp(`\\| ${name} \\| ([−+])([\\d.]+) %`)).slice(1),
+  const [, row] = closestRow('rset-am'),
+    [light, heating, cooling, cep] = row.slice(1).map(cell => Number(numbersOf(cell).at(-1))),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'cep') ?? {})[1]
-  expect(Number(row('Cep and Cep,nr of the zone')[1])).toBeLessThan(1)
   expect(few).toMatch(/within 1%/)
-  expect(['Heating', 'Cooling', 'Hot water', 'Lamps'].map(row)).toEqual([
-    ['−', far.match(/(\d+)% less heating/)[1]],
-    ['+', far.match(/(\d+)% more cooling/)[1]],
-    ['−', far.match(/(\d+)% less hot water/)[1]],
-    ['+', far.match(/(\d+)% more light/)[1]]
-  ])
+  expect(cep).toBeLessThan(1)
+  expect(far).toMatch(/heating, hot water and light are within about 2%/)
+  expect(Math.max(light, heating)).toBeLessThanOrEqual(2)
+  expect(far.match(/cooling is (\d+)% higher/)[1]).toBe(String(cooling))
+})
+it('has the differences that the comparison of the DH and the Cep of offices gave', () => {
+  const names = ['rset-n', 'rset-aa', 'rset-an', 'rset-ao'],
+    offices = { building: { zones: [{ usage: 3, groups: [{}] }] }, officeEquipment: {} },
+    [dh, cep] = ['dh', 'cep'].map(fig => inBoth(() => comparedOf(offices, fig))[1]),
+    last = at => names.map(name => Number(numbersOf(closestRow(name)[at].at(-1)).at(-1))),
+    network = closestRow('rset-g')[1]
+  expect(dh.few).toMatch(new RegExp(`within ${Math.max(...last(0))}% of theirs`))
+  expect(cep.far).toMatch(new RegExp(`within about ${Math.max(...last(1))}% of that of four`))
+  expect(cep.few).toMatch(new RegExp(`still ${numbersOf(network.at(-1))[1]}% too low`))
+  expect(cep.far).toMatch(new RegExp(`count ${numbersOf(network[2])[1]}% less heat from the network`))
 })
 it('has the figures that the comparison of one study of higher education gave', () => {
   // The row of the table: light, heating, cooling and Bbio, each before and with the rule for daylight.
