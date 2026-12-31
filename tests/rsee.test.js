@@ -486,6 +486,11 @@ describe('reading an RE2020 study file', () => {
       expect(report.unrecognised).toEqual([])
     }
     expect(defaultOf(syntheticRsee(), 0.9).report.mapped.find(({ code }) => code === 'PERMEABILITY_DEFAULT').message).toMatch(/The 0.9 written beside it is not used/)
+    // AMB-600: a protection with the class of a window without one is that of the most open protection.
+    const airClass = value => importRsee(syntheticRsee().replace(/<Typo_Permea_PM>1</g, '<Typo_Permea_PM>' + value + '<'))
+    expect(airClass(5).declaration).toEqual(airClass(4).declaration)
+    expect(codes(airClass(5).report.mapped)).toHaveProperty('PROTECTION_AIR_CLASS')
+    expect(codes(airClass(4).report.mapped)).not.toHaveProperty('PROTECTION_AIR_CLASS')
     // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2, by the engine and here.
     const sampled = importRsee(syntheticRsee().replace('<id_echantillonnage_permea>1<', '<id_echantillonnage_permea>0<'))
     expect(sampled.declaration.building.zones[0].effectiveQ4PaSurf).toBeCloseTo(0.72, 12)
