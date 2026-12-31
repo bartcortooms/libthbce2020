@@ -281,12 +281,15 @@ function twoOf(fig: Figure, { study, file }: { study: OpenedStudy; file: RseeFil
 
 const titleHere = (fig: Figure, { study, file }: { study: OpenedStudy; file: RseeFileResults }) =>
   fig === 'dh' && study.parts ? titleOfParts(printedParts(study), namesIn(study)) : titleOf(fig, file)
+/** Whether the picture of Cep is of one year alone. The groups of a building without homes are described as one too. */
+const isOneYear = (study: OpenedStudy, drawn: boolean) =>
+  drawn && (!study.parts || withoutHomes(study.last.declaration)) && !plantWords(study)
 /** What the figures are of, where that is not one home. */
 const whoseFigures = (study: OpenedStudy, fig: Figure, drawn: boolean) =>
   fig === 'dh' && study.parts
     ? [useOf(study.last.declaration) ? homesTogether(study, fig, false) : null, h('p.homes', partsWords(study))]
     : fig === 'cep'
-      ? [homesTogether(study, fig, drawn && !study.parts && !plantWords(study)), ofCommonPlant(study)]
+      ? [homesTogether(study, fig, isOneYear(study, drawn)), ofCommonPlant(study)]
       : homesTogether(study, fig, drawn)
 const ofCommonPlant = (study: OpenedStudy) => {
   const words = plantWords(study)

@@ -2,8 +2,16 @@
 // gives offices a report of their own: it has other uses, one more heat carrier and a summer allowance without a rebate.
 import { L } from './i18n.ts'
 import { curve } from './curves.ts'
+import { amountsOf, curvesTogether } from './building-energy.ts'
 import type { Machines, Amounts } from './building-energy.ts'
-import type { HourlyResults, OfficeCepValue, OfficeEnergyDetail, OfficeEnergyRow, Report } from '../../dist/index.js'
+import type {
+  GroupsReport,
+  HourlyResults,
+  OfficeCepValue,
+  OfficeEnergyDetail,
+  OfficeEnergyRow,
+  Report
+} from '../../dist/index.js'
 import type { EnergyCurves, Run, Series, Use } from './types.ts'
 
 type OfficeUses = OfficeEnergyDetail['uses']
@@ -29,7 +37,7 @@ function machinesOf({ officeEquipment: { heating, hotWater } }: OfficeEnergyDeta
     several = 'machine' in heating! && 'identicalMachines' in heating.machine ? heating.machine.identicalMachines : 0
   return {
     common: true,
-    heating: [/^AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
+    heating: [/AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
     water: [hotWater?.kind === 'TANK_OF_THE_MACHINE' ? 'HEAT_PUMP' : 'ELECTRIC_TANKS'],
     heaters: false,
     stored: true,
@@ -40,10 +48,35 @@ function machinesOf({ officeEquipment: { heating, hotWater } }: OfficeEnergyDeta
     }
   }
 }
+/** The machines of all groups. Common tanks, and the tank that the method assumes for a building, count once. */
+function machinesOfGroups(details: readonly OfficeEnergyDetail[]): OfficeMachines {
+  const all = details.map(machinesOf),
+    names = (of: (own: OfficeMachines) => readonly string[]) => [...new Set(all.flatMap(of))],
+    pumps = all.reduce(
+      (sum, { heating, offices }) => sum + (heating[0] === 'HEAT_PUMP' ? (offices.heaters ?? 1) : 0),
+      0
+    ),
+    sorts = details.map(({ officeEquipment: { hotWater } }, i) =>
+      hotWater?.kind === 'NONE_IN_THE_PROJECT'
+        ? 'assumed'
+        : ((hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined) ?? i)
+    )
+  return {
+    ...all[0],
+    heating: names(({ heating }) => heating),
+    water: names(({ water }) => water),
+    offices: {
+      heaters: Math.max(1, pumps),
+      tanks: all.reduce((sum, { offices }, i) => sum + (sorts.indexOf(sorts[i]) === i ? offices.tanks : 0), 0)
+    }
+  }
+}
 /** The name of the machines of offices in the picture. */
-export function makerOfOffices({ heating: [heating], offices: { heaters = 1, tanks } }: OfficeMachines) {
+export function makerOfOffices({ heating: [heating, other], offices: { heaters = 1, tanks } }: OfficeMachines) {
   const many = tanks > 1,
     [water, inEnglish] = many ? ['ballons', 'tanks'] : ['ballon', 'tank']
+  // Groups can have different machines.
+  if (other) return L(`Chauffage et ${water}`, `Heating and ${inEnglish}`)
   if (heating === 'HEAT_NETWORK') return L(`Échangeur et ${water}`, `Heat exchanger and ${inEnglish}`)
   if (heating === 'HEAT_PUMP')
     return heaters > 1
@@ -111,6 +144,19 @@ export function amountsOfOffices({ office }: Pick<Report, 'office'>): Amounts | 
   } as unknown as Amounts
 }
 
+type OfGroups = Pick<GroupsReport, 'groups' | 'cep' | 'cepNr' | 'finalEnergy'>
+/** The figures of all groups of a building together. The lifts and the solar panels are in them once. */
+export function amountsOfOfficeGroups({ groups, ...whole }: OfGroups): Amounts {
+  const details = groups.flatMap(({ office }) =>
+    office?.finalEnergy?.status === 'computed' ? [office.finalEnergy.detail] : []
+  )
+  if (details.length < groups.length) return whole as unknown as Amounts
+  return amountsOf(
+    whole,
+    groups.map(group => ({ report: { ...group, ...amountsOfOffices(group) } as Report, homes: 1 })),
+    machinesOfGroups(details)
+  )
+}
 const read: Record<Use, (uses: OfficeUses) => number> = {
   heating: uses => uses.heating,
   water: uses => uses.hotWater,
@@ -154,6 +200,10 @@ export function energyOfOffices({ office: rows }: Pick<HourlyResults, 'office'>)
   }
   return curves as unknown as EnergyCurves
 }
+
+/** The hours of all groups of a building together. */
+export const energyOfOfficeGroups = ({ groups }: Pick<GroupsReport, 'groups'>): EnergyCurves =>
+  curvesTogether(groups.map(({ hours }) => [energyOfOffices(hours as HourlyResults)!, 1]))
 
 /** The DH behind the summer allowance of offices, which can be another than the one on the page. */
 export const degreesBehind = (run: Pick<Run, 'report'>) =>

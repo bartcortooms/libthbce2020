@@ -5,6 +5,8 @@ import { haveOnePlant } from '../../dist/common-plant.js'
 import { amountsOf, energyOf, homesIn } from './building-energy.ts'
 import { curvesOf } from './curves.ts'
 import { computed } from './figures.ts'
+import { hasOfficeCep, hasOfficeDh } from './compile.ts'
+import { amountsOfOfficeGroups, energyOfOfficeGroups } from './office-energy.ts'
 import { divisionOf, highest, partsInZones, prepareParts } from './parts.ts'
 import { yearOnPlant } from './plant-year.ts'
 import type {
@@ -105,6 +107,53 @@ async function together(
     energy: cepToo && days ? { energy: energyOf(members) } : {}
   }
 }
+/**
+ * The groups of a building without homes. Their Cep follows the text alone, whatever the rules of the DH, and has the DH by
+ * the text in it. So the groups take another year of DH where the page shows that by other rules.
+ */
+async function officesTogether(
+  parts: readonly Study[],
+  asText: readonly Study[],
+  cepToo: boolean,
+  { figs, days, progress, early }: Asked,
+  report: AnnualReport
+): ReturnType<typeof together> {
+  const hours = days ? { hours: 'all' as const } : {},
+    summer =
+      figs.includes('dh') || !cepToo
+        ? await simulateGroups(parts, {
+            indicators: ['dh'],
+            ...hours,
+            ...(progress ? { onProgress: progress } : {})
+          })
+        : undefined,
+    years: Years = [...(summer?.groups ?? [])]
+  if (!cepToo) return { years, amounts: undefined, energy: {} }
+  if (summer) {
+    addHighest(report, years)
+    early?.(report, years.map(partYear))
+  }
+  try {
+    const year = await simulateGroups(asText, {
+      indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'],
+      ...hours,
+      // The year of the allowance and that of the energy are one to the page.
+      ...(progress && {
+        onProgress: ({ mode, completed, total }: Progress) =>
+          progress({ mode: 'thc', completed: (completed + (mode === 'thc' ? total : 0)) / 2, total })
+      })
+    })
+    return {
+      years,
+      amounts: amountsOfOfficeGroups(year),
+      energy: days ? { energy: energyOfOfficeGroups(year) } : {}
+    }
+  } catch (error) {
+    // Their DH stays without it.
+    console.warn(error)
+    return { years, amounts: undefined, energy: {} }
+  }
+}
 async function summersOf(parts: readonly (Study | undefined)[], { days, progress }: Asked): Promise<Years> {
   const years: Years = []
   for (const [i, part] of parts.entries())
@@ -150,9 +199,17 @@ async function addPlant(
   Object.assign(report, year?.amounts)
   return year?.curves ?? {}
 }
+/** The DH of a building is that of the part with the highest. */
+function addHighest(report: AnnualReport, years: Years = []) {
+  const top = highest(years.map(year => (computed(year?.dh) ? year.dh.value : undefined)))
+  if (top !== undefined) Object.assign(report, { dh: years[top]!.dh })
+}
+/** Whether every part has the equipment that Cep needs. */
+const hasCepEquipment = (house: InParts) =>
+  hasOfficeDh(house) ? hasOfficeCep(house) : house.parts.every(part => part && 'cep' in part && part.cep)
 export async function yearOfParts(house: InParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
-    cepToo = figs.includes('cep') && house.parts.every(part => part && 'cep' in part && part.cep),
+    cepToo = figs.includes('cep') && hasCepEquipment(house),
     { whole, parts: prepared } = prepareParts(house, climate),
     parts = prepared.map(part => part && assume(part)),
     installed = parts.filter(part => part !== undefined),
@@ -167,7 +224,10 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
     energy: PartsYear['energy'] = {}
   if (figs.some(fig => fig !== 'bbio') && installed.length === parts.length)
     try {
-      const all = await together(house, installed, cepToo, asked),
+      const asText = prepared.filter(part => part !== undefined),
+        all = await (hasOfficeDh(house)
+          ? officesTogether(installed, asText, cepToo, asked, report)
+          : together(house, installed, cepToo, asked)),
         { amounts } = all
       ;({ years, energy } = all)
       Object.assign(report, amounts)
@@ -177,8 +237,7 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
     }
   // Groups share their air, so one alone has no DH.
   if (!years && divisionOf(house) === 'zones' && figs.some(fig => fig !== 'bbio')) years = await summersOf(parts, asked)
-  const top = highest(years?.map(year => (computed(year?.dh) ? year.dh.value : undefined)))
-  if (top !== undefined) Object.assign(report, { dh: years![top]!.dh })
+  addHighest(report, years)
   const read = (years ?? []).map(partYear)
   if (house.onePlant && figs.includes('cep')) {
     // The other buildings take as long again, so what is there does not wait for them.

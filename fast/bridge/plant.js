@@ -34,6 +34,7 @@ function balancedOf(system, density) {
 function airOf(system, density = 1.2) {
   if (['FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'].includes(system?.kind)) return extractOf(system)
   refuse(system?.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW', 'VENTILATION', system?.kind)
+  refuse(system.besideExtraction !== undefined, 'VENTILATION', 'extraction beside a balanced unit')
   return balancedOf(system, density)
 }
 

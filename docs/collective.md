@@ -242,6 +242,16 @@ component.installation.generator = {
 }
 ```
 
+When another substation heats the hot water, add it to the generator. The fields above then describe the one for the rooms:
+
+```js
+component.installation.generator.hotWaterSubstation = {
+  network: 'LOW_TEMPERATURE_WATER', insulationClass: 3, count: 1, nominalPower: 60000
+}
+```
+
+Both stand in the same place, each has its own losses, and hot water takes no time from the rooms ([AMB-497](interpretations/shared-boilers.md#heat-networks)).
+
 In `scenario.equipment` and `actualEquipment` the heating is `HEAT_NETWORK`, and the hot water `HEAT_NETWORK_STORAGE` with a tank or `INSTANTANEOUS_HEAT_NETWORK` without one.
 
 A kWh from the network counts as 1 in Cep. In Cep,nr it counts as 1 − `renewableShare`, here 0.4. The hours have it in `networkHeatWh`, and the year in `networkHeat`, both with the losses of the substation. [AMB-251](interpretations/shared-boilers.md) gives the equations, and a doubt about the size of these losses.

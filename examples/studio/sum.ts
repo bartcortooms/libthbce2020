@@ -109,7 +109,9 @@ function sentence(run: ShownRun, fig: Figure) {
     byText = degreesBehind(run)
   // Of a building in parts, one DH above the threshold is enough. The page can show offices another DH than that of their Cep.
   const [whose, which] = run.parts
-    ? ['un DH', 'a DH']
+    ? withoutHomes(run.house)
+      ? ['un DH selon le texte', 'a DH by the text']
+      : ['un DH', 'a DH']
     : byText === undefined
       ? ['le DH', 'DH']
       : [`le DH selon le texte, ${n(byText, 0)},`, `DH by the text, ${n(byText, 0)},`]

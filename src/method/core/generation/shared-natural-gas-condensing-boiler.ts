@@ -40,6 +40,8 @@ export interface SharedNaturalGasCondensingBoilerHourRequest extends Owner {
   readonly heatingEnabled: boolean;
   readonly ecsEnabled: boolean;
   readonly ambientTemperatureC: number;
+  /** Around the substation for hot water alone, whose generation never heats the rooms (AMB-497). Left out when one machine does both. */
+  readonly hotWaterAmbientC?: number;
   readonly ecs: SharedBoilerServiceRequest;
   readonly heating: SharedBoilerServiceRequest;
   readonly previous: SharedNaturalGasCondensingBoilerState;

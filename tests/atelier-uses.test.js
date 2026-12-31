@@ -13,6 +13,7 @@ import {
   siteOf,
   teachingClimate
 } from 'libthbce2020'
+import { hasOfficeCep } from '../examples/studio/compile.ts'
 import { available, computed, figuresOfRun } from '../examples/studio/figures.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 import { shownIn, wholeOf } from '../examples/studio/home-words.ts'
@@ -28,6 +29,7 @@ import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { useWords } from '../examples/studio/use-words.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
 import { besideOffices, besideTwoZones, flats, mixed, offices, onOneHeater, withResults } from './rsee-mixed-file.js'
+import { taught, withUnits } from './rsee-office-groups-file.js'
 import { besideEachOther, equippedFile, roomsFile } from './rsee-teaching-file.js'
 
 const said = [],
@@ -306,9 +308,16 @@ describe('a school with its canteen and its sports hall', () => {
           [expect.stringMatching(/^Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages/)],
           [expect.stringMatching(/^We only calculate the Bbio of a building with these uses together/)]
         ])
-      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/pas encore le Cep d’un bâtiment d’enseignement supérieur/)
+      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/chauffage d’un tel bâtiment/)
     }
   )
+  it('takes the Cep of higher education away too when it stands beside another use', () => {
+    const higher = taught(withUnits()),
+      alone = opened(higher),
+      together = opened(besideEachOther(higher, roomsFile(26)), 'higher-education')
+    expect([alone, together].map(study => standingOf(study, 'cep'))).toEqual(['ready', 'blocked'])
+    expect([alone, together].map(({ json }) => hasOfficeCep(JSON.parse(json)))).toEqual([true, false])
+  })
 
   it('still reads the other part of a declaration that was saved without a list', () => {
     const { declaration } = opened(mixed).last

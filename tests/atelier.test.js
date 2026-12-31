@@ -2577,11 +2577,11 @@ describe('What a study asks and what stops its figures', () => {
     expect(officeEquipment.ventilation).toBeDefined()
     expect(inBoth(() => reasonsFor(study, 'cep').map(({ long }) => long))).toEqual([
       [
-        expect.stringMatching(/^Pour le chauffage de bureaux, nous savons calculer/),
+        expect.stringMatching(/^Pour le chauffage d’un tel bâtiment, nous savons calculer/),
         expect.stringMatching(/^Une batterie réchauffe l’air soufflé/)
       ],
       [
-        expect.stringMatching(/^For the heating of offices we can calculate/),
+        expect.stringMatching(/^For the heating of such a building we can calculate/),
         expect.stringMatching(/^A coil warms the supplied air/)
       ]
     ])
@@ -2614,7 +2614,7 @@ describe('What a study asks and what stops its figures', () => {
       [heating, cooling, ...others] = reasonsFor(boiler, 'cep')
     expect(figures(boiler)).toEqual(['ready', 'ready', 'blocked'])
     expect(heating.short).toBe('le chauffage (une chaudière)')
-    expect(heating.long).toMatch(/^Le fichier décrit une chaudière\. Pour le chauffage de bureaux/)
+    expect(heating.long).toMatch(/^Le fichier décrit une chaudière\. Pour le chauffage d’un tel bâtiment/)
     expect(cooling.short).toBe('la climatisation')
     expect(others).toEqual([])
   })

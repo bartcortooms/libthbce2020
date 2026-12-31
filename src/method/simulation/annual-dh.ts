@@ -16,7 +16,7 @@ import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { NOBODY, askTogether, type PlantBeside, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
 import { advanceBoilersOfGroup, prepareBoilersOfGroup, withWaterOfOthers } from './unlike-homes.js';
-import { sharedGasGenerationAmbient, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
+import { ambientsOf, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
 import { prepareGasRadiatorHeating, gasHeatingAmbient, advanceGasRadiatorGeneration, captureHouseCeilingFans, type HouseCeilingFans, requireGasHeatingCheckpoint, type GasRadiatorHeatingInstallation, type GasDhHeatingCheckpoint } from './gas-radiator-heating.js';
 import { emittersOfInstallation, resolveHeatingOnlyAirWaterInstallation, floorCooledBy, prepareHeatingOnlyAirWaterInstallation, sameHeatingOnlyEmitterDeclaration, calculateHeatingOnlyAirWaterThDFloorDemandHour, type HeatingOnlyAirWaterInstallation, type HeatingOnlyAirWaterInstallationDeclaration, type HeatingOnlyAirWaterRadiatorInstallation, type HeatingOnlyAirWaterRadiatorInstallationDeclaration, type HeatingOnlyAirWaterHydronicInstallation, type HeatingOnlyAirWaterHydronicInstallationDeclaration, type HeatingOnlyAirWaterThDFloorPredecessor } from './heating-only-air-water-thd-floor-demand-hour.js';
@@ -36,7 +36,7 @@ import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
-import type { DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
+import { hasNoAirInlets, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -1001,7 +1001,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     requireIndependentCoolerBesideGas(input, [standaloneGasInput.directJouleHeatingInstallation.generator, standaloneGasPrepared.waterHeater]);
   }
   if ((gasInput !== undefined || sharedGasInput !== undefined || standaloneGasInput !== undefined) &&
-      system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
+      hasNoAirInlets(system) && input.airInlets !== 'NONE') {
     throw new Error('Gas Th-D double-flow requires explicit airInlets NONE, matching the paired Th-C installation.');
   }
   const standaloneGasEcsDemand = standaloneGasInput === undefined ? undefined : prepareDhMiEcsDemand(standaloneGasInput.ecsEmitter);
@@ -1593,7 +1593,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const sharedGasStep = sharedGasPrepared === undefined || gasDemand === undefined || !executeFiniteGeneration ? undefined : advanceBoilersOfGroup(sharedGasPrepared, {
       endHour: hour, heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: gasDemand.network.generationFreshRequest, hotWaterWh: sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss,
         loopLossWh: loopLossOf(domesticHotWater) },
-      ambientTemperatureC: sharedGasGenerationAmbient(sharedGasPrepared.installation, plantHeats, forcing.climate.temperature),
+      ...ambientsOf(sharedGasPrepared.installation, plantHeats, forcing.climate.temperature),
       heating: { requestedEnergyIncludingCarry: gasDemand.requestedHeatingIncludingCarry, waterTemperatureC: gasDemand.temperature.operatingWaterC },
       hotWaterCarryWh: sharedGasPrevious!.ecsRemainingEnergy, coldC: celsius(forcing.coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
     }, { rooms: roomsAsk(gasDemand.emission), ifAllowed: roomsAsk(gasDemand.historyTrial), outdoorC: forcing.climate.temperature, restarting: false }, sharedGasPrevious!, beside);

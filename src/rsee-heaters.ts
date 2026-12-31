@@ -125,10 +125,12 @@ const airs = {
   2: { source: 3, field: 'Air_Extrait_Eau_Ecs', column: 3, ecs: 'AIR_EXTRACT_WATER_ECS', upstreamSource: 'EXTRACT_AIR' }
 } as const
 
-/** The mechanical unit that the machine takes its air from, and its outlets, when it draws from these homes. */
+/** The mechanical unit that the machine takes its air from, and its outlets, when it draws from these homes. A balanced unit for other rooms has no part in the extraction of the flats (AMB-434). */
 function unitFeeding(records: Records, air: XmlNode) {
-  const index = records.number(air, 'Id_SF_Extraction'), systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
-  const all = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), unit = systems.find(item => index !== undefined && records.number(item, 'Index') === index)
+  const index = records.number(air, 'Id_SF_Extraction'), every = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique')
+  const balanced = every.filter(item => isBalanced(records, item)), beside = balanced.length > 0 && balanced.length < every.length && !balanced.some(item => records.number(item, 'Index') === index)
+  const systems = beside ? every.filter(item => !balanced.includes(item)) : every, others = beside ? balanced.map(item => records.number(item, 'Index')) : []
+  const all = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').filter(item => !others.includes(records.number(item, 'Id_Systeme_Mecanique'))), unit = systems.find(item => index !== undefined && records.number(item, 'Index') === index)
   const mouths = systems.length === 1 ? all : all.filter(item => records.number(item, 'Id_Systeme_Mecanique') === index)
   return { unit, mouths, all, alone: systems.length === 1 }
 }

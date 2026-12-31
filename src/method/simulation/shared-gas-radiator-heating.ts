@@ -1,5 +1,6 @@
 /** REQ-102: one common boiler, separately attributable radiator and ECS services, with or without a tank for the hot water. */
 import { burnsWood, calculateSharedHeatGeneratorHour, isSubstation, prepareSharedHeatGenerator, type GeneratorRules, type SharedHeatGeneratorDeclaration } from '../core/generation/shared-heat-generator.js';
+import { forHotWater } from '../core/generation/heat-network-substation.js';
 import { partOfBoilerHour, type BoilerParts, type SharedBoilerHour, type SharedNaturalGasCondensingBoilerState,
   type SharedBoilerServiceRequest, type SharedNaturalGasCondensingBoilerHourRequest } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -63,9 +64,9 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
   if (!Number.isInteger(homes) || homes < 1) throw new Error('homes: give the number of homes that the boiler heats, from 1 up.');
   if (unlikeHomes !== undefined && (tank !== undefined || homes !== 1 || generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER')) throw new Error('unlikeHomes: this is for gas boilers that each heat one home, and its water without a tank.');
   requireRadiatorsOf({ ...hydraulicInstallation, generator }, groupId);
-  const boiler = prepareSharedHeatGenerator(generator, rules);
+  const boiler = prepareSharedHeatGenerator(generator, rules), { nominalPower, count } = isSubstation(generator) ? forHotWater(generator) : generator;
   return Object.freeze({ installation, boiler, hypothesis,
-    tank: tank === undefined ? undefined : prepareSharedBoilerTank(tank, generator, hydraulicInstallation.unheatedBufferFactor, watts(generator.nominalPower * generator.count)) });
+    tank: tank === undefined ? undefined : prepareSharedBoilerTank(tank, generator, hydraulicInstallation.unheatedBufferFactor, watts(nominalPower * count)) });
 }
 const isOperatingWater = (waterC: unknown, source: unknown) => typeof waterC === 'number' && waterC >= -50 && waterC <= 100 && typeof source === 'string' && source.trim() !== '';
 export function sharedGasGenerationAmbient(installation: SharedGasRadiatorHeatingInstallation,
@@ -73,6 +74,11 @@ export function sharedGasGenerationAmbient(installation: SharedGasRadiatorHeatin
   const reference = heatingAuthorized ? 20 : 23; // ✅ §8.17.3.5.8 heating / ECS-only generation ambient.
   return celsius(installation.generator.location === 'HEATED_VOLUME' ? reference
     : installation.unheatedBufferFactor * outdoorC + (1 - installation.unheatedBufferFactor) * reference);
+}
+/** The air around the generation. A substation for hot water alone is a generation of its own that never heats the rooms, so its air has the 23 °C of no season all year (p. 670 with Eq. 839, AMB-497). */
+export function ambientsOf(installation: SharedGasRadiatorHeatingInstallation, heatingAuthorized: boolean, outdoorC: Celsius): Pick<PlantRequest, 'ambientTemperatureC' | 'hotWaterAmbientC'> {
+  const { generator } = installation, apart = isSubstation(generator) && generator.hotWaterSubstation !== undefined;
+  return { ambientTemperatureC: sharedGasGenerationAmbient(installation, heatingAuthorized, outdoorC), ...(apart && { hotWaterAmbientC: sharedGasGenerationAmbient(installation, false, outdoorC) }) };
 }
 export function requireSharedGasHeatingCheckpoint(raw: SharedGasHeatingCheckpoint,
   installation: SharedGasRadiatorHeatingInstallation, endHour: number): SharedGasHeatingCheckpoint {
@@ -122,11 +128,11 @@ export interface PlantRequest extends Omit<SharedNaturalGasCondensingBoilerHourR
 export interface HotWaterOfHome { readonly requestedEnergy: WattHours; readonly suppliedEnergy: WattHours; readonly remainingEnergy: WattHours }
 
 /** AMB-221: the draws of all homes from the tank, and what its thermostat then asks of the boiler. */
-function planTank(tank: PreparedSharedBoilerTank, { fresh, endHour, ambientTemperatureC, coldC, departureC }: PlantRequest, previous: PlantMemory, homes: number, beside: PlantBeside | undefined, hypothesis: TankRefilledCold | undefined) {
+function planTank(tank: PreparedSharedBoilerTank, { fresh, endHour, ambientTemperatureC, hotWaterAmbientC = ambientTemperatureC, coldC, departureC }: PlantRequest, previous: PlantMemory, homes: number, beside: PlantBeside | undefined, hypothesis: TankRefilledCold | undefined) {
   // What is left over stays with the tank (Eq. 1953), so the carry of the homes is not asked again.
   const askedWh = (beside?.zone.homes ?? homes) * fresh.hotWaterWh + (beside?.other.hotWaterWh ?? 0);
   const lostWh = (beside?.zone.homes ?? homes) * fresh.loopLossWh + (beside === undefined ? 0 : beside.other.hotWaterWh - beside.other.drawnWh);
-  return tank.plan({ endHour, previous: previous.tank, ambientC: celsius(ambientTemperatureC), departureC, askedWh,
+  return tank.plan({ endHour, previous: previous.tank, ambientC: celsius(hotWaterAmbientC), departureC, askedWh,
     enteringC: waterEnteringTank({ drawnWh: askedWh - lostWh, lostWh, departureC, coldC }, hypothesis) });
 }
 
@@ -140,11 +146,11 @@ export function advanceSharedGasRadiatorGeneration({ boiler, tank, installation,
   if (!Number.isFinite(previous.recoveredGenerationHeat.convective) || !Number.isFinite(previous.recoveredGenerationHeat.radiative)) {
     throw new Error('Shared gas requires explicit finite signed prior recovery.');
   }
-  const { ecsOperatingWaterC } = installation, { endHour, heatingEnabled, ecsEnabled, ambientTemperatureC } = request;
+  const { ecsOperatingWaterC } = installation, { endHour, heatingEnabled, ecsEnabled, ambientTemperatureC, hotWaterAmbientC } = request;
   const { heating, hotWaterWh, parts, zoneParts } = beside === undefined ? ofEqualHomes(request, homes) : withOtherZone(request, beside);
   const planned = tank === undefined ? undefined : planTank(tank, request, previous, homes, beside, hypothesis);
   const whole = calculateSharedHeatGeneratorHour(boiler, { generatorId: boiler.generatorId, generationId: boiler.generationId, groupId: boiler.groupId, endHour, heatingEnabled, ecsEnabled,
-    ambientTemperatureC, heating, ecs: planned === undefined ? { requestedEnergyIncludingCarry: wattHours(hotWaterWh), waterTemperatureC: ecsOperatingWaterC! }
+    ambientTemperatureC, ...(hotWaterAmbientC === undefined ? {} : { hotWaterAmbientC }), heating, ecs: planned === undefined ? { requestedEnergyIncludingCarry: wattHours(hotWaterWh), waterTemperatureC: ecsOperatingWaterC! }
       : { requestedEnergyIncludingCarry: wattHours(planned.chargeWh), waterTemperatureC: planned.waterC }, previous: previous.boiler });
   const generation = homes === 1 && beside === undefined ? whole : partOfBoilerHour(whole, parts);
   const finished = tank === undefined || planned === undefined ? undefined : tank.finish(planned, whole.ecs.suppliedEnergy, whole.ecs.remainingEnergy);
