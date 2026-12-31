@@ -206,7 +206,7 @@ describe('outlets without an evaluation (AMB-198)', () => {
 
   it.each([[0, 'UNCERTIFIED', 1.3], [1, 'CERTIFIED_AUTOREGULATING', 1.15]])('take line %i of Tableau 58 and one flow all week', (code, overrun, printed) => {
     const { kind, system } = systemOf(outlets(code, 0))
-    expect(kind).toBe('FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION')
+    expect(kind).toBe('FIXED_SINGLE_FLOW_VENTILATION')
     expect(system.extract).toMatchObject({ overrun, leakageClass: 'A', ducts: { kind: 'DECLARED', area: 5, heatedVolumeLeakageFraction: 0.25 } })
     // Eq. 403: 60 + 84 / 12 m³/h. Eq. 641: 10 + 30 / 12 W.
     for (const flow of [system.extract.baseFlow, system.extract.peakFlow]) expect(flow).toBeCloseTo(67, 10)
