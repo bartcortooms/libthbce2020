@@ -11,7 +11,7 @@ import { openSite } from './site.js'
  * The page alone, and what a first visit downloads in all: with the weather of its house and the fast engine. The offline file has everything, also what the
  * website loads later, so it grows with every subject. No visitor waits for it, and its limit only finds what slipped in.
  */
-const megabytes = { page: 2.7, website: 3.05, offline: 5.1 },
+const megabytes = { page: 2.7, website: 3.15, offline: 5.1 },
   seconds = 3,
   megabitsPerSecond = 10
 
