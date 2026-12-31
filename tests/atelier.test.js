@@ -428,6 +428,11 @@ describe('What an estimate says of a ceiling', () => {
     expect(stand('bbio', 0.5, 0.6)).toBe('under')
     expect(stand('bbio', 0.5, 0.9)).toBe('near')
     expect(stand('bbio', 0.5, 1.5)).toBe('open')
+    // Far above its ceiling a house is not near it. What is undecided could bring it there, so that decides.
+    const could = (...shares) => standOf('bbio', shares.map(share => year('bbio', share)), true)
+    expect(could(2.4, 1.1)).toBe('open')
+    expect(could(1.1, 2.4)).toBe('near')
+    expect(could(2.4, 1.3)).toBe('over')
     // Some of them are still to be calculated.
     expect(standOf('bbio', undefined)).toBe('open')
   })

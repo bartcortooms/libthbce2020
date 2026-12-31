@@ -38,7 +38,7 @@ import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { houseSwitch } from './houses.ts'
 import { underHand } from './hand.ts'
-import { marginsOfEstimate, standInHand, standsOf, type Stand } from './estimate.ts'
+import { marginsOfEstimate, standInHand, standOf, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
 import { assumedWords, isEstimate, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
@@ -197,7 +197,11 @@ const listed = (words: string[]) =>
 /** What can be said of each ceiling of a described house, whose figures are an estimate. Nothing for any other house. */
 const estimated = (item: Figures, fig?: Figure) =>
   isEstimate(subject(fig))
-    ? standsOf(item, key => yearsOf({ inputs: subject(fig), files: house(fig).files }, key === 'cepNr' ? 'cep' : key))
+    ? standsOf(
+        item,
+        key => yearsOf({ inputs: subject(fig), files: house(fig).files }, key === 'cepNr' ? 'cep' : key),
+        key => canAnswer(house(fig), key)
+      )
     : undefined
 /** The headline of an estimate concludes only what no gap seen so far would turn around. */
 function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: string) {
@@ -610,7 +614,12 @@ function concluded(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const [near, high = near] = ranked(key, ends)
   if (near.limit === undefined) return 'none'
   if (stand === 'near') return 'near'
-  if (stand === 'open' || near.over !== high.over) return 'open'
+  // What is not decided can still move the house across. As it stands it is on one side, unless that is too close to say.
+  if (stand === 'open') {
+    const now = standOf(near.key, ends)
+    return now === 'over' ? 'overNow' : now === 'under' ? 'underNow' : 'open'
+  }
+  if (near.over !== high.over) return 'open'
   if (warm(key, near) && warm(key, high)) return 'warm'
   return near.over ? 'over' : 'under'
 }
@@ -641,6 +650,17 @@ function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
       h('b.either', L('Sous ou au-dessus ', 'Under or above ')),
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
+    )
+  if (says === 'overNow' || says === 'underNow')
+    return say(
+      '',
+      L('Pour l’instant ', 'For now '),
+      h('b.either', says === 'overNow' ? L('au-dessus ', 'above ') : L('sous ', 'under ')),
+      h(
+        'span.spare',
+        says === 'overNow' ? L('du plafond de ', 'the ceiling of ') : L('le plafond de ', 'the ceiling of ')
+      ),
+      n(limit, digits[by])
     )
   if (says === 'warm')
     return say(
@@ -742,7 +762,7 @@ function inHand(key: Figure, { inputs, ends, before, held }: NonNullable<ReturnT
     whole,
     stand: standInHand(tightest(item!, key).key, whole, {
       estimate: isEstimate(inputs),
-      open: undecided(inputs).length > 0 || (key !== 'bbio' && hoursOpen(inputs))
+      open: canAnswer({ inputs }, key)
     }),
     before: beforeOf(held ? before : yearBefore()),
     hand: true

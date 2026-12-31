@@ -32,7 +32,7 @@ const PIVOT_ROW = 4, PIVOT_COLUMN = 3, column = <T>(rows: readonly T[], count: n
 function performanceOf(records: Records, machine: XmlNode) {
   const status = records.number(machine, 'Statut_Donnee')
   if (status === 2) return pivotOf(records, machine, '')
-  const rows = records.number(machine, 'Theta_Aval_Air_Extrait_Eau_Ecs') ?? 0, columns = records.number(machine, 'Theta_Amont_Air_Extrait_Eau_Ecs') ?? 0, at = tables(records, machine, '')
+  const rows = records.number(machine, 'Theta_Aval_Air_Extrait_Eau_Ecs') ?? 0, columns = records.number(machine, 'Theta_Amont_Air_Extrait_Eau_Ecs') ?? 0, at = tables(records, machine, '', 'Performance', [waters.length, airs.length])
   if (status !== 1 || !Number.isInteger(rows) || !Number.isInteger(columns) || rows < 1 || columns < 1 || rows > waters.length || columns > airs.length) return undefined
   const [r, c] = [column([...waters.keys()], rows, waterOrder), column([...airs.keys()], columns, airOrder)], cells = r.map(row => c.map(each => at(row, each)))
   if (cells.flat().includes(undefined) || matrixOf(records.text(machine, 'Performance')).flat().filter(value => value !== 0).length !== rows * columns) return undefined

@@ -25,19 +25,21 @@ export function gapWords(key: 'bbio' | 'dh' | 'cepNr') {
  * decided yet already puts the house on both sides, or its years are not all calculated.
  */
 export type Stand = 'under' | 'over' | 'near' | 'open'
-/** `years` are those of the house as it stands and of all it can still be, or nothing while some are missing. */
-export function standOf(key: Judged, years: readonly Figures[] | undefined): Stand {
+/**
+ * `years` are those of the house as it stands, first, and of all it can still be, or nothing while some are missing.
+ * `undecided`: an answer can still change them. A house far from its ceiling is then not near it because one that it
+ * could become is.
+ */
+export function standOf(key: Judged, years: readonly Figures[] | undefined, undecided = false): Stand {
   if (!years?.length) return 'open'
   const { low, high } = gapOf(key),
     over = years.map(year => Boolean(year.over[key]))
   if (over.includes(true) && over.includes(false)) return 'open'
   // The study is the figure of the form without its gap.
-  const furthest = 1 + (over[0] ? high : low) / 100
-  return years.every(year => year.values[key]! / furthest > year.limits[key]! === over[0])
-    ? over[0]
-      ? 'over'
-      : 'under'
-    : 'near'
+  const furthest = 1 + (over[0] ? high : low) / 100,
+    holds = (year: Figures) => year.values[key]! / furthest > year.limits[key]! === over[0]
+  if (years.every(holds)) return over[0] ? 'over' : 'under'
+  return undecided && holds(years[0]!) ? 'open' : 'near'
 }
 /**
  * The same of a figure under a slider, at each end of its shutters. It is the library's to say on which side of a ceiling
@@ -60,8 +62,11 @@ export function standInHand(
   )
 }
 /** Every ceiling of the house, each with what can be said of it. */
-export const standsOf = (item: Figures, years: (key: Judged) => readonly Figures[] | undefined) =>
-  verdict(item).judged.map(key => ({ key, stand: standOf(key, years(key)) }))
+export const standsOf = (
+  item: Figures,
+  years: (key: Judged) => readonly Figures[] | undefined,
+  undecided?: (key: Judged) => boolean
+) => verdict(item).judged.map(key => ({ key, stand: standOf(key, years(key), undecided?.(key)) }))
 /** The margins alone, one for each figure: the description says how they were found. */
 export const marginsOfEstimate = () =>
   (
