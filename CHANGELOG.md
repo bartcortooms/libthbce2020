@@ -2,6 +2,14 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.23.1
+
+Every calculated result is that of 0.23.0.
+
+### Declarations and interface
+
+- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. Homes may have water heaters of several kinds, more or fewer tanks than homes, and electric heaters beside the radiators or the floor of a heat pump. A house may have a veranda whose walls stay shut. Offices may have windows that a control opens, and in the DH water may evaporate in the stale air of a ventilation unit. In the Bbio the hall of a zone may be a group of its own. What it answered before does not change. [What it knows](docs/fast.md)
+
 ## 0.23.0
 
 ### Calculated results
@@ -25,7 +33,7 @@ Results of a declaration that 0.22.0 accepts change in seven cases, the first se
 - **`OUTLETS_OF_HOME`** is a new note of the import, for a home with several outlets or ventilation units. `VENTILATION_UNITS` is now only about units of which one follows humidity. (AMB-607)
 - **`TANKS_AND_HOMES`** no longer appears for a home that has one tank and several taps. (AMB-606)
 - **`floorAreaM2` of a sunlit unheated space** can be 0. The import has the new notes `SUNLIT_SPACE_FLOOR` and `SUNLIT_SPACE_FACE_DOWN`. (AMB-605)
-- **The fast calculation** (`libthbce2020/fast`) has the Cep and Cep,nr of flats, offices and teaching in one thermal group, and the Bbio of teaching, canteens and sports halls. `bought.lifts` is new, for the lifts of such a building. It no longer refuses offices with 500 lux in their meeting rooms, or rooms that daylight reaches in part closest to official results. Offices may have fans in their indoor units, machines whose water warms and cools fan coils, units that blow air of the rooms in again, and windows that a control opens. In the DH water may evaporate in the stale air of a unit. Houses may share a car park, and its light may react to people all day. Homes may have water heaters of several kinds, more or fewer tanks than homes, and electric heaters beside the radiators or the floor of a heat pump. With an electric or solar tank that stays below 55 °C for more than a week it now answers, with `coldTank`. The answers for houses do not change otherwise. [What it knows](docs/fast.md#offices-teaching-canteens-and-sports-halls) A house may have a veranda whose walls stay shut, and the hall of a zone may be a group of its own in the Bbio.
+- **The fast calculation** (`libthbce2020/fast`) has the Cep and Cep,nr of flats, offices and teaching in one thermal group, and the Bbio of teaching, canteens and sports halls. `bought.lifts` is new, for the lifts of such a building. It no longer refuses offices with 500 lux in their meeting rooms, or rooms that daylight reaches in part closest to official results. Offices may have fans in their indoor units, machines whose water warms and cools fan coils, and units that blow air of the rooms in again. Houses may share a car park, and its light may react to people all day. With an electric or solar tank that stays below 55 °C for more than a week it now answers, with `coldTank`. The answers for houses do not change otherwise. [What it knows](docs/fast.md#offices-teaching-canteens-and-sports-halls)
 - **`measureJunctions(house)`** gives every kind of junction of a house described by its shape: its length, its ψ, its source and its coefficient b, without weather.
 - **The Atelier has a setting for thermal bridges.** It shows for every described house what the junctions lose together, and each of them with its length, ψ and source. Each ψ can be changed. It takes the place of the edge of the upper floor. Saved houses keep their figures.
 - **`writeGbxml(house)`** in `libthbce2020/gbxml` writes a house described by its shape as gbXML, with closed spaces, and lists what the file leaves out. [Write a described house](docs/gbxml.md#write-a-described-house).
