@@ -15,9 +15,11 @@ No result of a declaration that 0.21.0 accepts changes. The reading of our studi
 - **A study file that asks for the default airtightness** gets that of the method for its use: 0.6 m³/(h·m²) for a house, 1 for flats and 1.7 for the other uses that are read. The value beside it was used, and a 0 there stopped the calculation. This was reported to us. No study that we have changes. (AMB-572)
 - **Offices, schools and other uses beside a sunlit unheated space** have a Bbio from their study file. The space started with rooms at 19 °C and the rooms themselves at 18 °C, so the calculation refused them. This was reported to us. Their DH does not have such a space yet, and the import says so with `OFFICE_SUNLIT_SPACE`. (AMB-246)
 - **A building without homes whose only group is marked as the hall of its zone** has a DH and a Cep from its study file. The mark changes nothing there, and it stopped the reading. This was reported to us. (AMB-215)
+- **Homes beside offices in several groups** have the DH of each group of the offices from their study file. Before, only the Bbio was there. This was reported to us. (AMB-460 and AMB-481)
 
 ### Declarations and interface
 
+- **`importRseeParts`** gives the study of each group of the offices in `offices.groups`, for `simulateGroups`. `offices.summer` stays, and is there when they have one group.
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.

@@ -28,7 +28,7 @@ import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { useWords } from '../examples/studio/use-words.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
-import { besideOffices, besideTwoZones, flats, mixed, offices, onOneHeater, withResults } from './rsee-mixed-file.js'
+import { besideOffices, besideTwoZones, flats, mixed, offices, officesInGroups, onOneHeater, withResults } from './rsee-mixed-file.js'
 import { taught, withUnits } from './rsee-office-groups-file.js'
 import { besideEachOther, equippedFile, roomsFile } from './rsee-teaching-file.js'
 
@@ -99,6 +99,13 @@ describe('a building with homes and offices', () => {
     ])
     // The same part of the same file, with other answers.
     expect(useOf(readNext(work, 0).last.declaration)).toBe('offices')
+  })
+
+  it('has a DH for each group of the offices, and no Cep', () => {
+    const study = opened(besideOffices(flats, officesInGroups), 'offices')
+    expect(study.parts.map(({ last }) => last.declaration.building.zones[0].groups[0].area)).toEqual([25, 75])
+    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'blocked'])
+    expect(study.last.declaration.beside.map(({ use }) => use)).toEqual(['homes'])
   })
 
   it('has the Bbio of the library for the building and for each part, and the DH of each part alone', async () => {

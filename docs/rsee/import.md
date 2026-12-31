@@ -163,10 +163,10 @@ const { totalBbio, parts } = await simulateBbioParts(bbio, climate)
 for (const { groups, options } of homes.zones) {
   if (groups.every(group => group.declaration)) await simulateGroups(groups.map(group => compileDeclaration(group.declaration, climate)), options)
 }
-if (offices.summer?.declaration) await simulate(compileBioclimatic(offices.summer.declaration, climate), { indicators: ['dh'] })
+if (offices.groups.length && offices.groups.every(group => group.declaration)) await simulateGroups(offices.groups.map(group => compileBioclimatic(group.declaration, climate)))
 ```
 
-- The homes are one zone, or [two zones of flats](#two-zones-of-flats), and the offices one zone with one group.
+- The homes are one zone, or [two zones of flats](#two-zones-of-flats), and the offices one zone, with one group or [several](#offices-in-several-groups-schools-and-higher-education). With one, `offices.summer` is that group.
 - When a boiler, a tank or a ventilation system serves both, or the file does not say what it serves, `blockers` says so. There is then no DH, and still a Bbio.
 - A sunlit space that touches both is refused.
 - `fileResults` has the results of the whole building in the file.
