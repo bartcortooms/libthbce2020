@@ -457,3 +457,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-574 | A boiler with more power at part load than at full load | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-575 | One part of a house before another | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-576 | Where a roof has gables | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-584 | Own settings of windows that open automatically | [Offices](offices.md#dh-of-offices) |

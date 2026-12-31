@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { automaticBayOpening } from '../dist/method/core/ventilation/automatic-bay-opening.js'
+import { areAutomaticOpeningSettings, automaticBayOpening } from '../dist/method/core/ventilation/automatic-bay-opening.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/window-opening.json', import.meta.url), 'utf8'))
 const automatic = cases.filter(({ given: g, readings, expect: wanted }) => g.management === 'automatic' && g.settings === 'default' && g.cooled === 'no' &&
@@ -14,9 +14,11 @@ function known (g, ratio) {
   const atLimit = Math.abs(g.theta_ext - g.theta_op_1 + 2) < 1e-9
   return atLimit || (g.theta_op_1 > full - 2 && g.theta_op_1 < full) || (g.theta_op_2 <= g.theta_op_1 ? move < 0 : move > 0)
 }
+const settingsOf = g => g.settings === 'own' ? { shutAtC: g.own_fer2, shutsBelowC: g.own_fer1, opensAboveC: g.own_ouv1, openAtC: g.own_ouv2,
+  outdoorShutAtC: g.own_seuil_bas, outdoorOpenAtC: g.own_seuil_haut, outdoorColderByK: g.own_dtheta_ext_int } : undefined
 const calculate = (g, wanted) => automaticBayOpening({
   previousRatio: g.Rouv_op_auto_1, operativeC: g.theta_op_1, outdoorC: g.theta_ext, occupiedCoolingSetpointC: g.theta_iifr_plus,
-  isHeatingSeasonWithoutCooling: g.Saison_gr === 3, occupied: g.i_occ_zone === 1, reachableShare: g.Pocc,
+  isHeatingSeasonWithoutCooling: g.Saison_gr === 3, settings: settingsOf(g), occupied: g.i_occ_zone === 1, reachableShare: g.Pocc,
   byHand: g.i_occ_zone * g.Pocc * wanted.Cpr * wanted.Mod_ext_man * wanted.Rouv_op_man
 })
 
@@ -24,6 +26,22 @@ describe('against the cases of the specification', () => {
   const compared = automatic.filter(({ given, expect: wanted }) => !known(given, calculate(given, wanted).ratio))
   it('has cases that no known difference reaches', () => expect([compared.length, automatic.length]).toEqual([8, 28]))
   for (const { id, given, expect: wanted } of compared) {
+    it(id, () => {
+      const { ratio, opening } = calculate(given, wanted)
+      expect(Math.abs(ratio - wanted.Rouv_op_auto)).toBeLessThanOrEqual(absolute)
+      expect(Math.abs(opening - wanted.Rouv_b)).toBeLessThanOrEqual(absolute)
+    })
+  }
+})
+
+describe('with settings of their own (AMB-584), against the cases of the specification', () => {
+  const own = cases.filter(({ given: g, readings }) => g.management === 'automatic' && g.settings === 'own' && g.calculation !== 'Th-B' && !readings)
+  // Shut at exactly the limit (AMB-162), here with the limit of the window.
+  const compared = own.filter(({ given: g }) => g.cooled === 'no' && Math.abs(g.theta_ext - g.theta_op_1 + g.own_dtheta_ext_int) > 1e-9)
+  it('takes and refuses the same settings', () => {
+    expect(own.map(({ given }) => areAutomaticOpeningSettings(settingsOf(given)))).toEqual(own.map(({ expect: wanted }) => wanted !== 'refused'))
+  })
+  for (const { id, given, expect: wanted } of compared.filter(({ expect: wanted }) => wanted !== 'refused')) {
     it(id, () => {
       const { ratio, opening } = calculate(given, wanted)
       expect(Math.abs(ratio - wanted.Rouv_op_auto)).toBeLessThanOrEqual(absolute)

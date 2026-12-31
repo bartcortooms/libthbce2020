@@ -58,6 +58,14 @@ function checkGroup(group: Building['zones'][number]['groups'][number], usage: U
   validateRoomLighting(group.roomLighting, usage, path)
 }
 
+/** AMB-470. The use fixes the airflow of every group, also of one that is the Hall. */
+function checkSharedAir(air: { readonly hall?: unknown, readonly hallGroupId?: unknown, readonly hallVentilationSystems?: unknown, readonly airInlets?: unknown } | undefined, groups: readonly { readonly id: string }[], path: string) {
+  if (!air) return
+  check(air.hall === 'REAL' ? groups.some(({ id }) => id === air.hallGroupId) : air.hall === 'FICTITIOUS' && air.hallGroupId === undefined, path,
+    "The groups of offices, of teaching, of a canteen or of a sports hall share their air through a Hall. Declare hall 'FICTITIOUS' for one without volume, or 'REAL' with the hallGroupId of one of the groups (AMB-470).")
+  check(air.airInlets === 'NONE' && air.hallVentilationSystems === undefined, path, "The use of these rooms fixes the airflow of each group in Bbio. Declare airInlets 'NONE' and no hallVentilationSystems (AMB-470).")
+}
+
 /**
  * Offices, teaching, a school canteen or a sports hall: usages 3, 4, 5, 7, 25, 26 and 27 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
  * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, their canteens and sports halls (AMB-471, AMB-483, AMB-500). One zone, with one group
@@ -68,8 +76,7 @@ export function buildingWithRooms({ building, bbio }: OfficeRequest, path: strin
   check(building.zones.length === 1 && Array.isArray(zone.groups) && zone.groups.length > 0, path, 'Offices, teaching, a canteen or a sports hall are one zone with at least one complete group.')
   check(!Array.isArray(bbio?.sharedZoneBbio) && (bbio?.sharedZoneBbio !== undefined) === (zone.groups.length > 1), path,
     'Declare bbio.sharedZoneBbio for a zone of several groups, and only for that.')
-  const air = bbio?.sharedZoneBbio as { readonly hall?: unknown, readonly airInlets?: unknown } | undefined
-  check(!air || (air.hall === 'FICTITIOUS' && air.airInlets === 'NONE'), path, "The groups of offices, of teaching, of a canteen or of a sports hall share their air through a Hall without volume. Declare hall 'FICTITIOUS' and airInlets 'NONE' (AMB-470).")
+  checkSharedAir(bbio?.sharedZoneBbio as Parameters<typeof checkSharedAir>[0], zone.groups, path)
   check(typeof zone.isHeated === 'boolean' && typeof zone.isCooled === 'boolean', path,
     'Declare actual isHeated and isCooled flags.')
   for (const group of zone.groups) checkGroup(group, zone.usage, path)

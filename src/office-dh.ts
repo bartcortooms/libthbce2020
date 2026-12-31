@@ -11,6 +11,7 @@ import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.j
 import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/regulatory/calculators/dh-maximum-office.js'
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
+import { areAutomaticOpeningSettings } from './method/core/ventilation/automatic-bay-opening.js'
 import { prepareOfficeVentilation, unitsOf } from './method/core/ventilation/office-ventilation.js'
 import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
@@ -117,7 +118,11 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
-  if (!Array.isArray(automaticWindows) || automaticWindows.some(id => !opening.has(id))) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open.')
+  const ids = Array.isArray(automaticWindows) ? automaticWindows.map(window => typeof window === 'string' ? window : window?.id) : []
+  if (!Array.isArray(automaticWindows) || ids.some(id => !id || !opening.has(id)) || new Set(ids).size !== ids.length) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open, each once.')
+  if (automaticWindows.some(window => typeof window !== 'string' && ![window.heatingSeason, window.betweenSeasons, window.coolingSeason].every(areAutomaticOpeningSettings))) {
+    invalid('officeEquipment.automaticWindows', 'Give the own settings of a window for each of the three seasons, with its temperatures in the order of Annexe III Figures 61 and 62: shutAtC, shutsBelowC, opensAboveC and openAtC, and outdoorShutAtC below outdoorOpenAtC.')
+  }
   requireProfiles(equipment)
   const energyUnsupported = officeEnergyIssues(equipment, building)
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }

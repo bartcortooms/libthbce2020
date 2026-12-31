@@ -114,18 +114,15 @@ function importGroupWithRooms(node: XmlNode, groupId: string, zoneId: string, co
 /** The one zone of a building without homes with its groups, with the same outline as a zone of homes. Several groups share its air (AMB-470). */
 export function importZoneWithRooms(zone: XmlNode, nodes: readonly XmlNode[], usage: UseOfRooms, context: ZoneContext): ImportedZone {
   const { ledger, mapped, approximated, id } = context, zoneId = id + '-zone', several = nodes.length > 1, use = uses[usage]
-  // The only group of a zone passes air to no other, so there the mark changes nothing (AMB-215).
-  const marked = nodes.some(node => choiceOf(ledger, node, 'Is_Hall', [0, 1]) === 1)
-  if (several && marked) {
-    refuse('UNSUPPORTED_ELEMENT', 'A group of ' + use.said + ' is marked as the Hall of its zone (Groupe/Is_Hall 1). Only groups of homes can be the Hall here (AMB-470).')
-  }
+  const halls = nodes.map(node => choiceOf(ledger, node, 'Is_Hall', [0, 1]) === 1)
   const hZone = numberOf(ledger, zone, 'Hauteur_Zone', 'Zone'), base = optionalOf(ledger, zone, 'Hauteur') ?? 0
   const groups = nodes.map((node, g) => importGroupWithRooms(node, id + '-group' + (several ? '-' + (g + 1) : ''), zoneId, context, { label: several ? 'Group ' + (g + 1) + ': ' : '', hZone, use }))
   if (base !== 0) mapped.add('ZONE_BASE_HEIGHT', 'Height of the zone above ground (Zone/Hauteur ' + base + ' m). It only counts in the choice of the wind pressure, by the height of the middle of the zone (Annexe III Tableau 23, AMB-196). ' + (several
     ? 'It moves no air between the groups, because the indoor pressure is that at the floor of the zone (AMB-170).' : 'For the rest it is a common offset with no effect on a single group.'))
   if (choiceOf(ledger, zone, 'Is_Traversant', [0, 1]) === 0) approximated.add('WINTER_TRAVERSANCE', 'The file says that air does not cross the ' + (usage === 3 ? 'offices' : 'building') + ' in winter. The method fixes that it does (Annexe III Tableau 22), which is what the declaration carries.')
-  if (marked) mapped.append('GROUP', 'It is marked as the Hall of its zone (Groupe/Is_Hall 1). A Hall passes air between groups, so with one group this changes nothing (Annexe III §5.5.3.1, AMB-215).')
-  const sharedAir = several ? sharedAirOf(groups.map(({ group }) => ({ group, isHall: false, hygieneFlow: 0 })), zoneId, base, context, '') : undefined
+  // The only group of a zone passes air to no other, so there the mark changes nothing (AMB-215).
+  if (!several && halls[0]) mapped.append('GROUP', 'It is marked as the Hall of its zone (Groupe/Is_Hall 1). A Hall passes air between groups, so with one group this changes nothing (Annexe III §5.5.3.1, AMB-215).')
+  const sharedAir = several ? sharedAirOf(groups.map(({ group }, g) => ({ group, isHall: halls[g]! })), zoneId, base, context, '') : undefined
   const compared = notCompared[usage]
   if (compared) approximated.add(...compared)
   if (several && usage === 3) approximated.add('OFFICE_GROUPS_NOT_COMPARED', 'The offices have ' + nodes.length + ' groups that share the air of their zone. No result of offices with several groups has been compared with this calculation yet (AMB-470).', nodes.length)

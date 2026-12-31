@@ -1972,7 +1972,7 @@ describe('What a study asks and what stops its figures', () => {
     for (const [pair, words] of [
       [['<Epsilon>0.8<', '<Epsilon>0<'], /échangeur/],
       [['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>2<'], /une autre ventilation/],
-      [automatic('24 23 22 21 10 2'), /réglages propres/]
+      [automatic('24 23 22 21 10 2'), /réglages ne sont pas utilisables/]
     ]) {
       const study = opened(replacing(officeFile, pair))
       expect(figures(study)).toEqual(['ready', 'blocked', 'blocked'])
