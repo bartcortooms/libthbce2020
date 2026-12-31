@@ -118,6 +118,8 @@ const sortsOf = system => lib.eachWaterHeater(system).map((heater, i) => {
 })
 /** `size` tanks as one: everything in them grows with their number, so `size` need not be whole, as with seven tanks for eight homes. */
 const timesTank = (size, [volume, loss, ...rest]) => [size * volume, size * loss, ...rest.slice(0, -1), ...(rest.length > 7 ? [size * rest.at(-1)] : rest.slice(-1))]
+/** Whether the machine that heats the air of the rooms also heats this tank (AMB-300). */
+export const onRoomMachine = system => system?.generator?.idleRatio?.status === 'THAT_OF_THE_ROOM_MACHINE'
 /** A tank with a heat pump of its own, on the outdoor air or on that of the ventilation, or with an electric element alone. */
 function heatPumpTank(system, context) {
   const { tank, generator, tanks: size } = system
@@ -130,13 +132,16 @@ function heatPumpTank(system, context) {
   }
   refuse(!['EXTERIOR_AIR', 'EXTRACT_AIR'].includes(generator.upstreamSource) || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater with ducts or on the air of a room')
   refuse(generator.compressorControl !== 'ON_OFF', 'EQUIPMENT', 'a heat pump water heater with a variable compressor')
-  refuse(generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE', 'EQUIPMENT', 'one machine for the air of the rooms and the hot water')
   const { matrix, idlePowerPerMachine } = lib.prepareThermodynamicWaterHeaterGenerator(generator)
   const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
   const { transferCoefficient } = lib.resolveThermodynamicWaterHeaterCondenser(system)
-  return [...waterOf(system, context), 1,
-    ...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)),
-    1, tank.condenser.relativeHeight, size * raw(transferCoefficient), ...staleAirOf(generator, context.system, size),
+  const warmed = [...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)),
+    1, tank.condenser.relativeHeight, size * raw(transferCoefficient)]
+  if (onRoomMachine(system)) {
+    refuse(generator.upstreamSource !== 'EXTERIOR_AIR' || size !== 1, 'EQUIPMENT', 'one machine for the rooms and more or fewer tanks than homes')
+    return [...waterOf(system, context), 2, ...warmed, ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW, size), ...limitsOf(matrix.limits), 1]
+  }
+  return [...waterOf(system, context), 1, ...warmed, ...staleAirOf(generator, context.system, size),
     ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW, size), size * raw(idlePowerPerMachine), 26, 1, 1, ...limitsOf(matrix.limits)]
 }
 

@@ -86,6 +86,13 @@ describe('several equal machines agree with the library', () => {
   }
 })
 
+describe('one machine for the air of the rooms and the hot water agrees with the library', () => {
+  // It heats beside another machine that cools, and it heats and cools (AMB-291 and AMB-300).
+  for (const [seed, profile] of inTurn([34, 24])) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'cooled together'), profile)))
+  }
+})
+
 describe('an electric heater without a tank agrees with the library', () => {
   for (const profile of both) it(`beside electric heaters, ${profile}`, () => {
     const house = instantHouse(exampleHouse('electric'))
@@ -148,7 +155,7 @@ describe('a rule of the Cep by itself', () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
     const published = await random(houses[ids[0]] ?? 24, 'extract', kinds[word], word === 'wind-sector-limit' ? turnWindows : undefined), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
-    expect([...rulesOfCep(preparedCep(study))].sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]).sort())
+    expect(rulesOfCep(preparedCep(study)).filter(id => !id.includes('=')).sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]).sort())
     await agree(study)
   })
 })

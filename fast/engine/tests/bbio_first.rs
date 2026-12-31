@@ -28,7 +28,7 @@ fn bbio_of_the_invented_house() {
         .iter()
         .map(|(a, al, d)| Window {
             area: *a, alpha: *al, beta: 90.0, u_sp: (1.3, 1.6), u_ap: (1.0, 1.2), sp: [sp; 2], ap: [ap; 2],
-            protection: Protection::Shutter, outside: true, control: Control::Motor, second: false, rouvmax: 0.4,
+            slats: None, protection: Protection::Shutter, outside: true, control: Control::Motor, second: false, rouvmax: 0.4,
             opening: OpeningKind { automatic: false, override_possible: true, br: 1, own: None }, passage: 1,
             masks: Masks { l_p: a / 2.0, h_p: 2.0, d_hm: *d, ..Masks::default() }, behind: false,
         })

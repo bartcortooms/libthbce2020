@@ -550,6 +550,106 @@
    "checks": {
     "heat of the electric heaters, kWh": 1379.69847285
    }
+  },
+  "block-with-its-boiler-inside": {
+   "house": {
+    "Usage_number": "2",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_z": 480,
+    "SU_gr": [
+     300,
+     180
+    ],
+    "SHAB_gr": [
+     300,
+     180
+    ],
+    "Nb_lgt": 8,
+    "inertia": "medium",
+    "h_zone": 11.2,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     0.8,
+     0.8
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.7,
+    "dz_ouv": 1.5,
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2
+   },
+   "year": {
+    "summer-degree-hours@crossing-flats": {
+     "DH": 486.433124815,
+     "Nbh_inconf": 186.0,
+     "Nbh_inconf_1C": 139.0,
+     "Nbh_inconf_2C": 112.0
+    },
+    "summer-degree-hours@one-sided-flats": {
+     "DH": 743.077044662,
+     "Nbh_inconf": 253.0,
+     "Nbh_inconf_1C": 178.0,
+     "Nbh_inconf_2C": 145.0
+    }
+   },
+   "checks": {
+    "hours with a window open, crossing-flats": 1521,
+    "hours with a window open, one-sided-flats": 1401,
+    "heat of the boiler and the tank inside, kWh": 2207.47261826
+   }
+  },
+  "office-with-venetian-blinds": {
+   "house": {
+    "Usage_number": "3",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 6.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.5,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 404.815011643,
+     "Nbh_inconf": 155.0,
+     "Nbh_inconf_1C": 98.0,
+     "Nbh_inconf_2C": 70.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 816
+   }
   }
  }
 }

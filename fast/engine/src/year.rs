@@ -744,7 +744,14 @@ impl<'a> Group<'a> {
             }
             let mut c = Closing::default();
             let mut automatic = false;
-            if shutters[k].protection != Protection::None {
+            if shutters[k].protection == Protection::Venetian {
+                let mut jour = false;
+                if let Control::Automatic(a) = &shutters[k].control {
+                    automatic = true;
+                    jour = day_of_the_control(rules, a, saison, p.etp, h.hleg, h.hleg_deb);
+                }
+                c = venetian_blinds(&shutters[k], &sh, p.etp, jour);
+            } else if shutters[k].protection != Protection::None {
                 let (mut jour, mut auto) = (false, 0.0);
                 if let Control::Automatic(a) = &shutters[k].control {
                     automatic = true;
