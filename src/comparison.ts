@@ -114,7 +114,7 @@ export function bbioProfileOf(report: Report): BbioProfile | undefined {
 
 /** The rules of the year of the equipment that a report used, or undefined when it has no such year. */
 export function energyProfileOf(report: Report): EnergyProfile | undefined {
-  for (const measure of [report.finalEnergy, report.cep, report.cepNr]) {
+  for (const measure of [report.finalEnergy, report.cep, report.cepNr, report.office?.finalEnergy, report.office?.cep, report.office?.cepNr]) {
     if (measure?.status === 'computed') return measure.detail.comparison?.profile ?? 'published'
   }
 }
@@ -124,6 +124,7 @@ export function comfortProfileOf(report: Report) {
   if (report.dh?.status === 'computed') return report.dh.detail.calculationBasis.profile
   if (report.cep?.status === 'computed') return report.cep.detail.rawDh.calculationBasis.profile
   if (report.cepNr?.status === 'computed') return report.cepNr.detail.rawDh.calculationBasis.profile
+  for (const measure of [report.office?.cep, report.office?.cepNr]) if (measure?.status === 'computed') return measure.detail.dhCalculationBasis.profile
 }
 
 function area(report: Report) {

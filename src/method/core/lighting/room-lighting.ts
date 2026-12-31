@@ -222,7 +222,7 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
  * Nothing changes where daylight reaches every room.
  */
 export type RoomDaylight = 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE';
-function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, context: string, hypothesis: RoomDaylight | undefined): (local: RoomLightingLocal) => number {
+export function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, context: string, hypothesis: RoomDaylight | undefined): (local: RoomLightingLocal) => number {
   // No study shows what it does where a hall and other rooms each have their own daylight.
   if (hypothesis === undefined || hasLargeRooms(usage)) return () => 1;
   const reached = daylitAreaRatio(input, usage, context, false);

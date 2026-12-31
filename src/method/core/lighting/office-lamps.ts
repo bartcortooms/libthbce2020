@@ -5,7 +5,7 @@
 import type { AnnexEdition } from '../regulatory/annex-edition.js';
 import { c2Generic, computeC2AePae, ctrlEclEinat, type GradEcl } from './einat.js';
 import { UsageType } from '../building/types.js';
-import { roomsOf, type RoomLightingInput, type RoomLightingLocal, type RoomLightingLocalType } from './room-lighting.js';
+import { roomDaylightFactor, type RoomDaylight, roomsOf, type RoomLightingInput, type RoomLightingLocal, type RoomLightingLocalType } from './room-lighting.js';
 
 /** Codes of the control by presence, Gest_ecl of Table 78. */
 export type PresenceControl = 0 | 1 | 2 | 3 | 4;
@@ -85,12 +85,12 @@ const controlPower = (lamps: OfficeLamps): number => lamps.presenceControl <= 2 
  * W per m² of the group in this hour, with the control included. Eq. 787 takes the larger of lamps and control.
  * The printed division by 1000 is left out: the result is in Wh for one hour, so in W (AMB-385).
  */
-export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType, einat: number, lightingIndicator: number, context: string): number {
+export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType, einat: number, lightingIndicator: number, context: string, hypothesis?: RoomDaylight): number {
   if (!isAmount(einat)) throw new Error(`${context}: Einat(2) must be finite and nonnegative; received ${einat}.`);
-  const rooms = roomsOf(usage, input.edition, context);
+  const rooms = roomsOf(usage, input.edition, context), factorOf = roomDaylightFactor(input, usage, context, hypothesis);
   return input.locals.reduce((sum, local) => {
     const lamps = requireLamps(local, usage, context), grad: GradEcl = lamps.daylightControl;
-    const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat, ratioEclNat: local.daylightAccessRatio,
+    const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat: einat * factorOf(local), ratioEclNat: local.daylightAccessRatio,
       frGradEcl: lamps.separateDaylightControl ? 2 : 1, c2: light => c2Generic(light, grad, rooms[local.type]!.eiRefLux) }));
     const present = lightingIndicator === 0 ? 0 : lampFactorsOf(usage, local.type, input.edition)![lamps.presenceControl];
     return sum + Math.max(installedLampPower(lamps) * present * daylight, controlPower(lamps)) * local.areaRatio;

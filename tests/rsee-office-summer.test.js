@@ -1,4 +1,5 @@
 // The summer comfort of offices from a study file. The invented office has a balanced unit with a clock, extraction for the toilets and windows for fresh air.
+import { officeProfileWords } from '../dist/method/simulation/official-differences.js'
 import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
@@ -143,13 +144,14 @@ describe('the rule closest to official results', () => {
   const { declaration } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
   const run = async changes => (await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate), { indicators: ['dh'] })).dh
   it('comes with the closest rules of a study, and leaves the study itself as it was', () => {
-    const study = compileBioclimatic(declaration, climate), profileOf = each => bioclimaticDeclaration(each).officeEquipment.comfortProfile
-    expect([profileOf(closestToOfficialResults(study)), profileOf(study)]).toEqual(['closest', undefined])
+    const study = compileBioclimatic(declaration, climate), profilesOf = each => ['comfortProfile', 'energyProfile'].map(key => bioclimaticDeclaration(each).officeEquipment[key])
+    expect([profilesOf(closestToOfficialResults(study)), profilesOf(study)]).toEqual([['closest', 'closest'], [undefined, undefined]])
   })
-  it('is the sun on walls and roofs, and the light of meeting rooms where the permit is from May 2026', async () => {
-    const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:opaque-sun' })].map(({ detail }) => detail)
+  it('is the rules that offices take, without those about homes', async () => {
+    const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:' + officeProfileWords('dh').join('+') })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
-    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'MEETING_ROOM_AT_500_LUX']])
+    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
+      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_TO_UNHEATED_SPACES']])
     expect(closest.degreeHours).toBeLessThan(published.degreeHours)
     expect(named.degreeHours).toBe(closest.degreeHours)
   }, 60_000)
@@ -163,6 +165,8 @@ describe('the rule closest to official results', () => {
     const compile = changes => () => compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate)
     expect(compile({ comfortProfile: 'hypotheses:opaque-sun+windows' })).toThrow(/comfortProfile|homes/)
     expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
+    for (const word of ['slow-storage', 'windows', 'wind-sector-limit']) expect(compile({ comfortProfile: 'hypotheses:' + word })).toThrow(/found in homes only/)
+    for (const word of ['no-hall-light', 'cooling-standby', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
     expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
   })
 })

@@ -29,7 +29,7 @@ const once: readonly (readonly [path: string, of: (study: BioclimaticDeclaration
   ['building.zones[0].usage', study => zoneOf(study).usage, 'A zone has one use (Annexe III Tableau 4).'],
   ['building.zones[0].infiltrationGeometry', study => zoneOf(study).infiltrationGeometry, 'A zone has one height (Annexe III p. 143).'],
   ['building.envelope.q4PaSurf', ({ building }) => [building.envelope.q4PaSurf, building.zones[0]!.effectiveQ4PaSurf], 'A zone has one air permeability (Annexe III Tableau 21).'],
-  ['officeEquipment', ({ officeEquipment: own }) => [own?.floorAboveGround, own?.windExposure, own?.comfortProfile ?? 'published'], 'A zone has one floor height, one exposure to wind and one way of calculating.'],
+  ['officeEquipment', ({ officeEquipment: own }) => [own?.floorAboveGround, own?.windExposure, own?.comfortProfile ?? 'published', own?.energyProfile ?? 'published'], 'A zone has one floor height, one exposure to wind and one way of calculating.'],
   ['dhFiling', ({ dhFiling }) => dhFiling && [dhFiling.permitDepositDate, dhFiling.category], 'The groups have one permit and one category of external constraint.']
 ]
 

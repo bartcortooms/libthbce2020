@@ -1,5 +1,6 @@
 import { type Building, UsageType } from '../core/building/types.js';
-import { describeRules, officialDifferences, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type OfficialDifference, type Hypothesis } from './official-differences.js';
+import { describeRules, officeProfile, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type Hypothesis } from './official-differences.js';
+import { hasSummer } from '../core/internal-gains/use-scenarios.js';
 import { CalculationMode } from '../utils/constants.js';
 import {
   calculateDhOpaqueSurfaceSolarGain, calculateOpaqueSurfaceSolarGain,
@@ -14,16 +15,6 @@ export type ComfortProfile = 'published' | DhComparisonProfile;
 const rulesOf = (profile: unknown) => rulesOfProfile('dh', profile) as readonly DifferenceOf<'dh'>[] | undefined;
 
 export const isDhComparisonProfile = (value: unknown): value is DhComparisonProfile => rulesOf(value) !== undefined;
-/**
- * The rules that the DH of offices takes from a profile. `closest` keeps those that offices support.
- * A profile that names another rule gives nothing, because that rule was found in homes.
- */
-export function officeDhProfile(profile: unknown): DhComparisonProfile | undefined {
-  const rules = rulesOf(profile)?.map((id): OfficialDifference => officialDifferences[id]);
-  const known = rules?.filter(rule => rule.dhOfOffices);
-  if (!rules || !known?.length || (profile !== 'closest' && known.length !== rules.length)) return undefined;
-  return `hypotheses:${known.map(rule => rule.words.dh).join('+')}`;
-}
 export const unknownComfortProfile = (value: unknown): string => unknownProfile('dh', 'comfort', value);
 
 /** The rules for the air of a ventilation unit and for the room of a tank are written for one house alone. */
@@ -53,17 +44,17 @@ export function unsupportedComparisonSurface(building: Building, profile: DhComp
 }
 
 /**
- * Hypotheses are written for homes in one zone. Offices take those of officeDhProfile.
+ * Hypotheses are written for homes in one zone. Offices and teaching take those of officeProfile.
  */
 export function resolveDhCalculationBasis(
   profile: DhComparisonProfile | undefined, building: Building, mode: CalculationMode
 ): DhCalculationBasis {
   if (profile === undefined) return { kind: 'PUBLISHED_METHOD', profile: 'published' };
   if (!isDhComparisonProfile(profile)) throw new Error(unknownComfortProfile(profile));
-  const usage = building.zones[0]?.usage, ofOffices = usage === UsageType.OFFICE && officeDhProfile(profile) === profile;
+  const usage = building.zones[0]?.usage, ofOffices = usage !== undefined && hasSummer(usage) && officeProfile('dh', profile) === profile;
   if (mode !== CalculationMode.TH_D || building.zones.length !== 1 ||
       !(ofOffices || usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING)) {
-    throw new Error('Th-D comparison requires homes in a single zone, or offices with a rule that their DH takes.');
+    throw new Error('Th-D comparison requires homes in a single zone, or offices and teaching with rules that their DH takes.');
   }
   const issue = unsupportedComparisonSurface(building, profile);
   if (issue !== undefined) throw new Error(issue);

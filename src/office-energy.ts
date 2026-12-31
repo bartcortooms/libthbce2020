@@ -11,6 +11,9 @@ import { outcome, preparedWeather } from './method/authoring/residential-evaluat
 import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
 import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyHour, type OfficeEnergyYear } from './method/simulation/office-thc.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
+import { energyComparisonBasis, usesEnergyRule, type EnergyComparisonBasis, type EnergyComparisonProfile } from './method/simulation/energy-comparison.js'
+import type { DhCalculationBasis } from './method/simulation/dh-comparison.js'
+import { officeProfile } from './method/simulation/official-differences.js'
 import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
 import { UsageType, type Building } from './method/core/building/types.js'
 import type { AnnexEdition } from './method/core/regulatory/annex-edition.js'
@@ -74,6 +77,8 @@ export interface OfficeEnergyDetail extends OfficeEnergyUse {
   readonly photovoltaic?: OfficePanelsEnergy
   readonly weather: PreparedClimateSource & { readonly scenario: 'Th-BC' }
   readonly officeEquipment: OfficeEquipment
+  /** Our rules for the year of the equipment, when some were asked for. */
+  readonly comparison?: EnergyComparisonBasis
 }
 
 /** The Cep or Cep,nr of offices. */
@@ -82,10 +87,18 @@ export interface OfficeCepValue extends Pick<OfficeCep, 'usefulAreaM2' | 'finalK
   readonly unit: 'kWhep/m²/year'
   readonly total: number
   readonly officeEquipment: OfficeEquipment
+  readonly comparison?: EnergyComparisonBasis
+  /** The rules of the DH that decides on the allowance for cooling. */
+  readonly dhCalculationBasis: DhCalculationBasis
 }
 
 /** Wh of electricity for all uses with the appliances (Eq. 2519). */
 const allUsesOf = (uses: OfficeUseValues, appliances: number) => OFFICE_USES.reduce((sum, use) => sum + uses[use], appliances)
+/** The rules of the Cep as they were asked for, with those that they mean in offices. */
+function comparisonOf({ energyProfile }: OfficeEquipment): { comparison?: EnergyComparisonBasis } {
+  const profile = officeProfile('cep', energyProfile)
+  return profile === undefined ? {} : { comparison: { ...energyComparisonBasis(profile), profile: energyProfile as EnergyComparisonProfile } }
+}
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
 
 /** Why the energy of these offices is not calculated, or nothing. Their DH may still be there. */
@@ -94,9 +107,6 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
   const { unit } = equipment.ventilation
   if (unit !== 'NONE' && unit.sharedAs !== undefined && (unit.preheating ?? unit.frostProtection ?? unit.precooling) !== undefined) {
     return refuse('officeEquipment.ventilation.unit', 'The energy of a shared ventilation unit is not calculated when a coil warms or cools its air. No group alone gives it the water.')
-  }
-  if ((equipment.comfortProfile ?? 'published') !== 'published') {
-    return refuse('officeEquipment.comfortProfile', 'The Cep of offices follows the published method only. No results of offices support other rules for it yet.')
   }
   try {
     requireOfficeEnergy(building, equipment)
@@ -115,9 +125,10 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
   const { run: runYear, among } = together ?? { run: yearAlone<OfficeEnergyYear> }, shared = together === undefined ? sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating']) : undefined
   if (shared) return { status: 'unsupported', reasons: [shared] }
   const found = await outcome(async (): Promise<OfficeEnergyDetail> => {
-    const year = preparedWeather({ building }, weather, 'thc'), group = building.zones[0]!.groups[0]!
-    const parks = equipment.carParks && prepareCarParks(equipment.carParks, group.area)
-    const panels = equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic)
+    const profile = officeProfile('cep', equipment.energyProfile), year = preparedWeather({ building }, weather, 'thc'), group = building.zones[0]!.groups[0]!
+    const parks = equipment.carParks && prepareCarParks(equipment.carParks, group.area, usesEnergyRule(profile, 'CAR_PARK_DETECTED_ALL_DAY'))
+    const panels = equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic,
+      { listedLoads: usesEnergyRule(profile, 'INVERTER_CURVE_POINTS'), degreesAsRadians: usesEnergyRule(profile, 'PANEL_TILT_AS_RADIANS') })
     const zero = () => ({ heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0, lifts: 0 }), none = () => ({ uses: zero(), appliancesKWh: 0 })
     const annual = none(), months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...none() })), ofParks = { lightingKWh: 0, ventilationKWh: 0 }
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
@@ -159,7 +170,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + uses[i]!, 0)) })
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
-      ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment) }
+      ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
   })
   return found.status !== 'computed' ? found : { ...found, assumptionsUsed: used(assumptions, 'thc') }
 }
@@ -181,7 +192,7 @@ export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<Offi
   if (found.status !== 'computed') return { cep: found, cepNr: found }
   const { usefulAreaM2, finalKWhPerM2, coolingLumpSum, networkHeatKWhPerM2 } = found.value
   const value = (indicator: 'CEP' | 'CEP_NR', total: number): ResidentialIndicatorOutcome<OfficeCepValue> => ({ status: 'computed', assumptionsUsed: used(assumptions, 'thc|dh'),
-    value: { indicator, unit: 'kWhep/m²/year', total, usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }), officeEquipment } })
+    value: { indicator, unit: 'kWhep/m²/year', total, usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }), officeEquipment, dhCalculationBasis: dh.value.calculationBasis, ...comparisonOf(officeEquipment) } })
   return { cep: value('CEP', found.value.cep), cepNr: value('CEP_NR', found.value.cepNr) }
 }
 

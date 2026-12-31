@@ -269,15 +269,15 @@ export function withBbioProfile(study: Study, profile: BbioProfile): Study {
 /**
  * The same study with the rules that bring Bbio, DH and Cep closest to the study files we compared, as far as we know them.
  * It is a guess about those results, made of our own hypotheses. The published method stays the reference.
- * A study without equipment has no DH and no Cep, so only its Bbio changes. One for DH alone has no Cep. The DH of offices takes the rules
- * that are marked for it (`dhOfOffices`), and their Cep has none, so it is refused.
+ * A study without equipment has no DH and no Cep, so only its Bbio changes. One for DH alone has no Cep. The DH and the Cep of offices
+ * and teaching take the rules that are marked for them (`offices`).
  */
 export function closestToOfficialResults(study: Study): Study {
   const bbio = withBbioProfile(study, 'closest')
   const state = planOf(bbio), house = state.kind === 'house' ? state.request.installation?.house : undefined
   if (state.kind === 'bioclimatic') {
     const { officeEquipment } = state.input
-    return officeEquipment ? compileBioclimatic({ ...structuredClone(state.input), officeEquipment: { ...officeEquipment, comfortProfile: 'closest' } }, study.climate) : bbio
+    return officeEquipment ? compileBioclimatic({ ...structuredClone(state.input), officeEquipment: { ...officeEquipment, comfortProfile: 'closest', energyProfile: 'closest' } }, study.climate) : bbio
   }
   const comfort = house?.dh ? withComfortProfile(bbio, 'closest') : bbio
   return house?.thc ? withEnergyProfile(comfort, 'closest') : comfort

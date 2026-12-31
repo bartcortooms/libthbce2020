@@ -13,7 +13,7 @@ import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBas
 import { addFluxes, groupDaylight, noFluxes, requireWindowLights } from '../core/lighting/window-rooms.js';
 import {
   isLargeRoom, roomLightingBaseWPerM2,
-  roomLightingControlledWPerM2, validateRoomLighting,
+  roomLightingControlledWPerM2, validateRoomLighting, type RoomDaylight,
   type RoomLightingInput,
 } from '../core/lighting/room-lighting.js';
 import { installedLampsWPerM2 } from '../core/lighting/office-lamps.js';
@@ -401,9 +401,13 @@ const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhCo
 /** Our hypothesis NO_HORIZON_ON_WALLS (AMB-365), in the profile of whichever figure is calculated. Thermal bridges and windows keep their horizon. */
 const leavesWallsWithoutHorizon = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
   usesBbioRule(bbio, 'NO_HORIZON_ON_WALLS') || usesDhRule(comfort, 'NO_HORIZON_ON_WALLS') || usesEnergyRule(energy, 'NO_HORIZON_ON_WALLS');
-/** Our hypothesis MEETING_ROOM_AT_500_LUX (AMB-363), for a Bbio or a DH. */
-const keepsMeetingRooms = (bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): boolean =>
-  usesBbioRule(bbio, 'MEETING_ROOM_AT_500_LUX') || usesDhRule(comfort, 'MEETING_ROOM_AT_500_LUX');
+/** Our hypothesis MEETING_ROOM_AT_500_LUX (AMB-363), in the profile of whichever figure is calculated. */
+const keepsMeetingRooms = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
+  usesBbioRule(bbio, 'MEETING_ROOM_AT_500_LUX') || usesDhRule(comfort, 'MEETING_ROOM_AT_500_LUX') || usesEnergyRule(energy, 'MEETING_ROOM_AT_500_LUX');
+/** Our hypothesis ROOM_DAYLIGHT_DIVIDED_TWICE (AMB-510), in the profile of whichever figure is calculated. */
+const roomDaylightOf = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): RoomDaylight | undefined =>
+  usesBbioRule(bbio, 'ROOM_DAYLIGHT_DIVIDED_TWICE') || usesDhRule(comfort, 'ROOM_DAYLIGHT_DIVIDED_TWICE') || usesEnergyRule(energy, 'ROOM_DAYLIGHT_DIVIDED_TWICE')
+    ? 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE' : undefined;
 /** An automatic Venetian blind, the only kind that the two rules for blinds are about. */
 const isAutomaticVenetian = (window: Window): boolean => window.pmType === 'store_venitien' && window.gpmControl === 'auto';
 
@@ -559,6 +563,7 @@ export class ModuleIntegrator {
 
   private readonly dhCalculationBasis: DhCalculationBasis;
   private readonly keepsMeetingRooms: boolean;
+  private readonly roomDaylight: RoomDaylight | undefined;
 
   getDhCalculationBasis(): DhCalculationBasis {
     return { ...this.dhCalculationBasis };
@@ -587,7 +592,8 @@ export class ModuleIntegrator {
     }
     this.solarizedBufferRuntime = new SolarizedBufferRuntime(building, mode === CalculationMode.TH_B ? 'TH_B' : mode === CalculationMode.TH_C ? 'TH_C' : 'TH_D');
     this.dhCalculationBasis = resolveDhCalculationBasis(comfortProfile, building, mode);
-    this.keepsMeetingRooms = keepsMeetingRooms(this.bbioProfile, comfortProfile);
+    this.keepsMeetingRooms = keepsMeetingRooms(bbioProfile, comfortProfile, energyProfile);
+    this.roomDaylight = roomDaylightOf(bbioProfile, comfortProfile, energyProfile);
     // Validate building configuration BEFORE proceeding
     this.surventilationInputsByGroup = this.validateBuilding(building);
     this.bareLightTransmissionsByWindow =
@@ -1860,9 +1866,8 @@ export class ModuleIntegrator {
           const context = `Group '${group.id}'`;
           const baseWPerM2 = roomLightingBaseWPerM2(roomLighting, zone.usage, context);
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
-          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context,
-            usesBbioRule(this.bbioProfile, 'ROOM_DAYLIGHT_DIVIDED_TWICE') ? 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE' : undefined)
-            : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context);
+          const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context, this.roomDaylight)
+            : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context, this.roomDaylight);
           pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
           daylightC2Num += controlledWPerM2 * groupAreaM2;

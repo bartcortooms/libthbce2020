@@ -30,7 +30,7 @@ export const MEETING_ROOMS_AT_50_LUX = 'Meeting rooms are lit at 50 lux, as Anne
   'The rules closest to official results keep 500 lux.'
 /** The same under the rule MEETING_ROOM_AT_500_LUX. */
 const MEETING_ROOMS_KEPT_AT_500_LUX = 'The Bbio lights meeting rooms at 500 lux, by our rule MEETING_ROOM_AT_500_LUX. Annexe III prints 50 lux since 1 May 2026 (Tableau 78), which is probably a misprint. ' +
-  'No study with a permit from that day has shown yet which of the two official results follow. The DH has 500 lux only with the same rule, and the Cep has the 50 lux of the text.'
+  'No study with a permit from that day has shown yet which of the two official results follow. The DH and the Cep have 500 lux only with the same rule.'
 
 export function withLightOfMeetingRooms(assumptions: readonly ResidentialAssumption[], { zones }: Rooms, profile: BbioComparisonProfile | undefined): ResidentialAssumption[] {
   const found = zones.some(({ usage, groups }) => usage === UsageType.OFFICE && groups.some(({ roomLighting }) =>

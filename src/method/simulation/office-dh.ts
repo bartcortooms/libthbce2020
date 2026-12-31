@@ -33,7 +33,10 @@ import type { OfficeLift } from './office-lifts.js';
 import { hotWaterHour, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
-import { officeDhProfile, type ComfortProfile } from './dh-comparison.js';
+import { usesDhRule, type ComfortProfile } from './dh-comparison.js';
+import { officeProfile } from './official-differences.js';
+import type { EnergyProfile } from './energy-comparison.js';
+import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import type { AmongGroups } from './shared-plant-of-offices.js';
 import { airOfHour, groupsOfUnit, yearAlone, type GroupYear } from './shared-zone-dh.js';
@@ -62,8 +65,10 @@ export interface OfficeEquipment {
   readonly windExposure: InfiltrationScreeningDeclaration;
   /** Windows that a control opens and shuts by its default settings, day and night (§5.13.3.1.3). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
   readonly automaticWindows?: readonly string[];
-  /** `closest` or `hypotheses:opaque-sun`: our rule for the sun on walls and roofs, which official results suggest. Omit for the published method. */
+  /** Our rules for DH that official results suggest: `closest`, or some of them by name. Omit for the published method. */
   readonly comfortProfile?: ComfortProfile;
+  /** The same for the use of energy and the Cep. The allowance for cooling in the Cep takes the DH, with the rules of `comfortProfile`. */
+  readonly energyProfile?: EnergyProfile;
   /** Tanks for hot water, or none in the project. They give heat to the rooms. Omit for no such heat (AMB-390). */
   readonly hotWater?: OfficeHotWater;
   /** What heats the rooms. Only Cep needs it: DH counts no hour with heating. */
@@ -122,9 +127,10 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const { nbHOccRef, hourlyControls } = prepareResidentialDhHourlyControls({ mode: SimulationMode.TH_D, weather, temperatureBasis: 'SITE_CORRECTED', zone, groupId });
   const season = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: group.area, nbHOccRef, hourlyControls,
     runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
-  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, officeDhProfile(equipment.comfortProfile));
+  const profile = officeProfile('dh', equipment.comfortProfile), integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, profile);
   const windows = openingWindows(building.envelope.windows, groupId);
-  const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) }, undefined, equipment.automaticWindows);
+  const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
+    { atSetpoint: false, followNight: false, ...openingHypotheses(id => usesDhRule(profile, id)) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
   const ventilation = prepareOfficeVentilation(equipment.ventilation), { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs, use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment);
@@ -136,11 +142,11 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
   let humidity: Parameters<typeof calculateDhMoistureHour>[0]['previous']['humidity'] = kilogramsPerKilogram(from.humidityKgPerKg);
   let operative = celsiusToKelvin(celsius(from.operativeC));
-  const slowHistory = new DhAdditionalInertiaHistory({ groupId, initialDailyMass: state.mass, rule: undefined });
+  const slowHistory = new DhAdditionalInertiaHistory({ groupId, initialDailyMass: state.mass, rule: usesDhRule(profile, 'SLOW_STORAGE_STANDS_STILL') ? 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL' : undefined });
   let slow = { sequential: firstSlowNode(resolved.sequential, 'sequential'), annual: firstSlowNode(resolved.annual, 'annual') };
   const nextSlowNode = (result: DhAdditionalInertiaStepResult, kind: DhAdditionalInertiaKind, endHour: number): DhAdditionalInertiaStepInput =>
     result.kind === 'INACTIVE' ? { kind: 'INACTIVE' } : { kind: 'ACTIVE', previousTemperature: result.finalTemperature, historyMean: slowHistory.getHistoryMean(kind, endHour) };
-  const dayMaximum = new DhOperativeDayMaximum({ groupId });
+  const dayMaximum = new DhOperativeDayMaximum({ groupId, endsAt21Utc: usesDhRule(profile, 'SHUTTER_DAY_ENDS_AT_21_UTC') });
   const accumulator = createGroupDhAccumulator({ mode: SimulationMode.TH_D, groupId });
 
   /** The sun through walls and windows with the season, and all gains with their ways. */
