@@ -32,13 +32,4 @@ export const readPsi = (text: string): Given =>
 /** One way to write the same values, so that two equal houses are one. */
 export const writePsi = (given: Given) =>
   kinds.flatMap(kind => (given[kind] === undefined ? [] : [kind + ':' + given[kind]])).join(',')
-/** Whether text from a file or a link is what this page writes. */
-export function isPsi(text: unknown) {
-  if (typeof text !== 'string') return false
-  const given = readPsi(text),
-    [min, max] = psiRange
-  return (
-    writePsi(given) === text &&
-    Object.values(given).every(value => value >= min && value <= max && Math.round(1000 * value) / 1000 === value)
-  )
-}
+export const isKind = (name: string): name is (typeof kinds)[number] => (kinds as readonly string[]).includes(name)
