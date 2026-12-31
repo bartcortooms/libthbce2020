@@ -25,6 +25,13 @@ describe('the balanced unit', () => {
     expect(unit.supplied).toBeCloseTo(24, 10)
     expect(fansW).toBe(20)
   })
+  it('exchanges no heat while it blows no fresh air in, although it draws air out (AMB-386)', () => {
+    // 20 °C as outdoors, and not 20 + 0.8 × (25 − 20) = 24.
+    const { unit } = ventilation(unitOf({ extract: { terminals: [terminal(1000, 200)], ducts: tight } })).advance(hour(1, { inUse: false }))
+    expect([unit.blown.group, unit.drawn.group]).toEqual([0, 200])
+    expect(unit.efficiency).toBe(0)
+    expect(unit.supplied).toBeCloseTo(20, 10)
+  })
   it.each([['CERTIFIED', 24], ['JUSTIFIED', 23.6], ['DECLARED', 22.5]])('counts an efficiency that is %s', (efficiencyStatus, supplied) => {
     // Eqs. 396–398: 0.8, 0.9 × 0.8 and at most 0.5
     const exchanger = { efficiency: 0.8, efficiencyStatus, electricalPowerW: 0, bypass: 'NONE' }
