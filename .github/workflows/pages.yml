@@ -12,8 +12,8 @@ permissions:
 concurrency:
   # A pull request is checked beside the publication of main, not in its queue.
   group: pages-${{ github.ref }}
-  # A new push to a pull request replaces its running check. On main every publication finishes.
-  # Also on main: the newest merge holds the ones before it, and its check needs the machines.
+  # A new push replaces the running check. On main too: the newest merge holds the ones before it, and pull requests need
+  # the machines. When the newest one fails, the page of the last publication that finished stays.
   cancel-in-progress: true
 
 jobs:
