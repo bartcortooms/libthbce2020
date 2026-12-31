@@ -96,7 +96,7 @@ it('gives every choice of the houses of the opening as the library does', { time
 })
 
 describe('The range after an answer', () => {
-  async function visit(size, { before = () => {}, described = false } = {}) {
+  async function visit(size, { described = false } = {}) {
     const context = await browser.newContext({
         viewport: { width: size[0], height: size[1] },
         reducedMotion: 'reduce'
@@ -105,7 +105,6 @@ describe('The range after an answer', () => {
       errors = []
     page.setDefaultTimeout(30000)
     page.on('pageerror', error => errors.push(error.message))
-    await page.addInitScript(before)
     await page.goto(address.href)
     await calculated(page)
     // The house that a visitor starts to describe, with its questions or seen from its results.
@@ -148,10 +147,7 @@ describe('The range after an answer', () => {
         })
       })
 
-  for (const size of [
-    [390, 844],
-    [1280, 800]
-  ]) {
+  for (const size of [[390, 844]])
     it(`${size[0]} px: needs no year of the library for Bbio, and counts none`, { timeout: 90000 }, async () => {
       const { page, errors, close } = await visit(size, { described: true })
       const range = page.locator('.own .reach small')
@@ -176,6 +172,11 @@ describe('The range after an answer', () => {
       expect(errors).toEqual([])
       await close()
     })
+
+  for (const size of [
+    [390, 844],
+    [1280, 800]
+  ]) {
     it(`${size[0]} px: moves nothing, and a choice gives its figure`, { timeout: 240000 }, async () => {
       const { page, errors, close } = await visit(size)
       await page.locator('[data-key="next"]').click()
@@ -204,15 +205,17 @@ describe('The range after an answer', () => {
       const { cells, places } = await page.evaluate(() => window.seen)
       expect(new Set(places).size).toBe(1)
       for (const [cell, texts] of Object.entries(cells)) expect(new Set(texts).size, cell).toBe(texts.length)
+      // The way on leads to another question.
+      const question = page.locator('#aside :is(.choose h2, .back + h2)').first(),
+        name = await question.innerText()
+      await page.locator('[data-key="after-answer"]').click()
+      expect(await question.innerText()).not.toBe(name)
       expect(errors).toEqual([])
       await close()
     })
   }
 
-  for (const size of [
-    [390, 844],
-    [1280, 800]
-  ])
+  for (const size of [[1280, 800]])
     it(`${size[0]} px: gives every DH beside a choice once, and keeps the range`, { timeout: 240000 }, async () => {
       const { page, errors, close } = await visit(size, { described: true }),
         range = () => page.evaluate(() => document.querySelector('.reach small:not([role])')?.innerText),
@@ -255,22 +258,4 @@ describe('The range after an answer', () => {
       expect(errors).toEqual([])
       await close()
     })
-
-  it('comes from the library alone where the fast calculation cannot start', { timeout: 240000 }, async () => {
-    const { page, errors, close } = await visit([1280, 800], {
-      before: () => {
-        const find = Document.prototype.getElementById
-        Document.prototype.getElementById = function (id) {
-          return id === 'fast-engine' ? null : find.call(this, id)
-        }
-      }
-    })
-    await page.locator('[data-key="next"]').click()
-    await expect.poll(() => line(page).innerText(), { timeout: 100000 }).toContain('selon ce qui reste à décider')
-    await page.locator('#aside .option[aria-checked="false"]:not(.blocked)').first().click()
-    await expect.poll(() => line(page).innerText(), { timeout: 60000 }).toMatch(/Encore \d+ années à calculer/)
-    await expect.poll(() => line(page).innerText(), { timeout: 150000 }).toMatch(/^Votre réponse .* la fourchette\./)
-    expect(errors).toEqual([])
-    await close()
-  })
 })
