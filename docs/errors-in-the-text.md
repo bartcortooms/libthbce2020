@@ -18,34 +18,34 @@ This one is in the data and not in the text. **It has a larger effect on real st
 
 Measured on 30 December 2026 with the rules [closest to official results](official-results.md). We deduce the cause from the numbers, and know of no official answer.
 
-## Errors with a measured effect
+## Errors and their effect
 
-The last column is the change in a yearly result if the print is followed at this one place, in the house where that change is relatively largest. We measured it on 29 December 2026 on invented houses in invented weather: a [base house](../spec/YEAR.md), the same with heavy walls, the same with windows twice as large, and each of them with a pellet stove and solar hot water. Another building can react otherwise. Bbio is in points, Cep in kWh/m², DH in degree-hours.
+The last column is the change in a yearly result if the print is followed at this one place, in the house where that change is relatively largest. We measured it on 29 December 2026 on invented houses in invented weather: a [base house](../spec/YEAR.md), the same with heavy walls, the same with windows twice as large, and each of them with a pellet stove and solar hot water. Four errors concern other equipment, or stop the calculation. We measured them on 31 December 2026, as [explained below](#how-the-last-four-were-measured). Another building can react otherwise. Bbio is in points, Cep in kWh/m², DH in degree-hours.
 
 | Where | Printed | Why it cannot be right | We calculate | Effect |
 | --- | --- | --- | --- | --- |
 | Eqs. 2501 to 2503, p. 1390 | The electricity for heating, cooling and hot water, summed over the six kinds of energy | The term is always the electricity, so it counts six times | It counts [once](../spec/components/energy-use-of-a-zone-or-building.yaml) | Cep +362 on 82, large windows |
+| Eq. 1074, p. 701 (boilers, default value) | An idle loss of 1000 · c5 · P<sup>c6</sup> · P, with c5 = 4 for gas | A gas boiler of 22 kW would lose 25.6 kW while idle | [c5 in percent](../spec/components/boiler-performance.yaml), so 256 W | Cep +233 on 83, home with a gas boiler |
 | Eqs. 1014 and 1016, p. 673 | The whole demand of the hour before is added to that of this hour | The sentence above speaks only of energy to carry over. Eq. 1998 (p. 1182) and the method of 2012 add only what was not met | Only [what was not met](../spec/components/generation-control.yaml) | Cep +95 on 90, base house with stove |
 | Eq. 1, p. 32 | The running mean of the outdoor temperature is 0 in the first hour of the day | It is calculated in that hour only, so it would always be 0. Eq. 57 (p. 76) says the first day | 0 on the [first day](../spec/components/running-mean-outdoor-temperature.yaml) only | DH 0 in place of 461, base house |
 | Eq. 366, p. 319 | No term Hg<sub>es</sub> · θ<sub>es</sub> for the windows | Eq. 367 and Eq. 506 of 2012 have it. Without it the heat balance does not close | [With the term](../spec/components/group-heat-balance.yaml) | DH −382 on 475, large windows and stove |
 | Eqs. 347, 351 and 361, pp. 316 and 318 | The share of sunlight for the light walls, f<sub>rld</sub>, is defined and never used | This heat enters the room and disappears, as does their share of the other radiant heat flux. Eq. 486 of 2012 counts both | Both go to the [surface point](../spec/components/group-gains.yaml) θ<sub>s</sub> | Bbio +43 on 67, large windows |
+| Eqs. 1605 to 1628 and 1640, pp. 981–987 (cooling with the ground) | Flow × density × specific heat, used in W/K | With m³/h and J/(kg·K) this is 3600 times too large. Eq. 1635 (p. 987) has the 3600 | [Divided by 3600](../spec/components/emitter-cooled-by-the-ground.yaml) | DH −96 on 200, house cooled with the ground |
 | Eqs. 2544 and 2545, p. 1401 | A minimum of a single term, in which two names have run together | The text above limits the discomfort temperature to 2 °C above the setpoint | The [smaller](../spec/components/summer-comfort-limit.yaml) of the setpoint + 2 °C and the limit of Eq. 2543 | DH −96 on 242 without this maximum, heavy walls |
+| Eqs. 2380 and 2385, p. 1359 | The demand for cooling enters the Bbio as Eq. 810 (p. 524) gives it, zero or negative | More cooling would give a better Bbio. Eq. 994 (p. 668) does change the sign, for the generators | The [size of the need](../spec/components/monthly-needs-of-a-group.yaml) | Bbio −11 on 67, large windows |
 | Eq. 789, p. 500 | The electricity of the lamps in homes is divided by 1000 | Table 77 (p. 477) gives it in Wh. At 0.9 W/m², 100 m² use 90 Wh in an hour, not 0.09 | [No division](../spec/components/artificial-lighting.yaml) | Bbio −7.6 on 66, heavy walls |
 | Eqs. 263, 264, 266, 267, 269 and 270, pp. 277–278 | The daylight through windows of types 1 and 2 is summed over the windows of type 0 | The sentence above each equation names the right type. As printed this light is lost | Each sum over [its own type](../spec/components/group-windows.yaml) | Bbio +6.4 on 67, large windows |
 | Eq. 1228, p. 746 | The loss of a wood stove, in Wh, takes its power in kW without a factor | Eqs. 1226 and 1227 multiply this power by 1000. A stove of 6 kW and 80 % would lose 1.5 Wh in an hour | [With the factor 1000](../spec/components/wood-stove.yaml) | Cep −3.9 on 90, base house with stove |
 | Eqs. 353 and 357, pp. 317–318 | The means over 24 hours and 14 days add 25 and 337 temperatures, and divide by 24 and 336 | A constant 20 °C would have a mean of 20.8 °C over 24 hours | The last [24 and 336 hours](../spec/components/long-heat-storage.yaml) | DH −4.6 on 242, heavy walls |
+| Fopt, p. 1351 (solar panels) | 1 − 0.05 / (cos x − 1) | A factor for the loss by reflection cannot exceed 1. The print divides by 0 with the sun straight in front, and is above 1 at every other angle. In 2012 the −1 stood outside the fraction | [1 − 0.05 · (1 / cos x − 1)](../spec/components/solar-panels.yaml) | Cep −0.19 on 85, heavy walls with stove and panels |
 | Eqs. 70, 72, 75, 84 and 86, pp. 86, 87 and 92 | The sum over four weeks drops the day from j − 28 to j − 27 | That day is still inside the four weeks: see the [example](#example-the-day-that-leaves-the-four-weeks) | The day from [j − 29 to j − 28](../spec/components/season-running-sums.yaml) leaves | Bbio −0.12 on 66, heavy walls |
 
-## Errors whose effect is not measured
+## How the last four were measured
 
-Our houses do not have the equipment, or the print gives no result. **Not measured does not mean small.** These are in no order.
-
-| Where | Printed | Why it cannot be right | We calculate |
-| --- | --- | --- | --- |
-| Fopt, p. 1351 (solar panels) | 1 − 0.05 / (cos x − 1) | A factor for the loss by reflection cannot exceed 1. The print divides by 0 with the sun straight in front, and is above 1 at every other angle. In 2012 the −1 stood outside the fraction | [1 − 0.05 · (1 / cos x − 1)](../spec/components/solar-panels.yaml) |
-| Eqs. 2380 and 2385, p. 1359 | The demand for cooling enters the Bbio as Eq. 810 (p. 524) gives it, zero or negative | More cooling would give a better Bbio. Eq. 994 (p. 668) does change the sign, for the generators | The [size of the need](../spec/components/monthly-needs-of-a-group.yaml) |
-| Eq. 1074, p. 701 (boilers, default value) | An idle loss of 1000 · c5 · P<sup>c6</sup> · P, with c5 = 4 for gas | A gas boiler of 22 kW would lose 25.6 kW while idle | [c5 in percent](../spec/components/boiler-performance.yaml), so 256 W |
-| Eqs. 1605 to 1607, 1609 and 1611, pp. 981–982 (cooling with the ground) | Flow × density × specific heat, used in W/K | With m³/h and J/(kg·K) this is 3600 times too large. Eq. 1635 (p. 987) has the 3600 | [Divided by 3600](../spec/components/emitter-cooled-by-the-ground.yaml) |
+- **Boiler.** One invented [home](../spec/year/buildings/boiler-with-one-tank-for-both-services.yaml) with a gas boiler of 24 kW that warms a tank for heating and hot water. Its gas goes from 69 to 303 kWh/m². This concerns only a boiler with the default value. One with a measured loss does not change.
+- **Cooling with the ground.** The [teaching house](ground-heat-pump.md) of the library with a heat pump on a probe, in its own invented weather, because the invented houses above have no such cooling. Without it its DH is 1,770. We follow the print in every equation with this slip, and the Cep changes by −0.04. If only the heat that goes into the ground followed it, the water would come back at more than 3,000 °C and the calculation would stop.
+- **Sign of the cooling need.** The change is four times the yearly need for cooling: −5.5 on 69 in the base house, and −2.1 on 66 with heavy walls. The more cooling a house needs, the better its Bbio would be.
+- **Solar panels.** Six panels of 400 W. As printed they give 10 % more electricity in the year, and the home exports most of it. In one hour the sun stands 5° from straight in front. The print then heats the panels to 11,000 °C and their power becomes negative, so the calculation stops. We counted no electricity in that hour. The DH does not change.
 
 ## Example: the day that leaves the four weeks
 
