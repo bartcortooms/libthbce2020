@@ -1684,6 +1684,13 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'In a building without homes we can calculate balanced units with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
     )
   ],
+  OFFICE_UNIT_CODE: () => [
+    L('un code de la centrale d’air sans explication', 'a code of the air handling unit without an explanation'),
+    L(
+      'Le fichier donne à une centrale d’air un code (Type_CTA_DAC) que le format publié n’explique pas. Nous ne savons pas ce qu’il change, donc nous ne la calculons pas.',
+      'The file gives an air handling unit a code (Type_CTA_DAC) that the published format does not explain. We do not know what it changes, so we do not calculate the unit.'
+    )
+  ],
   OFFICE_VENTILATION_VALUES: () => [
     L('des valeurs de la ventilation', 'values of the ventilation'),
     L(

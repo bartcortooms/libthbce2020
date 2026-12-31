@@ -79,6 +79,7 @@ const wording = {
   SHARED_EXTRACTION: 'A system that only draws air out of several groups. Its fan cannot be divided among them yet.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
+  OFFICE_UNIT_CODE: 'An air handling unit with the code Type_CTA_DAC 1. The published format does not explain this code, and Annexe III has nothing with this name for such a unit. Its effect is not known, so it is not calculated.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically by settings of their own. Only the default settings are calculated.',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
@@ -261,7 +262,7 @@ function isKnownVentilation(records: Records, systems: readonly XmlNode[], mouth
   const link = (mouth: XmlNode) => systems.find(system => records.number(system, 'Index') === records.number(mouth, 'Id_Systeme_Mecanique'))
   return !records.any(records.group, 'Ventilation_Naturelle_Hybride_Collection', 'Emission_Rafraichissement_Direct_Collection', 'Entree_Air_Collection') &&
     !records.any(records.zone, 'Puits_Climatique_Collection', 'Puits_Hydraulique_Collection') &&
-    systems.every(system => [0, 1].includes(kind(system)) && [0, 2].includes(records.number(system, 'Type_Humidification_Ete') ?? 0) && records.off(system, 'Type_CTA_DAC', 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) &&
+    systems.every(system => [0, 1].includes(kind(system)) && [0, 2].includes(records.number(system, 'Type_Humidification_Ete') ?? 0) && records.off(system, 'Id_Puits_Climatique', 'Id_Puits_Hydraulique')) &&
     mouths.every(mouth => {
       const system = link(mouth), direction = records.number(mouth, 'Type_Bouche_Conduit') ?? 0
       return system !== undefined && (direction === 0 || (direction === 1 && kind(system) === 1))
@@ -285,7 +286,10 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   const elsewhere = new Set(records.list(records.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== records.group)
     .flatMap(group => records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(mouth => records.number(mouth, 'Id_Systeme_Mecanique'))))
   const isShared = (system: XmlNode) => elsewhere.has(records.number(system, 'Index'))
-  if (!isKnownVentilation(records, systems, mouths)) return void blockers.add('OFFICE_VENTILATION_SYSTEM')
+  const isUnexplained = !systems.every(system => records.off(system, 'Type_CTA_DAC')), isKnown = isKnownVentilation(records, systems, mouths)
+  if (isUnexplained) blockers.add('OFFICE_UNIT_CODE')
+  if (!isKnown) blockers.add('OFFICE_VENTILATION_SYSTEM')
+  if (isUnexplained || !isKnown) return undefined
   const mouthsOf = (system: XmlNode) => (direction: Direction) => mouths.filter(mouth => records.number(mouth, 'Id_Systeme_Mecanique') === records.number(system, 'Index') &&
     (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
   const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1, balanced = systems.filter(isBalanced)

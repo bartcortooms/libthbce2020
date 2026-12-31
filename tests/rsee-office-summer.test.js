@@ -100,6 +100,7 @@ describe('what stands in the way', () => {
   it.each([
     ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<']],
     ['a humidifier in the fresh air', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Humidification_Ete>2<', '<Type_Humidification_Ete>1<']],
+    ['a code that the format does not explain', 'OFFICE_UNIT_CODE', ['<Type_Ventilation_Mecanique>1<', '<Type_CTA_DAC>1</Type_CTA_DAC><Type_Ventilation_Mecanique>1<']],
     ['a system that is not there', 'OFFICE_VENTILATION_SYSTEM', ['<Id_Systeme_Mecanique>2<', '<Id_Systeme_Mecanique>9<']],
     ['a control beside the factor of another', 'OFFICE_VENTILATION_VALUES', ['<Cndbnr_Value>0.8<', '<Cndbnr_Value>0.6<']],
     ['extra ventilation without its settings', 'OFFICE_VENTILATION_VALUES', ['>21 8 23 20 2 12<', '>21 8<']],
