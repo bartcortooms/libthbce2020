@@ -292,7 +292,9 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             aut_fr_eff = season.aut_fr_pro;
             eff[j] = aut_ch_eff;
         }
-        if h.hleg_deb == 9 {
+        // Rule SEASON_AT_8_UTC: the hour of winter time, also in summer time.
+        let decides = if rules.season_hour == SeasonHour::Closest { h.ihj == 9 } else { h.hleg_deb == 9 };
+        if decides {
             // Components season-day-totals to season-dates.
             if opened {
                 today.aut_ch_pro = season.aut_ch_pro;
@@ -328,7 +330,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             hourly.season(j as i64, &season, &new);
             season = new;
         }
-        if calc == Calc::ThB || (at_once && (h.hleg_deb == 9 || i == 0)) {
+        if calc == Calc::ThB || (at_once && (decides || i == 0)) {
             aut_ch_eff = season.aut_ch_pro;
             aut_fr_eff = season.aut_fr_pro;
             eff[j] = aut_ch_eff;

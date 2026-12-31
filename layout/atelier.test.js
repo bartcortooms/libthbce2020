@@ -2985,9 +2985,9 @@ describe('The plan of the visitor’s house', () => {
     await page.locator('[data-key="draw-plan"]').click()
   }
   /**
-   * The figure of the house once its plan is in use. The first change puts its windows on whole centimetres. That is a few
-   * millimetres, but this house stands at the limit where cooling starts, 50 °C·h in four weeks: it goes from 49.7 to 50.3, and
-   * its Bbio by 0.4 (docs/small-changes.md). What is added after that and taken away again has to leave the figure as it is.
+   * The figure of the house once its plan is in use. The first change puts its windows on whole centimetres, which moves the
+   * figure by a hundredth or so. What is added after that and taken away again has to leave it as it is. This house stands close
+   * to the limit where cooling starts: a jump of about 0.4 here means that it crossed it (docs/small-changes.md).
    */
   const inCentimetres = async (page, thing) => {
     const figure = async () => Number((await value(page)).replace(',', '.')),
@@ -2996,7 +2996,7 @@ describe('The plan of the visitor’s house', () => {
     await calculated(page)
     await page.locator(`[data-key="plan-${thing}-gone"]`).click()
     await calculated(page)
-    expect(Math.abs((await figure()) - before)).toBeLessThan(0.5)
+    expect(Math.abs((await figure()) - before)).toBeLessThan(0.11)
     return value(page)
   }
   const lengths = page => page.locator('.planLength').evaluateAll(nodes => nodes.map(node => node.value))

@@ -33,7 +33,7 @@ import type { OfficeLift } from './office-lifts.js';
 import { hotWaterHour, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
-import { usesDhRule, type ComfortProfile } from './dh-comparison.js';
+import { dhSeasonHour, usesDhRule, type ComfortProfile } from './dh-comparison.js';
 import { officeProfile } from './official-differences.js';
 import type { EnergyProfile } from './energy-comparison.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
@@ -125,9 +125,10 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } };
   const resolved = resolveDhGroupInertia(inertia);
   const { nbHOccRef, hourlyControls } = prepareResidentialDhHourlyControls({ mode: SimulationMode.TH_D, weather, temperatureBasis: 'SITE_CORRECTED', zone, groupId });
+  const profile = officeProfile('dh', equipment.comfortProfile);
   const season = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: group.area, nbHOccRef, hourlyControls,
-    runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
-  const profile = officeProfile('dh', equipment.comfortProfile), integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, profile);
+    runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0), seasonHour: dhSeasonHour(profile) });
+  const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, profile);
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
     { ...windowHypotheses(false, () => false), ...openingHypotheses(id => usesDhRule(profile, id)) }, equipment.automaticWindows);

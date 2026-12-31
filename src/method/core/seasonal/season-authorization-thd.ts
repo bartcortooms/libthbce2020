@@ -1,6 +1,6 @@
 /** REQ-050 / REQ-069: separate Th-D own-season dispatch for two explicit single-group topologies. */
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
-import { SeasonAuthorizationThB, type SeasonHourInput } from './season-authorization-thb.js';
+import { SeasonAuthorizationThB, type SeasonHourInput, type SeasonHourRule } from './season-authorization-thb.js';
 import type { SeasonalAuthorization } from './types.js';
 
 export interface DhSeasonHourControl {
@@ -18,6 +18,7 @@ export interface DhSeasonConfiguration {
   readonly hourlyControls: readonly DhSeasonHourControl[];
   /** θrm of each UTC day in °C (Eq. 57). */
   readonly runningMeanC: readonly number[];
+  readonly seasonHour?: SeasonHourRule | undefined;
 }
 
 export type DhSeasonHourInput = Omit<SeasonHourInput, 'qSysFrWh'>;
@@ -53,7 +54,7 @@ export class SeasonAuthorizationThD extends SeasonAuthorizationThB {
       return { ...control };
     });
     super({
-      areaM2: config.areaM2, nbHOccRef: config.nbHOccRef, runningMeanC: config.runningMeanC,
+      areaM2: config.areaM2, nbHOccRef: config.nbHOccRef, runningMeanC: config.runningMeanC, seasonHour: config.seasonHour,
       heatingSetpointC: controls[0].heatingSetpointC,
       coolingSetpointC: controls[0].coolingSetpointC,
     });
