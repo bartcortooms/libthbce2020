@@ -962,6 +962,8 @@ describe('The files', () => {
       const units = new Set()
       for (const width of [768, 800, 880, 960, 1100, 1180, 1220, 1280, 1340, 1440, 1700]) {
         await page.setViewportSize({ width, height: 800 })
+        // The line that opens the year goes away on a wide screen, with the next drawing.
+        await calculated(page)
         await openYear(page)
         await expect
           .poll(() =>
