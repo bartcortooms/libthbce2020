@@ -180,6 +180,35 @@ describe('summer comparison profiles', () => {
     expect(at(day, 26.25, 0, followNight)).toBeCloseTo(0.25, 9)
   })
 
+  it('comes home to a room that cools down as equation 345 of 2012 has it, and keeps the memory running in between (AMB-364)', () => {
+    const hypotheses = { atSetpoint: true, followNight: true, onReturn: true, heatingSeason: true }
+    /** One hour. `before` is the share, `was` whether people were there in the hour before and its temperature. */
+    const step = (celsius, before, was, { occupied = true, heating = false, rules = hypotheses } = {}) => {
+      const { state, multiplier } = computeDhBayOpeningControl({
+        mode: 'TH_D', usage: 1, protection: 'NONE', groupId: 'g', bayId: 'w', endHour: hourAt(18), legalHour: 18, occupied,
+        previous: { groupId: 'g', bayId: 'w', endHour: hourAt(18) - 1, interval: { lower: before, upper: before }, lastHour: { occupied: was[0], operativeC: was[1] } },
+        previousOperative: { endHour: hourAt(18) - 1, temperature: 273.15 + celsius }, isHeatingSeasonWithoutCooling: heating,
+        occupiedCoolingSetpoint: 299.15, rawComfortLimit: 301.15, outdoorTemperature: 291.15, noiseZone: 'BR1', maximumOpeningArea: 1, adaptiveComfortPeriod: true, hypotheses: rules
+      })
+      return { share: state.interval.lower, state, multiplier }
+    }
+    const cooling = [false, 30], warming = [false, 20], home = [true, 30]
+    expect([22.5, 23.5, 24.5, 25.5].map(celsius => step(celsius, 0, cooling).share)).toEqual([0, 0.5, 0.5, 1])
+    // A room that warms up, or people who were there already, follow the figure.
+    for (const was of [warming, home]) expect([23.5, 24.5].map(celsius => step(celsius, 0, was).share)).toEqual([0, expect.closeTo(0.5, 9)])
+    expect(step(23.5, 1, warming).share).toBe(1)
+    // The windows are shut while nobody is there, but the memory moves.
+    const away = step(24.4, 0, home, { occupied: false })
+    expect([away.share, away.multiplier]).toEqual([expect.closeTo(0.4, 9), 0])
+    expect(away.state.lastHour).toEqual({ occupied: false, operativeC: expect.closeTo(24.4, 9) })
+    const without = step(24.4, 0.1, cooling, { occupied: false, rules: { ...hypotheses, onReturn: false } })
+    expect([without.share, without.state]).toEqual([0.1, expect.not.objectContaining({ lastHour: expect.anything() })])
+    // Heating season: open from 25 to 26 °C and shut from 25 to 24 °C, with 0.3 for noise and everybody opening. The text has 26 to 27 °C and half of the people.
+    const asPrinted = { ...hypotheses, heatingSeason: false }, winter = (celsius, before, rules) => step(celsius, before, home, { heating: true, rules })
+    expect([winter(25.5, 0).share, winter(24.5, 1).share, winter(25.5, 0).multiplier]).toEqual([0.5, 0.5, 0.3].map(share => expect.closeTo(share, 9)))
+    expect([winter(25.5, 0, asPrinted).share, winter(24.5, 1, asPrinted).share, winter(25.5, 0, asPrinted).multiplier]).toEqual([0, 0.5, 0.15].map(share => expect.closeTo(share, 9)))
+  })
+
   it('has the rules for windows alone or with those for the sun', async () => {
     const study = model('electric'), run = (source, profile) => simulate(withComfortProfile(source, profile), { indicators: ['dh'] })
     const [published, open, sun, both] = await Promise.all(['published', windows, solarOnly, windowsAndSun].map(profile => run(study, profile)))

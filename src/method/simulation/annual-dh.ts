@@ -43,7 +43,7 @@ import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type Infilt
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
-import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
+import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration, type DhBayOpeningExchange } from '../core/ventilation/dh-bay-opening.js';
 import { DH_BAY_ABSENCE_MEMORY_CONVENTION } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
@@ -1301,7 +1301,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     groupId: group.id, area: group.area, volume: group.volume, airConditioned: coolingContext.effective.isCooled });
   const hasManualShutters = building.envelope.windows.some(bay => bay.pmType !== undefined);
   const openingGroup = prepareDhBayOpenings(building, input.bayOpenings, comfortProfile === undefined ? undefined
-    : { atSetpoint: usesDhRule(comfortProfile, 'WINDOWS_AT_SETPOINT'), followNight: usesDhRule(comfortProfile, 'WINDOWS_FOLLOW_NIGHT'),
+    : { ...windowHypotheses(usesDhRule(comfortProfile, 'WINDOWS_AT_SETPOINT'), id => usesDhRule(comfortProfile, id)),
       ...openingHypotheses(id => usesDhRule(comfortProfile, id)) });
   const needsOperativePredecessor = hasManualShutters || openingGroup !== undefined || fan !== undefined || fanEnsemble !== undefined;
   const resolvedInertia = resolveDhGroupInertia(inertia);

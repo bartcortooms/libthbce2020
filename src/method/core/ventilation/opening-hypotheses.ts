@@ -1,4 +1,5 @@
 import type { NoiseZone, Window } from '../building/types.js';
+import type { WindowHypotheses } from './dh-bay-opening-control.js';
 
 /** Our own hypotheses about open windows, for a comparison only. The published method takes none. */
 export interface OpeningHypotheses {
@@ -13,6 +14,11 @@ export interface OpeningHypotheses {
 export const openingHypotheses = (uses: (id: 'HOUSE_HEIGHT_AS_ENTERED' | 'WINDOWS_TO_UNHEATED_SPACES' | 'WIND_SECTOR_LIMIT') => boolean): OpeningHypotheses =>
   ({ heightAsEntered: uses('HOUSE_HEIGHT_AS_ENTERED'), bufferWindows: uses('WINDOWS_TO_UNHEATED_SPACES'),
     limitInSectorBefore: uses('WIND_SECTOR_LIMIT') });
+
+type HandId = 'WINDOWS_FOLLOW_NIGHT' | 'WINDOWS_ON_RETURN' | 'WINDOWS_IN_HEATING_SEASON';
+/** The rules for windows opened by hand, for DH and Cep. The adaptive term of the first exists only in DH. */
+export const windowHypotheses = (atSetpoint: boolean, uses: (id: HandId) => boolean): WindowHypotheses =>
+  ({ atSetpoint, followNight: uses('WINDOWS_FOLLOW_NIGHT'), onReturn: uses('WINDOWS_ON_RETURN'), heatingSeason: uses('WINDOWS_IN_HEATING_SEASON') });
 
 /**
  * A window of a study file that opens towards an unheated space. The published method leaves it out of the open area

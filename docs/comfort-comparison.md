@@ -64,6 +64,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Bbio | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
+| DH | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
@@ -76,6 +77,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `blind-as-in-bbio` | `BLIND_AS_IN_BBIO` | Yes |
 | DH | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
+| DH | `windows-heating-season` | `WINDOWS_IN_HEATING_SEASON` | Yes |
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | DH | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
@@ -83,6 +85,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
 | Cep | `no-hall-light` | `NO_HALL_LIGHT` | Yes |
+| Cep | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | Cep | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | No |
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
@@ -90,6 +93,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `shutter-limits` | `ASSUMED_SHUTTER_LIMITS` | Yes |
 | Cep | `hot-water-time-per-machine` | `HOT_WATER_TIME_PER_MACHINE` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
+| Cep | `windows` | `WINDOWS_FOLLOW_NIGHT` | Yes |
+| Cep | `windows-heating-season` | `WINDOWS_IN_HEATING_SEASON` | Yes |
 | Cep | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Cep | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
@@ -117,8 +122,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `TANK_REFILLED_COLD` | Only cold water enters a tank when its hot water is drawn. What comes back from a loop with a pump still counts as heat asked of the tank, but not in the temperature of the water that enters. | The water that comes back from the loop mixes with the cold water by flow, before both enter the tank. §9.14, equation 1951 | Tanks behind a hot water loop with a pump |
 | `NO_HALL_LIGHT` | The light of halls and stairs is left out of the consumption. | It is part of the lighting: 2.19 W for each m² while people move about. §7.2, equations 791 to 794, and §13.3.3, equation 2510 | Flats |
 | `OPAQUE_WINTER_FACTOR` | Ordinary opaque surfaces keep the winter solar factor Sf-c all year. | The summer factor Sf-e applies during the adaptive comfort period. §5.17.3.3, equations 289–292 | Opaque surfaces in the sun |
-| `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors, are fully open at 26 °C, and everybody who is at home opens them. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, equation 244 | Windows that open |
-| `WINDOWS_ON_RETURN` | In the first hour in which somebody is home again, the windows are half open if the room cools down, within the two lines of figure 62. If it does not cool down, they start from shut. This holds outside the heating season. | They always start from shut, because an absence shuts them. The text has no other rule for the return. §5.13.3.1, figure 62, and §5.13.3.1.2, equation 245 | Windows that open |
+| `WINDOWS_ALL_YEAR` | Windows that open by hand can be opened all year to cool the house. Outside the cooling season the general rule holds: until it is 3 °C warmer outside than inside. In the heating season they start to open at 25 °C indoors and are fully open at 26 °C, and everybody who is at home opens them. They shut from 25 °C down to 24 °C, as printed. | They stay shut on every day without the authorisation to cool. §5.13.3.1.2, equation 244 | Windows that open |
+| `WINDOWS_ON_RETURN` | In the first hour in which somebody is home again, and if the room cools down, windows are half open from 23 °C indoors and fully open from 25 °C. Below 23 °C they are no more open than they were. If the room does not cool down, they start from where they were. In the Bbio that is shut. In DH and Cep the position runs on by the same rules while nobody is home, although the windows are shut then. | The text has no rule for the return. In the Bbio windows start from shut, because an absence shuts them. In DH and Cep the library keeps the position from before the absence. §5.13.3.1, figure 62, and §5.13.3.1.2, equation 245 | Windows that open |
 | `NO_HORIZON_ON_WALLS` | The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free. Trees that lose their leaves still shade them. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
 | `SHUTTER_DAY_ENDS_AT_21_UTC` | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | The highest temperature is that of the day before, and the day ends at midnight. §5.9.3.2.1, equation 175 | Shutters and blinds after a hot day |
 | `BRIDGE_HORIZONTAL_SUN` | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, equation 298 | Thermal bridges declared without an orientation |
@@ -137,6 +142,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |
 | `WINDOWS_FOLLOW_NIGHT` | People at home also open and shut windows by the indoor temperature at night, by the same figure as in the day. | The figure holds in the hours 8 to 22. The library then keeps the last position until the morning (AMB-042). §5.13.3.1, figure 62 | Windows that open |
+| `WINDOWS_IN_HEATING_SEASON` | In the heating season windows start to open at 25 °C indoors and are fully open at 26 °C, and everybody who is at home opens them. They shut from 25 °C down to 24 °C, as printed. | They are fully open at 27 °C and start at 26 °C (AMB-217). Half of the people in a house and 70 % of those in flats open them, as in the rest of the year. §5.13.3.1, equations 240 and 243 | Windows that open |
 | `HOUSE_HEIGHT_AS_ENTERED` | A house keeps the opening height of its study file, also at 4 m or less. | The height is 1.5 m, unless it is above 4 m in each dwelling. §5.13.3.2.3, p. 266 | Houses in a study file with an opening height of 4 m or less, other than 1.5 m |
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
 | `WIND_SECTOR_LIMIT` | A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first. | It counts in the sector that starts there: a sector has its lower limit and not its upper one. §5.13.3.2.6, equation 253, pp. 269 and 270 | Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it |
@@ -154,7 +160,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `PANEL_TILT_AS_RADIANS` | The number of degrees of the tilt is taken as radians in both cosines. At 30° the panels then send less heat to the sky, so they are warmer and give less. | The factor for the sky is half of one plus the cosine of the tilt in degrees, for the panel and for the test at 30°. §12.3.3.1, equations 2369 and 2370 | Solar panels |
 <!-- end -->
 
-The two rules for windows can lower or raise DH. Windows open earlier on hot days, but they also shut at night once the room is cool, where the published calculation leaves them open after a hot evening.
+The rules for windows can lower or raise DH. Windows open earlier on hot days, but they also shut at night once the room is cool, where the published calculation leaves them open after a hot evening.
 
 What stays as published:
 
@@ -172,7 +178,7 @@ A house can be hotter than the air outside on a spring day before the cooling se
 
 `AIR_BETWEEN_STOREYS` shows how much heating depends on the height of the zone. Warm air rises, leaves through the upper leaks and draws cold air in below, the more so the taller the zone. Cep and DH have the same rule. DH moves in either direction: more air cools the rooms at night and warms them on a hot day.
 
-`WINDOWS_ON_RETURN` is about one hour a day: the one in which people come home. It lets in a little more air when the rooms are cooling down, and changes little ([AMB-364](interpretations/openings.md)). It applies at any time outside the heating season, but without `WINDOWS_ALL_YEAR` the windows stay shut on days without the authorisation to cool.
+`WINDOWS_ON_RETURN` is about the hour in which people come home. It lets in more air when the rooms are cooling down ([AMB-364](interpretations/openings.md)). DH and Cep have it too, and there the position of the windows also moves on while nobody is home. In the Bbio the windows stay shut on days without the authorisation to cool, unless `WINDOWS_ALL_YEAR` is there as well.
 
 `COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH and Cep keep the published start.
 
