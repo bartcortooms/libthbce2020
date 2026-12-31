@@ -52,7 +52,7 @@ describe('the register of differences with official results', () => {
     const run = async (change, profile, key) => (await simulate(change(study, profile), { indicators: [key] }))[key].value
     const [bbio, sameBbio, dh, sameDh] = await Promise.all([
       run(withBbioProfile, 'closest', 'bbio'), run(withBbioProfile, 'hypotheses:air-between-storeys+windows-all-year+windows-on-return+roof-by-slope+cooling-start+bridge-sun+opening-height+buffer-windows+lamps-next-hour', 'bbio'),
-      run(withComfortProfile, 'closest', 'dh'), run(withComfortProfile, 'hypotheses:opaque-sun+bridge-sun+windows+fans+lamps-next-hour', 'dh')
+      run(withComfortProfile, 'closest', 'dh'), run(withComfortProfile, 'hypotheses:opaque-sun+bridge-sun+windows+fans+window-sun+lamps-next-hour', 'dh')
     ])
     expect([sameBbio, sameDh]).toEqual([bbio, dh])
   }, 60000)

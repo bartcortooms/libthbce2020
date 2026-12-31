@@ -346,7 +346,7 @@ describe('the closest calculation to official results', () => {
     const windowsOnly = withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
     const [before, closest] = await Promise.all([windowsOnly, closestToOfficialResults(study)].map(run))
     expect(closest.dh.detail.calculationBasis.rules.map(rule => rule.id)).toEqual(
-      ['OPAQUE_WINTER_FACTOR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'LAMPS_WARM_NEXT_HOUR', 'SLOW_STORAGE_STANDS_STILL', 'FANS_AT_SETPOINT'])
+      ['OPAQUE_WINTER_FACTOR', 'WINDOW_FACTORS_BY_SEASON', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'LAMPS_WARM_NEXT_HOUR', 'SLOW_STORAGE_STANDS_STILL', 'FANS_AT_SETPOINT'])
     expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'ASSUMED_SHUTTER_LIMITS', 'COOLING_START_THRESHOLD', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'LAMPS_WARM_NEXT_HOUR'])
     // Eq. 1646 with a setpoint of 26 °C: a fan that was off starts at 27 °C, and with the published rule 1 °C above the limit of the day.
     const on = report => report.hours.comfort.map(hour => hour.correctedComfortC > hour.rawComfortC + 1e-6)
@@ -384,7 +384,7 @@ describe('the closest calculation to official results', () => {
 
   it('changes nothing for a house without fans beside the rules for sun, windows and lamps', async () => {
     const study = prepared(exampleHouse('electric'))
-    const [before, closest] = await Promise.all([withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows+lamps-next-hour'), closestToOfficialResults(study)]
+    const [before, closest] = await Promise.all([withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows+window-sun+lamps-next-hour'), closestToOfficialResults(study)]
       .map(each => simulate(each, { indicators: ['dh'] })))
     expect(closest.dh.value).toBe(before.dh.value)
   }, 60000)

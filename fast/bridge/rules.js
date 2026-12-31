@@ -23,6 +23,7 @@ export const supported = {
 /** Known, for the DH. */
 export const supportedDh = {
   OPAQUE_WINTER_FACTOR: 'engine',
+  WINDOW_FACTORS_BY_SEASON: 'engine',
   NO_HORIZON_ON_WALLS: 'engine',
   BRIDGE_HORIZONTAL_SUN: 'engine',
   SHUTTER_DAY_ENDS_AT_21_UTC: 'engine',
@@ -79,7 +80,7 @@ const dh = 'only in DH'
 const cep = 'only in Cep', year = 'only in DH and Cep'
 /** Known to the library and not to this calculation, with the reason. A profile of the Bbio that has one is refused (RULE). */
 export const unsupported = {
-  OPAQUE_WINTER_FACTOR: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
+  OPAQUE_WINTER_FACTOR: dh, WINDOW_FACTORS_BY_SEASON: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
   WINDOWS_FOLLOW_NIGHT: year, WINDOWS_IN_HEATING_SEASON: year, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
   TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,
   HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,

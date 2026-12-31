@@ -303,6 +303,7 @@ pub struct WindowYear {
 pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc, w: &Window, alb: [f64; 2], a_gr: f64) -> WindowYear {
     let e = (calc == Calc::ThD) as usize;
     let f = [w.sp[e], w.ap[e]];
+    let by_season = calc == Calc::ThD && rules.window_factors == WindowFactors::Closest;
     let u = [u_of_a_window(w.u_sp, w.beta), u_of_a_window(w.u_ap, w.beta)];
     let sun = suns.get(rules, climate, View::new(w.alpha, w.beta, &w.masks), alb);
     let cos_b = plane(0.0, w.beta).cos_b;
@@ -313,7 +314,10 @@ pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc
     let panes = sun
         .iter()
         .zip(&climate.air)
-        .map(|(r, a)| {
+        .enumerate()
+        .map(|(hour, (r, a))| {
+            // Rule WINDOW_FACTORS_BY_SEASON: outside the adaptive comfort period an open window keeps its factors of winter.
+            let f = if by_season && !climate.adaptive[hour / 24] { [w.sp[0], f[1]] } else { f };
             let i = r.d + r.f + r.r;
             let cold = sky * (a.t_sky - a.t_e);
             let light = |f: &Factors| {
