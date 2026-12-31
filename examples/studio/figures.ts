@@ -129,7 +129,8 @@ export function tightest(item: Figures, key: Judged): Nearest {
     value: item.values[name],
     limit: item.limits[name],
     over: Boolean(item.over[name]),
-    share: share(name)
+    share: share(name),
+    fast: item.fast
   }
 }
 /** The same ceiling where it is drawn on the scale of the figure itself: Cep,nr only stands there when both values are one. */
@@ -148,6 +149,16 @@ export function ceilingOn(item: Figures, key: Judged): Nearest {
 export const sameDh = 3
 export const nearDh = (fig: Figure, a: Figures, b: Figures) =>
   fig === 'dh' && Math.abs(a.values.dh! - b.values.dh!) <= sameDh
+/**
+ * How far a figure of the fast calculation under a slider has to be from a ceiling before a word says on which side it is.
+ * They are above the largest steps seen when the figure of the library took its place: 0.36 points of Bbio, 5.4 °C·h and
+ * 0.06 kWh/m² for 218 values of all sliders in three houses (docs/fast.md). layout/fast.test.js fails when a choice of the
+ * houses of the opening goes beyond them.
+ */
+export const handMargin: Record<Judged, number> = { bbio: 0.5, dh: 8, cep: 0.1, cepNr: 0.1 }
+/** Of a figure of the fast calculation: nobody can say yet on which side of its ceiling it is. */
+export const nearCeiling = (key: Judged, { values, limits, fast }: Figures) =>
+  Boolean(fast) && limits[key] !== undefined && Math.abs(values[key]! - limits[key]) <= handMargin[key]
 /** Nobody can say that one is more than the other: they are that near, and one of them is of the fast calculation. */
 export const tooClose = (fig: Figure, a: Figures, b: Figures) => nearDh(fig, a, b) && Boolean(a.fast || b.fast)
 /** The difference between two values once both are rounded as shown; zero when the reader would see the same figure. */

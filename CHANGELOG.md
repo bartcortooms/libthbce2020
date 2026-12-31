@@ -40,6 +40,7 @@ Results of a declaration that 0.21.0 accepts change in three cases, the first th
 - **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
 - **The Atelier opens gbXML,** the export of Revit and other drawing programs, as the plan of a house. It takes the shape and not the U-values, says what it simplified or left out, and asks what the file does not say. The outline must be a rectangle or an L, on one or two floors.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
+- **In the Atelier the figures move with a slider.** While an exact value is in the hand, Bbio, DH and Cep follow it by the fast calculation. The library calculates the year when it is let go, and the headline, the causes and the picture wait for that.
 - **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
 - **A year of offices or teaching** takes about a fifth less time to calculate, and a year of homes a little less. The results are the same.
 

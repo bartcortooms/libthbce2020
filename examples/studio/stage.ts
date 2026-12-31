@@ -12,6 +12,7 @@ import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
 import { L } from './i18n.ts'
 import { backToShown, houseBefore } from './house-list.ts'
+import { followed } from './hand.ts'
 import { ahead, change, go, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { beforeAfter, beforeNote } from './before-after.ts'
@@ -513,10 +514,10 @@ export function renderBusy() {
   if (state.busy) {
     const { changed } = buildingWords(state.inputs)
     const picture = state.describing
-        ? known
+        ? known || followed()
           ? ''
           : L('Les chiffres sont encore ceux d’avant.', 'The figures are still the previous ones.')
-        : known
+        : known || followed()
           ? L(
               `Les chiffres sont ceux ${changed}, l’image est encore celle d’avant.`,
               `The figures are those ${changed}, the picture is still the previous one.`

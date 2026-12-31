@@ -3,11 +3,12 @@
 import { el, h } from './dom.ts'
 import type { Attrs, Child } from './dom.ts'
 import { L } from './i18n.ts'
-import { go, stale, state } from './store.ts'
+import { ahead, go, stale, state } from './store.ts'
 import { columnsNow } from './comparison.ts'
 import type { Column } from './comparison.ts'
 import { between, bothEnds, endsFor } from './ends.ts'
 import { digits, figuresOf, names } from './figures.ts'
+import { followed } from './hand.ts'
 import { quickly } from './effects.ts'
 import type { Probe } from './results.ts'
 import { phone } from './screen.ts'
@@ -18,8 +19,10 @@ export const toColumn = ({ place }: Pick<Column, 'place'>) => showVariant(place 
 /** The figure of one of them. It is a number that the page remembers: no year is kept or asked for because of it. */
 function valueOf({ inputs, files, why, here }: Column) {
   if (why) return '–'
-  const { fig, run } = state,
-    own = here && !stale() && run ? figuresOf(run.report) : undefined
+  const { fig, run } = state
+  // The tab still has the figure of the slider. Another last digit beside it would look like a mistake.
+  if (here && followed() && !ahead(fig)) return '…'
+  const own = here && !stale() && run ? figuresOf(run.report) : undefined
   return between(endsFor(inputs, files, fig, own), fig, digits[fig]) || '…'
 }
 const reach = (column: Column) => () => {

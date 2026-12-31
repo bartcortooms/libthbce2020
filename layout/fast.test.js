@@ -8,9 +8,9 @@ import { closestToOfficialResults, loadClimate, simulate, siteOf } from '../dist
 import { bothEnds } from '../examples/studio/ends.ts'
 import { prepare } from '../examples/studio/compile.ts'
 import { example } from '../examples/studio/example-house.ts'
-import { digits, mains } from '../examples/studio/figures.ts'
+import { digits, handMargin, mains } from '../examples/studio/figures.ts'
 import { describedInputs } from '../examples/studio/model.ts'
-import { possible, settingsOf, signature } from '../examples/studio/options.ts'
+import { exacts, possible, settingsOf, signature } from '../examples/studio/options.ts'
 import { request } from '../examples/studio/worker.ts'
 
 const address = new URL('../dist/studio.html', import.meta.url)
@@ -88,6 +88,19 @@ it('gives every choice of the houses of the opening as the library does', { time
     expect(far.length).toBeLessThan(5)
     for (const { of, ...item } of far)
       expect(await libraryNear(item, most[item.fig]), item.fig + ' of ' + of).toBeLessThan(most[item.fig])
+    // Under a slider the figure of the house moves by the step that the fast calculation finds. What the library then corrects
+    // stays within the distance from a ceiling at which the page says nothing of it.
+    const values = inputs => found[houses.findIndex(house => signature(house) === signature(inputs))]
+    for (const home of [example, describedInputs({})])
+      for (const key of settingsOf(home).filter(setting => exacts(setting, home).length))
+        for (const { patch } of possible(key, home)) {
+          const after = { ...home, ...patch }
+          for (const fig of mains) {
+            const figure = [library[signature(home)], library[signature(after)]].map(item => item.values[fig]),
+              step = values(after)[fig].values[fig] - values(home)[fig].values[fig]
+            expect(Math.abs(figure[1] - figure[0] - step), fig + ' ' + signature(after)).toBeLessThan(handMargin[fig])
+          }
+        }
     // One that it refuses takes a year of the library, which a visitor waits for.
     expect(count).toEqual({ bbio: houses.length, dh: houses.length, cep: houses.length })
   } finally {
@@ -258,4 +271,50 @@ describe('The range after an answer', () => {
       expect(errors).toEqual([])
       await close()
     })
+})
+
+it('moves the figures with a slider, and the library has the last word', { timeout: 120000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }),
+    page = await context.newPage(),
+    errors = [],
+    bbio = () => page.locator('#value-bbio').innerText()
+  page.on('pageerror', error => errors.push(error.message))
+  page.setDefaultTimeout(30000)
+  await page.goto(address.href)
+  await page.waitForFunction(() => document.body.dataset.stale === 'false')
+  await page.locator('[data-key="settings"]').click()
+  await page.locator('[data-key="set-wall"]').click()
+  const slider = page.locator('#exact-wall'),
+    first = await bbio()
+  await slider.scrollIntoViewIfNeeded()
+  await page.evaluate(() => {
+    window.seen = []
+    new MutationObserver(() => {
+      const text = document.getElementById('value-bbio').innerText
+      if (window.seen.at(-1) !== text) window.seen.push(text)
+    }).observe(document.getElementById('tabs'), { subtree: true, childList: true, characterData: true })
+  })
+  const { x, y, width, height } = await slider.boundingBox()
+  await page.mouse.move(x + width * 0.14, y + height / 2)
+  await page.mouse.down()
+  for (let i = 0; i < 30; i++) {
+    await page.mouse.move(x + width * (0.15 + i * 0.02), y + height / 2)
+    await page.waitForTimeout(30)
+  }
+  // Nothing was let go yet: no year was asked for, and the figure has moved. How often depends on the computer.
+  await expect.poll(async () => (await page.evaluate(() => window.seen)).length).toBeGreaterThan(0)
+  await page.waitForTimeout(2000)
+  expect(await page.evaluate(() => document.body.dataset.stale)).toBe('false')
+  const inHand = Number((await bbio()).replace(',', '.')),
+    moves = await page.evaluate(() => window.seen.length)
+  await page.mouse.up()
+  await page.waitForFunction(() => document.body.dataset.stale === 'true')
+  await page.waitForFunction(() => document.body.dataset.stale === 'false', null, { timeout: 60000 })
+  const last = Number((await bbio()).replace(',', '.'))
+  expect(Math.abs(last - inHand)).toBeLessThan(handMargin.bbio)
+  expect(last).toBeGreaterThan(Number(first.replace(',', '.')))
+  // It never went back to the house before while the year was calculated.
+  expect((await page.evaluate(() => window.seen)).slice(moves).every(text => text !== first)).toBe(true)
+  expect(errors).toEqual([])
+  await context.close()
 })
