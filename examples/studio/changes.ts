@@ -66,8 +66,8 @@ export const sideWords = (inputs: Inputs): [words: string, value: string] => [
   isLight(inputs)
     ? L('sans effet : construction légère', 'without effect: light construction')
     : inputs.wallSide === 'outside'
-      ? L('maçonnerie côté pièces', 'masonry faces the rooms')
-      : L('maçonnerie côté extérieur', 'masonry faces outside')
+      ? L('maçonnerie côté pièces', 'masonry on the side of the rooms')
+      : L('maçonnerie derrière l’isolant', 'masonry behind the insulation')
 ]
 export const inertiaNames = () => [
   L('très légère', 'very light'),

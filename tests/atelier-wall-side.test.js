@@ -9,6 +9,7 @@ import { putAside, through } from '../examples/studio/lessons.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { choices, settingsOf } from '../examples/studio/options.ts'
 import { decide, describedBy, read, write } from '../examples/studio/own.ts'
+import { floorEdgeInside } from '../examples/studio/panel.ts'
 import { state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
 import { leanYear } from './atelier-year.js'
@@ -53,6 +54,14 @@ describe('Walls insulated on the outside', () => {
     expect(offered(after, 'inside').patch).toEqual({ wallSide: 'inside', inertia: 3 })
     const chosen = { ...house, own: decide(house.own, 'inertia') }
     expect(offered(chosen, 'outside').patch).toEqual({ wallSide: 'outside' })
+  })
+  it('are compared with the upper floor as it is inside, with thermal breaks or without', () => {
+    for (const wallSide of ['inside', 'outside']) {
+      expect(floorEdgeInside(mine({}, { wallSide }))).toContain('compté avec des rupteurs')
+      expect(floorEdgeInside(mine({}, { wallSide, joint: 0.75 }))).toContain('compté sans rupteurs')
+      expect(floorEdgeInside(mine({}, { wallSide, psi: 'intermediateFloor:0.4' }))).toBe('')
+      expect(floorEdgeInside(mine({ storeys: 'one' }, { wallSide }))).toBe('')
+    }
   })
   it('have no effect on a light construction, which is not asked', () => {
     const light = mine({}, { inertia: 2 })

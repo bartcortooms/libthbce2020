@@ -12,6 +12,8 @@ import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore 
 import { lossNames, monthsIn } from './budget.ts'
 import { changesBetween, inertiaNames, relevant } from './changes.ts'
 import { classWith, isLight, outsideOf } from './wall-side.ts'
+import { hasJoint, usual } from './own-junctions.ts'
+import { readPsi } from './psi.ts'
 import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
@@ -185,12 +187,27 @@ const onlyToday = (inputs: Inputs) =>
         ' Here only the summer temperatures of today are lowered. A part of the difference in DH comes from that, and not from the climate.'
       )
     : ''
+/** With insulation inside the edge of the upper floor counts for much, so the comparison says which one it takes. */
+export function floorEdgeInside(inputs: Inputs) {
+  if (!hasJoint({ ...inputs, wallSide: 'inside' }) || readPsi(inputs.psi).intermediateFloor !== undefined) return ''
+  return inputs.joint === usual.heavyFloor.psi
+    ? L(
+        ' Côté intérieur, le plancher d’étage est compté avec des rupteurs. Sans eux, la maison perdrait plus.',
+        ' On the inside, the upper floor counts with thermal breaks. Without them the house would lose more.'
+      )
+    : L(
+        ' Côté intérieur, le plancher d’étage est compté sans rupteurs. Avec eux, la maison perdrait moins.',
+        ' On the inside, the upper floor counts without thermal breaks. With them the house would lose less.'
+      )
+}
 /** What the masonry does, and where its insulation is. */
 function aboutMass(key: 'inertia' | 'wallSide', inputs: Inputs) {
   if (key === 'wallSide')
-    return L(
-      'La place de l’isolant change les jonctions, le bord des fenêtres, la profondeur des vitres et souvent l’inertie. L’isolation, l’épaisseur des murs et leur couleur restent.',
-      'The place of the insulation changes the junctions, the edges of the windows, the depth of the glass and often the thermal mass. The insulation, the thickness of the walls and their colour stay.'
+    return (
+      L(
+        'La place de l’isolant change les jonctions, le bord des fenêtres, la profondeur des vitres et souvent l’inertie. L’isolation, l’épaisseur des murs et leur couleur restent.',
+        'The place of the insulation changes the junctions, the edges of the windows, the depth of the glass and often the thermal mass. The insulation, the thickness of the walls and their colour stay.'
+      ) + (isLight(inputs) ? '' : floorEdgeInside(inputs))
     )
   return (
     L(
