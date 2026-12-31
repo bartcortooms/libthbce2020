@@ -105,6 +105,8 @@ rules! {
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
     recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
     restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
+    /// `by-the-share-of-each-kind-of-room`: the factor of `lighting::share_the_daylight`, which no text has.
+    room_daylight: RoomDaylight = "artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part" { Once = "divided-once", ByRoom = "by-the-share-of-each-kind-of-room" }
     office_meetings: OfficeMeetings = "rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building" { AsPrinted = "as-printed", AsOthers = "like-other-meeting-rooms" }
     /// The second option is for the hot water only. The third takes 1 for the factor of the year of every timetable of every use, with the weekday that follows: no holidays.
     last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1", OrdinaryForAll = "ordinary-week-for-every-timetable" }

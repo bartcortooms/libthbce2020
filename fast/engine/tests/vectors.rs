@@ -366,7 +366,7 @@ fn lamps(g: &G, r: &Rules) -> Out {
 fn other_lamps(g: &G, _: &Rules) -> Out {
     let l = |k: &str| g.l(k);
     let n = g.len("Ratio_local");
-    let rooms = (0..n).map(|i| lighting::Lit { share: l("Ratio_local")[i], daylight: l("Ratio_ecl_nat")[i], hall: g.words("grand_volume")[i] == "yes", power: l("P_ecl_tot")[i], idle: l("P_ecl_aux")[i], c1: l("C1")[i], needed: l("E_iref")[i], control: g.words("Grad_ecl")[i].parse().unwrap(), divided: g.words("Fr_Grad_ecl")[i] == "2" }).collect();
+    let rooms = (0..n).map(|i| lighting::Lit { share: l("Ratio_local")[i], daylight: l("Ratio_ecl_nat")[i], hall: g.words("grand_volume")[i] == "yes", power: l("P_ecl_tot")[i], idle: l("P_ecl_aux")[i], c1: l("C1")[i], needed: l("E_iref")[i], control: g.words("Grad_ecl")[i].parse().unwrap(), divided: g.words("Fr_Grad_ecl")[i] == "2", gain: 1.0 }).collect();
     let x = lighting::Lamps { rooms, spread: g.w("baies_type_1") == "yes", windows: vec![] };
     let light = |kind: u8, floor: f64| {
         let (a, b, c) = lighting::light_weights(kind);

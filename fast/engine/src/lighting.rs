@@ -53,6 +53,8 @@ pub struct Lit {
     /// `Grad_ecl`, 0 to 4, and whether the part that daylight reaches has a control of its own.
     pub control: u8,
     pub divided: bool,
+    /// Factor on the daylight of these rooms, 1 by the text: see `share_the_daylight`.
+    pub gain: f64,
 }
 
 /// Component `rooms-and-lamps-of-other-uses` in the Bbio (p. 481): 2 W/m² for 100 lx, a switch and a clock, and people who look at the daylight.
@@ -64,7 +66,7 @@ pub fn conventional_lamps(rules: &Rules, usage: u8, room: usize, share: f64, day
     // The table asks for 50 lx in the meeting rooms of an office building, and that of 2012 for 500 lx.
     let needed = if (usage, room) == (3, 1) && rules.office_meetings == OfficeMeetings::AsOthers { 500.0 } else { *printed };
     let hall = matches!((usage, room), (_, 29) | (_, 20) | (23 | 24, 25));
-    Some(Lit { share, daylight, hall, power: 0.02 * needed, idle: 0.0, c1: c1[2], needed, control: 1, divided: false })
+    Some(Lit { share, daylight, hall, power: 0.02 * needed, idle: 0.0, c1: c1[2], needed, control: 1, divided: false, gain: 1.0 })
 }
 
 /// The lamps of one kind of rooms as the project has them: the inputs of `rooms-and-lamps-of-other-uses` whose names end in `_projet`, and `Ei_proj`.
@@ -126,6 +128,19 @@ fn remaining(control: u8, e: f64, needed: f64) -> f64 {
     }
 }
 
+/// Rule `room_daylight`: the daylight of each kind of rooms is multiplied by the share of its floor that daylight reaches, over that share of the whole group. The text only divides
+/// the light by the floor that daylight reaches (pp. 483 and 484). The factor has no sentence in it: it comes from comparisons with other calculations.
+/// Uses with halls of large volume keep the text, because their halls and their other rooms have a daylight each.
+pub fn share_the_daylight(rules: &Rules, usage: u8, rooms: &mut [Lit]) {
+    let has_halls = matches!(usage, 23 | 24) || TABLE_78.get(usage as usize - 3).is_some_and(|t| t.iter().any(|x| matches!(x.0, 20 | 29)));
+    if rules.room_daylight == RoomDaylight::ByRoom && !has_halls {
+        let all: f64 = rooms.iter().map(|x| x.share * x.daylight).sum();
+        for x in rooms.iter_mut().filter(|_| all > 0.0) {
+            x.gain = x.daylight / all;
+        }
+    }
+}
+
 /// The rooms of a group with their windows.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Lamps {
@@ -149,7 +164,7 @@ impl Lamps {
         if x.daylight == 0.0 {
             return (1.0, 1.0);
         }
-        let (e, r) = (light[!x.hall as usize], x.daylight);
+        let (e, r) = (light[!x.hall as usize] * x.gain, x.daylight);
         let even = x.hall && self.spread;
         let dark = if even { 1.0 } else if r > 0.7 { 2.5 * r - 1.5 } else if r > 0.2 { 0.5 * r - 0.1 } else { 0.0 };
         let far = remaining(x.control, dark * e, x.needed);
