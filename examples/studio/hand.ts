@@ -54,6 +54,8 @@ export function hold(setting: Offered, patch: Patch) {
 export function letGo() {
   if (!hand) return
   hand.held = false
+  clearTimeout(rest)
+  rest = undefined
   if (live()) next()
   else hand = undefined
   settle()
