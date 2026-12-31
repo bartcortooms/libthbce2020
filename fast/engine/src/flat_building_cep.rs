@@ -42,7 +42,8 @@
 //!    - the shared pipes, `losses-of-the-shared-cooling-pipes` (p. 609): `L_vc`, `U_moyen_vc_fr`, `L_hvc`, `U_moyen_hvc_fr`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes;
 //!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be cooled while the generation runs;
 //!    - flag: its machine is the first heater of a generation of 3, a heat pump on the same source. The number of that generation follows, or 0 without the flag. The machine makes hot water first, then cold, and heats only in an hour in which
-//!      no cold is asked of it (pp. 674 to 681). It needs the same power at rest in both places.
+//!      no cold is asked of it (pp. 674 to 681). It needs the same W at rest in both places, that of the heating (p. 808). Only with the rule OWN_REST_WHILE_COOLING its place among the generations that only cool may have that of its table for cooling:
+//!      `Taux` of the cooling, 0.01 by default, times the W that it absorbs there at the pivot.
 //! 11. May be left out: the list of what stands under the heat pumps of 3 that do not use outdoor air, as `Source::read` in `source.rs` reads each. Machines on one source share its heat and its pumps.
 //! 12. May be left out: the list of ventilation units with water in their air, 6 of `flat_building_dh.rs`. A humidifier with steam needs pipes like a warm coil, an electric one with lengths and a pump of 0.
 //! 13. May be left out, after 12: the list of sunspaces, 3 of a building in `flat_building.rs`.
@@ -487,7 +488,7 @@ fn cooling_pipes(r: &mut Reader) -> R<CoolingPipes> {
 }
 
 /// What cools rooms through pipes, and the pipes between its groups.
-fn cools_rooms(r: &mut Reader, groups: &[&Behind], cooled: &mut [bool], coolers: &mut [Cooler], generations: &[Generation]) -> R<()> {
+fn cools_rooms(rules: &Rules, r: &mut Reader, groups: &[&Behind], cooled: &mut [bool], coolers: &mut [Cooler], generations: &[Generation]) -> R<()> {
     let k = r.index(coolers.len().max(1) - 1)?;
     let list = members(r, groups.len(), cooled)?;
     let [inside, u_inside, outside, u_outside, b] = r.list()?;
@@ -507,7 +508,7 @@ fn cools_rooms(r: &mut Reader, groups: &[&Behind], cooled: &mut [bool], coolers:
     c.rooms = Some(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
     if reversible {
         let first = generations.get(with).and_then(|g| g.heaters.first());
-        let same = matches!((&c.by, first), (ColdBy::Machine(m, a, _), Some((Heater::Pump(p, b), _))) if a == b && m.part.w_aux == p.part.w_aux);
+        let same = matches!((&c.by, first), (ColdBy::Machine(m, a, _), Some((Heater::Pump(p, b), _))) if a == b && (m.part.w_aux == p.part.w_aux || rules.rest_while_cooling == RestWhileCooling::Closest));
         if taken || !same || generations[with].heat.is_none() {
             return heaters_error("a machine that heats and cools is the first heater of one generation that heats rooms, on the same source and with the same power at rest");
         }
@@ -664,7 +665,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let local = if r.at < r.v.len() { r.many(total, |r| Ok((r.index(total - 1)?, r.many(100, LocalFan::read)?)))? } else { Vec::new() };
     let mut cooled = vec![false; total];
     if r.at < r.v.len() {
-        r.many(coolers.len(), |r| cools_rooms(r, &groups, &mut cooled, &mut coolers, &generations))?;
+        r.many(coolers.len(), |r| cools_rooms(rules, r, &groups, &mut cooled, &mut coolers, &generations))?;
     }
     if groups.iter().zip(&cooled).any(|(g, c)| g.cold_pipes.is_some() != *c) {
         return heaters_error("no generation cools a group that has pipes for it");

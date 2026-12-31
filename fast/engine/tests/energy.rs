@@ -2,7 +2,7 @@
 
 mod common;
 use common::{air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
-use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
+use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
 const BLOCK: &str = "block-of-flats-with-a-shared-boiler";
@@ -960,6 +960,47 @@ fn a_home_on_ground_water() {
     let year = found.get("year").unwrap().get("cep-of-a-building@building").unwrap();
     same_uses(&a, year);
     near(a[46], num(found.get("checks").unwrap(), "cold given by the heat pump, kWh"), 1e-8);
+
+    // A power at rest of its own while it cools: 15 W more, refused without the rule. The heating and the hot water stay, and an hour of the cooling season that asks for no cold uses 15 Wh more.
+    let mut own_rest = cold.clone();
+    let at = own_rest.len() - that_cools()[50..].len();
+    let rest = own_rest[at];
+    own_rest[at] += 15.0;
+    let other_rest = reversible(&s, &warm, &tank, 6.0, &own_rest, &source);
+    s.refused(&other_rest, "same power at rest");
+    let own = s.desk.rules("specification,OWN_REST_WHILE_COOLING=closest").unwrap();
+    let mut hours = |rules: usize, v: &[f64]| {
+        let a = s.desk.building_cep(s.place, rules, v, &[], true).unwrap();
+        let from = a.len() - 8760 * (LOOK_BUILDING + LOOK_GROUP);
+        (a[..from].to_vec(), a[from..from + 8760 * LOOK_BUILDING].to_vec(), a[from + 8760 * LOOK_BUILDING..].to_vec())
+    };
+    let was = hours(s.rules, &v);
+    assert_eq!(hours(own, &v), was);
+    let now = hours(own, &other_rest);
+    let (mut idle, mut busy) = (0, 0);
+    for i in 0..8760 {
+        let (x, y) = (&was.1[i * LOOK_BUILDING..], &now.1[i * LOOK_BUILDING..]);
+        let (heats, cools) = (was.2[i * LOOK_GROUP + 4] == 1.0, was.2[i * LOOK_GROUP + 5] == 1.0);
+        // The heat of the cooling goes to the water that the exchanger brings back in the next hour, so the other uses feel a little of it.
+        assert!((x[0] - y[0]).abs() < 0.5 && (x[2] - y[2]).abs() < 0.5, "hour {i}");
+        let more = y[1] - x[1];
+        if !cools {
+            assert_eq!((x[1], y[1]), (0.0, 0.0));
+        } else if x[1] <= rest {
+            // In both seasons it counts for the heating, with the power of the heating.
+            assert!(!heats || (x[1], y[1]) == (0.0, 0.0));
+            // Without demand, for the part of the hour after the hot water.
+            assert!((more - 15.0 * x[1] / rest).abs() < 0.05, "hour {i}: {more}");
+            idle += 1;
+        } else {
+            // What it absorbs at full load and at its minimum load, from the table and `Ccp`, does not depend on the power at rest. Below them it grows. Between them it falls a little:
+            // Eqs. 1307 to 1314 give 730.7 Wh with 15 W at rest and 723.1 with 30, for 1300 W at full load, 0.3 and 1.1, and 0.6 of the load.
+            assert!((-10.0..15.0 + 1e-9).contains(&more), "hour {i}: {more}");
+            busy += 1;
+        }
+    }
+    println!("own power at rest: {idle} hours without cold, {busy} with, {} and {}", was.0[4], now.0[4]);
+    assert!(idle > 100 && busy > 100);
 
     let mut elsewhere = warm.clone();
     elsewhere[1] = 1.0;

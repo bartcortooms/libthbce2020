@@ -177,6 +177,9 @@ rules! {
     /// `closest`: the light of halls and stairs in flats, use 2 (`light-of-common-parts`, pp. 502 and 503), is no part of the use of the building. Lifts and car parks keep theirs.
     hall_light: HallLight = "NO_HALL_LIGHT" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
+    /// §8.23.3 (pp. 808 and 819): a machine on water that heats and cools has one power at rest for all its uses, that of its table for heating. `closest`: in the hours that count for its cooling it has that of its table for cooling.
+    /// On a day with both seasons an hour without cold counts for the heating, by `heat-pump-in-an-hour.rest-of-a-reversible-machine`, with the power of the heating.
+    rest_while_cooling: RestWhileCooling = "OWN_REST_WHILE_COOLING" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
 }
 
