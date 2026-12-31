@@ -129,7 +129,7 @@ Three readings of the library are missing in the engine, and a study that needs 
 - **Daylight that is divided twice** (`ROOM_DAYLIGHT_DIVIDED_TWICE`, AMB-510), a rule of `closest`. It counts where daylight reaches only a part of a room.
 - **An ordinary week on 31 December** (AMB-480). The engine takes the first week of January, which is a holiday in every use but offices. So the Bbio of teaching, canteens and sports halls is refused. In their DH that day counts for nothing.
 
-Secondary schools and canteens with three meals a day have a second difference in the Bbio, which also has to be settled first. Page 263 shuts the windows when it is warmer outside than 1 °C below the setpoint for cooling. The engine takes the setpoint of the hour, as the specification does, and the library that of normal occupation. The two differ where people are there while the setpoint is already 30 °C. In a random canteen it changed the Bbio by 0.02 points.
+In the Bbio of the same uses the engine counts how cold a group is against the setpoint of the hour, and the library against that of normal occupation (Eq. 60, p. 77). It can start the heating on another day in autumn. This happened in one of eight random canteens and schools with these hours.
 
 There is one more difference, without effect. The library starts the summer year of offices with 19 °C everywhere (AMB-391), and the engine with 18 °C in the mass. The DH was the same in every study that we compared.
 

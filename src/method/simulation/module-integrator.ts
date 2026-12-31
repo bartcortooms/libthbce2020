@@ -92,6 +92,7 @@ import {
 } from '../core/internal-gains/index.js';
 import { hasRooms, hasSummer, isHome, useScenario, type UseWithRooms } from '../core/internal-gains/use-scenarios.js';
 import {
+  getThBCoolingSetpointForUsage,
   getThBSeasonSetpointsForUsage,
   isZoneOccupiedForUsage,
   occupancyForShutters,
@@ -2599,16 +2600,18 @@ export class ModuleIntegrator {
       throw new Error(`${openingContext} group '${group.id}' hour ${hour} requires finite prior operative temperature.`);
     }
     // ✅ θiifr+ of the use: Eqs. 242/243 use the setpoint in occupation, not the reduced one of the hour.
-    const THETA_IIFR_C: number = getThBSeasonSetpointsForUsage(requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`)).cooling;
+    const usage = requireConventionalScenarioUsage(zone.usage, `Zone '${zone.id}'`);
+    const THETA_IIFR_C: number = getThBSeasonSetpointsForUsage(usage).cooling;
 
     // Mod_ext_man(h) — Figure 61 with §5.13.3.1.2 Th-B substitutions
     // (0 outside the cooling-authorization period, which subsumes
-    // REQ-031's heating-season window closure).
+    // REQ-031's heating-season window closure). 🔧 AMB-580: p. 263 prints
+    // θiifr without the plus sign, the setpoint of this hour.
     const allYear = usesBbioRule(this.bbioProfile, 'WINDOWS_ALL_YEAR');
     const modExt = computeModExtManualThB(
       weather.temperature,
       thetaOpPrev,
-      THETA_IIFR_C,
+      getThBCoolingSetpointForUsage(usage, dayOfYear, hourOfDay),
       seasonalAuthorization.coolingAuthorized || (allYear && 'GENERAL_RULE')
     );
 

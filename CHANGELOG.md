@@ -6,10 +6,11 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
-Results of a declaration that 0.21.0 accepts change in two cases, the first two below. The reading of our studies of homes, offices and higher education gives the same declarations as before.
+Results of a declaration that 0.21.0 accepts change in three cases, the first three below. The reading of our studies of homes, offices and higher education gives the same declarations as before.
 
 - **Windows when people come home, closest to official results,** now follow equation 345 of the 2012 method in the Bbio of zones with a declaration of shared air too. Version 0.21.0 left the rule out there, by mistake. In eight buildings of studies the Bbio moves by at most 0.11 points, and all stay within 0.5 % of their file. The published calculation does not change, nor do DH and Cep. (AMB-364)
 - **One machine for the air of the rooms and the hot water of a home** has air around its tank that follows the seasons: 20 °C when the rooms may be heated, 26 °C when they may be cooled, and 23 °C otherwise. It was 23 °C all year, and 20 °C closest to official results. The Cep of two real buildings changes by 0.01 and 0.4 %, and closest to official results by 0.4 to 0.6 %. The time that the machine runs in these two studies fits this best. A water heater that stands alone does not change. (AMB-300)
+- **Windows of school canteens with three meals a day** stay open in the Bbio up to 29 °C outside, and not 25 °C, in the two hours of the day when guests are there and the setpoint for cooling is already 30 °C. In five invented canteens the Bbio moves by at most 0.04 %, up or down. Secondary schools have such hours only in December, and the four invented ones do not change. No study that we have contains either use. (AMB-580)
 - **DH and Cep of schools from a study file.** `importRseeOfficeGroups` reads primary and secondary schools (uses 4 and 5) with their equipment, in one group or several. Until now a file of a school had its Bbio only. No real study of a school has been seen, so nothing has been compared. (AMB-570)
 - **Schools in several groups** have a DH and a Cep with `simulateGroups`, also with a ventilation unit, heaters or a tank for several groups. They were refused. (AMB-485)
 - **An office study with the date of its permit and no category of external constraint** keeps that date. Before, the date was dropped and the lifts made the trips of the edition of 2026. No study that we have changes. (AMB-571)

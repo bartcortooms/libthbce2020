@@ -455,3 +455,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-572 | The default airtightness in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-573 | Several balanced units for the same rooms | [Offices](offices.md#dh-of-offices) |
 | AMB-574 | A boiler with more power at part load than at full load | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-580 | The setpoint that shuts the windows in the Bbio | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
