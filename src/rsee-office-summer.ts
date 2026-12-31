@@ -4,6 +4,7 @@
 // What the file does not settle, or this library does not calculate, is a blocker with a code, and then there is no declaration.
 // Other equipment gives a note, and then the study has a DH and no Cep.
 import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
+import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
 import type { ExtraVentilationSettings, OfficeAirSide, OfficeBalancedUnit, OfficeExtraVentilation, OfficeFan, OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
@@ -64,6 +65,8 @@ const wording = {
   WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, or warms it without saying at which temperatures. This is not counted, as it stops long before DH is counted (AMB-393).',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
   AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
+  AUTOMATIC_WINDOWS_OWN: 'Windows that open automatically by the settings of the file for each season (§5.13.3.1.3). The six numbers are read in the order of table 37 of the 2012 method, and no study with such windows has been compared (AMB-574).',
+  AUTOMATIC_WINDOWS_CODE: 'The file asks for the default settings of windows that open automatically, and has other numbers beside that code. The default settings of Annexe III count (AMB-574).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
@@ -82,7 +85,7 @@ const wording = {
   OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, air inlets, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
   OFFICE_UNIT_CODE: 'An air handling unit with the code Type_CTA_DAC 1. The published format does not explain this code, and Annexe III has nothing with this name for such a unit. Its effect is not known, so it is not calculated.',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
-  OFFICE_WINDOW_SETTINGS: 'Windows that open automatically by settings of their own. Only the default settings are calculated.',
+  OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-574).',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
   OFFICE_SUNLIT_SPACE: 'A sunlit unheated space, such as a glazed hall. The Bbio counts it, and the DH and the Cep of buildings without homes do not have it yet.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
@@ -373,16 +376,39 @@ function compareEnvelope({ declaration, report }: RseeImport, { records, approxi
 }
 
 /**
- * AMB-394: the windows with an automatic control, by the ids that importRsee gives. Six zeros, or no settings, stand for the default ones.
+ * AMB-574: the six numbers of one season, as Tableau 37 (p. 240) of the 2012 method lists them: Δθop_1, Δθop_2, θop_base, Δθext_int, θei_seuil_bas and θei_seuil_haut.
+ * Its Eq. 343 (p. 241) makes of them the four temperatures of Figure 62.
  */
-function automaticWindowsOf({ records, mapped, blockers }: Reading, windows: readonly { readonly id: string, readonly aouvMaxFraction?: number }[]) {
+function windowSettings(numbers: string | undefined): AutomaticOpeningSettings | undefined {
+  const values = (numbers ?? '').trim().split(/\s+/).map(Number), [first, second, base, outdoorColderByK, outdoorShutAtC, outdoorOpenAtC] = values as [number, number, number, number, number, number]
+  const settings = { shutAtC: base, shutsBelowC: base + second, opensAboveC: base + first, openAtC: base + first + second, outdoorShutAtC, outdoorOpenAtC, outdoorColderByK }
+  return values.length === 6 && areAutomaticOpeningSettings(settings) ? settings : undefined
+}
+
+/**
+ * AMB-394 and AMB-574: the windows with an automatic control, by the ids that importRsee gives. Six zeros, or no settings, stand for the default ones.
+ */
+function automaticWindowsOf({ records, mapped, approximated, blockers }: Reading, windows: readonly { readonly id: string, readonly aouvMaxFraction?: number }[]): (string | AutomaticWindow)[] {
   const open = new Map(windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => [bay.id.replace(/^.*-bay-/, ''), bay.id]))
   const bays = records.list(records.group, 'Baie_Collection', 'Baie').map((node, i) => ({ node, id: open.get(String(i + 1)) }))
     .filter(({ node, id }) => id !== undefined && records.number(node, 'Has_Gestion_Auto_Ouverture') === 1)
-  const own = bays.filter(({ node }) => ['Param_OuvBaie_Hiver', 'Param_OuvBaie_MiSaison', 'Param_OuvBaie_Ete'].some(name => !/^[\s0.]*$/.test(records.text(node, name) ?? '')))
-  if (own.length) blockers.add('OFFICE_WINDOW_SETTINGS', own.length)
-  if (bays.length) mapped.add('AUTOMATIC_WINDOWS', bays.length)
-  return bays.map(({ id }) => id!)
+  const lines = { byDefault: 0, own: 0, otherNumbers: 0, unusable: 0 }
+  const windowsWithControl = bays.map(({ node, id }) => {
+    const written = ['Param_OuvBaie_Hiver', 'Param_OuvBaie_MiSaison', 'Param_OuvBaie_Ete'].map(name => records.text(node, name)), code = records.number(node, 'Valeur_Declaree_Defaut_Ouverture_Baie_Auto')
+    const empty = written.every(numbers => /^[\s0.]*$/.test(numbers ?? '')), [heatingSeason, betweenSeasons, coolingSeason] = written.map(windowSettings)
+    if (code === 1 && heatingSeason && betweenSeasons && coolingSeason) {
+      lines.own++
+      return { id: id!, heatingSeason, betweenSeasons, coolingSeason }
+    }
+    if (!empty) lines[code === 2 ? 'otherNumbers' : 'unusable']++
+    lines.byDefault++
+    return id!
+  })
+  if (lines.unusable) blockers.add('OFFICE_WINDOW_SETTINGS', lines.unusable)
+  if (lines.byDefault) mapped.add('AUTOMATIC_WINDOWS', lines.byDefault)
+  if (lines.own) approximated.add('AUTOMATIC_WINDOWS_OWN', lines.own)
+  if (lines.otherNumbers) approximated.add('AUTOMATIC_WINDOWS_CODE', lines.otherNumbers)
+  return windowsWithControl
 }
 
 /** The date of the permit, and the category of external constraint when the file has it. The date alone still says which edition holds (AMB-571). */

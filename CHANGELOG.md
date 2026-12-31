@@ -18,11 +18,12 @@ Results of a declaration that 0.21.0 accepts change in two cases, the first two 
 - **A building without homes whose only group is marked as the hall of its zone** has a DH and a Cep from its study file. The mark changes nothing there, and it stopped the reading. This was reported to us. (AMB-215)
 - **Homes beside offices in several groups** have the DH of each group of the offices from their study file. Before, only the Bbio was there. This was reported to us. (AMB-460 and AMB-481)
 - **Several balanced ventilation units for the same rooms** of offices or teaching are calculated in the DH and the Cep, also from a study file. They were refused. There is no Cep yet when water warms or cools the air in more than one of them. No study that we have contains such rooms, so nothing has been compared. This was reported to us. (AMB-573)
-
 - **A group as the hall of offices or teaching.** When a study file marks one of several groups as the hall of their zone, its Bbio, DH and Cep are calculated. Such a file was refused as a whole. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-470 and AMB-481)
+- **Windows that open automatically by settings of their own,** in offices and teaching, are calculated in the DH and the Cep from a study file. The file was refused. When its code asks for the default settings and other numbers stand beside it, the default settings of the text count, and the import says so. No study that we have contains such windows, so nothing has been compared. This was reported to us. (AMB-574)
 
 ### Declarations and interface
 
+- **`officeEquipment.automaticWindows`** takes the id of a window, as before, or its own settings for each season: `{ id, heatingSeason, betweenSeasons, coolingSeason }`. The import has the new notes `AUTOMATIC_WINDOWS_OWN` and `AUTOMATIC_WINDOWS_CODE`. (AMB-574)
 - **A zone of offices or teaching** takes `hall: 'REAL'` with `hallGroupId` in `bbio.sharedZoneBbio`, and `simulateGroups` its option `hall`. The airflow follows from the use, so `hallVentilationSystems` is refused there. `importRseeOfficeGroups` and `offices` of `importRseeParts` give `options` with that group. (AMB-470)
 - **`officeEquipment.ventilation.otherUnits`** lists the balanced units beside the first one. The import says `SEVERAL_UNITS` when it reads them. (AMB-573)
 - **`importRseeParts`** gives the study of each group of the offices in `offices.groups`, for `simulateGroups`. `offices.summer` stays, and is there when they have one group.
