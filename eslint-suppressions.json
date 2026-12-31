@@ -439,11 +439,6 @@
       "count": 1
     }
   },
-  "src/method/core/ventilation/fixed-exterior-inlet.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/method/core/ventilation/fixed-sf-peak-duration.ts": {
     "complexity": {
       "count": 1
