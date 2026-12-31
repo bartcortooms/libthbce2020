@@ -207,6 +207,22 @@ describe('A part of a wall pushed in or out', () => {
     const neck = { pts: [[0, 0], [6, 0], [6, 5], [12, 5], [12, 11], [5, 11], [5, 6], [0, 6]] } // prettier-ignore
     expect(() => sound(neck)).toThrow(/trop peu de place/)
   })
+  it('leaves one lower roof in a court of the upper floor, sloping out of it', () => {
+    const plan = behind({ width: 14, depth: 11, storeys: 'two' })
+    raise(plan)
+    plan.upper.openings = []
+    pushPart(plan.upper, 0, 4.7, 9.4, -4)
+    const facts = lowerFacts(plan.upper, plan, { kind: 'attic', rise: 0.8 }, {
+      openings: [], ceiling: 2.5, between: 0.3, roof: 'attic', pitch: 35, joined: () => false
+    }) // prettier-ignore
+    // One slope over 4 m from the wall at its end, and none from the two walls that face each other.
+    expect(facts.outerM2).toBeCloseTo((4 - 0.35) * 4.7 * Math.hypot(1, 0.8 / 4), 6)
+    expect(facts.gableM).toBe(0)
+    // Along the sides the roof rises above the floor upstairs for a part only: a triangle of 0.5 m high over 2.5 m.
+    const sides = facts.hidden.filter(({ wall }) => wall !== 2)
+    expect(sides).toHaveLength(2)
+    for (const { areaM2 } of sides) expect(areaM2).toBeCloseTo(((4 - 0.35) * 0.5 ** 2) / (2 * 0.8), 6)
+  })
   it('has the roof that the library measures, with gables and with hips', () => {
     const plan = behind({ width: 14, depth: 10 })
     pushWithOpenings(plan, 0, 4.7, 9.4, -4)

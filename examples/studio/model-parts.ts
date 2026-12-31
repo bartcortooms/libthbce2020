@@ -541,7 +541,8 @@ function putLower(bench: Bench, massing: Massing, upper: NonNullable<Massing['up
       o = outward(floor, i),
       length = lengthOf(floor, i),
       spot = (u: number, v: number): Point => [a[0] + t[0] * u + o[0] * v, a[1] + t[1] * u + o[1] * v]
-    for (const { from, to, depth } of list) {
+    for (const { from, to, depth, opposite } of list) {
+      if (opposite) continue
       // Round an outside corner the slope goes on as far as the one beside it.
       const further = (end: boolean) => {
           const corner = end ? to > length - 0.005 : from < 0.005,
