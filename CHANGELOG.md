@@ -27,6 +27,7 @@ Results of a declaration that 0.22.0 accepts change in four cases, the first fou
 - **The Atelier has a setting for thermal bridges.** It shows for every described house what the junctions lose together, and each of them with its length, ψ and source. Each ψ can be changed. It takes the place of the edge of the upper floor. Saved houses keep their figures.
 - **`writeGbxml(house)`** in `libthbce2020/gbxml` writes a house described by its shape as gbXML, with closed spaces, and lists what the file leaves out. [Write a described house](docs/gbxml.md#write-a-described-house).
 - **The Atelier saves a house as gbXML,** under Save, for a program that draws or calculates energy. It says what is not in the file. A gbXML or Sweet Home 3D plan drawn askew under a north that points up now keeps its orientation. Behind a garage, the wall of the house of such a gbXML file stays in line.
+- **A plan opened from Sweet Home 3D or gbXML keeps any outline with right angles,** up to 24 walls on either floor, such as a T, a U or a Z. Before, it became a rectangle or an L, or was refused. What does not fit is brought as near as possible. The page says what changed, and by how much when the area between the outer walls differs by more than 1 %.
 
 ## 0.22.0
 

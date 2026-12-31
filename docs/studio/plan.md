@@ -66,7 +66,9 @@ The choices that are ours:
 
 - The outline is what the open air cannot reach, so that inner walls need no recognising. Wall ends that miss the next wall by 0.30 m or less are extended to it.
 - A garden behind a wall is closed too, and counted as house it would give a figure that looks normal. Walls of 1.80 m or lower on the ground floor are left out. A closed space goes by the name of its room. One without a room is left out when windows of the house look onto it, and asked about. Any other space without a room is counted, and asked about. `facts.doubts` has these areas.
-- The rectangle or L that differs least from the drawing is taken. The area before and after is said, and a difference of more than 10 % of the area is refused.
+- The outline is taken as it is drawn, by the rules of a plan drawn by hand: right angles, 24 walls at most, wings of 2 m. A step that explains less than 0.1 m² goes. Where the drawing breaks a rule, the outline that differs least from it is searched: a wing of 1.90 m becomes 2 m wide, a closed court is filled, the smallest steps go when there are too many walls.
+- A slanted or curved wall becomes steps, and only as many as each explain 1 m². Steps are longer than the wall that they stand for, so the page gives the way round the house before and after.
+- The area before and after is said, and a difference of more than 10 % of the area is refused. The area between the outer walls is said too when it differs by more than 1 %, which also happens when the walls get another thickness.
 - Refused too are a third storey with rooms, an upper floor over the open air, and rooms that are not 2.30 to 3.20 m high. An attic or a basement with rooms is left out, and asked about.
 - The plan takes the thickness that most of the outer walls have, by their length, and says so when they differ. One outside 15 to 60 cm is no wall of a house: 35 cm stays assumed, and the list says so. A new wall of the program is 7.5 cm. The insulation stays assumed at any thickness.
 - The area of the drawn rooms is passed on in `facts.roomsM2`, but the page takes no more than the inside of the plan, and the list says so when that is less.
@@ -90,4 +92,4 @@ Revit and other programs export a building as [gbXML](../gbxml.md). The same but
 - **The ground floor** is the lowest level whose outer walls are mostly not in the soil.
 - **Left out or assumed:** roof windows, the slopes of the roof, soil against a wall, and what lies under the ground floor. The page says so with the size.
 
-The outline must be close to a rectangle or an L, on one or two floors. A plan drawn by hand can have more corners, but the import does not look for them yet. It was tried on two whole houses from Revit. One opens. The other has a third storey with rooms, and is refused for that reason.
+The outline can have any right angles, on one or two floors. A house that the Atelier saved as gbXML comes back with the same outline, windows and garage. A garage whose walls have no thickness in the file is as wide as its lines are apart. It was tried on two whole houses from Revit. One opens. The other has a third storey with rooms, and is refused for that reason.

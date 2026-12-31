@@ -6,11 +6,13 @@ import { garageFits, garageTrouble } from './plan-garage.ts'
 import {
   along,
   areaOf,
+  boxOf,
   cm,
   indexOf,
   innerOf,
   lengthOf,
   metres,
+  mostWalls,
   outward,
   Refused,
   refuse,
@@ -18,23 +20,22 @@ import {
   sound,
   thickFits,
   thickLimits,
+  thickOf,
   wallM
 } from './plan-house.ts'
 import { readHome } from './plan-import-home.ts'
 import {
-  against,
-  asDrawn,
+  betweenM2,
   bodyOf,
-  cornersOfFit,
   coveredSpaces,
   fieldsOf,
-  fitOf,
   joinM,
   leaning,
-  rounded,
-  sizeOf,
+  slantedWalls,
+  thickRound,
   turn
 } from './plan-import-outline.ts'
+import { above, against, asDrawn, courtM2, nearest, rounded, roundM, sizeOf } from './plan-import-fit.ts'
 import { tellShape } from './plan-import-gbxml.ts'
 import {
   askOnly,
@@ -51,7 +52,8 @@ import { addOpenings, cutAtCeiling } from './plan-import-openings.ts'
 import { leastStep, leastUpperM2, upperTrouble } from './plan-upper.ts'
 import type { Floor, Garage, Plan, XY } from './plan-house.ts'
 import type { Home3D, HomeLevel, HomeWall } from './plan-import-home.ts'
-import type { Body, Change, Fields, Fit } from './plan-import-outline.ts'
+import type { Body, Fields } from './plan-import-outline.ts'
+import type { Change, Points } from './plan-import-fit.ts'
 import type { Glass } from './plan-import-openings.ts'
 import type { Doubt, ImportAnswers, Lists } from './plan-import-spaces.ts'
 
@@ -76,7 +78,7 @@ export interface PlanImport extends Lists {
   facts: ImportFacts
 }
 
-/** A drawing that differs more than this from a rectangle or an L is refused. A choice of ours, and so are the next ones. */
+/** A drawing that differs more than this from the nearest plan is refused. A choice of ours, and so are the next ones. */
 const mostChange = 0.1
 /** A wall on the ground floor up to this height bounds a terrace or a garden: a floor under 1.80 m is not habitable. */
 const lowWall = 1.8
@@ -94,7 +96,8 @@ interface Storey {
   level: HomeLevel
   fields: Fields
   body: Body
-  fit: Fit
+  /** The outline that the plan takes, on the sheet. */
+  fit: Points
   change: Change
   /** The closed spaces of a garage that the plan names, and those that are outdoors. */
   garage: Set<number>
@@ -139,13 +142,13 @@ function storeyOf(
   level: HomeLevel,
   name: string,
   lean: number,
-  below: Storey | undefined,
+  below: Points | undefined,
   lists: Lists,
   said: ImportAnswers
-): Storey {
+): Omit<Storey, 'fit' | 'change'> {
   const walls = wallsFor(level, !below, lists),
     leastM2 = below ? leastUpperM2 : 20,
-    fields = fieldsOf(walls, lean, below ? cornersOfFit(below.fit) : [])
+    fields = fieldsOf(walls, lean, below ?? [])
   if (!fields && walls.length)
     return refuse(L('Ce plan est trop compliqué pour être lu.', 'This plan is too complicated to be read.'))
   if (!fields || !closesEnough(fields, leastM2)) return open(level, walls, lean, leastM2, lists)
@@ -153,32 +156,85 @@ function storeyOf(
     body = bodyOf(fields, new Set([...sorted.garage, ...sorted.outside]))
   if (!body || body.areaM2 < leastM2)
     return refuse(L('Trop peu de place est fermée par des murs.', 'Too little room is closed by walls.'))
-  return { level, fields, body, ...sorted, ...fitOf(body) }
+  return { level, fields, body, ...sorted }
 }
-const cornerWords = () => L('un rectangle ou un L', 'a rectangle or an L')
-/** Refuses a floor that is no rectangle or L, and says what the others lost. */
-function judge({ body, change, fit, fields }: Storey, floor: string, lists: Lists) {
-  const { areaM2 } = body,
-    planM2 = areaOf(cornersOfFit(fit)),
-    share = sizeOf(change) / areaM2,
-    sizes = [
-      ...(change.added >= 0.05
-        ? [L(`${squareMetres(change.added)} ajoutés`, `${squareMetres(change.added)} added`)]
-        : []),
-      ...(change.removed >= 0.05
-        ? [L(`${squareMetres(change.removed)} retirés`, `${squareMetres(change.removed)} taken away`)]
-        : [])
-    ].join(L(' et ', ' and ')),
-    became = fit.cut ? L('un L', 'an L') : L('un rectangle', 'a rectangle')
+const cornerOf = (pts: Points): XY => {
+  const { x0, y0 } = boxOf(pts)
+  return [x0, y0]
+}
+/** Whether the page calculates an outline, by the rules of a plan that is drawn by hand. */
+function works(pts: Points, thick: number, leastM2: number) {
+  try {
+    sound({ pts: rounded(pts, cornerOf(pts)), thick }, leastM2)
+    return true
+  } catch (error) {
+    if (error instanceof Refused) return false
+    throw error
+  }
+}
+/** Gives a floor the outline that is nearest to it. */
+function fitted(drawn: Omit<Storey, 'fit' | 'change'>, leastM2: number, most: number): Storey {
+  const thick = houseThick(drawn),
+    found = nearest(drawn.body, { works: pts => works(pts, thick, leastM2), thick, mostWalls: most })
+  return { ...drawn, ...(found ?? refuse(L('Il resterait trop peu de place à l’intérieur.', 'Too little room would be left inside.'))) } // prettier-ignore
+}
+/** What the plan adds to a floor and takes from it, in words. */
+function sizesOf({ change, body }: Storey) {
+  const court = courtM2(body)
+  return [
+    ...(change.added >= 0.05
+      ? [
+          L(`${squareMetres(change.added)} ajoutés`, `${squareMetres(change.added)} added`) +
+            (court >= 0.05 ? L(', cour fermée comprise', ', with the closed court') : '')
+        ]
+      : []),
+    ...(change.removed >= 0.05
+      ? [L(`${squareMetres(change.removed)} retirés`, `${squareMetres(change.removed)} taken away`)]
+      : [])
+  ].join(L(' et ', ' and '))
+}
+/** Refuses a floor that no plan comes near to. */
+function near(storey: Storey, floor: string) {
+  const { areaM2 } = storey.body,
+    share = sizeOf(storey.change) / areaM2
   if (share > mostChange)
     refuse(
       L(
-        `${floor} : la page calcule ${cornerWords()}, et ce plan en est trop loin (${sizes}, soit ${percent(share)} % de ${squareMetres(areaM2)}).`,
-        `${floor}: the page calculates ${cornerWords()}, and this plan is too far from one (${sizes}, or ${percent(share)}% of ${squareMetres(areaM2)}).`
+        `${floor} : la page calcule des murs à angle droit, ${mostWalls} au plus, et des ailes de 2 m au moins. Ce plan en est trop loin (${sizesOf(storey)}, soit ${percent(share)} % de ${squareMetres(areaM2)}).`,
+        `${floor}: the page calculates walls at right angles, ${mostWalls} at most, and wings of 2 m at least. This plan is too far from that (${sizesOf(storey)}, or ${percent(share)}% of ${squareMetres(areaM2)}).`
       )
     )
+}
+/** Says what a floor lost and gained. */
+function judge(storey: Storey, floor: string, lists: Lists) {
+  const { body, change, fit, fields } = storey,
+    { areaM2 } = body,
+    planM2 = areaOf(fit),
+    sizes = sizesOf(storey),
+    { count: slanted } = slantedWalls(body),
+    became =
+      fit.length === 4
+        ? L('un rectangle', 'a rectangle')
+        : fit.length === 6
+          ? L('un L', 'an L')
+          : L(`${fit.length} murs à angle droit`, `${fit.length} walls at right angles`)
   if (sizeOf(change) >= 0.5)
     lists.short.push(L(`${floor} ramené à ${became} : ${sizes}.`, `${floor} made into ${became}: ${sizes}.`))
+  if (slanted) {
+    // Steps are longer than the slanted wall that they stand for, and lose more heat.
+    const { drawn, plan } = roundM(body, fit),
+      words =
+        L(
+          `${floor} : ${many(slanted, ['mur en biais ou courbe mis', 'murs en biais ou courbes mis'])} à angle droit.`,
+          `${floor}: ${many(slanted, ['slanted or curved wall', 'slanted or curved walls'])} put at right angles.`
+        ) +
+        L(
+          ` Tour de la maison : ${fixed(drawn, 1)} m dessinés, ${fixed(plan, 1)} m dans le plan.`,
+          ` Way round the house: ${fixed(drawn, 1)} m as drawn, ${fixed(plan, 1)} m in the plan.`
+        )
+    lists.simplified.push(words)
+    lists.short.push(words)
+  }
   const drawn = squareMetres(areaM2)
   lists.read.push(L(`${floor} : ${drawn} dehors.`, `${floor}: ${drawn} outside.`))
   if (sizeOf(change) >= 0.1)
@@ -225,68 +281,61 @@ function leftOut({ level, fields, body, garage, outside }: Storey, lean: number,
 }
 
 // ---- The upper floor on the ground floor
-const nearestOf = (lines: readonly number[], value: number) =>
-  lines.reduce((best, line) => (Math.abs(line - value) < Math.abs(best - value) ? line : best), Infinity)
-/** Puts the walls upstairs right above those below where they nearly are. */
-function settleUpper(ground: Storey, upper: Storey, least: number): { fit: Fit; moved: number } {
-  const lines = ({ x, y, cut }: Fit) => [cut ? [...x, cut.x] : x, cut ? [...y, cut.y] : y],
-    [xs, ys] = lines(ground.fit)
-  let moved = 0
-  const onto = (list: number[], value: number) => {
-      const line = nearestOf(list, value),
-        off = Math.abs(line - value)
-      if (off >= least) return value
-      moved = Math.max(moved, off)
-      return line
-    },
-    { x, y, cut } = upper.fit,
-    fit: Fit = {
-      x: [onto(xs, x[0]), onto(xs, x[1])],
-      y: [onto(ys, y[0]), onto(ys, y[1])],
-      ...(cut ? { cut: { ...cut, x: onto(xs, cut.x), y: onto(ys, cut.y) } } : {})
-    }
-  return { fit, moved }
-}
 /** A wall that stands as it was drawn is known. One that was simplified stays assumed. */
-const floorFrom = (body: Body, fit: Fit, origin: XY): Floor => {
+const floorFrom = (body: Body, fit: Points, origin: XY): Floor => {
   const sure = asDrawn(body, fit)
   return {
-    pts: rounded(cornersOfFit(fit), origin),
+    pts: rounded(fit, origin),
     walls: sure.map((given, i) => ({ id: 'm' + i, ...(given ? { given } : {}) })),
     openings: []
   }
 }
-const sameFit = (one: Fit, other: Fit) => JSON.stringify(cornersOfFit(one)) === JSON.stringify(cornersOfFit(other))
+const sameFit = (one: Points, other: Points) =>
+  JSON.stringify(rounded(one, [0, 0])) === JSON.stringify(rounded(other, [0, 0]))
 /** Adds the upper floor to the plan. One like the ground floor needs no outline of its own. */
 function addUpper(plan: Plan, ground: Storey, upper: Storey, origin: XY, lists: Lists) {
-  const { fit, moved } = settleUpper(ground, upper, leastStep(plan)),
-    measure = against(upper.body),
-    change = (its: Fit) => sizeOf(measure(its)) / upper.body.areaM2
-  upper.fit = fit
-  if (!sameFit(fit, ground.fit)) {
-    plan.upper = floorFrom(upper.body, fit, origin)
-    if (plan.thick !== undefined) plan.upper.thick = plan.thick
-    const why = upperTrouble(plan)
-    if (why && change(ground.fit) > mostChange)
+  const measure = against(upper.body),
+    drawn = upper.fit,
+    { pts, moved } = above(drawn, ground.fit, leastStep(plan)),
+    floorAt = (fit: Points): Floor => ({
+      ...floorFrom(upper.body, fit, origin),
+      ...(plan.thick === undefined ? {} : { thick: plan.thick })
+    }),
+    trouble = (fit: Points) => (sameFit(fit, ground.fit) ? undefined : upperTrouble({ ...plan, upper: floorAt(fit) })),
+    stands = (fit: Points) => works(fit, thickOf(plan), leastUpperM2) && !trouble(fit)
+  let fit = pts
+  if (!stands(pts)) {
+    const axis = (k: 0 | 1) => [...new Set(ground.fit.map(point => point[k]))],
+      found = nearest(upper.body, { works: stands, thick: thickOf(plan), from: pts, lines: [axis(0), axis(1)] })
+    if (!found || sizeOf(found.change) > mostChange * upper.body.areaM2)
       refuse(
-        ground.garage.size
-          ? why + ' ' + L('Le garage n’est pas compté dans la maison.', 'The garage is not counted in the house.')
-          : why
-      )
-    if (why) {
-      delete plan.upper
-      upper.fit = ground.fit
-    } else sound(plan.upper, leastUpperM2)
+        (trouble(pts) ?? L('L’étage ne se pose pas sur le rez-de-chaussée.', 'The upper floor does not stand on the ground floor.')) +
+          (ground.garage.size ? ' ' + L('Le garage n’est pas compté dans la maison.', 'The garage is not counted in the house.') : '')
+      ) // prettier-ignore
+    else ({ fit } = found)
   }
-  if (change(upper.fit) > mostChange)
-    refuse(L('L’étage ne se pose pas sur le rez-de-chaussée.', 'The upper floor does not stand on the ground floor.'))
-  if (moved > 0.02 || !sameFit(upper.fit, fit))
+  Object.assign(upper, { fit, change: measure(fit) })
+  if (!sameFit(fit, ground.fit)) plan.upper = floorAt(fit)
+  if (moved > 0.02 || !sameFit(fit, pts))
     lists.simplified.push(
       L(
         'Les murs de l’étage sont mis à l’aplomb de ceux du bas.',
         'The walls of the upper floor are put right above those below.'
       ) + (moved > 0.02 ? L(` Écart : ${metres(moved)} m.`, ` Moved by ${metres(moved)} m.`) : '')
     )
+}
+/** Says how much floor there is between the outer walls, when the plan has more or less of it than the drawing. */
+function tellInside(storeys: readonly Storey[], insideM2: number, lists: Lists) {
+  const drawnM2 = storeys.reduce((sum, { body }) => sum + betweenM2(body), 0),
+    share = (insideM2 - drawnM2) / drawnM2
+  if (Math.abs(share) <= 0.01) return
+  const [sign, by] = [share < 0 ? '−' : '+', fixed(Math.abs(share) * 100, 1)],
+    words = L(
+      `Surface entre les murs extérieurs : ${fixed(drawnM2, 1)} m² dans le fichier, ${fixed(insideM2, 1)} m² dans le plan (${sign}${by} %).`,
+      `Area between the outer walls: ${fixed(drawnM2, 1)} m² in the file, ${fixed(insideM2, 1)} m² in the plan (${sign}${by}%).`
+    )
+  lists.short.push(words)
+  lists.simplified.push(words)
 }
 
 // ---- The garage
@@ -346,7 +395,7 @@ function addGarage(
     return
   }
   const box = garageBox(storey, origin),
-    thick = thicknesses(storey)[0]?.[0] ?? 0.2,
+    thick = thickRound(storey.body, storey.garage) ?? thicknesses(storey)[0]?.[0] ?? 0.2,
     overlap = ({ wall, at, w }: Garage) => Math.min(at + w, lengthOf(plan, indexOf(plan, wall))) - Math.max(0, at),
     works = (garage: Garage) => garageFits(garage) && !garageTrouble({ ...plan, garage }, () => false, ceiling, two),
     [garage] = plan.pts
@@ -378,7 +427,7 @@ function addGarage(
 
 // ---- The rest of what the file says
 /** How thick the outer walls are drawn, by the length of each: the usual one first. */
-function thicknesses({ fields: { xs, ys, wall }, body: { holds } }: Storey) {
+function thicknesses({ fields: { xs, ys, wall }, body: { holds } }: Pick<Storey, 'fields' | 'body'>) {
   const found = new Map<number, number>(),
     wide = xs.length - 1
   wall.forEach((thick, k) => {
@@ -392,11 +441,18 @@ function thicknesses({ fields: { xs, ys, wall }, body: { holds } }: Storey) {
   // What is left of a corner or of the end of a wall is none of them.
   return [...found].filter(([, long]) => long > whole / 20).sort((a, b) => b[1] - a[1])
 }
+/** The thickness that the plan will have. */
+function houseThick(storey: Pick<Storey, 'fields' | 'body' | 'level'>) {
+  const [[usual] = [wallM]] = thicknesses(storey)
+  return thickFits(usual) && !isGuessed(storey.level, usual) ? usual : wallM
+}
+const isGuessed = ({ walls }: HomeLevel, usual: number | undefined) =>
+  walls.some(({ guessed, thick }) => guessed && cm(thick) === usual)
 /** Gives the plan the thickness of the drawn walls. One that no outer wall of a house has stays assumed. */
 function giveThickness(plan: Plan, storey: Storey, lists: Lists) {
   const all = thicknesses(storey).map(([thick]) => thick),
     [usual] = all,
-    guessed = storey.level.walls.some(wall => wall.guessed && wall.thick === usual),
+    guessed = isGuessed(storey.level, usual),
     words = (thick: number) => fixed(thick * 100, 0) + ' cm'
   if (usual === undefined) return
   if (guessed)
@@ -601,14 +657,16 @@ function askTheRest(upper: HomeLevel | undefined, home: Home3D, lists: Lists, sl
 }
 
 /** Rooms under the slopes cover the whole of a rectangle, or the page does not calculate them. */
-function underSlopes({ pts, upper }: Plan) {
-  if (upper || pts.length > 4)
+function underSlopes(ground: Storey, upper: Storey) {
+  const change = against(upper.body)(ground.fit)
+  if ([ground, { ...upper, change }].some(storey => sizeOf(storey.change) > mostChange * storey.body.areaM2))
     refuse(
       L(
         'Avec des chambres sous les pentes, la page calcule un rectangle seulement, sous un toit entier.',
         'With rooms under the slopes the page calculates a rectangle only, under one whole roof.'
       )
     )
+  Object.assign(upper, { fit: ground.fit, change })
 }
 
 /** The plan of the house in a `Home.xml`. Throws `Refused`, with the reason in words. */
@@ -621,22 +679,27 @@ export function planOfDrawing(drawing: Home3D, said: ImportAnswers = {}): PlanIm
     lean = leaning(home.levels.flatMap(({ walls }) => walls)),
     levels = chosen(home, lean, lists),
     [down, up] = [L('Rez-de-chaussée', 'Ground floor'), L('Étage', 'Upper floor')],
-    ground = storeyOf(levels.ground, down, lean, undefined, lists, said)
+    under = Boolean(levels.upper && said.slopes),
+    most = under ? 4 : mostWalls,
+    ground = fitted(storeyOf(levels.ground, down, lean, undefined, lists, said), 20, most)
+  if (!under) near(ground, down)
   judge(ground, down, lists)
   leftOut(ground, lean, lists)
-  const origin: XY = [ground.fit.x[0], ground.fit.y[0]],
+  const origin = cornerOf(ground.fit),
     plan: Plan = { ...floorFrom(ground.body, ground.fit, origin), placed: [] }
   giveThickness(plan, ground, lists)
   sound(plan)
   const ceiling = ceilingOf(ground, levels.upper, down, lists),
-    upper = levels.upper && storeyOf(levels.upper, up, lean, ground, lists, said),
-    storeys = [ground, ...(upper ? [upper] : [])],
-    under = Boolean(upper && said.slopes)
+    upper = levels.upper && fitted(storeyOf(levels.upper, up, lean, ground.fit, lists, said), leastUpperM2, most),
+    storeys = [ground, ...(upper ? [upper] : [])]
   if (upper) {
+    if (under) underSlopes(ground, upper)
+    else {
+      near(upper, up)
+      addUpper(plan, ground, upper, origin, lists)
+    }
     judge(upper, up, lists)
     leftOut(upper, lean, lists)
-    addUpper(plan, ground, upper, origin, lists)
-    if (under) underSlopes(plan)
   }
   if (Math.abs(lean) > 0.3)
     lists.simplified.push(
@@ -653,6 +716,7 @@ export function planOfDrawing(drawing: Home3D, said: ImportAnswers = {}): PlanIm
       levels.ground.openings.some(({ words }) => isGarage(words)) ||
       levels.ground.rooms.some(({ name }) => !name.trim()) ||
       lists.questions.some(({ kind }) => kind === 'space' || kind === 'whole')
+  tellInside(storeys, insideM2, lists)
   addGarage(plan, ground, origin, ceiling, { two: Boolean(upper), named, hinted }, lists)
   cutAtCeiling(levels.ground, levels.upper, ceiling, lists)
   const glass = storeys.map((storey, i) =>
@@ -673,7 +737,7 @@ export function planOfDrawing(drawing: Home3D, said: ImportAnswers = {}): PlanIm
       ...(front === undefined ? {} : { front }),
       ...(roomsM2 === undefined ? {} : { roomsM2 }),
       floors: storeys.map(({ body, fit }, i) => ({
-        ...{ drawnM2: body.areaM2, planM2: areaOf(cornersOfFit(fit)) },
+        ...{ drawnM2: body.areaM2, planM2: areaOf(fit) },
         openings: glass[i]
       })),
       doubts: storeys.flatMap(({ doubts }) => doubts)
