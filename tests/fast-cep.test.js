@@ -86,6 +86,13 @@ describe('several equal machines agree with the library', () => {
   }
 })
 
+describe('one machine for the air of the rooms and the hot water agrees with the library', () => {
+  // It heats beside another machine that cools, and it heats and cools (AMB-291 and AMB-300).
+  for (const [seed, profile] of inTurn([34, 24])) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'cooled together'), profile)))
+  }
+})
+
 describe('an electric heater without a tank agrees with the library', () => {
   for (const profile of both) it(`beside electric heaters, ${profile}`, () => {
     const house = instantHouse(exampleHouse('electric'))
