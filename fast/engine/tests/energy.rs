@@ -528,6 +528,29 @@ fn an_office_cooled_in_one_part() {
     }
 }
 
+/// The office cooled in one part, whose indoor units and radiators have fans of their own.
+#[test]
+fn an_office_with_fans_in_its_emitters() {
+    let mut s = site();
+    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let found = other("office-with-fans-in-its-emitters");
+    let j = found.get("house").unwrap();
+    let [warm, cold] = split_unit();
+    let split = joined(&[&[4.0], &warm, &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0, 1.0], &cold]);
+    let meeting = office_part(j, 0, s.moisture, &[1.0; 3], &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], &split, &[0.0]);
+    let work = office_part(j, 1, s.moisture, &[1.0; 3], &[0.7, 0.5, 0.2, 1.8, 0.0, 1.0], &[3.0, 16000.0, 0.0], &[0.0]);
+    let fans = [vec![0.0, 1.0, 1.0, 1.0, 3.0, 0.0, 210.0, 140.0, 80.0, 0.0, 2400.0, 1700.0, 1100.0], vec![1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 300.0, 190.0, 110.0, 0.0, 0.0, 0.0, 0.0]];
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[meeting, work]), &listed(&[0, 1].map(office_unit)), &[0.0; 5], &[1.0, 500.0, 1150.0, 500.0, 1150.0], &[0.0], &listed(&fans)]);
+    let a = s.run(&v);
+    println!("fans in the emitters: {a:?}");
+    let year = found.get("year").unwrap();
+    let cep = year.get("cep-of-a-building@building").unwrap();
+    for (x, k) in a[3..11].iter().zip(list(cep, "O_Cef_imp")) {
+        near(*x, k.num().unwrap(), 1e-8);
+    }
+    near(a[0], per_year(cep, "Cep"), 1e-8);
+}
+
 /// The office in two parts with an air-air machine for both: in one hour it can cool the meeting rooms and give that heat to the others.
 #[test]
 fn an_office_with_one_machine_for_its_air() {

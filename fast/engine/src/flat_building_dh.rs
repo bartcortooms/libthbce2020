@@ -825,6 +825,8 @@ impl Desk {
                     heat: s.heat,
                     cold: Emitter::BBIO,
                     fans: &s.fans,
+                    local: &[],
+                    coil: Coil::REFRIGERANT,
                     limits: Some(Limits { theta_iifr_plus: usage.theta_iifr_plus, correction: 0.0, home: of_homes(z.zone.usage) }),
                     storage: Some(Storage::of(s.slow[0], s.slow[1], s.slow[2], s.slow[3])),
                     omega_first: None,

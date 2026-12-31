@@ -446,6 +446,36 @@ fn season(g: &G, r: &Rules) -> Out {
     Ok(vec![("Aut_ch_pro", v(f(n.aut_ch_pro))), ("Aut_fr_pro", v(f(n.aut_fr_pro))), ("Saison_gr", v(n.saison as f64)), ("Nb_redemarrage", v(n.nb_redemarrage))])
 }
 
+fn local_fans(g: &G, _: &Rules) -> Out {
+    use thbce::local_fans::*;
+    const NAMES: [&str; 5] = ["stopped", "super-low", "low", "middle", "high"];
+    let h = LocalHour {
+        season: [g.b("Aut_ch_eff"), g.b("Aut_fr_eff")], restart: g.b("i_relance"), occupied: g.b("i_occ_zone"), occupied_before: g.b("i_occ_zone_1"), needs: g.b("id_bch") || g.b("id_bfr"), area: g.n("A_gr"),
+    };
+    let (mut watts, mut flows) = (vec![], vec![]);
+    for i in 0..g.len("Gest_VCV") {
+        let l = |k: &str| g.l(k)[i];
+        // The engine takes what an emitter can do from its shares.
+        only([("Rat_eff_ch", "id_em_chaud"), ("Rat_eff_fr", "id_em_froid")].iter().all(|(share, can)| (l(share) > 0.0) == (l(can) == 1.0)), "an emitter with a share of what it cannot do")?;
+        let control = match g.words("Gest_VCV")[i] {
+            "none" => {
+                watts.push(0.0);
+                flows.push(0.0);
+                continue;
+            }
+            "manual" => LocalControl::Manual,
+            "automatic-always-on" => LocalControl::AlwaysOn(l("i_spv") == 1.0),
+            _ => LocalControl::WithStop,
+        };
+        let fan = LocalFan { shares: [l("Rat_eff_ch"), l("Rat_eff_fr")], control, watts: [l("P_VCV_SPV"), l("P_VCV_PV"), l("P_VCV_MV"), l("P_VCV_GV")], flows: [l("Q_v_recirc_PV"), l("Q_v_recirc_MV"), l("Q_v_recirc_GV")] };
+        let before = [Speed::Stopped, Speed::SuperLow, Speed::Low, Speed::Middle, Speed::High][NAMES.iter().position(|n| *n == g.words("vitesse_1")[i]).unwrap()];
+        let now = fan.speed(&h, l("Q_sys_ch_em"), -l("Q_sys_fr_em"), before);
+        watts.push(fan.electricity(now));
+        flows.push(fan.flow(now));
+    }
+    Ok(vec![("W_vent_loc_tot", v(watts.iter().sum())), ("W_vent_loc", watts), ("Q_v_recirc", flows)])
+}
+
 fn between_rooms(g: &G, _: &Rules) -> Out {
     let run = |k: [&str; 2]| MachineHour { q_fou: g.n(k[0]), q_cons: g.n(k[1]), ..Default::default() };
     let (cold, warm, called) = (run(["Q_fou_fr", "Q_cons_fr"]), run(["Q_fou_appel", "Q_cons_appel"]), g.b("appel_ch"));
@@ -479,8 +509,13 @@ fn moisture(g: &G, _: &Rules) -> Out {
 }
 
 fn coil(g: &G, _: &Rules) -> Out {
-    only(g.len("batterie") == 1 && g.w("batterie") == "constant" && g.w("id_type") == "fictitious", "a coil with water, or several emitters")?;
-    let (air, dry) = coil_of_an_air_conditioner(g.n("Q_sys_fr_em"), g.n("theta_i_mean"));
+    only(g.len("batterie") == 1 && g.w("batterie") != "none", "no coil, or several emitters")?;
+    let theta = match (g.w("id_type"), g.w("id_gest_fr")) {
+        ("fictitious", _) => Coil::REFRIGERANT.theta,
+        (_, "constant-return") => g.n("theta_ret_dim_fr") - g.n("dtheta_em_dim_fr").abs() / 2.0,
+        _ => g.n("theta_dep_dim_fr") + g.n("dtheta_em_dim_fr").abs() / 2.0,
+    };
+    let (air, dry) = Coil { theta, modulated: g.w("batterie") == "modulated" }.air(g.n("Q_sys_fr_em"), g.n("theta_i_mean"), g.n("Q_m_recirc"));
     Ok(vec![("Q_m_recirc_eff", v(air)), ("omega_sat", v(dry))])
 }
 fn drying(g: &G, _: &Rules) -> Out {
@@ -1407,7 +1442,7 @@ fn vectors() {
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
-        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("cooling-pipes-between-groups", shared_cold), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
+        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
         ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];

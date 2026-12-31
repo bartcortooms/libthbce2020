@@ -33,6 +33,8 @@
 //!    - flag: it heats, and with 1 the machine as `flat_plant::pump_use` reads it for warm air: 25 COP, 25 kW absorbed, W at rest, `D_fou0`, `LR`, `Ccp`, and its limits. The fans of the indoor units are in the kW (p. 912);
 //!    - flag: it cools, and with 1 the same for cold air, as in `flat_plant::cooling`: 20 EER, 20 kW absorbed and so on.
 //!    The numbers are those of all equal machines together. It has no backup heater.
+//! 9. May be left out, with nothing behind it: the list of groups with fans inside their emitters, such as fan coils or indoor units whose fans are not in the power of a machine (pp. 524 to 527).
+//!    Each has the number of the group, counted through the building, and the list of its emitters with fans, as `local_fans.rs` reads them. `flat_cep.rs` has the same list of emitters for a house.
 //!
 //! A zone: the first seven items of a zone in `flat_building.rs`, from its use to its list of groups, and then the list of its ventilation systems as in `flat_building_dh.rs`. Behind each system comes its electricity:
 //! - with a unit, also one with coils, `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
@@ -139,6 +141,7 @@ use crate::generation::*;
 use crate::heat_network::Substation;
 use crate::heat_pump::Machine;
 use crate::house::lump_sum_of_a_use;
+use crate::local_fans::LocalFan;
 use crate::openings::windows_crossed;
 use crate::pipes::*;
 use crate::plant::{Equipment, HeatSource, HousePlant, WaterSource};
@@ -188,6 +191,8 @@ pub struct Behind {
     pub pipes: Option<(HeatingPipes, f64)>,
     pub taps: Option<(f64, TapLosses)>,
     pub fans: Vec<Fans>,
+    /// Fans inside the emitters.
+    pub local: Vec<LocalFan>,
     pub aired: [f64; 2],
 }
 
@@ -278,7 +283,7 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
         cold = Some(emitter(r)?);
         clock = [CoolingClock::FixedHours, CoolingClock::FixedHoursIndoor, CoolingClock::None][r.index(2)?];
     }
-    Ok(Behind { heat, cold, programmer, base, by_unit: [warm_air, cooled == 1], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, aired })
+    Ok(Behind { heat, cold, programmer, base, by_unit: [warm_air, cooled == 1], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, local: Vec::new(), aired })
 }
 
 fn exchanger(r: &mut Reader) -> R<Exchanger> {
@@ -464,7 +469,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION} for the use of energy"));
     }
-    let zones = r.many(1000, |r| {
+    let mut zones = r.many(1000, |r| {
         let mut all = Vec::new();
         let zone = zone(rules, r, true, &mut |r, usage, g| {
             all.push(behind(rules, r, usage, g.flat.area)?);
@@ -511,6 +516,14 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let machines = if r.at < r.v.len() { r.many(1000, |r| air_machine(r, &groups, &mut taken))? } else { Vec::new() };
     if groups.iter().enumerate().any(|(k, g)| g.by_machine != [taken[0][k], taken[1][k]]) {
         return heaters_error("a group and the machines for the air of several groups do not say the same of each other");
+    }
+    let total = groups.len();
+    let local = if r.at < r.v.len() { r.many(total, |r| Ok((r.index(total - 1)?, r.many(100, LocalFan::read)?)))? } else { Vec::new() };
+    for (k, fans) in local {
+        let Some(group) = zones.iter_mut().flat_map(|z| &mut z.behind).nth(k).filter(|g| g.local.is_empty()) else {
+            return Err("building: the fans inside the emitters of a group are given twice".into());
+        };
+        group.local = fans;
     }
     r.end()?;
     Ok(CepBuilding { zones, generations, coolers, machines, lifts, parks, panels, climate_zone, summer })
@@ -588,7 +601,7 @@ impl Plant for GroupPlant<'_> {
         self.own.as_mut().map_or(Ok((0.0, 0.0)), |(p, _)| p.cool_the_floor(i, season, h, theta_iifr))
     }
     fn dries(&self) -> bool {
-        self.of.by_machine[1] && self.rules.drying == Drying::EveryCoil || self.own.as_ref().is_some_and(|(p, _)| p.dries())
+        self.of.by_machine[1] || self.own.as_ref().is_some_and(|(p, _)| p.dries())
     }
     fn has_pipes(&self) -> bool {
         self.of.pipes.is_some() || self.own.as_ref().is_some_and(|(p, _)| p.has_pipes())
@@ -1035,6 +1048,8 @@ impl Desk {
                     heat: s.heat,
                     cold: s.cold.unwrap_or(Emitter::BBIO),
                     fans: &s.fans,
+                    local: &s.local,
+                    coil: Coil::REFRIGERANT,
                     limits: None,
                     storage: None,
                     omega_first: None,

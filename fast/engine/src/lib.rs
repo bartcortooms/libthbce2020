@@ -34,6 +34,7 @@ pub mod house;
 pub mod json;
 pub mod invented;
 pub mod lighting;
+pub mod local_fans;
 pub mod openings;
 pub mod pipes;
 pub mod plant;

@@ -193,6 +193,25 @@ def partly_cooled(plan, year, house, things):
     the_machine(plan, year, things)
 
 
+def with_fans_in_its_emitters(plan, year, house, things):
+    """The partly cooled office. The indoor units of the meeting rooms have fans that their machine does not count, and the radiators of the work rooms too, set by hand."""
+    partly_cooled(plan, year, house, things)
+    fans = {'meeting-rooms': dict(id_em_chaud=[1], id_em_froid=[1], Gest_VCV=['automatic-with-stop'], i_spv=[0], P_VCV_GV=[210], P_VCV_MV=[140], P_VCV_PV=[80], P_VCV_SPV=[0], Q_v_recirc_GV=[2400], Q_v_recirc_MV=[1700], Q_v_recirc_PV=[1100]),
+            'work-rooms': dict(id_em_chaud=[1], id_em_froid=[0], Rat_eff_fr=[0], Gest_VCV=['manual'], i_spv=[0], P_VCV_GV=[300], P_VCV_MV=[190], P_VCV_PV=[110], P_VCV_SPV=[0], Q_v_recirc_GV=[0], Q_v_recirc_MV=[0], Q_v_recirc_PV=[0])}
+    change(plan, 'recovered-losses', phi_vent_loc_vc=None)
+    change(plan, 'cooling-coils-of-the-emitters', Q_m_recirc=None)
+    change(plan, 'water-balance-with-drying', Q_m_recirc=None)
+    change(plan, 'energy-use-of-a-zone-or-building', W_vent_loc_tot=None)
+    for group, values in fans.items():
+        things[group]['runs']['fans-of-the-emitters'] = 'all'
+        # Before the coil, which looks at the air of the fans.
+        steps = year['order']['instead']['water-balance-of-a-group@meeting-rooms'] if group == 'meeting-rooms' else year['order']['hour']
+        steps.insert(0, f'fans-of-the-emitters@{group}')
+        plan['data'].append(row(group, 'fans-of-the-emitters', A_gr=144 if group == 'meeting-rooms' else 336, **values))
+    plan['given'].append(rule('energy-use-of-a-zone-or-building@building.W_vent_loc_tot', 'all_of([fans-of-the-emitters@meeting-rooms.W_vent_loc_tot], [fans-of-the-emitters@work-rooms.W_vent_loc_tot])'))
+    year['checks'] += [{'name': f'fans in the emitters, kWh, {g}', 'rule': 'kWh', 'of': [f'fans-of-the-emitters@{g}.W_vent_loc_tot']} for g in fans]
+
+
 def air_that_warms_and_cools(plan, year, things, group, area):
     """The group has indoor units for warm and cold air, which also dry it."""
     things[group]['words'] = ['emitters-without-pipes', 'season-with-cooling']
@@ -414,13 +433,16 @@ def office_with_treated_air(plan, year, house, things):
 
 # The buildings, and those that do not begin with the office.
 BASES = {'flats-on-a-heat-network': BLOCK}
-BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-one-machine-for-its-air': one_machine_for_the_air}
+BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters}
 
 
 def main():
     folder = Path(sys.argv[1])
     there = folder / 'spec'
     shutil.copytree(SPEC, there, ignore=shutil.ignore_patterns('JOURNAL.md', '__pycache__', 'vectors'), dirs_exist_ok=True)
+    # The first speed of a fan is a word, and the program knows only numbers as first values.
+    join = there / 'tools' / 'join.py'
+    join.write_text(join.read_text().replace('FIRST = {', "FIRST = {'stopped': lambda join: ['stopped'], ", 1))
     data = there / 'year' / 'buildings'
     file = HERE / 'other-energy.json'
     out = json.loads(file.read_text()) if file.exists() else {'about': 'Written by other_energy.py. All values are invented.', 'buildings': {}}
