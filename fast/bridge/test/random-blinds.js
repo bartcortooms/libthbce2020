@@ -1,5 +1,12 @@
 import { dice } from './random-house.js'
 
+/** What `of` gives for a seed, with such blinds. */
+export const blinded = of => seed => {
+  const declaration = of(seed)
+  withBlinds(seed, declaration.building)
+  return declaration
+}
+
 /** Venetian blinds of any kind on the vertical windows of a building. `clock`: that of every control, where only one is wanted. */
 export function withBlinds(seed, building, clock) {
   const { chance, between, one, whole } = dice(seed + 7000)

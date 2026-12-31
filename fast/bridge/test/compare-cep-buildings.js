@@ -10,6 +10,7 @@
 //
 // Neither the studies nor that weather belong in this repository.
 import { flatsOf } from '../../../tests/flats-fixture.js'
+import { blinded } from './random-blinds.js'
 import { hourColumnsCepBuilding, hourColumnsCepGroup } from '../index.js'
 import { T, fast } from './compare.js'
 import { randomEnergy } from './compare-cep.js'
@@ -147,6 +148,7 @@ export function withNetwork(seed) {
 export const network = (from, number) => rooms(from, number, withNetwork)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
+export const blinds = (from, number) => rooms(from, number, blinded(randomOffices))
 const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)
 export async function* flats(from = 0, number = 5, more = '') {
   for (const seed of count(from, +number)) {
@@ -158,7 +160,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, network, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

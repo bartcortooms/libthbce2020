@@ -147,10 +147,9 @@ const pairsOf = ({ tliiApDir, tlidApDir, tldApDif, tliiApRef, tlidApRef }) => ({
   reflectedLight: { global: tliiApRef + tlidApRef, diffuse: tlidApRef } })
 
 /** What differs between the calculations for a Venetian blind: its factors, and whether the window keeps its conductance behind an automatic one. */
-export const blindsIn = (indicator, ids = []) => ({ factors: indicator === 'bbio' ? 'manualVenetianOptics' : 'manualVenetianOpticsThC', keepsConductance: ids.includes('BLIND_KEEPS_U_VALUE'), asInBbio: ids.includes('BLIND_AS_IN_BBIO'), dh: indicator === 'dh' })
-function venetianOf(window, { factors, dh, asInBbio }, bSolar, where) {
+export const blindsIn = (indicator, ids = []) => ({ factors: indicator === 'bbio' ? 'manualVenetianOptics' : 'manualVenetianOpticsThC', keepsConductance: ids.includes('BLIND_KEEPS_U_VALUE'), dh: indicator === 'dh' })
+function venetianOf(window, { factors, dh }, bSolar, where) {
   refuse(window.inclination !== 90 || !lib.hasVenetianControl(window), 'VENETIAN_BLIND', where)
-  refuse(asInBbio && window.gpmControl === 'auto', 'VENETIAN_BLIND', where)
   const optics = window[factors], { manualVenetianOpticsThD: vertical } = window
   refuse(dh ? vertical === undefined : optics === undefined, 'VENETIAN_BLIND', where)
   refuse(optics?.kind === 'SUN_TRACKING_BAY' && window.gpmControl !== 'auto', 'VENETIAN_BLIND', where)

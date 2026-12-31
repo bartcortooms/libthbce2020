@@ -1,6 +1,9 @@
 // Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
 // a new rule in the register is in neither list, so the test fails until somebody decides.
 
+/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. */
+export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light']
+
 /** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for those with a reason and for `bridge`: that asks the engine for an option under another name, or changes what goes in. */
 export const supported = {
   WINDOWS_ALL_YEAR: 'engine',
@@ -47,7 +50,7 @@ export const supportedDh = {
   SLOW_STORAGE_STANDS_STILL: 'engine',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
-  BLIND_AS_IN_BBIO: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)',
+  BLIND_AS_IN_BBIO: 'engine',
   BLIND_KEEPS_U_VALUE: 'bridge'
 }
 /** Known, for the Cep. `bridge`: it changes a product or a part of the building, before the engine begins. */
