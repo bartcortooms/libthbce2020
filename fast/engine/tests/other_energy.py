@@ -305,6 +305,35 @@ def one_machine_for_the_air(plan, year, house, things):
     year['checks'] += [{'name': 'heat of the machine, kWh', 'rule': 'kWh', 'of': [f'{both}@{pump}.Q_fou_ch']}, {'name': 'heat asked of the machine, kWh', 'rule': 'kWh', 'of': [f'generation-control@{generation}/heating.Q_req_tot_sr']}]
 
 
+def one_machine_and_one_network(plan, year, house, things):
+    """The same with one network without water for both groups, as the specification chooses: their air then counts by floor area."""
+    one_machine_for_the_air(plan, year, house, things)
+    network, groups, generation = 'air-network', ['meeting-rooms', 'work-rooms'], 'rooms-generation-m'
+    warm, cold = 'pipes-between-groups', 'cooling-pipes-between-groups'
+    things[network] = {'is': 'the refrigerant between the machine and both groups', 'part_of': 'building', 'words': [], 'runs': {warm: 'all', cold: 'all'}}
+    hour = year['order']['hour']
+    hour[hour.index(f'{warm}@{groups[0]}')] = f'{warm}@{network}'
+    hour[hour.index(f'{cold}@{groups[0]}')] = f'{cold}@{network}'
+    for component in (warm, cold):
+        hour.remove(f'{component}@{groups[1]}')
+        for g in groups:
+            del things[g]['runs'][component]
+        values = {k: v for d in plan['data'] if d['component'] == component and d['at'] == groups[0] for k, v in d['values'].items()}
+        plan['data'] = [d for d in plan['data'] if d['component'] != component] + [row(network, component, **{k: v * 2 if isinstance(v, list) else v for k, v in values.items()} | {'A_gr': [144, 336]})]
+    of_both = lambda text: 'all_of(' + ', '.join(f'[{text.replace("@", "@" + g)}]' for g in groups) + ')'
+    # A rule about both networks becomes one about the only one, and what a group asks for goes through it.
+    for g in plan['given']:
+        if isinstance(g.get('is'), str):
+            for component in (warm, cold):
+                g['is'] = re.sub(rf'(?<=[\[]){component}@(?:meeting|work)-rooms\.', f'{component}@{network}.', g['is'])
+            if str(g.get('input')).startswith(('temperature-of-a-generation@', 'demand-and-temperature-for-cooling@', f'generation-control@{generation}/heating.Q_sys')):
+                g['is'] = re.sub(r'all_of\((\[[^]]*\]), \1\)', r'all_of(\1)', g['is'])
+    plan['given'] += [rule(f'{warm}@{network}.{x}', of_both(y)) for x, y in {
+        'i_relance_ds': 'restart-of-heating@.i_relance', 'Q_sys_ch_ds': 'heating-and-cooling-need@.Q_sys_ch_em', 'Rat_eff_ch_ds': 'equivalent-emitter-of-a-group@.Rat_eff_ch', 'theta_i_mean': 'group-heat-balance@/real-power.theta_i_mean'}.items()]
+    plan['given'] += [rule(f'{cold}@{network}.{x}', of_both(y)) for x, y in {
+        'i_relance_ds': 'restart-of-heating@.i_relance', 'Q_sys_fr_ds': 'cooling-need-with-drying@.Q_sys_fr_tot_em', 'Rat_eff_fr_ds': 'equivalent-cooling-emitter-of-a-group@.Rat_eff_fr', 'theta_i_mean': 'group-heat-balance@/real-power.theta_i_mean'}.items()]
+
+
 def the_machine(plan, year, things):
     """The split unit of the home of the specification, in place of the radiators of the meeting rooms. Its powers are those of its tables."""
     group, generation, pump = 'meeting-rooms', 'rooms-generation-m', 'outdoor-unit'
@@ -467,7 +496,7 @@ def on_ground_water(plan, year, house, things):
 
 # The buildings, and those that do not begin with the office.
 BASES = {'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank'}
-BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air}
+BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network}
 
 
 def calculated(there, name, plan, about):

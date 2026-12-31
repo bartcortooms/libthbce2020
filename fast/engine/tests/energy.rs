@@ -680,7 +680,7 @@ fn an_office_with_fans_in_its_emitters() {
 #[test]
 fn an_office_with_one_machine_for_its_air() {
     let mut s = site();
-    // In that year each group has a network of its own, although the specification chooses one for all.
+    // In the first year each group has a network of its own, in the second both have the same.
     s.rules = s.desk.rules("specification,temperature-of-a-generation.one-shared-network-or-several=one-each,demand-and-temperature-for-cooling.one-shared-network-or-several=one-each").unwrap();
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
     let found = other("office-with-one-machine-for-its-air");
@@ -694,6 +694,10 @@ fn an_office_with_one_machine_for_its_air() {
     let parts = [0, 1].map(|i| office_part(found.get("house").unwrap(), i, s.moisture, &[3.0, 1.0, 1.0], &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], &[0.0; 2], &[2.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0]));
     let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&parts), &listed(&[0, 1].map(office_unit)), &[0.0; 5], &[1.0, 500.0, 1150.0, 500.0, 1150.0],
         &[1.0, 2.0, 0.0, 1.0, 2.0, 0.0, 1.0, 0.0, 1.0, 1.0], &warm, &[1.0], &cold]);
+    // The reading that the specification chooses: one network for both groups.
+    let one = s.desk.rules("specification").unwrap();
+    let of_both = s.desk.building_cep(s.place, one, &v, &[], false).unwrap();
+    same_uses(&of_both, other("office-with-one-machine-and-one-network").get("year").unwrap().get("cep-of-a-building@building").unwrap());
     let a = s.run(&v);
     println!("one machine for the air: {a:?}");
     timed("one machine for the air", || drop(s.run(&v)));
