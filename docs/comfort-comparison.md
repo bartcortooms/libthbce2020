@@ -64,6 +64,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Bbio | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
 | Bbio | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
+| Bbio | `windows-both-seasons` | `WINDOWS_WITH_BOTH_SEASONS` | Yes |
 | Bbio | `season-hour` | `SEASON_AT_8_UTC` | Yes |
 | DH | `opaque-sun` | `OPAQUE_WINTER_FACTOR` | Yes |
 | DH | `window-sun` | `WINDOW_FACTORS_BY_SEASON` | Yes |
@@ -109,6 +110,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Cep | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
 | Cep | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
+| Cep | `windows-both-seasons` | `WINDOWS_WITH_BOTH_SEASONS` | Yes |
 | Cep | `summer-season` | `SUMMER_SEASON_WITHOUT_COOLING` | Yes |
 | Cep | `season-hour` | `SEASON_AT_8_UTC` | Yes |
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
@@ -161,6 +163,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
 | `WIND_SECTOR_LIMIT` | A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first. | It counts in the sector that starts there: a sector has its lower limit and not its upper one. §5.13.3.2.6, equation 253, pp. 269 and 270 | Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it |
 | `LAMPS_WARM_NEXT_HOUR` | The heat of the lamps reaches the rooms one hour later, like that of pipes and tanks. The electricity stays in its hour. | It is added to the heat of people and appliances. The text names no delay, so it counts in the same hour. §7.1.3.7, p. 501, and §5.21.3.9, equations 346 to 348, p. 316 | Homes, and the Bbio of other buildings. The DH and Cep of offices and teaching do not take it |
+| `WINDOWS_WITH_BOTH_SEASONS` | While heating is allowed, windows are used as in the heating season, also when the cooling season has begun. In an air-conditioned home they stay shut only once the heating season is over. | The limits of the heating season hold only for a heating season without cooling. In the Bbio windows then open from a lower temperature indoors. In the Cep those of an air-conditioned home stay shut all through its cooling season. §5.13.1, p. 255, §5.13.3.1, Table 42 and equations 242 and 243 | Windows that open, while both seasons run together. In the Cep only those of homes with cooling |
 | `SUMMER_SEASON_WITHOUT_COOLING` | A home without cooling has the cooling season that it would have with it. Nothing cools in it, but its shutters and blinds are used as in summer. Windows follow the text. The DH gives such a season to every building. | A group without cooling has no cooling season, all year. Outside the heating season its shutters stay as between two seasons. §4.6.3.2, p. 90 | Homes without cooling |
 | `SEASON_AT_8_UTC` | A heating or cooling season starts and ends at 8 h UTC all year: at 9:00 in winter time and at 10:00 in summer time. The sums over four weeks end at that hour too. | It starts and ends at 9 h legal time, so at 9:00 by the clock all year. §4.6.3.1.1 to §4.6.3.2.5, pp. 86 to 93, and §3.1.3.3, p. 31 | Every building |
 | `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes that store more heat over the year than over two weeks, such as those on a floor against the ground |

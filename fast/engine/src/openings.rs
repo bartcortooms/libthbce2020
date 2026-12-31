@@ -93,12 +93,15 @@ fn by_room(rules: &Rules, theta: f64, before: f64, ratio: f64, branch: bool, l: 
 /// belong to the hour before.
 pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut OpeningState) -> f64 {
     let thb = h.calc == Calc::ThB;
+    // Rule WINDOWS_WITH_BOTH_SEASONS: with both seasons the windows have that of the heating, and a cooled group may open them.
+    let both = h.saison == 4 && rules.windows_both_seasons == WindowsBothSeasons::Closest;
+    let saison = if both { 3 } else { h.saison };
     let by_hand_only = thb || !k.automatic;
     let clock_table = if rules.opening_clock == OpeningClock::End { h.hleg } else { h.hleg_deb };
     let clock_awake = if rules.opening_clock == OpeningClock::Start { h.hleg_deb } else { h.hleg };
     let cpr = if !h.i_occ {
         0.0
-    } else if h.saison == 3 {
+    } else if saison == 3 {
         0.3
     } else if k.br == 1 {
         1.0
@@ -107,13 +110,13 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     } else {
         0.3
     };
-    let sign = if h.saison == 3 { 1.0 } else { -1.0 };
+    let sign = if saison == 3 { 1.0 } else { -1.0 };
     let start = if rules.opening_start == OpeningStart::OneDegree { 1.0 } else { 2.0 };
     // Rule WINDOWS_ALL_YEAR: also in the heating season, by all occupants, from the lower temperature.
     let all_year = thb && rules.windows_all_year == WindowsAllYear::Closest;
-    let whole_year = all_year && h.saison == 3;
+    let whole_year = all_year && saison == 3;
     // Rule WINDOWS_IN_HEATING_SEASON: the same in the summer comfort and the energy use. They shut where the text has it.
-    let lower = whole_year || (!thb && rules.windows_heating_season == WindowsHeatingSeason::Closest && h.saison == 3);
+    let lower = whole_year || (!thb && rules.windows_heating_season == WindowsHeatingSeason::Closest && saison == 3);
     let printed = h.theta_iifr_plus + h.dtheta_conf_adapt + sign;
     let ouv2 = if lower { printed - 1.0 } else { printed };
     let pocc = if lower { 1.0 } else { h.pocc };
@@ -175,7 +178,7 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
         share_auto = mod_ext(rules, h.theta_ext, low, high, h.theta_op_1 - cooler) * st.auto;
     }
     st.branch_auto = if st.auto == 1.0 { true } else if st.auto == 0.0 { false } else { old.branch_auto };
-    if !thb && h.cooled && h.aut_fr_pro {
+    if !thb && h.cooled && h.aut_fr_pro && !both {
         return 0.0;
     }
     let occ = h.i_occ as u8 as f64;

@@ -2591,8 +2591,9 @@ export class ModuleIntegrator {
       hourOfDay
     );
     const iocc = occupied ? 1 : 0;
-    const isHeatingSeasonWithoutCooling =
-      seasonalAuthorization.heatingAuthorized && !seasonalAuthorization.coolingAuthorized;
+    // Our hypothesis WINDOWS_WITH_BOTH_SEASONS (AMB-620): the text has the limits of the heating season only while cooling is not authorised.
+    const isHeatingSeasonWithoutCooling = seasonalAuthorization.heatingAuthorized &&
+      (!seasonalAuthorization.coolingAuthorized || usesBbioRule(this.bbioProfile, 'WINDOWS_WITH_BOTH_SEASONS'));
 
     // Pocc — §5.9.3.2.4 definition, values from Figure 34 (REQ-027/REQ-024);
     // Tableau 41's « 0,5 » row is P_derog_ouv, not Pocc. Unknown usage fails fast.

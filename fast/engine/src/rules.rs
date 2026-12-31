@@ -156,6 +156,8 @@ rules! {
     windows_heating_season: WindowsHeatingSeason = "WINDOWS_IN_HEATING_SEASON" { Published = "published", Closest = "closest" }
     fans_setpoint: FansSetpoint = "FANS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     slow_storage: SlowStorage = "SLOW_STORAGE_STANDS_STILL" { Published = "published", Closest = "closest" }
+    /// `closest`: while a group is heated its windows have the heating season, also when it is in its cooling season. For the Bbio and the energy use.
+    windows_both_seasons: WindowsBothSeasons = "WINDOWS_WITH_BOTH_SEASONS" { Published = "published", Closest = "closest" }
     // The same, for the energy use alone.
     /// `closest`: a home without cooling has the season that it would have with it.
     summer_season: SummerSeason = "SUMMER_SEASON_WITHOUT_COOLING" { Published = "published", Closest = "closest" }

@@ -48,7 +48,8 @@ describe('the fast Bbio agrees with the library', () => {
   }
   for (const [id, { words }] of Object.entries(officialDifferences)) if (words.bbio && supported[id] === 'engine') {
     it(`${id} by itself`, async () => {
-      const study = withBbioProfile(await randomStudy(6), 'hypotheses:' + words.bbio)
+      // In house 89 the heating and the cooling season run together.
+      const study = withBbioProfile(await randomStudy(id === 'WINDOWS_WITH_BOTH_SEASONS' ? 89 : 6), 'hypotheses:' + words.bbio)
       expect(rulesOf(preparedBbio(study))).toEqual([id])
       await agree(study)
     })

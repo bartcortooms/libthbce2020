@@ -695,10 +695,14 @@ export function thcEffectiveSeasonType(heatingAuthorized: boolean, coolingAuthor
  * chauffage sans refroidissement) »; the Th-C bay control keys on the own Saison(j) = 3 exactly. By
  * p. 90 an uncooled group has Aut_fr,pro = 0 all year, so for its windows this equals its heating authorisation.
  * Under SUMMER_SEASON_WITHOUT_COOLING too: that season is for its shutters and changes no window (AMB-088).
+ * Our hypothesis WINDOWS_WITH_BOTH_SEASONS (AMB-620) has the same for a cooled group.
  */
-export function thcBayHeatingSeasonWithoutCooling(ownSeason: SeasonalAuthorization, cooled: boolean): boolean {
-  return cooled ? ownSeason.seasonType === SeasonType.HEATING : ownSeason.heatingAuthorized;
+export function thcBayHeatingSeasonWithoutCooling(ownSeason: SeasonalAuthorization, cooled: boolean, bothSeasons = false): boolean {
+  return cooled && !bothSeasons ? ownSeason.seasonType === SeasonType.HEATING : ownSeason.heatingAuthorized;
 }
+/** AMB-077: the windows of a cooled group stay shut in its cooling season. Under WINDOWS_WITH_BOTH_SEASONS only once its heating season is over. */
+export const thcBayInCoolingSeason = (ownSeason: SeasonalAuthorization, cooled: boolean, bothSeasons: boolean): boolean =>
+  cooled && ownSeason.coolingAuthorized && !(bothSeasons && ownSeason.heatingAuthorized);
 
 /**
  * REQ-089: both Th-C engines prepare cooling before the group's thermal step.
@@ -1412,6 +1416,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const besideWater = hydraulicInput?.heatingInstallation.electricEmitter?.generator;
   if (unitHeaters === undefined && checkpoint?.state?.electricHeaters !== undefined) throw new Error('A Th-C checkpoint cannot carry electric heaters that are not installed.');
   const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
+  const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
   const standby = usesEnergyRule(input.comparisonProfile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined;
   const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
@@ -1547,9 +1552,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         previousAir: { endHour: state.endHour, temperature: state.thermal.air },
         outdoorTemperature: celsiusToKelvin(climate.temperature), windSpeed: metersPerSecond(climate.windSpeed),
         legalHour: control.hourOfDay, occupied: control.occupied,
-        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason, cooled !== undefined),
+        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason, cooled !== undefined, bothSeasons),
         // AMB-077: windows follow the own season of the group, Aut_fr,pro; the assessed uncooled arm has no cooling season.
-        inCoolingSeason: cooled !== undefined && ownSeason.coolingAuthorized,
+        inCoolingSeason: thcBayInCoolingSeason(ownSeason, cooled !== undefined, bothSeasons),
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
