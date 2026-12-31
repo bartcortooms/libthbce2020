@@ -25,6 +25,15 @@ describe('the balanced unit', () => {
     expect(unit.supplied).toBeCloseTo(24, 10)
     expect(fansW).toBe(20)
   })
+  it('keeps the motor of its exchanger on in an hour without air, but not with an open bypass, and divides it by the highest flows blown in (AMB-608)', () => {
+    const bypass = { outdoorAboveC: 10, indoorAboveC: 22 }, still = hour(1, { inUse: false })
+    const watts = exchanger => ventilation(unitOf({ exchanger })).advance(still).fansW, { exchanger } = unitOf()
+    expect([exchanger, { ...exchanger, bypass: { heatingSeason: bypass, restOfYear: bypass } }, 'NONE'].map(watts)).toEqual([20, 0, 0])
+    // 1000 and 3000 m³/h in use: a quarter and three quarters of 20 W.
+    const both = [1000, 3000].map(flow => { const side = { terminals: [terminal(flow, 0)], ducts: tight }; return ventilation(unitOf({ sharedAs: 'one', supply: side, extract: side })) })
+    const groups = both.map(machine => machine.onUnits(still)[0].group)
+    expect(both.map((machine, own) => machine.advance(still, new Map([['one', { groups, own }]])).fansW)).toEqual([5, 15])
+  })
   it('exchanges no heat while it blows no fresh air in, although it draws air out (AMB-386)', () => {
     // 20 °C as outdoors, and not 20 + 0.8 × (25 − 20) = 24.
     const { unit } = ventilation(unitOf({ extract: { terminals: [terminal(1000, 200)], ducts: tight } })).advance(hour(1, { inUse: false }))
@@ -146,10 +155,10 @@ describe('several balanced units for the same rooms (AMB-573)', () => {
     expect(supplyFlow / (273 + supplyAir.temperature)).toBeCloseTo(warm + cool, 10)
     expect(supplyAir.humidityRatio).toBe(0.006)
     expect([extractFlow, day.fansW]).toEqual([1300, 50])
-    // At night only the second has extra ventilation. Its fans run and the first stands still.
+    // At night only the second has extra ventilation. Its fans run. The first stands still, but for the 20 W of its exchanger.
     const night = machine.advance(hour(2, { legalHour: 23, inUse: false }))
     expect(night.units.map(({ extraVentilation }) => extraVentilation)).toEqual([false, true])
-    expect(night.fansW).toBe(70)
+    expect(night.fansW).toBe(90)
   })
   it('need a first unit, and names that differ', () => {
     expect(() => ventilation('NONE', { otherUnits: [unitOf()] })).toThrow(/beside the first one/)

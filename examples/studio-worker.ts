@@ -159,13 +159,15 @@ async function ceilingsOf(house: Declared, thD: ClimateCsv) {
 }
 /** What the fast calculation knows of a house. What it refuses is left out, and the library calculates it. */
 async function quickOf({ house, thBC, thD, rules }: { house: Declared } & WorkerInput['weather']): Promise<Quick> {
-  // The plant of other buildings, a building in parts, offices and an envelope alone are for the library.
-  if (!thD || hasOfficeDh(house) || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
+  // The plant of other buildings, a building in parts and an envelope alone are for the library.
+  if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
   const study = assume(prepare(house, await climateFor(siteOf(house), thBC, thD)), rules)
   fast ??= await loadFast(engine)
-  const need = fast.bbio(study),
-    year = fast.cep(study),
-    summer = year.refused ? fast.dh(study) : year,
+  // The Bbio of a building with several uses is not that of the part on screen.
+  const need = besideOf(house) ? undefined : fast.bbio(study),
+    // The equipment of offices can be enough for the DH alone.
+    year = hasOfficeDh(house) && !hasOfficeCep(house) ? undefined : fast.cep(study),
+    summer = !year || year.refused ? fast.dh(study) : year,
     limits = await ceilingsOf(house, thD),
     of = (values: Partial<Record<AnyFigure, number>>) =>
       figuresOf({
@@ -173,9 +175,9 @@ async function quickOf({ house, thBC, thD, rules }: { house: Declared } & Worker
         ...Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { status: 'computed', value }]))
       } as unknown as AnnualReport)
   return {
-    ...(need.refused ? {} : { bbio: of({ bbio: need.bbio }) }),
+    ...(!need || need.refused ? {} : { bbio: of({ bbio: need.bbio }) }),
     ...(summer.refused ? {} : { dh: of({ dh: summer.dh }) }),
-    ...(year.refused ? {} : { cep: of({ cep: year.cep, cepNr: year.cepNr }) })
+    ...(!year || year.refused ? {} : { cep: of({ cep: year.cep, cepNr: year.cepNr }) })
   }
 }
 /** Nothing at all when WebAssembly is not allowed here. */
