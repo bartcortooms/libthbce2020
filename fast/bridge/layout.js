@@ -147,7 +147,16 @@ function shutterOf(window, where) {
     limits.vventlimAutoMs ?? 1e9, limits.temperaturesAssumed ? 1 : 0]
 }
 
-function windowOf(window, { masks, noise, opens: allowed }) {
+/** Who opens a window: people, or a control that people can overrule, by its default settings or by its own for each season. */
+function openerOf(window, noise, automatic = []) {
+  const control = automatic.find(item => item === window.id || item.id === window.id)
+  if (control === undefined) return [noise]
+  if (typeof control === 'string') return [3 + noise]
+  const settings = ({ openAtC, opensAboveC, shutsBelowC, shutAtC, outdoorShutAtC, outdoorOpenAtC, outdoorColderByK }) => [openAtC, opensAboveC, shutsBelowC, shutAtC, outdoorShutAtC, outdoorOpenAtC, outdoorColderByK]
+  return [9 + noise, ...[control.coolingSeason, control.betweenSeasons, control.heatingSeason, control.heatingSeason].flatMap(settings)]
+}
+
+function windowOf(window, { masks, noise, opens: allowed, automatic }) {
   const where = `Window ${window.id}`
   refuse(window.product !== undefined, 'PRODUCT_WINDOW', where)
   refuse(window.buffered === true || window.nonSolarizedBuffer !== undefined, 'BUFFER_WINDOW', where)
@@ -168,7 +177,7 @@ function windowOf(window, { masks, noise, opens: allowed }) {
   const shutter = shutterOf(window, where)
   return { row: [raw(window.area), annex(window.orientation), raw(window.inclination), u, covers ? raw(window.uValueWithPM) : u,
     ...both('c'), ...shutter,
-    opens, exposed ?? 0,
+    opens, ...openerOf(window, exposed ?? 0, automatic),
     covers ? PASSAGE[window.pmAirPassageClass] : 0,
     masks.add({ reveal: window.revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where })], summer: () => both('e') }
 }
@@ -260,19 +269,19 @@ function lossesOf(building, envelope, groupId, counts) {
 }
 
 /** The surfaces of one group and what they let through. Walls and bridges behind a glazed space stand in the list of that space. */
-function surfacesOf(building, group, noise, opens) {
+function surfacesOf(building, group, { noise, opens, automatic }) {
   const masks = new Masks(), behind = behindGlass(building), counts = ({ id }) => !behind.has(id), envelope = envelopeWithout(building)
-  const windows = building.envelope.windows.filter(({ groupId }) => groupId === group.id).map(window => windowOf(window, { masks, noise, opens: behind.has(window.id) ? [] : opens }))
+  const windows = building.envelope.windows.filter(({ groupId }) => groupId === group.id).map(window => windowOf(window, { masks, noise, automatic, opens: behind.has(window.id) ? [] : opens }))
   return { masks, windows, facets: facetsOf(envelope, group.id, counts, masks), ...lossesOf(building, envelope, group.id, counts) }
 }
 /** The list of glazed spaces of a building, each as the engine reads it. */
 export const spacesOf = building => sunspacesOf(building, { newMasks: () => new Masks(), facets: (envelope, groupId, ids, masks) => facetsOf(envelope, groupId, ({ id }) => ids.has(id), masks),
   conducts: (envelope, groupId, ids) => lossesOf(building, envelope, groupId, ({ id }) => ids.has(id)).opaque })
 
-/** `people`: adult equivalents in the group. `numbers` and `summer` are those of `roomsOf`. */
-export function partOf(building, zone, group, { people, reference, noise, opens }) {
+/** `people`: adult equivalents in the group. `windowsBy`: the noise at each window, and which open or have a control. `numbers` and `summer` are those of `roomsOf`. */
+export function partOf(building, zone, group, { people, reference, ...windowsBy }) {
   const { q4, facadeAreaM2, roofAreaM2 } = leaksOf(building, zone, group)
-  const { masks, windows, facets, opaque, bays } = surfacesOf(building, group, noise, opens)
+  const { masks, windows, facets, opaque, bays } = surfacesOf(building, group, windowsBy)
   const { amqSurf, cmqSurf } = lib.resolveGroupDailyInertia(group), area = raw(group.area)
   // The hourly heat balance divides by these three. `Room::new` in the engine has the same limits.
   refuse(opaque === 0 && facets.some(({ row: [sun, sky], summer }) => sun !== 0 || sky !== 0 || summer()[0] !== 0), 'SUN_WITHOUT_LOSS')

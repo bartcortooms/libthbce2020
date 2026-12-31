@@ -30,7 +30,9 @@ function electricityOfFlats(system) {
 }
 function electricityOfOffices(ventilation) {
   const units = lib.unitsOf(ventilation)
-  for (const unit of units) refuse(unit.frostProtection !== undefined || unit.precooling !== undefined, 'VENTILATION', 'a coil in the ventilation of offices')
+  for (const unit of units) refuse(lib.hasCoil(unit), 'VENTILATION', 'a coil in the ventilation of offices')
+  // The library does not count the electricity of the pump (Eqs. 566 and 567, p. 386). The engine does.
+  for (const { evaporativeCooling } of units) refuse(evaporativeCooling !== 'NONE', 'VENTILATION', 'the pump of water that evaporates in the air')
   // The library has no Cep with such a unit yet (AMB-595).
   for (const { recirculation } of units) refuse(recirculation?.follows !== undefined, 'VENTILATION', 'an air handling unit that heats or cools the rooms by their need')
   return [...units.map(({ exchanger }) => [exchanger === 'NONE' ? 0 : exchanger.electricalPowerW]), ...ventilation.extractOnly.map(({ fan }) => [fan.whenEmptyW, fan.inUseW, fan.extraW ?? 0])]
@@ -162,7 +164,7 @@ function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}
   const tanks = hotWater.kind === 'NONE_IN_THE_PROJECT' ? lib.assumedOfficeTanks(area, hotWater.storeyAreasM2) : hotWater
   const { emitter, heater, cooling, unitFans, onWater } = heatingOfOffices(equipment, area, tanks.count, standbyOf(rules), building.location), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   return buildingOf({ building, highest: Math.min(highest, 1e9), homes: tanks.count, emitter,
-    unitFans, onWater, rooms: { opens: undefined, timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf) },
+    unitFans, onWater, rooms: { opens: undefined, automatic: equipment.automaticWindows, timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf) },
     // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
     start: [19, 18, Math.max(0, humidityKgPerKg)], programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, building.location),
     equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), systems: withElectricity(systemsOfOffices(ventilation), electricityOfOffices(ventilation)),

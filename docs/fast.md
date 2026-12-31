@@ -136,11 +136,12 @@ The DH and the Cep of flats are those of the mean home, as in the library: one z
 For the DH of offices and teaching it knows, in one group:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
-- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
+- **Windows** that people open, or a control with the settings of the text or with its own for each season.
+- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. In the DH they may also have a coil that warms the fresh air, and water that evaporates in the stale air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
 - **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
 
-Units, tanks or heaters for several groups, water that evaporates in the air, a coil that warms the air, the tank of a machine that also heats the rooms, and windows that a control opens are refused.
+Units, tanks or heaters for several groups, and the tank of a machine that also heats the rooms are refused.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
@@ -148,7 +149,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared.
 - **Lifts and car parks** of the project, and solar panels.
 
-Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, water that evaporates in its air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 
