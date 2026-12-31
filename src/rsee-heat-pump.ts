@@ -49,7 +49,7 @@ export function waterPerformance(records: Records, machine: XmlNode) {
   if (status === 2) return pivotOf(records, machine, '_Ecs')
   const rows = tapRows[(records.number(machine, 'Theta_Aval_Air_Eau_Ecs') ?? 0) - 1], columns = tapColumns[(records.number(machine, 'Theta_Amont_Air_Eau_Ecs') ?? 0) - 1]
   if (status !== 1 || !rows || !columns) return undefined
-  const cell = tables(records, machine, '_Ecs'), cells = rows.map(row => columns.map(column => cell(row, column))), [[first]] = cells as [[ReturnType<typeof cell>]]
+  const cell = tables(records, machine, '_Ecs', 'Performance_Ecs', [tapC.length, tapAirC.length]), cells = rows.map(row => columns.map(column => cell(row, column))), [[first]] = cells as [[ReturnType<typeof cell>]]
   if (cells.flat().includes(undefined)) return undefined
   if (rows.length === 1 && columns.length === 1) return { kind: 'MEASURED_PIVOT', status: first!.status, copPivot: first!.cop, absorbedPowerPivotW: first!.watts }
   return { kind: 'MEASURED_CELLS', downstreamWaterTemperaturesC: rows.map(row => tapC[row]), airTemperaturesC: columns.map(column => tapAirC[column]), ...valuesOf(cells) }
