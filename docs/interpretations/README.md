@@ -472,3 +472,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-606 | Houses in several groups whose taps name them twice in a study file | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-607 | One home with several outlets in a study file | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
 | AMB-608 | Electricity of a balanced unit in hours without air | [Offices](offices.md#cep-of-offices) |
+| AMB-620 | Windows while both seasons run | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-621 | Several buildings on one generation of electric heaters | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
