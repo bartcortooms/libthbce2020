@@ -8,7 +8,7 @@ import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { UsageType } from '../core/building/types.js';
 import { referenceWeekOccupiedHours } from '../core/internal-gains/conventional-scenario.js';
 import { getResidentialSetpointScenario, getResidentialZoneOccupancy } from '../core/internal-gains/schedule-matrices.js';
-import { SeasonAuthorizationThB, type SeasonHourInput } from '../core/seasonal/season-authorization-thb.js';
+import { SeasonAuthorizationThB, type SeasonHourInput, type SeasonHourRule } from '../core/seasonal/season-authorization-thb.js';
 import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
 import { type Celsius, celsius } from '../utils/units.js';
 
@@ -67,8 +67,8 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private readonly effectiveByUtcDay: boolean[] = [];
   private readonly effectiveCoolingByUtcDay: boolean[] = [];
   private readonly cooling: ThCGroupCooling;
-  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce, private readonly timetable = homes()) {
-    super({ areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: timetable.referenceWeekOccupiedHours,
+  constructor(areaM2: number, history: readonly ThCCompletedSeasonHour[], endHour: number, cooling: ThCGroupCooling, outdoorC: readonly number[], private readonly shared?: SharedGenerationSeason, private readonly hypothesis?: EquipmentFollowsAtOnce, private readonly timetable = homes(), seasonHour?: SeasonHourRule) {
+    super({ seasonHour, areaM2, runningMeanC: runningMeanByDay(outdoorC, 0), nbHOccRef: timetable.referenceWeekOccupiedHours,
       heatingSetpointC: timetable.heatingC, coolingSetpointC: timetable.coolingC });
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
     this.cooling = cooling;

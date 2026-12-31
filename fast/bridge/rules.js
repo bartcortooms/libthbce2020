@@ -15,6 +15,7 @@ export const supported = {
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
+  SEASON_AT_8_UTC: 'engine',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
   MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses are calculated (NOT_A_HOUSE)',
   BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a house with one is refused (VENETIAN_BLIND)'
@@ -38,6 +39,7 @@ export const supportedDh = {
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
+  SEASON_AT_8_UTC: 'engine',
   FANS_AT_SETPOINT: 'engine',
   SLOW_STORAGE_STANDS_STILL: 'engine',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
@@ -58,6 +60,7 @@ export const supportedCep = {
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
+  SEASON_AT_8_UTC: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
   TANK_ROOM_20C: 'engine',
   HOT_WATER_AT_FULL_LOAD: 'engine',
