@@ -166,7 +166,7 @@ describe('the rule closest to official results', () => {
     expect(compile({ comfortProfile: 'hypotheses:opaque-sun+windows' })).toThrow(/comfortProfile|homes/)
     expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
     for (const word of ['slow-storage', 'windows', 'wind-sector-limit']) expect(compile({ comfortProfile: 'hypotheses:' + word })).toThrow(/found in homes only/)
-    for (const word of ['no-hall-light', 'cooling-standby', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
+    for (const word of ['no-hall-light', 'hot-water-at-full-load', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
     expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
   })
 })

@@ -28,6 +28,10 @@ describe('one machine for heating, cooling and hot water in the file of an offic
   it('has the default share of the tank when the file marks it as a default (AMB-496)', () => {
     expect(read(['<Statut_faux>1<', '<Statut_faux>0<']).declaration.officeEquipment.hotWater.element.heatedFraction).toBe(0.5)
   })
+  it('has one share of power at rest for all its modes, unless it is a default (AMB-560)', () => {
+    const shareIn = (...pairs) => read(...pairs).declaration.officeEquipment.heating.cooling.machine.idleRatio
+    expect([shareIn(), shareIn(['<Statut_Taux_Ch>0<', '<Statut_Taux_Ch>3<'])]).toEqual([{ status: 'THAT_OF_THE_MACHINE' }, undefined])
+  })
   it('has a Cep with cooling that is calculated, and no lump sum', async () => {
     const { office, dh } = await yearOf(read().declaration), { finalKWhPerM2: used, coolingLumpSum } = office.cep.detail
     expect([dh.status, office.cep.status]).toEqual(['computed', 'computed'])

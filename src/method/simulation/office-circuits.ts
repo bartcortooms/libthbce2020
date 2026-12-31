@@ -5,6 +5,7 @@
  * §8.11 and §8.12 (pipes to the unit, pp. 609 to 622) and §8.23 (machine). Interpretations: AMB-415, AMB-419 and AMB-422 to AMB-425.
  */
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
+import type { StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
 import { prepareAirWaterHeatPump, type AirWaterHeatPumpConventionalProduct, type AirWaterHeatPumpSparseMeasuredProduct } from '../core/generation/air-water-heat-pump.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { selectHydraulicHeatingTemperature } from '../core/generation/hydraulic-heating-temperature.js';
@@ -224,10 +225,10 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
 
 const total = (all: readonly OnMachines[], of: (one: OnMachines) => number) => all.reduce((sum, one) => sum + of(one), 0);
 
-export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
+export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
   requireCircuits(declared);
   const { emitters, cooling } = declared, emission = emittersOfCircuits(declared), { ofRequest, equivalent } = resolveEmittersOfParts(emission), units = emitters.filter(isFanCoil), coldUnits = emitters.filter(cools);
-  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...declared.machine } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine);
+  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...declared.machine } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby);
   const warmSide = prepareWarmSide(declared, ofRequest, groupId, site), coldSide = prepareColdSide(declared), fansOf = prepareFans(units, area);
   const coldArea = coldUnits.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), coldShares = coldUnits.map(({ cooling: { servedAreaRatio } }) => servedAreaRatio / coldArea);
   const electric = emitters.filter(warms).flatMap((emitter, i) => emitter.kind === 'ELECTRIC' ? [{ part: ofRequest[i]!, generator: { kind: 'DIRECT_JOULE', generatorId: 'heaters-' + (i + 1), generationId: 'electric', groupId, service: 'HEATING', nominalPower: watts(emitter.nominalPowerW) } as DirectJouleGenerator }] : []);

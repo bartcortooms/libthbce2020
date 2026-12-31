@@ -14,11 +14,19 @@ const fans = { control: 'STOPS_WITHOUT_NEED', highSpeedW: 200, middleSpeedW: 100
 const units = (share, more = {}) => ({ ceilingBand: 'BELOW_4', heating: { servedAreaRatio: share, spatialClass: 'C', temporalControl: control }, cooling: { servedAreaRatio: share, temporalControl: cold }, fans, ...more })
 const heater = { servedAreaRatio: 0.1, nominalPowerW: 1000, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
 const heating = { kind: 'REVERSIBLE_AIR_TO_AIR', restart: 'FIXED_CLOCK', machine, cooling: { restart: 'FIXED_CLOCK' }, units: [units(0.5), units(0.3)], heaters: [heater] }
-const prepare = (changes = {}, among) => prepareReversibleAirMachine({ ...heating, ...changes }, { id: 'offices', area: 200 }, among)
+const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE'
+const prepare = (changes = {}, among, standby) => prepareReversibleAirMachine({ ...heating, ...changes }, { id: 'offices', area: 200 }, among, standby)
 const winter = { endHour: 1, askedWh: 3600, airUnitWh: 0, airUnitColdWh: 0, authorized: true, restarting: false, arriving: false, airDensity: 1.2, outdoorC: 5, indoorC: 20, hotWaterTime: 0, cooling: { askedWh: 0, authorized: false, restarting: false } }
 const summer = { ...winter, askedWh: 0, authorized: false, outdoorC: 30, indoorC: 26, cooling: { askedWh: 4500, authorized: true, restarting: false } }
 
 describe('one hour', () => {
+  // At rest 5000 W in heating with 0.6 %, or 5000 W in cooling with 1 % by default or an entered 3 % (AMB-318, AMB-560).
+  it.each([['by the text', undefined, undefined, 30], ['with the rule', undefined, rule, 50], ['with an entered share', { status: 'CERTIFIED', ratio: 0.03 }, rule, 150], ['with one share for all modes', { status: 'THAT_OF_THE_MACHINE' }, rule, 30]])(
+    'has a power at rest in cooling, %s', (_, idleRatio, standby, watts) => {
+      const own = { ...machine, cooling: { ...machine.cooling, ...(idleRatio && { idleRatio }) } }, plant = prepare({ machine: own }, undefined, standby), nothing = { ...summer, cooling: { ...summer.cooling, askedWh: 0 } }
+      expect(plant.advance(nothing).cooling.consumedWh).toBeCloseTo(watts, 9)
+      expect(plant.advance({ ...winter, endHour: 2, askedWh: 0 }).consumedWh).toBeCloseTo(30, 9)
+    })
   it('shares the heat by the parts of the floor, which need not add up to 1', () => {
     // 0.8 of 0.9 for the units, 0.1 of 0.9 for the heaters, which use as much as they give.
     expect(resolveEmittersOfParts(emittersOfUnits(heating)).ofRequest.map(share => share.toFixed(9))).toEqual([5 / 9, 3 / 9, 1 / 9].map(share => share.toFixed(9)))

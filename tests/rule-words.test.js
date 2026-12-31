@@ -7,6 +7,7 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { rulesFor, saidOf } from '../examples/studio/rule-words.ts'
 import { addBoilerBehind, coolsToo, flatsOf, onWood, pumpIn } from './flats-fixture.js'
 import { cooled } from './rsee-homes.js'
+import { circuitsOffice, electricOffice, floorOffice } from './rsee-office-file.js'
 
 const { compile, declaration, exampleHouse, siteOf, teachingClimate } = library
 const figures = ['bbio', 'dh', 'cep']
@@ -104,6 +105,11 @@ describe('the rules of the equipment', () => {
   it('names the power at rest of a machine that heats and cools', () => {
     const water = built(library.exampleFloorCet()), air = library.importRseeEnergy(cooled()).declaration
     expect([water, coolsToo(globalThis.structuredClone(water)), air].map(said)).toEqual([[], ['STANDBY_OF_COOLING_MODE'], ['STANDBY_OF_COOLING_MODE']])
+  })
+
+  it('names it in offices too, but not for a machine with one entered share for all its modes', () => {
+    const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return said({ building, installations: [], offices: [officeEquipment] }) }
+    expect([electricOffice, circuitsOffice(), floorOffice(), floorOffice(['<Statut_Taux_Ch>0<', '<Statut_Taux_Ch>3<'])].map(inOffices)).toEqual([[], ['STANDBY_OF_COOLING_MODE'], [], ['STANDBY_OF_COOLING_MODE']])
   })
 
   it('names the heat stored over the year only where it is more than over two weeks', () => {

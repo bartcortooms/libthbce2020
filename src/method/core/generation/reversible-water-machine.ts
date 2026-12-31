@@ -6,8 +6,8 @@ import { type Celsius, type WattHours, type Watts, wattHours } from '../../utils
 import { authorisations, modeOutputs, type StandbyOfCoolingMode, type ThermodynamicSeasonType } from './air-to-air-cooling.js';
 import type { PreparedAirWaterHeatPump } from './air-water-heat-pump.js';
 import {
-  calculateThermodynamicHourCore, pivotCell, prepareContinuousControl, prepareCoolingMatrix, prepareIdlePower, validateOperatingLimits,
-  type CompressorControl, type ConventionalCoolingPerformance, type IdleRatioInput, type MeasuredPerformanceStatus,
+  calculateThermodynamicHourCore, pivotCell, prepareContinuousControl, prepareCoolingIdlePower, prepareCoolingMatrix, prepareIdlePower, validateOperatingLimits,
+  type CompressorControl, type ConventionalCoolingPerformance, type CoolingIdleRatioInput, type MeasuredPerformanceStatus,
 } from './heating-thermodynamic-matrix.js';
 import { timeLeftForRooms } from './one-machine-for-rooms-and-water.js';
 import { calculateAllocatedAirWaterHeating } from './shared-air-water-heat-pump.js';
@@ -30,7 +30,7 @@ export interface WaterCoolingMode {
   /** With the electricity at the pivot: outdoor air of 35 °C and water of 9.5 °C on average. */
   readonly performance: ConventionalCoolingPerformance | MeasuredWaterCooling;
   /** AMB-318: the part of the cooling mode for the power at rest. It counts only with the rule STANDBY_OF_COOLING_MODE. */
-  readonly idleRatio?: IdleRatioInput;
+  readonly idleRatio?: CoolingIdleRatioInput;
   readonly compressor: CompressorControl;
   /** `Lim_Theta`: outside these the machine does not cool. The water is that at which the machine works (AMB-059). */
   readonly limits: { readonly selector: 'NONE' } | { readonly selector: 'EITHER' | 'BOTH'; readonly maximumOutdoorAirC: Celsius; readonly minimumWaterC: Celsius };
@@ -45,8 +45,8 @@ export function prepareReversibleWaterMachine(heating: PreparedAirWaterHeatPump,
   const table = prepareCoolingMatrix(WATER_COOLING_MATRIX, { performance: mode.performance }), { limits, compressor } = mode;
   validateOperatingLimits(LABEL, limits, limits.selector === 'NONE' ? [] : [['cooling.limits.maximumOutdoorAirC', limits.maximumOutdoorAirC], ['cooling.limits.minimumWaterC', limits.minimumWaterC]]);
   // AMB-318: checked in every calculation, and used only with the rule.
-  const own = prepareIdlePower(LABEL, 'COOLING', mode.idleRatio ?? { status: 'SOURCE_DEFAULT' }, pivotCell(WATER_COOLING_MATRIX, table.absorbedPowerW));
-  const common = prepareIdlePower(LABEL, 'HEATING', heating.idleRatio, pivotCell(heating.matrixSpec, heating.absorbedPowerW)), idle = standby === undefined ? common : own;
+  const common = prepareIdlePower(LABEL, 'HEATING', heating.idleRatio, pivotCell(heating.matrixSpec, heating.absorbedPowerW));
+  const own = prepareCoolingIdlePower(LABEL, mode.idleRatio, pivotCell(WATER_COOLING_MATRIX, table.absorbedPowerW), common), idle = standby === undefined ? common : own;
   return Object.freeze({ heating, table, compressor, identicalMachines: heating.identicalMachines, nominalCoolingPowerW: mode.nominalCoolingPowerW,
     limits: limits.selector === 'NONE' ? { selector: limits.selector, maximumUpstreamC: undefined, minimumDownstreamC: undefined }
       : { selector: limits.selector, maximumUpstreamC: limits.maximumOutdoorAirC, minimumDownstreamC: limits.minimumWaterC },

@@ -74,8 +74,8 @@ Section and equation numbers are those of Annexe III unless another source is na
 - **AMB-531 · Closest rules in the DH and the Cep of offices and teaching.** The [rules closest to official results](../official-results.md) were found in homes, but for the two about rooms. These figures take a rule when a study of offices supports it, or when it is about a part that works in the same way in every building.
   - *Both* take the light of rooms (AMB-510), 500 lux in meeting rooms (AMB-363), windows towards an unheated space, and the settings that are assumed for automatic shutters.
   - *DH* also takes the winter solar factor of walls and roof, the sun on thermal bridges, walls without the shade of the horizon, the day of the shutters that ends at 21 UTC, and the two rules for automatic Venetian blinds.
-  - *Cep* also takes equipment that follows the season at once, presence detection in car parks, and the two rules for solar panels.
-  - *Not taken because a study speaks against it.* The rule for heat stored over the year would bring the DH of `rset-aa` from 1 to 30 % above its file. The power at rest in cooling helps one office and not another.
+  - *Cep* also takes equipment that follows the season at once, presence detection in car parks, the two rules for solar panels, and the power at rest in cooling of a machine that also heats ([AMB-318 and AMB-560](air-to-air.md)).
+  - *Not taken because a study speaks against it.* The rule for heat stored over the year would bring the DH of `rset-aa` from 1 to 30 % above its file.
   - *Not taken because it cannot count.* Air never crosses these buildings through open windows (Tableau 43), so the limit of two wind sectors changes nothing. The other rules are about homes or their machines.
   - *Not taken because no study of offices shows it:* the rules for windows opened by hand ([AMB-364](openings.md) and the others of the 2012 method), and the later start of cooling, which the Bbio has for homes only.
   - *Evidence.* [Five studies of offices and one of higher education](../validation.md#offices-and-higher-education-dh-and-cep-with-the-closest-rules). Their results were known when the rules were chosen. No study of a school was compared.
@@ -116,7 +116,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *The coils* dry the air as in AMB-262 and AMB-270. Units without fans of their own dry nothing (AMB-064).
   - *The class of the emitters* sets how the compressor slows down (Tableau 216). A file may have class 3, fan coils, for units with ducts, and that is used as entered. Homes still need class 4.
   - *Class C of the cooling* counts as class B, because below 4 m Tableau 84 gives 0 K for both.
-  - *The power at rest* in cooling is that of the heating mode, as §8.23.3.6.1 prints it.
+  - *The power at rest* in cooling is that of the heating mode, as §8.23.3.6.1 prints it. The mode closest to official results takes that of the cooling mode (AMB-318).
   - *What is not calculated:* a machine that serves several groups or also makes hot water, units with another control of the cold in each set, units with ducts to the outdoor machine, and in a study file fans that people set by hand.
   - *Check.* The parts of the heat, the speeds, the coils and the carried demand of an hour were made by hand. One set of units has the DH and the Cep of two sets of half its size.
   - *Doubt:* small, and medium for class 3. No study has checked it.

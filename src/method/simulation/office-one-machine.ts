@@ -7,6 +7,7 @@
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import type { WeatherData } from '../core/climate/types.js';
 import type { AirWaterHeatPumpConventionalProduct, AirWaterHeatPumpSparseMeasuredProduct } from '../core/generation/air-water-heat-pump.js';
+import type { StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
 import { prepareAirWaterHeatPump } from '../core/generation/air-water-heat-pump.js';
 import { selectHydraulicHeatingTemperature } from '../core/generation/hydraulic-heating-temperature.js';
 import { prepareReversibleWaterMachine, reversibleWaterHour, type WaterCoolingMode } from '../core/generation/reversible-water-machine.js';
@@ -92,7 +93,7 @@ function requirePlace({ location, bufferFactor = 1 }: OfficeAirWaterMachine) {
 }
 
 /** What the emitters of the rooms get from the machine. Its hot water comes from `prepareMachineTank`, which has to be calculated first in each hour. */
-export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: OfficeHeatedFloor | OfficeHeatingEmitter, groupId: string, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
+export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: OfficeHeatedFloor | OfficeHeatingEmitter, groupId: string, site: ExteriorBaseTemperatureSite, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
   requirePlace(declared);
   if (!('kind' in floor)) throw new Error("A machine that warms water heats a floor: its heatingEmitter has the kind 'HEATED_FLOOR'.");
   const { bufferFactor = 1, cooling, floor: { pipes = NO_PIPES, ...water } } = declared, heating = prepareAirWaterHeatPump(modeOf(declared.machine, groupId));
@@ -104,7 +105,7 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
   const cold: CoolingWithWater | undefined = cooling && { machine: cooling.machine, programming: { kind: cooling.restart }, circuit: cooling.circuit,
     emitter: { kind: 'COOLED_FLOOR', ceilingBand: floor.ceilingBand, temporalControl: cooling.temporalControl, backLossFraction: floor.backLossFraction } };
   if (cold) requireCoolingWithWater(cold);
-  const reversible = cold && prepareReversibleWaterMachine(heating, cold.machine);
+  const reversible = cold && prepareReversibleWaterMachine(heating, cold.machine, standby);
   let heatLeft = wattHours(0), coldLeft = wattHours(0), coldWater = NO_COOLING_YET, warmWater = { generationId, endHour: 0, operatingWaterC: celsius(20) };
 
   return { emitter: emitterOf(floor), ...(cold && { cooling: { emitter: cold.emitter, programming: cold.programming } }),

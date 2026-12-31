@@ -96,6 +96,19 @@ const anywhere = (value: unknown, fits: (part: Record<string, unknown>) => boole
   ((!Array.isArray(value) && fits(value as Record<string, unknown>)) ||
     Object.values(value).some(each => anywhere(each, fits)))
 const hasPart = (study: Ruled, fits: (part: Record<string, unknown>) => boolean) => anywhere(componentsOf(study), fits)
+/** One entered share for all modes, so that the power at rest is the same with the rule. */
+const hasOneShare = (part: unknown) => anywhere(part, ({ status }) => status === 'THAT_OF_THE_MACHINE')
+/** A machine that heats and cools, with a power at rest of its own in cooling. */
+const restsByCooling = (study: Ruled) =>
+  hasPart(
+    study,
+    part =>
+      (part.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' || part.kind === 'REVERSIBLE_AIR_WATER_HP_COOLING') &&
+      !hasOneShare(part)
+  ) ||
+  (study.offices ?? []).some(
+    ({ heating }) => heating && 'cooling' in heating && heating.cooling !== undefined && !hasOneShare(heating)
+  )
 const boilers: readonly unknown[] = ['NATURAL_GAS_CONDENSING_BOILER', 'NATURAL_GAS_BOILER', 'WOOD_BOILER']
 /** Two tanks, of which the second is larger than the first and at most twice as large. */
 const hasLargerSecondTank = (study: Ruled) =>
@@ -525,10 +538,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     STANDBY_OF_COOLING_MODE: study =>
       rule(
-        hasPart(
-          study,
-          ({ kind }) => kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE' || kind === 'REVERSIBLE_AIR_WATER_HP_COOLING'
-        ),
+        restsByCooling(study),
         L(
           'Au repos en saison de refroidissement, la pompe à chaleur réversible consomme selon sa puissance en froid. Dans le texte, selon sa puissance en chaud.',
           'At rest in the cooling season the reversible heat pump uses electricity by its cooling power. In the text, by its heating power.'

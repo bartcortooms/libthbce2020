@@ -27,6 +27,13 @@ describe('an hour of the machine beside the specification', () => {
     expect(2 * hour.recovered.convective).toBeCloseTo(losses.phi_pertes_vc_ds + 0.6 * losses.phi_aux_vc_ds, 5)
     expect([hour.suppliedWh, hour.consumedWh]).toEqual([0, 0])
   })
+  it('takes the power at rest of the cooling mode with the rule for official results (AMB-318, AMB-560)', () => {
+    // 1 % of 1500 W in heating at 7 and 32.5 °C. In cooling it absorbs 1900 W at 35 and 9.5 °C.
+    const at = (idleRatio, standby) => prepareOfficeHeating({ ...heating, cooling: { ...heating.cooling, machine: { ...heating.cooling.machine, idleRatio } } }, heatedFloor, group, site, undefined, standby)
+      .advance({ endHour: 1, askedWh: 0, airUnitWh: 0, authorized: false, restarting: false, outdoorC: 20, indoorC: 26, hotWaterTime: 0, cooling: { askedWh: 0, authorized: true, restarting: false } }).cooling.consumedWh
+    const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE'
+    expect([at(), at(undefined, rule), at({ status: 'CERTIFIED', ratio: 0.03 }, rule), at({ status: 'THAT_OF_THE_MACHINE' }, rule)]).toEqual([15, 19, 57, 15].map(watts => expect.closeTo(watts, 9)))
+  })
   it('heats in the time that the tank left, in winter', () => {
     const { theta_i_mean } = of('heating', 'temperatures-of-the-heating-pipes@group').inputs, wanted = of('heating', 'heat-pump-in-an-hour@pump/heating'), hotWaterTime = 1 - wanted.inputs.R_puis_dispo
     // 35 Wh is what the pipes lose. The hour of the specification also has heat that was left over.
