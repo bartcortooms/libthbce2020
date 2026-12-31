@@ -152,7 +152,7 @@ impl Past {
             s.nb_h_occ_somme_ch = sum(&self.occ, from);
         }
         if (8..=182).contains(&j) {
-            let first = if rules.cooling_start == CoolingStart::Closest { 0 } else { nine(if rules.warm_sum == WarmSum::UntilFourWeeks { 7 } else { 1 }) };
+            let first = nine(if rules.warm_sum == WarmSum::UntilFourWeeks { 7 } else { 1 });
             let from = from.max(first);
             s.mg_dh_fr = sum(&self.warm, from);
             s.nb_h_occ_somme_fr = sum(&self.occ, from);
@@ -182,6 +182,45 @@ impl Past {
         if now.nb_redemarrage > before.nb_redemarrage {
             self.started_again = Some(j);
         }
+    }
+}
+
+/// Rule `COOLING_START_THRESHOLD`: when the cooling of homes starts in the Bbio and in the Cep. The published text is that of `season-of-the-day` (pp. 91 to 93, Eqs. 82 to 84 and 88).
+/// The sum runs over 27 days and not 28, and an hour compares its own limit with the temperature of the hour before.
+#[derive(Clone, Debug, Default)]
+pub struct StartOfCooling {
+    /// K above the limit in every hour of the year so far, and whether people were there.
+    over: Vec<(f64, bool)>,
+    before: Option<f64>,
+}
+
+impl StartOfCooling {
+    /// 27 days.
+    const HOURS: usize = 648;
+    /// The occupied hours of four weeks to which the text compares those of the sum: 4 times 132.
+    const USUAL: f64 = 528.0;
+    /// Not in any text: found from the days on which real calculations start their cooling.
+    const MORE: f64 = 152.0;
+
+    /// The hour that ends: its mean operative temperature without power, the limit `room::warm_limit` of this hour, and whether people are there.
+    #[inline]
+    pub fn hour(&mut self, theta_op: f64, limit: f64, people: bool) {
+        // Before the first hour no temperature is known, so that hour counts nothing.
+        let over = self.before.filter(|_| people).map_or(0.0, |t| (t - limit).max(0.0));
+        self.over.push((over, people));
+        self.before = Some(theta_op);
+    }
+
+    /// The sum in °C·h and the one that starts the cooling, over the hours so far.
+    pub fn sums(&self) -> (f64, f64) {
+        let last = &self.over[self.over.len().saturating_sub(Self::HOURS)..];
+        let people = last.iter().filter(|x| x.1).count() as f64;
+        (last.iter().map(|x| x.0).sum(), 40.0 * f64::max(0.5, (people + Self::MORE) / Self::USUAL))
+    }
+
+    pub fn warm_enough(&self) -> bool {
+        let (sum, least) = self.sums();
+        sum >= least
     }
 }
 
@@ -220,6 +259,8 @@ pub struct SeasonInput {
     pub i_clim: bool,
     pub adaptive: bool,
     pub nb_h_occ_ref: f64,
+    /// Another rule decides whether it was warm enough for the cooling to start, `StartOfCooling`.
+    pub warm_enough: Option<bool>,
     /// The heating really could run yesterday.
     pub aut_ch_eff_1: bool,
 }
@@ -246,7 +287,7 @@ pub fn season_of_the_day(rules: &Rules, i: &SeasonInput, s: &Sums, y: &Season) -
     let aut_fr_pro = if !cooled || j < 8 {
         false
     } else if j <= 182 {
-        y.aut_fr_pro || comfort || s.mg_dh_fr >= threshold(if i.calc == Calc::ThB && rules.cooling_start == CoolingStart::Closest { 50.0 } else { 40.0 }, s.nb_h_occ_somme_fr)
+        y.aut_fr_pro || comfort || i.warm_enough.unwrap_or(s.mg_dh_fr >= threshold(40.0, s.nb_h_occ_somme_fr))
     } else if j <= 245 {
         true
     } else {

@@ -1,10 +1,12 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { complete, hasNormalWind, inletsOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
-import { emitterOf, equipmentOf } from './plant.js'
+import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { emitterOf, equipmentOf, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
+import { timetablesOf, timetablesOfUse } from './timetables.js'
+import { systemsOfFlats, systemsOfOffices } from './systems.js'
 
 /** What `hours` holds for each hour, in this order. */
 export const hourColumnsDh = ['heatingAuthorized', 'correctedComfortC', 'shutters', 'openAreaM2', 'airOutsideWK', 'windowsWK', 'sunToRoomsW', 'sunInGlassAndSkyW',
@@ -14,14 +16,21 @@ export const hourColumnsDh = ['heatingAuthorized', 'correctedComfortC', 'shutter
 /** The prepared building and declarations for the DH of a full study. */
 export function preparedDh(study) {
   const plan = lib.planOf(study)
-  const prepared = plan.kind === 'house' ? plan.plan.dh?.value : undefined
-  refuse(!prepared?.declarations || !prepared.building, 'NOT_PREPARED')
+  const prepared = plan.kind === 'house' ? plan.plan.dh?.value : officesOf(study)
+  refuse(!prepared?.building || !(prepared.declarations || prepared.equipment), 'NOT_PREPARED')
   refuse(!study.climate.available.dh, 'NO_WEATHER')
   return prepared
 }
 
+/** The prepared DH of a study of offices or teaching. */
+const officesOf = study => {
+  const { prepared, office } = lib.planOf(study)
+  return office && prepared.building ? { building: prepared.building, equipment: office.equipment } : undefined
+}
+
 /** The ids of the rules that a study asks for in place of the published ones. */
-export const rulesOfDh = ({ declarations }) => rulesOfProfile('dh', declarations.comfortProfile, supportedDh)
+export const rulesOfDh = ({ declarations, equipment }) => rulesOfProfile('dh', profileOf({ declarations, equipment }), supportedDh)
+const profileOf = ({ declarations, equipment }) => declarations ? declarations.comfortProfile : lib.officeProfile('dh', equipment.comfortProfile)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation
   directJouleTank thermodynamicWaterHeater airToAirHeatPump installedCooling ecsEmitter system airInlets sharedHp hydraulic generationControl unheatedBufferFactor initialHeatingCheckpoint heatingInstallation heatingBackup pelletHeatingInstallation initialPelletHeatingCheckpoint manualLogHeatingInstallation initialManualLogHeatingCheckpoint standaloneGasHotWaterInstallation initialStandaloneGasHotWaterCheckpoint gasHeatingInstallation initialGasHeatingCheckpoint sharedGasHeatingInstallation initialSharedGasHeatingCheckpoint domesticHotWater comfortProfile weather building assessedVentilationYear`.split(/\s+/))
@@ -30,15 +39,79 @@ const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOp
 const somethingWaits = start => start !== null && typeof start === 'object' && Object.entries(start).some(([name, value]) =>
   /^(ecsR|r)emainingEnergy$|^suppliedEnergy$|^convective$|^radiative$/.test(name) ? value !== 0 : somethingWaits(value))
 
-/** Every number of a house for the DH, or a refusal. */
-export function numbersOfDh({ building, declarations }) {
+/** What a home declares, once all of it is known here. */
+function checkDeclarations(declarations) {
   for (const [name, value] of Object.entries(declarations)) refuseField(value !== undefined && !fields.has(name), name)
-  const { bayOpenings, comfortEnhancement, inertia } = declarations
   refuse(!hasNormalWind(declarations), 'SITE_WIND')
   for (const [name, value] of Object.entries(declarations)) refuse(/^initial.*Checkpoint$/.test(name) && somethingWaits(value), 'START', name)
-  const { zone, group, numbers, summer } = roomsOf(building, openedBays(bayOpenings))
+}
+const slowOf = inertia => {
   const { sequential, annual } = lib.resolveDhGroupInertia(inertia)
-  const slow = [sequential.conductanceDifference, annual.conductanceDifference, sequential.capacityDifference, annual.capacityDifference].map(raw)
-  return complete([...numbers([0, 0], [19, 18, 0.006]), ...summer(), ...inletsOf(declarations.airInlets, group.id), ...slow, ...emitterOf(declarations),
+  return [sequential.conductanceDifference, annual.conductanceDifference, sequential.capacityDifference, annual.capacityDifference].map(raw)
+}
+
+/** Every number of a house for the DH, or a refusal. */
+export function numbersOfDh({ building, declarations }) {
+  checkDeclarations(declarations)
+  const { bayOpenings, comfortEnhancement, inertia } = declarations
+  const { zone, group, numbers, summer } = roomsOf(building, openedBays(bayOpenings))
+  return complete([...numbers([0, 0], [19, 18, 0.006]), ...summer(), ...inletsOf(declarations.airInlets, group.id), ...slowOf(inertia), ...emitterOf(declarations),
     ...equipmentOf(declarations, { group, usage: zone.usage, location: building.location, siteAltitude: declarations.siteAltitude }), ...fansOf(comfortEnhancement)])
 }
+
+/** Changes with the layout that `engine/src/flat_building_dh.rs` reads. */
+const BUILDING_VERSION = 1
+/** The library starts offices at 19 °C and everything else in a steady state (AMB-391). */
+export const rulesOfDhBuilding = ({ declarations }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...(!declarations ? ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass'] : [])]
+export const isDhBuilding = ({ building }) => !isPlainHouse(building)
+
+/** The only group of a zone, with what `summer` and `systems` say of it. A zone of one group has a balance of its own. */
+function zoneOfOne(building, { opens, timetables, floorAboveGround, inlets, light = [], summer, systems }) {
+  refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
+  const [zone] = building.zones, [group] = zone.groups, home = !lib.hasRooms(zone.usage)
+  checkBuilding(building)
+  refuse(!leaksOf(building, zone, group).any, 'NO_LEAK')
+  const noise = lib.resolveBayOpeningNoiseExposure(building)
+  const { numbers, summer: solar } = partOf(building, zone, group, { people: home ? peopleOf(zone) : 0, reference: building.regulatoryReferenceSurface.value, noise, opens })
+  return complete([BUILDING_VERSION, 1, zone.usage, timetables, 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0, raw(building.location.altitude), raw(floorAboveGround), 1,
+    home && group.surventilationTraversant ? 1 : 0, ...inlets, ...numbers([0, 0], [19, 18, 0.006]), ...light, ...solar(), ...summer, ...list(systems), 0, 0])
+}
+
+/** Flats: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */
+function numbersOfFlats({ building, declarations }, timetables) {
+  checkDeclarations(declarations)
+  const { bayOpenings, comfortEnhancement, inertia, system, airInlets, floorAboveGround, siteAltitude } = declarations, [zone] = building.zones, [group] = zone.groups
+  return zoneOfOne(building, { opens: openedBays(bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, true)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
+    summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, { group, usage: zone.usage, location: building.location, siteAltitude })],
+    systems: systemsOfFlats(system) })
+}
+
+const OFFICE_FIELDS = new Set(['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'start'])
+/** The lamps of the project in a room. A detector or a dimmer only counts by its number. */
+const lampsOf = ({ lamps }) => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps.presenceControl, lamps.daylightControl, lamps.separateDaylightControl ? 2 : 1, lamps.desk?.illuminanceLux ?? 0, lamps.desk?.wattsPerM2PerLux ?? 0]
+/** The tanks, each with its part of the taps. Heaters are not described: the DH has no heat from their pipes (AMB-385 to AMB-391). */
+function waterOfOffices(hotWater, { area, usage }) {
+  if (hotWater === undefined) return [0, 0, 53, 0, 0, 0, 0]
+  refuse(hotWater.kind === 'TANK_OF_THE_MACHINE', 'EQUIPMENT', 'the tank of a machine that also heats the rooms of offices')
+  refuse(hotWater.sharedAs !== undefined, 'EQUIPMENT', 'tanks for several groups of offices')
+  const tanks = hotWater.kind === 'NONE_IN_THE_PROJECT' ? lib.assumedOfficeTanks(area, hotWater.storeyAreasM2) : hotWater
+  return [1, tanks.count, 0, ...tankOfOffices(tanks, { usage, area }), 0]
+}
+/** Offices and teaching: one group with the ventilation and the lamps of the project. */
+function numbersOfOffices({ building, equipment }, timetables, { anyway = false } = {}) {
+  for (const [name, value] of Object.entries(equipment)) refuseField(value !== undefined && !OFFICE_FIELDS.has(name), name)
+  refuse(!hasNormalWind(equipment), 'SITE_WIND')
+  refuse(equipment.automaticWindows?.length > 0, 'OPENING', 'windows that a control opens in offices')
+  refuse(equipment.start !== undefined, 'START')
+  refuse(equipment.heatingEmitter === undefined, 'EQUIPMENT', equipment.heating?.kind)
+  const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { ventilation } = equipment
+  if (!anyway) checkRooms(building, namesOf('dh', lib.officeProfile('dh', equipment.comfortProfile)), 'dh')
+  const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
+  const { airingByHand: air } = ventilation, aired = air === 'NONE' ? [] : [[air.flowInUse, 0, air.flowWhenEmpty, 0]]
+  return zoneOfOne(building, { opens: undefined, timetables: timetables(timetablesOfUse(usage)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf),
+    summer: [...slowOf(inertia), ...emitterOf({ emitter: lib.emitterOfOffices(equipment.heatingEmitter) }), 0, ...list(aired), ...waterOfOffices(equipment.hotWater, { area, usage })],
+    systems: systemsOfOffices(ventilation) })
+}
+
+/** Every number of flats, offices or teaching for the DH, or a refusal. `timetables` and `anyway` are those of `numbersOf`. */
+export const numbersOfDhBuilding = (prepared, timetables, options) => (prepared.declarations ? numbersOfFlats : numbersOfOffices)(prepared, timetables, options)

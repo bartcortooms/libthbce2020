@@ -389,7 +389,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const season = new ResidentialThCSeason(group.area, checkpoint.seasonHistory, state.endHour,
     cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason,
     usesEnergyRule(input.comparisonProfile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, undefined,
-    usesEnergyRule(input.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined);
+    usesEnergyRule(input.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
+    usesEnergyRule(input.comparisonProfile, 'COOLING_START_THRESHOLD') ? 'OWN_HYPOTHESIS:COOLING_START' : undefined);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }

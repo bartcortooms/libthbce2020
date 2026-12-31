@@ -329,6 +329,8 @@ const read: Partial<Record<Code, string>> = {
     'Une centrale qui chauffe ou refroidit les locaux selon leur besoin, par la température de son air (type 3) ou par son débit (type 4). Pendant la période où le DH est compté, il n’y a ni chauffage ni refroidissement : le premier calcul de l’heure suffit (annexe III, § 6.3.3.1.5). Aucune étude avec une telle centrale n’a encore été comparée (AMB-595).',
   FRESH_SHARE_CONTRADICTED:
     'La part d’air neuf écrite pour la centrale (T_aux_AN) n’est pas celle de ses débits. Le texte de 2020 n’utilise pas ce champ : ses débits comptent (annexe III, éq. 393, AMB-587).',
+  OFFICE_UNIT_CODE_UNUSED:
+    'Une centrale double flux tout air neuf (type 1) avec un code (Type_CTA_DAC) que le format publié n’explique pas. L’annexe III parle de « CTA DAC » pour une centrale qui recycle l’air, et n’a rien de plus à calculer pour le type 1. Le code n’est donc pas utilisé (AMB-601).',
   OFFICE_AIR_INLETS:
     'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 à 149). Aucune étude sans logements qui en a n’a encore été comparée (AMB-585).',
   SHARED_UNIT:
@@ -510,6 +512,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   FRESH_SHARE_CONTRADICTED: () => [
     L('Part d’air neuf de la centrale', 'Share of fresh air of the unit'),
     L('le fichier se contredit : ses débits comptent', 'the file contradicts itself: its flows count')
+  ],
+  OFFICE_UNIT_CODE_UNUSED: () => [
+    L('Code de la centrale d’air', 'A code of the air handling unit'),
+    L('non utilisé : rien à calculer de plus pour ce type', 'not used: nothing more to calculate for this type')
   ],
   OFFICE_AIR_INLETS: () => [
     L('Entrées d’air, dans le DH et le Cep', 'Air inlets, in the DH and the Cep'),

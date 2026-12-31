@@ -3,7 +3,8 @@
  * the library itself calculates with, so a house has no second reading. `index.ts` does not export these names.
  */
 export { planOf } from './study.js'
-export { startYear } from './start-year.js'
+export { startBbioParts, startYear } from './start-year.js'
+export { prepareBbioParts } from './parts.js'
 export { rulesOfProfile } from './method/simulation/official-differences.js'
 export { opaqueUValueAtRealInclination, buildGroupEnvelopeTransmission } from './method/core/thermal-model/envelope-transmission-adapter.js'
 export { calculateOpaqueSurfaceSolarGain, calculateOpaqueSurfaceColdSkyGain, calculateDhOpaqueSurfaceSolarGain, resolveDeclaredEffectiveOpaqueBoundary } from './method/core/solar/opaque-surface-solar.js'
@@ -17,13 +18,24 @@ export { resolveAuthoredResidentialBbioVentilationFlows } from './method/core/ve
 export { resolveGroupDailyInertia } from './method/core/building/thermal-inertia.js'
 export { resolveWindowBareLightTransmissions } from './method/core/lighting/bare-bay-light-transmission.js'
 export { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
+// For offices, teaching, canteens and sports halls: their timetables as data.
+import { USE_4, USE_5, USE_7, USE_25, USE_26, USE_27 } from './method/core/internal-gains/teaching-timetables.js'
+export const timetablesOfUses = { 4: USE_4, 5: USE_5, 7: USE_7, 25: USE_25, 26: USE_26, 27: USE_27 }
+export * as offices from './method/core/internal-gains/bureaux-scenario.js'
+export { hasRooms, hasSummer, useScenario } from './method/core/internal-gains/use-scenarios.js'
+export { officeProfile } from './method/simulation/official-differences.js'
+export { assumedOfficeTanks, PIPE_M_PER_M2, storageOf as storageOfOffices, waterOfUse } from './method/simulation/office-hot-water.js'
+export { emitterOf as emitterOfOffices } from './method/simulation/office-heating.js'
+export { unitsOf } from './method/core/ventilation/office-ventilation.js'
+export { conventionalMonthWeek } from './method/core/calendar/conventional-calendar.js'
+export { getDayType } from './method/core/internal-gains/schedule-matrices.js'
 // For the DH: tanks, heaters and the extracted air.
 export { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 export { resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission } from './method/core/thermal-model/dh-heating-emission.js'
 export { airUnitHeaters, isAirUnitWithHeaters, resolveAirUnitWithHeaters } from './method/core/thermal-model/air-unit-with-heaters.js'
 export { resolveManualLogComplementaryEmission } from './method/core/thermal-model/manual-log-heating-emission.js'
 export { prepareDhDirectJouleStorage } from './method/core/thermal-model/dh-joule-storage.js'
-export { prepareDhMiEcsDemand } from './method/core/thermal-model/dh-ecs-demand.js'
+export { FLAT_ECS, prepareDhMiEcsDemand, prepareOfficeEcsDemand } from './method/core/thermal-model/dh-ecs-demand.js'
 export { resolveEcsHeatedPipeLength } from './method/core/thermal-model/dh-domestic-hot-water.js'
 export { createInternalAirState, createWeatherExternalAirState } from './method/core/ventilation/air-state.js'
 export { calculateDhDoubleFlowHour } from './method/core/ventilation/dh-double-flow.js'

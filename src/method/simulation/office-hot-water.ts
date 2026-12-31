@@ -112,7 +112,7 @@ export interface PreparedOfficeHotWater {
   advance(endHour: number, climate: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState, rooms: RoomSeasons, all?: AskOfGroup): OfficeHotWaterHour;
 }
 
-function storageOf(tank: OfficeElectricTanks, owner: { readonly groupId: string; readonly generationId: string; readonly tankId: string }): DhDirectJouleStorageSystem {
+export function storageOf(tank: OfficeElectricTanks, owner: { readonly groupId: string; readonly generationId: string; readonly tankId: string }): DhDirectJouleStorageSystem {
   const common = { ...owner, kind: 'BASE_ONLY_DIRECT_JOULE_ECS_TANK', volume: hotWaterLitres(tank.volumeL), maximumTemperature: celsiusToKelvin(celsius(tank.maximumTemperatureC)) } as const;
   return tank.loss.status === 'DEFAULT' ? { ...common, lossStatus: 'SOURCE_DEFAULT_TABLE_283_JOULE', orientation: tank.loss.orientation }
     : { ...common, lossStatus: tank.loss.status, lossCoefficient: wattsPerKelvin(tank.loss.wattsPerKelvin) };

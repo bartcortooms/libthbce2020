@@ -29,7 +29,7 @@ import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/of
 import { prepareLiftsOfOffices } from './method/simulation/office-lifts.js'
 import { officeEnergyIssues } from './office-energy.js'
 import type { Admission } from './study.js'
-import { yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
+import { firstHourAlone, yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
 
 /** What sets the highest DH allowed (annexe à l'article R.172-4, chapter III.IV.3). */
 export interface OfficeDhFiling {
@@ -239,6 +239,12 @@ function maximumOf(filing: OfficeDhFiling | undefined, building: Building, airCo
 function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCalculationBasis {
   const basis = resolveDhCalculationBasis(officeProfile('dh', comfortProfile), building, CalculationMode.TH_D)
   return basis.kind === 'OWN_HYPOTHESES' ? { ...basis, profile: comfortProfile as DhComparisonProfile } : basis
+}
+
+/** @internal The first hour of that year, with all that is checked before it. */
+export function startOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, weather: ResidentialEvaluationWeather): void {
+  if (unsupported !== undefined) throw new Error(unsupported.map(({ message }) => message).join(' '))
+  firstHourAlone(officeDhYear({ building, weather: preparedWeather({ building }, weather, 'dh').data, equipment }))
 }
 
 export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,

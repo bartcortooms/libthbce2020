@@ -457,8 +457,13 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-574 | A boiler with more power at part load than at full load | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-575 | One part of a house before another | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
 | AMB-576 | Where a roof has gables | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
+| AMB-580 | The setpoint that shuts the windows in the Bbio | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
+| AMB-581 | The setpoints that decide on the seasons of the Bbio | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-584 | Own settings of windows that open automatically | [Offices](offices.md#dh-of-offices) |
 | AMB-585 | Air inlets of offices and teaching | [Offices](offices.md#dh-of-offices) |
 | AMB-586 | One extraction fan for several groups of offices or teaching | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-587 | Air handling units that blow air from the rooms in again | [Offices](offices.md#dh-of-offices) |
+| AMB-590 | The first day of cooling, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-595 | Air handling units that heat or cool the rooms by their need, in the DH | [Offices](offices.md#dh-of-offices) |
+| AMB-600 | A blind with the air class of a window without one, in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-601 | A code of the air handling unit that the format does not explain | [Offices](offices.md#dh-of-offices) |

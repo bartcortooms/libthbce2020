@@ -341,6 +341,18 @@ const windowsWhileHeating = (study: Ruled) =>
     )
   )
 
+/** Homes only: other buildings keep the start of the text (annual-simulation.ts). In Cep only a home with cooling or ceiling fans has that season. */
+const startOfCooling =
+  (has: (zone: Zones[number]) => boolean) =>
+  ({ building }: Ruled) =>
+    rule(
+      building.zones.some(has),
+      L(
+        'Il faut environ 50 °C·h de chaleur en trop en 27 jours pour que la saison de refroidissement commence. Dans le texte, 40 °C·h en quatre semaines suffisent.',
+        'It takes about 50 °C·h of excess heat in 27 days for the cooling season to start. In the text 40 °C·h in four weeks are enough.'
+      )
+    )
+
 type Id = keyof typeof officialDifferences
 /** The sentence of a rule, for a building in which it can change something, or the rule whose sentence says it too. */
 type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
@@ -369,15 +381,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_BETWEEN_STOREYS: betweenStoreys,
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
-    // Homes only: other buildings keep the start of the text, also in their Bbio (annual-simulation.ts).
-    COOLING_START_THRESHOLD: ({ building }) =>
-      rule(
-        building.zones.some(isOfHomes),
-        L(
-          'La saison de refroidissement commence à 50 °C·h de chaleur en trop sur quatre semaines. Dans le texte, 40 °C·h suffisent.',
-          'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'
-        )
-      ),
+    COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
     MEETING_ROOM_AT_500_LUX: meetingRooms,
@@ -479,6 +483,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'Windows follow the indoor temperature at night too. In the text they keep their position of the evening.'
         )
       ),
+    COOLING_START_THRESHOLD: study =>
+      startOfCooling(zone => isOfHomes(zone) && (zone.isCooled || hasFans(study)))(study),
     WINDOWS_ON_RETURN: returnHome,
     WINDOWS_IN_HEATING_SEASON: windowsWhileHeating,
     NO_HALL_LIGHT: study =>

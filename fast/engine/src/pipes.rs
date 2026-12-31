@@ -65,6 +65,8 @@ pub struct TapLosses {
     vc: f64,
     hvc: f64,
     b: f64,
+    /// What an hour loses that follows one with a draw, as a part of the first.
+    again: f64,
 }
 
 impl TapPipes {
@@ -74,14 +76,18 @@ impl TapPipes {
         }
         let volume = |l: f64| l * (std::f64::consts::PI * self.diameter * self.diameter / 4.0) * 1000.0;
         let l = self.inside.unwrap_or(6.0 * (area / 80.0));
-        Ok(TapLosses { theta: self.theta, vc: C_W * volume(l) * 3.0, hvc: C_W * volume(self.outside) * 3.0, b: self.b })
+        Ok(TapLosses { theta: self.theta, vc: C_W * volume(l) * 3.0, hvc: C_W * volume(self.outside) * 3.0, b: self.b, again: 2.0 / 3.0 })
     }
 }
 
 impl TapLosses {
     /// From what the pipes inside and outside lose in the first hour of a draw, W/K.
     pub fn of(theta: f64, inside: f64, outside: f64, b: f64) -> TapLosses {
-        TapLosses { theta, vc: inside, hvc: outside, b }
+        TapLosses { theta, vc: inside, hvc: outside, b, again: 2.0 / 3.0 }
+    }
+    /// With another number of cold plugs an hour than the 3 of homes (`usage::plugs`). `of` got the losses of all of them.
+    pub fn plugs(self, n: f64) -> TapLosses {
+        TapLosses { again: (n - 1.0) / n, ..self }
     }
     /// Heat lost inside and outside in an hour, Wh.
     #[inline]
@@ -91,11 +97,11 @@ impl TapLosses {
             if q_before == 0.0 || rules.water_after_draw == WaterAfterDraw::NoLoss {
                 return (0.0, 0.0);
             }
-            2.0 / 3.0
+            self.again
         } else if q_before == 0.0 {
             1.0
         } else {
-            2.0 / 3.0
+            self.again
         };
         let around = self.b * theta_e + (1.0 - self.b) * theta_i;
         (self.vc * (self.theta - theta_i) * again, self.hvc * (self.theta - around).max(0.0) * again)

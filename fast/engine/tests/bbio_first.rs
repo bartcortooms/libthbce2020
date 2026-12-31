@@ -36,7 +36,7 @@ fn bbio_of_the_invented_house() {
     let mut suns = Suns::default();
     let alb = [0.2, 0.2];
     let o = opaque(&rules, &mut suns, &climate, Calc::ThB, &walls, &bridges, alb).unwrap();
-    let panes: Vec<Rc<WindowYear>> = windows.iter().map(|w| Rc::new(window_year(&rules, &mut suns, &climate, Calc::ThB, w, alb, 100.0))).collect();
+    let panes: Vec<Rc<WindowYear>> = windows.iter().map(|w| Rc::new(window_year(&rules, &mut suns, &climate, Calc::ThB, w, alb, Daylight::home(100.0)))).collect();
     let (am, cm) = daily_inertia("medium").unwrap();
     let leaks = zone_wind_leaks(2.5, 0.3, 0.5, o.a_facade + 18.0, o.a_roof);
     let inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 20.0, dp_2: 100.0, r: 1.0 };
@@ -45,10 +45,10 @@ fn bbio_of_the_invented_house() {
         rules: &rules, calc: Calc::ThB, hours: &hours, usage: usage::Use::house(&tt, &sch), climate: &climate, opaque: &o, windows: &windows, panes: &panes,
         room: Room::new(100.0, am, cm, o.h, 18.0).unwrap(),
         balance: AirBalance::new(&rules, leaks, inlets, 100.0, 0.3, 2.5).unwrap(),
-        volume: 250.0, n_adeq: schedule::adult_equivalents(&rules, 100.0, 1.0),
+        volume: 250.0, n_adeq: schedule::adult_equivalents(&rules, 100.0, 1.0), lamps: None,
         i_clim: true, crossed: true, httf: draught_height(&rules, true, 2.0), heat: Emitter::BBIO, cold: Emitter::BBIO, limits: None, fans: &[], storage: None, omega_first: None, start: None, op_start: 19.0, inner: &[], h_bays: 0.0, follow: None, first_hour_only: false,
     };
-    let mut plant = BbioPlant { climate: &climate, q_souffle: q, q_repris: q };
+    let mut plant = BbioPlant::constant(&climate, q, q);
     let t0 = std::time::Instant::now();
     let r = run(&rooms, &mut plant, |_| {}).unwrap();
     println!("loop {:?}", t0.elapsed());
