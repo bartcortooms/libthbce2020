@@ -96,9 +96,9 @@ describe('one ventilation unit for several groups', () => {
     const fan = { inUseW: fans, whenEmptyW: 0, ...(extra ? { extraW: fans } : {}) }
     const years = indoors.map((_, i) => prepareOfficeVentilation({ extractOnly: [], airingByHand: 'NONE', unit: { sharedAs: 'unit', supply: side(blown[i]), extract: side(drawn[i]), ductAmbientReductionFactor: 1, fans: { supply: fan, extract: fan },
       exchanger: { efficiency: 0.5, efficiencyStatus: 'CERTIFIED', electricalPowerW: 0, bypass: 'NONE' }, evaporativeCooling: evaporation, extraVentilation: extra ?? 'NONE' } }))
-    const groups = years.map((year, i) => year.onUnit({ hour: 1, inUse: true, legalHour: 2, heatingSeason: false, coolingSeason: seasons[i], isCooled: cooled[i], previousOperativeC: indoors[i],
-      externalAir: { temperature: outdoor, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 }, previousAir: { temperature: indoors[i], humidityRatio: 0.007, density: 1.2 } }))
-    return years.map((year, own) => year.advance(groups[own].now, { groups, own }).unit)
+    const groups = years.map((year, i) => year.onUnits({ hour: 1, inUse: true, legalHour: 2, heatingSeason: false, coolingSeason: seasons[i], isCooled: cooled[i], previousOperativeC: indoors[i],
+      externalAir: { temperature: outdoor, humidityRatio: 0.005, humidityRatioProvenance: 'test', density: 1.2 }, previousAir: { temperature: indoors[i], humidityRatio: 0.007, density: 1.2 } })[0].group)
+    return years.map((year, own) => year.advance(groups[own].now, new Map([['unit', { groups, own }]])).unit)
   }
 
   it('leaves the season of the unit to the groups with cooling, if there are any (Eqs. 410 and 411)', () => {

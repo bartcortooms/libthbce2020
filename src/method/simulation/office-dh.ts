@@ -39,7 +39,7 @@ import type { EnergyProfile } from './energy-comparison.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import type { AmongGroups } from './shared-plant-of-offices.js';
-import { airOfHour, groupsOfUnit, yearAlone, type GroupYear } from './shared-zone-dh.js';
+import { airOfHour, groupsOfUnits, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutCooling } from './office-hour.js';
 
 /** How the heating gives its heat to the rooms (Annexe III §8.1, Tables 82, 85 and 87). Its generator does not count in DH. */
@@ -133,7 +133,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
     { ...windowHypotheses(false, () => false), ...openingHypotheses(id => usesDhRule(profile, id)) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation), { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs, use = useScenario(zone.usage);
+  const ventilation = prepareOfficeVentilation(equipment.ventilation), use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment);
 
   const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, among);
@@ -175,7 +175,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
       pm1Closures: openings.protectedBays.map(bay => integrator.getDhProtectedRprot(endHour, groupId, bay)) });
     const now = { hour: endHour, externalAir, previousAir, previousOperativeC: kelvinToCelsius(operative), inUse: use.isVentilated(dayOfYear, hourOfDay),
       legalHour: hourOfDay, heatingSeason: authorization.heatingAuthorized, coolingSeason: authorization.coolingAuthorized };
-    const air = ventilation.advance(now, sharedAs === undefined ? undefined : yield* groupsOfUnit(sharedAs, ventilation.onUnit(now)!));
+    const air = ventilation.advance(now, yield* groupsOfUnits(ventilation.onUnits(now)));
     const airHour = { hour: endHour, climate, externalAir, previousAir, ventilation: air, throughWindowsKgPerS: openingExchange?.massFlowKgPerS ?? 0 }, balance = yield* airOfHour(rooms.requestAir(airHour));
     const { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS, moist } = rooms.enteringAir(airHour, balance);
     const heating = calculateDhSingleEmitterHeatingStep({ emitter, heatingSetpoint: control.heatingSetpointKelvin, restart: { kind: 'NOT_APPLICABLE_TH_D' }, effectiveHeatingAuthorized: authorization.heatingAuthorized,

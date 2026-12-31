@@ -11,7 +11,7 @@ import type { UseWithSummer } from './method/core/internal-gains/use-scenarios.j
 import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/regulatory/calculators/dh-maximum-office.js'
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
-import { prepareOfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { prepareOfficeVentilation, unitsOf } from './method/core/ventilation/office-ventilation.js'
 import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
 import { nameOf, type AmongGroups, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
@@ -67,10 +67,12 @@ function checked(part: keyof OfficeEquipment, check: () => unknown) {
 
 const sharedParts = { 'ventilation.unit': 'its ventilation unit', hotWater: 'its tanks of hot water', heating: 'its heaters' } as const
 /** @internal The first of these parts that the group shares with others, as the reason why it is not calculated alone. */
-export function sharedPart({ ventilation: { unit }, hotWater, heating }: OfficeEquipment, parts: readonly (keyof typeof sharedParts)[]): ResidentialUnsupportedReason | undefined {
-  const names = { 'ventilation.unit': unit === 'NONE' ? undefined : unit.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: sharedHeatersOf(heating)?.name }
+export function sharedPart({ ventilation, hotWater, heating }: OfficeEquipment, parts: readonly (keyof typeof sharedParts)[]): ResidentialUnsupportedReason | undefined {
+  const shared = unitsOf(ventilation).findIndex(({ sharedAs }) => sharedAs !== undefined)
+  const names = { 'ventilation.unit': shared === -1 ? undefined : unitsOf(ventilation)[shared]!.sharedAs, hotWater: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined, heating: sharedHeatersOf(heating)?.name }
   const part = parts.find(key => names[key] !== undefined)
-  return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${part}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together.` }
+  const path = part === 'ventilation.unit' && shared > 0 ? `ventilation.otherUnits[${shared - 1}]` : part
+  return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${path}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together.` }
 }
 
 /** The storeys of a building without hot water can be those of a zone with other groups, so more than the area of this one. */

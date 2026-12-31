@@ -9,6 +9,7 @@ import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIn
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
 import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
+import { hasCoil, unitsOf } from './method/core/ventilation/office-ventilation.js'
 import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyHour, type OfficeEnergyYear } from './method/simulation/office-thc.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { energyComparisonBasis, usesEnergyRule, type EnergyComparisonBasis, type EnergyComparisonProfile } from './method/simulation/energy-comparison.js'
@@ -104,8 +105,7 @@ const message = (error: unknown) => error instanceof Error ? error.message : Str
 /** Why the energy of these offices is not calculated, or nothing. Their DH may still be there. */
 export function officeEnergyIssues(equipment: OfficeEquipment, building: Building): readonly ResidentialUnsupportedReason[] | undefined {
   const refuse = (inputPath: string, text: string): readonly ResidentialUnsupportedReason[] => [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [inputPath], message: text }]
-  const { unit } = equipment.ventilation
-  if (unit !== 'NONE' && unit.sharedAs !== undefined && (unit.preheating ?? unit.frostProtection ?? unit.precooling) !== undefined) {
+  if (unitsOf(equipment.ventilation).some(unit => unit.sharedAs !== undefined && hasCoil(unit))) {
     return refuse('officeEquipment.ventilation.unit', 'The energy of a shared ventilation unit is not calculated when a coil warms or cools its air. No group alone gives it the water.')
   }
   try {
