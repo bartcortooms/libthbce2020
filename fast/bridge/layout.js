@@ -24,7 +24,9 @@ export function preparedBbio(study) {
 
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
-  const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
+  // The library has the density of dry air for homes only (AMB-626), and the engine does not have it: homes with it are refused.
+  const known = building?.zones.every(({ usage }) => lib.hasRooms(usage)) ? { ...supported, AIR_DENSITY_WITHOUT_HUMIDITY: 'changes nothing: only in homes' } : supported
+  const ids = rulesOfProfile('bbio', bbio.comparisonProfile, known)
   // These two were found in homes, and the library keeps them for homes.
   return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => id !== 'COOLING_START_THRESHOLD' && id !== 'HEATING_START_SUM'), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }

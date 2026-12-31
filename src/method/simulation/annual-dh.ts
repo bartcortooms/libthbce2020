@@ -952,6 +952,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const oneHome = isOneHome(actualZone);
   const airOfUnit = takesAirOfUnit(comfortProfile);
   // AMB-402: also for a thermostat. A fully automatic control has a temperature of its own and does not read this limit.
+  const density = usesDhRule(comfortProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (isForOneHouse(comfortProfile)) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
@@ -1413,8 +1414,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   /** The first half of an hour: the air that the ventilation moves, and what the balance of the zone needs to know. */
   const ventilate = (forcing: Forcing, previous: S) => {
     const hour = forcing.iteration + 1;
-    const externalAir = createWeatherExternalAirState(forcing.climate);
-    const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity));
+    const externalAir = createWeatherExternalAirState(forcing.climate, density);
+    const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity), density);
     const ventilation = ventilationDriver.calculate({ hour, groupId: group.id, externalAir,
       previousGroup: { endHour: hour - 1, air: previousAir },
       heatingAuthorized: forcing.heatingAuthorized }, previous);

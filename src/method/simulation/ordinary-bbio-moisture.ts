@@ -3,7 +3,7 @@ import { UsageType, type Zone } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import { calculateBbioMoistureHour, type BbioMoisturePrevious,
   type BbioMoistureHourResult, type DhMoistureInlet } from '../core/thermal-model/dh-moisture.js';
-import { createBbioInternalAirState, createInternalAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createInternalAirState, type AirDensityRule } from '../core/ventilation/air-state.js';
 import type { GroupAirEndpoint } from '../core/ventilation/zone-airflow.js';
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
 import { hasRooms, useScenario } from '../core/internal-gains/use-scenarios.js';
@@ -83,16 +83,16 @@ function moistureOfPeople(zone: Zone): MoistureOfPeople {
 /** Track each ordinary group's humidity independently of shared-zone Hall transfer. */
 export class OrdinaryBbioMoistureRuntime {
   private readonly humidity: Map<string, BbioMoisturePrevious>;
-  private readonly owners = new Map<string, { group: ThermalGroup; peopleKgPerHPerM2: MoistureOfPeople }>();
+  private readonly owners = new Map<string, { group: ThermalGroup; peopleKgPerHPerM2: MoistureOfPeople; density: AirDensityRule | undefined }>();
   private completedHours = 0;
   private pending: { iteration: number; previous: ReadonlyMap<string, GroupAirEndpoint>;
     successors: Map<string, BbioMoistureHourResult> } | undefined;
 
-  constructor(zones: readonly Zone[], input: BbioInitialHumidity | undefined) {
+  constructor(zones: readonly Zone[], input: BbioInitialHumidity | undefined, densityIn: (zone: Zone) => AirDensityRule | undefined = () => undefined) {
     this.humidity = requireOrdinaryBbioInitialHumidity(zones, input);
     for (const zone of zones) {
       const peopleKgPerHPerM2 = moistureOfPeople(zone);
-      for (const group of zone.groups) this.owners.set(group.id, { group, peopleKgPerHPerM2 });
+      for (const group of zone.groups) this.owners.set(group.id, { group, peopleKgPerHPerM2, density: densityIn(zone) });
     }
   }
 
@@ -101,15 +101,15 @@ export class OrdinaryBbioMoistureRuntime {
       throw new Error(`Ordinary Bbio moisture requires contiguous hours from0; expected ${this.completedHours}, received ${iteration}.`);
     }
     const previous = new Map<string, GroupAirEndpoint>();
-    for (const groupId of this.owners.keys()) {
+    for (const [groupId, { density }] of this.owners) {
       const water = this.humidity.get(groupId);
       const thermal = temperatures.get(groupId);
       if (water === undefined || water.endHour !== iteration || thermal === undefined || !Number.isFinite(thermal.interior)) {
         throw new Error(`Ordinary Bbio group '${groupId}' requires its actual contiguous thermal and humidity predecessors.`);
       }
       const air = 'humidityProvenance' in water
-        ? createBbioInternalAirState(celsius(thermal.interior), water.humidity)
-        : createInternalAirState(celsius(thermal.interior), water.humidity);
+        ? createBbioInternalAirState(celsius(thermal.interior), water.humidity, density)
+        : createInternalAirState(celsius(thermal.interior), water.humidity, density);
       previous.set(groupId, { groupId, endHour: iteration, air });
     }
     this.pending = { iteration, previous, successors: new Map() };

@@ -60,10 +60,10 @@ it('has no word of homes for offices, in either language', () => {
   }
 })
 
-it('names the starts of cooling and of heating for homes only, because no other building has these rules', () => {
+it('names the starts of cooling and of heating and the density of the air for homes only, because no other building has these rules', () => {
   const study = ruled(built(exampleHouse('electric'))), { building } = study
   const other = { ...study, building: { ...building, zones: building.zones.map(zone => ({ ...zone, usage: UsageType.OFFICE })) } }
-  for (const rule of ['COOLING_START_THRESHOLD', 'HEATING_START_SUM']) {
+  for (const rule of ['COOLING_START_THRESHOLD', 'HEATING_START_SUM', 'AIR_DENSITY_WITHOUT_HUMIDITY']) {
     expect(namedIn('bbio', study)).toContain(rule)
     expect(namedIn('bbio', other)).not.toContain(rule)
   }

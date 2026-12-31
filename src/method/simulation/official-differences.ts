@@ -154,6 +154,17 @@ export const officialDifferences = {
     evidence: 'A small difference was traced to the density of the air. The studies do not show this rule by itself.',
     effect: 'Not measured'
   },
+  AIR_DENSITY_WITHOUT_HUMIDITY: {
+    subject: 'Density of the air',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone: 1.2 kg/m³ at 19 °C, as for the air through open windows (equation 255). The heat that the air carries still counts its water vapour.',
+    published: 'It also depends on the water vapour in the air, by the factor (1 + ω) / (1 + ω × 28.976 / 18). Moist air is a little lighter.',
+    source: 'Annexe III §5.6.3.1.1, equations 131 to 133 (p. 142)',
+    appliesTo: 'Homes',
+    words: { bbio: 'air-density', dh: 'air-density', cep: 'air-density' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    evidence: 'It fits the hours that we compared, in 21 buildings for the Bbio and 7 for DH: the exchange with the air outdoors while the windows are shut. With the density as printed that exchange is 0.1 to 0.6 % too small, by more in the hours in which the air outdoors is more humid. With this rule it is within 0.05 % on average, and hardly depends on the humidity. In three of the 21, which had no part in finding it, we wrote down the difference to expect before we compared. All seven of DH have ventilation by extraction only. The Cep keeps the text: in the hours of 6 buildings most of the difference goes with the rule, but not all of it. For other uses than homes we have no such hours, so they keep the text too ([AMB-626](interpretations/openings.md#air-inlets-and-leaks)).',
+    effect: 'The Bbio goes from 104.74 to 104.82 points and DH from 1702.6 to 1702.3 °C·h. In our studies the Bbio of all 77 buildings with homes rises, by 0.06 to 0.33 %. With the start of heating (HEATING_START_SUM) as well, 65 of them come closer to the file and 12 move away: their mean difference goes from 0.17 to 0.08 %, and 62 of all 84 are within 0.1 %, against 25 without the two rules. DH, 55 values: 37 come closer and 18 move away. All but four change by at most 0.32 %. The largest change is 2.0 °C·h, on a value of 79 (2.6 %), and it moves away: with it the mean difference is 0.58 % instead of 0.55 %.'
+  },
   TANK_ROOM_20C: {
     subject: 'Room around a hot water tank',
     status: 'OWN_HYPOTHESIS',
@@ -262,7 +273,7 @@ export const officialDifferences = {
     appliesTo: 'Homes',
     words: { bbio: 'heating-start', cep: 'heating-start' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
     evidence: 'With the temperatures of the rooms given it gives the right day in all 96 starts that we compared, 63 in autumn and 33 in spring, in 63 calculations of homes. The text gives it in 57 and is one to six days early in the other 39. The rule was made with 86 of them. The other ten are in three houses that had no part in it, and we wrote down the days before we compared: the rule is right in all ten and the text in none. Three of the ten need the hour that is left out at the end, and three others the days that stay. The days that stay come from equation 70 as printed, if 28 days are added to the first before it applies. That the cold ends an hour before the decision has no source in the text. All this is for homes with a generator of their own. The mean need that ends the heating keeps the plain four weeks: with the printed day it ends two days late in both houses where we could look. For other uses we have no start to compare, so they keep the text. DH keeps it too ([AMB-625](interpretations/seasons.md#heating-and-cooling-seasons)).',
-    effect: 'The Bbio goes from 104.8 to 104.7 points and the Cep from 185.1 to 184.9 kWh/m². In our studies the Bbio of 31 of 84 buildings changes, by at most 0.45 %, and in all but two it falls. Only 4 of these come closer to the file and 27 move away: their mean difference goes from 0.16 to 0.25 %. The 46 buildings with homes that do not change are too low as well, by 0.19 % in the middle one. The middle one of the 31 goes from 0.10 to 0.19 % too low, so to the same place. We noticed this only after the count, and we do not know why nearly all homes come out a little low. The Cep of 22 of 66 buildings changes, by −0.31 to +0.06 %: 11 come closer to the file and 11 move away.'
+    effect: 'The Bbio goes from 104.8 to 104.7 points and the Cep from 185.1 to 184.9 kWh/m². In our studies the Bbio of 31 of 84 buildings changes, by at most 0.45 %, and in all but two it falls. Only 4 of these come closer to the file and 27 move away: their mean difference goes from 0.16 to 0.25 %. The 46 buildings with homes that do not change are too low as well, by 0.19 % in the middle one. The middle one of the 31 goes from 0.10 to 0.19 % too low, so to the same place. The density of the air (AIR_DENSITY_WITHOUT_HUMIDITY) explains most of that. The Cep of 22 of 66 buildings changes, by −0.31 to +0.06 %: 11 come closer to the file and 11 move away.'
   },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',

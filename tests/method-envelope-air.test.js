@@ -5,7 +5,9 @@
 // See docs/sources.md. The shutter matrices (figures 35 to 46) are pictures in the PDF: they were read on the page images.
 import { describe, expect, it } from 'vitest'
 import * as air from '../dist/method/core/ventilation/infiltration-calculator.js'
-import { createExternalAirState, createInternalAirState, createNaturalOpeningExternalAirState, createSupplyAirState } from '../dist/method/core/ventilation/air-state.js'
+import {
+  createExternalAirState, createInternalAirState, createInternalAirStateFromPrevious, createNaturalOpeningExternalAirState, createSupplyAirState, createSupplyAirStateFromExternal
+} from '../dist/method/core/ventilation/air-state.js'
 import { computeProtectedPmEffectiveMaximumOpening, getProtectedPmAirPassageRate } from '../dist/method/core/ventilation/pm-air-passage.js'
 import { computeCpr, computeModExtManualThB, computeRouvThetaOpManualThB, computeSurventilationFlow } from '../dist/method/core/ventilation/bay-opening.js'
 import { computeJourManual, computeManualRprot, resolveAutoLimb, saisonGpmFromSeasonType } from '../dist/method/core/solar/gpm-control.js'
@@ -97,6 +99,20 @@ describe('air (AIII §5.6.3, p. 141–142)', () => {
       // Table 21 prints 28,976 g/mol for air, its last figure wrapped onto a second line.
       expect(create(celsius, water).density / density(celsius, water, 28.976), `${celsius} °C, ${water} kg/kg`).toBeCloseTo(1, 12)
     }
+  })
+  // AMB-626. By hand: 1.2 × 292 / 278 = 1.260432 kg/m³ at 5 °C; with 6 g/kg of water eq. 131 has the factor 1.006 / 1.0096587 = 0.9963763.
+  it.each([['outside', createExternalAirState], ['inside', createInternalAirState], ['supply', createSupplyAirState]])('our rule for the density leaves out the water, and nothing else: %s', (_name, create) => {
+    const rule = 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY', dry = create(5, 0.006, rule), printed = create(5, 0.006)
+    expect(dry.density).toBeCloseTo(1.260432, 6)
+    expect(printed.density / dry.density).toBeCloseTo(0.9963763, 7)
+    expect(create(5, 0, rule).density).toBe(create(5, 0).density)
+    expect([dry.humidityRatio, dry.temperature]).toEqual([printed.humidityRatio, printed.temperature])
+  })
+  it('keeps the rule in the air states that are made from another', () => {
+    const rule = 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY'
+    const outside = createExternalAirState(5, 0.006, rule), inside = createInternalAirState(20, 0.009, rule)
+    expect(createSupplyAirStateFromExternal(17, outside).density).toBe(1.2 * (292 / 290))
+    expect(createInternalAirStateFromPrevious(24, inside).density).toBe(1.2 * (292 / 297))
   })
   it('uses dry air through the windows, eq. 255', () => {
     for (const celsius of [-5, 19, 34]) expect(createNaturalOpeningExternalAirState(celsius).density).toBeCloseTo(1.2 * 292 / (273 + celsius), 10)

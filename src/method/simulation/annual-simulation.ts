@@ -51,7 +51,7 @@ import {
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { ModuleIntegrator, type SolarGainResult } from './module-integrator.js';
 import { asDeclared, SharedZoneBbioInputError, SharedZoneBbioRuntime, sharedZonesOf, type SharedZoneBbioHour } from './shared-zone-bbio.js';
-import { usesBbioRule } from './bbio-comparison.js';
+import { bbioAirDensity, usesBbioRule } from './bbio-comparison.js';
 import { OrdinaryBbioMoistureRuntime, OrdinaryBbioHumidityInputError } from './ordinary-bbio-moisture.js';
 import { IndicativeAirflowAccumulator, captureGroupIndicativeAirflow,
   type GroupIndicativeAirflowObservation } from './indicative-airflow.js';
@@ -223,9 +223,10 @@ class BbioRun {
     this.thermalGroupIds = new Set(starts.keys());
     // AMB-039: every group owns its endHour0 water. Selected
     // topologies carry their own starts, independent of fixed temperatures.
+    const density = ({ usage }: Zone) => bbioAirDensity(config.comparisonProfile, usage);
     this.sharedZones = sharedZonesOf(sharedZoneBbio).map(shared =>
       new SharedZoneBbioRuntime(building, shared, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'), usesBbioRule(config.comparisonProfile, 'ROOF_BY_SLOPE'),
-        openingHypotheses(id => usesBbioRule(config.comparisonProfile, id))));
+        openingHypotheses(id => usesBbioRule(config.comparisonProfile, id)), density));
     const sharedIds = new Set(this.sharedZones.map(({ zone }) => zone.id));
     if (sharedIds.size !== this.sharedZones.length) throw new SharedZoneBbioInputError('Shared-zone Bbio: declare each zone once.');
     const ordinary = this.ordinaryZones = building.zones.filter(zone => !sharedIds.has(zone.id));
@@ -236,7 +237,7 @@ class BbioRun {
       throw new Error('Multiple thermal groups in one zone require an explicit sharedZoneBbio declaration.');
     }
     if (ordinary.length > 0) {
-      this.ordinaryBbioMoisture = new OrdinaryBbioMoistureRuntime(ordinary, initialHumidity);
+      this.ordinaryBbioMoisture = new OrdinaryBbioMoistureRuntime(ordinary, initialHumidity, density);
     }
 
     const owners = building.zones.flatMap(zone =>

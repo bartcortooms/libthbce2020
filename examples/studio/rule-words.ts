@@ -406,6 +406,15 @@ const startOfHeating = ({ building }: Ruled) =>
     )
   )
 
+const densityOfAir = ({ building }: Ruled) =>
+  rule(
+    building.zones.some(isOfHomes),
+    L(
+      'Le poids de l’air dehors et dans les pièces dépend de sa seule température. Dans le texte, il dépend aussi de son humidité : l’air humide est un peu plus léger.',
+      'The weight of the air outdoors and in the rooms depends on its temperature alone. In the text it also depends on its humidity: moist air is a little lighter.'
+    )
+  )
+
 type Id = keyof typeof officialDifferences
 /** The sentence of a rule, for a building in which it can change something, or the rule whose sentence says it too. */
 type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
@@ -415,6 +424,7 @@ type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
  */
 export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>>> = {
   bbio: {
+    AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     WINDOWS_ALL_YEAR: study =>
       rule(
         hasOpenings(study),
@@ -457,6 +467,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     SEASON_AT_8_UTC: seasonHour
   },
   dh: {
+    AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     AIR_BETWEEN_STOREYS: betweenStoreys,
     OPAQUE_WINTER_FACTOR: () => [
       L(

@@ -432,6 +432,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
+  const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -495,8 +496,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
-      const externalAir = createWeatherExternalAirState(climate);
-      const previousAir = createBbioInternalAirState(kelvinToCelsius(state.thermal.air), bbioCalculatedWater(state.humidity));
+      const externalAir = createWeatherExternalAirState(climate, density);
+      const previousAir = createBbioInternalAirState(kelvinToCelsius(state.thermal.air), bbioCalculatedWater(state.humidity), density);
       // REQ-051 §6.3.3.1.5: actual supply precedes thermal needs and reads h−1 states.
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,

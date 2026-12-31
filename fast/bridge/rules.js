@@ -96,6 +96,7 @@ const dh = 'only in DH'
 const cep = 'only in Cep', year = 'only in DH and Cep'
 /** Known to the library and not to this calculation, with the reason. A profile of the Bbio that has one is refused (RULE). */
 export const unsupported = {
+  AIR_DENSITY_WITHOUT_HUMIDITY: 'the engine takes the density of equations 131 to 133 as printed',
   OPAQUE_WINTER_FACTOR: dh, WINDOW_FACTORS_BY_SEASON: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
   WINDOWS_FOLLOW_NIGHT: year, WINDOWS_IN_HEATING_SEASON: year, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
   TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,

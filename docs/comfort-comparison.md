@@ -53,6 +53,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | Bbio | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | Bbio | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
+| Bbio | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | Bbio | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
@@ -75,6 +76,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | DH | `vent-air` | `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` | No |
+| DH | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
@@ -98,6 +100,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | Cep | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | No |
 | Cep | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
+| Cep | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | No |
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
@@ -150,6 +153,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `BRIDGE_HORIZONTAL_SUN` | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, equation 298 | Thermal bridges declared without an orientation |
 | `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451). | The pressure balance converts the volumes with densities that depend on humidity. §5.6, equations 131–133 and 154–157 | Fixed double-flow ventilation |
 | `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C. | The density of the extracted air also depends on its humidity. §5.6, equations 131–133 and 154–157 | Fixed single-flow extraction |
+| `AIR_DENSITY_WITHOUT_HUMIDITY` | The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone: 1.2 kg/m³ at 19 °C, as for the air through open windows (equation 255). The heat that the air carries still counts its water vapour. | It also depends on the water vapour in the air, by the factor (1 + ω) / (1 + ω × 28.976 / 18). Moist air is a little lighter. §5.6.3.1.1, equations 131 to 133 (p. 142) | Homes |
 | `TANK_ROOM_20C` | The room around the tank of a heat pump water heater, or of a tank in the heated volume that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on. | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). §8.17.3.5.8 | A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300) |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
@@ -208,6 +212,8 @@ A house can be hotter than the air outside on a spring day before the cooling se
 `WINDOWS_ON_RETURN` is about the hour in which people come home. It lets in more air when the rooms are cooling down ([AMB-364](interpretations/openings.md)). DH and Cep have it too, and there the position of the windows also moves on while nobody is home. In the Bbio the windows stay shut on days without the authorisation to cool, unless `WINDOWS_ALL_YEAR` is there as well.
 
 `COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH keeps the published start, and so do offices, teaching and other uses without homes.
+
+`AIR_DENSITY_WITHOUT_HUMIDITY` lets a little more air mass through the house, as moist air is lighter and the rule leaves that out. It holds for homes only. DH has it too, and the Cep on request.
 
 `HEATING_START_SUM` moves the day on which heating starts in autumn, and the day on which it comes back in spring, mostly to one or two days later. In spring the last day of heating often moves with it. It has the same limits of use as `COOLING_START_THRESHOLD`.
 
