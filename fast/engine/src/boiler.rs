@@ -189,6 +189,11 @@ struct At {
 }
 
 impl Boiler {
+    /// Nominal power, W.
+    pub fn power(&self) -> f64 {
+        1000.0 * self.p_nom
+    }
+
     #[inline]
     fn at(&self, theta: f64) -> At {
         let r = (self.r_nom + self.alpha.0 * (self.theta.0 - theta)).min(100.0);

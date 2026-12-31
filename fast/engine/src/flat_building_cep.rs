@@ -102,6 +102,8 @@
 //!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
 //!      with its nominal power in W behind them.
 //!
+//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the boiler of 2 and 4 there the second heater of the list below must be a gas boiler, 4 must be 1,
+//!    and the generation heats rooms: the first heater warms the tank from below, the boiler adds what is missing in it, and then both heat the rooms one after the other (pp. 678 to 681 and 1160 to 1163).
 //!    A generation that heats rooms cannot have the kinds 0, 3, 5 and 7: they are a generation of their own.
 //! 4. Flag: the heaters start one after the other (`cascade`). 0 all together, each with its part of the nominal power, or one heater alone. It must be 1 with a tank that a heater of the list warms, and with a backup.
 //! 5. The list of its heaters, the first one first. Give equal heaters one by one. Each has `P_ngen`, its nominal power in W, which only counts if they start together or stand on a source of 11, and its kind:
@@ -447,6 +449,9 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     }
     if g.heat.is_some() == g.heaters.is_empty() && !matches!(g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_)))) {
         return heaters_error("a generation that heats rooms needs heaters, and only that one");
+    }
+    if g.water.as_ref().and_then(|w| w.1.tank()).is_some_and(|t| t.backup_asks().is_some()) && !(g.in_turn && g.heat.is_some() && matches!(g.heaters.get(1), Some((Heater::Boiler(_), _)))) {
+        return heaters_error("a tank whose second heater is a boiler needs that boiler as the second heater of the generation, after the one that warms the tank, and rooms that they heat");
     }
     if g.heat.is_none() && g.heaters.len() > 1 {
         return heaters_error("more than one heater for hot water alone");

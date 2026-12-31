@@ -303,7 +303,7 @@ impl<'a> Running<'a> {
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
     pub fn before(&self, theta_e: f64) -> f64 {
         match self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.ua * (tank.now[0] - self.g.place.air(self.g.heat.is_some(), false, theta_e)),
+            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.loses(self.g.place.air(self.g.heat.is_some(), false, theta_e)),
             _ => 0.0,
         }
     }
@@ -490,6 +490,12 @@ impl<'a> Running<'a> {
                     }
                 }
                 Heater::Boiler(b) => {
+                    // The second heater of the cascade may also be that of the tank (step 4, p. 1161). The first one has ended its part above.
+                    let backup = if k == 1 { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
+                    if let Some(x) = backup {
+                        first_water = (x.q, if x.q > 0.0 { x.exchanger.water(rules, x.meets, x.q, b.power(), x.litres) } else { x.meets });
+                    }
+                    let makes_water = makes_water || backup.is_some();
                     let y = b.hour(
                         &BoilerInput {
                             heats: self.g.heat.is_some(),
@@ -515,6 +521,9 @@ impl<'a> Running<'a> {
                     }
                     // Reading fuel-at-rest-in-a-restart: nor do its losses for the rooms warm them.
                     out.inside[2] += y.phi_vc - if left_out && rules.restart_losses == RestartLosses::TakenOff { y.phi_vc_ch } else { 0.0 };
+                    if let (Some(_), Some(tank)) = (backup, self.g.water.as_mut().and_then(|w| w.1.tank_mut())) {
+                        tank.backup(y.q_fou_ecs);
+                    }
                     match &mut self.g.water {
                         Some((_, WaterBy::FirstBoiler(tank, ..))) if k == 0 => out.electricity[1] += tank.end([y.q_fou_ecs, 0.0, 0.0, 0.0]),
                         Some((_, WaterBy::Direct(_))) if k == 0 => left = w_req - y.q_fou_ecs,
@@ -536,7 +545,7 @@ impl<'a> Running<'a> {
         y.hours_water_missing += (self.water.rest() > 0.0) as u32;
         // p. 1162: more than a week below 55 °C is a message.
         if let Some(tank) = self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            self.cold = if tank.now[3] < 55.0 { self.cold + 1 } else { 0 };
+            self.cold = if tank.last().now[3] < 55.0 { self.cold + 1 } else { 0 };
             y.cold_tank |= self.cold > 168;
         }
         Ok(out)

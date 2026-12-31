@@ -79,6 +79,8 @@ pub enum HeatSource {
 pub struct HeatingSystem {
     /// Electric heater that gives what the heat pump could not, W.
     pub backup: Option<f64>,
+    /// The boiler of the house gives what the heat pump could not, and may be the second heater of its tank.
+    pub then_boiler: bool,
     /// Places of its emitters in the list of the house.
     pub emitters: Vec<usize>,
     /// Networks of pipes, each with the places of its emitters. Empty for heaters without water.
@@ -224,6 +226,38 @@ fn settle(x: f64) -> f64 {
     if x.abs() <= 1e-9 { 0.0 } else { x }
 }
 
+/// An hour of the boiler, `combustion-boiler`, with what it uses. `water`: Wh for hot water and the temperature for it, if it makes any. `when`: the heating
+/// season, whether it does not count for the rooms because of a restart, and the outdoor temperature. Also gives its heat to the rooms around it.
+#[allow(clippy::too_many_arguments)]
+fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState, water: Option<(f64, f64)>, req: f64, aval: f64, when: (bool, bool, f64), month: &mut MonthUse) -> Result<(BoilerHour, f64), String> {
+    let (season, left_out, theta_e) = when;
+    let (q_req_ecs, theta_ecs) = water.unwrap_or_default();
+    let i = BoilerInput {
+        heats: true,
+        makes_water: water.is_some(),
+        q_req_ecs,
+        q_req_ch: req,
+        theta_ecs,
+        theta_ch: aval,
+        theta_amb: e.boiler_place.air(season, false, theta_e),
+        aut_ch: season,
+        inside: e.boiler_place.is_inside(),
+        full_load: rules.summer_boiler == SummerBoiler::Closest,
+        one_line: rules.boiler_electricity == BoilerElectricity::Closest,
+    };
+    let o = b.hour(&i, state)?;
+    // What the boiler uses for the rooms in an hour of a restart does not count either.
+    if !left_out {
+        month.ch[0] += o.w_ch;
+        month.ch[1] += o.fuel_ch;
+    }
+    month.ecs[0] += o.w_ecs;
+    month.ecs[1] += o.fuel_ecs;
+    // Reading fuel-at-rest-in-a-restart: nor do its losses for them warm the rooms.
+    let lost = o.phi_vc - if left_out && rules.restart_losses == RestartLosses::TakenOff { o.phi_vc_ch } else { 0.0 };
+    Ok((o, lost))
+}
+
 impl<'a> HousePlant<'a> {
     pub fn new(rules: &'a Rules, calc: Calc, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
         let (n, water) = (e.systems.len(), e.first.map_or(50.0, |f| f.1[2]));
@@ -275,7 +309,7 @@ impl Plant for HousePlant<'_> {
 
     fn tank(&self) -> [f64; 4] {
         match &self.e.water {
-            WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } => tank.now,
+            WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } => tank.last().now,
             WaterSource::Solar(heater) => heater.now,
             _ => [f64::NAN; 4],
         }
@@ -305,7 +339,7 @@ impl Plant for HousePlant<'_> {
         let mut half = 0.0;
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &e.water {
             if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
-                half = 0.5 * 0.6 * tank.ua * (tank.now[0] - e.water_place.air(!own, false, self.climate.air[0].t_e));
+                half = 0.5 * 0.6 * tank.loses(e.water_place.air(!own, false, self.climate.air[0].t_e));
             }
         }
         if let WaterSource::Solar(heater) = &e.water {
@@ -523,7 +557,7 @@ impl Plant for HousePlant<'_> {
             demand.theta = aval;
             // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
             let cascade = k == 0 && matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
-            let left_out = cascade && relance && s.backup.is_none() && rules.single_restart == SingleRestart::AsPrinted;
+            let left_out = cascade && relance && s.backup.is_none() && !s.then_boiler && rules.single_restart == SingleRestart::AsPrinted;
             let mut req = if season { ar } else { 0.0 };
             let mut fou = 0.0;
             match &s.source {
@@ -556,33 +590,9 @@ impl Plant for HousePlant<'_> {
                     if left_out {
                         req = 0.0;
                     }
-                    let i = BoilerInput {
-                        heats: true,
-                        makes_water,
-                        q_req_ecs: boiler_water.0,
-                        q_req_ch: req,
-                        theta_ecs: boiler_water.1,
-                        theta_ch: aval,
-                        theta_amb: e.boiler_place.air(season, false, theta_e),
-                        aut_ch: season,
-                        inside: e.boiler_place.is_inside(),
-                        full_load: rules.summer_boiler == SummerBoiler::Closest,
-                        one_line: rules.boiler_electricity == BoilerElectricity::Closest,
-                    };
-                    let o = b.hour(&i, &mut self.boiler)?;
+                    let (o, lost) = run_boiler(rules, b, e, &mut self.boiler, makes_water.then_some(boiler_water), req, aval, (season, left_out, theta_e), month)?;
                     fou = o.q_fou_ch;
-                    if left_out {
-                        // What the boiler uses for the rooms in such an hour does not count either.
-                        month.ecs[0] += o.w_ecs;
-                        month.ecs[1] += o.fuel_ecs;
-                    } else {
-                        month.ch[0] += o.w_ch;
-                        month.ch[1] += o.fuel_ch;
-                        month.ecs[0] += o.w_ecs;
-                        month.ecs[1] += o.fuel_ecs;
-                    }
-                    // Reading fuel-at-rest-in-a-restart: nor do its losses for them warm the rooms.
-                    recup_gen += o.phi_vc - if left_out && rules.restart_losses == RestartLosses::TakenOff { o.phi_vc_ch } else { 0.0 };
+                    recup_gen += lost;
                     match &mut e.water {
                         WaterSource::BoilerTank { tank, .. } => month.ecs[0] += tank.end([o.q_fou_ecs, 0.0, 0.0, 0.0]),
                         WaterSource::BoilerDirect { .. } => {
@@ -591,6 +601,18 @@ impl Plant for HousePlant<'_> {
                         }
                         _ => {}
                     }
+                }
+            }
+            // A boiler behind the heat pump (pp. 678 to 681): its hot water and its heating in one call. In a restart it does not count for the rooms.
+            if let (true, Some(b)) = (s.then_boiler, &e.boiler) {
+                let asks = if let WaterSource::HeatingPump { tank, .. } = &e.water { tank.backup_asks() } else { None };
+                let water = asks.map(|x| (x.q, if x.q > 0.0 { x.exchanger.water(rules, x.meets, x.q, b.power(), x.litres) } else { x.meets }));
+                let more = if relance { 0.0 } else { (req - fou).max(0.0) };
+                let (o, lost) = run_boiler(rules, b, e, &mut self.boiler, water, more, aval, (season, relance, theta_e), month)?;
+                fou += o.q_fou_ch;
+                recup_gen += lost;
+                if let (Some(_), WaterSource::HeatingPump { tank, .. }) = (asks, &mut e.water) {
+                    tank.backup(o.q_fou_ecs);
                 }
             }
             // Components demand-on-one-of-several-heaters, joule-generator and heat-of-several-heaters.

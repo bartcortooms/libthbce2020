@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -631,7 +631,9 @@ fn one_home_on_a_shared_generation() {
         joined(&[&[1.0, 1.0], &taps, &[4.0, 1.0], &radiators]),
         joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 8], &[0.0], &tank, &[0.0, 0.0]]),
     );
-    for (name, rules, (own, group, generation)) in [("heat pump", "", behind_pipes(home_with_a_heat_pump())), ("boiler", "specification", behind_pipes(home_with_a_boiler())), ("tank", "specification", electric)] {
+    // The last one follows the specification: with the published rules a rounding of 1e-9 Wh between the two ways opens a window in another hour in June.
+    let [_, in_the_tank, second_tank, behind_it] = second_heaters().map(|(tank, backup)| behind_pipes(home_with(tank, &backup, |_| ())));
+    for (name, rules, (own, group, generation)) in [("boiler in the tank", "", in_the_tank), ("second tank", "", second_tank), ("second tank with a boiler", "specification", behind_it), ("heat pump", "", behind_pipes(home_with_a_heat_pump())), ("boiler", "specification", behind_pipes(home_with_a_boiler())), ("tank", "specification", electric)] {
         s.rules = s.desk.rules(rules).unwrap();
         let v = house_with(&s, &known_house(), &emitter, &own, &[]);
         let own = joined(&[&[1.0, 1.0], &own]);
@@ -692,8 +694,16 @@ fn a_tank_for_two_groups() {
     let house = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
     let areas = [0, 1].map(|i| num(list(&house, "groups")[i].get("house").unwrap(), "A_gr"));
     let heating = &BLOCK_PIPES[..9];
+    // Two tanks in a row that lose the same together give each group as much.
+    let known = [1e6, 10.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 0.0];
+    let two = [6e5, 6.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 3.0, 4e5, 4.0, 90.0, 55.0, 0.0, 0.0, 1.0, 1.0, 1e7];
     let tank = [1.0, 1.0, 0.0, 0.0, 1.0, 2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1e6, 10.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 0.0, 1e7, 0.0, 0.0];
     let shared = s.run(&block(t, &groups, &[], &joined(&[heating, &[0.0; 5], &tank])));
+    let at = tank.windows(9).position(|x| x == known).unwrap();
+    let in_a_row = s.run(&block(t, &groups, &[], &joined(&[heating, &[0.0; 5], &tank[..at], &two, &tank[at + 9..]])));
+    for (a, b) in in_a_row.iter().zip(&shared) {
+        near(*a, *b, 1e-6);
+    }
     let metres = areas.map(|a| 320.0 * a / (areas[0] + areas[1]) / 30.5);
     let mut loops = |metres: [f64; 2]| s.run(&block(t, &groups, &[], &joined(&[heating, &[2.0, 1.0, 0.0, 0.0, 1.0, metres[0], 1.0, 1.0, 0.0, 1.0, metres[1], 0.0]])));
     let (by_hand, none) = (loops(metres), loops([0.0; 2]));

@@ -455,3 +455,32 @@ pub fn home_with_a_boiler() -> OneHome {
     let generation = joined(&[&[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0], &[0.0; 7], &[4.0, 53.0, 0.0, 1.0], &boiler]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
 }
+
+/// The home with a heat pump, whose tank and rooms get another second heater. `tank`: what `flat_plant::tank` reads after the first tank, and `backup`: what stands behind the heat pump. `change` gets the list up to there. As the equipment of the home, and as a generation.
+pub fn home_with(tank: &[f64], backup: &[Vec<f64>; 2], change: impl Fn(&mut [f64])) -> OneHome {
+    let mut home = home_with_a_heat_pump();
+    for (list, backup) in [&mut home.own, &mut home.generation].into_iter().zip(backup) {
+        let known = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0];
+        let at = list.windows(9).position(|x| x == known).unwrap() + 8;
+        list.splice(at..at + 1, tank.iter().copied());
+        list.truncate(list.len() - if list.last() == Some(&1000.0) && list[list.len() - 2] == 1.0 { 2 } else { 3 });
+        change(list);
+        list.extend_from_slice(backup);
+    }
+    home
+}
+/// The boiler of the block as what stands behind the heat pump, in both layouts.
+pub fn boiler_behind() -> [Vec<f64>; 2] {
+    let b = block_boiler();
+    [joined(&[&[2.0], &b[2..], &[1.0, 0.0]]), b]
+}
+/// Second heaters for that home, each with what stands behind the heat pump: an element or a boiler in the tank, and the same in a second tank of 100 L.
+pub fn second_heaters() -> [(&'static [f64], [Vec<f64>; 2]); 4] {
+    let electric = || [vec![1.0, 1000.0], vec![1000.0, 0.0, 1000.0]];
+    [
+        (&[1.0, 0.0, 2.0, 3.0, 3.0, 1500.0], electric()),
+        (&[2.0, 0.0, 2.0, 3.0, 3.0, 0.25, 1200.0], boiler_behind()),
+        (&[3.0, 100.0, 1.0, 90.0, 55.0, 0.0, 2.0, 1.0, 1.0, 1500.0], electric()),
+        (&[4.0, 100.0, 1.0, 90.0, 55.0, 0.0, 2.0, 1.0, 1.0, 0.25, 600.0], boiler_behind()),
+    ]
+}
