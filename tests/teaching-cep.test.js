@@ -130,10 +130,18 @@ describe.each([3, 7])('several groups of use %i', usage => {
 })
 
 it('weighs the Cep of unlike groups by their floor area (Eqs. 2412 to 2414)', async () => {
-  const report = await together([part(7, { id: 'a', factor: 0.25 }), part(7, { id: 'b', factor: 0.75, change: { equipment: { ventilation: { unit: 'NONE', extractOnly: [], airingByHand: 'NONE' } } } })], { indicators: ['cep', 'finalEnergy'] })
+  const declared = [part(7, { id: 'a', factor: 0.25 }), part(7, { id: 'b', factor: 0.75, change: { equipment: { ventilation: { unit: 'NONE', extractOnly: [], airingByHand: 'NONE' } } } })]
+  // From the start that the text gives, for the calculation in Rust.
+  for (const { officeEquipment } of declared) delete officeEquipment.start
+  const report = await together(declared, { indicators: ['cep', 'finalEnergy'] })
   const [a, b] = report.groups.map(({ office: { cep } }) => cep.value)
   expect(Math.abs(a - b)).toBeGreaterThan(1)
   expect(report.cep.value).toBeCloseTo(0.25 * a + 0.75 * b, 9)
+  // The calculation in Rust gives the same (docs/fast.md). It does not know equipment for several groups.
+  const fast = await loadFast(), shared = change => fast.cepGroups(['a', 'b'].map(id => { const one = part(7, { id, factor: 0.5, ...change }); delete one.officeEquipment.start; return study(one) })).refused
+  expect(fast.cepGroups(declared.map(study)).cep).toBeCloseTo(report.cep.value, 6)
+  expect(shared({ sharedAs: 'unit' })).toBe('VENTILATION')
+  expect(shared({ change: { equipment: { hotWater: { kind: 'NONE_IN_THE_PROJECT' } } } })).toBe('EQUIPMENT')
   expect(report.finalEnergy.value).toBeCloseTo(report.groups.reduce((sum, { office: { finalEnergy } }) => sum + finalEnergy.value, 0), 6)
 }, 90000)
 

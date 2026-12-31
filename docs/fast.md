@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices and teaching in one thermal group with the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices and teaching with the most common equipment, also in several thermal groups of one zone. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -77,7 +77,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
 | `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
-| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone of homes go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones` |
+| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones` |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
@@ -142,7 +142,7 @@ The DH and the Cep of flats are those of the mean home, as in the library: one z
 
 ### Offices, teaching, canteens and sports halls
 
-For the DH of offices and teaching it knows, in one group:
+For the DH of offices and teaching it knows, in one group or in several:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
@@ -150,7 +150,7 @@ For the DH of offices and teaching it knows, in one group:
 - **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
 
-Units, tanks or heaters for several groups, and the tank of a machine that also heats the rooms are refused.
+The tank of a machine that also heats the rooms is refused.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
@@ -160,6 +160,8 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **Lifts and car parks** of the project, and solar panels.
 
 Emitters of several kinds behind machines that heat water, a coil in a ventilation unit without a heat network that warms it, coils that cool the air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+
+**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A ventilation unit for several groups is refused (`VENTILATION`), and so are common tanks and heaters, and the tanks that the text assumes for a zone without hot water (`EQUIPMENT`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². One is 5e-6 apart, in one hour of January in which the heating restarts while a hot group is cooled: the fast calculation then cools at the design temperature of the water, and the library follows the pipes.
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 
@@ -205,6 +207,7 @@ npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
+npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups
 npm run fast:compare-plants # the DH and Cep of homes on one boiler, heat pump or heat network, in and outside the heated volume
 npm run fast:compare-cep-buildings -- rooms 0 20 # the Cep of offices and teaching; `flats 0 20` for flats
 npm run fast:speed              # sixty variants of three houses
