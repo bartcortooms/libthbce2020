@@ -115,17 +115,17 @@ impl Shares {
 #[derive(Clone, Debug)]
 pub struct Book {
     pub used: Vec<[f64; 8]>,
-    pub fuels: Vec<[f64; 6]>,
+    pub fuels: Vec<[f64; 7]>,
     pub network_nr: Vec<f64>,
 }
 
 impl Book {
     pub fn new(buildings: usize) -> Self {
-        Book { used: vec![[0.0; 8]; buildings], fuels: vec![[0.0; 6]; buildings], network_nr: vec![0.0; buildings] }
+        Book { used: vec![[0.0; 8]; buildings], fuels: vec![[0.0; 7]; buildings], network_nr: vec![0.0; buildings] }
     }
     pub fn clear(&mut self) {
         self.used.fill([0.0; 8]);
-        self.fuels.fill([0.0; 6]);
+        self.fuels.fill([0.0; 7]);
         self.network_nr.fill(0.0);
     }
     #[inline]
@@ -154,8 +154,8 @@ pub fn own_electricity(used: f64, own: f64, plot: f64, all: f64) -> [f64; 2] {
 const OF_ELECTRICITY: f64 = 2.3;
 
 /// Component `cep-of-a-building`, Eqs. 2487 to 2489 (p. 1377): the Cep and the Cep,nr, kWh/m² of primary energy. `bought`: imported electricity by use with the appliances last, which do not count, Wh.
-/// `fuels`: gas for heating and hot water, wood for both, and energy of a network for heating, hot water and cooling, of which `network_nr` is not renewable. `lump`: the lump sum for cooling, kWh/m².
-pub fn cep(bought: &[f64; 8], fuels: &[f64; 6], network_nr: f64, lump: f64, reference: f64) -> [f64; 2] {
+/// `fuels`: gas for heating and hot water, wood for heating, energy of a network for heating, hot water and cooling, of which `network_nr` is not renewable, and wood for hot water. `lump`: the lump sum for cooling, kWh/m².
+pub fn cep(bought: &[f64; 8], fuels: &[f64; 7], network_nr: f64, lump: f64, reference: f64) -> [f64; 2] {
     let per = 1000.0 * reference;
     let electricity = bought[..7].iter().sum::<f64>() / per + lump;
     let nr = OF_ELECTRICITY * electricity + (fuels[0] + fuels[1] + network_nr) / per;

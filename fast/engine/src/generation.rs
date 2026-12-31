@@ -193,9 +193,10 @@ pub struct Outside {
 /// Wh of an hour.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct GenerationHour {
-    /// Electricity for heating and hot water, and gas for both.
+    /// Electricity for heating and hot water, and gas and wood for both.
     pub electricity: [f64; 2],
     pub gas: [f64; 2],
+    pub wood: [f64; 2],
     /// Heat of a network for both, and that of it which is not renewable.
     pub network: [f64; 2],
     pub network_nr: [f64; 2],
@@ -509,15 +510,17 @@ impl<'a> Running<'a> {
                             inside,
                             full_load: rules.summer_boiler == SummerBoiler::Closest,
                             one_line: rules.boiler_electricity == BoilerElectricity::Closest,
+                            loss_at_70: rules.wood_loss == WoodLoss::At70Degrees,
                         },
                         &mut self.boilers[k],
                     )?;
                     gives = y.q_fou_ch;
                     out.electricity[1] += y.w_ecs;
-                    out.gas[1] += y.fuel_ecs;
+                    let fuel = if b.burns_wood() { &mut out.wood } else { &mut out.gas };
+                    fuel[1] += y.fuel_ecs;
                     if !left_out {
                         out.electricity[0] += y.w_ch;
-                        out.gas[0] += y.fuel_ch;
+                        fuel[0] += y.fuel_ch;
                     }
                     // Reading fuel-at-rest-in-a-restart: nor do its losses for the rooms warm them.
                     out.inside[2] += y.phi_vc - if left_out && rules.restart_losses == RestartLosses::TakenOff { y.phi_vc_ch } else { 0.0 };

@@ -8,7 +8,7 @@ use crate::emitters::{CoolingClock, Programmer};
 use crate::gas_water::GasHeater;
 use crate::flat::{Reader, R};
 use crate::air::Inlets;
-use crate::boiler::{Boiler, Flue};
+use crate::boiler::{Boiler, Flue, Fuel, Loading};
 use crate::calendar::HOURS;
 use crate::cooled_floor::{CooledFloor, CooledFloorData, FloorPump};
 use crate::ground::{Ground, GroundPipes, GroundPump};
@@ -111,6 +111,18 @@ pub(crate) fn place(r: &mut Reader) -> R<Place> {
     let inside = r.flag()?;
     let b = r.num()?;
     Ok(if inside { Place::Inside } else { Place::Outside(b) })
+}
+
+/// A wood boiler (`combustion-boiler` and `boiler-performance`, pp. 694 to 709): 0 logs, 1 pellets, 2 wood chips; how it is loaded, `Alim_Chaudière_Bois` (p. 696), 0 by hand with a natural draught, 1 by hand with a fan,
+/// 2 by itself with a natural draught, 3 by itself with a fan. Then the eight numbers of a gas boiler: kW at full load and at 30 %, efficiencies at both in percent of the higher heating value (a value on the lower one divided by 1.08), and after the
+/// reduction for its proof; W lost at rest with water 30 K above the air; W of electricity at rest, at full and at part load. Each but the first may be -1, for the default: 0.3 of the power, and Tables 118 and 119 (p. 701).
+/// Then the flue: 0 no fan, 1 a fan, exactly with the loadings 1 and 3, 2 a damper.
+/// It works with water of 70 °C or more. Its wood stands in the answer where `flat_building_cep.rs` says it, and in that of `flat_cep.rs` in the places of the gas, as the wood of a stove does.
+pub(crate) fn wood_boiler(r: &mut Reader) -> R<Boiler> {
+    let fuel = [Fuel::Logs, Fuel::Pellets, Fuel::Chips][r.index(2)?];
+    let loading = [Loading::ByHand, Loading::ByHandWithFan, Loading::ByItself, Loading::ByItselfWithFan][r.index(3)?];
+    let of = r.list()?;
+    Boiler::of_wood(fuel, loading, of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])
 }
 
 /// The pipes of the heating, and the outdoor temperature of the coldest day for their water.
@@ -287,7 +299,11 @@ pub(crate) fn equipment(rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equi
 /// - 0, in the summer comfort only. Nothing of the heating is asked there, and the air around the tank follows the heating season all the same (p. 670).
 ///
 /// Behind the machine of kind 1 for the rooms stands its backup: 0 nothing, 1 electric heaters and W, 2 a boiler with the same numbers as heating of kind 2 behind its pipes: eight for the
-/// boiler, its flue and its place. That boiler gives the rooms what the machine could not, in the same hour (pp. 678 to 681), and may be the second heater of the tank, see `tank`.
+/// boiler, its flue and its place, or 3 a wood boiler, `wood_boiler` and its place. That boiler gives the rooms what the machine could not, in the same hour (pp. 678 to 681), and may be the second heater of the tank, see `tank`.
+///
+/// Heating of kind 6 is a wood boiler on the water of the heating: the same numbers as kind 2, with those of `wood_boiler` in the place of the eight and the flue.
+///
+/// Kind 7 of the hot water is a tank that the boiler of the rooms warms, with heating of kind 2 or 6: the tank, and its exchanger (lowest zone from 1, height as a part of the tank, W/K).
 ///
 /// The power at rest is that of the machine for heating, for all its uses (p. 808). What cools comes after the equipment, as with kind 1. Its flag `reversible` says that it is this machine.
 pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
@@ -295,7 +311,7 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(6)?;
+    let kind = r.index(7)?;
     // A boiler or an electric heater that warms the water while it is drawn has no tank.
     let water = if kind == 3 {
         WaterSource::BoilerDirect { theta: r.num()? }
@@ -306,15 +322,20 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         WaterSource::Gas(GasHeater::of(of, r.flag()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
     } else if kind == 6 {
         WaterSource::Solar(solar_water(r)?)
+    } else if kind == 7 {
+        let (tank, exchanger) = (tank(r)?, Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) });
+        exchanger.check()?;
+        WaterSource::BoilerTank { tank, exchanger }
     } else {
         water_of_a_tank(r, kind, ground.as_ref())?
     };
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
     // heat pump that blows warm air. A stove or such a heat pump may heat a part of the house, and electric heaters of their own the rest.
-    let source = r.index(5)?;
+    let source = r.index(6)?;
     let mut system = HeatingSystem { backup: None, then_boiler: false, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
+    let mut burns_wood = source == 6;
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
-    if source == 1 || source == 2 {
+    if source == 1 || source == 2 || source == 6 {
         let (net, cold) = network(r)?;
         coldest = Some(cold);
         system.nets.push((net, vec![0]));
@@ -324,16 +345,17 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
     }
     if source == 1 {
         system.source = HeatSource::Pump(pump_use(r, on_the_ground(ground.as_ref(), [Machine::HeatingWater, Machine::HeatingFromProbes, Machine::HeatingFromSoil]))?);
-        let backup = r.index(2)?;
+        let backup = r.index(3)?;
         system.backup = if backup == 1 { Some(r.num()?) } else { None };
-        system.then_boiler = backup == 2;
+        system.then_boiler = backup > 1;
+        burns_wood = backup == 3;
     }
-    if source == 2 || system.then_boiler {
-        let of: [f64; 8] = r.list()?;
-        boiler = Some(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?);
-        boiler_power = 1000.0 * of[0];
+    if source == 2 || source == 6 || system.then_boiler {
+        let b = if burns_wood { wood_boiler(r)? } else { Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])? };
+        boiler_power = b.power();
+        boiler = Some(b);
         boiler_place = place(r)?;
-        if source == 2 {
+        if !system.then_boiler {
             system.source = HeatSource::Boiler;
         }
     } else if source == 3 {
@@ -359,12 +381,12 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
             return Err("flat: the hot water needs the heat pump of the heating: on its water, on the air of the rooms, or on that air as the first heater with only electric ones beside it. On the ground it needs the first".into());
         }
     }
-    if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } = &water {
+    if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &water {
         if tank.backup_asks().is_some() && !(kind == 2 && systems[0].then_boiler) {
             return Err("flat: a tank whose second heater is a boiler needs the heat pump of the heating as its first, with that boiler behind it".into());
         }
     }
-    if kind == 3 && source != 2 {
+    if matches!(kind, 3 | 7) && !matches!(source, 2 | 6) {
         return Err("flat: the hot water needs the boiler of the heating".into());
     }
     Ok(Equipment {

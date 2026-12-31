@@ -155,9 +155,19 @@ pub struct Equipment {
 }
 
 impl Equipment {
-    /// The fuel of its heating is wood.
-    pub fn burns_wood(&self) -> bool {
-        self.systems.iter().any(|s| matches!(s.source, HeatSource::Stove { .. }))
+    /// The boiler, that of the hot water too.
+    fn wood_boiler(&self) -> bool {
+        self.boiler.as_ref().is_some_and(Boiler::burns_wood)
+    }
+    /// The fuel of its heating, and that of its hot water, is wood and not gas.
+    pub fn burns_wood(&self) -> [bool; 2] {
+        let by_the_boiler = match &self.water {
+            WaterSource::BoilerTank { .. } | WaterSource::BoilerDirect { .. } => true,
+            WaterSource::HeatingPump { tank, .. } => tank.backup_asks().is_some(),
+            _ => false,
+        };
+        let stove = self.systems.iter().any(|s| matches!(s.source, HeatSource::Stove { .. }));
+        [stove || self.wood_boiler(), self.wood_boiler() && by_the_boiler]
     }
 }
 
@@ -244,6 +254,7 @@ fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState,
         inside: e.boiler_place.is_inside(),
         full_load: rules.summer_boiler == SummerBoiler::Closest,
         one_line: rules.boiler_electricity == BoilerElectricity::Closest,
+        loss_at_70: rules.wood_loss == WoodLoss::At70Degrees,
     };
     let o = b.hour(&i, state)?;
     // What the boiler uses for the rooms in an hour of a restart does not count either.
