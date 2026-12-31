@@ -2,7 +2,7 @@
  * AMB-218: the heating pipes between a shared plant and the homes of a building (Annexe III §8.9, Eqs. 902–908, and §8.10, Eqs. 921–928).
  * They carry what the circuits in the homes ask for, and lose heat while water flows in one of them.
  */
-import type { Celsius } from '../../utils/units.js';
+import { celsius, type Celsius } from '../../utils/units.js';
 
 /** Table 100: the plant feeds the circuit directly. */
 export interface NoSharedHeatingPipes { readonly kind: 'NO_PHYSICAL_BRANCH'; readonly heatedLengthM: 0; readonly unheatedLengthM: 0; readonly pumpPowerW: 0 }
@@ -32,6 +32,8 @@ export interface SharedHeatingPipesHour { readonly insideLossWh: number; readonl
 interface CircuitHour { readonly lossModulation: number; readonly effectiveFlowM3PerHour: number; readonly nominalFlowM3PerHour: number; readonly meanWaterC: Celsius; readonly outdoorAirC: Celsius }
 
 const AROUND_C = 20; // Eq. 922
+/** ✅ Table 99, p. 592 (θamb_ch), and Eq. 907: water for heating that does not flow. */
+export const WATER_AT_REST_C = celsius(20);
 /** Table 324: the rooms get back 60 % of the loss inside. */
 export const RECOVERED_OF_SHARED_PIPES = 0.6;
 const NUMBERS = ['heatedLengthM', 'unheatedLengthM', 'heatedLinearUWattsPerMK', 'unheatedLinearUWattsPerMK', 'bufferThermalCoefficient', 'pumpPowerW'] as const;

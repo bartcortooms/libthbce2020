@@ -86,6 +86,8 @@ export function prepareOfficeNetworkHeating(heating: OfficeNetworkHeating, emitt
       const hour = authorized ? substationHour(substation, { requestedEnergy: wattHours(freshWh + left), waterC: water.operatingWaterC, ambientC, availableFraction: 1, losses: 'AVAILABLE_TIME' }) : undefined;
       left = hour?.remainingEnergy ?? left;
       return { suppliedWh: hour?.suppliedEnergy ?? 0, consumedWh: 0, fansWh: 0, pumpsWh: sum(circuit => circuit.distributionElectricity), networkWh: hour?.networkEnergy ?? 0,
-        recovered: both.reduce((total, { recoveredForNextHour: { convective, radiative } }) => ({ convective: total.convective + convective, radiative: total.radiative + radiative }), NO_HEAT), freshHeatWh: askedWh, cooling: NO_COLD };
+        recovered: both.reduce((total, { recoveredForNextHour: { convective, radiative } }) => ({ convective: total.convective + convective, radiative: total.radiative + radiative }), NO_HEAT),
+        // The season follows all that the generation is asked, with the losses of the pipes and the coil of the unit (Eq. 2499, p. 1389).
+        freshHeatWh: freshWh, cooling: NO_COLD };
     } };
 }

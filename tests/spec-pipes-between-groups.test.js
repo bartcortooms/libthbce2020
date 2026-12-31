@@ -48,10 +48,8 @@ describe('what the network of one group passes on to the heaters', () => {
     near(found.generationFreshRequest, wanted.Q_sys_ch, 'demand')
   })
 
-  // A known difference: without flow the library gives the temperature of the room, and Eq. 907 gives 20 °C.
   it.each(single.filter(({ given }) => given.delta_fonct_ds[0] === 0))('water at rest: $id', ({ given, expect: wanted }) => {
-    near(hour(given).generationNetworkMeanC, given.theta_i_mean[0], 'temperature of the room')
-    expect(wanted.theta_moy).toBe(20)
+    near(hour(given).generationNetworkMeanC, wanted.theta_moy, 'average temperature')
   })
 
   // The library takes the design temperature that the control keeps to. We name the one that decides.

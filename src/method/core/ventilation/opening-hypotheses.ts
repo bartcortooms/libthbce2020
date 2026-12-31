@@ -9,11 +9,13 @@ export interface OpeningHypotheses {
   readonly bufferWindows: boolean;
   /** WIND_SECTOR_LIMIT: a direction on the limit of two wind sectors belongs to the sector before it, and not to the one after. */
   readonly limitInSectorBefore: boolean;
+  /** ROOF_WINDOWS_IN_WIND_SECTORS: a window below 60° counts in the sector of its direction too. */
+  readonly roofWindowsInSectors: boolean;
 }
-/** The three rules, as one of the calculations has them. */
-export const openingHypotheses = (uses: (id: 'HOUSE_HEIGHT_AS_ENTERED' | 'WINDOWS_TO_UNHEATED_SPACES' | 'WIND_SECTOR_LIMIT') => boolean): OpeningHypotheses =>
+/** The four rules, as one of the calculations has them. */
+export const openingHypotheses = (uses: (id: 'HOUSE_HEIGHT_AS_ENTERED' | 'WINDOWS_TO_UNHEATED_SPACES' | 'WIND_SECTOR_LIMIT' | 'ROOF_WINDOWS_IN_WIND_SECTORS') => boolean): OpeningHypotheses =>
   ({ heightAsEntered: uses('HOUSE_HEIGHT_AS_ENTERED'), bufferWindows: uses('WINDOWS_TO_UNHEATED_SPACES'),
-    limitInSectorBefore: uses('WIND_SECTOR_LIMIT') });
+    limitInSectorBefore: uses('WIND_SECTOR_LIMIT'), roofWindowsInSectors: uses('ROOF_WINDOWS_IN_WIND_SECTORS') });
 
 type HandId = 'WINDOWS_FOLLOW_NIGHT' | 'WINDOWS_ON_RETURN' | 'WINDOWS_IN_HEATING_SEASON';
 /** The rules for windows opened by hand, for DH and Cep. The adaptive term of the first exists only in DH. */

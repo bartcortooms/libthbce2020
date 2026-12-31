@@ -81,6 +81,8 @@ export interface FastCep {
     readonly hotWaterGas: number
     /** Pellets of a stove. */
     readonly heatingWood: number
+    /** Heat that a network brings to the rooms and to the air of the ventilation. Absent without one. */
+    readonly heatingNetwork?: number
   }
   /** kWh/m² a year that solar panels give, and the part of it that the house uses at once. */
   readonly panels?: { readonly production: number, readonly used: number }

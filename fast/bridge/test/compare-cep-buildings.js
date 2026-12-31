@@ -3,6 +3,7 @@
 //   node fast/bridge/test/compare-cep-buildings.js rooms [first] [number]               the offices of the specification with other equipment and uses
 //   node fast/bridge/test/compare-cep-buildings.js units [first] [number]               the same with machines that heat and cool the air, and fans in their indoor units
 //   node fast/bridge/test/compare-cep-buildings.js circuits [first] [number]            with machines whose water warms and cools fan coils, or warms a floor
+//   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
 //   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
@@ -24,7 +25,7 @@ const ofHomes = {
   airC: hour => hour.end.airC, operativeC: hour => hour.end.operativeC, heatingAuthorized: hour => +hour.heatingAuthorized, coolingAuthorized: hour => +(hour.coolingAuthorized ?? false)
 }
 const ofOffices = {
-  ...Object.fromEntries(Object.entries(uses).map(([name, [, office]]) => [name, hour => hour.uses[office]])), lifts: hour => hour.uses.lifts, appliances: hour => hour.appliancesWh, panels: hour => hour.producedWh,
+  ...Object.fromEntries(Object.entries(uses).map(([name, [, office]]) => [name, hour => hour.uses[office]])), lifts: hour => hour.uses.lifts, appliances: hour => hour.appliancesWh, heatingNetwork: hour => hour.networkHeatWh, panels: hour => hour.producedWh,
   airC: hour => hour.airC, operativeC: hour => hour.operativeC
 }
 const sizes = { airC: 20, operativeC: 20, heatingAuthorized: 1, coolingAuthorized: 1 }
@@ -45,7 +46,7 @@ function hoursApart(rows, theirs, { hours, groupHours }, tolerance) {
 function libraryOf(report) {
   if (report.office?.cep?.value !== undefined) {
     const { cep, cepNr } = report.office, { finalKWhPerM2: of, coolingLumpSum: { finalKWhPerM2: coolingLumpSum } } = cep.detail
-    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum }
+    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum, ...(cep.detail.networkHeatKWhPerM2 ? { heatingNetwork: cep.detail.networkHeatKWhPerM2 } : {}) }
   }
   if (report.cep?.value === undefined || report.cepNr?.value === undefined) return undefined
   const { regulatoryFinal: { byCarrier: { electricity: { importedByPost: of }, naturalGas, wood } }, coolingForfait } = report.cep.detail, lump = coolingForfait.finalKwhPerM2
@@ -126,6 +127,24 @@ function withCircuits(seed) {
   }
   return declaration
 }
+/** A heat network with radiators, for most also with a coil in the air of the first ventilation unit. */
+export function withNetwork(seed) {
+  const declaration = randomOffices(seed), { officeEquipment } = declaration, { chance, between, one, whole } = dice(seed + 10e6), { unit } = officeEquipment.ventilation
+  const pump = () => ({ pumpControl: one(['CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']), pumpPowerW: whole(20, 90) }), pipes = () => ({ heatedLengthM: between(0, 60), heatedLinearUWattsPerMK: 0.3, unheatedLengthM: between(0, 30), unheatedLinearUWattsPerMK: 0.4 })
+  const circuit = () => ({ ...one([{ flowControl: 'CONSTANT_INTERMITTENT', pumpControl: 'CONSTANT_SPEED', pumpPowerW: 50 }, { flowControl: 'VARIABLE', residualFlowM3PerHour: 0.1, ...pump() }]), temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: one([50, 60, 70]) }, designDropK: one([10, 15]), nominalFlowM3PerHour: between(1, 3) })
+  delete unit.preheating
+  delete unit.frostProtection
+  officeEquipment.heatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: 0.4 } }
+  officeEquipment.heating = { kind: 'HEAT_NETWORK', restart: officeEquipment.heating.restart, bufferFactor: one([1, 0.5]), radiators: { ...circuit(), pipes: pipes() },
+    substation: { network: one(['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']), insulationClass: whole(1, 4), count: whole(1, 2), nominalPowerW: one([8000, 60000]), renewableShare: between(0, 1), location: one(['HEATED_VOLUME', 'UNHEATED']) },
+    ...(chance(0.5) ? { sharedPipes: { ...pipes(), bufferThermalCoefficient: one([1, 0.7]), ...pump() } } : {}) }
+  if (unit !== 'NONE' && chance(0.7)) {
+    officeEquipment.heating.airUnit = circuit()
+    unit.preheating = { outdoorBelowC: one([12, 15]), supplyC: one([17, 19]) }
+  }
+  return declaration
+}
+export const network = (from, number) => rooms(from, number, withNetwork)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
 const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)
@@ -139,7 +158,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, network, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

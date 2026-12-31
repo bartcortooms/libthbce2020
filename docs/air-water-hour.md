@@ -56,7 +56,7 @@ The matrix has rows of mean water temperatures and columns of outdoor air temper
 
 `flowControl` gives the installed group flow control. For `VARIABLE` flow, the required rate follows the emitter's heat request and design temperature drop. The effective rate also respects the declared minimum during operation. For example, 580.337 Wh delivered over an hour with a 5 K design drop requires 580.337 / (998 × 1.163 × 5) = 0.100 m³/h. With a minimum of 0.125 m³/h the actual drop is 4 K. Compare `requiredFlowM3PerHour`, `effectiveFlowM3PerHour` and `departureC - returnC`. The two constant-flow controls use the nominal rate when the circuit operates.
 
-`networkMeanC` averages the departure and return temperatures. The heat pump uses `operatingWaterC` for performance and for its operating limits. The `waterTemperatureSource` field explains how the generation controller chose it.
+`networkMeanC` averages the departure and return temperatures. While no water flows it is 20 °C (Table 99, p. 592), and those two are the temperature of the rooms. The heat pump uses `operatingWaterC` for performance and for its operating limits. The `waterTemperatureSource` field explains how the generation controller chose it.
 
 | Source | Selected temperature |
 | --- | --- |

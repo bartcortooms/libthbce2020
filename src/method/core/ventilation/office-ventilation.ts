@@ -312,10 +312,10 @@ export function extraVentilationRuns(extra: OfficeExtraVentilation, now: Pick<Of
   return { called, runs: (wholeYear || now.coolingSeason) && onTime && useful && called };
 }
 
-/** ✅ Eqs. 522 to 525 and 778: what the coil gives to the air that comes from the supply fan, W. It is off in mild weather, outside the heating season and during extra ventilation. */
-export function preheatingOf(preheating: OfficeBalancedUnit['preheating'], outdoorC: number, heatingSeason: boolean, extraVentilation: boolean, suppliedC: number, kgPerS: number): number {
-  if (preheating === undefined || !heatingSeason || extraVentilation || outdoorC >= preheating.outdoorBelowC) return 0;
-  return CP * kgPerS * Math.max(0, preheating.supplyC - suppliedC);
+/** ✅ Eqs. 522, 524 and 778: the temperature behind the coil of the air that comes from the supply fan. The coil is off in mild weather, outside the heating season and during extra ventilation. */
+export function behindWarmCoil(preheating: OfficeBalancedUnit['preheating'], outdoorC: number, heatingSeason: boolean, extraVentilation: boolean, suppliedC: number): number {
+  if (preheating === undefined || !heatingSeason || extraVentilation || outdoorC >= preheating.outdoorBelowC) return suppliedC;
+  return Math.max(preheating.supplyC, suppliedC);
 }
 
 /** ✅ Eqs. 506, 507 and 510: the temperature of the fresh air where it enters the exchanger. Colder air would cool the stale air below its limit. */
@@ -501,20 +501,24 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     // Nor without fresh air. The density behind the exchanger counts in the next hour (Eq. 564). AMB-386.
     const used = past || Math.min(thrownOut, freshTotal) === 0 ? 0 : efficiency;
     const fresh = behindFrostCoil(machine.frostProtection, outdoor, unitNow.heatingSeason, stale, used);
-    let preheating = 0, frost = 0, cold = 0, humidity = unitNow.outdoorHumidity, supplied = fresh + used * (stale - fresh); // Eq. 512
+    let frost = 0, humidity = unitNow.outdoorHumidity, supplied = fresh + used * (stale - fresh); // Eq. 512
     if (blownTotal > 0) {
       frost = CP * freshTotal * (fresh - outdoor); // Eqs. 508 and 511
       ({ supplied, humidity } = mixedWith(room, returned, freshTotal, supplied, humidity));
       supplied += FAN_HEAT_FRACTION * supplyW / (CP * blownTotal); // Eq. 519
-      preheating = preheatingOf(machine.preheating, outdoor, unitNow.heatingSeason, extra, supplied, blownTotal);
-      supplied += preheating / (CP * blownTotal);
-      ({ suppliedC: supplied, humidity, coldW: cold } = precoolingOf(machine.precooling, { outdoorC: outdoor, on: unitNow.activeCooling && !extra, suppliedC: supplied, humidity, kgPerS: blownTotal }));
+    }
+    // The coils do as in any hour when no air flows: they use nothing, and the air at them has their temperature. AMB-386.
+    const warmedC = behindWarmCoil(machine.preheating, outdoor, unitNow.heatingSeason, extra, supplied), preheating = CP * blownTotal * (warmedC - supplied); // Eqs. 523 and 525
+    const cooled = precoolingOf(machine.precooling, { outdoorC: outdoor, on: unitNow.activeCooling && !extra, suppliedC: warmedC, humidity, kgPerS: blownTotal });
+    supplied = cooled.suppliedC;
+    humidity = cooled.humidity;
+    if (blownTotal > 0) {
       if (blownKgPerS[own] > 0) supplied = arounds[own] + (supplied - arounds[own]) * Math.exp(-groups[own].supply.conductance / (CP * blownKgPerS[own])); // Eq. 562
     }
     supplyDensity = createCtaDryAirState(celsius(supplied)).density; // Eq. 564
     const exchangerW = past || machine.exchanger === 'NONE' ? 0 : machine.exchanger.electricalPowerW; // ✅ Eqs. 496 and 497, p. 378, also without air (AMB-608).
     const share = shareOf(blownKgPerS, drawnKgPerS, groups.map(({ supply }) => supply.highest), own);
-    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cold, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
+    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cooled.coldW, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
       electricityW: share * (supplyW + extractW + exchangerW + pumpW) };
   }
 
