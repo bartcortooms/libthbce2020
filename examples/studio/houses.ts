@@ -452,12 +452,12 @@ export const houseSwitch = () =>
       : null
   )
 
-/** Notes in the corner, over the page: they move nothing. */
+/** Notes in the corner, over the page: they move nothing. Their place is always there, so that a screen reader hears them. */
 export function renderToast() {
-  const root = el('toast'),
-    notes = [toldNote(), unkeptNote()].filter(note => note !== null)
-  root.hidden = !notes.length
-  put(root, notes)
+  put(
+    el('toast'),
+    [toldNote(), unkeptNote()].filter(note => note !== null)
+  )
 }
 const note = (words: Child, close: () => void, act?: [words: string, act: () => void]) =>
   h(

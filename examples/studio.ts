@@ -125,7 +125,7 @@ addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but a menu opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll('#verdict .pop[open], #image .pop[open], #aside .menuBox[open]').forEach(node => {
+  document.querySelectorAll(':is(#top, #verdict, #rules, #image) .pop[open], #aside .menuBox[open]').forEach(node => {
     if ((phone() && !node.matches('.houseActs, .menuBox')) || node.contains(except as Node)) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
