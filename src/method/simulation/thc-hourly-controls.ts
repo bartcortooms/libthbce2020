@@ -107,8 +107,10 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   /** Eq. 78 asks every day whether the heating was off the day before. Others on the same generation can make it run again, and then the test and its sum begin afresh after the next stop. */
   protected override springRestartFirstTestDay(ownStopDay: number, day: number): number | undefined {
     // The equipment follows at the next UTC day (AMB-207), so on the day of its own stop the group is still heated. Under the hypothesis it is not, unless another one is.
-    let firstOff = this.hypothesis !== undefined && this.shared?.others(ownStopDay - 1) !== true ? ownStopDay : ownStopDay + 1;
-    for (let past = ownStopDay + 1; past < day; past++) if (this.effectiveByUtcDay[past - 1]) firstOff = past + 1;
+    // The season that another one begins at 9 h is in `others` for the next day. Under the hypothesis its equipment runs from that hour, so the day counts as heated.
+    const atOnce = this.hypothesis !== undefined, heatedByOthers = (at: number) => atOnce && this.shared?.others(at) === true;
+    let firstOff = atOnce && !heatedByOthers(ownStopDay - 1) && !heatedByOthers(ownStopDay) ? ownStopDay : ownStopDay + 1;
+    for (let past = ownStopDay + 1; past < day; past++) if (this.effectiveByUtcDay[past - 1] || heatedByOthers(past)) firstOff = past + 1;
     // AMB-054: the first complete day from 9 h to 9 h without heating.
     return firstOff < day ? firstOff + 1 : undefined;
   }

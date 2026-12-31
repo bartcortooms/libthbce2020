@@ -4,10 +4,11 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.25.0
 
-A declaration that 0.24.0 accepts has the same results. One kind of study file is read in another way:
+One case changes for a declaration that 0.24.0 accepts, the first below. One kind of study file is read in another way:
 
 ### Calculated results
 
+- **A second restart in spring, for homes on one electric generation that is always connected.** When the common heating has stopped and one zone starts it again, another zone may start its own season only after a day without heating, as equation 78 of Annexe III says (p. 88). The Cep asked this once, after the first stop, by mistake, so the second zone could keep the heating on for some days longer. Of the three buildings in our studies with such a generation one changes, by -0.02 kWh/m², and only closest to official results. Bbio and DH do not change. (AMB-054)
 - **Several groups or zones on one common plant without pipes in between,** such as houses in a row, in a study file. Their heating waters now mix by their flows where they meet, as equations 906, 907 and 918 of Annexe III say (pp. 598 and 602). The import dropped that meeting point, by mistake, and the plant worked at the temperature of the warmest circuit. In the four buildings of the one study that has this the Cep falls by 0.02 to 0.03 kWh/m² (at most 0.06 %). Bbio and DH do not change. (AMB-623)
 
 ### Declarations and interface

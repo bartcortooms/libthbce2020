@@ -258,4 +258,11 @@ describe('two zones on one generation that is always connected (eqs. 78 and 839 
     // Without the other zone the second starts on day 73.
     expect(ownDays([-2, 0.3], hypothesis)).toEqual([[], days(74, 80)])
   })
+
+  it('asks on the morning after another zone has restarted whether its heaters ran already', () => {
+    // The second zone gathers 12 °C·h a day, so 24 on day 72, which is enough. The first restarts at 9h on day 71. Its heaters follow on day 72, so day 71 was a day without heating.
+    expect(ownDays([2, 0.5])).toEqual([days(72, 78), days(73, 79)])
+    // If they follow at once, day 71 was not. The sum begins again on day 80, and 24 is there on day 81.
+    expect(ownDays([2, 0.5], 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE')).toEqual([days(72, 78), days(82, 88)])
+  })
 })
