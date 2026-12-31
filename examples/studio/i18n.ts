@@ -61,6 +61,9 @@ export function n(value: number | null | undefined, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
   return write(value, digits, false)
 }
+/** A setting as the calculation takes it: with more decimals than usual where it has them. */
+export const inFull = (value: number, digits: number) =>
+  n(value, Math.abs(value - Number(value.toFixed(digits))) < 1e-9 ? digits : 6)
 export function signed(value: number | null | undefined, digits = 1) {
   if (value === undefined || value === null || Number.isNaN(value)) return '–'
   return write(value, digits, true)

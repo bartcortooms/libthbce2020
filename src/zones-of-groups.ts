@@ -32,7 +32,8 @@ function inZone<T>(z: number, body: () => T): T {
   }
 }
 
-function zonesOf(given: readonly ZoneStudies[]) {
+/** @internal The two zones of a building of flats, after checking what their groups say of them. */
+export function zonesOf(given: readonly ZoneStudies[]) {
   check(Array.isArray(given) && given.length === 2, 'zones', 'Give the groups of each of the two zones. simulateGroups takes one zone.')
   const zones = given.map(({ groups, hall }, z) => inZone(z, () => zoneOfGroups(groups, hall ? { hall } : {}))), [one, other] = zones.map(({ declared }) => declared[0]!) as [Declared, Declared]
   const crossed = (study: Declared) => zoneOf(study).infiltrationGeometry?.winterTraversant === true, ids = zones.flatMap(zone => zone.ids)

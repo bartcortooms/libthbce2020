@@ -276,14 +276,17 @@ const together: Record<Heat, Water[]> = {
 }
 /** Whether a tank can stand in a garage here: the visitor's house has one on its plan. */
 export const hasGarage = (inputs: Inputs) => isDescribed(inputs) && Boolean(describedBy(inputs).shape.garage)
-/** Whether every part of the equipment is one that this page knows, whatever goes together. */
-export const isEquipment = (value: Equipment) =>
-  Object.hasOwn(together, value.heat) &&
-  Object.values(together).flat().includes(besideHeating(value.water)) &&
-  (['hygro', 'fixed', 'recovery'] as unknown[]).includes(value.vent) &&
-  typeof value.cooling === 'boolean' &&
-  fanPlaces.includes(value.fans) &&
-  typeof value.solar === 'boolean'
+/** The values of each part of the equipment that this page knows, whatever goes together. */
+export const equipmentValues = (): Record<EquipmentKey, readonly unknown[]> => ({
+  heat: Object.keys(together),
+  water: (Object.keys(waters()) as Water[]).filter(water =>
+    Object.values(together).flat().includes(besideHeating(water))
+  ),
+  vent: ['hygro', 'fixed', 'recovery'],
+  cooling: [true, false],
+  fans: fanPlaces,
+  solar: [true, false]
+})
 /** The useful area of each floor, where it can be more than a stove or one indoor unit may heat. */
 const floorsOf = (inputs: Inputs) =>
   isDescribed(inputs) ? describedBy(inputs).floors : inputs.example === 'rectangle' ? [inputs.size] : []
@@ -510,8 +513,6 @@ export function waterBy(
 }
 /** The useful areas on offer, in m². The example has 76. */
 export const sizes = [76, 100, 120]
-/** Any other area between these can be typed. */
-export const sizeRange = [40, 200] as const
 const half = (value: number) => Math.round(value * 2) / 2
 /** Another useful area: the shape of the house and the share of its windows stay. */
 export function sizeOffer(size: number, inputs: Inputs): Offer {
