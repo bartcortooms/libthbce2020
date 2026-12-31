@@ -153,6 +153,12 @@ fn a_canteen() {
     other("canteen", 2.0);
 }
 
+/// Young children in care (use 12), whose windows and shutters follow the family of the schools.
+#[test]
+fn a_nursery() {
+    other("nursery", 1.0);
+}
+
 /// Cooled to the normal setpoint only for the meals: the limit of comfort follows the higher setpoint in the other hours with people (Eq. 58, p. 76), and the cooling season with it.
 #[test]
 fn a_canteen_cooled_for_the_meals() {
