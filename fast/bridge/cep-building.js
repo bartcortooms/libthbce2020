@@ -137,8 +137,8 @@ function numbersOfOffices(prepared, climate, timetables, { anyway = false } = {}
   const { emitter, heater, cooling } = heatingOfOffices(equipment, area, tanks.count, standbyOf(rules)), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   return buildingOf({ building, highest: Math.min(highest, 1e9), homes: tanks.count, emitter,
     rooms: { opens: undefined, timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf) },
-    // The library begins with 19 °C everywhere and the moisture of the outdoor air (AMB-398).
-    start: [19, 19, Math.max(0, humidityKgPerKg)], programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, building.location),
+    // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
+    start: [19, 18, Math.max(0, humidityKgPerKg)], programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, building.location),
     equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), systems: withElectricity(systemsOfOffices(ventilation), electricityOfOffices(ventilation)),
     lifts: lifts === undefined ? [0] : liftsOf(lifts, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)), parks: parksOf(equipment.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(equipment.photovoltaic, climate, rules) })
 }

@@ -80,7 +80,7 @@ export interface OfficeEquipment {
   readonly carParks?: CarParkInstallation;
   /** Solar panels on the building. They cover a part of every use of electricity, that of the appliances too, in the hour in which they make it (§13.4.3). Omit for none. */
   readonly photovoltaic?: BuildingPhotovoltaicInstallation;
-  /** Omit for a start at 19 °C with the humidity of the outdoor air (AMB-391). It has no effect left in summer. */
+  /** Omit for a start with 19 °C in the air, 18 °C in the mass and the humidity of the outdoor air (AMB-391). It has no effect left in summer. */
   readonly start?: OfficeStart;
 }
 
@@ -96,8 +96,9 @@ export interface OfficeDhInput {
 }
 export interface OfficeHour { readonly row: ComfortHour; readonly ventilation: OfficeVentilationResult }
 
-/** ✅ Eq. 837 and AMB-391: heating keeps an occupied office at 19 °C, so the year starts there. */
-export const START_C = 19;
+/** 🔧 AMB-034 and AMB-391: the year starts with 19 °C in the air and 18 °C in the mass. The text prints 19 °C for groups in Table 19, and 18 °C for the slower masses (pp. 317 and 318). */
+export const startOfRooms = (weather: AnnualWeatherData): OfficeStart =>
+  ({ airC: 19, surfaceC: 19, massC: 18, operativeC: 19, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) });
 const NO_HEAT = { convective: watts(0), radiative: watts(0) };
 
 /** How the heat reaches the rooms, from the emitters of the heating or from `heatingEmitter`. */
@@ -140,7 +141,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const hotWater = equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, among);
   let water = hotWater?.start(weather.getHour(0));
 
-  const from = equipment.start ?? { airC: START_C, surfaceC: START_C, massC: START_C, operativeC: START_C, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) };
+  const from = equipment.start ?? startOfRooms(weather);
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
   let humidity: Parameters<typeof calculateDhMoistureHour>[0]['previous']['humidity'] = kilogramsPerKilogram(from.humidityKgPerKg);
   let operative = celsiusToKelvin(celsius(from.operativeC)), neededBefore = false;

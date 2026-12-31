@@ -29,8 +29,8 @@ Each difference is the shutter case minus the bare case, rounded after subtracti
 | Th-B lighting need, kWh | 135.63 | 145.09 | +9.46 |
 | Bbio, points | 109.66 | 101.33 | −8.33 |
 | Summer discomfort DH, °C·h | 1,747.68 | 1,201.67 | −546.02 |
-| Imported electricity, kWh | 5,740.95 | 6,084.42 | +343.47 |
-| Cep and Cep,nr, each in kWh of primary energy per m² | 183.64 | 193.50 | +9.86 |
+| Imported electricity, kWh | 5,744.33 | 6,087.80 | +343.47 |
+| Cep and Cep,nr, each in kWh of primary energy per m² | 183.74 | 193.60 | +9.86 |
 
 Shutters cut summer solar gains and admit less daylight. They also intercept useful sun when heating is needed. With 76 m² of reference area, the three contributions to the Bbio change are about +7.15 points for heating, −16.11 for cooling and +0.62 for lighting. You can reproduce the total with `(2 × (Δheating + Δcooling) + 5 × Δlighting) / 76` using kWh. The monthly table helps locate those effects.
 

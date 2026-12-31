@@ -29,10 +29,10 @@ for (const house of [mixed, alone]) {
 
 | In the synthetic year | Adds outdoor air | Extracted air alone |
 | --- | ---: | ---: |
-| Heat for the rooms from the heat pump | 2,227 kWh | 3,122 kWh |
-| Electricity for heating, with the electric heater | 2,170 kWh | 1,629 kWh |
+| Heat for the rooms from the heat pump | 2,228 kWh | 3,123 kWh |
+| Electricity for heating, with the electric heater | 2,173 kWh | 1,632 kWh |
 | Electricity for hot water | 1,215 kWh | 1,032 kWh |
-| Cep | 122.3 | 100.4 |
+| Cep | 122.4 | 100.5 |
 
 Bbio is 109.7 and DH 1,770 °C·h in both, as in the house with a heat pump on outdoor air.
 
