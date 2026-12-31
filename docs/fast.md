@@ -76,8 +76,8 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have: about [some rooms](#offices-teaching-canteens-and-sports-halls), or about a veranda with walls that open (AMB-072) |
-| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
+| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
+| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone of homes go to `dhGroups` and `cepGroups`, one study for each |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
@@ -111,25 +111,29 @@ Boxes of roller shutters count in all three, by their area and U-value: `buildin
 
 A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
 
-A veranda whose walls stay shut counts in all three, with its blinds.
+A veranda counts in all three, with its blinds and with walls that open.
 
 For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, a heat pump on the ground (water in probes or refrigerant in pipes) with its tank, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A stove for pellets or for logs may heat the day rooms and part of the bedrooms, with electric heaters for the rest. So may air-to-air heat pumps. Electric heaters may warm some rooms, such as bathrooms, beside the radiators or the heated floor of a heat pump (AMB-089, AMB-277, AMB-349).
 - **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Indoor units with fans of their own are refused (`EQUIPMENT`), so their Cep is not compared with the library. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
 - **Ceiling fans:** one type, or several types in rooms for the day and for the night, each with any of the three controls. In a house with cooling they count for the DH only, as the method asks.
-- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half. Homes of one group may have water heaters of several kinds, on outdoor air or on that of the ventilation, or with an element alone, and more or fewer tanks than homes (AMB-193, AMB-213). An element alone among heat pumps is refused with the rule `TANK_ROOM_20C` (`RULE`).
+- **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half. Homes of one group may have water heaters of several kinds, on outdoor air or on that of the ventilation, or with an element alone, and more or fewer tanks than homes (AMB-193, AMB-213). In the DH an element alone among heat pumps is refused with the rule `TANK_ROOM_20C` (`RULE`).
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger, without electric coils.
 - **Solar panels** on the house, for the Cep.
 - **A car park that several houses share,** for the Cep: its light and its fans.
 
-Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), several homes on one plant, homes with different heating in one group, a boiler behind a heat pump, a boiler with a tank, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
+Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), homes with different heating in one group, a boiler behind a heat pump, a boiler with a tank, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 
 ### Flats
 
-The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels beside a lift of several homes are refused. A boiler or heat pump for several homes, and several groups that share their air are refused.
+**Several groups of homes in one zone:** `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take one study for each group, as `simulateGroups` does, with `{ hall: { groupId } }` where a group is the hall. The library calculates the mean home of each group. The engine needs whole groups here, because the air of the zone is shared out by their size. So the rooms and the flows are multiplied by the number of homes again, and each home has its own equipment. The lifts and the solar panels are those of all groups together. Air-to-air machines for several groups are refused (`EQUIPMENT`). In eight invented zones the DH is within 4e-7 °C·h. The Cep is within 3e-10 kWh/m², or within 5e-5 where the library moves as much by itself.
+
+The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels beside a lift of several homes are refused.
+
+**A boiler or heat pump for several homes**, of one group or of several, is one generation of the building with its pipes and its hot water loop. The engine then has all homes, and not their mean. It takes one gas boiler without a tank, or a heat pump on outdoor air with one tank. The boiler or tank must stand outside the heated volume, because the engine has no DH with one inside. A cold floor or cold water beside it is refused. In eight invented buildings the DH is within 2e-6 °C·h and the Cep within 8e-7 kWh/m². In a ninth, five flats, the Cep differs by 0.03. The library moves as much by itself there when one wall changes by a part in 10¹² (AMB-217).
 
 ### Offices, teaching, canteens and sports halls
 
@@ -137,7 +141,7 @@ For the DH of offices and teaching it knows, in one group:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
-- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. In the DH they may also have a coil that warms the fresh air, and water that evaporates in the stale air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
+- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
 - **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
 
@@ -149,7 +153,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared.
 - **Lifts and car parks** of the project, and solar panels.
 
-Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, water that evaporates in its air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 

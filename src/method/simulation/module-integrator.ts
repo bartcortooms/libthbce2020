@@ -567,7 +567,7 @@ export class ModuleIntegrator {
       reports.push({
         id: 'AMB-072',
         authority: 'ENGINEERING_ASSUMPTION',
-        message: 'Solarized-buffer controls use the elected descending hysteresis, literal Eq105 previous requested opening in sleep, and actual opening airflow>0 for receiving-bay bTherm=1. Contrary falling-branch and last-occupied prose remain unresolved; this is not an official correction.',
+        message: 'The walls of a sunlit unheated space stay as they really were in the evening while people sleep, from 22 to 7 h, and open half while the temperature falls after an hour without anybody. A window behind it loses heat as outdoors while air passes through the open walls. Equations 103 to 105 and the text around them contradict each other here, so this is a reading and not an official correction.',
         affectedComponents: bufferIds,
       }, {
         id: 'AMB-073',
@@ -2591,8 +2591,9 @@ export class ModuleIntegrator {
       hourOfDay
     );
     const iocc = occupied ? 1 : 0;
-    const isHeatingSeasonWithoutCooling =
-      seasonalAuthorization.heatingAuthorized && !seasonalAuthorization.coolingAuthorized;
+    // Our hypothesis WINDOWS_WITH_BOTH_SEASONS (AMB-620): the text has the limits of the heating season only while cooling is not authorised.
+    const isHeatingSeasonWithoutCooling = seasonalAuthorization.heatingAuthorized &&
+      (!seasonalAuthorization.coolingAuthorized || usesBbioRule(this.bbioProfile, 'WINDOWS_WITH_BOTH_SEASONS'));
 
     // Pocc — §5.9.3.2.4 definition, values from Figure 34 (REQ-027/REQ-024);
     // Tableau 41's « 0,5 » row is P_derog_ouv, not Pocc. Unknown usage fails fast.

@@ -1,6 +1,7 @@
 // The consumption of thermal groups that share the air of one zone (AMB-233). The declarations are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, exampleGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 import { climateOfGroups, groupDeclaration, sunny } from './groups-fixture.js'
 
 const indicators = ['dh', 'finalEnergy', 'cep', 'cepNr'], sum = values => values.reduce((total, value) => total + value, 0)
@@ -37,7 +38,12 @@ describe('the consumption of the groups of one zone', () => {
   it('passes heat from the warm group to the cold one, with the same air on both sides of the Hall', async () => {
     const studies = [flats('cold', 2, { edit: strong }), flats('warm', 3, { edit: sunny })], alone = []
     for (const study of studies) alone.push(await simulate(study, { indicators: ['finalEnergy'] }))
-    const report = await simulateGroups(studies, { indicators: ['finalEnergy'], hours: 'all' }), [cold, warm] = report.groups
+    const report = await simulateGroups(studies, { indicators, hours: 'all' }), [cold, warm] = report.groups
+    // The fast calculation has the same year, with 2 and 3 homes in one zone.
+    const fast = (await loadFast()).cepGroups(studies)
+    expect(fast.refused).toBeUndefined()
+    for (const key of ['cep', 'cepNr']) expect(fast[key]).toBeCloseTo(report[key].value, 6)
+    report.groups.forEach(({ dh }, i) => expect(fast.groups[i].dh).toBeCloseTo(dh.value, 4))
     // The first takes in air of the second instead of outdoor air. The second then draws more from outside.
     expect(cold.finalEnergy.value).toBeLessThan(alone[0].finalEnergy.value - 50)
     expect(warm.finalEnergy.value).toBeGreaterThan(alone[1].finalEnergy.value + 50)
@@ -89,7 +95,9 @@ describe('what the groups share for their consumption', () => {
     }
     const partOf = ({ hours }) => hours.energy.map(({ lifts }) => lifts.liftsWh), only = { indicators: ['finalEnergy'], hours: 'all' }
     const whole = partOf(await simulate(flats('whole', 5, { change: withLift(5) }), only))
-    const { groups } = await simulateGroups([flats('a', 2, { change: withLift(5) }), flats('b', 3, { change: withLift(5) })], only)
+    const studies = [flats('a', 2, { edit: strong, change: withLift(5) }), flats('b', 3, { change: withLift(5) })]
+    const { groups, cep } = await simulateGroups(studies, { indicators: ['finalEnergy', 'cep'], hours: 'all' })
+    expect((await loadFast()).cepGroups(studies).cep).toBeCloseTo(cep.value, 6)
     for (const part of groups.map(partOf)) part.forEach((wh, i) => expect(wh).toBeCloseTo(whole[i], 9))
     // A lift that only counts the flats of one group is refused.
     const wrong = await simulateGroups([flats('a', 2, { change: withLift(2) }), flats('b', 3, { change: withLift(2) })], only)

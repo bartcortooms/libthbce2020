@@ -47,7 +47,7 @@ import { prepareResidentialThCSequence, captureHydronicPhotovoltaic, heatingOnly
   type ResidentialThCState, type ResidentialThermodynamicWaterHeaterThCConfiguration,
   type ResidentialAirToAirHeatingThCConfiguration, type ResidentialCooledAirToAirThCConfiguration,
   assessResidentialCooledThC, ThCCooledGroupDeclarationError, validThCAssessedVentilationYear } from './residential-thc-hour.js';
-import { tankAmbientConvention } from '../core/thermal-model/tank-place.js';
+import { directJouleAmbientConvention } from './dh-direct-joule-tank-hour.js';
 import { tankControllerConvention, resolveThermodynamicWaterHeaterCondenser, waterHeaterAmbientConvention, type OtherWaterHeater, type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import { tanksOfCheckpoint, type WaterHeaterHour } from './water-heaters-hour.js';
 import { type ResidentialSharedThCConfiguration, type ResidentialSharedThCCheckpoint, type prepareResidentialSharedThCSequence,
@@ -1841,7 +1841,7 @@ function* directYear(input: DirectFamilyThCAnnualInput, trace?: EnergyTrace) {
     ...(input.directJouleTank === undefined ? {} : { executedDirectJouleTank: {
       installation: globalThis.structuredClone(input.directJouleTank),
       ...(sequence.standingLossProvenance === undefined ? {} : { standingLossProvenance: sequence.standingLossProvenance }),
-      ambientConvention: tankAmbientConvention(input.directJouleTank.location, 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C'),
+      ambientConvention: directJouleAmbientConvention(input.directJouleTank.location, 'TH_C', input.directJouleTank.kind !== 'SINGLE_HOUSE_SOLAR_TANK' && usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C')),
       controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const,
       reportEventCount: previous.directJouleTank!.reportEventCount,
       reportAlert: previous.directJouleTank!.reportEventCount > 24, ...(previous.directJouleTank!.setpointAlert ? { setpointAlert: true as const } : {}) } }),

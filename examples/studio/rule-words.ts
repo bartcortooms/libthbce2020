@@ -47,6 +47,21 @@ const hasHeaterIndoors = (study: Ruled) =>
             'THAT_OF_THE_ROOM_MACHINE'
       )
   )
+/** A tank in the heated volume that only an electric element heats: alone, beside the boilers of other homes, or in offices. */
+const hasElectricTankIndoors = (study: Ruled) =>
+  hasPart(
+    study,
+    ({ kind, generator, tank, location }) =>
+      location === 'HEATED_VOLUME' &&
+      kind !== 'SINGLE_HOUSE_SOLAR_TANK' &&
+      tank !== undefined &&
+      (generator as { kind?: string } | undefined)?.kind === 'DIRECT_JOULE'
+  ) ||
+  (study.offices ?? []).some(
+    ({ hotWater }) =>
+      hotWater?.kind === 'NONE_IN_THE_PROJECT' ||
+      (hotWater?.kind === 'ELECTRIC_TANKS' && hotWater.outsideBufferFactor === undefined)
+  )
 /** Several equal heat pumps on one tank, which also heat the rooms. */
 const sharesHour = (study: Ruled) =>
   componentsOf(study).some(component => {
@@ -341,6 +356,15 @@ const windowsWhileHeating = (study: Ruled) =>
       'In the heating season everybody who is there opens the windows, from 25 °C indoors. In the text some of them do, from 26 °C.'
     )
   )
+/** In Bbio every building has both seasons. In Cep only a home with cooling. */
+const windowsInBothSeasons = (study: Ruled, counts: boolean) =>
+  rule(
+    counts && hasOpenings(study),
+    L(
+      'Tant que le chauffage est permis, les fenêtres s’ouvrent comme en saison de chauffage, même si le refroidissement l’est aussi. Dans le texte, ce n’est le cas que sans refroidissement.',
+      'As long as heating is allowed, windows open as in the heating season, even when cooling is allowed too. In the text they do so only without cooling.'
+    )
+  )
 
 /** Homes only: other buildings keep the start of the text (annual-simulation.ts). In Cep only a home with cooling or ceiling fans has that season. */
 const startOfCooling =
@@ -379,6 +403,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'When people come back and it is cooling down indoors, windows open halfway from 23 °C and fully from 25 °C. In the text they start shut.'
         )
       ),
+    WINDOWS_WITH_BOTH_SEASONS: study => windowsInBothSeasons(study, true),
     AIR_BETWEEN_STOREYS: betweenStoreys,
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
@@ -496,6 +521,11 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     WINDOWS_ON_RETURN: returnHome,
     WINDOWS_IN_HEATING_SEASON: windowsWhileHeating,
+    WINDOWS_WITH_BOTH_SEASONS: study =>
+      windowsInBothSeasons(
+        study,
+        study.building.zones.some(zone => isOfHomes(zone) && zone.isCooled)
+      ),
     NO_HALL_LIGHT: study =>
       rule(
         study.building.zones.some(({ usage }) => usage === UsageType.COLLECTIVE_HOUSING),
@@ -564,10 +594,10 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     TANK_ROOM_20C: study =>
       rule(
-        hasHeaterIndoors(study),
+        hasHeaterIndoors(study) || hasElectricTankIndoors(study),
         L(
-          'L’air autour du ballon d’un chauffe-eau thermodynamique est à 20 °C. Dans le texte, il est à 23 °C.',
-          'The air around the tank of a heat pump water heater is at 20 °C. In the text it is at 23 °C.'
+          'L’air autour du ballon d’eau chaude est à 20 °C. Dans le texte, il est à 23 °C.',
+          'The air around the hot water tank is at 20 °C. In the text it is at 23 °C.'
         )
       ),
     HOT_WATER_TIME_PER_MACHINE: study =>

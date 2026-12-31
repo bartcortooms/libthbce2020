@@ -75,6 +75,11 @@ export interface DhDirectJouleTankHourInput {
 /** ✅ Eq1948 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
 export const DIRECT_JOULE_ECS_SETPOINT_C = 55;
 export const DIRECT_JOULE_ECS_AMBIENT_C = 23;
+/** OUR HYPOTHESIS, TANK_ROOM_20C: the air around the tank at the 20 °C of a home. */
+export const TANK_ROOM_HYPOTHESIS_C = 20;
+/** The air around a tank in the heated volume whose heater makes hot water only. */
+export const directJouleAmbientConvention = (location: TankPlace, mode: 'TH_C' | 'TH_D', room20C: boolean) => tankAmbientConvention(location,
+  room20C ? 'OWN_HYPOTHESIS:ECS_ONLY_INDOOR_20C' : mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C');
 const FIRST_WATER_C = 50; // ✅ §9.9.3.2.1 first predecessor.
 const ZONES = 4;
 const WATER_CAPACITY_WH_PER_LITRE_K = 1.163; // ✅ Table281.
@@ -116,11 +121,11 @@ function recovery(tank: number, secondary: DhRecoveredWaterHeat): DhRecoveredWat
     radiative: watts(finite(tank + secondary.radiative, 'radiative recovery')) });
 }
 
-export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
-  return system?.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? prepareSolarTankHour(system, mode, context) : prepareElectricTankHour(system, mode, context);
+export function prepareDirectJouleTankHour(system: DhDirectJouleTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext, room20C = false) {
+  return system?.kind === 'SINGLE_HOUSE_SOLAR_TANK' ? prepareSolarTankHour(system, mode, context) : prepareElectricTankHour(system, mode, context, room20C);
 }
 
-export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElectricTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext) {
+export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElectricTankSystem, mode: 'TH_C' | 'TH_D', context?: EcsHeatedLengthContext, room20C = false) {
   if (!system || system.kind !== 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK' ||
       system.backup !== 'NONE') {
     throw new Error('Direct Joule tank requires one separate ECS-only base generator without backup.');
@@ -129,7 +134,9 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   const tank = prepareDhDirectJouleStorage(system.tank);
   const emitter = system.emitter?.kind === 'OFFICE_ECS_EMITTER' ? prepareOfficeEcsDemand(system.emitter) : prepareDhMiEcsDemand(system.emitter);
   if ((system.emitter.kind === 'OFFICE_ECS_EMITTER') !== (system.secondary?.drawSchedule === 'OFFICE_CONVENTIONAL_DEMAND')) throw new Error('Direct Joule tank requires taps and pipes with the timetable of one use.');
-  const place = prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C);
+  const place = prepareTankPlace(system.location, system.secondary, room20C ? TANK_ROOM_HYPOTHESIS_C : DIRECT_JOULE_ECS_AMBIENT_C);
+  // Our hypothesis holds from the first hour on. A home declares the state before it, at 23 °C, and offices start in the same way.
+  const { startAmbient } = prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C);
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter.kind === 'OFFICE_ECS_EMITTER' ? undefined : system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
   const generator = system.generator;
@@ -178,11 +185,11 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   const initialCheckpoint = (): DhDirectJouleTankCheckpoint => {
     const temperatures: DhStorageTemperatures = Object.freeze([initialWater, initialWater, initialWater, initialWater]);
     const startOperands = { effectiveLossCoefficientWPerK: tank.effectiveLossCoefficient,
-      initialWaterMinusAmbientK: initialWater - place.startAmbient };
-    const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - place.startAmbient),
+      initialWaterMinusAmbientK: initialWater - startAmbient };
+    const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - startAmbient),
       'AMB-062 first previous sensor loss (W)', { ...startOperands, zones: ZONES }, 'FINITE');
     // AMB-316: the tank was already at 50 °C in the hour before the year.
-    const firstRecovery = derived(recoveredShare * tank.effectiveLossCoefficient * (initialWater - place.startAmbient),
+    const firstRecovery = derived(recoveredShare * tank.effectiveLossCoefficient * (initialWater - startAmbient),
       'AMB-062 first tank recovery (W)', { ...startOperands, recoveredShare }, 'FINITE');
     return Object.freeze({ ...owner, endHour: 0,
       tank: Object.freeze({ tankId: tank.tankId, groupId: tank.groupId, generationId: tank.generationId,
@@ -286,7 +293,7 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
     preparedSecondary: secondary,
     tankId: tank.tankId, emitterId: emitter.emitterId,
     secondaryNetworkId: secondary.networkId, initialCheckpoint, evaluate, drawOf,
-    ambientConvention: tankAmbientConvention(system.location, mode === 'TH_C' ? 'REQ-076:TH_C_ECS_ONLY_INDOOR_23C' : 'AMB-062:TH_D_ECS_ONLY_INDOOR_23C'),
+    ambientConvention: directJouleAmbientConvention(system.location, mode, room20C),
     controllerConvention: 'AMB-062:PROGRAMMING_AND_EQ1813_AND_EQ1814' as const });
 }
 

@@ -27,6 +27,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *In a declaration* the `generator` of a sort is then a `DIRECT_JOULE` with the service `ECS` and the power of the element of one tank. Such a tank has no backup.
   - *Check.* For one house over a year this agrees to 10⁻⁶ in DH and Cep with the library's older calculation of an electric tank, which is separate code.
   - *`condenserCorrection`* has to be there as for a machine, and has no effect on an element.
+  - *Closest to official results:* the air around such a tank is at 20 °C, as around that of a heat pump water heater (`TANK_ROOM_20C`). Before version 0.24.0 a tank beside gas boilers kept 23 °C there.
 - **AMB-347 · Water heaters that serve both zones of a building, for Cep** (Eqs. 988, 1952, 1960 and 996–1004). The file counts the tanks of all flats in one generation, and the flats stand in two zones, or in several groups.
   - *What the text says.* Every tank of the generation gets the same part of all draws, and each zone pays by its demand.
   - *Reading.* Each zone has a part of the tanks by floor area, as for DH (AMB-231). Every tank gets the same draws when the parts of the zones in the draws are those in the floor area. The result is then that of the text. In an invented building with flats of one size it is the same to nine digits.

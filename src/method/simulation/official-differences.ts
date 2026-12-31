@@ -155,14 +155,14 @@ export const officialDifferences = {
     effect: 'Not measured'
   },
   TANK_ROOM_20C: {
-    subject: 'Room around the tank of a heat pump water heater',
+    subject: 'Room around a hot water tank',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The room around the tank is at 20 °C for the heat that the tank loses (equation 1770).',
+    changes: 'The room around the tank of a heat pump water heater, or of a tank that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on.',
     published: 'The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
-    appliesTo: 'A separate heat-pump water heater on outdoor air. A machine that also heats the rooms follows the seasons (AMB-300)',
-    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], confidence: 'HIGH',
-    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. In DH the effect is small, and the studies do not show it by itself.',
+    appliesTo: 'A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300)',
+    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
+    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. For tanks with only an electric element three studies can tell: in homes beside heat pump water heaters, in homes beside gas boilers and in offices the heat is 0.2 to 0.5 % above the file with it, and 2.0 to 2.5 % below without. Two other studies of offices do not decide: the heat differs by 17 and 36 % for another reason. The Cep as a whole does not show it: of six buildings that change two come closer and four move away, by 0.6 points of a percent at most. No study has homes with such tanks alone, and there our confidence is medium. In DH the effect is small, and the studies do not show it by itself.',
     effect: 'Not measured'
   },
   AIR_BETWEEN_STOREYS: {
@@ -352,6 +352,17 @@ export const officialDifferences = {
     evidence: 'In one house it gives the heat of people, appliances and lamps exactly, in every hour that we compared, in Bbio, DH and Cep. In seven groups of homes in four buildings (rset-y, rset-u, rset-af and rset-ad) we compared the DH temperature after each hour in which the light changes. With the rule it is closer in 91 % of those hours, and the typical error then is as small as in the hours in which nothing changes. In real studies the Bbio of 61 of 76 buildings with homes comes closer to the file, and that of 14 moves away. DH as a whole comes no closer. In offices and teaching we could not compare hours, but the Bbio of five of seven office studies comes closer.',
     effect: 'Bbio 0.07 points lower, DH 0.6 °C·h lower, Cep 0.02 higher'
   },
+  WINDOWS_WITH_BOTH_SEASONS: {
+    subject: 'Windows while the heating and the cooling season run together, Bbio and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'While heating is allowed, windows are used as in the heating season, also when the cooling season has begun. In an air-conditioned home they stay shut only once the heating season is over.',
+    published: 'The limits of the heating season hold only for a heating season without cooling. In the Bbio windows then open from a lower temperature indoors. In the Cep those of an air-conditioned home stay shut all through its cooling season.',
+    source: 'Annexe III §5.13.1, p. 255, §5.13.3.1, Table 42 and equations 242 and 243',
+    appliesTo: 'Windows that open, while both seasons run together. In the Cep only those of homes with cooling',
+    words: { bbio: 'windows-both-seasons', cep: 'windows-both-seasons' }, closest: ['bbio', 'cep'], confidence: 'MEDIUM',
+    evidence: 'Compared hour by hour in four homes that we invented, two of them in the Bbio and three in the Cep. In 1008 hours the text and the rule open the windows differently: the rule is right in 1007 and the text in none. We wrote down what each predicts before we looked. Part of the rule for the Cep can be read in the text, because Table 11 has a mixed season beside that of cooling (AMB-620). Against the rule: all four homes are invented, and our studies do not test it. In none of 84 buildings do both seasons run together in the Bbio, and the Cep of the four buildings of homes with cooling does not change. In 200 random houses that we invented the Bbio of 18 changes, by −0.7 to +1.2 %. In 185 with cooling the Cep of 50 changes, by −3.6 to +4.3 %, by more than 1 % in four, and more often down than up. Only windows opened by hand were compared.',
+    effect: 'None: windows are not used on the days with both seasons'
+  },
   SUMMER_SEASON_WITHOUT_COOLING: {
     subject: 'Summer season of a home without cooling, Cep',
     status: 'OWN_HYPOTHESIS',
@@ -361,7 +372,7 @@ export const officialDifferences = {
     appliesTo: 'Homes without cooling',
     words: { cep: 'summer-season' }, closest: ['cep'], confidence: 'MEDIUM',
     evidence: 'Page 90 says: « Dans le cas où le groupe ne dispose pas de système de refroidissement (iclim=0), la variable Aut_fr,pro est nulle toute l’année ». In seven homes without cooling, compared hour by hour, the rooms are far closer in July and August with the rule: the median difference falls from between 0.3 and 1.4 °C to 0.12 °C at most. Two are of one study and five we invented. For those five we wrote down what the rule predicts before we compared. In the last two this season begins while the heating still runs. The windows then keep the limits of the heating season, as the text has them without cooling. Our first form of the rule opened them as in summer. It was not published, and these two homes refuted it. Of 17 homes whose days we compared all have this season, and it ends on the right day in all. The first day is right in 16, and a day early in one: there the sum that opens the season is close to its limit. Against the rule: the yearly Cep does not come closer. Of 65 buildings with homes 61 change, 30 come closer to the file and 31 move away. The mean difference goes from 0.45 to 0.42 %, without one building whose file leaves the hot water out of the Cep, and within 1 % are 57 instead of 59. In 186 random houses that we invented the Cep changes by −0.05 to +1.9 %, by 0.1 % in the middle one, and by more than 0.5 % in 13. The largest changes are in homes with little glass, where only the lamps burn longer. For offices and teaching without cooling we have no hours to compare, so their Cep keeps the text ([AMB-088](interpretations/seasons.md#every-group-has-a-cooling-season-in-th-d-amb-088)).',
-    effect: 'None: it has no shutters. In studies of homes the Cep changes by −0.2 to +0.4 %, mostly upwards: closed shutters ask for more light'
+    effect: 'None: this house has no shutters. In the house with which the Atelier opens, which has them, the Cep falls by 0.3 %: its lamps burn longer, and its ceiling fans run less because the rooms stay cooler. In studies of homes the Cep changes by −0.2 to +0.4 %, mostly upwards: closed shutters ask for more light'
   },
   SEASON_AT_8_UTC: {
     subject: 'Hour at which the season changes',

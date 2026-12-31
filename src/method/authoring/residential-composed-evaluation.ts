@@ -623,14 +623,15 @@ function admitComposedCep(request: ResidentialComposedEvaluationRequest, { stage
  * The start of a year, for the fast calculation (docs/fast.md): everything that the library checks before a year and in its first hour.
  * @throws what `evaluateComposedResidential` would report in place of a result.
  */
-export function startResidentialYear(indicator: 'dh' | 'cep', request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather, plan: EvaluationPlan): void {
+export function startResidentialYear(indicator: 'dh' | 'cep', request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather, plan: EvaluationPlan,
+  { adultsPerM2, flats, panels }: Pick<GroupOfZone, 'adultsPerM2' | 'flats'> & Pick<NonNullable<Observations['thc']>, 'panels'> = {}): void {
   if (indicator === 'cep') {
     const issue = assessResidentialPlanarBridgeInputs(request);
     if (issue !== undefined) throw new ConsumerInputError(issue);
     admitComposedCep(request, plan);
-    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc'))));
+    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc')), { retainHourly: false, adultsOfZonePerM2: adultsPerM2, flatsOfZone: flats, ...(panels && { panels }) }));
   }
-  firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }));
+  firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }, adultsPerM2));
 }
 
 export async function evaluateComposedResidential(request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather,

@@ -9,7 +9,7 @@ import { validateExteriorAirInlets, type PressureRegulatingExteriorAirInlets } f
 import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
 import { celsius, cubicMetersPerHour, kilogramsPerKilogram, meters, type CubicMetersPerHour } from '../../utils/units.js';
 import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, type HumidityAwareAirState } from './air-state.js';
-import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, saturatedKgPerKg } from './evaporative-cooling.js';
+import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, pumpOfHumidifierW, saturatedKgPerKg } from './evaporative-cooling.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
 import { VENTILATION_CONSTANTS } from './types.js';
 
@@ -491,10 +491,12 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     steered = { blown: blownKgPerS, drawn: drawnKgPerS, roomsC: roomsBefore(indoors) };
     const freshTotal = freshOf(groups, unitNow, blownKgPerS, indoor, evaporates), returned = blownTotal - freshTotal, thrownOut = Math.max(0, drawnTotal - returned); // Eqs. 454 and 455
     // Without stale air there is nothing to exchange heat with. AMB-386.
-    let stale = indoor, room = { staleC: indoor, humidity: meanOf(groups.map(({ now }) => now.previousAir.humidityRatio as number), drawnKgPerS) };
+    let stale = indoor, pumpW = 0, room = { staleC: indoor, humidity: meanOf(groups.map(({ now }) => now.previousAir.humidityRatio as number), drawnKgPerS) };
     if (drawnTotal > 0) {
       room = staleAirOf(groups.map(({ extract, now }, i) => ({ ...drawn[i], kgPerS: drawnKgPerS[i], conductance: extract.conductance, indoorC: indoors[i], aroundC: arounds[i], humidity: now.previousAir.humidityRatio })), extractW, Math.max(drawnTotal, returned));
-      stale = evaporates ? coolByEvaporation(room.staleC, room.humidity).temperatureC : room.staleC;
+      const behind = evaporates ? coolByEvaporation(room.staleC, room.humidity) : { temperatureC: room.staleC, humidityKgPerKg: room.humidity };
+      stale = behind.temperatureC;
+      pumpW = pumpOfHumidifierW(drawnTotal * (behind.humidityKgPerKg - room.humidity)); // Eqs. 486, 566 and 567
     }
     // Nor without fresh air. The density behind the exchanger counts in the next hour (Eq. 564). AMB-386.
     const used = past || Math.min(thrownOut, freshTotal) === 0 ? 0 : efficiency;
@@ -513,7 +515,7 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     const exchangerW = past || machine.exchanger === 'NONE' ? 0 : machine.exchanger.electricalPowerW; // ✅ Eqs. 496 and 497, p. 378, also without air (AMB-608).
     const share = shareOf(blownKgPerS, drawnKgPerS, groups.map(({ supply }) => supply.highest), own);
     return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cold, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
-      electricityW: share * (supplyW + extractW + exchangerW) };
+      electricityW: share * (supplyW + extractW + exchangerW + pumpW) };
   }
 
   return { name: machine.sharedAs, advance, onUnit: (now: OfficeVentilationHour): GroupOnUnit => ({ supply: ownSupply, extract: ownExtract, now, supplyDensity }) };

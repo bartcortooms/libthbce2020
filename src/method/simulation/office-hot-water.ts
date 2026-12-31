@@ -144,7 +144,7 @@ export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHo
 }
 
 /** Prepares the hot water of a group. The heat of an hour reaches the rooms in the next one (§11.1.1). */
-export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE, among?: AmongGroups): PreparedOfficeHotWater {
+export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE, among?: AmongGroups, room20C = false): PreparedOfficeHotWater {
   const ofUse = waterOfUse(usage);
   if (declared?.kind === 'TANK_OF_THE_MACHINE') {
     if (heating?.kind !== 'AIR_TO_WATER') throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER'.");
@@ -165,7 +165,7 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
       greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...ofUse.network }, ...outsideOf(pipes, count, ofUse.network),
     tank: storageOf(tanks, { groupId, generationId, tankId: 'tank' }),
     generator: { kind: 'DIRECT_JOULE', generatorId: 'element', generationId, groupId, service: 'ECS', nominalPower: watts(tanks.nominalPowerW) }
-  }, mode);
+  }, mode, undefined, room20C);
   // Eq. 2362: what common tanks lose warms the groups by floor area.
   const areaShare = name === undefined || among === undefined ? 1 : group.area / among.onTanksM2;
   const ofAll = (heat: DhRecoveredWaterHeat): DhRecoveredWaterHeat => ({ convective: watts(count * heat.convective), radiative: watts(count * heat.radiative) });

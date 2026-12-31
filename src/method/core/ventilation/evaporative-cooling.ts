@@ -1,6 +1,6 @@
 /**
  * Water that evaporates in the stale air of a balanced ventilation unit, before the heat exchanger.
- * @source ✅ Annexe III §6.3.3.4.2 (p. 363) and §6.3.3.4.5.3 (pp. 375–376), Eqs. 476–485. Readings: AMB-388.
+ * @source ✅ Annexe III §6.3.3.4.2 (p. 363) and §6.3.3.4.5.3 (pp. 375–376), Eqs. 476–486, and p. 386, Eqs. 566 and 567. Readings: AMB-388.
  */
 import { VENTILATION_CONSTANTS } from './types.js';
 
@@ -32,6 +32,9 @@ export function adiabaticWaterGramsPerKg(temperatureC: number, humidityKgPerKg: 
   }
   return gain - STEP * after / (after - before);
 }
+
+/** ✅ Eq. 566, p. 386: W that the pump of the humidifier uses for the water that the air takes up, in kg/s as Eq. 486 gives it (AMB-388). */
+export const pumpOfHumidifierW = (waterKgPerS: number) => (-0.0057 * waterKgPerS ** 2 - 0.7842 * waterKgPerS + 18778) * (waterKgPerS / 3600) / (-3e-7 * waterKgPerS ** 2 + 0.0004 * waterKgPerS + 0.0031);
 
 /** The stale air behind the humidifier. Air that is already more humid than the limit passes unchanged. */
 export function coolByEvaporation(temperatureC: number, humidityKgPerKg: number) {

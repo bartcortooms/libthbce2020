@@ -52,7 +52,7 @@ import { assessAirToAirCoolingDeclaration, calculateAirToAirCoolingHour, prepare
   type AirToAirCoolingGenerator } from '../core/generation/air-to-air-cooling.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import type { ThCSingleAirCoolingEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
-import { assessResidentialCooledCheckpoint, assessThCCooledGroupBlock, closeCooledGroupHour, openCooledGroupHour, thcBayHeatingSeasonWithoutCooling,
+import { assessResidentialCooledCheckpoint, assessThCCooledGroupBlock, closeCooledGroupHour, openCooledGroupHour, thcBayInCoolingSeason, thcBayHeatingSeasonWithoutCooling,
   ThCCooledGroupDeclarationError, type ResidentialThCCoolingState, type ThCCooledGroupDeclaration } from './residential-thc-hour.js';
 
 import { prepareAirOfHeatPump } from './water-heaters-hour.js';
@@ -430,6 +430,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const occupancyDensity = adultsOfZonePerM2 ?? OccupancyCalculator.calculateDensity(zone.usage, zone.area,
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
+  const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -487,9 +488,9 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         outdoorTemperature: celsiusToKelvin(climate.temperature), windSpeed: metersPerSecond(climate.windSpeed),
         legalHour: control.hourOfDay, occupied: control.occupied,
         // REQ-089 Tableau 42: Saison(j) = 3 exactly; for the windows of an uncooled group this equals its heating authorisation.
-        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason, cooledInput !== undefined),
+        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason, cooledInput !== undefined, bothSeasons),
         // AMB-077: windows follow the own season of the group, Aut_fr,pro; the assessed uncooled arm has no cooling season.
-        inCoolingSeason: cooledInput !== undefined && ownSeason.coolingAuthorized,
+        inCoolingSeason: thcBayInCoolingSeason(ownSeason, cooledInput !== undefined, bothSeasons),
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
