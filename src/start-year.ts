@@ -1,6 +1,6 @@
 import { weatherFor } from './climate.js'
 import { startResidentialBbio } from './method/authoring/residential-evaluation-house.js'
-import { peopleOfZone, sharedInZone, total, type ZoneOfGroups } from './groups-together.js'
+import { peopleOfZone, sharedInZones, total, type ZoneOfGroups } from './groups-together.js'
 import { prepareEvaluation, startResidentialYear, type EvaluationPlan } from './method/authoring/residential-composed-evaluation.js'
 import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
 import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
@@ -23,18 +23,23 @@ export function startYear(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void 
 }
 
 /**
- * @internal The same for every group of a zone of homes, with what they know of the others: the people and the flats of the zone, and the common panels.
- * Returns the plan of each, which counts them too.
+ * @internal The same for every group of one zone of homes, or of the two zones of a building, with what they know of the others: the people and the flats of
+ * their zone, and the common plant and panels. Returns the plan of each, for each zone, which counts them too.
  */
-export function startGroups(zone: ZoneOfGroups, indicator: 'dh' | 'cep'): EvaluationPlan[] {
-  const people = peopleOfZone(zone), homesTogether = total(zone.homes), shared = zone.studies.length > 1 ? sharedInZone(zone) : undefined, together = shared && (shared.panels || shared.plants.length > 0)
-  return zone.studies.map((study, i) => {
-    const state = planOf(study)
-    if (state.kind !== 'house') throw new Error('Each group needs its installed equipment.')
-    const plan = people && (indicator === 'cep' || together) ? prepareEvaluation(state.request, { ...(shared?.panels && { onPanels: homesTogether }), ...(shared?.plants.length && { onPlant: homesTogether }) }, people.flats) : state.plan
-    new SimulationDiagnostics().run(() => { startResidentialYear(indicator, state.request, weatherFor(study.climate), plan, { ...people,
-      ...(shared?.panels && { panels: { homes: zone.homes[i]!, homesTogether, areaShare: zone.areas[i]! / total(zone.areas), other: [], own: [] } }) }) })
-    return plan
+export function startZones(zones: readonly ZoneOfGroups[], indicator: 'dh' | 'cep'): EvaluationPlan[][] {
+  const homes = zones.flatMap(zone => zone.homes), area = total(zones.flatMap(zone => zone.areas)), shared = homes.length > 1 ? sharedInZones(zones) : undefined
+  let next = 0
+  return zones.map(zone => {
+    const people = peopleOfZone(zone)
+    return zone.studies.map((study, i) => {
+      const state = planOf(study), place = next++, onPlant = shared?.plants.find(own => own.includes(place))
+      if (state.kind !== 'house') throw new Error('Each group needs its installed equipment.')
+      const plan = (people && indicator === 'cep') || shared?.panels || onPlant
+        ? prepareEvaluation(state.request, { ...(shared?.panels && { onPanels: total(homes) }), ...(onPlant && { onPlant: total(onPlant.map(k => homes[k]!)) }) }, people?.flats) : state.plan
+      new SimulationDiagnostics().run(() => { startResidentialYear(indicator, state.request, weatherFor(study.climate), plan, { ...people,
+        ...(shared?.panels && { panels: { homes: zone.homes[i]!, homesTogether: total(homes), areaShare: zone.areas[i]! / area, other: [], own: [] } }) }) })
+      return plan
+    })
   })
 }
 

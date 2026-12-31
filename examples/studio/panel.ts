@@ -7,7 +7,7 @@ import { hasColour } from './colours.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
-import { L, fixed, n, rich, upper } from './i18n.ts'
+import { L, fixed, inFull, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { changesBetween, inertiaNames, relevant } from './changes.ts'
@@ -16,7 +16,9 @@ import { hasJoint, usual } from './own-junctions.ts'
 import { readPsi } from './psi.ts'
 import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
-import { sizeOffer, sizeRange } from './equipment.ts'
+import { sizeOffer } from './equipment.ts'
+import { oldWindows } from './glazing.ts'
+import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
 import { phone } from './screen.ts'
@@ -354,9 +356,40 @@ function exactly(key: Offered, inputs: Inputs) {
         letGo()
       }
     }),
-    key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null
+    key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null,
+    key === 'glass' ? ofBefore(inputs) : null
   )
 }
+/** The usual Uw of old windows. They are no choices of the list, which also gives the ends of what is not known yet. */
+const ofBefore = ({ glass: now }: Inputs) => [
+  h('h3', L('Fenêtres anciennes', 'Old windows')),
+  h(
+    'ul.oldWindows',
+    oldWindows().map(({ key, glass, name }) =>
+      h(
+        'li',
+        h(
+          'button.link',
+          {
+            type: 'button',
+            'data-key': key,
+            'aria-pressed': String(glass === now),
+            onclick: () => attempt('glass', { glass })
+          },
+          upper(name)
+        ),
+        h('span', 'Uw ' + n(glass, 1))
+      )
+    )
+  ),
+  h(
+    'small',
+    L(
+      'Ces valeurs règlent la chaleur perdue. Le soleil et la lumière restent ceux d’un double vitrage récent. Un simple vitrage en laisse entrer un peu plus.',
+      'These values set the heat that is lost. Sun and light stay those of recent double glazing. Single glazing lets in a little more.'
+    )
+  )
+]
 /** The part of the picture behind a setting, and what it loses there. */
 const partBehind: Partial<Record<Offered, Path>> = {
   wall: 'walls',
@@ -401,7 +434,7 @@ function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => Fig
 }
 /** Any useful area, typed. The house keeps its rooms, and the page says so. What is typed stays while figures arrive. */
 const AnySize = ({ start, size }: { start: Inputs; size: number }) => {
-  const [min, max] = sizeRange,
+  const { min, max } = rangeOf('size'),
     [typed, type] = useState(String(size)),
     [fault, blame] = useState('')
   // Another house on trial brings its own.
@@ -501,11 +534,13 @@ const Slider = ({
     id = 'exact-' + nameOfScale(exact),
     // A value beyond the ends of its scale stands at the end.
     value = held ?? Math.min(max, Math.max(min, scale ? scale.read(now) : now)),
-    valueOf = (shown: number) => (scale ? scale.write(shown) : shown)
+    valueOf = (shown: number) => (scale ? scale.write(shown) : shown),
+    // A value between two steps is said as it is. The browser would say the nearest step.
+    words = (scale || held !== undefined ? n(value, places) : inFull(now, places)) + ' ' + unit
   return h(
     'div',
     h('label', { for: id }, label),
-    h('output', { for: id }, n(value, places) + ' ' + unit),
+    h('output', { for: id }, words),
     h('input', {
       id,
       type: 'range',
@@ -513,6 +548,7 @@ const Slider = ({
       max,
       step,
       value,
+      'aria-valuetext': words,
       style: { '--at': (100 * (value - min)) / (max - min) + '%' },
       oninput: event => onHold(event.target.valueAsNumber, valueOf(event.target.valueAsNumber)),
       onchange: event => onTry(valueOf(event.target.valueAsNumber)),
