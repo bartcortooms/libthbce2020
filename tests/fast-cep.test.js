@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { circuits, compareCepBuilding } from '../fast/bridge/test/compare-cep-buildings.js'
+import { circuits, compareCepBuilding, network } from '../fast/bridge/test/compare-cep-buildings.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
@@ -105,6 +105,16 @@ describe('a cooled house agrees with the library', () => {
 describe('offices whose machines warm and cool water agree with the library', () => {
   it.each([[1, 'closest'], [2, 'published']])('invented offices %i, %s', async (seed, profile) => {
     const [[, by]] = await Array.fromAsync(circuits(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+    expect(found.library ?? found.reason).toBeUndefined()
+    expect(found.result).toBeLessThan(1e-6)
+    expect(found.first).toBeUndefined()
+  })
+})
+
+// The network also warms the fresh air of the ventilation unit. In 14 that decides when the heating season ends. In 17 the unit has a heat exchanger and stands still at night.
+describe('offices and schools on a heat network agree with the library', () => {
+  it.each([[14, 'published'], [17, 'closest']])('invented building %i, %s', async (seed, profile) => {
+    const [[, by]] = await Array.fromAsync(network(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
     expect(found.library ?? found.reason).toBeUndefined()
     expect(found.result).toBeLessThan(1e-6)
     expect(found.first).toBeUndefined()
