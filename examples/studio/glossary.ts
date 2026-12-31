@@ -336,11 +336,31 @@ const withoutHomes: Record<string, Record<Language, string[]>> = {
   dh: {
     fr: [
       'DH · degrés-heures d’inconfort',
-      'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Le DH le plus haut permis dépend de l’usage du bâtiment.'
+      'La somme, sur les heures occupées de la période de confort adaptatif, des degrés au-dessus de la température limite : une heure à 30 °C pour une limite de 28 °C compte 2 °C·h. Le DH le plus haut permis dépend de l’usage du bâtiment et, selon cet usage, de sa catégorie, de son climat et de sa climatisation.'
     ],
     en: [
       'DH · discomfort degree-hours',
-      'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the use of the building.'
+      'The sum, over occupied hours in the adaptive comfort period, of the degrees above the limit temperature: one hour at 30 °C against a 28 °C limit counts 2 °C·h. The highest DH allowed depends on the use of the building and, for some uses, on its category, its climate and its cooling.'
+    ]
+  },
+  bbiomax: {
+    fr: [
+      'Bbio_max',
+      'Le plafond du Bbio. Il part d’une valeur de base, qui dépend de l’usage du bâtiment, corrigée selon la zone climatique, l’altitude, la surface et l’exposition au bruit. La date de dépôt du permis fixe l’édition applicable.'
+    ],
+    en: [
+      'Bbio_max',
+      'The Bbio ceiling. It starts from a base value that depends on the use of the building, adjusted by climate zone, altitude, area and noise exposure. The permit filing date selects the applicable edition.'
+    ]
+  },
+  forfait: {
+    fr: [
+      'Forfait de refroidissement',
+      'Quand un bâtiment sans climatisation dépasse 350 °C·h, la méthode suppose qu’il finira par en avoir une. Elle ajoute au Cep une consommation fictive de refroidissement, proportionnelle au DH jusqu’au plus haut permis.'
+    ],
+    en: [
+      'Cooling allowance',
+      'When a building without cooling exceeds 350 °C·h, the method assumes it will eventually get it. It adds a notional cooling consumption to Cep, proportional to DH up to the highest one allowed.'
     ]
   },
   thb: {
@@ -436,7 +456,7 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
       'Quand des bureaux sans climatisation dépassent 350 °C·h, la méthode suppose qu’ils finiront par en avoir une. Elle ajoute au Cep une consommation fictive de refroidissement, proportionnelle au DH jusqu’au plus haut permis.'
     ],
     en: [
-      'Flat cooling allowance',
+      'Cooling allowance',
       'When offices without cooling exceed 350 °C·h, the method assumes they will eventually get it. It adds a notional cooling consumption to Cep, proportional to DH up to the highest one allowed.'
     ]
   }
