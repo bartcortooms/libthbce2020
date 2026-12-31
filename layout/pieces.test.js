@@ -100,6 +100,9 @@ it(
       expect(typefaces()).toBe(0)
       await busy.getByRole('button', { name: /^Revenir/ }).click()
       await page.locator('[data-key="view-calc"]').click()
+      await page.locator('[data-key="width-hour"]').click()
+      await page.locator('#image details').first().waitFor()
+      await page.evaluate(() => document.querySelectorAll('#image details').forEach(node => (node.open = true)))
       await expect.poll(typefaces).toBeGreaterThan(0)
       // Nothing goes to another server.
       expect(asked.filter(address => !address.startsWith(site.address) && !/^(blob|data):/.test(address))).toEqual([])
