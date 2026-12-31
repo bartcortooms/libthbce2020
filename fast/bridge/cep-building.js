@@ -17,7 +17,8 @@ const VERSION = 2
 export const hourColumnsCepBuilding = ['heating', 'cooling', 'hotWater', 'lighting', 'fans', 'pumps', 'lifts', 'appliances', 'heatingGas', 'hotWaterGas', 'heatingWood', 'heatingNetwork', 'hotWaterNetwork', 'coolingNetwork', 'panels', 'panelsUsed']
 export const hourColumnsCepGroup = ['airC', 'operativeC', 'heatingW', 'coolingW', 'heatingAuthorized', 'coolingAuthorized']
 
-export const isCepBuilding = ({ building }) => !isPlainHouse(building)
+/** A house with a part of a car park is calculated as a building of its own: the list of a house has no place for it. */
+export const isCepBuilding = ({ building, thc }) => !isPlainHouse(building) || thc?.installedUses.carParks !== undefined
 export const rulesOfCepBuilding = prepared => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...rulesOfRooms(prepared.building, namesOf('cep', profileOf(prepared)))]
 
 /** W of an exchanger while the air does not go past it. The fans of a unit are in the unit, and the three powers of one that only draws air out follow it. */
@@ -59,12 +60,13 @@ function parksOf(installed, referenceM2, detectedAllDay) {
   const share = referenceM2 / installed.projectReferenceAreaM2
   return list(installed.parks.map(park => {
     const { position, use, places, levels, lighting: { installedPowerW, presenceDetection, whenClosed } } = park, inside = position === 'INTERIOR'
-    const ranges = presenceDetection === 'NONE' ? [[], []] : [presenceDetection.weekdays, presenceDetection.weekend], detects = ranges.flat().some(([from, to]) => from < to), allDay = detectedAllDay && detects
-    // The light of a car park for homes, or of one that goes dark when it closes, only shines while it is open: with detection all day it is a fifth of it.
-    refuse(allDay && use !== 'DWELLINGS' && whenClosed === 'ON', 'RULE', 'CAR_PARK_DETECTED_ALL_DAY for a car park with light while it is closed')
-    refuse(!allDay && ranges.flat().some(([, to]) => to === 24), 'EQUIPMENT', 'a car park with light that reacts to people until midnight')
+    const given = presenceDetection === 'NONE' ? [[], []] : [presenceDetection.weekdays, presenceDetection.weekend]
+    const ranges = detectedAllDay && given.flat().some(([from, to]) => from < to) ? [[[0, 24]], [[0, 24]]] : given
+    // In the engine no range reaches midnight. A car park for homes never closes, so with detection all day it has a fifth of its light. The others are closed by then.
+    const allDay = use === 'DWELLINGS' && ranges.every(days => days.some(([from, to]) => from === 0 && to === 24))
+    refuse(use === 'DWELLINGS' && !allDay && ranges.flat().some(([, to]) => to === 24), 'EQUIPMENT', 'a car park with light that reacts to people until midnight')
     const watts = installedPowerW === 'DEFAULT' ? places * (inside ? 75 : 8) : installedPowerW
-    return [PARKS.indexOf(use), inside ? 1 : 0, places, levels, share * watts * (allDay ? 0.2 : 1), whenClosed === 'ON' ? 1 : 0, ...(allDay ? [0, 0] : ranges.flatMap(list)), ...fansOfPark(park, share)]
+    return [PARKS.indexOf(use), inside ? 1 : 0, places, levels, share * watts * (allDay ? 0.2 : 1), whenClosed === 'ON' ? 1 : 0, ...(allDay ? [0, 0] : ranges.flatMap(days => list(days.map(([from, to]) => [Math.min(from, 23), Math.min(to, 23)])))), ...fansOfPark(park, share)]
   }))
 }
 
@@ -85,10 +87,12 @@ function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, eq
 
 /** What a home uses in the shared parts of its building: lifts, car parks and the light of the halls. Everything else has to be absent. */
 function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition) {
-  const { ceilingFans, localElectricityProduction: local, lifts, carParks, occupantMobility, parkingLighting, parkingVentilation, commonAreaLighting, ...others } = installedUses
+  const { ceilingFans, localElectricityProduction: local, lifts, carParks, occupantMobility, parkingLighting, parkingVentilation, commonAreaLighting, ...others } = installedUses, flats = zone.usage === 2
   void [occupantMobility, parkingLighting, parkingVentilation]
   refuse(ceilingFans !== (ceilingFan === undefined ? 'NONE' : 'CEILING_FAN'), 'FANS', ceilingFans)
-  refuse(commonAreaLighting !== 'HALLS_AND_STAIRS', 'EQUIPMENT', 'flats without the light of halls and stairs')
+  refuse(flats && commonAreaLighting !== 'HALLS_AND_STAIRS', 'EQUIPMENT', 'flats without the light of halls and stairs')
+  refuse(!flats && commonAreaLighting !== 'NONE', 'EQUIPMENT', 'commonAreaLighting')
+  refuse(!flats && lifts !== undefined, 'EQUIPMENT', 'lifts')
   for (const [name, value] of Object.entries(others)) refuse(value !== undefined && value !== 'NONE', 'EQUIPMENT', name)
   refuse((local === 'PHOTOVOLTAIC') !== (photovoltaic !== undefined) || !['NONE', 'PHOTOVOLTAIC'].includes(local), 'EQUIPMENT', 'solar panels')
   refuse(lifts?.zones.length > 1, 'EQUIPMENT', 'lifts that serve several zones')
@@ -98,7 +102,7 @@ function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition
   return { carParks, homes: own?.numberOfDwellings ?? 1, lifts: lifts ? liftsOf(lifts.lifts, peopleOnLifts(lib.OccupancyCalculator.calculateNadeq(zone.usage, own.averageDwellingArea, own.numberOfDwellings), zone.usage, edition)) : [0] }
 }
 
-/** Flats: the library calculates their mean home, with the equipment of one. */
+/** Flats, and a house with a part of a car park: the library calculates their mean home, with the equipment of one. */
 function numbersOfFlats(prepared, climate, timetables) {
   const { building, thc } = prepared, rules = rulesHere(prepared), [zone] = building.zones, [group] = zone.groups, { system } = thc
   refuse((zone.isCooled === true) !== (thc.cooling !== undefined), 'COOLING', 'without the machine')
@@ -107,7 +111,7 @@ function numbersOfFlats(prepared, climate, timetables) {
   const { lifts, carParks } = sharedUsesOf(thc, zone, prepared.edition), dark = rules.has('NO_HALL_LIGHT')
   refuse(dark && lifts[0] > 0, 'RULE', 'NO_HALL_LIGHT beside a lift')
   return buildingOf({ building, highest: 1250, lifts,
-    rooms: { opens: openedBays(thc.bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, true, dark ? 'DARK' : 'LIT')), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id) },
+    rooms: { opens: openedBays(thc.bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, dark ? 'DARK' : 'LIT')), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id) },
     start: startOf(thc.initialCheckpoint).rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location),
     equipment: [...heatersOf({ ...thc, sharedHp: thc.sharedSystem }, contextOf(prepared, rules, group)), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE'),
     systems: withElectricity(systemsOfFlats(system), electricityOfFlats(system)), parks: parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(thc.photovoltaic, climate, rules) })
