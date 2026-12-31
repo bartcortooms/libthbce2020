@@ -64,6 +64,7 @@ export { prepareThermodynamicWaterHeaterStorage } from './method/core/thermal-mo
 export { resolveThermodynamicWaterHeaterCondenser } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
 export { prepareSharedHeatPump } from './method/core/generation/shared-ground-heat-pump.js'
 export { prepareIndirectHpStorage } from './method/core/thermal-model/dh-indirect-hp-storage.js'
+export { prepareSharedBoilerTank } from './method/simulation/shared-boiler-tank.js'
 export { resolveSiteHeatingCircuit } from './method/core/thermal-model/underfloor-hydraulic-hour.js'
 export { prepareAirToAirHeatPump } from './method/core/generation/air-to-air-heat-pump.js'
 export { prepareAirToAirCooling, prepareAirToAirReversible } from './method/core/generation/air-to-air-cooling.js'

@@ -133,7 +133,7 @@ A tank that stays below 55 °C for more than a week gives a result with `coldTan
 
 The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels that serve several homes, also beside their lift, are calculated with all those homes in the engine.
 
-**A boiler or heat pump for several homes**, of one group or of several, is one generation of the building with its pipes and its hot water loop. The engine then has all homes, and not their mean. It takes one gas boiler without a tank, or a heat pump on outdoor air with one tank. The boiler or tank must stand outside the heated volume, because the engine has no DH with one inside. A cold floor or cold water beside it is refused. In eight invented buildings the DH is within 2e-6 °C·h and the Cep within 8e-7 kWh/m². In a ninth, five flats, the Cep differs by 0.03. The library moves as much by itself there when one wall changes by a part in 10¹² (AMB-217).
+**A boiler, a heat network or a heat pump for several homes**, of one group or of several, is one generation of the building with its pipes and its hot water loop. The engine then has all homes, and not their mean. It takes one condensing gas boiler or the equal substations of a heat network, both with one tank or without, or a heat pump on outdoor air with one tank. Hot water may have a substation of its own. The plant may stand in the heated volume, and then 60 % of what it loses warms the rooms, in the DH too. Several boilers, a wood boiler, several tanks, and a cold floor or cold water beside the plant are refused. In sixteen invented buildings the DH is within 1e-11 °C·h and the Cep within 2e-9 kWh/m², or within 1.2e-4 with a tank of a boiler or substation in the heated volume: the engine has heat from the tank before the first hour, and the library has not. In another, five flats, the Cep differs by 0.03. The library moves as much by itself there when one wall changes by a part in 10¹² (AMB-217).
 
 ### Offices, teaching, canteens and sports halls
 
@@ -200,6 +200,7 @@ npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
+npm run fast:compare-plants # the DH and Cep of homes on one boiler, heat pump or heat network, in and outside the heated volume
 npm run fast:compare-cep-buildings -- rooms 0 20 # the Cep of offices and teaching; `flats 0 20` for flats
 npm run fast:speed              # sixty variants of three houses
 ```

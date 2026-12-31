@@ -100,7 +100,7 @@ export function prepareSharedBoilerTank(raw: SharedBoilerTank, second: TankOwner
         storedEnergyChange: all(finished.storedEnergyChange), conservationResidual: all(finished.conservationResidual), checkpoint: { temperatures: finished.checkpoint.temperatures },
         ...(second && { integratedBackup: { controller: second.controller, requestedEnergy: all(second.requestedEnergy), suppliedEnergy: all(second.suppliedEnergy), consumedEnergy: all(second.consumedEnergy), remainingEnergy: all(second.remainingEnergy) } }) } });
   };
-  return Object.freeze({ count, holdsHeatingWater: exchangerForHotWater !== undefined, plan, finish, heatPumpFirst, ofHome, heatsRooms: location === 'HEATED_VOLUME' });
+  return Object.freeze({ count, storage, holdsHeatingWater: exchangerForHotWater !== undefined, plan, finish, heatPumpFirst, ofHome, heatsRooms: location === 'HEATED_VOLUME' });
 }
 export type PreparedSharedBoilerTank = ReturnType<typeof prepareSharedBoilerTank>;
 export type SharedBoilerTankHour = ReturnType<PreparedSharedBoilerTank['ofHome']>;

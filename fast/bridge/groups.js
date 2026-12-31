@@ -5,7 +5,7 @@ import * as lib from './library.js'
 import { contextOf, fields, panelsOf, preparedCep, programmerOf, rulesHere, rulesOfCep, standbyOf, startOf } from './cep.js'
 import { BUILDING_VERSION, checkDeclarations, groupOf, preparedDh, rulesOfDh, rulesOfDhBuilding, slowOf, zoneBefore } from './dh.js'
 import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity } from './cep-building.js'
-import { behindPlant, commonPipesInSummer, generationOf, plantIn } from './common-plant.js'
+import { behindPlant, generationsOf, plantIn, plantInSummer } from './common-plant.js'
 import { fansOf } from './fans.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw } from './layout.js'
 import { besideOf, coolingOf, emitterOf, heatersOf } from './plant.js'
@@ -55,10 +55,10 @@ export function dhOfGroups(studies, shared, timetables) {
     const { pipes, taps } = behindPlant(declarations, context, own.homes)
     return [...before, 0, ...taps, 1, ...pipes]
   })
-  const common = plantIn(prepared[0].declarations) ? commonPipesInSummer(prepared[0].declarations, everyPlace(parts)) : { heating: [], water: [] }
+  const common = plantIn(prepared[0].declarations) ? plantInSummer(prepared[0].declarations, everyPlace(parts), { group: parts[0].meanGroup }) : { heating: [], water: [], generations: [] }
   return { rules: [...rulesOfDh(prepared[0]), ...rulesOfDhBuilding(prepared[0])],
     numbers: complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, false, timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
-      ...list(parts.flatMap(({ declarations, own }) => systemsOfFlats(declarations.system, own))), ...list(common.heating), ...list(common.water), 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
+      ...list(parts.flatMap(({ declarations, own }) => systemsOfFlats(declarations.system, own))), ...list(common.heating), ...list(common.water), 0, ...(beside.length || common.generations.length ? [0, 0, ...list(beside), ...(common.generations.length ? list(common.generations) : [])] : [])]) }
 }
 
 /** Every number of the zone for the Cep with the DH of each group, and its rules. */
@@ -84,7 +84,7 @@ export function cepOfGroups(studies, shared, timetables, dhs, climate) {
   const area = sum(parts.map(({ whole }) => whole.regulatoryReferenceSurface.value))
   return { rules: [...rulesOfCep(first), ...rulesOfCepBuilding(first)],
     numbers: complete([VERSION, ...zoneBefore(building, { timetables: onlyTimetable(prepared, true, timetables), floorAboveGround, air: shared.air, groups: parts.length }), ...groups,
-      ...list(systems), ...list(plantIn(first.thc) ? [generationOf(first.thc, everyPlace(parts), contextOf(first, rules, parts[0].meanGroup))] : []), 0, ...lifts, ...parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), ...panelsOf(first.thc.photovoltaic && { ...first.thc.photovoltaic, homes: 1 }, climate, rules), CLIMATES.indexOf(building.location.climateZone), ...dhs.flatMap(dh => [dh, 1250]), 0, 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
+      ...list(systems), ...list(plantIn(first.thc) ? generationsOf(first.thc, everyPlace(parts), contextOf(first, rules, parts[0].meanGroup)) : []), 0, ...lifts, ...parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), ...panelsOf(first.thc.photovoltaic && { ...first.thc.photovoltaic, homes: 1 }, climate, rules), CLIMATES.indexOf(building.location.climateZone), ...dhs.flatMap(dh => [dh, 1250]), 0, 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
 }
 /** The Cep of the zone, from the answer of the engine. */
 export function cepOfZone(studies, shared, dhs, answer) {
