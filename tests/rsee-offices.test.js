@@ -99,6 +99,10 @@ it('reads several groups that share their air, for the Bbio only (AMB-470)', asy
   // Alike groups pass no air to each other, so they have the needs of one group of their size.
   expect((await bbioOf(two)).bbio.value).toBeCloseTo((await bbioOf(importRsee(holding(sized(10))))).bbio.value, 8)
   expect(refusal(holding(group, group.replace('<Is_Hall>0<', '<Is_Hall>1<')))).toBe('UNSUPPORTED_ELEMENT')
+  // Alone it passes air to no other group, so the mark changes nothing (AMB-215).
+  const marked = importRsee(file.replace('<Is_Hall>0<', '<Is_Hall>1<')), unmarked = importRsee(file)
+  expect(marked.declaration).toEqual(unmarked.declaration)
+  expect(marked.report.unrecognised).toEqual(unmarked.report.unrecognised)
   const { declaration, blockers } = importRseeOffice(holding(group, group))
   expect(declaration).toBeUndefined()
   expect(codes(blockers)).toEqual(['OFFICE_GROUPS'])

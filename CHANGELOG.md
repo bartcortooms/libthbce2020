@@ -14,6 +14,7 @@ No result of a declaration that 0.21.0 accepts changes. The reading of our studi
 
 - **A study file that asks for the default airtightness** gets that of the method for its use: 0.6 m³/(h·m²) for a house, 1 for flats and 1.7 for the other uses that are read. The value beside it was used, and a 0 there stopped the calculation. This was reported to us. No study that we have changes. (AMB-572)
 - **Offices, schools and other uses beside a sunlit unheated space** have a Bbio from their study file. The space started with rooms at 19 °C and the rooms themselves at 18 °C, so the calculation refused them. This was reported to us. Their DH does not have such a space yet, and the import says so with `OFFICE_SUNLIT_SPACE`. (AMB-246)
+- **A building without homes whose only group is marked as the hall of its zone** has a DH and a Cep from its study file. The mark changes nothing there, and it stopped the reading. This was reported to us. (AMB-215)
 
 ### Declarations and interface
 
