@@ -2,6 +2,7 @@
 //
 //   node fast/bridge/test/compare-cep-buildings.js rooms [first] [number]               the offices of the specification with other equipment and uses
 //   node fast/bridge/test/compare-cep-buildings.js units [first] [number]               the same with machines that heat and cool the air, and fans in their indoor units
+//   node fast/bridge/test/compare-cep-buildings.js circuits [first] [number]            with machines whose water warms and cools fan coils
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
 //   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
@@ -97,6 +98,25 @@ function withUnits(seed) {
   return declaration
 }
 export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))
+const water = { flowControl: 'CONSTANT_CONTINUOUS', pumpControl: 'CONSTANT_SPEED' }, spare = { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' }
+/** Machines whose water warms and cools the fan coils of the offices, with pipes around the rooms. */
+function withCircuits(seed) {
+  const declaration = withUnits(seed), { officeEquipment } = declaration, { chance, between, one } = dice(seed + 9e6)
+  const pipes = () => ({ heatedLengthM: between(0, 60), heatedLinearUWattsPerMK: 0.3, unheatedLengthM: between(0, 20), unheatedLinearUWattsPerMK: 0.4 }), flow = () => one([{ flowControl: 'CONSTANT_CONTINUOUS' }, { flowControl: 'CONSTANT_INTERMITTENT' }, { flowControl: 'VARIABLE', residualFlowM3PerHour: 0.2 }])
+  const common = chance(0.4), shared = () => [{ id: 'a', ...pipes(), pumpControl: 'CONSTANT_SPEED', pumpPowerW: 50 }], cools = chance(0.7), compressor = { kind: one(['ON_OFF', 'VARIABLE']), emitterTypology: 3 }
+  if (compressor.kind === 'VARIABLE') compressor.continuous = { status: 'SOURCE_DEFAULT' }
+  const link = common ? { commonPipes: 'a' } : {}, limits = { selector: 'NONE' }
+  declaration.building.zones[0].isCooled = cools
+  officeEquipment.heating = { kind: 'AIR_TO_WATER_CIRCUITS', restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL']), bufferFactor: one([1, 0.6]),
+    machine: { identicalMachines: one([1, 2]), idleRatio: { status: 'CERTIFIED', ratio: 0.01 }, compressor, limits, performance: { kind: 'DECLARED_COP', declaredCopPivot: 3.5, absorbedPowerPivotW: 6000, nominalHeatingPowerAt7W: 21000 } },
+    ...(cools ? { cooling: { restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL']), machine: { nominalCoolingPowerW: 18000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 3, absorbedPowerPivotW: 6000 }, compressor, limits } } } : {}),
+    ...(common ? { commonPipes: { warm: shared(), ...(cools ? { cold: shared() } : {}) } } : {}),
+    emitters: [{ kind: 'FAN_COIL', ceilingBand: 'BELOW_4', fans: { control: one(['BY_HAND', 'NEVER_STOPS', 'STOPS_WITHOUT_NEED']), highSpeedW: 300, middleSpeedW: 150, lowSpeedW: 40, highSpeedM3PerHour: 5000, middleSpeedM3PerHour: 3000, lowSpeedM3PerHour: 1500 },
+      heating: { servedAreaRatio: 1, spatialClass: 'B2', temporalControl: spare, ...link, circuit: { ...water, ...flow(), temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 50 }, designDropK: 10, nominalFlowM3PerHour: 2, pumpPowerW: 60, pipes: pipes() } },
+      ...(cools ? { cooling: { servedAreaRatio: 1, temporalControl: spare, ...link, circuit: { ...water, residualFlowM3PerHour: 0, ...flow(), temperatureControl: { kind: 'CONSTANT_DEPARTURE', departureC: 7 }, nominalDifferenceK: -5, nominalFlowM3PerHour: 3, pumpPowerW: 60, ...pipes() } } } : {}) }] }
+  return declaration
+}
+export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
 const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)
 export async function* flats(from = 0, number = 5, more = '') {
@@ -109,7 +129,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

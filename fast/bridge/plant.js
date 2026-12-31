@@ -168,21 +168,24 @@ function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, co
     1, chargeExchanger.relativeHeight, raw(chargeExchanger.effectiveUa), ...machine.usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits), context.timePerMachine ? machines : 1]
 }
 
-const FLOWS = ['CONSTANT_CONTINUOUS', 'CONSTANT_INTERMITTENT', 'VARIABLE'], CONTROLS = ['CONSTANT_DEPARTURE', 'CONSTANT_RETURN', 'OUTDOOR_MODULATED'],
+export const FLOWS = ['CONSTANT_CONTINUOUS', 'CONSTANT_INTERMITTENT', 'VARIABLE'], CONTROLS = ['CONSTANT_DEPARTURE', 'CONSTANT_RETURN', 'OUTDOOR_MODULATED'],
   PUMPS = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']
 /** The pipes of radiators or of a heated floor, and how the temperature of their water is set. */
 function pipesOf(declared, generationControl, unheatedBufferFactor, { location, siteAltitude }) {
   const { circuit } = lib.resolveSiteHeatingCircuit(declared, location, siteAltitude)
-  const { temperatureControl: control, nominalEmitterDropK: drop, intergroup } = circuit
+  const { intergroup } = circuit
   refuse(intergroup.kind !== 'NO_PHYSICAL_BRANCH' || circuit.homeFlows !== undefined, 'EQUIPMENT', 'heating pipes shared by homes')
-  const pipes = circuit.network ?? circuit.feeder
+  const constant = generationControl.kind === 'CONSTANT'
+  return [...networkOf(circuit, unheatedBufferFactor), constant ? 0 : 1, constant ? generationControl.constantWaterC : 0]
+}
+/** The water and the pipes of a circuit whose temperatures are known. */
+export function networkOf(circuit, unheatedBufferFactor) {
+  const { temperatureControl: control, nominalEmitterDropK: drop } = circuit, pipes = circuit.network ?? circuit.feeder
   const departure = control.designDepartureC ?? control.designReturnC + drop
   const outdoor = control.kind === 'OUTDOOR_MODULATED' ? [control.minimumDepartureC, control.limitOutdoorC, control.baseOutdoorC] : [0, 1, 0]
-  const constant = generationControl.kind === 'CONSTANT'
   return [FLOWS.indexOf(circuit.flowControl), CONTROLS.indexOf(control.kind), PUMPS.indexOf(circuit.pumpControl), departure, control.designReturnC ?? departure - drop, drop, ...outdoor,
     circuit.nominalFlowM3PerHour, circuit.residualFlowM3PerHour ?? 0, circuit.groupPumpPowerW,
-    pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, unheatedBufferFactor,
-    constant ? 0 : 1, constant ? generationControl.constantWaterC : 0]
+    pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, unheatedBufferFactor]
 }
 
 const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup'])
@@ -246,7 +249,7 @@ function reversible(machine, standby) {
   for (const name of ['indoorFans', 'others', 'otherGenerations', 'share', 'homes']) refuse(machine[name] !== undefined, 'EQUIPMENT', 'an air conditioner with ' + name)
   return lib.prepareAirToAirReversible(machine, standby)
 }
-const CLOCKS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK']
+export const CLOCKS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK']
 /** What cools the rooms: nothing, a machine of its own, or the heat pump that also heats them, which may be `prepared` already. */
 export function coolingOf({ cooling, coolingGenerator, generators }, standby, prepared = undefined) {
   if (cooling === undefined) return [0]
@@ -255,10 +258,21 @@ export function coolingOf({ cooling, coolingGenerator, generators }, standby, pr
   refuse(both && generators.heating.generatorId !== generator.generatorId, 'COOLING', 'an air conditioner that heats beside another heater')
   refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
   const machine = prepared ? prepared : both ? reversible(generator, standby) : lib.prepareAirToAirCooling(generator), { cooling: of } = machine, { selector, maximumOutdoorAirC, minimumIndoorAirC } = of.limits
-  const emitter = lib.resolveThCCoolingEmitter(cooling.emitter), variable = of.compressor.kind !== 'ON_OFF'
-  return [1, emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1,
+  const variable = of.compressor.kind !== 'ON_OFF'
+  return [1, ...coldEmitterNumbers(cooling.emitter),
     CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...of.usefulEer.flat(), ...kilowatts(of.absorbedPowerW, machine.identicalMachines), machine.identicalMachines * of.idlePowerPerMachine, startOf(of.compressor),
     variable ? of.continuousMinimumLoadingRatio : 1, variable ? of.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumOutdoorAirC, minimumIndoorAirC])]
+}
+
+export function coldEmitterNumbers(declared) {
+  const emitter = lib.resolveThCCoolingEmitter(declared)
+  return [emitter.convectiveFraction, emitter.sensorAirFraction, raw(emitter.spatialVariation), raw(emitter.temporalVariation), 0, 1]
+}
+/** A machine on outdoor air that cools water, as the library has prepared it for heating and cooling. */
+export function waterCoolingOf({ table, control, compressor, identicalMachines: machines, limits: { selector, maximumUpstreamC, minimumDownstreamC } }) {
+  const variable = compressor.kind !== 'ON_OFF'
+  return [...table.usefulEer.flat(), ...kilowatts(table.absorbedPowerW, machines), machines * control.idlePowerPerMachine, startOf(compressor),
+    variable ? control.continuousMinimumLoadingRatio : 1, variable ? control.continuousCopRatioAtMinimum : 1, ...kindOf(selector, [maximumUpstreamC, minimumDownstreamC])]
 }
 
 /** What heats the rooms without water. For the DH its energy does not count, so nothing of the heater is asked there. */
