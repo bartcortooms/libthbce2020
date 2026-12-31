@@ -14,6 +14,8 @@ import { addBoilerBehind, flatsOf, pumpIn } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 import { climate as heaterClimate, context, group, heater, outletsOf, studyWith, tapsOf } from './water-heater-groups.js'
 import { prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
+import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
+import { startYear } from '../dist/fast-inputs.js'
 
 const cold = 'hypotheses:cold-water-in-tank', noHalls = 'hypotheses:no-hall-light', storeys = 'hypotheses:air-between-storeys'
 const perMachine = 'hypotheses:hot-water-time-per-machine'
@@ -186,6 +188,25 @@ describe('the room of a heat pump water heater', () => {
     expect(alone - published).toBeLessThan(0.189 * 270 ** 0.55 * 1000 / 45 * 3 * 365)
     expect(closest).toBeGreaterThan(published)
   }, 60000)
+})
+
+describe('the room of a tank with only an electric element', () => {
+  const study = compile(exampleHouse('electric'), climate), { system } = declaration(study).installation.components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER')
+
+  it('is at 23 °C, and at 20 °C only under our own hypothesis', () => {
+    const room = [false, true].map(room20C => {
+      const prepared = prepareDirectJouleTankHour(system, 'TH_C', { group: { area: 76 }, usage: 1 }, room20C), previous = prepared.initialCheckpoint()
+      const { tank } = prepared.evaluate({ endHour: 1, previous, coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: 1, temperature: 10 }, meanAirTemperature: 293.15 })
+      return { loss: tank.standingLossEnergy, start: previous.previousSensorLoss }
+    })
+    // The first water has 50 °C, so 27 K become 30 K. The start is that of the declaration, at 23 °C.
+    expect(room[1].loss / room[0].loss).toBeCloseTo(30 / 27, 9)
+    expect(room[1].start).toBe(room[0].start)
+  })
+
+  it('is one that the calculation closest to official results starts a year with', () => {
+    expect(() => startYear(withEnergyProfile(study, 'closest'), 'cep')).not.toThrow()
+  })
 })
 
 describe('what the equipment gets without data of the maker', () => {

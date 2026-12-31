@@ -75,7 +75,7 @@ export interface DhDirectJouleTankHourInput {
 /** ✅ Eq1948 ECS-only setpoint; 🔧 AMB-062 zero-service indoor branch of §8.17.3.5.8. */
 export const DIRECT_JOULE_ECS_SETPOINT_C = 55;
 export const DIRECT_JOULE_ECS_AMBIENT_C = 23;
-/** OUR HYPOTHESIS, TANK_ROOM_20C: the air around the tank at the 20 °C of a home. A declaration of a home for Cep holds the state before the first hour, and keeps 23 °C there. */
+/** OUR HYPOTHESIS, TANK_ROOM_20C: the air around the tank at the 20 °C of a home. */
 export const TANK_ROOM_HYPOTHESIS_C = 20;
 /** The air around a tank in the heated volume whose heater makes hot water only. */
 export const directJouleAmbientConvention = (location: TankPlace, mode: 'TH_C' | 'TH_D', room20C: boolean) => tankAmbientConvention(location,
@@ -135,6 +135,8 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   const emitter = system.emitter?.kind === 'OFFICE_ECS_EMITTER' ? prepareOfficeEcsDemand(system.emitter) : prepareDhMiEcsDemand(system.emitter);
   if ((system.emitter.kind === 'OFFICE_ECS_EMITTER') !== (system.secondary?.drawSchedule === 'OFFICE_CONVENTIONAL_DEMAND')) throw new Error('Direct Joule tank requires taps and pipes with the timetable of one use.');
   const place = prepareTankPlace(system.location, system.secondary, room20C ? TANK_ROOM_HYPOTHESIS_C : DIRECT_JOULE_ECS_AMBIENT_C);
+  // The declaration of a home for Cep holds the state before the first hour, so the hypothesis leaves that at 23 °C. Offices declare none.
+  const { startAmbient } = mode === 'TH_C' && system.emitter.kind !== 'OFFICE_ECS_EMITTER' ? prepareTankPlace(system.location, system.secondary, DIRECT_JOULE_ECS_AMBIENT_C) : place;
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter.kind === 'OFFICE_ECS_EMITTER' ? undefined : system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
   const generator = system.generator;
@@ -183,11 +185,11 @@ export function prepareElectricTankHour(system: ElectricTankSystem | OfficeElect
   const initialCheckpoint = (): DhDirectJouleTankCheckpoint => {
     const temperatures: DhStorageTemperatures = Object.freeze([initialWater, initialWater, initialWater, initialWater]);
     const startOperands = { effectiveLossCoefficientWPerK: tank.effectiveLossCoefficient,
-      initialWaterMinusAmbientK: initialWater - place.startAmbient };
-    const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - place.startAmbient),
+      initialWaterMinusAmbientK: initialWater - startAmbient };
+    const priorSensorLoss = derived(tank.effectiveLossCoefficient / ZONES * (initialWater - startAmbient),
       'AMB-062 first previous sensor loss (W)', { ...startOperands, zones: ZONES }, 'FINITE');
     // AMB-316: the tank was already at 50 °C in the hour before the year.
-    const firstRecovery = derived(recoveredShare * tank.effectiveLossCoefficient * (initialWater - place.startAmbient),
+    const firstRecovery = derived(recoveredShare * tank.effectiveLossCoefficient * (initialWater - startAmbient),
       'AMB-062 first tank recovery (W)', { ...startOperands, recoveredShare }, 'FINITE');
     return Object.freeze({ ...owner, endHour: 0,
       tank: Object.freeze({ tankId: tank.tankId, groupId: tank.groupId, generationId: tank.generationId,
