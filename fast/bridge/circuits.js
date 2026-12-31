@@ -5,14 +5,14 @@ import { CLOCKS, coldEmitterNumbers, emitterOf, FLOWS, heatingPumpOf, networkOf,
 import { refuse } from './refusal.js'
 
 /** The cold water of the circuit. Differences of temperature are below 0 in the library. */
-function coldPipesOf({ flowControl, temperatureControl: control, nominalDifferenceK, nominalFlowM3PerHour, residualFlowM3PerHour, pumpControl, pumpPowerW, ...pipes }, bufferFactor) {
+export function coldPipesOf({ flowControl, temperatureControl: control, nominalDifferenceK, nominalFlowM3PerHour, residualFlowM3PerHour, pumpControl, pumpPowerW, ...pipes }, bufferFactor) {
   const departs = control.kind === 'CONSTANT_DEPARTURE', departure = departs ? control.departureC : control.returnC + nominalDifferenceK
   return [FLOWS.indexOf(flowControl), departs ? 0 : 1, PUMPS.indexOf(pumpControl), departure, departure - nominalDifferenceK, -nominalDifferenceK, nominalFlowM3PerHour, residualFlowM3PerHour, pumpPowerW,
     pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, bufferFactor]
 }
 const named = (id, all = []) => id === undefined ? undefined : all.find(one => one.id === id)
 /** The pipes between the circuit and what heats or cools its water, or none. */
-const commonOf = (pipes, bufferFactor) => pipes === undefined ? [0, 0, 0, 0, 1, 0, 0]
+export const commonOf = (pipes, bufferFactor) => pipes === undefined ? [0, 0, 0, 0, 1, 0, 0]
   : [pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, bufferFactor, PUMPS.indexOf(pipes.pumpControl), pipes.pumpPowerW]
 
 const IDS = { generatorId: 'machine', generationId: 'heating', groupId: 'g' }
