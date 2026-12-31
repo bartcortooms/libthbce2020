@@ -71,6 +71,8 @@ interface UseNames {
   /** After an area, and in a list of uses. */
   ofArea: string
   among: string
+  /** « ce gymnase », where `the` is masculine. The others are « la partie … » or a school or a canteen. */
+  masculine?: string
 }
 const names: Record<Use, () => UseNames> = {
   homes: () => ({
@@ -143,7 +145,8 @@ const names: Record<Use, () => UseNames> = {
     own: L('du gymnase', 'of the sports hall'),
     inStudy: L('Le gymnase de l’étude', 'The sports hall of the study'),
     ofArea: L('de gymnase', 'of sports hall'),
-    among: L('un gymnase', 'a sports hall')
+    among: L('un gymnase', 'a sports hall'),
+    masculine: L('ce gymnase', 'this sports hall')
   })
 }
 export const useNames = (use: Use) => names[use]()

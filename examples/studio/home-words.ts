@@ -145,7 +145,13 @@ const onePart = (part: Part, division: Division): HomeWords => {
   }
 }
 /** The homes or the offices of a building that has both. */
-const oneUse = (use: Use): HomeWords => ({ ...onePart(0, 'zones'), ...ownNames(use) })
+const oneUse = (use: Use): HomeWords => {
+  const { masculine } = useNames(use)
+  return {
+    ...(masculine ? { ...building(), this: masculine } : onePart(0, 'zones')),
+    ...ownNames(use)
+  }
+}
 const ownNames = (use: Use) => {
   const { the, of } = useNames(use)
   return { the, of, inside: L('dans ', 'in ') + the, previous: the + L(' d’avant', ' before the change') }

@@ -129,9 +129,9 @@ const newBand = (layer: string): Band => {
     node: h('div.band', name, h('div.hours', canvas, mark, spot))
   }
 }
-/** The months of a large building would be numbers wider than a month: they stand in MWh. */
-const unitOf = (unit: string | undefined, totals: readonly number[] | undefined) =>
-  unit === 'kWh' && totals?.some(total => Math.abs(total) >= 9999.5)
+/** The months of a large building would be numbers wider than a month: they stand in MWh. On a `narrow` line four digits are too wide too. */
+const unitOf = (unit: string | undefined, totals: readonly number[] | undefined, narrow: boolean) =>
+  unit === 'kWh' && totals?.some(total => Math.abs(total) >= (narrow ? 999.5 : 9999.5))
     ? { by: 1000, digits: 1, unit: 'MWh' }
     : { by: 1, digits: 0, unit }
 type Strip = ReturnType<typeof build>
@@ -357,14 +357,26 @@ function build() {
     view.onMove(next())
   })
 
-  function monthRow() {
+  /** The amounts beside the months, as long as none is cut: else in MWh, and where that is too wide as well there are none. */
+  function drawMonths() {
+    const isCut = () =>
+      [...list.children].some(month => {
+        const end = month.getBoundingClientRect().right - 1
+        return [...month.children].some(word => word.getBoundingClientRect().right > end)
+      })
+    list.classList.remove('bare')
+    fill(list, monthRow(false))
+    if (isCut()) fill(list, monthRow(true))
+    list.classList.toggle('bare', isCut())
+  }
+  function monthRow(narrow: boolean) {
     // Under several bands the totals would seem to be those of the last one: they stand under one alone.
     const [{ item, was }] = bands as [Band],
       totals = item.total && bands.length === 1 ? byMonth(item) : undefined,
       then = totals && was && byMonth(was),
       change = view.delta && then,
       small = slim(),
-      { by, digits, unit } = unitOf(item.total, totals),
+      { by, digits, unit } = unitOf(item.total, totals, narrow),
       say = (value: number, write: typeof n) =>
         Math.abs(value) < (0.5 * by) / 10 ** digits ? '' : write(value / by, digits),
       { period, near } = view.now
@@ -510,7 +522,7 @@ function build() {
       timeWords(now) + (near ? ', ' + [stamp(hour!), ...bands.map(band => words(band, hour!))].join(', ') : '')
     )
     clock.replaceChildren(...clocks())
-    fill(list, monthRow())
+    drawMonths()
     const step = (way: 1 | -1) =>
       h(
         'button.round',

@@ -943,6 +943,43 @@ describe('The files', () => {
       await close()
     }
   )
+  it('cuts no amount beside a month of a large building, at any width', { timeout: 120000 }, async () => {
+    for (const language of ['fr', 'en']) {
+      const { page, errors, close } = await visit(widths[2], language)
+      await toFiles(page)
+      await page.locator('#open-file').setInputFiles({
+        name: 'immeuble.xml',
+        mimeType: 'text/xml',
+        buffer: Buffer.from(homesFile(8, { usage: 2 }).replace(/<Choix_PM_GPM>2</, '<Choix_PM_GPM>1<'))
+      })
+      await page.locator('#sheet [data-key="go-on-without"]').click()
+      await calculated(page)
+      const units = new Set()
+      for (const width of [768, 800, 880, 960, 1100, 1180, 1220, 1280, 1340, 1440, 1700]) {
+        await page.setViewportSize({ width, height: 800 })
+        // The line that opens the year goes away on a wide screen, with the next drawing.
+        await calculated(page)
+        await openYear(page)
+        await expect
+          .poll(() =>
+            page.locator('.months > button').evaluateAll(all =>
+              all.flatMap(month => {
+                const end = month.getBoundingClientRect().right
+                return [...month.children].some(word => word.getBoundingClientRect().right > end)
+                  ? [month.innerText]
+                  : []
+              })
+            )
+          )
+          .toEqual([])
+        // On a narrow line there are no amounts, and so no unit.
+        for (const unit of await page.locator('.months small').allInnerTexts()) if (unit) units.add(unit)
+      }
+      expect([...units].sort()).toEqual(['MWh', 'kWh'])
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
   for (const [size, language] of [
     [widths[0], 'fr'],
     [widths[0], 'en'],
@@ -6009,7 +6046,7 @@ describe('What explains itself', () => {
     await open(page, study('etude.xml'))
     expect(await page.locator('.lever').count()).toBe(0)
     const said = await page.locator('.house').innerText()
-    for (const words of [/De quoi elle est faite/, /Pourquoi deux Bbio\s\?/, /Ce que cette page ne dit pas/])
+    for (const words of [/De quoi la maison est faite/, /Pourquoi deux Bbio\s\?/, /Ce que cette page ne dit pas/])
       expect(said).toMatch(words)
     await page.locator('[data-key="set-future"]').click()
     expect(await page.locator('.choose .option').count()).toBeGreaterThan(2)

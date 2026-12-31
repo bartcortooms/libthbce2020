@@ -481,7 +481,7 @@ function madeOf({ last }: OpenedStudy) {
         )
       : null
   return [
-    h('h3', L(`De quoi ${home.it} est fait${home.e}`, 'What it is made of')),
+    h('h3', L(`De quoi ${home.the} est fait${home.e}`, `What ${home.the} is made of`)),
     h(
       'figure.net',
       drawUnfolded(net, {
