@@ -63,10 +63,11 @@ fn with_density(e: &Equipment, rho: f64) -> Equipment {
 }
 
 /// phi_sh of every hour in W. In the adaptive comfort period the surfaces have other solar factors.
-fn summer_heat(rules: &Rules, p: &mut Place, h: &FlatDh) -> Vec<f64> {
-    let mut facets = h.rooms.facets.clone();
+/// `summer`: m² of each facet that take the sunlight then.
+pub(crate) fn summer_heat(rules: &Rules, p: &mut Place, facets: &[Facet], summer: &[f64]) -> Vec<f64> {
+    let mut facets = facets.to_vec();
     let mut phi = heat_on_facets(rules, &mut p.suns, &p.climate, &facets, GROUND);
-    for (f, sun) in facets.iter_mut().zip(&h.summer) {
+    for (f, sun) in facets.iter_mut().zip(summer) {
         if f.bridge || rules.opaque_winter == OpaqueWinter::Published {
             f.sun = *sun;
         }
@@ -80,6 +81,17 @@ fn summer_heat(rules: &Rules, p: &mut Place, h: &FlatDh) -> Vec<f64> {
     phi
 }
 
+/// The numbers of one hour of the answer.
+pub(crate) fn look_at_dh(rules: &Rules, t: &Trace) -> [f64; LOOK_DH] {
+    let sum = |k: usize| t.bays.iter().map(|b| b[k]).sum::<f64>();
+    [
+        t.asked.aut_ch_eff as u8 as f64, t.limit.0, sum(4), t.open_area, t.input.h_gei, t.input.h_ges,
+        t.gains.f_s1, t.input.phi_sl, t.gains.f_s3, t.input.phi_sh, t.gains.conv, t.gains.rad,
+        (t.asked.need.conv + t.asked.need.rad).max(0.0), t.input.phi_slow, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end,
+        t.asked.now.op_end(rules), t.open_flow, t.omega, t.tank[0], t.tank[3], t.flows.p_ib, t.saison as f64,
+    ]
+}
+
 pub struct DhAnswer {
     pub dh: f64,
     /// Hours of the adaptive comfort period with people in which the limit is reached, and 1 and 2 K above it.
@@ -91,7 +103,7 @@ pub struct DhAnswer {
 impl Place {
     pub fn dh(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, h: &FlatDh, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK_DH])) -> R<DhAnswer> {
         let f = &h.rooms;
-        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(rules, self, h) };
+        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(rules, self, &f.facets, &h.summer) };
         let panes = self.panes_of(rules, Calc::ThD, f, None);
         let glass: f64 = f.windows.iter().map(|w| w.area).sum();
         let climate = &self.climate;
@@ -115,7 +127,7 @@ impl Place {
             heat: h.heat,
             cold: Emitter::BBIO,
             fans: &h.fans,
-            limits: Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: 0.0 }),
+            limits: Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: 0.0, home: true }),
             storage: Some(Storage::of(h.slow[0], h.slow[1], h.slow[2], h.slow[3])),
             omega_first: None,
             start: None,
@@ -153,13 +165,7 @@ impl Place {
         let r = run(&rooms, &mut plant, |t| {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
             too_small |= cold > 168;
-            let sum = |k: usize| t.bays.iter().map(|b| b[k]).sum::<f64>();
-            look(&[
-                t.asked.aut_ch_eff as u8 as f64, t.limit.0, sum(4), t.open_area, t.input.h_gei, t.input.h_ges,
-                t.gains.f_s1, t.input.phi_sl, t.gains.f_s3, t.input.phi_sh, t.gains.conv, t.gains.rad,
-                (t.asked.need.conv + t.asked.need.rad).max(0.0), t.input.phi_slow, t.asked.now.i_end, t.asked.now.s_end, t.asked.now.mq_end,
-                t.asked.now.op_end(rules), t.open_flow, t.omega, t.tank[0], t.tank[3], t.flows.p_ib, t.saison as f64,
-            ])
+            look(&look_at_dh(rules, t))
         })?;
         if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());

@@ -15,6 +15,38 @@ pub fn sleeps(usage: u8) -> bool {
     matches!(usage, 1 | 2 | 8 | 9 | 19 | 20)
 }
 
+/// The uses that p. 1401 names as homes for the summer comfort limit: houses, flats and health establishments with beds.
+pub fn of_homes(usage: u8) -> bool {
+    matches!(usage, 1 | 2 | 19)
+}
+
+/// Table 4: teaching (`i_enseignement`), whose hot water circuit stops in the holidays (Eq. 47, p. 62).
+pub fn teaches(usage: u8) -> bool {
+    matches!(usage, 4 | 5 | 7 | 26 | 27)
+}
+
+/// Table 279 (pp. 1072 and 1073): how often an hour with draws fills cold hot water pipes again.
+pub fn plugs(usage: u8) -> f64 {
+    match usage {
+        1 | 2 | 5 | 6 | 7 | 16 => 3.0,
+        8 | 9 => 4.0,
+        _ => 2.0,
+    }
+}
+
+/// Table 257 (pp. 995 and 996): share of the floor that is occupied by night and by day, for the ceiling fans in uses 1 to 28.
+const FAN_SHARES: [[f64; 2]; 28] = [
+    [0.4, 0.6], [0.36, 0.54], [0.0, 0.7], [0.0, 0.85], [0.0, 0.75], [0.0, 0.75], [0.0, 0.75], [0.728, 0.728], [0.728, 0.728], [0.0, 0.5179],
+    [0.0, 0.79], [0.0, 0.728], [0.7, 0.7], [0.0, 0.7], [0.0, 0.7], [0.0, 0.7], [0.0, 0.93], [0.0, 0.75], [0.5, 0.6], [0.45, 0.75],
+    [0.0, 0.65], [0.0, 1.0], [0.6, 0.7], [0.0, 0.7], [0.0, 0.75], [0.0, 0.7], [0.0, 0.7], [0.0, 0.75],
+];
+
+/// The same with 1 for fans in rooms where day and night are not told apart.
+pub fn fan_shares(usage: u8) -> [f64; 3] {
+    let [night, day] = FAN_SHARES[usage as usize - 1];
+    [night, day, 1.0]
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Use<'a> {
     /// Component `zone-schedules`, pp. 57 to 63: when people are there, setpoints, and when lighting is allowed.
@@ -31,23 +63,26 @@ pub struct Use<'a> {
     pub p_derog: f64,
     /// Share of the floor of each group that `q_proc` and `w_proc` are for. The other kinds of rooms are in `schedule.other_rooms`.
     pub share: f64,
+    /// What ceiling fans need to know: `fan_shares` and `sleeps`.
+    pub fan_shares: [f64; 3],
+    pub sleeps: bool,
 }
 
 impl<'a> Use<'a> {
     /// Use 1: houses.
     pub fn house(t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
-        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: t.q_max_occ, w_occ: t.w_max_occ, q_proc: t.q_max_proc, w_proc: t.w_max_proc, family: 0, p_occ: 0.5, p_derog: 0.25, share: t.share }
+        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: t.q_max_occ, w_occ: t.w_max_occ, q_proc: t.q_max_proc, w_proc: t.w_max_proc, family: 0, p_occ: 0.5, p_derog: 0.25, share: t.share, fan_shares: fan_shares(1), sleeps: true }
     }
 
-    /// Use 2: collective housing. What people do with shutters and windows differs from a house only in how many of them they reach.
+    /// Use 2: collective housing. What people do with shutters and windows differs from a house only in how many of them they reach, and their ceiling fans in how much of the floor is occupied.
     pub fn flats(t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
-        Use { p_occ: 0.7, ..Use::house(t, schedule) }
+        Use { p_occ: 0.7, fan_shares: fan_shares(2), ..Use::house(t, schedule) }
     }
 
     /// Uses 3 to 28: nobody lives in these rooms, and what they give off is in `schedule.other_rooms`, people too. The lamps are in `year::Rooms`.
     pub fn other(usage: u8, t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
         let u = usage as usize - 1;
-        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0 }
+        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0, fan_shares: fan_shares(usage), sleeps: sleeps(usage) }
     }
 
     /// Heat of people and appliances in hour `i` that goes to the air, W, and as much is radiant. `people` are the adult equivalents in the group, its

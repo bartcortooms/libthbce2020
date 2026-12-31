@@ -4,7 +4,7 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, balanced::*, bbio::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::Use, ventilation::*};
+use thbce::{air::*, air_systems::{self, Terminal}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -333,7 +333,7 @@ fn people(g: &G, r: &Rules) -> Out {
     let slot = Slot { people: if g.b("i_occ_zone") { at("t_a_occ", home) * at("t_s_occ", home) } else { 0.0 }, appliances: at("t_a_ch", home) * at("t_s_ch", home), moisture: at("t_a_w", home) * at("t_s_w", home), ..Slot::default() };
     let other_rooms = (0..n).filter(|i| *i != home).map(|i| [at("Rat_loc", i) * at("Q_max_proc", i) * at("t_a_ch", i) * at("t_s_ch", i), at("Rat_loc", i) * at("w_max_proc", i) * at("t_a_w", i) * at("t_s_w", i)]).collect();
     let schedule = Schedule { slots: vec![slot], nb_h_occ_ref: 0.0, other_rooms };
-    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), family: 0, p_occ: 0.0, p_derog: 0.0, share };
+    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), family: 0, p_occ: 0.0, p_derog: 0.0, share, fan_shares: [1.0; 3], sleeps: true };
     let people = adults * area / zone;
     Ok(vec![("N_adeq", v(adults)), ("heat", v(usage.heat(0, people, area))), ("moisture", v(usage.moisture(0, people, area)))])
 }
@@ -364,12 +364,19 @@ fn other_lamps(g: &G, _: &Rules) -> Out {
 }
 
 fn rooms_and_lamps(g: &G, _: &Rules) -> Out {
-    only(g.calc() == Calc::ThB, "the lamps of the project")?;
     let (kinds, a) = (g.words("type_local"), g.n("A_gr"));
     let mut rooms = vec![];
     for (i, k) in kinds.iter().enumerate() {
         let room = ROOMS.iter().position(|x| x == k).unwrap();
-        rooms.push(lighting::conventional_lamps(use_of(g) as u8 + 1, room, g.l("Ratio_local")[i], g.l("Ratio_ecl_nat")[i]).ok_or("no such room".to_string())?);
+        let (usage, share, daylight) = (use_of(g) as u8 + 1, g.l("Ratio_local")[i], g.l("Ratio_ecl_nat")[i]);
+        let lit = if g.calc() == Calc::ThB {
+            lighting::conventional_lamps(usage, room, share, daylight)
+        } else {
+            let code = |k: &str| g.words(k)[i].parse::<u8>().unwrap();
+            let l = lighting::Installed { power: g.l("P_ecl_tot_projet")[i], idle: g.l("P_ecl_aux_projet")[i], presence: code("Gest_ecl_projet"), control: code("Grad_ecl_projet"), divided: code("Fr_Grad_ecl_projet") == 2, wanted: g.l("Ei_proj")[i], per_lux: g.l("Eff_ecl_immo_projet")[i] };
+            lighting::installed_lamps(usage, room, share, daylight, &l)
+        };
+        rooms.push(lit.ok_or("no such room".to_string())?);
     }
     let x = lighting::Lamps { rooms, spread: g.w("baies_type_1") == "yes", windows: vec![] };
     let of = |f: fn(&lighting::Lit) -> f64| x.rooms.iter().map(f).collect::<Vec<_>>();
@@ -423,8 +430,8 @@ fn season(g: &G, r: &Rules) -> Out {
 }
 
 fn comfort(g: &G, r: &Rules) -> Out {
-    only(g.w("calculation") == "Th-D" && g.w("Usage_number") == "1", "another use or calculation")?;
-    let l = Limits { theta_iifr_plus: g.n("theta_iifr_plus"), correction: g.n("dtheta_corr_syst") };
+    only(g.w("calculation") == "Th-D", "another calculation")?;
+    let l = Limits { theta_iifr_plus: g.n("theta_iifr_plus"), correction: g.n("dtheta_corr_syst"), home: of_homes(g.w("Usage_number").parse().unwrap()) };
     let h = calendar::Hour { hleg: g.n("Hleg") as u8, hleg_deb: g.n("Hleg_deb") as u8, ..calendar::legal_time(1) };
     let (a, b) = l.hour(r, &h, g.n("theta_rm"), g.b("is_confort_adaptatif"));
     Ok(vec![("theta_op_conf_ch_corr", v(a)), ("dtheta_conf_adapt", v(b))])
@@ -558,9 +565,16 @@ fn water(g: &G, _: &Rules) -> Out {
 
 fn tap_pipes(g: &G, r: &Rules) -> Out {
     g.one("Q_w_em")?;
-    only(g.w("Usage_number") == "1" && g.n("nb_dist_2nd_e") == 1.0, "another use, or several networks")?;
+    only(g.n("nb_dist_2nd_e") == 1.0, "several networks")?;
+    let usage: u8 = g.w("Usage_number").parse().unwrap();
+    let homes = matches!(usage, 1 | 2 | 19);
     let p = TapPipes { theta: g.n("theta_2nd_e"), diameter: g.n("D_int_2nd_e"), inside: g.b("delta_lvc").then(|| g.n("L_vc_saisie")), outside: g.n("L_hvc_2nd_e"), b: g.n("b_therm") };
-    let (a, b) = p.losses(g.n("A_gr_em"))?.hour(r, g.n("Q_w_em"), g.n("Q_w_em_1"), g.n("theta_i"), g.n("theta_ext"));
+    let n = thbce::usage::plugs(usage);
+    // The default length outside homes, and the plugs of the use in place of three.
+    let p = if homes { p } else { TapPipes { inside: p.inside.or(Some(0.05 * g.n("A_gr_em"))), ..p } };
+    let scale = |x: f64| x * n / 3.0;
+    let (a, b) = p.losses(g.n("A_gr_em"))?.plugs(n).hour(r, g.n("Q_w_em"), g.n("Q_w_em_1"), g.n("theta_i"), g.n("theta_ext"));
+    let (a, b) = (scale(a), scale(b));
     Ok(vec![("phi_pertes_vc_2nd_e", v(a)), ("phi_pertes_hvc_2nd_e", v(b)), ("Q_w_2nd_e", v(g.n("Q_w_em") + a + b))])
 }
 
@@ -960,6 +974,200 @@ fn capacity(g: &G, r: &Rules) -> Out {
     Ok(vec![("theta_ms_end", v(ms)), ("theta_ma_end", v(ma))])
 }
 
+fn ceiling_fans(g: &G, r: &Rules) -> Out {
+    only(g.w("calculation") == "Th-D", "another calculation")?;
+    let usage: u8 = g.w("Usage_number").parse().unwrap();
+    let a = g.n("A_gr");
+    let proven = |w: &str| match w { "certified" => Proven::Certified, "justified" => Proven::Justified, _ => Proven::Declared };
+    let mut types = vec![];
+    for (i, used) in g.words("Us_p").iter().enumerate() {
+        let k = |n: usize| g.l(&format!("Dtheta_op_{n}_br_p"))[i];
+        let steps = [k(1), k(2), k(3)];
+        let control = match g.words("mode_gestion_br_p")[i] { "manual" => FanControl::Manual, "thermostat" => FanControl::Thermostat(steps), _ => FanControl::Automatic(steps, g.l("theta_op_dec_br_p_aut")[i]) };
+        types.push(Fans {
+            count: g.l("N_br_p")[i], rooms: g.l("Rat_br_p_fourni")[i] * a, used: match *used { "night" => FanUse::Night, "day" => FanUse::Day, _ => FanUse::Both }, control,
+            power: (g.l("P_elec_br_p_max")[i], proven(g.words("type_P_elec_br_p_max")[i])), flow: (g.l("Qv_air_br_p_max")[i], proven(g.words("type_Qv_air_br_p_max")[i])),
+        });
+    }
+    // The first position of a year is off. Another one follows from the hour before, which a year tests.
+    only(g.l("position_previous").iter().all(|p| *p == 0.0), "fans that turn already")?;
+    let mut f = AllFans::new(&types, a, g.n("Vol"), thbce::usage::fan_shares(usage), thbce::usage::sleeps(usage));
+    let h = calendar::Hour { hleg: g.n("Hleg") as u8 % 24, hleg_deb: g.n("Hleg_deb") as u8, ..calendar::legal_time(1) };
+    let (k, w) = f.hour(r, &h, &FanHour { season: g.b("is_confort_adaptatif"), occupied: g.b("i_occ_zone"), theta_iifr_plus: g.n("theta_iifr_plus"), dtheta_conf_adapt: g.n("dtheta_conf_adapt"), theta_op_1: g.n("theta_op_1"), theta_i_1: g.n("theta_i_1"), theta_rm_1: g.n("theta_rm_1") });
+    Ok(vec![("dtheta_op_BA", v(k)), ("W_abs_BA", v(w))])
+}
+
+fn excess(w: &str, own: f64) -> f64 {
+    match w { "default" => 1.3, "self-regulating" => 1.15, _ => own }
+}
+/// 1 for air blown in, -1 for air drawn out.
+fn way(g: &G) -> f64 {
+    if g.w("Isouf") == "1" { 1.0 } else { -1.0 }
+}
+fn project_ducts(g: &G) -> Option<f64> {
+    (g.w("Is_surf_cond_def") == "0").then(|| g.n("Ratfuitevc_projet"))
+}
+
+fn flows_of_other_uses(g: &G, _: &Rules) -> Out {
+    let mut t = vec![];
+    for (i, w) in g.words("regulation").iter().enumerate() {
+        let c = match *w { "none" => 1.0, "presence" => 0.9, "count-or-co2" => 0.8, _ => g.l("Crdbnr_eval")[i] };
+        t.push(Terminal::other(g.l("q_spec_occ")[i], g.l("q_spec_inocc")[i], c, excess(g.words("composants")[i], g.l("Cdep_eval")[i]), 0.0, 0.0)?);
+    }
+    // The area of the whole is given here, and each terminal has its own in the engine.
+    let area = g.n("A_cond_projet");
+    if area < 0.0 {
+        return Err(Refused("an area below 0".into()));
+    }
+    if let (Some(_), Some(first)) = (project_ducts(g), t.first_mut()) {
+        first.area = area;
+        first.extra = 0.0;
+    }
+    let mut s = air_systems::Side::new(&t, air_systems::Building::Other, duct_class(if g.w("Cletres") == "DEF" { "default" } else { g.w("Cletres") }).unwrap(), project_ducts(g), false)?;
+    s.extra = g.n("q_rafnoc").abs();
+    let (spec, cond) = s.hour(g.n("I_vent") > 0.0, g.b("i_rafnoc_active"));
+    Ok(vec![("A_cond", v(s.area)), ("q_spec", v(way(g) * spec)), ("q_cond", v(way(g) * cond))])
+}
+
+fn flows_of_homes(g: &G, r: &Rules) -> Out {
+    let mut t = vec![];
+    for (i, w) in g.words("debit_de_base").iter().enumerate() {
+        let base = if *w == "hygiene" { BaseFlow::Hygiene(g.l("q_base_hygiene")[i]) } else { BaseFlow::Assessment(g.l("Qvarep_spec")[i]) };
+        let o = Outlet { peak: g.l("q_spec_conv_pointe")[i], base, manual: g.l("n_manual")[i], timed: g.l("n_timed")[i], excess: excess(g.words("composants")[i], g.l("Cdep_eval")[i]) };
+        t.push(Terminal::home(r, &o, 0.0, 0.0)?);
+    }
+    let area = g.n("A_cond_projet");
+    if area < 0.0 {
+        return Err(Refused("an area below 0".into()));
+    }
+    if let (Some(_), Some(first)) = (project_ducts(g), t.first_mut()) {
+        first.area = area;
+    }
+    let kind = if g.w("Usage_number") == "1" { air_systems::Building::House(g.n("SHAB_gr")) } else { air_systems::Building::Flats };
+    let mut s = air_systems::Side::new(&t, kind, duct_class(if g.w("Cletres") == "DEF" { "default" } else { g.w("Cletres") }).unwrap(), project_ducts(g), false)?;
+    s.extra = g.n("q_rafnoc").abs();
+    let (spec, cond) = s.hour(false, g.b("i_rafnoc_active"));
+    Ok(vec![("A_cond", v(s.area)), ("Ratfuitevc", v(s.inside)), ("Dugd", t.iter().map(|t| t.switched).collect()), ("q_spec", v(way(g) * spec)), ("q_cond", v(way(g) * cond))])
+}
+
+fn extra_ducts(g: &G, _: &Rules) -> Out {
+    let usage: u8 = g.w("Usage_number").parse().unwrap_or(3);
+    let largest = g.l(if usage <= 2 { "q_spec_conv_pointe" } else { "q_spec_occ" });
+    let mut t = vec![];
+    for (i, largest) in largest.iter().enumerate() {
+        t.push(Terminal { extra: g.l("q_spec_rafnoc")[i], area: g.l("A_cond_projet")[i], ..Terminal::other(*largest, 0.0, 1.0, 1.0, 0.0, 0.0)? });
+    }
+    let kind = match usage { 1 => air_systems::Building::House(g.n("SHAB_gr")), 2 => air_systems::Building::Flats, _ => air_systems::Building::Other };
+    let s = air_systems::Side::new(&t, kind, 0.0, (g.w("Is_surf_cond_def") == "0").then_some(0.5), false)?;
+    Ok(vec![("q_rafnoc", v(way(g) * s.extra)), ("A_cond", v(s.area))])
+}
+
+fn extra(g: &G, _: &Rules) -> Out {
+    let kind: u8 = g.w("Is_rafnoc").parse().unwrap();
+    only(kind > 0, "no stronger ventilation")?;
+    let set = |s: &str| ["hleg_deb", "hleg_fin", "theta_sd_dec", "theta_sd_arr", "Dtheta_lim", "theta_ext"].map(|k| g.n(&format!("{k}_rafnoc_{s}")));
+    let mut x = air_systems::Extra::new(kind, [set("ete"), set("mis")])?;
+    x.called = g.b("i_rafnoc_comm_1");
+    let rooms = g.l("theta_op_1").iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, x| (a.0.min(*x), a.1.max(*x)));
+    let on = x.hour(g.n("Hleg_deb") as u8, g.n("theta_an"), g.l("Aut_fr_pro").iter().all(|a| *a == 1.0), rooms);
+    Ok(vec![("i_rafnoc_active", v(f(on))), ("i_rafnoc_comm", v(f(x.called)))])
+}
+
+fn airing_by_hand(g: &G, _: &Rules) -> Out {
+    let q = ["q_fournir_occ", "q_extraire_occ", "q_fournir_inocc", "q_extraire_inocc"].map(|k| g.l(k));
+    let rooms: Vec<[f64; 4]> = (0..q[0].len()).map(|i| [0, 1, 2, 3].map(|k| q[k][i])).collect();
+    Ok(vec![("q_spec_souffle", v(air_systems::airing(&rooms)?[(g.n("I_vent") > 0.0) as usize]))])
+}
+
+fn aired_by_hand(g: &G, _: &Rules) -> Out {
+    only(g.w("I_climatique") == "no", "air through a sun room")?;
+    let air = climate::Air { t_e: g.n("theta_ext"), we: g.n("we"), ..Default::default() };
+    Ok(vec![("q_m_aeration", v(air_systems::aired(g.n("q_spec_souffle"), &air)))])
+}
+
+/// The flows of some groups through a unit, by the steps of `AirSystem::hour`. What a group has not is 0 in the lists.
+fn unit_flows(g: &G, _: &Rules) -> Out {
+    let homes = g.w("usage") == "home";
+    let on = g.b("i_rafnoc_active");
+    let fan = |side: &str| {
+        let p = |k: &str| g.n(&format!("Pvent_{k}_{side}"));
+        if on { g.n(if side == "rep" { "P_vent_rafnoc_rep" } else { "P_vent_rafnoc_souf" }) } else if homes { air_systems::fans_of_homes([p("base"), 0.0], [p("pointe"), 0.0], g.l("Dugd").into_iter().fold(0.0, f64::max))[0] } else if g.n("I_vent") > 0.0 { p("occ") } else { p("inocc") }
+    };
+    Ok(vec![("Pvent_rep", v(fan("rep"))), ("Pvent_sou", v(fan("sou")))])
+}
+
+fn unit_stale(g: &G, _: &Rules) -> Out {
+    only(g.w("calcul") == "first", "a unit with a coil")?;
+    if g.l("R_rep").iter().chain(&g.l("A_cond_rep")).any(|x| *x < 0.0) || g.l("q_m_rep_cond_g").iter().any(|q| *q > 0.0) {
+        return Err(Refused("an area, a resistance or a flow".into()));
+    }
+    let (t, spec, cond, b) = (g.l("theta_i_fin"), g.l("q_m_rep_spec_g"), g.l("q_m_rep_cond_g"), g.n("b_et"));
+    let around: Vec<f64> = t.iter().map(|t| (1.0 - b) * t + b * g.n("theta_ext")).collect();
+    let h: Vec<f64> = (0..t.len()).map(|i| air_systems::Side { area: g.l("A_cond_rep")[i], inside: g.l("Ratfuitevc_rep")[i], ..Default::default() }.conductance(g.l("R_rep")[i])).collect();
+    let groups = || (0..t.len()).map(|i| (-spec[i], -cond[i], t[i], around[i], h[i]));
+    only((cond.iter().sum::<f64>() - g.n("q_m_rep_cond")).abs() < 1e-9, "a flow that is not the sum of the groups")?;
+    let (a, _, _) = air_systems::stale_air_of_a_unit(groups(), 0.0);
+    let (b, _, _) = air_systems::stale_air_of_a_unit(groups(), g.n("Pvent_rep"));
+    Ok(vec![("theta_lnc", around.clone()), ("theta_extr1", v(a)), ("theta_extr2", v(b))])
+}
+
+fn unit_exchanger(g: &G, r: &Rules) -> Out {
+    only(g.w("type_echangeur") != "detailed", "an exchanger by its UA")?;
+    only(g.n("Aut_adiab_indirect") == 0.0, "stale air that water cools")?;
+    let e = g.n("epsilon_saisi");
+    if !(0.0..=1.0).contains(&e) || g.n("q_m_air_neuf") < 0.0 || g.n("q_m_air_extrait") < 0.0 {
+        return Err(Refused("an efficiency or a flow".into()));
+    }
+    let efficiency = if g.w("type_echangeur") == "none" { 0.0 } else { match g.w("statut_echangeur") { "certified" => e, "justified" => 0.9 * e, _ => (0.8 * e).min(0.5) } };
+    let bypass = (g.w("isbypass") == "1").then(|| ["theta_ext_bypass_hiver", "theta_int_bypass_hiver", "theta_ext_bypass_ete", "theta_int_bypass_ete"].map(|k| g.n(k)));
+    let x = air_systems::AirExchanger { efficiency, coldest: g.n("theta_s_ech_rep_LIM"), coil: g.w("Is_antigel") == "1", bypass };
+    let x = x.hour(r, (g.n("theta_extr3"), g.n("theta_i_bypass"), g.n("q_m_air_extrait")), (g.n("theta_an"), g.n("q_m_air_neuf")), g.b("Aut_ch"), g.b("i_rafnoc_active"));
+    Ok(vec![("delta_bypass", v(f(x.past))), ("epsilon", v(x.efficiency)), ("theta_souf_ag", v(x.warmed)), ("theta_souf1", v(x.fresh))])
+}
+
+fn unit_fan(g: &G, _: &Rules) -> Out {
+    only(g.w("boite_melange") == "0" && g.n("q_m_sou_cond") == g.n("q_m_air_neuf"), "air that is used again")?;
+    if g.n("Pvent_sou") < 0.0 || g.n("q_m_sou_cond") < 0.0 {
+        return Err(Refused("a fan or a flow below 0".into()));
+    }
+    Ok(vec![("theta_souf2", v(air_systems::behind_the_fan(g.n("theta_souf1"), g.n("Pvent_sou"), g.n("q_m_sou_cond"))))])
+}
+
+fn unit_ducts(g: &G, _: &Rules) -> Out {
+    let (mut t, mut rho, mut h) = (vec![], vec![], vec![]);
+    if g.l("R_sou").iter().chain(&g.l("A_cond_souffle")).chain(&g.l("q_m_sou_cond_g")).any(|x| *x < 0.0) {
+        return Err(Refused("an area, a resistance or a flow".into()));
+    }
+    for (i, q) in g.l("q_m_sou_cond_g").iter().enumerate() {
+        h.push(air_systems::Side { area: g.l("A_cond_souffle")[i], inside: g.l("Ratfuitevc_souffle")[i], ..Default::default() }.conductance(g.l("R_sou")[i]));
+        let x = air_systems::behind_the_duct(g.n("theta_souf3"), g.l("theta_lnc")[i], h[i], *q);
+        t.push(x.0);
+        rho.push(x.1);
+    }
+    Ok(vec![("H_cond_sou_ext", h), ("T_air_souffle", t), ("rho_air_souffle", rho)])
+}
+
+fn shared_losses(g: &G, _: &Rules) -> Out {
+    let p = SharedPipes { groups: vec![], inside: g.n("L_vc"), u_inside: g.n("U_moyen_vc_ch"), outside: g.n("L_hvc"), u_outside: g.n("U_moyen_hvc_ch"), b: g.n("b_therm") };
+    if p.inside < 0.0 || p.outside < 0.0 || p.u_inside < 0.0 || p.u_outside < 0.0 {
+        return Err(Refused("a length or a loss below 0".into()));
+    }
+    let on = if g.b("delta_fonct") { g.l("Mod_pertes_ds").into_iter().fold(0.0, f64::max) } else { 0.0 };
+    let (a, b) = p.losses(on, g.n("theta_moy"), g.n("theta_ext"));
+    Ok(vec![("phi_pertes_vc_dp", v(a)), ("phi_pertes_hvc_dp", v(b))])
+}
+
+fn shared_taps(g: &G, _: &Rules) -> Out {
+    let traced = match g.w("Type_reseau") { "loop" => false, "none" => return Err(Skip("no shared pipes".into())), _ => true };
+    only(g.n("depart_ballon") == 0.0, "water that leaves a tank")?;
+    only(g.l("i_ecs").contains(&1.0), "hours without hot water, which a year tests")?;
+    let l = SharedTaps { groups: vec![], traced, u: g.n("U_prim_e"), inside: g.n(if traced { "L_vc_prim_trac_e" } else { "L_vc_prim_bcl_e" }) };
+    if l.u < 0.0 || l.inside < 0.0 {
+        return Err(Refused("a length or a loss below 0".into()));
+    }
+    Ok(vec![("phi_pertes_vc_prim_e", v(l.loss(g.l("theta_2nd_e").into_iter().fold(f64::MIN, f64::max))))])
+}
+
 #[test]
 fn vectors() {
     type A = fn(&G, &Rules) -> Out;
@@ -973,7 +1181,9 @@ fn vectors() {
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
-        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
+        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
+        ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
+        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
     let only_one = std::env::var("ONLY").ok();
     let (mut right, mut wrong, mut values, mut lax, mut left) = (0, 0, 0, 0, 0);

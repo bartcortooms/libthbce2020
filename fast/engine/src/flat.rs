@@ -93,7 +93,7 @@ impl Reader<'_> {
         }
         Ok(a)
     }
-    pub fn many<T>(&mut self, most: usize, f: impl Fn(&mut Self) -> R<T>) -> R<Vec<T>> {
+    pub fn many<T>(&mut self, most: usize, mut f: impl FnMut(&mut Self) -> R<T>) -> R<Vec<T>> {
         let n = self.index(most)?;
         (0..n).map(|_| f(self)).collect()
     }

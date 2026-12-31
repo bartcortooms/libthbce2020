@@ -75,6 +75,8 @@ pub struct Moved {
     pub t_souffle: f64,
     pub omega_souffle: f64,
     pub q_repris: f64,
+    /// Outdoor air through windows that people open for fresh air, `q_m_aeration` of `ventilation-by-opening-windows`: not in homes.
+    pub q_aeration: f64,
     /// Electricity of the fans and of the exchanger, Wh.
     pub electricity: f64,
 }
@@ -162,7 +164,7 @@ impl Plant for BbioPlant<'_> {
         let a = &self.climate.air[i];
         let [q_souffle, q_repris] = self.flows[self.schedule.is_some_and(|s| s.slots[i].i_vent > 0.0) as usize];
         let (t, s, r) = bbio_ventilation(a.t_e, a.we, q_souffle, q_repris, theta_i, omega_i);
-        Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, electricity: 0.0 }
+        Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, ..Default::default() }
     }
 }
 
@@ -357,7 +359,7 @@ impl<'a> Group<'a> {
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
-            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, warm_1: 0.0, today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
         }
@@ -367,6 +369,18 @@ impl<'a> Group<'a> {
     #[inline(always)]
     pub fn air(&self) -> (f64, f64) {
         (self.theta_i, self.omega)
+    }
+
+    /// Operative temperature at the end of the hour before, without the variations of the emitter.
+    #[inline(always)]
+    pub fn operative(&self) -> f64 {
+        self.op1
+    }
+
+    /// Whether the group is in its cooling season. Known after `seasons`.
+    #[inline(always)]
+    pub fn cooling_season(&self) -> bool {
+        self.season.aut_fr_pro
     }
 
     /// What the equipment is asked for in this hour. Known after `temperatures`.
@@ -618,6 +632,12 @@ impl<'a> Group<'a> {
         let mut open_flow = 0.0;
         if b.total > 0.0 {
             open_flow = window_airflow(rules, r.crossed, b.total, &b.a1, &b.a2, r.httf, air.wind, air.t_e, theta_i).1;
+        }
+        // Eq. 256 (p. 271): the larger of the two, not their sum.
+        if moved.q_aeration > open_flow {
+            open_flow = moved.q_aeration;
+        }
+        if open_flow > 0.0 {
             e.add(open_flow, air.t_e, air.we);
         }
         if moved.q_souffle > 0.0 {

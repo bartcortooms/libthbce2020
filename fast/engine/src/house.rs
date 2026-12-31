@@ -294,7 +294,7 @@ impl Engine {
             heat = e;
             equipment = Some(eq);
             if calc == Calc::ThD {
-                limits = Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: s.fans });
+                limits = Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: s.fans, home: true });
                 let c_ms = two_week_capacity(rules, &shell.inertia.two_weeks.0, c_mq).ok_or("inertia: unknown class over two weeks")?;
                 storage = Some(Storage::new(rules, shell.area, a_mq, c_mq, shell.inertia.two_weeks.1, c_ms, shell.inertia.year, c_ms)?);
             }

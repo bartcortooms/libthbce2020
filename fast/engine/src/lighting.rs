@@ -65,6 +65,40 @@ pub fn conventional_lamps(usage: u8, room: usize, share: f64, daylight: f64) -> 
     Some(Lit { share, daylight, hall, power: 0.02 * needed, idle: 0.0, c1: c1[2], needed: *needed, control: 1, divided: false })
 }
 
+/// The lamps of one kind of rooms as the project has them: the inputs of `rooms-and-lamps-of-other-uses` whose names end in `_projet`, and `Ei_proj`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Installed {
+    /// W/m² of all fixed lamps, and of their control while they are off.
+    pub power: f64,
+    pub idle: f64,
+    /// `Gest_ecl`, 0 to 4, `Grad_ecl`, 0 to 4, and whether the part that daylight reaches has a control of its own (`Fr_Grad_ecl` 2).
+    pub presence: u8,
+    pub control: u8,
+    pub divided: bool,
+    /// Only for the offices of an office building: the light in lx that the project asks for, and W/m² of the fixed lamps for each lux.
+    pub wanted: f64,
+    pub per_lux: f64,
+}
+
+/// Component `rooms-and-lamps-of-other-uses` for the energy use and the summer comfort (pp. 481 and 482, Eq. 782): the lamps of the project, with those
+/// that people add in an office that has too little light. The bedrooms of hotels and of health establishments keep the lamps of the Bbio.
+pub fn installed_lamps(usage: u8, room: usize, share: f64, daylight: f64, l: &Installed) -> Option<Lit> {
+    let of_the_bbio = conventional_lamps(usage, room, share, daylight)?;
+    if matches!(usage, 8 | 9 | 19) && room == 13 {
+        return Some(of_the_bbio);
+    }
+    let row = if usage == 7 && room == 12 { 6 } else { usage };
+    let c1 = TABLE_78[row as usize - 3].iter().find(|x| x.0 == room)?.2;
+    let added = if (usage, room) == (3, 0) && l.power < 10.0 && (l.power == 0.0 || l.power < l.wanted * l.per_lux) {
+        (l.wanted - if l.power > 0.0 { l.power / l.per_lux } else { 0.0 }) * 0.01
+    } else {
+        0.0
+    };
+    let power = if usage == 17 && matches!(room, 19 | 20) { l.power.max(4.5) } else { l.power + added };
+    let idle = if l.presence <= 2 && l.control <= 1 { 0.0 } else { l.idle };
+    Some(Lit { power, idle, c1: if l.presence == 0 { 1.0 } else { c1[l.presence as usize] }, control: l.control, divided: l.divided, ..of_the_bbio })
+}
+
 /// Use of the lamps that remains with the light `e` of the day: Table 79, pp. 496 and 497.
 fn remaining(control: u8, e: f64, needed: f64) -> f64 {
     let by_hand = |e: f64| {
