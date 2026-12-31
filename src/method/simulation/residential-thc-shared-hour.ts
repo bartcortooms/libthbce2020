@@ -390,7 +390,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     cooledInput === undefined ? 'UNCOOLED' : 'COOLED', input.weather.data.data.map(row => row.temperature), sharedSeason,
     usesEnergyRule(input.comparisonProfile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, undefined,
     usesEnergyRule(input.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
-    usesEnergyRule(input.comparisonProfile, 'COOLING_START_THRESHOLD') ? 'OWN_HYPOTHESIS:COOLING_START' : undefined);
+    usesEnergyRule(input.comparisonProfile, 'COOLING_START_THRESHOLD') ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
+    usesEnergyRule(input.comparisonProfile, 'SUMMER_SEASON_WITHOUT_COOLING') ? 'OWN_HYPOTHESIS:SUMMER_SEASON_WITHOUT_COOLING' : undefined);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }
@@ -485,8 +486,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         previousAir: { endHour: state.endHour, temperature: state.thermal.air },
         outdoorTemperature: celsiusToKelvin(climate.temperature), windSpeed: metersPerSecond(climate.windSpeed),
         legalHour: control.hourOfDay, occupied: control.occupied,
-        // REQ-089 Tableau 42: Saison(j) = 3 exactly; for an uncooled group this equals its heating authorisation.
-        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason),
+        // REQ-089 Tableau 42: Saison(j) = 3 exactly; for the windows of an uncooled group this equals its heating authorisation.
+        isHeatingSeasonWithoutCooling: thcBayHeatingSeasonWithoutCooling(ownSeason, cooledInput !== undefined),
         // AMB-077: windows follow the own season of the group, Aut_fr,pro; the assessed uncooled arm has no cooling season.
         inCoolingSeason: cooledInput !== undefined && ownSeason.coolingAuthorized,
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),

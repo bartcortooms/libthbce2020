@@ -533,7 +533,7 @@ impl<'a> Group<'a> {
             let input = SeasonInput {
                 calc,
                 j: j as i64,
-                i_clim: r.i_clim,
+                i_clim: r.i_clim || (calc == Calc::ThC && r.usage.homes && rules.summer_season == SummerSeason::Closest),
                 adaptive,
                 nb_h_occ_ref: r.usage.schedule.nb_h_occ_ref,
                 warm_enough: self.start_of_cooling.as_ref().map(StartOfCooling::warm_enough),
@@ -623,7 +623,8 @@ impl<'a> Group<'a> {
             cooled: r.i_clim && calc == Calc::ThC,
             hleg: h.hleg,
             hleg_deb: h.hleg_deb,
-            saison,
+            // P. 90: without cooling the group has no season for it, so its windows know only that it is heated. Rule SUMMER_SEASON_WITHOUT_COOLING changes that for shutters alone.
+            saison: if calc == Calc::ThC && !r.i_clim && saison == 4 { 3 } else { saison },
             aut_fr_pro: self.season.aut_fr_pro,
             i_occ: slot.i_occ,
             pocc: r.usage.p_occ,
