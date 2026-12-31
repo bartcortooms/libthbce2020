@@ -9,7 +9,8 @@
 //! 2. The number of zones, and then each zone.
 //!
 //! A zone:
-//! 1. Its use, `Usage_number` of Table 4 (p. 57): 1 houses, 2 collective housing (component `kind-of-residential-building`), 3 offices.
+//! 1. Its use, `Usage_number` of Table 4 (p. 57): 1 houses, 2 collective housing (component `kind-of-residential-building`), 3 offices, 4 primary and 5 secondary
+//!    schools, 6 libraries, 7 universities.
 //! 2. Its timetables: 0 for those of the method, which are built in, or the number that `Desk::timetables` gave. They hold the setpoints, the hours, the heat of
 //!    people and appliances, and the kinds of rooms with their shares (`zone-schedules`, `occupants-and-internal-gains`). A use from 3 on needs timetables of
 //!    its own, never 0, with `is_hab` 0 for each kind of rooms.

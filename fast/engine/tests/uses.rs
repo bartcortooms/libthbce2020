@@ -1,8 +1,9 @@
-//! Whole years of other uses than homes. The specification has two, both of offices. Everything goes in as numbers, by the layout of `flat_building.rs`.
+//! Whole years of other uses than homes. The specification has two, both of offices. The others are in `other-uses.json`: `other_uses.py` calculated them with
+//! the program of the specification, which reads the components and knows nothing of this one. Everything goes in as numbers, by the layout of `flat_building.rs`.
 
 mod common;
 use common::{building, list, near, num, read, weather, Numbers};
-use thbce::{flat::Desk, json::Json, schedule, table_78::ROOMS};
+use thbce::{air::q_4pa_surf, flat::Desk, json::Json, schedule, table_78::ROOMS};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
 
@@ -28,19 +29,23 @@ fn timetables() -> String {
 /// Kinds of rooms with their share of the group and the share that daylight reaches.
 type Rooms<'a> = &'a [(&'a str, f64, f64)];
 
-/// One group of an office of the specification. `own` holds its area and volume, `g` its walls and windows.
+/// One group of an office of the specification. `own` holds its area and volume, `g` its walls and windows. It has roller blinds outside, moved by hand.
 fn group(s: &Site, house: &Json, own: &Json, g: &Json, q4: f64, rooms: Rooms) -> Vec<f64> {
+    group_with(s, house, own, g, q4, rooms, false, [2.0, 1.0, 0.0], 0.0)
+}
+#[allow(clippy::too_many_arguments)]
+fn group_with(s: &Site, house: &Json, own: &Json, g: &Json, q4: f64, rooms: Rooms, spread: bool, shutter: [f64; 3], noise: f64) -> Vec<f64> {
     let numbers = Numbers {
-        area: num(own, "A_gr"), reference: num(own, "SU_gr"), volume: num(own, "V"), adults: 0.0, q4, flows: [0.0; 2], u: [1.3, 1.2],
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: [2.0, 1.0, 0.0], opens: 0.3,
+        area: num(own, "A_gr"), reference: num(own, "SU_gr"), volume: num(own, "V"), adults: 0.0, q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter, opens: 0.3, noise,
     };
     let mut v = vec![0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
     v.extend(common::part(house, g, s.moisture, &numbers));
-    v.extend([0.0, rooms.len() as f64]);
+    v.extend([spread as u8 as f64, rooms.len() as f64]);
     for (name, share, daylight) in rooms {
         v.extend([ROOMS.iter().position(|x| x == name).unwrap() as f64, *share, *daylight]);
     }
-    v.extend(list(g, "windows").iter().map(|_| 2.0));
+    v.extend(list(g, "windows").iter().map(|w| w.get("type_baie_l").map_or(2.0, |x| x.num().unwrap())));
     v
 }
 fn zone(usage: u8, timetables: usize, groups: &[Vec<f64>]) -> Vec<f64> {
@@ -100,6 +105,30 @@ fn the_office_of_three_groups() {
     let a = s.desk.building(s.place, s.rules, &building(&[zone(3, s.offices, &groups)]), &[], false).unwrap();
     println!("office of three groups: {:?}", &a[..5]);
     compare(&a, &year(name), "bbio-of-a-zone-or-building@building", &["east", "west", "meeting-rooms"]);
+}
+
+/// A building of `other-uses.json`. `noise`: 0 to 2 for BR1 to BR3.
+fn other(name: &str, noise: f64) {
+    let mut s = site();
+    let all = std::fs::read_to_string("tests/other-uses.json").unwrap();
+    let all = thbce::json::parse(&all).unwrap();
+    let times = s.desk.timetables(&all.get("timetables").unwrap().text()).unwrap();
+    let j = all.get("buildings").unwrap().get(name).unwrap();
+    let (house, every) = (j.get("house").unwrap(), j.get("every_window").unwrap());
+    let usage: u8 = house.get("Usage_number").unwrap().str().unwrap().parse().unwrap();
+    let rooms: Vec<_> = list(j, "rooms").iter().map(|x| x.arr().unwrap()).map(|x| (x[0].str().unwrap(), x[1].num().unwrap(), x[2].num().unwrap())).collect();
+    let is = |v: &Json, k: &str, what: &str| v.get(k).unwrap().str() == Some(what);
+    let q4 = q_4pa_surf(usage, if is(house, "origine_Q_4Pa", "default") { None } else { Some((1.0, false)) }, false);
+    let shutter = [if is(every, "protection", "shutter") { 1.0 } else { 2.0 }, 1.0, is(every, "drive", "motor") as u8 as f64];
+    let g = group_with(&s, house, house, j, q4, &rooms, is(j, "spread", "yes"), shutter, noise);
+    let a = s.desk.building(s.place, s.rules, &building(&[zone(usage, times, &[g])]), &[], false).unwrap();
+    println!("{name}: {:?}", &a[..5]);
+    compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);
+}
+
+#[test]
+fn a_school() {
+    other("school", 1.0);
 }
 
 #[test]

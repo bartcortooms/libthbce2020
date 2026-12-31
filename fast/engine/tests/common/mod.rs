@@ -44,22 +44,27 @@ pub struct Numbers {
     pub flows: [f64; 2],
     /// U of a window with its shutter open and closed.
     pub u: [f64; 2],
+    /// The same for a window in a flat roof.
+    pub u_roof: [f64; 2],
     /// Sw1, Sw2, Sw3, Tli and Tlid, first open and then closed.
     pub factors: [f64; 10],
     /// 1 shutter or 2 roller blind, outside, and 0 by hand or 1 by a motor.
     pub shutter: [f64; 3],
     pub opens: f64,
+    /// 0 to 2 for the noise classes BR1 to BR3.
+    pub noise: f64,
 }
 
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();
     let (walls, bridges, windows) = (list(g, "walls"), list(g, "bridges"), list(g, "windows"));
-    let glass: f64 = windows.iter().map(|w| num(w, "A_b")).sum();
+    let slope = |w: &Json| w.get("beta_b").map_or(90.0, |x| x.num().unwrap());
+    let glass = |roof: bool| windows.iter().filter(|w| (slope(w) < 60.0) == roof).map(|w| num(w, "A_b")).sum::<f64>();
     let opaque = |kind: &str| walls.iter().filter(|w| w.get("Incl_k").unwrap().str() == Some(kind)).map(|w| num(w, "A_k")).sum::<f64>();
     let h = walls.iter().map(|w| num(w, "A_k") * num(w, "U_k")).sum::<f64>() + bridges.iter().map(|b| num(b, "l_l") * num(b, "Psi_l")).sum::<f64>();
     let height = num(house, "h_zone");
-    let mut v = vec![flat::VERSION, n.area, n.reference, n.volume, n.adults, a_mq, c_mq, h, 0.0, n.q4, opaque("vertical") + glass, opaque("upward"), 0.0, height];
+    let mut v = vec![flat::VERSION, n.area, n.reference, n.volume, n.adults, a_mq, c_mq, h, 0.0, n.q4, opaque("vertical") + glass(false), opaque("upward") + glass(true), 0.0, height];
     v.extend([wind_band(height, num(house, "h_plancher")) as f64, 1.5, 1.5, n.flows[0], n.flows[1], 19.0, 18.0, moisture]);
     // Masks: one for each window.
     v.push(windows.len() as f64);
@@ -77,12 +82,13 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     }
     v.push(windows.len() as f64);
     for (i, w) in windows.iter().enumerate() {
-        v.extend([num(w, "A_b"), num(w, "alpha_b"), 90.0, n.u[0], n.u[1]]);
+        v.extend([num(w, "A_b"), num(w, "alpha_b"), slope(w)]);
+        v.extend(if slope(w) < 30.0 { n.u_roof } else { n.u });
         v.extend(n.factors);
         v.extend(n.shutter);
         v.extend([0.0; 12]);
-        // Not assumed, how far it opens, noise class BR1, what the shutter lets pass, and its mask.
-        v.extend([0.0, n.opens, 0.0, 1.0, i as f64 + 1.0]);
+        // Not assumed, how far it opens, its noise class, what the shutter lets pass, and its mask.
+        v.extend([0.0, n.opens, n.noise, 1.0, i as f64 + 1.0]);
     }
     v.push(0.0);
     v

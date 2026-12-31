@@ -15,9 +15,9 @@ fn part(house: &Json, g: &Json, moisture: f64) -> Vec<f64> {
     let adults = schedule::adult_equivalents_of_flats(&Rules::default(), zone, num(house, "Nb_lgt")) * area / zone;
     let flow = |side: &str| (14.0 * num(own, &format!("q_spec_{side}_conv_pointe")) + 154.0 * num(own, &format!("q_spec_{side}_conv_base"))) / 168.0;
     let numbers = Numbers {
-        area, reference: num(own, "SHAB_gr"), volume: num(own, "V"), adults, q4: 0.8, flows: [flow("souffle"), flow("rep")], u: [1.3, 1.0],
+        area, reference: num(own, "SHAB_gr"), volume: num(own, "V"), adults, q4: 0.8, flows: [flow("souffle"), flow("rep")], u: [1.3, 1.0], u_roof: [1.6, 1.3],
         // A shutter outside with a motor, no automation. Of the window 40 % opens, in the noise class BR1, and the shutter lets a tenth of the air pass.
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens: 0.4,
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
     };
     common::part(house, g, moisture, &numbers)
 }
