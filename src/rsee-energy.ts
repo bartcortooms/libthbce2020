@@ -10,7 +10,7 @@
 import { isLaterPermit, groupsOf, zonesOf } from './rsee.js'
 import { readHomes } from './rsee-coils.js'
 import { Ledger } from './rsee-account.js'
-import { besideExtraction, supplyBeforeYear, leavesOutWinter } from './rsee-balanced.js'
+import { supplyBeforeYear, leavesOutWinter } from './rsee-balanced.js'
 import { panelsOf } from './rsee-panels.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
 import { carParksOf } from './rsee-car-park.js'
@@ -247,7 +247,6 @@ function backupOf({ records, mapped, blockers }: Reading, { backup, machine }: P
 function surroundings({ records, approximated, blockers }: Reading, shared: boolean) {
   if (records.any(records.building, 'Escalator_Collection')) blockers.add('SHARED_SERVICES')
   if (leavesOutWinter(records)) blockers.add('AIR_UNIT_COIL')
-  if (besideExtraction(records)) blockers.add('SEVERAL_KINDS_OF_VENTILATION')
   const pipes = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS').map(item => records.child(item, 'Distribution_Groupe_ECS')), links = pipes.map(item => records.number(item, 'Id_Dist_Primaire'))
   const branches = records.list(records.input, 'Distribution_Intergroupe_ECS_Collection', 'Distribution_Intergroupe_ECS').filter(item => links.includes(records.number(item, 'Index') ?? Number.NaN))
   if (!shared && (branches.some(item => !records.off(item, 'Type_Reseau_Intergroupe_ECS')) || waterSubstationOf(records))) blockers.add('HOT_WATER_NETWORK')

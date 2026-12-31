@@ -33,6 +33,7 @@ import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-s
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
+import { hasNoAirInlets } from '../core/ventilation/dh-double-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -1259,7 +1260,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       input.ecsEmitter?.groupId !== group.id || input.ecsEmitter.groupArea !== group.area) {
     throw new Error('Th-C supports one actual non-cooled group of a house or a flat, fixed double-flow or fixed/assessed-hygro SF, the fictitious lossless id_type 0 distribution and owned ECS.');
   }
-  if (input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
+  if (hasNoAirInlets(input.system) && input.airInlets !== 'NONE') {
     throw new Error('Residential Th-C fixed double-flow requires explicit airInlets NONE.');
   }
   requireResidentialDuctReferenceSurface(input.system, { partId: building.id, declaration: building.regulatoryReferenceSurface });
