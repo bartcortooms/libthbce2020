@@ -44,6 +44,8 @@ const wording = {
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
+  SCHOOL_YEAR_NOT_COMPARED: 'No DH or Cep of a school has been compared with this calculation yet (AMB-570).',
+  NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
   NO_CEP_OF_GROUPS: 'Another group of the zone has equipment whose energy is not calculated. The groups share their air and perhaps their equipment, so none of them has a Cep.',
   SHARED_PLANT: 'Electric heaters or a hot water tank that serve several groups. Each group has its part of the electricity by what it asks for in the hour, and of the heat that a tank loses by floor area (Annexe III Eqs. 988 to 998, AMB-492).',
   WATER_PIPE_LENGTHS: 'The hot water pipes have the code of the default length, and beside it another length. The code counts: 0.05 m for each m² of floor (Annexe III Eq. 1729, AMB-194).',
@@ -371,12 +373,15 @@ function automaticWindowsOf({ records, mapped, blockers }: Reading, windows: rea
   return bays.map(({ id }) => id!)
 }
 
-/** The date of the permit and the category of external constraint, when the file has both. */
-function filingOf({ records }: Reading, simulation: XmlNode): OfficeDhFiling | undefined {
+/** The date of the permit, and the category of external constraint when the file has it. The date alone still says which edition holds (AMB-571). */
+function filingOf({ records, approximated }: Reading, simulation: XmlNode): OfficeDhFiling | undefined {
   const date = records.text(simulation, 'Date_depot_PC') ?? '', category = ([1, 2, 3] as const).find(value => value === records.number(records.group, 'Categorie_CE'))
-  return category && /^\d{4}-\d\d-\d\d$/.test(date) && !Number.isNaN(Date.parse(date)) ? { permitDepositDate: date, category } : undefined
+  if (!/^\d{4}-\d\d-\d\d$/.test(date) || Number.isNaN(Date.parse(date))) return undefined
+  if (category === undefined) approximated.add('NO_NOISE_CATEGORY')
+  return { permitDepositDate: date, ...(category && { category }) }
 }
 
+const isSchool = (usage: number) => usage === 4 || usage === 5
 const areaOf = ({ declaration }: RseeImport) => declaration.building.zones[0]!.groups.reduce((sum, { area }) => sum + area, 0)
 
 /**
@@ -386,7 +391,7 @@ const areaOf = ({ declaration }: RseeImport) => declaration.building.zones[0]!.g
 export function importRseeOffice(xml: string, options: RseeImportOptions = {}): RseeOfficeImport {
   const envelope = importRsee(xml, options)
   const rooms = roomsOf(envelope.report.building.usage)
-  if (rooms !== 3) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '. Only its Bbio is calculated, which importRsee reads.' : 'This building has homes.') + ' importRseeOffice reads offices, and importRseeSummer the DH of homes.')
+  if (rooms !== 3) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '.' : 'This building has homes.') + ' importRseeOffice reads offices, importRseeOfficeGroups schools and higher education too, and importRseeSummer the DH of homes.')
   if (envelope.declaration.building.zones[0]!.groups.length > 1) {
     const blockers = new OfficeLines()
     blockers.add('OFFICE_GROUPS', envelope.declaration.building.zones[0]!.groups.length)
@@ -407,6 +412,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   const hotWater = hotWaterOf(reading, group.area, zoneAreaM2), equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
   noteHotWater(reading, equipment.hotWater)
   if (building.zones[0]!.usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')
+  if (isSchool(building.zones[0]!.usage)) reading.approximated.add('SCHOOL_YEAR_NOT_COMPARED')
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
     bay.hasSecondPM = false
@@ -415,11 +421,12 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
     closed.e = { ...closed.c }
     shared.approximated.add('SHUTTER_SOLAR_FACTORS')
   }
+  const dhFiling = filingOf(reading, simulation)
   const lists = (kind: keyof typeof shared) => [...reading[kind].list(), ...shared[kind].list()]
   const report = { envelope, mapped: lists('mapped'), approximated: lists('approximated'), blockers: lists('blockers'), withoutCep: [] as readonly RseeOfficeNote[] }
   if (report.blockers.length || !ventilation || !inertia) return report
 
-  const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia, dhFiling = filingOf(reading, simulation)
+  const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia
   const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { roomLighting: lighting })
@@ -434,6 +441,9 @@ export interface RseeOfficeGroupsImport {
   /** Each group in the order of the file, with its study. A Cep needs an empty `withoutCep` in every group. When one of them has a blocker, none has a DH, because they share their air. */
   readonly groups: readonly RseeOfficeImport[]
 }
+
+/** The uses with a DH and a Cep: offices, primary and secondary schools, and higher education. */
+const withYear: ReadonlySet<number> = new Set([3, 4, 5, 7])
 
 /** The envelope of one group as that of a whole building. Cooling belongs to a group (i_clim, §8.4, AMB-495). */
 function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): RseeImport {
@@ -456,12 +466,12 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
 }
 
 /**
- * Import a building of offices or for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
+ * Import a building of offices, a school or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
   const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
-  if (rooms !== 3 && rooms !== 7) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '.' : 'This building has homes.') + ' importRseeOfficeGroups reads offices and higher education.')
+  if (!rooms || !withYear.has(rooms)) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '. Only its Bbio is calculated, which importRsee reads.' : 'This building has homes.') + ' importRseeOfficeGroups reads offices, schools and higher education.')
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
   const read = (among: AmongGroups) => nodes.map((group, i) => {
     const records = new Records(source.input, node, zone, group)

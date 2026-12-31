@@ -1,4 +1,4 @@
-// The summer comfort and the consumption of offices or higher education in several groups that share the air of one zone (AMB-481, AMB-490).
+// The summer comfort and the consumption of offices, schools or higher education in several groups that share the air of one zone (AMB-481, AMB-490).
 import { checkIndicators, type GroupsOptions, type GroupsReport } from './groups.js'
 import type { OfficeResults } from './report.js'
 import { together } from './zones.js'
@@ -7,7 +7,6 @@ import { check, same } from './common-plant.js'
 import { version } from './simulate.js'
 import { bioclimaticDeclaration, planOf, type Study } from './study.js'
 import { yearsTogether } from './years-together.js'
-import { UsageType } from './method/core/building/types.js'
 import { assumedOfficeTanks, type OfficeElectricTanks } from './method/simulation/office-hot-water.js'
 import type { OfficeHeating } from './method/simulation/office-heating.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
@@ -20,8 +19,6 @@ const isOffice = (study: Study) => { const plan = planOf(study); return plan.kin
 export const haveOffices = (studies: readonly Study[]) => Array.isArray(studies) && studies.some(isOffice)
 
 const zoneOf = ({ building }: BioclimaticDeclaration) => building.zones[0]!, groupOf = (study: BioclimaticDeclaration) => zoneOf(study).groups[0]!
-/** The uses that this calculates (AMB-481). */
-const calculated: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.HIGHER_EDUCATION])
 /** What a zone has only once, with the place in a study where it stands. */
 const once: readonly (readonly [path: string, of: (study: BioclimaticDeclaration) => unknown, message: string])[] = [
   ['building', ({ building }) => [building.id, building.location], 'The groups belong to one building, in one place.'],
@@ -34,10 +31,9 @@ const once: readonly (readonly [path: string, of: (study: BioclimaticDeclaration
 ]
 
 function declarationsOf(studies: readonly Study[]): readonly BioclimaticDeclaration[] {
-  studies.forEach((study, i) => check(isOffice(study), `groups[${i}]`, 'All groups of a zone are offices or higher education with their officeEquipment, or all are homes.'))
+  studies.forEach((study, i) => check(isOffice(study), `groups[${i}]`, 'All groups of a zone are offices, a school or higher education with their officeEquipment, or all are homes.'))
   const declared = studies.map(bioclimaticDeclaration), [first] = declared as [BioclimaticDeclaration]
   declared.forEach((study, i) => {
-    check(calculated.has(zoneOf(study).usage), `groups[${i}].building.zones[0].usage`, 'Several groups are calculated for offices (use 3) and higher education (use 7), not for schools yet.')
     check(studies.length === 1 || zoneOf(study).infiltrationGeometry, `groups[${i}].building.zones[0].infiltrationGeometry`, 'Give the height of the zone. That of one group does not say it.')
     for (const [path, of, message] of once) check(same(of(study), of(first)), `groups[${i}].${path}`, message)
     check(studies[i]!.climate === studies[0]!.climate, `groups[${i}].climate`, 'The groups have one climate.')
@@ -112,7 +108,7 @@ function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boole
 export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions): Promise<GroupsReport> {
   checkIndicators(indicators)
   check(hall === undefined, 'hall', 'A group with rooms as the hall is not calculated. Leave this out, and a hall without walls or volume mixes the air.')
-  check(houses === undefined, 'houses', 'Offices and higher education have no houses.')
+  check(houses === undefined, 'houses', 'Offices, schools and higher education have no houses.')
   const declared = declarationsOf(studies)
   if (indicators.some(key => key !== 'dh')) checkConsumption(declared)
   const among = sharedBy(declared, declared[0]!.officeEquipment?.photovoltaic !== undefined)

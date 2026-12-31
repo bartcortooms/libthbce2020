@@ -1,4 +1,4 @@
-// Buildings without homes in the Atelier: schools, canteens and sports halls with their Bbio alone, higher education and offices in several groups with the DH of each group.
+// Buildings without homes in the Atelier: canteens and sports halls with their Bbio alone, schools, higher education and offices in several groups with the DH of each group.
 // Every study is invented.
 /* global URL */
 import { readFileSync } from 'node:fs'
@@ -35,9 +35,9 @@ import { printedParts, yearOfPart } from '../examples/studio/parts.ts'
 import { noteWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { shapeOfStudy } from '../examples/studio/study-shape.ts'
-import { comparedOf, useWords, whyBbioAlone, whyBbioOnly } from '../examples/studio/use-words.ts'
+import { comparedOf, useWords, whyBbioOnly } from '../examples/studio/use-words.ts'
 import { part } from './part-of-offices.js'
-import { equippedFile, roomsFile } from './rsee-teaching-file.js'
+import { equippedFile, roomsFile, usedAs } from './rsee-teaching-file.js'
 import { change } from './rsee-office-file.js'
 import { equipped, taught, withUnits } from './rsee-office-groups-file.js'
 
@@ -119,8 +119,6 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     const year = await yearOf(study)
     expect(computed(year.report.bbio)).toBe(true)
     expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, false, false])
-    // Of schools no equipment is read. That of the others is, and here values of it are missing.
-    const isSchool = usage === 4 || usage === 5
     // Of canteens and sports halls the DH and the Cep are not in the calculation at all.
     const of = { 25: ['des gymnases', 'of sports halls'], 26: canteens, 27: canteens }[usage]
     for (const fig of ['dh', 'cep'])
@@ -136,9 +134,8 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
               expect.stringMatching(`^Nous ne calculons encore que le Bbio ${of[0]}\\. Le DH et le Cep`),
               expect.stringMatching(`^We only calculate the Bbio ${of[1]} so far\\. DH and Cep`)
             ]
-          : isSchool
-            ? [expect.stringMatching(/que le Bbio/), expect.stringMatching(/only calculates the Bbio/)]
-            : [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
+          : // The equipment of the others is read, and here values of it are missing.
+            [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
       )
   })
   it('says what it is and on how little the figure rests', () => {
@@ -156,7 +153,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     show(study)
     expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
       true,
-      ![3, 7].includes(usage),
+      [25, 26, 27].includes(usage),
       true
     ])
     expect(shapeOfStudy(house)).toMatchObject({ block: true, homes: 1 })
@@ -264,6 +261,7 @@ describe.each([
 })
 describe.each([
   [3, file => file, /aucune étude de bureaux en plusieurs groupes/, /any study of offices in several groups/],
+  [5, file => usedAs(file, 5), /aucune étude d’école/, /any study of a school/],
   [7, taught, /une seule étude/, /only one study/]
 ])('a study of use %i in two groups with all of its equipment', (usage, as, french, english) => {
   it('has the Cep of the building by the rules of the page, with its hours', async () => {
@@ -316,7 +314,7 @@ describe.each([
       expect(words).toMatch(expected)
     for (const words of [fr, en]) {
       expect(words).not.toMatch(ofHomes)
-      if (usage === 7) expect(words).not.toMatch(/\b(ces|des|les) bureaux\b|\boffices\b/i)
+      if (usage !== 3) expect(words).not.toMatch(/\b(ces|des|les) bureaux\b|\boffices\b/i)
     }
   })
   it('names the equipment that stands in the way for all groups, and keeps their DH', () => {
@@ -347,7 +345,6 @@ it('says of schools that no study was compared, where one is declared with its e
   for (const usage of [4, 5]) {
     const { declaration } = opened(roomsFile(usage)).last
     for (const fig of ['dh', 'cep']) {
-      expect(comparedOf(declaration, fig)).toBe(undefined)
       expect(inBoth(() => comparedOf({ ...declaration, officeEquipment: {} }, fig).few)).toEqual([
         expect.stringMatching(/aucune étude d’école/),
         expect.stringMatching(/any study of a school/)
@@ -481,8 +478,7 @@ it.each([25, 26, 27])('has no DH or Cep of use %i, also when equipment is declar
   const { declaration } = opened(roomsFile(usage)).last,
     equipped = { ...declaration, officeEquipment: { heating: {}, hotWater: {} } }
   for (const house of [declaration, equipped]) {
-    expect(whyBbioAlone(house)).toMatch(/que le Bbio/)
-    expect(whyBbioOnly(house)).toBe(whyBbioAlone(house))
+    expect(whyBbioOnly(house)).toMatch(/que le Bbio/)
     expect(hasOfficeCep(house)).toBe(false)
   }
 })

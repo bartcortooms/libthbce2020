@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioAlone, whyBbioOnly, withoutHomes } from './use-words.ts'
+import { whyBbioOnly, withoutHomes } from './use-words.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
 
@@ -322,6 +322,10 @@ const read: Partial<Record<Code, string>> = {
   RUN_OPTION:
     'Le fichier demande à son logiciel une option (Simu/Option_Sensibilite) que ni le format publié ni l’annexe III n’expliquent. Elle n’est pas utilisée (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
+  SCHOOL_YEAR_NOT_COMPARED:
+    'Aucun DH ni Cep d’une école, d’un collège ou d’un lycée n’a encore été comparé avec ce calcul (AMB-570).',
+  NO_NOISE_CATEGORY:
+    'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
   NO_CEP_OF_GROUPS:
     'Un autre groupe de la zone a des équipements dont l’énergie n’est pas calculée. Les groupes partagent leur air et peut-être leurs équipements : aucun d’eux n’a donc de Cep.',
   SHARED_PLANT:
@@ -560,7 +564,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   INITIAL_STATE: ({ last }) => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
     // Without homes the years of the equipment start at 19 °C (AMB-391).
-    withoutHomes(last.declaration) && !whyBbioAlone(last.declaration)
+    withoutHomes(last.declaration) && !whyBbioOnly(last.declaration)
       ? L('murs à 18 °C pour le Bbio, à 19 °C ensuite', 'walls at 18 °C for Bbio, at 19 °C for the others')
       : L('murs à 18 °C', 'walls at 18 °C')
   ],
@@ -1028,7 +1032,8 @@ const silent = new Set([
   'CANTEEN_NOT_COMPARED',
   'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
-  'TEACHING_DH_ONE_STUDY'
+  'TEACHING_DH_ONE_STUDY',
+  'SCHOOL_YEAR_NOT_COMPARED'
 ])
 /** Without homes these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
 const conventional = new Set([
@@ -1780,26 +1785,24 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
   const onlyBbio = (long: string) => [
     { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
   ]
-  // A group alone does not know that it has others beside it.
+  // Said again in the language of the page.
   const only = whyBbioOnly(study.last.declaration)
   if (only) return onlyBbio(only)
   if (study.parts) {
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
   }
-  // Said again in the language of the page.
-  const alone = whyBbioAlone(study.last.declaration)
-  if (alone) return onlyBbio(alone)
   const found = obstacles(study, fig),
     known = machinesIn(study)
   return found.map(note => {
     const { code, message } = note
-    if (code === 'OFFICES' && fig === 'dh')
+    // Kept from a version that did not read the equipment of schools, or that of offices.
+    if (code === 'BBIO_ALONE' || (code === 'OFFICES' && fig === 'dh'))
       return {
         short: L('les équipements n’ont pas été lus', 'the equipment was not read'),
         long: L(
-          'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio des bureaux. Ouvrez de nouveau son fichier.',
-          'This study was opened with a version of the page that only calculated the Bbio of offices. Open its file again.'
+          'Cette étude a été ouverte avec une version de la page qui ne calculait que le Bbio de ce bâtiment. Ouvrez de nouveau son fichier.',
+          'This study was opened with a version of the page that only calculated the Bbio of this building. Open its file again.'
         )
       }
     const [short, long] = why[code]?.(note) ?? [message, message]

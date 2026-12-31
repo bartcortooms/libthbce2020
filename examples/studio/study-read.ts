@@ -16,7 +16,7 @@ import {
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { requireOffice } from '../../dist/method/simulation/office-hour.js'
-import { whyBbioAlone, withoutHomes } from './use-words.ts'
+import { whyBbioOnly, withoutHomes } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
@@ -379,7 +379,7 @@ function equipmentOfOffice(
   }
 }
 /**
- * The groups of offices, or higher education in one group or several, with what their DH needs. The groups share their air, so what
+ * The groups of offices, a school or higher education, in one group or several, with what their DH needs. The groups share their air, so what
  * stands in the way of one stands in the way of all. They also share what makes their Cep.
  */
 function officeGroupsOf(text: string, position: number, options: RseeEnergyOptions, last: OpenedStudy['last']) {
@@ -521,7 +521,7 @@ function readUse(text: string, building: RseeBuilding, options: RseeEnergyOption
       own,
       read.uses.filter(item => item !== own)
     )
-  return { last, equipment: bbioAlone(whyBbioAlone(last.declaration)!) }
+  return { last, equipment: bbioAlone(whyBbioOnly(last.declaration)!) }
 }
 /** The homes or the offices of a building that has both, as a building of its own. */
 function readHomesOrOffices(
@@ -572,7 +572,7 @@ const bbioAlone = (why: string): StudyEquipment => ({
 /** A building with one use. */
 function readWhole(text: string, position: number, options: RseeEnergyOptions): ReadBuilding {
   const last = calculable(importRsee(text, options)),
-    alone = whyBbioAlone(last.declaration)
+    alone = whyBbioOnly(last.declaration)
   if (alone) return { last, equipment: bbioAlone(alone) }
   if (withoutHomes(last.declaration)) {
     const parts = officeGroupsOf(text, position, options, last)

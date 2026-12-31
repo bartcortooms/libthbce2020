@@ -6,11 +6,20 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ### Calculated results
 
+Results of a declaration that 0.21.0 accepts change in one case, the first below. The reading of our studies of homes, offices and higher education gives the same declarations as before.
+
 - **Windows when people come home, closest to official results,** now follow equation 345 of the 2012 method in the Bbio of zones with a declaration of shared air too. Version 0.21.0 left the rule out there, by mistake. In eight buildings of studies the Bbio moves by at most 0.11 points, and all stay within 0.5 % of their file. The published calculation does not change, nor do DH and Cep. (AMB-364)
+- **DH and Cep of schools from a study file.** `importRseeOfficeGroups` reads primary and secondary schools (uses 4 and 5) with their equipment, in one group or several. Until now a file of a school had its Bbio only. No real study of a school has been seen, so nothing has been compared. (AMB-570)
+- **Schools in several groups** have a DH and a Cep with `simulateGroups`, also with a ventilation unit, heaters or a tank for several groups. They were refused. (AMB-485)
+- **An office study with the date of its permit and no category of external constraint** keeps that date. Before, the date was dropped and the lifts made the trips of the edition of 2026. No study that we have changes. (AMB-571)
 
 ### Declarations and the interface
 
+- **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
+- **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED` and `NO_NOISE_CATEGORY`.
+- **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
 - **The fast calculation has the Bbio of flats,** and of buildings with several thermal groups or zones of homes. `fast.bbio(study)` takes them like a house. Offices, teaching, canteens and sports halls are still refused, and so is a hall that is a group of its own. The DH and Cep stay those of a house. [The guide](docs/fast.md) has the details.
+- **A year of offices or teaching** takes about a fifth less time to calculate, and a year of homes a little less. The results are the same.
 
 ## 0.21.0
 

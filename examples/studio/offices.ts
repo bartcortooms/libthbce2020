@@ -4,7 +4,7 @@ import { hasOfficeCep } from './compile.ts'
 import { saidOf } from './home-words.ts'
 import { isDeclaration } from './house-kind.ts'
 import { L } from './i18n.ts'
-import { useWords, whyBbioAlone, withoutHomes } from './use-words.ts'
+import { useWords, whyBbioOnly, withoutHomes } from './use-words.ts'
 import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Declared, Figure, Inputs } from './types.ts'
 
@@ -40,12 +40,12 @@ export const lacksCepHere = (inputs: Holding) => {
   return house !== undefined && !cep
 }
 /** Whether only its Bbio can be calculated. */
-export const hasBbioAlone = (inputs: Holding) => whyBbioAlone(held(inputs).house) !== undefined
+export const hasBbioAlone = (inputs: Holding) => whyBbioOnly(held(inputs).house) !== undefined
 /** The words for the building of these settings, in the sentences that call every home a house. */
 export const buildingWords = (inputs: Holding) => saidOf(holdsNoHomes(inputs) ? 'building' : 'homes')
 
 /** Why a declaration without homes has no DH, or no Cep. */
-export const noYearHere = (house: unknown, fig: Figure) => whyBbioAlone(house) ?? withoutEquipment(house, fig)
+export const noYearHere = (house: unknown, fig: Figure) => whyBbioOnly(house) ?? withoutEquipment(house, fig)
 function withoutEquipment(house: unknown, fig: Figure) {
   const { of } = useWords(house)!
   return fig === 'cep'
