@@ -47,6 +47,8 @@ pub struct GroundLoad {
     pub heating: f64,
     /// Heat taken out of the ground, Wh.
     pub taken: f64,
+    /// It only heats rooms: outside the season its pump counts nowhere (reading hours-in-which-it-counts).
+    pub rooms_only: bool,
 }
 
 impl Ground {
@@ -115,7 +117,7 @@ impl Ground {
         };
         // Eq. 1055: hot water by its share of the time. An hour of rest counts for the heating in its season.
         let floor = all * to_floor;
-        let rest = all - floor;
+        let rest = if of.rooms_only && !season && machine == 0.0 { 0.0 } else { all - floor };
         let water = if machine > 0.0 { rest * of.water / machine } else if season { 0.0 } else { rest };
         (rest - water, water, floor)
     }

@@ -158,7 +158,9 @@ pub struct BoilerHour {
     pub fuel_ch: f64,
     pub w_ecs: f64,
     pub w_ch: f64,
+    /// Heat to the rooms around it, Wh, and the part of it that belongs to the heating.
     pub phi_vc: f64,
+    pub phi_vc_ch: f64,
 }
 
 pub struct BoilerInput {
@@ -224,7 +226,7 @@ impl Boiler {
         let (t_ecs, t_ch) = (i.theta_ecs.max(self.min), i.theta_ch.max(self.min));
         let (rest_ecs_1, rest_ch_1) = (self.rest(s.theta_ecs, i.theta_amb), self.rest(s.theta_ch, i.theta_amb));
         let mut out = BoilerHour::default();
-        let mut lost = 0.0;
+        let (mut lost, mut lost_ch) = (0.0, 0.0);
 
         // Hot water first.
         let water_only = !i.heats || !i.aut_ch;
@@ -272,11 +274,13 @@ impl Boiler {
                     s.r_ecs * rest_ecs_1
                 };
                 lost += l;
+                lost_ch = l;
                 out.fuel_ch = l;
                 out.w_ch = self.w_rest * free;
             } else {
                 let (l, w) = self.working(&a, q, free, self.rest(t_ch, i.theta_amb), i.one_line);
                 lost += l;
+                lost_ch = l;
                 out.fuel_ch = (q + l) / self.pcsi;
                 out.w_ch = w;
             }
@@ -284,6 +288,7 @@ impl Boiler {
         if i.inside {
             let share = if out.q_fou_ch + out.q_fou_ecs > 0.0 { 0.3 } else { self.share_rest };
             out.phi_vc = share * lost + out.w_ecs + out.w_ch;
+            out.phi_vc_ch = share * lost_ch + out.w_ch;
         }
         *s = BoilerState { r_ecs, q_fou_ch: out.q_fou_ch, theta_ecs: t_ecs, theta_ch: t_ch };
         Ok(out)

@@ -4,7 +4,7 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, air_systems::{self, Terminal}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
+use thbce::{air::*, air_systems::{self, Terminal}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -746,7 +746,7 @@ fn use_limits(g: &G) -> UseLimits {
 }
 
 fn hour_of_pump(g: &G, r: &Rules) -> Out {
-    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0 && (g.w("id_fougen") != "cooling" || g.n("R_puis_dispo") == 1.0), "another source, several machines, or cooling after hot water")?;
+    only(g.w("air") == "outdoor" && g.n("R_dim") == 1.0, "another source or several machines")?;
     let mut l = use_limits(g);
     if g.w("id_fougen") == "cooling" {
         l = UseLimits { kind: l.kind, cools: true, amont: g.n("theta_max_am"), aval: g.n("theta_min_av") };
@@ -757,18 +757,19 @@ fn hour_of_pump(g: &G, r: &Rules) -> Out {
     }
     only(g.n("D_eq") == 0.5, "another lost time than the 0.5 of the text")?;
     let p = PartLoad { w_aux: g.n("W_aux_0"), d_fou0: g.n("D_fou0"), lr: g.n("LRcontmin_util"), ccp: g.n("Ccp_util") };
-    let m = in_an_hour(r, &p, &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("en_service"), g.n("R_puis_dispo"))?;
+    let run = if g.w("id_fougen") == "cooling" { cool_in_an_hour } else { in_an_hour };
+    let m = run(r, &p, &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("en_service"), g.n("R_puis_dispo"))?;
     Ok(vec![("Q_fou", v(m.q_fou)), ("Q_cons", v(m.q_cons)), ("tau_charge", v(m.tau))])
 }
 
-fn water_first(g: &G, _: &Rules) -> Out {
-    only(g.n("R_dim") == 1.0 && g.w("services") == "heating-and-hot-water" && g.b("en_service") && g.n("Aut_fr") == 0.0, "several machines, cooling, or a machine that is off")?;
+fn water_first(g: &G, r: &Rules) -> Out {
+    only(g.n("R_dim") == 1.0 && g.b("en_service"), "several machines, or a machine that is off")?;
     let l = use_limits(g);
     l.check()?;
     if !(g.n("Pabs_pc") > 0.0 && g.n("Pfou_pc_brut") > 0.0 && g.n("Q_req") >= 0.0 && g.n("W_aux_0") >= 0.0) {
         return Err(Skip("values that the tables of the engine cannot give".into()));
     }
-    let m = hot_water_first(g.n("W_aux_0"), &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("Aut_ch"));
+    let m = hot_water_first(g.n("W_aux_0"), &l, (g.n("Pabs_pc"), g.n("Pfou_pc_brut")), g.n("theta_amont"), g.n("theta_aval"), g.n("Q_req"), g.b("Aut_ch") || g.w("services") == "three-services" && g.b("Aut_fr") && r.water_alone == WaterAlone::NeitherSeason);
     Ok(vec![("Q_fou", v(m.q_fou)), ("Q_cons", v(m.q_cons)), ("tau_charge", v(m.tau))])
 }
 
@@ -933,7 +934,13 @@ fn boiler_hour(g: &G, _: &Rules) -> Out {
     }
     let mut s = BoilerState { r_ecs: g.n("R_fonctecs_1"), q_fou_ch: g.n("Q_fou_ch_1"), theta_ecs: g.n("theta_aval_cr_ecs_1"), theta_ch: g.n("theta_aval_cr_ch_1") };
     let o = b.hour(&i, &mut s)?;
-    Ok(vec![("Q_fou_ecs", v(o.q_fou_ecs)), ("Q_fou_ch", v(o.q_fou_ch)), ("Q_cef_1_engen", v(o.fuel_ch)), ("Q_cef_3_engen", v(o.fuel_ecs)), ("Q_cef_1_50", v(o.w_ch)), ("Q_cef_3_50", v(o.w_ecs)), ("phi_vc", v(o.phi_vc)), ("R_fonctecs", v(s.r_ecs))])
+    Ok(vec![("Q_fou_ecs", v(o.q_fou_ecs)), ("Q_fou_ch", v(o.q_fou_ch)), ("Q_cef_1_engen", v(o.fuel_ch)), ("Q_cef_3_engen", v(o.fuel_ecs)), ("Q_cef_1_50", v(o.w_ch)), ("Q_cef_3_50", v(o.w_ecs)), ("phi_vc", v(o.phi_vc)), ("phi_vc_ch", v(o.phi_vc_ch)), ("R_fonctecs", v(s.r_ecs))])
+}
+
+fn around(g: &G, _: &Rules) -> Out {
+    only(g.w("collecteurs_partages") == "no", "solar collectors that homes share")?;
+    let place = if g.w("position") == "inside" { Place::Inside } else { Place::Outside(g.n("b_therm")) };
+    Ok(vec![("theta_amb", v(place.air(g.b("Aut_ch"), g.b("Aut_fr"), g.n("theta_ext"))))])
 }
 
 fn lump(g: &G, r: &Rules) -> Out {
@@ -1181,7 +1188,7 @@ fn vectors() {
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
-        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("cooling-lump-sum", lump), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
+        ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
         ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
