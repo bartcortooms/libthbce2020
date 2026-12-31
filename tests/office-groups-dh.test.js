@@ -50,7 +50,7 @@ describe('offices that draw air out beside offices without ventilation', () => {
   beforeAll(async () => {
     const draws = group('draws', 0.5, drawing(400)), gives = group('gives', 0.5, still)
     groups = (await together([draws, gives], { hours: 'all' })).groups
-    turned = (await together([gives, draws], { hours: 'all' })).groups
+    turned = (await together([gives, draws], { hours: 'all', hall: { groupId: 'gives' } })).groups
   }, 90000)
 
   it('take in the air that the others lose, as warm as it is in the same hour (p. 134)', () => {
@@ -69,7 +69,8 @@ describe('offices that draw air out beside offices without ventilation', () => {
     expect(passed).toBeGreaterThan(8000)
   })
 
-  it('have the same DH in whichever order they are given', () => {
+  // Of two groups one gives all the air that the other gets, with or without a Hall between them (AMB-230).
+  it('have the same DH in whichever order they are given, and when one of them is the Hall', () => {
     expect(turned[1].dh.value).toBeCloseTo(groups[0].dh.value, 9)
     expect(turned[0].dh.value).toBeCloseTo(groups[1].dh.value, 9)
   })
@@ -90,7 +91,7 @@ describe('offices that draw air out beside offices without ventilation', () => {
 it('refuses what it does not calculate, and says what to declare', async () => {
   const refusal = async (declarations, options) => { try { await together(declarations, options) } catch (error) { return error.message } }
   const [a, b] = [group('a', 0.5), group('b', 0.5)], { zones: [{ infiltrationGeometry }] } = office.building
-  expect(await refusal([a, b], { hall: { groupId: 'a' } })).toMatch(/as the hall is not calculated/)
+  expect(await refusal([a, b], { hall: { groupId: 'c' } })).toMatch(/one of at least two groups/)
   expect(await refusal([a, b], { houses: [1, 1] })).toMatch(/no houses/)
   expect(await refusal([a, a])).toMatch(/its own id/)
   expect(await refusal([a, group('b', 0.5, { zone: { infiltrationGeometry: { ...infiltrationGeometry, hZone: 9 } } })])).toMatch(/one height/)
