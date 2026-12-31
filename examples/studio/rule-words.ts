@@ -327,10 +327,10 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_BETWEEN_STOREYS: betweenStoreys,
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
-    COOLING_START_THRESHOLD: study =>
+    // Homes only: other buildings keep the start of the text, also in their Bbio (annual-simulation.ts).
+    COOLING_START_THRESHOLD: ({ building }) =>
       rule(
-        // Other uses keep the start of the text. Every study of homes has a first day of cooling in the Bbio.
-        study.building.zones.some(isOfHomes),
+        building.zones.some(isOfHomes),
         L(
           'La saison de refroidissement commence à 50 °C·h de chaleur en trop sur quatre semaines. Dans le texte, 40 °C·h suffisent.',
           'The cooling season starts at 50 °C·h of excess heat over four weeks. In the text 40 °C·h are enough.'
