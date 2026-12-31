@@ -157,7 +157,7 @@ export const officialDifferences = {
   TANK_ROOM_20C: {
     subject: 'Room around a hot water tank',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The room around the tank of a heat pump water heater, or of a tank that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770).',
+    changes: 'The room around the tank of a heat pump water heater, or of a tank that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on.',
     published: 'The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300)',
