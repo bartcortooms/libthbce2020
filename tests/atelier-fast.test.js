@@ -137,10 +137,7 @@ describe('The fast calculation beside the library', () => {
   it('gives the figures of offices from a study first, and their Bbio not where they share a building with homes', async () => {
     const { declaration } = importRseeOffice(electricOffice)
     // Its lamps give no light for their power, which the text refuses.
-    const json = JSON.stringify(declaration)
-      .replaceAll('"wattsPerM2PerLux":0', '"wattsPerM2PerLux":0.02')
-      // The library stops the motor of the exchanger in hours without air and the fast calculation does not.
-      .replaceAll('"electricalPowerW":10', '"electricalPowerW":0')
+    const json = JSON.stringify(declaration).replaceAll('"wattsPerM2PerLux":0', '"wattsPerM2PerLux":0.02')
     const inputs = { example: 'custom', json, climate: 'open', future: 'now' },
       list = mains.map(fig => ({ inputs, files, fig }))
     page(engine, { 'weather-H1c-now': weatherOf('H1c') })

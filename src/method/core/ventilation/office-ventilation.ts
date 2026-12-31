@@ -199,6 +199,8 @@ function prepareSide(side: OfficeAirSide, name: string) {
       const flow = sum(({ excess, fresh }) => excess * fresh);
       return flowOf(flow, flow === 0 ? 0 : leak);
     },
+    /** q_soufflé,max of Eq. 941, p. 615. It is the same all year. */
+    highest: sum(({ inUse }) => inUse),
     hasExtra: terminals.some(({ extra }) => extra > 0),
     flow(inUse: boolean, extra: boolean): SideFlow {
       const now = usual(inUse);
@@ -386,9 +388,9 @@ function mixedWith(room: { readonly staleC: number; readonly humidity: number },
 }
 
 const densityOf = (airC: number): number => createCtaDryAirState(celsius(airC)).density;
-/** ✅ Eq. 570: the part of a group in what the whole unit uses, by the air blown in. A unit that blows nothing in goes by the air drawn out, and one at rest by equal parts. */
-function shareOf(blown: readonly number[], drawn: readonly number[], own: number): number {
-  const by = [blown, drawn].find(flows => sumOf(flows) > 0);
+/** ✅ Eq. 570: the part of a group in what the whole unit uses, by the air blown in. A unit that blows nothing in goes by the air drawn out (AMB-486), and one at rest by `highest`, the flows blown in while people are there (AMB-608). */
+function shareOf(blown: readonly number[], drawn: readonly number[], highest: readonly number[], own: number): number {
+  const by = [blown, drawn, highest].find(flows => sumOf(flows) > 0);
   return blown.length === 1 ? 1 : by ? by[own] / sumOf(by) : 1 / blown.length;
 }
 interface UnitFlows { readonly blown: readonly SideFlow[]; readonly drawn: readonly SideFlow[]; readonly supplyW: number; readonly extractW: number;
@@ -508,8 +510,8 @@ function prepareUnit(machine: OfficeBalancedUnit) {
       if (blownKgPerS[own] > 0) supplied = arounds[own] + (supplied - arounds[own]) * Math.exp(-groups[own].supply.conductance / (CP * blownKgPerS[own])); // Eq. 562
     }
     supplyDensity = createCtaDryAirState(celsius(supplied)).density; // Eq. 564
-    const exchangerW = past || machine.exchanger === 'NONE' || drawnTotal === 0 ? 0 : machine.exchanger.electricalPowerW;
-    const share = shareOf(blownKgPerS, drawnKgPerS, own);
+    const exchangerW = past || machine.exchanger === 'NONE' ? 0 : machine.exchanger.electricalPowerW; // ✅ Eqs. 496 and 497, p. 378, also without air (AMB-608).
+    const share = shareOf(blownKgPerS, drawnKgPerS, groups.map(({ supply }) => supply.highest), own);
     return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cold, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
       electricityW: share * (supplyW + extractW + exchangerW) };
   }

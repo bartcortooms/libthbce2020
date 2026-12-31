@@ -80,7 +80,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Fresh air* leaves the unit at one temperature. Each group then has the losses of its own ducts.
   - *Seasons.* The unit is in its heating or cooling season as soon as one group is. Extra ventilation has the settings of summer only when all groups are in their cooling season.
   - *Extra ventilation* starts when the warmest group asks for it, and stops when the coolest is too cool.
-  - *Electricity* goes to the groups by the mass of fresh air that each gets (Eq. 570).
+  - *Electricity* goes to the groups by the mass of fresh air that each gets (Eq. 570). [AMB-608](offices.md#cep-of-offices) has the hours without air.
   - *Our choices.* The mean temperature of the rooms is weighted by the mass of air drawn from each. The text has the mean without its weights. When no air is drawn it is the plain mean. For a unit that blows in no air, the electricity goes by the air drawn out.
   - *What is not calculated:* a unit that serves groups of several zones.
   - *Check.* Two alike parts of 30 and 70 % on one unit have the DH of the whole to six decimals. Extra ventilation and the stale air agree with the test cases of the [specification](../../spec/README.md) with several groups.

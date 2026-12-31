@@ -470,3 +470,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-605 | A sunlit unheated space without a floor, or with a surface that looks down | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-606 | Houses in several groups whose taps name them twice in a study file | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-607 | One home with several outlets in a study file | [Mechanical ventilation](ventilation.md#several-extraction-systems) |
+| AMB-608 | Electricity of a balanced unit in hours without air | [Offices](offices.md#cep-of-offices) |
