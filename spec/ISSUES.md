@@ -11,7 +11,7 @@ This page and the folder are written by `tools/issues.py` from the `readings` of
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 239 |
-| <a id="contradictions"></a>Contradictions | Two places in the text disagree | 1042 |
+| <a id="contradictions"></a>Contradictions | Two places in the text disagree | 1043 |
 | <a id="gaps"></a>Gaps | The text does not say what to do, or leaves something undefined | 864 |
 | <a id="unclear-wording"></a>Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 959 |
 
@@ -62,7 +62,7 @@ The numbers are those of the sheets (*fiches*) of Annexe III. A component that u
 | 8.15 and 8.16 | [Water loops and heat moved between rooms](issues/8.15-water-loops-and-transfer.md) | [4](issues/8.15-water-loops-and-transfer.md#errors) | 26 |
 | 8.17.1 to 8.17.3.5.5 | [Control of the generation: the demand](issues/8.17-control-demand.md) | [6](issues/8.17-control-demand.md#errors) | 43 |
 | 8.17.3.5.6 to 8.17.3.7.1 | [Control of the generation: several heaters and their temperature](issues/8.17-control-several-heaters.md) | [6](issues/8.17-control-several-heaters.md#errors) | 35 |
-| 8.17.3.7.2 to 8.17.3.9 | [Control of the generation: heaters in turn, electricity and totals](issues/8.17-control-turns-and-totals.md) | [4](issues/8.17-control-turns-and-totals.md#errors) | 31 |
+| 8.17.3.7.2 to 8.17.3.9 | [Control of the generation: heaters in turn, electricity and totals](issues/8.17-control-turns-and-totals.md) | [4](issues/8.17-control-turns-and-totals.md#errors) | 32 |
 | 8.18 | [Direct electric heating](issues/8.18-direct-electric-heating.md) | – | 12 |
 | 8.19 | [Boilers for gas, oil and wood](issues/8.19-boilers.md) | [4](issues/8.19-boilers.md#errors) | 37 |
 | 8.20 | [Gas stoves, radiant panels and gas water heaters](issues/8.20-gas-heaters.md) | [2](issues/8.20-gas-heaters.md#errors) | 38 |

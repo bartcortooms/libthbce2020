@@ -232,6 +232,8 @@ impl Ready {
             cold: Emitter::BBIO,
             limits: None,
             fans: &[],
+            local: &[],
+            coil: Coil::REFRIGERANT,
             storage: None,
             omega_first: Some(omega0),
             start: Some([air0, air0, mass0, omega0]),

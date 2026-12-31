@@ -41,7 +41,13 @@ interface Frame {
   y: (value: number) => number
 }
 export let frame: Frame = { W: 1, H: 1, k: 1, x: value => value, y: value => value }
-export const spotOf = ([x, y]: XY): XY => [frame.x(x), frame.y(y)]
+/** While a part in front or on the left goes out, the house begins further that way. The rest of it stays where it is on screen. */
+const origin: [number, number] = [0, 0]
+export const setOrigin = (x: number, y: number) => {
+  origin[0] = x
+  origin[1] = y
+}
+export const spotOf = ([x, y]: XY): XY => [frame.x(x + origin[0]), frame.y(y + origin[1])]
 const line = (points: XY[]) => 'M' + points.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L')
 const area = (points: readonly XY[]) => line(points.map(spotOf)) + 'Z'
 /** Where the north stands on the sheet. */
@@ -49,6 +55,7 @@ export const dial = () => ({ x: frame.W - 26, y: 30 })
 
 /** The metres on screen. While something is pulled the scale stays. */
 export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
+  setOrigin(0, 0)
   const { plan } = seen(),
     points = walking
       ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])]
@@ -214,6 +221,61 @@ function placeLines(plan: Floor, opening: Opening) {
     })
   )
 }
+/** How far a grip can be taken from its middle, in pixels. */
+const grip = 20
+/** The part of the chosen wall that can be pushed: marked on it, with a grip at each end. */
+function partShapes(plan: Floor) {
+  const { part, chosen, pulled } = desk,
+    i = chosen?.kind === 'wall' ? indexOf(plan, chosen.id) : -1
+  if (!part || i < 0 || pulled) return null
+  const spot = beside(plan, i),
+    thick = thickOf(plan),
+    [x, y] = spot((part.from + part.to) / 2, thick / 2),
+    upright = Boolean(along(plan, i)[1]),
+    arrow = (sign: number) => `M${-5} ${sign * 9}L0 ${sign * 16}L5 ${sign * 9}`
+  return [
+    s(
+      'g.planPart',
+      {
+        ...handle(
+          'part',
+          'part',
+          true,
+          L('Partie du mur. Flèches pour la pousser.', 'Part of the wall. Arrows push it.')
+        ),
+        style: { cursor: upright ? 'ew-resize' : 'ns-resize' }
+      },
+      s('path.band', {
+        d: line([spot(part.from, 0), spot(part.to, 0), spot(part.to, thick), spot(part.from, thick)]) + 'Z'
+      }),
+      s('path.hit', { d: line([spot(part.from, thick / 2), spot(part.to, thick / 2)]) }),
+      s('path.planPartWay', {
+        d: arrow(1) + arrow(-1),
+        transform: `translate(${x} ${y})` + (upright ? ' rotate(90)' : '')
+      })
+    ),
+    ...[part.from, part.to].map((u, k) => {
+      const [cx, cy] = spot(u, thick / 2),
+        // Of a narrow part the grips reach outwards, so that its middle still takes the pull.
+        over = Math.max(0, grip / frame.k - (part.to - part.from) / 6),
+        [hx, hy] = spot(k ? u + over : u - over, thick / 2)
+      return s(
+        'g.planCorner.on',
+        {
+          ...handle(
+            'partEnd',
+            k,
+            false,
+            k ? L('Fin de la partie', 'End of the part') : L('Début de la partie', 'Start of the part')
+          ),
+          style: { cursor: upright ? 'ns-resize' : 'ew-resize' }
+        },
+        s('circle.hit', { cx: hx, cy: hy, r: grip }),
+        s('rect.dot', { x: cx - 5, y: cy - 5, width: 10, height: 10 })
+      )
+    })
+  ]
+}
 function wallShapes(plan: Floor) {
   const within = innerOf(plan),
     sure = known(plan),
@@ -222,7 +284,7 @@ function wallShapes(plan: Floor) {
   plan.pts.forEach((p, i) => {
     const j = (i + 1) % count,
       { id, joined } = plan.walls[i],
-      on = desk.chosen?.kind === 'wall' && desk.chosen.id === id,
+      on = desk.chosen?.kind === 'wall' && desk.chosen.id === id && !desk.part,
       out = outward(plan, i),
       far = ([x, y]: XY): XY => [x + out[0] * 0.9, y + out[1] * 0.9]
     if (joined) {
@@ -503,6 +565,7 @@ export function drawSheet(svg: SVGElement) {
       cornerShapes(floor),
       here.map(opening => openingShape(floor, opening)),
       held ? placeLines(floor, held) : null,
+      partShapes(floor),
       guide
         ? s('path.planGuide', { d: guide.axis ? `M0 ${frame.y(guide.at)}H${W}` : `M${frame.x(guide.at)} 0V${H}` })
         : null,

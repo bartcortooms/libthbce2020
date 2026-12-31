@@ -1,20 +1,50 @@
 // Pulling and nudging on the plan: walls, corners, openings and the north, by mouse, by finger and with the arrow keys.
+import { areaWords, goneWords, narrowedWords, partLimits, pushWithOpenings } from './plan-push.ts'
 import { settleBeside } from './plan-sunspace.ts'
+import { phone } from './screen.ts'
 import { draw, state } from './store.ts'
-import { againstOf, along, cm, cutCorner, indexOf, lengthOf, outward, pullWall, Refused, sideOf } from './plan-house.ts'
+import {
+  againstOf,
+  along,
+  cm,
+  cutCorner,
+  indexOf,
+  lengthOf,
+  outward,
+  pullWall,
+  boxOf,
+  Refused,
+  sideOf
+} from './plan-house.ts'
 import { settleGarage } from './plan-garage.ts'
 import { keepOn } from './plan-openings.ts'
-import { dial, frame, takesOpenings, underRoof } from './plan-sheet.ts'
-import { answerHere, change, changeOpenings, desk, goTo, keep, roomNow, seen, tried } from './plan-state.ts'
+import { dial, frame, setOrigin, takesOpenings, underRoof } from './plan-sheet.ts'
+import {
+  answerHere,
+  change,
+  changeOpenings,
+  desk,
+  figuresFollow,
+  goTo,
+  keep,
+  release,
+  roomNow,
+  seen,
+  tried
+} from './plan-state.ts'
 import { leastStep } from './plan-upper.ts'
-import { describedBy } from './own.ts'
+import { describe, describedBy } from './own.ts'
+import { L } from './i18n.ts'
+import type { Taken } from './plan-push.ts'
 import type { Against, Floor, Opening, XY } from './plan-house.ts'
 
 /** What stands against a wall from outside. */
-type Grab = 'wall' | 'corner' | 'opening' | Against | 'north'
+type Grab = 'part' | 'partEnd' | 'wall' | 'corner' | 'opening' | Against | 'north'
 const against = (kind: string): kind is Against => kind === 'garage' || kind === 'sunspace' || kind === 'pergola'
 const tenth = (value: number) => Math.round(value * 10) / 10
 export function choose(kind: Grab, id: string) {
+  if (kind === 'part' || kind === 'partEnd') return
+  desk.part = undefined
   desk.refused = undefined
   desk.field = undefined
   desk.chosen =
@@ -31,6 +61,68 @@ const turned = (front: number) => {
   return (((Math.round(front / step) * step) % 360) + 360) % 360
 }
 
+/** Begins with the middle of the wall. A third of it is a court or a wing in most houses. */
+export function beginPart(id: string) {
+  const { floor } = seen(),
+    long = lengthOf(floor, indexOf(floor, id)),
+    w = Math.max(2, tenth(long / 3)),
+    from = tenth((long - w) / 2)
+  Object.assign(desk, { chosen: { kind: 'wall', id }, part: { from, to: cm(from + w) }, refused: undefined })
+  draw()
+  // On a phone the button stands below the plan: the marked part comes into view, with the house under it.
+  if (phone()) document.querySelector('.planSheet')?.scrollIntoView({ block: 'start' })
+}
+/** The wall of a floor whose middle is at a place, counted from the left and the front of the house. */
+function wallWith(floor: Floor, [x, y]: XY) {
+  const { x0, y0 } = boxOf(floor.pts)
+  return floor.walls.find((_, i) => {
+    const [a, b] = [floor.pts[i], floor.pts[(i + 1) % floor.pts.length]]
+    return Math.hypot((a[0] + b[0]) / 2 - x0 - x, (a[1] + b[1]) / 2 - y0 - y) < 0.02
+  })
+}
+/** The house with the marked part of a wall pushed `by` metres, out or in. The part is a wall like the others from then on. */
+export function pushed(plan: Floor, id: string, by: number) {
+  const { from, to } = desk.part!
+  let middle: XY = [0, 0],
+    begins: XY = [0, 0],
+    taken: Taken = { gone: [], narrowedM2: 0 }
+  const own = tried(next => {
+    taken = pushWithOpenings(next, indexOf(next, id), from, to, by)
+    const i = indexOf(next, 'p2'),
+      [a, b] = [next.pts[i], next.pts[i + 1]],
+      { x0, y0 } = boxOf(next.pts)
+    middle = [(a[0] + b[0]) / 2 - x0, (a[1] + b[1]) / 2 - y0]
+    begins = [x0, y0]
+    settleGarage(next)
+    settleBeside(next)
+    // From here on the openings are those of the plan, also where they are assumed: they stay where one saw them.
+  }, true)
+  const after = describe(own),
+    ceiled =
+      seen().plan.open && !after.plan?.open
+        ? L('Toutes les pièces ont de nouveau un plafond.', 'Every room has a ceiling again.')
+        : undefined,
+    said = [
+      goneWords(plan, indexOf(plan, id), taken),
+      narrowedWords(taken),
+      ceiled,
+      areaWords(describedBy(state.inputs).answers.area, after.answers.area)
+    ]
+  return { own, middle, begins, said: said.filter(Boolean).join(' ') || undefined }
+}
+/** Pushes it from the buttons beside the plan. */
+export function pushBy(id: string, by: number) {
+  try {
+    const { own, middle, said } = pushed(seen().floor, id, by)
+    desk.part = undefined
+    keep(own, said)
+    const wall = wallWith(seen().floor, middle)
+    goTo({ chosen: wall ? { kind: 'wall', id: wall.id } : undefined })
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error
+    goTo({ refused: error.message })
+  }
+}
 /** How far a wall goes for the pointer: by lengths of ten centimetres, or onto the line of another corner. */
 function snapped(plan: Floor, i: number, dx: number, dy: number) {
   const [nx, ny] = outward(plan, i),
@@ -76,6 +168,9 @@ interface Drag {
   /** The plan as it was then. */
   plan: Floor
   moved: boolean
+  /** Of a part of a wall: that wall, and the part as it was. */
+  wall?: string | undefined
+  part?: { from: number; to: number } | undefined
 }
 /** A roof window goes along its slope and up and down in it. Past the ridge it lies in the other slope. */
 function roofPulled(id: string, from: XY, to: XY, plan: Floor) {
@@ -107,7 +202,37 @@ function placeIn(plan: Floor, i: number, [x, y]: XY) {
     o = outward(plan, i)
   return { u: (x - ax) * t[0] + (y - ay) * t[1], v: -(x - ax) * o[0] - (y - ay) * o[1] }
 }
-function pulledTo({ kind, id, from, plan }: Drag, to: XY) {
+function pulledTo({ kind, id, from, plan, wall, part }: Drag, to: XY) {
+  if (kind === 'partEnd') {
+    const i = indexOf(plan, wall!),
+      t = along(plan, i),
+      by = (to[0] - from[0]) * t[0] + (to[1] - from[1]) * t[1],
+      long = lengthOf(plan, i)
+    desk.part =
+      id === '0'
+        ? {
+            from: Math.max(partLimits.beside, Math.min(tenth(part!.from + by), part!.to - partLimits.least)),
+            to: part!.to
+          }
+        : {
+            from: part!.from,
+            to: Math.min(long - partLimits.beside, Math.max(tenth(part!.to + by), part!.from + partLimits.least))
+          }
+    return
+  }
+  if (kind === 'part') {
+    const i = indexOf(plan, wall!),
+      [nx, ny] = outward(plan, i),
+      by = tenth((to[0] - from[0]) * nx + (to[1] - from[1]) * ny)
+    if (!by) return
+    desk.part = part
+    const { own, middle, begins, said } = pushed(plan, wall!, by)
+    desk.said = said
+    setOrigin(...begins)
+    desk.pulled = own
+    desk.chosen = { kind: 'wall', id: wallWith(seen().floor, middle)?.id ?? wall! }
+    return own
+  }
   if (kind === 'opening' && plan.openings.some(item => item.id === id && item.kind === 'roof'))
     return roofPulled(id, from, to, plan)
   if (kind === 'opening') {
@@ -238,6 +363,11 @@ function onKey(event: KeyboardEvent) {
       front: turned(seen().described.answers.front + (arrow[0] + arrow[1]) * turnStep())
     })
   if (kind === 'corner') return draw()
+  if (kind === 'part' && desk.chosen?.kind === 'wall') {
+    const { floor } = seen(),
+      [nx, ny] = outward(floor, indexOf(floor, desk.chosen.id))
+    return pushBy(desk.chosen.id, arrow[0] * nx + arrow[1] * ny)
+  }
   nudge(kind, id, arrow[0] * by, arrow[1] * by)
 }
 /** `redraw` draws the plan alone: the rest of the page waits until the hand lets go. */
@@ -254,7 +384,8 @@ export function listen(svg: SVGElement, redraw: () => void) {
     if (!node) return desk.chosen && !desk.walk ? goTo({ chosen: undefined }) : undefined
     drag = {
       ...{ kind: node.dataset.grab as Grab, id: node.dataset.id!, x: event.clientX, y: event.clientY },
-      ...{ from: metresAt(event), plan: seen().floor, moved: false }
+      ...{ from: metresAt(event), plan: seen().floor, moved: false },
+      ...{ part: desk.part, wall: desk.chosen?.kind === 'wall' ? desk.chosen.id : undefined }
     }
     svg.setPointerCapture(event.pointerId)
     // The arrow keys go on with what the hand took. Leaving a length may have drawn the plan again, so it is looked up.
@@ -272,6 +403,8 @@ export function listen(svg: SVGElement, redraw: () => void) {
         desk.pulled = { ...describedBy(state.inputs).own, front: turned((-angle * 180) / Math.PI) }
       } else desk.pulled = pulledTo(drag, metresAt(event))
       desk.refused = undefined
+      if (desk.pulled) figuresFollow(desk.pulled)
+      else release()
     } catch (error) {
       if (!(error instanceof Refused)) throw error
       // The house stays at the last place that was possible, and says why.
@@ -282,22 +415,40 @@ export function listen(svg: SVGElement, redraw: () => void) {
   })
   const stop = (event: PointerEvent) => {
     if (!drag) return
-    const { kind, id, moved, plan } = drag
+    const { kind, id, moved, plan, wall, part } = drag
     drag = undefined
     if (!moved && event.type === 'pointerup') {
       choose(kind, id)
       return draw()
     }
+    if (event.type === 'pointercancel') {
+      release()
+      // What was chosen under way can be a wall of the house that is not kept.
+      return goTo({
+        ...{ pulled: undefined, guide: undefined, chosen: wall === undefined ? undefined : { kind: 'wall', id: wall } },
+        part
+      })
+    }
     if (kind === 'corner') desk.chosen = undefined
-    if (!desk.pulled) return
+    if (kind === 'partEnd') return draw()
+    // Back where it was taken, the part is still there to be pushed.
+    if (!desk.pulled) return kind === 'part' ? draw() : undefined
+    if (kind === 'part') desk.part = undefined
     // A wall that went past the front has another place in the list.
     if (kind === 'wall') {
       const i = indexOf(plan, id)
       if (sideOf(plan, i) !== sideOf(seen().floor, i)) desk.chosen = undefined
     }
-    if (event.type === 'pointercancel') return goTo({ pulled: undefined, guide: undefined })
-    keep(desk.pulled)
+    release(desk.pulled, kind === 'part' ? desk.said : undefined)
   }
+  // Browsers do not heed touch-action on a part of a drawing: a finger that pulls a wall would scroll the page.
+  svg.addEventListener(
+    'touchstart',
+    event => {
+      if ((event.target as Element).closest('[data-grab]')) event.preventDefault()
+    },
+    { passive: false }
+  )
   svg.addEventListener('pointerup', stop)
   svg.addEventListener('pointercancel', stop)
   // A pull does not select the words of the page.

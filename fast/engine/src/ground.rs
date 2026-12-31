@@ -51,15 +51,27 @@ pub struct GroundLoad {
     pub rooms_only: bool,
 }
 
+/// Component `ground-temperature-of-the-month`, Eqs. 1408 and 1409 (p. 920), for the months from January.
+pub(crate) fn months(coldest: f64, warmest: f64, coldest_month: f64) -> [f64; 12] {
+    let (a, b) = ((coldest + warmest) / 2.0, (warmest - coldest) / 2.0);
+    std::array::from_fn(|m| a + b * (2.0 * PI * (m + 1) as f64 / 12.0 + PI * (1.5 - coldest_month / 6.0)).sin())
+}
+
+/// Eq. 1464 (p. 934): the test bath that stands for soil of this temperature.
+#[inline]
+pub(crate) fn bath(fluid: f64) -> f64 {
+    let i = SOIL[1..3].iter().filter(|s| fluid > **s).count();
+    let share = ((fluid - SOIL[i]) / (SOIL[i + 1] - SOIL[i])).clamp(0.0, 1.0);
+    BATH[i] + share * (BATH[i + 1] - BATH[i])
+}
+
 impl Ground {
     pub fn new(pipes: GroundPipes, coldest: f64, warmest: f64, coldest_month: f64, r_b: f64, length: f64) -> Result<Ground, String> {
         let fits = warmest >= coldest && (1.0..=12.0).contains(&coldest_month) && r_b >= 0.0 && length > 0.0;
         if !fits || matches!(pipes, GroundPipes::Water { cooling, power, .. } if !(cooling >= 0.0 && power >= 0.0)) {
             return Err("ground: the temperatures, the pipes and their pump do not fit".into());
         }
-        let (a, b) = ((coldest + warmest) / 2.0, (warmest - coldest) / 2.0);
-        let months = std::array::from_fn(|m| a + b * (2.0 * PI * (m + 1) as f64 / 12.0 + PI * (1.5 - coldest_month / 6.0)).sin());
-        Ok(Ground { pipes, months, r: r_b / length, into: 0.0, into_by_floor: 0.0, floor: None })
+        Ok(Ground { pipes, months: months(coldest, warmest, coldest_month), r: r_b / length, into: 0.0, into_by_floor: 0.0, floor: None })
     }
 
     /// The fluid that comes out of the ground, in a month from 1.
@@ -81,11 +93,7 @@ impl Ground {
             // P. 978: water that cools a floor comes back 3 K warmer.
             GroundPipes::Water { .. } if self.into > 0.0 => fluid + 1.5,
             GroundPipes::Water { .. } => fluid,
-            GroundPipes::Refrigerant => {
-                let i = SOIL[1..3].iter().filter(|s| fluid > **s).count();
-                let share = ((fluid - SOIL[i]) / (SOIL[i + 1] - SOIL[i])).clamp(0.0, 1.0);
-                BATH[i] + share * (BATH[i + 1] - BATH[i])
-            }
+            GroundPipes::Refrigerant => bath(fluid),
         })
     }
 

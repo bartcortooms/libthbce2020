@@ -1,5 +1,6 @@
 //! The year of energy use (Cep) of a house that is already numbers. `../bridge/cep.js` writes them, in the same order: first the rooms as for the
 //! Bbio (`flat.rs`), then the air inlets, the heaters, the hot water, and the electricity that solar panels give in each hour.
+//! At the end, behind the ceiling fans, the list of emitters with fans inside, as `local_fans.rs` reads them, may be left out.
 
 use crate::air::Inlets;
 use crate::calendar::{Hour, HOURS};
@@ -8,6 +9,7 @@ use crate::envelope::*;
 use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_plant::*;
+use crate::local_fans::LocalFan;
 use crate::plant::{Equipment, HeatSource, HousePlant, WaterSource};
 use crate::room::*;
 use crate::rules::*;
@@ -34,6 +36,8 @@ pub struct FlatCep {
     /// Wh of every hour, or nothing.
     pub panels: Vec<f64>,
     pub fans: Vec<Fans>,
+    /// Fans inside the emitters.
+    pub local: Vec<LocalFan>,
 }
 
 impl FlatCep {
@@ -54,8 +58,10 @@ impl FlatCep {
         }
         let panels = if r.flag()? { (0..HOURS).map(|_| r.num()).collect::<R<Vec<_>>>()? } else { Vec::new() };
         let fans = fans(r)?;
+        // May be left out: the fans inside the emitters.
+        let local = if r.at < r.v.len() { r.many(100, LocalFan::read)? } else { Vec::new() };
         r.end()?;
-        Ok(FlatCep { rooms, inlets, heat, cold, equipment, panels, fans })
+        Ok(FlatCep { rooms, inlets, heat, cold, equipment, panels, fans, local })
     }
 }
 
@@ -102,6 +108,8 @@ impl Place {
             cold: h.cold.unwrap_or(Emitter::BBIO),
             limits: None,
             fans: &h.fans,
+            local: &h.local,
+            coil: Coil::REFRIGERANT,
             storage: None,
             omega_first: None,
             start: Some([air, air, mass, moisture]),
@@ -124,7 +132,7 @@ impl Place {
             cold = if t.tank[3] < 55.0 { cold + 1 } else { 0 };
             too_small |= cold > 168;
             let [heating, water, pumps, gas_heating, gas_water, cooling] = *t.used;
-            // Ceiling fans count with the ventilation (p. 1386).
+            // Ceiling fans and fans inside the emitters count with the ventilation (pp. 1386 and 1390).
             let used = [heating, water, t.asked.lamps, t.moved.electricity + t.fans, pumps, cooling];
             // Component `own-electricity-of-a-building`, pp. 1392 to 1394: the panels serve every use of the hour alike, also the appliances, which do not count in the Cep.
             let all = used.iter().sum::<f64>() + rooms.room.a_gr * rooms.usage.q_proc * schedule.slots[t.i].appliances;

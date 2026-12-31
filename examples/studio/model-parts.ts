@@ -18,6 +18,7 @@ import {
   VERGE
 } from './house-measures.ts'
 import { wingsOf } from './model.ts'
+import { roofOver } from './roof-any.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import { banksOf } from './soil.ts'
@@ -346,8 +347,9 @@ function putWindow(bench: Bench, bay: Bay, hole: Vec[], out: Point, shutters: bo
   const front = hole.map(corner => back(corner, 0.07))
   bench.add(id, 'shutter', front, way, { ...more, falls: { from: hole[2][2], to: hole[0][2] } })
 }
-const isGable = ({ ridge, ridgeAxis, footprint }: Massing, a: Point, b: Point) =>
+const isGable = ({ ridge, ridgeAxis, footprint, gables }: Massing, a: Point, b: Point) =>
   ridge !== undefined &&
+  !gables &&
   footprint.length === 4 &&
   (ridgeAxis === 'x' ? Math.abs(b[1] - a[1]) > 1e-9 : Math.abs(b[0] - a[0]) > 1e-9)
 
@@ -358,6 +360,7 @@ function putRoof(bench: Bench, massing: Massing, base: number) {
     more = guess?.roof ? { guess: true } : {}
   if (ridge === undefined)
     return bench.slab('roof', 'face', offset(footprint, EAVES, orient), base + height, base + height + SLAB, more)
+  if (massing.gables) return putSlopes(bench, massing, base, more)
   if (footprint.length > 4) return putWings(bench, massing, base, more)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     across = ridgeAxis === 'x',
@@ -452,20 +455,56 @@ function tiles(bench: Bench, id: string, [a, b, c, d]: Corner[], holes: Vec[][] 
     for (let k = 0; k < ends.length; k += 2) bench.courses.push({ id, points: [on(ends[k]), on(ends[k + 1])] })
   }
 }
+/** Any other outline: its slopes, and a triangle over each gable wall. */
+function putSlopes(
+  bench: Bench,
+  { footprint, height, pitch = 0, gables = [] }: Massing,
+  base: number,
+  more: Partial<Piece>
+) {
+  roofOver(footprint, gables).slopes.forEach(({ corners }, i) => {
+    const raised = corners.map(([p, z]): Corner => [p, base + height + z * pitch])
+    bench.plane('roof:' + i, 'face', raised, more)
+    rows(bench, 'roof:' + i, raised, pitch)
+  })
+  for (const i of gables) {
+    const [a, b] = [footprint[i], footprint[(i + 1) % footprint.length]],
+      half = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2
+    bench.add(
+      undefined,
+      'neutral',
+      [at(a, base + height), at(b, base + height), at(lerp(a, b, 0.5), base + height + half * pitch)],
+      [...normal(a, b, 1), 0]
+    )
+  }
+}
+/** Rows of tiles on a slope of any outline, each at one height. They begin at the eaves. */
+function rows(bench: Bench, id: string, corners: readonly Corner[], pitch: number) {
+  const low = Math.min(...corners.map(([, z]) => z)),
+    high = Math.max(...corners.map(([, z]) => z)),
+    step = 0.42 * pitch
+  for (let z = low + step; z < high - 0.01; z += step) {
+    const cuts = corners.flatMap(([p, a], i): Point[] => {
+      const [q, b] = corners[(i + 1) % corners.length]
+      return a > z !== b > z ? [lerp(p, q, (z - a) / (b - a))] : []
+    })
+    cuts.sort((p, q) => p[0] - q[0] || p[1] - q[1])
+    if (cuts.length > 1 && Math.abs(cuts[0][0] - cuts.at(-1)![0]) < 1e-6) cuts.sort((p, q) => p[1] - q[1])
+    for (let k = 0; k + 1 < cuts.length; k += 2)
+      bench.courses.push({ id, points: [at(cuts[k], z + SLAB + 0.004), at(cuts[k + 1], z + SLAB + 0.004)] })
+  }
+}
 function putWings(bench: Bench, massing: Massing, base: number, more: Partial<Piece>) {
   const { footprint, height, first = 0 } = massing,
     planes = overWings(footprint, height, massing.pitch!),
     { corner } = wingsOf(footprint)
   planes
     .filter(({ down }) => down)
-    .forEach(({ corners }, i) =>
-      bench.plane(
-        'roof:' + i,
-        'face',
-        corners.map(([p, z]): Corner => [p, z + base]),
-        more
-      )
-    )
+    .forEach(({ corners }, i) => {
+      const raised = corners.map(([p, z]): Corner => [p, z + base])
+      bench.plane('roof:' + i, 'face', raised, more)
+      rows(bench, 'roof:' + i, raised, massing.pitch!)
+    })
   for (const { corners } of planes.filter(plane => !plane.down)) {
     const [p, q] = [corners[0][0], corners[1][0]],
       way: Vec = p[0] === q[0] ? [p[0] - corner[0], 0, 0] : [0, p[1] - corner[1], 0],
@@ -502,7 +541,8 @@ function putLower(bench: Bench, massing: Massing, upper: NonNullable<Massing['up
       o = outward(floor, i),
       length = lengthOf(floor, i),
       spot = (u: number, v: number): Point => [a[0] + t[0] * u + o[0] * v, a[1] + t[1] * u + o[1] * v]
-    for (const { from, to, depth } of list) {
+    for (const { from, to, depth, opposite } of list) {
+      if (opposite) continue
       // Round an outside corner the slope goes on as far as the one beside it.
       const further = (end: boolean) => {
           const corner = end ? to > length - 0.005 : from < 0.005,
