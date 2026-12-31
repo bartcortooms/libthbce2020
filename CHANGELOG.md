@@ -21,6 +21,8 @@ Results of a declaration that 0.21.0 accepts change in two cases, the first two 
 
 ### Declarations and interface
 
+- **A house described by its shape can have any outline with right angles**, of 4 to 24 corners: a T, a U, a cross or steps, on both floors. It had to be a rectangle or an L, and those keep their results. In a court each wall and window gets the shade of the other parts of the house. Slanted walls and a closed court are refused, and so are rooms up to the slopes on a level with more than one inside corner. A [drawing](docs/drawing.md) is still a rectangle or an L, and the Atelier does not draw the new outlines yet. (AMB-575)
+- **`roof.ends`** of an unheated attic says whether the roof ends in `GABLES`, as it did and still does without it, or in `HIPS`. (AMB-576)
 - **An electric, solar or shared tank that stays below 55 °C for more than a week** no longer stops the calculation. The result carries the message of the method, as for heat pump water heaters. Results that existed do not change. (AMB-290)
 - **A boiler whose power at part load becomes the larger one with warm water** is calculated as the equations say. It stopped the calculation. (AMB-574)
 - **`officeEquipment.ventilation.otherUnits`** lists the balanced units beside the first one. The import says `SEVERAL_UNITS` when it reads them. (AMB-573)
