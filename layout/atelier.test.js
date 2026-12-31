@@ -5610,16 +5610,19 @@ describe('A house drawn in Sweet Home 3D', () => {
   })
 })
 
-it.each(['fr', 'en'])('ends with the code and the place for problems, in %s', async language => {
+it.each(['fr', 'en'])('ends with the code, the place for problems and the offline file, in %s', async language => {
   const { page, errors, close } = await visit([390, 844], language)
   try {
     const links = page.locator('#source a')
     expect(await links.allInnerTexts()).toEqual(
-      language === 'fr' ? ['code sur GitHub', 'Signaler un problème'] : ['code on GitHub', 'Report a problem']
+      language === 'fr'
+        ? ['code sur GitHub', 'Signaler un problème', 'Version hors ligne']
+        : ['code on GitHub', 'Report a problem', 'Offline version']
     )
     expect(await links.evaluateAll(all => all.map(link => link.href))).toEqual([
       'https://github.com/bartcortooms/libthbce2020',
-      'https://github.com/bartcortooms/libthbce2020/issues'
+      'https://github.com/bartcortooms/libthbce2020/issues',
+      address + 'studio.html'
     ])
     // The fixed bar of a phone does not cover the last line.
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
