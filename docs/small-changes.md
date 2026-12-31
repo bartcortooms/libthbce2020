@@ -41,13 +41,13 @@ That does not make the closest rules free of jumps, not even here. Without a loo
 
 - **The shutters after a hot day** (DH, kind 2). The example above. [Shutters by the hour](shading.md) shows the temperature that decides.
 - **The windows in spring** (DH, kind 3). Of 99 values of DH in studies, half moved by less than 0.1 % when a U-value changed by one part in ten million. But 17 moved by more than 0.5 %, and 3 by more than 2 %, up to 8 % ([AMB-217](interpretations/openings.md)). Heavy houses are often among them, but not only those ([How sure a DH is](fast.md)).
-- **The start of the cooling season** (Bbio, kinds 2 and 3 together). The windows let a difference grow, and in a house that is close to 50 °C·h it decides whether cooling starts now or weeks later. It was 11 plain houses in 896, ten of them in zone H3 without shutters, and only with the rules closest to official results ([Bbio](official-results.md#bbio)).
+- **The start of the cooling season** (Bbio, kinds 2 and 3 together). The windows let a difference grow, and in a house that is close to 50 °C·h it decides whether cooling starts now or weeks later. It was 11 plain houses in 896, ten of them in zone H3 without shutters, and only with the rules closest to official results ([Bbio](official-results.md#bbio)). The example of a house of your own in the Atelier shows it in small: when you first change its plan, its windows go to whole centimetres. The sum that starts the cooling then goes from 49.7 to 50.3 °C·h, cooling starts earlier, and Bbio goes from 65.9 to 66.3.
 - **The restart of heating in spring** (Bbio, kind 1). A small change moves the restart or the last stop by days or weeks. In the example, a house that moves from 2.0 to 2.2 m in front of its neighbour goes from 38.2 to 40.0 ([AMB-054](interpretations/seasons.md)).
 - **An air-to-air unit that is just too small** (Cep, kind 1). Below 1.3 times the need of the main rooms it counts for those rooms only, and electric heaters do the rest ([AMB-112](interpretations/air-to-air.md)).
 
 ## How much DH moves in real studies
 
-These figures are of version 0.20.0. Version 0.21.0 changed three rules for windows, and one value of `rset-y` then moved by 7 %. The trials were not repeated.
+These figures are of version 0.20.0. Version 0.21.0 changed three rules for windows and the hour in which lamps warm the rooms, and one value of `rset-y` moved by 7 % with the first and back with the second. The trials were not repeated.
 
 We took the 107 values of DH that we [compare with studies](official-results.md#dh) and calculated each again with up to 12 changes, one at a time. No engineer could defend them as different inputs: one U-value by one part in ten million, all U-values of walls, floors and roofs by 0.1 %, and in the same way the sun through the windows, the airtightness and the heat storage, where the file gives it in numbers. The pipes of hot water changed by 1 %. The spread is the highest result less the lowest, as a share of the unchanged one.
 

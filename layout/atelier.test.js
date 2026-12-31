@@ -2948,8 +2948,9 @@ describe('The plan of the visitor’s house', () => {
     await page.locator('[data-key="draw-plan"]').click()
   }
   /**
-   * The figure of the house once its plan is in use. The first change puts its windows on whole centimetres, which moves the
-   * figure by a hundredth or so. What is added after that and taken away again has to leave it as it is.
+   * The figure of the house once its plan is in use. The first change puts its windows on whole centimetres. That is a few
+   * millimetres, but this house stands at the limit where cooling starts, 50 °C·h in four weeks: it goes from 49.7 to 50.3, and
+   * its Bbio by 0.4 (docs/small-changes.md). What is added after that and taken away again has to leave the figure as it is.
    */
   const inCentimetres = async (page, thing) => {
     const figure = async () => Number((await value(page)).replace(',', '.')),
@@ -2958,7 +2959,7 @@ describe('The plan of the visitor’s house', () => {
     await calculated(page)
     await page.locator(`[data-key="plan-${thing}-gone"]`).click()
     await calculated(page)
-    expect(Math.abs((await figure()) - before)).toBeLessThan(0.11)
+    expect(Math.abs((await figure()) - before)).toBeLessThan(0.5)
     return value(page)
   }
   const lengths = page => page.locator('.planLength').evaluateAll(nodes => nodes.map(node => node.value))
@@ -4328,7 +4329,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,1'
+      const start = '46,2'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -5969,7 +5970,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,1/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,2/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({
