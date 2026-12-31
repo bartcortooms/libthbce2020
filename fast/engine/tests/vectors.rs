@@ -6,7 +6,7 @@ use common::read;
 use std::collections::BTreeMap;
 use thbce::ground::GroundPump;
 use thbce::source::{through_the_exchanger, Flows, GroundWaterExchanger, Load, Source, SourceKind};
-use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, generation::{temperature_of_the_cold, ColdBy, Cooler, SharedCold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
+use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, generation::{temperature_of_the_cold, ColdBy, Cooler, SharedCold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, sunspace::{heated_side, Blinds, Face, Neighbour, Outdoors, State as SpaceState, Sunspace}, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -196,7 +196,7 @@ fn automation(g: &G, r: &Rules) -> Out {
 }
 
 fn opening(g: &G, r: &Rules) -> Out {
-    let own = (g.w("settings") != "default").then(|| [g.n("own_ouv2"), g.n("own_ouv1"), g.n("own_fer1"), g.n("own_fer2"), g.n("own_seuil_bas"), g.n("own_seuil_haut"), g.n("own_dtheta_ext_int")]);
+    let own = (g.w("settings") != "default").then(|| [g.n("own_ouv2"), g.n("own_ouv1"), g.n("own_fer1"), g.n("own_fer2"), g.n("own_seuil_bas"), g.n("own_seuil_haut"), g.n("own_dtheta_ext_int")]).map(|o| [o; 4]);
     let (automatic, over) = match g.w("management") {
         "manual" => (false, true),
         "automatic" => (true, true),
@@ -212,6 +212,34 @@ fn opening(g: &G, r: &Rules) -> Out {
         o.push(("Rouv_op_auto", v(s.auto)));
     }
     Ok(o)
+}
+
+fn space(g: &G) -> Sunspace {
+    Sunspace { faces: vec![], floor: 0.0, u_floor: 0.0, base: 0.0, httf: 0.0, blinds: Blinds::None, wind_limit: 15.0, night_share: g.0.get("Part_ouv_et_inocc").and_then(|x| x.num()).unwrap_or(0.0), sides: vec![] }
+}
+fn warm_side(g: &G, _: &Rules) -> Out {
+    let [w, o, b, t] = ["H_ges_set", "H_Th_set_op", "H_Th_set_pt", "theta_i_fin"].map(|k| g.l(k));
+    let h: Vec<f64> = (0..t.len()).map(|i| w[i] + o[i] + b[i]).collect();
+    let (all, mean) = heated_side(h.iter().copied().zip(t));
+    only(all > 0.0, "a space that touches nothing: refused by `sunspace::read`")?;
+    Ok(vec![("H_et_th_int", h), ("H_et_th_int_eq", v(all)), ("theta_i_eq", v(mean))])
+}
+fn space_control(g: &G, _: &Rules) -> Out {
+    let s = Sunspace { blinds: match g.w("blinds") { "none" => Blinds::None, "inside" => Blinds::Inside, _ => Blinds::Outside }, wind_limit: g.n("V_ventc_lim"), ..space(g) };
+    let [heats, cools, sleeps, occupied, before, operative] = ["Aut_ch_pro", "Aut_fr_pro", "i_hebergement", "i_occ_zone", "i_occ_zone_previous", "theta_op_1"].map(|k| g.l(k));
+    let mut x = SpaceState { theta: g.n("theta_et_previous"), felt: g.n("theta_et_regul_previous"), blinds: g.n("Rprot_et_previous"), wanted: g.n("Rouv_et_req_previous"), real: g.n("Rouv_veille_previous"), was_empty: before.iter().all(|x| *x == 0.0) };
+    let o = Outdoors { theta: g.n("theta_ext"), wind: g.n("V_ventc"), hleg_deb: g.n("Hleg_deb") as u8, light: g.l("Etp_ev").iter().sum() };
+    let open = s.control(&mut x, &o, (0..heats.len()).map(|i| Neighbour { heats: heats[i] == 1.0, cools: cools[i] == 1.0, sleeps: sleeps[i] == 1.0, occupied: occupied[i] == 1.0, operative: operative[i] }));
+    Ok(vec![("theta_et_regul", v(x.felt)), ("Rprot_et", v(x.blinds)), ("Rouv_et_req", v(x.wanted)), ("Rouv_et_eff", v(open)), ("Rouv_veille", v(x.real))])
+}
+fn space_balance(g: &G, _: &Rules) -> Out {
+    let [area, u, sp, ap, tsp, tap, opens, d, f, r] = ["A_ue", "U_ue", "S_we_sp", "S_we_ap", "T_le_sp", "T_le_ap", "Rouv_max", "Drp_ev", "Dfp_ev", "Rrp_ev"].map(|k| g.l(k));
+    let faces = (0..area.len()).map(|i| Face { area: area[i], u: u[i], sun: [sp[i], ap[i]], light: [tsp[i], tap[i]], opens: opens[i], view: View::new(0.0, 90.0, &Masks::default()) }).collect();
+    let s = Sunspace { faces, floor: g.n("A_et"), u_floor: g.n("U_et_pb"), base: g.n("Q_v_et_base"), httf: g.n("Httf_et"), ..space(g) };
+    let mut x = SpaceState { theta: g.n("theta_et_previous"), blinds: g.n("Rprot_et"), ..Default::default() };
+    let o = Outdoors { theta: g.n("theta_ext"), wind: g.n("V_ventc"), hleg_deb: 12, light: 0.0 };
+    let (b, through) = s.balance(&mut x, &o, (0..d.len()).map(|i| d[i] + f[i] + r[i]), (g.n("H_et_th_int_eq"), g.n("theta_i_eq")), g.n("Rouv_et_eff"));
+    Ok(vec![("theta_et", v(x.theta)), ("b_therm", v(b.walls)), ("b_therm_b", v(b.windows)), ("b_solaire", v(b.sun)), ("b_ecl", v(b.light)), ("Q_v_surv_ouv", v(through)), ("Q_v_et_ent", v(s.base + through))])
 }
 
 fn airflow(g: &G, r: &Rules) -> Out {
@@ -1340,7 +1368,6 @@ fn unit_stale(g: &G, _: &Rules) -> Out {
 
 fn unit_exchanger(g: &G, r: &Rules) -> Out {
     only(g.w("type_echangeur") != "detailed", "an exchanger by its UA")?;
-    only(g.n("Aut_adiab_indirect") == 0.0, "stale air that water cools")?;
     let e = g.n("epsilon_saisi");
     if !(0.0..=1.0).contains(&e) || g.n("q_m_air_neuf") < 0.0 || g.n("q_m_air_extrait") < 0.0 {
         return Err(Refused("an efficiency or a flow".into()));
@@ -1348,7 +1375,7 @@ fn unit_exchanger(g: &G, r: &Rules) -> Out {
     let efficiency = if g.w("type_echangeur") == "none" { 0.0 } else { match g.w("statut_echangeur") { "certified" => e, "justified" => 0.9 * e, _ => (0.8 * e).min(0.5) } };
     let bypass = (g.w("isbypass") == "1").then(|| ["theta_ext_bypass_hiver", "theta_int_bypass_hiver", "theta_ext_bypass_ete", "theta_int_bypass_ete"].map(|k| g.n(k)));
     let x = air_systems::AirExchanger { efficiency, coldest: g.n("theta_s_ech_rep_LIM"), coil: g.w("Is_antigel") == "1", bypass };
-    let x = x.hour(r, (g.n("theta_extr3"), g.n("theta_i_bypass"), g.n("q_m_air_extrait")), (g.n("theta_an"), g.n("q_m_air_neuf")), g.b("Aut_ch"), g.b("i_rafnoc_active"));
+    let x = x.hour(r, (g.n("theta_extr3"), g.n("theta_i_bypass"), g.n("q_m_air_extrait")), (g.n("theta_an"), g.n("q_m_air_neuf")), g.b("Aut_ch"), g.b("i_rafnoc_active"), g.b("Aut_adiab_indirect"));
     Ok(vec![("delta_bypass", v(f(x.past))), ("epsilon", v(x.efficiency)), ("theta_souf_ag", v(x.warmed)), ("theta_souf1", v(x.fresh))])
 }
 
@@ -1496,11 +1523,62 @@ fn active_coils(g: &G, _: &Rules) -> Out {
     Ok(vec![(if cools { "Q_froid_rec" } else { "Q_chaud_rec" }, v(c.gives)), ("omega_air_souffle", v(c.omega)), ("Q_latent", v(c.dries))])
 }
 fn winter_coil(g: &G, _: &Rules) -> Out {
-    only(g.w("type_hiver") == "none" || !g.b("Aut_ch") || g.b("i_rafnoc_active"), "a humidifier")?;
-    let c = WarmCoil { below: g.n("T_ex_prechaud"), to: g.n("T_cons_prechaud") };
-    let on = g.w("Is_prechaud") == "1" && g.b("Aut_ch") && !g.b("i_rafnoc_active") && g.n("theta_ext") < c.below;
-    let (t, q) = if on { c.hour(g.n("theta_souf2"), g.n("q_m_sou_cond")) } else { (g.n("theta_souf2"), 0.0) };
-    Ok(vec![("theta_souf3", v(t)), ("Q_prechaud", v(q)), ("omega_souf3", v(g.n("omega_souf2")))])
+    let t = air_systems::Treatment {
+        warm: (g.w("Is_prechaud") == "1").then(|| WarmCoil { below: g.n("T_ex_prechaud"), to: g.n("T_cons_prechaud") }),
+        moist: (g.w("type_hiver") != "none").then(|| air_systems::Moistener { steam: g.w("type_hiver") == "steam", to: g.n("omega_cons") }),
+        ..Default::default()
+    };
+    let air = (g.n("theta_souf2"), g.n("omega_souf2"));
+    if t.moist.is_some() && (!(-50.0..60.0).contains(&air.0) || !(air.1 < 0.1)) {
+        return Err(Refused("air that is too warm, cold or humid".into()));
+    }
+    let y = if g.b("i_rafnoc_active") { air_systems::Treated { t: air.0, omega: air.1, ..Default::default() } } else { t.hour(air, g.n("q_m_sou_cond"), g.n("theta_ext"), &air_systems::Works { heats: g.b("Aut_ch"), ..Default::default() }) };
+    Ok(vec![("theta_souf3", v(y.t)), ("coil and steam", v(y.heat)), ("omega_souf3", v(y.omega)), ("W_aux_chaudHR", v(y.pump))])
+}
+fn evaporative_cooler(g: &G, _: &Rules) -> Out {
+    let (t, omega, q) = (g.n("theta_in"), g.n("omega_in"), g.n("q_m").abs());
+    if !(-50.0..60.0).contains(&t) || !(omega < 0.1) {
+        return Err(Refused("air that is too warm, cold or humid".into()));
+    }
+    let y = if g.b("active") { air_systems::evaporated((t, omega), q) } else { (t, omega, 0.0) };
+    Ok(vec![("theta_out", v(y.0)), ("omega_out", v(y.1)), ("W_aux_adiab", v(y.2))])
+}
+fn unit_season(g: &G, _: &Rules) -> Out {
+    let (cooled, own, theta, omega) = (g.words("Is_climatise"), g.l("Aut_fr_pro"), g.l("theta_i_fin"), g.l("omega_i_fin"));
+    let rooms: Vec<_> = (0..cooled.len()).map(|i| air_systems::Before { theta_i: theta[i], omega: omega[i], operative: theta[i], cooling_season: own[i] == 1.0, cooled: cooled[i] == "1", cools: g.b("Aut_fr_eff"), restarts: false }).collect();
+    only(!(g.w("type_ete") != "none" && g.w("Is_prefroid") == "1"), "a cold coil beside water, which the reader refuses")?;
+    let water = air_systems::WaterCooler { direct: g.w("type_ete") == "direct", base: g.n("theta_i_base"), widths: [0.0; 2] };
+    let (extra, moy) = (g.b("i_rafnoc_active"), g.n("theta_i_moy"));
+    let y = air_systems::when_a_unit_works(Some(water), false, extra, moy, rooms.iter().copied());
+    let on = g.w("type_ete") != "none";
+    Ok(vec![("Aut_fr", v(f(y.cools))), ("Aut_adiab", v(f(y.warm_rooms))), ("Aut_adiab_indirect", v(f(on && y.stale))), ("Aut_adiab_direct", v(f(on && y.supply)))])
+}
+/// The flows that the temperature of the rooms steers. The others are those of the ducts, which other sheets give.
+fn steered_flows(g: &G, _: &Rules) -> Out {
+    only(g.w("type_centrale") == "4" && g.w("type_ete") != "none" && g.b("Aut_adiab") && g.b("in_use") && !g.b("i_rafnoc_active"), "a flow that only follows the timetable")?;
+    if g.n("delta_i1") < 0.0 || g.n("delta_i2") < 0.0 {
+        return Err(Refused("a width".into()));
+    }
+    let w = air_systems::WaterCooler { direct: false, base: g.n("theta_i_base"), widths: [g.n("delta_i1"), g.n("delta_i2")] };
+    let s = thbce::air_units::Steered::new(&w, g.n("theta_s"), g.n("theta_s_1"));
+    let (rho, t) = (g.l("rho_air_souffle_1"), g.l("theta_i_fin"));
+    let side = |least: &str, all: &str, before: &str, sign: f64, rho: &dyn Fn(usize) -> f64| -> Vec<f64> {
+        let (a, b, c) = (g.l(least), g.l(all), g.l(before));
+        (0..a.len()).map(|i| sign * s.flow(sign * rho(i) * a[i], sign * rho(i) * b[i], sign * c[i])).collect()
+    };
+    Ok(vec![
+        ("q_m_sou_cond_g", side("q_souZN_cond", "q_souCH_cond", "q_m_sou_cond_1", 1.0, &|i| rho[i] / 3600.0)),
+        ("q_m_rep_cond_g", side("q_repZN_cond", "q_repCH_cond", "q_m_rep_cond_1", -1.0, &|i| 1.2 * 293.0 / (273.0 + t[i]) / 3600.0)),
+    ])
+}
+fn steered_fans(g: &G, _: &Rules) -> Out {
+    only(g.b("regle"), "a fan that only follows the timetable")?;
+    let side = |k: &str, rho: &str, q: &str, a: &str, b: &str, sign: f64| {
+        let volume: f64 = g.l(q).iter().zip(g.l(rho)).map(|(q, rho)| 3600.0 * sign * q / rho).sum();
+        let sum = |k: &str| g.l(k).iter().sum::<f64>() * sign;
+        thbce::air_units::fan_between([g.n(&format!("Pvent_{k}_ZN_occ")), g.n(&format!("Pvent_{k}_CH"))], [sum(a), sum(b)], volume)
+    };
+    Ok(vec![("Pvent_rep", v(side("rep", "rho_i_fin", "q_m_rep_cond_g", "q_repZN_cond", "q_repCH_cond", -1.0))), ("Pvent_sou", v(side("sou", "rho_air_souffle_1", "q_m_sou_cond_g", "q_souZN_cond", "q_souCH_cond", 1.0)))])
 }
 fn summer_coil(g: &G, _: &Rules) -> Out {
     let c = FreshCold { above: g.n("T_ex_prefroid"), to: g.n("T_cons_prefroid"), water: g.n("theta_dim_fr") };
@@ -1544,7 +1622,7 @@ fn vectors() {
     type A = fn(&G, &Rules) -> Out;
     let all: &[(&str, A)] = &[
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
-        ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
+        ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
@@ -1554,6 +1632,7 @@ fn vectors() {
         ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("cooling-pipes-between-groups", shared_cold_water), ("losses-of-the-shared-cooling-pipes", shared_cold_losses), ("losses-of-the-cooling-pipes", cold_losses), ("demand-on-a-machine-that-cools", cold_machine),
         ("heat-pump-ground-water-exchanger", ground_water_exchanger), ("heat-pump-water-source", water_source), ("heat-pump-source-pumps", source_pumps), ("source-electricity-by-use", source_by_use), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
+        ("evaporative-cooler-of-an-air-unit", evaporative_cooler), ("cooling-season-of-an-air-unit", unit_season), ("flows-of-an-air-handling-unit", steered_flows), ("fans-of-an-air-handling-unit", steered_fans),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
         ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
@@ -1599,7 +1678,7 @@ fn vectors() {
                     for (k, x) in &list {
                         // The engine adds up the convective and the radiant half of people and appliances by themselves.
                         let sum = |a: &str, b: &str| Some(Json::Num(expect.get(a)?.num()? + expect.get(b)?.num()?));
-                        let both = match *k { "heat" => sum("phi_int_occ_conv", "phi_int_conv"), "moisture" => sum("w_int_occ", "w_int"), _ => None };
+                        let both = match *k { "heat" => sum("phi_int_occ_conv", "phi_int_conv"), "coil and steam" => sum("Q_prechaud", "Q_HR"), "moisture" => sum("w_int_occ", "w_int"), _ => None };
                         let Some(e) = both.as_ref().or_else(|| expect.get(k)).or_else(|| c.get("intermediate").and_then(|i| i.get(k))) else { continue };
                         let e: Vec<f64> = e.arr().map_or_else(|| vec![e.num().unwrap()], |a| a.iter().map(|x| x.num().unwrap()).collect());
                         if e.len() != x.len() || e.iter().zip(x).any(|(a, b)| !((a - b).abs() <= abs * a.abs().max(1.0) * 1.01)) {

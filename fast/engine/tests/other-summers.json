@@ -288,6 +288,188 @@
    "checks": {
     "hours with a window open": 890
    }
+  },
+  "office-with-windows-that-open-by-themselves": {
+   "house": {
+    "Usage_number": "3",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 6.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.5,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 129.844847119,
+     "Nbh_inconf": 61.0,
+     "Nbh_inconf_1C": 40.0,
+     "Nbh_inconf_2C": 28.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 3012
+   }
+  },
+  "office-with-a-hall-and-a-sunspace": {
+   "house": {
+    "Usage_number": "3",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_z": 360,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 3.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0,
+     1.0,
+     1.2
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.5,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0,
+    "SU_gr": [
+     150,
+     150,
+     60
+    ],
+    "SHAB_gr": [
+     0,
+     0,
+     0
+    ],
+    "cooled": "yes"
+   },
+   "year": {
+    "summer-degree-hours@east": {
+     "DH": 234.440768327,
+     "Nbh_inconf": 102.0,
+     "Nbh_inconf_1C": 68.0,
+     "Nbh_inconf_2C": 46.0
+    },
+    "summer-degree-hours@west": {
+     "DH": 107.349158305,
+     "Nbh_inconf": 57.0,
+     "Nbh_inconf_1C": 35.0,
+     "Nbh_inconf_2C": 23.0
+    },
+    "summer-degree-hours@meeting-rooms": {
+     "DH": 254.915956672,
+     "Nbh_inconf": 105.0,
+     "Nbh_inconf_1C": 70.0,
+     "Nbh_inconf_2C": 47.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 719,
+    "hours with the glass of the sunspace open": 1434,
+    "factor of the sunspace for walls, sum over the hours": 719.480764468
+   }
+  },
+  "office-with-an-extraction-beside-its-unit": {
+   "house": {
+    "Usage_number": "3",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_z": 360,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 3.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0,
+     1.0,
+     1.2
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.5,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0,
+    "SU_gr": [
+     150,
+     150,
+     60
+    ],
+    "SHAB_gr": [
+     0,
+     0,
+     0
+    ],
+    "cooled": "yes"
+   },
+   "year": {
+    "summer-degree-hours@east": {
+     "DH": 191.241394969,
+     "Nbh_inconf": 84.0,
+     "Nbh_inconf_1C": 53.0,
+     "Nbh_inconf_2C": 42.0
+    },
+    "summer-degree-hours@west": {
+     "DH": 182.175166833,
+     "Nbh_inconf": 84.0,
+     "Nbh_inconf_1C": 55.0,
+     "Nbh_inconf_2C": 36.0
+    },
+    "summer-degree-hours@meeting-rooms": {
+     "DH": 287.636803151,
+     "Nbh_inconf": 106.0,
+     "Nbh_inconf_1C": 74.0,
+     "Nbh_inconf_2C": 50.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 379
+   }
   }
  }
 }

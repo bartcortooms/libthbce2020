@@ -34,8 +34,8 @@ impl Site {
 /// What stands behind the rooms of a group: the areas in the sun, the windows, the slow masses, the emitter and the ceiling fans.
 /// A daily inertia of the class medium, a light one for two weeks and the default for a year.
 fn summer(g: &Json, area: f64, windows: [f64; 10], variation: f64, fans: &[Vec<f64>]) -> Vec<f64> {
-    let mut v: Vec<f64> = list(g, "walls").iter().map(|w| num(w, "A_k") * num(w, "S_f_c_k")).collect();
-    v.extend(list(g, "bridges").iter().map(|b| num(b, "l_l") * num(b, "S_f_c_l")));
+    let mut v: Vec<f64> = list(g, "walls").iter().filter(|w| !common::buffered(w)).map(|w| num(w, "A_k") * num(w, "S_f_c_k")).collect();
+    v.extend(list(g, "bridges").iter().filter(|b| !common::buffered(b)).map(|b| num(b, "l_l") * num(b, "S_f_c_l")));
     for _ in list(g, "windows") {
         v.extend(windows);
     }
@@ -232,6 +232,28 @@ fn an_office_with_mixed_air() {
     assert_eq!([a[7], a[11]], ["hours with a window open", "hours of stronger ventilation"].map(|k| num(checks, k)));
 }
 
+/// The office with a control on every window, which people can overrule, with settings of its own for each season (`other-summers.json`).
+#[test]
+fn an_office_whose_windows_open_by_themselves() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let j = read("tests/other-summers.json");
+    let y = j.get("buildings").unwrap().get("office-with-windows-that-open-by-themselves").unwrap();
+    let mut v = office(&s, t);
+    // Behind the noise class of each window: open, opens, closes and shut in the cooling season, between the seasons, and in the heating season without and with cooling, and what each asks of the air outdoors.
+    let own = [[25.0, 23.0, 22.5, 21.0, 9.0, 16.0, 1.0], [24.0, 22.5, 22.0, 20.5, 11.0, 19.0, 2.0], [26.0, 25.0, 24.0, 23.0, 12.0, 20.0, 3.0], [27.0, 25.5, 25.0, 24.0, 13.0, 21.0, 4.0]].concat();
+    let ends = |i: f64| [0.0, 0.3, 0.0, 1.0, i];
+    for i in 1..=4 {
+        let at = v.windows(5).position(|x| x == ends(i as f64)).expect("a window of the office") + 2;
+        v[at] = 9.0;
+        v.splice(at + 1..at + 1, own.iter().copied());
+    }
+    let a = s.run(&v);
+    println!("office with automatic windows: {a:?}");
+    compare(&a, y.get("year").unwrap(), &["group"]);
+    assert_eq!(a[7], num(y.get("checks").unwrap(), "hours with a window open"));
+}
+
 /// The same with 19 °C in the mass of a day at the start, as in the air. The temperatures at the end of hours 1 and 48, of the air, the mass and as people feel them, are those of the
 /// program of the specification with 19 for `theta_mq_first`. The difference is gone long before the summer, so the DH is the same.
 #[test]
@@ -254,9 +276,30 @@ fn an_office_that_starts_warm() {
 /// `office-heated-and-cooled-by-its-air-units.json`, calculation Th-D: three groups whose air two units heat, with water of a boiler outdoors.
 #[test]
 fn the_office_with_air_units() {
+    office_with_air_units("");
+}
+
+/// The same with the meeting rooms as the real hall of the zone, and a glazed space before the west side of two of its groups (`other-summers.json`).
+#[test]
+fn an_office_with_a_hall_and_a_sunspace() {
+    office_with_air_units("office-with-a-hall-and-a-sunspace");
+}
+
+/// The same office with one extract fan that serves the two groups of its first unit, beside that unit, and with air inlets (`other-summers.json`).
+#[test]
+fn an_office_with_an_extraction_beside_its_unit() {
+    office_with_air_units("office-with-an-extraction-beside-its-unit");
+}
+
+/// `changed`: a building of `other-summers.json`, or nothing for that of the specification.
+fn office_with_air_units(changed: &str) {
+    let (hall, fan) = (changed.contains("hall"), changed.contains("extraction"));
     let mut s = site();
     let t = s.timetables(OFFICE);
-    let j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
+    let mut j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
+    if hall {
+        j = common::behind_glass(&j, &["west", "floor and roof, west"]);
+    }
     let house = j.get("house").unwrap();
     let factors = [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02];
     let groups: Vec<Vec<f64>> = (0..3)
@@ -269,17 +312,28 @@ fn the_office_with_air_units() {
             // Warm air.
             let at = behind.len() - 7;
             behind[at..at + 3].copy_from_slice(&[0.95, 0.5, 0.0]);
-            joined(&[&[0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0], &common::part(house, g, s.moisture, &numbers), &[0.0], &room_kinds(air_unit_rooms(i)), &vec![2.0; list(g, "windows").len()], &behind, &[0.0], &[0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 2.0]])
+            joined(&[if fan { [[0.0, 1.0, 90.0, 45.0, 20.0, 100.0, 0.5], [0.0, 1.0, 0.0, 0.0, 20.0, 100.0, 1.0], [0.0, 1.0, 60.0, 30.0, 20.0, 100.0, 1.0]][i].as_slice() } else { &[0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0] }, &common::part(house, g, s.moisture, &numbers), &[0.0], &room_kinds(air_unit_rooms(i)), &vec![2.0; list(g, "windows").len()], &behind, &[0.0], &[0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 2.0]])
         })
         .collect();
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &air_units(false), &[0.0, 0.0], &warm_pipes()]);
+    let glass = [[91.0, 90.0, 90.0, 1.8, 0.55, 0.1, 0.65, 0.1, 0.4], [71.75, 90.0, 10.0, 1.7, 0.5, 0.1, 0.65, 0.1, 0.1], [5.6, 0.0, 90.0, 1.8, 0.55, 0.1, 0.65, 0.1, 0.0]];
+    let space = common::space(&glass, [70.0, 0.4, 70.0, 2.2, 2.0, 4.0, 0.3], &if hall { vec![1, 2] } else { vec![] }.into_iter().map(|k| (k, &list(&j, "groups")[k])).collect::<Vec<_>>());
+    let mut units = air_units(false);
+    if fan {
+        // 250 m³/h, less by presence and 30 in empty hours, and 180 by a clock, through ducts of an unknown class with default sizes.
+        units[0] += 1.0;
+        units.extend([0.0, 0.0, 0.0, 2.0, 0.0, 3.0, 0.0, 0.0, 1.0, 250.0, 30.0, 0.9, 1.3, 0.0, 0.0, 1.0, 3.0, 0.0, 0.0, 1.0, 180.0, 0.0, 1.0, 1.15, 0.0, 0.0]);
+    }
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, if hall { 4.0 } else { 1.0 }, 0.0, 100.0, 0.3], &listed(&groups), &units, &[0.0, 0.0], &warm_pipes(), &if hall { joined(&[&[0.0, 1.0], &space]) } else { vec![] }]);
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
-    let j = read(&format!("{BUILDINGS}/{AIR_UNITS}.json"));
-    let d = j.get("calculations").unwrap().get("Th-D").unwrap();
+    let d = if !changed.is_empty() { other(changed) } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")).get("calculations").unwrap().get("Th-D").unwrap().clone() };
     compare(&a, d.get("year").unwrap(), &["east", "west", "meeting-rooms"]);
     let checks = d.get("checks").unwrap();
+    if !changed.is_empty() {
+        assert_eq!(a[7], num(checks, "hours with a window open"));
+        return;
+    }
     assert_eq!([a[7], a[23], a[24], a[25], a[26]], ["hours with a window open", "hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(|k| num(checks, k)));
 }
 
@@ -455,7 +509,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(&good[..good.len() - 1], "too short");
-    refused(&[good.clone(), vec![0.0]].concat(), "in place of");
+    // The two lists that may be left out, empty, and one number more.
+    refused(&[good.clone(), vec![0.0; 3]].concat(), "in place of");
     let at = good.len() - 3 - units.len();
     let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
     refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0; 3]), "Table 75");

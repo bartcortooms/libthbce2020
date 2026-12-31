@@ -21,6 +21,12 @@
 //! 5. The list of pipes to the warm coils of ventilation units, also to the coils of a unit of type 1, against frost and for the fresh air, `pipes-to-an-air-handling-unit` and `losses-of-the-pipes-to-an-air-handling-unit` (pp. 610 to 620). Each has
 //!    the number of its unit, counted through the systems of the whole building, and the numbers of `flat_plant::network` (part 7 of a group). Each unit once. A warm coil
 //!    needs them, also an electric one, with lengths and a pump of 0. The coils of a balanced unit do not: without them they are electric, and lose nothing. What a generation could not give in the hour before is not asked again here: this calculation has no generation.
+//!    A humidifier with steam (6) can have them too.
+//! 6. May be left out: the list of ventilation units with water in their air. Each has the number of its unit as in 5; for winter 0 nothing, 1 steam or 2 water that evaporates (`winter-treatment-of-an-air-unit`, p. 381, only types 1 and 2),
+//!    and `omega_cons`, the moisture that it aims at in kg of water per kg of dry air, 0 without; for summer 0 nothing, 1 direct, in the supply air, or 2 indirect, in the stale air in front of the exchanger (`evaporative-cooler-of-an-air-unit`,
+//!    pp. 375 and 384); `theta_i_base` in °C, above which the rooms call for it, raised to 22; and the two widths in K of Figure 73 (p. 366), `delta_theta_1` and `delta_theta_2`, which only a unit of type 4 uses, 0 otherwise.
+//!    Evaporative cooling and a coil that cools the fresh air exclude each other (Eq. 388).
+//! 7. May be left out, after 6: the list of sunspaces, 3 of a building in `flat_building.rs`.
 //!
 //! A boiler or a tank for several groups must stand outside the heated volume, and is then left out: none of its heat reaches the rooms, and the season only looks at the heat
 //! that is asked of it. One that stands inside is not calculated.
@@ -104,6 +110,7 @@ use crate::calendar::Hour;
 use crate::schedule::{Schedule, Timetables};
 use crate::seasons::Calc;
 use crate::storage::Storage;
+use crate::sunspace::{self, Lit, Sunspace};
 use crate::summer::Limits;
 use crate::usage::{fan_shares, of_homes, plugs, teaches};
 use crate::ventilation::{duct_class, BaseFlow, Outlet};
@@ -185,6 +192,7 @@ pub struct DhBuilding {
     pub pipes: Vec<SharedPipes>,
     pub taps: Vec<SharedTaps>,
     pub coils: Vec<UnitPipes>,
+    pub sunspaces: Vec<Sunspace>,
 }
 
 /// Water pipes to the coils of a ventilation unit: its place among all systems, the pipes, and the outdoor temperature of the coldest day for their water.
@@ -196,12 +204,13 @@ pub struct UnitPipes {
 }
 
 impl UnitPipes {
-    /// `systems`: whether each system has something for such pipes, and whether it has them already.
+    /// `systems`: whether each system has something for such pipes, which the caller compares once all is read, and whether it has them already.
     pub(crate) fn read(r: &mut Reader, systems: &mut [(bool, bool)]) -> R<UnitPipes> {
         let system = r.index(systems.len().max(1) - 1)?;
-        if !systems.get(system).is_some_and(|s| s.0) || std::mem::replace(&mut systems[system].1, true) {
+        if !systems.get(system).is_some_and(|s| !s.1) {
             return Err("building: pipes to a ventilation unit without a warm coil, or that has them already".into());
         }
+        systems[system].1 = true;
         let (pipes, coldest) = network(r)?;
         Ok(UnitPipes { system, pipes, coldest })
     }
@@ -216,9 +225,9 @@ impl UnitPipes {
     }
 }
 
-/// Each system has a warm coil or one against frost.
+/// Each system has a warm coil, one against frost or a humidifier with steam.
 pub(crate) fn warm_coils<'a>(systems: impl Iterator<Item = &'a AirSystem>) -> Vec<(bool, bool)> {
-    systems.map(|s| (s.unit.is_some_and(|u| u.exchanger.coil || u.treatment.warm.is_some()) || s.handler.as_ref().is_some_and(|h| h.warm.is_some() || h.treatment.warm.is_some() || h.exchanger.coil), false)).collect()
+    systems.map(|s| (s.takes_heat(), false)).collect()
 }
 
 pub(crate) fn ventilators(r: &mut Reader, usage: u8, area: f64) -> R<Vec<Fans>> {
@@ -336,7 +345,49 @@ fn treatment(r: &mut Reader, power: bool) -> R<Treatment> {
     if cold.is_some_and(|c| c.to < c.water + 2.0) || warm.is_some_and(|w| cold.is_some_and(|c| c.above <= w.below)) {
         return Err("building: a cold coil that cannot be as cold as it is set, or that cools while the warm one may heat".into());
     }
-    Ok(Treatment { warm, cold: cold.filter(|_| power) })
+    Ok(Treatment { warm, precools: cold.is_some(), cold: cold.filter(|_| power), ..Default::default() })
+}
+
+/// The last list of a building, for the units that have water in their air: a humidifier for winter (`winter-treatment-of-an-air-unit`, p. 381) and evaporative cooling (`evaporative-cooler-of-an-air-unit`, pp. 375 and 384).
+pub(crate) fn water_in_units(r: &mut Reader, mut systems: Vec<&mut AirSystem>) -> R<()> {
+    let e = |t: &str| Err(format!("building: {t}"));
+    let mut seen = vec![false; systems.len()];
+    r.many(1000, |r| {
+        let place = r.index(systems.len().max(1) - 1)?;
+        let (winter, to, summer, base) = (r.index(2)?, r.num()?, r.index(2)?, r.num()?);
+        let widths: [f64; 2] = r.list()?;
+        if seen.get(place) != Some(&false) {
+            return e("water in the air of a ventilation unit that is not there, or that has it already");
+        }
+        seen[place] = true;
+        let s = &mut *systems[place];
+        let follows = s.handler.as_ref().map_or(Follows::Nothing, |h| h.follows);
+        let t = match (&mut s.unit, &mut s.handler) {
+            (Some(u), _) => &mut u.treatment,
+            (_, Some(h)) => &mut h.treatment,
+            _ => return e("water in the air of an extraction"),
+        };
+        if winter > 0 {
+            if follows != Follows::Nothing {
+                return e("a humidifier for winter in a unit of type 3 or 4 (p. 380)");
+            }
+            if !(0.0..0.1).contains(&to) {
+                return e("a humidifier for more water than the air can hold");
+            }
+            t.moist = Some(Moistener { steam: winter == 1, to });
+        }
+        if summer > 0 {
+            if t.precools {
+                return e("AIR-UNIT-WATER: a coil that cools the fresh air beside evaporative cooling (Eq. 388)");
+            }
+            if follows == Follows::Flow && !(widths[0] >= 0.0 && widths[1] >= 0.0) {
+                return e("the temperatures of a unit whose flow follows them for evaporative cooling have a width below 0 (Table 61)");
+            }
+            t.water = Some(WaterCooler { direct: summer == 1, base, widths });
+        }
+        Ok(())
+    })?;
+    Ok(())
 }
 
 /// A unit of type 2, 3 or 4 behind its stronger ventilation. `by_unit`: whether the coils of a unit heat each group of the zone, and cool it.
@@ -510,7 +561,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION} for the summer comfort"));
     }
-    let zones = r.many(1000, |r| {
+    let mut zones = r.many(1000, |r| {
         let mut all = Vec::new();
         let zone = zone(rules, r, true, &mut |r, usage, g| {
             all.push(summer(rules, r, usage, g)?);
@@ -554,8 +605,15 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| s.handler.as_ref().is_some_and(|h| h.warm.is_some()) && !x.1) {
         return Err("building: the warm coil of a ventilation unit has no pipes".into());
     }
+    if r.at < r.v.len() {
+        water_in_units(r, zones.iter_mut().flat_map(|z| &mut z.systems).collect())?;
+    }
+    if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| x.1 && !s.takes_heat()) {
+        return Err("building: pipes to a ventilation unit without a warm coil".into());
+    }
+    let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
     r.end()?;
-    Ok(DhBuilding { zones, pipes, taps, coils })
+    Ok(DhBuilding { zones, pipes, taps, coils, sunspaces })
 }
 
 /// The equipment of a group during the year.
@@ -806,6 +864,7 @@ impl Desk {
             let from = ranges.last().map_or(0, |x: &Range<usize>| x.end);
             ranges.push(from..from + z.zone.groups.len());
         }
+        let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThD, p, s)).collect();
         let climate = &p.climate;
         let mut rooms = Vec::with_capacity(sun.len());
         let mut ready = sun.iter().zip(&panes);
@@ -851,10 +910,10 @@ impl Desk {
                 });
             }
         }
-        let shares_air: Vec<bool> = b.zones.iter().map(|z| z.zone.shares_air).collect();
+        let exchange: Vec<Exchange> = b.zones.iter().map(|z| z.zone.exchange).collect();
         let aired: Vec<[f64; 2]> = b.zones.iter().flat_map(|z| &z.summer).map(|s| s.aired).collect();
         let mut rho = vec![1.2; b.zones.iter().flat_map(|z| &z.systems).map(|s| s.groups.len()).sum()];
-        let ground = |rooms: &[Rooms], rho: &[f64], look: &mut dyn FnMut(usize, &Trace)| year(&Ground { rules: r, hours: &self.hours, climate, rooms, ranges: &ranges, shares_air: &shares_air, aired: &aired }, b, &warm, rho, look);
+        let ground = |rooms: &[Rooms], rho: &[f64], look: &mut dyn FnMut(usize, &Trace)| year(&Ground { rules: r, hours: &self.hours, climate, rooms, ranges: &ranges, exchange: &exchange, aired: &aired, spaces: &spaces }, b, &warm, rho, look);
         if r.summer_start == SummerStart::Steady {
             // The first hour is repeated until it ends as it began.
             let mut state = vec![([19.0, 19.0, 18.0, climate.air[0].we], 19.0); rooms.len()];

@@ -7,6 +7,17 @@
 //! The building:
 //! 1. `VERSION` of this file.
 //! 2. The number of zones, and then each zone.
+//! 3. May be left out: the list of sunspaces, glazed spaces without heating (`buffer-space-heated-side`, `glazed-buffer-space-control` and `glazed-buffer-space`, pp. 104 to 127). The summer comfort and the use of energy have
+//!    the same list. Each has:
+//!    - the list of masks for its faces and for what stands behind it, each as in `flat.rs`;
+//!    - the list of its outer walls: `A_ue` in m², alpha and beta in degrees, `U_ue` in W/(m²·K), `S_we_sp`, `S_we_ap`, `T_le_sp`, `T_le_ap`, `Rouv_max`, and its mask, 0 for none or from 1 its place in that list;
+//!    - `A_et` in m², which may be 0, `U_et_pb` in W/(m²·K), `Q_v_et_base` in m³/h and `Httf_et` in m;
+//!    - its blinds: 0 none, 1 inside, 2 outside; `V_ventc_lim` in m/s, 15 by default; `Part_ouv_et_inocc`;
+//!    - the list of the groups behind it, all of one zone whose number 3 is not 0. Each has the number of the group, counted through the building from 0; the W/K of the walls and bridges between it and the space, without any factor;
+//!      the list of these walls and bridges for the sun, each with its m² that take all sunlight, the same in the adaptive comfort period (only read for the summer comfort), alpha, beta, the flags `around` and `bridge` as for a facet of `flat.rs`,
+//!      and its mask; and the list of its windows towards the space, by their place from 0 among the windows of the group.
+//!      These walls and bridges are not in the conductance and the facets of the group. The areas for its leaks do count them. The windows are in its list like the others, with a share that opens of 0 (p. 255).
+//!    A space between groups of two zones is refused.
 //!
 //! A zone:
 //! 1. Its use, `Usage_number` of Table 4 (p. 57): 1 houses, 2 collective housing (component `kind-of-residential-building`), 3 offices, 4 primary and 5 secondary
@@ -15,7 +26,8 @@
 //! 2. Its timetables: 0 for those of the method, which are built in, or the number that `Desk::timetables` gave. They hold the setpoints, the hours, the heat of
 //!    people and appliances, and the kinds of rooms with their shares (`zone-schedules`, `occupants-and-internal-gains`). A use from 3 on needs timetables of
 //!    its own, never 0, with `is_hab` 0 for each kind of rooms.
-//! 3. Flag: the groups share their air (`zone-air-balance` with `imaginary-hall`). That is what the text says of every zone. 0 gives each group a balance of
+//! 3. How the groups share their air (`zone-air-balance`). 1 through an imaginary hall (`imaginary-hall`), which is what the text says of every zone without a real one. From 2 on through a real hall, a group for circulation
+//!    (pp. 133, 134 and 158): 2 for the first group of the zone, 3 for the second, and so on. It is a group like the others. 0 gives each group a balance of
 //!    its own and no hall, for which the specification has no component.
 //! 4. Flag: air crosses the zone. 1 only if all its flats go through and their inside doors leave a gap: `logements_traversants_ete` and
 //!    `portes_detalonnees` of `zone-wind-leaks`. Only used for use 2: Table 22 decides for the others.
@@ -36,6 +48,7 @@
 //!    - supply and extract: `q_spec_souffle` and `q_spec_repris` of `bbio-ventilation-flows` for the rooms of this group, both positive as for a house.
 //!      Not used from use 3 on, where they follow from use, reference area and hour: give 0.
 //!    - start: temperature of the air, 19 °C, of the mass, 18 °C, and the moisture outdoors in the first hour (`group-heat-balance`, `water-balance-of-a-group`).
+//!    - who opens a window: the noise class of each window can say that a control does, see `opening` in `flat.rs`.
 //!    - facets, windows and conductances: only what bounds this group. What stands between two dwellings: `contact-between-dwellings`.
 //! 4. Only from use 3 on, the rooms of this group for daylight and lamps (`rooms-and-lamps-of-other-uses`). A group of homes ends with 3.
 //!    - Flag `baies_type_1`: its halls of large volume have roof windows that are spread evenly. 0 without halls.
@@ -59,6 +72,8 @@ use crate::openings::windows_crossed;
 use crate::rules::*;
 use crate::calendar::Hour;
 use crate::schedule::{schedule, Schedule, Timetables};
+use crate::seasons::Calc;
+use crate::sunspace::{self, Lit, Sunspace};
 use crate::table_78::ROOMS;
 use crate::usage::{sleeps, Use, KNOWN};
 use crate::year::*;
@@ -80,7 +95,7 @@ pub struct GroupPart {
 pub struct ZonePart {
     pub usage: u8,
     pub timetables: usize,
-    pub shares_air: bool,
+    pub exchange: Exchange,
     pub crossed: bool,
     pub z: f64,
     pub h_plancher: f64,
@@ -164,7 +179,7 @@ pub(crate) fn zone(rules: &Rules, r: &mut Reader, installed: bool, more: &mut im
         return Err(format!("building: this program does not calculate use {usage}, only {}", known.join(", ")));
     }
     let timetables = r.index(10_000)?;
-    let (shares_air, crossed) = (r.flag()?, r.flag()?);
+    let (hall, crossed) = (r.index(1001)?, r.flag()?);
     let [z, h_plancher] = r.list()?;
     let groups = r.many(1000, |r| {
         let mut g = group(rules, r, usage, installed)?;
@@ -180,17 +195,27 @@ pub(crate) fn zone(rules: &Rules, r: &mut Reader, installed: bool, more: &mut im
     if groups.iter().any(|g| !(g.flat.reference > 0.0)) {
         return Err("building: every group needs a reference area above 0".into());
     }
-    Ok(ZonePart { usage, timetables, shares_air, crossed, z, h_plancher, groups })
+    let exchange = match hall {
+        0 => Exchange::None,
+        1 => Exchange::Imaginary,
+        n if n - 2 < groups.len() => Exchange::Real(n - 2),
+        _ => return Err("building: the hall of a zone is not one of its groups".into()),
+    };
+    Ok(ZonePart { usage, timetables, exchange, crossed, z, h_plancher, groups })
 }
 
-pub fn read(rules: &Rules, v: &[f64]) -> R<Vec<ZonePart>> {
+pub fn read(rules: &Rules, v: &[f64]) -> R<(Vec<ZonePart>, Vec<Sunspace>)> {
     let r = &mut Reader { v, at: 0 };
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION}"));
     }
-    let zones = r.many(1000, |r| zone(rules, r, false, &mut |_, _, _| Ok(())))?;
+    let mut zones = r.many(1000, |r| zone(rules, r, false, &mut |_, _, _| Ok(())))?;
+    if zones.is_empty() {
+        return Err("building: there is no zone".into());
+    }
+    let sunspaces = sunspace::read(r, zones.iter_mut().collect())?;
     r.end()?;
-    if zones.is_empty() { Err("building: there is no zone".into()) } else { Ok(zones) }
+    Ok((zones, sunspaces))
 }
 
 impl ZonePart {
@@ -200,7 +225,7 @@ impl ZonePart {
         let crossed = air_crosses(self.usage, self.crossed);
         let skins: Vec<Skin> = self.groups.iter().map(|g| Skin { facade: g.flat.facade, roof: g.flat.roof, q_4pa_surf: g.flat.q4 }).collect();
         let shared = shared_leaks(&skins);
-        if self.shares_air && !shared.iter().any(|(f, t)| f + t > 0.0) {
+        if self.exchange != Exchange::None && !shared.iter().any(|(f, t)| f + t > 0.0) {
             return Err("building: a zone without any leak has no air balance in this program: give a permeability above 0".into());
         }
         let none = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
@@ -213,7 +238,7 @@ impl ZonePart {
                 leaks.roof_at = None;
             }
             let inlets = if inlets { g.inlets } else { none };
-            let new = if self.shares_air { AirBalance::of_a_group } else { AirBalance::new };
+            let new = if self.exchange != Exchange::None { AirBalance::of_a_group } else { AirBalance::new };
             all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?);
         }
         Ok(all)
@@ -261,12 +286,14 @@ impl Desk {
     }
 
     /// The Bbio of a building, whose zones do not touch each other's results.
-    pub fn building_answer(&mut self, place: usize, rules: usize, zones: &[ZonePart], every_hour: bool) -> R<BuildingAnswer> {
+    pub fn building_answer(&mut self, place: usize, rules: usize, zones: &[ZonePart], sunspaces: &[Sunspace], every_hour: bool) -> R<BuildingAnswer> {
         let r = &self.rules.get(rules).ok_or("flat: no such set of rules")?.1;
         make_schedules(rules, r, zones.iter().map(|z| z.timetables), &self.timetables, &self.others, &self.hours, &mut self.schedules)?;
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
         let mut answers = Vec::with_capacity(zones.len());
         let mut every = Vec::new();
+        let spaces: Vec<Lit> = sunspaces.iter().map(|s| Lit::new(r, Calc::ThB, p, s)).collect();
+        let mut first = 0;
         for z in zones {
             let usage = z.usage(rules, &self.timetables, &self.others, &self.schedules)?.1;
             let s = usage.schedule;
@@ -282,8 +309,9 @@ impl Desk {
                     hours[k].extend_from_slice(&look_at(r, t));
                 }
             };
-            let results = if z.shares_air {
-                run_zone(&rooms, &mut plants, look)?
+            let results = if z.exchange != Exchange::None {
+                let before: Vec<&Lit> = spaces.iter().filter(|s| s.before(&(first..first + z.groups.len()))).collect();
+                run_zone(&rooms, z.exchange, (&before, first), &mut plants, look)?
             } else {
                 let mut all = Vec::with_capacity(rooms.len());
                 for (k, (x, plant)) in rooms.iter().zip(&mut plants).enumerate() {
@@ -292,6 +320,7 @@ impl Desk {
                 all
             };
             every.append(&mut hours);
+            first += z.groups.len();
             let groups: Vec<BbioAnswer> = results.into_iter().zip(&z.groups).map(|(x, g)| BbioAnswer::new(x, g.flat.reference)).collect();
             let parts: Vec<_> = groups.iter().zip(&z.groups).map(|(a, g)| (g.flat.reference, a.needs)).collect();
             answers.push((total(&parts)?, groups));
@@ -305,8 +334,8 @@ impl Desk {
         if !follow.is_empty() {
             return Err("building: it cannot follow another calculation".into());
         }
-        let zones = read(&self.rules.get(rules).ok_or("flat: no such set of rules")?.1, v)?;
-        let a = self.building_answer(place, rules, &zones, every_hour)?;
+        let (zones, sunspaces) = read(&self.rules.get(rules).ok_or("flat: no such set of rules")?.1, v)?;
+        let a = self.building_answer(place, rules, &zones, &sunspaces, every_hour)?;
         let mut out = Vec::new();
         let add = |t: &Total, out: &mut Vec<f64>| out.extend([t.bbio, t.needs[0], t.needs[1], t.needs[2], t.reference]);
         add(&a.total, &mut out);

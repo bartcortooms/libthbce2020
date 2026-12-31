@@ -503,6 +503,25 @@ fn the_office() {
     compare(&a, year("Th-C").get("year").unwrap(), year("Th-C").get("checks").unwrap());
 }
 
+/// The floor of the office, which has no sun, behind a space without a floor that is as cold as outdoors, and then behind one that keeps some warmth.
+#[test]
+fn a_space_as_cold_as_outdoors_changes_nothing() {
+    let mut s = site();
+    let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
+    let j2 = common::behind_glass(&j, &["floor above a crawl space, which is in its U"]);
+    let plain = work(&mut s, &j, &office());
+    let behind = |s: &mut Site, u: f64| {
+        let space = common::space(&[[10.0, 0.0, 90.0, u, 0.0, 0.0, 0.0, 0.0, 0.0]], [0.0, 0.0, 0.0, 0.0, 0.0, 15.0, 0.0], &[(0, &j2)]);
+        let v = joined(&[&work(s, &j2, &office()), &[0.0; 5], &[1.0], &space]);
+        s.run(&v)
+    };
+    let a = s.run(&plain);
+    for (x, y) in behind(&mut s, 1e10).iter().zip(&a) {
+        near(*x, *y, 1e-6);
+    }
+    assert!(behind(&mut s, 5.0)[3] < a[3] - 1.0);
+}
+
 /// One of the buildings of `other-energy.json`: the office with another use, other sizes and another system. The answer behind its first eight uses.
 fn other(name: &str) -> Json {
     thbce::json::parse(&std::fs::read_to_string("tests/other-energy.json").unwrap()).unwrap().get("buildings").unwrap().get(name).unwrap().clone()
@@ -724,16 +743,22 @@ fn an_office_with_one_machine_for_its_air() {
 /// `office-heated-and-cooled-by-its-air-units.json`, calculation Th-C: two units heat and cool three groups, with water of a boiler and of a cooling machine outdoors.
 #[test]
 fn the_office_with_air_units() {
-    office_with_air_units(false);
+    office_with_air_units(false, false);
 }
 
 /// The same with a second unit for the meeting rooms, of type 2, whose coils have pipes from the same boiler and the same machine (`other-energy.json`).
 #[test]
 fn an_office_with_a_second_air_unit() {
-    office_with_air_units(true);
+    office_with_air_units(true, false);
 }
 
-fn office_with_air_units(second: bool) {
+/// The same, and water cools the stale air of the unit with a flow that varies, which then follows the temperature of the rooms above 23 °C (`other-energy.json`).
+#[test]
+fn an_office_with_water_in_its_air() {
+    office_with_air_units(false, true);
+}
+
+fn office_with_air_units(second: bool, water: bool) {
     let mut s = site();
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
     let j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
@@ -781,18 +806,18 @@ fn office_with_air_units(second: bool) {
     let table = performance_table(Machine::CoolingWater, &Known::Measured(measured.iter().map(|(aval, amont, cop, pabs)| Cell { amont: *amont, aval: *aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap();
     let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(4)).unwrap();
     let cold = |unit: f64, flow: f64, pump: f64, inside: f64, outside: f64| vec![unit, 2.0, 0.0, 2.0, 7.0, 12.0, 5.0, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0];
-    let dh = if second { 500.0 } else { 1150.0 };
+    let dh = if second || water { 500.0 } else { 1150.0 };
     let mut coils = vec![cold(0.0, 3.0, 90.0, 30.0, 12.0), cold(1.0, 0.8, 35.0, 10.0, 8.0)];
     if second {
         coils.push(cold(2.0, 0.8, 35.0, 10.0, 8.0));
     }
     let cooler = joined(&[&listed(&coils), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat()]);
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat(), if water { &[0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 1.0, 1.5] } else { &[] }]);
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
-    let j = if second { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
-    let d = if second { j.get("buildings").unwrap().get("office-with-a-second-air-unit").unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
+    let j = if second || water { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
+    let d = if second || water { j.get("buildings").unwrap().get(if water { "office-with-water-in-its-air" } else { "office-with-a-second-air-unit" }).unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
     let year = d.get("year").unwrap().get("cep-of-a-building@building").unwrap();
     let checks = |k: &str| num(d.get("checks").unwrap(), k);
     near(a[0], per_year(year, "Cep"), 1e-8);

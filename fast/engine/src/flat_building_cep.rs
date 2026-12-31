@@ -43,6 +43,8 @@
 //!    - flag: its machine is the first heater of a generation of 3, a heat pump on the same source. The number of that generation follows, or 0 without the flag. The machine makes hot water first, then cold, and heats only in an hour in which
 //!      no cold is asked of it (pp. 674 to 681). It needs the same power at rest in both places.
 //! 11. May be left out: the list of what stands under the heat pumps of 3 that do not use outdoor air, as `Source::read` in `source.rs` reads each. Machines on one source share its heat and its pumps.
+//! 12. May be left out: the list of ventilation units with water in their air, 6 of `flat_building_dh.rs`. A humidifier with steam needs pipes like a warm coil, an electric one with lengths and a pump of 0.
+//! 13. May be left out, after 12: the list of sunspaces, 3 of a building in `flat_building.rs`.
 //!
 //! A zone: the first seven items of a zone in `flat_building.rs`, from its use to its list of groups, and then the list of its ventilation systems as in `flat_building_dh.rs`. Behind each system comes its electricity:
 //! - with a unit, also one with coils, `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
@@ -150,7 +152,7 @@ use crate::envelope::{heat_on_facets, Opaque};
 use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_building::{make_schedules, zone, ZonePart};
-use crate::flat_building_dh::{members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, warm_up, AirPower, SharedPipes, UnitPipes};
+use crate::flat_building_dh::{members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
 use crate::flat_plant::*;
 use crate::generation::*;
 use crate::heat_network::Substation;
@@ -165,6 +167,7 @@ use crate::room::*;
 use crate::rules::*;
 use crate::schedule::{appliances, Schedule};
 use crate::seasons::Calc;
+use crate::sunspace::{self, Lit, Sunspace};
 use crate::tank::Exchanger;
 use crate::usage::plugs;
 use crate::year::*;
@@ -237,6 +240,7 @@ pub struct ServedByLift {
 
 #[derive(Clone, Debug)]
 pub struct CepBuilding {
+    pub sunspaces: Vec<Sunspace>,
     pub zones: Vec<CepZone>,
     pub generations: Vec<Generation>,
     pub coolers: Vec<Cooler>,
@@ -600,12 +604,6 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let generations = r.many(1000, |r| generation(r, &groups, &mut heated, &mut watered, &mut units, &mut on))?;
     let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.treatment().cold.is_some(), false)).collect();
     let mut coolers = r.many(1000, |r| cooler(r, &mut cold_units, &mut on))?;
-    if systems().zip(&units).any(|(s, u)| u.0 != u.1 && s.unit.is_some_and(|u| u.exchanger.coil && u.treatment.warm.is_none())) {
-        return Err("CEP-FROST-COIL: a coil against frost in a ventilation unit has no pipes from a generation".into());
-    }
-    if units.iter().chain(&cold_units).any(|u| u.0 != u.1) {
-        return Err("CEP-COIL: a coil of a ventilation unit has no pipes from a generation".into());
-    }
     if groups.iter().enumerate().any(|(k, g)| g.pipes.is_some() != heated[k] || g.taps.is_some() != watered[k]) {
         return heaters_error("no generation heats a group that has only pipes, or makes its hot water");
     }
@@ -633,6 +631,17 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     if on.iter().any(|(s, family)| !sources.get(*s).is_some_and(|s| s.fits(*family))) {
         return heaters_error("a heat pump stands on a source that is not in the list, or that is of another kind");
     }
+    if r.at < r.v.len() {
+        water_in_units(r, zones.iter_mut().flat_map(|z| &mut z.systems).map(|s| &mut s.0).collect())?;
+    }
+    let systems = || zones.iter().flat_map(|z| &z.systems).map(|s| &s.0);
+    if systems().zip(&units).any(|(s, u)| !u.1 && s.unit.is_some_and(|u| u.exchanger.coil && u.treatment.warm.is_none())) {
+        return Err("CEP-FROST-COIL: a coil against frost in a ventilation unit has no pipes from a generation".into());
+    }
+    if systems().zip(&units).any(|(s, u)| s.takes_heat() != u.1) || cold_units.iter().any(|u| u.0 != u.1) {
+        return Err("CEP-COIL: a coil or a humidifier of a ventilation unit has no pipes from a generation, or pipes without a coil".into());
+    }
+    let groups: Vec<&Behind> = zones.iter().flat_map(|z| &z.behind).collect();
     for c in &coolers {
         let rooms: Vec<CoolingPipes> = c.rooms.iter().flat_map(|s| &s.pipes.groups).filter_map(|k| groups[*k].cold_pipes.map(|p| p.0)).collect();
         if c.coils.is_empty() && rooms.is_empty() {
@@ -651,8 +660,9 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     if zones.iter().flat_map(|z| &z.behind).any(|g| g.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && g.local.iter().filter(|f| f.shares[1] > 0.0).count() != 1) {
         return heaters_error("a coil whose flow of water follows the need stands in one emitter with fans");
     }
+    let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
     r.end()?;
-    Ok(CepBuilding { zones, generations, coolers, machines, sources, lifts, parks, panels, climate_zone, summer })
+    Ok(CepBuilding { sunspaces, zones, generations, coolers, machines, sources, lifts, parks, panels, climate_zone, summer })
 }
 
 /// What stands behind a group during the year. Its answer in `Given` is for the group alone, without a generation that it shares.
@@ -976,7 +986,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         walk.hour(x, i, &mut gs, &mut plants, |place, a| {
             let (z, w) = &powers[place];
             let occupied = zones[*z].schedule.slots[i].i_vent > 0.0;
-            used[VENTILATION] += if a.extra { w.extra } else { w.fans[occupied as usize] } + if a.past { 0.0 } else { w.exchanger };
+            used[VENTILATION] += if a.extra { w.extra } else { w.fans[occupied as usize] } + if a.past { 0.0 } else { w.exchanger } + a.pump;
             for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
                 *n += yes as u32;
             }
@@ -1213,6 +1223,7 @@ impl Desk {
             appliances.iter_mut().for_each(|w| *w *= area);
             zones.push(ZoneYear { schedule: usage.schedule, usage: z.zone.usage, reference: z.zone.groups.iter().map(|g| g.flat.reference).sum(), appliances });
         }
+        let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThC, p, s)).collect();
         let climate = &p.climate;
         let mut rooms = Vec::with_capacity(sun.len());
         let mut ready = sun.iter().zip(&panes);
@@ -1262,9 +1273,9 @@ impl Desk {
             .iter()
             .map(|(l, served)| l.year(&served.iter().map(|s| LiftZone { usage: zones[s.zone].usage, people: s.people, mobility_of_the_year: zones[s.zone].schedule.mobility.iter().sum(), load_of_all: s.load_of_all }).collect::<Vec<_>>()))
             .collect::<R<Vec<_>>>()?;
-        let shares_air: Vec<bool> = b.zones.iter().map(|z| z.zone.shares_air).collect();
+        let exchange: Vec<Exchange> = b.zones.iter().map(|z| z.zone.exchange).collect();
         let aired: Vec<[f64; 2]> = b.zones.iter().flat_map(|z| &z.behind).map(|s| s.aired).collect();
-        let mut out = year(&Ground { rules: r, hours: &self.hours, climate, rooms: &rooms, ranges: &ranges, shares_air: &shares_air, aired: &aired }, b, &zones, &warm, &plus, &lifts, &mut look)?;
+        let mut out = year(&Ground { rules: r, hours: &self.hours, climate, rooms: &rooms, ranges: &ranges, exchange: &exchange, aired: &aired, spaces: &spaces }, b, &zones, &warm, &plus, &lifts, &mut look)?;
 
         // Components cooling-lump-sum and cep-of-a-building.
         out.reference = zones.iter().map(|z| z.reference).sum();

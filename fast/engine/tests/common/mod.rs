@@ -62,6 +62,42 @@ pub struct Numbers {
     pub noise: f64,
 }
 
+/// A wall, bridge or window of the specification between the rooms and a sunspace.
+pub fn buffered(x: &Json) -> bool {
+    x.get("other_side").and_then(Json::str) == Some("buffer")
+}
+/// The same group with these walls, bridges and windows behind a sunspace.
+pub fn behind_glass(g: &Json, names: &[&str]) -> Json {
+    match g {
+        Json::Arr(a) => Json::Arr(a.iter().map(|x| behind_glass(x, names)).collect()),
+        Json::Obj(o) => {
+            let mut o: Vec<_> = o.iter().map(|(k, v)| (k.clone(), behind_glass(v, names))).collect();
+            if g.get("name").and_then(Json::str).is_some_and(|n| names.contains(&n)) {
+                o.push(("other_side".into(), Json::Str("buffer".into())));
+            }
+            Json::Obj(o.into_iter().collect())
+        }
+        x => x.clone(),
+    }
+}
+fn conductance(walls: &[&Json], bridges: &[&Json]) -> f64 {
+    walls.iter().map(|w| num(w, "A_k") * num(w, "U_k")).sum::<f64>() + bridges.iter().map(|b| num(b, "l_l") * num(b, "Psi_l")).sum::<f64>()
+}
+/// A sunspace as `sunspace::read` takes it. `faces`: area, alpha, beta, U, the factors for sun and light and the share that opens. `more`: floor, its U, its air, the height of the draught, blinds, wind limit, and the share that stays open at night.
+/// `groups`: with their number.
+pub fn space(faces: &[[f64; 9]], more: [f64; 7], groups: &[(usize, &Json)]) -> Vec<f64> {
+    let faces: Vec<Vec<f64>> = faces.iter().map(|f| joined(&[f, &[0.0]])).collect();
+    let sides: Vec<Vec<f64>> = groups.iter().map(|(k, g)| {
+        let of = |k: &str| list(g, k).iter().filter(|x| buffered(x)).collect::<Vec<_>>();
+        let (walls, bridges) = (of("walls"), of("bridges"));
+        let facet = |x: &Json, size: &str, end: &str, bridge: f64| vec![num(x, size) * num(x, &format!("S_f_c_{end}")), num(x, size) * num(x, &format!("S_f_e_{end}")), x.get("alpha").and_then(Json::num).unwrap_or(0.0), 90.0, 0.0, bridge, 0.0];
+        let facets: Vec<_> = walls.iter().map(|w| facet(w, "A_k", "k", 0.0)).chain(bridges.iter().map(|b| facet(b, "l_l", "l", 1.0))).collect();
+        let windows: Vec<_> = list(g, "windows").iter().enumerate().filter(|w| buffered(w.1)).map(|w| vec![w.0 as f64]).collect();
+        joined(&[&[*k as f64, conductance(&walls, &bridges)], &listed(&facets), &listed(&windows)])
+    }).collect();
+    joined(&[&[0.0], &listed(&faces), &more, &listed(&sides)])
+}
+
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();
@@ -69,7 +105,9 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let slope = |w: &Json| w.get("beta_b").map_or(90.0, |x| x.num().unwrap());
     let glass = |roof: bool| windows.iter().filter(|w| (slope(w) < 60.0) == roof).map(|w| num(w, "A_b")).sum::<f64>();
     let opaque = |kind: &str| walls.iter().filter(|w| w.get("Incl_k").unwrap().str() == Some(kind)).map(|w| num(w, "A_k")).sum::<f64>();
-    let h = walls.iter().map(|w| num(w, "A_k") * num(w, "U_k")).sum::<f64>() + bridges.iter().map(|b| num(b, "l_l") * num(b, "Psi_l")).sum::<f64>();
+    // What stands behind a sunspace is in the list of `space`.
+    let (walls, bridges): (Vec<&Json>, Vec<&Json>) = (walls.iter().filter(|x| !buffered(x)).collect(), bridges.iter().filter(|x| !buffered(x)).collect());
+    let h = conductance(&walls, &bridges);
     let height = num(house, "h_zone");
     let mut v = vec![flat::VERSION, n.area, n.reference, n.volume, n.adults, a_mq, c_mq, h, 0.0, n.q4, opaque("vertical") + glass(false), opaque("upward") + glass(true), 0.0, height];
     v.extend([wind_band(height, num(house, "h_plancher")) as f64, 1.5, 1.5, n.flows[0], n.flows[1], 19.0, 18.0, moisture]);
@@ -93,9 +131,10 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
         v.extend(if slope(w) < 30.0 { n.u_roof } else { n.u });
         v.extend(n.factors);
         v.extend(n.shutter);
-        v.extend([0.0; 12]);
+        // The settings of an automatic shutter: twilight, 20000 lx, 26 and 24 °C.
+        v.extend(if n.shutter[2] == 2.0 { [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20000.0, 26.0, 24.0, 10.0] } else { [0.0; 12] });
         // Not assumed, how far it opens, its noise class, what the shutter lets pass, and its mask.
-        v.extend([0.0, n.opens, n.noise, 1.0, i as f64 + 1.0]);
+        v.extend([0.0, if buffered(w) { 0.0 } else { n.opens }, n.noise, 1.0, i as f64 + 1.0]);
     }
     v.push(0.0);
     v

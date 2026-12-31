@@ -15,6 +15,7 @@ use crate::schedule::Schedule;
 use crate::seasons::*;
 use crate::shutters::*;
 use crate::storage::Storage;
+use crate::sunspace::{Lit, Neighbour, Reduced, State as SpaceState};
 use crate::usage::Use;
 
 /// Everything about one group of rooms that is known before the first hour.
@@ -263,6 +264,57 @@ pub struct Arrival {
     pub omega: f64,
 }
 
+impl Arrival {
+    /// The air that several groups give, as one flow with their heat and their water. `None` if none gives any.
+    pub fn together(from: impl Iterator<Item = Arrival>) -> Option<Arrival> {
+        let (mut q, mut heat, mut water) = (0.0, 0.0, 0.0);
+        for a in from {
+            q += a.q;
+            heat += a.q * (C_A + C_V * a.omega) * a.theta;
+            water += a.q * a.omega;
+        }
+        (q > 0.0).then(|| Arrival { q, theta: heat / (C_A * q + C_V * water), omega: water / q })
+    }
+}
+
+/// How the groups of a zone exchange air (pp. 133, 134 and 158).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Exchange {
+    /// Each has a balance of its own.
+    None,
+    /// Through a hall that only mixes what some give and others take, `imaginary-hall`.
+    Imaginary,
+    /// Through the group at this place, a real hall: a "groupe de circulation".
+    Real(usize),
+}
+
+/// The temperatures of the groups of a zone in the order of p. 134: those that give air to the hall, the hall, and those that take from it. `hall`: q_m_hall of each group, `omega`: moisture at the end of the hour before.
+/// A real hall is a group like the others. It gets the air of each group that gives, at its temperature at the end of this hour, and gives its own (`air-entering-a-group`, p. 159).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn temperatures_by_the_hall<P: Plant>(i: usize, exchange: Exchange, gs: &mut [Group], plants: &mut [P], moved: &[Moved], flows: &[AirFlows], hall: &[f64], omega: impl Fn(usize) -> f64) -> Result<(), String> {
+    let real = if let Exchange::Real(h) = exchange { Some(h) } else { None };
+    for k in 0..gs.len() {
+        if hall[k] <= NO_FLOW && real != Some(k) {
+            gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], None)?;
+        }
+    }
+    let mix = if let Some(h) = real {
+        let given = Arrival::together((0..gs.len()).filter(|k| *k != h && hall[*k] < -NO_FLOW).map(|k| Arrival { q: -hall[k], theta: gs[k].asked().now.i_end, omega: omega(k) }));
+        gs[h].temperatures(i, &mut plants[h], moved[h], flows[h], given)?;
+        Some((gs[h].asked().now.i_end, omega(h)))
+    } else if hall.iter().any(|q| *q > NO_FLOW) {
+        imaginary_hall((0..gs.len()).map(|k| (hall[k], gs[k].asked().now.i_end, omega(k))))
+    } else {
+        return Ok(());
+    };
+    for k in 0..gs.len() {
+        if hall[k] > NO_FLOW && real != Some(k) {
+            gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], mix.map(|(theta, omega)| Arrival { q: hall[k], theta, omega }))?;
+        }
+    }
+    Ok(())
+}
+
 /// What `Group::begin` found for its hour.
 #[derive(Default)]
 struct Begun {
@@ -280,6 +332,14 @@ struct Begun {
     saison: u8,
     sun_first: f64,
     shut_first: f64,
+}
+
+/// What stands behind sunspaces in an hour.
+struct Behind {
+    /// Losses of walls and bridges, W/K, and sun on them, W.
+    h: f64,
+    sun: f64,
+    windows: Vec<Option<Reduced>>,
 }
 
 /// What `Group::temperatures` found for its hour.
@@ -352,6 +412,8 @@ pub struct Group<'a> {
     start_of_cooling: Option<StartOfCooling>,
     today: Day,
     opened: bool,
+    /// `None` for a group without a sunspace, which is nearly every one.
+    behind: Option<Box<Behind>>,
     // The hour that is being calculated.
     b: Begun,
     w: Warmed,
@@ -408,7 +470,7 @@ impl<'a> Group<'a> {
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
-            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
+            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
         }
     }
 
@@ -422,6 +484,11 @@ impl<'a> Group<'a> {
     #[inline(always)]
     pub fn operative(&self) -> f64 {
         self.op1
+    }
+
+    /// A machine cools it, in the use of energy.
+    pub fn cooled(&self) -> bool {
+        self.r.i_clim && self.r.calc == Calc::ThC
     }
 
     /// Whether the group is in its cooling season, or without cooling in the one that it would have with it: for what cools without a machine (p. 363, and the readings `season-of-an-uncooled-group` of
@@ -441,6 +508,21 @@ impl<'a> Group<'a> {
     #[inline(always)]
     pub fn own_cooling_season(&self) -> bool {
         self.r.i_clim && self.season.aut_fr_pro
+    }
+
+    /// What a sunspace needs of it in hour `i`. Known after `seasons`.
+    pub fn beside_a_space(&self, i: usize) -> Neighbour {
+        Neighbour { heats: self.season.aut_ch_pro, cools: self.season.aut_fr_pro, sleeps: self.r.usage.sleeps, occupied: self.r.usage.schedule.slots[i].i_occ, operative: self.op1 }
+    }
+
+    /// Walls of `h` W/K that take `sun` W without the space, and the windows with these numbers, stand behind a sunspace in this hour. For each of its sunspaces, before `begin`.
+    pub fn stands_behind(&mut self, b: Reduced, h: f64, sun: f64, windows: &[usize]) {
+        let all = self.behind.get_or_insert_with(|| Box::new(Behind { h: 0.0, sun: 0.0, windows: vec![None; self.r.windows.len()] }));
+        all.h += h * b.walls;
+        all.sun += sun * b.sun;
+        for k in windows {
+            all.windows[*k] = Some(b);
+        }
     }
 
     /// Whether the equipment takes over the season in hour `i`, as `seasons` does it: at the first hour of a day in Th-C.
@@ -639,6 +721,7 @@ impl<'a> Group<'a> {
         let (opening, rouv, branch, bays) = (&mut self.opening[..kinds.len()], &mut self.rouv[..kinds.len()], &mut self.branch[..nw], &mut self.bays[..nw]);
         let (op1, two_before, three_before) = (self.op1, self.two_before, self.three_before);
         let panes = &r.panes[..nw];
+        let behind = self.behind.as_deref();
         let mut open = false;
         for (k, kind) in kinds.iter().enumerate() {
             rouv[k] = window_opening(rules, kind, &oh, &mut opening[k]);
@@ -649,7 +732,15 @@ impl<'a> Group<'a> {
         let (mut total, mut a1, mut a2) = (0.0, [0.0; 4], [0.0; 4]);
         for k in 0..nw {
             let y = &panes[k];
-            let p = &y.panes[i];
+            let mut p = &y.panes[i];
+            // Component window-heat-and-light: b_therm_b, b_solaire_b and b_ecl_b. The shutters see the light behind the space too.
+            let reduced;
+            let space = behind.and_then(|b| b.windows[k]);
+            if let Some(b) = space {
+                let times = |x: [f64; 2], by: f64| [x[0] * by, x[1] * by];
+                reduced = Pane { s1: times(p.s1, b.sun), s2: times(p.s2, b.sun), s3: times(p.s3, b.sun), light: times(p.light, b.light), etp: p.etp * b.light };
+                p = &reduced;
+            }
             let mut c = Closing::default();
             let mut automatic = false;
             if shutters[k].protection != Protection::None {
@@ -673,7 +764,8 @@ impl<'a> Group<'a> {
             }
             let q = c.ratio();
             let o = 1.0 - q;
-            h_ges += window_conductance(&y.h, automatic, &c);
+            let lost = window_conductance(&y.h, automatic, &c);
+            h_ges += space.map_or(lost, |b| lost * b.windows);
             s1 += o * p.s1[0] + q * p.s1[1];
             s2 += o * p.s2[0] + q * p.s2[1];
             s3 += o * p.s3[0] + q * p.s3[1];
@@ -757,6 +849,16 @@ impl<'a> Group<'a> {
         self.lamps_before = b.lamps;
         let heat = r.usage.heat(i, r.n_adeq, r.room.a_gr) + 0.5 * warm;
         let gains = Gains { f_s1: b.s1, f_s3: b.s3, conv: heat + self.given.recup_conv + self.fan_heat, rad: heat + self.given.recup_rad };
+        // Behind a sunspace the walls lose something else in every hour.
+        let behind = self.behind.as_mut().map(|b| (std::mem::take(&mut b.h), std::mem::take(&mut b.sun)));
+        let changed;
+        let (room, on_walls) = match behind {
+            None => (&r.room, 0.0),
+            Some((h, sun)) => {
+                changed = r.room.with_walls(r.room.h_th_kpt + h)?;
+                (&changed, sun)
+            }
+        };
         let slow = match &mut self.storage {
             Some(s) => s.hour(rules, i + 1),
             None => 0.0,
@@ -767,13 +869,13 @@ impl<'a> Group<'a> {
             theta_e: air.t_e,
             h_ges: b.h_ges,
             phi_sl: b.s2,
-            phi_sh: r.opaque.phi_sh[i],
+            phi_sh: r.opaque.phi_sh[i] + on_walls,
             phi_slow: slow,
             theta_mq_previous: mq,
         };
         // With wind outside and open shutters this may hold in one hour and not in the next.
         r.room.check_windows(b.h_ges)?;
-        let y = hour_balance(rules, &r.room, &input, group_gains(rules, &r.room, &gains));
+        let y = hour_balance(rules, room, &input, group_gains(rules, room, &gains));
         let op_free = y.free.op_mean(rules);
         let again = plant.restart(i, aut_ch_eff, &y, mq);
         let again_fr = plant.restart_cooling(i, r.i_clim && aut_fr_eff);
@@ -945,10 +1047,10 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
     Ok(g.out)
 }
 
-/// The year of the groups of one zone that share their air: one pressure for all (`zone-air-balance`), and a hall that only mixes what some give and others
-/// take (`imaginary-hall`). Each group has its own equipment. The order in an hour is that of p. 134: the groups that give air to the hall end their hour
-/// first, then the hall, then those that take from it. `look` also gets the number of the group.
-pub fn run_zone<P: Plant>(groups: &[Rooms], plants: &mut [P], mut look: impl FnMut(usize, &Trace)) -> Result<Vec<RoomsResult>, String> {
+/// The year of the groups of one zone that share their air: one pressure for all (`zone-air-balance`), and a hall.
+/// Each group has its own equipment. The order in an hour is that of p. 134. `spaces`: the sunspaces before these groups, whose first one is `first` in the building.
+/// `look` also gets the number of the group.
+pub(crate) fn run_zone<P: Plant>(groups: &[Rooms], exchange: Exchange, (spaces, first): (&[&Lit], usize), plants: &mut [P], mut look: impl FnMut(usize, &Trace)) -> Result<Vec<RoomsResult>, String> {
     let n = groups.len();
     if n == 0 || plants.len() != n {
         return Err("a zone needs at least one group, and each group its equipment".into());
@@ -957,10 +1059,16 @@ pub fn run_zone<P: Plant>(groups: &[Rooms], plants: &mut [P], mut look: impl FnM
     let mut gs: Vec<Group> = groups.iter().zip(plants.iter_mut()).map(|(r, p)| Group::new(r, p.before())).collect();
     let mut guess = FIRST_PRESSURE;
     let (mut moved, mut states, mut flows, mut hall) = (vec![Moved::default(); n], Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+    let mut between = vec![SpaceState::default(); spaces.len()];
     for i in 0..hours.len() {
         states.clear();
-        for (k, g) in gs.iter_mut().enumerate() {
+        for g in &mut gs {
             g.seasons(i)?;
+        }
+        for (x, s) in spaces.iter().zip(&mut between) {
+            x.hour(i, hours, climate, s, &mut gs, first);
+        }
+        for (k, g) in gs.iter_mut().enumerate() {
             g.begin(i);
             let (theta_i, omega) = g.air();
             moved[k] = plants[k].air(i, theta_i, omega, g.may_heat());
@@ -969,17 +1077,7 @@ pub fn run_zone<P: Plant>(groups: &[Rooms], plants: &mut [P], mut look: impl FnM
         let air = &climate.air[i];
         zone_air_balance(&states, air.t_e, air.we, air.wind, guess, &mut flows, &mut hall);
         guess = flows[0].p_ib;
-        for k in 0..n {
-            if hall[k] <= NO_FLOW {
-                gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], None)?;
-            }
-        }
-        let mix = imaginary_hall((0..n).map(|k| (hall[k], gs[k].asked().now.i_end, states[k].2)));
-        for k in 0..n {
-            if hall[k] > NO_FLOW {
-                gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], mix.map(|(theta, omega)| Arrival { q: hall[k], theta, omega }))?;
-            }
-        }
+        temperatures_by_the_hall(i, exchange, &mut gs, plants, &moved, &flows, &hall, |k| states[k].2)?;
         for (k, g) in gs.iter_mut().enumerate() {
             let given = plants[k].hour(g.asked())?;
             g.end(i, given, plants[k].has_pipes(), plants[k].tank(), &mut |t: &Trace| look(k, t))?;

@@ -49,6 +49,7 @@ pub mod shutters;
 pub mod solar;
 pub mod solar_water;
 pub mod storage;
+pub mod sunspace;
 pub mod summer;
 pub mod table_78;
 pub mod tank;
