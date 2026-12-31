@@ -59,6 +59,7 @@ jobs:
         run: echo "found=true" >> "$GITHUB_OUTPUT"
 
   # Whether a pull request changes nothing but documents. Then the calculation and the page are those of main, which were checked.
+  # And whether it changes only the page and documents: then the tests of the library alone have nothing new to find (tests/about-page.js).
   # A list that cannot be read, or is as long as GitHub shows at most (3000), counts as a change of everything.
   scope:
     if: github.event_name == 'pull_request'
@@ -68,6 +69,7 @@ jobs:
       pull-requests: read
     outputs:
       words: ${{ steps.files.outputs.words }}
+      page: ${{ steps.files.outputs.page }}
     steps:
       - id: files
         env:
@@ -75,8 +77,10 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > files
-          if [ -s files ] && [ "$(wc -l < files)" -lt 3000 ] && ! grep -qvE '\.md$' files; then
-            echo "words=true" >> "$GITHUB_OUTPUT"
+          if [ -s files ] && [ "$(wc -l < files)" -lt 3000 ]; then
+            if ! grep -qvE '\.md$' files; then echo "words=true" >> "$GITHUB_OUTPUT"
+            elif ! grep -qvE '\.md$|^examples/|^layout/|^usability/|^tests/atelier' files; then echo "page=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
   check:
@@ -85,6 +89,7 @@ jobs:
     uses: ./.github/workflows/checks.yml
     with:
       words: ${{ needs.scope.outputs.words == 'true' }}
+      page: ${{ needs.scope.outputs.page == 'true' }}
 
   build:
     needs: checked
