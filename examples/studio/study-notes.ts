@@ -1696,6 +1696,13 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'Ceiling fans, which we do not calculate in a building without homes yet.'
     )
   ],
+  OFFICE_SUNLIT_SPACE: () => [
+    L('un espace tampon solarisé', 'a sunlit unheated space'),
+    L(
+      'Un espace non chauffé et ensoleillé, comme un hall vitré. Notre Bbio en tient compte. Dans un bâtiment sans logements, notre DH et notre Cep ne le calculent pas encore.',
+      'An unheated space in the sun, such as a glazed hall. Our Bbio counts it. In a building without homes our DH and Cep do not calculate it yet.'
+    )
+  ],
   OFFICE_PROTECTION: () => [
     L('des protections solaires', 'sun protection'),
     L(

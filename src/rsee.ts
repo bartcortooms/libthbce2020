@@ -605,12 +605,11 @@ function importBuilding(source: Source, ledger: Ledger, summary: RseeBuilding, o
   const origin = 'RSEE thermal input, engine version ' + source.version + ', building ' + (position + 1) + ' of ' + count
   if (source.joined.has(node)) noteJoined(mapped)
   const zones = importZones(zonesOf(ledger, node), { ledger, mapped, approximated, dropped, supplied, bufferOf, envelope, flats, rooms, permitFromMay2026, origin, id })
-  const sunlit = sunlitPart(sunspaces.values(), ledger)
+  const initial = options.initial ?? initialDefault, sunlit = sunlitPart(sunspaces.values(), ledger, rooms && initial.massC)
 
   dropped.add('BBIO_CEILING', 'The Bbio ceiling is not recomputed. The file\'s own Bbio_max is shown when present.')
   dropped.add('LIFE_CYCLE', 'The project administration and the life-cycle (carbon) part of the study. They lie outside the thermal input and are not examined.')
 
-  const initial = options.initial ?? initialDefault
   if (!options.initial) {
     defaults.add('INITIAL_STATE', 'No starting state in the file. The thermal mass ' + (rooms ? 'and the air start' : 'starts') + ' at ' + initial.massC + ' °C and the indoor air holds ' +
       initial.humidityKgPerKg * 1000 + ' g of water per kg, at the end of hour zero.')
@@ -668,9 +667,9 @@ const sunspaceOf = (item: XmlNode, index: number, id: string, notes: Pick<ZoneCo
 }
 
 /** The sunlit spaces that something faces. */
-function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger) {
+function sunlitPart(spaces: Iterable<{ readonly item: XmlNode, readonly space: Sunspace }>, ledger: Ledger, roomsInBbioC: number | undefined) {
   const solarizedBuffers = [...spaces].flatMap(({ item, space }) => {
-    const declared = space.declaration()
+    const declared = space.declaration(roomsInBbioC)
     if (!declared) ledger.cover(item)
     return declared ?? []
   })
@@ -735,9 +734,20 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
   return zones
 }
 
+/** Annexe III Tableau 30 (pp. 153 and 154), m³/(h·m²). */
+const defaultQ4PaSurf: Readonly<Record<1 | 2 | UseOfRooms, number>> = { 1: 0.6, 2: 1, 3: 1.7, 4: 1.7, 5: 1.7, 7: 1.7, 25: 1.7, 26: 1.7, 27: 1.7 }
+
 /** The airtightness that the file has for a group. The zone has one: see `airtightnessOfZone`. */
-export function airtightnessOf(group: XmlNode, { ledger, mapped }: ZoneContext, label: string): number {
+export function airtightnessOf(group: XmlNode, { ledger, mapped, flats, rooms }: ZoneContext, label: string): number {
   const permeability = ledger.child(group, 'Permeabilite') ?? group
+  // AMB-572: 1 is an entered value, 0 the default of the method. That one is not raised for a sample or for works, as a measured one is.
+  if (choiceOf(ledger, permeability, 'Valeur_Saisie_Defaut_Q4PaSurf', [0, 1]) === 0) {
+    const value = defaultQ4PaSurf[rooms ?? (flats ? 2 : 1)], written = optionalOf(ledger, permeability, 'Q4PaSurf')
+    ledger.cover(permeability)
+    mapped.append('PERMEABILITY_DEFAULT', label + 'The file asks for the default airtightness of the method, not for a measured one: ' + value + ' m³/(h·m²) for this use (Annexe III §5.6.3.3.3, Tableau 30, AMB-572).' +
+      (written && written !== value ? ' The ' + written + ' written beside it is not used.' : ''))
+    return value
+  }
   const entered = numberOf(ledger, permeability, 'Q4PaSurf', 'Permeabilite')
   // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2. The flag reads
   // the other way round: 0 is a measurement by sampling, 1 a measurement on the building itself.

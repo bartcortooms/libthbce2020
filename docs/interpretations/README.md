@@ -452,3 +452,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-560 | One share of power at rest for all modes | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
 | AMB-570 | Equipment of a school in a study file | [Teaching](teaching.md#cep-of-teaching) |
 | AMB-571 | A date without a category of external constraint | [Teaching](teaching.md#cep-of-teaching) |
+| AMB-572 | The default airtightness in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |

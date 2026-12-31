@@ -12,10 +12,13 @@ No result of a declaration that 0.21.0 accepts changes. The reading of our studi
 - **Schools in several groups** have a DH and a Cep with `simulateGroups`, also with a ventilation unit, heaters or a tank for several groups. They were refused. (AMB-485)
 - **An office study with the date of its permit and no category of external constraint** keeps that date. Before, the date was dropped and the lifts made the trips of the edition of 2026. No study that we have changes. (AMB-571)
 
+- **A study file that asks for the default airtightness** gets that of the method for its use: 0.6 m³/(h·m²) for a house, 1 for flats and 1.7 for the other uses that are read. The value beside it was used, and a 0 there stopped the calculation. This was reported to us. No study that we have changes. (AMB-572)
+- **Offices, schools and other uses beside a sunlit unheated space** have a Bbio from their study file. The space started with rooms at 19 °C and the rooms themselves at 18 °C, so the calculation refused them. This was reported to us. Their DH does not have such a space yet, and the import says so with `OFFICE_SUNLIT_SPACE`. (AMB-246)
+
 ### Declarations and interface
 
 - **`dhFiling`** can have the date of the permit alone. There is then no highest DH, and the date still decides the edition. (AMB-571)
-- **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED` and `NO_NOISE_CATEGORY`.
+- **New notes of the import:** `SCHOOL_YEAR_NOT_COMPARED`, `NO_NOISE_CATEGORY` and `PERMEABILITY_DEFAULT`. `PERMEABILITY_FLAGS` is now about remaining works alone.
 - **The Atelier** shows the DH, Cep and Cep,nr of a school from its study beside those of the file, and says that no study of a school was compared.
 
 ## 0.21.0

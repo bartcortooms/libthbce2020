@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  compileBioclimatic, importRsee, importRseeGroups, importRseeZones, RseeImportError, simulate, simulateGroups, compileDeclaration, siteOf, teachingClimate
+  compileBioclimatic, importRsee, importRseeGroups, importRseeOffice, importRseeZones, RseeImportError, simulate, simulateGroups, compileDeclaration, siteOf, teachingClimate
 } from '../dist/index.js'
 import { meanHome } from '../dist/method/authoring/mean-home.js'
 import { syntheticRsee, zonedFlats } from './rsee-fixture.js'
@@ -41,6 +41,16 @@ describe('a sunlit unheated space in a study file', () => {
     expect(report.unrecognised).toEqual([])
     expect(codes(report.mapped)).toContain('SUNLIT_SPACE')
     expect(codes([...report.approximated, ...report.dropped]).filter(code => /SUNLIT_SPACE_(AIR|BLINDS)/.test(code))).toEqual([])
+  })
+
+  it('starts with the rooms beside it, which in other uses than homes have the temperature of their walls', () => {
+    for (const [usage, bbioC] of [[1, 19], [3, 18]]) {
+      const { building, bbio } = importRsee(house({}, { usage })).declaration, [{ startupByMode }] = building.solarizedBuffers
+      expect(['TH_B', 'TH_C', 'TH_D'].map(mode => Object.values(startupByMode[mode].previousGroupOperativeC))).toEqual([[bbioC], [19], [19]])
+      if (usage === 3) expect(bbio.initialization.fixed.air).toBe(bbioC)
+    }
+    // The DH of offices does not have such a space, and the import says so.
+    expect(codes(importRseeOffice(house({}, { usage: 3 })).blockers)).toContain('OFFICE_SUNLIT_SPACE')
   })
 
   it('says what it supposed', () => {

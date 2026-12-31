@@ -81,6 +81,7 @@ const wording = {
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically by settings of their own. Only the default settings are calculated.',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
+  OFFICE_SUNLIT_SPACE: 'A sunlit unheated space, such as a glazed hall. The Bbio counts it, and the DH and the Cep of buildings without homes do not have it yet.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
   OFFICE_CONTENT: 'The thermal input holds content which the importer does not recognise.'
 } as const
@@ -357,6 +358,7 @@ function compareEnvelope({ declaration, report }: RseeImport, { records, approxi
   if (unread.length < report.unrecognised.length) approximated.add('RUN_OPTION')
   if (unread.length) blockers.add('OFFICE_CONTENT', unread.length)
   if (records.list(records.group, 'Brasseur_Air_Collection', 'Brasseur_Air').some(fan => !records.off(fan, 'Nb'))) blockers.add('OFFICE_CEILING_FANS')
+  if (declaration.building.solarizedBuffers?.length) blockers.add('OFFICE_SUNLIT_SPACE')
   if (declaration.building.zones[0]!.isCooled) approximated.add('COOLING_SWITCHED_OFF')
 }
 
