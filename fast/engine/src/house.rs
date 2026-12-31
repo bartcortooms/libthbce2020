@@ -270,7 +270,7 @@ impl Engine {
         for w in &shell.windows {
             let y = match self.panes[k].iter().find(|(o, a, g, _)| same_glass(o, w) && *a == alb && *g == shell.area) {
                 Some(x) => x.3.clone(),
-                None => Rc::new(window_year(&self.rules, &mut self.suns[k], &climate, calc, w, alb, shell.area)),
+                None => Rc::new(window_year(&self.rules, &mut self.suns[k], &climate, calc, w, alb, Daylight::home(shell.area))),
             };
             kept.push((w.clone(), alb, shell.area, y));
         }
@@ -316,6 +316,7 @@ impl Engine {
             balance: AirBalance::new(rules, leaks, inlets, shell.site.altitude, shell.above_ground, shell.height)?,
             volume: shell.volume,
             n_adeq,
+            lamps: None,
             i_clim: calc == Calc::ThB,
             crossed: true,
             httf: draught_height(rules, true, shell.openings),
@@ -357,7 +358,7 @@ impl Engine {
             Ok(Year { rooms: r, uses: plant.months, counts: plant.counts })
         } else {
             let q = bbio_ventilation_flow(shell.bbio_flows.0, shell.bbio_flows.1);
-            let mut plant = BbioPlant { climate: &climate, q_souffle: q, q_repris: q };
+            let mut plant = BbioPlant::constant(&climate, q, q);
             Ok(Year { rooms: run(&rooms, &mut plant, |t| look(t, f64::NAN))?, ..Default::default() })
         }
     }
@@ -421,7 +422,7 @@ impl Engine {
     }
 }
 
-/// Bbio in points: component `bbio`, p. 1378. The needs in kWh/m².
+/// Bbio in points: component `bbio-of-a-group`, pp. 1359 and 1360. The needs in kWh/m².
 pub fn bbio_points(y: &Year, area: f64) -> ([f64; 3], f64) {
     let b = [0, 1, 2].map(|k| y.rooms.months.iter().map(|m| m[k]).sum::<f64>() / (1000.0 * area));
     (b, 2.0 * b[0] + 2.0 * b[1] + 5.0 * b[2])

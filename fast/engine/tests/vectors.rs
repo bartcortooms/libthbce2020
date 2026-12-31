@@ -4,7 +4,7 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, balanced::*, bbio::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutters::*, solar::*, storage::*, summer::*, tank::*, usage::Use, ventilation::*};
+use thbce::{air::*, balanced::*, bbio::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, table_78::ROOMS, tank::*, usage::Use, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -135,22 +135,37 @@ fn protection(g: &G) -> Result<Protection, Stop> {
     }
 }
 
+/// A timetable with one factor for all weeks and one for all hours.
+fn same_all_year(a: f64, s: f64) -> thbce::schedule::Table {
+    thbce::schedule::Table { week: [[s; 24]; 7], year: [4, 4, 5, 4, 5, 4, 4, 5, 4, 4, 5, 4].map(|n| vec![a; n]).to_vec() }
+}
+
+/// The place of the use in a table of all uses.
+fn use_of(g: &G) -> usize {
+    g.w("Usage_number").parse::<usize>().unwrap() - 1
+}
+
+/// A zone with a number that is not in Table 4 does not come this far in the engine: `flat_building.rs` refuses it.
+fn a_use(g: &G) -> Result<(), Stop> {
+    if use_of(g) < 28 { Ok(()) } else { Err(Refused("no such use".into())) }
+}
+
 fn shutter(g: &G, r: &Rules) -> Out {
-    only(["1", "2"].contains(&g.w("Usage_number")), "another use than homes")?;
+    a_use(g)?;
     let control = match g.w("management") {
         "automatic" => Control::Automatic(Automation { presence_detector: g.w("presence_detector") == "present", clock: Clock::None, eclim_auto: 0.0, toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: g.n("Vventlim_auto"), assumed: false }),
         _ if g.w("drive") == "motor" => Control::Motor,
         _ => Control::ByHand,
     };
     let s = Shutter { protection: protection(g)?, outside: g.w("side") == "outside", control, second: g.w("second_protection") == "present" };
-    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max"), p_occ: if g.w("Usage_number") == "1" { 0.5 } else { 0.7 }, p_derog: 0.25 };
+    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max"), family: FAMILY[use_of(g)], p_occ: POCC[use_of(g)], p_derog: PDEROG[use_of(g)] };
     let c = shutter_closing(r, &s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"), g.n("Rprot1_auto"));
     // Without anyone at home the share moved by people has no effect.
     Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])
 }
 
 fn automation(g: &G, r: &Rules) -> Out {
-    only(g.w("Usage_number") == "1" || g.w("Usage_number") == "2", "another use than a house")?;
+    a_use(g)?;
     let clock = match g.w("type_horl") {
         "none" => Clock::None,
         "twilight" => Clock::Twilight,
@@ -158,12 +173,11 @@ fn automation(g: &G, r: &Rules) -> Out {
     };
     let a = Automation { presence_detector: false, clock, eclim_auto: g.n("Eclim_auto"), toph_limh: g.n("Toph_1limh_auto"), toph_limb: g.n("Toph_1limb_auto"), vventlim_auto: 0.0, assumed: false };
     let mut b = g.b("branche_previous");
-    let (j, x) = shutter_automation(r, &a, g.n("Saison_gr") as u8, g.b("i_occ_zone"), g.n("Etp_ev") * g.n("b_ecl_b"), g.n("Hleg") as u8, g.n("Hleg_deb") as u8, g.n("theta_op_1"), &mut b);
+    let (j, x) = shutter_automation(r, &a, FAMILY[use_of(g)] == 0, g.n("Saison_gr") as u8, g.b("i_occ_zone"), g.n("Etp_ev") * g.n("b_ecl_b"), g.n("Hleg") as u8, g.n("Hleg_deb") as u8, g.n("theta_op_1"), &mut b);
     Ok(vec![("Jour_auto", v(f(j))), ("Rprot1_auto", v(x)), ("branche", v(f(b)))])
 }
 
 fn opening(g: &G, r: &Rules) -> Out {
-    only(g.b("i_hebergement"), "another use than a home")?;
     let own = (g.w("settings") != "default").then(|| [g.n("own_ouv2"), g.n("own_ouv1"), g.n("own_fer1"), g.n("own_fer2"), g.n("own_seuil_bas"), g.n("own_seuil_haut"), g.n("own_dtheta_ext_int")]);
     let (automatic, over) = match g.w("management") {
         "manual" => (false, true),
@@ -206,7 +220,6 @@ fn airflow(g: &G, r: &Rules) -> Out {
 
 fn leaks(g: &G, _: &Rules) -> Out {
     let usage: u8 = g.w("Usage_number").parse().unwrap();
-    only(usage <= 2 || g.w("origine_Q_4Pa") == "measured" && g.n("travaux_restants") == 0.0, "the airtightness of another use than homes")?;
     let q = |x: f64| q_4pa_surf(usage, match g.w("origine_Q_4Pa") { "default" => None, w => Some((x, w == "sampled")) }, g.b("travaux_restants"));
     let skins: Vec<Skin> = (0..g.len("Q_4Pa_mesure"))
         .map(|i| Skin { facade: g.l("A_gr_opv")[i] + g.l("A_baies_v")[i], roof: g.l("A_gr_ophh")[i] + g.l("A_baies_h")[i], q_4pa_surf: q(g.l("Q_4Pa_mesure")[i]) })
@@ -258,7 +271,11 @@ fn hall(g: &G, _: &Rules) -> Out {
 }
 
 fn bbio_flows(g: &G, _: &Rules) -> Out {
-    only(["1", "2"].contains(&g.w("Usage_number")), "another use than homes")?;
+    if use_of(g) > 1 {
+        let (empty, occupied) = bbio_flows_of_other_uses(use_of(g) as u8 + 1, g.n("SREF_gr"));
+        let q = if g.n("I_vent") > 0.0 { occupied } else { empty };
+        return Ok(vec![("q_spec_souffle", v(q)), ("q_spec_repris", v(-q))]);
+    }
     let of = |side: &str| bbio_ventilation_flow(g.n(&format!("q_spec_{side}_conv_pointe")), g.n(&format!("q_spec_{side}_conv_base")));
     Ok(vec![("q_spec_souffle", v(of("souffle"))), ("q_spec_repris", v(-of("rep")))])
 }
@@ -295,28 +312,78 @@ fn gains(g: &G, r: &Rules) -> Out {
 }
 
 fn people(g: &G, r: &Rules) -> Out {
-    only(["1", "2"].contains(&g.w("Usage_number")), "another use than homes")?;
     let (n, area, zone) = (g.len("Rat_loc"), g.n("A_gr"), g.n("A_z"));
+    let at = |k: &str, i: usize| g.l(k)[i];
+    if use_of(g) > 1 {
+        only(zone > 0.0 && area <= zone, "a zone that is not possible: not checked here")?;
+        let table = same_all_year;
+        let one = || table(1.0, 1.0);
+        let rooms = (0..n).map(|i| Local { share: at("Rat_loc", i), people: Some(([at("N_occ_nom", i) * at("Q_max_occ", i), at("N_occ_nom", i) * at("w_max_occ", i)], table(at("t_a_occ", i), at("t_s_occ", i)))),
+            q_max_proc: at("Q_max_proc", i), w_max_proc: at("w_max_proc", i), t_ch: table(at("t_a_ch", i), at("t_s_ch", i)), t_w: table(at("t_a_w", i), at("t_s_w", i)) }).collect();
+        let t = Timetables { occ: table(1.0, g.n("i_occ_zone")), ch: one(), fr: one(), light: one(), ecs: one(), t_occ: one(), t_ch: one(), t_w: one(), theta_iich: [20.0; 3], theta_iifr: [26.0; 3],
+            q_max_occ: 0.0, w_max_occ: 0.0, q_max_proc: 0.0, w_max_proc: 0.0, share: 0.0, other_rooms: rooms, vent: Some(one()) };
+        let s = schedule(r, &t, &calendar::year()[..1]);
+        let usage = Use::other(use_of(g) as u8 + 1, &t, &s);
+        return Ok(vec![("N_adeq", v(0.0)), ("heat", v(usage.heat(0, 0.0, area))), ("moisture", v(usage.moisture(0, 0.0, area)))]);
+    }
     only(n <= 2 && zone > 0.0 && g.n("Nb_lgt") > 0.0 && area <= zone, "a zone that is not possible: not checked here")?;
     let Some(home) = g.l("is_hab").iter().position(|x| *x == 1.0) else { return Err(Skip("no dwelling rooms: not checked here".into())) };
-    let at = |k: &str, i: usize| g.l(k)[i];
     let share = at("Rat_loc", home);
     let adults = if g.w("Usage_number") == "1" { adult_equivalents(r, zone, g.n("Nb_lgt")) } else { adult_equivalents_of_flats(r, zone * share, g.n("Nb_lgt")) };
     let slot = Slot { people: if g.b("i_occ_zone") { at("t_a_occ", home) * at("t_s_occ", home) } else { 0.0 }, appliances: at("t_a_ch", home) * at("t_s_ch", home), moisture: at("t_a_w", home) * at("t_s_w", home), ..Slot::default() };
     let other_rooms = (0..n).filter(|i| *i != home).map(|i| [at("Rat_loc", i) * at("Q_max_proc", i) * at("t_a_ch", i) * at("t_s_ch", i), at("Rat_loc", i) * at("w_max_proc", i) * at("t_a_w", i) * at("t_s_w", i)]).collect();
     let schedule = Schedule { slots: vec![slot], nb_h_occ_ref: 0.0, other_rooms };
-    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), p_occ: 0.0, p_derog: 0.0, share };
+    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), family: 0, p_occ: 0.0, p_derog: 0.0, share };
     let people = adults * area / zone;
     Ok(vec![("N_adeq", v(adults)), ("heat", v(usage.heat(0, people, area))), ("moisture", v(usage.moisture(0, people, area)))])
 }
 
 fn lamps(g: &G, r: &Rules) -> Out {
-    let (a, b, c) = lighting::light_weights();
+    let (a, b, c) = lighting::light_weights(2);
     let area = g.n("A_gr");
     let e = (a * g.n("Flt1_2") + b * g.n("Flt2_2") + c * g.n("Flt3_2")) / area;
     let w = if g.n("I_ecl") == 1.0 { lighting::lamps(r, e, area) } else { 0.0 };
     only(g.n("Ratio_ecl_nat_projet") == 1.0 || true, "")?;
     Ok(vec![("Einat_2", v(e)), ("C_ECL_GR", v(w))])
+}
+
+fn other_lamps(g: &G, _: &Rules) -> Out {
+    let l = |k: &str| g.l(k);
+    let n = g.len("Ratio_local");
+    let rooms = (0..n).map(|i| lighting::Lit { share: l("Ratio_local")[i], daylight: l("Ratio_ecl_nat")[i], hall: g.words("grand_volume")[i] == "yes", power: l("P_ecl_tot")[i], idle: l("P_ecl_aux")[i], c1: l("C1")[i], needed: l("E_iref")[i], control: g.words("Grad_ecl")[i].parse().unwrap(), divided: g.words("Fr_Grad_ecl")[i] == "2" }).collect();
+    let x = lighting::Lamps { rooms, spread: g.w("baies_type_1") == "yes", windows: vec![] };
+    let light = |kind: u8, floor: f64| {
+        let (a, b, c) = lighting::light_weights(kind);
+        let of = |k: usize| g.n(&format!("Flt{k}_{kind}"));
+        if floor > 0.0 { (a * of(1) + b * of(2) + c * of(3)) / floor } else { 0.0 }
+    };
+    let e = [0, 1, 2].map(|k| light(k, g.n(if k == 2 { "A_eclnat2" } else { "A_eclnat_gv" })));
+    let by_room = [e[0] + e[1], e[2]];
+    let left: Vec<_> = x.rooms.iter().map(|y| x.remaining(y, by_room)).collect();
+    Ok(vec![("Einat_0", v(e[0])), ("Einat_1", v(e[1])), ("Einat_2", v(e[2])), ("C2ae", left.iter().map(|x| x.0).collect()), ("C2pae", left.iter().map(|x| x.1).collect()), ("C_ECL_GR", v(x.power(g.n("I_ecl"), by_room, g.n("A_gr"))))])
+}
+
+fn rooms_and_lamps(g: &G, _: &Rules) -> Out {
+    only(g.calc() == Calc::ThB, "the lamps of the project")?;
+    let (kinds, a) = (g.words("type_local"), g.n("A_gr"));
+    let mut rooms = vec![];
+    for (i, k) in kinds.iter().enumerate() {
+        let room = ROOMS.iter().position(|x| x == k).unwrap();
+        rooms.push(lighting::conventional_lamps(use_of(g) as u8 + 1, room, g.l("Ratio_local")[i], g.l("Ratio_ecl_nat")[i]).ok_or("no such room".to_string())?);
+    }
+    let x = lighting::Lamps { rooms, spread: g.w("baies_type_1") == "yes", windows: vec![] };
+    let of = |f: fn(&lighting::Lit) -> f64| x.rooms.iter().map(f).collect::<Vec<_>>();
+    Ok(vec![("P_ecl_tot", of(|x| x.power)), ("P_ecl_aux", of(|x| x.idle)), ("C1", of(|x| x.c1)), ("E_iref", of(|x| x.needed)), ("A_eclnat_gv", v(x.daylit(true, a))), ("A_eclnat2", v(x.daylit(false, a)))])
+}
+
+/// Setpoints, occupation, light and ventilation of one hour, by a year and a week that are the same throughout.
+fn zone_hour(g: &G, r: &Rules) -> Out {
+    let table = |k: &str| same_all_year(g.n(&format!("p_a_{k}")), g.n(&format!("p_s_{k}")));
+    let set = |k: &str| ["plus", "0", "minus"].map(|x| g.n(&format!("theta_{k}_{x}")));
+    let t = Timetables { occ: table("occ"), ch: table("ch"), fr: table("fr"), light: table("light"), ecs: table("ECS"), t_occ: table("occ"), t_ch: table("occ"), t_w: table("occ"), theta_iich: set("iich"), theta_iifr: set("iifr"),
+        q_max_occ: 0.0, w_max_occ: 0.0, q_max_proc: 0.0, w_max_proc: 0.0, share: 0.0, other_rooms: vec![], vent: Some(table("vent")) };
+    let s = schedule(r, &t, &calendar::year()[..1]).slots[0];
+    Ok(vec![("i_hebergement", v(f(thbce::usage::sleeps(use_of(g) as u8 + 1)))), ("theta_iich", v(s.theta_iich)), ("theta_iifr", v(s.theta_iifr)), ("p_ch", v(s.p_ch as f64)), ("p_fr", v(s.p_fr as f64)), ("I_vent", v(s.i_vent)), ("ah", v(s.ah)), ("i_occ_zone", v(f(s.i_occ))), ("I_ecl", v(s.i_ecl)), ("p_ch_s", v(s.p_ch_s as f64)), ("p_fr_s", v(s.p_fr_s as f64))])
 }
 
 fn time(g: &G, _: &Rules) -> Out {
@@ -899,7 +966,7 @@ fn vectors() {
     let all: &[(&str, A)] = &[
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
         ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
-        ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("legal-time", time),
+        ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),

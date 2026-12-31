@@ -2,68 +2,24 @@
 //! Everything goes in as numbers, so the layout of `flat_building.rs` is tested too.
 
 mod common;
-use common::read;
-use thbce::{air::wind_band, calendar::HOURS, flat::{self, Desk}, flat_building, invented, json::Json, room::daily_inertia, rules::Rules, schedule};
+use common::{building, list, near, num, read, weather, Numbers};
+use thbce::{calendar::HOURS, flat::{self, Desk}, json::Json, rules::Rules, schedule};
 
 const YEAR: &str = "../../spec/year";
 const BLOCK: &str = "../../spec/year/buildings/block-of-flats-with-a-shared-boiler";
 
-fn num(v: &Json, k: &str) -> f64 {
-    v.get(k).and_then(Json::num).unwrap_or_else(|| panic!("no {k}"))
-}
-fn list<'a>(v: &'a Json, k: &str) -> &'a [Json] {
-    v.get(k).and_then(Json::arr).unwrap()
-}
-
-/// The invented winter year as `Place::new` takes it.
-fn weather() -> Vec<f64> {
-    let c = invented::weather(false).climate(&Rules::default(), 100.0, "45").unwrap();
-    let mut v = vec![0.0];
-    for (a, s) in c.air.iter().zip(&c.sun) {
-        v.extend([a.t_e, a.t_sky, a.we, a.wind / 0.9, s.i_dn, s.i_di, s.gamma, s.psi, s.e_dn, s.e_di, a.theta_cw]);
-    }
-    v
-}
-
 /// The list of one group of the block, for `Flat::part`.
 fn part(house: &Json, g: &Json, moisture: f64) -> Vec<f64> {
     let own = g.get("house").unwrap();
-    let (area, zone, shab) = (num(own, "A_gr"), num(house, "A_z"), num(own, "SHAB_gr"));
+    let (area, zone) = (num(own, "A_gr"), num(house, "A_z"));
     let adults = schedule::adult_equivalents_of_flats(&Rules::default(), zone, num(house, "Nb_lgt")) * area / zone;
-    let (a_mq, c_mq) = daily_inertia("medium").unwrap();
-    let (walls, bridges, windows) = (list(g, "walls"), list(g, "bridges"), list(g, "windows"));
-    let glass: f64 = windows.iter().map(|w| num(w, "A_b")).sum();
-    let opaque = |kind: &str| walls.iter().filter(|w| w.get("Incl_k").unwrap().str() == Some(kind)).map(|w| num(w, "A_k")).sum::<f64>();
-    let h = walls.iter().map(|w| num(w, "A_k") * num(w, "U_k")).sum::<f64>() + bridges.iter().map(|b| num(b, "l_l") * num(b, "Psi_l")).sum::<f64>();
-    let height = num(house, "h_zone");
     let flow = |side: &str| (14.0 * num(own, &format!("q_spec_{side}_conv_pointe")) + 154.0 * num(own, &format!("q_spec_{side}_conv_base"))) / 168.0;
-    let mut v = vec![flat::VERSION, area, shab, num(own, "V"), adults, a_mq, c_mq, h, 0.0, 0.8, opaque("vertical") + glass, opaque("upward"), 0.0, height];
-    v.extend([wind_band(height, num(house, "h_plancher")) as f64, 1.5, 1.5, flow("souffle"), flow("rep"), 19.0, 18.0, moisture]);
-    // Masks: one for each window.
-    v.push(windows.len() as f64);
-    for w in windows {
-        v.extend([num(w, "l_p"), num(w, "h_p"), 0.0, 0.0, 0.0, 0.0, num(w, "d_hm"), num(w, "d_hp"), 0.0, 0.0, 0.0]);
-    }
-    v.push((walls.len() + bridges.len()) as f64);
-    for w in walls {
-        let a = num(w, "A_k");
-        v.extend([a * num(w, "S_f_c_k"), a * num(w, "U_k"), w.get("alpha").and_then(Json::num).unwrap_or(0.0), num(w, "beta_k"), 0.0, 0.0, 0.0]);
-    }
-    for b in bridges {
-        let l = num(b, "l_l");
-        v.extend([l * num(b, "S_f_c_l"), l * num(b, "Psi_l"), num(b, "alpha"), num(b, "beta"), 0.0, 1.0, 0.0]);
-    }
-    v.push(windows.len() as f64);
-    for (i, w) in windows.iter().enumerate() {
-        v.extend([num(w, "A_b"), num(w, "alpha_b"), 90.0, 1.3, 1.0]);
-        v.extend([0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0]);
-        // A shutter outside with a motor, no automation. Then how far the window opens, its noise, passage and mask.
-        v.extend([1.0, 1.0, 1.0, 0.0, 0.0]);
-        v.extend([0.0; 10]);
-        v.extend([0.0, 0.4, 0.0, 1.0, i as f64 + 1.0]);
-    }
-    v.push(0.0);
-    v
+    let numbers = Numbers {
+        area, reference: num(own, "SHAB_gr"), volume: num(own, "V"), adults, q4: 0.8, flows: [flow("souffle"), flow("rep")], u: [1.3, 1.0],
+        // A shutter outside with a motor, no automation. Of the window 40 % opens, in the noise class BR1, and the shutter lets a tenth of the air pass.
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens: 0.4,
+    };
+    common::part(house, g, moisture, &numbers)
 }
 
 fn group(crossed: bool, part: &[f64]) -> Vec<f64> {
@@ -76,15 +32,6 @@ fn zone(usage: f64, timetables: usize, shares: bool, groups: &[Vec<f64>]) -> Vec
     v.extend(groups.iter().flatten());
     v
 }
-fn building(zones: &[Vec<f64>]) -> Vec<f64> {
-    let mut v = vec![flat_building::VERSION, zones.len() as f64];
-    v.extend(zones.iter().flatten());
-    v
-}
-fn near(a: f64, b: f64, by: f64) {
-    assert!((a - b).abs() <= by * b.abs().max(1.0), "{a} and not {b}");
-}
-
 struct Block {
     desk: Desk,
     place: usize,

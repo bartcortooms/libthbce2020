@@ -92,7 +92,7 @@ impl Place {
     pub fn dh(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, h: &FlatDh, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK_DH])) -> R<DhAnswer> {
         let f = &h.rooms;
         let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(rules, self, h) };
-        let panes = self.panes_of(rules, Calc::ThD, f);
+        let panes = self.panes_of(rules, Calc::ThD, f, None);
         let glass: f64 = f.windows.iter().map(|w| w.area).sum();
         let climate = &self.climate;
         let mut rooms = Rooms {
@@ -108,6 +108,7 @@ impl Place {
             balance: f.balance(rules, h.inlets)?,
             volume: f.volume,
             n_adeq: f.adults,
+            lamps: None,
             i_clim: false,
             crossed: true,
             httf: f.draught[(rules.house_height == HouseHeight::Closest) as usize],

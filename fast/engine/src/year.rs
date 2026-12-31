@@ -7,7 +7,9 @@ use crate::envelope::*;
 use crate::fans::*;
 use crate::openings::*;
 use crate::room::*;
+use crate::lighting::Lamps;
 use crate::rules::*;
+use crate::schedule::Schedule;
 use crate::seasons::*;
 use crate::shutters::*;
 use crate::storage::Storage;
@@ -26,8 +28,10 @@ pub struct Rooms<'a> {
     pub room: Room,
     pub balance: AirBalance,
     pub volume: f64,
-    /// Adult equivalents in the group.
+    /// Adult equivalents in the group. 0 in other uses than homes, whose people are in the timetables.
     pub n_adeq: f64,
+    /// The rooms with their lamps, for the uses from 3 on. Homes have none here.
+    pub lamps: Option<&'a Lamps>,
     pub i_clim: bool,
     /// Air can cross the group through its open windows: `openings::windows_crossed`.
     pub crossed: bool,
@@ -135,15 +139,29 @@ pub trait Plant {
 /// The conventional ventilation of the Bbio (p. 325).
 pub struct BbioPlant<'a> {
     pub climate: &'a Climate,
-    pub q_souffle: f64,
-    pub q_repris: f64,
+    /// Air blown in and drawn out in m³/h, both positive: in an hour that counts as empty and in one that counts as occupied (`Slot::i_vent`).
+    flows: [[f64; 2]; 2],
+    schedule: Option<&'a Schedule>,
+}
+
+impl<'a> BbioPlant<'a> {
+    /// The flows of a home, the same in every hour.
+    pub fn constant(climate: &'a Climate, q_souffle: f64, q_repris: f64) -> Self {
+        BbioPlant { climate, flows: [[q_souffle, q_repris]; 2], schedule: None }
+    }
+
+    /// Those of a use from 3 on, by the hours of its ventilation: `bbio_flows_of_other_uses`, as much in as out.
+    pub fn by_hours(climate: &'a Climate, schedule: &'a Schedule, (empty, occupied): (f64, f64)) -> Self {
+        BbioPlant { climate, flows: [[empty; 2], [occupied; 2]], schedule: Some(schedule) }
+    }
 }
 
 impl Plant for BbioPlant<'_> {
     #[inline]
     fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, _aut_ch: bool) -> Moved {
         let a = &self.climate.air[i];
-        let (t, s, r) = bbio_ventilation(a.t_e, a.we, self.q_souffle, self.q_repris, theta_i, omega_i);
+        let [q_souffle, q_repris] = self.flows[self.schedule.is_some_and(|s| s.slots[i].i_vent > 0.0) as usize];
+        let (t, s, r) = bbio_ventilation(a.t_e, a.we, q_souffle, q_repris, theta_i, omega_i);
         Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, electricity: 0.0 }
     }
 }
@@ -482,7 +500,7 @@ impl<'a> Group<'a> {
         }
 
         // Windows: how far shutters are closed and panes open.
-        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: self.topj_1, p_occ: r.usage.p_occ, p_derog: r.usage.p_derog };
+        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: self.topj_1, family: r.usage.family, p_occ: r.usage.p_occ, p_derog: r.usage.p_derog };
         let oh = OpeningHour {
             calc,
             cooled: r.i_clim && calc == Calc::ThC,
@@ -530,7 +548,7 @@ impl<'a> Group<'a> {
                     } else {
                         a
                     };
-                    let x = shutter_automation(rules, a, saison, slot.i_occ, p.etp, h.hleg, h.hleg_deb, op1, &mut branch[k]);
+                    let x = shutter_automation(rules, a, r.usage.family == 0, saison, slot.i_occ, p.etp, h.hleg, h.hleg_deb, op1, &mut branch[k]);
                     jour = x.0;
                     auto = x.1;
                 }
@@ -573,7 +591,16 @@ impl<'a> Group<'a> {
                 self.out.first_open = i + 1;
             }
         }
-        let lamps = r.usage.lamps(rules, slot, light, r.room.a_gr);
+        let lamps = match r.lamps {
+            None => r.usage.lamps(rules, slot, light, r.room.a_gr),
+            Some(l) => {
+                let mut by_room = [0.0; 2];
+                for (b, kind) in bays.iter().zip(&l.windows) {
+                    by_room[(*kind == 2) as usize] += b[3];
+                }
+                l.power(slot.i_ecl, by_room, r.room.a_gr)
+            }
+        };
         self.b = Begun { h_ges, s1, s2, s3, total, a1, a2, lamps, limit, fans_wh, saison, sun_first, shut_first };
     }
 
