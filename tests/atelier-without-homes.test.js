@@ -451,7 +451,7 @@ it('says in its own words why a file cannot be read', async () => {
   expect(await refusal(roomsFile(7).replace(/<Eclairage_Collection>.*?<\/Eclairage_Collection>/s, ''))).toMatch(
     /quels locaux a ce bâtiment/
   )
-  expect(await refusal(roomsFile(7, 2).replace('<Is_Hall>0<', '<Is_Hall>1<'))).toMatch(/un groupe comme le hall/)
+  expect(await refusal(roomsFile(7, 2).replaceAll('<Is_Hall>0<', '<Is_Hall>1<'))).toMatch(/plusieurs groupes comme le hall/)
   // A sports hall whose windows or rooms cannot be read (AMB-504 and AMB-505).
   const hall = roomsFile(25)
   for (const wrong of [

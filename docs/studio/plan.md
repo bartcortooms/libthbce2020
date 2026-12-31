@@ -39,7 +39,7 @@ Refused, with the reason: an upper floor over the open air, soil above the ceili
 
 ## A plan from Sweet Home 3D
 
-**Ouvrir un plan Sweet Home 3D · Open a Sweet Home 3D plan** stands beside **Dessiner le plan · Draw the plan**. The file can also be dropped on the page, or chosen where a [study is opened](files.md#opening-and-saving). It serves someone who has drawn their house already, and would not draw it twice. The file is read in the browser and sent nowhere.
+**Ouvrir un plan Sweet Home 3D ou gbXML · Open a Sweet Home 3D or gbXML plan** stands beside **Dessiner le plan · Draw the plan**. The file can also be dropped on the page, or chosen where a [study is opened](files.md#opening-and-saving). It serves someone who has drawn their house already, and would not draw it twice. The file is read in the browser and sent nowhere.
 
 The house joins the list and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
 
@@ -71,3 +71,18 @@ The choices that are ours:
 - A window higher than the ceiling is cut there, and goes on upstairs when there is a floor.
 
 It was tried on files that the program saved: the nine [demos in its source](https://sourceforge.net/p/sweethome3d/code/HEAD/tree/trunk/SweetHome3D/src/com/eteks/sweethome3d/io/resources/examples/) (CC-BY 3.0 or GPL, as the files say) and the eleven homes of its [gallery](https://www.sweethome3d.com/gallery/) (no licence stated for the files). None is kept here. Thirteen were read and seven refused with a reason. In the six demos with all their rooms on one floor, the area of the rooms was within 1 % of the total area that their authors wrote in the file.
+
+## A plan from gbXML
+
+Revit and other programs export a building as [gbXML](../gbxml.md). The same button opens it, and the same notes and questions stand beside the plan. `plan-import-gbxml.ts` turns what the reader gives into the drawing that the import of Sweet Home 3D takes, and has the words for the codes of the reader. A worker reads the file, and stops after 15 s.
+
+- **Only the shape is used.** The U-values, the equipment and the mark that says whether a room is heated stay behind, and the page says so.
+- **A room through both floors**, such as a stairwell or a high living room, is only on its lowest level in the file. Upstairs we add it again as a void: it is in the house and has no floor there. Otherwise a closed room with a window onto it is taken for a garden, and the outline of the upper floor is wrong.
+- **A lower or higher part of the floor** is put level with the rest, with its windows. The page gives its area and the difference.
+- **Glazed walls** are written pane by pane. Touching panes that fill a rectangle become one window. Two rows of nearly the same width do too, with their total area. Such a window is at most 8 m wide, and gets narrower at a corner by the thickness of the next wall.
+- **Thickness** follows from the distance between the line of a wall and its room, when they were drawn apart. Otherwise it is that of the construction. Without either, 35 cm stays assumed.
+- **The height of the rooms** is their volume divided by their area, except under a sloping roof.
+- **The ground floor** is the lowest level whose outer walls are mostly not in the soil.
+- **Left out or assumed:** roof windows, the slopes of the roof, soil against a wall, and what lies under the ground floor. The page says so with the size.
+
+The outline must be a rectangle or an L, on one or two floors, as for any plan. It was tried on two whole houses from Revit. One opens. The other has a third storey with rooms, and is refused for that reason.

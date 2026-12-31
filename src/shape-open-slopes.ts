@@ -8,6 +8,7 @@ import { selectAtticBFactor } from './method/core/building/attic-b-factor.js'
 import { annexAzimuthToOrientation } from './method/core/solar/orientation-conventions.js'
 import { shared, type Span } from './shape-neighbour.js'
 import { claim, sheltered, tableOf } from './shape-space.js'
+import { insideCornersIn } from './shape-outline.js'
 import type { LevelPlan, PlanPoint } from './shape-step.js'
 
 /** AMB-144. A part of the top level without a ceiling: its rooms go up to the slopes. The rest keeps the attic. */
@@ -115,10 +116,7 @@ function wingOf({ plan: { exterior, interior }, lengths }: TopLevel, ridge: Axis
   const place = (i: number) => at(interior[i]!, ridge), low = Math.min(...across.map(place)), high = Math.max(...across.map(place))
   if (exterior.length === 4) return { inside, ends: [across.find(i => near(place(i), low)), across.find(i => near(place(i), high))], elsewhereM: 0 }
   // The two sides from the inside corner run to the free ends of the wings. One of these ends lies across this ridge.
-  const corner = exterior.findIndex((here, i) => {
-    const from = exterior.at(i - 1)!, to = next(exterior, i)
-    return (here.xM - from.xM) * (to.yM - here.yM) - (here.yM - from.yM) * (to.xM - here.xM) < 0
-  })
+  const corner = insideCornersIn(exterior)[0]!
   const free = [(corner - 2 + exterior.length) % exterior.length, (corner + 1) % exterior.length]
   const mine = free.find(i => !runsAlong(exterior, i, ridge))!, its = free.find(i => i !== mine)!
   const width = boundsOf([interior[mine]!, next(interior, mine)])[other(ridge)], turn = at(interior[corner]!, ridge), end = place(mine)
@@ -181,6 +179,7 @@ export function slopesOf(roof: ShapeRoof, top: TopLevel): Slopes | undefined {
   const open = roof.kind === 'UNHEATED_ATTIC' ? roof.openSlopes : undefined
   if (roof.kind === 'FLAT' || roof.kind === 'UNHEATED_ATTIC' && !open) return undefined
   const { ridgeAlong, windows } = open ?? roof as Extract<ShapeRoof, { kind: 'HEATED_GABLE' }>, { plan: { exterior }, lengths } = top
+  if (insideCornersIn(exterior).length > 1) refuse(open ? path : 'shape.roof', 'Rooms that are open up to the slopes are calculated in a rectangle or an L only. With more inside corners several roofs meet over them.')
   const pitch = roof.pitchDegrees * radians, wing = wingOf(top, ridgeAlong), [low, high] = wing.ends
   const reach = open ? reachOf(open, wing, top.wallM) : { ...wing.inside[ridgeAlong], gables: [low!, high!] }
   const span = lengths[(low ?? high)!]!, rise = span / 2 * Math.tan(pitch), whole = exterior.length === 4 && reach.gables.length === 2

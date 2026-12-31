@@ -301,6 +301,10 @@ const read: Partial<Record<Code, string>> = {
     'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
   AUTOMATIC_WINDOWS:
     'Des fenêtres qui s’ouvrent automatiquement, selon les réglages par défaut de l’annexe III : jour et nuit, aussi quand il n’y a personne (§ 5.13.3.1.3, AMB-394).',
+  AUTOMATIC_WINDOWS_OWN:
+    'Des fenêtres qui s’ouvrent automatiquement selon les réglages du fichier pour chaque saison (§ 5.13.3.1.3). Les six nombres sont lus dans l’ordre du tableau 37 de la méthode de 2012. Aucune étude avec de telles fenêtres n’a été comparée (AMB-584).',
+  AUTOMATIC_WINDOWS_CODE:
+    'Le fichier demande les réglages par défaut des fenêtres qui s’ouvrent automatiquement, avec d’autres nombres à côté de ce code. Les réglages par défaut de l’annexe III comptent (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW:
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
   OFFICE_HOT_WATER:
@@ -1009,6 +1013,20 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Air neuf traité en hiver', 'Fresh air treated in winter'),
     L('non compté, il s’arrête avant la période du DH', 'not counted, it stops before the period of DH')
   ],
+  AUTOMATIC_WINDOWS_OWN: () => [
+    L('Fenêtres automatiques', 'Automatic windows'),
+    L(
+      'réglages du fichier, dont l’ordre vient de la méthode de 2012 ; rien n’a été comparé',
+      'settings of the file, whose order comes from the method of 2012; nothing has been compared'
+    )
+  ],
+  AUTOMATIC_WINDOWS_CODE: () => [
+    L('Fenêtres automatiques', 'Automatic windows'),
+    L(
+      'réglages par défaut de la méthode, comme le demande le code ; le fichier a d’autres nombres à côté',
+      'default settings of the method, as the code asks; the file has other numbers beside it'
+    )
+  ],
   EXTRACTION_KEEPS_ITS_FLOW: () => [
     L('Surventilation par extraction', 'Extra ventilation by drawing air out'),
     L('non comptée : le débit reste celui d’habitude', 'not counted: the airflow stays the usual one')
@@ -1684,6 +1702,13 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'In a building without homes we can calculate balanced units with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
     )
   ],
+  OFFICE_UNIT_CODE: () => [
+    L('un code de la centrale d’air sans explication', 'a code of the air handling unit without an explanation'),
+    L(
+      'Le fichier donne à une centrale d’air un code (Type_CTA_DAC) que le format publié n’explique pas. Nous ne savons pas ce qu’il change, donc nous ne la calculons pas.',
+      'The file gives an air handling unit a code (Type_CTA_DAC) that the published format does not explain. We do not know what it changes, so we do not calculate the unit.'
+    )
+  ],
   OFFICE_VENTILATION_VALUES: () => [
     L('des valeurs de la ventilation', 'values of the ventilation'),
     L(
@@ -1694,8 +1719,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_WINDOW_SETTINGS: () => [
     L('les réglages des fenêtres automatiques', 'the settings of the automatic windows'),
     L(
-      'Des fenêtres s’ouvrent automatiquement selon des réglages propres. Nous ne calculons que les réglages par défaut de la méthode.',
-      'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
+      'Des fenêtres s’ouvrent automatiquement, et leurs réglages ne sont pas utilisables : le fichier ne dit pas s’ils sont propres ou par défaut, il en manque, ou leurs températures se contredisent.',
+      'Windows open automatically, and their settings cannot be used: the file does not say whether they are its own or the default ones, some are missing, or their temperatures contradict each other.'
     )
   ],
   OFFICE_CEILING_FANS: () => [

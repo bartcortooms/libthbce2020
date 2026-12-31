@@ -10,7 +10,7 @@ import { CVENT_LOCAL_WIND_CORRECTION, figure34UsageParameters } from '../solar/g
 import { type Kelvin, type MetersPerSecond, type SquareMeters, type CubicMetersPerHour,
   type KilogramsPerCubicMeter, celsius, kelvinToCelsius, squareMeters, cubicMetersPerHour } from '../../utils/units.js';
 import { createNaturalOpeningExternalAirState } from './air-state.js';
-import { automaticBayOpening } from './automatic-bay-opening.js';
+import { automaticBayOpening, type AutomaticWindow } from './automatic-bay-opening.js';
 import { requireBayOpeningFraction } from './bay-opening-fraction.js';
 import { resolveBayOpeningNoiseExposure } from './bay-noise-exposure.js';
 import { computeSors, computeSurventilationFlow, THETA_EI_SEUIL_BAS_C } from './bay-opening.js';
@@ -55,6 +55,8 @@ export interface DhBayOpeningHourInput {
   readonly legalHour: number;
   readonly occupied: boolean;
   readonly isHeatingSeasonWithoutCooling: boolean;
+  /** The season for the settings of an automatic control. Needed where a window has its own. */
+  readonly controlSeason?: Exclude<keyof AutomaticWindow, 'id'>;
   readonly occupiedCoolingSetpoint: Kelvin;
   readonly rawComfortLimit: Kelvin;
   readonly adaptiveComfortPeriod: boolean;
@@ -112,13 +114,13 @@ function physicalCelsius(temperature: Kelvin, context: string) {
  * explicit owned declaration does. Fixed manual shutters may coexist.
  */
 export function prepareDhBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration, hypotheses?: WindowHypotheses & OpeningHypotheses,
-  automatic: readonly string[] = []): DhBayOpeningGroup | undefined {
+  automatic: readonly (string | AutomaticWindow)[] = []): DhBayOpeningGroup | undefined {
   return prepareResidentialBayOpenings(building, declaration, SimulationMode.TH_D, undefined, false, hypotheses, hypotheses, automatic);
 }
 
 /** REQ-060: physical/controller predecessor is caller-owned, never a selected start ratio. */
 export function prepareThCBayOpenings(building: Building, declaration: DhBayOpeningsDeclaration,
-  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, hypotheses?: WindowHypotheses & OpeningHypotheses, automatic?: readonly string[]) {
+  previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] }, hypotheses?: WindowHypotheses & OpeningHypotheses, automatic?: readonly (string | AutomaticWindow)[]) {
   if (declaration !== 'NONE' && 'initialTemperatureOnlyRatios' in declaration) {
     throw new Error('Th-C bay memory belongs only to the explicit checkpoint, not a second initial-ratio declaration.');
   }
@@ -130,6 +132,10 @@ export function prepareThCBayOpenings(building: Building, declaration: DhBayOpen
   return prepared === undefined ? undefined : { protectedBays: prepared.protectedBays,
     advance: (input: ThCBayOpeningHourInput) => prepared.advance(input) };
 }
+
+/** The season whose settings a control has (AMB-584): that of heating also holds where cooling is allowed too. */
+export const controlSeasonOf = ({ heatingAuthorized, coolingAuthorized }: { readonly heatingAuthorized: boolean; readonly coolingAuthorized: boolean }) =>
+  heatingAuthorized ? 'heatingSeason' as const : coolingAuthorized ? 'coolingSeason' as const : 'betweenSeasons' as const;
 
 type ResidentialOpeningHour = DhBayOpeningHourInput | ThCBayOpeningHourInput;
 function requireThCCoolingSeason(input: ResidentialOpeningHour, actualCooled: boolean): boolean {
@@ -145,12 +151,15 @@ function requireThCCoolingSeason(input: ResidentialOpeningHour, actualCooled: bo
 const noOwnBays = (groupId: string): Exclude<DhBayOpeningsDeclaration, 'NONE'> => ({ kind: 'MANUAL_UNPROTECTED', groupId, bayIds: [], hygienicWindowAeration: 'NONE' });
 
 /** Eqs. 246 and 247 for the windows with an automatic control, each with a memory of its own. They start the year shut. */
-function automaticWindows(ids: readonly string[], usage: UsageWithBlinds) {
-  const ratios = new Map(ids.map(id => [id, 0])), reachableShare = figure34UsageParameters(usage).pocc;
-  return (bay: PreparedBay, input: DhBayOpeningHourInput, control: DhBayOpeningControlResult): DhBayOpeningControlResult => {
+function automaticWindows(windows: readonly (string | AutomaticWindow)[], usage: UsageWithBlinds) {
+  const ratios = new Map(windows.map(window => [typeof window === 'string' ? window : window.id, 0])), withSettings = new Map(windows.flatMap(window => typeof window === 'string' ? [] : [[window.id, window]]));
+  const reachableShare = figure34UsageParameters(usage).pocc;
+  return (bay: PreparedBay, input: ResidentialOpeningHour, control: DhBayOpeningControlResult): DhBayOpeningControlResult => {
     const previousRatio = ratios.get(bay.bayId);
     if (previousRatio === undefined) return control;
-    const { ratio, opening } = automaticBayOpening({ previousRatio, reachableShare, occupied: input.occupied, isHeatingSeasonWithoutCooling: input.isHeatingSeasonWithoutCooling,
+    const own = withSettings.get(bay.bayId);
+    if (own && !input.controlSeason) throw new Error('A window with settings of its own needs the season of the hour.');
+    const { ratio, opening } = automaticBayOpening({ ...(own && input.controlSeason && { settings: own[input.controlSeason] }), previousRatio, reachableShare, occupied: input.occupied, isHeatingSeasonWithoutCooling: input.isHeatingSeasonWithoutCooling,
       operativeC: kelvinToCelsius(input.previousOperative.temperature), outdoorC: kelvinToCelsius(input.outdoorTemperature),
       occupiedCoolingSetpointC: kelvinToCelsius(input.occupiedCoolingSetpoint), byHand: control.requestedRatioInterval.lower });
     ratios.set(bay.bayId, ratio);
@@ -163,7 +172,7 @@ function automaticWindows(ids: readonly string[], usage: UsageWithBlinds) {
 function prepareResidentialBayOpenings(building: Building, authored: DhBayOpeningsDeclaration,
   mode: SimulationMode.TH_C | SimulationMode.TH_D,
   previous: { readonly endHour: number; readonly states: readonly DhBayOpeningState[] } | undefined,
-  actualCooled: boolean, hypotheses?: WindowHypotheses, openings?: OpeningHypotheses, automatic: readonly string[] = []) {
+  actualCooled: boolean, hypotheses?: WindowHypotheses, openings?: OpeningHypotheses, automatic: readonly (string | AutomaticWindow)[] = []) {
   if (building.zones.length !== 1 ||
       !(isHome(building.zones[0].usage) || hasSummer(building.zones[0].usage)) ||
       building.zones[0].groups.length !== 1) throw new Error('DH bay openings require one identified group of a home, an office or teaching.');
@@ -364,7 +373,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
           outdoorTemperature: input.outdoorTemperature, noiseZone: bay.noiseZone, maximumOpeningArea: bay.maximumOpeningArea, hypotheses,
         };
         if (mode === SimulationMode.TH_C) {
-          const control = computeThCBayOpeningControl({ ...common, mode });
+          const control = byControl(bay, input, computeThCBayOpeningControl({ ...common, mode }));
           if (!actualCooled || !inCoolingSeason) return control;
           // 🔧 AMB-077 / REQ-089. Use §5.13.1 seasonal scope for Th-C despite the
           // whole-mode wording of Annexe II §2.2.1.3. In the cooling season of a

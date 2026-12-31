@@ -3,7 +3,7 @@
 import { Ledger } from './rsee-account.js'
 import { withoutCeilings } from './rsee-ceilings.js'
 import { importRseeGroups, type RseeZoneOfGroups } from './rsee-groups.js'
-import { importRseeOffice, importRseeOfficeGroups, type RseeOfficeImport } from './rsee-office-summer.js'
+import { importRseeOffice, importRseeOfficeGroups, type RseeOfficeGroupsImport, type RseeOfficeImport } from './rsee-office-summer.js'
 import { NoteLines, Records } from './rsee-records.js'
 import type { RseeSummerImport } from './rsee-summer.js'
 import { groupsOf, importHousing, optionalOf, readStudy, refuse, resultsOf, zonesOf, type RseeFileResults, type RseeImport, type RseeImportOptions } from './rsee.js'
@@ -43,6 +43,8 @@ export interface RseePartsImport {
     readonly envelope: RseeImport
     /** The study for DH of each group, for `simulateGroups`. They have no Cep. Empty when `blockers` holds anything. A group can have blockers of its own, and then none has a DH. */
     readonly groups: readonly OfficesForDh[]
+    /** For `simulateGroups`, when there are several. */
+    readonly options: RseeOfficeGroupsImport['options']
     /** The only group. Absent when there are several, or when `blockers` holds anything. */
     readonly summer?: OfficesForDh
   }
@@ -128,13 +130,14 @@ function zonesOfHomes(xml: string, envelope: RseeImport, options: RseeImportOpti
 }
 
 /** The scope says that these offices are a part, so `simulate` gives them no Cep. */
-function officesOf(xml: string, options: RseeImportOptions): { readonly envelope: RseeImport, readonly groups: readonly OfficesForDh[] } {
+function officesOf(xml: string, options: RseeImportOptions): { readonly envelope: RseeImport, readonly groups: readonly OfficesForDh[], readonly options: RseeOfficeGroupsImport['options'] } {
   const alone = importRseeOffice(xml, options), several = alone.envelope.declaration.building.zones[0]!.groups.length > 1
-  const groups = (several ? importRseeOfficeGroups(xml, options).groups : [alone]).map(({ withoutCep, declaration, ...read }) => {
+  const together = several ? importRseeOfficeGroups(xml, options) : { groups: [alone], options: {} }
+  const groups = together.groups.map(({ withoutCep, declaration, ...read }) => {
     void withoutCep
     return { ...read, ...(declaration ? { declaration: { ...declaration, building: ofPart(declaration.building, 'offices') } } : {}) }
   })
-  return { envelope: alone.envelope, groups }
+  return { envelope: alone.envelope, groups, options: together.options }
 }
 
 /**
@@ -165,7 +168,7 @@ export function importRseeParts(xml: string, options: RseeImportOptions = {}): R
   return {
     bbio: { buildingId: id, zoneIds: parts.flatMap(({ declaration }) => declaration.building.zones.map(zone => zone.id)), parts },
     homes: { envelope, zones: blocked ? [] : zonesOfHomes(homesFile, envelope, own('homes')) },
-    offices: { envelope: read.envelope, groups: blocked ? [] : read.groups, ...(blocked || read.groups.length > 1 ? {} : { summer: read.groups[0]! }) },
+    offices: { envelope: read.envelope, groups: blocked ? [] : read.groups, options: blocked ? {} : read.options, ...(blocked || read.groups.length > 1 ? {} : { summer: read.groups[0]! }) },
     blockers, notCalculated: notCalculated.list(), ...(fileResults ? { fileResults } : {})
   }
 }

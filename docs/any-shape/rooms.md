@@ -55,13 +55,13 @@ const vaultedReport = await simulate(compileShape(vaulted, climate))
 | `junctions.atticWallTop` | Where that wall meets the slopes |
 | `junctions.atticWallFoot` | Where it meets the ceiling below the attic. It takes the b of the attic |
 
-These are refused with their path: a part that covers one slope only, a wing with the ridge across it, a part that reaches past the inside corner of an L, where the roofs of both wings meet ([AMB-145](../interpretations/walls.md#ground-and-unheated-attic)), a ceiling below 1.80 m beside it, and on one storey a garage that rises above the eaves against its gable. More than one open part, and an open part beside a flat roof, cannot be declared.
+These are refused with their path: a part that covers one slope only, a wing with the ridge across it, a level with more than one inside corner, a part that reaches past the inside corner of an L, where the roofs of both wings meet ([AMB-145](../interpretations/walls.md#ground-and-unheated-attic)), a ceiling below 1.80 m beside it, and on one storey a garage that rises above the eaves against its gable. More than one open part, and an open part beside a flat roof, cannot be declared.
 
 **A flat ceiling of another height** in a part of a level has no field: give the level its mean height by floor area. The volume is then right. For 25 of 70 m² with 0.30 m more, the outer walls come out 0.4 m² too small and the step of 1.5 m² towards the attic is missing. At usual U-values that is about 0.4 W/K. The height of the zone changes nothing on two storeys, and very little on one ([AMB-146](../interpretations/walls.md#ground-and-unheated-attic)).
 
 ## An unheated garage against the house
 
-`shape.garage` stands on a side of the ground floor. `startM` runs from the first corner of that side, as for an opening, and the garage may go past its ends. In the hollow corner of an L it stands before two walls.
+`shape.garage` stands on a side of the ground floor. `startM` runs from the first corner of that side, as for an opening, and the garage may go past its ends. In an inside corner it stands before two walls, and at the bottom of a court before three.
 
 ```js
 const withGarage = structuredClone(house)
@@ -185,7 +185,7 @@ DH counts the degree-hours of summer discomfort. Here it doubles with a sunspace
 
 `junctions.sunspaceEdge` is asked where an end or the roof meets the wall of the house away from a corner or the ceiling, as for a garage.
 
-These are refused with their path: a sunspace that reaches past its side, stands on a party wall, overlaps or touches the garage or a joined building, or touches a second side in the hollow corner of an L. So are a window only partly behind it, a venetian blind behind it, a roof higher than the ceiling and the floor above it, and an envelope that is mostly opaque. A **heated** sunspace is a room: draw it in the outline, with its glass as windows. A water heater that takes the air of the sunspace is refused too, as the method does (Annexe III §5.4, p. 124).
+These are refused with their path: a sunspace that reaches past its side, stands on a party wall, overlaps or touches the garage or a joined building, or touches a second side in an inside corner. So are a window only partly behind it, a venetian blind behind it, a roof higher than the ceiling and the floor above it, and an envelope that is mostly opaque. A **heated** sunspace is a room: draw it in the outline, with its glass as windows. A water heater that takes the air of the sunspace is refused too, as the method does (Annexe III §5.4, p. 124).
 
 What the method does here is worth knowing before reading the figures ([AMB-104 and AMB-105](../interpretations/walls.md)):
 

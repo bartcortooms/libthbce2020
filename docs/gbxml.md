@@ -1,0 +1,66 @@
+# Read the shape of a building from gbXML
+
+Revit, Rhino and other drawing programs can write a building as [gbXML](https://www.gbxml.org/). `libthbce2020/gbxml` reads such a file and describes the building in metres and degrees: its levels, walls, rooms, openings, floors and roofs. It calculates nothing. It does not load the calculation or need the Atelier, so another website can use it alone. It has 25 kB, or 11 kB with gzip.
+
+```js
+import { readGbxml } from 'libthbce2020/gbxml'
+
+const { building, refused, facts } = readGbxml(await file.arrayBuffer())
+if (refused) console.log(refused, facts) // 'UNIT', { quantity: 'length', found: '' }
+else for (const { name, walls, rooms } of building.levels) console.log(name, walls.length, rooms.length)
+```
+
+It takes text or bytes, in UTF-8 or UTF-16, in Node.js and in a browser. The file goes nowhere. A house of 2 MB takes about 0.1 s. For a file from a stranger use a worker: one made to be slow can take some ten seconds.
+
+The Atelier [opens these files](studio/plan.md#a-plan-from-gbxml) as the plan of a house. It takes only the shape.
+
+## What it gives
+
+[types.ts](../src/gbxml/types.ts) has every field. Heights in a level are measured from that level, and those of roofs and floors from the zero of the file.
+
+| Part | What to know |
+| --- | --- |
+| `levels` | From low to high, only those with a room. `walls`, `rooms` and `openings` have the names and axes of a plan from [Sweet Home 3D](studio/plan.md#a-plan-from-sweet-home-3d) in the Atelier |
+| `walls` | Whole walls, joined from the pieces of the file. `beyond` is `outdoors`, `ground`, `space` (another room) or `unknown`. `areaM2` includes the openings |
+| `rooms` | Outline, and the area and volume that the file states. `outline` says whether the room or its floors drew it |
+| `openings` | The middle on the wall, sill, width, height, and `window`, `door` or `hole` |
+| `floors` | What lies below, and the rooms above and below |
+| `roofs` | One for each plane, with tilt, bearing and area. A ceiling of which the file does not say what is above is here too, as `unknown` |
+| `north` | Clockwise from the top of the sheet |
+| `thermal` | U-values, SHGC and equipment as found, with their unit. Nothing uses them |
+| `notes` | What was `joined`, `left-out` or a `doubt`, as a code with its count and sizes |
+
+There are no sentences in it: a page says what a code means in its own language.
+
+## What it refuses
+
+| Code | Why |
+| --- | --- |
+| `UNIT` | A unit of length, area or volume is missing or not in the schema. It is never guessed |
+| `COORDINATE` | A coordinate is no finite number, or lies more than 10,000 km away |
+| `DOCTYPE` | The file has a document type, and could define entities |
+| `MALFORMED`, `ENCODING`, `NOT_GBXML` | It is no sound XML, not in UTF-8 or UTF-16, or another format |
+| `TOO_LARGE`, `TOO_DEEP`, `TOO_MANY` | More than 40 MB, 60 levels of elements, 6,000 surfaces, 6,000 openings, 1,000 rooms or 60,000 points |
+| `NO_WALLS` | There is no room or no wall |
+
+## What is the schema's, and what is ours
+
+The names, units and types of surfaces come from the [schema](https://github.com/GreenBuildingXML/gbXML_Schemas), version 7.03. So does the limit of 60° between a wall and a roof. The rest is our choice:
+
+- **Joining walls.** Pieces on one level become one wall when they turn less than 1° and lie at most 12 cm beside its line, with gaps of at most 30 cm. `stepM` is the largest distance. A round wall stays in its pieces.
+- **Levels.** A wall across several levels is cut at each. A part lower than 0.5 m stays with the rest of its wall.
+- **The same room on both sides.** Programs write this for a glazed front that they did not recognise. When only one side has a room, `beyond` is `unknown`.
+- **An outer wall with rooms on both sides** keeps what the file says, and has `inside`.
+- **A sloping surface called a wall** is a roof when it lies flatter than 60°.
+- **The outline of a room** must lie on its floors. Some files have a square of the right area somewhere else. Then the floors give the outline.
+- **Which room is above a floor** comes from their heights, because files do not keep to the order of the schema.
+
+## What stays doubtful
+
+- **Which face of a wall is drawn.** Few files say so. `toRoomM` is the distance from the line of a wall to its room, where the two were drawn apart.
+- **Thickness.** It is the sum of the layers of the construction, which can be a standard one that the program filled in. `THICKNESS_AGAINST_ROOMS` says when the drawing does not fit it. Without all layers there is none.
+- **Heated or not.** `condition` is the mark of the file. A garage can be marked as heated, so ask.
+- **North.** An angle of 0 may mean that nobody set it. For another angle we take the turn as clockwise, as the schema counts an azimuth, but it does not say so there.
+- **Below a raised floor** is open air or a crawl space: the schema has one word for both.
+
+It was tried on five files from Revit 2016 and 2017, two of them of whole houses. In both, the joined walls have the total area of their pieces. Files from other programs, Rhino among them, have not been tried.

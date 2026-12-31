@@ -199,10 +199,10 @@ export function resolveBbioGroupReferenceSurfaces(building: Building, realHallZo
       : validateRegulatoryReferenceSurfaceDeclaration(entered, `Group '${group.id}' regulatoryReferenceSurface`);
     const basis = getRegulatoryUsageDefinition(zone.usage, `Zone '${zone.id}'`).surfaceBasis;
     requireValue(surface.basis === basis, `group '${group.id}' requires ${basis} for its actual usage.`);
-    // REQ-007: in a private REAL zone, both fields declare the same group's
-    // SHAB. They must match exactly even if the zone totals already agree.
-    if (realHallZoneIds.includes(zone.id)) requireValue(surface.basis === 'SHAB' && surface.value === group.area,
-      `REAL group '${group.id}' reporting SHAB must equal that same owner's authored group.area SHAB (${group.area} m²).`);
+    // REQ-007: in a REAL zone, both fields declare the same group's SHAB, or
+    // SU with rooms. They must match exactly even if the zone totals agree.
+    if (realHallZoneIds.includes(zone.id)) requireValue(surface.value === group.area,
+      `REAL group '${group.id}' reporting ${basis} must equal that same owner's authored group.area ${basis} (${group.area} m²).`);
     total += surface.value;
     result.set(group.id, surface);
   }
@@ -267,9 +267,9 @@ function finishOutput(surface: SquareMeters, monthly: readonly BbioNeedsPeriod[]
 }
 
 /** Validate reporting ownership, without reconstructing a role from physical properties. */
-/** The groups of homes share air through any Hall, those of offices and teaching only through one without volume (AMB-470). */
+/** Groups share air through a Hall without volume or through one of them (AMB-215, AMB-470). Only homes declare a zone of one group so. */
 const mayShareAir = (usage: UsageType, hall: SharedZoneBbioReportingRole['hall']): boolean =>
-  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || (hasRooms(usage) && hall === 'FICTITIOUS');
+  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || (hasRooms(usage) && hall !== 'NONE');
 
 function reportingRole(role: SharedZoneBbioReportingRole, building: Building, label: string): SharedZoneBbioReportingRole {
   requireValue(role !== null && typeof role === 'object' && !Array.isArray(role) &&
