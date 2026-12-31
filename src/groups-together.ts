@@ -101,6 +101,9 @@ function sharedBy(members: Members): Shared {
   return { seasons, plants, air, circles: air ? [all] : plants, panels: panelsOfAll(members) }
 }
 
+/** @internal What the groups of one zone share for their consumption, after the checks of `simulateGroups`. */
+export const sharedInZone = (zone: ZoneOfGroups): Shared => sharedBy(membersOf([zone]))
+
 /** One year of all groups side by side. What they ask of one plant, each hour knows of all (AMB-233). */
 async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked: Asked, { seasons, plants, air, circles, panels }: Shared): Promise<Report[]> {
   const { onProgress, ...each } = asked, { studies, declared, homes, areas, places, sharers } = members

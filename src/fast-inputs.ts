@@ -4,6 +4,10 @@
  */
 export { planOf } from './study.js'
 export { startBbioParts, startYear } from './start-year.js'
+// For the groups of one zone of homes.
+export { zoneOfGroups } from './groups.js'
+export { meanHomeArea, sharedInZone } from './groups-together.js'
+export { meanHome } from './method/authoring/mean-home.js'
 export { prepareBbioParts } from './parts.js'
 export { rulesOfProfile } from './method/simulation/official-differences.js'
 export { opaqueUValueAtRealInclination, buildGroupEnvelopeTransmission } from './method/core/thermal-model/envelope-transmission-adapter.js'

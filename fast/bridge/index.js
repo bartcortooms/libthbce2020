@@ -8,6 +8,7 @@ import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
 import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh } from './cep-building.js'
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
+import { cepOfGroups, cepOfZone, dhOfGroups, sharedZone } from './groups.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 export { Refused, refusals }
@@ -17,7 +18,7 @@ export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
 
 /** The library is the reference: a study that it refuses at the start of the year has no answer here either. Whatever it throws there is a refusal. */
-const accepted = ask => { try { return ask() } catch (error) { throw new Refused('LIBRARY', error.message) } }
+const accepted = ask => { try { return ask() } catch (error) { if (error instanceof Refused) throw error; throw new Refused('LIBRARY', error.message) } }
 const requireLibrary = (study, indicator) => accepted(() => lib.startYear(study, indicator))
 
 /** A house that the engine cannot calculate with, or a function of the library that the bridge asks for a value, is a refusal too.
@@ -137,8 +138,32 @@ export async function fastBbio(wasm) {
     if (several) return calculateDhBuilding(study.climate, [...rules, ...rulesOfDhBuilding(prepared)], numbers, options)
     return calculateDh(study.climate, rules, numbers, options)
   }
+  /** The DH of every group of a zone of homes. */
+  const dhOfEach = (studies, shared) => {
+    const { rules, numbers } = dhOfGroups(studies, shared, timetables)
+    checked(runBuildingDh(placeOf(studies[0].climate, 'Th-D'), rulesFor(rules), ...give(numbers), 0))
+    // Before them the answer has the highest, and which that is.
+    const v = new Float64Array(memory.buffer, out(), 2 + 7 * studies.length)
+    return studies.map((_, i) => v[2 + 7 * i])
+  }
+  const ofGroups = (indicator, calculate) => (studies, options = {}) => {
+    try {
+      const shared = accepted(() => sharedZone(studies, options, indicator === 'cep'))
+      for (const study of studies) requireLibrary(study, indicator)
+      return calculate(studies, shared)
+    } catch (error) {
+      if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
+      throw new Refused('STOPPED', error.message)
+    }
+  }
   return {
     calculate,
+    /** The DH of each group of a zone of homes, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
+    dhGroups: ofGroups('dh', (studies, shared) => ({ groups: dhOfEach(studies, shared).map(dh => ({ dh })) })),
+    cepGroups: ofGroups('cep', (studies, shared) => {
+      const dhs = dhOfEach(studies, shared), { rules, numbers } = cepOfGroups(studies, shared, timetables, dhs)
+      return cepOfZone(studies, dhs, calculateCepBuilding(studies[0].climate, rules, numbers))
+    }),
     calculateDh,
     calculateCep,
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.

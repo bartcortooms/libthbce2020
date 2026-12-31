@@ -17,33 +17,33 @@ function ductsOf(ducts) {
   return [source === 'DECLARED' ? value : 0.25, 0.05 * ducts.dwellingShab]
 }
 /** The outlets or inlets of homes, as one. `hours` at its high flow in a week. */
-function mouthOf({ ducts, leakageClass, assessment, baseFlow, peakFlow, overrun }, hours) {
+function mouthOf({ ducts, leakageClass, assessment, baseFlow, peakFlow, overrun }, hours, homes) {
   const byFlow = ducts.kind === 'CONVENTIONAL_COLLECTIVE_SINGLE_FLOW', [inside, area] = byFlow ? [0, 0] : ductsOf(ducts)
   const [peak, assessed, flow, excess] = assessment ? [assessment.peakFlow, 1, assessment.equivalentFlow, assessment.overrunFactor] : [peakFlow, 0, baseFlow, factorOf(EXCESS, overrun)]
-  return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, inside, 1, peak, assessed, flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, area]
+  return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, inside, 1, homes * peak, assessed, homes * flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, homes * area]
 }
-const extractionOf = ({ extract, hours }) => [0, 0, 0, 1, 0, ...mouthOf(extract, hours)]
+const extractionOf = ({ extract, hours }, { place, homes }) => [0, 0, 0, 1, place, ...mouthOf(extract, hours, homes)]
 /** Behind the exchanger: no coil that warms the fresh air, and none that cools it. */
 const NO_COILS = [0, 0]
 const UNIT = new Set(['kind', 'systemId', 'groupId', 'usage', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'extras', 'besideExtraction'])
 /** A unit that also blows air in, with an exchanger. */
-function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReductionFactor: around, ...rest }) {
+function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReductionFactor: around, ...rest }, { place, homes }) {
   for (const name of Object.keys(rest)) refuse(!UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
   refuse(extras.preheating !== 'NONE', 'VENTILATION', 'a coil that warms the air behind the exchanger')
   const { bypass } = exchanger, hours = fans.peakHoursPerWeek
-  return [1, 0, 0, 1, 0, ...mouthOf(extract, hours), ...mouthOf(supply, hours), extract.outsideDuctResistanceM2KPerW, supply.outsideDuctResistanceM2KPerW,
-    fans.extractBaseW, fans.supplyBaseW, fans.extractPeakW, fans.supplyPeakW, 0, 0, around, exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus), exchanger.exhaustFrostLimit, exchanger.frostProtection === 'NONE' ? 0 : 1,
+  return [1, 0, 0, 1, place, ...mouthOf(extract, hours, homes), ...mouthOf(supply, hours, homes), extract.outsideDuctResistanceM2KPerW, supply.outsideDuctResistanceM2KPerW,
+    ...[fans.extractBaseW, fans.supplyBaseW, fans.extractPeakW, fans.supplyPeakW].map(watts => homes * watts), 0, 0, around, exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus), exchanger.exhaustFrostLimit, exchanger.frostProtection === 'NONE' ? 0 : 1,
     ...(bypass.kind === 'NONE' ? [0] : [1, bypass.heatingOutdoorThreshold, bypass.heatingIndoorThreshold, bypass.otherOutdoorThreshold, bypass.otherIndoorThreshold]), ...NO_COILS]
 }
-/** The systems of a mean home. */
-export function systemsOfFlats(system) {
+/** The systems of a mean home, or of all `homes` that it stands for, in the group with this `place` in its zone. */
+export function systemsOfFlats(system, group = { place: 0, homes: 1 }) {
   if (['FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION', 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'].includes(system?.kind)) {
     refuse(system.otherSystems?.length > 0 && system.extract.ducts.kind === 'CONVENTIONAL_SINGLE_MOUTH', 'VENTILATION', 'several units that share the ducts of a house')
     const units = lib.calculateExtractionUnits(system)
-    return [system, ...system.otherSystems ?? []].map(({ extract }, k) => extractionOf({ extract, hours: units[k].peakHoursPerWeek }))
+    return [system, ...system.otherSystems ?? []].map(({ extract }, k) => extractionOf({ extract, hours: units[k].peakHoursPerWeek }, group))
   }
   refuse(system?.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW', 'VENTILATION', system?.kind)
-  return [balancedOf(system), ...(system.besideExtraction ? systemsOfFlats(system.besideExtraction) : [])]
+  return [balancedOf(system, group), ...(system.besideExtraction ? systemsOfFlats(system.besideExtraction, group) : [])]
 }
 
 /** Table 57. */

@@ -41,12 +41,12 @@ const somethingWaits = start => start !== null && typeof start === 'object' && O
   /^(ecsR|r)emainingEnergy$|^suppliedEnergy$|^convective$|^radiative$/.test(name) ? value !== 0 : somethingWaits(value))
 
 /** What a home declares, once all of it is known here. */
-function checkDeclarations(declarations) {
+export function checkDeclarations(declarations) {
   for (const [name, value] of Object.entries(declarations)) refuseField(value !== undefined && !fields.has(name), name)
   refuse(!hasNormalWind(declarations), 'SITE_WIND')
   for (const [name, value] of Object.entries(declarations)) refuse(/^initial.*Checkpoint$/.test(name) && somethingWaits(value), 'START', name)
 }
-const slowOf = inertia => {
+export const slowOf = inertia => {
   const { sequential, annual } = lib.resolveDhGroupInertia(inertia)
   return [sequential.conductanceDifference, annual.conductanceDifference, sequential.capacityDifference, annual.capacityDifference].map(raw)
 }
@@ -61,22 +61,29 @@ export function numbersOfDh({ building, declarations }) {
 }
 
 /** Changes with the layout that `engine/src/flat_building_dh.rs` reads. */
-const BUILDING_VERSION = 2
+export const BUILDING_VERSION = 2
 /** The library starts offices with 19 °C in the air and 18 °C in the mass, and everything else in a steady state (AMB-039 and AMB-391). */
 export const rulesOfDhBuilding = ({ building, declarations, equipment }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor',
   ...(declarations ? [] : ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass', ...rulesOfRooms(building, namesOf('dh', profileOf({ equipment })))])]
 export const isDhBuilding = ({ building, declarations }) => !isPlainHouse(building) || hasBeside(declarations)
 
-/** The only group of a zone, up to its lamps, and what the sun does to it in the DH. A zone of one group has a balance of its own. `start`: air, mass and moisture before the year. */
-export function zoneOfOne(building, { opens, automatic, timetables, floorAboveGround, inlets, light = [], start = [19, 18, 0.006] }) {
-  refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
+/** One group, up to its lamps, and what the sun does to it in the DH. `start`: air, mass and moisture before the year. `people`: adult equivalents. */
+export function groupOf(building, { opens, automatic, inlets, light = [], start = [19, 18, 0.006], people }) {
   const [zone] = building.zones, [group] = zone.groups, home = !lib.hasRooms(zone.usage)
   checkBuilding(building)
   refuse(!leaksOf(building, zone, group).any, 'NO_LEAK')
   const noise = lib.resolveBayOpeningNoiseExposure(building)
-  const { numbers, summer: solar } = partOf(building, zone, group, { people: home ? peopleOf(zone) : 0, reference: building.regulatoryReferenceSurface.value, noise, opens, automatic })
-  return { rooms: [1, zone.usage, timetables, hasSunspace(building, zone) ? 1 : 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0, raw(building.location.altitude), raw(floorAboveGround), 1,
-    home && group.surventilationTraversant ? 1 : 0, ...inlets, ...numbers([0, 0], start), ...light], solar }
+  const { numbers, summer: solar } = partOf(building, zone, group, { people: people ?? (home ? peopleOf(zone) : 0), reference: building.regulatoryReferenceSurface.value, noise, opens, automatic })
+  return { rooms: [home && group.surventilationTraversant ? 1 : 0, ...inlets, ...numbers([0, 0], start), ...light], solar }
+}
+/** What stands before the groups of the only zone. `air`: 0 a balance for each group, 1 an imaginary hall, and from 2 on the group that is the hall. */
+export const zoneBefore = ({ zones: [zone], location }, { timetables, floorAboveGround, air, groups }) =>
+  [1, zone.usage, timetables, air, zone.infiltrationGeometry.winterTraversant ? 1 : 0, raw(location.altitude), raw(floorAboveGround), groups]
+/** The only group of a zone, with that zone. It has a balance of its own. */
+export function zoneOfOne(building, { timetables, floorAboveGround, ...given }) {
+  refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
+  const { rooms, solar } = groupOf(building, given)
+  return { rooms: [...zoneBefore(building, { timetables, floorAboveGround, air: hasSunspace(building, building.zones[0]) ? 1 : 0, groups: 1 }), ...rooms], solar }
 }
 const inSummer = (building, { summer, systems, wet = [], beside = [], ...rooms }) => {
   const { rooms: numbers, solar } = zoneOfOne(building, rooms), spaces = spacesOf(building)

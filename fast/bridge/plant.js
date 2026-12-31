@@ -361,10 +361,10 @@ const emitterIn = ({ emitter, heatingInstallation: own }) => own?.electricEmitte
 export const hasBeside = declarations => declarations?.thermodynamicWaterHeater?.others?.length > 0 || (declarations !== undefined && besideWater(emitterIn(declarations)))
 const NO_WATER = [0, 0, 55, 0, 0, 0, 1, 0, 4, 1e9]
 /** What stands beside the equipment of `heatersOf` in the only group, as `engine/src/beside.rs` reads it: other sorts of water heater, and electric heaters beside warm water. Each has its own generation. */
-export function besideOf(declarations, given) {
+export function besideOf(declarations, given, { place, homes } = { place: 0, homes: 1 }) {
   const { thermodynamicWaterHeater } = declarations, emitter = emitterIn(declarations), context = { ...given, system: declarations.system }
-  const water = thermodynamicWaterHeater ? sortsOf(thermodynamicWaterHeater).slice(1).map(sort => [0, 0, 1, 0, ...heatPumpTank(sort, context), 0]) : []
-  return besideWater(emitter) ? [...water, [0, lib.resolveRadiatorsWithElectricEmission(emitter).shares.electric, 1, 0, ...NO_WATER, 3, raw(emitter.electric.generator.nominalPower)]] : water
+  const water = thermodynamicWaterHeater ? sortsOf(thermodynamicWaterHeater).slice(1).map(sort => [place, 0, homes, 0, ...heatPumpTank(sort, context), 0]) : []
+  return besideWater(emitter) ? [...water, [place, lib.resolveRadiatorsWithElectricEmission(emitter).shares.electric, homes, 0, ...NO_WATER, 3, raw(emitter.electric.generator.nominalPower)]] : water
 }
 
 const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', ...Object.keys(STOVES)])

@@ -12,7 +12,7 @@ import { systemsOfFlats, systemsOfOffices, waterInUnits } from './systems.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
 /** Changes with the layout that `engine/src/flat_building_cep.rs` reads. */
-const VERSION = 2
+export const VERSION = 2
 /** What `hours` holds for each hour of the building, and `groupHours` for each hour of its group, in this order. Energy in Wh as used, with the light of halls, lifts and car parks in it. */
 export const hourColumnsCepBuilding = ['heating', 'cooling', 'hotWater', 'lighting', 'fans', 'pumps', 'lifts', 'appliances', 'heatingGas', 'hotWaterGas', 'heatingWood', 'heatingNetwork', 'hotWaterNetwork', 'coolingNetwork', 'panels', 'panelsUsed']
 export const hourColumnsCepGroup = ['airC', 'operativeC', 'heatingW', 'coolingW', 'heatingAuthorized', 'coolingAuthorized']
@@ -22,8 +22,8 @@ export const isCepBuilding = ({ building, thc }) => !isPlainHouse(building) || t
 export const rulesOfCepBuilding = prepared => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...rulesOfRooms(prepared.building, namesOf('cep', profileOf(prepared)))]
 
 /** W of an exchanger while the air does not go past it. The fans of a unit are in the unit, and the three powers of one that only draws air out follow it. */
-const withElectricity = (systems, electricity) => systems.map((system, k) => [...system, ...electricity[k]])
-function electricityOfFlats(system) {
+export const withElectricity = (systems, electricity) => systems.map((system, k) => [...system, ...electricity[k]])
+export function electricityOfFlats(system) {
   if (system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return [system, ...system.otherSystems ?? []].map(({ fans }) => [fans.extractBaseW, fans.extractPeakW, 0])
   refuse(system.exchanger.frostProtection !== 'NONE', 'VENTILATION', 'a coil against frost')
   return [[system.exchanger.electricalPowerW], ...(system.besideExtraction ? electricityOfFlats(system.besideExtraction) : [])]
@@ -55,7 +55,7 @@ function fansOfPark({ ventilation, places, position }, share) {
   return [3, low.flowM3PerHour, high.flowM3PerHour, share * low.powerW, share * high.powerW]
 }
 /** The car parks of the project, each with the part of its power that goes to the group. */
-function parksOf(installed, referenceM2, detectedAllDay) {
+export function parksOf(installed, referenceM2, detectedAllDay) {
   if (installed === undefined) return [0]
   const share = referenceM2 / installed.projectReferenceAreaM2
   return list(installed.parks.map(park => {
@@ -70,7 +70,7 @@ function parksOf(installed, referenceM2, detectedAllDay) {
   }))
 }
 
-const CLIMATES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
+export const CLIMATES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
 /** Where the DH stands: before the highest DH and what may follow that. */
 const placeOfDh = new WeakMap()
 export const withDh = (numbers, dh) => { numbers[placeOfDh.get(numbers)] = dh; return numbers }
@@ -86,7 +86,7 @@ function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, eq
 }
 
 /** What a home uses in the shared parts of its building: lifts, car parks and the light of the halls. Everything else has to be absent. */
-function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition) {
+export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, edition) {
   const { ceilingFans, localElectricityProduction: local, lifts, carParks, occupantMobility, parkingLighting, parkingVentilation, commonAreaLighting, ...others } = installedUses, flats = zone.usage === 2
   void [occupantMobility, parkingLighting, parkingVentilation]
   refuse(ceilingFans !== (ceilingFan === undefined ? 'NONE' : 'CEILING_FAN'), 'FANS', ceilingFans)
