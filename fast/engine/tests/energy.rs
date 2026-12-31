@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -276,6 +276,40 @@ fn a_block_without_the_light_of_its_halls() {
     for k in (0..a.len()).filter(|k| ![0, 1, 6, 14, 27, 55].contains(k)) {
         near(b[k], a[k], 1e-9);
     }
+}
+
+/// The same with a pellet boiler with the default values, by the program of the specification (`other_energy.py`). The efficiencies of Table 118 (p. 701) for 40 kW: (91 + 2 log 40) / 1.08 and (88 + 2 log 40) / 1.08,
+/// the loss at rest 140 · 40^0.72 W, and 74 W with 10.5 W for each kW of Table 119.
+#[test]
+fn flats_on_wood() {
+    let mut s = site();
+    let adults = schedule::adult_equivalents_of_flats(&Default::default(), 480.0, 8.0);
+    let mut run = |numbers: [f64; 7]| {
+        let mut v = block_with(&mut s, &joined(&[&[40000.0, 5.0, 1.0, 3.0, 40.0], &numbers, &[1.0]]), &[1.0, 1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 0.0, adults, 630.0, 0.0, 0.0]);
+        let n = v.len();
+        (v[n - 4], v[n - 2]) = (500.0, 500.0);
+        s.run(&v)
+    };
+    let a = run([-1.0; 7]);
+    println!("on wood: {a:?}");
+    let log = 40f64.log10();
+    let known = run([12.0, (91.0 + 2.0 * log) / 1.08, (88.0 + 2.0 * log) / 1.08, 140.0 * 40f64.powf(0.72), 20.0, 74.0 + 10.5 * 40.0, 74.0 + 10.5 * 12.0]);
+    for (x, y) in a.iter().zip(&known) {
+        near(*x, *y, 1e-10);
+    }
+    let found = other("flats-on-wood");
+    let year = found.get("year").unwrap().get("cep-of-a-building@building").unwrap();
+    near(a[0], per_year(year, "Cep"), 1e-8);
+    near(a[1], per_year(year, "Cepnr"), 1e-8);
+    let parts: Vec<f64> = list(year, "O_Cef_imp").iter().map(|x| x.num().unwrap()).collect();
+    for k in 0..8 {
+        near(a[3 + k], parts[k], 1e-8);
+    }
+    // Wood for the rooms stands with the other energies, that for the hot water at the end, and neither counts in the Cep,nr.
+    near(a[21], parts[8], 1e-8);
+    near(*a.last().unwrap(), parts[9], 1e-8);
+    assert_eq!([a[19], a[20]], [0.0; 2]);
+    near(a[0] - a[1], parts[8] + parts[9], 1e-8);
 }
 
 /// `flats-on-a-heat-network` of `other-energy.json`: two substations of 8 kW in place of the boiler.
@@ -675,6 +709,56 @@ fn a_second_heater_in_two_ways() {
         s.refused(&rooms.layout(&joined(&[&[0.0, 0.0], &home.pipes, &home.taps]), &home.generation, &[0.0]), "CEP-HEATER");
         s.refused(&rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &home.own, &[0.0]]), &[0.0], &[0.0]), "second heater is a boiler");
     }
+}
+
+/// A wood boiler of a home for the rooms and a tank gives the same as one of a generation, burns wood for both, and with the losses and the efficiencies of a gas boiler of the same proof it still works with water of 70 °C.
+/// Behind a heat pump it is a second heater as a gas boiler is.
+#[test]
+fn a_wood_boiler_in_two_ways() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let wood = [0.0, 1.0, 20.0, 6.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 1.0];
+    let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0];
+    let mut home = home_with_a_boiler();
+    // Water at 53 °C from the boiler becomes a tank with an exchanger; the boiler of kind 2 or 1 a wood boiler of kind 6 or 5.
+    let at = home.own.windows(3).position(|x| x == [3.0, 53.0, 2.0]).unwrap();
+    let end = home.own.len();
+    home.own = joined(&[&home.own[..at], &[7.0], &tank, &[1.0, 0.3, 1200.0, 6.0], &home.own[at + 3..end - 11], &wood, &home.own[end - 2..]]);
+    let at = home.generation.windows(4).position(|x| x == [4.0, 53.0, 0.0, 1.0]).unwrap();
+    home.generation = joined(&[&home.generation[..at], &[1.0], &tank, &[1.0, 0.3, 1200.0, 1.0, 1.0, 20000.0, 5.0], &wood]);
+    let [own, shared] = [rooms.own(&mut s, &home.own), rooms.shared(&mut s, &home)];
+    println!("wood boiler {own:?}\n{shared:?}");
+    for (a, b) in own[..28].iter().zip(&shared) {
+        near(*a, *b, 1e-9);
+    }
+    let water = *own.last().unwrap();
+    near(water, *shared.last().unwrap(), 1e-9);
+    assert!(own[21] > 1.0 && water > 1.0 && own[19] == 0.0 && own[20] == 0.0);
+    near(own[0] - own[1], own[21] + water, 1e-9);
+
+    // The default loss as the one with water of 70 °C: less wood.
+    let was = s.rules;
+    s.rules = s.desk.rules("specification,combustion-boiler.default-loss-of-a-wood-boiler=already-at-70-degrees").unwrap();
+    let less = rooms.own(&mut s, &home.own);
+    s.rules = was;
+    println!("already at 70 degrees {:?}", &less[..28]);
+    assert!(less[21] < own[21] - 0.1 && *less.last().unwrap() < water - 0.1);
+
+    let of = second_heaters();
+    let behind = home_with(of[1].0, &[joined(&[&[3.0], &wood, &[1.0, 0.0]]), joined(&[&[20000.0, 5.0], &wood])], |_| ());
+    let [own, shared] = [rooms.own(&mut s, &behind.own), rooms.shared(&mut s, &behind)];
+    println!("behind a heat pump {own:?}");
+    for (a, b) in own[..28].iter().zip(&shared) {
+        near(*a, *b, 1e-9);
+    }
+    near(*own.last().unwrap(), *shared.last().unwrap(), 1e-9);
+    assert!(own[21] > 0.0 && own[19] == 0.0 && own[20] == 0.0);
+
+    // Loaded by hand with a natural draught, and a flue with a fan.
+    let mut bad = home.own.clone();
+    let n = bad.len();
+    bad[n - 12] = 0.0;
+    s.refused(&rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &bad, &[0.0]]), &[0.0], &[0.0]), "has a fan by its loading and by its flue");
 }
 
 /// A heat pump that never works, as it needs 60 °C outdoors, and a boiler behind it that warms the whole tank: that is the boiler alone.
@@ -1231,7 +1315,7 @@ fn office_with_air_units(second: bool, water: bool) {
             ])
         })
         .collect();
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 45.0, p_int: 13.5, r_nom: Efficiency::Certified(88.0), r_int: Efficiency::Certified(97.5), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
+    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, loading: Loading::ByHand, p_nom: 45.0, p_int: 13.5, r_nom: Efficiency::Certified(88.0), r_int: Efficiency::Certified(97.5), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
     let (mut units, mut warm) = (air_units(true), warm_pipes());
     if second {
         let side = |terminals: &[[f64; 2]]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.iter().map(|[all, fresh]| vec![*all, *fresh, 0.0, 1.0, 1.15, 0.0, 0.0]).collect::<Vec<_>>())]);

@@ -1279,23 +1279,26 @@ fn exchanger(g: &G, r: &Rules) -> Out {
 }
 
 fn boiler_data(g: &G, _: &Rules) -> Out {
-    let fuel = match g.w("type_combustible") { "natural-gas" => Fuel::NaturalGas, "lpg" => Fuel::Lpg, "oil" | "fuel-oil" => Fuel::Oil, w => return Err(Skip(format!("fuel {w}"))) };
+    let fuel = match g.w("type_combustible") { "natural-gas" => Fuel::NaturalGas, "lpg" => Fuel::Lpg, "oil" | "fuel-oil" => Fuel::Oil, "logs" => Fuel::Logs, "pellets" => Fuel::Pellets, "chips" => Fuel::Chips, "pellets-or-chips" => Fuel::Pellets, w => return Err(Skip(format!("fuel {w}"))) };
+    let loading = match g.w("alim_bois") { "manual-natural-draught" => Loading::ByHand, "manual-fan" => Loading::ByHandWithFan, "automatic-natural-draught" => Loading::ByItself, _ => Loading::ByItselfWithFan };
     let e = |k: &str| match g.w(&format!("statut_{k}")) { "default" => Ok(Efficiency::Default), "certified" => Ok(Efficiency::Certified(g.n(&format!("{k}_saisi")))), "justified" | "tested" => Ok(Efficiency::Tested(g.n(&format!("{k}_saisi")))), "declared" => Ok(Efficiency::Declared(g.n(&format!("{k}_saisi")))), w => Err(Skip(format!("proof {w}"))) };
     let o = |k: &str| (g.w(&format!("statut_{k}")) != "default").then(|| g.n(&format!("{k}_saisi")));
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: e("R_pn")?, r_int: e("R_pint")?, q_po_30: o("Q_po_30"), w_rest: o("Wveille"), w_nom: o("Waux_nom"), w_int: o("Waux_int"), flue: Flue::Fan })?;
+    let b = boiler(&BoilerData { kind: if fuel.is_wood() { BoilerKind::Wood } else { BoilerKind::Condensing }, fuel, loading, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: e("R_pn")?, r_int: e("R_pint")?, q_po_30: o("Q_po_30"), w_rest: o("Wveille"), w_nom: o("Waux_nom"), w_int: o("Waux_int"), flue: Flue::Fan })?;
     Ok(vec![("PCSI", v(b.pcsi)), ("R_pn", v(b.r_nom)), ("R_pint", v(b.r_int)), ("Q_po_30", v(b.q_po_30)), ("Wveille", v(b.w_rest)), ("Waux_nom", v(b.w_nom)), ("Waux_int", v(b.w_int))])
 }
 
 fn boiler_hour(g: &G, _: &Rules) -> Out {
-    let kind = match g.w("type_chaudiere") { "condensing" => BoilerKind::Condensing, "classic" | "standard" | "ordinary" => BoilerKind::Classic, w => return Err(Skip(format!("boiler {w}"))) };
+    let kind = match g.w("type_chaudiere") { "condensing" => BoilerKind::Condensing, "classic" | "standard" | "ordinary" => BoilerKind::Classic, "wood" => BoilerKind::Wood, w => return Err(Skip(format!("boiler {w}"))) };
     only(g.n("R_dim") == 1.0, "several boilers")?;
     only(g.b("id_encl") || g.w("id_fougen") == "hot-water" || g.w("id_fougen") == "heating", "a boiler that is not called")?;
     only(g.n("id_encl") == 1.0, "a boiler that is not called")?;
-    let fuel = match g.n("PCSI") { 1.11 => Fuel::NaturalGas, 1.09 => Fuel::Lpg, 1.07 => Fuel::Oil, _ => return Err(Skip("fuel".into())) };
+    // The vectors also have a wood boiler with the heating value of gas, and the reverse: the component takes any.
+    let fuel = if kind == BoilerKind::Wood { Fuel::Pellets } else { Fuel::NaturalGas };
     let flue = match g.w("id_pertes_parois") { "no-fan" => Flue::NoFan, "fan" => Flue::Fan, _ => Flue::Damper };
-    let b = boiler(&BoilerData { kind, fuel, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: Efficiency::Certified(g.n("R_pn")), r_int: Efficiency::Certified(g.n("R_pint")), q_po_30: Some(g.n("Q_po_30")), w_rest: Some(g.n("Wveille")), w_nom: Some(g.n("Waux_nom")), w_int: Some(g.n("Waux_int")), flue })?;
+    let mut b = boiler(&BoilerData { kind, fuel, loading: Loading::ByHand, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: Efficiency::Certified(g.n("R_pn")), r_int: Efficiency::Certified(g.n("R_pint")), q_po_30: Some(g.n("Q_po_30")), w_rest: Some(g.n("Wveille")), w_nom: Some(g.n("Waux_nom")), w_int: Some(g.n("Waux_int")), flue })?;
+    b.pcsi = g.n("PCSI");
     let both = g.w("id_fougen");
-    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), full_load: false, one_line: false };
+    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), full_load: false, one_line: false, loss_at_70: false };
     if i.q_req_ecs < 0.0 || i.q_req_ch < 0.0 {
         return Err(Refused("the engine never asks this".into()));
     }

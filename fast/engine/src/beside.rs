@@ -115,8 +115,8 @@ pub(crate) struct Running<'a> {
     pub group: usize,
     pub plant: HousePlant<'a>,
     count: f64,
-    /// It burns wood, and not gas, for the rooms.
-    pub wood: bool,
+    /// It burns wood, and not gas, for the rooms and for the hot water.
+    pub wood: [bool; 2],
     /// Hours in a row in which the top of its tank is below 55 °C, and whether they were ever more than a week.
     cold: u32,
     pub cold_tank: bool,

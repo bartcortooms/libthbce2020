@@ -399,7 +399,7 @@ pub fn heat_pump(heaviness: u8) -> (Vec<f64>, Vec<f64>) {
 
 /// Its gas boiler as a heater of a generation: the nominal power, the kind, and the boiler.
 pub fn block_boiler() -> Vec<f64> {
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
+    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, loading: Loading::ByHand, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
     vec![40000.0, 1.0, 40.0, 12.0, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]
 }
 /// The generation of `block-of-flats-with-a-shared-boiler`, with its pipes and its tank, that stands at `place`: the flag inside, and `b`.

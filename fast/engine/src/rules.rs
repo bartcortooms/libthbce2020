@@ -128,6 +128,8 @@ rules! {
     /// Not a reading of the specification: whether the air around a machine that also cools follows its cooling season.
     cooling_air: CoolingAir = "air-around-the-generation.season-of-cooling" { Counts = "counts", LeftOut = "left-out" }
     /// Not a reading of the specification: what a boiler loses for the rooms in a restart in which it does not count.
+    /// The other choice only counts for a boiler with the default loss.
+    wood_loss: WoodLoss = "combustion-boiler.default-loss-of-a-wood-boiler" { AsPrinted = "as-printed", At70Degrees = "already-at-70-degrees" }
     restart_losses: RestartLosses = "combustion-boiler.losses-for-heating-in-a-restart" { TakenOff = "taken-off", WarmTheRooms = "warm-the-rooms" }
     ground_pump: GroundPumpHours = "source-electricity-by-use.hours-in-which-it-counts" { InSeason = "in-its-season", Always = "always" }
     /// Not a reading of the specification: whether the calculation ends when a tank stays below its setpoint for more than 168 hours (p. 1162).

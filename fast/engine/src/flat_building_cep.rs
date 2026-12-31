@@ -102,7 +102,7 @@
 //!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
 //!      with its nominal power in W behind them.
 //!
-//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the boiler of 2 and 4 there the second heater of the list below must be a gas boiler, 4 must be 1,
+//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the boiler of 2 and 4 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
 //!    and the generation heats rooms: the first heater warms the tank from below, the boiler adds what is missing in it, and then both heat the rooms one after the other (pp. 678 to 681 and 1160 to 1163).
 //!    A generation that heats rooms cannot have the kinds 0, 3, 5 and 7: they are a generation of their own.
 //! 4. Flag: the heaters start one after the other (`cascade`). 0 all together, each with its part of the nominal power, or one heater alone. It must be 1 with a tank that a heater of the list warms, and with a backup.
@@ -114,6 +114,7 @@
 //!      `P_Ess` of one substation in kW, `R_dim`, how many equal ones there are, and `RatENR_rdch`, the renewable share of its heat from 0 to 1. The sheet has one share for the building: give the same one everywhere;
 //!    - 4 a heat pump on a source of 11 of the building: the number of the source, from 0; what it stands on, 1 water in probes, 2 ground water, 3 refrigerant in the soil; and the machine as with 2, with the COP and the kW of its own table:
 //!      with 1 for -6.5, -1.5, 3.5, 8.5 and 13.5 °C, with 2 for 3.5, 8.5, 13.5 and 18.5 °C, and with 3 for a bath of -4, 1.5, 4 and 6.5 °C (pp. 770, 772 and 778). The tables for hot water have the same temperatures (pp. 788, 790 and 792).
+//!    - 5 a wood boiler: the numbers of `flat_plant::wood_boiler`. It counts as a boiler wherever this text asks for one.
 //!
 //! A generation that only cools, `generation.rs` (pp. 664 to 680). It stands outdoors, or with the machine of 10:
 //! 1. The list of its pipes to the cold coils of ventilation units. Each has the number of its unit; flow (0 continuous, 1 intermittent, 2 variable), regulation (0 constant departure, 1 constant return), pump as above; departure and return at design
@@ -129,7 +130,7 @@
 //! kWh for each m² of the reference area of the building, if nothing else stands there.
 //! 1. The Cep, the Cep,nr (`cep-of-a-building`, pp. 1371 to 1377), and the reference area in m².
 //! 2. Electricity that the building uses, by use: heating, cooling, hot water, light, ventilation, distribution, lifts, appliances. The same as the grid gives it. The appliances are not in the Cep.
-//! 3. Gas for heating, gas for hot water, wood for heating, and energy of a network for heating, for hot water and for cooling.
+//! 3. Gas for heating, gas for hot water, wood for heating (that for hot water stands in 12), and energy of a network for heating, for hot water and for cooling.
 //! 4. The lump sum for cooling. It is in the Cep, and not in 2.
 //! 5. Electricity of the panels, and the part of it that the building uses.
 //! 6. For each group: its lump sum for each of its own m²; hours in which its heating may run, and its cooling; of its own equipment the hours in which heat was missing, in which hot water was missing, and in which a heater did not count because of a
@@ -142,7 +143,8 @@
 //! 10. For each machine for the air of several groups: kWh of heat asked of it and given, hours in which it was missing, the same for cold, and hours in which the heat of the cooled rooms was enough for the others.
 //! 11. Only with 15, for each building 28 numbers, for each m² of its own reference area: its Cep, its Cep,nr, its reference area in m², its lump sum for cooling, the eight uses of 2 as used and as the grid gives them, the six energies of 3, and the two numbers of 5, with its
 //!     part of the panels on the plot. Then 1 is their mean by reference area, and what one building makes and does not use is not passed on to another.
-//! 12. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
+//! 12. Only if a wood boiler stands somewhere in the input: wood for hot water, for each m² as 3, and with 15 the same for each building. 3 has its wood for heating.
+//! 13. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
 //!     and flags: the heating may run, and the cooling.
 //!
 //! # What is refused
@@ -409,7 +411,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     let heaters = r.many(100, |r| {
         let nominal = r.num()?;
         let mut from = 0;
-        let h = match r.index(4)? {
+        let h = match r.index(5)? {
             0 => Heater::Joule(r.num()?),
             1 => {
                 let of: [f64; 8] = r.list()?;
@@ -417,6 +419,13 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
                     first_power = 1000.0 * of[0];
                 }
                 Heater::Boiler(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
+            }
+            5 => {
+                let b = wood_boiler(r)?;
+                if first_power == 0.0 {
+                    first_power = b.power();
+                }
+                Heater::Boiler(b)
             }
             2 => Heater::Pump(pump_use(r, Machine::HeatingWater)?, None),
             4 => {
@@ -860,8 +869,8 @@ pub struct CepOfBuilding {
     pub reference: f64,
     pub used: [f64; 8],
     pub bought: [f64; 8],
-    /// Gas for heating and for hot water, wood for heating, and energy of a network for heating, hot water and cooling.
-    pub fuels: [f64; 6],
+    /// Gas for heating and for hot water, wood for heating, energy of a network for heating, hot water and cooling, and wood for hot water.
+    pub fuels: [f64; 7],
     /// That of the networks which is not renewable.
     pub network_nr: f64,
     /// kWh/m².
@@ -887,9 +896,16 @@ pub struct OneBuilding {
     pub lump_sum: f64,
     pub used: [f64; 8],
     pub bought: [f64; 8],
-    pub fuels: [f64; 6],
+    pub fuels: [f64; 7],
     pub network_nr: f64,
     pub panels: [f64; 2],
+}
+
+impl CepBuilding {
+    fn has_a_wood_boiler(&self) -> bool {
+        let of = |e: &Equipment| e.boiler.as_ref().is_some_and(Boiler::burns_wood);
+        self.generations.iter().flat_map(|g| &g.heaters).any(|h| matches!(&h.0, Heater::Boiler(b) if b.burns_wood())) || self.beside.iter().any(|o| of(&o.equipment)) || self.zones.iter().flat_map(|z| &z.behind).any(|b| b.own.as_ref().is_some_and(|o| of(&o.1)))
+    }
 }
 
 /// One zone during the year, beside its rooms.
@@ -902,13 +918,13 @@ struct ZoneYear<'a> {
 }
 
 /// What equipment of a group used in an hour, as `Given` has it, by use and by fuel.
-fn add_up(of: &[f64; 6], wood: bool, book: &mut Book, building: usize) {
+fn add_up(of: &[f64; 6], wood: [bool; 2], book: &mut Book, building: usize) {
     let (used, fuels) = (&mut book.used[building], &mut book.fuels[building]);
     for (place, wh) in [(HEATING, 0), (WATER, 1), (DISTRIBUTION, 2), (COOLING, 5)] {
         used[place] += of[wh];
     }
-    fuels[if wood { 2 } else { 0 }] += of[3];
-    fuels[1] += of[4];
+    fuels[if wood[0] { 2 } else { 0 }] += of[3];
+    fuels[if wood[1] { 6 } else { 1 }] += of[4];
 }
 
 /// The year of all zones side by side. `zones.rs` has their rooms.
@@ -988,7 +1004,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let mut gs: Vec<Group> = x.rooms.iter().zip(first).map(|(r, g)| Group::new(r, g)).collect();
     let mut walk = Walk::new(x, b.zones.iter().map(|z| z.systems.iter().map(|s| s.0.clone()).collect()).collect());
     let powers: Vec<(usize, AirPower)> = b.zones.iter().enumerate().flat_map(|(z, s)| s.systems.iter().map(move |s| (z, s.1))).collect();
-    let wood: Vec<bool> = parts.iter().map(|p| p.own.as_ref().is_some_and(|o| o.1.burns_wood())).collect();
+    let wood: Vec<[bool; 2]> = parts.iter().map(|p| p.own.as_ref().map_or([false; 2], |o| o.1.burns_wood())).collect();
     let mut out = CepOfBuilding { groups: vec![GroupCep::default(); n], systems: vec![[0; 3]; powers.len()], halls: vec![0.0; zones.len()], lifts: vec![0.0; lifts.len()], parks: vec![[0.0; 2]; b.parks.len()], ..Default::default() };
     let mut given = vec![Given::default(); n];
     let mut cold = vec![0u32; n];
@@ -1200,6 +1216,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             for (service, (part, place)) in [(&*warm_part, HEATING), (&*water_part, WATER)].into_iter().enumerate() {
                 book.used(place, o.electricity[service], part);
                 book.fuel(service, o.gas[service], part);
+                book.fuel([2, 6][service], o.wood[service], part);
                 book.fuel(3 + service, o.network[service], part);
                 book.not_renewable(o.network_nr[service], part);
             }
@@ -1320,7 +1337,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
             for (k, wh) in book.fuels[n].iter().enumerate() {
                 y.fuels[k] += wh;
-                line[8 + k] += wh;
+                // Wood for hot water stands with that for heating.
+                line[8 + if k == 6 { 2 } else { k }] += wh;
             }
             y.network_nr += book.network_nr[n];
             y.panels[0] += made;
@@ -1468,7 +1486,7 @@ impl Desk {
         })?;
         let per = 1000.0 * a.reference;
         let mut out = vec![a.cep, a.cep_nr, a.reference];
-        out.extend(a.used.iter().chain(&a.bought).chain(&a.fuels).map(|wh| wh / per));
+        out.extend(a.used.iter().chain(&a.bought).chain(&a.fuels[..6]).map(|wh| wh / per));
         out.push(a.lump_sum);
         out.extend(a.panels.map(|wh| wh / per));
         for g in &a.groups {
@@ -1492,7 +1510,11 @@ impl Desk {
         for y in a.buildings.iter().filter(|_| b.buildings.given) {
             let per = 1000.0 * y.reference;
             out.extend([y.cep, y.cep_nr, y.reference, y.lump_sum]);
-            out.extend(y.used.iter().chain(&y.bought).chain(&y.fuels).chain(&y.panels).map(|wh| wh / per));
+            out.extend(y.used.iter().chain(&y.bought).chain(&y.fuels[..6]).chain(&y.panels).map(|wh| wh / per));
+        }
+        if b.has_a_wood_boiler() {
+            out.push(a.fuels[6] / per);
+            out.extend(a.buildings.iter().filter(|_| b.buildings.given).map(|y| y.fuels[6] / (1000.0 * y.reference)));
         }
         out.extend(hours.into_iter().flatten());
         Ok(out)

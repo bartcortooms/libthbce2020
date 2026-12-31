@@ -400,6 +400,20 @@ def on_a_heat_network(plan, year, house, things):
     year['checks'].append({'name': 'heat of the network, kWh', 'rule': 'kWh', 'of': [f'{heating}.Q_cons', f'{water}.Q_cons']})
 
 
+def on_wood(plan, year, house, things):
+    """The block of flats of the specification with a pellet boiler that loads itself in place of its gas boiler. Its values are the defaults."""
+    change(plan, 'boiler-performance', type_combustible='pellets', statut_R_pn='default', statut_R_pint='default')
+    change(plan, 'combustion-boiler', type_chaudiere='wood')
+    for one in plan['data']:
+        for key, value in one['values'].items():
+            if key == 'energie':
+                one['values'][key] = [{'gaz': 'bois'}.get(e, e) for e in value]
+    for g in plan['given']:
+        if g.get('input') == 'cep-of-a-building@building.Q_imp':
+            g['is'] = g['is'].replace('_gaz', '_bois')
+    year['checks'] = [c for c in year['checks'] if '_gaz' not in str(c)]
+
+
 def office_with_treated_air(plan, year, house, things):
     """The office of the specification, whose unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors. The radiators stay."""
     pipes, coils, boiler = 'coil-pipes', 'coils-generation', 'coils-boiler'
@@ -599,9 +613,9 @@ def on_ground_water(plan, year, house, things):
 
 
 # The buildings, and those that do not begin with the office.
-BASES = {'office-with-water-in-its-air': 'office-heated-and-cooled-by-its-air-units', 'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank',
+BASES = {'flats-on-wood': BLOCK, 'office-with-water-in-its-air': 'office-heated-and-cooled-by-its-air-units', 'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank',
          'two-kinds-of-water-heater': SPLIT, 'one-machine-for-air-and-water': SPLIT, 'warm-floor-and-electric-heaters': FLOOR}
-BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit,
+BUILDINGS = {'flats-on-wood': on_wood, 'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit,
              'office-with-water-in-its-air': with_water_in_its_air, 'office-with-venetian-blinds': venetian_blinds, 'two-kinds-of-water-heater': two_kinds_of_water_heater, 'one-machine-for-air-and-water': one_machine_for_air_and_water, 'warm-floor-and-electric-heaters': warm_floor_and_electric_heaters}
 
 
