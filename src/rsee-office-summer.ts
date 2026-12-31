@@ -39,7 +39,6 @@ const wording = {
   OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
-  SEVERAL_UNITS: 'Several balanced ventilation units for the same rooms. Each is calculated on its own, and their air and electricity add up. No study with such units has been compared (AMB-573).',
   SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
   // Carried with a stated simplification.
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
@@ -51,6 +50,7 @@ const wording = {
   SHARED_PLANT: 'Electric heaters or a hot water tank that serve several groups. Each group has its part of the electricity by what it asks for in the hour, and of the heat that a tank loses by floor area (Annexe III Eqs. 988 to 998, AMB-492).',
   WATER_PIPE_LENGTHS: 'The hot water pipes have the code of the default length, and beside it another length. The code counts: 0.05 m for each m² of floor (Annexe III Eq. 1729, AMB-194).',
   OFFICE_COOLING_CELLS: 'The file gives values for the cooling of the machine at other temperatures than those that it says to have chosen. The values are used at the temperatures where they stand, and the others follow from them by the default ratios (Annexe III §8.23.3.5.1 and Tableau 195, AMB-418).',
+  SEVERAL_UNITS: 'Several balanced ventilation units for the same rooms. Each is calculated on its own, and their air and electricity add up. No study with such units has been compared (AMB-573).',
   OFFICE_CODES: 'The file does not document its codes for the lamps, the outlets and the ducts. They are read in the order of Annexe III Tableaux 57, 58, 59, 78 and 79 (AMB-392).',
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
@@ -302,7 +302,7 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
     return side && { ...withoutExtra(side), id: 'extraction-' + (i + 1), fan: { ...fanOf(records, system, 'rep'), extraW: 0 } }
   })
   if (units.some(unit => unit?.sharedAs)) mapped.add('SHARED_UNIT')
-  if (units.length > 1) mapped.add('SEVERAL_UNITS', units.length)
+  if (units.length > 1) approximated.add('SEVERAL_UNITS', units.length)
   if (units.includes(undefined) || !airingByHand || extractOnly.includes(undefined)) return void blockers.add('OFFICE_VENTILATION_VALUES')
   mapped.add('OFFICE_VENTILATION', systems.length)
   approximated.add('OFFICE_CODES')

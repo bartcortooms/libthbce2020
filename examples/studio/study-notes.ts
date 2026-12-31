@@ -470,7 +470,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   SEVERAL_UNITS: () => [
     L('Centrales de ventilation', 'Ventilation units'),
-    L('plusieurs pour les mêmes locaux, calculées chacune à part', 'several for the same rooms, each calculated on its own')
+    L(
+      'plusieurs pour les mêmes locaux : aucune étude semblable n’a été comparée',
+      'several for the same rooms: no study like this was compared'
+    )
   ],
   SHARED_UNIT: () => [
     L('Centrale de ventilation', 'Ventilation unit'),
