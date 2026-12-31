@@ -8,6 +8,8 @@ use crate::fans::*;
 use crate::openings::*;
 use crate::room::*;
 use crate::lighting::Lamps;
+use crate::local_fans::*;
+use crate::emitters::NO_COOLING_RESTART;
 use crate::rules::*;
 use crate::schedule::Schedule;
 use crate::seasons::*;
@@ -42,6 +44,10 @@ pub struct Rooms<'a> {
     pub limits: Option<crate::summer::Limits>,
     /// Ceiling fans. They raise that bound and warm the air of the next hour.
     pub fans: &'a [Fans],
+    /// Fans inside the emitters, for the energy use.
+    pub local: &'a [LocalFan],
+    /// The coil that dries the air while it cools, if there is one.
+    pub coil: Coil,
     pub storage: Option<Storage>,
     /// Moisture indoors before the first hour, kg/kg. `None` takes that of the first hour outdoors.
     pub omega_first: Option<f64>,
@@ -82,14 +88,22 @@ pub struct Moved {
 }
 
 impl Moved {
-    /// `q` kg/s more blown in. Several systems may blow air into one group: their heat adds up by its mass, without the small part of the moisture in the capacity.
+    /// `q` kg/s more blown in. Several systems may blow air into one group: what enters is then one flow with the heat and the moisture of all of them (`Entering::add`).
     #[inline]
     pub fn blow(&mut self, q: f64, t: f64, omega: f64) {
         if q > 0.0 {
             let all = self.q_souffle + q;
-            self.t_souffle = (self.q_souffle * self.t_souffle + q * t) / all;
-            // Two systems that blow in outdoor air: no rounding.
-            self.omega_souffle = if self.q_souffle == 0.0 || self.omega_souffle == omega { omega } else { (self.q_souffle * self.omega_souffle + q * omega) / all };
+            let (mut a, mut b) = (self.q_souffle, q);
+            // Two systems that blow in the same air, such as that outdoors: no rounding.
+            if a == 0.0 || self.omega_souffle == omega {
+                self.omega_souffle = omega;
+            } else {
+                let mixed = (a * self.omega_souffle + b * omega) / all;
+                a *= C_A + C_V * self.omega_souffle;
+                b *= C_A + C_V * omega;
+                self.omega_souffle = mixed;
+            }
+            self.t_souffle = (a * self.t_souffle + b * t) / (a + b);
             self.q_souffle = all;
         }
     }
@@ -141,7 +155,7 @@ pub trait Plant {
     fn cool_the_floor(&mut self, _i: usize, _season: bool, _h: &HourBalance, _theta_iifr: f64) -> Result<(f64, f64), String> {
         Ok((0.0, 0.0))
     }
-    /// An air conditioner cools the rooms, and dries their air.
+    /// A cold coil in the air of the rooms cools them, and can dry their air.
     fn dries(&self) -> bool {
         false
     }
@@ -283,6 +297,8 @@ struct Warmed {
     /// The air that entered, the moisture that people and things made in kg/h.
     entering: Entering,
     made: f64,
+    /// Electricity of the fans inside the emitters, Wh.
+    local: f64,
 }
 
 /// One group of rooms during the year. An hour has the steps `seasons`, `begin`, `temperatures` and `end`, so that something can stand between them for all groups at once:
@@ -317,6 +333,9 @@ pub struct Group<'a> {
     storage: Option<Storage>,
     fans: AllFans<'a>,
     fan_heat: f64,
+    /// The fans inside the emitters: their speeds, and whether people were there in the hour before.
+    speeds: Vec<Speed>,
+    occupied: bool,
     lamps_before: f64,
     /// The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
     passive_season: bool,
@@ -387,7 +406,7 @@ impl<'a> Group<'a> {
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
-            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, lamps_before: 0.0, passive_season: false,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
         }
@@ -783,17 +802,32 @@ impl<'a> Group<'a> {
             now.check()?;
         }
 
+        // Component fans-of-the-emitters, after the need and before the air is dried.
+        let (mut local, mut blown) = (0.0, 0.0);
+        if !r.local.is_empty() && r.calc == Calc::ThC {
+            let cools = r.i_clim && aut_fr_eff;
+            let h = LocalHour { season: [aut_ch_eff, cools], restart: again > 0.0 || again_fr < NO_COOLING_RESTART, occupied: slot.i_occ, occupied_before: self.occupied, needs: n.q_sys_ch > 0.0 || n.q_sys_fr < 0.0, area: r.room.a_gr };
+            // A fan coil loses no heat behind it, so that it gives its share of what the rooms get.
+            let heat = if n.q_sys_ch > 0.0 { n.conv + n.rad } else { 0.0 };
+            for (f, speed) in r.local.iter().zip(&mut self.speeds) {
+                *speed = f.speed(&h, f.shares[0] * heat, f.shares[1] * -n.q_sys_fr, *speed);
+                local += f.electricity(*speed);
+                blown += if f.shares[1] > 0.0 { f.flow(*speed) } else { 0.0 };
+            }
+            self.occupied = slot.i_occ;
+        }
+
         let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
         // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
-        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() {
-            water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, 1.0, coil_of_an_air_conditioner(n.q_sys_fr, now.i_mean), true)
+        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (rules.drying == Drying::EveryCoil || r.local.iter().any(|f| f.shares[1] > 0.0)) {
+            water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, 1.0, r.coil.air(n.q_sys_fr, now.i_mean, flows.rho_int * blown / 3600.0), true)
         } else {
             (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0)
         };
 
         // The equipment, whose losses warm the rooms in the next hour.
         let asked = Asked { i, need: n, latent, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
-        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water, entering: e, made };
+        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water, entering: e, made, local };
         Ok(())
     }
 
@@ -851,7 +885,7 @@ impl<'a> Group<'a> {
                 *n += (op_end >= b.limit.0 + k as f64) as u8 as f64;
             }
         }
-        look(&Trace { input: &w.input, gains: &w.gains, free: &w.free, bays: &self.bays, flows: &w.flows, aut_fr: self.season.aut_fr_pro, open_flow: w.open_flow, open_area: b.total, moved: &w.moved, limit: b.limit, i, asked: &w.asked, used: &self.given.used, fans: b.fans_wh, rouv: self.rouv.first().copied().unwrap_or(0.0), saison: b.saison, p_ib: w.flows.p_ib, omega: w.water, tank, sun_first: b.sun_first, shut_first: b.shut_first });
+        look(&Trace { input: &w.input, gains: &w.gains, free: &w.free, bays: &self.bays, flows: &w.flows, aut_fr: self.season.aut_fr_pro, open_flow: w.open_flow, open_area: b.total, moved: &w.moved, limit: b.limit, i, asked: &w.asked, used: &self.given.used, fans: b.fans_wh + w.local, rouv: self.rouv.first().copied().unwrap_or(0.0), saison: b.saison, p_ib: w.flows.p_ib, omega: w.water, tank, sun_first: b.sun_first, shut_first: b.shut_first });
 
         let (mut now, mut water, mut op_end) = (now, w.water, op_end);
         if let Some(f) = r.follow {
@@ -862,7 +896,7 @@ impl<'a> Group<'a> {
             op_end = now.op_end(rules);
         }
         // Only now the state is replaced.
-        self.fan_heat = b.fans_wh;
+        self.fan_heat = b.fans_wh + w.local;
         self.theta_i = now.i_end;
         self.theta_rm_fin = now.rm_end();
         self.mq = now.mq_end;

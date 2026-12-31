@@ -194,6 +194,100 @@
     "hours with a window open": 869,
     "hours with fans": 85
    }
+  },
+  "office-with-mixed-air": {
+   "house": {
+    "Usage_number": "3",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 6.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.5,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 206.793863278,
+     "Nbh_inconf": 88.0,
+     "Nbh_inconf_1C": 56.0,
+     "Nbh_inconf_2C": 43.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 524,
+    "heat of the coil, kWh": 2029.1575947,
+    "hours of stronger ventilation": 846
+   }
+  },
+  "nursery": {
+   "house": {
+    "Usage_number": "12",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 6.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR2",
+    "Pocc": 0.7,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 477.326349496,
+     "Nbh_inconf": 183.0,
+     "Nbh_inconf_1C": 113.0,
+     "Nbh_inconf_2C": 77.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 890
+   }
   }
  }
 }

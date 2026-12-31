@@ -316,6 +316,8 @@ impl Engine {
         let inlets = if calc == Calc::ThB && rules.bbio_inlets == BbioInlets::None { none } else { shell.inlets };
         let mut rooms = Rooms {
             fans: &[],
+            local: &[],
+            coil: Coil::REFRIGERANT,
             rules,
             calc,
             hours: &self.hours,

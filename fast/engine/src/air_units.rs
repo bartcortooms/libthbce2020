@@ -1,12 +1,13 @@
-//! Ventilation units whose coils heat or cool the rooms: the air handling units of types 3 (constant flow, temperature that varies) and 4 (variable flow), pp. 341 to 395.
+//! The air handling units that can blow air of the rooms in again, pp. 341 to 395: those of types 3 (constant flow, temperature that varies) and 4 (variable flow), whose coils heat or cool the rooms,
+//! and those of type 2, with a constant flow that is only prepared by the temperature outdoors.
 //! `air_systems.rs` has the ducts, the exchanger and the stronger ventilation, and calls this for them.
 //!
 //! An hour has two calculations. The first moves the air that the unit moves without a need (`hours-of-an-air-handling-unit`, `flows-of-an-air-handling-unit`,
 //! `fresh-air-of-an-air-handling-unit`, `fans-of-an-air-handling-unit`, then the stale air, the exchanger, the supply fan and the ducts as for any unit), and the temperatures of the rooms follow from it.
 //! The second comes once their need is known, in an hour in which a coil works (`active-flows-of-an-air-handling-unit`, `active-supply-air-of-an-air-handling-unit`,
-//! `active-coils-of-an-air-handling-unit`), and `results-of-an-air-handling-unit` weighs the two.
+//! `active-coils-of-an-air-handling-unit`), and `results-of-an-air-handling-unit` weighs the two. A unit of type 2 has only the first, with its coils as in a unit of type 1 behind the fan.
 //!
-//! Not here: units of type 2 (constant temperature), evaporative cooling, moistening in winter, and coils for a ground water loop. The text gives a message if the supply air is above 60 °C or colder
+//! Not here: evaporative cooling, moistening in winter, and coils for a ground water loop. The text gives a message if the supply air is above 60 °C or colder
 //! than the coil can make it for more than 6 hours in a row (pp. 393 and 394). This program does not.
 
 use crate::air::rho_moist;
@@ -36,10 +37,20 @@ pub struct FreshControl {
     pub all: f64,
 }
 
+/// What a unit changes by the needs of the rooms (`Type_ventilation_mecaniq`, p. 353).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Follows {
+    /// Type 2: nothing. It moves all its air while it is in use.
+    Nothing,
+    /// Type 3: the temperature. It moves all its air while it is in use.
+    Temperature,
+    /// Type 4: the flow. Outside the hours with a need it only moves the fresh air.
+    Flow,
+}
+
 #[derive(Clone, Debug)]
 pub struct Handler {
-    /// Type 4: outside the hours with a need it only moves the fresh air. Type 3 always moves all while it is in use.
-    pub varies: bool,
+    pub follows: Follows,
     /// In the order of the groups of the system.
     pub sides: Vec<HandlerSide>,
     /// W of the extract and of the supply fan: with all the air, with the fresh air in use, the same outside use, and against heat.
@@ -51,13 +62,16 @@ pub struct Handler {
     /// The warm coil and its nominal supply temperature, and the cold coil with that and the design temperature of its water, `theta_dim_fr`, °C.
     pub warm: Option<f64>,
     pub cold: Option<[f64; 2]>,
+    /// Type 2: what prepares the air.
+    pub treatment: Treatment,
     /// The hour before was empty, and rooms needed heat or cold in it.
     empty_before: bool,
     needed: bool,
     extra: bool,
-    /// The first calculation of this hour: W of the fans, heat of the coil against frost, and for each group what it blew in.
+    /// The first calculation of this hour: W of the fans, heat of the coil against frost, heat and cold of the coils of type 2, and for each group what it blew in.
     watts: f64,
     frost: f64,
+    prepared: [f64; 2],
     first: Vec<FirstAir>,
     lines: Vec<Line>,
 }
@@ -217,7 +231,7 @@ pub struct Worked {
 
 impl Handler {
     #[allow(clippy::too_many_arguments)]
-    pub fn new(varies: bool, sides: Vec<HandlerSide>, fans: [[f64; 2]; 4], b_et: f64, exchanger: AirExchanger, mixing: Option<FreshControl>, warm: Option<f64>, cold: Option<[f64; 2]>) -> Result<Handler, String> {
+    pub fn new(follows: Follows, sides: Vec<HandlerSide>, fans: [[f64; 2]; 4], b_et: f64, exchanger: AirExchanger, mixing: Option<FreshControl>, warm: Option<f64>, cold: Option<[f64; 2]>, treatment: Treatment) -> Result<Handler, String> {
         let e = |t: &str| Err(format!("ventilation: {t}"));
         if (warm.is_some() || cold.is_some()) && !(sides.iter().map(|s| s.supply[0].flows[0].min(s.supply[0].flows[1])).sum::<f64>() > 0.0) {
             return e("a unit with a coil blows no air while it heats or cools");
@@ -229,7 +243,7 @@ impl Handler {
             return e("a fan with a power below 0");
         }
         let n = sides.len();
-        Ok(Handler { varies, sides, fans, b_et, exchanger, mixing, warm, cold, empty_before: true, needed: false, extra: false, watts: 0.0, frost: 0.0, first: vec![FirstAir::default(); n], lines: Vec::with_capacity(n) })
+        Ok(Handler { follows, sides, fans, b_et, exchanger, mixing, warm, cold, treatment, prepared: [0.0; 2], empty_before: true, needed: false, extra: false, watts: 0.0, frost: 0.0, first: vec![FirstAir::default(); n], lines: Vec::with_capacity(n) })
     }
 
     /// The first calculation. It adds the air to `moved` and keeps the density of what it blew in.
@@ -239,7 +253,7 @@ impl Handler {
         let in_use = occupied || groups.iter().any(|g| rooms[g.group].restarts) || self.empty_before && self.needed;
         self.empty_before = !occupied;
         self.extra = extra;
-        let set = if in_use && !self.varies { 0 } else { 1 };
+        let set = if in_use && self.follows != Follows::Flow { 0 } else { 1 };
         let fans = self.fans[if extra { 3 } else if !in_use { 2 } else { set }];
         let through_of = |s: &[Side; 2]| if extra { s[0].hour(occupied, true) } else { s[set].hour(occupied, false) };
         self.lines.clear();
@@ -258,20 +272,25 @@ impl Handler {
         let y = through(rules, (&self.exchanger, self.b_et, self.mixing), &self.lines, air, fans, occupied, aut_ch, extra);
         self.watts = fans[0] + fans[1];
         self.frost = y.frost;
+        let mut leaves = Treated { t: y.t, omega: y.omega, ..Default::default() };
+        if self.follows == Follows::Nothing && !extra {
+            leaves = self.treatment.hour((y.t, y.omega), self.lines.iter().map(|l| l.supply).sum(), air.t_e, [aut_ch, groups.iter().any(|g| rooms[g.group].cools)]);
+        }
+        self.prepared = [leaves.heat, leaves.cold];
         for (((g, s), first), l) in groups.iter_mut().zip(&self.sides).zip(&mut self.first).zip(&self.lines) {
             let r = &rooms[g.group];
             let volume = through_of(&s.supply).0;
             let rho_before = g.rho;
             let t;
-            (t, g.rho) = behind_the_duct(y.t, (1.0 - self.b_et) * r.theta_i + self.b_et * air.t_e, g.h_supply, l.supply);
-            let q = rho_moist(t, y.omega) * volume / 3600.0;
-            *first = FirstAir { unit: rho_before * volume / 3600.0, rooms: q, t, omega: y.omega, rho_before };
+            (t, g.rho) = behind_the_duct(leaves.t, (1.0 - self.b_et) * r.theta_i + self.b_et * air.t_e, g.h_supply, l.supply);
+            let q = rho_moist(t, leaves.omega) * volume / 3600.0;
+            *first = FirstAir { unit: rho_before * volume / 3600.0, rooms: q, t, omega: leaves.omega, rho_before };
             g.blown = volume;
             let m = &mut moved[g.group];
             // Eqs. 156 and 159: a unit of type 4 draws out what it blows in.
-            m.q_repris -= if self.varies { q } else { rho_room(r.theta_i, r.omega) * through_of(&s.extract).0 / 3600.0 };
+            m.q_repris -= if self.follows == Follows::Flow { q } else { rho_room(r.theta_i, r.omega) * through_of(&s.extract).0 / 3600.0 };
             runs |= q > 0.0;
-            m.blow(q, t, y.omega);
+            m.blow(q, t, leaves.omega);
         }
         SystemHour { runs, past: y.past, extra, heat: y.frost, cold: 0.0 }
     }
@@ -286,7 +305,7 @@ impl Handler {
         let heats = !self.extra && self.warm.is_some() && aut[0] && (heat > 0.0 || left[0]);
         let cools = !self.extra && self.cold.is_some() && aut[1] && (cold < 0.0 || left[1]);
         if !heats && !cools {
-            return Worked { fans: self.watts, frost: self.frost, ..Default::default() };
+            return Worked { fans: self.watts, frost: self.frost, heat: self.prepared[0], cold: self.prepared[1], ..Default::default() };
         }
         // Component active-flows-of-an-air-handling-unit.
         self.lines.clear();
@@ -319,11 +338,11 @@ impl Handler {
         let beside: f64 = self.first.iter().zip(rooms).map(|(f, r)| (C_PA + C_PV * f.omega) * f.unit * (f.t - r.theta_i)).sum();
         let (air_in, all) = ((y.t, y.omega), outlets.iter().map(|o| o.cond).sum::<f64>());
         let warm = match self.warm {
-            Some(t) if heats => coil(heat, supply_air(&outlets, false, heat, beside, air_in, t, !self.varies || left[0]), air_in, all, None),
+            Some(t) if heats => coil(heat, supply_air(&outlets, false, heat, beside, air_in, t, self.follows != Follows::Flow || left[0]), air_in, all, None),
             _ => Coil::default(),
         };
         let chill = match self.cold {
-            Some([t, water]) if cools => coil(cold, supply_air(&outlets, true, cold, beside, air_in, t, !self.varies || left[1]), air_in, all, Some(water)),
+            Some([t, water]) if cools => coil(cold, supply_air(&outlets, true, cold, beside, air_in, t, self.follows != Follows::Flow || left[1]), air_in, all, Some(water)),
             _ => Coil::default(),
         };
         // Component results-of-an-air-handling-unit.
