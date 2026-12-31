@@ -975,7 +975,8 @@ describe('The files', () => {
             )
           )
           .toEqual([])
-        units.add(await page.locator('.months small').innerText())
+        // On a narrow line there are no amounts, and so no unit.
+        for (const unit of await page.locator('.months small').allInnerTexts()) if (unit) units.add(unit)
       }
       expect([...units].sort()).toEqual(['MWh', 'kWh'])
       expect(errors).toEqual([])
