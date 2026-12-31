@@ -206,6 +206,8 @@ pub struct HousePlant<'a> {
     again_fr: f64,
     water: Demand,
     q_w_before: f64,
+    /// Heat for the hot water of this hour with the losses in its pipes, Wh.
+    pub q_2nd: f64,
     boiler: BoilerState,
     gas: GasHeaterState,
     again: f64,
@@ -234,6 +236,7 @@ impl<'a> HousePlant<'a> {
             again_fr: NO_COOLING_RESTART,
             water: Demand::default(),
             q_w_before: 0.0,
+            q_2nd: 0.0,
             boiler: BoilerState::default(),
             gas: GasHeaterState::default(),
             again: 0.0,
@@ -359,6 +362,7 @@ impl Plant for HousePlant<'_> {
         let (w_in, w_out) = e.taps.hour(rules, q_w, self.q_w_before, theta_i, theta_e);
         self.q_w_before = q_w;
         let w_asked = q_w + w_in + w_out;
+        self.q_2nd = w_asked;
         let w_req = w_asked + (self.water.ar - self.water.fou).max(0.0);
 
         // A tank before its heater.
