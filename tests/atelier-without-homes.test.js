@@ -17,6 +17,7 @@ import {
 import { available, computed, figuresOf } from '../examples/studio/figures.ts'
 import { hasOfficeCep } from '../examples/studio/compile.ts'
 import { define, termKeys } from '../examples/studio/glossary.ts'
+import { withoutCeiling } from '../examples/studio/numbers-heat.ts'
 import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
@@ -180,7 +181,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     }
   })
   it('explains the terms without a home', () => {
-    for (const key of ['thb', 'thd', 'dh', 'cep', 'shab', 'setpoint']) {
+    for (const key of ['bbiomax', 'thb', 'thd', 'dh', 'cep', 'shab', 'setpoint', 'forfait']) {
       expect(termKeys).toContain(key)
       for (const { title, body } of inBoth(() => define(key, house))) {
         expect(title + wordsOf(body), key).not.toMatch(ofHomes)
@@ -484,4 +485,19 @@ it.each([25, 26, 27])('has no DH or Cep of use %i, also when equipment is declar
     expect(whyBbioOnly(house)).toBe(whyBbioAlone(house))
     expect(hasOfficeCep(house)).toBe(false)
   }
+})
+
+it('does not call the study that we compared "this study", which is the one on screen', () => {
+  const house = { building: { zones: [{ usage: 7 }] }, officeEquipment: {} }
+  for (const fig of ['bbio', 'dh', 'cep'])
+    for (const { far } of inBoth(() => comparedOf(house, fig))) {
+      expect(far).not.toMatch(/cette étude|this study/)
+      expect(far).toMatch(/seule étude d’enseignement supérieur|only study of higher education/)
+    }
+})
+
+it('says why there is no ceiling for DH', () => {
+  const said = dhFiling => inBoth(() => wordsOf(withoutCeiling({ house: { building: { zones: [{ usage: 3 }] }, dhFiling } })))
+  expect(said({ category: 3 })[0]).toMatch(/n’en fixe pas pour ces bureaux/)
+  expect(said(undefined)[0]).toMatch(/date du permis et de la catégorie/)
 })

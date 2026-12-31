@@ -12,7 +12,8 @@ import { daysDrawn, during, rangeOf, theseDays } from './time.ts'
 import { daysIn, legal, lengthOf } from './tools.ts'
 import { fold, label, page, quietRow, roomRow, rounded, row, table, totalRow, unit } from './ledger.ts'
 import { fullRecord } from './numbers-record.ts'
-import type { MonthlyComfort } from '../../dist/index.js'
+import { isInParts } from './parts.ts'
+import type { BioclimaticDeclaration, MonthlyComfort } from '../../dist/index.js'
 import type { Computed, HeatRun, HourRecord, Run, SummerCurves, View } from './types.ts'
 import type { Cell } from './ledger.ts'
 import type { Child } from './dom.ts'
@@ -101,16 +102,27 @@ function hours(
   )
 }
 
+/** Offices and teaching: the text sets no ceiling in category 3, and the others follow from the permit. */
+export function withoutCeiling({ house }: Pick<HeatRun, 'house'>) {
+  const use = useWords(house),
+    parts = isInParts(house) ? house.parts : [house]
+  if (!use) return p('Il ne se calcule pas pour cette déclaration.', 'It cannot be calculated for this declaration.')
+  return parts.some(part => (part as Partial<BioclimaticDeclaration>).dhFiling?.category === 3)
+    ? p(
+        `Le texte n’en fixe pas pour ${use.this} : la catégorie de contraintes extérieures est la 3.`,
+        `The text sets none for ${use.this}: the category of external constraints is 3.`
+      )
+    : p(
+        `Il dépend de la date du permis et de la catégorie de contraintes extérieures, comme le bruit. Nous ne les avons pas toutes les deux pour ${use.this}.`,
+        `It depends on the date of the permit and on the category of external constraints, such as noise. We do not have both for ${use.this}.`
+      )
+}
+
 function ceiling(run: HeatRun) {
   const { report } = run,
     { values, limits, over } = figuresOf(report),
     kind = computed(report.limits?.dh) ? /CATEGORY_(\d)/.exec(report.limits.dh.value.row)?.[1] : undefined
-  if (limits.dh === undefined)
-    return h(
-      'div',
-      h('h3', L('Son plafond', 'Its ceiling')),
-      p('Il ne se calcule pas pour cette déclaration.', 'It cannot be calculated for this declaration.')
-    )
+  if (limits.dh === undefined) return h('div', h('h3', L('Son plafond', 'Its ceiling')), withoutCeiling(run))
   return table(L('Face au plafond', 'Against the ceiling'), null, [
     row([
       label(L('Plafond (DH max)', 'Ceiling (DH max)'), {
