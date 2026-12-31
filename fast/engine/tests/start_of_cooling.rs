@@ -6,6 +6,26 @@ fn close(a: (f64, f64), b: (f64, f64)) {
     assert!((a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9, "{a:?} and not {b:?}");
 }
 
+/// At 9 h on day 7, where the sum begins, after days that were cold.
+fn from_day_7() -> StartOfCooling {
+    let mut s = StartOfCooling::default();
+    (0..152).for_each(|_| s.hour(20.0, 26.0, false));
+    s
+}
+
+#[test]
+fn the_hours_before_day_7_do_not_count() {
+    // Two degrees too warm, with people, from the first hour of the year.
+    let mut s = StartOfCooling::default();
+    (0..152).for_each(|_| s.hour(28.0, 26.0, true));
+    close(s.sums(), (0.0, 20.0));
+    // 112 more hours reach a half: 40 · (112 + 152) / 528.
+    (0..112).for_each(|_| s.hour(28.0, 26.0, true));
+    close(s.sums(), (224.0, 20.0));
+    (0..66).for_each(|_| s.hour(28.0, 26.0, true));
+    close(s.sums(), (356.0, 25.0));
+}
+
 #[test]
 fn the_limit_of_an_hour() {
     let rules = Rules::default();
@@ -17,10 +37,10 @@ fn the_limit_of_an_hour() {
 
 #[test]
 fn the_hour_before_counts_against_the_limit_of_this_hour() {
-    let mut s = StartOfCooling::default();
+    let mut s = from_day_7();
     // Temperature, limit and people of each hour, and what it adds.
     for (t, limit, people, adds) in [
-        (29.0, 26.0, true, 0.0),   // nothing is known before the first hour
+        (29.0, 26.0, true, 0.0),   // it was cold in the hour before
         (27.0, 26.0, true, 3.0),   // 29 - 26
         (31.0, 27.4, true, 0.0),   // 27 is below 27.4
         (28.0, 26.0, false, 0.0),  // nobody is there
@@ -38,7 +58,7 @@ fn the_hour_before_counts_against_the_limit_of_this_hour() {
 #[test]
 fn it_adds_up_27_days() {
     // One degree too warm in every hour with people, 16 of 24.
-    let mut s = StartOfCooling::default();
+    let mut s = from_day_7();
     let hours = |s: &mut StartOfCooling, n: std::ops::Range<usize>| n.for_each(|i| s.hour(27.0, 26.0, i % 24 < 16));
     hours(&mut s, 0..10);
     // Ten hours have passed, and the first adds nothing.
@@ -54,7 +74,7 @@ fn it_adds_up_27_days() {
 fn it_starts_when_the_sum_is_reached() {
     // With 376 hours with people the sum to reach is 40. 40 hours of one degree come first, or 39.
     let year = |warm: usize| {
-        let mut s = StartOfCooling::default();
+        let mut s = from_day_7();
         (0..648).for_each(|i| s.hour(if i < warm { 27.0 } else { 20.0 }, 26.0, i < 376));
         s
     };

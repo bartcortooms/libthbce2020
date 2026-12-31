@@ -157,6 +157,8 @@ rules! {
     fans_setpoint: FansSetpoint = "FANS_AT_SETPOINT" { Published = "published", Closest = "closest" }
     slow_storage: SlowStorage = "SLOW_STORAGE_STANDS_STILL" { Published = "published", Closest = "closest" }
     // The same, for the energy use alone.
+    /// `closest`: a home without cooling has the season that it would have with it.
+    summer_season: SummerSeason = "SUMMER_SEASON_WITHOUT_COOLING" { Published = "published", Closest = "closest" }
     season_at_once: SeasonAtOnce = "EQUIPMENT_FOLLOWS_AT_ONCE" { Published = "published", Closest = "closest" }
     tank_room: TankRoom = "TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
