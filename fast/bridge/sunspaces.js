@@ -18,8 +18,6 @@ export function checkSunspaces({ solarizedBuffers = [], envelope, zones }) {
     for (const name of Object.keys(space)) refuse(!FIELDS.has(name), name === 'beside' ? 'SOLARIZED_BUFFER' : 'UNKNOWN_FIELD', 'sunspace ' + name)
     refuse(!zones.some(({ groups }) => space.linkedGroupIds.every(id => groups.some(group => group.id === id))), 'SOLARIZED_BUFFER', 'between two zones')
     refuse(Object.values(space.startupByMode).some(start => start.previousProtectionRatio !== 0 || start.previousRequestedOpeningRatio !== 0), 'START', 'sunspace')
-    // The library reads the opening at night and while the temperature falls in another way (AMB-072).
-    refuse(space.planes.some(({ areaM2, maximumOpeningRatio }) => areaM2 * maximumOpeningRatio > 0), 'RULE', 'a glazed space with walls that open')
   }
   // The library gives such a box the hour of its window, and the engine has one figure for all boxes of a group.
   refuse(envelope.vrBoxes?.some(({ windowId }) => behind.has(windowId)), 'SOLARIZED_BUFFER', 'a window behind it with a box for its shutter')

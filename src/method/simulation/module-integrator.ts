@@ -563,7 +563,7 @@ export class ModuleIntegrator {
       reports.push({
         id: 'AMB-072',
         authority: 'ENGINEERING_ASSUMPTION',
-        message: 'Solarized-buffer controls use the elected descending hysteresis, literal Eq105 previous requested opening in sleep, and actual opening airflow>0 for receiving-bay bTherm=1. Contrary falling-branch and last-occupied prose remain unresolved; this is not an official correction.',
+        message: 'The walls of a sunlit unheated space stay as they really were in the evening while people sleep, from 22 to 7 h, and open half while the temperature falls after an hour without anybody. A window behind it loses heat as outdoors while air passes through the open walls. Equations 103 to 105 and the text around them contradict each other here, so this is a reading and not an official correction.',
         affectedComponents: bufferIds,
       }, {
         id: 'AMB-073',

@@ -2,6 +2,16 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.24.0
+
+### Calculated results
+
+- **A sunlit unheated space, such as a veranda, with walls that open.** Its walls now stay at night as they really were in the evening, from 22 to 7 h, as the sentences on pages 112, 115 and 117 of Annexe III say. They followed the temperature through the night. After an hour with nobody at home they open half while it gets cooler. In an invented house the Bbio goes from 102.14 to 101.93 and the Cep from 195.54 to 195.21 kWh/m². A space whose walls stay shut does not change. No study that we have can test it. (AMB-072)
+
+### Declarations and interface
+
+- **The fast calculation** (`libthbce2020/fast`) has verandas with walls that open.
+
 ## 0.23.0
 
 ### Calculated results

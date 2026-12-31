@@ -66,6 +66,8 @@ function played (g) {
       referenceTemperatureC: 29,
       protectionRatio: g.Rprot_et,
       requestedOpeningRatio: g.Rouv_et_eff,
+      keptOpeningRatio: g.Rouv_et_eff,
+      wasEmpty: false,
       origin: 'test'
     }
   })
@@ -100,7 +102,7 @@ describe('the hourly balance of a glazed space', () => {
     const { next, thermalFactor } = calculateSolarizedBufferHour(prepared, { endHour: 2, legalHour: 13, exteriorTemperatureC: 30, localWindMetersPerSecond: 0,
       groups: [{ groupId: 'g', previousEndHour: 1, previousAirTemperatureC: 25, previousOperativeTemperatureC: 25, occupied: true, residentialOrAccommodation: true, heatingAuthorized: false, coolingAuthorized: true }],
       planes: [{ planeId: 'p', directWattsPerM2: 400, diffuseWattsPerM2: 0, reflectedWattsPerM2: 0, illuminanceLux: 1 }],
-      previous: { bufferId: 's', mode: 'TH_B', endHour: 1, airTemperatureC: 99, referenceTemperatureC: 99, protectionRatio: 0, requestedOpeningRatio: 0, origin: 'test' } })
+      previous: { bufferId: 's', mode: 'TH_B', endHour: 1, airTemperatureC: 99, referenceTemperatureC: 99, protectionRatio: 0, requestedOpeningRatio: 0, keptOpeningRatio: 0, wasEmpty: false, origin: 'test' } })
     // Eqs. 119 and 122–126: 0.8 × 0.5 × 20 m² × 400 W/m² of sun, 20 W/K outdoors, 5 W/K to the rooms, 200 kJ/(m²·K) of floor.
     const balance = (3200 + 20 * 30 + 5 * 25) / 25, after = balance - (balance - 99) * Math.exp(-25 * 3600 / 2e6)
     expect(after).toBeGreaterThan(100)

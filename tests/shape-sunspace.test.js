@@ -213,12 +213,14 @@ const figures = async study => {
 
 describe('the three figures of a house with a sunspace', () => {
   it.each(['electric', 'air-air'])('are those of the same house as a full Building: %s', async kind => {
-    const house = shaped(against(), glazed(), kind)
+    const house = shaped(against(), glazed(), kind), fast = await loadFast(), study = compileShape(house, climateOf(house))
     const [full, mine, bare] = [await figures(byHand(kind, glazed())), await figures(compileShape(house, climateOf(house))), await figures(compileShape(shaped(plain(), null, kind), climateOf(house)))]
     for (const [i, value] of full.entries()) {
       expect(Math.abs(mine[i] / value - 1)).toBeLessThan(1e-5)
       expect(Math.abs(bare[i] / value - 1)).toBeGreaterThan(1e-3)
     }
+    // The fast calculation has the same year, with walls that open.
+    for (const [i, key] of ['bbio', 'dh', 'cep'].entries()) expect(fast[key](study)[key]).toBeCloseTo(mine[i], 5)
   })
 
   it('exist when every window looks on the sunspace', async () => {
@@ -232,12 +234,8 @@ describe('the three figures of a house with a sunspace', () => {
   it('exist with shut glass without blinds, which passes 100 °C in the teaching summer', async () => {
     const pane = { uValue: 2, solarFactor: 0.75, lightFactor: 0.8, openShare: 0 }
     const house = shaped(against(), { walls: pane, roof: pane, floor: { uValue: 0.4, source }, source })
-    const study = compileShape(house, climateOf(house)), report = await simulate(study)
+    const report = await simulate(compileShape(house, climateOf(house)), { indicators: ['bbio', 'dh'] })
     expect([report.bbio.status, report.dh.status]).toEqual(['computed', 'computed'])
-    // The fast calculation has the same year. It has another reading of walls that open (AMB-072), and refuses those.
-    const fast = await loadFast()
-    for (const key of ['bbio', 'dh', 'cep']) expect(fast[key](study)[key]).toBeCloseTo(report[key].value, 5)
-    expect(fast.bbio(compileShape(shaped(against()), climateOf(house))).refused).toBe('RULE')
   })
 })
 

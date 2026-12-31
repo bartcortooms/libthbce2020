@@ -47,7 +47,7 @@ export interface SolarizedBufferDeclaration {
   readonly protection: { readonly location: 'NONE' | 'INTERIOR' | 'EXTERIOR'; readonly windLimitMetersPerSecond: number };
   readonly stackHeightM: number;
   readonly baseAirflow: { readonly kind: 'SOURCE_1_M3_PER_H_M2' } | { readonly kind: 'DECLARED'; readonly cubicMetersPerHour: number };
-  /** Retained non-driving operand: literal elected Eq105 does not use this fraction. */
+  /** Not used: all walls stay open at night as far as they were, as Eq. 105 prints it (AMB-072). */
   readonly nightEligibleOpeningFraction: number;
   readonly startupByMode: Readonly<Record<SolarizedBufferMode, SolarizedBufferControllerStart>>;
 }
@@ -69,6 +69,10 @@ export interface SolarizedBufferState {
   readonly referenceTemperatureC: number;
   readonly protectionRatio: number;
   readonly requestedOpeningRatio: number;
+  /** How far the walls really were open in the last hour in which people were awake. It stays through the night (AMB-072). */
+  readonly keptOpeningRatio: number;
+  /** Whether every group was empty in the hour before. */
+  readonly wasEmpty: boolean;
   readonly origin: string;
 }
 export interface SolarizedBufferGroupHour {
@@ -90,6 +94,7 @@ export interface SolarizedBufferPlaneHour {
 }
 export interface SolarizedBufferHourInput {
   readonly endHour: number;
+  /** Legal time at the start of the hour, 0 to 23. */
   readonly legalHour: number;
   readonly exteriorTemperatureC: number;
   readonly localWindMetersPerSecond: number;
@@ -222,8 +227,17 @@ export function sourceSolarizedBufferStart(prepared: PreparedSolarizedBuffer, mo
   const start = prepared.declaration.startupByMode[mode];
   return Object.freeze({ bufferId: prepared.declaration.id, mode, endHour: 0, airTemperatureC: 10,
     referenceTemperatureC: start.previousReferenceC, protectionRatio: start.previousProtectionRatio,
-    requestedOpeningRatio: start.previousRequestedOpeningRatio, origin: start.origin });
+    requestedOpeningRatio: start.previousRequestedOpeningRatio, keptOpeningRatio: start.previousRequestedOpeningRatio, wasEmpty: false, origin: start.origin });
 }
+/** Eq. 104 and Figure 17 by day. The limits are those at which the walls are shut, begin to shut, begin to open and are open (Table 18). */
+function wantedOpening(reference: number, { referenceTemperatureC: before, requestedOpeningRatio: wanted, wasEmpty }: SolarizedBufferState, [shut, shuts, opens, open]: readonly [number, number, number, number]): number {
+  if (reference <= shut) return 0;
+  if (reference >= open) return 1;
+  if (before <= reference) return reference <= opens ? wanted : Math.max(reference - opens, wanted);
+  if (reference < shuts) return Math.min(reference - shut, wanted);
+  return wasEmpty ? 0.5 : wanted; // AMB-072: the printed 0.5 belongs to an hour after an absence.
+}
+
 export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, raw: SolarizedBufferHourInput): SolarizedBufferHourResult {
   fail(preparedIdentities.has(prepared), 'Buffer preparation must be genuine.');
   const input = captureSolarizedBufferData(raw, 'solarizedBuffer.hour');
@@ -233,7 +247,7 @@ export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, 
     'Buffer hour must immediately follow its own predecessor.');
   fail(['TH_B', 'TH_C', 'TH_D'].includes(previous.mode), 'Buffer mode must be explicit.'); identity(previous.origin, 'buffer.state.origin');
   spaceTemperature(previous.airTemperatureC, 'previous.bufferAir'); spaceTemperature(previous.referenceTemperatureC, 'previous.reference');
-  fraction(previous.protectionRatio, 'previous.protection'); fraction(previous.requestedOpeningRatio, 'previous.requested');
+  fraction(previous.protectionRatio, 'previous.protection'); fraction(previous.requestedOpeningRatio, 'previous.requested'); fraction(previous.keptOpeningRatio, 'previous.kept');
   if (previous.endHour === 0) {
     const start = d.startupByMode[previous.mode];
     fail(previous.airTemperatureC === 10 && previous.referenceTemperatureC === start.previousReferenceC &&
@@ -266,15 +280,11 @@ export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, 
   }
   const open1 = season === 'HEATING' ? 29 : season === 'COOLING' ? 25 : 27;
   const open2 = open1 + 1; const close1 = open1 - 2; const close2 = open1 - 3;
-  let requested: number;
-  if (reference <= close2) requested = 0;
-  else if (reference >= open2) requested = 1;
-  else if (previous.referenceTemperatureC <= reference) requested = reference <= open1 ? previous.requestedOpeningRatio : Math.max(reference - open1, previous.requestedOpeningRatio);
-  else requested = reference >= close1 ? previous.requestedOpeningRatio : Math.min(reference - close2, previous.requestedOpeningRatio); // AMB-072 Figure17 descending correction.
+  const sleeping = input.groups.every(g => g.residentialOrAccommodation) && (input.legalHour >= 22 || input.legalHour < 7); // AMB-072: from 22 to 7 h, as p. 115 says.
+  const requested = sleeping ? previous.requestedOpeningRatio : wantedOpening(reference, previous, [close2, close1, open1, open2]);
   const minimumExterior = season === 'HEATING' ? 12 : season === 'COOLING' ? 8 : 10;
   const authorized = input.exteriorTemperatureC >= minimumExterior && input.exteriorTemperatureC <= reference - (-6); // ✅ Eq102/Table17 printed -6.
-  const sleeping = input.groups.every(g => g.residentialOrAccommodation) && (input.legalHour > 22 || input.legalHour < 7);
-  const effective = sleeping ? previous.requestedOpeningRatio : Number(authorized) * requested; // ✅ literal Eq105, contrary prose AMB-072.
+  const effective = sleeping ? previous.keptOpeningRatio : Number(authorized) * requested; // Eq. 105 with the last state of p. 117 (AMB-072).
   let solar = 0; let solarArea = 0; let lightArea = 0; let openingArea = 0;
   for (const plane of d.planes) {
     const radiation = input.planes.find(p => p.planeId === plane.id)!;
@@ -297,7 +307,7 @@ export function calculateSolarizedBufferHour(prepared: PreparedSolarizedBuffer, 
   for (const value of [reference, equivalent, solar, openingFlow, flow, conductance, equilibrium, nextAir, thermalFactor, solarFactor, lightFactor]) fail(Number.isFinite(value), 'Buffer source calculation overflowed a finite operand.');
   spaceTemperature(nextAir, 'calculated bufferAir'); spaceTemperature(reference, 'calculated reference');
   const next = Object.freeze({ ...previous, endHour: input.endHour, airTemperatureC: nextAir, referenceTemperatureC: reference,
-    protectionRatio: protection, requestedOpeningRatio: requested });
+    protectionRatio: protection, requestedOpeningRatio: requested, keptOpeningRatio: effective, wasEmpty: !input.groups.some(group => group.occupied) });
   return Object.freeze({ bufferId: d.id, endHour: input.endHour, season, equivalentGroupAirC: equivalent, referenceTemperatureC: reference,
     sleeping, openingAuthorized: authorized, effectiveOpeningRatio: effective, solarGainWatts: watts(solar),
     openingAirflowCubicMetersPerHour: openingFlow, airflowCubicMetersPerHour: flow, conductanceWattsPerKelvin: wattsPerKelvin(conductance), thermalFactor, solarFactor, lightFactor, next });

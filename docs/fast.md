@@ -76,7 +76,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have: about [some rooms](#offices-teaching-canteens-and-sports-halls), or about a veranda with walls that open (AMB-072) |
+| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
@@ -111,7 +111,7 @@ Boxes of roller shutters count in all three, by their area and U-value: `buildin
 
 A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
 
-A veranda whose walls stay shut counts in all three, with its blinds.
+A veranda counts in all three, with its blinds and with walls that open.
 
 For the DH and the Cep it knows this equipment:
 
