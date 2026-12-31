@@ -30,7 +30,7 @@ export function heatingPerformance(records: Records, machine: XmlNode): object |
   }
   const rows = waterRows[(records.number(machine, 'Theta_Aval_Air_Eau_Ch') ?? 0) - 1], columns = airColumns[(records.number(machine, 'Theta_Amont_Air_Eau_Ch') ?? 0) - 1]
   if (records.number(machine, 'Statut_Donnee_Ch') !== 1 || !rows || !columns) return undefined
-  const cell = tables(records, machine, '_Ch'), cells = rows.map(row => columns.map(column => cell(row, column)))
+  const cell = tables(records, machine, '_Ch', [waterC.length, airC.length]), cells = rows.map(row => columns.map(column => cell(row, column)))
   const pivot = cell(1, 3)
   if (!pivot || cells.flat().includes(undefined)) return undefined
   const values = { meanWaterTemperaturesC: rows.map(row => waterC[row]), airTemperaturesC: columns.map(column => airC[column]), ...valuesOf(cells) }
@@ -49,7 +49,7 @@ export function waterPerformance(records: Records, machine: XmlNode) {
   if (status === 2) return pivotOf(records, machine, '_Ecs')
   const rows = tapRows[(records.number(machine, 'Theta_Aval_Air_Eau_Ecs') ?? 0) - 1], columns = tapColumns[(records.number(machine, 'Theta_Amont_Air_Eau_Ecs') ?? 0) - 1]
   if (status !== 1 || !rows || !columns) return undefined
-  const cell = tables(records, machine, '_Ecs', 'Performance_Ecs', [tapC.length, tapAirC.length]), cells = rows.map(row => columns.map(column => cell(row, column))), [[first]] = cells as [[ReturnType<typeof cell>]]
+  const cell = tables(records, machine, '_Ecs', [tapC.length, tapAirC.length]), cells = rows.map(row => columns.map(column => cell(row, column))), [[first]] = cells as [[ReturnType<typeof cell>]]
   if (cells.flat().includes(undefined)) return undefined
   if (rows.length === 1 && columns.length === 1) return { kind: 'MEASURED_PIVOT', status: first!.status, copPivot: first!.cop, absorbedPowerPivotW: first!.watts }
   return { kind: 'MEASURED_CELLS', downstreamWaterTemperaturesC: rows.map(row => tapC[row]), airTemperaturesC: columns.map(column => tapAirC[column]), ...valuesOf(cells) }

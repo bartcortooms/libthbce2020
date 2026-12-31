@@ -128,7 +128,8 @@ const answers = (): Record<OfHouse, string> => ({
   groundWinter: L('Sol en fin d’hiver', 'Ground at the end of winter'),
   groundSummer: L('Sol en fin d’été', 'Ground at the end of summer'),
   floorWater: L('Eau envoyée dans le plancher l’été', 'Water sent into the floor in summer'),
-  floorLimit: L('Limite de l’eau de la sonde', 'Limit of the water from the probe')
+  floorLimit: L('Limite de l’eau de la sonde', 'Limit of the water from the probe'),
+  heatedFloors: L('Étages du plancher chauffant', 'Storeys of the heated floor')
 })
 export function answerName(key: Answer) {
   const [, side, what] = /^(front|right|back|left)([A-Z]\w+)$/.exec(key) ?? []

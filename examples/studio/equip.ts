@@ -17,7 +17,7 @@ import {
 } from '../../dist/index.js'
 import { furnish } from './air-living.ts'
 import { besideHeating, onExtract, toExtract } from './extract-water.ts'
-import { coolSlab } from './ground.ts'
+import { coolFloors } from './ground.ts'
 import { reach } from './rooms.ts'
 import { hygro, rated } from './typical.ts'
 import type { Ground } from './ground.ts'
@@ -274,9 +274,9 @@ function survey(emitter: Survey, circuits: Circuit[], floors: Floor[]) {
 }
 function onTwoFloors(installation: Fitted, floors: Floor[]) {
   const { floorEmitter, emitter, pelletHeatingInstallation: pellet, manualLogHeatingInstallation: logs } = installation
-  // The library has no heated floor upstairs: the slab gives all the heat.
+  // In these houses the slab gives all the heat.
   if (floorEmitter) floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY'
-  coolSlab(installation, floors[0].shabM2)
+  coolFloors(installation, floors[0].shabM2)
   if (emitter?.servedAreasM2) {
     const names = ['GROUND', 'UPPER']
     emitter.servedAreasM2 = floors.map(floor => floor.shabM2)
@@ -346,7 +346,7 @@ export function sized(house: House, size: number, scale: number) {
   const { emitter, cooling, pelletHeatingInstallation, manualLogHeatingInstallation } =
     house.installation as unknown as Fitted
   for (const part of [emitter, cooling?.emitter]) if (part?.servedAreasM2) part.servedAreasM2 = [size]
-  coolSlab(house.installation, size)
+  coolFloors(house.installation, size)
   scaleRooms(pelletHeatingInstallation ?? manualLogHeatingInstallation, scale, size)
   // The living room, three bedrooms, the WC and the bathroom of the example, in its proportions. A unit helps to heat
   // 100 m² at most, so the last bedrooms of a larger house have their electric heaters alone.

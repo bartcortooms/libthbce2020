@@ -26,6 +26,7 @@ import { crawlSpaceFloor } from './ground.js'
 import { checkSunspaceEnvelope, placeSunspace, sunspaceOf, type ShapeSunspace, type ShapeSunspaceEnvelope, type SunspaceSurfaces } from './shape-sunspace.js'
 import { placeOpeningHeight } from './opening-height.js'
 import { placeTank, type ShapedInstallation } from './shape-tank.js'
+import { floorsOverGarage, placeFloors, type ShapedFloors } from './shape-floors.js'
 import { checkFixedSlats, checkPergolas, checkShadedTypes, fixedShadeOf, pergolaAbove, pergolasOf, shadeNotes, shadeWindow, underSolid, type PergolaSurfaces,
   type ShapeFixedSlats, type ShapeOptions, type ShapePergola } from './shape-pergola.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
@@ -283,7 +284,7 @@ export type ShapeEnvelope = Pick<Envelope, 'slab' | 'crawlSpace'> & {
 
 type Shaped<T> = T extends House ? Omit<T, 'geometry' | 'envelope' | 'limits' | 'installation' | 'openingStackHeight'> & {
   shape: HouseShape
-  installation: ShapedInstallation<T['installation']>
+  installation: ShapedFloors<ShapedInstallation<T['installation']>>
   envelope: ShapeEnvelope
   /** AMB-238. Without it the height follows from the windows that open: 1.5 m, or their real height above 4 m (Annexe III §5.13.3.2.3). */
   openingStackHeight?: T['openingStackHeight']
@@ -1498,7 +1499,9 @@ export function declareShape(input: ShapedHouse, climate: Climate, options: Shap
   if (rooms) invalid(rooms.inputPath, rooms.message)
   const host = hostOf(house, dimensions)
   placeTank(host, house.shape.garage && (() => garageTable(house, dimensions, house.id)))
+  const floors = floorsOverGarage(host, () => dimensions.surfaces.overGarage && need(house.envelope.garageCeiling, 'garageCeiling').uValue)
   const target = declaration(compile(host, climate))
+  placeFloors(target, floors)
   const written = target.cep?.thermalInputRoute, route = written && 'groundFloorUe' in written ? written : undefined
   placeWalls(target, house, dimensions)
   placeWindows(target, house, dimensions, route, options)

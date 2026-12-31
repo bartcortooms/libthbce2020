@@ -195,7 +195,7 @@ export function extractedAirOf(reading: Reading, air: XmlNode, /** Whether the m
 function performanceOf(records: Records, machine: XmlNode, { field, column, size }: typeof airs[1 | 2]) {
   const status = records.number(machine, 'Statut_Donnee')
   if (status === 2) return pivotOf(records, machine, '')
-  const pivot = tables(records, machine, '', 'Performance', size)(4, column)
+  const pivot = tables(records, machine, '', size)(4, column)
   if (status !== 1 || !pivot || records.number(machine, 'Theta_Aval_' + field) !== 1 || records.number(machine, 'Theta_Amont_' + field) !== 1) return undefined
   return { kind: 'MEASURED_PIVOT', status: pivot.status, copPivot: pivot.cop, absorbedPowerPivotW: pivot.watts }
 }

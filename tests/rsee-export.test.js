@@ -25,6 +25,14 @@ describe('writing a study file', () => {
       expect(exportRsee(declaration).xml).toBe(xml)
     })
 
+  it('writes departments 1 to 9 without a zero, as the format asks', () => {
+    const input = declared(exampleHouse('electric'))
+    for (const [department, climateZone, written] of [['06', 'H3', '6'], ['75', 'H1a', '75'], ['2A', 'H3', '2A']]) {
+      Object.assign(input.building.location, { department, climateZone })
+      expect(values(exportRsee(input).xml, 'Departement')).toEqual([written])
+    }
+  })
+
   it('writes the shade of an L-shaped house on its own walls, which the importer says it does not read', () => {
     const input = declared(exampleDrawing()), { xml, report } = exportRsee(input)
     expect(report.written.find(line => line.code === 'MASKS').count).toBeGreaterThan(0)

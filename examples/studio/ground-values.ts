@@ -61,15 +61,25 @@ export function groundTrouble(said: Said) {
     )
   return undefined
 }
-/** More heat than any floor of our trials gave to the ground, in W for each m² of slab. It only decides whether the limit is asked. */
-const mostHeat = 55
+/**
+ * More heat than any floor of our trials gave to the ground, in W for each m² of cooled floor. Without shutters the rooms
+ * give more, and so they do to water below 18 °C. It only decides whether the limit is asked.
+ */
+const mostHeat = (floorWater: number, shutters: boolean) =>
+  (shutters ? 55 : 85) + 4 * Math.max(0, supplyWaterC - floorWater)
+export interface CooledFloor {
+  areaM2: number
+  shutters: boolean
+}
 /** Whether the water from the probe can come near the limit in this house. Far below it, the limit changes nothing. */
-const nearLimit = ({ groundSummer, probeM, floorLimit }: GroundAnswers, slabM2: number) =>
-  groundSummer + (mostHeat * slabM2 * thermalResistanceMKPerW) / probeM > floorLimit
+const nearLimit = (
+  { groundSummer, probeM, floorWater, floorLimit }: GroundAnswers,
+  { areaM2, shutters }: CooledFloor
+) => groundSummer + (mostHeat(floorWater, shutters) * areaM2 * thermalResistanceMKPerW) / probeM > floorLimit
 /** What is asked about such a heat pump, by what it does to the figures: Cep first, then DH where the floor is cooled. */
-export function groundKeys(heat: Ground, said: Said, slabM2: number): GroundKey[] {
+export function groundKeys(heat: Ground, said: Said, floor: CooledFloor): GroundKey[] {
   if (heat !== 'ground-cooled') return ['pumpCop', 'groundWinter', 'groundSummer', 'probeM']
-  const limit = said.floorLimit !== undefined || nearLimit(groundValues(said), slabM2)
+  const limit = said.floorLimit !== undefined || nearLimit(groundValues(said), floor)
   return [
     'pumpCop',
     'groundSummer',

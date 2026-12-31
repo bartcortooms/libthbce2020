@@ -55,7 +55,7 @@ function performanceOf(records: Records, machine: XmlNode, { matrix, end, air = 
   const chosen = (side: 'Aval' | 'Amont') => (records.number(machine, `Theta_${side}_${air}${temperatures}`) ?? 0) - 1
   const rows = matrix.selections!.downstream[chosen('Aval')], columns = matrix.selections!.upstream[chosen('Amont')]
   if (status !== 1 || !rows || !columns) return undefined
-  const cell = tables(records, machine, end, written), cells = rows.map(row => columns.map(column => cell(row, column))), middle = cell(matrix.pivotRow, matrix.pivotColumn)
+  const cell = tables(records, machine, end, [matrix.downstreamC.length, matrix.upstreamC.length], written), cells = rows.map(row => columns.map(column => cell(row, column))), middle = cell(matrix.pivotRow, matrix.pivotColumn)
   if (!middle || cells.flat().includes(undefined)) return undefined
   return { power: middle.cop * middle.watts, performance: { kind: 'MEASURED_CELLS', outdoorAirTemperaturesC: columns.map(column => matrix.upstreamC[column]),
     indoorAirTemperaturesC: rows.map(row => matrix.downstreamC[row]), [coefficient]: cells.map(row => row.map(item => item!.cop)),

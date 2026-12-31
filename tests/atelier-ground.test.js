@@ -13,6 +13,7 @@ import { figuresOf } from '../examples/studio/figures.ts'
 import { groundKeys, groundTrouble, groundValues, looksRunning } from '../examples/studio/ground-values.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { assumed } from '../examples/studio/own-form.ts'
+import { groundOf } from '../examples/studio/own-ground.ts'
 import { signature } from '../examples/studio/options.ts'
 import { describedBy, read, write } from '../examples/studio/own.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
@@ -53,11 +54,16 @@ describe('Your probe and your heat pump', () => {
     expect(groundCooling).toMatchObject({ supplyWaterC: 20, warmestGroundWaterC: 18 })
   })
   it('asks what moves a figure of this house, and counts it as assumed until it is given', () => {
-    expect(groundKeys('ground', {}, 60)).toEqual(['pumpCop', 'groundWinter', 'groundSummer', 'probeM'])
+    const floor = { areaM2: 60, shutters: true }
+    expect(groundKeys('ground', {}, floor)).toEqual(['pumpCop', 'groundWinter', 'groundSummer', 'probeM'])
     // Cold ground and a long probe stay far below the limit. A shorter probe or warmer ground does not.
-    expect(groundKeys('ground-cooled', { probeM: 200 }, 60)).not.toContain('floorLimit')
-    expect(groundKeys('ground-cooled', { probeM: 200, floorLimit: 15 }, 60)).toContain('floorLimit')
-    expect(groundKeys('ground-cooled', { groundSummer: 14 }, 60)).toContain('floorLimit')
+    expect(groundKeys('ground-cooled', { probeM: 200 }, floor)).not.toContain('floorLimit')
+    expect(groundKeys('ground-cooled', { probeM: 200, floorLimit: 15 }, floor)).toContain('floorLimit')
+    expect(groundKeys('ground-cooled', { groundSummer: 14 }, floor)).toContain('floorLimit')
+    // Without shutters, or with colder water, more heat goes into the ground.
+    for (const [said, shutters] of [[{ floorWater: 17, floorLimit: undefined, probeM: 100 }, true], [{ probeM: 100 }, false]])
+      expect(groundKeys('ground-cooled', said, { areaM2: 60, shutters })).toContain('floorLimit')
+    expect(groundKeys('ground-cooled', { probeM: 100 }, floor)).not.toContain('floorLimit')
     const start = assumed(house({}, 'ground'))
     expect(assumed(house({}, 'pump'))).toBe(start - 4)
     expect(assumed(house({ pumpCop: 4.8, probeM: 150 }, 'ground'))).toBe(start - 2)
@@ -94,10 +100,22 @@ describe('Your probe and your heat pump', () => {
     expect(change.back).toEqual({ own: house().own })
     expect(change.text.replace(/\s/g, ' ')).toBe('COP à 0/35 °C 4,5 → 4,8 ; Longueur de sonde, en tout 100 → 150')
   })
-  it('gives the same figures in the fast calculation as in the library', { timeout: 90000 }, async () => {
-    const inputs = house({ pumpCop: 5.1, probeM: 80, groundWinter: 12, groundSummer: 15, floorWater: 19, floorLimit: 16.5 }),
+  it('cools both storeys with the values given, and more pipes', { timeout: 90000 }, async () => {
+    const own = { pumpCop: 5.1, probeM: 160, groundWinter: 12, groundSummer: 14, floorWater: 19, floorLimit: 16.5 },
+      inputs = house({ ...own, heatedFloors: 'both' }),
+      { floors } = describedBy(inputs),
       declared = declare(inputs),
-      study = closestToOfficialResults(prepare(declared, await openClimate(inputs, declared))),
+      [slab, both] = [declare(house(own)), declared].map(({ installation }) => installation.hp)
+    // What is given stays, and what grows with the area does so beside it.
+    expect(both.groundSource).toEqual(slab.groundSource)
+    expect(both.groundCooling).toMatchObject({ supplyWaterC: 19, warmestGroundWaterC: 16.5 })
+    for (const pick of [cooling => cooling.floor.exchangeWPerK, cooling => cooling.exchanger.groundFlowM3PerHour])
+      expect(pick(both.groundCooling) / pick(slab.groundCooling)).toBeCloseTo((floors[0] + floors[1]) / floors[0], 2)
+    // Twice the floor brings the water of the probe near the limit with ground that leaves the slab alone far below it.
+    const cold = { probeM: 140, groundSummer: 12 }
+    expect(groundOf(house(cold)).keys).not.toContain('floorLimit')
+    expect(groundOf(house({ ...cold, heatedFloors: 'both' })).keys).toContain('floorLimit')
+    const study = closestToOfficialResults(prepare(declared, await openClimate(inputs, declared))),
       { cep, dh } = figuresOf(await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] })).values,
       fast = (await loadFast(new Uint8Array(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))))).cep(study)
     expect(fast.refused).toBeUndefined()

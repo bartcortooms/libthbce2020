@@ -66,7 +66,7 @@ export const networkOffice = (...pairs) => change(electricOffice.replace(twoHeat
   ['<Batiment_Collection><Batiment>', `<Batiment_Collection><Batiment><RatENR_rdch>0.7</RatENR_rdch>${panels}`],
   ['<Is_Prechaud>0<', `<T_ex_prechaud>14</T_ex_prechaud><T_cons_prechaud>18</T_cons_prechaud>${coil}<Is_Prechaud>1<`], ['<Is_Rafnoc>0<', '<Is_Rafnoc>4<'], ['<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'], ...pairs)
 
-const grid = cells => Array.from({ length: 7 }, (_, row) => Array.from({ length: 5 }, (_, column) => cells[row + ',' + column] ?? 0).join(' ')).join(' ;'), table = (mode, cells) => ['Performance', 'Pabs', 'COR'].map((name, i) => `<${name}${mode}>${grid(Object.fromEntries(Object.entries(cells).map(([place, pair]) => [place, [...pair, 1][i]])))}</${name}${mode}>`).join('')
+const grid = (cells, rows = 7) => Array.from({ length: rows }, (_, row) => Array.from({ length: 5 }, (_, column) => cells[row + ',' + column] ?? 0).join(' ')).join(' ;'), table = (mode, cells) => ['Performance', 'Pabs', 'COR'].map((name, i) => `<${name}${mode}>${grid(Object.fromEntries(Object.entries(cells).map(([place, pair]) => [place, [...pair, 1][i]])), mode === '_Ecs' ? 7 : 5)}</${name}${mode}>`).join('')
 const running = mode => leaves({ [`Statut_Fonct_Part${mode}`]: 1, [`Fonctionnement_Compresseur${mode}`]: 1, [`Statut_Fonctionnement_Continu${mode}`]: 2, [`Typo_Emetteur${mode}`]: 3, [`Lim_Theta${mode}`]: 0 })
 const forAll = '<Source_Ballon_Base_Thermodynamique_Elec_TripleService>' + leaves({ Rdim: 1, Id_Source_Amont: 1, Sys_Thermo_ts: 1, Statut_Donnee_Ch: 1, Theta_Aval_Air_Eau_Ch: 1, Theta_Amont_Air_Eau_Ch: 1, Statut_Taux_Ch: 0, Taux_Ch: 0.01, Statut_Donnee_Fr: 1, Theta_Aval_Air_Eau_Fr: 2, Theta_Amont_Air_Eau_Fr: 1,
   Statut_Donnee_Ecs: 1, Theta_Aval_Air_Eau_Ecs: 1, Theta_Amont_Air_Eau_Ecs: 1, Lim_Theta_Ecs: 0 }) + running('_Ch') + running('_Fr') + table('_Ch', { '1,3': [4.5, 2] }) + table('_Fr', { '1,3': [3, 3], '3,3': [4.2, 2.5] }) + table('_Ecs', { '4,2': [3.5, 1] }) + '</Source_Ballon_Base_Thermodynamique_Elec_TripleService>'
@@ -86,7 +86,7 @@ export const floorOffice = (...pairs) => change(electricOffice.replace(twoHeater
     '<Distribution_Intergroupe_Froid_Collection><Distribution_Intergroupe_Froid><Index>4</Index><Id_Gen>5</Id_Gen><Type_Prim>0</Type_Prim></Distribution_Intergroupe_Froid></Distribution_Intergroupe_Froid_Collection>' +
     '<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS><Index>7</Index><Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>5</Id_Gen></Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>'], ...pairs)
 
-const cellsOf = (name, cells) => `<${name}>${grid(cells)}</${name}>`, plain = side => leaves({ [`Statut_Donnee_${side}`]: 1, [`Theta_Aval_Air_Eau_${side}`]: 1, [`Theta_Amont_Air_Eau_${side}`]: 1, [`Lim_Theta_${side}`]: 0, [`Valeur_Declaree_Defaut_${side}`]: 2,
+const cellsOf = (name, cells, rows = 5) => `<${name}>${grid(cells, rows)}</${name}>`, plain = side => leaves({ [`Statut_Donnee_${side}`]: 1, [`Theta_Aval_Air_Eau_${side}`]: 1, [`Theta_Amont_Air_Eau_${side}`]: 1, [`Lim_Theta_${side}`]: 0, [`Valeur_Declaree_Defaut_${side}`]: 2,
   [`Fonctionnement_Compresseur_${side}`]: 2, [`Statut_Fonctionnement_Continu_${side}`]: 2, [`Statut_Taux_${side}`]: 2, [`Taux_${side}`]: 0, [`Id_Source_Amont_${side}`]: 1, [`Typo_Emetteur_${side}`]: 3 })
 const reversible = `<Generateur_Thermodynamique_Elec_Autre><Rdim>2</Rdim><Sys_Thermo>1</Sys_Thermo>${plain('Ch')}${plain('Fr')}${cellsOf('COP', { '1,3': 3.9 })}${cellsOf('Pabs_Ch', { '1,3': 2 })}${cellsOf('COR_Ch', { '1,3': 2 })}` +
   `${cellsOf('EER', { '1,3': 2.9 })}${cellsOf('Pabs_Fr', { '1,3': 2.2 })}${cellsOf('COR_Fr', { '1,3': 2 })}</Generateur_Thermodynamique_Elec_Autre>`
@@ -113,7 +113,7 @@ export const circuitsOffice = (...pairs) => change(electricOffice.replace(/(<Eme
 /** An indoor unit for this part of the floor, and the generation and the pipes behind it: one reversible machine that blows warm and cold air (AMB-494). */
 export const indoorUnit = part => coilUnit(part).replaceAll('<Type_2nd>1<', '<Type_2nd>0<').replace('<Gest_vcv>1<', '<Gest_vcv>3<').replace('<Rat_s_fr>0.5<', `<Rat_s_fr>${part}<`)
 const airMachine = reversible.replace('<Rdim>2<', '<Rdim>1<').replace('<Sys_Thermo>1<', '<Sys_Thermo>2<').replaceAll('_Air_Eau_Ch>', '_Air_Exterieur_Air_Recycle>').replaceAll('_Air_Eau_Fr>', '_Air_Exterieur_Air_Recycle_Fr>')
-  .replace(/<(COP|Pabs_Ch|COR_Ch)>.*?<\/\1>/g, (_, name) => cellsOf(name, { '3,3': { COP: 4, Pabs_Ch: 1.5, COR_Ch: 1 }[name] }))
+  .replace(/<(COP|Pabs_Ch|COR_Ch)>.*?<\/\1>/g, (_, name) => cellsOf(name, { '3,3': { COP: 4, Pabs_Ch: 1.5, COR_Ch: 1 }[name] })).replace(/<(EER|Pabs_Fr|COR_Fr)>(.*?) ;[^;]*<\/\1>/g, '<$1>$2</$1>')
 export const airGeneration = `<Generation><Index>6</Index>${leaves({ Pos_Gen: 0, Id_Et: 0, Type_Gestion_Chaud_Gen: 2, Type_Gestion_Froid_Gen: 2 })}<Generateur_Collection>${airMachine}</Generateur_Collection>` +
   '<Source_Amont_Collection><Source_Amont><Index>1</Index><Id_Fl_Amont>2</Id_Fl_Amont><Source_Amont_Air>1</Source_Amont_Air></Source_Amont></Source_Amont_Collection></Generation>'
 export const airPipes = [['</Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_Chaud><Index>6</Index><Id_Gen>6</Id_Gen></Distribution_Intergroupe_Chaud></Distribution_Intergroupe_Chaud_Collection>' +

@@ -70,8 +70,17 @@ export interface DhSingleUnderfloorEmitterInput {
   readonly servedEnergyRatio: 1;
   readonly presenceDetection: 'NONE';
   readonly localFans: 'NONE';
-  readonly backLoss: { readonly boundary: 'EXTERIOR_OR_UNHEATED'; readonly internalResistanceM2KPerW: number;
-    readonly equivalentFloorUValueWPerM2K: number } | { readonly boundary: 'HEATED_ADJACENT' };
+  readonly backLoss: FloorBackLoss;
+  /** AMB-630: heated floors with another back, such as those upstairs, on the same circuit. The floor above serves the rest of the area. */
+  readonly otherFloors?: readonly OtherHeatedFloor[];
+}
+/** What lies behind a heated floor: a place that takes heat from it (Eq. 795), or heated rooms. */
+export type FloorBackLoss = { readonly boundary: 'EXTERIOR_OR_UNHEATED'; readonly internalResistanceM2KPerW: number;
+  readonly equivalentFloorUValueWPerM2K: number } | { readonly boundary: 'HEATED_ADJACENT' };
+export interface OtherHeatedFloor {
+  /** The part of the floor area that this floor heats, of the area that the heated floors serve together. Above 0 and below 1. */
+  readonly servedAreaRatio: number;
+  readonly backLoss: FloorBackLoss;
 }
 /**
  * REQ-084: the indoor units of one non-ducted air/air heat pump as the group's sole,
@@ -441,6 +450,35 @@ function resolveHeatingTemporalVariation(label: string, control: DhHeatingTempor
   throw new Error(`${label} temporal status must be explicit.`);
 }
 
+/** ✅ Eq. 795: the share of its heat that a floor loses behind it. */
+function lostBehind(backLoss: FloorBackLoss | undefined): number {
+  if (backLoss?.boundary === 'HEATED_ADJACENT') return 0;
+  if (backLoss?.boundary !== 'EXTERIOR_OR_UNHEATED') throw new Error('Underfloor back-loss boundary must be explicit.');
+  const { internalResistanceM2KPerW: resistance, equivalentFloorUValueWPerM2K: u } = backLoss, share = resistance * u;
+  if (!Number.isFinite(resistance) || resistance < 0 || !Number.isFinite(u) || u < 0 || !Number.isFinite(share) || share >= 1) {
+    throw new Error('Underfloor Eq795 requires actual Ri/Ue with 0 ≤ Ri·Ue < 1.');
+  }
+  return share;
+}
+/**
+ * AMB-630. ✅ Eqs. 796, 797 and 810: each floor gives the rooms its part of the heat, by the area that it serves, and asks for that part
+ * divided by 1 − Pper of its own. The result is the share that gives the same demand for all floors together.
+ */
+function lostBehindFloors({ backLoss, otherFloors }: DhSingleUnderfloorEmitterInput): number {
+  const main = lostBehind(backLoss);
+  if (otherFloors === undefined) return main;
+  if (!Array.isArray(otherFloors) || otherFloors.length === 0) throw new Error('otherFloors lists at least one heated floor, or is left out.');
+  let rest = 1, asked = 0;
+  for (const floor of otherFloors as readonly OtherHeatedFloor[]) {
+    requireKeys(floor, ['servedAreaRatio', 'backLoss'], 'other heated floor');
+    if (!(floor.servedAreaRatio > 0 && floor.servedAreaRatio < 1)) throw new Error('A heated floor serves a part of the area above 0 and below 1.');
+    rest -= floor.servedAreaRatio;
+    asked += floor.servedAreaRatio / (1 - lostBehind(floor.backLoss));
+  }
+  if (!(rest > 1e-9)) throw new Error('The first heated floor serves a part too: the others together serve less than the whole area.');
+  return 1 - 1 / (asked + rest / (1 - main));
+}
+
 /** @source ✅ Annexe III §8.1.3.1.2/.4/.5/.6/.7, Tables 82/85/87 and Eq795. */
 export function resolveDhSingleUnderfloorEmitter(input: DhSingleUnderfloorEmitterInput): DhSingleJouleEmitter {
   if (input?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' ||
@@ -450,16 +488,7 @@ export function resolveDhSingleUnderfloorEmitter(input: DhSingleUnderfloorEmitte
     throw new Error('Underfloor emission requires one full-share floor, ceiling band and explicit absent detector/fan.');
   }
   const temporal = resolveHeatingTemporalVariation('Underfloor', input.temporalControl, 'NON_JOULE');
-  let backLossFraction: number;
-  if (input.backLoss?.boundary === 'EXTERIOR_OR_UNHEATED') {
-    const { internalResistanceM2KPerW: resistance, equivalentFloorUValueWPerM2K: u } = input.backLoss;
-    backLossFraction = resistance * u;
-    if (!Number.isFinite(resistance) || resistance < 0 || !Number.isFinite(u) || u < 0 ||
-        !Number.isFinite(backLossFraction) || backLossFraction >= 1) {
-      throw new Error('Underfloor Eq795 requires actual Ri/Ue with 0 ≤ Ri·Ue < 1.');
-    }
-  } else if (input.backLoss?.boundary === 'HEATED_ADJACENT') backLossFraction = 0;
-  else throw new Error('Underfloor back-loss boundary must be explicit.');
+  const backLossFraction = lostBehindFloors(input);
   return { convectiveFraction: .5, sensorAirFraction: .5, spatialVariation: kelvinDifference(0),
     temporalVariation: kelvinDifference(temporal), presenceCorrection: kelvinDifference(0), backLossFraction };
 }

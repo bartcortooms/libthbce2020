@@ -106,8 +106,8 @@ export function cooledFloor({ report, curves: { energy } }: EnergyRun) {
             'DH stays below 350, so the method adds no summer allowance to Cep. That is a rule, not electricity saved.'
           ),
       p(
-        'L’effet repose sur les tubes dans la dalle, qui sont supposés, et sur la température du sol. Avec un sol plus chaud l’été, comme près de la surface, le plancher rafraîchit beaucoup moins. Voici le DH d’une autre maison, celle de l’exemple de la bibliothèque, dont les valeurs sont inventées.',
-        'The effect rests on the pipes in the slab, which are assumed, and on the temperature of the ground. With ground that is warmer in summer, as near the surface, the floor cools much less. This is the DH of another house, the example of the library, whose values are invented.'
+        'L’effet repose sur les tubes dans le plancher, qui sont supposés, et sur la température du sol. Avec un sol plus chaud l’été, comme près de la surface, le plancher rafraîchit beaucoup moins. Voici le DH d’une autre maison, celle de l’exemple de la bibliothèque, dont les valeurs sont inventées.',
+        'The effect rests on the pipes in the floor, which are assumed, and on the temperature of the ground. With ground that is warmer in summer, as near the surface, the floor cools much less. This is the DH of another house, the example of the library, whose values are invented.'
       ),
       table(
         undefined,

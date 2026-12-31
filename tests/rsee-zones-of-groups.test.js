@@ -1,6 +1,7 @@
 // A building of flats in two zones of which one or both have several groups, from a study file to its Cep (AMB-430). The files are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeGroups, importRseeZones, simulateGroups, simulateZones, simulateZonesOfGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { codes, extractPumps, joined, leaves, onExtract, onPlantOf, replaced, sharedGas, tied, together, withPanels } from './rsee-homes.js'
 
 const indicators = ['dh', 'finalEnergy', 'cep', 'cepNr'], none = found => expect(codes(found.blockers)).toEqual([])
@@ -11,6 +12,14 @@ const inGroups = (xml, more) => simulateZonesOfGroups(studiesOf(xml), { indicato
 const inZones = (xml, more) => simulateZones(importRseeZones(xml).zones.map(ready), { indicators, ...more })
 const near = (found, wanted, name, precision = 1e-5) => expect(Math.abs(found - wanted), `${name}: ${found} and ${wanted}`).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const sided = { crossed: false }, airy = xml => replaced(xml, /<Uk>0.2</g, '<Uk>0.5<')
+/** The calculation in Rust, which was written from the specification alone (docs/fast.md), beside a report of the library. */
+async function sameInFast(zones, { cep, cepNr, zones: reports }, name) {
+  const found = (await loadFast()).cepZones(zones)
+  expect(found.reason, name).toBeUndefined()
+  near(found.cep, cep.value, name + ': Cep')
+  near(found.cepNr, cepNr.value, name + ': Cep,nr')
+  found.zones.forEach(({ groups }, z) => groups.forEach(({ dh }, i) => near(dh, (reports[z].groups?.[i] ?? reports[z]).dh.value, `${name}: DH ${z}.${i}`)))
+}
 const sum = values => values.reduce((total, value) => total + value, 0)
 
 /** Its extract unit gets a number that no other zone has. */
@@ -25,8 +34,13 @@ const building = {
 const cut = make => Object.assign((a, b) => together(make(a), make(b, 2)), { cut: true }), uncut = make => Object.assign((a, b) => make(a + b), { cut: false })
 
 describe('a zone of flats that is cut in two equal groups, beside another zone', () => {
-  it.each(Object.entries(building))('leaves the results of the building as they are, with %s', async (_, [file, make]) => {
+  it.each(Object.entries(building))('leaves the results of the building as they are, with %s', async (kind, [file, make]) => {
     const [parts, whole] = [await inGroups(file(cut(make))), await inZones(file(uncut(make)))]
+    // It does not know a heat pump on extracted air that heats the rooms.
+    if (!kind.includes('extracted')) {
+      await sameInFast(studiesOf(file(cut(make))), parts, 'cut')
+      await sameInFast(importRseeZones(file(uncut(make))).zones.map(ready), whole, 'whole')
+    }
     expect(parts).toMatchObject({ areaM2: 500, flats: 5 })
     expect(parts.zones.map(({ groups }) => groups.length)).toEqual([1, 2])
     for (const key of ['cep', 'cepNr', 'finalEnergy']) near(parts[key].value, whole[key].value, key)
@@ -73,7 +87,8 @@ describe('groups that differ', () => {
 
   it('share a lift by the load of each zone, and in the zone by homes (Eq. 2309)', async () => {
     const lift = `<Ascenseur_Collection><Ascenseur>${leaves({ Index: 1, H: 9, Netage: 3, C: '1 2', Q: 630, V: 1, TechMac: 0, Cp: 0.45, ScVeille: 0 })}</Ascenseur></Ascenseur_Collection></Batiment>`
-    const { zones } = await inGroups(replaced(joined(tied(2), together(tied(1, sided), tied(2, sided))), '</Batiment>', lift), { indicators: ['finalEnergy'] })
+    const xml = replaced(joined(tied(2), together(tied(1, sided), tied(2, sided))), '</Batiment>', lift), report = await inGroups(xml), { zones } = report
+    await sameInFast(studiesOf(xml), report, 'lift')
     const [a, b, c] = zones.flatMap(({ groups }) => groups.map(group => group.finalEnergy.detail.annual.lifts.liftsWh))
     expect(a).toBeGreaterThan(0)
     near(b, c, 'flats of one zone')

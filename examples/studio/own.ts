@@ -106,6 +106,8 @@ export interface Answers extends GroundAnswers {
   cold: number
   wet: Wet
   recharge: Recharge
+  /** Where the heated floor of a house with an upper floor is. Asked only with such heating. */
+  heatedFloors: 'slab' | 'both'
   /** The windows of a side, in m². */
   frontGlass: number
   rightGlass: number
@@ -226,6 +228,7 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
     '2-0-2'
   ],
   recharge: ['any', 'night', 'day'],
+  heatedFloors: ['slab', 'both'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -500,7 +503,16 @@ const usualWet = (rooms: number): Wet => (rooms > 5 ? 'two' : 'one')
 /** Width and depth of a house of some 80 to 110 m². */
 const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [9, 8], slopes: [10, 8] }
 /** What is assumed whatever the other answers are. */
-const always = { place: '37', altitude: 'low', roof: 'attic', ends: 'gables', ceiling: 2.5, recharge: 'any' } as const
+const always = {
+  place: '37',
+  altitude: 'low',
+  roof: 'attic',
+  ends: 'gables',
+  ceiling: 2.5,
+  recharge: 'any',
+  // The usual house has radiators upstairs. Descriptions from before this question hold no answer, and keep their results.
+  heatedFloors: 'slab'
+} as const
 /** Every answer: the ones given, and what is assumed of the others. What cannot stand beside another answer gives way. */
 export const settle = (own: Own): Answers => settled(own).answers
 /** The walls of the questions, or those of a drawn plan. */
@@ -540,7 +552,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, roof, ends, ceiling, recharge } = { ...always, ...own },
+  const { place, altitude, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
     answers: Answers = {
       ...plan,
       ...groundValues(own),
@@ -558,6 +570,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       cold: own.cold ?? 0,
       wet,
       recharge,
+      heatedFloors,
       frontGlass: 0,
       rightGlass: 0,
       backGlass: 0,
