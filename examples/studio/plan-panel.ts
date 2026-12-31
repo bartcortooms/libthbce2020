@@ -2,7 +2,7 @@
 import { bothOf } from './insulation.ts'
 import type { Insulated } from './insulation.ts'
 import type { Child } from './dom.ts'
-import { field as typeIn } from './field.ts'
+import { field as typeIn, typed } from './field.ts'
 import { h } from './live.ts'
 import { cross } from './controls.ts'
 import { steps } from './changes.ts'
@@ -29,7 +29,7 @@ import {
   thickOf
 } from './plan-house.ts'
 import { importBrief } from './plan-import-brief.ts'
-import { giveLength, typed } from './plan-lengths.ts'
+import { giveLength } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
 import { beginPart, cut, pushBy, remove } from './plan-pull.ts'
 import { partLimits } from './plan-push.ts'

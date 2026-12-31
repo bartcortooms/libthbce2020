@@ -4,17 +4,20 @@ import { resistanceOf } from './insulation.ts'
 import type { Insulated } from './insulation.ts'
 import { colourWords, hasColour } from './colours.ts'
 import { closedBehind } from './glazing.ts'
-import { L, n } from './i18n.ts'
+import { L, lower, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { hasJoint } from './own-junctions.ts'
+import { readPsi } from './psi.ts'
+import { junctionName } from './junction-names.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
 import { isDescribed } from './house-kind.ts'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
 import type { EquipmentKey } from './equipment.ts'
+import type { Junction } from './psi.ts'
 
 const uUnit = 'W/(m²·K)'
 
@@ -53,7 +56,7 @@ export const steps = (): Record<SteppedSetting, Step[]> => ({
   ],
   joint: [
     [0.75, L('sans rupteurs', 'no thermal breaks')],
-    [0.26, L('avec rupteurs', 'with thermal breaks')]
+    [0.26, L('avec rupteurs', 'thermal breaks')]
   ]
 })
 export const inertiaNames = () => [
@@ -95,6 +98,13 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
   q4: physical('q4', 'Q4Pa-surf', 'm³/(h·m²)'),
   slab: physical('slab', 'R', 'm²·K/W'),
   joint: physical('joint', 'ψ', 'W/(m·K)'),
+  psi: ({ psi }) => {
+    const given = Object.entries(readPsi(psi)) as [Junction, number][]
+    if (!given.length) return plain(L('valeurs courantes', 'usual values'))
+    return given.length > 2
+      ? plain(L(`${given.length} valeurs ψ à vous`, `${given.length} ψ values of yours`))
+      : plain(given.map(([kind, value]) => 'ψ = ' + n(value, 2) + ', ' + lower(junctionName(kind))).join(' · '))
+  },
   inertia: ({ inertia }) => ({
     name: inertiaNames()[inertia - 1],
     symbol: L('classe d’inertie', 'inertia class'),
@@ -175,7 +185,8 @@ const labels = (): Record<Setting, string> => ({
   glass: L('Vitrage', 'Glazing'),
   q4: L('Étanchéité à l’air', 'Airtightness'),
   slab: L('Sol', 'Ground floor'),
-  joint: L('Plancher d’étage', 'Upper floor'),
+  joint: L('Ponts thermiques', 'Thermal bridges'),
+  psi: L('Ponts thermiques', 'Thermal bridges'),
   inertia: L('Construction', 'Construction'),
   width: L('Largeur', 'Width'),
   bay: L('Grande baie', 'Large window'),
@@ -199,7 +210,7 @@ export function relevant(key: Setting, inputs: Inputs) {
   if (key === 'own') return type === 'mine'
   if (type === 'custom') return ['example', 'json', 'climate', 'future'].includes(key)
   if (key === 'json') return false
-  if (key === 'slab') return type === 'mine'
+  if (['slab', 'psi'].includes(key)) return type === 'mine'
   if (key === 'joint') return type === 'mine' && hasJoint(inputs)
   if (key === 'side') return ['rectangle', 'shell', 'mine'].includes(type)
   if (equipmentKeys.includes(key as EquipmentKey)) return type !== 'shell'

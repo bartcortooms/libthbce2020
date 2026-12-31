@@ -678,6 +678,8 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .exact input[type="date"] { display: block; padding: 6px 8px; margin: 5px 0; }
 .exact output { float: right; font-weight: 600; }
 .typed { display: flex; align-items: center; gap: 8px; margin: 5px 0; } .typed input { width: 84px; padding: 6px 8px; font: inherit; }
+.junctions { margin: 5px 0; } .junctions th small { display: block; } .junctions td { white-space: nowrap; } .junctions :is(th, td):last-child { padding-right: 0; }
+.junctions input { width: 66px; padding: 5px 6px; font: inherit; text-align: right; } .junctions + .bad + .link { display: block; margin-bottom: 6px; }
 .exact small { color: var(--faint); } .exact .bad { margin: 0 0 5px; }
 .fileNote { margin-bottom: 10px; }
 .nextSteps { display: grid; gap: 8px; justify-items: start; margin: 10px 0 4px; }

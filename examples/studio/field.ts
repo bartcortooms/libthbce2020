@@ -3,6 +3,11 @@ import { useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { Attrs } from './dom.ts'
 
+/** Reads 8,40 or 8.4 or 8,40 m. */
+export function typed(text: string) {
+  const [digits] = text.replace(',', '.').match(/\d*\.?\d+/) ?? []
+  return digits ? Number(digits) : undefined
+}
 interface Field {
   attrs: Attrs
   value: string | number

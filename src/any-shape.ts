@@ -17,7 +17,7 @@ import { nonExposedOpaqueSolarProperties } from './method/core/solar/opaque-surf
 import type { Meters, SquareMeterKelvinPerWatt } from './method/utils/units.js'
 import { orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
-import { checkOpenSlopes, openSurfaces, placeAttics, placeSlopes, roofEdgeM, roofEdges, slopesOf, type OpenSlopesSurfaces, type ShapeOpenSlopes, type Slopes }
+import { atticEdges, checkOpenSlopes, openSurfaces, placeAttics, placeSlopes, roofEdgeM, roofEdges, slopesOf, type OpenSlopesSurfaces, type ShapeOpenSlopes, type Slopes }
   from './shape-open-slopes.js'
 import { checkOutline, gableWidths, insideCornersIn } from './shape-outline.js'
 import { houseShade } from './shape-shade.js'
@@ -1077,26 +1077,42 @@ function insideCornersOf(shape: HouseShape): { plan: Plan, level: number, at: nu
 
 const need = <T>(value: T | undefined, name: string): T => value ?? invalid('envelope.' + name, 'This shape needs ' + name + '.')
 
-/** Every junction with a length, with the ψ that is declared for it. */
-function bridgesOf(shape: HouseShape, junctions: ShapeEnvelope['junctions'], surfaces: ShapeSurfaces, edges: ReturnType<typeof splitEdges>) {
-  const bridge = (junction: () => ShapeJunction, lengthM: number) => lengthM ? [{ ...junction(), lengthM }] : []
-  return [
-    ...bridge(() => junctions.wallRoof, edges.wallRoof), ...bridge(() => junctions.wallFloor, edges.wallFloor),
-    ...bridge(() => junctions.outsideCorner, edges.outsideCorners),
-    ...insideCornersOf(shape).flatMap(({ lengthM }) => bridge(() => need(junctions.insideCorner, 'junctions.insideCorner'), lengthM)),
-    ...bridge(() => need(junctions.ridge, 'junctions.ridge'), surfaces.bridgesM.ridge),
-    ...bridge(() => need(junctions.lowerWallRoof, 'junctions.lowerWallRoof'), edges.lowerWallRoof),
-    ...bridge(() => need(junctions.roofStep, 'junctions.roofStep'), surfaces.step?.roofStepM ?? 0),
-    ...bridge(() => need(junctions.garageEdge, 'junctions.garageEdge'), surfaces.garage?.edgeM ?? 0),
-    ...bridge(() => need(junctions.garageCeilingEdge, 'junctions.garageCeilingEdge'), surfaces.overGarage?.edgeM ?? 0),
-    ...bridge(() => need(junctions.sunspaceEdge, 'junctions.sunspaceEdge'), surfaces.sunspace?.edgeM ?? 0),
-    ...bridge(() => junctions.partyWallFloor!, edges.party.wallFloor),
-    ...bridge(() => junctions.partyWallRoof!, edges.party.wallRoof + edges.party.lowerWallRoof),
-    ...bridge(() => junctions.partyWallCorner!, edges.party.corners),
-    ...bridge(() => junctions.partyWallRecess!, edges.party.recesses),
-    ...bridge(() => need(junctions.partyWallStep, 'junctions.partyWallStep'), edges.party.steps),
-    ...bridge(() => need(junctions.innerWall, 'junctions.innerWall'), surfaces.innerWallsM ?? 0)
+type JunctionKind = keyof ShapeEnvelope['junctions']
+/** The length of every kind of junction, in the order of the declaration. An inside corner is there once for each. */
+function junctionLengths(shape: HouseShape, junctions: ShapeEnvelope['junctions'], surfaces: ShapeSurfaces): [kind: JunctionKind, lengthM: number][] {
+  const edges = splitEdges(surfaces, junctions), { party } = edges
+  const all: [JunctionKind, number][] = [
+    ['wallRoof', edges.wallRoof], ['wallFloor', edges.wallFloor], ['outsideCorner', edges.outsideCorners],
+    ...insideCornersOf(shape).map(({ lengthM }): [JunctionKind, number] => ['insideCorner', lengthM]),
+    ['ridge', surfaces.bridgesM.ridge], ['lowerWallRoof', edges.lowerWallRoof], ['roofStep', surfaces.step?.roofStepM ?? 0],
+    ['garageEdge', surfaces.garage?.edgeM ?? 0], ['garageCeilingEdge', surfaces.overGarage?.edgeM ?? 0], ['sunspaceEdge', surfaces.sunspace?.edgeM ?? 0],
+    ['partyWallFloor', party.wallFloor], ['partyWallRoof', party.wallRoof + party.lowerWallRoof], ['partyWallCorner', party.corners],
+    ['partyWallRecess', party.recesses], ['partyWallStep', party.steps], ['innerWall', surfaces.innerWallsM ?? 0]
   ]
+  return all.filter(([, lengthM]) => lengthM)
+}
+const bridgesOf = (shape: HouseShape, junctions: ShapeEnvelope['junctions'], surfaces: ShapeSurfaces) =>
+  junctionLengths(shape, junctions, surfaces).map(([kind, lengthM]) => ({ ...need(junctions[kind], 'junctions.' + kind), lengthM }))
+
+/** What one kind of junction loses: ψ × length × b, in W/K. */
+export interface MeasuredJunction { kind: JunctionKind, lengthM: number, psiValue: number, source: string, /** Less than 1 towards an unheated space. */ b: number }
+/**
+ * Every kind of junction of a described house with its length and ψ, without weather. Their losses together, over the reference
+ * area, are the Ratio ψ of Annexe IV §1.4.1.
+ */
+export function measureJunctions({ shape, envelope }: Pick<ShapedHouse, 'shape' | 'envelope'>): MeasuredJunction[] {
+  const { junctions } = envelope, { surfaces, slopes } = measure(snapshot(shape, 'shape')), found = new Map<JunctionKind, MeasuredJunction>()
+  const add = (kind: JunctionKind, lengthM: number, b = 1) => {
+    const { psiValue, source } = need(junctions[kind], 'junctions.' + kind), known = found.get(kind)
+    found.set(kind, { kind, lengthM: (known?.lengthM ?? 0) + lengthM, psiValue, source, b })
+  }
+  for (const [kind, lengthM] of junctionLengths(shape, junctions, surfaces)) add(kind, lengthM)
+  if (shape.levels.length === 2 && surfaces.bridgesM.intermediateFloor) add('intermediateFloor', surfaces.bridgesM.intermediateFloor)
+  for (const { topM, footM, b } of atticEdges(envelope, slopes)) {
+    add('atticWallTop', topM)
+    add('atticWallFoot', footM, b)
+  }
+  return [...found.values()]
 }
 
 /**
@@ -1134,7 +1150,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, slopes }: 
       windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'underOverhang', 'inSlope')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),
-      bridges: bridgesOf(shape, junctions, surfaces, splitEdges(surfaces, junctions)),
+      bridges: bridgesOf(shape, junctions, surfaces),
       // An upper floor that stands on no outer wall of the ground floor has none. `placeStep` then takes this one out again.
       ...(upper ? { intermediateFloorJunction: surfaces.bridgesM.intermediateFloor ? need(junctions.intermediateFloor, 'junctions.intermediateFloor') : junctions.roofStep ?? junctions.wallFloor } : {})
     }

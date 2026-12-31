@@ -110,6 +110,8 @@ export interface Inputs extends Equipment {
   slab: number
   /** ψ where the floor between two levels meets the outer walls, in W/(m·K). Of a described house. */
   joint: number
+  /** The ψ that the visitor gave to other junctions of a described house, as text: see psi.ts. Empty for the usual ones. */
+  psi: string
   climate: 'open' | 'csv'
   zone: Zone
   future: Future
