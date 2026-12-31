@@ -3,6 +3,7 @@ import {
   compile, compileDeclaration, compileShape, declaration, declareShape, exampleFloorCet, exampleHouse, exampleShading, exportRsee, HouseInputError, measureShape,
   simulate, siteOf, teachingClimate
 } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 
 const wallM = 0.35, source = 'test', radians = Math.PI / 180
 const corners = points => points.map(([xM, yM]) => ({ xM, yM }))
@@ -231,8 +232,12 @@ describe('the three figures of a house with a sunspace', () => {
   it('exist with shut glass without blinds, which passes 100 °C in the teaching summer', async () => {
     const pane = { uValue: 2, solarFactor: 0.75, lightFactor: 0.8, openShare: 0 }
     const house = shaped(against(), { walls: pane, roof: pane, floor: { uValue: 0.4, source }, source })
-    const report = await simulate(compileShape(house, climateOf(house)), { indicators: ['bbio', 'dh'] })
+    const study = compileShape(house, climateOf(house)), report = await simulate(study)
     expect([report.bbio.status, report.dh.status]).toEqual(['computed', 'computed'])
+    // The fast calculation has the same year. It has another reading of walls that open (AMB-072), and refuses those.
+    const fast = await loadFast()
+    for (const key of ['bbio', 'dh', 'cep']) expect(fast[key](study)[key]).toBeCloseTo(report[key].value, 5)
+    expect(fast.bbio(compileShape(shaped(against()), climateOf(house))).refused).toBe('RULE')
   })
 })
 

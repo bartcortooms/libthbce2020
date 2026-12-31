@@ -117,12 +117,10 @@ describe('water heaters that serve both zones of a building', () => {
   })
 })
 
-it('one house with an electric tank has its Cep', async () => {
-  const { cep } = await simulate(compileDeclaration(imported(electricTank(study())).declaration, teachingClimate(siteOf(imported(study()).declaration))), { indicators: ['cep'] })
-  expect(cep.status).toBe('computed')
-}, 60000)
-
-it('the fast calculation refuses such a tank', async () => {
+it('one house with an electric tank has its Cep, also in the fast calculation', async () => {
   const { declaration } = imported(electricTank(study())), full = compileDeclaration(declaration, teachingClimate(siteOf(declaration))), fast = await loadFast()
-  for (const answer of [fast.dh(full), fast.cep(full)]) expect(answer).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringMatching(/electric element/) })
-})
+  const { cep, dh } = await simulate(full, { indicators: ['cep', 'dh'] })
+  expect(cep.status).toBe('computed')
+  expect(Math.abs(fast.cep(full).cep - cep.value)).toBeLessThan(1e-2)
+  expect(Math.abs(fast.dh(full).dh - dh.value)).toBeLessThan(1e-2)
+}, 60000)

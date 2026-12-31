@@ -2,6 +2,7 @@
 import { officeProfileWords } from '../dist/method/simulation/official-differences.js'
 import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
 import { change, coil, electricOffice, machineOffice, networkOffice, officeFile as file } from './rsee-office-file.js'
 import { recirculating } from './rsee-office-groups-file.js'
@@ -179,6 +180,8 @@ describe('windows that open automatically (AMB-394 and AMB-584)', () => {
 })
 describe('the rule closest to official results', () => {
   const { declaration } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
+  // The fast calculation wants at least 10 W/m² in offices, or a power for the lamps on the desks.
+  declaration.building.zones[0].groups[0].roomLighting.locals[0].lamps.powerWPerM2 = 12
   const run = async changes => (await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate), { indicators: ['dh'] })).dh
   it('comes with the closest rules of a study, and leaves the study itself as it was', () => {
     const study = compileBioclimatic(declaration, climate), profilesOf = each => ['comfortProfile', 'energyProfile'].map(key => bioclimaticDeclaration(each).officeEquipment[key])
@@ -196,6 +199,8 @@ describe('the rule closest to official results', () => {
     const open = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0).map(({ id }) => id)
     const [byHand, automatic] = [await run({}), await run({ automaticWindows: open })].map(({ detail }) => detail.degreeHours)
     expect(automatic).toBeLessThan(byHand)
+    const study = compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, automaticWindows: open } }, climate), fast = await loadFast()
+    expect(fast.dh(study).dh).toBeCloseTo(automatic, 5)
     expect((await run({ automaticWindows: [] })).detail.degreeHours).toBe(byHand)
   }, 60_000)
   it('takes no rule that was found in homes, and no window that stays shut', () => {

@@ -1,4 +1,8 @@
 #![allow(dead_code)]
+use std::f64::consts::PI;
+use thbce::heat_pump::*;
+use thbce::pipes::{tap_correction, weekly_litres, Bath};
+use thbce::ventilation::{duct_class, extract_flows, BaseFlow, Ducts, Extract, Outlet};
 use thbce::{air::wind_band, flat, flat_building, house::*, invented, json::{self, Json}, project, room::daily_inertia, rules::Rules, schedule};
 
 pub fn read(p: &str) -> Json {
@@ -62,6 +66,42 @@ pub struct Numbers {
     pub noise: f64,
 }
 
+/// A wall, bridge or window of the specification between the rooms and a sunspace.
+pub fn buffered(x: &Json) -> bool {
+    x.get("other_side").and_then(Json::str) == Some("buffer")
+}
+/// The same group with these walls, bridges and windows behind a sunspace.
+pub fn behind_glass(g: &Json, names: &[&str]) -> Json {
+    match g {
+        Json::Arr(a) => Json::Arr(a.iter().map(|x| behind_glass(x, names)).collect()),
+        Json::Obj(o) => {
+            let mut o: Vec<_> = o.iter().map(|(k, v)| (k.clone(), behind_glass(v, names))).collect();
+            if g.get("name").and_then(Json::str).is_some_and(|n| names.contains(&n)) {
+                o.push(("other_side".into(), Json::Str("buffer".into())));
+            }
+            Json::Obj(o.into_iter().collect())
+        }
+        x => x.clone(),
+    }
+}
+fn conductance(walls: &[&Json], bridges: &[&Json]) -> f64 {
+    walls.iter().map(|w| num(w, "A_k") * num(w, "U_k")).sum::<f64>() + bridges.iter().map(|b| num(b, "l_l") * num(b, "Psi_l")).sum::<f64>()
+}
+/// A sunspace as `sunspace::read` takes it. `faces`: area, alpha, beta, U, the factors for sun and light and the share that opens. `more`: floor, its U, its air, the height of the draught, blinds, wind limit, and the share that stays open at night.
+/// `groups`: with their number.
+pub fn space(faces: &[[f64; 9]], more: [f64; 7], groups: &[(usize, &Json)]) -> Vec<f64> {
+    let faces: Vec<Vec<f64>> = faces.iter().map(|f| joined(&[f, &[0.0]])).collect();
+    let sides: Vec<Vec<f64>> = groups.iter().map(|(k, g)| {
+        let of = |k: &str| list(g, k).iter().filter(|x| buffered(x)).collect::<Vec<_>>();
+        let (walls, bridges) = (of("walls"), of("bridges"));
+        let facet = |x: &Json, size: &str, end: &str, bridge: f64| vec![num(x, size) * num(x, &format!("S_f_c_{end}")), num(x, size) * num(x, &format!("S_f_e_{end}")), x.get("alpha").and_then(Json::num).unwrap_or(0.0), 90.0, 0.0, bridge, 0.0];
+        let facets: Vec<_> = walls.iter().map(|w| facet(w, "A_k", "k", 0.0)).chain(bridges.iter().map(|b| facet(b, "l_l", "l", 1.0))).collect();
+        let windows: Vec<_> = list(g, "windows").iter().enumerate().filter(|w| buffered(w.1)).map(|w| vec![w.0 as f64]).collect();
+        joined(&[&[*k as f64, conductance(&walls, &bridges)], &listed(&facets), &listed(&windows)])
+    }).collect();
+    joined(&[&[0.0], &listed(&faces), &more, &listed(&sides)])
+}
+
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();
@@ -69,7 +109,9 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let slope = |w: &Json| w.get("beta_b").map_or(90.0, |x| x.num().unwrap());
     let glass = |roof: bool| windows.iter().filter(|w| (slope(w) < 60.0) == roof).map(|w| num(w, "A_b")).sum::<f64>();
     let opaque = |kind: &str| walls.iter().filter(|w| w.get("Incl_k").unwrap().str() == Some(kind)).map(|w| num(w, "A_k")).sum::<f64>();
-    let h = walls.iter().map(|w| num(w, "A_k") * num(w, "U_k")).sum::<f64>() + bridges.iter().map(|b| num(b, "l_l") * num(b, "Psi_l")).sum::<f64>();
+    // What stands behind a sunspace is in the list of `space`.
+    let (walls, bridges): (Vec<&Json>, Vec<&Json>) = (walls.iter().filter(|x| !buffered(x)).collect(), bridges.iter().filter(|x| !buffered(x)).collect());
+    let h = conductance(&walls, &bridges);
     let height = num(house, "h_zone");
     let mut v = vec![flat::VERSION, n.area, n.reference, n.volume, n.adults, a_mq, c_mq, h, 0.0, n.q4, opaque("vertical") + glass(false), opaque("upward") + glass(true), 0.0, height];
     v.extend([wind_band(height, num(house, "h_plancher")) as f64, 1.5, 1.5, n.flows[0], n.flows[1], 19.0, 18.0, moisture]);
@@ -93,9 +135,10 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
         v.extend(if slope(w) < 30.0 { n.u_roof } else { n.u });
         v.extend(n.factors);
         v.extend(n.shutter);
-        v.extend([0.0; 12]);
+        // The settings of an automatic shutter: twilight, 20000 lx, 26 and 24 °C.
+        v.extend(if n.shutter[2] == 2.0 { [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20000.0, 26.0, 24.0, 10.0] } else { [0.0; 12] });
         // Not assumed, how far it opens, its noise class, what the shutter lets pass, and its mask.
-        v.extend([0.0, n.opens, n.noise, 1.0, i as f64 + 1.0]);
+        v.extend([0.0, if buffered(w) { 0.0 } else { n.opens }, n.noise, 1.0, i as f64 + 1.0]);
     }
     v.push(0.0);
     v
@@ -210,3 +253,84 @@ pub fn air_units(energy: bool) -> Vec<f64> {
 pub fn warm_pipes() -> Vec<f64> {
     listed(&[(0.0, 2.2, 60.0, 30.0, 12.0), (1.0, 0.6, 25.0, 10.0, 8.0)].map(|(unit, flow, pump, inside, outside)| vec![unit, 2.0, 0.0, 2.0, 50.0, 40.0, 10.0, 20.0, 15.0, -9.5, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0]))
 }
+
+/// What the numbers of a table of the engine give at its own temperatures: COP, then kW.
+pub fn cells(t: &Table, aval: &[f64], amont: &[f64]) -> Vec<f64> {
+    let at: Vec<(f64, f64)> = aval.iter().flat_map(|v| amont.iter().map(|m| t.full_load(*m, *v))).collect();
+    at.iter().map(|x| x.1 / x.0).chain(at.iter().map(|x| x.0 / 1000.0)).collect()
+}
+
+/// The numbers of a table that is a line in both directions: the value at the pivot, what a kelvin more at the source adds to it as a part, and a kelvin more on the other side.
+pub fn lines(aval: &[f64], amont: &[f64], pivot: (f64, f64), cop: [f64; 3], power: [f64; 3]) -> Vec<f64> {
+    [cop, power].iter().flat_map(|[value, source, side]| aval.iter().flat_map(move |v| amont.iter().map(move |m| value * (1.0 + source * (m - pivot.0)) * (1.0 + side * (v - pivot.1))))).collect()
+}
+
+/// The reversible heat pump of `home-with-split-units-and-a-water-heater-on-stale-air.yaml`, from outdoor air to that of the rooms, as `flat_plant::pump_use` reads it: as it heats, and as it cools.
+pub fn split_unit() -> [Vec<f64>; 2] {
+    let table = |m, aval: f64, points: &[[f64; 3]]| {
+        performance_table(m, &Known::Measured(points.iter().map(|[amont, cop, pabs]| Cell { amont: *amont, aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap()
+    };
+    let part = |pabs: f64| part_load(pabs, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.25, ratio: 1.1, proof: Proof::Certified }, Some(4)).map(|p| [p.w_aux, p.d_fou0, p.lr, p.ccp]).unwrap();
+    let warm = table(Machine::HeatingAir, 20.0, &[[-7.0, 2.6, 1.45], [2.0, 3.3, 1.3], [7.0, 4.2, 1.2]]);
+    let cold = table(Machine::CoolingAir, 27.0, &[[25.0, 4.8, 1.0], [35.0, 3.5, 1.2]]);
+    [
+        joined(&[&cells(&warm, &[5.0, 10.0, 15.0, 20.0, 25.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &part(warm.pabs_pivot), &[1.0, -20.0, 30.0]]),
+        joined(&[&cells(&cold, &[22.0, 27.0, 32.0, 37.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &part(cold.pabs_pivot), &[1.0, 46.0, 10.0]]),
+    ]
+}
+
+/// The home of that file with two kinds of water heater on the stale air, of `two_of_a_kind.py`: its emitter for heating, the equipment of its first kind as `flat_plant::heaters` reads it, and the second in the list of `beside.rs`.
+pub fn two_kinds_of_water_heater() -> ([f64; 6], Vec<f64>, Vec<f64>) {
+    let outlet = |peak, base| Outlet { peak, base: BaseFlow::Hygiene(base), manual: 1.0, timed: 0.0, excess: 1.15 };
+    let fan = Extract { outlets: vec![outlet(120.0, 45.0), outlet(30.0, 30.0), outlet(15.0, 15.0)], leak: duct_class("default").unwrap(), low_pressure: false, ducts: Ducts::Default, fan_base: 15.0, fan_peak: 25.0 };
+    let air = extract_flows(&Default::default(), &fan, 100.0).unwrap();
+    // Litres a week, those before the correction, what the pipes lose, the tank, and the machine. `machines` share the air.
+    let heater = |of_the_floor: f64, homes: f64, bath, pipes: [f64; 2], tank: [f64; 2], pivot: [f64; 2], machines: f64, lowest: f64| {
+        let gross = homes * weekly_litres(100.0 * of_the_floor / homes) / machines;
+        // The default of 6 m for 80 m² is the length for all homes together (default-length-of-several-networks), and so is the one here.
+        let [metres, inside] = pipes;
+        let lost = 1163.0 * metres * PI * inside * inside / 4.0 * 3.0 / machines;
+        let part = part_load(pivot[1], RestShare::Known(0.0, Proof::Certified), Compressor::OnOff, None).unwrap();
+        joined(&[
+            &[0.0, gross * tap_correction(1.0, 0.0, 0.0, bath).unwrap(), gross, 53.0, lost, 0.0, 1.0, 1.0, 0.0, 1.0],
+            &[tank[0], tank[1], 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.5, 6.0 * tank[0]],
+            &[1.0, -air.q_spec / machines, -air.q_cond / machines, (1.0 - air.inside) * air.a_cond / machines, air.fan / machines, 0.6, 1.0, lowest],
+            // The columns `dhw-extract` of `heat-pump-performance-table`, which are lines (p. 785).
+            &lines(&[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], (20.0, 45.0), [pivot[0], 0.02, -0.02], [pivot[1], 0.01, -0.01]),
+            &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 0.0, 65.0],
+        ])
+    };
+    // The unit heats 75 m² alone and 40 % of 17 m² more; electric radiators heat the rest (p. 532).
+    let unit = 0.75 + 0.17 * 0.4;
+    let rest = 1.0 - unit;
+    let rooms = joined(&[&[5.0, 2.0, unit, 2.0], &split_unit()[0], &[rest, 0.0, 2000.0]]);
+    let first = heater(0.4, 2.0, Bath::Standard, [3.0, 0.014], [200.0, 1.5], [3.3, 0.35], 1.0, 5.0);
+    let second = heater(0.6, 4.0, Bath::Showers, [8.0, 0.012], [100.0, 1.1], [3.0, 0.25], 3.0, 7.0);
+    ([0.95 * unit + 0.7 * rest, 0.5, 0.2 * rest, 1.8, 0.0, 1.0], joined(&[&first, &rooms]), joined(&[&[0.0, 0.0, 3.0], &second, &[0.0]]))
+}
+
+/// The house of `year/buildings/house-with-floor-heating-and-radiators.yaml` with electric heaters in place of the radiators, of `two_of_a_kind.py`: its emitter for heating, the heat pump with its tank and the pipes of the floor
+/// as `flat_plant::heaters` reads them, and the electric heaters in the list of `beside.rs`.
+pub fn warm_floor_and_electric_heaters() -> ([f64; 6], Vec<f64>, Vec<f64>) {
+    let (floor, rest) = (56.0 / 108.0, 52.0 / 108.0);
+    let litres = weekly_litres(108.0);
+    let lost = 1163.0 * 6.0 * 108.0 / 80.0 * PI * 0.007 * 0.007 * 3.0;
+    let measured = [(-7.0, [2.9, 2.3], [2.0, 2.35]), (2.0, [3.7, 2.9], [1.8, 2.15]), (7.0, [4.9, 3.7], [1.7, 2.05])];
+    let known = measured.iter().flat_map(|(amont, cop, pabs)| (0..2).map(move |k| Cell { amont: *amont, aval: [32.5, 42.5][k], cop: cop[k], pabs: pabs[k], proof: Proof::Certified })).collect();
+    let table = performance_table(Machine::HeatingWater, &Known::Measured(known)).unwrap();
+    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(1)).unwrap();
+    let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.6, pabs: 1.7 }).unwrap();
+    let pump = joined(&[
+        &[0.0, litres, litres, 53.0, lost, 0.0, 1.0, 1.0, 0.0, 2.0],
+        &[190.0, 1.5, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.35, 1140.0],
+        &cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -20.0, 63.0, 1.0],
+        // Water of 35 and 30 °C that follows the weather, with a constant flow and a pump of 45 W.
+        &[1.0, 0.0, 2.0, 1.0, 35.0, 30.0, 5.0, 20.0, 15.0, -9.5, 0.4, 0.0, 45.0, 8.0, 0.25, 0.0, 0.0, 1.0, 1.0, 0.0],
+        &cells(&table, &[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, -20.0, 60.0, 0.0],
+    ]);
+    let heaters = [0.0, rest, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 3.0, 3000.0];
+    ([0.5 * floor + 0.7 * rest, 0.5, 0.2 * rest, 1.8, 0.0, floor / (1.0 - 0.22 * 0.19) + rest], pump, heaters.to_vec())
+}
+/// The numbers and the inlets of that house, and its extract terminal.
+pub const FLOOR: &str = "house-with-floor-heating-and-radiators";
+pub const FLOOR_AIR: ([f64; 2], [f64; 8]) = ([60.0, 30.0], [135.0, 1.0, 60.0, 1.0, 0.0, 1.1, 0.0, 0.0]);

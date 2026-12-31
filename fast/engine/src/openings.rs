@@ -11,8 +11,9 @@ pub struct OpeningKind {
     pub override_possible: bool,
     /// Noise class BR1, BR2 or BR3.
     pub br: u8,
-    /// Own settings of the control: open from, starts to open, starts to close, shut, and outdoors: from, full, cooler by.
-    pub own: Option<[f64; 7]>,
+    /// Own settings of the control for each season of p. 82: cooling, between, heating, and heating with cooling allowed (p. 264).
+    /// Room open from, starts to open, starts to close, shut, and outdoors: from, full, cooler by.
+    pub own: Option<[[f64; 7]; 4]>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -162,7 +163,7 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     // By a control.
     let mut share_auto = 0.0;
     if !by_hand_only {
-        let o = k.own;
+        let o = k.own.map(|o| o[h.saison as usize - 1]);
         let ouv2 = h.theta_iifr_plus + sign;
         let l = match o {
             Some(o) => Limits { ouv2: o[0], ouv1: o[1], fer1: o[2], fer2: o[3] },

@@ -2,6 +2,7 @@
 import { beforeAll, expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
+import { loadFast } from '../fast/index.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const { declaration: alone } = importRsee(syntheticRsee({ buildings: [{ usage: 3, exact: true }] }))
@@ -52,6 +53,8 @@ it('passes a little air between groups of different temperatures, in whichever o
   for (const [parts, air] of [[[cold, warm]], [[warm, cold], { hall: 'REAL', hallGroupId: 'cold' }], [[cold]], [[warm]]]) values.push((await year(zoneOf(parts, air))).bbio.value)
   const [one, other, coldAlone, warmAlone] = values, apart = (coldAlone + warmAlone) / 2
   expect(one).toBeCloseTo(other, 9)
+  const withHall = zoneOf([warm, cold], { hall: 'REAL', hallGroupId: 'cold' }), fast = await loadFast()
+  expect(fast.bbio(compileBioclimatic(withHall, teachingClimate(siteOf(withHall)))).bbio).toBeCloseTo(other, 6)
   // As much is blown in as drawn out in each group, so only leaks move air from one to the other.
   expect(Math.abs(one - apart)).toBeGreaterThan(0.01)
   expect(Math.abs(one / apart - 1)).toBeLessThan(0.005)

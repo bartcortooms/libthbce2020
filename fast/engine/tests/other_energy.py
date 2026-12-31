@@ -14,8 +14,8 @@ from pathlib import Path
 import yaml
 
 from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, canteen, change, row, rule, school, sports_hall
+from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, warm_floor_and_electric_heaters
 
-SPLIT = 'home-with-split-units-and-a-water-heater-on-stale-air'
 DH = 500          # °C·h in place of the summer comfort, for each group
 
 
@@ -546,6 +546,24 @@ def with_a_second_unit(plan, year, house, things):
                        {'name': 'hours of the second unit', 'rule': 'hours above 0', 'of': [f'flows-of-an-air-handling-unit@{unit}/neutral.q_m_sou_cond']}]
 
 
+def with_water_in_its_air(plan, year, house, things):
+    """The office whose air units heat and cool. Water cools the stale air of the unit whose flow follows the need, before it meets the fresh air, and above 23 °C the rooms then steer the flow."""
+    unit, water = 'sides-unit', 'evaporative-cooler-of-an-air-unit'
+    things[unit]['runs'][water] = ['neutral', 'active']
+    things[unit]['words'].append('water-in-the-stale-air')
+    for part, run in ((year['order']['instead']['extract-ventilation-of-a-dwelling@east'], 'neutral'), (year['order']['hour'], 'active')):
+        part.insert(part.index(f'stale-air-of-an-air-unit@{unit}/{run}') + 1, f'{water}@{unit}/{run}')
+    own = {'data': [d for d in plan['data'] if d['at'].partition('/')[0] == unit]}
+    for one in ('flows-of-an-air-handling-unit', 'fresh-air-of-an-air-handling-unit', 'cooling-season-of-an-air-unit', 'active-flows-of-an-air-handling-unit', 'results-of-an-air-handling-unit'):
+        change(own, one, type_ete='indirect')
+    change(own, 'flows-of-an-air-handling-unit', theta_i_base=23, delta_i1=1, delta_i2=1.5)
+    change(own, 'cooling-season-of-an-air-unit', theta_i_base=23)
+    change(own, 'exchanger-of-an-air-unit', Aut_adiab_indirect=None)
+    change(own, 'supply-ducts-of-an-air-unit', W_aux_adiab=None)
+    change(own, 'results-of-an-air-handling-unit', W_aux_adiab_ZN=None, W_aux_adiab_rec=None)
+    year['checks'].append({'name': 'hours with water in the stale air', 'rule': 'hours at 1', 'of': [f'cooling-season-of-an-air-unit@{unit}.Aut_adiab_indirect']})
+
+
 def on_ground_water(plan, year, house, things):
     """The heat pump of the specification that heats, cools and warms a tank, on ground water behind an exchanger in place of outdoor air. Its tables are linear."""
     source = ['ground-temperature-of-the-month', 'heat-pump-ground-water-exchanger', 'heat-pump-water-source']
@@ -581,8 +599,10 @@ def on_ground_water(plan, year, house, things):
 
 
 # The buildings, and those that do not begin with the office.
-BASES = {'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank'}
-BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit}
+BASES = {'office-with-water-in-its-air': 'office-heated-and-cooled-by-its-air-units', 'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank',
+         'two-kinds-of-water-heater': SPLIT, 'warm-floor-and-electric-heaters': FLOOR}
+BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit,
+             'office-with-water-in-its-air': with_water_in_its_air, 'two-kinds-of-water-heater': two_kinds_of_water_heater, 'warm-floor-and-electric-heaters': warm_floor_and_electric_heaters}
 
 
 def calculated(there, name, plan, about):
@@ -621,13 +641,15 @@ def main():
             if found := calculated(there, name, plan, about):
                 out['buildings'][name] = {'year': found['year'], 'checks': found['checks']}
             continue
-        house = json.loads((data / f'{base}-house.json').read_text())
+        # A home of the specification without a file of its own has the rooms of the known house.
+        known = not (data / f'{base}-house.json').exists()
+        house = {'house': None} if known else json.loads((data / f'{base}-house.json').read_text())
         year = copy.deepcopy(plan['calculations']['Th-C'])
         year['hours'] = {'at-work': {'after': 200, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
         # What only this calculation has stands beside the order there, and beside the data here.
         plan['data'] = [one for one in plan['data'] if 'Th-C' in one.get('in', ['Th-C'])] + year.pop('data', [])
         plan['given'] = [one for one in plan.get('given', []) if 'Th-C' in one.get('in', ['Th-C'])] + year.pop('given', [])
-        plan |= {'building': name, 'house': f'{name}-house.json', 'calculations': {'Th-C': year}}
+        plan |= {'building': name, 'calculations': {'Th-C': year}} | ({} if known else {'house': f'{name}-house.json'})
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
             about[part] = []
         BUILDINGS[name](plan, year, house, about['things'])

@@ -265,6 +265,7 @@ fn window(o: &Obj, noise: u8) -> R<Window> {
         opening: OpeningKind { automatic: false, override_possible: true, br: noise, own: None },
         passage: 0,
         masks: masks(o, w, h)?,
+        behind: false,
     };
     if let Some(s) = o.child_maybe("shutter")? {
         win.protection = match s.word("kind")? {

@@ -102,7 +102,7 @@ impl Reader<'_> {
     }
 }
 
-fn masks(r: &mut Reader) -> R<Masks> {
+pub(crate) fn masks(r: &mut Reader) -> R<Masks> {
     let [l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, reveal] = r.list()?;
     let horizon = if r.flag()? { Some(r.list::<36>()?.to_vec()) } else { None };
     let leaves = r.many(50, |r| Ok((r.num()?, r.num()?, r.list::<36>()?.to_vec())))?;
@@ -114,8 +114,24 @@ pub(crate) fn factors(r: &mut Reader) -> R<Factors> {
     Ok(Factors { sw1, sw2, sw3, tli, tlid })
 }
 
-fn noise(r: &mut Reader) -> R<OpeningKind> {
-    Ok(OpeningKind { automatic: false, override_possible: false, br: 1 + r.index(2)? as u8, own: None })
+/// Who opens a window, `window-opening` (pp. 253 to 264): one number, its noise class from 0 for BR1 to 2 for BR3, and
+/// - 0 more: people open it, `Has_Gestion_Auto_Ouverture` 0;
+/// - 3 more: a control opens it, and people can overrule it, 1;
+/// - 6 more: a control that they cannot overrule, 2;
+/// - 9 or 12 more: as 3 or 6, with settings of its own. Behind the number then stand 28 more, seven for each season of p. 82 in this order: cooling, between the seasons, heating without cooling, heating with
+///   cooling allowed. The seven are `own_ouv2`, `own_ouv1`, `own_fer1` and `own_fer2`, the temperatures of the room at which it is fully open, starts to open, starts to close and is shut, °C; `own_seuil_bas` and
+///   `own_seuil_haut`, the temperatures outdoors up to which it stays shut and from which it may open fully, °C; and `own_dtheta_ext_int`, how much cooler it must be outdoors, K.
+///
+/// In the Bbio people open every window (p. 262).
+fn opening(r: &mut Reader) -> R<OpeningKind> {
+    let n = r.index(14)?;
+    let who = n / 3;
+    let own = if who < 3 { None } else { Some([r.list()?, r.list()?, r.list()?, r.list()?]) };
+    // Figures 61 and 62 (pp. 261 and 262).
+    if own.iter().flatten().any(|[open, opens, closes, shut, from, full, _]: &[f64; 7]| !(shut < closes && closes <= opens && opens < open && from < full)) {
+        return Err("flat: the settings of a window that opens by itself are not in the order of Figures 61 and 62".into());
+    }
+    Ok(OpeningKind { automatic: who > 0, override_possible: who == 1 || who == 3, br: 1 + (n % 3) as u8, own })
 }
 
 impl Flat {
@@ -163,14 +179,15 @@ impl Flat {
                 control: match kind { 0 => Control::ByHand, 1 => Control::Motor, _ => Control::Automatic(auto) },
                 second: false,
                 rouvmax: r.num()?,
-                opening: noise(r)?,
+                opening: opening(r)?,
                 passage: r.index(5)?,
                 masks: mask(r)?,
+                behind: false,
             })
         })?;
         let inner = r.many(10_000, |r| {
             let [alpha, beta, opens] = r.list()?;
-            Ok(InnerWindow { alpha, beta, opens, opening: noise(r)? })
+            Ok(InnerWindow { alpha, beta, opens, opening: opening(r)? })
         })?;
         Ok(Flat { area, reference, volume, adults, inertia: (a_mq, c_mq), h, h_bays, q4, facade, roof, slope, height, band, draught, supply, extract, start, facets, windows, inner })
     }

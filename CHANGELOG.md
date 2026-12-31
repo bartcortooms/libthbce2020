@@ -2,6 +2,14 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.23.1
+
+Every calculated result is that of 0.23.0.
+
+### Declarations and interface
+
+- **The fast calculation** (`libthbce2020/fast`) answers for more buildings. Homes may have water heaters of several kinds, more or fewer tanks than homes, and electric heaters beside the radiators or the floor of a heat pump. A house may have a veranda whose walls stay shut. Offices may have windows that a control opens, and in the DH water may evaporate in the stale air of a ventilation unit. In the Bbio the hall of a zone may be a group of its own. What it answered before does not change. [What it knows](docs/fast.md)
+
 ## 0.23.0
 
 ### Calculated results

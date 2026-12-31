@@ -90,7 +90,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *One need, shared by floor area.* The equivalent emitter weighs the floor and the heaters by the area that they serve. Each then gives that part of the heat that the rooms need.
   - *The back of a floor.* What a floor loses through its back is asked of the floor alone (Eq. 795). With 1,000 Wh in the rooms, heaters on 7 % and a floor that loses 5.5 %, the heaters give 70 Wh and the floor 930 / 0.945 = 984 Wh.
   - *Two generations.* Each keeps its own shortfall for the next hour (Eq. 1014). The end of the heating season looks at the heat asked of both.
-  - *Doubt: none beyond those of AMB-089.* The [fast calculation](../fast.md) refuses such heaters.
+  - *Doubt: none beyond those of AMB-089.*
 
 ## Radiators that heat with computers
 

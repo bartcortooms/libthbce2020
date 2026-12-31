@@ -152,6 +152,13 @@ pub struct Equipment {
     pub coldest: Option<f64>,
 }
 
+impl Equipment {
+    /// The fuel of its heating is wood.
+    pub fn burns_wood(&self) -> bool {
+        self.systems.iter().any(|s| matches!(s.source, HeatSource::Stove { .. }))
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct MonthUse {
     /// Electricity for cooling, Wh.
@@ -239,10 +246,20 @@ impl<'a> HousePlant<'a> {
 }
 
 impl HousePlant<'_> {
+    /// The setpoint of a restart of the group, for equipment beside its first.
+    pub fn restarts_with(&mut self, again: f64) {
+        self.again = again;
+    }
     /// The clock of the cooling, if something cools.
     pub fn cooling_clock(&self) -> Option<crate::emitters::CoolingClock> {
         self.e.cooling.as_ref().map(|c| c.clock)
     }
+}
+
+/// The rule ELECTRIC_TANK_ROOM_20C: in the energy use the air around a tank with only an electric element is at 20 °C all year, if it stands in the heated volume.
+#[inline]
+fn electric_tank_at_20(rules: &Rules, calc: Calc, e: &Equipment) -> bool {
+    rules.electric_tank_room == ElectricTankRoom::Closest && calc == Calc::ThC && e.water_place.is_inside() && matches!(e.water, WaterSource::Element { .. })
 }
 
 impl Plant for HousePlant<'_> {
@@ -349,13 +366,14 @@ impl Plant for HousePlant<'_> {
         let mut water_left = 0.0;
         let own = !matches!(e.water, WaterSource::HeatingPump { .. } | WaterSource::BoilerTank { .. });
         let pumped = matches!(e.water, WaterSource::Pump { .. });
+        let electric = electric_tank_at_20(rules, self.calc, e);
         let taps_at = e.taps.theta;
         // The cooling season of the heat pump that heats the rooms, if it also cools them.
         let cold_season = a.aut_fr_eff && e.cooling.as_ref().is_some_and(|c| c.reversible);
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
             // The generation for hot water alone has no season (YEAR.md).
             // A heat pump water heater stands in a room at 20 °C by the rule TANK_ROOM_20C.
-            let cool = pumped && rules.tank_room == TankRoom::Closest;
+            let cool = electric || pumped && rules.tank_room == TankRoom::Closest;
             let lost = tank.begin(e.water_place.air(cool || !own && season, !own && cold_season && rules.cooling_air == CoolingAir::Counts, theta_e));
             self.counts.tank_lost += lost;
             if e.water_place.is_inside() {

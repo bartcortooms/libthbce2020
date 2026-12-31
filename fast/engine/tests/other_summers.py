@@ -1,4 +1,4 @@
-"""Calculates the summer comfort (Th-D) of six buildings that the specification has not, with its own program spec/tools/join.py, which reads the components.
+"""Calculates the summer comfort (Th-D) of buildings that the specification has not, with its own program spec/tools/join.py, which reads the components.
 Each has one thing that the block of flats and the office of the specification have not. All values are invented.
 
     python3 fast/engine/tests/other_summers.py FOLDER [NAME]    # an empty folder for a copy of the specification. Writes tests/other-summers.json
@@ -11,6 +11,8 @@ import sys
 from pathlib import Path
 
 import yaml
+
+from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
 SPEC = HERE.parents[2] / 'spec'
@@ -228,6 +230,106 @@ def with_mixed_air(plan, year, house, things):
                        {'name': 'hours of stronger ventilation', 'rule': 'hours at 1', 'of': ['extra-ventilation@unit.i_rafnoc_active']}]
 
 
+def with_windows_that_open_by_themselves(plan, year, house, things):
+    """The office with a control on all windows, which people can overrule, with settings of its own for each season: the cooling season, between the seasons, and the heating season with and without cooling."""
+    # `management` in the house is that of the blinds too, which stay as they are.
+    plan['given'] += [rule(f'window-opening@w{k}.{key}', value) for k in range(len(house['windows'])) for key, value in (('management', ['automatic']), ('settings', ['own']))]
+    own = {'own_ouv2': (25, 24, 26, 27), 'own_ouv1': (23, 22.5, 25, 25.5), 'own_fer1': (22.5, 22, 24, 25), 'own_fer2': (21, 20.5, 23, 24), 'own_seuil_bas': (9, 11, 12, 13), 'own_seuil_haut': (16, 19, 20, 21), 'own_dtheta_ext_int': (1, 2, 3, 4)}
+    for key in own:      # any values that have no effect in the office, and would count before the rules here
+        del house['without_effect']['values'][key]
+    season = '[season-of-the-day.Saison_gr]'
+    plan['given'] += [rule(f'window-opening@w{k}.{key}', f'{a} if {season} == 1 else ({b} if {season} == 2 else ({c} if {season} == 3 else {d}))') for key, (a, b, c, d) in own.items() for k in range(len(house['windows']))]
+
+
+def with_a_hall_and_a_sunspace(plan, year, house, things):
+    """The office of three groups whose air two units heat. The meeting rooms are the real hall through which the other two exchange air. A glazed space stands before the whole west side, of the west rooms and of the meeting rooms."""
+    west, hall = 'west', 'meeting-rooms'
+    space, buffer, parts = 'sunspace', 'glazed-buffer-space@sunspace', ('b_therm', 'b_solaire')
+    faces = {'west-glass': (90, 90, 35, 2.6), 'roof-glass': (90, 10, 35, 2.05), 'south-glass': (0, 90, 2, 2.8)}
+    sun = ('sun-and-sky-on-a-surface', 'shading-by-horizon', 'shading-by-masks')
+    things[space] = {'is': 'a glazed space without heating', 'part_of': 'building', 'with': [west, hall], 'words': [], 'runs': {k: 'all' for k in ('buffer-space-heated-side', 'glazed-buffer-space-control', 'glazed-buffer-space')}}
+    before = []
+    for name, (alpha, beta, wide, high) in faces.items():
+        things[name] = {'is': 'glass of the sunspace', 'part_of': space, 'runs': {k: 'all' for k in sun}}
+        before += [f'{one}@{name}' for one in sun]
+        plan['data'] += [
+            row(name, sun[0], alpha=alpha, beta=beta, alb=0.2, alb_ecl=0.2),
+            row(name, sun[1], alpha=alpha, horizon='none', trees='none', i=list(range(1, 37)), gamma_i=[0] * 36, gamma_i_cad=[0] * 36),
+            row(name, sun[2], alpha=alpha, beta=beta, l_p=wide, h_p=high, d_vg=0, d_vd=0, d_pg=0, d_pd=0, d_hm=0, d_hp=0, d_E=1, hp_E=0)]
+    plan['data'] += [
+        row(space, 'buffer-space-heated-side', H_ges_set=[39, 0]),
+        row(space, 'glazed-buffer-space-control', blinds='outside', V_ventc_lim=4, Part_ouv_et_inocc=0.3),
+        row(space, 'glazed-buffer-space', A_ue=[91, 71.75, 5.6], U_ue=[1.8, 1.7, 1.8], S_we_sp=[0.55, 0.5, 0.55], S_we_ap=[0.1, 0.1, 0.1], T_le_sp=[0.65] * 3, T_le_ap=[0.1] * 3, Rouv_max=[0.4, 0.1, 0]),
+        row(space, 'glazed-buffer-space', A_et=70, U_et_pb=0.4, Httf_et=2.2, Q_v_et_base=70)]
+    # The west wall and its bridge of both groups, and the west window.
+    walls = {(west, 'opaque-walls', 'k'): (1, 4), (west, 'thermal-bridges', 'l'): (1, 2), (hall, 'opaque-walls', 'k'): (2, 5), (hall, 'thermal-bridges', 'l'): (2, 3)}
+    for (group, one, letter), (at, n) in walls.items():
+        plan['given'] += [rule(f'{one}@{group}.{b}_{letter}', f"all_of({', '.join(f'[{buffer}.{b}]' if i == at else '1' for i in range(n))})") | {'first_pass': 1} for b in parts]
+    for side, one, letter in (('op', 'opaque-walls', 'k'), ('pt', 'thermal-bridges', 'l')):
+        plan['given'].append(rule(f'buffer-space-heated-side@{space}.H_Th_set_{side}', 'all_of(' + ', '.join(f'[{one}@{g}.H_Th_set_{letter}][{walls[g, one, letter][0]}]' for g in (west, hall)) + ')'))
+    plan['given'] += [rule(f'window-heat-and-light@{west}/w0.{b}_b', f'[{buffer}.{b}_b]') for b in (*parts, 'b_ecl')] + [rule(f'shutter-closing@{west}/w0.b_ecl_b', f'[{buffer}.b_ecl_b]')]
+    # The other windows are outdoors.
+    plan['given'] += [rule(f'window-heat-and-light@{one}.{b}_b', '1') for one in ('east/w0', f'{west}/w1', f'{hall}/w0') for b in (*parts, 'b_ecl')] + [rule(f'shutter-closing@{one}.b_ecl_b', '1') for one in ('east/w0', f'{west}/w1', f'{hall}/w0')]
+    plan['given'] += [rule(f'{one}@east.{b}_{letter}', '1') for one, letter in (('opaque-walls', 'k'), ('thermal-bridges', 'l')) for b in parts]
+    plan['given'].append(rule('zone-air-balance.T_AN', 'all_of(' + ', '.join(['[outdoor-climate.theta_ext]'] * 3) + ')'))      # no inlets behind the glass
+    # The space needs the walls of both groups, which the order has later.
+    before += [f'{one}@{g}/{letter}{i}' for (g, _, letter), (_, n) in walls.items() for i in range(n - (letter == 'k')) for one in sun]      # not the floor, which has no sun
+    year['order']['instead']['opaque-walls@east'] = [*before, *(f'{one}@{g}' for g in (west, hall) for one in ('opaque-walls', 'thermal-bridges')), f'buffer-space-heated-side@{space}', f'glazed-buffer-space-control@{space}', buffer, 'opaque-walls@east']
+    for g in house['groups']:
+        for part, names in ((g['walls'], ('west',)), (g['bridges'], ('floor and roof, west',)), (g['windows'], ('west',))):
+            for x in part:
+                if x['name'] in names:
+                    x['other_side'] = 'buffer'
+                    if part is g['windows']:
+                        x['Rouvmax_b'] = 0
+    year['checks'] += [{'name': 'hours with the glass of the sunspace open', 'rule': 'hours above 0', 'of': [f'{buffer}.Q_v_surv_ouv']}, {'name': 'factor of the sunspace for walls, sum over the hours', 'rule': 'sum', 'of': [f'{buffer}.b_therm']}]
+
+
+def with_an_extraction_beside_its_unit(plan, year, house, things):
+    """The office of three groups whose air two units heat. One extract fan also draws air out of the two sides, which their unit serves, and the facades have air inlets."""
+    sides, air = ('east', 'west'), year['order']['instead']['extract-ventilation-of-a-dwelling@east']
+    for g, flow, empty, control, parts in zip(sides, (250, 180), (30, 0), ('presence', 'none'), ('default', 'self-regulating')):
+        things[f'fan-{g}'] = {'is': 'the outlets of the extract fan', 'part_of': g, 'with': [], 'words': [], 'runs': {FLOWS: ['extract']}}
+        air.append(f'{FLOWS}@fan-{g}/extract')
+        plan['data'].append(row(f'fan-{g}/extract', FLOWS, Isouf='0', q_spec_occ=[flow], q_spec_inocc=[empty], regulation=[control], Crdbnr_eval=[1], composants=[parts], Cdep_eval=[1], Cletres='DEF', Is_surf_cond_def='1', Ratfuitevc_projet=0))
+        plan['given'] += [rule(f'{FLOWS}@fan-{g}/extract.{key}', '0') for key in ('A_cond_projet', 'i_rafnoc_active', 'q_rafnoc')]
+    change({'data': [d for d in plan['data'] if 'Th-D' in d.get('in', ['Th-D'])]}, 'zone-air-balance', regulation='self-regulating', M=[90, 0, 60], M_prime=[45, 0, 30], r=[0.5, 1, 1])
+    plan['given'] = [g for g in plan['given'] if g.get('input') != 'zone-air-balance@building.q_m_spec_repris']
+    unit = '[supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_repris]'
+    plan['given'].append(rule('zone-air-balance@building.q_m_spec_repris', 'all_of(' + ', '.join(f'{unit}[{k}] + [{FLOWS}@fan-{g}/extract.q_m_spec_repris]' for k, g in enumerate(sides)) + ', [flows-of-an-air-handling-unit@meeting-unit/neutral.q_m_spec_repris])'))
+
+
+# A zone of the specification has no real hall. With one its order is that of p. 134 (`air-entering-a-group`): the groups that give air, the hall with the air of each of them, the groups that take, with the air of the hall.
+HALL = """
+
+THE_HALL = 'g2'      # the meeting rooms
+
+
+def through_a_real_hall(j):
+    flows = dict(zip(j.home.groups, map(small, j.now['zone-air-balance', '']['q_m_hall'])))
+    end = lambda g: j.now['group-heat-balance', f'{g}/real-power']['theta_i_end'] if g in j.giving else 0
+    water = lambda g: (j.prev.get(('water-balance-of-a-group', g)) or {}).get('omega_i_end', j.first_omega)
+    if j.group == THE_HALL:
+        others = [g for g in j.home.groups if g != THE_HALL]
+        return {'origin': ['group'] * len(others), 'q_m': [flows[g] for g in others], 'theta_o': [end(g) for g in others], 'omega_o': [water(g) for g in others]}
+    return {'origin': ['hall'], 'q_m': [flows[j.group]], 'theta_o': [end(THE_HALL)], 'omega_o': [water(THE_HALL)]}
+
+
+class Join:"""
+
+
+def with_a_real_hall(join):
+    """The program of the specification with that order."""
+    for old, new in (
+            ('\n\nclass Join:', HALL),
+            ('self.giving and self.group not in self.giving:', 'self.giving and (self.group == THE_HALL or self.group not in self.giving):'),
+            ('[*given[key], more(self)] for key, more in FROM_THE_HALL.items()', '[*given[key], *more] for key, more in through_a_real_hall(self).items()'),
+            ('[one for one, x in flows.items() if x < 0]', '[one for one, x in flows.items() if x < 0 and one != THE_HALL] + [THE_HALL]')):
+        assert join.count(old) == 1, old
+        join = join.replace(old, new)
+    return join
+
+
 def main():
     folder = Path(sys.argv[1])
     there = folder / 'spec'
@@ -235,16 +337,25 @@ def main():
     data = there / 'year' / 'buildings'
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
-    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('nursery', OFFICE, nursery), ('office-with-mixed-air', OFFICE, with_mixed_air)]:
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('nursery', OFFICE, nursery), ('office-with-mixed-air', OFFICE, with_mixed_air),
+                              ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves),
+                              ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
+                              ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
+                              ('two-kinds-of-water-heater', SPLIT, two_kinds_of_water_heater),
+                              ('warm-floor-and-electric-heaters', FLOOR, warm_floor_and_electric_heaters)]:
         if name not in (sys.argv[2:] or [name]):
             continue
-        house = json.loads((data / f'{base}-house.json').read_text())
+        # A home of the specification without a file of its own has the rooms of the known house.
+        known = not (data / f'{base}-house.json').exists()
+        house = {'house': None} if known else json.loads((data / f'{base}-house.json').read_text())
         plan = yaml.safe_load((data / f'{base}.yaml').read_text())
         about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
         year = copy.deepcopy(plan['calculations']['Th-D'])
-        year['checks'] = [c for c in year['checks'] if 'window' in c['name']]
+        year['checks'] = [c for c in year['checks'] if known or 'window' in c['name']]
+        plan['data'] += year.pop('data', [])
+        plan['given'] = plan.get('given', []) + year.pop('given', [])
         year['hours'] = {'adaptive': {'after': 4000, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
-        plan |= {'building': name, 'house': f'{name}-house.json', 'calculations': {'Th-D': year}}
+        plan |= {'building': name, 'calculations': {'Th-D': year}} | ({} if known else {'house': f'{name}-house.json'})
         plan['data'] = [one for one in plan['data'] if 'Th-D' in one.get('in', ['Th-D'])]
         plan['given'] = [one for one in plan.get('given', []) if 'Th-D' in one.get('in', ['Th-D'])]
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
@@ -253,6 +364,8 @@ def main():
         (data / f'{name}-house.json').write_text(json.dumps(house))
         (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
         (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
+        join = there / 'tools' / 'join.py'
+        join.write_text(with_a_real_hall((SPEC / 'tools' / 'join.py').read_text()) if build is with_a_hall_and_a_sunspace else (SPEC / 'tools' / 'join.py').read_text())
         done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
         print(name, done.stdout[-1500:], done.stderr[-2500:])
         if not (data / f'{name}.json').exists():

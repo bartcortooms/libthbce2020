@@ -1,6 +1,7 @@
 // Homes which a study file describes as several thermal groups of one zone (AMB-215).
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeEnergy, importRseeSummer, importRseeZones, inspectRsee, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { groupedFlats, syntheticRsee } from './rsee-fixture.js'
 
 const { whole, grouped, sized, marked, cold, large, usual } = groupedFlats()
@@ -70,6 +71,8 @@ describe('several groups of one zone in a study file', () => {
     expect(through.bbio.value).not.toBe(without.bbio.value)
     // AMB-215 gives this difference.
     expect(Math.abs(through.bbio.value - without.bbio.value)).toBeLessThan(0.001)
+    const { declaration } = importRsee(xml), fast = await loadFast()
+    expect(fast.bbio(compileBioclimatic(declaration, teachingClimate(siteOf(declaration)))).bbio).toBeCloseTo(through.bbio.value, 6)
   }, 60000)
 
   it('takes the mean of different values of airtightness by area (AMB-242)', async () => {
