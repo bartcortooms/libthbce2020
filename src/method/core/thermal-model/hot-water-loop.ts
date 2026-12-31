@@ -34,7 +34,8 @@ export type LoopedSecondaryHour = TankSecondaryHour & { readonly loop?: HotWater
 /** The parts of one home in a loop: of the heat asked behind it and of the floor area. */
 interface LoopParts { readonly asked: number; readonly area: number }
 
-const RETURN_DROP_K = 5; // Eq. 1742
+/** How much cooler the water comes back from the loop (Eq. 1742). */
+export const RETURN_DROP_K = 5;
 const AROUND_C = 20; // Eq. 1745 and p. 1079
 /** Colder water would lose nothing on a hot day, and the text is not clear about that (AMB-195). */
 const LOWEST_DEPARTURE_C = 50;

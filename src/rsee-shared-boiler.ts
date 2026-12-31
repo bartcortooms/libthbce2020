@@ -1,6 +1,8 @@
 // What heats the radiators of a whole building and a tank for its hot water in a study file: gas or wood boilers outside the heated volume (AMB-223, AMB-281), or the substation of a heat network (AMB-252).
 import { boilerForSummer, boilerForYear, boilerValues } from './rsee-boiler.js'
 import { file, tankControlOf, type HotWater, type Names, type Reading, type RseeEnergyCode } from './rsee-equipment.js'
+import { exchangerOf, heatPumpOfTank, type PumpedTank } from './rsee-heat-pump-tank.js'
+import { drawersOf, setpointOf } from './method/core/thermal-model/heating-water-tank.js'
 import type { Records } from './rsee-records.js'
 import { factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
 import { directSubstationOf, waterOfSubstation } from './rsee-direct-substation.js'
@@ -12,7 +14,7 @@ import type { HeatNetworkKind } from './method/core/generation/heat-network-subs
 /** One generation with `count` equal boilers, or substations of a `network`, behind its equal tanks. */
 export interface SharedBoiler { readonly network: boolean, readonly wood: boolean, readonly generation: XmlNode, readonly record: XmlNode, /** Without one, a substation heats the water at the moment of use. */ readonly tank?: XmlNode, readonly count: number
   /** The generation with the substations for hot water alone. The one above then heats the rooms alone (AMB-497). */
-  readonly water?: { readonly generation: XmlNode, readonly record: XmlNode, readonly count: number } }
+  readonly water?: { readonly generation: XmlNode, readonly record: XmlNode, readonly count: number, /** The heat pumps that warm its tank first (AMB-498). */ readonly pump?: PumpedTank } }
 
 /** Only a condensing gas boiler has more than 100 % at part load (AMB-188). Boilers of every fuel share this record, and their gas code can be 0 too (AMB-223). */
 const condenses = (records: Records, record: XmlNode) => records.number(record, 'Generateur') === 0 && records.number(record, 'Valeur_Certifiee_Defaut_R_Pint') !== 0 && (records.amount(record, 'R_Pint') ?? 0) > 100
@@ -64,10 +66,16 @@ interface Circuit { readonly emitter: object, readonly hydraulic: object, /** Of
 const at55 = 55
 
 /** The tank of the declaration, 'NONE' for a substation without one, and undefined after naming what is missing. */
-function storageOf(reading: Reading, { tank }: SharedBoiler, id: string, tankId: string, { volume, standingLossStatus, standingLossCoefficient }: HotWater['system']['tank']) {
+function storageOf(reading: Reading, { tank, water }: SharedBoiler, homes: number, { id, groupId }: Names, plant: { readonly generationId: string, readonly generatorId: string, readonly tankId: string }, { volume, standingLossStatus, standingLossCoefficient }: HotWater['system']['tank']) {
   if (!tank) return 'NONE'
-  const control = tankControlOf(reading, tank, id)
-  return control && { tankId, count: reading.records.number(tank, 'nb_assembl'), volume, maximumTemperature: control.maximumTemperature, standingLossStatus, ...(standingLossCoefficient === undefined ? {} : { standingLossCoefficient }),
+  const { records, mapped, blockers, sharing } = reading, exchanger = exchangerOf(records, tank), count = records.number(tank, 'nb_assembl'), pump = water?.pump
+  // Zones and groups that share a tank do not tell each other what leaves their taps.
+  if (exchanger === undefined || (sharing && (pump || exchanger !== 'NONE'))) return void blockers.add('TANK_CONTROL')
+  const control = tankControlOf(reading, tank, id, pump !== undefined, exchanger === 'NONE' ? at55 : setpointOf(drawersOf(homes / (count || 1), Number(volume))))
+  const heatPump = pump && heatPumpOfTank(reading, tank, pump, id, { generationId: plant.generationId, groupId, second: plant.generatorId })
+  if (pump && !heatPump) return undefined
+  if (control && exchanger !== 'NONE') mapped.add('EXCHANGER_BESIDE_TANK')
+  return control && { tankId: plant.tankId, count, ...(heatPump ? { heatPump } : {}), ...(exchanger === 'NONE' ? {} : { exchangerForHotWater: exchanger }), volume, maximumTemperature: control.maximumTemperature, standingLossStatus, ...(standingLossCoefficient === undefined ? {} : { standingLossCoefficient }),
     chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: control.relativeHeight }, controller: control.controller }
 }
 
@@ -96,10 +104,13 @@ function machinesOf(records: Records, { network, wood, generation, record, tank,
 /** The boilers or the substation for the whole year, with their tank, pipes and loop, or undefined after naming what is missing. The pipes in the homes are those of the Th-D study. */
 export function sharedBoilerForYear(reading: Reading, names: Names, shared: SharedBoiler, radiators: XmlNode, hotWater: HotWater) {
   const { records, mapped, approximated, blockers } = reading, { generation, count } = shared, inside = records.number(generation, 'Pos_Gen') === 1, sharing = sharingBy(generation, reading.sharing)
-  const machines = machinesOf(records, shared), plantId = sharing?.generationId ?? names.id + '-generation', storage = storageOf(reading, shared, names.id, plantId + '-tank', hotWater.system.tank), factor = inside ? 1 : factorOf(reading, generation)
+  const machines = machinesOf(records, shared), plantId = sharing?.generationId ?? names.id + '-generation', factor = inside ? 1 : factorOf(reading, generation)
   const pipes = sharedPipesOf(reading, radiators, generation), primaryNetwork = loopOf(reading)
   // Zones or groups have both generations together, or neither.
   if (shared.water && (sharing === undefined) !== (sharingBy(shared.water.generation, reading.sharing) === undefined)) return void blockers.add('SHARED_BOILER_VALUES')
+  // Those of `boilerForSummer`.
+  const homes = sharing?.homes ?? reading.homes, owner = { generationId: plantId + '-water-generation', generatorId: plantId + '-boiler', tankId: plantId + '-tank' }
+  const storage = storageOf(reading, shared, homes, names, owner, hotWater.system.tank)
   if (!machines || factor === undefined || pipes === undefined || primaryNetwork === undefined) return void blockers.add('SHARED_BOILER_VALUES')
   const { secondary, emitter: taps } = hotWater.system
   // Without its hot water, Th-D has said why.
@@ -110,7 +121,6 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
   for (const code of machines.reading) approximated.add(code)
   if (storage !== 'NONE') approximated.add('CHARGE_EXCHANGER')
   const { heatedPipeLength, pipeInternalDiameter, identicalNetworks, distributionTemperature, greywaterRecovery, drawSchedule } = secondary as Record<string, unknown>
-  const homes = sharing?.homes ?? reading.homes
   const base = boilerForSummer(machines.values, { emitter: taps, pipes: { heatedPipeLength, pipeInternalDiameter, identicalNetworks, distributionTemperature, outsidePipe: 'NONE', primaryNetwork, greywaterRecovery, drawSchedule } }, plantId, names.groupId)
   const location = inside ? 'HEATED_VOLUME' : 'UNHEATED'
   return { homes, generationId: base.installation.generator.generationId, build: ({ emitter, hydraulic, unheatedLengthM, generationControl, unheatedBufferFactor }: Circuit) => {

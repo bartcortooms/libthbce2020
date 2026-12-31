@@ -78,6 +78,7 @@ import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
 import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { prepareAirOfTankPump } from './heat-pump-before-substation.js';
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from './water-heaters-hour.js';
 import type { TankHeater } from '../core/generation/tank-element.js';
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -1291,6 +1292,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     : prepareWaterHeatersHour(input.thermodynamicWaterHeater, 'TH_C', { group, usage: zone.usage },
       { room20C: usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C'), refilledCold: usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') });
   const extractedAirOf = prepareExtractedAirOf(input.thermodynamicWaterHeater, input.system);
+  const airOfTankPump = prepareAirOfTankPump(sharedGasInput?.sharedGasHeatingInstallation.tank?.heatPump, input.system);
   if (!validThCAssessedVentilationYear(input)) {
     throw new Error('Th-C assessed hygro requires the identified installed assessment, actual matching inlet characteristic, fan-power basis and documented full-year applicability.');
   }
@@ -1680,10 +1682,11 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         }, state.gasHeating!);
       const gasHour = gasStep?.generation;
       const sharedGasStep = sharedGasPrepared === undefined || hydraulicDemand === undefined ? undefined : advanceBoilersOfGroup(sharedGasPrepared, {
-        endHour: hour, heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: fresh.heating, hotWaterWh: fresh.ecs, loopLossWh: loopLossOf(water) },
+        endHour: hour, heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: fresh.heating, hotWaterWh: fresh.ecs, loopLossWh: loopLossOf(water), tapsWh: fresh.ecs - water.pipeLoss },
         ...ambientsOf(sharedGasPrepared.installation, plantHeats, climate.temperature),
         heating: { requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry, waterTemperatureC: hydraulicDemand.temperature.operatingWaterC },
         hotWaterCarryWh: state.carry.ecs.remainingEnergy, coldC: celsius(coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
+        ...airOfTankPump(previousAir, climate.temperature),
       }, { rooms: { requestWh: heating.emitterEnergyRequest, meanAir: heating.meanTemperatures.air }, outdoorC: climate.temperature, restarting: relaunch.active }, state.sharedGasHeating!, beside);
       const otherHomes = sharedGasStep?.others; // AMB-372: they ask their own generations, and count in the group.
       const groupHeatingNeed = wattHours(fresh.heating + (otherHomes?.heating.freshDemand ?? 0));

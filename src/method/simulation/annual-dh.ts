@@ -15,6 +15,7 @@ import { comfortLedgerHour, type ComfortHeatSources } from './ledger/comfort-led
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { prepareDhMiEcsDemand } from '../core/thermal-model/dh-ecs-demand.js';
 import { NOBODY, askTogether, type PlantBeside, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
+import { prepareAirOfTankPump } from './heat-pump-before-substation.js';
 import { advanceBoilersOfGroup, prepareBoilersOfGroup, withWaterOfOthers } from './unlike-homes.js';
 import { ambientsOf, requireSharedGasHeatingCheckpoint, zoneOnPlantHour, type PlantMemory, type SharedGasRadiatorHeatingInstallation, type SharedGasDhHeatingCheckpoint } from './shared-gas-radiator-heating.js';
 import { preparePelletComplementaryHeating, requirePelletHeatingCheckpoint, calculatePelletComplementaryHeatingHour, type PelletComplementaryHeatingInstallation, type PelletHeatingCheckpoint } from './pellet-complementary-heating.js';
@@ -1201,6 +1202,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   }
   const airOfHeatPump = prepareAirOfHeatPump(shared ? input.sharedHp : undefined, input.system as DhInstalledVentilation);
   const extractedAirOf = prepareExtractedAirOf(cetTank ? input.thermodynamicWaterHeater : undefined, input.system as DhInstalledVentilation);
+  const airOfTankPump = prepareAirOfTankPump(sharedGasInput?.sharedGasHeatingInstallation.tank?.heatPump, input.system as DhInstalledVentilation);
   const cetAssembly = cetTank ? prepareWaterHeatersHour(
     input.thermodynamicWaterHeater, 'TH_D', { group, usage: actualZone.usage },
     { room20C: usesDhRule(comfortProfile, 'TANK_ROOM_20C') }
@@ -1592,10 +1594,11 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const plantHeats = forcing.heatingAuthorized || beside?.other.heatingAuthorized === true;
     const sharedGasStep = sharedGasPrepared === undefined || gasDemand === undefined || !executeFiniteGeneration ? undefined : advanceBoilersOfGroup(sharedGasPrepared, {
       endHour: hour, heatingEnabled: plantHeats, ecsEnabled: true, fresh: { heatingWh: gasDemand.network.generationFreshRequest, hotWaterWh: sharedGasDraw!.energyDemand + domesticHotWater.pipeLoss,
-        loopLossWh: loopLossOf(domesticHotWater) },
+        loopLossWh: loopLossOf(domesticHotWater), tapsWh: sharedGasDraw!.energyDemand },
       ...ambientsOf(sharedGasPrepared.installation, plantHeats, forcing.climate.temperature),
       heating: { requestedEnergyIncludingCarry: gasDemand.requestedHeatingIncludingCarry, waterTemperatureC: gasDemand.temperature.operatingWaterC },
       hotWaterCarryWh: sharedGasPrevious!.ecsRemainingEnergy, coldC: celsius(forcing.coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
+      ...airOfTankPump(previousAir, forcing.climate.temperature),
     }, { rooms: roomsAsk(gasDemand.emission), ifAllowed: roomsAsk(gasDemand.historyTrial), outdoorC: forcing.climate.temperature, restarting: false }, sharedGasPrevious!, beside);
     // AMB-164: one boiler, so one count for heating and hot water. A tank judges its own water.
     const sharedGasCount = sharedGasStep === undefined ? 0 : countUndersizedHours(sharedGasPrevious!.undersizedHours,

@@ -336,9 +336,9 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 - **Heating: after the need.** What the rooms need agrees within 0.5 % for the building, with groups from 11 % below to 5 % above the file. For the same need the machines use 6 to 14 % more electricity here. The hot water of the same machines agrees within 2 % in six of the seven groups and is 4 % low in the other, so it is not in what both services share. A likely cause is a doubt that was recorded before: we lower the COP at part load by a tenth, also when it is certified ([AMB-376](interpretations/heat-pumps.md#a-heat-pump-on-extracted-air)). Without that, heating is within 0.5 % of the file. This was tried after the result was read, so it proves nothing by itself, and the calculation was not changed. It is the first comparison of this chapter of the method, with one study.
 - **Automatic shutters without settings** are in this file too, with 20,000 lux, 26 and 25 °C assumed.
 
-### Extraction and a balanced unit in one group, DH predicted first
+### Extraction and a balanced unit in one group, DH and Cep predicted first
 
-`rset-f` is a building of flats in one group. The flats have humidity-controlled extraction, and a common room has a balanced ventilation unit with a heat exchanger ([AMB-434](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)). Its Bbio was compared before. Its DH was predicted on 30 December 2026, before that in the file was read. No rule was found on it. Cep is not calculated.
+`rset-f` is a building of flats in one group. The flats have humidity-controlled extraction, and a common room has a balanced ventilation unit with a heat exchanger ([AMB-434](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)). Its Bbio was compared before. Its DH was predicted on 30 December 2026, before that in the file was read. No rule was found on it. Its Cep [followed a day later](#heat-pumps-before-a-substation-cep-predicted-first).
 
 | DH | Against the file | Predicted | |
 | --- | ---: | --- | --- |
@@ -346,9 +346,32 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | As published | +10.7 % | higher than the file, 85 % | Met |
 | Which is nearer | the closest rules | the closest rules, 85 % | Met |
 
-**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH was then 2.2 % below the file, and 10.7 % above as published. This building stores heat over two weeks, and since version 0.20.0 ([AMB-047](interpretations/heat-balance.md#heat-storage)) DH is 0.6 % below with the closest rules. The counts have the new figure.
+**Since then the closest rules let air pass between storeys in DH too** ([AMB-366](interpretations/openings.md)). DH was then 2.2 % below the file, and 10.7 % above as published. This building stores heat over two weeks, and since version 0.20.0 ([AMB-047](interpretations/heat-balance.md#heat-storage)) DH is 0.6 % below with the closest rules. With its real heating and hot water, which the counts now use, it is 0.4 % below, and 12 % above as published.
 
 **This does not prove how the balanced unit is read.** The unit changes the DH of this building by about 1 % only, and its heat exchanger by 2 %. The result says that the building as a whole is read well enough. A study with such a unit in each home is still needed ([AMB-432](interpretations/ventilation.md#balanced-ventilation-in-a-study-file)).
+
+<a id="heat-pumps-before-a-substation-cep-predicted-first"></a>**Its Cep, predicted on 31 December 2026.** A substation of a heat network heats the rooms. Two heat pumps on the extracted air make the hot water, with a second substation behind them, through a tank of heating water that has an exchanger beside it ([AMB-497 to AMB-499](interpretations/shared-boilers.md#heat-networks)). It is the only study with such a plant. The building has two files, `rset-f` and `rset-al`, with the same results, and they are one check. The Cep, each use and every doubt with an effect of about 1 % or more were written down with their sizes before a figure was read. The hash of the prediction starts with `e409a520`.
+
+| | Against the file | Predicted | |
+| --- | ---: | --- | --- |
+| Cep, with the closest rules | +1.5 % | within 5 %, 45 %; within 10 %, 75 % | Met |
+| Cep, as published | −1.6 % | | |
+| Cep,nr, with the closest rules | +2.7 % | its range | Met |
+| Heating, heat from the network | +0.4 % | its range | Met |
+| Hot water, heat pumps and network together | +9 % | its range | Met |
+| – its electricity | about +12 % | | |
+| – its heat from the network | about −26 % | | |
+| Light and pumps | the same after rounding | their ranges | Met |
+| Fans | about −2 % | its range | Met |
+| Cooling | about +11 %, a very small use | | |
+| Heating, electricity of the coil in the balanced unit | less than half | its range | Missed |
+| Lift | about +11 % | its range | Missed |
+
+- **The close total is partly a balance.** The electricity for hot water is about 12 % too high and the lift about 11 %. The coil of the balanced unit is less than half of what the file has, and the heat from the network for hot water is about a quarter too low. These errors go against each other. As published, more light and less heating also partly cancel out.
+- **The hot water is not settled.** The file does not say how slowly the pump of the exchanger can run, so it is the 0.3 of the text. A smaller value moves both figures of the hot water towards the file, but at 0.1 both go past it. The exchanger of the heat pumps in the tank could also be the cause. Nothing was changed for it.
+- **The tank is kept at 60 °C** in the file, as Tableau 288 has it. At 55 °C our calculation stops, because the tank then owes heat for more than 12 hours on end (p. 1140). At 60 °C it comes to exactly 12.
+- **The coil fits only if the exchanger stops for frost**, as Eq. 509 says (p. 379), with the 5 °C of Tableau 62. The hours of the coil by load then agree within 2 hours in each class. The result in the file comes from the version of 2024 of the official program. Studies written by later versions do not show that stop: the Cep of `rset-am`, for example, is close now and would rise by 8 % with it. We follow the later versions, so the library has no stop ([AMB-168](interpretations/ventilation.md#air-that-is-only-blown-in)). The total in the file is therefore higher than it would be with the later behaviour, and ours would be further above it.
+- **The lift** was compared alone in ten buildings without a car park. In six it is the same after rounding, in three it is 3 to 7 % too high, and here it is 11 %. The power at rest is most of it elsewhere. Here many small flats share one lift, so its motion counts for more. In the eight buildings that we could take apart, about a fifth less motion would fit all of them. No reading of Eqs. 2283 to 2302 that we tried explains it, so it is an open question and not a rule.
 
 ### Offices, Bbio predicted first
 
@@ -572,7 +595,7 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 | Cep,nr | +4 % | Met | +8 % | Met |
 
 - **The heat of `rset-g` is the miss.** [The trees](#the-trees-of-rset-g) explain about two thirds of the need that was missing. With them the need is 9 % too low and the heat of the network 18 %.
-- **The rest of that heat has no cause that we can name.** The heat that goes into the coil, the pipes and the substation is a third below the file. The number of hours in each step of load says where: hours in which only the coil works agree, and those in which the radiators work have too little. We checked the inputs, the pipes of 490 m and their formulas against the specification, and found no fault. More heat lost from the pipes, or less of it given back to the rooms, would fit. The text is clear on both, so nothing was changed.
+- **The rest of that heat had no cause that we could name on that day.** Since then most of it seems to come from [frost in the heat exchanger](#frost-in-the-exchanger-of-rset-g). The heat that goes into the coil, the pipes and the substation is a third below the file. The number of hours in each step of load says where: hours in which only the coil works agree, and those in which the radiators work have too little. We checked the inputs, the pipes of 490 m and their formulas against the specification, and found no fault. More heat lost from the pipes, or less of it given back to the rooms, would fit. The text is clear on both, so nothing was changed.
 - **The lamps have no single cause.** In `rset-n` and `rset-g` they burn too much here and in `rset-aa` too little. The files of the first two seem to count only a part of the light in rooms without daylight, about three quarters in `rset-n` and half in `rset-g`. In their Bbio these parts are other ones, so no one factor fits. In `rset-aa` such rooms give less than 2 % of the light and cannot explain its difference.
 - **The panels of `rset-g` agree within 1 %**, in what they make, what the offices use themselves and what is exported.
 - **The lump sum for cooling of `rset-n` follows its DH**, which is 8 % too high here as published.
@@ -644,11 +667,12 @@ The Cep had no closest rules before.
 | `rset-am` | +2 → −1 % | −2 → −1 % | +7 → +8 % | 0 → 0 % |
 
 - **The light agrees in every study with rooms in the dark.** It is the same rule as in the Bbio, on lamps that are installed instead of conventional ones. It was found in the Bbio only, so for the lamps of the Cep it is a check, although we had seen their totals.
-- **`rset-g` moves away.** Too much light hid a part of the heat that is missing there. With the right light the Cep is 11 % too low, all of it [heat of the network](#more-offices-cep-predicted-first). Its Cep,nr, in which that heat counts little, goes from 9 % too high to within 1 %. The cause of the missing heat is still unknown.
+- **`rset-g` moves away.** Too much light hid a part of the heat that is missing there. With the right light the Cep is 11 % too low, all of it [heat of the network](#more-offices-cep-predicted-first). Its Cep,nr, in which that heat counts little, goes from 9 % too high to within 1 %.
+- <a id="frost-in-the-exchanger-of-rset-g"></a>**Most of the missing heat of `rset-g` seems to come from frost in the heat exchanger.** Its file was written by the version of 2024 of the official program. If the exchanger stops for frost, as Eq. 509 says (p. 379), the heat of the network is 4 % too low instead of 17 %, and the Cep 2 % instead of 11 %. The months then agree much better, and so do the hours of the substation at each step of load above a tenth of its power. The coil of [`rset-f`](#heat-pumps-before-a-substation-cep-predicted-first), written by the same version, fits such a stop too. Studies written by later versions do not show it, and we follow those ([AMB-168](interpretations/ventilation.md#air-that-is-only-blown-in)). `rset-g` itself was not calculated with a later version, so this is not certain. About a quarter of the missing heat stays open.
 - **`rset-an` had windows towards an unheated space.** With the rule for them its DH falls by a tenth. This is the second study that supports it.
 - **Slow heat storage does not fit offices.** The rule was found in one study of homes. In `rset-aa`, the only office with such storage, it would bring the DH from 1 to 30 % above the file. That is also a doubt about the rule for homes.
 - **Some rules are taken without support from these studies.** The sun on thermal bridges raises the DH of three of them by 0.3 to 3 %, a little away from the file in `rset-am`. Equipment that follows the season at once raises Cep by at most 0.5 %. Both are certain in homes and work in the same way here.
-- **What stays unexplained:** cooling that is 15 % too high in two offices, the DH of higher education, and the heat of `rset-g`.
+- **What stays unexplained:** cooling that is 15 % too high in two offices, the DH of higher education, and about a quarter of the missing heat of `rset-g`.
 
 ## Imported study files
 

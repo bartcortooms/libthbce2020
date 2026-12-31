@@ -433,6 +433,8 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-495 | Groups with and without cooling in one zone of offices or higher education | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-496 | Whether the share of a tank that its second heater warms was entered | [Hot water tanks and pipes](hot-water.md#tanks-pipes-and-taps-of-a-study-file) |
 | AMB-497 | One substation for the rooms and one for hot water | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-498 | Heat pumps on extracted air before a substation, in one tank | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
+| AMB-499 | A tank of heating water, with an exchanger beside it that makes the hot water | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
 | AMB-500 | Sports halls | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
 | AMB-501 | Which rooms a window lights | [Sports halls](sports-halls.md#bbio-of-sports-halls) |
 | AMB-502 | Roof windows spread evenly over a hall | [Sports halls](sports-halls.md#bbio-of-sports-halls) |

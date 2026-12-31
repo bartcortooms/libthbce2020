@@ -106,8 +106,8 @@ export interface ThermodynamicWaterHeaterGenerator {
    * NON_DUCTED means that the machine adds no fan power to that of the ventilation (AMB-175).
    */
   readonly ducting: 'NON_DUCTED' | 'DUCTED';
-  /** Rdim (Eq1295): a family literal, one unit per house; not taken from the IdCET test-run table (A 47141). */
-  readonly identicalMachines: 1;
+  /** Rdim (Eq1295): the equal machines of this generator, which divide its work and its extracted air (Eq. 1453). One unit for each house has 1. Not taken from the IdCET test-run table (A 47141). */
+  readonly identicalMachines: number;
   /** Figure 126 matrix, or Figure 127 with extracted air: IdCET measured pivot, elected source-default or declared pivot, or full measured grid. */
   readonly ecs: AirWaterHeatPumpEcsInput | AirWaterHeatPumpEcsMeasuredPivotProduct | ExtractedAirWaterEcsProduct;
   /**
@@ -262,8 +262,8 @@ export function prepareThermodynamicWaterHeaterGenerator(
     if (typeof product[key] !== 'string' || !product[key].trim()) throw new Error(`${LABEL} requires nonempty ${key}.`);
   }
   requireAirSource(product);
-  if (product.identicalMachines !== 1) {
-    throw new Error(`${LABEL} identicalMachines (Rdim) must be exactly 1 (one unit per house, a family literal).`);
+  if (!Number.isSafeInteger(product.identicalMachines) || product.identicalMachines < 1) {
+    throw new Error(`${LABEL} identicalMachines (Rdim) must be a whole number from 1 up.`);
   }
   requireCompressor(product);
   if (product.seasonalOperation !== 'ALL_YEAR') {
@@ -313,7 +313,9 @@ function sourceAirOf(product: PreparedThermodynamicWaterHeaterGenerator, request
   const outdoorC = finite('outdoorAirC', request.outdoorAirC, -50, 100);
   if (request.extractedAir === undefined) return { temperatureC: outdoorC };
   finite('extractedAir.massFlowKgPerS', request.extractedAir.massFlowKgPerS, 0);
-  return { temperatureC: finite('extractedAir.temperatureC', request.extractedAir.temperatureC, -50, 100), extracted: request.extractedAir };
+  const { identicalMachines: count } = product, { massFlowKgPerS } = request.extractedAir;
+  return { temperatureC: finite('extractedAir.temperatureC', request.extractedAir.temperatureC, -50, 100),
+    extracted: count === 1 ? request.extractedAir : { ...request.extractedAir, massFlowKgPerS: massFlowKgPerS / count } }; // Eq. 1453.
 }
 
 /**

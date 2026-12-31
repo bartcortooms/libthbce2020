@@ -116,7 +116,7 @@ Many of these studies helped to find the rules, so the counts show how well the 
 
 We compared 107 values of 75 buildings in 27 studies on 30 December 2026. A building has one for each group of homes. Four values of 100 °C·h or less are left out, because a few degree-hours are a large share of them.
 
-**DH is that of the study for DH and Cep**, with the real heating and hot water. One of the 107 values, that of `rset-f`, comes from the study for DH alone, because its Cep is not calculated. Before version 0.19.0 this table had them from the study for [DH alone](rsee/dh-cep.md).
+**DH is that of the study for DH and Cep**, with the real heating and hot water. Before version 0.19.0 this table had them from the study for [DH alone](rsee/dh-cep.md).
 
 | 107 values of 27 studies | Within 1 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: |
@@ -147,16 +147,16 @@ Many of these studies helped to find the rules, so the counts for DH show how we
 
 ### Cep
 
-We compared 72 buildings of 26 studies with their files on 29 and 30 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
+We compared 73 buildings of 27 studies with their files from 29 to 31 December 2026, all that the library can calculate from the file and that are not kept aside, but for the two studies named here. Several editions of one building count more than once. Where a file has no date of the permit we assume one of 2025: the calculation is the same from January 2022 to April 2026. Two studies are left out. One is `rset-e`, because the Cep in its file counts no hot water ([AMB-338](interpretations/results.md)). The other is `rset-p`, two buildings on wood boilers: two rules were found on it. By the text its Cep is 72 and 80 % too high, further than any building in the table. [Its figures](validation.md#wood-boilers-with-a-default-loss) stand apart.
 
-| 72 buildings of 26 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
+| 73 buildings of 27 studies | Within 1 % | Within 2 % | Within 3 % | Within 5 % | Furthest |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Published | 22 | 38 | 49 | 63 | 20 %, without `rset-p` |
-| With the rules for DH and Cep | 65 | 71 | 71 | 71 | 7 % |
+| Published | 22 | 39 | 50 | 64 | 20 %, without `rset-p` |
+| With the rules for DH and Cep | 65 | 72 | 72 | 72 | 7 % |
 
-**The rules for windows of version 0.21.0**, with that for wind sectors, move 60 of the 72 buildings, by at most 0.3 %. The counts stay the same. 18 come closer and 42 move away, and the mean difference goes from 0.53 to 0.54 %. The hours that we compared are of one house.
+**The rules for windows of version 0.21.0**, with that for wind sectors, move 60 of the 72 buildings that we had then, by at most 0.3 %. The counts stay the same. 18 come closer and 42 move away, and the mean difference goes from 0.53 to 0.54 %. The hours that we compared are of one house.
 
-**The heat of the lamps** an hour later moves 63 of the 72, by at most 0.1 %: 32 come closer and 31 move away. One that was at 0.9 % is now at 1.00 %, just over the line.
+**The heat of the lamps** an hour later moves 63 of the same 72, by at most 0.1 %: 32 come closer and 31 move away. One that was at 0.9 % is now at 1.00 %, just over the line.
 
 **With the rules the furthest is a building of `rset-aa`**, 7 % too high. It has [heat pumps on extracted air](validation.md#heat-pumps-on-extracted-air-in-seven-groups-dh-predicted-first), and no other study tests that chapter of the method. The light of a closed car park and the electricity for heating are too high, and no rule was made for it. The next is `rset-aj`, 1.9 % too low. Before the rule for two tanks it was `rset-y`, whose two buildings were about 5 % too high. That rule was [found on it](validation.md#hot-water-of-boilers-and-of-two-tanks), so `rset-y` does not test it.
 
@@ -168,4 +168,4 @@ We compared 72 buildings of 26 studies with their files on 29 and 30 December 20
 
 Before version 0.12.0 the counts with the rules were 24, 30 and 35 of the 35 buildings that we could read then. Three things changed. The importer now reads how long the ventilation runs at its high flow, the air inlets stay low when air moves between storeys, and the room around the tank of a heat pump water heater is at 20 °C. One study moved away, from 1.1 to 1.7 %. In version 0.13.0 the season reaches the equipment within the hour, which brings most of these buildings a little closer. None of those 35 has solar panels, a gas water heater alone, or a heat pump without measured values.
 
-Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file. A block of flats with cooled floors was [predicted](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) for version 0.16.0. Its Cep was 0.4 % above the file, and 0.2 % below it after the [hours of the fans](validation.md#hours-of-the-fans) were corrected. A building with a glazed hall between its two zones was [predicted](validation.md#a-glazed-hall-between-two-zones-predicted-first) too. Its Cep is 0.3 % below the file.
+Many of these studies helped to find the rules, so the counts show how well the rules describe them. How well they predict is in [a test with fifteen buildings](validation.md#fifteen-buildings-cep-calculated-first): 13 are within 3 % of their file. Three buildings of two more studies were [predicted first](validation.md#three-more-studies-predicted-first) for version 0.15.0: `rset-ak`, a blind test of Bbio, DH and Cep, is within 1 % in both of its buildings, and the Cep of `rset-aj` is 2.1 % below its file. A block of flats with cooled floors was [predicted](validation.md#a-block-of-flats-in-two-zones-dh-and-cep-predicted) for version 0.16.0. Its Cep was 0.4 % above the file, and 0.2 % below it after the [hours of the fans](validation.md#hours-of-the-fans) were corrected. A building with a glazed hall between its two zones was [predicted](validation.md#a-glazed-hall-between-two-zones-predicted-first) too. Its Cep is 0.3 % below the file. The Cep of `rset-f`, with heat pumps before a heat network, was [predicted](validation.md#heat-pumps-before-a-substation-cep-predicted-first) as well. It is 1.5 % above the file, but hides larger differences between the uses.
