@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, cells, joined, lines, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, block_boiler, block_generation, cells, heat_pump, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -60,8 +60,7 @@ fn extraction(ducts: f64, homes: usize, terminals: [&[(f64, f64)]; 2], fan: [f64
 
 /// The block with its one boiler: `more` stands between the generations and the panels, lifts and car parks.
 fn block(s: &mut Site, more: &[f64]) -> Vec<f64> {
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
-    block_with(s, &[40000.0, 1.0, 40.0, 12.0, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0], more)
+    block_with(s, &block_boiler(), more)
 }
 /// The same with this heater.
 fn block_with(s: &mut Site, heater: &[f64], more: &[f64]) -> Vec<f64> {
@@ -85,16 +84,7 @@ fn block_with(s: &mut Site, heater: &[f64], more: &[f64]) -> Vec<f64> {
         })
         .collect();
     let fan = extraction(3.0, 4, [&[(105.0, 45.0), (30.0, 30.0), (15.0, 15.0)], &[(90.0, 45.0), (30.0, 15.0)]], [90.0, 140.0]);
-    let generation = joined(&[
-        &[0.0, 1.0],
-        // 24 m of shared pipes inside and 12 m outside, with a pump of 45 W that keeps the pressure. The groups stay connected and the water follows them.
-        &[1.0, 2.0, 0.0, 1.0, 24.0, 0.25, 12.0, 0.2, 1.0, 2.0, 45.0, 1.0, 1.0, 0.0, 0.0],
-        &[1.0, 2.0, 0.0, 1.0, 1.0, 0.2, 24.0, 12.0, 1.0, 20.0, 0.0, 0.0],
-        &[1.0, 500.0, 2.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.5, 3000.0],
-        &[1.0, 1.0],
-        heater,
-    ]);
-    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, &[0.0], more, &[1.0, 461.713945039, 1250.0, 713.80392007, 1250.0]])
+    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &block_generation([0.0, 1.0], heater), &[0.0], more, &[1.0, 461.713945039, 1250.0, 713.80392007, 1250.0]])
 }
 
 /// `block-of-flats-with-a-shared-boiler.json`, calculation Th-C: a gas boiler that heats two groups and their tank, a loop, a lift, and the light of the halls.
@@ -191,16 +181,6 @@ fn flats_on_a_heat_network() {
     assert_eq!([a[47], a[48]], [num(checks, "hours with hot water missing"), num(checks, "hours of a restart that do not count")]);
 }
 
-/// The machine of `year/house-cep.json` as `flat_plant::pump_use` reads it, and what it does for hot water: its table and its limits.
-fn heat_pump(heaviness: u8) -> (Vec<f64>, Vec<f64>) {
-    let measured = [(-7.0, [2.8, 2.2], [1.7, 2.0]), (2.0, [3.5, 2.8], [1.55, 1.85]), (7.0, [4.6, 3.6], [1.5, 1.8])];
-    let known = measured.iter().flat_map(|(amont, cop, pabs)| (0..2).map(move |k| Cell { amont: *amont, aval: [32.5, 42.5][k], cop: cop[k], pabs: pabs[k], proof: Proof::Certified })).collect();
-    let table = performance_table(Machine::HeatingWater, &Known::Measured(known)).unwrap();
-    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(heaviness)).unwrap();
-    let machine = joined(&[&cells(&table, &[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, -20.0, 58.0]]);
-    let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.9, pabs: 1.9 }).unwrap();
-    (machine, joined(&[&cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -10.0, 62.0]]))
-}
 /// The flats of `year/house-flats.json`: two heat pumps in turn, of which the first also warms the tank.
 fn flats(s: &mut Site) -> Vec<f64> {
     let j = read("../../spec/year/house-flats.json");
@@ -258,17 +238,21 @@ const HOUSE: Numbers = Numbers {
 };
 /// A house, with the thickness of its floors and the height between its highest and its lowest opening, with one extract fan of these two powers and equipment of its own: `emitter`, the equipment and what cools, and `beside`, the last list of the building.
 fn house_with(s: &Site, file: &str, numbers: Numbers, heights: [f64; 2], air: ([f64; 2], Vec<Vec<f64>>, [f64; 2]), emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<f64> {
+    house_of(s, file, numbers, heights, air, emitter, &joined(&[&[1.0, 1.0], own, &[0.0, 0.0]]), &joined(&[&[0.0; 6], beside]))
+}
+/// The same with items 3 to 9 of its group, and with 8 and what follows of the building.
+fn house_of(s: &Site, file: &str, numbers: Numbers, heights: [f64; 2], air: ([f64; 2], Vec<Vec<f64>>, [f64; 2]), emitter: &[f64; 6], served: &[f64], last: &[f64]) -> Vec<f64> {
     let j = read(file);
     let mut part = common::part(j.get("house").unwrap(), &j, s.moisture, &Numbers { adults: schedule::adult_equivalents(&Default::default(), numbers.area, 1.0), ..numbers });
     part[15..17].fill(thbce::openings::draught_height(&Default::default(), true, heights[1]));
     let (inlets, outlets, fan) = air;
     joined(&[
         &[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, heights[0], 1.0],
-        &[0.0, 1.0], &inlets, &[20.0, 100.0, 1.0], &part, emitter, &[0.0, -9.5, 1.0, 1.0], own, &[0.0, 0.0],
+        &[0.0, 1.0], &inlets, &[20.0, 100.0, 1.0], &part, emitter, &[0.0, -9.5], served,
         &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets), &fan, &[0.0],
         // No generation, lift, car park or panels, and the climate zone with a DH.
         &[0.0; 5], &[1.0, 500.0, 1250.0],
-        &[0.0; 6], beside,
+        last,
     ])
 }
 
@@ -289,6 +273,83 @@ fn a_home_with_two_kinds_of_water_heater() {
     assert_eq!(a[29], checks("hours in which heating may run"));
     // The kind that has the most of them.
     assert_eq!(a[32], checks("hours with hot water missing").max(checks("hours with hot water missing, the second kind")));
+}
+
+const SPLIT_COLD: [f64; 9] = [1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 0.0, 1.0];
+/// The air of `year/house.json`: its inlets, outlets and fan.
+fn known_air() -> ([f64; 2], Vec<Vec<f64>>, [f64; 2]) {
+    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]).to_vec();
+    ([120.0, 60.0], outlets, [15.0, 25.0])
+}
+
+/// The outdoor unit of a home with split units also warms its tank: hot water first, then cold, then heat in what is left of the hour. Electric heaters beside it heat the rooms that it does not reach (`other-energy.json`).
+#[test]
+fn one_machine_for_the_air_and_the_tank() {
+    let mut s = site();
+    let home = |s: &Site, (emitter, own): ([f64; 6], Vec<f64>), cold: &[f64]| house_with(s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], known_air(), &emitter, &joined(&[&[1.0], &own, cold]), &[0.0]);
+    let cold = joined(&[&SPLIT_COLD, &split_unit()[1]]);
+    let v = home(&s, one_machine_for_air_and_water(None), &cold);
+    let a = s.run(&v);
+    println!("one machine for air and water: {a:?}");
+    timed("one machine for air and water", || drop(s.run(&v)));
+    let j = other("one-machine-for-air-and-water");
+    same_uses(&a, j.get("year").unwrap().get("cep-of-a-building@building").unwrap());
+    let checks = |k: &str| num(j.get("checks").unwrap(), k);
+    assert_eq!([a[29], a[32]], [checks("hours in which heating may run"), checks("hours with hot water missing")]);
+
+    // The power at rest for the whole hour beside hot water: more for heating and cooling, by at most the 12 W of the machine in every hour, and nothing else.
+    s.rules = s.desk.rules("specification,heat-pump-in-an-hour.power-at-rest-beside-hot-water=whole-hour").unwrap();
+    let whole = s.run(&v);
+    assert!(whole[3] > a[3] && whole[4] > a[4] && whole[3] + whole[4] < a[3] + a[4] + 0.012 * 8760.0 / 100.0 / 4.0, "{whole:?}");
+    assert_eq!(whole[5..11], a[5..11]);
+
+    // Without hot water, and with a tank that loses nothing, it is the machine for the air of several groups, here of one. Only the heater of a cascade does not count in a restart, and a tank makes one (p. 673).
+    s.rules = s.desk.rules("specification,heat-of-several-heaters.only-heater-in-a-restart=not-for-a-single-heater").unwrap();
+    let warm = joined(&[&[4.0], &split_unit()[0]]);
+    let (emitter, mut own) = one_machine_for_air_and_water(Some(&warm));
+    own[1..3].fill(0.0);
+    own[4] = 0.0;
+    own[11] = 0.0;
+    let dry = s.run(&home(&s, (emitter, own), &cold));
+    let served = joined(&[&[3.0, 1.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 0.0, 0.0, 0.0, 2.0], &SPLIT_COLD[1..8]]);
+    let machine = joined(&[&[1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], &split_unit()[0], &[1.0], &split_unit()[1]]);
+    let other = s.run(&house_of(&s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], known_air(), &emitter, &served, &machine));
+    println!("without hot water: {:?} {:?}", &dry[..11], &other[..11]);
+    near(dry[3], other[3], 1e-3);
+    near(dry[4], other[4], 1e-9);
+    // In the hours that are in neither season it rests for the hot water.
+    println!("rest {} hours", dry[5] * 100.0 / 0.012);
+
+    // With hardly any heat for the rooms, no cooling and a tank outdoors it is a water heater of its own, if the compressor only knows full power and its starts cost nothing. The power at rest is with the heating in its season, and
+    // with the hot water otherwise.
+    let mut pump = split_unit()[0].clone();
+    pump[51..54].copy_from_slice(&[1e12, 1.0, 1.0]);
+    let hardly = joined(&[&[5.0, 2.0, 1e-9, 2.0], &pump, &[1.0 - 1e-9, 0.0, 9000.0]]);
+    let (emitter, mut own) = one_machine_for_air_and_water(Some(&hardly));
+    own[7..9].copy_from_slice(&[0.0, 1.0]);
+    let both = s.run(&home(&s, (emitter, own.clone()), &[0.0]));
+    // The same tank and exchanger, no stale air, and the table and the limits for hot water with the numbers for part load.
+    own[9] = 1.0;
+    let table = own[22..92].to_vec();
+    let alone = joined(&[&own[..22], &[0.0], &table, &pump[50..54], &[1.0, -15.0, 63.0, 3.0, 9000.0]]);
+    let alone = s.run(&home(&s, (emitter, alone), &[0.0]));
+    println!("hardly any heating: {:?} {:?}", &both[..11], &alone[..11]);
+    near(both[3] + both[5], alone[3] + alone[5], 1e-6);
+    assert!(alone[5] - both[5] > 0.3);
+    assert_eq!(both[32], alone[32]);
+
+    // What is not open: a stove or a second machine beside it, a machine that is not the first, and none.
+    let [stove, second] = [joined(&[&[1.0, 5000.0, 1.2, 0.0]]), joined(&[&[2.0], &split_unit()[0]])];
+    for (heating, why) in [
+        (joined(&[&[5.0, 2.0, 0.5, 2.0], &split_unit()[0], &[0.5], &stove]), "only electric ones"),
+        (joined(&[&[5.0, 2.0, 0.5, 2.0], &split_unit()[0], &[0.5], &second]), "only electric ones"),
+        (joined(&[&[5.0, 2.0, 0.5, 0.0, 1000.0, 0.5, 2.0], &split_unit()[0]]), "only electric ones"),
+        (vec![3.0, 5000.0], "only electric ones"),
+        (vec![0.0], "CEP-HEATER"),
+    ] {
+        let v = home(&s, one_machine_for_air_and_water(Some(&heating)), &[0.0]);
+        s.refused(&v, why);
+    }
 }
 
 /// A heat pump warms the floor below, and electric heaters the rooms above (`other-energy.json`).
@@ -395,44 +456,31 @@ fn one_home_in_three_ways() {
     let all = rooms(&house, g, &s, false, [120.0, 60.0], 3.0, 1.8);
     // Air, inlets, rooms, and behind them the emitter with the clock.
     let (inlets, part, emitter) = (all[1..7].to_vec(), all[7..all.len() - 8].to_vec(), all[all.len() - 8..all.len() - 2].to_vec());
-    let (machine, water) = heat_pump(2);
-    let pipes = [2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 0.6, 0.05, 25.0, 60.0, 0.25, 0.0, 0.0, 1.0];
-    let taps = [900.0, 53.0, 5.0, 0.0, 1.0];
-    let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 1200.0];
-    // No ground, the litres with those before the correction, inside, a tank with the heat pump of the rooms, then the heating with 1 kW of backup.
-    let own = joined(&[&[0.0, 900.0], &taps, &[1.0, 0.0, 2.0], &tank, &water, &[1.0, 1.0], &pipes, &[1.0, 0.0], &machine, &[1.0, 1000.0]]);
+    let OneHome { own, pipes, taps, generation } = home_with_a_heat_pump();
     let mut panels = vec![1.0];
     panels.extend((0..8760).map(|i| if i % 24 > 8 && i % 24 < 16 { 900.0 } else { 0.0 }));
-    let h = joined(&[&part, &inlets, &emitter, &[0.0; 3], &own, &[0.0, -9.5, 0.0, 0.0, 0.0, 50.0, 0.0], &panels, &[0.0]]);
-    let want = s.desk.cep(s.place, s.rules, &h, &[], false).unwrap();
+    // The same home with a machine that warms its air and its tank.
+    let air = one_machine_for_air_and_water(Some(&joined(&[&[4.0], &split_unit()[0]]))).1;
+    let [want, of_air] = [&own, &air].map(|own| {
+        let h = joined(&[&part, &inlets, &emitter, &[0.0; 3], own, &[0.0, -9.5, 0.0, 0.0, 0.0, 50.0, 0.0], &panels, &[0.0]]);
+        s.desk.cep(s.place, s.rules, &h, &[], false).unwrap()
+    });
     let mut building = |behind: &[f64], generations: &[f64], panels: &[f64]| {
         s.run(&joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0], &inlets, &part, &emitter, &[0.0, -9.5], behind, &[0.0; 3], generations, &[0.0; 3], panels, &[1.0, 600.0, 1250.0]]))
     };
     let one = building(&joined(&[&[1.0, 1.0, 1.0], &own, &[0.0]]), &[0.0], &panels);
-    let generation = joined(&[
-        &[1.0],
-        &[1.0, 0.0, 1.0, 1.0, 0.0],
-        &[0.0; 7],
-        &[0.0, 1.0, 0.0, 0.0],
-        &[1.0, 1.0, 0.0, 0.0],
-        &[0.0; 7],
-        &[2.0],
-        &tank,
-        &water,
-        &[1.0, 2.0, 6900.0, 2.0],
-        &machine,
-        &[1000.0, 0.0, 1000.0],
-    ]);
     let shared = building(&joined(&[&[0.0, 0.0], &pipes, &taps]), &generation, &panels);
+    let one_of_air = building(&joined(&[&[1.0, 1.0, 1.0], &air, &[0.0]]), &[0.0], &panels);
     println!("one home: {:?} {one:?} {shared:?}", &want[..17]);
     // Heating, hot water, light and distribution, used and bought, and the panels.
     for (a, b) in [(3, 0), (5, 1), (6, 2), (8, 4), (11, 6), (13, 7), (14, 8), (16, 10), (26, 14), (27, 15)] {
         for x in [&one, &shared] {
             near(x[a], want[b] / 120_000.0, 1e-9);
         }
+        near(one_of_air[a], of_air[b] / 120_000.0, 1e-9);
     }
     near(shared[0], one[0], 1e-9);
-    assert!(one[27] > 1.0 && one[0] > 20.0);
+    assert!(one[27] > 1.0 && one[0] > 20.0 && one_of_air[5] > 5.0);
 }
 
 /// The cooling of the same machine, in `year/house-cooled.json`: its table and its numbers for part load, with the power at rest of its heating.
@@ -687,6 +735,18 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
     assert_eq!(a[29], num(found.get("checks").unwrap(), "hours in which heating may run"));
     (a, found)
+}
+
+/// The office with the venetian blinds that `other-uses.json` describes (`other-energy.json`).
+#[test]
+fn an_office_with_venetian_blinds() {
+    let mut s = site();
+    let found = other("office-with-venetian-blinds");
+    let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &Work { dh: 500.0, ..office() });
+    venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, false);
+    let a = s.run(&v);
+    println!("office with venetian blinds: {a:?}");
+    compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
 }
 
 /// The unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors.

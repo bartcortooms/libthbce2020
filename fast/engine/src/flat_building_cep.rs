@@ -334,12 +334,13 @@ fn exchanger(r: &mut Reader) -> R<Exchanger> {
     Ok(x)
 }
 
-fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Generation> {
+/// `piped`, `tapped`: whether each group has heating pipes, and hot water pipes, that wait for a generation. `heated`, `watered`: whether it has one.
+pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Generation> {
     let place = place(r)?;
     let not_below = |l: &[f64]| if l.iter().all(|x| *x >= 0.0) { Ok(()) } else { Err("building: a length, a loss or a power of shared pipes is below 0".to_string()) };
     let heat = if r.flag()? {
-        let list = some_members(r, groups.len(), heated)?;
-        if list.iter().any(|k| groups[*k].pipes.is_none()) {
+        let list = some_members(r, piped.len(), heated)?;
+        if list.iter().any(|k| !piped[*k]) {
             return heaters_error("a generation heats a group that has heaters of its own");
         }
         let [inside, u_inside, outside, u_outside, b] = r.list()?;
@@ -358,8 +359,8 @@ fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: 
     // What the first heater stands on, by its hot water and by itself. 0 is outdoor air.
     let (mut water_from, mut first_from) = (0, None);
     let water = if r.flag()? {
-        let list = members(r, groups.len(), watered)?;
-        if list.iter().any(|k| groups[*k].taps.is_none()) {
+        let list = members(r, tapped.len(), watered)?;
+        if list.iter().any(|k| !tapped[*k]) {
             return heaters_error("a generation makes the hot water of a group that has its own");
         }
         let kind = [LoopKind::None, LoopKind::Loop, LoopKind::Traced][r.index(2)?];
@@ -497,6 +498,14 @@ fn on_a_source(r: &mut Reader, on: &mut Vec<(usize, usize)>) -> R<(usize, usize)
     on.push(at);
     Ok(at)
 }
+/// The list of sources, which may be left out. `on`: what stands on each.
+pub(crate) fn sources(r: &mut Reader, on: &[(usize, usize)]) -> R<Vec<Source>> {
+    let sources = if r.at < r.v.len() { r.many(1000, Source::read)? } else { Vec::new() };
+    if on.iter().any(|(s, family)| !sources.get(*s).is_some_and(|s| s.fits(*family))) {
+        return heaters_error("a heat pump stands on a source that is not in the list, or that is of another kind");
+    }
+    Ok(sources)
+}
 const HEATING_FROM: [Machine; 3] = [Machine::HeatingFromProbes, Machine::HeatingFromGroundWater, Machine::HeatingFromSoil];
 const HOT_WATER_FROM: [Machine; 3] = [Machine::HotWaterFromProbes, Machine::HotWaterFromGroundWater, Machine::HotWaterFromSoil];
 
@@ -602,11 +611,12 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
         return Err("building: there is no zone".into());
     }
     let groups: Vec<&Behind> = zones.iter().flat_map(|z| &z.behind).collect();
+    let (piped, tapped): (Vec<bool>, Vec<bool>) = groups.iter().map(|g| (g.pipes.is_some(), g.taps.is_some())).unzip();
     let (mut heated, mut watered) = (vec![false; groups.len()], vec![false; groups.len()]);
     let systems = || zones.iter().flat_map(|z| &z.systems).map(|s| &s.0);
     let mut units = warm_coils(systems());
     let mut on = Vec::new();
-    let generations = r.many(1000, |r| generation(r, &groups, &mut heated, &mut watered, &mut units, &mut on))?;
+    let generations = r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut units, &mut on))?;
     let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.treatment().cold.is_some(), false)).collect();
     let mut coolers = r.many(1000, |r| cooler(r, &mut cold_units, &mut on))?;
     if groups.iter().enumerate().any(|(k, g)| g.pipes.is_some() != heated[k] || g.taps.is_some() != watered[k]) {
@@ -632,10 +642,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     if groups.iter().zip(&cooled).any(|(g, c)| g.cold_pipes.is_some() != *c) {
         return heaters_error("no generation cools a group that has pipes for it");
     }
-    let sources = if r.at < r.v.len() { r.many(1000, Source::read)? } else { Vec::new() };
-    if on.iter().any(|(s, family)| !sources.get(*s).is_some_and(|s| s.fits(*family))) {
-        return heaters_error("a heat pump stands on a source that is not in the list, or that is of another kind");
-    }
+    let sources = sources(r, &on)?;
     if r.at < r.v.len() {
         water_in_units(r, zones.iter_mut().flat_map(|z| &mut z.systems).map(|s| &mut s.0).collect())?;
     }
@@ -903,7 +910,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         .map(|g| {
             let nets: Vec<HeatingPipes> = g.heat.iter().flat_map(|h| &h.pipes.groups).filter_map(|k| parts[*k].pipes.map(|p| p.0)).collect();
             let theta = g.water.iter().flat_map(|w| &w.0.groups).filter_map(|k| parts[*k].taps.map(|t| t.1.theta)).fold(f64::MIN, f64::max);
-            Running::new(rules, g, &nets, theta)
+            Running::new(rules, Calc::ThC, g, &nets, theta)
         })
         .collect();
     // The groups that each serves with either service, with their part of the floor (Eqs. 988 and 989).
@@ -1344,9 +1351,7 @@ impl Desk {
             out.extend([g.hours_of_season, g.hours_of_cooling, g.hours_heat_missing, g.hours_water_missing, g.restarts, g.cold_tank as u32].map(f64::from));
         }
         for g in &a.generations {
-            out.extend([g.heat_asked, g.heat_given, g.water_asked, g.water_given].map(|wh| wh / 1000.0));
-            out.extend([g.hours_heat_missing, g.hours_water_missing, g.restarts, g.hours_of_season].map(f64::from));
-            out.extend([g.tank_lost / 1000.0, g.cold_tank as u8 as f64]);
+            out.extend(g.numbers());
         }
         for c in &a.coolers {
             out.extend([c.asked / 1000.0, c.given / 1000.0, c.hours_missing as f64]);

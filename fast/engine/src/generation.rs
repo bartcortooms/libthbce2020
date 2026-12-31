@@ -12,6 +12,7 @@ use crate::heat_pump::*;
 use crate::pipes::*;
 use crate::plant::{Place, PumpUse};
 use crate::rules::*;
+use crate::seasons::Calc;
 use crate::source::{Load, Source};
 use crate::tank::*;
 
@@ -221,6 +222,17 @@ pub struct GenerationYear {
     pub cold_tank: bool,
 }
 
+impl GenerationYear {
+    /// The ten numbers of item 7 of the answer in `flat_building_cep.rs`.
+    pub fn numbers(&self) -> [f64; 10] {
+        [
+            self.heat_asked / 1000.0, self.heat_given / 1000.0, self.water_asked / 1000.0, self.water_given / 1000.0,
+            self.hours_heat_missing as f64, self.hours_water_missing as f64, self.restarts as f64, self.hours_of_season as f64,
+            self.tank_lost / 1000.0, self.cold_tank as u8 as f64,
+        ]
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Demand {
     pub asked: f64,
@@ -240,6 +252,7 @@ impl Demand {
 /// A generation during the year.
 pub struct Running<'a> {
     rules: &'a Rules,
+    calc: Calc,
     pub g: Generation,
     pub year: GenerationYear,
     /// Highest temperature of its heating water at design, flows at design and at least, and the warmest hot water of its groups.
@@ -256,9 +269,10 @@ pub struct Running<'a> {
 
 impl<'a> Running<'a> {
     /// `nets`: the pipes of its groups. `theta_taps`: the warmest hot water of its groups, °C.
-    pub fn new(rules: &'a Rules, g: &Generation, nets: &[HeatingPipes], theta_taps: f64) -> Self {
+    pub fn new(rules: &'a Rules, calc: Calc, g: &Generation, nets: &[HeatingPipes], theta_taps: f64) -> Self {
         Running {
             rules,
+            calc,
             year: GenerationYear::default(),
             // Eq. 949: for a ventilation unit the departure counts, and not the mean.
             theta_max: nets.iter().map(HeatingPipes::theta_max).chain(g.heat.iter().flat_map(|h| &h.coils).map(|c| c.pipes.theta_max() + c.pipes.drop / 2.0)).fold(f64::MIN, f64::max),
@@ -279,9 +293,9 @@ impl<'a> Running<'a> {
         self.heat.rest() > 1e-9 * self.heat.asked
     }
 
-    /// The rule ELECTRIC_TANK_ROOM_20C, for a tank in the heated volume that only an electric element heats. Such a generation heats no rooms, so it has no season.
+    /// The rule ELECTRIC_TANK_ROOM_20C of the energy use, for a tank in the heated volume that only an electric element heats. Such a generation heats no rooms, so it has no season.
     fn electric_tank_at_20(&self) -> bool {
-        self.rules.electric_tank_room == ElectricTankRoom::Closest && self.g.place.is_inside() && matches!(self.g.water, Some((_, WaterBy::Element(..))))
+        self.rules.electric_tank_room == ElectricTankRoom::Closest && self.calc == Calc::ThC && self.g.place.is_inside() && matches!(self.g.water, Some((_, WaterBy::Element(..))))
     }
 
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
