@@ -44,6 +44,7 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   q4: 0.5,
   slab: 4.49,
   joint: 0.26,
+  psi: '',
   climate: 'open',
   zone: 'H2b',
   future: 'now',
@@ -303,6 +304,8 @@ export interface Massing {
   shutters?: boolean
   /** How wide a strip of window loses as much as each junction, in metres. Without it no junction is drawn. */
   seams?: Seams
+  /** The ψ of each junction of a described shape, and its length in the whole house. */
+  edges?: Partial<Record<Seam, { psi: number; lengthM: number }>>
   /** The colours that somebody chose, of the walls, of the roof and of a lower flat roof. */
   tones?: { wall?: Colour; roof?: Colour; low?: Colour }
   /** Edges against a heated neighbour: they lose no heat. */

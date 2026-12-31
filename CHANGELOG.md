@@ -22,6 +22,8 @@ Results of a declaration that 0.22.0 accepts change in four cases, the first fou
 - **`TANKS_AND_HOMES`** no longer appears for a home that has one tank and several taps. (AMB-606)
 - **`floorAreaM2` of a sunlit unheated space** can be 0. The import has the new notes `SUNLIT_SPACE_FLOOR` and `SUNLIT_SPACE_FACE_DOWN`. (AMB-605)
 - **The fast calculation** (`libthbce2020/fast`) has the Cep and Cep,nr of flats, offices and teaching in one thermal group, and the Bbio of teaching, canteens and sports halls. `bought.lifts` is new, for the lifts of such a building. It no longer refuses offices with 500 lux in their meeting rooms, or rooms that daylight reaches in part closest to official results. Offices may have fans in their indoor units, machines whose water warms and cools fan coils, and units that blow air of the rooms in again. Houses may share a car park, and its light may react to people all day. With an electric or solar tank that stays below 55 °C for more than a week it now answers, with `coldTank`. The answers for houses do not change otherwise. [What it knows](docs/fast.md#offices-teaching-canteens-and-sports-halls)
+- **`measureJunctions(house)`** gives every kind of junction of a house described by its shape: its length, its ψ, its source and its coefficient b, without weather.
+- **The Atelier has a setting for thermal bridges.** It shows for every described house what the junctions lose together, and each of them with its length, ψ and source. Each ψ can be changed. It takes the place of the edge of the upper floor. Saved houses keep their figures.
 
 ## 0.22.0
 

@@ -12,6 +12,7 @@ import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { applied, differenceOf, firstOf, fitted, settled } from './variants.ts'
+import { isPsi } from './psi.ts'
 import type { Figure, Inputs, Near, NumberSetting, Part, Patch, Period, Setting, State, Variant } from './types.ts'
 
 const format = 'atelier-thbce/2',
@@ -78,6 +79,7 @@ const controls: Setting[] = [
   'zone',
   'future',
   'filing',
+  'psi',
   ...(Object.keys(ranges) as NumberSetting[])
 ]
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
@@ -106,6 +108,7 @@ const modern = (input: any) =>
         // Before these were settings every described house had them so.
         slab: 4.49,
         joint: 0.26,
+        psi: '',
         ...(Object.hasOwn(input, 'shutters')
           ? {}
           : { shutters: input.example === 'rectangle' && ['typical', 'shutters'].includes(input.system) }),
@@ -166,6 +169,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
   )
   check(colourKeys.every(key => ['usual', ...colours].includes(input[key])))
   checkNumbers(input)
+  check(isPsi(input.psi) && (mine || !input.psi))
   check(input.bay <= largestBay(input.example))
   check(['shell', 'custom'].includes(input.example) || !refusal(input))
   checkDate(input.filing)
@@ -204,7 +208,9 @@ const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 
 const isName = (name: unknown) => typeof name === 'string' && name.length > 0 && name.length <= 60
 /** The settings of a house as a file has them: without the text of what it is not. */
 function plainly(input: Inputs) {
-  const values = Object.fromEntries(controls.map(key => [key, input[key]])) as unknown as Inputs
+  // A house with the usual junctions is written as before there was a choice, and an older page opens it.
+  const written = controls.filter(key => key !== 'psi' || input.psi),
+    values = Object.fromEntries(written.map(key => [key, input[key]])) as unknown as Inputs
   if (isDeclaration(input)) values.json = input.json
   if (isDescribed(input)) values.own = input.own
   return values

@@ -34,7 +34,7 @@ export type { ShapeInnerWall, ShapeWallPart, TypedWall } from './shape-walls.js'
 export type { OpenSlopesSurfaces, ShapeOpenSlopes } from './shape-open-slopes.js'
 export type { ShapeSunspace, ShapeSunspaceEnvelope, ShapeSunspacePart, SunspaceSurfaces } from './shape-sunspace.js'
 export type { PergolaSurfaces, ShapeFixedSlats, ShapeOptions, ShapePergola, ShapePergolaCover, ShapeSlatTransmission, ShapeTransmission } from './shape-pergola.js'
-export { compileShape, declareShape, isShaped, measureShape, type HouseShape, type ShapeGarage, type ShapedHouse, type ShapeEnvelope, type ShapeFin, type ShapeJunction, type ShapeLevel, type ShapeLowerRoof,
+export { compileShape, declareShape, isShaped, measureJunctions, measureShape, type HouseShape, type MeasuredJunction, type ShapeGarage, type ShapedHouse, type ShapeEnvelope, type ShapeFin, type ShapeJunction, type ShapeLevel, type ShapeLowerRoof,
   type ShapeObstacle, type ShapeOpening, type ShapePoint, type ShapeRoof, type ShapeRoofWindow, type ShapeSide, type ShapeSurfaces, type ShapeWindowType } from './any-shape.js'
 export { officialDifferences, profileWords, type ComparedIndicator, type ComparisonProfile, type DifferenceId, type OfficialDifference } from './method/simulation/official-differences.js'
 export type { EnergyComparisonBasis, EnergyHypothesis, EnergyProfile } from './method/simulation/energy-comparison.js'

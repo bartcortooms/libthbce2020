@@ -18,7 +18,7 @@ import type { EquipmentKey, Offer } from './equipment.ts'
 
 const U = ' W/(m²·K)'
 /** The settings that have a line of their own beside the picture. The others are set with one of them. */
-export type Offered = Exclude<Setting, 'climate' | 'json' | 'own' | 'side' | 'protectedU'>
+export type Offered = Exclude<Setting, 'climate' | 'json' | 'own' | 'side' | 'protectedU' | 'psi'>
 type Words = [words: string, value: string]
 export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   zone: L('Lieu', 'Place'),
@@ -44,7 +44,7 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
   roofColour: L('Couleur du toit', 'Colour of the roof'),
   q4: L('Étanchéité à l’air', 'Airtightness'),
   slab: L('Isolation du sol', 'Ground floor insulation'),
-  joint: L('Bord du plancher d’étage', 'Edge of the upper floor'),
+  joint: L('Ponts thermiques', 'Thermal bridges'),
   inertia: L('Poids de la construction', 'Weight of the construction'),
   width: L('Largeur de la maison', 'Width of the house'),
   turn:
@@ -71,7 +71,8 @@ export const groups = (inputs: Inputs) =>
       // A described house is another one: its shape is not on trial here.
       keys.filter(
         key =>
-          relevant(key, inputs) &&
+          // Every described house has junctions, also without the floor that has a choice of its own.
+          (relevant(key, inputs) || (key === 'joint' && isDescribed(inputs))) &&
           !(isDescribed(inputs) && key === 'example') &&
           !(inputs.climate === 'csv' && key === 'future')
       )
@@ -140,8 +141,6 @@ export function exacts(key: Offered, inputs: Inputs): Exact[] {
       return [['q4', 0.1, 1.7, 0.05, 'm³/(h·m²)', 2, 'Q4Pa-surf']]
     case 'slab':
       return [['slab', 0.1, 8, 0.01, 'm²·K/W', 2, L('R de l’isolant', 'R of the insulation')]]
-    case 'joint':
-      return [['joint', 0.1, 1, 0.01, 'W/(m·K)', 2, 'ψ']]
     case 'width':
       return [['width', 6, 16, 0.5, 'm', 1, L('Largeur', 'Width')]]
     case 'bay':
@@ -223,7 +222,12 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
   glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + n(glass, 2) + U],
   q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + n(q4, 2) + ' m³/(h·m²)'],
   slab: ({ slab }) => [stepWord('slab', slab), 'R = ' + n(slab, 2) + ' m²·K/W'],
-  joint: ({ joint }) => [stepWord('joint', joint), 'ψ = ' + n(joint, 2) + ' W/(m·K)'],
+  joint: inputs => {
+    const { joint, psi } = inputs
+    if (relevant('joint', inputs))
+      return [stepWord('joint', joint), L('plancher d’étage, ψ = ', 'upper floor, ψ = ') + n(joint, 2) + ' W/(m·K)']
+    return [psi ? L('sur mesure', 'custom') : L('détails courants', 'usual details'), '']
+  },
   shutters: inputs => {
     const { shutters, protectedU } = inputs,
       { closesOften: often, closesSeldom: seldom } = controlRange,
@@ -302,7 +306,7 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   roof: () => steps().roof.map(([roof]) => ({ roof })),
   q4: () => steps().q4.map(([q4]) => ({ q4 })),
   slab: () => steps().slab.map(([slab]) => ({ slab })),
-  joint: () => steps().joint.map(([joint]) => ({ joint })),
+  joint: inputs => (relevant('joint', inputs) ? steps().joint.map(([joint]) => ({ joint })) : []),
   glass: inputs => steps().glass.map(([glass]) => ({ glass, protectedU: closedBehind(inputs, glass) })),
   shutters: ({ example }) =>
     (example === 'mine' ? ([true, 'motor', 'auto', false] as const) : [true, false]).map(shutters => ({ shutters })),

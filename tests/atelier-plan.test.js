@@ -35,9 +35,10 @@ import { sunspaceTrouble } from '../examples/studio/plan-sunspace.ts'
 import { coveredBy, garageFacts, garageTrouble } from '../examples/studio/plan-garage.ts'
 import { insist, inRoof, place, settleOpenings, trouble } from '../examples/studio/plan-openings.ts'
 import { follow, lowerFacts, merge, raise, stepsOf, upperTrouble } from '../examples/studio/plan-upper.ts'
-import { typed } from '../examples/studio/plan-lengths.ts'
+import { typed } from '../examples/studio/field.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
 import { undecided } from '../examples/studio/own-range.ts'
+import { bridgesOf, withPsi } from '../examples/studio/junctions.ts'
 import { goneWords, pushWithOpenings } from '../examples/studio/plan-push.ts'
 import { EAVES, VERGE } from '../examples/studio/house-measures.ts'
 import { gablesIn, roofOver } from '../examples/studio/roof-any.ts'
@@ -222,6 +223,35 @@ describe('A part of a wall pushed in or out', () => {
     const sides = facts.hidden.filter(({ wall }) => wall !== 2)
     expect(sides).toHaveLength(2)
     for (const { areaM2 } of sides) expect(areaM2).toBeCloseTo(((4 - 0.35) * 0.5 ** 2) / (2 * 0.8), 6)
+  })
+  it('has the junctions of the declaration, for a U upstairs over a rectangle', () => {
+    const own = { width: 14, depth: 11, storeys: 'two' },
+      plan = behind(own)
+    raise(plan)
+    plan.upper.openings = []
+    pushPart(plan.upper, 0, 4.7, 9.4, -4)
+    const inputs = describedInputs(withPlan(own, plan)),
+      house = declare(inputs),
+      { rows, total } = bridgesOf(inputs),
+      lengths = {
+        // Between interior faces: around the U, around the rectangle, and six and four corners of 2.5 m.
+        wallRoof: 2 * (13.3 + 10.3) + 2 * 4,
+        wallFloor: 2 * (13.3 + 10.3),
+        outsideCorner: (6 + 4) * 2.5,
+        insideCorner: 2 * 2.5,
+        // The court is 4.7 m wide between the outer faces of its walls, and 5.4 m between the inner ones.
+        lowerWallRoof: 4.7,
+        roofStep: 2 * 4 + 5.4,
+        intermediateFloor: 2 * (13.3 + 10.3) + 2 * 4 - (2 * 4 + 5.4)
+      }
+    expect(Object.fromEntries(rows.map(({ kind, lengthM }) => [kind, lengthM]))).toEqual(
+      Object.fromEntries(Object.entries(lengths).map(([kind, lengthM]) => [kind, expect.closeTo(lengthM, 9)]))
+    )
+    const { linearThermalBridges } = declareShape(house, teachingClimate(siteOf(house))).building.envelope
+    expect(total).toBeCloseTo(
+      linearThermalBridges.reduce((sum, { length, psiValue, bFactor }) => sum + length * psiValue * bFactor, 0),
+      9
+    )
   })
   it('has the roof that the library measures, with gables and with hips', () => {
     const plan = behind({ width: 14, depth: 10 })
@@ -1236,7 +1266,28 @@ describe('The floors of an older house', () => {
     const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), start: undefined })))
     delete saved.current.slab
     delete saved.current.joint
-    expect(readStudy(saved, true).current).toMatchObject({ slab: 4.49, joint: 0.26 })
+    // A house with the usual junctions is still written as before there were others.
+    expect(saved.current).not.toHaveProperty('psi')
+    const { current } = readStudy(saved, true)
+    expect(current).toMatchObject({ slab: 4.49, joint: 0.26, psi: '' })
+    expect(declare(current)).toEqual(declare(mine({})))
+  })
+  it('have the ψ that the visitor gives to a junction, and only that one', () => {
+    const house = mine({ storeys: 'two' }),
+      changed = { ...house, ...withPsi(house, 'wallFloor', 0.3) },
+      { junctions } = envelopeOf(changed)
+    expect(junctions.wallFloor.psiValue).toBe(0.3)
+    expect({ ...junctions, wallFloor: undefined }).toEqual({ ...envelopeOf(house).junctions, wallFloor: undefined })
+    // 31.2 m of slab edge × (0.30 − 0.16).
+    expect(bridgesOf(changed).total - bridgesOf(house).total).toBeCloseTo(31.2 * 0.14, 9)
+    const written = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: changed, start: undefined })))
+    expect(readStudy(written, true).current).toEqual(changed)
+    for (const psi of ['wallFloor:9', 'walls:0.3', 'wallFloor:x', 5]) {
+      written.current.psi = psi
+      expect(() => readStudy(written, true), String(psi)).toThrow()
+    }
+    expect(withPsi(changed, 'wallFloor', undefined)).toEqual({ psi: '' })
+    expect(withPsi(house, 'intermediateFloor', 0.5)).toEqual({ joint: 0.5 })
   })
   it('lose more at the walls when nothing insulates the slab', () => {
     const { slab, junctions } = envelopeOf(mine({}, { slab: 0.1 }))
@@ -1248,11 +1299,14 @@ describe('The floors of an older house', () => {
     expect(settingsOf(mine({ storeys: 'two' }))).toEqual(expect.arrayContaining(['slab', 'joint']))
     // One level has no floor above it, and a light construction no concrete in its floor.
     const light = mine({ storeys: 'two' }, { inertia: 2, joint: 0.75 })
-    expect(settingsOf(mine({ storeys: 'one' }))).not.toContain('joint')
+    // Its other junctions are there all the same: the setting has no choice then, and its exact values.
+    for (const inputs of [mine({ storeys: 'one' }), light]) {
+      expect(settingsOf(inputs)).toContain('joint')
+      expect(choices('joint', inputs)).toEqual([])
+    }
     // What is not in the list is no open question either.
     for (const inputs of [mine({ storeys: 'one' }), light]) expect(undecided(inputs)).not.toContain('joint')
     expect(undecided(mine({ storeys: 'two' }))).toContain('joint')
-    expect(settingsOf(light)).not.toContain('joint')
     expect(envelopeOf(light).junctions.intermediateFloor.psiValue).toBe(0.16)
     expect(settingsOf(defaults)).not.toContain('slab')
   })

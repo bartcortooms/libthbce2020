@@ -6,6 +6,7 @@ import { L, n, signed } from './i18n.ts'
 import { monthsIn, pathNames } from './budget.ts'
 import { describedBy } from './own.ts'
 import { heat, css, palette } from './color.ts'
+import { junctionName } from './junction-names.ts'
 import { balance, density, losses, mostOf, opensIn, partOf, planOf, sourceOf } from './losses.ts'
 import { standHouse } from './standing.ts'
 import { animate, ease, isRange, lengthOf, text } from './tools.ts'
@@ -87,33 +88,11 @@ function compass() {
   }
 }
 
-/** Where a junction is, in words. */
-function seamName(kind: Seam) {
-  const edges = {
-      garage: L('Bord du garage sur le mur', 'Edge of the garage on the wall'),
-      sunspace: L('Bord de la véranda sur le mur', 'Edge of the sunspace on the wall'),
-      party: L('Rencontre avec la maison voisine', 'Where the house next door meets ours')
-    },
-    names: Record<Seam, string> = {
-      wallFloor: L('Jonction des murs et du sol', 'Where walls meet the ground floor'),
-      wallRoof: L('Jonction des murs et du toit', 'Where walls meet the roof'),
-      intermediateFloor: L('Jonction des murs et du plancher d’étage', 'Where walls meet the upper floor'),
-      outsideCorner: L('Angle de deux murs', 'Corner of two walls'),
-      insideCorner: L('Angle rentrant de deux murs', 'Inside corner of two walls'),
-      ridge: L('Faîtage', 'Ridge of the roof'),
-      lowerWallRoof: L('Jonction des murs et du toit bas', 'Where walls meet the lower roof'),
-      roofStep: L('Pied du mur de l’étage', 'Foot of the upper wall'),
-      garageEdge: edges.garage,
-      garageTop: edges.garage,
-      garageCeilingEdge: L('Bord du plancher au-dessus du garage', 'Edge of the floor over the garage'),
-      sunspaceEdge: edges.sunspace,
-      sunspaceTop: edges.sunspace,
-      partyWallCorner: edges.party,
-      partyWallRecess: edges.party,
-      partyWallStep: edges.party
-    }
-  return names[kind]
-}
+/** In the picture every edge along the house next door is one place. */
+const partyName = (kind: Seam) =>
+  ['partyWallCorner', 'partyWallRecess', 'partyWallStep'].includes(kind)
+    ? L('Rencontre avec la maison voisine', 'Where the house next door meets ours')
+    : junctionName(kind)
 
 let azimuth = -34,
   drawn = 0
@@ -239,10 +218,12 @@ export function flowPicture({
   const lost = (value: number) => n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')
 
   function seamWords(kind: Seam) {
-    const wide = n(100 * plan!.shape!.seams![kind]!, 0)
+    const { seams, edges } = plan!.shape!,
+      wide = n(100 * seams![kind]!, 0),
+      edge = edges?.[kind]
     return h(
       'div',
-      h('b', seamName(kind)),
+      h('b', partyName(kind)),
       h(
         'div',
         L(
@@ -250,6 +231,12 @@ export function flowPicture({
           `Loses as much as a window ${wide} cm wide along all of it`
         )
       ),
+      edge
+        ? h(
+            'div.muted',
+            `ψ = ${n(edge.psi, 2)} W/(m·K), ${n(edge.lengthM, 1)} m ` + L('dans toute la maison', 'in the whole house')
+          )
+        : null,
       acts('bridges') ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
     )
   }

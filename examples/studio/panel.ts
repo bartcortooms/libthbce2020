@@ -10,7 +10,7 @@ import type { VNode } from 'preact'
 import { L, fixed, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
-import { changesBetween } from './changes.ts'
+import { changesBetween, relevant } from './changes.ts'
 import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
@@ -26,6 +26,7 @@ import { inCentimetres, resistanceOf, whatRCounts, whichIsBetter } from './insul
 import { decide, decisions, describedBy, typicalGlazing } from './own.ts'
 import { openMine } from './own-form.ts'
 import { noteUnder } from './equipment-notes.ts'
+import { junctionRows } from './junctions.ts'
 import type { Child } from './dom.ts'
 import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
@@ -135,16 +136,21 @@ function withShape(inputs: Inputs) {
     .join(' ')
 }
 /** The same for the floors of a described house. */
-const aboutFloor = (key: 'slab' | 'joint') =>
+const aboutFloor = (key: 'slab' | 'joint', inputs: Inputs) =>
   key === 'slab'
     ? L(
         'Ce qui isole le plancher posé sur la terre. Une maison ancienne n’a souvent rien sous sa dalle, et la jonction avec les murs fuit alors davantage aussi.',
         'What insulates the floor that lies on the ground. An older house often has nothing under its slab, and the junction with the walls then leaks more too.'
       )
-    : L(
-        'Un plancher en béton qui entre dans les murs laisse fuir la chaleur le long des façades. Des rupteurs coupent ce passage : ils sont courants dans le neuf, et absents des maisons plus anciennes. Pour des murs isolés par l’intérieur.',
-        'A concrete floor that runs into the walls lets heat out along the outer walls. Thermal breaks cut that path: they are usual in new houses, and absent from older ones. For walls insulated inside.'
-      )
+    : relevant('joint', inputs)
+      ? L(
+          'Un plancher en béton qui entre dans les murs laisse fuir la chaleur le long des façades. Des rupteurs coupent ce passage : ils sont courants dans le neuf, et absents des maisons plus anciennes. Les autres jonctions ont les valeurs de détails courants, murs isolés par l’intérieur.',
+          'A concrete floor that runs into the walls lets heat out along the outer walls. Thermal breaks cut that path: they are usual in new houses, and absent from older ones. The other junctions have the values of usual details, with walls insulated inside.'
+        )
+      : L(
+          'La chaleur fuit davantage là où deux parois se rencontrent. Les valeurs sont celles de détails courants, murs isolés par l’intérieur. Elles se changent une à une.',
+          'More heat gets out where two surfaces meet. The values are those of usual details, with walls insulated inside. Each can be changed.'
+        )
 /** The glazing of the example houses has its own data, so nothing is said of it there. */
 const aboutGlass = (inputs: Inputs) =>
   isDescribed(inputs)
@@ -275,7 +281,7 @@ function about(key: Offered, inputs: Inputs, exception: string) {
 }
 const introOf = (key: Offered, inputs: Inputs, exception: string) =>
   key === 'slab' || key === 'joint'
-    ? aboutFloor(key)
+    ? aboutFloor(key, inputs)
     : key === 'glass'
       ? aboutGlass(inputs)
       : about(key, inputs, exception)
@@ -287,6 +293,11 @@ function asThickness(key: Offered, { wall, roof, slab }: Inputs) {
 }
 /** The exact values of a setting, each on its own scale. */
 function exactly(key: Offered, inputs: Inputs) {
+  // Another ψ does not say how the upper floor is built: that stays as it was known.
+  if (key === 'joint')
+    return junctionRows(inputs, patch =>
+      attempt(key, { joint: inputs.joint, psi: inputs.psi, ...patch }, 'joint' in patch ? undefined : inputs.own)
+    )
   const exact = exacts(key, inputs)
   if (!exact.length) return null
   // The other values of this setting stay as they were tried.
@@ -487,6 +498,7 @@ function knownHere(key: Offered) {
   const { inputs, trial, variant } = state
   if (!isDescribed(inputs) || isExample(inputs) || !decisions.includes(key as Decision) || trial?.setting === key)
     return null
+  if (!relevant(key, inputs)) return null
   if (variant !== undefined) return knownOfHouse(key)
   const known = describedBy(inputs).own.decided?.includes(key as Decision),
     put = (yes: boolean) => () => describe(now => ({ ...now, own: decide(now.own, key as Decision, yes) }))
@@ -553,6 +565,7 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
     : null
 /** Takes a choice, or the answer to the question at `at` about its kind. An answer that was assumed can be confirmed. */
 function take(key: Offered, item: Choice, inputs: Inputs, seen: Inputs, at = 0) {
+  if (key === 'joint') return attempt(key, { ...item.patch, psi: seen.psi })
   if (!canAssume(seen) || !hasKinds(key)) return attempt(key, item.patch)
   const after = { ...inputs, ...item.patch, own: seen.own },
     own = answered(key, seen, after, at)
@@ -633,11 +646,15 @@ const FilingDate = ({ filing }: { filing: string }) => {
       : null
   )
 }
+/** The house that the choices start from. The ψ of other junctions stay as they were tried, beside those of the upper floor. */
+const beside = (key: Offered, start: Inputs, tried: Inputs | undefined) =>
+  key === 'joint' && tried ? { ...start, psi: tried.psi } : start
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null, why: Child = null) {
-  const { inputs, files } = startOf(key),
+  const { inputs: start, files } = startOf(key),
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
+    inputs = beside(key, start, tried),
     name = titles(inputs)[key],
     list = kindsOf(key, inputs, tried)
   const after = (item: Choice) => ({ ...inputs, ...item.patch }),

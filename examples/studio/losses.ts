@@ -1,6 +1,6 @@
 // What each part of the house loses: the lines of the heat budget behind every part that can be drawn, and its area.
 import { tonesOf } from './colours.ts'
-import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
+import { inspectDrawing, isShaped, measureJunctions, measureShape } from '../../dist/index.js'
 import { monthsIn, over, tally } from './budget.ts'
 import { measure } from './house-measures.ts'
 import { massing } from './model.ts'
@@ -120,6 +120,13 @@ function seamsOf({ shape, envelope }: ShapedHouse): Seams {
     }
   return Object.fromEntries(Object.entries(psi).flatMap(([kind, value]) => (value ? [[kind, value / mean]] : [])))
 }
+/** The ψ and the length of each junction, for the words beside it. The top of a garage goes with its other edges. */
+function edgesOf(house: ShapedHouse): NonNullable<Massing['edges']> {
+  const edges = Object.fromEntries(
+    measureJunctions(house).map(({ kind, psiValue, lengthM }) => [kind, { psi: psiValue, lengthM }])
+  )
+  return { ...edges, garageTop: edges.garageEdge, sunspaceTop: edges.sunspaceEdge }
+}
 function readPlan(run: NeedRun): Plan | undefined {
   const own = isDescribed(run.inputs) ? describedBy(run.inputs) : undefined,
     shape = own ? describedMassing(own) : massing(run.house)
@@ -151,6 +158,7 @@ function readPlan(run: NeedRun): Plan | undefined {
   }
   if (isShaped(run.house)) {
     shape.seams = seamsOf(run.house)
+    shape.edges = edgesOf(run.house)
     const { footprintM2, roofM2, roofWindowsM2 = 0, walls, step, overGarage } = measureShape(run.house.shape),
       covered = ['-lower-roof', '-lower-ceiling'],
       isLower = ({ componentId }: HeatBudgetLine) => covered.some(tail => componentId?.endsWith(tail))

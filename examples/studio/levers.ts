@@ -4,15 +4,16 @@ import { h } from './live.ts'
 import { fold } from './controls.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference, yearBefore } from './store.ts'
-import { changesBetween } from './changes.ts'
+import { changesBetween, relevant } from './changes.ts'
 import { context, effectOf, lacking, lackingProbes, levers, orderOf, slight } from './effects.ts'
 import { comesSoon } from './results.ts'
 import type { Probe } from './results.ts'
 import { knownOf, phraseOf } from './kinds.ts'
 import { endLine } from './ends.ts'
 import { asOne, digits, mains, names, tightest } from './figures.ts'
-import { placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
+import { choices, placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
+import { totalWords } from './junctions.ts'
 import { askedInForm, decisions, describedBy } from './own.ts'
 import type { Child } from './dom.ts'
 import type { Decision } from './own.ts'
@@ -22,12 +23,13 @@ import { isDescribed } from './house-kind.ts'
 import type { Figure, Inputs, Setting } from './types.ts'
 
 /** The settings that are set in the panel of another one. */
-const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 'shutters' }
+const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 'shutters', psi: 'joint' }
 /** The value the calculation uses, short enough to stand beside its word. Its unit is with the choices. */
 function valueBeside(key: Offered, inputs: Inputs) {
   if (key === 'inertia') return L(`classe ${inputs.inertia} sur 5`, `class ${inputs.inertia} of 5`)
-  if (!['wall', 'roof', 'glass', 'q4', 'slab', 'joint'].includes(key)) return ''
-  const [, name, value] = /^(Uw?|Q4|R|ψ)\S* [=≈] ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
+  if (key === 'joint') return totalWords(inputs)
+  if (!['wall', 'roof', 'glass', 'q4', 'slab'].includes(key)) return ''
+  const [, name, value] = /^(Uw?|Q4|R)\S* [=≈] ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
   return value ? name + (key === 'wall' || key === 'roof' ? ' ≈ ' : ' = ') + value : ''
 }
 /** Nothing at all was said of it: the kind is assumed as well. */
@@ -45,6 +47,8 @@ const nowIn = (key: Offered, inputs: Inputs) => {
       assumed ? [' · ', whole ? null : h('i.guessed', L('supposé : ', 'assumed: ')), assumed] : null
     ]
   }
+  // A narrow row cuts its end: the total of the junctions is what a word cannot say.
+  if (key === 'joint') return [assumedMark(key, inputs), value, h('small', ' · ' + wordsFor(key, inputs)[0])]
   return [assumedMark(key, inputs), wordsFor(key, inputs)[0], value ? h('small', ' · ' + value) : null]
 }
 /** How many settings are in sight at first: those that can change the figure most. */
@@ -53,6 +57,7 @@ const open = (key: Offered) => () => go({ panel: key })
 /** On the visitor's own house a value that nobody confirmed says so. */
 const assumedMark = (key: Offered, inputs: Inputs) =>
   isDescribed(inputs) &&
+  relevant(key, inputs) &&
   decisions.includes(key as Decision) &&
   !describedBy(inputs).own.decided?.includes(key as Decision)
     ? h('i.guessed', L('supposé : ', 'assumed: '))
@@ -61,6 +66,9 @@ const assumedMark = (key: Offered, inputs: Inputs) =>
 /** The settings of the list. Two of them are asked in the form while the visitor's house is described. */
 const listed = (inputs: Inputs) =>
   levers(inputs).filter(key => !(state.describing && askedInForm.includes(key as Decision)))
+
+/** No choice to order by its effect: such a setting stands by itself, after the others. */
+const onlyExact = (key: Offered, inputs: Inputs) => !choices(key, inputs).length
 
 /** The order on screen for each figure, and the effects drawn last: a row keeps its bar until the new one is known. */
 const shown = new Map<Figure, Order>(),
@@ -82,7 +90,7 @@ export const inOrder = (fig: Figure): Offered[] => {
   return order ? [...order.better, ...order.best, ...order.still] : []
 }
 function orderFor(fig: Figure, home: Home, effects: Effect[], complete: boolean, root: HTMLElement): [Order, boolean] {
-  const all = listed(home.inputs),
+  const all = listed(home.inputs).filter(key => !onlyExact(key, home.inputs)),
     now = shown.get(fig),
     // Before anything is known the settings stand as the house is described: walls first, then its shape and machines.
     plain: Order = { better: all, best: [], still: [] }
@@ -142,11 +150,12 @@ export function keepOrder(home: Home) {
 /** The settings after the first ones, each group under its own words. */
 function putAway(
   { better, best, still }: Order,
+  loose: Offered[],
   short: string,
   row: (key: Offered, group: keyof Order) => Child,
   quiet: (key: Offered) => Child
 ) {
-  const count = better.length + best.length + still.length
+  const count = better.length + best.length + still.length + loose.length
   const group = (name: string, keys: Offered[], one: (key: Offered) => Child) =>
     keys.length ? [name ? h('h3', name) : null, h('div.leverRows', keys.map(one))] : null
   return fold(
@@ -154,6 +163,7 @@ function putAway(
     L(`Les ${count} autres réglages`, `The ${count} other settings`),
     () => [
       group('', better, key => row(key, 'better')),
+      group(L('Par valeur exacte', 'By exact value'), loose, quiet),
       group(L('Déjà au mieux, ou presque', 'Already at their best, or nearly'), best, key => row(key, 'best')),
       group(L('Presque sans effet sur le ', 'Hardly any effect on ') + short, still, quiet)
     ],
@@ -255,13 +265,14 @@ export function leverList(root: HTMLElement) {
       h(
         'span.leverNow',
         nowIn(key, inputs),
-        possible(key, inputs).length < 2 ? h('small', L(' · imposé', ' · no other')) : null
+        !onlyExact(key, inputs) && possible(key, inputs).length < 2 ? h('small', L(' · imposé', ' · no other')) : null
       )
     )
   if (!all.length) return null
   // While a house is described every setting is a question to answer, so none is put away.
   const top = state.describing ? order.better : order.better.slice(0, inSight),
-    more = order.better.slice(top.length)
+    more = order.better.slice(top.length),
+    loose = all.filter(key => onlyExact(key, inputs))
   return [
     h(
       'div.leverHead',
@@ -301,7 +312,9 @@ export function leverList(root: HTMLElement) {
       'div.leverRows',
       top.map(key => row(key, 'better'))
     ),
-    more.length + order.best.length + order.still.length ? putAway({ ...order, better: more }, short, row, quiet) : null
+    more.length + order.best.length + order.still.length + loose.length
+      ? putAway({ ...order, better: more }, loose, short, row, quiet)
+      : null
   ]
 }
 

@@ -147,6 +147,10 @@ const bySetting: Partial<Record<Setting, Said>> = {
   water: () => L('Avec cette production d’eau chaude', 'With this hot-water system')
 }
 const changeWords = (key: Setting, a: Inputs, b: Inputs): string =>
+  // Under the same setting a visitor can change the ψ of other junctions and leave the upper floor as it is.
+  (key === 'psi' || (key === 'joint' && a.joint === b.joint)
+    ? L('Avec ces ponts thermiques', 'With these thermal bridges')
+    : undefined) ??
   byNumber()[key]?.[Number(b[key as 'bay'] > a[key as 'bay'])] ??
   bySetting[key]?.(a, b) ??
   L('Avec ce changement', 'With this change')
@@ -176,6 +180,7 @@ function inWinter(key: Setting, a: NeedRun, b: NeedRun): Between | undefined {
     glass: ['windows', L('pertes des fenêtres', 'losses of the windows'), escapes()],
     slab: ['floor', L('pertes du sol', 'losses of the ground floor'), escapes()],
     joint: ['bridges', L('pertes des jonctions', 'losses of the junctions'), escapes()],
+    psi: ['bridges', L('pertes des jonctions', 'losses of the junctions'), escapes()],
     q4: [
       'air',
       L('pertes par l’air', 'losses with the air'),

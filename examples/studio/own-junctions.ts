@@ -5,6 +5,7 @@ import { gablesIn } from './roof-any.ts'
 import { describedBy } from './own.ts'
 import { inside, lengthOf, type XY } from './plan-house.ts'
 import type { ShapedHouse } from '../../dist/index.js'
+import { readPsi } from './psi.ts'
 import type { Inputs } from './types.ts'
 
 const thU = 'Règles Th-U 5/5 (2001 edition, unofficial copy), '
@@ -172,18 +173,22 @@ function besideNeighbour({ answers, surfaces }: ReturnType<typeof describedBy>) 
     ...(steps ? { partyWallStep: junction(shared.step) } : {})
   }
 }
+const chosen = 'chosen by the visitor'
 export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'] {
   const { joint, slab } = inputs,
+    given = readPsi(inputs.psi),
     floor =
       inputs.inertia <= 2
-        ? usual.lightFloor
+        ? given.intermediateFloor === undefined
+          ? usual.lightFloor
+          : { psi: given.intermediateFloor, source: chosen }
         : joint === usual.heavyFloor.psi
           ? usual.heavyFloor
           : {
               psi: joint,
               source: 'chosen by the visitor (0.75 without thermal breaks, the middle of 0.72 to 0.78: Th-U 5/5, p. 47)'
             }
-  return {
+  const all: ShapedHouse['envelope']['junctions'] = {
     wallRoof: junction(roofEdge(inputs)),
     wallFloor: junction(slab < leastInsulation ? old.slab : usual.slab),
     outsideCorner: junction(usual.outsideCorner),
@@ -196,4 +201,8 @@ export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'
     ...besideHouse(inputs, floor),
     ...besideNeighbour(describedBy(inputs))
   }
+  // What the visitor gave takes the place of the usual detail, where this house has that junction.
+  for (const [kind, psi] of Object.entries(given) as [keyof typeof all, number][])
+    if (all[kind] && kind !== 'intermediateFloor') all[kind] = junction({ psi, source: chosen })
+  return all
 }

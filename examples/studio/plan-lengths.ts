@@ -1,6 +1,6 @@
 // The lengths beside the walls of the plan. Each is a field that looks like a length on a drawing, and the tab key goes
 // from one to the next round the house.
-import { field } from './field.ts'
+import { field, typed } from './field.ts'
 import { show } from './live.ts'
 import { L } from './i18n.ts'
 import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, thickOf } from './plan-house.ts'
@@ -12,11 +12,6 @@ import { attemptOwn, desk, goTo, seen, tried, triedValue } from './plan-state.ts
 import { wallName } from './plan-words.ts'
 import type { Floor, XY } from './plan-house.ts'
 
-/** Reads 8,40 or 8.4 or 8,40 m. */
-export function typed(text: string) {
-  const [digits] = text.replace(',', '.').match(/\d*\.?\d+/) ?? []
-  return digits ? Number(digits) : undefined
-}
 interface Box {
   x0: number
   x1: number
