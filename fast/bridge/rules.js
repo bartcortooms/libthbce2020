@@ -20,7 +20,7 @@ export const supported = {
   SEASON_AT_8_UTC: 'engine',
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
-  BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a home with one is refused (VENETIAN_BLIND)'
+  BLIND_KEEPS_U_VALUE: 'bridge'
 }
 
 /** Known, for the DH. */
@@ -48,7 +48,7 @@ export const supportedDh = {
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_AS_IN_BBIO: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)',
-  BLIND_KEEPS_U_VALUE: 'changes nothing: a building with a Venetian blind is refused (VENETIAN_BLIND)'
+  BLIND_KEEPS_U_VALUE: 'bridge'
 }
 /** Known, for the Cep. `bridge`: it changes a product or a part of the building, before the engine begins. */
 export const supportedCep = {

@@ -131,19 +131,46 @@ function facetsOfBridge(bridge, masks) {
 const PASSAGE = [0, 1, 2, 3, 4]
 const NOISE = { BR1: 0, BR2: 1, BR3: 2 }
 
+const six = [0, 1, 2, 3, 4, 5]
+/** One position of the slats, as `flat::slatted` of the engine reads it. */
+const positionOf = ({ directSolar, diffuseSolar, reflectedSolar, directLight, diffuseLight, reflectedLight }, bSolar) =>
+  [...[directSolar, diffuseSolar, reflectedSolar].flatMap(({ sw1, sw2, sw3 }) => [sw1 * bSolar, sw2 * bSolar, sw3 * bSolar]),
+    directLight.global, directLight.diffuse, diffuseLight, reflectedLight.global, reflectedLight.diffuse]
+/** A Venetian blind at the six heights of the sun. Only direct sunlight and light depend on the height where the slats are fixed. */
+function heightsOf(optics, bSolar) {
+  if (optics.kind === 'SUN_TRACKING_BAY') return lib.prepareSunTrackingOptics(optics).flatMap(({ light, ...sun }) => positionOf({ ...sun, ...pairsOf(light) }, bSolar))
+  const { direct, diffuseSolar, reflectedSolar, diffuseLight, reflectedLight } = lib.prepareManualVenetianOptics(optics)
+  return direct.flatMap(({ solar, light }) => positionOf({ directSolar: solar, diffuseSolar, reflectedSolar, directLight: light, diffuseLight, reflectedLight }, bSolar))
+}
+/** The library keeps the part that stays direct and the part that comes in diffuse. The engine wants all light and the second. */
+const pairsOf = ({ tliiApDir, tlidApDir, tldApDif, tliiApRef, tlidApRef }) => ({ directLight: { global: tliiApDir + tlidApDir, diffuse: tlidApDir }, diffuseLight: tldApDif,
+  reflectedLight: { global: tliiApRef + tlidApRef, diffuse: tlidApRef } })
+
+/** What differs between the calculations for a Venetian blind: its factors, and whether the window keeps its conductance behind an automatic one. */
+export const blindsIn = (indicator, ids = []) => ({ factors: indicator === 'bbio' ? 'manualVenetianOptics' : 'manualVenetianOpticsThC', keepsConductance: ids.includes('BLIND_KEEPS_U_VALUE'), asInBbio: ids.includes('BLIND_AS_IN_BBIO'), dh: indicator === 'dh' })
+function venetianOf(window, { factors, dh, asInBbio }, bSolar, where) {
+  refuse(window.inclination !== 90 || !lib.hasVenetianControl(window), 'VENETIAN_BLIND', where)
+  refuse(asInBbio && window.gpmControl === 'auto', 'VENETIAN_BLIND', where)
+  const optics = window[factors], { manualVenetianOpticsThD: vertical } = window
+  refuse(dh ? vertical === undefined : optics === undefined, 'VENETIAN_BLIND', where)
+  refuse(optics?.kind === 'SUN_TRACKING_BAY' && window.gpmControl !== 'auto', 'VENETIAN_BLIND', where)
+  return { heights: optics ? heightsOf(optics, bSolar) : six.flatMap(() => Array(14).fill(0)),
+    vertical: () => { const { light, ...sun } = lib.prepareManualVenetianThDOptics(vertical); return positionOf({ ...sun, ...pairsOf(light) }, bSolar) } }
+}
+
 function shutterOf(window, where) {
   const nothing = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
   if (window.pmType === undefined) return nothing
-  refuse(window.pmType === 'store_venitien', 'VENETIAN_BLIND', where)
   refuse(window.hasSecondPM === true, 'SECOND_PROTECTION', where)
-  const type = { volet: 1, store_enroulable: 2 }[window.pmType]
+  const type = { volet: 1, store_enroulable: 2, store_venitien: 3 }[window.pmType], venetian = type === 3
   refuse(type === undefined, 'SHUTTER', where)
   const outside = window.pmStoreIsExterior === true ? 1 : 0
-  if (window.gpmControl === 'manual') return [type, outside, window.pmMotorized ? 1 : 0, ...nothing.slice(3)]
+  if (window.gpmControl === 'manual') return [type, outside, window.pmMotorized && !venetian ? 1 : 0, ...nothing.slice(3)]
   const { gpmAutoController: limits, gpmClockType: clock, gpmDaySchedule: day } = window
   refuse(window.gpmControl !== 'auto' || !limits || ![0, 1, 2].includes(clock), 'SHUTTER', where)
   // Hours for winter, between seasons and summer.
   const times = clock === 2 ? ['startHour', 'endHour'].flatMap(end => ['winter', 'mid', 'summer'].map(season => day[season][end])) : nothing.slice(5, 11)
+  if (venetian) return [type, outside, 2, 0, clock, ...times, limits.eclimAutoLux, 0, 0, limits.vventlimAutoMs ?? 1e9, 0]
   refuse(![limits.tophLimHighC, limits.tophLimLowC].every(Number.isFinite), 'SHUTTER', where)
   return [type, outside, 2, window.pmDetecPres ? 1 : 0, clock, ...times, limits.eclimAutoLux, limits.tophLimHighC, limits.tophLimLowC,
     limits.vventlimAutoMs ?? 1e9, limits.temperaturesAssumed ? 1 : 0]
@@ -158,7 +185,7 @@ function openerOf(window, noise, automatic = []) {
   return [9 + noise, ...[control.coolingSeason, control.betweenSeasons, control.heatingSeason, control.heatingSeason].flatMap(settings)]
 }
 
-function windowOf(window, { masks, noise, opens: allowed, automatic }) {
+function windowOf(window, { masks, noise, opens: allowed, automatic, blinds }) {
   const where = `Window ${window.id}`
   refuse(window.product !== undefined, 'PRODUCT_WINDOW', where)
   refuse(window.buffered === true || window.nonSolarizedBuffer !== undefined, 'BUFFER_WINDOW', where)
@@ -168,20 +195,22 @@ function windowOf(window, { masks, noise, opens: allowed, automatic }) {
   const light = lib.resolveWindowBareLightTransmissions({ source: window.bareLight, orientation: window.orientation, inclination: window.inclination,
     revealNearMask: window.revealNearMask, nearMasks: baySolar.nearMasks })
   const factors = (solar, tli, tlid, when = 'c') => ['sw1', 'sw2', 'sw3'].map(way => solar[when]?.[way] * baySolar.bSolar).concat(tli, tlid)
+  const slats = window.pmType === 'store_venitien' ? venetianOf(window, blinds, baySolar.bSolar, where) : undefined
   const both = when => {
     const bare = factors(assembledSolarFactors, light.tliSp, light.tlidSp, when)
-    return [...bare, ...(covers ? factors(protectedAssembledSolarFactors, covered.global, covered.diffuse, when) : bare)]
+    return [...bare, ...(slats ? [0, 0, 0, 0, 0] : covers ? factors(protectedAssembledSolarFactors, covered.global, covered.diffuse, when) : bare)]
   }
   // A door has no noise class, because nobody airs a room with it.
   const opens = window.type === 'door' || allowed?.includes(window.id) === false ? 0 : window.aouvMaxFraction, exposed = NOISE[noise.get(window)]
   refuse(opens !== 0 && exposed === undefined, 'INCOMPLETE', where + ' noise')
   const u = raw(window.uValue), covers = window.pmType !== undefined
-  const shutter = shutterOf(window, where)
-  return { row: [raw(window.area), annexOfWindow(window.orientation), raw(window.inclination), u, covers ? raw(window.uValueWithPM) : u,
+  const shutter = shutterOf(window, where), insulates = covers && !(slats && blinds.keepsConductance && window.gpmControl === 'auto')
+  return { row: [raw(window.area), annexOfWindow(window.orientation), raw(window.inclination), u, insulates ? raw(window.uValueWithPM) : u,
     ...both('c'), ...shutter,
     opens, ...openerOf(window, exposed ?? 0, automatic),
     covers ? PASSAGE[window.pmAirPassageClass] : 0,
-    masks.add({ reveal: window.revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where })], summer: () => both('e') }
+    masks.add({ reveal: window.revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where }), ...(slats?.heights ?? [])],
+  summer: () => [...both('e'), ...(slats?.vertical() ?? [])] }
 }
 
 /** Mean slope of the surfaces of a zone that count as roof for the wind, from the horizontal. */
@@ -271,9 +300,9 @@ function lossesOf(building, envelope, groupId, counts) {
 }
 
 /** The surfaces of one group and what they let through. Walls and bridges behind a glazed space stand in the list of that space. */
-function surfacesOf(building, group, { noise, opens, automatic }) {
+function surfacesOf(building, group, { noise, opens, automatic, blinds }) {
   const masks = new Masks(), behind = behindGlass(building), counts = ({ id }) => !behind.has(id), envelope = envelopeWithout(building)
-  const windows = building.envelope.windows.filter(({ groupId }) => groupId === group.id).map(window => windowOf(window, { masks, noise, automatic, opens: behind.has(window.id) ? [] : opens }))
+  const windows = building.envelope.windows.filter(({ groupId }) => groupId === group.id).map(window => windowOf(window, { masks, noise, automatic, blinds, opens: behind.has(window.id) ? [] : opens }))
   return { masks, windows, facets: facetsOf(envelope, group.id, counts, masks), ...lossesOf(building, envelope, group.id, counts) }
 }
 /** The list of glazed spaces of a building, each as the engine reads it. */
@@ -310,7 +339,7 @@ export const isPlainHouse = ({ zones, solarizedBuffers }) => !solarizedBuffers?.
  * The rooms of a house and what is around them, for each calculation. `numbers` takes what differs: the flow of the supply and of the extracted air, and
  * air, mass and moisture before the first hour. `opens`: the windows that open, where not all do. `summer`: what only the DH reads.
  */
-export function roomsOf(building, opens) {
+export function roomsOf(building, blinds, opens) {
   refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
   const [zone] = building.zones, [group] = zone.groups
   refuse(!isPlainHouse(building), 'NOT_A_HOUSE')
@@ -318,7 +347,7 @@ export function roomsOf(building, opens) {
   checkBuilding(building)
   refuse(!leaksOf(building, zone, group).any, 'NO_LEAK')
   const noise = lib.resolveBayOpeningNoiseExposure(building)
-  return { zone, group, ...partOf(building, zone, group, { people: peopleOf(zone), reference: building.regulatoryReferenceSurface.value, noise, opens }) }
+  return { zone, group, ...partOf(building, zone, group, { people: peopleOf(zone), reference: building.regulatoryReferenceSurface.value, noise, opens, blinds }) }
 }
 
 /** The list for the engine, once every number in it is one. */
@@ -390,7 +419,7 @@ function zoneOf(building, bbio, zone, { noise, timetables }) {
   const alone = building.zones.length === 1 && zone.groups.length === 1
   const groups = zone.groups.map(group => {
     const reference = group.regulatoryReferenceSurface?.value ?? (alone ? building.regulatoryReferenceSurface.value : NaN)
-    const { numbers } = partOf(building, zone, group, { people: people * raw(group.area) / area, reference, noise })
+    const { numbers } = partOf(building, zone, group, { people: people * raw(group.area) / area, reference, noise, blinds: blindsIn('bbio', namesOf('bbio', bbio.comparisonProfile)) })
     return [flats && group.surventilationTraversant ? 1 : 0, ...inletsOfGroup(shared?.airInlets ?? 'NONE', group),
       ...numbers(rooms ? [0, 0] : flowsOf(group, group.id === shared?.hallGroupId ? shared.hallVentilationSystems : undefined), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity)), ...(rooms ? lightOf(building, zone, group) : [])]
   })
@@ -405,7 +434,7 @@ function zoneOf(building, bbio, zone, { noise, timetables }) {
 export function numbersOf({ building, bbio }, timetables = () => 0) {
   known('bbio', bbio)
   if (isPlainHouse(building) && bbio.sharedZoneBbio === undefined) {
-    const { group, numbers } = roomsOf(building)
+    const { group, numbers } = roomsOf(building, blindsIn('bbio', namesOf('bbio', bbio.comparisonProfile)))
     return complete(numbers(flowsOf(group), startOf(bbio, group, bbio.initialHumidity)))
   }
   for (const { usage } of building.zones) refuse(usage !== HOUSE && usage !== FLATS && !lib.hasRooms(usage), 'NOT_A_HOUSE', 'use ' + usage)

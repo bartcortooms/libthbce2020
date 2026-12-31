@@ -7,7 +7,7 @@ import { BUILDING_VERSION, checkDeclarations, groupOf, preparedDh, rulesOfDh, ru
 import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity } from './cep-building.js'
 import { behindPlant, commonPipesInSummer, generationOf, plantIn } from './common-plant.js'
 import { fansOf } from './fans.js'
-import { complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw } from './layout.js'
+import { blindsIn, complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw } from './layout.js'
 import { besideOf, coolingOf, emitterOf, heatersOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
@@ -46,7 +46,7 @@ const partsOf = (prepared, { homes, adultsPerM2 }, given) => prepared.map((one, 
 export function dhOfGroups(studies, shared, timetables) {
   const prepared = studies.map((study, i) => preparedDh(study, shared.plans[i])), [{ building, declarations: { floorAboveGround } }] = prepared
   for (const { declarations } of prepared) checkDeclarations(declarations)
-  const parts = partsOf(prepared, shared, ({ declarations }) => ({ opens: openedBays(declarations.bayOpenings), inlets: declarations.airInlets })), beside = []
+  const parts = partsOf(prepared, shared, ({ declarations }) => ({ opens: openedBays(declarations.bayOpenings), blinds: blindsIn('dh', namesOf('dh', declarations.comfortProfile)), inlets: declarations.airInlets })), beside = []
   const groups = parts.flatMap(({ declarations, own, zone, meanGroup, rooms, solar }) => {
     const context = { group: meanGroup, usage: zone.usage, location: building.location, siteAltitude: declarations.siteAltitude, coolTankRoom: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
     beside.push(...besideOf(declarations, context, own))
@@ -72,7 +72,7 @@ export function cepOfGroups(studies, shared, timetables, dhs, climate) {
     // The lifts stand in every group in the same words, with all flats of the zone, and so do the panels.
     lifts = sharedUsesOf(thc, zone, edition, true).lifts
   }
-  const parts = partsOf(prepared, shared, ({ thc }) => ({ opens: openedBays(thc.bayOpenings), inlets: thc.airInlets, start: startOf(thc.initialCheckpoint).rooms })), beside = []
+  const parts = partsOf(prepared, shared, ({ thc }) => ({ opens: openedBays(thc.bayOpenings), blinds: blindsIn('cep'), inlets: thc.airInlets, start: startOf(thc.initialCheckpoint).rooms })), beside = []
   const groups = parts.flatMap(({ thc, own, meanGroup, rooms }, i) => {
     const context = contextOf(prepared[i], rules, meanGroup), equipment = { ...thc, sharedHp: thc.sharedSystem }
     beside.push(...besideOf(equipment, context, own))

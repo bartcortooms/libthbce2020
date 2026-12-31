@@ -9,7 +9,7 @@ export const refusals = {
   SOLARIZED_BUFFER: 'a glazed space (véranda) touches two zones, or has something behind it that this calculation does not know',
   BUFFER_WINDOW: 'a window stands towards an unheated space with its own heat balance',
   POINT_BRIDGE: 'there are point thermal bridges',
-  VENETIAN_BLIND: 'a window has a Venetian blind',
+  VENETIAN_BLIND: 'a window has a Venetian blind that is not complete, or is not vertical',
   SECOND_PROTECTION: 'a window has a second protection against glare',
   PRODUCT_WINDOW: 'a window has light factors that belong to a product declaration',
   VEGETATED: 'a wall or roof has plants on it, with factors that change in the year',
