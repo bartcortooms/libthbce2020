@@ -7,6 +7,7 @@ import yaml
 
 SPEC = Path(__file__).resolve().parents[3] / 'spec'
 SPLIT = 'home-with-split-units-and-a-water-heater-on-stale-air'
+TANKED = 'reversible-heat-pump-with-a-tank'
 FLOOR = 'house-with-floor-heating-and-radiators'
 
 
@@ -58,6 +59,70 @@ def two_kinds_of_water_heater(plan, year, house, things):
     for n, thing in enumerate(('water-generation', 'water-generation-2')):
         given.append({'input': f'generation-control@{thing}/hot-water.Q_sys', 'is': f'all_of([hot-water-pipes-of-a-group@group.Q_w_2nd_e][{n}])'})
     year['checks'] += [c | {'name': c['name'] + ', the second kind', 'of': [second(one) for one in c['of']]} for c in copy.deepcopy(year['checks']) if second(str(c)) != str(c)]
+
+
+def one_machine_for_air_and_water(plan, year, house, things):
+    """The home with split units, whose outdoor unit also warms the tank, as the heat pump of the reversible one does. The electric heaters of the hall and the bathroom stay a generation of their own."""
+    kind = 'Th-D' if year['home'].startswith('dh') else 'Th-C'
+    known = yaml.safe_load((SPEC / 'year' / 'buildings' / f'{TANKED}.yaml').read_text())
+    theirs = yaml.safe_load((SPEC / 'buildings' / f'{TANKED}.yaml').read_text())['things']
+    names = {'generation': 'air-generation', 'pump': 'outdoor-unit', 'water-generation': 'air-generation', 'water-heater': 'outdoor-unit', 'heating-data': 'outdoor-unit/heating', 'hot-water-data': 'outdoor-unit/hot-water'}
+    def renamed(x):
+        text = re.sub(rf"(?<=@)({'|'.join(names)})(?=[/'.\\]|$)", lambda m: names[m[1]], repr(x))
+        return eval(text)
+    # The things: one generation for the air and the tank, and one machine.
+    for thing in ('water-generation', 'water-heater'):
+        del things[thing]
+    things['group']['with'].remove('water-generation')
+    for thing, model in (('air-generation', 'generation'), ('outdoor-unit', 'pump'), ('tank', 'tank')):
+        for key in ('words', 'words_for'):
+            if key in theirs[model]:
+                things[thing][key] = theirs[model][key]
+    things['tank'] |= {'part_of': 'air-generation'}
+    things['outdoor-unit'] |= {'part_of': 'tank'}
+    things['air-generation']['runs'] |= {'generation-control': 'all'}
+    things['outdoor-unit']['runs'] |= {k: v for k, v in theirs['pump']['runs'].items() if k != 'heat-pump-part-load-data'} | {'heat-pump-performance-table': ['heating', 'hot-water']}
+
+    # The order: hot water first, then cold, then heat, the last with what the reversible machine has more.
+    order = year['order']
+    gone = ('heat-pump-water-heater-data@', 'heat-pump-extract-air-limit@', 'heat-pump-part-load-data@outdoor-unit/hot-water')
+    for part, steps in order.items():
+        if part == 'without':
+            continue
+        kept = []
+        for step in (renamed(s) for s in steps):
+            once = not step.startswith(('heat-pump-at-full-load@outdoor-unit/hot-water', 'tank-', 'heat-of-several-heaters'))
+            if not step.startswith(gone) and not (once and step in kept):
+                kept.append(step.replace('heat-pump-in-an-hour@outdoor-unit/hot-water', 'heat-pump-hot-water-before-heating@outdoor-unit/hot-water'))
+        order[part] = kept
+    hour = order['hour']
+    at = hour.index('heat-pump-at-full-load@outdoor-unit/heating')
+    hour[at:at] = ['heat-of-several-heaters@air-generation/heating', 'demand-on-one-of-several-heaters@outdoor-unit/heating']
+    # Its electricity adds up behind all of them.
+    for step in ('source-electricity-by-use@outdoor-unit', 'heat-pump-air-source-fans@outdoor-unit', 'generation-totals@air-generation'):
+        assert hour.index(step) > hour.index('heat-pump-in-an-hour@outdoor-unit/heating')
+
+    # What is known of the tank and of its heater comes from the reversible machine, and the rest stays.
+    own = [d for d in plan['data'] if d['at'].partition('/')[0] not in ('water-generation', 'water-heater', 'tank') and not (d['at'] == 'air-generation' and d['component'] in ('generation-totals', 'heat-of-several-heaters', 'season-of-a-generation'))
+           and not (d['at'] == 'outdoor-unit' and d['component'] in ('source-electricity-by-use', 'demand-on-a-machine-that-cools'))]
+    for d in own:
+        if d['component'] == 'heat-pump-in-an-hour' and d['at'].startswith('outdoor-unit'):
+            d['values'].pop('R_puis_dispo', None)
+        if d['component'] == 'generation-control' and d['at'] == 'air-generation':
+            d['at'] = 'air-generation/heating'
+        if d['component'] == 'recovered-losses' and 'Rat_surf_gen' in d['values']:
+            d['values']['Rat_surf_gen'] = [1, 1]
+    taken = lambda d: (d['at'].partition('/')[0] in ('tank', 'hot-water-data') or d['at'] in ('pump/base', 'pump/hot-water', 'generation/hot-water') or d['at'] == 'pump/heating' and d['component'] == 'demand-on-one-of-several-heaters'
+                       or d['at'] == 'pump' and d['component'] in ('source-electricity-by-use', 'demand-on-a-machine-that-cools') or d['at'].startswith('generation') and d['component'] in ('generation-totals', 'heat-of-several-heaters', 'season-of-a-generation'))
+    plan['data'] = own + [{k: v for k, v in d.items() if k != 'at'} | {'at': renamed('@' + d['at'])[1:]} for d in copy.deepcopy(known['data']) if taken(d)]
+
+    # The links of the hour, renamed, with those of a heater that is alone in a cascade and rests while it cools.
+    given = [renamed(g) for g in plan['given'] if 'heat-pump-water-heater-data' not in str(g)]
+    more = [renamed(g) for g in known['given'] if 'first_pass' in g and 'heat-of-several-heaters' in str(g) or g.get('all_0') == 'heat-pump-in-an-hour@pump/heating']
+    plan['given'] = given + more
+    year['checks'] = [renamed(c) for c in year['checks'] if 'water-heater' not in str(c)] + [
+        {'name': 'heat of the outdoor unit for the tank, kWh', 'rule': 'kWh', 'of': ['heat-pump-hot-water-before-heating@outdoor-unit/hot-water.Q_fou']},
+        {'name': 'hours of a restart that do not count', 'rule': 'hours at 1', 'of': ['heat-of-several-heaters@air-generation/heating.hors_compte']}]
 
 
 def warm_floor_and_electric_heaters(plan, year, house, things):

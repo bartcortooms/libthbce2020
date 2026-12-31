@@ -256,6 +256,14 @@ pub(crate) fn equipment(rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equi
 }
 
 /// The same without the ventilation, which moves no air then.
+///
+/// Kind 2 of the hot water is the heat pump of the rooms, with the tank, the exchanger, the table for hot water, its limits and `counted` of `water_of_a_tank`. It goes with these kinds of heating:
+/// - 1, a machine on the water of the heating;
+/// - 4, a machine that blows warm air (Machine::HeatingAir);
+/// - 5, if the first of the heaters is such a machine (2 in its list) and all others are electric (0). The first heater makes the hot water;
+/// - 0, in the summer comfort only. Nothing of the heating is asked there, and the air around the tank follows the heating season all the same (p. 670).
+///
+/// The power at rest is that of the machine for heating, for all its uses (p. 808). What cools comes after the equipment, as with kind 1. Its flag `reversible` says that it is this machine.
 pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let ground = ground(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
@@ -309,8 +317,19 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
     if ground.is_some() && kind != 2 {
         return Err("flat: a heat pump on the ground makes the hot water too".into());
     }
-    if kind == 2 && source != 1 || kind == 3 && source != 2 {
-        return Err("flat: the hot water needs the heat pump or the boiler of the heating".into());
+    if kind == 2 {
+        // The heat pump of the rooms warms the tank too: one on the water of the heating, or one that blows warm air (sheet 16.3, p. 1429), alone or as the first
+        // of several heaters with electric ones beside it. With source 0 the machine is not described. `plant.rs` takes that in the summer comfort only.
+        let warms = match &systems[..] {
+            [first, others @ ..] if source == 5 => matches!(first.source, HeatSource::Pump(_)) && others.iter().all(|s| matches!(s.source, HeatSource::Joule(_))),
+            _ => matches!(source, 0 | 1 | 4),
+        };
+        if !warms || ground.is_some() && source != 1 {
+            return Err("flat: the hot water needs the heat pump of the heating: on its water, on the air of the rooms, or on that air as the first heater with only electric ones beside it. On the ground it needs the first".into());
+        }
+    }
+    if kind == 3 && source != 2 {
+        return Err("flat: the hot water needs the boiler of the heating".into());
     }
     Ok(Equipment {
         flows: ExtractFlows::default(),

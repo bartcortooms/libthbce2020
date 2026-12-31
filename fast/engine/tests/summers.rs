@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, block_boiler, block_generation, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -640,6 +640,36 @@ fn a_home_with_two_kinds_of_water_heater() {
     none[2] = 0.0;
     refused(&joined(&[&[1.0], &none]), "a number of 1 or more");
     refused(&[1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 0.0], "neither heats nor makes hot water");
+}
+
+/// The machine that warms the air of a home and its tank. Nothing of its heating counts in the summer comfort, so the same tank stands in the same air if the machine is not described (source 0), and if electric heaters stand beside it.
+#[test]
+fn one_machine_for_the_air_and_the_tank() {
+    let mut s = site();
+    let warm = joined(&[&[4.0], &split_unit()[0]]);
+    let mut home = |heating: Option<&[f64]>, beside: &[f64]| {
+        let (emitter, own) = one_machine_for_air_and_water(heating);
+        let v = house_with(&s, &known_house(), &emitter, &own, beside);
+        s.desk.building_dh(s.place, s.rules, &v, &[], false)
+    };
+    let [alone, first, unknown] = [Some(&warm[..]), None, Some(&[0.0][..])].map(|heating| home(heating, &[]).unwrap());
+    println!("one machine for the air and the tank: {alone:?}");
+    assert!(alone[0] > 100.0);
+    assert_eq!(alone, unknown);
+    assert_eq!(first, unknown);
+    // A tank of another heat pump stands at 23 °C all year (the reading season-of-the-generation), and not at 20 °C while the rooms are heated. It loses less then.
+    let mut own = one_machine_for_air_and_water(None).1;
+    own[9] = 1.0;
+    own.insert(22, 0.0);
+    let limits = own[93..96].to_vec();
+    own.splice(93.., split_unit()[0][50..54].iter().copied().chain(limits).chain([3.0, 9000.0]));
+    let v = house_with(&s, &known_house(), &one_machine_for_air_and_water(None).0, &own, &[]);
+    let other = s.desk.building_dh(s.place, s.rules, &v, &[], false).unwrap();
+    println!("a machine for the tank alone: {other:?}");
+    assert!(other[0] != alone[0] && (other[0] - alone[0]).abs() < 5.0);
+    // Equipment beside the first that heats nothing has no machine for its rooms.
+    let v = house_with(&s, &known_house(), &one_machine_for_air_and_water(None).0, &own, &joined(&[&[1.0, 0.0, 0.0, 1.0], &one_machine_for_air_and_water(Some(&[0.0])).1]));
+    assert!(s.desk.building_dh(s.place, s.rules, &v, &[], false).unwrap_err().contains("does not heat them"));
 }
 
 /// A heat pump warms the floor below, and electric heaters the rooms above (`other-summers.json`).

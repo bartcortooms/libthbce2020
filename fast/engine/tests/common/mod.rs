@@ -312,6 +312,20 @@ pub fn two_kinds_of_water_heater() -> ([f64; 6], Vec<f64>, Vec<f64>) {
 
 /// The house of `year/buildings/house-with-floor-heating-and-radiators.yaml` with electric heaters in place of the radiators, of `two_of_a_kind.py`: its emitter for heating, the heat pump with its tank and the pipes of the floor
 /// as `flat_plant::heaters` reads them, and the electric heaters in the list of `beside.rs`.
+/// The emitters of that home, and its equipment with one machine for the air and a tank of 180 litres. `heating` is the way in `flat_plant::heaters` that heats its rooms: its unit with electric heaters beside it if nothing is given.
+pub fn one_machine_for_air_and_water(heating: Option<&[f64]>) -> ([f64; 6], Vec<f64>) {
+    let (emitter, first, _) = two_kinds_of_water_heater();
+    let litres = weekly_litres(100.0);
+    let lost = 1163.0 * 6.0 * 100.0 / 80.0 * PI * 0.007 * 0.007 * 3.0;
+    let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.7, pabs: 1.6 }).unwrap();
+    let own = joined(&[
+        &[0.0, litres * tap_correction(1.0, 0.0, 0.0, Bath::Standard).unwrap(), litres, 53.0, lost, 0.0, 1.0, 1.0, 0.0, 2.0],
+        &[180.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.4, 1080.0],
+        &cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -15.0, 63.0, 1.0],
+        heating.unwrap_or(&first[first.len() - 64..]),
+    ]);
+    (emitter, own)
+}
 pub fn warm_floor_and_electric_heaters() -> ([f64; 6], Vec<f64>, Vec<f64>) {
     let (floor, rest) = (56.0 / 108.0, 52.0 / 108.0);
     let litres = weekly_litres(108.0);

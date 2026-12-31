@@ -80,6 +80,9 @@ pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>) -> R<Ve
         if (part == 0.0) != heats_nothing(&equipment) {
             return Err("BESIDE: equipment has a part of the heating and heaters, or neither, with the heaters 0".into());
         }
+        if part == 0.0 && matches!(equipment.water, WaterSource::HeatingPump { .. }) {
+            return Err("BESIDE: hot water of the heat pump of the rooms, in equipment that does not heat them".into());
+        }
         if part == 0.0 && warms_no_water(&equipment) {
             return Err("BESIDE: equipment that neither heats nor makes hot water".into());
         }
