@@ -1,5 +1,6 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
+import type { GbxmlReading } from '../../dist/gbxml/index.js'
 import type { Quick } from './quick.ts'
 import type { OnePlant } from './plant-year.ts'
 import type { InParts } from './parts.ts'
@@ -351,6 +352,8 @@ export type Order =
       engine?: Uint8Array<ArrayBuffer> | undefined
       list: readonly (({ house: Declared } & WorkerInput['weather']) | undefined)[]
     }
+  /** The text or the bytes of a gbXML file, to be read. */
+  | { type: 'shape'; source: string | Uint8Array }
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (
   | ({ type: 'progress' } & Progress)
@@ -359,6 +362,8 @@ export type Answer = { run?: number | undefined } & (
   | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves; parts?: Run['parts'] }
   | { type: 'day'; day: number; part?: Part | undefined; rows: HourRecord[] }
   | { type: 'probe'; figures: Figures }
+  /** The shape in a gbXML file, or why it was refused. */
+  | { type: 'shape'; reading: GbxmlReading }
   /** For each house the figures that the fast calculation knows, or nothing at all where it cannot run. */
   | { type: 'quick'; found: readonly (Quick | undefined)[] | undefined }
   | { type: 'error'; message: string }
@@ -507,7 +512,7 @@ export interface House extends Version {
   /** What was opened: the same content is not opened twice. */
   content: string
   study?: OpenedStudy | undefined
-  /** What was read of a Sweet Home 3D file, with the answers to what it does not say. */
+  /** What was read of a Sweet Home 3D or gbXML file, with the answers to what it does not say. */
   brief?: Brief | undefined
   /** What it is compared with: the house before its changes, or before the change on trial. */
   start?: Version | undefined
@@ -580,6 +585,8 @@ export interface State extends View, Version {
   done: Partial<Record<Figure, number>>
   error: string
   notice: string
+  /** A part of the page did not come: over the line, or because the site has changed since. */
+  unloaded: { words: string; gone: boolean } | undefined
   warning: string
   trial: Trial | undefined
   variants: readonly Variant[] | undefined

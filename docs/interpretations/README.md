@@ -455,5 +455,11 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-572 | The default airtightness in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-573 | Several balanced units for the same rooms | [Offices](offices.md#dh-of-offices) |
 | AMB-574 | A boiler with more power at part load than at full load | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-575 | One part of a house before another | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
+| AMB-576 | Where a roof has gables | [Walls, ground and unheated spaces](walls.md#ground-and-unheated-attic) |
 | AMB-580 | The setpoint that shuts the windows in the Bbio | [Opening the windows, and air through the envelope](openings.md#when-a-window-opens) |
 | AMB-581 | The setpoints that decide on the seasons of the Bbio | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-584 | Own settings of windows that open automatically | [Offices](offices.md#dh-of-offices) |
+| AMB-585 | Air inlets of offices and teaching | [Offices](offices.md#dh-of-offices) |
+| AMB-586 | One extraction fan for several groups of offices or teaching | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
+| AMB-587 | Air handling units that blow air from the rooms in again | [Offices](offices.md#dh-of-offices) |

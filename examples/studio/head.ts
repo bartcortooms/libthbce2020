@@ -712,7 +712,9 @@ export function renderTabs() {
           if (phone()) el('tabs').scrollIntoView({ block: 'start' })
         },
         onkeydown: event => {
-          const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key as 'ArrowLeft']
+          // On a computer they stand under each other. On a phone up and down scroll the page.
+          const down = phone() ? {} : { ArrowDown: 1, ArrowUp: -1 },
+            by = { ArrowRight: 1, ArrowLeft: -1, ...down }[event.key as 'ArrowLeft']
           if (!by) return
           event.preventDefault()
           const next = mains[(mains.indexOf(key) + by + mains.length) % mains.length]
@@ -723,6 +725,7 @@ export function renderTabs() {
       inside
     )
   el('tabs').classList.toggle('ofFile', Boolean(file))
+  el('tabs').setAttribute('aria-orientation', phone() ? 'horizontal' : 'vertical')
   show(
     el('tabs'),
     mains.map(key => {

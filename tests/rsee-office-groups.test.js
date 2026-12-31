@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { change, networkOffice, officeFile } from './rsee-office-file.js'
-import { cut, equipped, floorArea, group, taught, twoUnits, withUnits } from './rsee-office-groups-file.js'
+import { aired, cut, equipped, floorArea, taught, recirculating, twoUnits, withUnits } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const codes = notes => notes.map(({ code }) => code)
@@ -44,17 +44,24 @@ it('has no Cep when water warms the air in more than one unit of the same rooms,
 })
 
 it('gives the Cep of groups that share their heaters and their tank, which is that of one group (AMB-492)', async () => {
-  const two = importRseeOfficeGroups(equipped(0.25, 0.75)), one = importRseeOfficeGroups(equipped(1))
-  for (const { declaration: { officeEquipment: own }, mapped, withoutCep } of two.groups) {
+  // One fan draws air out of the toilets of both, and air comes in through inlets (AMB-585 and AMB-586).
+  // Their unit blows air from the rooms in again (AMB-587).
+  // The first of the two is marked as the Hall. Alike groups pass it no air, so that changes nothing (AMB-470).
+  const two = importRseeOfficeGroups(recirculating(aired(equipped(0.25, 0.75), 0.25, 0.75)).replace('<SU>', '<Is_Hall>1</Is_Hall><SU>')), one = importRseeOfficeGroups(recirculating(aired(equipped(1), 1)))
+  const airOf = ({ groups }) => groups.map(({ declaration: { officeEquipment: { ventilation: { airInlets, extractOnly: [{ fan }] } } } }) => [airInlets.module, fan.inUseW, fan.whenEmptyW])
+  expect([airOf(two), airOf(one)]).toEqual([[[150, 3, 2.75], [450, 9, 8.25]], [[600, 12, 11]]].map(groups => groups.map(values => values.map(value => expect.closeTo(value, 9)))))
+  expect([two.options, one.options]).toEqual([{ hall: { groupId: two.groups[0].declaration.building.zones[0].groups[0].id } }, {}])
+  for (const { declaration: { officeEquipment: own }, mapped, approximated, withoutCep } of two.groups) {
     expect(withoutCep).toEqual([])
     expect(codes(mapped)).toContain('SHARED_PLANT')
+    expect(codes(approximated)).toEqual(expect.arrayContaining(['OFFICE_AIR_INLETS', 'SHARED_EXTRACTION', 'OFFICE_RECIRCULATION']))
     expect([own.heating, own.hotWater]).toMatchObject([{ kind: 'ELECTRIC', sharedAs: 'heaters-5', nominalPowerW: 6000 }, { kind: 'ELECTRIC_TANKS', sharedAs: 'tank-8', volumeL: 100 }])
   }
   const { heating, hotWater } = one.groups[0].declaration.officeEquipment
   expect([heating.sharedAs, hotWater.sharedAs]).toEqual([undefined, undefined])
   // By hand: two networks of 3 m behind each of the two records of taps, and two of 1 m outside behind the second.
   expect(hotWater).toMatchObject({ needAreaM2: expect.closeTo(floorArea, 9), pipes: { lengthM: 12, outside: { lengthM: 2, bufferFactor: 1 } } })
-  const climate = teachingClimate(siteOf(one.groups[0].declaration)), cepOf = async ({ groups }) => (await simulateGroups(groups.map(({ declaration }) => compileBioclimatic(declaration, climate)), { indicators: ['cep'] })).cep.value
+  const climate = teachingClimate(siteOf(one.groups[0].declaration)), cepOf = async ({ groups, options }) => (await simulateGroups(groups.map(({ declaration }) => compileBioclimatic(declaration, climate)), { indicators: ['cep'], ...options })).cep.value
   const [split, whole] = [await cepOf(two), await cepOf(one)]
   expect(split).toBeCloseTo(whole, 5)
 }, 90000)
@@ -125,11 +132,12 @@ it('names an option of the program that nothing explains, and what stands in the
   const option = importRseeOfficeGroups(change(officeFile, ['</Simu>', '<Option_Sensibilite>3</Option_Sensibilite></Simu>']))
   expect(codes(option.groups[0].blockers)).toEqual([])
   expect(codes(option.groups[0].approximated)).toContain('RUN_OPTION')
-  // One fan for the toilets of two groups.
-  const both = importRseeOfficeGroups(officeFile.replace(group, () => group + group))
+  // Inlets of the groups that open at other pressures (p. 150).
+  const mixed = aired(cut(0.4, 0.6), 0.4, 0.6), at = mixed.lastIndexOf('<Entree_Air_Collection>')
+  const both = importRseeOfficeGroups(mixed.slice(0, at) + mixed.slice(at).replaceAll(/<Type_entree_air>0<\/Type_entree_air><Module>/g, '<Type_entree_air>1</Type_entree_air><Module_2>99</Module_2><Delta_P1_AR>20</Delta_P1_AR><Delta_P2_AR>100</Delta_P2_AR><Module_1>').replaceAll('</Module>', '</Module_1>'))
   for (const { declaration, blockers } of both.groups) {
     expect(declaration).toBeUndefined()
-    expect(codes(blockers)).toEqual(['SHARED_EXTRACTION'])
+    expect(codes(blockers)).toEqual(['AIR_INLET_TYPE'])
   }
   expect(() => importRseeOfficeGroups(syntheticRsee({}))).toThrow(/homes/)
 })

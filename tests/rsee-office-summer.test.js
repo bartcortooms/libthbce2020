@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
 import { change, coil, electricOffice, machineOffice, networkOffice, officeFile as file } from './rsee-office-file.js'
+import { recirculating } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const read = (...pairs) => importRseeOffice(change(file, ...pairs))
@@ -96,10 +97,21 @@ describe('the ducts of a unit outside the heated rooms', () => {
   })
 })
 
+it('reads a unit that blows air from the rooms in again, and names a share that its flows contradict (AMB-587)', () => {
+  const again = recirculating(file), { declaration, approximated } = importRseeOffice(again), { unit } = declaration.officeEquipment.ventilation
+  // The code of its outlets for control by people does not count (p. 337).
+  expect(unit).toMatchObject({ recirculation: { control: 'OPTIMISED', leastFreshAirUpToC: 12, allFreshAirAtC: 18 }, supply: { terminals: [{ flowInUse: 400, flowWhenEmpty: 40, freshFlowInUse: 160, control: 'NONE' }] },
+    extract: { terminals: [{ flowInUse: 400, flowWhenEmpty: 40, control: 'NONE' }] }, fans: { supply: { inUseW: 100, whenEmptyW: 10 }, extract: { inUseW: 90, whenEmptyW: 9 } } })
+  expect(codes(approximated)).toContain('OFFICE_RECIRCULATION')
+  const named = share => codes(importRseeOffice(again.replace('<T_ENC>', `<T_aux_AN>${share}</T_aux_AN><T_ENC>`)).approximated).includes('FRESH_SHARE_CONTRADICTED')
+  expect([0.4, 40, 0.25].map(named)).toEqual([false, false, true])
+})
+
 describe('what stands in the way', () => {
   it.each([
     ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<']],
     ['a humidifier in the fresh air', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Humidification_Ete>2<', '<Type_Humidification_Ete>1<']],
+    ['a code that the format does not explain', 'OFFICE_UNIT_CODE', ['<Type_Ventilation_Mecanique>1<', '<Type_CTA_DAC>1</Type_CTA_DAC><Type_Ventilation_Mecanique>1<']],
     ['a system that is not there', 'OFFICE_VENTILATION_SYSTEM', ['<Id_Systeme_Mecanique>2<', '<Id_Systeme_Mecanique>9<']],
     ['a control beside the factor of another', 'OFFICE_VENTILATION_VALUES', ['<Cndbnr_Value>0.8<', '<Cndbnr_Value>0.6<']],
     ['extra ventilation without its settings', 'OFFICE_VENTILATION_VALUES', ['>21 8 23 20 2 12<', '>21 8<']],
@@ -109,6 +121,10 @@ describe('what stands in the way', () => {
     const { declaration, blockers } = read(pair)
     expect(declaration).toBeUndefined()
     expect(codes(blockers)).toEqual([code])
+  })
+  it.each([['without all its flows', ['', '']], ['with more fresh air than it moves', ['<Qv_souf_ZN_occ>160<', '<Qv_souf_ZN_occ>500<']], ['with its limits in the wrong order', ['<T_ENC>12<', '<T_ENC>19<']]])('is a unit that blows air in again %s', (_, pair) => {
+    const again = recirculating(file), text = pair[0] ? change(again, pair) : again.replace(/<Qv_souf_CH>.*?<\/Qv_souf_CH>/, '')
+    expect(codes(importRseeOffice(text).blockers)).toEqual(['OFFICE_VENTILATION_VALUES'])
   })
   it('is another use: this function reads offices, and the others homes', () => {
     expect(() => importRseeOffice(syntheticRsee({}))).toThrow(/importRseeSummer/)
@@ -126,7 +142,7 @@ it('has the highest value allowed when the file has the date and the category', 
   const dated = read(['</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'], ['<SU>100<', '<Categorie_CE>1</Categorie_CE><SU>100<'])
   expect(dated.declaration.dhFiling).toEqual({ permitDepositDate: '2025-02-01', category: 1 })
 })
-describe('windows that open automatically (AMB-394)', () => {
+describe('windows that open automatically (AMB-394 and AMB-584)', () => {
   const automatic = settings => ['<Has_Gestion_Auto_Ouverture>0<', '<Param_OuvBaie_Ete>' + settings + '</Param_OuvBaie_Ete><Has_Gestion_Auto_Ouverture>1<']
   it('follow the default settings of the text when those of the file are zero', () => {
     const { declaration, mapped } = read(automatic('0 0 0 0 0 0')), { automaticWindows } = declaration.officeEquipment
@@ -135,9 +151,15 @@ describe('windows that open automatically (AMB-394)', () => {
     expect(declaration.building.envelope.windows.find(({ id }) => id === automaticWindows[0]).aouvMaxFraction).toBeGreaterThan(0)
     expect(importRseeOffice(file).declaration.officeEquipment).not.toHaveProperty('automaticWindows')
   })
-  it('are refused with settings of their own', () => {
-    const { declaration, blockers } = read(automatic('24 23 22 21 10 2'))
-    expect([declaration, codes(blockers)]).toEqual([undefined, ['OFFICE_WINDOW_SETTINGS']])
+  it('take their own settings when the code of the file says so, and the default ones when it says that', () => {
+    const numbers = code => read(['<Has_Gestion_Auto_Ouverture>0<', `<Param_OuvBaie_Hiver>3 1 26 2 12 18</Param_OuvBaie_Hiver><Param_OuvBaie_MiSaison>3 1 24 2 10 18</Param_OuvBaie_MiSaison>
+      <Param_OuvBaie_Ete>2.5 1 21 0 8 16</Param_OuvBaie_Ete><Valeur_Declaree_Defaut_Ouverture_Baie_Auto>${code}</Valeur_Declaree_Defaut_Ouverture_Baie_Auto><Has_Gestion_Auto_Ouverture>1<`])
+    const own = numbers(1), byDefault = numbers(2), [window] = own.declaration.officeEquipment.automaticWindows
+    // By equation 343 of the 2012 method: shut at 21 °C, from 22 °C, from 23.5 °C and open at 24.5 °C.
+    expect(window.coolingSeason).toEqual({ shutAtC: 21, shutsBelowC: 22, opensAboveC: 23.5, openAtC: 24.5, outdoorShutAtC: 8, outdoorOpenAtC: 16, outdoorColderByK: 0 })
+    expect([window.heatingSeason.shutAtC, window.betweenSeasons.shutAtC, codes(own.approximated).includes('AUTOMATIC_WINDOWS_OWN')]).toEqual([26, 24, true])
+    expect([byDefault.declaration.officeEquipment.automaticWindows, codes(byDefault.approximated).includes('AUTOMATIC_WINDOWS_CODE')]).toEqual([[window.id], true])
+    expect([numbers(0), read(automatic('3 1 26 2 12 18'))].map(({ declaration, blockers }) => [declaration, codes(blockers)])).toEqual(Array(2).fill([undefined, ['OFFICE_WINDOW_SETTINGS']]))
   })
 })
 describe('the rule closest to official results', () => {
@@ -168,6 +190,10 @@ describe('the rule closest to official results', () => {
     for (const word of ['slow-storage', 'windows', 'wind-sector-limit']) expect(compile({ comfortProfile: 'hypotheses:' + word })).toThrow(/found in homes only/)
     for (const word of ['no-hall-light', 'hot-water-at-full-load', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
     expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
+    const [{ id }] = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0), own = { shutAtC: 22, shutsBelowC: 23, opensAboveC: 25, openAtC: 26, outdoorShutAtC: 8, outdoorOpenAtC: 16, outdoorColderByK: 2 }
+    const seasons = { id, heatingSeason: own, betweenSeasons: own, coolingSeason: own }
+    expect(compile({ automaticWindows: [seasons] })).not.toThrow()
+    expect(compile({ automaticWindows: [{ ...seasons, coolingSeason: { ...own, openAtC: 25 } }] })).toThrow(/Figures 61 and 62/)
   })
 })
 
@@ -235,6 +261,11 @@ describe('the energy', () => {
     for (const used of [heat, hotWater, lighting, ventilation]) expect(used).toBeGreaterThan(0)
     expect(dh.value).toBeGreaterThan(1150)
     expect(cooling).toBeCloseTo(7.2 / 2.3, 9)
+    // A control that opens the windows in the cold too makes the heaters work more (AMB-394 and AMB-584).
+    const always = { shutAtC: 5, shutsBelowC: 6, opensAboveC: 7, openAtC: 8, outdoorShutAtC: -31, outdoorOpenAtC: -30, outdoorColderByK: 0 }
+    const automaticWindows = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0).map(({ id }) => ({ id, heatingSeason: always, betweenSeasons: always, coolingSeason: always }))
+    const aired = await simulate(compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, automaticWindows } }, teachingClimate(siteOf(declaration))), { indicators: ['cep'] })
+    expect(aired.office.cep.detail.finalKWhPerM2.heating).toBeGreaterThan(heat)
   }, 90000)
   it.each([['a heat pump', ['<Generateur_Effet_Joule>', '<PAC>'], ['</Generateur_Effet_Joule>', '</PAC>']], ['pipes that lose heat', ['<Id_Gen>5<', '<Lvc_Prim>4</Lvc_Prim><Id_Gen>5<']],
     ['heaters of two kinds', ['<Rat_s_ch>0.4<', '<detection_presence>1</detection_presence><Rat_s_ch>0.4<']], ['no programme', ['<Type_Pgrm_Ch>2<', '<Type_Pgrm_Ch>0<']],

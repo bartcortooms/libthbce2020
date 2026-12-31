@@ -840,17 +840,18 @@ type ImportedGroup = ReturnType<typeof importGroup>
  * How the groups of one zone exchange air in Bbio: through a Hall without volume, or through the group that the file marks as the Hall (AMB-215).
  * As with one group, the inlets of the project are left out (AMB-165).
  */
-export function sharedAirOf(groups: readonly { readonly isHall: boolean, readonly hygieneFlow: number, readonly group: { readonly id: string, readonly area: number } }[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
+export function sharedAirOf(groups: readonly { readonly isHall: boolean, /** Absent where the use fixes the airflow (AMB-470). */ readonly hygieneFlow?: number, readonly group: { readonly id: string, readonly area: number } }[], zoneId: string, floorAboveGround: number, { mapped }: ZoneContext, prefix: string) {
   const halls = groups.filter(({ isHall }) => isHall), [hall] = halls
   if (halls.length > 1) refuse('INVALID_FILE', prefix + halls.length + ' groups are marked as the Hall (Groupe/Is_Hall). A zone has one at most (Annexe III §5.5.3.1, p. 133).')
   mapped.append('SEVERAL_GROUPS', prefix + groups.length + ' groups with their own temperatures share the air of one zone. It has one indoor pressure, and air passes from group to group through a Hall (Annexe III §5.5.3, pp. 133 and 134).' +
     (hall ? '' : ' The file names no Hall, so the air is mixed in one without volume.'), groups.length)
   const base = { zoneId, airInlets: 'NONE', floorAboveGround }
   if (!hall) return { ...base, hall: 'FICTITIOUS' }
-  const { group: { id: groupId, area }, hygieneFlow } = hall, flow = { base: hygieneFlow, peak: hygieneFlow }
-  mapped.append('HALL_GROUP', prefix + 'Group ' + (groups.indexOf(hall) + 1) + ', with ' + area + ' m² of living area, is marked as the Hall of the zone (Groupe/Is_Hall 1). The air between the other groups passes through it, as the file says. ' +
-    'The text means a circulation space (Annexe III §5.5.3.1, p. 133). If this group holds homes, the mark may be a mistake in the study (AMB-215).', 1)
-  return { ...base, hall: 'REAL', hallGroupId: groupId, hallVentilationSystems: [{ systemId: groupId + '-conventional', groupId, supply: flow, extract: flow }] }
+  const { group: { id: groupId, area }, hygieneFlow } = hall, homes = hygieneFlow !== undefined, flow = homes && { base: hygieneFlow, peak: hygieneFlow }
+  mapped.append('HALL_GROUP', prefix + 'Group ' + (groups.indexOf(hall) + 1) + ', with ' + area + ' m² of ' + (homes ? 'living' : 'useful') + ' area, is marked as the Hall of the zone (Groupe/Is_Hall 1). The air between the other groups passes through it, as the file says. ' +
+    'The text means a circulation space (Annexe III §5.5.3.1, p. 133). ' +
+    (homes ? 'If this group holds homes, the mark may be a mistake in the study (AMB-215).' : 'Its people, lamps and airflow follow the use of the zone, as those of the other groups do (AMB-470).'), 1)
+  return { ...base, hall: 'REAL', hallGroupId: groupId, ...(flow && { hallVentilationSystems: [{ systemId: groupId + '-conventional', groupId, supply: flow, extract: flow }] }) }
 }
 
 /** Whether air can cross the homes of a zone in winter. Tableau 22 fixes a single-family house as through-ventilated, and leaves flats to the project. */

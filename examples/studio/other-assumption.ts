@@ -7,6 +7,7 @@ import { L, fixed } from './i18n.ts'
 import { digits, names } from './figures.ts'
 import { signature } from './options.ts'
 import { otherRules } from './rules.ts'
+import { NotLoaded } from './pieces.ts'
 import { request } from './worker.ts'
 import type { Answer, Figure, Figures, Inputs, Part, Run, WeatherFiles } from './types.ts'
 
@@ -21,8 +22,11 @@ export const figureOf = ({ report }: Run, fig: Figure) => {
   const measure = report[fig]
   return measure?.status === 'computed' ? measure.value : undefined
 }
-/** Gives the way to stop it. */
-function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine' | 'rules'>, then: () => void) {
+/** Gives the way to stop it. `then` hears why its weather did not come, if so. */
+function calculate(
+  { name, inputs, files, fig, part: own }: Omit<Asked, 'mine' | 'rules'>,
+  then: (lost?: string) => void
+) {
   let worker: Worker | undefined,
     over = false
   const end = (value?: number | 'none') => {
@@ -45,7 +49,11 @@ function calculate({ name, inputs, files, fig, part: own }: Omit<Asked, 'mine' |
       // Both parts of a building go together, because one boiler can serve both.
       worker.postMessage({ type: 'probe', house: order.house, fig: only, ...order.weather })
     },
-    () => end('none')
+    error => {
+      if (!(error instanceof NotLoaded)) return end('none')
+      if (!over) then(error.message)
+      end()
+    }
   )
   return () => end()
 }
@@ -60,13 +68,14 @@ interface Asked {
   rules: readonly string[]
 }
 const Other = ({ name, inputs, files, fig, mine, part, rules }: Asked) => {
-  const [, again] = useState({}),
+  const [lost, again] = useState<{ words?: string | undefined }>({}),
     value = found.get(name),
     { short } = names()[fig]
   useEffect(
-    () => (found.has(name) ? undefined : calculate({ name, inputs, files, fig, part }, () => again({}))),
+    () => (found.has(name) ? undefined : calculate({ name, inputs, files, fig, part }, words => again({ words }))),
     [name]
   )
+  if (lost.words && value === undefined) return h('p.bad', lost.words)
   if (value === 'none')
     return h(
       'p',

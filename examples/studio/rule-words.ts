@@ -43,7 +43,8 @@ const hasHeaterIndoors = (study: Ruled) =>
         ({ location, generator }) =>
           (location === undefined || location === 'HEATED_VOLUME') &&
           // The machine of the rooms follows the seasons in both calculations (AMB-300).
-          !('idleRatio' in generator && generator.idleRatio.status === 'THAT_OF_THE_ROOM_MACHINE')
+          (generator as { idleRatio?: { status: string } } | undefined)?.idleRatio?.status !==
+            'THAT_OF_THE_ROOM_MACHINE'
       )
   )
 /** Several equal heat pumps on one tank, which also heat the rooms. */

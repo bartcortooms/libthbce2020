@@ -8,8 +8,9 @@ import stations from '../weather/stations.ts'
 import future from '../weather/future.ts'
 import { withSun } from '../weather/sun.ts'
 import { gunzip } from './bytes.ts'
+import { L } from './i18n.ts'
+import { fetchAhead, part } from './pieces.ts'
 import { unpackTable } from './table.ts'
-import { whole } from './whole.ts'
 import type { Table } from './table.ts'
 import type { Future, Rules, Zone } from './types.ts'
 
@@ -103,6 +104,12 @@ export function cooled(year: string, by: number) {
 
 const unpack = async ({ block, ...table }: Table & { block: string }) => unpackTable(table, await gunzip(block))
 
+/** The part of the page with a zone under a climate: today, or the three warmer ones together (build.js). */
+export const partOf = (zone: Zone, climate: Future) => `weather-${zone}-${climate === 'now' ? 'now' : 'future'}`
+/** Fetches the weather of a house on screen, so that its first change does not wait for it. */
+export const readyWeather = (zone: Zone, climate: Future) => fetchAhead(partOf(zone, climate))
+const weatherHere = () => L('la météo de ce lieu', 'the weather of this place')
+
 interface Years {
   thBC: ClimateCsv
   thD: ClimateCsv
@@ -118,8 +125,7 @@ export function openYears(zone: Zone, climate: Future, by: Rules): Promise<Years
     name = key + (less ? '.lowered' : '')
   if (!years.has(name)) {
     const opening = (async () => {
-      await whole()
-      const packed = JSON.parse(document.getElementById('open-weather')!.textContent)[key]
+      const packed = JSON.parse((await part(partOf(zone, climate), weatherHere)) || '{}')[key]
       if (!packed) throw new RangeError('No bundled weather for ' + key)
       const { station, latitude, longitude } = stations[zone]
       const [year, changed] = await Promise.all([unpack(packed.year), unpack(packed.summer)])

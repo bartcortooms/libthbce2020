@@ -7,6 +7,7 @@ Part of [Residential studio](../studio.md).
 **Ouvrir une étude RE2020 · Open an RE2020 study**, behind the arrow beside the houses, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
 
 - a house plan drawn in Sweet Home 3D (.sh3d), which becomes [your described house](plan.md#a-plan-from-sweet-home-3d)
+- a house drawn in Revit or another program and exported as [gbXML](plan.md#a-plan-from-gbxml) (.xml). An .xml file is told from a study by its first element, not by its name
 - an RE2020 study exported by a tool ([RSEE import](../rsee/atelier.md#in-the-atelier)). It can hold houses, flats, offices, a school or a building for higher education. When it describes several buildings the page asks which one to open.
 - a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
 - a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.
@@ -34,7 +35,7 @@ A link or a file that holds a changed example is a house of its own. The same fi
 
 The record of one hour is saved where it is read, in the calculation of that hour.
 
-**After a reload**, and on a next visit, the list is there again. The browser keeps it on the device, for every tab, and sends nothing. So somebody else with the same browser sees it too: ✕ removes a house, and **Les effacer maintenant · Erase them now** also erases those that were removed. What one tab changes or removes is followed by the others. Of the house that a tab has on screen, both changes are kept where they go together: a variant that only one tab added, changed or removed is as that tab has it, and what both changed stays as it is here. Which variant a tab has on screen is its own. A note says what came from the other tab, and leads back to the version before it. A new tab opens the example, or the house of its link. A reload also finds the variants of the example and what was on screen, which belong to that tab.
+**After a reload**, and on a next visit, the list is there again. The browser keeps it on the device, for every tab, and sends nothing. It can also erase it: Safari does so after seven days of use without a visit to the page. The list says that a saved file keeps the house. So somebody else with the same browser sees it too: ✕ removes a house, and **Les effacer maintenant · Erase them now** also erases those that were removed. What one tab changes or removes is followed by the others. Of the house that a tab has on screen, both changes are kept where they go together: a variant that only one tab added, changed or removed is as that tab has it, and what both changed stays as it is here. Which variant a tab has on screen is its own. A note says what came from the other tab, and leads back to the version before it. A new tab opens the example, or the house of its link. A reload also finds the variants of the example and what was on screen, which belong to that tab.
 
 Weather files and the original XML are not kept: the comparison and the report of a study are, but choosing another of its buildings needs the file again. A tab that was open on an earlier version of the page keeps its houses, also those that had been replaced.
 

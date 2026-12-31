@@ -1,6 +1,7 @@
 // The two weather years of a zone out of the ministry's Excel workbook, as the CSV text the rest of the page reads.
 // An .xlsx file is a zip of XML parts. Only the parts that are needed are unpacked, and nothing else is opened.
 import { L } from './i18n.ts'
+import { entriesOf, textOf } from './zip.ts'
 import type { Mode } from './weather-file.ts'
 import type { Zone } from './types.ts'
 
@@ -10,38 +11,12 @@ const unreadable = () => new Error(L('Ce classeur ne se lit pas.', 'This workboo
 /** One sheet of a year holds a few megabytes. A part far above that is not one. */
 const most = 80e6
 
-interface Part {
-  method: number
-  packed: number
-  size: number
-  at: number
-}
-/** The parts of a zip, from the directory at its end. */
-function partsOf(view: DataView) {
-  let end = view.byteLength - 22
-  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--
-  if (end < 0) throw unreadable()
-  const parts = new Map<string, Part>(),
-    text = new TextDecoder()
-  let at = view.getUint32(end + 16, true)
-  for (let left = view.getUint16(end + 10, true); left > 0; left--) {
-    if (view.getUint32(at, true) !== 0x02014b50) throw unreadable()
-    const name = view.getUint16(at + 28, true)
-    parts.set(text.decode(new Uint8Array(view.buffer, view.byteOffset + at + 46, name)), {
-      method: view.getUint16(at + 10, true),
-      packed: view.getUint32(at + 20, true),
-      size: view.getUint32(at + 24, true),
-      at: view.getUint32(at + 42, true)
-    })
-    at += 46 + name + view.getUint16(at + 30, true) + view.getUint16(at + 32, true)
+async function tried<Made>(act: () => Made | Promise<Made>) {
+  try {
+    return await act()
+  } catch (error) {
+    throw new Error(unreadable().message, { cause: error })
   }
-  return parts
-}
-async function unpack(view: DataView, { method, packed, size, at }: Part) {
-  if (size > most || ![0, 8].includes(method)) throw unreadable()
-  const from = view.byteOffset + at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true),
-    stream = new Blob([new Uint8Array(view.buffer as ArrayBuffer, from, packed)]).stream()
-  return new Response(method ? stream.pipeThrough(new DecompressionStream('deflate-raw')) : stream).text()
 }
 
 const plain = (xml: string) =>
@@ -81,12 +56,14 @@ const alike = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
 /** The years of a zone, each as a file of its own. The names of the sheets say the zone: another one is never taken. */
 export async function yearsOf(file: File, zone: Zone, modes: readonly Mode[]): Promise<Record<string, File>> {
   const view = new DataView(await file.arrayBuffer()),
-    parts = partsOf(view),
-    read = (name: string) => {
-      const part = parts.get(name)
-      if (!part) throw unreadable()
-      return unpack(view, part)
-    },
+    // Whatever is wrong with the file, the visitor reads one sentence.
+    parts = await tried(() => entriesOf(view)),
+    read = (name: string) =>
+      tried(() => {
+        const part = parts.get(name)
+        if (!part) throw unreadable()
+        return textOf(view, part, most)
+      }),
     links = await read('xl/_rels/workbook.xml.rels'),
     targets = new Map(
       [...links.matchAll(/<Relationship\s[^>]*>/g)].map(([tag]) => [attribute(tag, 'Id'), attribute(tag, 'Target')])

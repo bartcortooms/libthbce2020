@@ -18,7 +18,8 @@ import { DhAdditionalInertiaHistory, DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, 
 import { resolveDhGroupInertia, type DhAdditionalInertiaParameters, type DhAdditionalInertiaStepInput, type DhAdditionalInertiaStepResult, type DhGroupInertiaInput } from '../core/thermal-model/dh-inertia.js';
 import { bbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
 import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
-import { prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
+import type { AutomaticWindow } from '../core/ventilation/automatic-bay-opening.js';
+import { controlSeasonOf, prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
 import type { InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import { prepareOfficeVentilation, type OfficeVentilation, type OfficeVentilationResult } from '../core/ventilation/office-ventilation.js';
 import { createGroupDhAccumulator, type GroupDhHour } from '../indicators/dh/index.js';
@@ -63,8 +64,8 @@ export interface OfficeEquipment {
   readonly slowInertia: Pick<DhGroupInertiaInput, 'sequential' | 'annual' | 'sequentialExchangeAreaRatio' | 'annualExchangeAreaRatio'>;
   readonly floorAboveGround: Length;
   readonly windExposure: InfiltrationScreeningDeclaration;
-  /** Windows that a control opens and shuts by its default settings, day and night (§5.13.3.1.3). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
-  readonly automaticWindows?: readonly string[];
+  /** Windows that a control opens and shuts, day and night (§5.13.3.1.3): the id for one with the default settings, or its own settings for each season (AMB-584). People open the others. Omit for none. In Th-B every window counts as opened by hand (p. 262). */
+  readonly automaticWindows?: readonly (string | AutomaticWindow)[];
   /** Our rules for DH that official results suggest: `closest`, or some of them by name. Omit for the published method. */
   readonly comfortProfile?: ComfortProfile;
   /** The same for the use of energy and the Cep. The allowance for cooling in the Cep takes the DH, with the rules of `comfortProfile`. */
@@ -142,7 +143,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const from = equipment.start ?? { airC: START_C, surfaceC: START_C, massC: START_C, operativeC: START_C, humidityKgPerKg: Math.max(0, weather.getHour(0).humidityRatio) };
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
   let humidity: Parameters<typeof calculateDhMoistureHour>[0]['previous']['humidity'] = kilogramsPerKilogram(from.humidityKgPerKg);
-  let operative = celsiusToKelvin(celsius(from.operativeC));
+  let operative = celsiusToKelvin(celsius(from.operativeC)), neededBefore = false;
   const slowHistory = new DhAdditionalInertiaHistory({ groupId, initialDailyMass: state.mass, rule: usesDhRule(profile, 'SLOW_STORAGE_STANDS_STILL') ? 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL' : undefined });
   let slow = { sequential: firstSlowNode(resolved.sequential, 'sequential'), annual: firstSlowNode(resolved.annual, 'annual') };
   const nextSlowNode = (result: DhAdditionalInertiaStepResult, kind: DhAdditionalInertiaKind, endHour: number): DhAdditionalInertiaStepInput =>
@@ -171,10 +172,10 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const openingExchange = openings?.advance({ groupId, endHour, previousOperative: { endHour: iteration, temperature: operative }, previousAir: { endHour: iteration, temperature: state.air },
       outdoorTemperature: outdoor, windSpeed: metersPerSecond(climate.windSpeed), legalHour: hourOfDay, occupied: control.zoneOccupied,
       isHeatingSeasonWithoutCooling: authorization.heatingAuthorized && !authorization.coolingAuthorized, occupiedCoolingSetpoint: control.occupiedCoolingSetpointKelvin,
-      rawComfortLimit: control.rawComfortTemperatureKelvin, adaptiveComfortPeriod: control.adaptivePeriod,
+      controlSeason: controlSeasonOf(authorization), rawComfortLimit: control.rawComfortTemperatureKelvin, adaptiveComfortPeriod: control.adaptivePeriod,
       pm1Closures: openings.protectedBays.map(bay => integrator.getDhProtectedRprot(endHour, groupId, bay)) });
     const now = { hour: endHour, externalAir, previousAir, previousOperativeC: kelvinToCelsius(operative), inUse: use.isVentilated(dayOfYear, hourOfDay),
-      legalHour: hourOfDay, heatingSeason: authorization.heatingAuthorized, coolingSeason: authorization.coolingAuthorized };
+      legalHour: hourOfDay, heatingSeason: authorization.heatingAuthorized, coolingSeason: authorization.coolingAuthorized, neededBefore };
     const air = ventilation.advance(now, yield* groupsOfUnits(ventilation.onUnits(now)));
     const airHour = { hour: endHour, climate, externalAir, previousAir, ventilation: air, throughWindowsKgPerS: openingExchange?.massFlowKgPerS ?? 0 }, balance = yield* airOfHour(rooms.requestAir(airHour));
     const { flow, heatCapacityFlow, enteringAirCorrectionW, residualKgPerS, moist } = rooms.enteringAir(airHour, balance);
@@ -188,6 +189,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
     operative = heating.operativeTemperature;
+    neededBefore = heating.emitterEnergyRequest > 0;
     if (hotWater && water) water = (yield* hotWaterHour(hotWater, endHour, climate, { mean: heating.thermal.meanTemperatures.air, end: state.air }, water, { heating: authorization.heatingAuthorized, cooling: false })).next;
     slowHistory.push({ groupId, endHour, dailyMass: state.mass });
     if (endHour < weather.data.length) slow = { sequential: nextSlowNode(heating.thermal.sequential, 'sequential', endHour + 1), annual: nextSlowNode(heating.thermal.annual, 'annual', endHour + 1) };

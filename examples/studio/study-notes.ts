@@ -301,6 +301,10 @@ const read: Partial<Record<Code, string>> = {
     'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
   AUTOMATIC_WINDOWS:
     'Des fenêtres qui s’ouvrent automatiquement, selon les réglages par défaut de l’annexe III : jour et nuit, aussi quand il n’y a personne (§ 5.13.3.1.3, AMB-394).',
+  AUTOMATIC_WINDOWS_OWN:
+    'Des fenêtres qui s’ouvrent automatiquement selon les réglages du fichier pour chaque saison (§ 5.13.3.1.3). Les six nombres sont lus dans l’ordre du tableau 37 de la méthode de 2012. Aucune étude avec de telles fenêtres n’a été comparée (AMB-584).',
+  AUTOMATIC_WINDOWS_CODE:
+    'Le fichier demande les réglages par défaut des fenêtres qui s’ouvrent automatiquement, avec d’autres nombres à côté de ce code. Les réglages par défaut de l’annexe III comptent (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW:
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
   OFFICE_HOT_WATER:
@@ -317,6 +321,14 @@ const read: Partial<Record<Code, string>> = {
     'Des machines sur l’air extérieur qui chauffent et rafraîchissent l’eau des ventilo-convecteurs, des planchers et de la centrale de ventilation, avec leurs canalisations et leurs pompes, et des émetteurs électriques à côté (annexe III, § 8.1.3, 8.7 à 8.12 et 8.23, AMB-422 à AMB-425).',
   SEVERAL_UNITS:
     'Plusieurs centrales double flux servent les mêmes locaux. Chacune est calculée séparément, puis leur air et leur électricité s’additionnent. Aucune étude avec de telles centrales n’a encore été comparée (AMB-573).',
+  SHARED_EXTRACTION:
+    'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Chacun a ses bouches et ses conduits, et une part du ventilateur selon l’air qu’il donne (annexe III, éq. 642). Aucune étude avec un tel système n’a encore été comparée (AMB-586).',
+  OFFICE_RECIRCULATION:
+    'Une centrale à débit constant qui souffle de nouveau une partie de l’air repris (type 2, annexe III, § 6.3.3.4.3). La part d’air neuf dépend de l’heure et des températures (éq. 432 à 441). Aucune étude avec une telle centrale n’a encore été comparée (AMB-587).',
+  FRESH_SHARE_CONTRADICTED:
+    'La part d’air neuf écrite pour la centrale (T_aux_AN) n’est pas celle de ses débits. Le texte de 2020 n’utilise pas ce champ : ses débits comptent (annexe III, éq. 393, AMB-587).',
+  OFFICE_AIR_INLETS:
+    'Entrées d’air : module total et coefficient en débit inverse (annexe III, éq. 141 à 149). Aucune étude sans logements qui en a n’a encore été comparée (AMB-585).',
   SHARED_UNIT:
     'Une même centrale double flux sert plusieurs groupes. Chacun a ses bouches et ses conduits, et les ventilateurs sont ceux de la centrale entière (AMB-486).',
   CONTROL_CONTRADICTED:
@@ -474,6 +486,25 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'plusieurs pour les mêmes locaux : aucune étude semblable n’a été comparée',
       'several for the same rooms: no study like this was compared'
     )
+  ],
+  SHARED_EXTRACTION: () => [
+    L('Extraction d’air commune à plusieurs groupes', 'One extraction of air for several groups'),
+    L(
+      'ventilateur partagé selon l’air de chacun : aucune étude semblable n’a été comparée',
+      'its fan is divided by the air of each: no study like this was compared'
+    )
+  ],
+  OFFICE_RECIRCULATION: () => [
+    L('Centrale qui souffle de nouveau l’air des locaux', 'A unit that blows air from the rooms in again'),
+    L('calculée : aucune étude semblable n’a été comparée', 'calculated: no study like this was compared')
+  ],
+  FRESH_SHARE_CONTRADICTED: () => [
+    L('Part d’air neuf de la centrale', 'Share of fresh air of the unit'),
+    L('le fichier se contredit : ses débits comptent', 'the file contradicts itself: its flows count')
+  ],
+  OFFICE_AIR_INLETS: () => [
+    L('Entrées d’air, dans le DH et le Cep', 'Air inlets, in the DH and the Cep'),
+    L('comptées : aucune étude semblable n’a été comparée', 'counted: no study like this was compared')
   ],
   SHARED_UNIT: () => [
     L('Centrale de ventilation', 'Ventilation unit'),
@@ -1008,6 +1039,20 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   WINTER_AIR_TREATMENT: () => [
     L('Air neuf traité en hiver', 'Fresh air treated in winter'),
     L('non compté, il s’arrête avant la période du DH', 'not counted, it stops before the period of DH')
+  ],
+  AUTOMATIC_WINDOWS_OWN: () => [
+    L('Fenêtres automatiques', 'Automatic windows'),
+    L(
+      'réglages du fichier, dont l’ordre vient de la méthode de 2012 ; rien n’a été comparé',
+      'settings of the file, whose order comes from the method of 2012; nothing has been compared'
+    )
+  ],
+  AUTOMATIC_WINDOWS_CODE: () => [
+    L('Fenêtres automatiques', 'Automatic windows'),
+    L(
+      'réglages par défaut de la méthode, comme le demande le code ; le fichier a d’autres nombres à côté',
+      'default settings of the method, as the code asks; the file has other numbers beside it'
+    )
   ],
   EXTRACTION_KEEPS_ITS_FLOW: () => [
     L('Surventilation par extraction', 'Extra ventilation by drawing air out'),
@@ -1600,13 +1645,6 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'This study was opened with a version of the page that did not read the equipment of offices in several groups. Open its file again.'
     )
   ],
-  SHARED_EXTRACTION: () => [
-    L('une extraction commune à plusieurs groupes', 'one extraction for several groups'),
-    L(
-      'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Nous ne savons pas encore partager son ventilateur entre eux.',
-      'A system that only draws air out serves several groups. We cannot divide its fan among them yet.'
-    )
-  ],
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
@@ -1680,8 +1718,15 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_VENTILATION_SYSTEM: () => [
     L('la ventilation', 'the ventilation'),
     L(
-      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
-      'In a building without homes we can calculate balanced units with a fixed airflow, systems that only draw air out and airing through windows. This file describes other ventilation.'
+      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, avec ou sans recyclage de l’air, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'In a building without homes we can calculate balanced units with a fixed airflow, with or without air from the rooms that is blown in again, systems that only draw air out and airing through windows. This file describes other ventilation.'
+    )
+  ],
+  OFFICE_UNIT_CODE: () => [
+    L('un code de la centrale d’air sans explication', 'a code of the air handling unit without an explanation'),
+    L(
+      'Le fichier donne à une centrale d’air un code (Type_CTA_DAC) que le format publié n’explique pas. Nous ne savons pas ce qu’il change, donc nous ne la calculons pas.',
+      'The file gives an air handling unit a code (Type_CTA_DAC) that the published format does not explain. We do not know what it changes, so we do not calculate the unit.'
     )
   ],
   OFFICE_VENTILATION_VALUES: () => [
@@ -1694,8 +1739,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_WINDOW_SETTINGS: () => [
     L('les réglages des fenêtres automatiques', 'the settings of the automatic windows'),
     L(
-      'Des fenêtres s’ouvrent automatiquement selon des réglages propres. Nous ne calculons que les réglages par défaut de la méthode.',
-      'Windows open automatically by settings of their own. We only calculate the default settings of the method.'
+      'Des fenêtres s’ouvrent automatiquement, et leurs réglages ne sont pas utilisables : le fichier ne dit pas s’ils sont propres ou par défaut, il en manque, ou leurs températures se contredisent.',
+      'Windows open automatically, and their settings cannot be used: the file does not say whether they are its own or the default ones, some are missing, or their temperatures contradict each other.'
     )
   ],
   OFFICE_CEILING_FANS: () => [

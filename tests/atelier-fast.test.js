@@ -45,7 +45,7 @@ beforeAll(async () => {
 const page = packed => {
   vi.stubGlobal('document', {
     documentElement: {},
-    getElementById: id => ({ textContent: { 'open-weather': weather, 'fast-engine': packed }[id] ?? '""' })
+    getElementById: id => ({ textContent: { 'weather-H2b-now': weather, 'fast-engine': packed }[id] ?? '""' })
   })
 }
 beforeEach(() => {

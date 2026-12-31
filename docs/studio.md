@@ -1,6 +1,8 @@
 # Residential studio
 
-Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The page is one self-contained file. It runs locally, including from disk, with no account and no weather download. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
+Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a browser after `npm run lab`. The website loads in pieces: the page first, then the weather of a place when it is needed. `dist/studio.html` is the offline file: it has everything, and opens from disk without a network. The website gives it under **Version hors ligne · Offline version**. Neither needs an account, and neither asks anything of another server. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
+
+The page needs Chrome or Edge 111, Firefox 121 or Safari 16.4, or a later version.
 
 The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. Its purpose is educational: one house, three figures, and pictures that show where each figure comes from. The house you first see is a typical new house in Tours: an air-to-water heat pump with a certified rating, humidity-controlled ventilation, roller shutters and median insulation. It respects its ceilings with little margin.
 
@@ -28,6 +30,7 @@ This guide has a page for each subject.
 | <a id="the-living-room-around-a-stove"></a>The living room around a stove | [Heating, hot water and ventilation in the Atelier](studio/equipment.md#the-living-room-around-a-stove) |
 | <a id="draw-the-plan"></a>Draw the plan | [The plan of your house in the Atelier](studio/plan.md#draw-the-plan) |
 | <a id="a-plan-from-sweet-home-3d"></a>A plan from Sweet Home 3D | [The plan of your house in the Atelier](studio/plan.md#a-plan-from-sweet-home-3d) |
+| <a id="a-plan-from-gbxml"></a>A plan from gbXML | [The plan of your house in the Atelier](studio/plan.md#a-plan-from-gbxml) |
 | <a id="try-a-change-1"></a>Try a change | [Changes, variants and settings](studio/changes.md#try-a-change-1) |
 | <a id="variants-of-a-house"></a>Variants of a house | [Changes, variants and settings](studio/changes.md#variants-of-a-house) |
 | <a id="the-settings"></a>The settings | [Changes, variants and settings](studio/changes.md#the-settings) |
@@ -39,4 +42,5 @@ This guide has a page for each subject.
 | <a id="opening-and-saving"></a>Opening and saving | [Files and weather in the Atelier](studio/files.md#opening-and-saving) |
 | <a id="weather-and-records"></a>Weather and records | [Files and weather in the Atelier](studio/files.md#weather-and-records) |
 | <a id="drawing-the-model"></a>Drawing the model | [The pictures and the calculation behind them](studio/pictures.md#drawing-the-model) |
+| <a id="two-forms-of-the-page"></a>Two forms of the page | [How the page of the Atelier works](studio/page.md#two-forms-of-the-page) |
 | <a id="fonts"></a>Fonts | [How the page of the Atelier works](studio/page.md#fonts) |

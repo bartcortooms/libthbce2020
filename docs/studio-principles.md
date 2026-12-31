@@ -30,6 +30,10 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 15. **Keep choices in sight** when seeing them tells the visitor what there is to discover. A tidier screen is not worth a hidden possibility.
 16. **Do not overload.** Everything on the screen asks for attention. Show what helps someone understand at that moment, and leave out what explains nothing, decoration included. This is about how much there is to take in, and prescribes no style.
 
+## It is light to open, and can be kept
+
+17. **The website loads in pieces, and one file has everything.** Until version 0.22.0 the website was that one file. Each subject added to its weight, and a visitor downloaded the weather of eight zones to look at one house. Now the website brings what the first picture needs, and the rest when it is asked for. The file for use offline stays beside it: whoever wants to keep the page, or has no network, has all of it. Both come from one build, and neither asks anything of another server. When a piece does not come, the page says so in words and never shows a figure made with something else.
+
 ## Tried and dropped
 
 Do not bring these back without a new reason.

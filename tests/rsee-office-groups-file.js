@@ -1,11 +1,17 @@
 // Study files of offices or higher education in groups that share a ventilation unit, heaters and a tank. All are invented.
 import { airGeneration, airPipes, change, electricOffice, indoorUnit, officeFile } from './rsee-office-file.js'
 
+const numbers = /<(SU|V|Ak|Ab|Ll|Qv_occ|A_cond_rep|A_cond_souf|Qv_rep_occ|Qv_souf_occ|Qv_rep_inocc|Qspec_rep_rafnoc|Qspec_souf_rafnoc|Qv_occ_BBIO|Qv_inocc_BBIO)>([\d.]+)</g
+const partOf = (text, share) => text.replace(numbers, (_, name, value) => `<${name}>${share * value}<`)
 export const [group] = officeFile.match(/<Groupe>.*?<\/Groupe>/s), [toilets] = group.match(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<Id_Systeme_Mecanique>2<.*?<\/Bouche_Conduit>/s)
 /** The offices of the file with one balanced unit alone, cut into groups of these shares. The fans stay those of the whole. */
-export const cutOf = (file, own, shares) => file.replace(own, () => shares.map(share => own.replace(toilets, '')
-  .replace(/<(SU|V|Ak|Ab|Ll|Qv_occ|A_cond_rep|A_cond_souf|Qv_rep_occ|Qv_souf_occ|Qspec_rep_rafnoc|Qspec_souf_rafnoc|Qv_occ_BBIO|Qv_inocc_BBIO)>([\d.]+)</g, (_, name, value) => `<${name}>${share * value}<`)).join(''))
+export const cutOf = (file, own, shares) => file.replace(own, () => shares.map(share => partOf(own.replace(toilets, ''), share)).join(''))
 export const cut = (...shares) => cutOf(officeFile, group, shares)
+/** The same with the fan of the toilets for all groups, and air inlets of 600 m³/h in all (AMB-585 and AMB-586). */
+export const aired = (text, ...shares) => {
+  let place = 0
+  return text.replace(/<Bouche_Conduit_Collection>/g, () => `<Entree_Air_Collection>${[0.5, 0.25].map((part, i) => `<Entree_Air><Index>${i + 1}</Index><Type_entree_air>0</Type_entree_air><Module>${part * 800 * shares[place]}</Module><R_f>1</R_f></Entree_Air>`).join('')}</Entree_Air_Collection><Bouche_Conduit_Collection>${partOf(toilets, shares[place++])}`)
+}
 /** The same as a building for higher education: classrooms, a meeting room, circulation and toilets. */
 export const taught = text => change(text.replace(/<Locaux_Bureau>(\d)<\/Locaux_Bureau>/g, (_, office) => `<Locaux_Universite>${[0, 6, 1, 7][office]}</Locaux_Universite>`),
   ['<Usage>3<', '<Usage>7<'], ['</Simu>', '<Date_depot_PC>2026-07-06</Date_depot_PC></Simu>'])
@@ -17,6 +23,11 @@ export const twoUnits = text => {
   return text.replace(/<Ventilation_Mecanique><Index>1<.*?<\/Ventilation_Mecanique>/gs, part => both(part, 'Index'))
     .replace(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<\/Bouche_Conduit>/gs, part => part.includes('<Id_Systeme_Mecanique>1<') ? both(part, 'Id_Systeme_Mecanique') : part)
 }
+
+/** The balanced unit of a file as one that blows air from the rooms in again: at least 40 % of its air is fresh, and a tenth in empty hours (AMB-587). */
+export const recirculating = text => change(text.replaceAll('<Type_Ventilation_Mecanique>1<', '<Type_Regulation>1</Type_Regulation><T_ENC>12</T_ENC><T_ENF>18</T_ENF><Type_Ventilation_Mecanique>2<')
+  .replace(/<Pvent_(souf|rep)_occ>([\d.]+)<\/Pvent_\1_occ>/g, (own, side, value) => own + leaves({ [`Pvent_${side}_CH`]: value, [`Pvent_${side}_ZN_inocc`]: value / 10 }))
+  .replace(/<Qv_(souf|rep)_occ>([\d.]+)<\/Qv_\1_occ>/g, (own, side, value) => own + leaves({ [`Qv_${side}_CH`]: value, [`Qv_${side}_ZN_occ`]: value * 0.4, [`Qv_${side}_ZN_inocc`]: value / 10 })))
 
 /** Electric offices with a tank, in groups of these shares. One tap has its pipes in the rooms, the other has some outside. */
 const leaves = values => Object.entries(values).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
