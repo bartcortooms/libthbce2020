@@ -1283,7 +1283,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   if (storageSelected !== (input.directJouleTank !== undefined)) {
     throw new Error('Th-C direct-Joule storage requires exactly its selected installed tank declaration.');
   }
-  const tank = input.directJouleTank === undefined ? undefined : prepareDirectJouleTankHour(input.directJouleTank, 'TH_C', { group, usage: zone.usage });
+  const tank = input.directJouleTank === undefined ? undefined : prepareDirectJouleTankHour(input.directJouleTank, 'TH_C', { group, usage: zone.usage },
+    usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C'));
   const cetSelected = input.domesticHotWater.kind === 'THERMODYNAMIC_WATER_HEATER';
   if (cetSelected !== (input.thermodynamicWaterHeater !== undefined)) {
     throw new Error('Th-C thermodynamic water heater requires exactly its selected installed CET declaration.');
@@ -1343,7 +1344,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if (gasPrepared !== undefined && input.thermodynamicWaterHeater?.tank.productionType === 1 && input.thermodynamicWaterHeater.backup !== 'NONE' &&
       input.thermodynamicWaterHeater.backup.generatorId === gasPrepared.boiler.generatorId) throw new Error('Gas heating and the integrated ECS backup require distinct generator owners.');
-  const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: input.ecsEmitter, mode: 'TH_C' },
+  const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: input.ecsEmitter, mode: 'TH_C', room20C: usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C') },
     usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
     { fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
       woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine });

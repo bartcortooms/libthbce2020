@@ -47,6 +47,21 @@ const hasHeaterIndoors = (study: Ruled) =>
             'THAT_OF_THE_ROOM_MACHINE'
       )
   )
+/** A tank in the heated volume that only an electric element heats: alone, beside the boilers of other homes, or in offices. */
+const hasElectricTankIndoors = (study: Ruled) =>
+  hasPart(
+    study,
+    ({ kind, generator, tank, location }) =>
+      location === 'HEATED_VOLUME' &&
+      kind !== 'SINGLE_HOUSE_SOLAR_TANK' &&
+      tank !== undefined &&
+      (generator as { kind?: string } | undefined)?.kind === 'DIRECT_JOULE'
+  ) ||
+  (study.offices ?? []).some(
+    ({ hotWater }) =>
+      hotWater?.kind === 'NONE_IN_THE_PROJECT' ||
+      (hotWater?.kind === 'ELECTRIC_TANKS' && hotWater.outsideBufferFactor === undefined)
+  )
 /** Several equal heat pumps on one tank, which also heat the rooms. */
 const sharesHour = (study: Ruled) =>
   componentsOf(study).some(component => {
@@ -555,10 +570,10 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     TANK_ROOM_20C: study =>
       rule(
-        hasHeaterIndoors(study),
+        hasHeaterIndoors(study) || hasElectricTankIndoors(study),
         L(
-          'L’air autour du ballon d’un chauffe-eau thermodynamique est à 20 °C. Dans le texte, il est à 23 °C.',
-          'The air around the tank of a heat pump water heater is at 20 °C. In the text it is at 23 °C.'
+          'L’air autour du ballon d’eau chaude est à 20 °C. Dans le texte, il est à 23 °C.',
+          'The air around the hot water tank is at 20 °C. In the text it is at 23 °C.'
         )
       ),
     HOT_WATER_TIME_PER_MACHINE: study =>

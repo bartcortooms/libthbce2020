@@ -87,7 +87,7 @@ const inSummer = (building, { summer, systems, wet = [], beside = [], ...rooms }
 function numbersOfFlats({ building, declarations }, timetables) {
   checkDeclarations(declarations)
   const { bayOpenings, comfortEnhancement, inertia, system, airInlets, floorAboveGround, siteAltitude } = declarations, [zone] = building.zones, [group] = zone.groups
-  const context = { group, usage: zone.usage, location: building.location, siteAltitude, tankRoom20C: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
+  const context = { group, usage: zone.usage, location: building.location, siteAltitude, coolTankRoom: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
   return inSummer(building, { opens: openedBays(bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
     summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, context)],
     systems: systemsOfFlats(system), beside: besideOf(declarations, context) })

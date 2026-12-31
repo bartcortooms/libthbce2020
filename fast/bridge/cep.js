@@ -34,7 +34,8 @@ function officesOf({ input, prepared, office }) {
 }
 
 /** The ids of the rules that a study asks for in place of the published ones, for the engine. */
-export const rulesOfCep = prepared => rulesOfProfile('cep', profileOf(prepared), supportedCep)
+/** The library has one rule for the air around a tank in the Cep. The engine has a second one for a tank that only an electric element heats. */
+export const rulesOfCep = prepared => rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id])
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
 export const rulesHere = prepared => new Set(namesOf('cep', profileOf(prepared)))
@@ -117,7 +118,7 @@ export function contextOf({ building, thc }, rules, group) {
   return { forTheCep: true, group, usage: building.zones[0].usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
-    waterHeater: generators?.ecs, tankRoom20C: rules.has('TANK_ROOM_20C'), timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
+    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
     ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
 }

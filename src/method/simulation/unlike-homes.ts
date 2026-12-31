@@ -189,9 +189,9 @@ function prepareOtherBoilers(declared: OtherBoilers, taps: DhMiEcsDemandEmitter,
   return { start, evaluate, atStart };
 }
 
-function prepareOtherTanks({ tanksPerHome, servesOutlets, ...system }: OtherElectricTanks, taps: DhMiEcsDemandEmitter, mode: 'TH_C' | 'TH_D') {
+function prepareOtherTanks({ tanksPerHome, servesOutlets, ...system }: OtherElectricTanks, taps: DhMiEcsDemandEmitter, mode: 'TH_C' | 'TH_D', room20C = false) {
   const { generatorId, generationId } = system.generator, emitter = tapsOf(taps, generationId, system.secondary.networkId);
-  const tank = prepareThermodynamicWaterHeaterHour({ ...system, kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', emitter } as ThermodynamicWaterHeaterSystem, mode, undefined, undefined, { tanksPerHome, servesOutlets });
+  const tank = prepareThermodynamicWaterHeaterHour({ ...system, kind: 'SINGLE_HOUSE_EXTERIOR_AIR_THERMODYNAMIC_WATER_HEATER', emitter } as ThermodynamicWaterHeaterSystem, mode, undefined, { room20C }, { tanksPerHome, servesOutlets });
   const all = (ofOne: number) => wattHours(tanksPerHome * ofOne);
   const ofTanks = ({ recoveredForNextHour: { convective, radiative } }: IndirectHpStorageCheckpoint) => ({ convective: all(convective), radiative: all(radiative) });
   const evaluate = ({ endHour, coldC }: PlantRequest, { rooms, outdoorC }: UnlikeHomesRequest, previous: IndirectHpStorageCheckpoint) => {
@@ -218,10 +218,10 @@ function prepareOtherHeaters({ generator, servedAreaRatio }: HeatersOfOtherHomes
 
 
 /** The equipment of the other homes, ready for the hours of a year. */
-function prepareOthers(unlike: UnlikeHomes, main: SharedGasRadiatorHeatingInstallation['generator'], taps: DhMiEcsDemandEmitter, groupId: string, mode: 'TH_C' | 'TH_D', rules?: GeneratorRules) {
+function prepareOthers(unlike: UnlikeHomes, main: SharedGasRadiatorHeatingInstallation['generator'], { taps, mode, room20C }: GroupOfHomes, groupId: string, rules?: GeneratorRules) {
   const issue = unlikeHomesIssue(unlike, taps, { ...main, groupId });
   if (issue !== undefined) throw new Error(`unlikeHomes${issue.at}: ${issue.message}`);
-  const boilers = (unlike.boilers ?? []).map(item => prepareOtherBoilers(item, taps, groupId, rules)), tanks = (unlike.tanks ?? []).map(item => prepareOtherTanks(item, taps, mode));
+  const boilers = (unlike.boilers ?? []).map(item => prepareOtherBoilers(item, taps, groupId, rules)), tanks = (unlike.tanks ?? []).map(item => prepareOtherTanks(item, taps, mode, room20C));
   const heaters = unlike.heaters === undefined ? undefined : prepareOtherHeaters(unlike.heaters);
   const start = (): UnlikeHomesMemory => ({ boilers: boilers.map(item => item.start()), tanks: tanks.map(item => item.start()), ...(heaters === undefined ? {} : { heaters: heaters.start() }) });
   const evaluate = (request: PlantRequest, homes: UnlikeHomesRequest, before: UnlikeHomesMemory) => {
@@ -260,13 +260,15 @@ function together(sorts: readonly SortOfHomesHour[]): OtherHomesHour {
 }
 
 /** Where the taps of the group are, and which of the two calculations asks. */
-export interface GroupOfHomes { readonly taps: DhMiEcsDemandEmitter; readonly mode: 'TH_C' | 'TH_D' }
+export interface GroupOfHomes { readonly taps: DhMiEcsDemandEmitter; readonly mode: 'TH_C' | 'TH_D';
+  /** OUR HYPOTHESIS, TANK_ROOM_20C: 20 °C around the electric tanks of other homes. */
+  readonly room20C?: boolean }
 /** The boiler of the installation with its radiators, and what the other homes have when they are unlike. */
-export function prepareBoilersOfGroup(raw: SharedGasRadiatorHeatingInstallation, groupId: string, { taps, mode }: GroupOfHomes, hypothesis?: TankRefilledCold, rules?: GeneratorRules) {
+export function prepareBoilersOfGroup(raw: SharedGasRadiatorHeatingInstallation, groupId: string, homes: GroupOfHomes, hypothesis?: TankRefilledCold, rules?: GeneratorRules) {
   const main = prepareSharedGasRadiatorHeating(raw, groupId, hypothesis, rules), { unlikeHomes: declared } = main.installation;
   if (declared === undefined) return Object.freeze({ ...main, emitters: main.installation.emitter as ReturnType<typeof emittersOfHomes>, others: undefined, mainOutlets: undefined });
   const unlike = captureOwnData(declared, 'unlikeHomes');
-  return Object.freeze({ ...main, emitters: emittersOfHomes(main.installation, groupId), others: { unlike, ...prepareOthers(unlike, main.installation.generator, taps, groupId, mode, rules) }, mainOutlets: unlike.servesOutlets });
+  return Object.freeze({ ...main, emitters: emittersOfHomes(main.installation, groupId), others: { unlike, ...prepareOthers(unlike, main.installation.generator, homes, groupId, rules) }, mainOutlets: unlike.servesOutlets });
 }
 
 /** One hour of all boilers, heaters and tanks of the group. The heat of the other boilers and circuits joins that of the first boiler. */

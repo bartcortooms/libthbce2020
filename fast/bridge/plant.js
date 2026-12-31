@@ -123,8 +123,8 @@ function heatPumpTank(system, context) {
   const { tank, generator, tanks: size } = system
   refuse(tank.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   if (generator.kind === 'DIRECT_JOULE') {
-    // The library also has this rule for an element alone among heat pumps. In the engine it is one of heat pump water heaters only, as the register says.
-    refuse(context.tankRoom20C && system.location === 'HEATED_VOLUME', 'RULE', 'TANK_ROOM_20C for a tank that an electric element alone heats')
+    // In the DH the library also has this rule for an element alone among heat pumps. The engine has it there for heat pumps only.
+    refuse(context.coolTankRoom && system.location === 'HEATED_VOLUME', 'RULE', 'TANK_ROOM_20C for a tank that an electric element alone heats')
     const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
     return [...waterOf(system, context), 0, ...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)), size * raw(generator.nominalPower)]
   }

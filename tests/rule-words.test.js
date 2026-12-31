@@ -131,3 +131,9 @@ describe('the rules of the equipment', () => {
     expect(rules(0.5)).toEqual(expect.arrayContaining(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_IN_HEATING_SEASON']))
   })
 })
+
+it('says of an electric tank in the rooms that the air around it is cooler, and nothing of one outside', () => {
+  const inside = built(exampleHouse('electric')), outside = globalThis.structuredClone(inside), { system } = outside.installation.components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER')
+  system.location = 'OUTDOORS'
+  expect([inside, outside].map(study => namedIn('cep', ruled(study)).includes('TANK_ROOM_20C'))).toEqual([true, false])
+})

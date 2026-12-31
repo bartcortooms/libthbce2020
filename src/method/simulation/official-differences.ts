@@ -155,14 +155,14 @@ export const officialDifferences = {
     effect: 'Not measured'
   },
   TANK_ROOM_20C: {
-    subject: 'Room around the tank of a heat pump water heater',
+    subject: 'Room around a hot water tank',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The room around the tank is at 20 °C for the heat that the tank loses (equation 1770).',
+    changes: 'The room around the tank of a heat pump water heater, or of a tank that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770).',
     published: 'The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
-    appliesTo: 'A separate heat-pump water heater on outdoor air. A machine that also heats the rooms follows the seasons (AMB-300)',
-    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], confidence: 'HIGH',
-    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. In DH the effect is small, and the studies do not show it by itself.',
+    appliesTo: 'A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300)',
+    words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
+    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. For tanks with only an electric element three studies can tell: in homes beside heat pump water heaters, in homes beside gas boilers and in offices the heat is 0.2 to 0.5 % above the file with it, and 2.0 to 2.5 % below without. Two other studies of offices do not decide: the heat differs by 17 and 36 % for another reason. No study has homes with such tanks alone, and there our confidence is medium. In DH the effect is small, and the studies do not show it by itself.',
     effect: 'Not measured'
   },
   AIR_BETWEEN_STOREYS: {
