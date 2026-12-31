@@ -389,6 +389,16 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
       )
     ],
+    WINDOW_FACTORS_BY_SEASON: study =>
+      rule(
+        study.building.envelope.windows.some(({ assembledSolarFactors: factors }) =>
+          (['sw1', 'sw2', 'sw3'] as const).some(part => factors?.c?.[part] !== factors?.e?.[part])
+        ),
+        L(
+          'Hors de l’été, les fenêtres gardent leur facteur solaire d’hiver. Le texte leur donne toute l’année celui d’été.',
+          'Outside the summer, windows keep their winter solar factor. The text gives them that of summer all year.'
+        )
+      ),
     WINDOWS_AT_SETPOINT: study =>
       rule(
         hasWindows(study),

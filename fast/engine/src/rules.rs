@@ -126,6 +126,7 @@ rules! {
     lamps_next_hour: LampsNextHour = "LAMPS_WARM_NEXT_HOUR" { Published = "published", Closest = "closest" }
     wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
     // The same, for the summer comfort. The rules for windows are also for the energy use, but for the setpoint.
+    window_factors: WindowFactors = "WINDOW_FACTORS_BY_SEASON" { Published = "published", Closest = "closest" }
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }

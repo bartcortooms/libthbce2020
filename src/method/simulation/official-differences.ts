@@ -66,6 +66,17 @@ export const officialDifferences = {
     evidence: 'It fits every hour that we compared, in four buildings. With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices and higher education it rests on few files: of the six studies four come much closer with it, one moves from 1 % above its file to 6 % below, and one has almost no DH.',
     effect: 'DH 7 % lower'
   },
+  WINDOW_FACTORS_BY_SEASON: {
+    subject: 'Sun through windows outside the summer, DH',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A window has its summer solar factor in the adaptive comfort period only. In the rest of the year it has the winter factor, as in Bbio and Cep.',
+    published: 'It has its summer factor all year.',
+    source: 'Annexe III §5.10, equation 224, p. 241',
+    appliesTo: 'Windows with another solar factor in winter than in summer',
+    words: { dh: 'window-sun' }, closest: ['dh'], confidence: 'HIGH',
+    evidence: 'In five groups of homes in three buildings (rset-y, rset-u and rset-af) we compared the sun through the windows in every hour in which the two factors give another result. Outside the adaptive comfort period that is 12,076 hours: the winter factor fits 12,067, to 0.1 %, and the summer factor none. Within the period the summer factor fits 6,391 of 6,404 hours and the winter factor none. The factor changes at midnight, with the period and not with the cooling season. In offices and teaching we could not compare hours, and their DH does not take it.',
+    effect: 'None: DH counts within the period only'
+  },
   WINDOWS_ALL_YEAR: {
     subject: 'Windows opened by hand, Bbio',
     status: 'OWN_HYPOTHESIS',
