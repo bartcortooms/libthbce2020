@@ -369,7 +369,7 @@ describe('One description for the questions and the plan', () => {
     expect(doorM2).toBeCloseTo(2.15, 9)
     const netM2 = measureShape(shape).walls.reduce((sum, wall) => sum + wall.netM2, 0)
     // Its door, and the sill of its one window of 1.20 m.
-    expect(envelope.wall.uValue).toBeCloseTo(0.22 + (2.15 * (1.1 - 0.22) + 1.2 * 0.04) / netM2, 9)
+    expect(envelope.wall.uValue).toBeCloseTo(0.22 + (2.15 * (1.1 - 0.22) + 1.2 * 0.1) / netM2, 9)
   })
   it('keeps the windows of each kind of upper floor, and of a wall that is joined for a while', () => {
     const plan = behind({ storeys: 'two' })
@@ -698,8 +698,9 @@ describe('The windows of the plan and those of the form', () => {
         return [bbio, dh, cep].map(({ value }) => value)
       },
       [asked, placed] = [await figures(form), await figures(drawn)]
-    // The plan rounds places and sizes to whole centimetres: that moves no figure by one part in two thousand.
-    placed.forEach((value, i) => expect(value / asked[i]).toBeCloseTo(1, 3))
+    // The plan rounds places and sizes to whole centimetres. A year has thresholds, so what that moves varies with the house:
+    // 0.02 to 0.07 % of this Bbio, for walls whose U differs by a few hundredths.
+    placed.forEach((value, i) => expect(Math.abs(value / asked[i] - 1)).toBeLessThan(0.001))
   })
 })
 

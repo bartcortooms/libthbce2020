@@ -197,7 +197,9 @@ if (buildings.every(({ zones }) => zones.every(zone => zone.declaration))) {
 }
 ```
 
-A building that shares nothing comes back alone. [The Atelier](atelier.md#in-the-atelier) uses this for the Cep of the building on screen.
+Homes can also share one generation of electric heaters that is always connected. The text then gives them one heating season, and they come together in the same way ([AMB-621](../interpretations/shared-boilers.md)). `importRseeZones` still reads each alone, with a season of its own, and says so with `SHARED_ELECTRIC_GENERATOR`.
+
+A building that shares nothing comes back alone. [The Atelier](atelier.md#in-the-atelier) uses this for the Cep of the building on screen when its plant serves others too, but not for shared electric heaters.
 
 The report has four lists of notes (`mapped`, `approximated`, `dropped`, `defaults`), each with a stable `code`, an English `message`, a `count` when it concerns elements and an `effect` on the Th-B results. It also has `unrecognised`, `coverage` and `verdict`, described under [What the report guarantees](#what-the-report-guarantees). `fileResults` holds the tool's own Bbio, DH, Cep and Cep,nr with their ceilings, annual and monthly needs and loss coefficients. `rseeResults(xml)` reads them from a separate result file.
 
