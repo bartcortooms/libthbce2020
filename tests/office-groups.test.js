@@ -46,9 +46,10 @@ it('has the airflow of each group by its own area, and at least 60 m³/h', () =>
   expect(flow(100, 3)).toBeCloseTo(60, 6)
 })
 
-it('passes a little air between groups of different temperatures, in whichever order they are declared', async () => {
+it('passes a little air between groups of different temperatures, in whichever order they are declared and also when one of them is the Hall', async () => {
   const cold = scaled(5, 'cold', thin), warm = scaled(5, 'warm'), values = []
-  for (const parts of [[cold, warm], [warm, cold], [cold], [warm]]) values.push((await year(zoneOf(parts))).bbio.value)
+  // By hand: of two groups one gives all the air that the other gets, so it makes no difference whether it passes through a Hall without volume or one of them is the Hall.
+  for (const [parts, air] of [[[cold, warm]], [[warm, cold], { hall: 'REAL', hallGroupId: 'cold' }], [[cold]], [[warm]]]) values.push((await year(zoneOf(parts, air))).bbio.value)
   const [one, other, coldAlone, warmAlone] = values, apart = (coldAlone + warmAlone) / 2
   expect(one).toBeCloseTo(other, 9)
   // As much is blown in as drawn out in each group, so only leaks move air from one to the other.
@@ -60,7 +61,10 @@ it('refuses what it does not calculate, and says what to declare', () => {
   const refusal = declaration => { try { compileBioclimatic(declaration, teachingClimate(siteOf(declaration))) } catch (error) { return error.message } }
   const two = zoneOf([scaled(5, 'a'), scaled(5, 'b')]), one = zoneOf([scaled(5, 'a')]), { initialization } = two.bbio
   expect(refusal(two)).toBeUndefined()
-  expect(refusal(zoneOf([scaled(5, 'a'), scaled(5, 'b')], { hall: 'REAL', hallGroupId: 'a', hallVentilationSystems: [] }))).toMatch(/hall 'FICTITIOUS' and airInlets 'NONE'/)
+  const withHall = air => refusal(zoneOf([scaled(5, 'a'), scaled(5, 'b')], { hall: 'REAL', hallGroupId: 'a', ...air }))
+  expect(withHall({})).toBeUndefined()
+  expect(withHall({ hallGroupId: 'c' })).toMatch(/hallGroupId of one of the groups/)
+  expect(withHall({ hallVentilationSystems: [] })).toMatch(/no hallVentilationSystems/)
   expect(refusal({ ...two, bbio: { initialization } })).toMatch(/sharedZoneBbio/)
   expect(refusal({ ...one, bbio: { ...one.bbio, sharedZoneBbio: two.bbio.sharedZoneBbio } })).toMatch(/only for that/)
   expect(refusal({ ...two, officeEquipment: { ventilation: { unit: 'NONE' } } })).toMatch(/have a Bbio only/)

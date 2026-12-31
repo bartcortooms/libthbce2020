@@ -35,7 +35,17 @@ import {
   sizeOf,
   turn
 } from './plan-import-outline.ts'
-import { askOnly, floorArea, isGarage, many, quoted, sortSpaces, squareMetres } from './plan-import-spaces.ts'
+import { tellShape } from './plan-import-gbxml.ts'
+import {
+  askOnly,
+  floorArea,
+  isGarage,
+  many,
+  programOf,
+  quoted,
+  sortSpaces,
+  squareMetres
+} from './plan-import-spaces.ts'
 import { homeXmlOf } from './plan-import-zip.ts'
 import { addOpenings, cutAtCeiling } from './plan-import-openings.ts'
 import { leastStep, leastUpperM2, upperTrouble } from './plan-upper.ts'
@@ -107,7 +117,7 @@ function wallsFor(level: HomeLevel, ground: boolean, lists: Lists) {
   return walls
 }
 /** Why no closed house was found, with the gap that would close it. */
-function open(level: HomeLevel, walls: readonly HomeWall[], lean: number, leastM2: number): never {
+function open(level: HomeLevel, walls: readonly HomeWall[], lean: number, leastM2: number, { program }: Lists): never {
   if (closesEnough(fieldsOf(level.walls, lean), leastM2))
     return refuse(
       L(
@@ -119,8 +129,8 @@ function open(level: HomeLevel, walls: readonly HomeWall[], lean: number, leastM
   return refuse(
     gap
       ? L(
-          `Les murs extérieurs ne ferment pas la maison : il reste un passage de plus de ${metres(joinM)} m. Fermez-le dans Sweet Home 3D (une porte se pose sur un mur continu), puis enregistrez.`,
-          `The outer walls do not close the house: a gap of more than ${metres(joinM)} m is left. Close it in Sweet Home 3D (a door goes on an unbroken wall), then save.`
+          `Les murs extérieurs ne ferment pas la maison : il reste un passage de plus de ${metres(joinM)} m. Fermez-le dans ${program.name} (une porte se pose sur un mur continu), puis ${program.save}.`,
+          `The outer walls do not close the house: a gap of more than ${metres(joinM)} m is left. Close it in ${program.name} (a door goes on an unbroken wall), then ${program.save}.`
         )
       : L('Ce plan n’a pas de murs qui ferment une maison.', 'This plan has no walls that close a house.')
   )
@@ -138,7 +148,7 @@ function storeyOf(
     fields = fieldsOf(walls, lean, below ? cornersOfFit(below.fit) : [])
   if (!fields && walls.length)
     return refuse(L('Ce plan est trop compliqué pour être lu.', 'This plan is too complicated to be read.'))
-  if (!fields || !closesEnough(fields, leastM2)) return open(level, walls, lean, leastM2)
+  if (!fields || !closesEnough(fields, leastM2)) return open(level, walls, lean, leastM2, lists)
   const sorted = sortSpaces(level, fields, lean, { name, key: below ? 'up' : 'down' }, lists, said.spaces),
     body = bodyOf(fields, new Set([...sorted.garage, ...sorted.outside]))
   if (!body || body.areaM2 < leastM2)
@@ -190,8 +200,8 @@ function judge({ body, change, fit, fields }: Storey, floor: string, lists: List
 /** Rooms and closed parts that do not belong to the house. */
 function leftOut({ level, fields, body, garage, outside }: Storey, lean: number, lists: Lists) {
   const names: string[] = []
-  for (const { name, points } of level.rooms) {
-    if (isGarage(name)) continue
+  for (const { name, points, open } of level.rooms) {
+    if (open || isGarage(name)) continue
     const spaces = [...coveredSpaces(fields, points.map(point => turn(point, -lean)))], // prettier-ignore
       all = spaces.reduce((sum, [, area]) => sum + area, 0),
       held = spaces.reduce((sum, [space, area]) => sum + (body.spaces.has(space) ? area : 0), 0)
@@ -386,8 +396,17 @@ function thicknesses({ fields: { xs, ys, wall }, body: { holds } }: Storey) {
 function giveThickness(plan: Plan, storey: Storey, lists: Lists) {
   const all = thicknesses(storey).map(([thick]) => thick),
     [usual] = all,
+    guessed = storey.level.walls.some(wall => wall.guessed && wall.thick === usual),
     words = (thick: number) => fixed(thick * 100, 0) + ' cm'
   if (usual === undefined) return
+  if (guessed)
+    return askOnly(
+      lists,
+      L(
+        `Le fichier ne donne pas l’épaisseur des murs extérieurs : ${words(wallM)} supposés.`,
+        `The file does not give the thickness of the outer walls: ${words(wallM)} assumed.`
+      )
+    )
   if (!thickFits(usual)) {
     lists.short.push(
       L(
@@ -445,6 +464,7 @@ function roomsOf(storeys: readonly Storey[], lean: number, insideM2: number, lis
 }
 /** The height of most outer walls: the one of the level stays as in a new file when only the walls were changed. */
 function drawnHeight({ level }: Storey, upper: HomeLevel | undefined) {
+  if (level.ceiling !== undefined) return level.ceiling
   const found = new Map<number, number>()
   for (const wall of level.walls) {
     const { line, height, slanted } = wall
@@ -469,13 +489,18 @@ function ceilingOf(ground: Storey, upper: HomeLevel | undefined, name: string, l
   lists.read.push(L(`${name} : hauteur ${metres(height)} m.`, `${name}: height ${metres(height)} m.`))
   return near
 }
-function frontOf({ north }: Home3D, lean: number, lists: Lists) {
+function frontOf({ north, shape }: Home3D, lean: number, lists: Lists) {
   if (north < 0.05 || north > 359.95) {
     lists.ask.push(
-      L(
-        'La boussole est comme dans un fichier neuf : le nord en haut. Est-ce juste ?',
-        'The compass is as in a new file: north at the top. Is that right?'
-      )
+      shape
+        ? L(
+            'Le fichier a le nord en haut, ou ne le donne pas. Des programmes l’écrivent aussi quand personne ne l’a réglé. Est-ce juste ?',
+            'The file has north at the top, or does not give it. Programs also write that when nobody has set it. Is that right?'
+          )
+        : L(
+            'La boussole est comme dans un fichier neuf : le nord en haut. Est-ce juste ?',
+            'The compass is as in a new file: north at the top. Is that right?'
+          )
     )
     return
   }
@@ -488,7 +513,7 @@ function frontOf({ north }: Home3D, lean: number, lists: Lists) {
   )
   return front
 }
-const isLow = ({ walls }: HomeLevel) => walls.some(wall => wall.slanted || !isTall(wall))
+const isLow = ({ walls, sloped }: HomeLevel) => Boolean(sloped) || walls.some(wall => wall.slanted || !isTall(wall))
 /** The floor of the house on the ground, and the one above it. */
 function chosen(home: Home3D, lean: number, lists: Lists) {
   const drawn = home.levels.filter(({ walls }) => walls.length),
@@ -536,8 +561,8 @@ function askTheRest(upper: HomeLevel | undefined, home: Home3D, lists: Lists, sl
   if (upper && isLow(upper) && slopes === undefined)
     lists.ask.push(
       L(
-        'L’étage a des murs bas ou en pente. Est-ce un étage sous les pentes du toit ?',
-        'The upper floor has low or sloping walls. Is it a floor under the slopes of the roof?'
+        'L’étage a des murs bas ou touche un toit en pente. Est-ce un étage sous les pentes du toit ?',
+        'The upper floor has low walls or meets a sloping roof. Is it a floor under the slopes of the roof?'
       )
     )
   lists.ask.push(
@@ -548,10 +573,15 @@ function askTheRest(upper: HomeLevel | undefined, home: Home3D, lists: Lists, sl
   )
   askOnly(
     lists,
-    L(
-      'Le toit, l’isolation, les vitrages et les volets ne sont pas dans ce format : ils restent supposés.',
-      'The roof, the insulation, the glazing and the shutters are not in this format: they stay assumed.'
-    )
+    home.shape
+      ? L(
+          'La page ne prend que la forme de ce fichier. L’isolation, les vitrages, les volets et les équipements restent supposés, même si le fichier donne des valeurs U.',
+          'The page takes only the shape from this file. The insulation, the glazing, the shutters and the equipment stay assumed, even if the file gives U-values.'
+        )
+      : L(
+          'Le toit, l’isolation, les vitrages et les volets ne sont pas dans ce format : ils restent supposés.',
+          'The roof, the insulation, the glazing and the shutters are not in this format: they stay assumed.'
+        )
   )
   if (home.hidden)
     lists.unused.push(
@@ -585,7 +615,8 @@ export const planOfHome = (xml: string, said?: ImportAnswers) => planOfDrawing(r
 /** The same from what was read of the file. That stays as it is. */
 export function planOfDrawing(drawing: Home3D, said: ImportAnswers = {}): PlanImport {
   const home = structuredClone(drawing),
-    lists: Lists = { read: [], simplified: [], unused: [], ask: [], short: [], questions: [], rest: [] },
+    program = programOf(drawing),
+    lists: Lists = { program, read: [], simplified: [], unused: [], ask: [], short: [], questions: [], rest: [] },
     lean = leaning(home.levels.flatMap(({ walls }) => walls)),
     levels = chosen(home, lean, lists),
     [down, up] = [L('Rez-de-chaussée', 'Ground floor'), L('Étage', 'Upper floor')],
@@ -633,6 +664,7 @@ export function planOfDrawing(drawing: Home3D, said: ImportAnswers = {}): PlanIm
     ),
     front = frontOf(home, lean, lists)
   askTheRest(levels.upper, home, lists, said.slopes)
+  tellShape(home, storeys.map(({ level }, i) => ({ level, name: i ? up : down })), lists) // prettier-ignore
   return {
     plan,
     facts: {

@@ -43,13 +43,14 @@ import type { EngineeringAssumptionReport, NaturalVentilationOpeningTrace, NodeT
  * their complete sum must match this Building's canonical whole/part SREF.
  * This consistency check cannot establish architectural SHAB eligibility.
  * A communal Hall with zero SHAB still lacks a supported zero-area RC path.
+ * In a zone with rooms the Hall is a group like the others, over its useful area (AMB-470).
  */
 export interface SharedZoneBbioInput {
   readonly zoneId: string;
   /** NONE requires one group; REAL names one circulation group among at least two. */
   readonly hall: 'FICTITIOUS' | 'NONE' | 'REAL';
   readonly hallGroupId?: string;
-  /** REAL only: complete assigned conventional circuits; [] explicitly declares none. */
+  /** REAL in homes only: complete assigned conventional circuits; [] explicitly declares none. With rooms the use fixes the airflow of the Hall too (AMB-470). */
   readonly hallVentilationSystems?: readonly ResidentialBbioVentilationSystemInput[];
   /** One singleton descriptor or a complete multi-group owner inventory; height belongs only to zone geometry. */
   readonly airInlets: 'NONE' | ExteriorAirInletsDeclaration | Omit<GroupedFixedExteriorAirInlets, 'zoneHeight'> |
@@ -207,18 +208,18 @@ export class SharedZoneBbioRuntime {
     this.zone = building.zones[0];
     const zone = this.zone;
     const withRooms = hasRooms(zone.usage);
-    requireSharedInput(!withRooms || (input.hall === 'FICTITIOUS' && input.airInlets === 'NONE'),
-      'groups of offices, of teaching, of a canteen or of a sports hall share their air through a FICTITIOUS Hall, without airInlets (AMB-470).');
+    requireSharedInput(!withRooms || (input.hall !== 'NONE' && input.airInlets === 'NONE' && input.hallVentilationSystems === undefined),
+      'groups of offices, of teaching, of a canteen or of a sports hall share their air through a FICTITIOUS or REAL Hall, without airInlets or hallVentilationSystems (AMB-470).');
     requireSharedInput((withRooms || zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
       Array.isArray(zone.groups) && (input.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
       'NONE Hall requires exactly one ordinary group; FICTITIOUS or REAL Hall requires at least two.');
     this.hall = input.hall;
     requireSharedInput(input.hall === 'REAL' ? typeof input.hallGroupId === 'string' && input.hallGroupId.trim().length > 0 &&
-      zone.groups.filter(group => group?.id === input.hallGroupId).length === 1 && Array.isArray(input.hallVentilationSystems)
+      zone.groups.filter(group => group?.id === input.hallGroupId).length === 1 && (withRooms || Array.isArray(input.hallVentilationSystems))
       : input.hallGroupId === undefined && input.hallVentilationSystems === undefined,
     'REAL Hall requires one actual owned hallGroupId and its explicit complete hallVentilationSystems; other Hall topologies cannot declare them.');
     this.hallGroupId = input.hallGroupId;
-    if (input.hall === 'REAL') {
+    if (input.hall === 'REAL' && !withRooms) {
       const systemIds = new Set<string>();
       let supply = 0, extract = 0;
       // §6.2.2 Min0 and Eqs152/153: explicit empty assignment is an empty
@@ -366,7 +367,7 @@ export class SharedZoneBbioRuntime {
     for (const component of [...building.envelope.floors, ...(building.envelope.vrBoxes === undefined ? [] : building.envelope.vrBoxes)]) {
       if (component.bufferSpaceId !== undefined) requireBufferInterface(component.id, component.groupId, component.bufferSpaceId);
     }
-    if (this.hall === 'REAL') {
+    if (this.hall === 'REAL' && !withRooms) {
       // REQ-007: residential Agr is each group's declared SHAB. Compare
       // against the owning part only, without adding communal Hall area.
       let reference: ReturnType<typeof resolveBuildingRegulatoryReferenceSurface>;
@@ -456,7 +457,7 @@ export class SharedZoneBbioRuntime {
     const external = createWeatherExternalAirState(weather);
     const time = scenarioTime(iteration);
     const mechanical: SharedZoneMechanical[] = this.zone.groups.map(group => {
-      const flows = group.id === this.hallGroupId ? this.hallFlows!
+      const flows = group.id === this.hallGroupId && this.hallFlows ? this.hallFlows
         : this.conventions.flowsOf(group, time.dayOfYear, time.hourOfDay);
       const prior = previous.find(endpoint => endpoint.groupId === group.id)!;
       // With no Hall supply there is no supply state or fan power per unit flow.

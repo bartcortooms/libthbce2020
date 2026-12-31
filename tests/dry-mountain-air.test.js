@@ -84,17 +84,18 @@ describe('a value that a caller gives', () => {
   })
 })
 
-describe('a house on which the library stops', () => {
+describe('a house on which the fast calculation stops', () => {
   it.each([
-    ['a tank with an element of 100 W, during the year', 'STOPPED', '55 °C', ({ components }) => { components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER').system.generator.nominalPower = 100 }],
-    ['a storage of two weeks that holds less than that of a day, before it', 'LIBRARY', 'inertia', ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
-  ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, code, words, change) => {
+    // The library goes on with a tank that stays cold, and says so (AMB-290).
+    ['a tank with an element of 100 W, during the year', 'STOPPED', '55 °C', true, ({ components }) => { components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER').system.generator.nominalPower = 100 }],
+    ['a storage of two weeks that holds less than that of a day, before it', 'LIBRARY', 'inertia', false, ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
+  ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, code, words, libraryGoesOn, change) => {
     const full = globalThis.structuredClone(declaration(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))))
     change(full.installation)
     const study = closestToOfficialResults(compileDeclaration(full, teachingClimate(siteOf(full)))), fast = await loadFast()
     for (const key of ['dh', 'cep']) {
       expect(fast[key](study)).toMatchObject({ refused: code, reason: expect.stringContaining(words) })
-      expect((await simulate(study, { indicators: [key] }))[key].value).toBeUndefined()
+      expect((await simulate(study, { indicators: [key] }))[key].value !== undefined).toBe(libraryGoesOn)
     }
     // The same calculator goes on with the next house.
     expect(fast.dh(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))).dh).toBeGreaterThan(0)

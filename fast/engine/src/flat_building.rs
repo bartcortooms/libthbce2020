@@ -110,7 +110,7 @@ fn total(parts: &[(f64, [f64; 3])]) -> R<Total> {
 
 /// The rooms and the windows of a group of another use than homes.
 /// `installed`: the lamps of the project follow the three numbers of each kind of rooms, for the summer comfort.
-fn lamps(r: &mut Reader, usage: u8, windows: usize, installed: bool) -> R<Lamps> {
+fn lamps(rules: &Rules, r: &mut Reader, usage: u8, windows: usize, installed: bool) -> R<Lamps> {
     let spread = r.flag()?;
     let rooms = r.many(1000, |r| {
         let room = r.index(ROOMS.len() - 1)?;
@@ -123,9 +123,9 @@ fn lamps(r: &mut Reader, usage: u8, windows: usize, installed: bool) -> R<Lamps>
             if !(l.power >= 0.0 && l.idle >= 0.0 && l.wanted >= 0.0 && l.per_lux >= 0.0) || (usage, room) == (3, 0) && l.power > 0.0 && l.power < 10.0 && l.per_lux == 0.0 {
                 return Err("building: lamps with a power or a light that is not possible".into());
             }
-            installed_lamps(usage, room, share, daylight, &l)
+            installed_lamps(rules, usage, room, share, daylight, &l)
         } else {
-            conventional_lamps(usage, room, share, daylight)
+            conventional_lamps(rules, usage, room, share, daylight)
         };
         let x = lit.ok_or_else(|| format!("building: use {usage} has no rooms of the kind {} in Table 78", ROOMS[room]))?;
         if spread && x.hall && daylight != 0.0 && daylight != 1.0 {
@@ -143,7 +143,7 @@ fn lamps(r: &mut Reader, usage: u8, windows: usize, installed: bool) -> R<Lamps>
     Ok(Lamps { rooms, spread, windows })
 }
 
-fn group(r: &mut Reader, usage: u8, installed: bool) -> R<GroupPart> {
+fn group(rules: &Rules, r: &mut Reader, usage: u8, installed: bool) -> R<GroupPart> {
     let crossed = r.flag()?;
     let self_regulating = r.flag()?;
     let [m, m_prime, dp_1, dp_2, back] = r.list()?;
@@ -151,12 +151,12 @@ fn group(r: &mut Reader, usage: u8, installed: bool) -> R<GroupPart> {
         return Err("building: air inlets with values that are not possible".into());
     }
     let flat = Flat::part(r)?;
-    let lamps = if usage > 2 { Some(lamps(r, usage, flat.windows.len(), installed)?) } else { None };
+    let lamps = if usage > 2 { Some(lamps(rules, r, usage, flat.windows.len(), installed)?) } else { None };
     Ok(GroupPart { crossed, inlets: Inlets { self_regulating, m, m_prime, dp_1, dp_2, r: back }, flat, lamps })
 }
 
 /// `more` reads what follows each group. The Bbio needs nothing there.
-pub(crate) fn zone(r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut Reader, u8, &mut GroupPart) -> R<()>) -> R<ZonePart> {
+pub(crate) fn zone(rules: &Rules, r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut Reader, u8, &mut GroupPart) -> R<()>) -> R<ZonePart> {
     let usage = r.index(28)? as u8;
     if !KNOWN.iter().any(|x| x.0 == usage) {
         let known: Vec<String> = KNOWN.iter().map(|x| format!("{} ({})", x.0, x.1)).collect();
@@ -166,7 +166,7 @@ pub(crate) fn zone(r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut R
     let (shares_air, crossed) = (r.flag()?, r.flag()?);
     let [z, h_plancher] = r.list()?;
     let groups = r.many(1000, |r| {
-        let mut g = group(r, usage, installed)?;
+        let mut g = group(rules, r, usage, installed)?;
         more(r, usage, &mut g)?;
         Ok(g)
     })?;
@@ -182,12 +182,12 @@ pub(crate) fn zone(r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut R
     Ok(ZonePart { usage, timetables, shares_air, crossed, z, h_plancher, groups })
 }
 
-pub fn read(v: &[f64]) -> R<Vec<ZonePart>> {
+pub fn read(rules: &Rules, v: &[f64]) -> R<Vec<ZonePart>> {
     let r = &mut Reader { v, at: 0 };
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION}"));
     }
-    let zones = r.many(1000, |r| zone(r, false, &mut |_, _, _| Ok(())))?;
+    let zones = r.many(1000, |r| zone(rules, r, false, &mut |_, _, _| Ok(())))?;
     r.end()?;
     if zones.is_empty() { Err("building: there is no zone".into()) } else { Ok(zones) }
 }
@@ -304,7 +304,7 @@ impl Desk {
         if !follow.is_empty() {
             return Err("building: it cannot follow another calculation".into());
         }
-        let zones = read(v)?;
+        let zones = read(&self.rules.get(rules).ok_or("flat: no such set of rules")?.1, v)?;
         let a = self.building_answer(place, rules, &zones, every_hour)?;
         let mut out = Vec::new();
         let add = |t: &Total, out: &mut Vec<f64>| out.extend([t.bbio, t.needs[0], t.needs[1], t.needs[2], t.reference]);

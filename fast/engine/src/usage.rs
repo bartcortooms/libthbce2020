@@ -66,12 +66,14 @@ pub struct Use<'a> {
     /// What ceiling fans need to know: `fan_shares` and `sleeps`.
     pub fan_shares: [f64; 3],
     pub sleeps: bool,
+    /// The uses 1 and 2.
+    pub homes: bool,
 }
 
 impl<'a> Use<'a> {
     /// Use 1: houses.
     pub fn house(t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
-        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: t.q_max_occ, w_occ: t.w_max_occ, q_proc: t.q_max_proc, w_proc: t.w_max_proc, family: 0, p_occ: 0.5, p_derog: 0.25, share: t.share, fan_shares: fan_shares(1), sleeps: true }
+        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: t.q_max_occ, w_occ: t.w_max_occ, q_proc: t.q_max_proc, w_proc: t.w_max_proc, family: 0, p_occ: 0.5, p_derog: 0.25, share: t.share, fan_shares: fan_shares(1), sleeps: true, homes: true }
     }
 
     /// Use 2: collective housing. What people do with shutters and windows differs from a house only in how many of them they reach, and their ceiling fans in how much of the floor is occupied.
@@ -82,7 +84,7 @@ impl<'a> Use<'a> {
     /// Uses 3 to 28: nobody lives in these rooms, and what they give off is in `schedule.other_rooms`, people too. The lamps are in `year::Rooms`.
     pub fn other(usage: u8, t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
         let u = usage as usize - 1;
-        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0, fan_shares: fan_shares(usage), sleeps: sleeps(usage) }
+        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0, fan_shares: fan_shares(usage), sleeps: sleeps(usage), homes: false }
     }
 
     /// Heat of people and appliances in hour `i` that goes to the air, W, and as much is radiant. `people` are the adult equivalents in the group, its

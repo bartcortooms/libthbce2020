@@ -57,12 +57,14 @@ pub struct Lit {
 
 /// Component `rooms-and-lamps-of-other-uses` in the Bbio (p. 481): 2 W/m² for 100 lx, a switch and a clock, and people who look at the daylight.
 /// `room` is a number of `table_78::ROOMS`. `None` if the use has no such rooms.
-pub fn conventional_lamps(usage: u8, room: usize, share: f64, daylight: f64) -> Option<Lit> {
+pub fn conventional_lamps(rules: &Rules, usage: u8, room: usize, share: f64, daylight: f64) -> Option<Lit> {
     // The table has no service rooms for a university: those of a library.
     let row = if usage == 7 && room == 12 { 6 } else { usage };
-    let (_, needed, c1) = TABLE_78.get(row.checked_sub(3)? as usize)?.iter().find(|x| x.0 == room)?;
+    let (_, printed, c1) = TABLE_78.get(row.checked_sub(3)? as usize)?.iter().find(|x| x.0 == room)?;
+    // The table asks for 50 lx in the meeting rooms of an office building, and that of 2012 for 500 lx.
+    let needed = if (usage, room) == (3, 1) && rules.office_meetings == OfficeMeetings::AsOthers { 500.0 } else { *printed };
     let hall = matches!((usage, room), (_, 29) | (_, 20) | (23 | 24, 25));
-    Some(Lit { share, daylight, hall, power: 0.02 * needed, idle: 0.0, c1: c1[2], needed: *needed, control: 1, divided: false })
+    Some(Lit { share, daylight, hall, power: 0.02 * needed, idle: 0.0, c1: c1[2], needed, control: 1, divided: false })
 }
 
 /// The lamps of one kind of rooms as the project has them: the inputs of `rooms-and-lamps-of-other-uses` whose names end in `_projet`, and `Ei_proj`.
@@ -82,8 +84,8 @@ pub struct Installed {
 
 /// Component `rooms-and-lamps-of-other-uses` for the energy use and the summer comfort (pp. 481 and 482, Eq. 782): the lamps of the project, with those
 /// that people add in an office that has too little light. The bedrooms of hotels and of health establishments keep the lamps of the Bbio.
-pub fn installed_lamps(usage: u8, room: usize, share: f64, daylight: f64, l: &Installed) -> Option<Lit> {
-    let of_the_bbio = conventional_lamps(usage, room, share, daylight)?;
+pub fn installed_lamps(rules: &Rules, usage: u8, room: usize, share: f64, daylight: f64, l: &Installed) -> Option<Lit> {
+    let of_the_bbio = conventional_lamps(rules, usage, room, share, daylight)?;
     if matches!(usage, 8 | 9 | 19) && room == 13 {
         return Some(of_the_bbio);
     }

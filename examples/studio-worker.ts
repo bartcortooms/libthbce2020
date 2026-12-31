@@ -7,6 +7,7 @@ import {
   siteOf,
   teachingClimate
 } from '../dist/index.js'
+import { readGbxml } from '../dist/gbxml/index.js'
 import { loadFast } from '../fast/index.js'
 import { hasOfficeCep, hasOfficeDh, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
@@ -253,7 +254,11 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       self.postMessage({ type: 'probe', figures: await probe(data) })
       return
     }
-    if (data.type !== 'run') throw new TypeError('Expected a run, a day, a probe or a quick request.')
+    if (data.type === 'shape') {
+      self.postMessage({ type: 'shape', reading: readGbxml(data.source) })
+      return
+    }
+    if (data.type !== 'run') throw new TypeError('Expected a run, a day, a probe, a quick request or a shape.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
     const early = (figures: Figures) => {

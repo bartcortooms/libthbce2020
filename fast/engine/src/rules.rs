@@ -86,7 +86,8 @@ rules! {
     period_days: PeriodDays = "adaptive-comfort-period.days-between" { FirstToLast = "first-to-last", EachDay = "each-day" }
     slow_means: SlowMeans = "long-heat-storage.hours-in-the-means" { Last = "last-24-and-336", AsPrinted = "as-printed" }
     /// The state before the first hour of the summer comfort year. The specification has fixed values.
-    summer_start: SummerStart = "group-heat-balance.start-of-the-summer-year" { Fixed = "19-degrees-and-18-in-the-mass", Steady = "steady-in-the-first-hour" }
+    /// The two slower masses keep their 18 °C (p. 317) in every option.
+    summer_start: SummerStart = "group-heat-balance.start-of-the-summer-year" { Fixed = "19-degrees-and-18-in-the-mass", Steady = "steady-in-the-first-hour", WarmMass = "19-degrees-in-the-mass-too" }
     slow_drive: SlowDrive = "long-heat-storage.which-mean-drives-which-mass" { Equations = "equations", Figure = "figure" }
     slow_light: SlowLight = "long-heat-storage.capacity-of-the-class-light" { ThBat = "th-bat-rules", Annexe = "annexe-iii" }
     slow_step: SlowStep = "long-heat-storage.step-of-the-slow-masses" { EveryHour = "every-hour", OncePerPeriod = "once-per-period" }
@@ -104,7 +105,9 @@ rules! {
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
     recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
     restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
-    last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1" }
+    office_meetings: OfficeMeetings = "rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building" { AsPrinted = "as-printed", AsOthers = "like-other-meeting-rooms" }
+    /// The second option is for the hot water only. The third takes 1 for the factor of the year of every timetable of every use, with the weekday that follows: no holidays.
+    last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1", OrdinaryForAll = "ordinary-week-for-every-timetable" }
     /// Not a reading of the specification: what warms the rooms in the first hour.
     recovery_start: RecoveryStart = "recovered-losses.before-the-first-hour" { Nothing = "nothing", Tank = "losses-of-the-tank" }
     exchanger_ua: ExchangerUa = "exchanger-of-a-tank-heater.coefficient-that-is-not-known" { FromVolume = "from-the-volume", Fixed = "fixed" }
@@ -131,6 +134,7 @@ rules! {
     air_between_storeys: AirBetweenStoreys = "AIR_BETWEEN_STOREYS" { Published = "published", Closest = "closest" }
     roof_by_slope: RoofBySlope = "ROOF_BY_SLOPE" { Published = "published", Closest = "closest" }
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
+    /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }

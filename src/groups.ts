@@ -10,7 +10,7 @@ import { total, yearsOfGroups, zoneOf, type ZoneOfGroups } from './groups-togeth
 import { haveOffices, simulateOfficeGroups } from './office-groups.js'
 
 export interface GroupsOptions extends Omit<SimulationOptions, 'onIndicator' | 'heatBudget' | 'heatBudgetDays'>, SettleOption {
-  /** The group that is itself the hall of the homes (Annexe III p. 133). Without one, a hall without walls or volume mixes the air. */
+  /** The group that is itself the hall of the zone (Annexe III p. 133). Without one, a hall without walls or volume mixes the air. */
   readonly hall?: { readonly groupId: string }
   /** The number of houses that each study stands for, in the same order, when it is a mean house. Flats say it themselves. */
   readonly houses?: readonly number[]

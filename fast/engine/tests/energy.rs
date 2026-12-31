@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{joined, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, weather, work_unit, Kinds, Numbers, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, joined, list, listed, near, num, part_unit, read, room_kinds, small_tank_and_radiators, warm_pipes, weather, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -60,6 +60,11 @@ fn extraction(ducts: f64, homes: usize, terminals: [&[(f64, f64)]; 2], fan: [f64
 
 /// The block with its one boiler: `more` stands between the generations and the panels, lifts and car parks.
 fn block(s: &mut Site, more: &[f64]) -> Vec<f64> {
+    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
+    block_with(s, &[40000.0, 1.0, 40.0, 12.0, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0], more)
+}
+/// The same with this heater.
+fn block_with(s: &mut Site, heater: &[f64], more: &[f64]) -> Vec<f64> {
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{BLOCK}-timetables.json")).unwrap()).unwrap();
     let j = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
     let house = j.get("house").unwrap();
@@ -75,21 +80,21 @@ fn block(s: &mut Site, more: &[f64]) -> Vec<f64> {
                 // Water of 55 and 45 °C that follows the weather, with a flow that changes and no pump.
                 &[2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, flow, rest, 0.0, metres, 0.25, 0.0, 0.0, 1.0],
                 &hot_water(area, 4.0, [Bath::Standard, Bath::Showers][i]),
-                &[0.0],
+                &[0.0, 0.0],
             ])
         })
         .collect();
     let fan = extraction(3.0, 4, [&[(105.0, 45.0), (30.0, 30.0), (15.0, 15.0)], &[(90.0, 45.0), (30.0, 15.0)]], [90.0, 140.0]);
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
     let generation = joined(&[
         &[0.0, 1.0],
         // 24 m of shared pipes inside and 12 m outside, with a pump of 45 W that keeps the pressure. The groups stay connected and the water follows them.
-        &[1.0, 2.0, 0.0, 1.0, 24.0, 0.25, 12.0, 0.2, 1.0, 2.0, 45.0, 1.0, 1.0, 0.0],
+        &[1.0, 2.0, 0.0, 1.0, 24.0, 0.25, 12.0, 0.2, 1.0, 2.0, 45.0, 1.0, 1.0, 0.0, 0.0],
         &[1.0, 2.0, 0.0, 1.0, 1.0, 0.2, 24.0, 12.0, 1.0, 20.0, 0.0, 0.0],
         &[1.0, 500.0, 2.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.5, 3000.0],
-        &[1.0, 1.0, 40000.0, 1.0, 40.0, 12.0, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0],
+        &[1.0, 1.0],
+        heater,
     ]);
-    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, more, &[1.0, 461.713945039, 1250.0, 713.80392007, 1250.0]])
+    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, &[0.0], more, &[1.0, 461.713945039, 1250.0, 713.80392007, 1250.0]])
 }
 
 /// `block-of-flats-with-a-shared-boiler.json`, calculation Th-C: a gas boiler that heats two groups and their tank, a loop, a lift, and the light of the halls.
@@ -117,8 +122,8 @@ fn the_block_of_flats() {
     }
     near(a[19], parts[8], by);
     near(a[20], parts[9], by);
-    near(a[22], per_year(year, "Cef_imp_fr"), by);
-    let (groups, generation, rest) = (&a[25..39], &a[39..49], &a[49..]);
+    near(a[25], per_year(year, "Cef_imp_fr"), by);
+    let (groups, generation, rest) = (&a[28..42], &a[42..52], &a[52..]);
     near(groups[0], 0.534284084969, by);
     near(groups[7], 1.73993179164, by);
     // Each group may be heated while the boiler runs.
@@ -130,6 +135,31 @@ fn the_block_of_flats() {
     near(generation[8], checks("losses of the tank, kWh"), by);
     near(rest[3], checks("electricity of the halls, kWh"), by);
     near(rest[4], checks("electricity of the lift, kWh"), by);
+}
+
+/// `flats-on-a-heat-network` of `other-energy.json`: two substations of 8 kW in place of the boiler.
+#[test]
+fn flats_on_a_heat_network() {
+    let mut s = site();
+    let adults = schedule::adult_equivalents_of_flats(&Default::default(), 480.0, 8.0);
+    let mut v = block_with(&mut s, &[16000.0, 3.0, 0.0, 2.0, 8.0, 2.0, 0.4], &[1.0, 1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 0.0, adults, 630.0, 0.0, 0.0]);
+    let n = v.len();
+    (v[n - 4], v[n - 2]) = (500.0, 500.0);
+    let a = s.run(&v);
+    println!("on a heat network: {a:?}");
+    let found = other("flats-on-a-heat-network");
+    let year = found.get("year").unwrap().get("cep-of-a-building@building").unwrap();
+    near(a[0], per_year(year, "Cep"), 1e-8);
+    near(a[1], per_year(year, "Cepnr"), 1e-8);
+    let parts: Vec<f64> = list(year, "O_Cef_imp").iter().map(|x| x.num().unwrap()).collect();
+    for k in 0..8 {
+        near(a[3 + k], parts[k], 1e-8);
+    }
+    near(a[22], parts[8], 1e-8);
+    near(a[23], parts[9], 1e-8);
+    let checks = found.get("checks").unwrap();
+    near((a[22] + a[23]) * 480.0, num(checks, "heat of the network, kWh"), 1e-8);
+    assert_eq!([a[47], a[48]], [num(checks, "hours with hot water missing"), num(checks, "hours of a restart that do not count")]);
 }
 
 /// What the numbers of a table of the engine give at its own temperatures: COP, then kW.
@@ -163,7 +193,7 @@ fn flats(s: &mut Site) -> Vec<f64> {
                 &[0.0, 0.0],
                 &[&[2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 0.6, 0.05, 25.0, 60.0, 0.25, 0.0, 0.0, 1.0], &[2.0, 2.0, 0.0, 45.0, 38.0, 7.0, 20.0, 15.0, -9.5, 0.4, 0.03, 0.0, 40.0, 0.25, 0.0, 0.0, 1.0]][i][..],
                 &hot_water(area, 2.0, [Bath::Standard, Bath::Showers][i]),
-                &[0.0],
+                &[0.0, 0.0],
             ])
         })
         .collect();
@@ -172,7 +202,7 @@ fn flats(s: &mut Site) -> Vec<f64> {
     let machine = joined(&[&[6900.0, 2.0], &machine]);
     let generation = joined(&[
         &[1.0, 1.0],
-        &[1.0, 2.0, 0.0, 1.0, 12.0, 0.25, 10.0, 0.2, 1.0, 2.0, 45.0, 1.0, 1.0, 0.0],
+        &[1.0, 2.0, 0.0, 1.0, 12.0, 0.25, 10.0, 0.2, 1.0, 2.0, 45.0, 1.0, 1.0, 0.0, 0.0],
         &[1.0, 2.0, 0.0, 1.0, 1.0, 0.2, 16.0, 10.0, 1.0, 20.0, 0.0, 0.0],
         &[2.0, 400.0, 2.2, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 2400.0],
         &water,
@@ -180,7 +210,7 @@ fn flats(s: &mut Site) -> Vec<f64> {
         &machine,
         &machine,
     ]);
-    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, &[0.0, 0.0, 0.0, 1.0, 504.76, 1250.0, 825.09, 1250.0]])
+    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, &[0.0, 0.0, 0.0, 0.0, 1.0, 504.76, 1250.0, 825.09, 1250.0]])
 }
 
 /// `flats` of `year/expected-homes.json`: the whole year. Nobody walks through its halls: their light is 0.
@@ -192,7 +222,7 @@ fn flats_with_two_heat_pumps() {
     println!("flats: {a:?}");
     let j = read("../../spec/year/expected-homes.json");
     let year = j.get("runs").unwrap().get("flats").unwrap().get("year").unwrap();
-    for (at, k) in [(0, "Cep"), (1, "Cepnr"), (3, "Cef_imp_ch"), (5, "Cef_imp_ecs"), (6, "Cef_imp_ecl"), (7, "Cef_imp_auxvent"), (8, "Cef_imp_auxdist"), (10, "Cef_imp_mobilier"), (22, "Cef_imp_fr")] {
+    for (at, k) in [(0, "Cep"), (1, "Cepnr"), (3, "Cef_imp_ch"), (5, "Cef_imp_ecs"), (6, "Cef_imp_ecl"), (7, "Cef_imp_auxvent"), (8, "Cef_imp_auxdist"), (10, "Cef_imp_mobilier"), (25, "Cef_imp_fr")] {
         near(a[at], per_year(year, k), 1e-8);
     }
 }
@@ -221,14 +251,14 @@ fn one_home_in_three_ways() {
     let h = joined(&[&part, &inlets, &emitter, &[0.0; 3], &own, &[0.0, -9.5, 0.0, 0.0, 0.0, 50.0, 0.0], &panels, &[0.0]]);
     let want = s.desk.cep(s.place, s.rules, &h, &[], false).unwrap();
     let mut building = |behind: &[f64], generations: &[f64], panels: &[f64]| {
-        s.run(&joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0], &inlets, &part, &emitter, &[0.0, -9.5], behind, &[0.0; 2], generations, &[0.0, 0.0], panels, &[1.0, 600.0, 1250.0]]))
+        s.run(&joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0], &inlets, &part, &emitter, &[0.0, -9.5], behind, &[0.0; 3], generations, &[0.0; 3], panels, &[1.0, 600.0, 1250.0]]))
     };
     let one = building(&joined(&[&[1.0, 1.0, 1.0], &own, &[0.0]]), &[0.0], &panels);
     let generation = joined(&[
         &[1.0],
         &[1.0, 0.0, 1.0, 1.0, 0.0],
         &[0.0; 7],
-        &[0.0, 1.0, 0.0],
+        &[0.0, 1.0, 0.0, 0.0],
         &[1.0, 1.0, 0.0, 0.0],
         &[0.0; 7],
         &[2.0],
@@ -241,13 +271,13 @@ fn one_home_in_three_ways() {
     let shared = building(&joined(&[&[0.0, 0.0], &pipes, &taps]), &generation, &panels);
     println!("one home: {:?} {one:?} {shared:?}", &want[..17]);
     // Heating, hot water, light and distribution, used and bought, and the panels.
-    for (a, b) in [(3, 0), (5, 1), (6, 2), (8, 4), (11, 6), (13, 7), (14, 8), (16, 10), (23, 14), (24, 15)] {
+    for (a, b) in [(3, 0), (5, 1), (6, 2), (8, 4), (11, 6), (13, 7), (14, 8), (16, 10), (26, 14), (27, 15)] {
         for x in [&one, &shared] {
             near(x[a], want[b] / 120_000.0, 1e-9);
         }
     }
     near(shared[0], one[0], 1e-9);
-    assert!(one[24] > 1.0 && one[0] > 20.0);
+    assert!(one[27] > 1.0 && one[0] > 20.0);
 }
 
 #[test]
@@ -257,7 +287,7 @@ fn what_is_refused() {
     let end = good.len();
     s.refused(&good[..end - 1], "too short");
     // An electric heater in place of the boiler that warms the tank.
-    let kind = end - 8 - 10;
+    let kind = end - 9 - 10;
     let mut other = good.clone();
     assert_eq!(other[kind], 1.0);
     other.splice(kind..kind + 10, [0.0, 40000.0]);
@@ -286,13 +316,15 @@ struct Work<'a> {
     plugs: f64,
     /// The ventilation with its powers.
     system: Vec<f64>,
+    /// The list of its generations for several groups, and that of those that cool.
+    generations: Vec<f64>,
     /// The list of its lifts.
     lifts: Vec<f64>,
     dh: f64,
 }
 fn office() -> Work<'static> {
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    Work { usage: 3, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), lifts: vec![0.0], dh: 420.314169643 }
+    Work { usage: 3, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
 }
 fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
@@ -314,9 +346,9 @@ fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
         &[0.0],
         &listed(&w.fans),
         &listed(&w.aired),
-        &[1.0],
+        &[0.0, 1.0],
         &w.system,
-        &[0.0],
+        &w.generations,
         &w.lifts,
         &[0.0, 0.0, 1.0, w.dh, 1150.0],
     ])
@@ -330,7 +362,7 @@ fn compare(a: &[f64], year: &Json, checks: &Json) {
     near(a[0], per_year(cep, "Cep"), 1e-8);
     near(a[1], per_year(cep, "Cepnr"), 1e-8);
     near(a[2], num(cep, "SREF"), 0.0);
-    assert_eq!(a[29], num(checks, "hours with hot water missing"));
+    assert_eq!(a[32], num(checks, "hours with hot water missing"));
 }
 
 /// `office-with-electric-radiators.json`, calculation Th-C.
@@ -362,8 +394,24 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
     let a = s.run(&v);
     println!("{name}: {a:?}");
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
-    assert_eq!(a[26], num(found.get("checks").unwrap(), "hours in which heating may run"));
+    assert_eq!(a[29], num(found.get("checks").unwrap(), "hours in which heating may run"));
     (a, found)
+}
+
+/// The unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors.
+#[test]
+fn an_office_with_treated_air() {
+    let (a, found) = other_work("office-with-treated-air", |w| {
+        w.litres = office().litres;
+        // A coil against frost, with 5 °C as the limit behind the exchanger, and one that warms the air while it is colder than 15 °C outdoors.
+        let n = w.system.len();
+        (w.system[n - 10], w.system[n - 9]) = (5.0, 1.0);
+        w.system.splice(n - 3..n - 2, [1.0, 15.0, 18.0]);
+        // Water of 50 and 40 °C with a flow that changes, 20 m inside and 10 m outside.
+        let pipes = [0.0, 2.0, 0.0, 2.0, 50.0, 40.0, 10.0, 20.0, 15.0, -9.5, 0.8, 0.05, 30.0, 20.0, 0.2, 10.0, 0.2, 1.0];
+        w.generations = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0, 1.0], &pipes, &[0.0, 0.0, 1.0, 9000.0, 0.0, 9000.0, 0.0]]);
+    });
+    near(a[36], num(found.get("checks").unwrap(), "heat given to the coils, kWh"), 1e-8);
 }
 
 /// Extraction alone, whose fan runs slower while the school is empty, rooms that people air by opening windows, and a lift.
@@ -450,11 +498,11 @@ fn an_office_cooled_in_one_part() {
             &[2.0, -9.5, 1.0, 1.0, 1.0],
             &own,
             &machines,
-            &[0.0, 0.0],
+            &[0.0; 3],
         ])
     };
     let unit = |i: usize| joined(&[&part_unit(i as f64, [0.3, 0.7][i], [0.0; 2], [0.0; 2], &[0.0]), &[0.0]]);
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[part(0), part(1)]), &listed(&[unit(0), unit(1)]), &[0.0; 4], &[1.0, 500.0, 1150.0, 500.0, 1150.0]]);
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[part(0), part(1)]), &listed(&[unit(0), unit(1)]), &[0.0; 5], &[1.0, 500.0, 1150.0, 500.0, 1150.0]]);
     let a = s.run(&v);
     println!("partly cooled: {a:?}");
     timed("partly cooled", || drop(s.run(&v)));
@@ -464,8 +512,67 @@ fn an_office_cooled_in_one_part() {
         near(*x, k.num().unwrap(), 1e-8);
     }
     near(a[0], per_year(cep, "Cep"), 1e-8);
-    assert_eq!([a[26], a[27], a[33], a[34]], [num(checks, "hours in which heating may run, meeting-rooms"), num(checks, "hours in which cooling may run"), num(checks, "hours in which heating may run, work-rooms"), 0.0]);
-    assert!(a[4] > 0.5 && a[25] == 0.0 && a[32] > 0.0);
+    assert_eq!([a[29], a[30], a[36], a[37]], [num(checks, "hours in which heating may run, meeting-rooms"), num(checks, "hours in which cooling may run"), num(checks, "hours in which heating may run, work-rooms"), 0.0]);
+    assert!(a[4] > 0.5 && a[28] == 0.0 && a[35] > 0.0);
+}
+
+/// `office-heated-and-cooled-by-its-air-units.json`, calculation Th-C: two units heat and cool three groups, with water of a boiler and of a cooling machine outdoors.
+#[test]
+fn the_office_with_air_units() {
+    let mut s = site();
+    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
+    let house = j.get("house").unwrap();
+    let factors = [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02];
+    let groups: Vec<Vec<f64>> = (0..3)
+        .map(|i| {
+            let g = &list(&j, "groups")[i];
+            let own = g.get("house").unwrap();
+            let area = num(own, "A_gr");
+            let numbers = Numbers { area, reference: area, volume: num(own, "V"), adults: 0.0, q4: [1.0, 1.0, 1.2][i], flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5], factors, shutter: [2.0, 1.0, 0.0], opens: 0.3, noise: 0.0 };
+            joined(&[
+                &[0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
+                &common::part(house, g, s.moisture, &numbers),
+                &[0.0],
+                &room_kinds(air_unit_rooms(i)),
+                &vec![2.0; list(g, "windows").len()],
+                // Warm air of a unit with an optimiser, and no hot water: 0 litres of a heater without a tank.
+                &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0, 2.0, -9.5, 2.0, 1.0],
+                &[1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 0.0, 0.0],
+                &[0.0, 0.0],
+                // Cold air of a unit, all day.
+                &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0],
+            ])
+        })
+        .collect();
+    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 45.0, p_int: 13.5, r_nom: Efficiency::Certified(88.0), r_int: Efficiency::Certified(97.5), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
+    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm_pipes(), &[0.0, 0.0, 1.0, 45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]]);
+    let measured = [(9.5, 25.0, 3.9, 5.2), (9.5, 35.0, 3.1, 5.8), (20.5, 25.0, 5.2, 5.4), (20.5, 35.0, 4.2, 6.0)];
+    let table = performance_table(Machine::CoolingWater, &Known::Measured(measured.iter().map(|(aval, amont, cop, pabs)| Cell { amont: *amont, aval: *aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap();
+    let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(4)).unwrap();
+    let cold = |unit: f64, flow: f64, pump: f64, inside: f64, outside: f64| vec![unit, 2.0, 0.0, 2.0, 7.0, 12.0, 5.0, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0];
+    let cooler = joined(&[&listed(&[cold(0.0, 3.0, 90.0, 30.0, 12.0), cold(1.0, 0.8, 35.0, 10.0, 8.0)]), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
+    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &air_units(true), &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[0.0, 1150.0, 0.0, 1150.0, 0.0, 1150.0]]);
+    let a = s.run(&v);
+    println!("office with air units: {a:?}");
+    timed("office with air units", || drop(s.run(&v)));
+    let j = read(&format!("{BUILDINGS}/{AIR_UNITS}.json"));
+    let d = j.get("calculations").unwrap().get("Th-C").unwrap();
+    let year = d.get("year").unwrap().get("cep-of-a-building@building").unwrap();
+    let checks = |k: &str| num(d.get("checks").unwrap(), k);
+    near(a[0], per_year(year, "Cep"), 1e-8);
+    near(a[1], per_year(year, "Cepnr"), 1e-8);
+    for (x, k) in a[3..11].iter().zip(list(year, "O_Cef_imp")) {
+        near(*x, k.num().unwrap(), 1e-8);
+    }
+    near(a[19] * 360.0, checks("gas of the boiler, kWh"), 1e-8);
+    let rest = &a[28 + 3 * 7..];
+    near(rest[0], checks("heat asked of the boiler, kWh"), 1e-8);
+    near(rest[1], checks("heat given by the boiler, kWh"), 1e-8);
+    near(rest[10], checks("cold asked of the machine, kWh"), 1e-8);
+    near(rest[11], checks("cold given by the machine, kWh"), 1e-8);
+    assert_eq!(rest[13..17], ["hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(checks));
+    assert_eq!([a[29], a[30]], ["heating season", "cooling season"].map(checks));
 }
 
 fn timed(name: &str, mut f: impl FnMut()) {

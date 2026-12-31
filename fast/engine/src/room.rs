@@ -339,10 +339,16 @@ pub fn need(rules: &Rules, b: &HourBalance, i: &NeedInput, heat: &Emitter, cold:
     n
 }
 
+/// Eq. 58, p. 76: the operative temperature above which an hour is too warm, that of category 1.
+#[inline]
+pub fn warm_limit(rules: &Rules, theta_iifr: f64, theta_rm: f64) -> f64 {
+    if rules.hot_gap_limit == HotGapLimit::Setpoint { theta_iifr } else { theta_iifr.max(0.33 * theta_rm + 18.8 + 2.0) }
+}
+
 /// Component `comfort-gaps`, pp. 75 to 77: the cold gap and the warm gap of an occupied hour, K.
 #[inline]
 pub fn comfort_gaps(rules: &Rules, theta_op: f64, theta_iich: f64, theta_iifr: f64, theta_rm: f64) -> (f64, f64) {
-    let limit = if rules.hot_gap_limit == HotGapLimit::Setpoint { theta_iifr } else { theta_iifr.max(0.33 * theta_rm + 18.8 + 2.0) };
+    let limit = warm_limit(rules, theta_iifr, theta_rm);
     let half = if rules.warm_gap == WarmGap::Whole { 1.0 } else { 0.5 };
     // Eq. 61 as printed takes the factor of the cold indicator, which is 0 in a warm hour.
     ((theta_iich - theta_op).max(0.0), half * (theta_op - limit).max(0.0))

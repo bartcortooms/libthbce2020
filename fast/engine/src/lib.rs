@@ -4,6 +4,7 @@
 
 pub mod air;
 pub mod air_systems;
+pub mod air_units;
 pub mod api;
 pub mod balanced;
 pub mod bbio;
@@ -25,6 +26,7 @@ pub mod flat_plant;
 pub mod gas_water;
 pub mod generation;
 pub mod ground;
+pub mod heat_network;
 pub mod heat_pump;
 pub mod house;
 #[macro_use]

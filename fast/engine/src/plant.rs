@@ -238,6 +238,13 @@ impl<'a> HousePlant<'a> {
     }
 }
 
+impl HousePlant<'_> {
+    /// The clock of the cooling, if something cools.
+    pub fn cooling_clock(&self) -> Option<crate::emitters::CoolingClock> {
+        self.e.cooling.as_ref().map(|c| c.clock)
+    }
+}
+
 impl Plant for HousePlant<'_> {
     fn dries(&self) -> bool {
         self.e.cooling.is_some() && self.rules.drying == Drying::EveryCoil

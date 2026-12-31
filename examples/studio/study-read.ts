@@ -27,6 +27,7 @@ import type {
   RseeBuilding,
   RseeEnergyImport,
   RseeEnergyOptions,
+  RseeOfficeGroupsImport,
   RseeOfficeImport,
   RseePartsImport,
   RseeSummerImport,
@@ -378,6 +379,8 @@ function equipmentOfOffice(
     dated: true
   }
 }
+/** The groups of a building without homes, and what they have together. */
+type OfficeGroups = Pick<RseeOfficeGroupsImport, 'groups' | 'options'>
 /**
  * The groups of offices, a school or higher education, in one group or several, with what their DH needs. The groups share their air, so what
  * stands in the way of one stands in the way of all. They also share what makes their Cep.
@@ -387,9 +390,9 @@ function officeGroupsOf(
   position: number,
   options: RseeEnergyOptions,
   last: OpenedStudy['last'],
-  reader: (own: RseeEnergyOptions) => readonly RseeOfficeImport[]
+  reader: (own: RseeEnergyOptions) => OfficeGroups
 ) {
-  const known = new Map<string, readonly RseeOfficeImport[]>(),
+  const known = new Map<string, OfficeGroups>(),
     read = (own: RseeEnergyOptions) => {
       const key = JSON.stringify(own),
         groups = known.get(key) ?? reader(own)
@@ -397,24 +400,35 @@ function officeGroupsOf(
       return groups
     },
     printed = last.report.fileResults?.groups,
-    all = read(options).map((group, i) => ({
+    all = read(options).groups.map((group, i) => ({
       last: withResults(group.envelope, printed?.[i]),
-      equipment: equipmentOfOffice(text, position, options, own => read(own)[i])
+      equipment: equipmentOfOffice(text, position, options, own => read(own).groups[i])
     })),
     dh = once(all.flatMap(({ equipment }) => equipment.blocked.dh)),
     gaps = once(all.flatMap(({ equipment }) => equipment.blocked.cep)),
     // A group is also refused because of the equipment of another, which is then named.
     named = gaps.filter(note => note !== refused),
     cep = named.length ? named : gaps
-  return all.map(part => ({
-    ...part,
-    equipment: {
-      ...part.equipment,
-      declaration: dh.length ? undefined : part.equipment.declaration,
-      blocked: { dh, cep }
-    }
-  }))
+  return {
+    parts: all.map(part => ({
+      ...part,
+      equipment: {
+        ...part.equipment,
+        declaration: dh.length ? undefined : part.equipment.declaration,
+        blocked: { dh, cep }
+      }
+    })),
+    together: read(options).options
+  }
 }
+/** One group is the building itself. Several are its parts, with the one that is the hall if there is one. */
+const officesOf = (
+  last: OpenedStudy['last'],
+  { parts, together: shared }: Pick<ReturnType<typeof officeGroupsOf>, 'parts' | 'together'>
+) =>
+  parts.length > 1
+    ? { last, equipment: together(parts), parts, ...(shared.hall ? { shared: { together: shared } } : {}) }
+    : { last, equipment: parts[0].equipment }
 function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   const alone = importRseeEnergy(text, options),
     common = commonOf(text, position, options, [alone]),
@@ -545,14 +559,15 @@ function readHomesOrOffices(
   if (use === 'homes') return { last, ...homesOf(text, building.position, read, last, dated) }
   if (read.blockers.length) return { last, equipment: sharedByBoth(read, dated) }
   // Without a common machine the file always gives the equipment of the offices, or what stands in its way.
-  const groups = officeGroupsOf(text, building.position, options, last, own =>
-      importRseeParts(text, own).offices.groups.map(group => ({ ...group, withoutCep: [] }))
-    ),
-    parts = groups.map(({ last: own, equipment }) => ({
+  const groups = officeGroupsOf(text, building.position, options, last, own => {
+      const { groups: offices, options: shared } = importRseeParts(text, own).offices
+      return { groups: offices.map(group => ({ ...group, withoutCep: [] })), options: shared }
+    }),
+    parts = groups.parts.map(({ last: own, equipment }) => ({
       last: own,
       equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] }
     }))
-  return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
+  return officesOf(last, { parts, together: groups.together })
 }
 /** The buildings of a file with those of several uses that the library reads among the ones that open. */
 export const withMixed = (text: string, buildings: readonly RseeBuilding[]): readonly RseeBuilding[] =>
@@ -586,8 +601,10 @@ function readWhole(text: string, position: number, options: RseeEnergyOptions): 
     alone = whyBbioOnly(last.declaration)
   if (alone) return { last, equipment: bbioAlone(alone) }
   if (withoutHomes(last.declaration)) {
-    const parts = officeGroupsOf(text, position, options, last, own => importRseeOfficeGroups(text, own).groups)
-    return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
+    return officesOf(
+      last,
+      officeGroupsOf(text, position, options, last, own => importRseeOfficeGroups(text, own))
+    )
   }
   const groups =
       divisionOf(last.declaration) === 'groups' && hasParts(last.declaration)

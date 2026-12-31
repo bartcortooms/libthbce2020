@@ -1,7 +1,7 @@
 """Calculates the Bbio of a school, a sports hall and a canteen with the program of the specification, spec/tools/join.py, which reads the components.
 The specification itself has whole years of offices only. All values are invented, and each building has something that the others have not.
 
-    python3 fast/engine/tests/other_uses.py FOLDER     # an empty folder for a copy of the specification. Writes tests/other-uses.json
+    python3 fast/engine/tests/other_uses.py FOLDER [NAME...]     # an empty folder for a copy of the specification. Without a name all of them. Writes tests/other-uses.json
 """
 import copy
 import json
@@ -55,6 +55,17 @@ BUILDINGS = {
         'rooms': [['restaurant', 0.7, 0.8], ['kitchen', 0.22, 0.3], ['service-room', 0.08, 0]],
     },
 }
+# The same canteen, cooled to the normal setpoint only for the meals: people are there with a higher setpoint too, which raises the limits of Eq. 58 (p. 76).
+BUILDINGS['canteen-cooled-for-the-meals'] = BUILDINGS['canteen'] | {'cooled_from_to': [[8, 9], [12, 14]]}
+
+
+def cooled_for_the_meals(times, meals):
+    t = copy.deepcopy(times)
+    for day in t['tables']['p_fr']['week']:
+        for h, state in enumerate(day):
+            if state == 1 and not any(a <= h < b for a, b in meals):
+                day[h] = 0
+    return t
 
 
 def main():
@@ -65,8 +76,13 @@ def main():
     office = json.loads((data / f'{OFFICE}-house.json').read_text())
     times = timetables(json.loads((data / f'{OFFICE}-timetables.json').read_text()))
     (data / 'other-timetables.json').write_text(json.dumps(times))
-    out = {'about': 'Written by other_uses.py. Buildings and timetables are invented.', 'timetables': times, 'buildings': {}}
-    for name, own in BUILDINGS.items():
+    file = HERE / 'other-uses.json'
+    out = json.loads(file.read_text()) if sys.argv[2:] else {'about': 'Written by other_uses.py. Buildings and timetables are invented.', 'timetables': times, 'buildings': {}}
+    for name in sys.argv[2:] or BUILDINGS:
+        own = BUILDINGS[name]
+        mine = cooled_for_the_meals(times, own['cooled_from_to']) if 'cooled_from_to' in own else None
+        if mine:
+            (data / f'{name}-timetables.json').write_text(json.dumps(mine))
         house = copy.deepcopy(office)
         house['house'] |= own['house']
         house['every_window'] |= own.get('every_window', {})
@@ -74,7 +90,7 @@ def main():
             w |= own.get('windows', {}).get(w['name'], {})
         house['windows'] += own.get('more', [])
         plan = yaml.safe_load((data / f'{OFFICE}.yaml').read_text())
-        plan |= {'house': f'{name}-house.json', 'timetables': 'other-timetables.json', 'calculations': {'Th-B': plan['calculations']['Th-B']}}
+        plan |= {'house': f'{name}-house.json', 'timetables': f'{name}-timetables.json' if mine else 'other-timetables.json', 'calculations': {'Th-B': plan['calculations']['Th-B']}}
         plan['data'] = [row for row in plan['data'] if 'Th-B' in row.get('in', ['Th-B'])]
         kinds, shares, daylight = zip(*own['rooms'])
         for row in plan['data']:
@@ -95,8 +111,8 @@ def main():
         done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
         print(name, done.stdout[-1500:], done.stderr[-1500:])
         found = json.loads((data / f'{name}.json').read_text())['calculations']['Th-B']
-        out['buildings'][name] = {**{k: house[k] for k in ('house', 'walls', 'bridges', 'windows', 'every_window')}, 'rooms': own['rooms'], 'spread': own.get('spread', 'no'), 'year': found['year'], 'checks': found['checks']}
-    (HERE / 'other-uses.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')
+        out['buildings'][name] = {**{k: house[k] for k in ('house', 'walls', 'bridges', 'windows', 'every_window')}, 'rooms': own['rooms'], 'spread': own.get('spread', 'no'), 'year': found['year'], 'checks': found['checks'], **({'timetables': mine} if mine else {})}
+    file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
 
 
 main()

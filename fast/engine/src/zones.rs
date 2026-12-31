@@ -3,6 +3,7 @@
 
 use crate::air::*;
 use crate::air_systems::*;
+use crate::air_units::{After, Worked};
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::rules::Rules;
@@ -32,19 +33,21 @@ pub(crate) struct Walk<'a> {
     states: Vec<(&'a AirBalance, f64, f64, f64)>,
     flows: Vec<AirFlows>,
     hall: Vec<f64>,
+    after: Vec<After>,
+    more: Vec<[f64; 2]>,
 }
 
 impl<'a> Walk<'a> {
     pub fn new(x: &Ground<'a>, systems: Vec<Vec<AirSystem>>) -> Self {
         let n = x.rooms.len();
-        Walk { systems, moved: vec![Moved::default(); n], guess: vec![FIRST_PRESSURE; n], before: Vec::with_capacity(n), states: Vec::with_capacity(n), flows: Vec::with_capacity(n), hall: Vec::with_capacity(n) }
+        Walk { systems, moved: vec![Moved::default(); n], guess: vec![FIRST_PRESSURE; n], before: Vec::with_capacity(n), states: Vec::with_capacity(n), flows: Vec::with_capacity(n), hall: Vec::with_capacity(n), after: Vec::new(), more: Vec::new() }
     }
 
     /// Hour `i`, after `Group::seasons` of all groups and up to their needs. `ran` gets what each system did, counted through the building.
     #[inline(always)]
     pub fn hour<P: Plant>(&mut self, x: &Ground<'a>, i: usize, gs: &mut [Group<'a>], plants: &mut [P], mut ran: impl FnMut(usize, SystemHour)) -> Result<(), String> {
         let (rules, air, hleg_deb) = (x.rules, &x.climate.air[i], x.hours[i].hleg_deb);
-        let Walk { systems, moved, guess, before, states, flows, hall } = self;
+        let Walk { systems, moved, guess, before, states, flows, hall, .. } = self;
         let mut place = 0;
         for (z, range) in x.ranges.iter().enumerate() {
             let slot = &x.rooms[range.start].usage.schedule.slots[i];
@@ -53,7 +56,7 @@ impl<'a> Walk<'a> {
                 gs[k].begin(i);
                 let (theta_i, omega) = gs[k].air();
                 plants[k].air(i, theta_i, omega, gs[k].may_heat());
-                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season() });
+                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()) });
                 let through = x.aired[k][(slot.i_vent > 0.0) as usize];
                 moved[k] = Moved { q_aeration: if through > 0.0 { aired(through, air) } else { 0.0 }, ..Default::default() };
             }
@@ -94,5 +97,47 @@ impl<'a> Walk<'a> {
             }
         }
         Ok(())
+    }
+
+    /// The system at `place`, counted through the building, and the first group of its zone.
+    pub fn system(&self, x: &Ground<'a>, mut place: usize) -> (usize, &AirSystem) {
+        for (range, systems) in x.ranges.iter().zip(&self.systems) {
+            match systems.get(place) {
+                Some(s) => return (range.start, s),
+                None => place -= systems.len(),
+            }
+        }
+        unreachable!("the layout knows how many systems there are")
+    }
+
+    /// The second calculation of the units with coils, after `hour`. `left`: heat and cold that the generations of a unit did not give in the hour before.
+    /// `again`: the moisture of the rooms follows the air of both calculations (Th-C). `worked` gets the unit, counted through the building, and its groups.
+    pub fn coils(&mut self, x: &Ground<'a>, i: usize, gs: &mut [Group<'a>], left: impl Fn(usize) -> [bool; 2], again: bool, mut worked: impl FnMut(usize, usize, &[Served], &Worked)) {
+        let mut place = 0;
+        for (range, systems) in x.ranges.iter().zip(&mut self.systems) {
+            for s in systems {
+                if s.handler.is_some() {
+                    let occupied = x.rooms[range.start].usage.schedule.slots[i].i_vent > 0.0;
+                    self.after.clear();
+                    let mut aut = [false; 2];
+                    for g in &s.groups {
+                        let g = &gs[range.start + g.group];
+                        let (theta_end, omega) = g.air();
+                        let a = g.asked();
+                        self.after.push(After { theta_end, theta_i: a.now.i_mean, omega: (omega + g.moisture()) / 2.0, heat: a.need.q_sys_ch, cold: a.need.q_sys_fr });
+                        aut = [aut[0] || g.may_heat(), aut[1] || g.may_cool()];
+                    }
+                    if let Some(w) = s.coils(x.rules, &x.climate.air[i], occupied, aut, left(place), &self.after, &mut self.more) {
+                        if again {
+                            for (g, more) in s.groups.iter().zip(&self.more) {
+                                gs[range.start + g.group].enters_too(*more);
+                            }
+                        }
+                        worked(place, range.start, &s.groups, &w);
+                    }
+                }
+                place += 1;
+            }
+        }
     }
 }

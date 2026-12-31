@@ -10,7 +10,7 @@
 //! The building:
 //! 1. `VERSION` of this file.
 //! 2. The list of zones.
-//! 3. The list of generations: heaters that serve several groups, or one group through pipes of the building.
+//! 3. The list of generations: heaters that serve several groups, or one group through pipes of the building. Behind it the list of generations that only cool, for the cold coils of ventilation units, also of balanced ones.
 //! 4. The list of lifts, `lifts` (pp. 1295 to 1308). Each has:
 //!    - `TechMac`: 0 geared, 1 gearless, 2 hydraulic, 3 other; `Q` in kg, `V` in m/s, `H` in m, and `netage`, the floors that it serves without the lowest stop;
 //!    - flag: `Cp` is known, and then its value, 0 without;
@@ -27,7 +27,7 @@
 //!    and `Seuil_haut`, the highest DH that the regulation allows it. A group with cooling gets no lump sum, and its two numbers have no effect. The altitude is that of its zone.
 //!
 //! A zone: the first seven items of a zone in `flat_building.rs`, from its use to its list of groups, and then the list of its ventilation systems as in `flat_building_dh.rs`. Behind each system comes its electricity:
-//! - with a unit `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
+//! - with a unit, also one with coils, `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
 //! - without a unit three powers of the extract fan. In homes at the normal and at the high flow (`Pventbase`, `Pventpointe` of `extract-fan`, pp. 406 to 408, or of `low-pressure-extract-fan`, pp. 397 to 399).
 //!   From use 3 on in empty and in occupied hours. Then with stronger ventilation, 0 without. A fan for several zones is given in each with its part.
 //!
@@ -37,30 +37,35 @@
 //! `flat_building_dh.rs`. Then, without a number of elements before it:
 //! 1. The emitter for heating, `equivalent-emitter-of-a-group` (pp. 505 to 530): `P_em_eq_ch`, `P_sd_eq_ch`, `delta_vs_eq_ch`, `delta_vt_eq_ch`, the part of it by a detector of presence, and the heat asked for each W to the rooms.
 //! 2. The clock of the heating, `restart-of-heating` (pp. 559 to 561): 0 fixed times, 1 also by the temperature indoors, 2 an optimiser; and the outdoor temperature of the coldest day, `theta_base_ext`.
-//! 3. Two flags: equipment of its own heats the rooms, and equipment of its own makes the hot water. With 0 a generation of the building does it, and exactly one generation must have the group in its list.
+//! 3. What heats the rooms: 1 equipment of its own, 0 a generation of the building through pipes in the group, or 2 the warm coil of a ventilation unit. Then flag: equipment of its own makes the hot water, and not a generation.
+//!    Exactly one generation must have the group in its list for each 0, and exactly one unit with a warm coil must serve it for a 2.
 //! 4. If one of them is 1: a number n of equal homes, 1 for an office, and then the equipment of one of them, as `flat_plant::heaters` reads it (from the flag of the ground heat exchanger to the heaters), with its litres,
-//!    and what cools its rooms, as `flat_plant::cooling` reads it. If a generation heats the rooms, give the heaters 0. If it makes the hot water, give 0 litres and the heater 4, an electric one without a tank, of any power.
+//!    and what cools its rooms, as `flat_plant::cooling` reads it. If a generation or a unit heats the rooms, give the heaters 0. If it makes the hot water, give 0 litres and the heater 4, an electric one without a tank, of any power.
 //!    Each of the n homes gets the same part of the need.
 //! 5. If a generation heats the rooms: the pipes in the group, the numbers of `flat_plant::network`, listed in part 7 of a group in `flat_building_dh.rs`: `temperatures-of-the-heating-pipes` and `losses-of-the-heating-pipes` (pp. 573 to 586). Here the W of the pump counts.
 //! 6. If a generation makes the hot water: litres of water at 40 °C a week for the whole group, behind the correction for the taps; temperature of the water `theta_2nd_e`; what the pipes lose inside and outside in the first hour of a draw, W/K,
 //!    `1.163 · 1000 · V · n` as in `flat_building_dh.rs`, and `b_therm` around those outside.
 //! 7. The list of types of ceiling fans, as in `flat_building_dh.rs`. They count as ventilation.
 //! 8. Only from use 3 on: the list of rooms that people air by opening windows, as in `flat_building_dh.rs`.
+//! 9. Flag: the cold coil of a ventilation unit cools the rooms, and with 1 the emitter for cooling as in 1 and the clock of the cooling, 0 fixed times, 1 also by the temperature indoors, 2 none, so that it cools at the ordinary temperature all day.
+//!    The group then has nothing in item 4 that cools. From another item it makes no difference what heats it.
 //!
-//! A generation, `generation.rs`. It uses outdoor air or fuel, and only heats: a machine that cools is in item 4 of a group.
+//! A generation, `generation.rs`. It uses outdoor air or fuel, and only heats.
 //! 1. Flag: it stands inside the heated volume, and `b` of the space around it if not, 1 outdoors (`air-around-the-generation`, p. 670).
 //! 2. Flag: it heats rooms. With 1:
-//!    - the list of its groups, each with 0 as its first flag in item 3;
+//!    - the list of its groups, each with 0 as the first number in item 3. It may be empty if the generation has pipes to ventilation units;
 //!    - the shared pipes, `losses-of-the-shared-heating-pipes` (p. 608): `L_vc`, `U_moyen_vc_ch`, `L_hvc`, `U_moyen_hvc_ch`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes;
 //!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be heated while the generation runs. With 0 each keeps its own season;
-//!    - flag: the temperature in the heaters follows the pipes. With 0 it is constant, the number behind the flag. That number has no effect with 1.
+//!    - flag: the temperature in the heaters follows the pipes. With 0 it is constant, the number behind the flag. That number has no effect with 1;
+//!    - the list of its pipes to ventilation units, for a warm coil, one against frost and one that warms the fresh air, `pipes-to-an-air-handling-unit` and `losses-of-the-pipes-to-an-air-handling-unit` (pp. 610 to 620). Each has the number of its unit, counted through the systems of the whole
+//!      building, and the numbers of `flat_plant::network`. A unit with such a coil needs exactly one. For an electric coil make a generation with an electric heater, and pipes with lengths and a pump of 0.
 //! 3. Flag: it makes hot water. With 1:
 //!    - the list of its groups, each with 0 as its second flag;
 //!    - the shared pipes, `hot-water-pipes-between-groups` (pp. 1078 to 1085): 0 none, 1 a loop, 2 a pipe with an electric wire; `U_prim_e`, length inside and outside, `b_therm`, W of the pumps of the loop,
 //!      flag `Type_gest_circ_e`: the pumps stop in the holidays of a school, and flag `Is_rechauf_bcl_e`: an electric heater in the loop makes up for its losses;
-//!    - what makes the hot water. 0 an electric element in a tank: the tank as `flat_plant::tank` reads it, and W. 1 a tank that the first heater of the list below warms, a boiler: the tank and its exchanger
+//!    - what makes the hot water. 0 an electric element in a tank: the tank as `flat_plant::tank` reads it, and W. 1 a tank that the first heater of the list below warms, a boiler or a heat network: the tank and its exchanger
 //!      (lowest zone from 1 to 4, height as a part of the tank, W/K; 6 W/K for each litre is the default). 2 the same with a heat pump as the first heater: the tank, the exchanger, the table for hot water as `flat_plant::table` reads it for outdoor air,
-//!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler, warms the water while it is drawn, with
+//!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, warms the water while it is drawn, with
 //!      water of this mean temperature. 5 an electric heater without a tank, W.
 //!
 //!    A generation that heats rooms cannot have the kinds 0, 3 and 5: they are a generation of their own.
@@ -68,29 +73,42 @@
 //! 5. The list of its heaters, the first one first. Give equal heaters one by one. Each has `P_ngen`, its nominal power in W, which only counts if they start together, and its kind:
 //!    - 0 electric: W;
 //!    - 1 a gas boiler (`combustion-boiler`, pp. 695 to 708): kW at full and at part load, two efficiencies in percent of the higher heating value, W lost at rest, W at rest, at full and at part load; 0 to 2 for no fan, a fan and a damper;
-//!    - 2 a heat pump on outdoor air that warms the water of the heating, as `flat_plant::pump_use` reads it: 25 COP, 25 kW absorbed, W at rest, `D_fou0`, `LR`, `Ccp`, and its limits.
+//!    - 2 a heat pump on outdoor air that warms the water of the heating, as `flat_plant::pump_use` reads it: 25 COP, 25 kW absorbed, W at rest, `D_fou0`, `LR`, `Ccp`, and its limits;
+//!    - 3 a heat network (`district-network-substation`, pp. 935 to 940): `type_reseau`, 0 water of low temperature, 1 of high temperature, 2 steam of low pressure, 3 of high pressure; `isolation_secondaire`, 1 to 4;
+//!      `P_Ess` of one substation in kW, `R_dim`, how many equal ones there are, and `RatENR_rdch`, the renewable share of its heat from 0 to 1. The sheet has one share for the building: give the same one everywhere.
+//!
+//! A generation that only cools, `generation.rs` (pp. 664 to 680). It stands outdoors:
+//! 1. The list of its pipes to the cold coils of ventilation units. Each has the number of its unit; flow (0 continuous, 1 intermittent, 2 variable), regulation (0 constant departure, 1 constant return), pump as above; departure and return at design
+//!    in °C and how much warmer the water comes back, K, above 0; design flow and lowest flow in m³/h, W of the pump; metres and W/(m·K) inside, the same outside, and `b_therm` there.
+//! 2. Flag: the temperature follows the pipes, and the constant temperature, as above.
+//! 3. What cools: 0 a machine that gives its heat to outdoor air, as `flat_plant::pump_use` reads it for cold water: 25 EER and 25 kW absorbed (`cooling-machine-performance-table`, p. 794: a row for each mean temperature of the water, 4, 9.5, 15, 20.5 and 26 °C,
+//!    with 5, 15, 25, 35 and 45 °C outdoors), W at rest, `D_fou0`, `LR`, `Ccp`, and its limits (0 none, 1 either, 2 both; the warmest air outdoors and the coldest water). 1 a cold network (`district-network-substation`): kW of all its substations and `RatENR_rdfr`.
 //!
 //! # The answer
 //!
 //! kWh for each m² of the reference area of the building, if nothing else stands there.
 //! 1. The Cep, the Cep,nr (`cep-of-a-building`, pp. 1371 to 1377), and the reference area in m².
 //! 2. Electricity that the building uses, by use: heating, cooling, hot water, light, ventilation, distribution, lifts, appliances. The same as the grid gives it. The appliances are not in the Cep.
-//! 3. Gas for heating, gas for hot water, wood for heating.
+//! 3. Gas for heating, gas for hot water, wood for heating, and energy of a network for heating, for hot water and for cooling.
 //! 4. The lump sum for cooling. It is in the Cep, and not in 2.
 //! 5. Electricity of the panels, and the part of it that the building uses.
 //! 6. For each group: its lump sum for each of its own m²; hours in which its heating may run, and its cooling; of its own equipment the hours in which heat was missing, in which hot water was missing, and in which a heater did not count because of a
 //!    restart, for one of its homes; flag: its own tank stayed below 55 °C for more than a week.
 //! 7. For each generation: kWh of heat asked of it, given, of hot water asked and given; hours in which heat was missing, and hot water; hours of a restart in which the last heater did not count; hours of its season; kWh lost by its tank;
 //!    flag: that stayed below 55 °C for more than a week. Hot water that is missing for many hours shows a generation that is too small: 6 and 72 hours a year are the marks of p. 688 for a message.
+//!    Then for each generation that only cools kWh of cold asked and given, and hours in which cold was missing.
 //! 8. For each ventilation system the hours in which it runs, in which the air goes past the exchanger, and with stronger ventilation.
 //! 9. kWh in the year, not for each m²: the light of the common parts of each zone, each lift, and the light and the fans of each car park.
-//! 10. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the three fuels of 3, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
+//! 10. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
 //!     and flags: the heating may run, and the cooling.
 //!
 //! # What is refused
 //!
 //! These errors begin with a code that stays the same:
-//! - `CEP-FROST-COIL`: a coil against frost in a ventilation unit. Its heat is asked of a network for air units, which this program does not have.
+//! - `CEP-FROST-COIL`: a coil against frost in a balanced unit without pipes from a generation.
+//! - `CEP-COLD-COIL`: a coil that cools the fresh air of a balanced unit, if nothing else cools a group of the unit: the generation of the coil then has no season (Eq. 839, p. 554), and the text does not say whether such a group counts as cooled.
+//! - `CEP-COIL`: a coil of a ventilation unit without pipes from a generation, or pipes without such a coil.
+//! - `AIR-UNIT`: a ventilation unit that keeps a constant temperature, or one with coils in homes.
 //! - `CEP-NO-MOBILITY`: flats or a zone with a lift whose timetables have no `p_mob`.
 //! - `CEP-HEATER`: heaters or a kind of hot water that do not go together, or that are given twice or not at all.
 //! - `CEP-COOLED-FLOOR`: a floor that the ground cools, for more than one home.
@@ -100,14 +118,15 @@ use crate::boiler::{Boiler, Flue};
 use crate::calendar::HOURS;
 use crate::climate::Climate;
 use crate::common_parts::*;
-use crate::emitters::{restart, Programmer};
+use crate::emitters::{restart, restart_cooling, CoolingClock, Programmer, NO_COOLING_RESTART};
 use crate::envelope::{heat_on_facets, Opaque};
 use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_building::{make_schedules, zone, ZonePart};
-use crate::flat_building_dh::{members, school_days, system, times, ventilators, warm_up, AirPower, SharedPipes};
+use crate::flat_building_dh::{members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, warm_up, AirPower, SharedPipes, UnitPipes};
 use crate::flat_plant::*;
 use crate::generation::*;
+use crate::heat_network::Substation;
 use crate::heat_pump::Machine;
 use crate::house::lump_sum_of_a_use;
 use crate::openings::windows_crossed;
@@ -124,9 +143,9 @@ use crate::zones::{Ground, Walk};
 use std::ops::Range;
 
 /// Changes with every change of the layout above.
-pub const VERSION: f64 = 1.0;
+pub const VERSION: f64 = 2.0;
 /// Values of one hour of the answer, for the building and for a group.
-pub const LOOK_BUILDING: usize = 13;
+pub const LOOK_BUILDING: usize = 16;
 pub const LOOK_GROUP: usize = 6;
 
 /// Places of the uses of electricity.
@@ -148,6 +167,9 @@ pub struct Behind {
     pub cold: Option<Emitter>,
     pub programmer: Programmer,
     pub base: f64,
+    /// The coils of a ventilation unit heat the rooms, and cool them.
+    pub by_unit: [bool; 2],
+    pub clock: CoolingClock,
     /// Of so many equal homes.
     pub own: Option<(f64, Equipment)>,
     /// Pipes of a shared generation, for heating with the coldest outdoor temperature, and for hot water with its litres.
@@ -175,6 +197,7 @@ pub struct ServedByLift {
 pub struct CepBuilding {
     pub zones: Vec<CepZone>,
     pub generations: Vec<Generation>,
+    pub coolers: Vec<Cooler>,
     pub lifts: Vec<(Lift, Vec<ServedByLift>)>,
     pub parks: Vec<CarPark>,
     pub panels: Vec<f64>,
@@ -191,7 +214,8 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
     let heat = emitter(r)?;
     let programmer = [Programmer::FixedHours, Programmer::FixedHoursIndoor, Programmer::Optimiser][r.index(2)?];
     let base = r.num()?;
-    let (heats, makes_water) = (r.flag()?, r.flag()?);
+    let (heats, makes_water) = (r.index(2)?, r.flag()?);
+    let (heats, warm_air) = (heats == 1, heats == 2);
     let (mut own, mut cold) = (None, None);
     if heats || makes_water {
         let homes = r.index(100_000)? as f64;
@@ -220,7 +244,7 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
         }
         own = Some((homes, e));
     }
-    let pipes = if heats { None } else { Some(network(r)?) };
+    let pipes = if heats || warm_air { None } else { Some(network(r)?) };
     let taps = if makes_water {
         None
     } else {
@@ -232,7 +256,16 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
     };
     let fans = ventilators(r, usage, area)?;
     let aired = if usage > 2 { airing(&r.many(10_000, |r| r.list())?)? } else { [0.0; 2] };
-    Ok(Behind { heat, cold, programmer, base, own, pipes, taps, fans, aired })
+    let mut clock = CoolingClock::None;
+    let cold_air = r.flag()?;
+    if cold_air {
+        if cold.is_some() {
+            return heaters_error("a ventilation unit and a machine of its own cool the same group");
+        }
+        cold = Some(emitter(r)?);
+        clock = [CoolingClock::FixedHours, CoolingClock::FixedHoursIndoor, CoolingClock::None][r.index(2)?];
+    }
+    Ok(Behind { heat, cold, programmer, base, by_unit: [warm_air, cold_air], clock, own, pipes, taps, fans, aired })
 }
 
 fn exchanger(r: &mut Reader) -> R<Exchanger> {
@@ -241,11 +274,11 @@ fn exchanger(r: &mut Reader) -> R<Exchanger> {
     Ok(x)
 }
 
-fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: &mut [bool]) -> R<Generation> {
+fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)]) -> R<Generation> {
     let place = place(r)?;
     let not_below = |l: &[f64]| if l.iter().all(|x| *x >= 0.0) { Ok(()) } else { Err("building: a length, a loss or a power of shared pipes is below 0".to_string()) };
     let heat = if r.flag()? {
-        let list = members(r, groups.len(), heated)?;
+        let list = some_members(r, groups.len(), heated)?;
         if list.iter().any(|k| groups[*k].pipes.is_none()) {
             return heaters_error("a generation heats a group that has heaters of its own");
         }
@@ -254,7 +287,11 @@ fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: 
         let pump_power = r.num()?;
         not_below(&[inside, u_inside, outside, u_outside, pump_power])?;
         let (always_connected, follows, constant) = (r.flag()?, r.flag()?, r.num()?);
-        Some(SharedHeat { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected, constant: (!follows).then_some(constant) })
+        let coils = r.many(1000, |r| UnitPipes::read(r, units)).map_err(|e| format!("CEP-COIL: {e}"))?;
+        if list.is_empty() && coils.is_empty() {
+            return heaters_error("a generation heats no rooms");
+        }
+        Some(SharedHeat { coils, pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected, constant: (!follows).then_some(constant) })
     } else {
         None
     };
@@ -280,19 +317,26 @@ fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: 
         None
     };
     let in_turn = r.flag()?;
-    let mut boiler_power = 0.0;
+    let mut first_power = 0.0;
     let heaters = r.many(100, |r| {
         let nominal = r.num()?;
-        let h = match r.index(2)? {
+        let h = match r.index(3)? {
             0 => Heater::Joule(r.num()?),
             1 => {
                 let of: [f64; 8] = r.list()?;
-                if boiler_power == 0.0 {
-                    boiler_power = 1000.0 * of[0];
+                if first_power == 0.0 {
+                    first_power = 1000.0 * of[0];
                 }
                 Heater::Boiler(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
             }
-            _ => Heater::Pump(pump_use(r, Machine::HeatingWater)?),
+            2 => Heater::Pump(pump_use(r, Machine::HeatingWater)?),
+            _ => {
+                let n = Substation::new(r.index(3)?, r.index(4)?, r.num()?, r.index(1000)?, r.num()?)?;
+                if first_power == 0.0 {
+                    first_power = n.power();
+                }
+                Heater::Network(n)
+            }
         };
         Ok((h, nominal))
     })?;
@@ -300,9 +344,9 @@ fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: 
     let first = g.heaters.first().map(|h| &h.0);
     let fits = match g.water.as_ref().map(|w| &w.1) {
         None => g.heat.is_some(),
-        Some(WaterBy::FirstBoiler(..)) => g.in_turn && matches!(first, Some(Heater::Boiler(_))),
+        Some(WaterBy::FirstBoiler(..)) => g.in_turn && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
         Some(WaterBy::FirstPump(..)) => g.in_turn && g.heat.is_some() && matches!(first, Some(Heater::Pump(_))),
-        Some(WaterBy::Direct(_)) => g.heaters.len() == 1 && matches!(first, Some(Heater::Boiler(_))),
+        Some(WaterBy::Direct(_)) => g.heaters.len() == 1 && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
         Some(_) => g.heat.is_none() && g.heaters.is_empty(),
     };
     if !fits {
@@ -319,9 +363,44 @@ fn generation(r: &mut Reader, groups: &[&Behind], heated: &mut [bool], watered: 
         return heaters_error("one heater alone without a tank does not take turns, and heaters that start together need their nominal power");
     }
     if let Some((_, WaterBy::FirstBoiler(_, _, power))) = &mut g.water {
-        *power = boiler_power;
+        *power = first_power;
     }
     Ok(g)
+}
+
+/// `units`: whether each system has a cold coil, and whether it has pipes already.
+fn cooler(r: &mut Reader, units: &mut [(bool, bool)]) -> R<Cooler> {
+    let coils = r.many(1000, |r| {
+        let system = r.index(units.len().max(1) - 1)?;
+        if !units.get(system).is_some_and(|s| s.0) || std::mem::replace(&mut units[system].1, true) {
+            return Err("CEP-COIL: cold pipes to a ventilation unit without a cold coil, or that has them already".into());
+        }
+        let flow = [FlowMode::Continuous, FlowMode::Intermittent, FlowMode::Variable][r.index(2)?];
+        let by_return = r.flag()?;
+        let pump = [Pump::None, Pump::ConstantSpeed, Pump::ConstantPressure, Pump::ReducedPressure][r.index(3)?];
+        let [departure, ret, rise, q_nom, q_resid, pump_power, inside, u_inside, outside, u_outside, b] = r.list()?;
+        let pipes = CoolingPipes { departure, ret, rise, flow, by_return, pump, pump_power, q_nom, q_resid, inside, u_inside, outside, u_outside, b };
+        pipes.check()?;
+        Ok(ColdCoil { system, pipes })
+    })?;
+    let (follows, constant) = (r.flag()?, r.num()?);
+    let by = if r.flag()? {
+        let [kw, renewable] = r.list()?;
+        if !(kw > 0.0 && (0.0..=1.0).contains(&renewable)) {
+            return heaters_error("a cold network without power, or with a renewable share that is not from 0 to 1");
+        }
+        ColdBy::Network { power: 1000.0 * kw, renewable }
+    } else {
+        ColdBy::Machine(pump_use(r, Machine::CoolingWater)?)
+    };
+    let c = Cooler { coils, constant: (!follows).then_some(constant), by };
+    if c.coils.is_empty() {
+        heaters_error("a generation cools nothing")
+    } else if c.constant.is_some_and(|t| t > c.coldest()) {
+        heaters_error("a constant temperature for cooling above the coldest that its pipes need")
+    } else {
+        Ok(c)
+    }
 }
 
 fn lift(r: &mut Reader, zones: usize) -> R<(Lift, Vec<ServedByLift>)> {
@@ -358,17 +437,19 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     }
     let zones = r.many(1000, |r| {
         let mut all = Vec::new();
-        let zone = zone(r, true, &mut |r, usage, g| {
+        let zone = zone(rules, r, true, &mut |r, usage, g| {
             all.push(behind(rules, r, usage, g.flat.area)?);
             Ok(())
         })?;
         let mut served = vec![(0, false); zone.groups.len()];
-        let systems = r.many(1000, |r| system(rules, r, &zone, &mut served, true))?;
+        let by_unit: Vec<[bool; 2]> = all.iter().map(|b: &Behind| b.by_unit).collect();
+        let systems = r.many(1000, |r| system(rules, r, &zone, &mut served, &by_unit, true))?;
+        served_by_units(systems.iter().map(|s| &s.0), &by_unit)?;
+        if systems.iter().any(|(s, _)| s.unit.is_some_and(|u| u.cold.is_some()) && s.groups.iter().all(|g| all[g.group].cold.is_none())) {
+            return Err("CEP-COLD-COIL: a ventilation unit with a coil that cools the fresh air of rooms that nothing cools".into());
+        }
         if zone.usage == 1 && served.iter().any(|(n, default)| *n > 1 && *default) {
             return Err("building: a group of a house with several ventilation systems needs the area of the ducts of each".into());
-        }
-        if systems.iter().any(|s| s.0.unit.is_some_and(|u| u.exchanger.coil)) {
-            return Err("CEP-FROST-COIL: the heat of a coil against frost is not calculated".into());
         }
         Ok(CepZone { zone, behind: all, systems })
     })?;
@@ -377,7 +458,17 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     }
     let groups: Vec<&Behind> = zones.iter().flat_map(|z| &z.behind).collect();
     let (mut heated, mut watered) = (vec![false; groups.len()], vec![false; groups.len()]);
-    let generations = r.many(1000, |r| generation(r, &groups, &mut heated, &mut watered))?;
+    let systems = || zones.iter().flat_map(|z| &z.systems).map(|s| &s.0);
+    let mut units = warm_coils(systems());
+    let generations = r.many(1000, |r| generation(r, &groups, &mut heated, &mut watered, &mut units))?;
+    let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.unit.is_some_and(|u| u.cold.is_some()), false)).collect();
+    let coolers = r.many(1000, |r| cooler(r, &mut cold_units))?;
+    if systems().zip(&units).any(|(s, u)| u.0 != u.1 && s.unit.is_some_and(|u| u.exchanger.coil && u.warm.is_none())) {
+        return Err("CEP-FROST-COIL: a coil against frost in a ventilation unit has no pipes from a generation".into());
+    }
+    if units.iter().chain(&cold_units).any(|u| u.0 != u.1) {
+        return Err("CEP-COIL: a coil of a ventilation unit has no pipes from a generation".into());
+    }
     if groups.iter().enumerate().any(|(k, g)| g.pipes.is_some() != heated[k] || g.taps.is_some() != watered[k]) {
         return heaters_error("no generation heats a group that has only pipes, or makes its hot water");
     }
@@ -387,7 +478,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let climate_zone = ["H1a", "H1b", "H1c", "H2a", "H2b", "H2c", "H2d", "H3"][r.index(7)?];
     let summer = groups.iter().map(|_| r.list()).collect::<R<Vec<_>>>()?;
     r.end()?;
-    Ok(CepBuilding { zones, generations, lifts, parks, panels, climate_zone, summer })
+    Ok(CepBuilding { zones, generations, coolers, lifts, parks, panels, climate_zone, summer })
 }
 
 /// What stands behind a group during the year. Its answer in `Given` is for the group alone, without a generation that it shares.
@@ -398,8 +489,12 @@ struct GroupPlant<'a> {
     own: Option<(HousePlant<'a>, f64)>,
     of: &'a Behind,
     theta_iich_plus: f64,
+    theta_iifr_plus: f64,
     again: f64,
+    again_fr: f64,
     drawn: f64,
+    /// A ventilation unit with coils serves the group.
+    by_handler: bool,
     /// The water in its heating pipes, and the heat for its hot water with the losses in its pipes, Wh.
     water: Water,
     q_2nd: f64,
@@ -408,6 +503,21 @@ struct GroupPlant<'a> {
 /// Component `recovered-losses` (pp. 1338 and 1339): half of it goes to the air of the next hour.
 fn recovered(heat: f64) -> Given {
     Given { recup_conv: 0.5 * heat, recup_rad: 0.5 * heat, ..Default::default() }
+}
+
+impl GroupPlant<'_> {
+    /// Component `restart-of-heating` with the clock of the group.
+    fn heats_again(&self, i: usize, aut_ch_eff: bool) -> f64 {
+        restart(self.rules, self.of.programmer, &self.schedule.slots, i, aut_ch_eff, self.climate.air[i].t_e, self.of.base, self.theta_iich_plus, self.again)
+    }
+    fn cools_again(&self, i: usize, aut_fr_eff: bool) -> f64 {
+        let clock = self.own.as_ref().and_then(|(p, _)| p.cooling_clock()).or(self.of.by_unit[1].then_some(self.of.clock));
+        clock.map_or(NO_COOLING_RESTART, |clock| restart_cooling(self.rules, clock, &self.schedule.slots, i, aut_fr_eff, self.theta_iifr_plus, self.again_fr))
+    }
+    /// `i_relance` of the group, for what it shares.
+    fn restarts(&self) -> bool {
+        self.again > 0.0 || self.again_fr < NO_COOLING_RESTART
+    }
 }
 
 impl Plant for GroupPlant<'_> {
@@ -421,13 +531,23 @@ impl Plant for GroupPlant<'_> {
     fn restart(&mut self, i: usize, aut_ch_eff: bool, h: &HourBalance, mq: f64) -> f64 {
         self.again = match &mut self.own {
             Some((p, _)) => p.restart(i, aut_ch_eff, h, mq),
-            None => restart(self.rules, self.of.programmer, &self.schedule.slots, i, aut_ch_eff, self.climate.air[i].t_e, self.of.base, self.theta_iich_plus, self.again),
+            None => self.heats_again(i, aut_ch_eff),
         };
         self.again
     }
     #[inline]
     fn restart_cooling(&mut self, i: usize, aut_fr_eff: bool) -> f64 {
-        self.own.as_mut().map_or(crate::emitters::NO_COOLING_RESTART, |(p, _)| p.restart_cooling(i, aut_fr_eff))
+        self.again_fr = match &mut self.own {
+            _ if self.of.by_unit[1] => self.cools_again(i, aut_fr_eff),
+            Some((p, _)) => p.restart_cooling(i, aut_fr_eff),
+            None => NO_COOLING_RESTART,
+        };
+        self.again_fr
+    }
+    #[inline]
+    fn starts_again(&self, i: usize, aut_ch_eff: bool, aut_fr_eff: bool) -> bool {
+        // Whatever unit it is: only one with coils looks at it, and the others have no group that a unit heats or cools.
+        self.by_handler && (self.heats_again(i, aut_ch_eff) > 0.0 || self.cools_again(i, aut_fr_eff) < NO_COOLING_RESTART)
     }
     fn cool_the_floor(&mut self, i: usize, season: bool, h: &HourBalance, theta_iifr: f64) -> Result<(f64, f64), String> {
         self.own.as_mut().map_or(Ok((0.0, 0.0)), |(p, _)| p.cool_the_floor(i, season, h, theta_iifr))
@@ -449,7 +569,10 @@ impl Plant for GroupPlant<'_> {
         if let Some((p, homes)) = &mut self.own {
             let mut one = *a;
             let n = &mut one.need;
-            if self.of.pipes.is_some() {
+            if self.of.by_unit[1] {
+                n.q_sys_fr = 0.0;
+            }
+            if self.of.pipes.is_some() || self.of.by_unit[0] {
                 (n.conv, n.rad, n.q_sys_ch) = (0.0, 0.0, 0.0);
             }
             if *homes != 1.0 {
@@ -504,13 +627,16 @@ pub struct CepOfBuilding {
     pub reference: f64,
     pub used: [f64; 8],
     pub bought: [f64; 8],
-    /// Gas for heating and for hot water, and wood for heating.
-    pub fuels: [f64; 3],
+    /// Gas for heating and for hot water, wood for heating, and energy of a network for heating, hot water and cooling.
+    pub fuels: [f64; 6],
+    /// That of the networks which is not renewable.
+    pub network_nr: f64,
     /// kWh/m².
     pub lump_sum: f64,
     pub panels: [f64; 2],
     pub groups: Vec<GroupCep>,
     pub generations: Vec<GenerationYear>,
+    pub coolers: Vec<CoolerYear>,
     pub systems: Vec<[u32; 3]>,
     pub halls: Vec<f64>,
     pub lifts: Vec<f64>,
@@ -540,13 +666,21 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
         }
     }
+    // Each system with the first group of its zone, and what heats and cools its coils.
+    let units: Vec<(usize, &AirSystem)> = x.ranges.iter().zip(&b.zones).flat_map(|(r, z)| z.systems.iter().map(|s| (r.start, &s.0))).collect();
+    let units = &units;
+    let behind_unit = |place: usize| units[place].1.groups.iter().map(move |g| units[place].0 + g.group);
+    let mut handled = vec![false; n];
+    for place in (0..units.len()).filter(|p| units[*p].1.handler.is_some()) {
+        behind_unit(place).for_each(|k| handled[k] = true);
+    }
     let mut plants: Vec<GroupPlant> = equipment
         .iter_mut()
         .enumerate()
         .map(|(k, e)| {
             let schedule = x.rooms[k].usage.schedule;
             let homes = parts[k].own.as_ref().map_or(1.0, |o| o.0);
-            GroupPlant { rules, climate: x.climate, schedule, own: e.as_mut().map(|e| (HousePlant::new(rules, Calc::ThC, x.hours, schedule, x.climate, e), homes)), of: parts[k], theta_iich_plus: plus[k], again: 0.0, drawn: 0.0, water: Water::default(), q_2nd: 0.0 }
+            GroupPlant { rules, climate: x.climate, schedule, own: e.as_mut().map(|e| (HousePlant::new(rules, Calc::ThC, x.hours, schedule, x.climate, e), homes)), of: parts[k], theta_iich_plus: plus[k], theta_iifr_plus: x.rooms[k].usage.theta_iifr_plus, again: 0.0, again_fr: NO_COOLING_RESTART, drawn: 0.0, by_handler: handled[k], water: Water::default(), q_2nd: 0.0 }
         })
         .collect();
     let area = |k: &usize| x.rooms[*k].room.a_gr;
@@ -564,7 +698,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         let all: f64 = l.iter().map(area).sum();
         l.iter().map(|k| (*k, area(k) / all)).collect::<Vec<(usize, f64)>>()
     };
-    let served: Vec<[Vec<(usize, f64)>; 3]> = b.generations.iter().map(|g| [shares(g.heat.as_ref().map_or(&[], |h| &h.pipes.groups)), shares(g.water.as_ref().map_or(&[], |w| &w.0.groups)), shares(&g.groups())]).collect();
+    let coils_of = |g: &Generation| g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| behind_unit(c.system)).collect::<Vec<usize>>();
+    let served: Vec<[Vec<(usize, f64)>; 3]> = b.generations.iter().map(|g| [shares(g.heat.as_ref().map_or(&[], |h| &h.pipes.groups)), shares(g.water.as_ref().map_or(&[], |w| &w.0.groups)), shares(&g.groups(&coils_of(g)))]).collect();
     let mut first: Vec<Given> = plants.iter_mut().map(|p| p.before()).collect();
     for (m, served) in makers.iter().zip(&served) {
         let heat = m.before(x.climate.air[0].t_e);
@@ -581,10 +716,23 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let mut cold = vec![0u32; n];
     let mut asking: Vec<Asking> = vec![Asking::default(); makers.len()];
 
+    let mut coolers: Vec<Cooling> = b.coolers.iter().map(|c| Cooling::new(rules, c)).collect();
+    let (mut warmed_by, mut cooled_by) = (vec![None; units.len()], vec![None; units.len()]);
+    for (m, g) in b.generations.iter().enumerate() {
+        g.heat.iter().flat_map(|h| &h.coils).for_each(|c| warmed_by[c.system] = Some(m));
+    }
+    for (m, g) in b.coolers.iter().enumerate() {
+        g.coils.iter().for_each(|c| cooled_by[c.system] = Some(m));
+    }
+    let with_coils = units.iter().any(|u| u.1.handler.is_some());
+    // Heat and cold that the coils of each system ask of their pipes.
+    let mut asks = vec![[0.0; 2]; units.len()];
+    let mut waters: Vec<Water> = Vec::new();
+
     for (i, h) in x.hours.iter().enumerate() {
         let air = &x.climate.air[i];
         let mut used = [0.0; 8];
-        let mut fuels = [0.0; 3];
+        let mut fuels = [0.0; 6];
         for g in &mut gs {
             g.seasons(i)?;
         }
@@ -592,8 +740,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         for (g, a) in b.generations.iter().zip(&mut asking) {
             if let Some(heat) = &g.heat {
                 let list = &heat.pipes.groups;
-                if gs[list[0]].equipment_follows(i) {
-                    a.season = list.iter().any(|k| gs[*k].own_heating_season());
+                if gs[0].equipment_follows(i) {
+                    a.season = list.iter().any(|k| gs[*k].own_heating_season()) || heat.coils.iter().any(|c| behind_unit(c.system).any(|k| gs[k].own_heating_season()));
                     if heat.always_connected {
                         for k in list {
                             gs[*k].heats_with(i, a.season);
@@ -609,7 +757,15 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
                 *n += yes as u32;
             }
+            asks[place] = [a.heat, a.cold];
         })?;
+        if with_coils {
+            let left = |place: usize| [warmed_by[place].is_some_and(|m| makers[m].left_over()), cooled_by[place].is_some_and(|m| coolers[m].left_over())];
+            walk.coils(x, i, &mut gs, left, true, |place, _, _, w| {
+                used[VENTILATION] += w.fans;
+                asks[place] = [w.heat + w.frost, w.cold];
+            });
+        }
 
         // The equipment of the groups, and then what they share. Its losses warm the rooms in the next hour.
         for k in 0..n {
@@ -625,7 +781,20 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         for ((m, a), served) in makers.iter_mut().zip(&mut asking).zip(&served) {
             a.nets.clear();
             a.nets.extend(served[0].iter().map(|(k, _)| plants[*k].water));
-            a.restart = served[0].iter().any(|(k, _)| plants[*k].again > 0.0);
+            a.restart = served[0].iter().any(|(k, _)| plants[*k].restarts());
+            a.coils.clear();
+            for c in m.g.heat.iter().flat_map(|h| &h.coils) {
+                let w = c.hour(asks[c.system][0], air.t_e)?;
+                a.restart |= behind_unit(c.system).any(|k| plants[k].restarts());
+                used[DISTRIBUTION] += w.w_pump;
+                let (first, s) = walk.system(x, c.system);
+                for (g, size, flow) in shares_of_a_unit(s) {
+                    let g = &mut given[first + g];
+                    g.q_req_gen_ch += w.q * if w.runs { flow } else { size };
+                    warm_up(g, recovered(0.6 * size * (w.lost_inside + 0.5 * w.w_pump)));
+                }
+                a.coils.push(w);
+            }
             a.water = served[1].iter().map(|(k, _)| plants[*k].q_2nd).sum();
             a.on = served[1].iter().any(|(k, _)| warm[*k].as_ref().is_none_or(|w| w[i]));
             let o = m.hour(a, &outside)?;
@@ -634,6 +803,9 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             used[DISTRIBUTION] += o.distribution;
             fuels[0] += o.gas[0];
             fuels[1] += o.gas[1];
+            fuels[3] += o.network[0];
+            fuels[4] += o.network[1];
+            out.network_nr += o.network_nr;
             // Component demand-of-a-group-on-the-generators.
             let all: f64 = a.nets.iter().map(|w| w.q).sum();
             for ((k, floor), w) in served[0].iter().zip(&a.nets) {
@@ -645,6 +817,31 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                         warm_up(&mut given[*k], recovered(0.6 * floor * heat));
                     }
                 }
+            }
+        }
+        for m in &mut coolers {
+            waters.clear();
+            let (mut season, mut restart) = (false, false);
+            for c in &m.c.coils {
+                let w = c.pipes.hour(asks[c.system][1], 26.0, air.t_e);
+                possible("the cold water for a ventilation unit", w.departure)?;
+                possible("the cold water for a ventilation unit", w.ret)?;
+                used[DISTRIBUTION] += w.w_pump;
+                let (first, s) = walk.system(x, c.system);
+                for (g, size, flow) in shares_of_a_unit(s) {
+                    let k = first + g;
+                    (season, restart) = (season || gs[k].may_cool(), restart || plants[k].restarts());
+                    let g = &mut given[k];
+                    g.q_req_gen_fr += w.q * if w.runs { flow } else { size };
+                    warm_up(g, recovered(0.6 * size * (0.5 * w.w_pump - w.lost_inside)));
+                }
+                waters.push(w);
+            }
+            let (electricity, network) = m.hour(&waters, season, restart, air.t_e)?;
+            used[COOLING] += electricity;
+            fuels[5] += network;
+            if let ColdBy::Network { renewable, .. } = m.c.by {
+                out.network_nr += (1.0 - renewable) * network;
             }
         }
         for (k, g) in gs.iter_mut().enumerate() {
@@ -699,8 +896,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         out.panels[1] += own;
         let mut line = [0.0; LOOK_BUILDING];
         line[..8].copy_from_slice(&used);
-        line[8..11].copy_from_slice(&fuels);
-        line[11..].copy_from_slice(&[made, own]);
+        line[8..14].copy_from_slice(&fuels);
+        line[14..].copy_from_slice(&[made, own]);
         look(0, i, &line);
     }
     for (y, p) in out.groups.iter_mut().zip(&plants) {
@@ -709,6 +906,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         }
     }
     out.generations = makers.iter().map(|m| m.year).collect();
+    out.coolers = coolers.iter().map(|m| m.year).collect();
     Ok(out)
 }
 
@@ -725,7 +923,7 @@ impl Desk {
                 let f = &g.flat;
                 sun.push(Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: heat_on_facets(r, &mut p.suns, &p.climate, &f.facets, GROUND) });
                 panes.push(p.panes_of(r, Calc::ThC, f, g.lamps.as_ref()));
-                warm.push(school_days(z.zone.usage, t, &self.hours));
+                warm.push(school_days(r, z.zone.usage, t, &self.hours));
                 plus.push(t.theta_iich[0]);
             }
             if usage.schedule.mobility.is_empty() && (z.zone.usage == 2 || b.lifts.iter().any(|l| l.1.iter().any(|s| s.zone == n))) {
@@ -735,7 +933,7 @@ impl Desk {
             let from = ranges.last().map_or(0, |x: &Range<usize>| x.end);
             ranges.push(from..from + z.zone.groups.len());
             let area: f64 = z.zone.groups.iter().map(|g| g.flat.area).sum();
-            let mut appliances = appliances(t, &self.hours);
+            let mut appliances = appliances(r, t, &self.hours);
             appliances.iter_mut().for_each(|w| *w *= area);
             zones.push(ZoneYear { schedule: usage.schedule, usage: z.zone.usage, reference: z.zone.groups.iter().map(|g| g.flat.reference).sum(), appliances });
         }
@@ -799,8 +997,9 @@ impl Desk {
         }
         let per = 1000.0 * out.reference;
         let electricity = out.bought[..APPLIANCES].iter().sum::<f64>() / per + out.lump_sum;
-        out.cep_nr = OF_ELECTRICITY * electricity + (out.fuels[0] + out.fuels[1]) / per;
-        out.cep = out.cep_nr + out.fuels[2] / per;
+        out.cep_nr = OF_ELECTRICITY * electricity + (out.fuels[0] + out.fuels[1] + out.network_nr) / per;
+        // Tables 332 and 333: wood and networks count whole in the Cep.
+        out.cep = out.cep_nr + (out.fuels[2] + out.fuels[3..].iter().sum::<f64>() - out.network_nr) / per;
         Ok(out)
     }
 
@@ -829,6 +1028,9 @@ impl Desk {
             out.extend([g.heat_asked, g.heat_given, g.water_asked, g.water_given].map(|wh| wh / 1000.0));
             out.extend([g.hours_heat_missing, g.hours_water_missing, g.restarts, g.hours_of_season].map(f64::from));
             out.extend([g.tank_lost / 1000.0, g.cold_tank as u8 as f64]);
+        }
+        for c in &a.coolers {
+            out.extend([c.asked / 1000.0, c.given / 1000.0, c.hours_missing as f64]);
         }
         out.extend(a.systems.iter().flatten().map(|n| *n as f64));
         out.extend(a.halls.iter().chain(&a.lifts).chain(a.parks.iter().flatten()).map(|wh| wh / 1000.0));
