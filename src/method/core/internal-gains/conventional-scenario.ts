@@ -70,6 +70,14 @@ export function isZoneOccupiedForUsage(
  * have none: once empty, they stay so until the next morning at least (AMB-360).
  */
 export function occupancyForShutters(usage: UsageType, dayOfYear: number, hourOfDay: number): -1 | 0 | 1 {
+  let year = shutterTimetables.get(usage);
+  if (year === undefined) shutterTimetables.set(usage, year = []);
+  return year[24 * dayOfYear + hourOfDay] ??= readOccupancyForShutters(usage, dayOfYear, hourOfDay);
+}
+/** Each use has one timetable for every building, so each hour of it is looked up once. */
+const shutterTimetables = new Map<UsageType, (-1 | 0 | 1)[]>();
+
+function readOccupancyForShutters(usage: UsageType, dayOfYear: number, hourOfDay: number): -1 | 0 | 1 {
   const known = requireConventionalScenarioUsage(usage, 'Shutters and blinds');
   if (isZoneOccupiedForUsage(known, dayOfYear, hourOfDay)) return 1;
   if (!hasRooms(known)) return isVacationDay(dayOfYear) ? -1 : 0;
