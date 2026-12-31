@@ -101,9 +101,10 @@ it(
       await busy.getByRole('button', { name: /^Revenir/ }).click()
       await page.locator('[data-key="view-calc"]').click()
       await page.locator('[data-key="width-hour"]').click()
-      await page.locator('#image details').first().waitFor()
-      await page.evaluate(() => document.querySelectorAll('#image details').forEach(node => (node.open = true)))
-      await expect.poll(typefaces).toBeGreaterThan(0)
+      // The formulas of an hour are drawn when their part is unfolded.
+      const unfold = () =>
+        page.evaluate(() => document.querySelectorAll('#image details:not(.pop)').forEach(node => (node.open = true)))
+      await expect.poll(() => unfold().then(typefaces), { timeout: 20000 }).toBeGreaterThan(0)
       // Nothing goes to another server.
       expect(asked.filter(address => !address.startsWith(site.address) && !/^(blob|data):/.test(address))).toEqual([])
       expect(errors).toEqual([])
@@ -133,7 +134,7 @@ it(
       await expect
         .poll(() => page.locator('#aside .option:not(.blocked) .cell').allInnerTexts(), { timeout: 60000 })
         .not.toContain('…')
-      expect(await page.locator('#toast').isVisible()).toBe(false)
+      expect(await page.locator('#toast').innerText()).toBe('')
       expect(await page.locator('#busy').isVisible()).toBe(false)
       expect(errors).toEqual([])
     } finally {

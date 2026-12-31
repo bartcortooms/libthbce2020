@@ -1,8 +1,8 @@
 /**
- * The installed ventilation of a group of offices or teaching in one hour of Th-D or Th-C: balanced units of type 1, each of its own or shared with other groups of the zone, systems that only draw air out,
+ * The installed ventilation of a group of offices or teaching in one hour of Th-D or Th-C: balanced units of types 1 and 2, each of its own or shared with other groups of the zone, systems that only draw air out,
  * extra ventilation against heat, and airing by hand.
  * @source ✅ Annexe III §6.2.3 (pp. 331–341, Eqs. 383–431, Tables 57–60), §6.3 (pp. 360–386), §6.12 (pp. 461–469, Eqs. 758–779), §6.7 (pp. 429–431).
- * Readings: AMB-386 to AMB-389, AMB-486 for a unit that several groups share, and AMB-573 for several units in one group.
+ * Readings: AMB-386 to AMB-389, AMB-486 for a unit that several groups share, AMB-587 for one that blows air from the rooms in again, and AMB-573 for several units in one group.
  */
 import { validateExteriorAirInlets, type PressureRegulatingExteriorAirInlets } from './exterior-inlet.js';
 import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
@@ -17,6 +17,8 @@ export interface OfficeAirTerminal {
   /** m³/h that the terminal is designed for while the offices are in use, and while they are empty. */
   readonly flowInUse: number;
   readonly flowWhenEmpty: number;
+  /** Of a unit with `recirculation`, for the air blown in: the part of `flowInUse` that must be fresh air, m³/h (Qv_souf_ZN_occ). */
+  readonly freshFlowInUse?: number;
   /** ✅ Table 57: how the flow follows the people in hours of use. A number is an assessed Crdbnr. */
   readonly control: 'NONE' | 'PRESENCE' | 'COUNT_OR_CO2' | number;
   /** ✅ Table 58: what the real flow exceeds the design by. A number is an assessed Cdep. */
@@ -63,6 +65,12 @@ export interface OfficeExtraVentilation {
   readonly restOfYear: ExtraVentilationSettings;
 }
 
+/**
+ * ✅ §6.3.3.4.3.3, Eqs. 433 to 441, pp. 368 and 369: how much of the air is fresh while the unit runs. Up to `leastFreshAirUpToC` outdoors it is the least,
+ * then more, and at `allFreshAirAtC` all of it. In warmer air a STANDARD control goes back to the least. An OPTIMISED one first takes fresh air only, as long as it is colder than the rooms.
+ */
+export interface OfficeRecirculation { readonly control: 'STANDARD' | 'OPTIMISED'; readonly leastFreshAirUpToC: number; readonly allFreshAirAtC: number }
+
 export interface OfficeBalancedUnit {
   /**
    * A name for a unit that also serves other groups of the zone. Each of them declares it with this name and the same machine, and with the outlets
@@ -71,6 +79,11 @@ export interface OfficeBalancedUnit {
   readonly sharedAs?: string;
   readonly supply: OfficeAirSide;
   readonly extract: OfficeAirSide;
+  /**
+   * For an air handling unit of type 2 (p. 353), which blows in air from the rooms again. `flowInUse` is then all the air that it moves (CH) and `flowWhenEmpty` its
+   * fresh air in empty hours (ZN_inocc). It also runs in an empty hour with a restart of the heating or cooling, or after one that needed heat or cold (AMB-587). Omit for a unit with fresh air only.
+   */
+  readonly recirculation?: OfficeRecirculation;
   /** b of the space with the ducts outside the heated volume, 0 to 1 (Eq. 471). */
   readonly ductAmbientReductionFactor: number;
   readonly fans: { readonly supply: OfficeFan; readonly extract: OfficeFan };
@@ -146,7 +159,7 @@ function prepareSide(side: OfficeAirSide, name: string) {
   if (!Array.isArray(side?.terminals) || side.terminals.length === 0 || !side.ducts) throw new Error(`Office ventilation: ${name} needs terminals and ducts.`);
   const terminals = side.terminals.map(terminal => ({
     inUse: requireAmount(terminal.flowInUse, `${name} flowInUse`), empty: requireAmount(terminal.flowWhenEmpty, `${name} flowWhenEmpty`),
-    extra: requireAmount(terminal.extraFlow ?? 0, `${name} extraFlow`),
+    extra: requireAmount(terminal.extraFlow ?? 0, `${name} extraFlow`), fresh: requireAmount(terminal.freshFlowInUse ?? 0, `${name} freshFlowInUse`),
     control: factorOf(terminal.control, CONTROL_FACTORS, `${name} control`), excess: factorOf(terminal.excess, EXCESS_FACTORS, `${name} excess`) }));
   const sum = (flow: (terminal: typeof terminals[number]) => number) => terminals.reduce((total, terminal) => total + flow(terminal), 0);
   const { ducts } = side;
@@ -165,6 +178,11 @@ function prepareSide(side: OfficeAirSide, name: string) {
   return {
     /** W/K between the air in the ducts and the space around them, outside the heated volume (Eq. 395). */
     conductance: area * (1 - share) / (requireAmount(ducts.resistanceM2KPerW, `${name} duct resistance`) + DUCT_SURFACE_RESISTANCE),
+    /** ✅ Eqs. 393, 397, 408 and 411: the least part of the moved air that is fresh. */
+    leastFresh(occupied: boolean): number {
+      const moved = sum(({ inUse }) => inUse);
+      return moved === 0 ? 1 : Math.min(1, sum(({ fresh, empty }) => occupied ? fresh : empty) / moved);
+    },
     hasExtra: terminals.some(({ extra }) => extra > 0),
     flow(inUse: boolean, extra: boolean): SideFlow {
       const now = usual(inUse);
@@ -227,6 +245,9 @@ export interface OfficeVentilationHour {
   readonly coolingSeason: boolean;
   /** Whether machines may cool. False or absent in Th-D (p. 1396). */
   readonly activeCooling?: boolean;
+  /** Whether the group is brought back to its temperature in this hour, and whether it needed heat or cold in the hour before (Eq. 849 and Table 61). For units with recirculation. */
+  readonly restarting?: boolean;
+  readonly neededBefore?: boolean;
   /** i_clim of the group: beside a group with cooling, one without has no season for the unit (Eq. 410). */
   readonly isCooled?: boolean;
 }
@@ -297,13 +318,42 @@ export function precoolingOf(precooling: OfficeBalancedUnit['precooling'], air: 
 /** The air that a group of a unit loses to its ducts: `group` through the walls of the group and `fan` through the fan, in one unit of flow, and the same through the fan in kg/s. */
 export interface DrawnFromGroup { readonly group: number; readonly fan: number; readonly kgPerS: number; readonly conductance: number; readonly indoorC: number; readonly aroundC: number; readonly humidity: number }
 /** ✅ Eqs. 469 to 475: the stale air behind the extract fan of a unit, from all of its groups. @internal */
-export function staleAirOf(drawn: readonly DrawnFromGroup[], fanW: number): { readonly staleC: number; readonly humidity: number } {
+export function staleAirOf(drawn: readonly DrawnFromGroup[], fanW: number, throughFanKgPerS = sumOf(drawn.map(({ kgPerS }) => kgPerS))): { readonly staleC: number; readonly humidity: number } {
   const weights = drawn.map(({ kgPerS }) => kgPerS), behindDucts = drawn.map(({ group, fan, kgPerS, conductance, indoorC, aroundC }) => {
     if (kgPerS === 0) return indoorC;
     const mixed = (group * indoorC + (fan - group) * aroundC) / fan; // Eq. 470
     return aroundC + (mixed - aroundC) * Math.exp(-conductance / (CP * kgPerS)); // Eq. 469
   });
-  return { staleC: meanOf(behindDucts, weights) + FAN_HEAT_FRACTION * fanW / (CP * sumOf(weights)), humidity: meanOf(drawn.map(({ humidity }) => humidity), weights) }; // Eqs. 472 to 474
+  return { staleC: meanOf(behindDucts, weights) + FAN_HEAT_FRACTION * fanW / (CP * throughFanKgPerS), humidity: meanOf(drawn.map(({ humidity }) => humidity), weights) }; // Eqs. 472 to 474
+}
+
+function requireRecirculation({ recirculation, supply, extract }: OfficeBalancedUnit) {
+  const sides = [...supply.terminals, ...extract.terminals];
+  if (recirculation === undefined) {
+    if (sides.some(terminal => terminal.freshFlowInUse !== undefined)) throw new Error('Office ventilation: freshFlowInUse needs recirculation.');
+    return;
+  }
+  const { control, leastFreshAirUpToC, allFreshAirAtC } = recirculation ?? {};
+  if (!['STANDARD', 'OPTIMISED'].includes(control) || !Number.isFinite(leastFreshAirUpToC) || !Number.isFinite(allFreshAirAtC) || leastFreshAirUpToC > allFreshAirAtC) {
+    throw new Error("Office ventilation: recirculation needs a control 'STANDARD' or 'OPTIMISED', and leastFreshAirUpToC no higher than allFreshAirAtC.");
+  }
+  if (supply.terminals.some(terminal => terminal.freshFlowInUse === undefined)) throw new Error('Office ventilation: with recirculation each supply terminal needs freshFlowInUse.');
+  if (sides.some(terminal => terminal.control !== 'NONE')) throw new Error("Office ventilation: people do not control the flow of a unit with recirculation (p. 337). Give its terminals the control 'NONE'.");
+}
+
+/** ✅ Eqs. 433 to 440: the fresh air of a unit in kg/s, of `blownKgPerS` in all and `leastKgPerS` at least. @internal */
+export function freshAirOf(recirculation: OfficeRecirculation, air: { readonly blownKgPerS: number; readonly leastKgPerS: number; readonly outdoorC: number; readonly indoorC: number; readonly occupied: boolean }): number {
+  const { blownKgPerS, leastKgPerS, outdoorC, indoorC, occupied } = air, { leastFreshAirUpToC: from, allFreshAirAtC: to } = recirculation;
+  // p. 355: in an empty hour the fresh air is always the least (AMB-587).
+  if (!occupied || outdoorC <= from) return leastKgPerS;
+  if (outdoorC < to) return leastKgPerS + (blownKgPerS - leastKgPerS) * (outdoorC - from) / (to - from);
+  return recirculation.control === 'OPTIMISED' && outdoorC < indoorC ? blownKgPerS : leastKgPerS;
+}
+
+/** ✅ Eqs. 515 and 516: fresh air mixed with the air from the rooms that is blown in again. */
+function mixedWith(room: { readonly staleC: number; readonly humidity: number }, returned: number, fresh: number, supplied: number, humidity: number) {
+  if (returned <= 0) return { supplied, humidity };
+  return { supplied: (returned * room.staleC + fresh * supplied) / (returned + fresh), humidity: (returned * room.humidity + fresh * humidity) / (returned + fresh) };
 }
 
 /** One balanced unit through the year. It remembers the density of its air and the call for extra ventilation. */
@@ -314,6 +364,7 @@ function prepareUnit(machine: OfficeBalancedUnit) {
   requireAmount(machine.ductAmbientReductionFactor, 'ductAmbientReductionFactor', 1);
   if (machine.evaporativeCooling !== 'NONE' && !Number.isFinite(machine.evaporativeCooling?.roomsAboveC)) throw new Error('Office ventilation: evaporativeCooling needs roomsAboveC.');
   requireCoils(machine);
+  requireRecirculation(machine);
   if (machine.extraVentilation === 'NONE') {
     if (ownSupply.hasExtra || ownExtract.hasExtra) throw new Error('Office ventilation: extraFlow needs extraVentilation.');
   } else {
@@ -323,7 +374,7 @@ function prepareUnit(machine: OfficeBalancedUnit) {
   const efficiency = usefulEfficiency(machine.exchanger);
   /** Density of the supplied air in the previous hour (Eq. 564), kg/m³ of dry air at 20 °C. The year starts at 1.2. */
   let supplyDensity = 1.2;
-  let called = false;
+  let called = false, occupiedBefore = false;
 
   const bypassOpen = (outdoor: number, indoor: number, heatingSeason: boolean): boolean => {
     if (machine.exchanger === 'NONE' || machine.exchanger.bypass === 'NONE') return false;
@@ -337,33 +388,46 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     const extra = machine.extraVentilation === 'NONE' ? { called: false, runs: false } : extraVentilationRuns(machine.extraVentilation,
       { externalAir: first.externalAir, legalHour: first.legalHour, coolingSeason: nows.every(now => now.coolingSeason), previousOperativeC: Math.max(...operative) }, called, Math.min(...operative));
     called = extra.called;
-    return { outdoor: first.externalAir.temperature as number, outdoorHumidity: first.externalAir.humidityRatio as number, inUse: nows.some(now => now.inUse), heatingSeason, coolingSeason, activeCooling: nows.some(now => now.activeCooling === true), extra: extra.runs };
+    const occupied = nows.some(now => now.inUse);
+    // ✅ The condition before Eqs. 421 and 444, pp. 365 and 369, for an air handling unit. With extra ventilation the ducts leak as at the full flow (AMB-587).
+    const runs = occupied || (machine.recirculation !== undefined && (extra.runs || nows.some(now => now.restarting === true || (!occupiedBefore && now.neededBefore === true))));
+    occupiedBefore = occupied;
+    return { recirculates: machine.recirculation !== undefined, outdoor: first.externalAir.temperature as number, outdoorHumidity: first.externalAir.humidityRatio as number, occupied, inUse: runs, heatingSeason, coolingSeason, activeCooling: nows.some(now => now.activeCooling === true), extra: extra.runs };
+  }
+
+  /** The fresh air of the hour in kg/s. All of it is, unless the unit moves more than it must (Eqs. 432, 433 and 440). */
+  function freshOf(groups: readonly GroupOnUnit[], unitNow: ReturnType<typeof hourOfUnit>, blownKgPerS: readonly number[], indoorC: number, evaporates: boolean): number {
+    const blown = sumOf(blownKgPerS);
+    if (machine.recirculation === undefined || !unitNow.inUse || unitNow.extra || evaporates) return blown;
+    return freshAirOf(machine.recirculation, { blownKgPerS: blown, leastKgPerS: sumOf(blownKgPerS.map((flow, i) => groups[i].supply.leastFresh(unitNow.occupied) * flow)), outdoorC: unitNow.outdoor, indoorC, occupied: unitNow.occupied });
   }
 
   /** The hour of the whole unit, and what this group gets of it. */
   function advance({ groups, own }: GroupsOnUnit) {
     const unitNow = hourOfUnit(groups.map(({ now }) => now)), { outdoor, extra } = unitNow;
     const indoors = groups.map(({ now }) => now.previousAir.temperature as number), arounds = indoors.map(indoor => (1 - machine.ductAmbientReductionFactor) * indoor + machine.ductAmbientReductionFactor * outdoor); // Eq. 471
-    const blown = groups.map(({ supply, now }) => supply.flow(now.inUse, extra)), drawn = groups.map(({ extract, now }) => extract.flow(now.inUse, extra));
-    const drawnKgPerS = drawn.map(({ fan }, i) => createCtaDryAirState(celsius(indoors[i])).density * fan / 3600), drawnTotal = sumOf(drawnKgPerS); // Eqs. 443 and 452
+    const blown = groups.map(({ supply, now }) => supply.flow(unitNow.recirculates ? unitNow.inUse : now.inUse, extra)), drawn = groups.map(({ extract, now }) => extract.flow(unitNow.recirculates ? unitNow.inUse : now.inUse, extra));
+    const drawnKgPerS = drawn.map(({ fan }, i) => createCtaDryAirState(celsius(indoors[i])).density * fan / 3600), drawnTotal = sumOf(drawnKgPerS); // Eqs. 443, 444 and 452
     const indoor = meanOf(indoors, drawnKgPerS);
     const evaporates = machine.evaporativeCooling !== 'NONE' && unitNow.coolingSeason && !extra &&
       indoor > Math.max(machine.evaporativeCooling.roomsAboveC, LOWEST_BASE_TEMPERATURE_C);
     // Eqs. 492–496 and 776: extra ventilation goes past the exchanger, with or without a bypass. Evaporation keeps it shut.
     const past = extra || (!evaporates && bypassOpen(outdoor, indoor, unitNow.heatingSeason));
     const supplyW = fanPower(machine.fans.supply, unitNow.inUse, extra), extractW = fanPower(machine.fans.extract, unitNow.inUse, extra);
+    const blownKgPerS = blown.map(({ fan }, i) => groups[i].supplyDensity * fan / 3600), blownTotal = sumOf(blownKgPerS); // Eqs. 420 and 421
+    const freshTotal = freshOf(groups, unitNow, blownKgPerS, indoor, evaporates), returned = blownTotal - freshTotal, thrownOut = Math.max(0, drawnTotal - returned); // Eqs. 454 and 455
     // Without stale air there is nothing to exchange heat with. AMB-386.
-    let stale = indoor;
+    let stale = indoor, room = { staleC: indoor, humidity: meanOf(groups.map(({ now }) => now.previousAir.humidityRatio as number), drawnKgPerS) };
     if (drawnTotal > 0) {
-      const mixed = staleAirOf(groups.map(({ extract, now }, i) => ({ ...drawn[i], kgPerS: drawnKgPerS[i], conductance: extract.conductance, indoorC: indoors[i], aroundC: arounds[i], humidity: now.previousAir.humidityRatio })), extractW);
-      stale = evaporates ? coolByEvaporation(mixed.staleC, mixed.humidity).temperatureC : mixed.staleC;
+      room = staleAirOf(groups.map(({ extract, now }, i) => ({ ...drawn[i], kgPerS: drawnKgPerS[i], conductance: extract.conductance, indoorC: indoors[i], aroundC: arounds[i], humidity: now.previousAir.humidityRatio })), extractW, Math.max(drawnTotal, returned));
+      stale = evaporates ? coolByEvaporation(room.staleC, room.humidity).temperatureC : room.staleC;
     }
-    const used = past || drawnTotal === 0 ? 0 : efficiency;
+    const used = past || thrownOut === 0 ? 0 : efficiency;
     const fresh = behindFrostCoil(machine.frostProtection, outdoor, unitNow.heatingSeason, stale, used);
-    const blownKgPerS = blown.map(({ fan }, i) => groups[i].supplyDensity * fan / 3600), blownTotal = sumOf(blownKgPerS); // Eq. 420
     let preheating = 0, frost = 0, cold = 0, humidity = unitNow.outdoorHumidity, supplied = fresh + used * (stale - fresh); // Eq. 512
     if (blownTotal > 0) {
-      frost = CP * blownTotal * (fresh - outdoor); // Eqs. 508 and 511
+      frost = CP * freshTotal * (fresh - outdoor); // Eqs. 508 and 511
+      ({ supplied, humidity } = mixedWith(room, returned, freshTotal, supplied, humidity));
       supplied += FAN_HEAT_FRACTION * supplyW / (CP * blownTotal); // Eq. 519
       preheating = preheatingOf(machine.preheating, outdoor, unitNow.heatingSeason, extra, supplied, blownTotal);
       supplied += preheating / (CP * blownTotal);
@@ -374,7 +438,7 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     const exchangerW = past || machine.exchanger === 'NONE' || drawnTotal === 0 ? 0 : machine.exchanger.electricalPowerW;
     // Eq. 570: by the air blown in. A unit that blows nothing in goes by the air drawn out, and one at rest by equal parts.
     const share = groups.length === 1 ? 1 : blownTotal > 0 ? blownKgPerS[own] / blownTotal : drawnTotal > 0 ? drawnKgPerS[own] / drawnTotal : 1 / groups.length;
-    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cold, humidity,
+    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cold, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
       electricityW: share * (supplyW + extractW + exchangerW) };
   }
 
@@ -384,22 +448,24 @@ type UnitHour = ReturnType<ReturnType<typeof prepareUnit>['advance']>;
 type Mechanical = { readonly kind: 'extraction-only'; readonly extractFlow: CubicMetersPerHour } |
   { readonly kind: 'explicit'; readonly supplyFlow: CubicMetersPerHour; readonly supplyAir: HumidityAwareAirState<'supply'>; readonly extractFlow: CubicMetersPerHour };
 
-const airOfUnit = ({ supplied, humidity, precoolingW }: UnitHour, externalAir: OfficeVentilationHour['externalAir']) =>
-  precoolingW > 0 ? createSupplyAirState(celsius(supplied), kilogramsPerKilogram(humidity)) : createSupplyAirStateFromExternal(celsius(supplied), externalAir);
+/** Whether the water in the blown air is no longer that of the outdoor air. */
+const hasOwnWater = ({ precoolingW, freshShare }: UnitHour) => precoolingW > 0 || freshShare < 1;
+const airOfUnit = (unit: UnitHour, externalAir: OfficeVentilationHour['externalAir']) =>
+  hasOwnWater(unit) ? createSupplyAirState(celsius(unit.supplied), kilogramsPerKilogram(unit.humidity)) : createSupplyAirStateFromExternal(celsius(unit.supplied), externalAir);
 
 /**
  * ✅ Eqs. 157, 167, 173 and 174, pp. 155 to 160: each unit brings its own mass of air, with its own temperature and water, and the group takes their sums. One flow of
  * air with the same mass, heat and water stands for all of them. AMB-573.
  */
 function suppliedBy(units: readonly UnitHour[], externalAir: OfficeVentilationHour['externalAir']) {
-  const flows = units.filter(({ blown }) => blown.group > 0).map(unit => ({ volume: unit.blown.group, air: airOfUnit(unit, externalAir), precooled: unit.precoolingW > 0 }));
+  const flows = units.filter(({ blown }) => blown.group > 0).map(unit => ({ volume: unit.blown.group, air: airOfUnit(unit, externalAir), ownWater: hasOwnWater(unit) }));
   const [first] = flows;
   if (first === undefined) return undefined;
   if (flows.length === 1) return { supplyFlow: cubicMetersPerHour(first.volume), supplyAir: first.air };
   const masses = flows.map(({ volume, air }) => volume * air.density), mass = sumOf(masses);
   const heats = flows.map(({ air }, i) => masses[i] * (CP + VENTILATION_CONSTANTS.WATER_VAPOR_SPECIFIC_HEAT * air.humidityRatio));
   const mixedC = celsius(meanOf(flows.map(({ air }) => air.temperature as number), heats));
-  const supplyAir = flows.some(({ precooled }) => precooled) ? createSupplyAirState(mixedC, kilogramsPerKilogram(meanOf(flows.map(({ air }) => air.humidityRatio as number), masses))) : createSupplyAirStateFromExternal(mixedC, externalAir);
+  const supplyAir = flows.some(({ ownWater }) => ownWater) ? createSupplyAirState(mixedC, kilogramsPerKilogram(meanOf(flows.map(({ air }) => air.humidityRatio as number), masses))) : createSupplyAirStateFromExternal(mixedC, externalAir);
   return { supplyFlow: cubicMetersPerHour(mass / supplyAir.density), supplyAir };
 }
 

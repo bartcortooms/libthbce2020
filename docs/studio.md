@@ -1,6 +1,8 @@
 # Residential studio
 
-Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a current browser after `npm run lab`. The website loads in pieces: the page first, then the weather of a place when it is needed. `dist/studio.html` is the offline file: it has everything, and opens from disk without a network. The website gives it under **Version hors ligne · Offline version**. Neither needs an account, and neither asks anything of another server. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
+Run `npm run studio` and open the first address it prints, or open `dist/studio.html` in a browser after `npm run lab`. The website loads in pieces: the page first, then the weather of a place when it is needed. `dist/studio.html` is the offline file: it has everything, and opens from disk without a network. The website gives it under **Version hors ligne · Offline version**. Neither needs an account, and neither asks anything of another server. The teaching climate, controls, constructions and products are examples. They do not establish compliance.
+
+The page needs Chrome or Edge 111, Firefox 121 or Safari 16.4, or a later version.
 
 The studio opens in French. Choose **EN** in the header for English. The choice is remembered on the device. Its purpose is educational: one house, three figures, and pictures that show where each figure comes from. The house you first see is a typical new house in Tours: an air-to-water heat pump with a certified rating, humidity-controlled ventilation, roller shutters and median insulation. It respects its ceilings with little margin.
 

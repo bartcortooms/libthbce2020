@@ -232,7 +232,10 @@ function keptWords(blocks: boolean) {
       `Ce navigateur n’a plus de place : ce qui est « non gardé${e} » disparaît avec cet onglet.`,
       'This browser has no room left: what is “not kept” goes with this tab.'
     )
-  return L(`Gardé${e} dans ce navigateur. Rien n’est envoyé.`, 'Kept in this browser. Nothing is sent.')
+  return L(
+    `Gardé${e} dans ce navigateur, qui peut l’effacer après un temps sans visite. Un fichier enregistré l${blocks ? 'e' : 'a'} garde. Rien n’est envoyé.`,
+    'Kept in this browser, which can erase it after a time without a visit. A saved file keeps it. Nothing is sent.'
+  )
 }
 /** Taken off the list by mistake, or missed later: from here it comes back as it was. */
 const Removed = ({ close }: { close: () => void }) =>
@@ -452,12 +455,12 @@ export const houseSwitch = () =>
       : null
   )
 
-/** Notes in the corner, over the page: they move nothing. */
+/** Notes in the corner, over the page: they move nothing. Their place is always there, so that a screen reader hears them. */
 export function renderToast() {
-  const root = el('toast'),
-    notes = [toldNote(), unkeptNote(), unloadedNote()].filter(note => note !== null)
-  root.hidden = !notes.length
-  put(root, notes)
+  put(
+    el('toast'),
+    [toldNote(), unkeptNote(), unloadedNote()].filter(note => note !== null)
+  )
 }
 const note = (words: Child, close: () => void, act?: [words: string, act: () => void]) =>
   h(
