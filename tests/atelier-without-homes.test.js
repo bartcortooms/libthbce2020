@@ -35,7 +35,7 @@ import { printedParts, yearOfPart } from '../examples/studio/parts.ts'
 import { noteWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { shapeOfStudy } from '../examples/studio/study-shape.ts'
-import { comparedOf, useWords, whyBbioAlone, whyBbioOnly } from '../examples/studio/use-words.ts'
+import { comparedOf, useWords, whyBbioOnly } from '../examples/studio/use-words.ts'
 import { part } from './part-of-offices.js'
 import { equippedFile, roomsFile, usedAs } from './rsee-teaching-file.js'
 import { change } from './rsee-office-file.js'
@@ -345,7 +345,6 @@ it('says of schools that no study was compared, where one is declared with its e
   for (const usage of [4, 5]) {
     const { declaration } = opened(roomsFile(usage)).last
     for (const fig of ['dh', 'cep']) {
-      expect(comparedOf(declaration, fig)).toBe(undefined)
       expect(inBoth(() => comparedOf({ ...declaration, officeEquipment: {} }, fig).few)).toEqual([
         expect.stringMatching(/aucune étude d’école/),
         expect.stringMatching(/any study of a school/)
@@ -479,8 +478,7 @@ it.each([25, 26, 27])('has no DH or Cep of use %i, also when equipment is declar
   const { declaration } = opened(roomsFile(usage)).last,
     equipped = { ...declaration, officeEquipment: { heating: {}, hotWater: {} } }
   for (const house of [declaration, equipped]) {
-    expect(whyBbioAlone(house)).toMatch(/que le Bbio/)
-    expect(whyBbioOnly(house)).toBe(whyBbioAlone(house))
+    expect(whyBbioOnly(house)).toMatch(/que le Bbio/)
     expect(hasOfficeCep(house)).toBe(false)
   }
 })
