@@ -56,13 +56,26 @@ The roof takes nothing from the sun of such a window, and its thickness takes li
 A new house has insulation under its slab, and thermal breaks where the floor between its levels meets the outer walls. An older one often has neither, and then loses much more. So the list asks both, of a described house only:
 
 - **Isolation du sol · Ground floor insulation** is the thermal resistance R of what lies under the floor on the ground: none (0.1 m²·K/W, the concrete itself), low (2), usual (4.49, as in the example houses) or high (6.5), or any value from 0.1 to 8. Below 0.5 the junction with the walls is that of a floor without insulation. A floor over the garage is taken as well insulated as the slab. The three words other than usual stand for **values of our own**.
-- **Bord du plancher d’étage · Edge of the upper floor** is with thermal breaks or without, or any ψ from 0.1 to 1. It is asked of a house of two levels, unless its construction is light: its floor is then of timber.
+- **Ponts thermiques · Thermal bridges** has a choice for the edge of the floor between two levels: with thermal breaks or without. It is asked of a house of two levels, unless its construction is light: its floor is then of timber. [Every junction](#the-junctions-of-a-described-house) stands under that choice with its own value.
 
 Both count as assumed until somebody answers. A file of before these settings opens with the values that every house had then, 4.49 and 0.26, and with two assumed values more.
 
 ### The junctions of a described house
 
 Heat escapes where walls, floors and roof meet. The form does not ask how these places are built. It takes a usual detail for each, and [`own-junctions.ts`](../../examples/studio/own-junctions.ts) holds the values with their sources.
+
+The setting **Ponts thermiques · Thermal bridges** gives their losses together, in W/K, for every described house. Under *Valeur exacte · Exact value* each junction has its length, its ψ, its loss and its source, and below them stands the ratio ψ of Annexe IV: the total over the living area. A ψ can be typed, from 0 to 1.5, and from 0.1 to 1 for the edge of a heavy upper floor. An empty field gives the usual value back. The lengths follow the plan. Under a light floor that somebody gave a ψ, the edges that take their value from it follow. A saved house holds only the values that differ from the usual ones, so an older file or link gives the same figures.
+
+The page also says what article 22 of the [order of 4 August 2021](https://aida.ineris.fr/reglementation/arrete-040821-relatif-exigences-performance-energetique-environnementale) asks: more than 15 °C in winter on every inside face, or a ratio ψ of at most 0.33 W/(m²·K) together with a mean ψ of at most 0.6 W/(m·K) at the edges of upper floors. It does not judge the house by it.
+
+**Not there yet: walls insulated outside.** All values are for insulation inside. With it outside, one choice has to change several things together, or the house does not exist:
+
+- the edge of an upper floor, 0.06 to 0.13 by the insulation and the floor (Th-U 5/5, p. 48), so that thermal breaks have no meaning any more;
+- outside corners, 0.15 with an insulation of R 2 and below zero from R 2.5 (p. 71), and inside corners, 0.03. A ψ below zero is refused today;
+- the slab, by how far the insulation goes down (pp. 12 to 14), and the roof: light ceilings and gables (p. 60), the parapet of a flat roof (p. 59);
+- the windows: sills, lintels and jambs (pp. 80 and 81), which then lose more than the walls count now, and the depth of the glass in the wall, which changes its shade;
+- the inertia, because the masonry is then on the side of the rooms;
+- the party wall (p. 73), and the edges of a garage and a sunspace, for which we have no source.
 
 | Junction | ψ, W/(m·K) | Detail | Source |
 | --- | ---: | --- | --- |

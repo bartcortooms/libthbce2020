@@ -40,6 +40,8 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
+`measureJunctions(house)` gives every kind of junction with its length, ψ, source and coefficient b, also without weather. The sum of ψ × length × b over the reference area is the Ratio ψ of the report.
+
 [`examples/combined-house.json`](../examples/combined-house.json) is one invented house that combines a garage, shades, a pergola, walls of several types and equipment, as a `ShapedHouse` ready for `compileShape`.
 
 `HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio/plan.md#draw-the-plan): a rectangle or an L, with every opening in its place, an upper floor with walls of its own, a garage and soil against the walls.

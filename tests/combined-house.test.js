@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  compileShape, declareShape, exampleAirUnit, exampleExtractWater, exampleGasWater, exampleGroundCooling, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureShape, simulate, siteOf, teachingClimate
+  compileShape, declareShape, exampleAirUnit, exampleExtractWater, exampleGasWater, exampleGroundCooling, exampleHouse, exampleShading, exampleSolarWater, HouseInputError, measureJunctions, measureShape, simulate, siteOf, teachingClimate
 } from '../dist/index.js'
 
 // Our own figures for this version, from the synthetic climate. They show that something changed and are no proof that the
@@ -363,6 +363,14 @@ describe('the house with every part', () => {
   })
 
   it.each(variants)('has a variant: $name', ({ edits }) => { valid(house(...edits)) })
+
+  it('has the same junctions without a year as in the calculation, also towards an attic', () => {
+    for (const edits of [[], [sunspace, openBedroom]]) {
+      const target = house(...edits), { linearThermalBridges } = declareShape(target, climate).building.envelope
+      const lost = measureJunctions(target).reduce((sum, { lengthM, psiValue, b }) => sum + lengthM * psiValue * b, 0)
+      expect(lost).toBeCloseTo(linearThermalBridges.reduce((sum, { length, psiValue, bFactor }) => sum + length * psiValue * bFactor, 0), 9)
+    }
+  })
 
   it.each(refused)('does not take yet: $name', ({ edit, path, reason }) => {
     let error

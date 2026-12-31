@@ -37,6 +37,7 @@ import { follow, lowerFacts, merge, raise, stepsOf, upperTrouble } from '../exam
 import { typed } from '../examples/studio/plan-lengths.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
 import { undecided } from '../examples/studio/own-range.ts'
+import { bridgesOf, withPsi } from '../examples/studio/junctions.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
 import { readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { state } from '../examples/studio/store.ts'
@@ -1125,7 +1126,28 @@ describe('The floors of an older house', () => {
     const saved = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: mine({}), start: undefined })))
     delete saved.current.slab
     delete saved.current.joint
-    expect(readStudy(saved, true).current).toMatchObject({ slab: 4.49, joint: 0.26 })
+    // A house with the usual junctions is still written as before there were others.
+    expect(saved.current).not.toHaveProperty('psi')
+    const { current } = readStudy(saved, true)
+    expect(current).toMatchObject({ slab: 4.49, joint: 0.26, psi: '' })
+    expect(declare(current)).toEqual(declare(mine({})))
+  })
+  it('have the ψ that the visitor gives to a junction, and only that one', () => {
+    const house = mine({ storeys: 'two' }),
+      changed = { ...house, ...withPsi(house, 'wallFloor', 0.3) },
+      { junctions } = envelopeOf(changed)
+    expect(junctions.wallFloor.psiValue).toBe(0.3)
+    expect({ ...junctions, wallFloor: undefined }).toEqual({ ...envelopeOf(house).junctions, wallFloor: undefined })
+    // 31.2 m of slab edge × (0.30 − 0.16).
+    expect(bridgesOf(changed).total - bridgesOf(house).total).toBeCloseTo(31.2 * 0.14, 9)
+    const written = JSON.parse(JSON.stringify(snapshot(true, { ...state, inputs: changed, start: undefined })))
+    expect(readStudy(written, true).current).toEqual(changed)
+    for (const psi of ['wallFloor:9', 'walls:0.3', 'wallFloor:x', 5]) {
+      written.current.psi = psi
+      expect(() => readStudy(written, true), String(psi)).toThrow()
+    }
+    expect(withPsi(changed, 'wallFloor', undefined)).toEqual({ psi: '' })
+    expect(withPsi(house, 'intermediateFloor', 0.5)).toEqual({ joint: 0.5 })
   })
   it('lose more at the walls when nothing insulates the slab', () => {
     const { slab, junctions } = envelopeOf(mine({}, { slab: 0.1 }))
@@ -1137,11 +1159,14 @@ describe('The floors of an older house', () => {
     expect(settingsOf(mine({ storeys: 'two' }))).toEqual(expect.arrayContaining(['slab', 'joint']))
     // One level has no floor above it, and a light construction no concrete in its floor.
     const light = mine({ storeys: 'two' }, { inertia: 2, joint: 0.75 })
-    expect(settingsOf(mine({ storeys: 'one' }))).not.toContain('joint')
+    // Its other junctions are there all the same: the setting has no choice then, and its exact values.
+    for (const inputs of [mine({ storeys: 'one' }), light]) {
+      expect(settingsOf(inputs)).toContain('joint')
+      expect(choices('joint', inputs)).toEqual([])
+    }
     // What is not in the list is no open question either.
     for (const inputs of [mine({ storeys: 'one' }), light]) expect(undecided(inputs)).not.toContain('joint')
     expect(undecided(mine({ storeys: 'two' }))).toContain('joint')
-    expect(settingsOf(light)).not.toContain('joint')
     expect(envelopeOf(light).junctions.intermediateFloor.psiValue).toBe(0.16)
     expect(settingsOf(defaults)).not.toContain('slab')
   })
