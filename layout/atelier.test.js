@@ -566,7 +566,12 @@ describe('The files', () => {
         await page.locator('[data-key="rules-why"]').click()
         await expect
           .poll(() => page.locator('#rules').innerText())
-          .toMatch({ fr: /Ce choix ne le change donc pas/, en: /this choice does not change it/ }[language])
+          .toMatch(
+            {
+              fr: /Ici ce choix ne change que la météo d’été/,
+              en: /Here this choice changes only the summer weather/
+            }[language]
+          )
         expect(errors).toEqual([])
         await close()
       }
@@ -767,10 +772,16 @@ describe('The files', () => {
         const offices = await bars()
         expect(offices.slice(0, 2)).toEqual(homes.slice(0, 2))
         expect(offices[2]).not.toBe(homes[2])
-        // Our DH of these offices is above its ceiling and that of the study is not: the line under the headline says whose it is.
+        // With the lowered summer of zone H1c our DH of these offices stays under its ceiling. By the text it is above it, and that
+        // of the study is not: the line under the headline says whose it is.
+        const whose = { fr: /Notre calcul, dépassement · DH/, en: /Our calculation, excess · DH/ }[language]
         expect(await page.locator('body').innerText()).toMatch(
-          { fr: /Notre calcul, dépassement · DH/, en: /Our calculation, excess · DH/ }[language]
+          { fr: /Notre calcul, marge · DH/, en: /Our calculation, headroom · DH/ }[language]
         )
+        await calculateBy(page, 'text')
+        expect(await page.locator('body').innerText()).toMatch(whose)
+        await calculateBy(page, 'closest')
+        expect(await bars()).toEqual(offices)
         await sound(page, 'bbio of the offices')
         await view(page, 'calc')
         await sound(page, 'bbio of the offices, calculation')
