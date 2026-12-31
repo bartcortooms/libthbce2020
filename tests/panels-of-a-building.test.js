@@ -1,6 +1,7 @@
 // AMB-224: the solar panels of a building of flats serve all its homes (Annexe III §13.4.3.3 to §13.4.3.5, Eqs. 2517 to 2536).
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { boilerIn, flatsOf, zonesOnOneBoiler } from './flats-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
@@ -31,11 +32,15 @@ const flats = count => {
 
 describe('the solar panels of a building of flats', () => {
   it('serve all homes: twelve panels on four flats are three for each', async () => {
-    const [four, one] = [await year(withPanels(flatsOf(house(), 4), 12, 4)), await year(withPanels(flatsOf(house(), 1), 3))]
+    const block = withPanels(flatsOf(house(), 4), 12, 4), [four, one] = [await year(block), await year(withPanels(flatsOf(house(), 1), 3))]
     const [{ annual }, { annual: alone }] = [four.finalEnergy.detail, one.finalEnergy.detail]
     expect(alone.photovoltaic.exported).toBeGreaterThan(1e5)
     for (const key of ['production', 'selfConsumed', 'exported']) near(annual.photovoltaic[key], alone.photovoltaic[key], key, 1e-7)
     near(four.cep.value, one.cep.value, 'Cep', 1e-7)
+    // The calculation in Rust has the four homes together. The Cep of this block moves by 0.05 with rounding alone (AMB-217), so only what the panels give is compared closely.
+    const { cep, panels: { production } } = (await loadFast()).cep(compileDeclaration(block, climate)), area = block.building.regulatoryReferenceSurface.value / 4
+    expect(cep).toBeCloseTo(four.cep.value, 0)
+    expect(production).toBeCloseTo(annual.photovoltaic.production / 1000 / area, 6)
   }, 60000)
   it('need the number of homes', async () => {
     for (const homes of [undefined, 3]) {
