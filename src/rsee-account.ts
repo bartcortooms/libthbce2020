@@ -45,6 +45,8 @@ export const effects = {
   PERMEABILITY_SAMPLING: none,
   // AMB-572: the default of the method, where the file asks for it.
   PERMEABILITY_DEFAULT: none,
+  // AMB-600: the protection is carried, with the most open class that Tableau 40 has for one.
+  PROTECTION_AIR_CLASS: none,
   // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
   ALTITUDE_CLASS: none,
   // AMB-232: the values are those of the file, so the file's engine used the same.
