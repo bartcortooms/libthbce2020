@@ -72,7 +72,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.
 - **AMB-531 · Closest rules in the DH and the Cep of offices and teaching.** The [rules closest to official results](../official-results.md) were found in homes, but for the two about rooms. These figures take a rule when a study of offices supports it, or when it is about a part that works in the same way in every building.
-  - *Both* take the light of rooms (AMB-510), 500 lux in meeting rooms (AMB-363), windows towards an unheated space, and the settings that are assumed for automatic shutters.
+  - *Both* take the light of rooms (AMB-510), 500 lux in meeting rooms (AMB-363), windows towards an unheated space, the settings that are assumed for automatic shutters, and seasons that change at 8 h UTC ([AMB-542](seasons.md)). The last was seen in the Bbio of one building of offices.
   - *DH* also takes the winter solar factor of walls and roof, the sun on thermal bridges, walls without the shade of the horizon, the day of the shutters that ends at 21 UTC, and the two rules for automatic Venetian blinds.
   - *Cep* also takes equipment that follows the season at once, presence detection in car parks, and the two rules for solar panels.
   - *Not taken because a study speaks against it.* The rule for heat stored over the year would bring the DH of `rset-aa` from 1 to 30 % above its file. The power at rest in cooling helps one office and not another.

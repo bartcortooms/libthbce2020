@@ -352,6 +352,17 @@ export const officialDifferences = {
     evidence: 'In one house it gives the heat of people, appliances and lamps exactly, in every hour that we compared, in Bbio, DH and Cep. In seven groups of homes in four buildings (rset-y, rset-u, rset-af and rset-ad) we compared the DH temperature after each hour in which the light changes. With the rule it is closer in 91 % of those hours, and the typical error then is as small as in the hours in which nothing changes. In real studies the Bbio of 61 of 76 buildings with homes comes closer to the file, and that of 14 moves away. DH as a whole comes no closer. In offices and teaching we could not compare hours, but the Bbio of five of seven office studies comes closer.',
     effect: 'Bbio 0.07 points lower, DH 0.6 °C·h lower, Cep 0.02 higher'
   },
+  SEASON_AT_8_UTC: {
+    subject: 'Hour at which the season changes',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A heating or cooling season starts and ends at 8 h UTC all year: at 9:00 in winter time and at 10:00 in summer time. The sums over four weeks end at that hour too.',
+    published: 'It starts and ends at 9 h legal time, so at 9:00 by the clock all year.',
+    source: 'Annexe III §4.6.3.1.1 to §4.6.3.2.5, pp. 86 to 93, and §3.1.3.3, p. 31',
+    appliesTo: 'Every building',
+    words: { bbio: 'season-hour', dh: 'season-hour', cep: 'season-hour' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'We looked at every hour in which the season changes, in homes and in one building of offices. In summer time that is 247 changes: 162 in Bbio, 59 in DH and 26 in Cep. All are at 8 h UTC and none at 9:00 by the clock. Many are of variants of the same few houses. In winter time the rule and the text agree, and all 69 changes fit both. The offices were compared in Bbio only, and their DH and Cep take the rule because they decide on the season in the same way. Over the year the rule hardly shows: the Bbio of 32 of 76 buildings with homes comes closer to the file and that of 22 moves away, and of 107 values of DH 44 come closer and 23 move away.',
+    effect: 'DH 0.8 °C·h lower'
+  },
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',

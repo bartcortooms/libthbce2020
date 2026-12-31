@@ -132,7 +132,7 @@ describe('the report', () => {
     const [closest, cepAlone] = [await run({ comfortProfile: 'closest', energyProfile: 'closest' }), await run({ energyProfile: 'closest' })]
     const rules = ({ office: { cep } }) => cep.detail.comparison?.rules.map(({ id }) => id)
     expect(rules(closest)).toEqual(['ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'CAR_PARK_DETECTED_ALL_DAY',
-      'WINDOWS_TO_UNHEATED_SPACES', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS'])
+      'WINDOWS_TO_UNHEATED_SPACES', 'SEASON_AT_8_UTC', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS'])
     expect(rules(report)).toBeUndefined()
     for (const { dh, office: { cep } } of [closest, cepAlone, report]) expect(cep.detail.coolingLumpSum.degreeHours).toBe(dh.value)
     // The choice for one figure leaves the other alone.

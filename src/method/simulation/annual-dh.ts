@@ -92,7 +92,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
-import { isForOneHouse, takesAirOfUnit, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
+import { dhSeasonHour, isForOneHouse, takesAirOfUnit, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kilogramsPerKilogram, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
@@ -1331,7 +1331,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const season = new SeasonAuthorizationThD({ topology: shared || heatingOnly !== undefined
     ? 'ISOLATED_SHARED_HP_HYDRONIC_GROUP' : 'ISOLATED_DIRECT_ELECTRIC_GROUP',
     areaM2: group.area, nbHOccRef: controls.nbHOccRef, hourlyControls: controls.hourlyControls,
-    runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0) });
+    runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0),
+    seasonHour: dhSeasonHour(comfortProfile) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, comfortProfile, undefined, adultsOfZonePerM2);
   const geometry = prepareInfiltrationGeometry(building, input.windExposure,
     usesDhRule(comfortProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined,

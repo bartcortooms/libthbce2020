@@ -121,7 +121,8 @@ function usageOf({ zones: [{ usage }] }: Building): UseWithSummer {
 
 const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, profile: ReturnType<typeof officeProfile>, timetable: ThCTimetable) =>
   new ResidentialThCSeason(area, [], 0, cooled ? 'COOLED' : 'UNCOOLED', data.map<number>(row => row.temperature), undefined,
-    usesEnergyRule(profile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, timetable);
+    usesEnergyRule(profile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, timetable,
+    usesEnergyRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined);
 
 /** The year of one group. It stops in every hour at the balance of the air of its zone, and before that at a ventilation unit that it shares (AMB-490). */
 export function* officeEnergyYear({ building: actual, weather, equipment, edition, among }: OfficeEnergyInput, onHour?: (hour: OfficeEnergyHour) => void): GroupYear<OfficeEnergyYear> {

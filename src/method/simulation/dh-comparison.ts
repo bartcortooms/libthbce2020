@@ -1,6 +1,7 @@
 import { type Building, UsageType } from '../core/building/types.js';
 import { describeRules, officeProfile, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type Hypothesis } from './official-differences.js';
 import { hasSummer } from '../core/internal-gains/use-scenarios.js';
+import type { SeasonHourRule } from '../core/seasonal/season-authorization-thb.js';
 import { CalculationMode } from '../utils/constants.js';
 import {
   calculateDhOpaqueSurfaceSolarGain, calculateOpaqueSurfaceSolarGain,
@@ -31,6 +32,10 @@ export type DhCalculationBasis =
 export function usesDhRule(profile: DhComparisonProfile | undefined, id: DifferenceOf<'dh'>): boolean {
   return profile !== undefined && rulesOf(profile)!.includes(id);
 }
+
+/** The hour at which the season changes in this profile (AMB-542). */
+export const dhSeasonHour = (profile: DhComparisonProfile | undefined): SeasonHourRule | undefined =>
+  usesDhRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined;
 
 /** Shared preflight and runtime boundary for the shortwave hypotheses. */
 export function unsupportedComparisonSurface(building: Building, profile: DhComparisonProfile): string | undefined {

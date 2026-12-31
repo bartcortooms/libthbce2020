@@ -151,7 +151,7 @@ describe('the rule closest to official results', () => {
     const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:' + officeProfileWords('dh').join('+') })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
     expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
-      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_TO_UNHEATED_SPACES']])
+      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_TO_UNHEATED_SPACES', 'SEASON_AT_8_UTC']])
     expect(closest.degreeHours).toBeLessThan(published.degreeHours)
     expect(named.degreeHours).toBe(closest.degreeHours)
   }, 60_000)

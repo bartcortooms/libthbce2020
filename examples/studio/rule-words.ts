@@ -203,6 +203,13 @@ const lampsNextHour = () => [
     'The heat of the lamps reaches the rooms one hour later. The text names no delay.'
   )
 ]
+/** Every building has seasons. */
+const seasonHour = () => [
+  L(
+    'En été, les saisons de chauffage et de refroidissement commencent et finissent à 10 h. Le texte les fait changer à 9 h toute l’année.',
+    'In summer time the heating and cooling seasons start and end at 10 h. The text has 9 h all year.'
+  )
+]
 const onSectorLimit = (direction: number) => Math.abs(direction / 45 - Math.round(direction / 45)) * 45 < 1e-4
 /** A group that air crosses, with a window on the limit of two wind sectors and one that does not stand at right angles to it. */
 const sectorLimit = ({ building: { zones, envelope } }: Ruled) =>
@@ -366,7 +373,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
     WIND_SECTOR_LIMIT: sectorLimit,
-    LAMPS_WARM_NEXT_HOUR: lampsNextHour
+    LAMPS_WARM_NEXT_HOUR: lampsNextHour,
+    SEASON_AT_8_UTC: seasonHour
   },
   dh: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -438,7 +446,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
     WIND_SECTOR_LIMIT: sectorLimit,
-    LAMPS_WARM_NEXT_HOUR: lampsNextHour
+    LAMPS_WARM_NEXT_HOUR: lampsNextHour,
+    SEASON_AT_8_UTC: seasonHour
   },
   cep: {
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -576,7 +585,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
     WIND_SECTOR_LIMIT: sectorLimit,
-    LAMPS_WARM_NEXT_HOUR: lampsNextHour
+    LAMPS_WARM_NEXT_HOUR: lampsNextHour,
+    SEASON_AT_8_UTC: seasonHour
   }
 }
 /** The rules that change something in this building, each with what the text says. */
