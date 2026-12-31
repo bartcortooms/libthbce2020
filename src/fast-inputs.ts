@@ -15,6 +15,8 @@ export { calculateOpaqueSurfaceSolarGain, calculateOpaqueSurfaceColdSkyGain, cal
 export { SolarizedBufferRuntime } from './method/core/building/solarized-buffer-runtime.js'
 export { describeThermalBridgeRadiation } from './method/core/solar/thermal-bridge-radiation.js'
 export { equivalentContourMasks } from './method/core/solar/reveal-near-mask.js'
+export { prepareManualVenetianOptics, prepareManualVenetianThDOptics, prepareSunTrackingOptics } from './method/core/solar/manual-venetian-optics.js'
+export { hasVenetianControl } from './method/core/solar/shutter-support.js'
 export { orientationToRepositoryAzimuth } from './method/core/solar/orientation-conventions.js'
 export { classifyGroupLossSurfaces, classifyLossSurface } from './method/core/ventilation/infiltration-calculator.js'
 export { resolveOpeningStackHeight } from './method/core/ventilation/opening-stack-height.js'

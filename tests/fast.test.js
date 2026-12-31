@@ -39,8 +39,7 @@ async function agree(study) {
 describe('the fast Bbio agrees with the library', () => {
   const both = ['published', 'closest']
   for (const [name, make] of examples()) for (const profile of both) {
-    // This house has a Venetian blind, which is refused below.
-    if (name !== 'combined house') it(`${name}, ${profile}`, () => agree(withBbioProfile(make(), profile)))
+    it(`${name}, ${profile}`, () => agree(withBbioProfile(make(), profile)))
   }
   // One house in each climate zone.
   for (let seed = 1000; seed < 1008; seed++) for (const profile of both) {
@@ -159,11 +158,12 @@ describe('the entry libthbce2020/fast', () => {
     expect(other).not.toBe(first)
     expect([study, closest].map(each => fast.bbio(each).bbio)).toEqual([first, other])
   })
-  it('refuses a Venetian blind with a code and words', async () => {
-    const [, make] = [...examples()].find(([name]) => name === 'combined house')
-    const { refused, reason } = (await loadFast()).bbio(make())
-    expect(refused).toBe('VENETIAN_BLIND')
-    expect(reason).toMatch(/Venetian blind: Window /)
+  it('refuses with a code and words', async () => {
+    const study = await randomStudy(5)
+    preparedBbio(study).building.envelope.pointThermalBridges.push({})
+    const { refused, reason } = (await loadFast()).bbio(study)
+    expect(refused).toBe('POINT_BRIDGE')
+    expect(reason.length).toBeGreaterThan(10)
   })
 })
 

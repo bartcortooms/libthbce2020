@@ -1,7 +1,7 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
+import { blindsIn, checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
@@ -55,7 +55,7 @@ export const slowOf = inertia => {
 export function numbersOfDh({ building, declarations }) {
   checkDeclarations(declarations)
   const { bayOpenings, comfortEnhancement, inertia } = declarations
-  const { zone, group, numbers, summer } = roomsOf(building, openedBays(bayOpenings))
+  const { zone, group, numbers, summer } = roomsOf(building, blindsIn('dh', namesOf('dh', declarations.comfortProfile)), openedBays(bayOpenings))
   return complete([...numbers([0, 0], [19, 18, 0.006]), ...summer(), ...inletsOf(declarations.airInlets, group.id), ...slowOf(inertia), ...emitterOf(declarations),
     ...equipmentOf(declarations, { group, usage: zone.usage, location: building.location, siteAltitude: declarations.siteAltitude }), ...fansOf(comfortEnhancement)])
 }
@@ -68,12 +68,12 @@ export const rulesOfDhBuilding = ({ building, declarations, equipment }) => ['zo
 export const isDhBuilding = ({ building, declarations }) => !isPlainHouse(building) || hasBeside(declarations)
 
 /** One group, up to its lamps, and what the sun does to it in the DH. `start`: air, mass and moisture before the year. `people`: adult equivalents. */
-export function groupOf(building, { opens, automatic, inlets, light = [], start = [19, 18, 0.006], people }) {
+export function groupOf(building, { opens, automatic, blinds, inlets, light = [], start = [19, 18, 0.006], people }) {
   const [zone] = building.zones, [group] = zone.groups, home = !lib.hasRooms(zone.usage)
   checkBuilding(building)
   refuse(!leaksOf(building, zone, group).any, 'NO_LEAK')
   const noise = lib.resolveBayOpeningNoiseExposure(building)
-  const { numbers, summer: solar } = partOf(building, zone, group, { people: people ?? (home ? peopleOf(zone) : 0), reference: building.regulatoryReferenceSurface.value, noise, opens, automatic })
+  const { numbers, summer: solar } = partOf(building, zone, group, { people: people ?? (home ? peopleOf(zone) : 0), reference: building.regulatoryReferenceSurface.value, noise, opens, automatic, blinds })
   return { rooms: [home && group.surventilationTraversant ? 1 : 0, ...inlets, ...numbers([0, 0], start), ...light], solar }
 }
 /** What stands before the groups of the only zone. `air`: 0 a balance for each group, 1 an imaginary hall, and from 2 on the group that is the hall. */
@@ -95,7 +95,7 @@ function numbersOfFlats({ building, declarations }, timetables) {
   checkDeclarations(declarations)
   const { bayOpenings, comfortEnhancement, inertia, system, airInlets, floorAboveGround, siteAltitude } = declarations, [zone] = building.zones, [group] = zone.groups
   const context = { group, usage: zone.usage, location: building.location, siteAltitude, coolTankRoom: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
-  return inSummer(building, { opens: openedBays(bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
+  return inSummer(building, { opens: openedBays(bayOpenings), blinds: blindsIn('dh', namesOf('dh', declarations.comfortProfile)), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
     summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, context)],
     systems: systemsOfFlats(system), beside: besideOf(declarations, context) })
 }
@@ -131,7 +131,7 @@ function numbersOfOffices({ building, equipment }, timetables, { anyway = false 
   const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { ventilation } = equipment
   if (!anyway) checkRooms(building)
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
-  return inSummer(building, { opens: undefined, automatic: equipment.automaticWindows, timetables: timetables(timetablesOfUse(usage)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf),
+  return inSummer(building, { opens: undefined, blinds: blindsIn('dh', namesOf('dh', profileOf({ equipment }))), automatic: equipment.automaticWindows, timetables: timetables(timetablesOfUse(usage)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf),
     summer: [...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(ventilation), ...waterOfOffices(equipment.hotWater, { area, usage })],
     systems: systemsOfOffices(ventilation), wet: waterInUnits(ventilation) })
 }

@@ -787,7 +787,7 @@ fn an_office_with_venetian_blinds() {
     let mut s = site();
     let found = other("office-with-venetian-blinds");
     let mut v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &Work { dh: 500.0, ..office() });
-    venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, false);
+    venetian_blinds(&mut v, read("tests/other-uses.json").get("buildings").unwrap().get("office-with-venetian-blinds").unwrap(), 0.3, false, true);
     let a = s.run(&v);
     println!("office with venetian blinds: {a:?}");
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());

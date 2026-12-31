@@ -2,7 +2,7 @@
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedCep } from './rules.js'
@@ -136,7 +136,7 @@ export function numbersOfCep(prepared, climate) {
   for (const [name, value] of Object.entries(thc)) refuseField(value !== undefined && !fields.has(name), name)
   refuse(!hasNormalWind(thc), 'SITE_WIND')
   usesOf(thc)
-  const { group, numbers } = roomsOf(building, openedBays(thc.bayOpenings))
+  const { group, numbers } = roomsOf(building, blindsIn('cep'), openedBays(thc.bayOpenings))
   const context = contextOf(prepared, rules, group)
   const equipment = equipmentOf({ ...thc, sharedHp: thc.sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,

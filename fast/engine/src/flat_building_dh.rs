@@ -280,7 +280,7 @@ pub(crate) fn ventilators(r: &mut Reader, usage: u8, area: f64) -> R<Vec<Fans>> 
 
 fn summer(rules: &Rules, r: &mut Reader, usage: u8, g: &mut crate::flat_building::GroupPart) -> R<Summer> {
     let facets = (0..g.flat.facets.len()).map(|_| r.num()).collect::<R<Vec<_>>>()?;
-    summer_factors(r, &mut g.flat.windows)?;
+    summer_factors(rules, r, &mut g.flat.windows)?;
     let slow: [f64; 4] = r.list()?;
     if slow.iter().any(|x| *x < 0.0) {
         return Err("building: a slow mass with a conductance or a capacity below 0".into());

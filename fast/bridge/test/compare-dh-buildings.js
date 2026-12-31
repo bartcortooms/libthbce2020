@@ -7,6 +7,7 @@
 //
 // Neither the studies nor that weather belong in this repository.
 import { readFileSync } from 'node:fs'
+import { blinded } from './random-blinds.js'
 import { join } from 'node:path'
 import { flatsOf } from '../../../tests/flats-fixture.js'
 import { part } from '../../../tests/part-of-offices.js'
@@ -85,6 +86,7 @@ export async function* rooms(from = 0, number = 5, of = randomPart) {
   }
 }
 export const handling = (from, number) => rooms(from, number, seed => withRecirculation(seed, seed % 2 === 1))
+export const blinds = (from, number) => rooms(from, number, blinded(randomPart))
 const homes = study => profile => T.withComfortProfile(study, profile)
 export async function* flats(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
@@ -106,7 +108,7 @@ export async function* imported(weather, by, ...files) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareDhBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

@@ -40,13 +40,12 @@ describe('boxes of roller shutters', () => {
 })
 
 describe('a described house', () => {
-  // With an overhang, fins, a pergola, a garage and an attic. Its Venetian blind and ceiling fans are not in the fast calculation.
+  // With an overhang, fins, a pergola, a garage, an attic and a Venetian blind. Its ceiling fans are not in the fast calculation.
   const text = readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8')
   const house = earth => {
     const target = JSON.parse(text)
     delete target.ceilingFanEnsemble
     target.scenario.actualEquipment.ceilingFans = 'NONE'
-    for (const window of target.shape.levels.flatMap(level => level.openings)) if (window.id === 'landing') window.typeId = 'clear'
     if (earth) target.shape.earth = { floorThicknessM: 0.3, sides: [{ sideId: 'north', heightM: 0.8 }] }
     return compileShape(target, teachingClimate(siteOf(target)))
   }

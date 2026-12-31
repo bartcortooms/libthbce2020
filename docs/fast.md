@@ -83,7 +83,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
-| `VENETIAN_BLIND` | A window has a Venetian blind |
+| `VENETIAN_BLIND` | A window with a Venetian blind is not vertical, or its slats or its control are not declared |
 | `SECOND_PROTECTION` | A window has a second protection, against glare |
 | `PRODUCT_WINDOW` | A window has light factors that belong to a product declaration |
 | `VEGETATED` | A wall or roof has plants on it |
@@ -111,7 +111,7 @@ Boxes of roller shutters count in all three, by their area and U-value: `buildin
 
 A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
 
-A veranda counts in all three, with its blinds and with walls that open.
+A veranda counts in all three, with its blinds and with walls that open. So do Venetian blinds, worked by hand or by a control, with slats that are fixed or follow the sun. A second protection against glare is refused.
 
 For the DH and the Cep it knows this equipment:
 
@@ -178,6 +178,8 @@ The library itself refused the other random houses. In 330 earlier ones the Bbio
 In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0.097 points. The 40 that differed most agree to 1e-9 from the temperatures of the library. The tests allow 0.1. In two later houses it was 0.31 and 0.44 points, and there too each hour agreed to 1e-8 from the temperatures of the library. In 89 more, all of which it calculates, the largest differences were 0.003 points of Bbio, 7.9 °C·h and 0.10 kWh/m². Half of them differ by less than 0.001 °C·h and 0.0002 kWh/m². From the temperatures of the library their DH agrees to 1e-9. In the house with 7.9 °C·h, a change of one part in a hundred billion makes the DH of the library itself jump between 357 and 366 °C·h, and in the one with 0.10 kWh/m² a change of a few millionths in the size of one window does the same to its Cep.
 
 In 35 invented homes where one air-to-air machine warms the rooms and the tank, and cools or stands beside another that cools, the Cep agrees to 1e-9 from the state of the library with both sets of rules, and to 0.002 kWh/m² by itself.
+
+In 50 invented homes with Venetian blinds of every kind the Cep agrees to 1e-9 and the DH to 1e-8 °C·h from the state of the library, and in 54 the Bbio to 1e-11. By itself the DH of one is 0.6 °C·h apart. In offices and schools with such blinds, 12 for the Cep and 20 for the DH, each result agrees to 1e-8 by itself. In two offices of a real study the two differ by 0.02 °C·h and 0.0002 kWh/m².
 
 **Flats, several groups and several zones** have only the second comparison, each by itself. In 54 random buildings of one to six groups the Bbio differs by at most 0.015 points, and in nine of ten by less than 0.001. In 66 homes and blocks of flats from real studies it is at most 0.04 points by the text and 0.07 with the rules of `closest`. One cause is known and not corrected yet: **the sun exactly on the edge of an obstacle.** Both count that as shade, but the fast calculation rounds some angles the other way and has sun. Weather files and studies give angles in hundredths of a degree, so it happens. In one block of flats it made about 0.01 points. It can happen in a house too, and in the DH and the Cep.
 

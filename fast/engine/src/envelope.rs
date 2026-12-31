@@ -95,7 +95,7 @@ pub struct Slats {
     /// Th-B and Th-C, conditions c: at the heights of the sun 0, 15, 30, 45, 60 and 75° of `profile_height` (Eq. 212). Only direct sunlight and direct light depend on that height. The rest depends on the position of the
     /// slats: it is the value at 45° six times when they are fixed, and at 90° less the height when they follow the sun.
     pub heights: [Slatted; 6],
-    /// Th-D, conditions e: the slats are vertical the whole year (p. 217). None if it is not calculated.
+    /// Th-D, conditions e: the slats are vertical the whole year (p. 217). None if it is not calculated, or if the summer comfort has `heights` by the rule BLIND_AS_IN_BBIO.
     pub vertical: Option<Slatted>,
 }
 

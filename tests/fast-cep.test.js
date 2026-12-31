@@ -118,9 +118,9 @@ describe('a cooled house agrees with the library', () => {
     const house = exampleFloorCooling()
     return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
-  // The heat pump that heats the rooms also cools them; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
+  // The heat pump that heats the rooms also cools them, behind Venetian blinds; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
   for (const [seed, profile] of inTurn([24, 7, 11])) {
-    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'cooled'), profile)))
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, seed === 24 ? 'cooled blinds' : 'cooled'), profile)))
   }
 })
 

@@ -2,6 +2,7 @@
 import { hourColumnsDh, preparedDh } from '../index.js'
 import { T, fast } from './compare.js'
 import { randomHouse } from './random-house.js'
+import { withBlinds } from './random-blinds.js'
 import { withAir } from './random-air.js'
 import { withEquipment } from './random-equipment.js'
 import { withBackup } from './random-backup.js'
@@ -89,12 +90,13 @@ examples.instant = T.declaration(T.compile(instant, T.teachingClimate(T.siteOf(i
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
  *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler.
- *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. With `stove`: a pellet stove beside electric heaters. With `heater`: a gas water heater. With `high`: at its own altitude, up to 1,500 m, and not at most at 390 m. */
+ *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. With `blinds`: Venetian blinds, and `blinds at dusk` when every control goes by the light. With `stove`: a pellet stove beside electric heaters. With `heater`: a gas water heater. With `high`: at its own altitude, up to 1,500 m, and not at most at 390 m. */
 export const randomFull = (seed, air, more = '') => {
   const { house } = randomHouse(seed, rooms), { location } = house.building
   // High up, the correction for altitude takes the moisture of the outdoor air below zero in some hours (AMB-368).
   if (!more.includes('high')) location.altitude = Math.min(location.altitude, 390)
   const full = withAir(seed, withEquipment(seed, examples, house), examples['double-flow'], air)
+  if (more.includes('blinds')) withBlinds(seed, full.building, more.includes('blinds at dusk') ? 1 : undefined)
   if (more.includes('instant')) return withoutTank(seed, full, examples)
   if (more.includes('heater')) return withGasWater(seed, full, examples)
   if (more.includes('stove')) withStove(seed, full, examples)

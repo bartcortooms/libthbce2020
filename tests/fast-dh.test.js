@@ -24,7 +24,8 @@ describe('the fast DH agrees with the library', () => {
   for (const kind of systems) for (const profile of both) it(`${kind}, ${profile}`, () => agree(withComfortProfile(example(kind), profile)))
   // Electric heaters, a heat pump on radiators and on a floor, a gas boiler; an electric tank and a heat pump for the water.
   for (const [i, seed] of [2, 5, 8, 11, 14, 27, 28].entries()) for (const profile of [both[i % 2]]) it(`random house ${seed}, ${profile}`, async () => {
-    const full = randomFull(seed)
+    // The last one has Venetian blinds of every kind.
+    const full = randomFull(seed, undefined, seed === 28 ? 'blinds' : '')
     await agree(withComfortProfile(compileDeclaration(full, await summerAt(full)), profile))
   })
   it.each(both)('a heat pump for a heated floor, and an element in the tank of another, %s', async profile => {
@@ -49,7 +50,7 @@ describe('the fast DH agrees with the library', () => {
   // One word can stand for two rules.
   const words = new Set(Object.entries(officialDifferences).filter(([id]) => supportedDh[id] === 'engine').map(([, { words: { dh } }]) => dh))
   for (const word of words) it(`${word} by itself`, async () => {
-    const full = randomFull(8), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
+    const full = randomFull(8, undefined, word.startsWith('blind') ? 'blinds' : ''), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
     expect(rulesOfDh(preparedDh(study))).toEqual(Object.keys(officialDifferences).filter(id => officialDifferences[id].words.dh === word))
     await agree(study)
   })
@@ -112,10 +113,15 @@ describe('the entry libthbce2020/fast', () => {
     expect(fast.cep(study)).toMatchObject({ coldTank: true })
     await agree(study)
   })
-  it('refuses the combined house, with a code and words', async () => {
+  it('knows the combined house', async () => {
     const combined = JSON.parse(readFileSync(new URL('../examples/combined-house.json', import.meta.url), 'utf8'))
-    const answer = (await loadFast()).dh(compileShape(combined, teachingClimate(siteOf(combined))))
-    expect(answer.refused).toMatch(/^[A-Z_]+$/)
+    await agree(compileShape(combined, teachingClimate(siteOf(combined))))
+  })
+  it('refuses with a code and words', async () => {
+    const study = example('electric')
+    preparedDh(study).building.envelope.pointThermalBridges.push({})
+    const answer = (await loadFast()).dh(study)
+    expect(answer.refused).toBe('POINT_BRIDGE')
     expect(answer.reason.length).toBeGreaterThan(10)
   })
 })
