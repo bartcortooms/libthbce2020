@@ -2881,7 +2881,7 @@ describe('The plan of the visitor’s house', () => {
         inputs = { ...describedInputs({ width: 11, depth: 8, storeys: 'one', plan }), glass: 1.3 },
         link = JSON.stringify(snapshot(true, { inputs, start: undefined, fig: 'bbio', near: 0, hour: null })),
         { page, errors, close } = await visit(size, language, 'reduce', '#study=' + encodeURIComponent(link)),
-        letters = () => page.locator('.planU').allInnerTexts(),
+        letters = () => page.locator('.planU').allTextContents(),
         figure = async () => Number((await value(page)).replace(',', '.'))
       await page.locator('[data-key="correct"]').click()
       await page.locator('[data-key="draw-plan"]').click()
