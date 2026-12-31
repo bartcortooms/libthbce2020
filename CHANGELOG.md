@@ -2,14 +2,21 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
-## 0.22.1
+## 0.23.0
 
 ### Calculated results
 
-No result of the library changes.
+No result of a declaration that 0.22.0 accepts changes. More study files give a result.
+
+- **Houses in several groups, each with several hot-water taps,** have a DH and a Cep from their study file. The houses were counted at every tap, so their number did not fit and only the Bbio was there. No study that we have contains such houses, so nothing has been compared. This was reported to us. (AMB-606)
+- **A home with several outlets on one ventilation unit,** or with several units that do not follow humidity, has a DH and a Cep from its study file. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-607)
+- **A sunlit unheated space without a floor, or with an outer surface that looks down,** is calculated from a study file. The file was refused as a whole. Such a space stores no heat, and such a surface gets no sun. No study that we have contains one, so nothing has been compared. This was reported to us. (AMB-605)
 
 ### Declarations and interface
 
+- **`OUTLETS_OF_HOME`** is a new note of the import, for a home with several outlets or ventilation units. `VENTILATION_UNITS` is now only about units of which one follows humidity. (AMB-607)
+- **`TANKS_AND_HOMES`** no longer appears for a home that has one tank and several taps. (AMB-606)
+- **`floorAreaM2` of a sunlit unheated space** can be 0. The import has the new notes `SUNLIT_SPACE_FLOOR` and `SUNLIT_SPACE_FACE_DOWN`. (AMB-605)
 - **The fast calculation** (`libthbce2020/fast`) has the Cep and Cep,nr of flats, offices and teaching in one thermal group, and the Bbio of teaching, canteens and sports halls. `bought.lifts` is new, for the lifts of such a building. It no longer refuses offices with 500 lux in their meeting rooms, or rooms that daylight reaches in part closest to official results. With an electric or solar tank that stays below 55 °C for more than a week it now answers, with `coldTank`. The answers for houses do not change otherwise. [What it knows](docs/fast.md#offices-teaching-canteens-and-sports-halls)
 
 ## 0.22.0

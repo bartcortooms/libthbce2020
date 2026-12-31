@@ -166,6 +166,21 @@ describe('homes with different ventilation units', () => {
     expect(timesOf(2, each, 4)).toBe(4)
   })
 
+  it('add up in one home, unless a second unit stands beside one with an evaluation (AMB-607)', () => {
+    const half = { ...unitA, base: unitA.base / 2, peak: unitA.peak / 2, area: unitA.area / 2 }, equal = (xml, code) => {
+      const { declaration, approximated, blockers } = importRseeSummer(xml)
+      expect(codes(blockers)).toEqual([])
+      expect(codes(approximated).includes('OUTLETS_OF_HOME')).toBe(code)
+      return component(declaration, 'ventilation').system
+    }
+    const weekly = ({ extract: { assessment: { equivalentFlow, overrunFactor }, ducts }, fans }) => [equivalentFlow, overrunFactor, ducts.area, (fans.extractBaseW * (168 - fans.peakHoursPerWeek) + fans.extractPeakW * fans.peakHoursPerWeek) / 168]
+    const one = weekly(equal(ventilated(study(1), [outletOf(unitA, 1)], [fanOf(unitA, 1)]), false)), two = weekly(equal(ventilated(study(1), [outletOf(half, 1), outletOf(half, 2, 1)], [fanOf(unitA, 1)]), true))
+    two.forEach((value, i) => expect(value).toBeCloseTo(one[i], 9))
+    // Two units with the default excess, each with its fan.
+    const printed = { Cdep: 0, Cdep_Value: 0 }
+    expect(equal(ventilated(study(1), [outletOf(unitA, 1, 1, printed), outletOf(unitB, 2, 2, printed)], [fanOf(unitA, 1), fanOf(unitB, 2)]), true).kind).toBe('FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION')
+  })
+
   it('are refused where the mean does not hold or the file does not say enough', () => {
     const blockersOf = (xml, read = importRseeSummer) => { const { declaration, blockers } = read(xml); expect(declaration).toBeUndefined(); return codes(blockers) }
     const fans = [fanOf(unitA, 1), fanOf(unitB, 2)]

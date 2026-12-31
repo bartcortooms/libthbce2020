@@ -45,7 +45,11 @@ export class Sunspace {
   declaration(roomsInBbioC = ROOMS_AT_START_C): SolarizedBufferDeclaration | undefined {
     if (!this.interfaceIds.length) return undefined
     const { item, reader } = this, floorAreaM2 = reader.number(item, 'A_et', field), floorUValueWPerM2K = reader.number(item, 'Uet_pb', field), stackHeightM = reader.number(item, 'Httfet', field)
-    if (!(floorAreaM2 > 0) || floorUValueWPerM2K < 0 || stackHeightM < 0) reader.invalid(field + ' needs a floor area above 0 m², and no negative U-value of its floor or height between its openings.')
+    if (floorAreaM2 < 0 || floorUValueWPerM2K < 0 || stackHeightM < 0) reader.invalid(field + ' has a negative floor area, U-value of its floor or height between its openings.')
+    if (floorAreaM2 === 0) {
+      reader.approximated.add('SUNLIT_SPACE_FLOOR', 'A sunlit unheated space with a floor of 0 m² (A_et). It loses nothing through a floor and stores no heat, because the method counts its heat capacity for each m² of floor (Annexe III Eqs. 115, 116 and 125, AMB-605). ' +
+        'Its temperature is that of the balance of each hour. When the file gives it no airflow either, no air enters while it is shut.', 1)
+    }
     const faces = reader.planesOf(item)
     if (!faces.length) reader.invalid(field + ' has no wall to the outside (Paroi_Ext_ET).')
     const planes = faces.map((face, i) => this.plane(face, i)), linkedGroupIds = [...this.groupIds]
@@ -66,7 +70,11 @@ export class Sunspace {
     }
     const areaM2 = read('Aue'), uValueWPerM2K = read('Uue'), inclinationDegrees = read('Beta')
     if (areaM2 < 0 || uValueWPerM2K < 0) reader.invalid(where + ' has a negative area or U-value.')
-    if (!(inclinationDegrees >= 0 && inclinationDegrees <= 90)) reader.unsupported(where + ' of a sunlit space has tilt ' + inclinationDegrees + '°. Its walls go from 0° to 90° (Annexe III Tableau 14).')
+    if (!(inclinationDegrees >= 0 && inclinationDegrees <= 90) && inclinationDegrees !== 180) reader.unsupported(where + ' of a sunlit space has tilt ' + inclinationDegrees + '°. Its walls go from 0° to 90° (Annexe III Tableau 14), and one that looks straight down has 180° (AMB-605).')
+    if (inclinationDegrees === 180) {
+      reader.approximated.add('SUNLIT_SPACE_FACE_DOWN', 'Outer surfaces of a sunlit unheated space that look straight down, over the open air. The method gives them no direct, diffuse or reflected sun (Annexe III Eqs. 7 to 10), so they only lose heat. ' +
+        'Tableau 14 ends at 90° and the calculation of the sun at 180° (AMB-605).', 1)
+    }
     const lightUnprotected = share('Tle_sp')
     return { id: this.id + '-face-' + (i + 1), areaM2, uValueWPerM2K, inclinationDegrees,
       // §3.2.2: Alpha runs clockwise from the south, and the declaration from the north.
