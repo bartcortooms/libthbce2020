@@ -211,18 +211,22 @@ const sectorAt = (degrees: number): number => Math.floor((((degrees % 360) + 360
  * SMALLER Sors is retained. Roof bays (β < 60°) are conventionally leeward
  * and excluded from the grouping (they still count in Aouv).
  *
- * @param openings azimuth in degrees FROM NORTH (0=N, 90=E, ...), tilt in
+ * @param openings azimuth in degrees FROM NORTH (0=N, 90=E, ...), absent for a
+ *   flat window without a direction, which then has no sector (AMB-622), tilt in
  *   degrees (90 = vertical), area = equivalent opening area Aouv_b (m²).
  * @param limitInSectorBefore our own hypothesis WIND_SECTOR_LIMIT (AMB-520),
  *   for a comparison only: ref−45 < azimuth ≤ ref+45.
+ * @param roofWindowsInSectors our own hypothesis ROOF_WINDOWS_IN_WIND_SECTORS
+ *   (AMB-622), for a comparison only: windows below 60° have a sector too.
  */
 export function computeSors(
-  openings: Array<{ azimuthDeg: number; tiltDeg: number; areaM2: number }>,
-  limitInSectorBefore = false
+  openings: Array<{ azimuthDeg?: number | undefined; tiltDeg: number; areaM2: number }>,
+  limitInSectorBefore = false,
+  roofWindowsInSectors = false
 ): number {
   for (const [index, opening] of openings.entries()) {
     requireFiniteNonNegative(`openings[${index}].areaM2`, opening.areaM2);
-    if (!Number.isFinite(opening.azimuthDeg)) {
+    if (opening.azimuthDeg === undefined ? !(opening.tiltDeg < 60) : !Number.isFinite(opening.azimuthDeg)) {
       throw new Error(
         `Invalid openings[${index}].azimuthDeg: ${String(opening.azimuthDeg)}. Expected a finite azimuth for Eq. 252/253.`
       );
@@ -244,8 +248,8 @@ export function computeSors(
       // 🔧 AMB-031. Follow the prose and Eq. 252, which group β ≥ 60° and
       // treat roof bays as leeward. Eq. 253 prints β < 60°, which would
       // force Sors = 0 for buildings with only facade bays and remove wind effects.
-      if (o.tiltDeg < 60) continue; // roof bays: conventionally leeward
-      if (o.areaM2 === 0) continue;
+      if (o.tiltDeg < 60 && !roofWindowsInSectors) continue; // roof bays: conventionally leeward
+      if (o.areaM2 === 0 || o.azimuthDeg === undefined) continue;
       // Sector n such that azimuth ∈ [ref−45, ref+45) with ref = offset + n·90
       const past = o.azimuthDeg - offsetDeg + 45;
       let n = sectorAt(past);

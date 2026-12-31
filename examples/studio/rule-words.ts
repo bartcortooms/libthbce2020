@@ -243,6 +243,25 @@ const seasonHour = () => [
 ]
 /** Whether a direction stands on a limit of a wind sector, as near as the calculation looks. */
 const onSectorLimit = (direction: number) => Math.abs(direction / 45 - Math.round(direction / 45)) * 45 < 1e-4
+/** A group that air crosses, with a window below 60° that opens and has a direction. */
+const roofWindowsInWind = ({ building: { zones, envelope } }: Ruled) =>
+  rule(
+    groupsOf(zones).some(
+      ({ usage, group }) =>
+        (usage === UsageType.COLLECTIVE_HOUSING ? group.surventilationTraversant : crossedUses.has(usage)) &&
+        [
+          ...envelope.windows.filter(({ groupId, type }) => groupId === group.id && type !== 'door'),
+          ...(group.windowsToUnheatedSpaces ?? [])
+        ].some(
+          ({ aouvMaxFraction, inclination, orientation }) =>
+            aouvMaxFraction! > 0 && inclination < 60 && orientation !== Orientation.HORIZONTAL
+        )
+    ),
+    L(
+      'Pour le vent, une fenêtre de toit compte du côté vers lequel elle est tournée. Dans le texte, elle est toujours à l’abri du vent.',
+      'For the wind, a roof window counts on the side that it faces. In the text it is always sheltered from the wind.'
+    )
+  )
 /** A group that air crosses, with a window on the limit of two wind sectors and one that does not stand at right angles to it. */
 const sectorLimit = ({ building: { zones, envelope } }: Ruled) =>
   rule(
@@ -423,6 +442,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
     WIND_SECTOR_LIMIT: sectorLimit,
+    ROOF_WINDOWS_IN_WIND_SECTORS: roofWindowsInWind,
     LAMPS_WARM_NEXT_HOUR: lampsNextHour,
     SEASON_AT_8_UTC: seasonHour
   },
@@ -496,6 +516,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
     WIND_SECTOR_LIMIT: sectorLimit,
+    ROOF_WINDOWS_IN_WIND_SECTORS: roofWindowsInWind,
     LAMPS_WARM_NEXT_HOUR: lampsNextHour,
     SEASON_AT_8_UTC: seasonHour
   },
@@ -647,6 +668,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     HOUSE_HEIGHT_AS_ENTERED: heightOfFile,
     WINDOWS_TO_UNHEATED_SPACES: towardsUnheated,
     WIND_SECTOR_LIMIT: sectorLimit,
+    ROOF_WINDOWS_IN_WIND_SECTORS: roofWindowsInWind,
     LAMPS_WARM_NEXT_HOUR: lampsNextHour,
     SEASON_AT_8_UTC: seasonHour
   }

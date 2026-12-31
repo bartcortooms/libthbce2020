@@ -30,7 +30,8 @@ function checkHeatPumpYear(rows, mode, count) {
       Math.abs(hp.loadingRatio * count * hp.availableW - heatWh),
       Math.abs(hp.compressorWh + hp.cyclingWh + hp.auxiliaryWh - hp.consumedWh),
       Math.abs(hp.sourceExchangeWh - Math.min(0, hp.compressorWh + hp.cyclingWh - heatWh)),
-      Math.abs(hp.networkMeanC - (hp.departureC + hp.returnC) / 2))
+      // Table 99, p. 592: water that does not flow is at 20 °C for the heat pump.
+      Math.abs(hp.networkMeanC - (hp.effectiveFlowM3PerHour > 0 ? (hp.departureC + hp.returnC) / 2 : 20)))
     if (heatWh > 0) maxError = Math.max(maxError, Math.abs(hp.effectiveCop * hp.consumedWh - heatWh))
   }
   expect(maxError).toBeLessThan(1e-8)

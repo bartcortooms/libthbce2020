@@ -157,12 +157,12 @@ export const officialDifferences = {
   TANK_ROOM_20C: {
     subject: 'Room around a hot water tank',
     status: 'OWN_HYPOTHESIS',
-    changes: 'The room around the tank of a heat pump water heater, or of a tank that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on.',
+    changes: 'The room around the tank of a heat pump water heater, or of a tank in the heated volume that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on.',
     published: 'The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062).',
     source: 'Annexe III §8.17.3.5.8',
     appliesTo: 'A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300)',
     words: { dh: 'tank-room', cep: 'tank-room' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
-    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. For tanks with only an electric element three studies can tell: in homes beside heat pump water heaters, in homes beside gas boilers and in offices the heat is 0.2 to 0.5 % above the file with it, and 2.0 to 2.5 % below without. Two other studies of offices do not decide: the heat differs by 17 and 36 % for another reason. The Cep as a whole does not show it: of six buildings that change two come closer and four move away, by 0.6 points of a percent at most. No study has homes with such tanks alone, and there our confidence is medium. In DH the effect is small, and the studies do not show it by itself.',
+    evidence: 'In 19 buildings of seven studies, calculated in 2022 to 2026, the heat that such tanks take in a year is within 0.2 % with it, and 2 to 4 % too low without. For tanks with only an electric element three studies can tell: in homes beside heat pump water heaters, in homes beside gas boilers and in offices the heat is 0.2 to 0.5 % above the file with it, and 2.0 to 2.5 % below without. Two other studies of offices do not decide: the heat differs by 17 and 36 % for another reason. The Cep as a whole does not show it: of six buildings that change two come closer and four move away, by 0.6 points of a percent at most. No study has homes with such tanks alone, and there our confidence is medium. No study shows it for a tank outside the heated volume. There a tank with only an element keeps the 23 °C of the text for the indoor part of its air. A heat pump water heater has 20 °C there too, which is not tested: all the tanks in these counts stand in the heated volume. In DH the effect is small, and the studies do not show it by itself.',
     effect: 'Not measured'
   },
   AIR_BETWEEN_STOREYS: {
@@ -340,6 +340,17 @@ export const officialDifferences = {
     words: { bbio: 'wind-sector-limit', dh: 'wind-sector-limit', cep: 'wind-sector-limit' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
     evidence: 'Reported by somebody else for one building, from hourly results of a group of flats in zone H3 with windows at 270° ([issue 500](https://github.com/bartcortooms/libthbce2020/issues/500)). In a second building, rset-u, the rule fits the air through the windows in every hour that we compared in DH, and in all but one in the Bbio. The text fits in almost none of the hours in which the two differ. In a third, rset-ad, the rule fits 95 % of the hours that we could compare in DH, and the text one hour, although the DH of the year gets further from the file: 1.5 % below, where it was 0.2 %. Cep takes the rule because it calculates this air in the same way. It was not compared by itself.',
     effect: 'None: its walls stand at right angles'
+  },
+  ROOF_WINDOWS_IN_WIND_SECTORS: {
+    subject: 'Wind through a home with roof windows',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A window below 60° counts in the wind sector of its direction, like one in a façade. A window that lies flat has the direction that the study file gives it. Without one it stays as published.',
+    published: 'Windows below 60° have no sector. They count as sheltered from the wind, as the text says and equation 252 has it. Equation 253 prints the opposite.',
+    source: 'Annexe III §5.13.3.2.6, equations 252 and 253, pp. 269 and 270',
+    appliesTo: 'Groups that air can cross, with a window below 60° that opens and has a direction',
+    words: { bbio: 'roof-windows-in-wind', dh: 'roof-windows-in-wind', cep: 'roof-windows-in-wind' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    evidence: 'The text contradicts itself: the sentence and equation 252 leave windows below 60° out of the sectors, and equation 253 prints the opposite condition. In one building of a study, every hour in which it makes a difference fits the direction that the file gives the window, 3,076 hours of the Bbio and the DH. In one house that we invented to tell the readings apart, with a flat window and sloping ones, all 2,870 such hours fit it too, and no other reading that we tried fits any. We wrote down what each reading predicts before we compared that house. In our studies the Bbio of 11 of 13 buildings comes closer to the file, from 0.27 to 0.17 % on average, and the DH of nine of ten homes, from 0.8 to 0.2 %. Reported in [issue 565](https://github.com/bartcortooms/libthbce2020/issues/565). Cep takes the rule because it calculates this air in the same way. It was not compared by itself ([AMB-622](interpretations/openings.md#how-far-a-window-can-open)).',
+    effect: 'None: it has no roof windows'
   },
   LAMPS_WARM_NEXT_HOUR: {
     subject: 'Heat of the lamps in the rooms',

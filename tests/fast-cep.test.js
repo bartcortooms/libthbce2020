@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { circuits, compareCepBuilding } from '../fast/bridge/test/compare-cep-buildings.js'
+import { circuits, compareCepBuilding, network } from '../fast/bridge/test/compare-cep-buildings.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
+import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
@@ -15,6 +16,19 @@ const both = ['published', 'closest']
 /** Each item with one of the two, in turn: every rule also has a test by itself below. */
 const inTurn = items => items.map((item, i) => [item, both[i % 2]])
 const example = kind => { const house = exampleHouse(kind); return compile(house, teachingClimate(siteOf(house))) }
+/** The electric tank stands beside the heated rooms. */
+function tankOutside(study) {
+  const full = declaration(study), { installation: { components, house }, building: { zones: [{ usage, groups: [group] }] } } = full
+  const { system, start } = components.find(({ kind }) => kind === 'DIRECT_JOULE_TANK_HOT_WATER'), place = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.4 }
+  system.location = { ...place, source: 'test' }
+  system.secondary.outsidePipe = { length: 1 }
+  system.tank.position = place
+  // Its losses warm no room, before the first hour neither.
+  const tank = prepareDirectJouleTankHour(system, 'TH_C', { group, usage }).initialCheckpoint()
+  start.thc.directJouleTank = tank
+  house.thc.initialCheckpoint.state.recoveredWaterHeat = tank.tankRecoveredForNextHour
+  return compileDeclaration(full, study.climate)
+}
 const random = async (seed, air, more, change) => { const full = randomEnergy(seed, air, more); change?.(full); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
@@ -26,7 +40,9 @@ async function agree(study) {
 
 describe('the fast Cep agrees with the library', () => {
   for (const kind of ['electric', 'air-air', 'electric-pv', 'air-water', 'gas', 'double-flow']) for (const profile of both) {
-    it(`example ${kind}, ${profile}`, () => agree(withEnergyProfile(example(kind), profile)))
+    // Closest to official results, the air around such a tank is at 20 °C only in the heated volume.
+    const outside = kind === 'electric-pv' && profile === 'closest'
+    it(`example ${kind}, ${profile}${outside ? ', with its tank outside' : ''}`, () => agree(withEnergyProfile(outside ? tankOutside(example(kind)) : example(kind), profile)))
   }
   // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
   // by humidity; a heat pump that blows warm air, with a heat pump for the water, extraction by humidity and panels.
@@ -111,9 +127,19 @@ describe('offices whose machines warm and cool water agree with the library', ()
   })
 })
 
+// The network also warms the fresh air of the ventilation unit. In 14 that decides when the heating season ends. In 17 the unit has a heat exchanger and stands still at night.
+describe('offices and schools on a heat network agree with the library', () => {
+  it.each([[14, 'published'], [17, 'closest']])('invented building %i, %s', async (seed, profile) => {
+    const [[, by]] = await Array.fromAsync(network(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+    expect(found.library ?? found.reason).toBeUndefined()
+    expect(found.result).toBeLessThan(1e-6)
+    expect(found.first).toBeUndefined()
+  })
+})
+
 describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
-  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5 }
+  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5 }
   const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
   // These change nothing in a house. `npm run fast:compare-cep-buildings` has them, in flats and offices.
   const ofBuildings = ['ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY']

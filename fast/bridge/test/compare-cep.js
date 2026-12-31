@@ -1,5 +1,6 @@
 // The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several, fans, stove, heater, high, together]
 import { hourColumnsCep, preparedCep } from '../index.js'
+import { prepareThermodynamicWaterHeaterHour } from '../../../dist/method/simulation/thermodynamic-water-heater-tank-hour.js'
 import { T, fast } from './compare.js'
 import { examples, randomFull, yearsAt } from './compare-dh.js'
 import { withCooling } from './random-cooling.js'
@@ -60,10 +61,13 @@ export async function compareCep(study, tolerance = 1e-8) {
 }
 
 /** The heat pump that heats the air of the rooms also heats the tank, in place of the machine of its own that the tank had (AMB-300). */
-function heatWaterToo({ installation: { components, services } }) {
+function heatWaterToo({ building: { zones: [{ usage, groups: [group] }] }, installation: { house, components, services } }) {
   const [rooms, water] = [services.HEATING, services.DOMESTIC_HOT_WATER].map(name => components.find(({ id }) => id === name))
   if (!rooms.generator?.kind?.startsWith('AIR_OUTDOOR_RECYCLED_AIR') || water.system?.generator?.upstreamSource !== 'EXTERIOR_AIR') throw new Error('This house has no two machines that can be one.')
   water.system.generator.idleRatio = { status: 'THAT_OF_THE_ROOM_MACHINE', generatorId: rooms.generator.generatorId }
+  const tank = prepareThermodynamicWaterHeaterHour(water.system, 'TH_C', { group, usage }).initialCheckpoint()
+  water.start.thc.thermodynamicWaterHeater = tank
+  house.thc.initialCheckpoint.state.recoveredWaterHeat = tank.recoveredForNextHour
 }
 /** As `randomFull`, with what only the energy use reads. `more` with the word `cooled`: also with an air conditioner. */
 export const randomEnergy = (seed, air, more = '') => {

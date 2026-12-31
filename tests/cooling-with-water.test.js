@@ -33,8 +33,8 @@ describe('a house whose heat pump also cools the floor', () => {
       near(water.flowM3PerHour, flow, 'flow')
       near(water.departureC, 23 - rise, 'departure')
       if (flow === 0.1) least++
-      // Eqs. 881 and 882: 30 m at 0.24 among the rooms, and 10 m at 0.3 in a space between the rooms and outdoors. The heating circuit rests, so its water has the mean air temperature of the rooms.
-      const b = heatingPumpIn(house).installation.unheatedBufferFactor, air = airWater.networkMeanC
+      // Eqs. 881 and 882: 30 m at 0.24 among the rooms, and 10 m at 0.3 in a space between the rooms and outdoors. The heating circuit rests, so its water leaves at the mean air temperature of the rooms.
+      const b = heatingPumpIn(house).installation.unheatedBufferFactor, air = airWater.departureC
       expect(heating.freshWh).toBe(0)
       near(water.heatedLossWh, 7.2 * Math.min(0, mean - air), 'loss inside', 1e-6)
       near(water.unheatedLossWh, 3 * Math.min(0, mean - b * outdoorC - (1 - b) * air), 'loss outside', 1e-6)

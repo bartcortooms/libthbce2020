@@ -204,6 +204,17 @@ describe('the room of a tank with only an electric element', () => {
     expect(room[1].start).toBe(room[0].start)
   })
 
+  it('keeps 23 °C in the indoor part of the air outside the heated volume', () => {
+    // b = 0.4 at 5 °C outdoors: 0.4 × 5 + 0.6 × 23 = 15.8 °C, so 34.2 K below the first water. In the rooms 27 K.
+    const place = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.4 }, outside = { ...system, location: { ...place, source: 'test' }, secondary: { ...system.secondary, outsidePipe: { length: 1 } }, tank: { ...system.tank, position: place } }
+    const lossOf = (tank, room20C) => {
+      const prepared = prepareDirectJouleTankHour(tank, 'TH_C', { group: { area: 76 }, usage: 1 }, room20C)
+      return prepared.evaluate({ endHour: 1, previous: prepared.initialCheckpoint(), coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: 1, temperature: 10 }, meanAirTemperature: 293.15, outdoorAirC: 5 }).tank.standingLossEnergy
+    }
+    expect(lossOf(outside, true)).toBe(lossOf(outside, false))
+    expect(lossOf(outside, true) / lossOf(system, false)).toBeCloseTo(34.2 / 27, 9)
+  })
+
   it('is one that the calculation closest to official results starts a year with', () => {
     expect(() => startYear(withEnergyProfile(study, 'closest'), 'cep')).not.toThrow()
   })

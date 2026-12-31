@@ -5,7 +5,7 @@ import type { Meters } from '../../utils/units.js';
 import { type Celsius, type CubicMetersPerHour, type Length, type WattHours, type Watts,
   celsius, wattHours } from '../../utils/units.js';
 import type { DhSharedHpHydronicEmitterInput } from './dh-heating-emission.js';
-import { RECOVERED_OF_SHARED_PIPES, requireSharedHeatingPipes, sharedHeatingPipesHour,
+import { RECOVERED_OF_SHARED_PIPES, requireSharedHeatingPipes, sharedHeatingPipesHour, WATER_AT_REST_C,
   type NoSharedHeatingPipes, type SharedHeatingPipes } from './shared-heating-pipes.js';
 import { besideOnPipes, pipesOfTwoZonesHour, type PlantBeside, type ZoneCircuitHour } from './zones-on-one-plant.js';
 
@@ -502,6 +502,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
       radiative: wattHours(.5 * recovered),
     },
     generationFreshRequest: wattHours(generationFreshRequest),
-    generationNetworkMeanC: ofBoth?.meanWaterC ?? celsius(meanWaterC),
+    /** ✅ Table 99, p. 592: at rest the water of a network of the generation is at 20 °C, whatever the rooms are at. */
+    generationNetworkMeanC: ofBoth?.meanWaterC ?? (on ? celsius(meanWaterC) : WATER_AT_REST_C),
   };
 }

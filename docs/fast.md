@@ -151,9 +151,10 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 
 - **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, but not with the air that they move.
 - **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared.
+- **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Lifts and car parks** of the project, and solar panels.
 
-Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+Emitters of several kinds behind machines that heat water, a coil in a ventilation unit without a heat network that warms it, coils that cool the air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 

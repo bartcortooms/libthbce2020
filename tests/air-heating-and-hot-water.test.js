@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { importRseeEnergy } from 'libthbce2020'
 import { calculateAirToAirHeatPumpHour, prepareAirToAirHeatPump } from '../dist/method/core/generation/air-to-air-heat-pump.js'
+import { prepareThermodynamicWaterHeaterHour } from '../dist/method/simulation/thermodynamic-water-heater-tank-hour.js'
 import { branchOf, codes, component, emitterOf, heatersOf, leaves, outdoor, replaced, run, study, table, waterOf } from './rsee-homes.js'
 
 /** Heating at 7 and -7 °C outdoors, and hot water at 7 °C. */
@@ -45,8 +46,12 @@ describe('a study file with one machine for the air and the water', () => {
   describe('in a year', () => {
     const apartOf = declaration => {
       const other = globalThis.structuredClone(declaration)
-      const { generator } = component(other, 'hot-water').system
-      generator.idleRatio = { status: 'SOURCE_DEFAULT' }
+      const { system, start } = component(other, 'hot-water'), { zones: [{ usage, groups: [group] }] } = other.building
+      system.generator.idleRatio = { status: 'SOURCE_DEFAULT' }
+      // The air around a water heater that stands alone is warmer before the first hour (AMB-300).
+      const tank = prepareThermodynamicWaterHeaterHour(system, 'TH_C', { group, usage }).initialCheckpoint()
+      start.thc.thermodynamicWaterHeater = tank
+      other.installation.house.thc.initialCheckpoint.state.recoveredWaterHeat = tank.recoveredForNextHour
       return other
     }
     let one, two

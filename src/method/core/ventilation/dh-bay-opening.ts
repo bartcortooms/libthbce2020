@@ -99,7 +99,8 @@ interface PreparedBay {
   readonly bay?: Window;
   readonly protection: 'NONE' | { readonly kind: 'MANUAL_PM1'; readonly pmClass: ProtectedPmAirPassageClass };
   readonly maximumOpeningArea: SquareMeters;
-  readonly azimuthDeg: number;
+  /** Absent for a flat window without a direction. */
+  readonly azimuthDeg: number | undefined;
   readonly tiltDeg: number;
   readonly noiseZone: NoiseZone;
 }
@@ -252,20 +253,19 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
     }
     return Object.freeze({ bayId: bay.id, bay, protection,
       maximumOpeningArea: squareMeters(bay.area * requireBayOpeningFraction(bay.aouvMaxFraction, context)),
-      // The azimuth of an explicitly horizontal receiver is inactive in Sors.
-      azimuthDeg: bay.orientation === Orientation.HORIZONTAL ? 0 : orientationToRepositoryAzimuth(bay.orientation),
+      azimuthDeg: bay.orientation === Orientation.HORIZONTAL ? undefined : orientationToRepositoryAzimuth(bay.orientation),
       tiltDeg: bay.inclination, noiseZone });
   });
   const protectedBays = Object.freeze(bays.flatMap(({ protection, bay }) => protection !== 'NONE' && bay ? [bay] : []));
   for (const { id, area, aouvMaxFraction, orientation, inclination, noiseZone } of bufferWindows) {
     if (ids.has(id)) throw new Error(`DH opening bay '${id}' is a window of the envelope and one to an unheated space.`);
     bays.push(Object.freeze({ bayId: id, protection: 'NONE' as const, maximumOpeningArea: squareMeters(area * aouvMaxFraction),
-      azimuthDeg: orientation === Orientation.HORIZONTAL ? 0 : orientationToRepositoryAzimuth(orientation), tiltDeg: inclination, noiseZone }));
+      azimuthDeg: orientation === Orientation.HORIZONTAL ? undefined : orientationToRepositoryAzimuth(orientation), tiltDeg: inclination, noiseZone }));
   }
   if (declaration.kind === 'MANUAL_WITH_PM1' && protectedBays.length === 0) {
     throw new Error('DH MANUAL_WITH_PM1 requires at least one protected openable bay.');
   }
-  const httf = resolveOpeningStackHeight(zone.usage, group, openings), limitInSectorBefore = openings?.limitInSectorBefore;
+  const httf = resolveOpeningStackHeight(zone.usage, group, openings), { limitInSectorBefore, roofWindowsInSectors } = openings ?? {};
   const traversant = resolveSurventilationTraversant(zone.usage, group);
   let states = Object.freeze(bays.map(bay => createDhBayOpeningInitialState({ groupId, bayId: bay.bayId,
     // A window to an unheated space starts shut where the others have a start.
@@ -389,8 +389,8 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
       const openings = controls.map((control, index) => ({ azimuthDeg: bays[index].azimuthDeg,
         tiltDeg: bays[index].tiltDeg, areaM2: control.openingArea }));
       const area = openings.reduce((sum, opening) => sum + opening.areaM2, 0);
-      // AMB-031. Group Sors for facades with inclination ≥ 60°.
-      const sors = computeSors(openings, limitInSectorBefore);
+      // AMB-031. Group Sors for facades with inclination ≥ 60°, and roof windows by our hypothesis alone (AMB-622).
+      const sors = computeSors(openings, limitInSectorBefore, roofWindowsInSectors);
       // ✅ Eq254 has the absolute raw-air/exterior difference; this is not a
       // repair of a negative flow. MI traversance is source Table43, not data.
       const volume = computeSurventilationFlow(area, sors, CVENT_LOCAL_WIND_CORRECTION * input.windSpeed,
