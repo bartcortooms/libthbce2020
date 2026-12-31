@@ -254,14 +254,14 @@ Two things look wrong and are not faults of a program:
 | --- | --- | --- | --- | --- | --- |
 | Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) | [`house-flats.json`](year/house-flats.json) | [`house-stove.json`](year/house-stove.json) |
 | What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom | Four flats, 200 m². Two heat pumps for all, a loop for hot water with a tank of 400 L, one fan | Pellet stove, electric radiators, 4 m² of collectors and an element on a tank of 300 L, 2.4 kW of panels |
-| Heating | 13.991 | 12.789 | 18.556 | 17.570 | 54.686, of which wood 39.190 |
-| Cooling | 0.570 (lump sum) | 2.802 | 0.625 (lump sum) | 1.422 (lump sum) | 0.657 (lump sum) |
-| Hot water | 16.979 | 16.979 | 16.979 | 14.342 | 3.228 |
+| Heating | 13.991 | 12.789 | 18.556 | 17.706 | 54.686, of which wood 39.190 |
+| Cooling | 0.570 (lump sum) | 2.802 | 0.625 (lump sum) | 1.353 (lump sum) | 0.657 (lump sum) |
+| Hot water | 16.979 | 16.979 | 16.979 | 14.340 | 3.228 |
 | Light | 1.978 | 2.001 | 1.978 | 2.107 | 1.933 |
 | Fans | 1.387 | 3.344 | 1.387 | 1.624 | 0.930 |
-| Pumps | 0.394 | 0.445 | 0.381 | 1.506 | 0 |
-| **Cep** | **81.188** | **88.227** | **91.783** | **88.714** | **90.352** |
-| `DH` of its own summer year | 469.151 | 469.151 | 480.651 | 506.831 and 858.110 | 487.391 |
+| Pumps | 0.394 | 0.445 | 0.381 | 1.512 | 0 |
+| **Cep** | **81.188** | **88.227** | **91.783** | **88.877** | **90.352** |
+| `DH` of its own summer year | 469.151 | 469.151 | 480.651 | 504.759 and 825.090 | 487.391 |
 
 Cep,nr is the Cep in the first four. In `stove` it is 51.162, because it leaves out the wood.
 

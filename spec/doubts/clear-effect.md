@@ -18,7 +18,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** high: another passage in force says otherwise about the same thing, and at most one says what we follow.
 
-**Effect:** Bbio −0.04 on 69 (+0.84 on 67 in the house large-windows); Cep −0.09 on 81 (−0.49 on 82 in the house large-windows); Cep with a heat pump for hot water −0.09 on 55 (−0.49 on 56 in the house large-windows); DH +15 on 461 (+53 on 426 in the house large-windows); Cep with a stove and solar hot water −0.54 on 90 (−1.14 on 94 in the house large-windows); DH with a stove and solar hot water +16 on 487; Cep of a cooled home +0.46 on 88; DH of a cooled home +16 on 469; Cep with a tank for the heating −0.16 on 92; DH with a tank for the heating +16 on 481; Cep of flats +0.08 on 89; DH of flats +2.03 on 507; DH of the second group of flats +44 on 858; Bbio of an office +3.64 on 91; DH of an office +31 on 420; Cep of an office −0.89 on 66.
+**Effect:** Bbio −0.04 on 69 (+0.84 on 67 in the house large-windows); Cep −0.09 on 81 (−0.49 on 82 in the house large-windows); Cep with a heat pump for hot water −0.09 on 55 (−0.49 on 56 in the house large-windows); DH +15 on 461 (+53 on 426 in the house large-windows); Cep with a stove and solar hot water −0.54 on 90 (−1.14 on 94 in the house large-windows); DH with a stove and solar hot water +16 on 487; Cep of a cooled home +0.46 on 88; DH of a cooled home +16 on 469; Cep with a tank for the heating −0.16 on 92; DH with a tank for the heating +16 on 481; Cep of flats +0.06 on 89; DH of flats +1.63 on 505; DH of the second group of flats +62 on 825; Bbio of an office +3.64 on 91; DH of an office +31 on 420; Cep of an office −0.89 on 66.
 
 **Where:** [Sun and sky on an unshaded surface](../components/sun-and-sky-on-a-surface.yaml), `unit-of-the-sun-height-in-the-illuminance` = `radians`.
 
@@ -50,7 +50,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** high: a second reader chose otherwise, or we call our own choice uncertain.
 
-**Effect:** Cep of flats −0.45 on 89; DH of flats +11 on 507; DH of the second group of flats −43 on 858. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water, Cep of a cooled home, DH of a cooled home, Cep with a tank for the heating, DH with a tank for the heating, Bbio of an office, DH of an office, Cep of an office.
+**Effect:** Cep of flats −0.44 on 89; DH of flats +14 on 505; DH of the second group of flats −21 on 825. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water, Cep of a cooled home, DH of a cooled home, Cep with a tank for the heating, DH with a tank for the heating, Bbio of an office, DH of an office, Cep of an office.
 
 **Changes together** (`height-at-which-the-indoor-pressure-holds` in questions.yaml):
 
@@ -69,7 +69,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** high: another passage in force says otherwise about the same thing, and at most one says what we follow.
 
-**Effect:** Cep +1.32 on 81; Cep with a heat pump for hot water +1.32 on 55; Cep of a cooled home +1.34 on 88; Cep of flats +0.77 on 89. No change in Cep with a stove and solar hot water, DH with a stove and solar hot water, DH of a cooled home, Cep with a tank for the heating, DH with a tank for the heating, DH of flats, DH of the second group of flats.
+**Effect:** Cep +1.32 on 81; Cep with a heat pump for hot water +1.32 on 55; Cep of a cooled home +1.34 on 88; Cep of flats +0.78 on 89. No change in Cep with a stove and solar hot water, DH with a stove and solar hot water, DH of a cooled home, Cep with a tank for the heating, DH with a tank for the heating, DH of flats, DH of the second group of flats.
 
 **Changes together** (`average-or-departure-temperature-of-a-network` in questions.yaml):
 
@@ -104,7 +104,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** high: a second reader chose otherwise, or we call our own choice uncertain.
 
-**Effect:** DH +2.85 on 461; DH with a stove and solar hot water +2.93 on 487; DH of a cooled home +2.86 on 469; DH with a tank for the heating +2.97 on 481; DH of flats +4.04 on 507; DH of the second group of flats +11 on 858; DH of an office +7.17 on 420; Cep of an office +0.06 on 66.
+**Effect:** DH +2.85 on 461; DH with a stove and solar hot water +2.93 on 487; DH of a cooled home +2.86 on 469; DH with a tank for the heating +2.97 on 481; DH of flats +4.73 on 505; DH of the second group of flats +9.67 on 825; DH of an office +7.17 on 420; Cep of an office +0.06 on 66.
 
 **Where:** [Heat stored over two weeks and over the year](../components/long-heat-storage.yaml), `capacity-of-the-class-light` = `annexe-iii`.
 
@@ -140,7 +140,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** high: another passage in force says otherwise about the same thing, and at most one says what we follow.
 
-**Effect:** Bbio −0.11 on 69 (−0.84 on 67 in the house large-windows); Cep −0.08 on 81 (−0.15 on 82 in the house large-windows); Cep with a heat pump for hot water −0.08 on 55 (−0.15 on 56 in the house large-windows); DH +0.03 on 461 (−0.16 on 242 in the house heavy); Cep with a stove and solar hot water −0.21 on 90; DH with a stove and solar hot water +0.10 on 487 (−1.74 on 475 in the house large-windows); Cep of a cooled home −0.05 on 88; DH of a cooled home +0.02 on 469; Cep with a tank for the heating −0.13 on 92; DH with a tank for the heating +0.06 on 481; Cep of flats −0.15 on 89; DH of flats +0.48 on 507; DH of the second group of flats +2.15 on 858; Bbio of an office −0.11 on 91; DH of an office +2.00 on 420; Cep of an office −0.10 on 66.
+**Effect:** Bbio −0.11 on 69 (−0.84 on 67 in the house large-windows); Cep −0.08 on 81 (−0.15 on 82 in the house large-windows); Cep with a heat pump for hot water −0.08 on 55 (−0.15 on 56 in the house large-windows); DH +0.03 on 461 (−0.16 on 242 in the house heavy); Cep with a stove and solar hot water −0.21 on 90; DH with a stove and solar hot water +0.10 on 487 (−1.74 on 475 in the house large-windows); Cep of a cooled home −0.05 on 88; DH of a cooled home +0.02 on 469; Cep with a tank for the heating −0.13 on 92; DH with a tank for the heating +0.06 on 481; Cep of flats −0.16 on 89; DH of flats +0.47 on 505; DH of the second group of flats +1.53 on 825; Bbio of an office −0.11 on 91; DH of an office +2.00 on 420; Cep of an office −0.10 on 66.
 
 **Where:** [Air that enters a group](../components/air-entering-a-group.yaml), `dry-or-moist-air` = `divided`.
 
@@ -158,7 +158,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** DH −286 on 461; DH with a stove and solar hot water −294 on 487; DH of a cooled home −288 on 469; DH with a tank for the heating −292 on 481; DH of flats −329 on 507; DH of the second group of flats −492 on 858; DH of an office −32 on 420; Cep of an office −0.28 on 66.
+**Effect:** DH −286 on 461; DH with a stove and solar hot water −294 on 487; DH of a cooled home −288 on 469; DH with a tank for the heating −292 on 481; DH of flats −327 on 505; DH of the second group of flats −464 on 825; DH of an office −32 on 420; Cep of an office −0.28 on 66.
 
 **Changes together** (`same-comfort-rules-in-two-sheets` in questions.yaml):
 
@@ -177,7 +177,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** DH +27 on 461 (+103 on 242 in the house heavy); DH with a stove and solar hot water +31 on 487 (+109 on 272 in the house heavy); DH of a cooled home +29 on 469; DH with a tank for the heating +31 on 481; DH of flats +38 on 507; DH of the second group of flats +60 on 858; DH of an office +72 on 420; Cep of an office +0.65 on 66.
+**Effect:** DH +27 on 461 (+103 on 242 in the house heavy); DH with a stove and solar hot water +31 on 487 (+109 on 272 in the house heavy); DH of a cooled home +29 on 469; DH with a tank for the heating +31 on 481; DH of flats +37 on 505; DH of the second group of flats +118 on 825; DH of an office +72 on 420; Cep of an office +0.65 on 66.
 
 **Where:** [Heat stored over two weeks and over the year](../components/long-heat-storage.yaml), `step-of-the-slow-masses` = `once-per-period`.
 
@@ -193,7 +193,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio −1.04 on 69 (+26 on 67 in the house large-windows); Cep +1.79 on 81; Cep with a heat pump for hot water +1.80 on 55; DH −144 on 461; Cep with a stove and solar hot water +4.43 on 90; DH with a stove and solar hot water −146 on 487; Cep of a cooled home +0.33 on 88; DH of a cooled home −145 on 469; Cep with a tank for the heating +1.87 on 92; DH with a tank for the heating −143 on 481; Cep of flats +0.97 on 89; DH of flats −181 on 507; DH of the second group of flats −79 on 858.
+**Effect:** Bbio −1.04 on 69 (+26 on 67 in the house large-windows); Cep +1.79 on 81; Cep with a heat pump for hot water +1.80 on 55; DH −144 on 461; Cep with a stove and solar hot water +4.43 on 90; DH with a stove and solar hot water −146 on 487; Cep of a cooled home +0.33 on 88; DH of a cooled home −145 on 469; Cep with a tank for the heating +1.87 on 92; DH with a tank for the heating −143 on 481; Cep of flats +0.96 on 89; DH of flats −180 on 505; DH of the second group of flats −54 on 825.
 
 **Where:** [Outdoor air through open windows](../components/window-airflow.yaml), `sors-in-table-41` = `table-41`.
 
@@ -209,7 +209,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** DH +13 on 461 (+37 on 242 in the house heavy); DH with a stove and solar hot water +16 on 487 (+47 on 272 in the house heavy); DH of a cooled home +15 on 469; DH with a tank for the heating +16 on 481; DH of flats +18 on 507; DH of the second group of flats +24 on 858; DH of an office +52 on 420; Cep of an office +0.47 on 66.
+**Effect:** DH +13 on 461 (+37 on 242 in the house heavy); DH with a stove and solar hot water +16 on 487 (+47 on 272 in the house heavy); DH of a cooled home +15 on 469; DH with a tank for the heating +16 on 481; DH of flats +18 on 505; DH of the second group of flats +54 on 825; DH of an office +52 on 420; Cep of an office +0.47 on 66.
 
 **Where:** [Heat stored over two weeks and over the year](../components/long-heat-storage.yaml), `which-mean-drives-which-mass` = `figure`.
 
@@ -225,7 +225,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio +0.65 on 69 (+1.82 on 67 in the house large-windows); Cep +0.63 on 81 (+1.11 on 82 in the house large-windows); Cep with a heat pump for hot water +0.63 on 55 (+1.09 on 56 in the house large-windows); DH +3.96 on 461 (+36 on 426 in the house large-windows); Cep with a stove and solar hot water +1.74 on 90 (+2.95 on 94 in the house large-windows); DH with a stove and solar hot water +9.48 on 487; Cep of a cooled home +0.56 on 88; DH of a cooled home +7.44 on 469; Cep with a tank for the heating +0.78 on 92; DH with a tank for the heating +9.21 on 481; Cep of flats +0.33 on 89; DH of flats −0.52 on 507; DH of the second group of flats −7.53 on 858.
+**Effect:** Bbio +0.65 on 69 (+1.82 on 67 in the house large-windows); Cep +0.63 on 81 (+1.11 on 82 in the house large-windows); Cep with a heat pump for hot water +0.63 on 55 (+1.09 on 56 in the house large-windows); DH +3.96 on 461 (+36 on 426 in the house large-windows); Cep with a stove and solar hot water +1.74 on 90 (+2.95 on 94 in the house large-windows); DH with a stove and solar hot water +9.48 on 487; Cep of a cooled home +0.56 on 88; DH of a cooled home +7.44 on 469; Cep with a tank for the heating +0.78 on 92; DH with a tank for the heating +9.21 on 481; Cep of flats +0.44 on 89; DH of flats +0.58 on 505; DH of the second group of flats +15 on 825.
 
 **Changes together** (`blinds-of-empty-rooms-when-others-are-in-use` in questions.yaml):
 
@@ -244,7 +244,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: it was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure.
 
-**Effect:** Bbio −0.10 on 69 (−0.72 on 67 in the house large-windows); Cep −0.10 on 81 (−0.82 on 82 in the house large-windows); Cep with a heat pump for hot water −0.10 on 55 (−0.82 on 56 in the house large-windows); DH −12 on 461 (−20 on 242 in the house heavy); Cep with a stove and solar hot water −0.77 on 90 (−2.73 on 94 in the house large-windows); DH with a stove and solar hot water −11 on 487 (−19 on 272 in the house heavy); Cep of a cooled home −0.05 on 88; DH of a cooled home −11 on 469; Cep with a tank for the heating −0.14 on 92; DH with a tank for the heating −11 on 481; Cep of flats −0.02 on 89; DH of flats −14 on 507; DH of the second group of flats −15 on 858; Bbio of an office +0.03 on 91; DH of an office +1.30 on 420; Cep of an office +0.01 on 66.
+**Effect:** Bbio −0.10 on 69 (−0.72 on 67 in the house large-windows); Cep −0.10 on 81 (−0.82 on 82 in the house large-windows); Cep with a heat pump for hot water −0.10 on 55 (−0.82 on 56 in the house large-windows); DH −12 on 461 (−20 on 242 in the house heavy); Cep with a stove and solar hot water −0.77 on 90 (−2.73 on 94 in the house large-windows); DH with a stove and solar hot water −11 on 487 (−19 on 272 in the house heavy); Cep of a cooled home −0.05 on 88; DH of a cooled home −11 on 469; Cep with a tank for the heating −0.14 on 92; DH with a tank for the heating −11 on 481; Cep of flats −0.05 on 89; DH of flats −15 on 505; DH of the second group of flats +10 on 825; Bbio of an office +0.03 on 91; DH of an office +1.30 on 420; Cep of an office +0.01 on 66.
 
 **Where:** [Hourly heat balance of a group](../components/group-heat-balance.yaml), `operative-temperature-weight` = `surface-temperature`.
 
@@ -260,7 +260,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio −1.33 on 69; Cep −0.46 on 81; Cep with a heat pump for hot water −0.46 on 55; DH +5.66 on 461 (+33 on 426 in the house large-windows); Cep with a stove and solar hot water −1.81 on 90; DH with a stove and solar hot water +5.67 on 487 (−8.95 on 272 in the house heavy); Cep of a cooled home −0.22 on 88; DH of a cooled home +5.60 on 469; Cep with a tank for the heating −0.61 on 92; DH with a tank for the heating +5.79 on 481; Cep of flats +1.18 on 89; DH of flats −20 on 507; DH of the second group of flats −47 on 858.
+**Effect:** Bbio −1.33 on 69; Cep −0.46 on 81; Cep with a heat pump for hot water −0.46 on 55; DH +5.66 on 461 (+33 on 426 in the house large-windows); Cep with a stove and solar hot water −1.81 on 90; DH with a stove and solar hot water +5.67 on 487 (−8.95 on 272 in the house heavy); Cep of a cooled home −0.22 on 88; DH of a cooled home +5.60 on 469; Cep with a tank for the heating −0.61 on 92; DH with a tank for the heating +5.79 on 481; Cep of flats +1.19 on 89; DH of flats −23 on 505; DH of the second group of flats −11 on 825.
 
 **Where:** [People, heat and moisture inside a group in one hour](../components/occupants-and-internal-gains.yaml), `formula-of-houses-and-of-flats` = `as-in-the-figure`.
 
@@ -276,7 +276,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio +3.33 on 69; Cep +1.48 on 81; Cep with a heat pump for hot water +1.48 on 55; DH +1.74 on 461 (+30 on 426 in the house large-windows); Cep with a stove and solar hot water −0.07 on 90 (+0.42 on 94 in the house large-windows); DH with a stove and solar hot water +1.67 on 487 (−15 on 272 in the house heavy); Cep of a cooled home +1.72 on 88; DH of a cooled home +1.77 on 469; Cep with a tank for the heating +1.46 on 92; DH with a tank for the heating +1.77 on 481; Cep of flats +1.61 on 89; DH of flats −2.86 on 507; DH of the second group of flats +3.51 on 858.
+**Effect:** Bbio +3.33 on 69; Cep +1.48 on 81; Cep with a heat pump for hot water +1.48 on 55; DH +1.74 on 461 (+30 on 426 in the house large-windows); Cep with a stove and solar hot water −0.07 on 90 (+0.42 on 94 in the house large-windows); DH with a stove and solar hot water +1.67 on 487 (−15 on 272 in the house heavy); Cep of a cooled home +1.72 on 88; DH of a cooled home +1.77 on 469; Cep with a tank for the heating +1.46 on 92; DH with a tank for the heating +1.77 on 481; Cep of flats +1.61 on 89; DH of flats +0.28 on 505; DH of the second group of flats +28 on 825.
 
 **Where:** [Artificial lighting of a group of dwelling rooms](../components/artificial-lighting.yaml), `curve-for-dwellings` = `table-79`.
 
@@ -292,7 +292,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: no passage says it directly, and one elsewhere points the other way.
 
-**Effect:** DH +0.01 on 461 (+29 on 426 in the house large-windows); DH with a stove and solar hot water −0.13 on 487 (−17 on 475 in the house large-windows); DH of a cooled home +0.69 on 469; DH with a tank for the heating +0.01 on 481; DH of flats −0.26 on 507; DH of the second group of flats −0.39 on 858; DH of an office −0.06 on 420. No change in Cep of an office.
+**Effect:** DH +0.01 on 461 (+29 on 426 in the house large-windows); DH with a stove and solar hot water −0.13 on 487 (−17 on 475 in the house large-windows); DH of a cooled home +0.69 on 469; DH with a tank for the heating +0.01 on 481; DH of flats −0.70 on 505; DH of the second group of flats +22 on 825; DH of an office −0.06 on 420. No change in Cep of an office.
 
 **Where:** [Heat stored over two weeks and over the year](../components/long-heat-storage.yaml), `slow-mass-with-more-exchange-area` = `own-exchange-area`.
 
@@ -312,9 +312,31 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Where:** [Temperature at which the heaters must work](../components/temperature-of-a-generation.yaml), `new-demand-with-a-rest` = `with-any-rest`.
 
+<a id="season-of-the-day.cooling-season-in-summer-comfort"></a>
+
+### 19. When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?
+
+**We follow:** Yes. It has the season that it would have with cooling.
+
+**The other answer:** No. Without a cooling system in use there is no cooling season.
+
+**What speaks for it:** Page 1399 changes a group with cooling into one without for this calculation, and p. 90 says that such a group has no cooling season all year. It makes no exception for summer comfort.
+
+**Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
+
+**Effect:** DH +11 on 461 (+23 on 426 in the house large-windows); DH with a stove and solar hot water +12 on 487; DH of a cooled home +12 on 469; DH with a tank for the heating +12 on 481; DH of flats +3.26 on 505; DH of the second group of flats +52 on 825; DH of an office +4.47 on 420; Cep of an office +0.04 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, Cep with a stove and solar hot water.
+
+**Changes together** (`cooling-season-of-a-group-without-cooling` in questions.yaml):
+
+- [Heating season, cooling season or neither](../components/season-of-the-day.yaml), `cooling-season-in-summer-comfort`
+- [When ventilation runs faster to cool the rooms](../components/extra-ventilation.yaml), `season-of-an-uncooled-group`
+- [Ceiling fans of a group in one hour](../components/ceiling-fans.yaml), `energy-use-without-a-cooling-season`
+- [Days on which a network of pipes or an air handling unit runs](../components/season-of-a-network.yaml), `unit-without-a-cooled-group`
+- [When an air handling unit may cool the air, with a coil or with water that evaporates](../components/cooling-season-of-an-air-unit.yaml), `season-without-cooling`
+
 <a id="exchanger-of-a-tank-heater.heater-without-an-exchanger"></a>
 
-### 19. At which temperature does a heater work that is connected to the tank by pipes?
+### 20. At which temperature does a heater work that is connected to the tank by pipes?
 
 **We follow:** At the mean of the water that it takes out of the bottom and the water that it sends into the top.
 
@@ -330,7 +352,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 <a id="extract-ventilation-of-a-dwelling.area-of-the-ducts"></a>
 
-### 20. If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.
+### 21. If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.
 
 **We follow:** 0.05 m².
 
@@ -346,7 +368,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 <a id="window-opening.start-of-opening"></a>
 
-### 21. People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?
+### 22. People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?
 
 **We follow:** 2 °C below it, as the equations print.
 
@@ -356,13 +378,13 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: it was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure.
 
-**Effect:** Bbio +0.01 on 69 (−1.08 on 67 in the house large-windows); Cep −0.56 on 81; Cep with a heat pump for hot water −0.56 on 55; DH −0.54 on 461 (+25 on 426 in the house large-windows); Cep with a stove and solar hot water −2.17 on 90; DH with a stove and solar hot water +0.85 on 487 (−20 on 475 in the house large-windows); Cep of a cooled home −0.23 on 88; DH of a cooled home +0.91 on 469; Cep with a tank for the heating −0.54 on 92; DH with a tank for the heating +0.72 on 481; Cep of flats −0.22 on 89; DH of flats −0.17 on 507; DH of the second group of flats −1.45 on 858; Bbio of an office +0.11 on 91; DH of an office +0.98 on 420; Cep of an office +0.01 on 66.
+**Effect:** Bbio +0.01 on 69 (−1.08 on 67 in the house large-windows); Cep −0.56 on 81; Cep with a heat pump for hot water −0.56 on 55; DH −0.54 on 461 (+25 on 426 in the house large-windows); Cep with a stove and solar hot water −2.17 on 90; DH with a stove and solar hot water +0.85 on 487 (−20 on 475 in the house large-windows); Cep of a cooled home −0.23 on 88; DH of a cooled home +0.91 on 469; Cep with a tank for the heating −0.54 on 92; DH with a tank for the heating +0.72 on 481; Cep of flats −0.30 on 89; DH of flats +4.86 on 505; DH of the second group of flats +12 on 825; Bbio of an office +0.11 on 91; DH of an office +0.98 on 420; Cep of an office +0.01 on 66.
 
 **Where:** [How far a window is opened against the heat](../components/window-opening.yaml), `start-of-opening` = `one-degree`.
 
 <a id="occupancy-for-shutters.words-or-loops"></a>
 
-### 22. Which empty hours count as an absence by day?
+### 23. Which empty hours count as an absence by day?
 
 **We follow:** Those of an absence that starts in hour 7 or later and ends in hour 22 or earlier, as the program finds them. All other empty hours are −1.
 
@@ -375,28 +397,6 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 **Effect:** Bbio of an office −0.19 on 91; DH of an office −24 on 420; Cep of an office −0.21 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water.
 
 **Where:** [Whether an empty zone counts as empty by day or by night](../components/occupancy-for-shutters.yaml), `words-or-loops` = `words`.
-
-<a id="season-of-the-day.cooling-season-in-summer-comfort"></a>
-
-### 23. When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?
-
-**We follow:** Yes. It has the season that it would have with cooling.
-
-**The other answer:** No. Without a cooling system in use there is no cooling season.
-
-**What speaks for it:** Page 1399 changes a group with cooling into one without for this calculation, and p. 90 says that such a group has no cooling season all year. It makes no exception for summer comfort.
-
-**Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
-
-**Effect:** DH +11 on 461 (+23 on 426 in the house large-windows); DH with a stove and solar hot water +12 on 487; DH of a cooled home +12 on 469; DH with a tank for the heating +12 on 481; DH of flats +4.30 on 507; DH of the second group of flats −0.22 on 858; DH of an office +4.47 on 420; Cep of an office +0.04 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, Cep with a stove and solar hot water.
-
-**Changes together** (`cooling-season-of-a-group-without-cooling` in questions.yaml):
-
-- [Heating season, cooling season or neither](../components/season-of-the-day.yaml), `cooling-season-in-summer-comfort`
-- [When ventilation runs faster to cool the rooms](../components/extra-ventilation.yaml), `season-of-an-uncooled-group`
-- [Ceiling fans of a group in one hour](../components/ceiling-fans.yaml), `energy-use-without-a-cooling-season`
-- [Days on which a network of pipes or an air handling unit runs](../components/season-of-a-network.yaml), `unit-without-a-cooled-group`
-- [When an air handling unit may cool the air, with a coil or with water that evaporates](../components/cooling-season-of-an-air-unit.yaml), `season-without-cooling`
 
 <a id="wood-stove.heat-of-the-fan"></a>
 
@@ -442,7 +442,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio +0.09 on 69; Cep 0 on 81 (+0.10 on 82 in the house large-windows); Cep with a heat pump for hot water +0.03 on 55 (+0.08 on 56 in the house large-windows); DH −0.35 on 461; Cep with a stove and solar hot water +0.49 on 90; DH with a stove and solar hot water −0.38 on 487 (−18 on 475 in the house large-windows); Cep of a cooled home +0.09 on 88; DH of a cooled home −0.32 on 469; Cep with a tank for the heating +0.05 on 92; DH with a tank for the heating −0.38 on 481; Cep of flats +0.02 on 89; DH of flats −0.21 on 507; DH of the second group of flats −0.75 on 858; Bbio of an office +0.04 on 91; DH of an office −0.89 on 420; Cep of an office +0.06 on 66.
+**Effect:** Bbio +0.09 on 69; Cep 0 on 81 (+0.10 on 82 in the house large-windows); Cep with a heat pump for hot water +0.03 on 55 (+0.08 on 56 in the house large-windows); DH −0.35 on 461; Cep with a stove and solar hot water +0.49 on 90; DH with a stove and solar hot water −0.38 on 487 (−18 on 475 in the house large-windows); Cep of a cooled home +0.09 on 88; DH of a cooled home −0.32 on 469; Cep with a tank for the heating +0.05 on 92; DH with a tank for the heating −0.38 on 481; Cep of flats +0.02 on 89; DH of flats −0.09 on 505; DH of the second group of flats −0.52 on 825; Bbio of an office +0.04 on 91; DH of an office −0.89 on 420; Cep of an office +0.06 on 66.
 
 **Where:** [Where the heat gains of a group go](../components/group-gains.yaml), `window-loss-of-the-light-walls` = `a-loss-spread-over-both`.
 
@@ -468,9 +468,41 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 - [Air of a group that is ventilated by opening its windows](../components/ventilation-by-opening-windows.yaml), `calculations-that-use-it`
 - [Outdoor air that passes through a buried duct](../components/ground-duct.yaml), `duct-in-summer-comfort`
 
+<a id="hot-water-pipes-of-a-group.default-length-of-several-networks"></a>
+
+### 28. If a group has several identical networks, is the default length that of each one or of all together?
+
+**We follow:** Of all together. Divide it by the number of networks, because Eq. 1732 multiplies by that number.
+
+**The other answer:** As the equations print. Every network has the full default length, and the losses grow with the number of networks.
+
+**What speaks for it:** The printed equation for the losses (p. 1073) multiplies the length by the number of networks in every case, and the equation for the default length (p. 1071) divides by nothing.
+
+**Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
+
+**Effect:** Cep of flats +0.50 on 89; DH of flats +1.91 on 505; DH of the second group of flats +27 on 825. No change in Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water.
+
+**Where:** [Heat lost by the hot water pipes inside a group](../components/hot-water-pipes-of-a-group.yaml), `default-length-of-several-networks` = `each-one`.
+
+<a id="hot-water-pipes-of-a-group.hour-after-a-draw"></a>
+
+### 29. Hot water stays behind in the pipes after a tap closes. Do the pipes also lose heat in the next hour, when nobody draws water?
+
+**We follow:** No. Only hours in which water is drawn count.
+
+**The other answer:** Yes, in every hour that follows a draw.
+
+**What speaks for it:** The second item of the list on pp. 1071 and 1072 speaks of every hour that follows a draw, and does not ask for a new draw in that hour.
+
+**Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
+
+**Effect:** Cep +1.13 on 81; Cep with a heat pump for hot water +0.27 on 55; DH +1.27 on 461; Cep with a stove and solar hot water +0.88 on 90; DH with a stove and solar hot water +1.13 on 487; Cep of a cooled home +1.23 on 88; DH of a cooled home +1.16 on 469; Cep with a tank for the heating +1.17 on 92; DH with a tank for the heating +1.21 on 481; Cep of flats +0.46 on 89; DH of flats +1.16 on 505; DH of the second group of flats +25 on 825; DH of an office +0.28 on 420; Cep of an office +0.13 on 66.
+
+**Where:** [Heat lost by the hot water pipes inside a group](../components/hot-water-pipes-of-a-group.yaml), `hour-after-a-draw` = `one-plug-fewer`.
+
 <a id="window-opening.cooled-groups"></a>
 
-### 28. Do the windows of a cooled group open during the cooling season?
+### 30. Do the windows of a cooled group open during the cooling season?
 
 **We follow:** No, on no day of the cooling season of the group, except in Th-B.
 
@@ -486,7 +518,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 <a id="demand-on-one-of-several-heaters.heater-without-demand"></a>
 
-### 29. A heater is in service, but nothing is asked of it in this hour. Is it still calculated, with its losses at rest?
+### 31. A heater is in service, but nothing is asked of it in this hour. Is it still calculated, with its losses at rest?
 
 **We follow:** Yes.
 
@@ -496,32 +528,16 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Cep of flats −1.25 on 89; Cep with a reversible heat pump −0.92 on 59. No change in DH of flats, DH of the second group of flats.
+**Effect:** Cep of flats −1.26 on 89; Cep with a reversible heat pump −0.92 on 59. No change in DH of flats, DH of the second group of flats.
 
 **Changes together** (`heater-that-is-asked-for-nothing` in questions.yaml):
 
 - [What one of several heaters is asked for in one hour](../components/demand-on-one-of-several-heaters.yaml), `heater-without-demand`
 - [Substation that takes heat or cold from a district network](../components/district-network-substation.yaml), `loss-without-demand`
 
-<a id="hot-water-pipes-of-a-group.hour-after-a-draw"></a>
-
-### 30. Hot water stays behind in the pipes after a tap closes. Do the pipes also lose heat in the next hour, when nobody draws water?
-
-**We follow:** No. Only hours in which water is drawn count.
-
-**The other answer:** Yes, in every hour that follows a draw.
-
-**What speaks for it:** The second item of the list on pp. 1071 and 1072 speaks of every hour that follows a draw, and does not ask for a new draw in that hour.
-
-**Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
-
-**Effect:** Cep +1.13 on 81; Cep with a heat pump for hot water +0.27 on 55; DH +1.27 on 461; Cep with a stove and solar hot water +0.88 on 90; DH with a stove and solar hot water +1.13 on 487; Cep of a cooled home +1.23 on 88; DH of a cooled home +1.16 on 469; Cep with a tank for the heating +1.17 on 92; DH with a tank for the heating +1.21 on 481; Cep of flats +0.47 on 89; DH of flats +1.49 on 507; DH of the second group of flats +2.79 on 858; DH of an office +0.28 on 420; Cep of an office +0.13 on 66.
-
-**Where:** [Heat lost by the hot water pipes inside a group](../components/hot-water-pipes-of-a-group.yaml), `hour-after-a-draw` = `one-plug-fewer`.
-
 <a id="heat-pump-hot-water-before-heating.season-for-hot-water-only"></a>
 
-### 31. Does a machine that also cools count as one that only makes hot water in its cooling season?
+### 32. Does a machine that also cools count as one that only makes hot water in its cooling season?
 
 **We follow:** No. It counts so only when it is neither the heating nor the cooling season. In the cooling season its power at rest comes with the cooling.
 

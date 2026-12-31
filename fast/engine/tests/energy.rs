@@ -2,7 +2,7 @@
 
 mod common;
 use common::{list, near, num, read, weather, Numbers};
-use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, Bath}, schedule};
+use thbce::{boiler::*, flat::Desk, flat_building_cep::VERSION, heat_pump::*, json::Json, pipes::{tap_correction, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
 const BLOCK: &str = "block-of-flats-with-a-shared-boiler";
@@ -40,13 +40,13 @@ fn per_year(year: &Json, k: &str) -> f64 {
 }
 
 /// A group of flats: air crosses it, its rooms, and what stands behind them up to the two flags for its own equipment.
-/// `variation`: that in time of its radiators, K. `opens`: how far the windows open. The clock has fixed times.
-fn rooms(house: &Json, g: &Json, s: &Site, crossed: bool, inlets: [f64; 2], people: f64, variation: f64, opens: f64) -> Vec<f64> {
+/// `variation`: that in time of its radiators, K. The clock has fixed times.
+fn rooms(house: &Json, g: &Json, s: &Site, crossed: bool, inlets: [f64; 2], people: f64, variation: f64) -> Vec<f64> {
     let own = g.get("house").unwrap();
     let area = num(own, "A_gr");
     let numbers = Numbers {
         area, reference: num(own, "SHAB_gr"), volume: num(own, "V"), adults: people, q4: 0.8, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.3],
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens, noise: 0.0,
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0], shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
     };
     let part = common::part(house, g, s.moisture, &numbers);
     joined(&[&[crossed as u8 as f64, 1.0, inlets[0], inlets[1], 20.0, 100.0, 1.0], &part, &[0.7, 0.5, 0.2, variation, 0.0, 1.0, 0.0, -9.5]])
@@ -75,7 +75,7 @@ fn block(s: &mut Site, more: &[f64]) -> Vec<f64> {
             let area = num(g.get("house").unwrap(), "A_gr");
             let (inlets, flow, rest, metres) = [([360.0, 180.0], 0.8, 0.04, 100.0), ([240.0, 120.0], 0.5, 0.025, 70.0)][i];
             joined(&[
-                &rooms(house, g, s, i == 0, inlets, adults * area / 480.0, 0.4, 0.4),
+                &rooms(house, g, s, i == 0, inlets, adults * area / 480.0, 0.4),
                 &[0.0, 0.0],
                 // Water of 55 and 45 °C that follows the weather, with a flow that changes and no pump.
                 &[2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, flow, rest, 0.0, metres, 0.25, 0.0, 0.0, 1.0],
@@ -152,8 +152,7 @@ fn heat_pump() -> (Vec<f64>, Vec<f64>) {
     let water = performance_table(Machine::HotWater, &Known::Declared { cop: 2.9, pabs: 1.9 }).unwrap();
     (machine, joined(&[&cells(&water, &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0]), &[1.0, -10.0, 62.0]]))
 }
-/// The flats of `year/house-flats.json`: two heat pumps in turn, of which the first also warms the tank. That year keeps the people of a house at its windows,
-/// who reach half of them and not 0.7: here these open less far, which comes to the same until a shutter closes in front of an open window, in May.
+/// The flats of `year/house-flats.json`: two heat pumps in turn, of which the first also warms the tank.
 fn flats(s: &mut Site) -> Vec<f64> {
     let j = read("../../spec/year/house-flats.json");
     let t = s.desk.timetables(&std::fs::read_to_string("../../spec/year/scenarios.json").unwrap()).unwrap();
@@ -165,7 +164,7 @@ fn flats(s: &mut Site) -> Vec<f64> {
         .map(|i| {
             let area = [120.0, 80.0][i];
             joined(&[
-                &rooms(&house, &list(&j, "groups")[i], s, i == 0, [[180.0, 90.0], [90.0, 45.0]][i], adults * area / 200.0, 1.8, 0.4 * 0.5 / 0.7),
+                &rooms(&house, &list(&j, "groups")[i], s, i == 0, [[180.0, 90.0], [90.0, 45.0]][i], adults * area / 200.0, 1.8),
                 &[0.0, 0.0],
                 &[&[2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 0.6, 0.05, 25.0, 60.0, 0.25, 0.0, 0.0, 1.0], &[2.0, 2.0, 0.0, 45.0, 38.0, 7.0, 20.0, 15.0, -9.5, 0.4, 0.03, 0.0, 40.0, 0.25, 0.0, 0.0, 1.0]][i][..],
                 &hot_water(area, 2.0, [Bath::Standard, Bath::Showers][i]),
@@ -186,10 +185,10 @@ fn flats(s: &mut Site) -> Vec<f64> {
         &machine,
         &machine,
     ]);
-    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, &[0.0, 0.0, 0.0, 1.0, 506.83, 1250.0, 858.11, 1250.0]])
+    joined(&[&[VERSION, 1.0, 2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &[1.0], &fan, &[1.0], &generation, &[0.0, 0.0, 0.0, 1.0, 504.76, 1250.0, 825.09, 1250.0]])
 }
 
-/// `flats` of `year/expected-homes.json`: its months up to April, and the whole year less closely, for the reason above. Nobody walks through its halls: their light is 0.
+/// `flats` of `year/expected-homes.json`: the whole year. Nobody walks through its halls: their light is 0.
 #[test]
 fn flats_with_two_heat_pumps() {
     let mut s = site();
@@ -199,17 +198,7 @@ fn flats_with_two_heat_pumps() {
     let j = read("../../spec/year/expected-homes.json");
     let year = j.get("runs").unwrap().get("flats").unwrap().get("year").unwrap();
     for (at, k) in [(0, "Cep"), (1, "Cepnr"), (3, "Cef_imp_ch"), (5, "Cef_imp_ecs"), (6, "Cef_imp_ecl"), (7, "Cef_imp_auxvent"), (8, "Cef_imp_auxdist"), (10, "Cef_imp_mobilier"), (22, "Cef_imp_fr")] {
-        near(a[at], per_year(year, k), 2e-3);
-    }
-    let hours = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
-    let months = j.get("runs").unwrap().get("flats").unwrap().get("months").unwrap();
-    for (at, k) in [(0, "month.O_Cef_ch"), (2, "month.O_Cef_ecs")] {
-        let (mut from, want) = (0, list(months, k));
-        for (m, days) in [31, 28, 31, 30].into_iter().enumerate() {
-            let used: f64 = (from..from + days * 24).map(|i| hours[a.len() + i * LOOK_BUILDING + at]).sum();
-            near(used / 200_000.0, want[m].num().unwrap(), 2e-9);
-            from += days * 24;
-        }
+        near(a[at], per_year(year, k), 1e-8);
     }
 }
 
@@ -223,7 +212,7 @@ fn one_home_in_three_ways() {
     let j = read("../../spec/year/house-flats.json");
     let house = Json::Obj(match read("../../spec/year/house.json").get("house").unwrap().clone() { Json::Obj(l) => l, _ => panic!() });
     let g = &list(&j, "groups")[0];
-    let all = rooms(&house, g, &s, false, [120.0, 60.0], 3.0, 1.8, 0.4);
+    let all = rooms(&house, g, &s, false, [120.0, 60.0], 3.0, 1.8);
     // Air, inlets, rooms, and behind them the emitter with the clock.
     let (inlets, part, emitter) = (all[1..7].to_vec(), all[7..all.len() - 8].to_vec(), all[all.len() - 8..all.len() - 2].to_vec());
     let (machine, water) = heat_pump();
