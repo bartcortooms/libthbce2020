@@ -3,6 +3,8 @@
 // the second place wherever it has calculated the same house. The browser never writes them down.
 import { gunzip } from './bytes.ts'
 import { mains } from './figures.ts'
+import { L } from './i18n.ts'
+import { NotLoaded, part } from './pieces.ts'
 import type { Figure, Figures } from './types.ts'
 
 /** What the fast calculation gave for one house. A figure that it refused is not there. */
@@ -12,9 +14,10 @@ const known = new Map<string, Quick>(),
   /** The houses with exactly this figure. */
   alike = new Map<string, string[]>()
 /** WebAssembly is not allowed here, or the engine did not start: then the library calculates everything. */
-let off = false
-export const giveUp = () => {
-  off = true
+let offUntil = 0
+/** An engine that did not come over the line is asked for again after a minute: the library goes on without it. */
+export const giveUp = (why?: unknown) => {
+  offUntil = why instanceof NotLoaded && !why.gone ? Date.now() + 60_000 : Infinity
 }
 
 /** One number for a figure. Cep has two values. */
@@ -33,7 +36,7 @@ export function keepQuick(name: string, quick: Quick) {
 }
 export const quickOf = (name: string, fig: Figure): Figures | undefined => known.get(name)?.[fig]
 /** Whether the fast calculation can still give a figure: it has not been asked yet. */
-export const canBeQuick = (name: string) => !off && !known.has(name)
+export const canBeQuick = (name: string) => Date.now() >= offUntil && !known.has(name)
 
 /**
  * The figure of a house that the library has not calculated. Where the fast calculation gives exactly the same for another
@@ -58,7 +61,16 @@ export function quickFigures(name: string, fig: Figure, library: (name: string) 
 
 let bytes: Promise<Uint8Array<ArrayBuffer>> | undefined
 /**
- * The engine as it stands in the page, for each worker once. It is unpacked when it is first asked for. Where it is missing
- * the promise fails and not the call: whoever hands out the work is then done with that before a worker is free again.
+ * The engine, a part of the page (pieces.ts), for each worker once. It is unpacked when it is first asked for. The library
+ * waits for it, so it does not wait long. Where it is missing the promise fails and not the call: whoever hands out the
+ * work is then done with that before a worker is free again. Nothing is said of it: the figures come, only later.
  */
-export const engineBytes = async () => (bytes ??= gunzip(document.getElementById('fast-engine')!.textContent))
+export const engineBytes = async () => {
+  bytes ??= part('fast-engine', () => L('le calcul rapide', 'the fast calculation'), 20).then(gunzip)
+  try {
+    return await bytes
+  } catch (error) {
+    bytes = undefined
+    throw error
+  }
+}

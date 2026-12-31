@@ -99,7 +99,9 @@ async function libraryAlone(page) {
   await page.addInitScript(() => {
     const find = Document.prototype.getElementById
     Document.prototype.getElementById = function (id) {
-      return id === 'fast-engine' ? null : find.call(this, id)
+      const found = find.call(this, id)
+      if (id !== 'parts') return found
+      return { textContent: JSON.stringify({ ...JSON.parse(found.textContent), 'fast-engine': undefined }) }
     }
   })
   await page.reload()
