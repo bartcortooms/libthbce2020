@@ -60,7 +60,7 @@ git tag -a v0.21.0 -m "libthbce2020 0.21.0"
 git push origin v0.21.0
 ```
 
-The tag starts the [release workflow](../.github/workflows/release.yml). It checks that the tag matches the version, runs the full check, and attaches the archive to a GitHub release. Then install the archive in an empty project and read the version back. Last, a pull request sets the new address in the README and above: until then they keep that of the last release, which works.
+The tag starts the [release workflow](../.github/workflows/release.yml). It checks that the tag matches the version, runs the full check unless exactly these files already passed it in their pull request, and attaches the archive to a GitHub release. Then install the archive in an empty project and read the version back. Last, a pull request sets the new address in the README and above: until then they keep that of the last release, which works.
 
 If the workflow cannot run, do the same from a fresh clone at the tag, so that no earlier build ends up in the archive:
 
