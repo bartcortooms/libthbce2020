@@ -355,7 +355,8 @@ impl<'a> Group<'a> {
         let bays = vec![[0.0; 7]; nw];
 
         // States, with the first values of YEAR.md.
-        let [theta_i, theta_rm_fin, mq, omega] = r.start.unwrap_or([19.0, 19.0, 18.0, r.omega_first.unwrap_or(r.climate.air[0].we)]);
+        let mass = if calc == Calc::ThD && rules.summer_start == SummerStart::WarmMass { 19.0 } else { 18.0 };
+        let [theta_i, theta_rm_fin, mq, omega] = r.start.unwrap_or([19.0, 19.0, mass, r.omega_first.unwrap_or(r.climate.air[0].we)]);
         let mut storage = r.storage.clone();
         if let Some(s) = &mut storage {
             s.push(mq);
@@ -756,11 +757,13 @@ impl<'a> Group<'a> {
         self.given = given;
         if self.by_hours {
             let (cold, _) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
-            let (_, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, if thd { slot.theta_iifr } else { r.usage.theta_iifr_plus }, theta_rm);
+            // Eq. 58, p. 76, takes the setpoint of this hour. The option `closest` was found with that of normal occupation.
+            let earlier = !thd && rules.cooling_start == CoolingStart::Closest;
+            let (_, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, if earlier { r.usage.theta_iifr_plus } else { slot.theta_iifr }, theta_rm);
             let occ = slot.i_occ as u8 as f64;
             self.hourly.occ.push(occ);
             self.hourly.cold.push(occ * cold);
-            self.hourly.warm.push(occ * if !thd && rules.cooling_start == CoolingStart::Closest { self.warm_1 } else { warm });
+            self.hourly.warm.push(occ * if earlier { self.warm_1 } else { warm });
             self.hourly.heat.push(if own { n.ch_brut } else { self.given.q_req_gen_ch });
             self.hourly.cool.push(if own { -n.fr_brut } else { self.given.q_req_gen_fr });
             self.warm_1 = warm;

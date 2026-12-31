@@ -358,7 +358,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     }
     let zones = r.many(1000, |r| {
         let mut all = Vec::new();
-        let zone = zone(r, true, &mut |r, usage, g| {
+        let zone = zone(rules, r, true, &mut |r, usage, g| {
             all.push(behind(rules, r, usage, g.flat.area)?);
             Ok(())
         })?;
@@ -735,7 +735,7 @@ impl Desk {
             let from = ranges.last().map_or(0, |x: &Range<usize>| x.end);
             ranges.push(from..from + z.zone.groups.len());
             let area: f64 = z.zone.groups.iter().map(|g| g.flat.area).sum();
-            let mut appliances = appliances(t, &self.hours);
+            let mut appliances = appliances(r, t, &self.hours);
             appliances.iter_mut().for_each(|w| *w *= area);
             zones.push(ZoneYear { schedule: usage.schedule, usage: z.zone.usage, reference: z.zone.groups.iter().map(|g| g.flat.reference).sum(), appliances });
         }

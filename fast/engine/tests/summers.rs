@@ -3,6 +3,7 @@
 
 mod common;
 use common::{hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, work_unit, Kinds, Numbers, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -230,6 +231,25 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
         assert_eq!(a[7], check(&found, "hours with a window open"));
     }
     (a, found)
+}
+
+/// The same with 19 °C in the mass of a day at the start, as in the air. The temperatures at the end of hours 1 and 48, of the air, the mass and as people feel them, are those of the
+/// program of the specification with 19 for `theta_mq_first`. The difference is gone long before the summer, so the DH is the same.
+#[test]
+fn an_office_that_starts_warm() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let v = office(&s, t);
+    s.rules = s.desk.rules("specification,group-heat-balance.start-of-the-summer-year=19-degrees-in-the-mass-too").unwrap();
+    let a = s.desk.building_dh(s.place, s.rules, &v, &[], true).unwrap();
+    let hours: Vec<_> = a[a.len() - 8760 * LOOK_DH..].chunks(LOOK_DH).collect();
+    for (h, want) in [(1, [18.363862530993416, 18.730054228950387, 18.445519654977367]), (48, [20.1996475681996, 20.566423163214367, 20.29016971232753])] {
+        let x = hours[h - 1];
+        for (got, want) in [x[14], x[16], x[17]].into_iter().zip(want) {
+            near(got, want, 1e-9);
+        }
+    }
+    near(a[2], 420.31416964300973, 1e-9);
 }
 
 /// Extraction alone, which follows presence and does not stop, and rooms that people air by opening windows.

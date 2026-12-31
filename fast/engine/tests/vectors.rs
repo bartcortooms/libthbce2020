@@ -363,18 +363,18 @@ fn other_lamps(g: &G, _: &Rules) -> Out {
     Ok(vec![("Einat_0", v(e[0])), ("Einat_1", v(e[1])), ("Einat_2", v(e[2])), ("C2ae", left.iter().map(|x| x.0).collect()), ("C2pae", left.iter().map(|x| x.1).collect()), ("C_ECL_GR", v(x.power(g.n("I_ecl"), by_room, g.n("A_gr"))))])
 }
 
-fn rooms_and_lamps(g: &G, _: &Rules) -> Out {
+fn rooms_and_lamps(g: &G, r: &Rules) -> Out {
     let (kinds, a) = (g.words("type_local"), g.n("A_gr"));
     let mut rooms = vec![];
     for (i, k) in kinds.iter().enumerate() {
         let room = ROOMS.iter().position(|x| x == k).unwrap();
         let (usage, share, daylight) = (use_of(g) as u8 + 1, g.l("Ratio_local")[i], g.l("Ratio_ecl_nat")[i]);
         let lit = if g.calc() == Calc::ThB {
-            lighting::conventional_lamps(usage, room, share, daylight)
+            lighting::conventional_lamps(r, usage, room, share, daylight)
         } else {
             let code = |k: &str| g.words(k)[i].parse::<u8>().unwrap();
             let l = lighting::Installed { power: g.l("P_ecl_tot_projet")[i], idle: g.l("P_ecl_aux_projet")[i], presence: code("Gest_ecl_projet"), control: code("Grad_ecl_projet"), divided: code("Fr_Grad_ecl_projet") == 2, wanted: g.l("Ei_proj")[i], per_lux: g.l("Eff_ecl_immo_projet")[i] };
-            lighting::installed_lamps(usage, room, share, daylight, &l)
+            lighting::installed_lamps(r, usage, room, share, daylight, &l)
         };
         rooms.push(lit.ok_or("no such room".to_string())?);
     }
@@ -430,6 +430,12 @@ fn season(g: &G, r: &Rules) -> Out {
     Ok(vec![("Aut_ch_pro", v(f(n.aut_ch_pro))), ("Aut_fr_pro", v(f(n.aut_fr_pro))), ("Saison_gr", v(n.saison as f64)), ("Nb_redemarrage", v(n.nb_redemarrage))])
 }
 
+/// The engine keeps the gaps to the heating setpoint and to the limit of category 1, of hours with people.
+fn gaps(g: &G, r: &Rules) -> Out {
+    let (cold, warm) = thbce::room::comfort_gaps(r, g.n("theta_op_moy_0_0"), g.n("theta_iich"), g.n("theta_iifr"), g.n("theta_rm"));
+    let here = g.n("i_occ_zone");
+    Ok(vec![("dtheta_op_inc_cons_ch", v(here * cold)), ("dtheta_op_inc_C1_fr", v(here * warm))])
+}
 fn comfort(g: &G, r: &Rules) -> Out {
     only(g.w("calculation") == "Th-D", "another calculation")?;
     let l = Limits { theta_iifr_plus: g.n("theta_iifr_plus"), correction: g.n("dtheta_corr_syst"), home: of_homes(g.w("Usage_number").parse().unwrap()) };
@@ -1277,7 +1283,7 @@ fn vectors() {
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
         ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
-        ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
+        ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort), ("comfort-gaps", gaps),
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),

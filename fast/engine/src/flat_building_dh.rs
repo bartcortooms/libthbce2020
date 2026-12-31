@@ -339,7 +339,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     }
     let zones = r.many(1000, |r| {
         let mut all = Vec::new();
-        let zone = zone(r, true, &mut |r, usage, g| {
+        let zone = zone(rules, r, true, &mut |r, usage, g| {
             all.push(summer(rules, r, usage, g)?);
             Ok(())
         })?;

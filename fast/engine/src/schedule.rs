@@ -137,7 +137,8 @@ pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
         // Reading last-day-of-the-year: the last 25 hours take week 1 of January.
         let (m, s) = if h.m == 0 { (0, 0) } else { (h.m as usize - 1, h.s as usize - 1) };
         let (d, k) = (h.jsem as usize - 1, h.hleg_deb as usize);
-        let a = |x: &Table| x.year[m][s];
+        let ordinary = h.m == 0 && rules.last_day == LastDay::OrdinaryForAll;
+        let a = |x: &Table| if ordinary { 1.0 } else { x.year[m][s] };
         let w = |x: &Table| x.week[d][k];
         let i_occ = a(&t.occ) * w(&t.occ) == 1.0;
         let p_ch = a(&t.ch).min(w(&t.ch)) as i8;
@@ -178,12 +179,13 @@ pub fn schedule(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Schedule {
 }
 
 /// Component `electricity-of-appliances`: W of the appliances for each m² of the zone, by the hour. `schedule` adds their heat to that of the people.
-pub fn appliances(t: &Timetables, hours: &[Hour]) -> Vec<f64> {
+pub fn appliances(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Vec<f64> {
     hours
         .iter()
         .map(|h| {
             let (m, s) = if h.m == 0 { (0, 0) } else { (h.m as usize - 1, h.s as usize - 1) };
-            let on = |x: &Table| x.year[m][s] * x.week[h.jsem as usize - 1][h.hleg_deb as usize];
+            let ordinary = h.m == 0 && rules.last_day == LastDay::OrdinaryForAll;
+            let on = |x: &Table| (if ordinary { 1.0 } else { x.year[m][s] }) * x.week[h.jsem as usize - 1][h.hleg_deb as usize];
             t.share * t.q_max_proc * on(&t.t_ch) + t.other_rooms.iter().map(|l| l.share * l.q_max_proc * on(&l.t_ch)).sum::<f64>()
         })
         .collect()
