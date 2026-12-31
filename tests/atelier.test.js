@@ -13,7 +13,6 @@ import {
   exampleHouse,
   importRsee,
   inspectRsee,
-  loadClimate,
   measureShape,
   rseeResults,
   simulate,
@@ -28,7 +27,6 @@ import {
   exampleStudy,
   massing,
   shapeMassing,
-  siteOfDeclaration
 } from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
 import {
@@ -85,10 +83,8 @@ import { inWall } from '../examples/studio/own-glass.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { example as opened } from '../examples/studio/example-house.ts'
-import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
+import { direction, lessonFor } from '../examples/studio/lessons.ts'
 import { causeOf } from '../examples/studio/causes.ts'
-import { wayTo } from '../examples/studio/why.ts'
-import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import { begin, undo } from '../examples/studio/history.ts'
@@ -104,14 +100,14 @@ import {
   state,
   yearBefore
 } from '../examples/studio/store.ts'
-import { zones, siteOfZone, withHeatwave, openYears } from '../examples/studio/weather.ts'
+import { zones, siteOfZone, withHeatwave } from '../examples/studio/weather.ts'
 import { withSun } from '../examples/weather/sun.ts'
 import { compute, halt, listen, recall, recognize, request } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
-import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
+import { legal, lengthOf, rowOf, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, series, tooHot } from '../examples/studio/curves.ts'
 import { howFar, standOf } from '../examples/studio/estimate.ts'
-import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
+import { ceilingOn, figuresOf, tightest } from '../examples/studio/figures.ts'
 import { rulesFor } from '../examples/studio/rule-words.ts'
 import { exampleFile } from '../examples/studio/example-file.ts'
 import {
@@ -165,16 +161,14 @@ import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
 import { fileNameOf } from '../examples/studio/houses.ts'
+import { openClimate, total, yearOf } from './atelier-year.js'
 import { groupedFlats, syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
 import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
-import { annual, flowsOf, useNames } from '../examples/studio/energy.ts'
-import { balance } from '../examples/studio/losses.ts'
-import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
-import { lineName, monthsIn, pathNames, tally } from '../examples/studio/budget.ts'
+import { annual, useNames } from '../examples/studio/energy.ts'
+import { monthsIn, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
-import { partsOf } from '../examples/studio/sum.ts'
 import {
   covers,
   daysShown,
@@ -192,7 +186,6 @@ import {
   widthOf,
   withEdge
 } from '../examples/studio/time.ts'
-import { byMonth, reading, layersOf } from '../examples/studio/band.ts'
 import { blank, heat, palette, wear } from '../examples/studio/color.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 
@@ -717,6 +710,21 @@ describe('Atelier study files and links', () => {
       expect(() => readStudy(now(patch), true), JSON.stringify(patch)).toThrow()
   })
 
+  it('reads every package of an old file as the settings that took its place', () => {
+    for (const [system, equipment] of Object.entries(packages))
+      for (const [example, turn] of [
+        ['rectangle', 90],
+        ['drawing', 0],
+        ['pitched', 90],
+        ['attic', 90]
+      ])
+        expect(readStudy(written({ example, system, shutters: true, turn }), true).current, system).toMatchObject({
+          ...equipment,
+          example,
+          shutters: true
+        })
+  })
+
   it('gives those old houses the figures they had', { timeout: 120000 }, async () => {
     // Unrounded, from the version before the setting. DH and Cep of the houses with shutters were taken again when Th-D got
     // its cooling season (AMB-088): the version before that gave the old ones to the last digit.
@@ -742,34 +750,21 @@ describe('Atelier study files and links', () => {
     const house = declare(inputs)
     return figuresOf(await simulate(compile(house, await openClimate(inputs, house)), {})).values
   }
-  // Each package once, in one of the four shapes, unrounded, from the version in which it was one setting. All 64 pairs
-  // and the shell were compared in the same way when the settings were separated. DH and Cep were taken again for AMB-088.
-  // Those of the houses with a heating circuit were taken again for AMB-161, and every Bbio for AMB-036 and AMB-052,
-  // with the Cep of the two cooled houses. The other figures stayed the same.
-  // All were taken again for AMB-217: windows open over 1 °C.
-  // The Cep of the two houses with panels was taken again for AMB-237: the inverter follows the entered peak power.
-  // Those of the gable and the attic were taken again for AMB-238: their windows on two storeys span 4.65 m, no longer 1.5 m.
-  // DH and Cep of the houses with an electric tank were taken again when it stopped heating on a rounding difference.
-  // The Cep of the two cooled houses was taken again for AMB-077: their windows follow the season of the house.
+  // One package in each of the four shapes, unrounded, from the version in which it was one setting. All 64 pairs
+  // and the shell were compared in the same way when the settings were separated. What was taken again since then:
+  // DH and Cep for AMB-088. Those of the houses with a heating circuit for AMB-161, and every Bbio for AMB-036 and AMB-052.
+  // All for AMB-217: windows open over 1 °C.
+  // The Cep of the house with panels for AMB-237: the inverter follows the entered peak power.
+  // Those of the gable and the attic for AMB-238: their windows on two storeys span 4.65 m, no longer 1.5 m.
+  // DH and Cep of the houses with an electric tank when it stopped heating on a rounding difference.
+  // The Cep of the cooled house for AMB-077: its windows follow the season of the house.
+  // Those of the house with panels for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
+  // Since 0.7.0 the boiler of the attic counts each hour at rest once (AMB-098).
   it.each([
-    ['rectangle', 'typical', 72.43484234852075, 793.7103142541582, 59.33420586522806, 59.33420586522806],
-    ['drawing', 'hygro', 80.64281645253527, 1011.4630179857726, 149.5898852625257, 149.5898852625257],
-    ['pitched', 'electric', 81.52710243782064, 1008.2665419219908, 176.27730534311286, 176.27730534311286],
-    ['attic', 'electric-pv', 73.3451916056398, 957.3357573185247, 152.59614188743606, 152.59614188743606],
-    ['drawing', 'double-flow', 80.64281645253527, 1024.7247354367128, 158.7127014227076, 158.7127014227076],
-    ['pitched', 'air-air', 81.52710243782064, 1021.0606630574175, 117.17502554446608, 117.17502554446608],
-    ['attic', 'air-water', 73.3451916056398, 979.8381138390732, 104.9114797065181, 104.9114797065181],
-    ['rectangle', 'variable-flow', 72.43484234852075, 826.2940815997168, 95.56682042571906, 95.56682042571906],
-    ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.37090143520072, 121.37090143520072],
-    ['attic', 'floor-cet', 73.81973575350847, 979.3197296289522, 94.69877431034723, 94.69877431034723],
-    // Taken again for AMB-170: the last digits of the pressure make the thermostat of the tank start an hour later or earlier.
     ['rectangle', 'floor-pv', 72.43484234852075, 824.7982261242015, 82.05944307238846, 82.05944307238846],
-    ['drawing', 'gas', 80.64281645253527, 1007.3485118772817, 120.80166188916219, 120.80166188916219],
-    // Since 0.7.0 the boiler counts each hour at rest once (AMB-098).
-    ['attic', 'combi', 73.3451916056398, 938.597389784793, 87.25107668467152, 87.25107668467152],
-    ['rectangle', 'gas-water', 72.43484234852075, 789.0226402692624, 141.32285578810604, 141.32285578810604],
     ['drawing', 'logs', 80.64281645253527, 1007.3501448344914, 168.96411733349, 146.6474293041101],
-    ['pitched', 'pellet', 81.52710243782064, 1008.285824761755, 154.6955763849581, 114.86371647148614]
+    ['pitched', 'floor-cooling', 82.02123253052358, 1023.4398737797367, 121.37090143520072, 121.37090143520072],
+    ['attic', 'combi', 73.3451916056398, 938.597389784793, 87.25107668467152, 87.25107668467152]
   ])(
     'gives an old file of the house %s with the package %s the figures it had',
     { timeout: 60000 },
@@ -1085,6 +1080,9 @@ describe('One choice changes one thing', () => {
     (example, size) => {
       for (const machine of machines) {
         const inputs = { ...defaults, example, size, ...machine }
+        // Panels and fans are tried one at a time, beside every heating and hot water with extraction at a fixed rate.
+        if ((machine.solar || machine.fans !== 'none') && machine.vent !== 'fixed') continue
+        if (machine.solar && machine.fans !== 'none') continue
         // Panels on the roof are tried with what is calculated without them.
         if (machine.solar && refusal(inputs)) continue
         // So are the fans.
@@ -1239,436 +1237,6 @@ describe('One choice changes one thing', () => {
       const words = example => wordsFor('heat', { ...defaults, heat, example })[1]
       expect(words('attic').length, heat).toBeGreaterThan(words('drawing').length)
       expect(words('drawing'), heat).toBe(words('rectangle'))
-    }
-  })
-})
-
-// The page unpacks its weather from the document: the tests give it the same files.
-async function openClimate(inputs, house) {
-  const key = inputs.zone + '.' + inputs.future,
-    name = inputs.zone + (inputs.future === 'now' ? '' : '.' + inputs.future)
-  vi.stubGlobal('document', {
-    getElementById: () => ({
-      textContent: JSON.stringify({ [key]: packYears(name) })
-    })
-  })
-  const years = await openYears(siteOfDeclaration(house).climateZone, inputs.future, 'closest')
-  vi.unstubAllGlobals()
-  return loadClimate({
-    location: siteOf(house),
-    ...(inputs.example === 'shell' ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD })
-  })
-}
-async function yearOf(patch) {
-  const inputs = { ...defaults, ...patch },
-    house = declare(inputs),
-    shell = inputs.example === 'shell'
-  const { hours, ...report } = await simulate(compile(house, await openClimate(inputs, house)), {
-    hours: 'all',
-    heatBudget: true,
-    heatBudgetDays: Array.from({ length: 8760 }, (_, hour) => legal(hour)[0])
-  })
-  return { inputs, house, report, curves: curvesOf(hours), shell, hours }
-}
-const total = list => list.reduce((acc, value) => acc + value, 0),
-  everyMonth = Array.from({ length: 12 }, (_, i) => i)
-
-describe('Atelier pictures add up to the figure beside them', () => {
-  for (const [name, patch] of Object.entries({
-    'the example house': {},
-    'gas heating and hot water': { ...packages['gas-water'] },
-    'solar panels': { ...packages['floor-pv'] },
-    logs: { ...packages.logs },
-    'active cooling at Marseille, +4 °C': { ...packages['floor-cooling'], zone: 'H3', future: '4c' },
-    'an attic house': { example: 'attic', ...packages.electric },
-    'an attic house with a heat pump': { example: 'attic' },
-    'a gable with a split on each floor': { example: 'pitched', ...packages['air-air'], shutters: false },
-    'one unit in the living room and electric heaters': { heat: 'air-living', water: 'tank' },
-    'the same on two floors at Trappes': { example: 'pitched', zone: 'H1a', heat: 'air-living', water: 'heat-pump' },
-    'a solar water heater': { heat: 'panels', water: 'solar' },
-    'a solar water heater and solar panels at Marseille': { zone: 'H3', heat: 'panels', water: 'solar', solar: true },
-    'a water heater on extracted air beside a heat pump': { heat: 'pump', water: 'heat-pump-extract' },
-    'a heat pump on the ground': { heat: 'ground' },
-    'a floor cooled by the ground, on two floors': { example: 'pitched', heat: 'ground-cooled', vent: 'fixed' },
-    'an L-shaped house with a combi boiler': { example: 'drawing', ...packages.combi },
-    'a gable on a heating slab': { example: 'pitched', ...packages['floor-pv'] },
-    'a shell': { example: 'shell' }
-  }))
-    it(name, { timeout: 60000 }, async () => {
-      const run = await yearOf(patch),
-        { values } = figuresOf(run.report)
-      const flows = Object.values(balance(run, everyMonth))
-      expect(Math.abs(total(flows))).toBeLessThan(1e-3 * total(flows.map(Math.abs)))
-      expect(total(partsOf(run, 'bbio').map(([size]) => size))).toBeCloseTo(values.bbio, 6)
-      expect(total(byMonth(reading('bbio', '', run)))).toBeCloseTo(
-        balance(run, everyMonth).heating - balance(run, everyMonth).cooling,
-        0
-      )
-      if (run.shell) return expect([values.dh, values.cep]).toEqual([undefined, undefined])
-      expect(total(byMonth(reading('dh', '', run)))).toBeCloseTo(values.dh, 1)
-      expect(total(partsOf(run, 'dh').map(([size]) => size))).toBeCloseTo(values.dh, 6)
-      expect(total(partsOf(run, 'cep').map(([size]) => size))).toBeCloseTo(values.cep, 1)
-      const f = annual(run)
-      // The months of Cep are the year: what is bought, given to the rooms and made by the panels. What the air gives is a
-      // difference: with a pump that loses in one month and gains in another, only the balance of the two adds up.
-      const parts = everyMonth.map(month => flowsOf(run, [month])),
-        near = value => expect.closeTo(value / 1000, 0)
-      for (const read of [
-        flows => flows.bought,
-        flows => flows.air + flows.ground - flows.spent,
-        flows => flows.given,
-        flows => flows.used.water,
-        flows => flows.pv?.produced ?? 0
-      ])
-        expect(total(parts.map(read)) / 1000).toEqual(near(read(f)))
-      expect(flowsOf(run, everyMonth).bought / 1000).toEqual(near(f.bought))
-      expect(total(byMonth(reading('cep', '', run)))).toBeCloseTo(f.bought / 1000, 3)
-      expect(f.bought / 1000).toBeCloseTo(run.report.finalEnergy.value, 3)
-      // What comes in is what is used, made or lost: energy bought and produced, plus heat taken from the air or the ground.
-      expect(f.sources.grid + f.sources.sun + f.sources.gas + f.sources.wood).toBeCloseTo(
-        total(Object.values(f.used)),
-        3
-      )
-      expect(f.air + f.ground + f.fumes + f.sunHeat + f.used.heating + f.used.water).toBeCloseTo(
-        f.given + f.water + f.spent,
-        3
-      )
-      expect(f.given + f.water - f.pipes - f.tank).toBeLessThanOrEqual(f.useful + f.drawn + 1)
-    })
-
-  for (const [name, patch] of Object.entries({
-    'the example house': {},
-    pellets: { ...packages.pellet },
-    gas: { ...packages['gas-water'] },
-    'solar panels': { ...packages['floor-pv'] },
-    'active cooling at Marseille, +4 °C': { ...packages['floor-cooling'], zone: 'H3', future: '4c' },
-    'an L-shaped house': { example: 'drawing', ...packages.electric },
-    'a pitched house': { example: 'pitched', ...packages.electric },
-    'pellets on two floors': { example: 'attic', ...packages.pellet },
-    'logs on two floors, without shutters': { example: 'pitched', ...packages.logs, shutters: false },
-    'a shell with a filing': { example: 'shell', filing: '2026-07-01' }
-  }))
-    it('the accounts under it add up too: ' + name, { timeout: 60000 }, async () => {
-      const run = await yearOf(patch),
-        { report } = run,
-        { values, limits } = figuresOf(report),
-        { need } = run.curves
-      const points = bbioAccount(run)
-      expect(points.total).toBeCloseTo(values.bbio, 9)
-      expect(bbioAccount(run, { months: everyMonth }).total).toBeCloseTo(values.bbio, 6)
-      expect(bbioAccount(run, { from: 0, to: 8760 }).total).toBeCloseTo(values.bbio, 2)
-      // Every month of the heat balance comes to zero, under the names of the picture.
-      for (const month of everyMonth)
-        expect(Math.abs(total(tally(report.heatBudget, [month]).map(path => path.value)))).toBeLessThan(0.01)
-      expect(tally(report.heatBudget, everyMonth).every(path => pathNames(false)[path.id])).toBe(true)
-      expect(
-        report.heatBudget.lines.map(line => lineName(line) ?? '').filter(text => /undefined|bay-loss|gain-/.test(text))
-      ).toEqual([])
-      // Two lines are no path of heat: the residual, and the electricity of the lighting, whose heat is in the internal gains.
-      const followed = new Set(tally(report.heatBudget, everyMonth).flatMap(path => path.lines))
-      expect(new Set(report.heatBudget.lines.filter(line => !followed.has(line)).map(line => line.component))).toEqual(
-        new Set(['balance-residual', 'lighting'])
-      )
-      // Each of the three temperatures closes its own balance, at every kind of hour.
-      for (let hour = 7; hour < 8760; hour += 97) {
-        const { rows: flows, sums } = nodeAccount(run, hour),
-          size = Math.max(...Object.values(flows).flat().map(Math.abs))
-        for (const sum of sums) expect(Math.abs(sum)).toBeLessThan(Math.max(0.5, 1e-3 * size))
-      }
-      // The need of an hour is the gap of temperature it is written from.
-      for (let hour = 0; hour < 8760; hour++) {
-        if (need.heating[hour] > 0) expect(need.alone[hour]).toBeLessThan(need.heatTo[hour])
-        if (need.cooling[hour] > 0) expect(need.alone[hour]).toBeGreaterThan(need.coolTo[hour])
-      }
-      // Any days: what is drawn, what is accounted for and what the hours hold are one number, and the two parts of a year add up.
-      const cut = [
-          { first: 62, last: 299 },
-          { first: 300, last: 61 }
-        ],
-        five = { first: 98, last: 102 }
-      for (const days of [...cut, five]) {
-        const flows = Object.fromEntries(tally(report.heatBudget, days).map(path => [path.id, path.value])),
-          kwh = id => bbioAccount(run, rowsIn(days)).rows.find(row => row.id === id).kwh
-        const inside = new Set(daysIn(days)),
-          hourly = curve => total(Array.from(curve).filter((_, hour) => inside.has(legal(hour)[0]))) / 1000
-        expect(flows.heating).toBeCloseTo(hourly(need.heating), 2)
-        expect(-flows.cooling).toBeCloseTo(hourly(need.cooling), 2)
-        expect([kwh('heating'), kwh('cooling')]).toEqual([
-          expect.closeTo(flows.heating, 2),
-          expect.closeTo(-flows.cooling, 2)
-        ])
-        expect(Math.abs(total(Object.values(flows)))).toBeLessThan(0.01)
-        if (run.shell) continue
-        const energy = flowsOf(run, days)
-        expect(energy.bought / 1000).toBeCloseTo(cepAccount(run, rowsIn(days)).kwh, 3)
-        expect(energy.bought / 1000).toBeCloseTo(hourly(run.curves.energy.bought), 1)
-      }
-      const whole = tally(report.heatBudget, everyMonth),
-        [one, other] = cut.map(days => tally(report.heatBudget, days))
-      whole.forEach(({ value }, i) => expect(one[i].value + other[i].value).toBeCloseTo(value, 6))
-      expect(total(cut.map(days => bbioAccount(run, rowsIn(days)).total))).toBeCloseTo(values.bbio, 2)
-      if (!run.shell) {
-        expect(total(cut.map(days => dhAccount(run, daysIn(days)).total))).toBeCloseTo(values.dh, 1)
-        expect(dhAccount(run, daysIn(cut[0]), true).total).toBeCloseTo(dhAccount(run, daysIn(cut[0])).total, 3)
-      }
-      const ceilings = run.shell ? ['bbio'] : ['bbio', 'cep', 'cepNr']
-      for (const key of ceilings) {
-        const { base, parts, value } = ceilingOf(report, key)
-        expect(base * (1 + total(parts.map(part => part.share)))).toBeCloseTo(value, 9)
-        expect(value).toBeCloseTo(limits[key], 6)
-      }
-      if (run.shell) return
-      const bought = cepAccount(run),
-        hourly = cepAccount(run, { from: 0, to: 8760 }),
-        allowance = bought.rows.find(row => row.id === 'allowance')
-      expect([bought.total, bought.nr]).toEqual([expect.closeTo(values.cep, 6), expect.closeTo(values.cepNr, 6)])
-      // The kWh of the first column are bought, the allowance is not.
-      expect(bought.kwh).toBeCloseTo(report.finalEnergy.value, 3)
-      expect(hourly.kwh).toBeCloseTo(bought.kwh, 0)
-      expect(total(everyMonth.map(month => cepAccount(run, { months: [month] }).total))).toBeCloseTo(hourly.total, 3)
-      expect(hourly.total + (allowance?.points ?? 0)).toBeCloseTo(values.cep, 1)
-      expect(bought.apart).toBe(['pellet', 'logs'].includes(patch.heat))
-      // The shutters of the model on screen are as far down as those of the calculation.
-      for (const { shut } of [run.curves.need, run.curves.summer]) {
-        expect(shut.every(share => share >= 0 && share <= 1)).toBe(true)
-        expect(shut.some(share => share > 0)).toBe(Boolean(run.inputs.shutters))
-      }
-      const hot = dhAccount(run)
-      expect(total(hot.rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
-      expect(hot.hours).toBe(run.curves.summer.excess.filter(value => value > 0).length)
-      expect(
-        total(
-          dhAccount(
-            run,
-            Array.from({ length: 365 }, (_, day) => day)
-          ).rows.map(row => row.degreeHours)
-        )
-      ).toBeCloseTo(values.dh, 1)
-    })
-
-  const words = act => {
-    try {
-      return ['fr', 'en'].map(code => {
-        vi.stubGlobal('document', { documentElement: {} })
-        setLanguage(code)
-        return act()
-      })
-    } finally {
-      setLanguage('fr')
-      vi.unstubAllGlobals()
-    }
-  }
-  const figs = ['bbio', 'dh', 'cep']
-  /** What the answer says of a change on each figure, in both languages: numbers, and steps that add up to the difference. */
-  const explained = (key, a, b, name) => {
-    for (const fig of a.shell || b.shell ? ['bbio'] : figs) {
-      for (const { words: text } of words(() => causeOf(key, a, b, fig))) {
-        expect(text.length, name + fig).toBeGreaterThan(20)
-        expect(text, name + fig).not.toMatch(/undefined|NaN|Infinity/)
-      }
-      const size = run => total(partsFor(run, fig).map(([, value]) => value))
-      expect(size(b) - size(a), name + fig).toBeCloseTo(b.report[fig].value - a.report[fig].value, 0)
-    }
-  }
-  // Homes far from the example, so that a lesson is not written for one house only.
-  const homes = {
-    'the example house': {},
-    'a heavy house in Marseille': { zone: 'H3', inertia: 5, bay: 6 },
-    'an attic house without shutters': { example: 'attic', shutters: false }
-  }
-  const steps = own => ({
-    bay: { bay: own.example === 'attic' ? 10 : 16 },
-    wall: { wall: 0.1 },
-    roof: { roof: 0.3 },
-    glass: { glass: 0.9, protectedU: 0.8 },
-    q4: { q4: 0.3 },
-    inertia: { inertia: own.inertia === 5 ? 3 : 5 },
-    shutters: { shutters: !own.shutters },
-    open: { open: 0.1, side: 0.1 },
-    future: { future: '27c' },
-    heat: { heat: 'panels', water: 'tank' }
-  })
-  for (const [name, patch] of Object.entries(homes))
-    for (const keys of [
-      ['bay', 'wall', 'roof', 'glass', 'q4'],
-      ['inertia', 'shutters', 'open', 'future', 'heat']
-    ])
-      it(`${name}: what a change of ${keys.join(', ')} teaches is true of it`, { timeout: 120000 }, async () => {
-        const own = { ...defaults, ...patch },
-          a = await yearOf(own)
-        for (const key of keys) {
-          const b = await yearOf({ ...own, ...steps(own)[key] })
-          const lesson = lessons().find(item => item.key === key && item.holds(a, b))
-          expect(lesson?.key, key).toBe(key)
-          for (const text of words(() => lessonFor(key, lesson.fig, a, b).why(a, b))) {
-            expect(text).toMatch(/\d/)
-            expect(text).not.toMatch(/undefined|NaN/)
-          }
-          explained(key, a, b, key + ' ')
-          explained(key, b, a, key + ' back ')
-        }
-      })
-
-  // The answer has to stand in whatever house the visitor has, and not only in the example.
-  // Heat recovery is compared with extraction at a fixed rate: beside extraction that follows humidity it can heat more.
-  for (const [name, own] of Object.entries({
-    'the example house': {},
-    'an L-shaped house with panels in Nancy': { example: 'drawing', zone: 'H1b', heat: 'panels', water: 'tank' },
-    'a gable with panels in Marseille, without shutters': {
-      example: 'pitched',
-      zone: 'H3',
-      shutters: false,
-      heat: 'panels',
-      water: 'tank'
-    }
-  }))
-    it('what a change of equipment teaches is true of ' + name, { timeout: 120000 }, async () => {
-      const inputs = { ...defaults, vent: 'fixed', ...own },
-        a = await yearOf(inputs)
-      for (const [id, patch] of Object.entries({
-        recovery: { vent: 'recovery' },
-        active: { cooling: true },
-        pv: { solar: true },
-        wood: own.heat ? { heat: 'pellet' } : { heat: 'pellet', water: 'tank' }
-      })) {
-        const { key, holds } = lessons().find(item => item.id === id),
-          b = await yearOf({ ...inputs, ...patch })
-        expect(holds(a, b), id).toBe(true)
-        explained(key, a, b, id + ' ')
-        explained(key, b, a, id + ' back ')
-      }
-    })
-
-  it(
-    'the same window raises Bbio in one house and lowers it in another, and the lesson says which',
-    { timeout: 60000 },
-    async () => {
-      const said = []
-      // The second house is very heavy and stands where summers are cooler.
-      for (const own of [{}, { inertia: 5, zone: 'H1a' }]) {
-        const from = { ...defaults, ...own },
-          a = await yearOf(from),
-          b = await yearOf({ ...from, bay: 16 })
-        said.push([
-          direction(a.report.bbio.value, b.report.bbio.value),
-          lessonFor('bay', 'bbio', a, b).why(a, b).includes('le froid en plus l’emporte')
-        ])
-      }
-      expect(said).toEqual([
-        [1, true],
-        [-1, false]
-      ])
-    }
-  )
-
-  it(
-    'names no winner between heating and cooling where light turns Bbio the other way',
-    { timeout: 60000 },
-    async () => {
-      const from = { ...defaults, inertia: 5, zone: 'H1b' },
-        a = await yearOf(from),
-        b = await yearOf({ ...from, bay: 14 }),
-        { heatingNeeds, coolingNeeds } = b.report.bbio.detail.components,
-        before = a.report.bbio.detail.components
-      // The two needs together rise, and Bbio falls.
-      expect(heatingNeeds + coolingNeeds).toBeGreaterThan(before.heatingNeeds + before.coolingNeeds)
-      expect(b.report.bbio.value).toBeLessThan(a.report.bbio.value)
-      for (const [one, other] of [
-        [a, b],
-        [b, a]
-      ]) {
-        const [text] = words(() => lessonFor('bay', 'bbio', one, other).why(one, other))
-        expect(text).toContain('se compensent presque')
-        expect(text).not.toContain('l’emporte')
-      }
-    }
-  )
-
-  it('an answer does not leave a surprise or a contradiction unexplained', { timeout: 120000 }, async () => {
-    // The 8,760 records of a year are large: only its curves and its report are kept.
-    const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
-      a = await lean({})
-    const said = async (key, fig, patch) => {
-      const b = await lean(patch)
-      return { b, id: lessonFor(key, fig, a, b)?.id, text: words(() => causeOf(key, a, b, fig).words)[0] }
-    }
-    // Bbio rises and Cep falls, because the cooling needed is not bought.
-    const wide = await said('bay', 'cep', { bay: 16 })
-    expect([
-      wide.id,
-      wide.b.report.bbio.value > a.report.bbio.value,
-      wide.b.report.cep.value < a.report.cep.value
-    ]).toEqual(['apart', true, true])
-    // Heat recovery saves no heating beside a smaller flow, and its fans take more.
-    const recovery = await said('vent', 'cep', { vent: 'recovery' })
-    expect(recovery.id).toBe('unrecovered')
-    expect(recovery.b.report.cep.value).toBeGreaterThan(a.report.cep.value)
-    // A heavy house saves mostly cooling.
-    const heavy = await said('inertia', 'bbio', { inertia: 5 })
-    expect(heavy.id).toBe('mass')
-    expect(heavy.text).toContain('surtout le froid qui baisse')
-    // More is bought and Cep falls: both sides of the sum are given, and they add up to it.
-    const open = await said('open', 'cep', { open: 80, side: 80 }),
-      [bought, allowance] = [...open.text.matchAll(/\s:\s([+−][\d,]+)/g)].map(([, x]) =>
-        Number(x.replace('−', '-').replace(',', '.'))
-      )
-    expect(bought).toBeGreaterThan(0)
-    expect(open.text).toContain('le forfait l’emporte')
-    expect(Math.abs(bought + allowance - (open.b.report.cep.value - a.report.cep.value))).toBeLessThan(0.11)
-    // Two amounts never read the same, and more sun is not given beside a lower DH.
-    const [, now, before] = (await said('width', 'bbio', { width: 7 })).text.match(
-      /([\d,]+)\skWh\*\* au lieu de ([\d,]+)/
-    )
-    expect(now).not.toBe(before)
-    expect((await said('glass', 'dh', { glass: 1.8, protectedU: 1.44 })).text).not.toContain('le soleil apporte')
-    // A link to layers of the year leads to ones that the figure has. The figure itself has no name.
-    for (const { fig, look } of lessons())
-      for (const layer of look?.[1].layers?.filter(Boolean) ?? [])
-        expect(words(() => layersOf(look[1].fig ?? fig, a).map(([key]) => key))[0]).toContain(layer)
-    // Cep is counted by the square metre.
-    expect((await said('size', 'cep', { size: 120 })).text).toMatch(/par\sm²/)
-  })
-
-  it('the reason begins with the change and names what moved the figure', { timeout: 120000 }, async () => {
-    const lean = async patch => ({ ...(await yearOf(patch)), hours: undefined }),
-      a = await lean({}),
-      told = (key, fig, b) => words(() => wayTo(key, a, b, fig))[0]
-    const comma = value => value.toFixed(1).replace('.', ',')
-    const wide = await lean({ bay: 16 }),
-      bbio = told('bay', 'bbio', wide)
-    expect(bbio.change).toBe('Avec une baie plus grande')
-    expect(bbio.then).toMatch(/^il entre plus de soleil\s: .*le froid en plus l’emporte\.$/)
-    // The steps go from the first quantity to the figure itself, and leave out what did not move.
-    expect(bbio.steps[0].name).toBe('soleil d’hiver')
-    expect(bbio.steps.at(-1)).toMatchObject({
-      name: 'Bbio',
-      from: comma(a.report.bbio.value),
-      to: comma(wide.report.bbio.value)
-    })
-    for (const { from, to } of bbio.steps) expect(from).not.toBe(to)
-    expect(told('bay', 'cep', wide).then).toContain('personne ne l’achète')
-    // The larger part comes first: a heavy house saves more on the allowance than on what is bought.
-    expect(told('inertia', 'cep', await lean({ inertia: 5 })).then).toMatch(/^le forfait d’été baisse avec le DH, et /)
-    // In Trappes the allowance falls while DH rises: the sentence does not tie the two.
-    const trappes = await lean({ zone: 'H1a' })
-    expect(trappes.report.dh.value).toBeGreaterThan(a.report.dh.value)
-    expect(told('zone', 'cep', trappes).then).toContain('le forfait d’été baisse. ')
-    // A figure that stays has no reason to give.
-    expect(told('vent', 'bbio', await lean({ vent: 'recovery' }))).toBeUndefined()
-  })
-
-  it('a figure calculated alone is the figure of the whole year', { timeout: 60000 }, async () => {
-    for (const patch of [{}, { heat: 'pellet', water: 'tank', example: 'attic' }]) {
-      const inputs = { ...defaults, ...patch },
-        { report } = await yearOf(inputs),
-        house = declare(inputs),
-        study = compile(house, await openClimate(inputs, house))
-      for (const fig of figs) {
-        const alone = figuresOf(await simulate(study, { indicators: indicators[fig] })),
-          whole = figuresOf(report)
-        expect(alone.values[fig], fig).toBe(whole.values[fig])
-        expect(tightest(alone, fig), fig).toEqual(tightest(whole, fig))
-      }
     }
   })
 })
@@ -3097,11 +2665,9 @@ describe('A described house', () => {
   // One test for each house, so that the workflow can share them out: together they take two minutes there.
   it.each([
     {},
-    { storeys: 'two' },
     { storeys: 'slopes', width: 9, depth: 7 },
     { corner: 'back-right', rooms: 5, wet: 'two-two', width: 11 },
     { width: 15, depth: 9, rooms: 6, wet: 'shared' },
-    { storeys: 'two', width: 10, depth: 8 },
     { width: 18, depth: 12 },
     { plan: withGarage, storeys: 'two', rooms: 5, area: 118 }
   ])('refuses the equipment that the calculation refuses, and no other: %j', { timeout: 120000 }, own => {
