@@ -86,6 +86,23 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     expect(used.blown.fan).toBeGreaterThan(2000)
     expect(empty.blown).toEqual(used.blown)
   })
+  it('gives the rooms the same air before it heats or cools when the temperature of its air follows their need (AMB-595)', () => {
+    const own = again('OPTIMISED'), other = again('STANDARD', { recirculation: { ...recirculation, control: 'OPTIMISED', follows: 'TEMPERATURE' } })
+    for (const [i, now] of [at(5), at(14), at(19, { inUse: false }), at(30)].entries()) expect(other.advance({ ...now, hour: i + 1 })).toEqual(own.advance({ ...now, hour: i + 1 }))
+  })
+  it('blows in the fresh air that people need when its flow follows their need, and more while water evaporates in warm rooms (AMB-595)', () => {
+    const side = { terminals: [{ ...terminal(1000, 100), freshFlowInUse: 400 }], ducts: tight }, fans = { supply: { ...fan(500, 20), freshInUseW: 100 }, extract: { ...fan(500, 20), freshInUseW: 100 } }
+    const variable = more => again('STANDARD', { supply: side, extract: side, fans, recirculation: { ...recirculation, follows: 'FLOW' }, exchanger: 'NONE', ...more })
+    const plain = variable({}), wet = variable({ evaporativeCooling: { roomsAboveC: 23, flow: { startsAfterK: 1, overK: 2 } } })
+    const hours = (machine, rooms) => rooms.map(([room, inUse], i) => machine.advance({ ...at(14, { inUse, previousAir: air(room, 1.2, 0.01) }), hour: i + 1 }).unit)
+    const dry = hours(plain, [[26, true], [26, false]])
+    expect(dry.map(({ blown, freshShare, electricityW }) => [blown.group, freshShare, electricityW])).toEqual([[400, 1, 200], [100, 1, 40]].map(row => row.map(value => expect.closeTo(value, 9))))
+    // It rises from 24 °C to all at 26 °C, and falls from 25 °C to the least at 23 °C. Drawn out, half of the way is 700 m³/h.
+    const drawn = hours(wet, [[23.5, true], [25, true], [26, true], [25.5, true], [24, true], [22.9, true], [26, false]]).map(unit => unit.drawn.group)
+    ;[400, 700, 1000, 1000, 700, 400, 100].forEach((flow, i) => expect(Math.abs(drawn[i] - flow)).toBeLessThan(3))
+    expect(() => variable({ fans: { supply: fan(500), extract: fan(500) } })).toThrow(/freshInUseW/)
+    expect(() => variable({ evaporativeCooling: { roomsAboveC: 23 } })).toThrow(/startsAfterK/)
+  })
   it('is a unit with fresh air alone when all of its air must be fresh', () => {
     const all = { terminals: [{ ...terminal(1000, 1000), freshFlowInUse: 1000 }], ducts: tight }, plain = { terminals: [terminal(1000, 1000)], ducts: tight }
     const [one, other] = [again('STANDARD', { supply: all, extract: plain }), ventilation(unitOf({ supply: plain, extract: plain }))].map(machine => machine.advance(at(5)))

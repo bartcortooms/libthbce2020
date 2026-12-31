@@ -325,6 +325,8 @@ const read: Partial<Record<Code, string>> = {
     'Un système qui ne fait qu’extraire l’air sert plusieurs groupes. Chacun a ses bouches et ses conduits, et une part du ventilateur selon l’air qu’il donne (annexe III, éq. 642). Aucune étude avec un tel système n’a encore été comparée (AMB-586).',
   OFFICE_RECIRCULATION:
     'Une centrale à débit constant qui souffle de nouveau une partie de l’air repris (type 2, annexe III, § 6.3.3.4.3). La part d’air neuf dépend de l’heure et des températures (éq. 432 à 441). Aucune étude avec une telle centrale n’a encore été comparée (AMB-587).',
+  OFFICE_UNIT_BY_NEED:
+    'Une centrale qui chauffe ou refroidit les locaux selon leur besoin, par la température de son air (type 3) ou par son débit (type 4). Pendant la période où le DH est compté, il n’y a ni chauffage ni refroidissement : le premier calcul de l’heure suffit (annexe III, § 6.3.3.1.5). Aucune étude avec une telle centrale n’a encore été comparée (AMB-595).',
   FRESH_SHARE_CONTRADICTED:
     'La part d’air neuf écrite pour la centrale (T_aux_AN) n’est pas celle de ses débits. Le texte de 2020 n’utilise pas ce champ : ses débits comptent (annexe III, éq. 393, AMB-587).',
   OFFICE_AIR_INLETS:
@@ -497,6 +499,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   OFFICE_RECIRCULATION: () => [
     L('Centrale qui souffle de nouveau l’air des locaux', 'A unit that blows air from the rooms in again'),
     L('calculée : aucune étude semblable n’a été comparée', 'calculated: no study like this was compared')
+  ],
+  OFFICE_UNIT_BY_NEED: () => [
+    L('Centrale d’air qui suit le besoin des locaux', 'An air handling unit that follows the need of the rooms'),
+    L(
+      'calculée pour le DH : aucune étude semblable n’a été comparée',
+      'calculated for the DH: no study like this was compared'
+    )
   ],
   FRESH_SHARE_CONTRADICTED: () => [
     L('Part d’air neuf de la centrale', 'Share of fresh air of the unit'),
@@ -1680,6 +1689,13 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
       'The ventilation humidifies the air, or warms it to protect its exchanger from frost without a water circuit that we can calculate.'
     )
   ],
+  OFFICE_UNIT_COILS: () => [
+    L('la centrale d’air', 'the air handling unit'),
+    L(
+      'La centrale chauffe ou refroidit les locaux selon leur besoin. Nous ne calculons pas encore l’énergie de ses batteries.',
+      'The unit heats or cools the rooms by their need. We do not calculate the energy of its coils yet.'
+    )
+  ],
   OFFICE_LIFTS: () => [
     L('un ascenseur ou un escalier mécanique', 'a lift or an escalator'),
     L(
@@ -1718,8 +1734,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_VENTILATION_SYSTEM: () => [
     L('la ventilation', 'the ventilation'),
     L(
-      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux à débit fixe, avec ou sans recyclage de l’air, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
-      'In a building without homes we can calculate balanced units with a fixed airflow, with or without air from the rooms that is blown in again, systems that only draw air out and airing through windows. This file describes other ventilation.'
+      'Dans un bâtiment sans logements, nous savons calculer des centrales double flux, des centrales de traitement d’air, des systèmes qui ne font qu’extraire l’air et l’aération par les fenêtres. Ce fichier décrit une autre ventilation.',
+      'In a building without homes we can calculate balanced units, air handling units, systems that only draw air out and airing through windows. This file describes other ventilation.'
     )
   ],
   OFFICE_UNIT_CODE: () => [
