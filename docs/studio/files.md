@@ -15,6 +15,8 @@ Part of [Residential studio](../studio.md).
 
 A file that cannot be opened is named, with the reason and what to do. Nothing on screen changes.
 
+**One wrong value in a saved house or a link** is named: the setting in the words of the page and by its name in the file, the value that stands there, and what is accepted. The house is still refused as a whole, because without that value it would be another house. Any value between the ends of a range opens and is kept as it is written, also between two steps of a slider: the step belongs to the slider, which moves the value only when somebody moves the slider. What has a few kinds, such as the inertia class or the number of rooms, takes only those. The ranges are in `examples/studio/ranges.ts`, for the sliders and the files alike, and those of a described house in `own.ts`.
+
 **Voir une étude d’exemple · See an example study** opens an invented house, written as an RSEE by the page itself with the results of the Atelier. [What the page shows of a study](../rsee/atelier.md#in-the-atelier): its three figures and ceilings, our calculation of the same house beside them, and what the house is made of. Of a block of flats in two zones it shows a DH for each, with a switch over the picture. A study of your own first shows what was read of it, and asks for the settings that its file does not hold.
 
 **The list of houses.** Over the headline stands the house that the page is about, with a small drawing of itself. It opens the list: the example first, apart, then **Vos maisons · Your houses**, the last one opened on top. Under them are the ways to one more: describe it, or open a file. Until the visitor has a house, an empty plot beside the example leads there directly.

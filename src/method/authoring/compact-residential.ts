@@ -44,7 +44,8 @@ import { blowsAirIn, previousSupply } from '../core/ventilation/dh-supply-flow.j
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
 import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
-import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhPresenceDetection, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { FLOOR_EMITTER_KEYS, FLOOR_EMITTER_OPTIONAL_KEYS, floorEmitterOf, type FloorEmitterTechnical } from './heated-floors.js';
+import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhPresenceDetection, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { validResidualFlow, resolveSiteHeatingCircuit, resolveHeatingOutdoorLawSettings, assertHeatingTable96Applicability, HeatingOutdoorLawInputError, type HeatingOutdoorLawConventionalProvenance, hydronicRadiatorCircuitStrayKeys, type UnderfloorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuitDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
@@ -118,16 +119,6 @@ type SecondaryTechnical = Omit<DhStorageSecondaryDistributionDeclaration, 'group
 type TankSecondaryTechnical = Omit<TankSecondaryDeclaration, 'groupId' | 'networkId' | 'storageAssemblyId'>;
 type EcsEmitterTechnical = Omit<FullShareEcsEmitter, 'emitterId' | 'groupId' | 'generationId' | 'secondaryNetworkId' | 'groupArea' | 'usage'>;
 type HydraulicTechnical = Omit<UnderfloorHydraulicCircuitDeclaration, 'groupId' | 'groupCircuitId' | 'intergroupId' | 'generationId'>;
-type FloorEmitterTechnical = Pick<DhSingleUnderfloorEmitterInput, 'floorInertia' | 'ceilingBand' | 'temporalControl'> &
-  { internalResistanceM2KPerW: number;
-    /**
-     * Two storeys only (refused on one, and on the direct-Joule family): the integrated ground slab is the
-     * group's sole heating emitter, with no emitter on the upper storey. ✅ Annexe III §8.1.3.1.8 (A 18182)
-     * Rats = served useful area / A_gr, and Eqs 796–797 (A 18176–18199) Rat_eff = Rat_em / Σ Rat_em, so a
-     * sole emitter has Rat_eff = 1 for any Rats ≤ 1; the engine's `servedAreaRatio: 1` stands for Rat_eff,
-     * not Rats. Engine limit: one underfloor emitter per group, so upper-storey heated floors are not modelled.
-     */
-    storeyPlacement?: 'GROUND_SLAB_ONLY' };
 export interface CompactOrdinaryRoofSlope {
   construction: 'ORDINARY_DECLARED_ASSEMBLED'; uValue: number;
   colorClass: OpaqueSurfaceColorClass; source: string;
@@ -1043,7 +1034,7 @@ function validateHeatingOnlyAirWaterFamily(input: CompactHeatingOnlyAirWaterInpu
   const emitterPath = radiator ? 'installation.radiatorEmitter' : 'installation.floorEmitter';
   const floor = radiator
     ? closed(i.radiatorEmitter, emitterPath, ['spatialClass', 'ceilingBand', 'temporalControl', 'source', 'basis'])
-    : closed(i.floorEmitter, emitterPath, ['floorInertia', 'ceilingBand', 'temporalControl', 'internalResistanceM2KPerW'], ['storeyPlacement']);
+    : closed(i.floorEmitter, emitterPath, FLOOR_EMITTER_KEYS, FLOOR_EMITTER_OPTIONAL_KEYS);
   if (radiator && floor) need(named(floor.source) && isBasis(floor.basis), emitterPath, 'Attribute the actual radiator declaration.');
   if (floor) {
     const temporal = floor.temporalControl;
@@ -2221,7 +2212,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     else need(floorEmitter === undefined, 'installation.floorEmitter', 'This family has no integrated floor emitter.',
       { code: 'INVALID_DECLARATION' });
     if (isRecord(floorEmitter)) for (const key of Object.keys(floorEmitter))
-      need(['floorInertia', 'ceilingBand', 'temporalControl', 'internalResistanceM2KPerW', 'storeyPlacement'].includes(key),
+      need([...FLOOR_EMITTER_KEYS, ...FLOOR_EMITTER_OPTIONAL_KEYS].includes(key),
         `installation.floorEmitter.${key}`, 'Unknown compact floor-emitter field.', { code: 'INVALID_DECLARATION' });
   }
   if (reasons.length > 0) return { status: 'invalid', reasons };
@@ -2648,12 +2639,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     const ecsGenerationId = `${buildingId}-ecs-generation`, networkId = `${buildingId}-ecs-network`;
     const { source: productSource, basis: productBasis, ...technical } = globalThis.structuredClone(i.heatingGenerator);
     const generator: HydronicHeatingHeatPumpDeclaration = { ...technical, generatorId, generationId, groupId, service: 'HEATING' };
-    const emitter: DhSingleUnderfloorEmitterInput = { kind: 'SINGLE_HYDRONIC_UNDERFLOOR', integratedFloorId: floorId,
-      floorInertia: i.floorEmitter.floorInertia, ceilingBand: i.floorEmitter.ceilingBand,
-      temporalControl: globalThis.structuredClone(i.floorEmitter.temporalControl),
-      servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
-      backLoss: { boundary: 'EXTERIOR_OR_UNHEATED', internalResistanceM2KPerW: i.floorEmitter.internalResistanceM2KPerW,
-        equivalentFloorUValueWPerM2K: floor.uValue } };
+    const emitter = floorEmitterOf(i.floorEmitter, { id: floorId, uValue: floor.uValue });
     const heatingInstallation: HeatingOnlyAirWaterInstallationDeclaration = { generator, emitter,
       hydraulic: { ...globalThis.structuredClone(i.hydraulic), groupId, generationId,
         groupCircuitId: `${buildingId}-hydraulic-group`, intergroupId: `${buildingId}-hydraulic-intergroup` },
@@ -3376,13 +3362,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     ? { kind: 'SINGLE_HYDRONIC_RADIATOR', spatialClass: i.radiatorEmitter.spatialClass,
       ceilingBand: i.radiatorEmitter.ceilingBand, temporalControl: i.radiatorEmitter.temporalControl,
       servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' }
-    : { kind: 'SINGLE_HYDRONIC_UNDERFLOOR',
-    integratedFloorId: floorId, floorInertia: i.floorEmitter.floorInertia,
-    ceilingBand: i.floorEmitter.ceilingBand, temporalControl: i.floorEmitter.temporalControl,
-    servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
-    backLoss: { boundary: 'EXTERIOR_OR_UNHEATED',
-      internalResistanceM2KPerW: i.floorEmitter.internalResistanceM2KPerW,
-      equivalentFloorUValueWPerM2K: floor.uValue } };
+    : floorEmitterOf(i.floorEmitter, { id: floorId, uValue: floor.uValue });
   const groupEmitter: DhSharedHpGroupEmitterInput = i.kind !== RADIATOR_INSTALLATION || i.electricEmitter === undefined ? emitter
     : radiatorsWithElectric(i, i.electricEmitter, buildingId, groupId);
   const hydraulic: SharedHpGroupHydraulicCircuitDeclaration = { ...i.hydraulic, groupId,

@@ -15,7 +15,9 @@ import { holdsHome, homeXmlOf } from './plan-import-zip.ts'
 import { canBeHome, recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
 import { hasToTell } from './study-read.ts'
+import { Refused } from './plan-house.ts'
 import { readLink } from './studies.ts'
+import { WrongSetting } from './wrong-setting.ts'
 import { untouched } from './houses.ts'
 import { askWeather, offerYears } from './weather-sheet.ts'
 import { isWorkbook } from './workbook.ts'
@@ -451,10 +453,12 @@ export function restoreFromLink() {
     enter({ made: savedHouse(L('La maison du lien', 'The house of the link'), 'link', study), view: viewOf(study) })
     emit('language')
     return true
-  } catch {
+  } catch (error) {
     // An unreadable address changes no setting and starts no calculation.
     state.warning =
-      L('Ce lien est incomplet ou abîmé. ', 'This link is incomplete or damaged. ') +
+      (error instanceof WrongSetting || error instanceof Refused
+        ? L('Ce lien n’a pas été ouvert. ', 'This link was not opened. ') + error.message + ' '
+        : L('Ce lien est incomplet ou abîmé. ', 'This link is incomplete or damaged. ')) +
       (state.houses.length === 1 && untouched({ ...onScreen(), inputs: state.inputs, start: state.start })
         ? L('La maison d’exemple est affichée.', 'The example house is shown.')
         : L('La maison affichée n’a pas changé.', 'The house on screen has not changed.'))

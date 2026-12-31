@@ -5,7 +5,9 @@ import { L } from './i18n.ts'
 import { refusedValue } from './messages.ts'
 import { isExpanded, prepare } from './compile.ts'
 import { declare, defaults } from './model.ts'
+import { Refused } from './plan-house.ts'
 import { maxBytes, readStudy } from './studies.ts'
+import { WrongSetting } from './wrong-setting.ts'
 import type { Study } from './studies.ts'
 import type { Inputs } from './types.ts'
 
@@ -171,6 +173,7 @@ export function recognise(name: string, text: string): Found {
     try {
       return { kind: 'saved', study: readStudy(value, false) }
     } catch (error) {
+      if (error instanceof WrongSetting || error instanceof Refused) throw error
       return refuse('setting', error)
     }
   }

@@ -30,6 +30,7 @@ import { slabM, soilOn, soilTrouble } from './plan-soil.ts'
 import { beyond, lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
+import { answerName, checkNumber, checkWord, inRange, unknown, unreadable } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
@@ -103,6 +104,8 @@ export interface Answers {
   cold: number
   wet: Wet
   recharge: Recharge
+  /** Where the heated floor of a house with an upper floor is. Asked only with such heating. */
+  heatedFloors: 'slab' | 'both'
   /** The windows of a side, in m². */
   frontGlass: number
   rightGlass: number
@@ -216,6 +219,7 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
     '2-0-2'
   ],
   recharge: ['any', 'night', 'day'],
+  heatedFloors: ['slab', 'both'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -223,16 +227,22 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
 }
 export const answerKeys = [...Object.keys(words), ...Object.keys(limits)] as Answer[]
 const isNumber = (key: Answer): key is NumberAnswer => Object.hasOwn(limits, key)
+/** Nobody has half a room. Every other number is a measure, and can lie between two steps of its field. */
+const endsOf = (key: NumberAnswer) => {
+  const [min, max] = limits[key]
+  return { min, max, only: key === 'rooms' ? [2, 3, 4, 5, 6, 7] : undefined }
+}
 /** Whether a value can be the answer to a question. A file or a link can hold anything. */
-export function fits(key: Answer, value: unknown) {
-  if (!isNumber(key)) return (words[key] as readonly unknown[]).includes(value)
-  const [min, max, step] = limits[key]
-  return (
-    typeof value === 'number' &&
-    value >= min &&
-    value <= max &&
-    Math.abs((value - min) / step - Math.round((value - min) / step)) < 1e-6
-  )
+export const fits = (key: Answer, value: unknown) =>
+  isNumber(key) ? inRange(value, endsOf(key)) : (words[key] as readonly unknown[]).includes(value)
+/** Whether a field can give this value itself. */
+export const onStep = (key: NumberAnswer, value: number) =>
+  fits(key, value) && Math.abs(rounded(key, value) - value) < 1e-6
+function checkAnswer(key: string, value: unknown) {
+  if (!answerKeys.includes(key as Answer)) return unknown(key)
+  const answer = key as Answer
+  if (isNumber(answer)) checkNumber(answerName(answer), key, value, endsOf(answer))
+  else checkWord(answerName(answer), key, value, words[answer])
 }
 /** The nearest value that a field takes. */
 export function rounded(key: NumberAnswer, value: number) {
@@ -275,23 +285,27 @@ const isPartly = (value: unknown) =>
       Array.isArray(steps) &&
       steps.every(step => Number.isInteger(step) && step >= 0 && step <= 3)
   )
+/** Whether the text is a plan as this page writes it. */
+function isPlan(text: unknown) {
+  try {
+    return typeof text === 'string' && planText(readPlan(text)) === text
+  } catch {
+    return false
+  }
+}
+const others: Record<string, (value: unknown) => boolean> = {
+  decided: value => Array.isArray(value) && value.every(item => decisions.includes(item as Decision)),
+  plan: isPlan,
+  example: value => value === true,
+  partly: isPartly
+}
 /** Reads a description. Throws when anything in it is not an answer. */
 export function read(text: string): Own {
   const own: unknown = JSON.parse(text)
   if (!own || typeof own !== 'object' || Array.isArray(own)) throw new TypeError('Expected a description of a house.')
-  for (const [key, value] of Object.entries(own)) {
-    const good =
-      key === 'decided'
-        ? Array.isArray(value) && value.every(item => decisions.includes(item as Decision))
-        : key === 'plan'
-          ? typeof value === 'string' && planText(readPlan(value)) === value
-          : key === 'example'
-            ? value === true
-            : key === 'partly'
-              ? isPartly(value)
-              : answerKeys.includes(key as Answer) && fits(key as Answer, value)
-    if (!good) throw new RangeError('Unknown answer: ' + key)
-  }
+  for (const [key, value] of Object.entries(own))
+    if (!Object.hasOwn(others, key)) checkAnswer(key, value)
+    else if (!others[key](value)) unreadable(key)
   const described = own as Own,
     why = described.plan && objection(described)
   if (why) throw new Refused(why)
@@ -480,7 +494,16 @@ const usualWet = (rooms: number): Wet => (rooms > 5 ? 'two' : 'one')
 /** Width and depth of a house of some 80 to 110 m². */
 const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [9, 8], slopes: [10, 8] }
 /** What is assumed whatever the other answers are. */
-const always = { place: '37', altitude: 'low', roof: 'attic', ends: 'gables', ceiling: 2.5, recharge: 'any' } as const
+const always = {
+  place: '37',
+  altitude: 'low',
+  roof: 'attic',
+  ends: 'gables',
+  ceiling: 2.5,
+  recharge: 'any',
+  // The usual house has radiators upstairs. Descriptions from before this question hold no answer, and keep their results.
+  heatedFloors: 'slab'
+} as const
 /** Every answer: the ones given, and what is assumed of the others. What cannot stand beside another answer gives way. */
 export const settle = (own: Own): Answers => settled(own).answers
 /** The walls of the questions, or those of a drawn plan. */
@@ -520,7 +543,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, roof, ends, ceiling, recharge } = { ...always, ...own },
+  const { place, altitude, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
     answers: Answers = {
       ...plan,
       place,
@@ -537,6 +560,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       cold: own.cold ?? 0,
       wet,
       recharge,
+      heatedFloors,
       frontGlass: 0,
       rightGlass: 0,
       backGlass: 0,

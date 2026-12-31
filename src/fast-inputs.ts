@@ -3,10 +3,11 @@
  * the library itself calculates with, so a house has no second reading. `index.ts` does not export these names.
  */
 export { planOf } from './study.js'
-export { startBbioParts, startGroups, startYear } from './start-year.js'
-// For the groups of one zone of homes.
+export { startBbioParts, startYear, startZones } from './start-year.js'
+// For homes in several groups or zones.
 export { zoneOfGroups } from './groups.js'
-export { peopleOfZone, sharedInZone } from './groups-together.js'
+export { zonesOf } from './zones-of-groups.js'
+export { peopleOfZone, sharedInZones } from './groups-together.js'
 export { meanHome } from './method/authoring/mean-home.js'
 export { prepareBbioParts } from './parts.js'
 export { rulesOfProfile } from './method/simulation/official-differences.js'
@@ -64,6 +65,7 @@ export { prepareThermodynamicWaterHeaterStorage } from './method/core/thermal-mo
 export { resolveThermodynamicWaterHeaterCondenser } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
 export { prepareSharedHeatPump } from './method/core/generation/shared-ground-heat-pump.js'
 export { prepareIndirectHpStorage } from './method/core/thermal-model/dh-indirect-hp-storage.js'
+export { prepareSharedBoilerTank } from './method/simulation/shared-boiler-tank.js'
 export { resolveSiteHeatingCircuit } from './method/core/thermal-model/underfloor-hydraulic-hour.js'
 export { prepareAirToAirHeatPump } from './method/core/generation/air-to-air-heat-pump.js'
 export { prepareAirToAirCooling, prepareAirToAirReversible } from './method/core/generation/air-to-air-cooling.js'

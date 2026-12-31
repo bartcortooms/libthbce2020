@@ -822,8 +822,27 @@ describe('Rooms over the garage', () => {
     expect(why(overhung.replaceAll('1100k', '620k'))).toMatch(/0,40 m/)
     expect(why(overhung.replace('550.', '550.h200.'))).toMatch(/plancher/)
   })
-  it('are calculated, and lose more than the same rooms over heated ones', { timeout: 60000 }, async () => {
-    const house = declare(describedInputs(own)),
+  it('are calculated, with a heated floor on both storeys that loses heat to the garage', { timeout: 60000 }, async () => {
+    const heated = answer => ({ ...describedInputs({ ...own, ...answer }), heat: 'ground-cooled' }),
+      house = declare(heated({ heatedFloors: 'both' })),
+      { floorEmitter, hp } = house.installation,
+      [ground, upper] = describedBy(heated({})).floors,
+      // 4.65 of the 10.30 m between the walls of the upper floor stand over the garage.
+      upstairs = upper / (ground + upper),
+      garage = (upstairs * 4.65) / 10.3
+    expect(floorEmitter.storeyPlacement).toBeUndefined()
+    expect(floorEmitter.otherFloors).toEqual([
+      { servedAreaRatio: expect.closeTo(upstairs - garage, 3), backLoss: { boundary: 'HEATED_ADJACENT' } },
+      { servedAreaRatio: expect.closeTo(garage, 3), backLoss: { boundary: 'EXTERIOR_OR_UNHEATED', internalResistanceM2KPerW: 0.25 } }
+    ])
+    // The ground cools both storeys. The rooms downstairs give the heat from below to a part of the floor above.
+    expect(hp.groundCooling.floor.exchangeWPerK).toBeCloseTo((300 * (ground + upper)) / 76, 2)
+    expect(hp.groundCooling.floor.shareFromBelow).toBeCloseTo(1 - 1 / ((1 - upstairs + garage) / 0.9 + upstairs - garage), 4)
+    // Nobody said it, as in every description from before the question: the slab alone, as it always was.
+    expect(declare(heated({})).installation).toEqual(declare(heated({ heatedFloors: 'slab' })).installation)
+    expect(declare(heated({})).installation.floorEmitter).toMatchObject({ storeyPlacement: 'GROUND_SLAB_ONLY' })
+    expect(declare(heated({})).installation.hp.groundCooling.floor).toMatchObject({ shareFromBelow: 0.1, exchangeWPerK: expect.closeTo((300 * ground) / 76, 2) })
+    const
       { bbio, dh, cep } = await simulate(compileShape(house, teachingClimate(siteOf(house))))
     for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
   })

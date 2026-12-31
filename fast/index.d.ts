@@ -105,6 +105,24 @@ export interface FastCepGroups {
   readonly groups: readonly { readonly dh: number, readonly coldTank?: true }[]
 }
 
+/** A zone of homes: its study, as `simulateZones` takes it, or the studies of its groups, as `simulateZonesOfGroups`. */
+export type FastZone = Study | { readonly groups: readonly Study[], readonly hall?: { readonly groupId: string } }
+
+/** The DH of each group of each zone, in the order in which they were given. A zone of one study has one group. */
+export interface FastDhZones {
+  readonly refused?: undefined
+  readonly zones: readonly { readonly groups: readonly { readonly dh: number }[] }[]
+}
+
+/** The Cep and the Cep,nr of a building of two zones, `report.cep.value` and `report.cepNr.value` of `simulateZones`, with the DH of each group. It has no Cep for each zone. */
+export interface FastCepZones {
+  readonly refused?: undefined
+  readonly cep: number
+  readonly cepNr: number
+  readonly areaM2: number
+  readonly zones: readonly { readonly groups: readonly { readonly dh: number, readonly coldTank?: true }[] }[]
+}
+
 export interface FastRefusal {
   readonly refused: FastRefusalCode
   /** The same in words, with the part of the building where there is one. */
@@ -127,8 +145,12 @@ export interface FastCalculator {
   cep(study: Study): FastCep | FastRefusal
   /** The DH of the groups of one zone of homes, from one study for each, as `simulateGroups` takes them. `hall`: the group that is the hall of the zone. */
   dhGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastDhGroups | FastRefusal
-  /** Their Cep together. Each group has equipment of its own, or they share a boiler or heat pump. Lifts and solar panels can be common too. */
+  /** Their Cep together. Each group has equipment of its own, or they share a boiler, a heat pump or a heat network. Lifts and solar panels can be common too. */
   cepGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastCepGroups | FastRefusal
+  /** The DH of the groups of both zones of a building of flats. */
+  dhZones(zones: readonly FastZone[]): FastDhZones | FastRefusal
+  /** Their Cep together. The zones have equipment of their own, or share a plant, electric heaters, lifts and solar panels. */
+  cepZones(zones: readonly FastZone[]): FastCepZones | FastRefusal
 }
 
 /**

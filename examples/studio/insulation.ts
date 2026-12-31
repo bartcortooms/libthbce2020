@@ -1,6 +1,6 @@
 // R beside U. People buy insulation by its R, and the calculation takes the U of the whole wall or roof. Both say the
 // same thing: U is what gets through, R is what holds it back.
-import { L, n } from './i18n.ts'
+import { L, inFull, n } from './i18n.ts'
 
 export type Insulated = 'wall' | 'roof'
 /** The air on both faces also holds heat back a little, in m²·K/W: horizontal flow for a wall, upward for a roof (ISO 6946). */
@@ -11,7 +11,7 @@ export const resistanceOf = (key: Insulated, u: number) => 1 / u - surfaces[key]
 export const transmittanceOf = (key: Insulated, r: number) => Math.round(1000 / (r + surfaces[key])) / 1000
 
 /** « R ≈ 6,5 · U = 0,15 », without units: those stand with the exact values. */
-export const bothOf = (key: Insulated, u: number) => `R ≈ ${n(resistanceOf(key, u), 1)} · U = ${n(u, 2)}`
+export const bothOf = (key: Insulated, u: number) => `R ≈ ${n(resistanceOf(key, u), 1)} · U = ${inFull(u, 2)}`
 
 /** Conductivities in W/(m·K), as an order of size for two common materials. */
 const wool = 0.035,

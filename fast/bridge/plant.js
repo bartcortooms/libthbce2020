@@ -131,8 +131,7 @@ function heatPumpTank(system, context) {
     return [...waterOf(system, context), 0, ...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)), size * raw(generator.nominalPower)]
   }
   refuse(!['EXTERIOR_AIR', 'EXTRACT_AIR'].includes(generator.upstreamSource) || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater with ducts or on the air of a room')
-  refuse(generator.compressorControl !== 'ON_OFF', 'EQUIPMENT', 'a heat pump water heater with a variable compressor')
-  const { matrix, idlePowerPerMachine } = lib.prepareThermodynamicWaterHeaterGenerator(generator)
+  const { matrix, idlePowerPerMachine, lowestLoad: least } = lib.prepareThermodynamicWaterHeaterGenerator(generator)
   const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
   const { transferCoefficient } = lib.resolveThermodynamicWaterHeaterCondenser(system)
   const warmed = [...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)),
@@ -142,7 +141,8 @@ function heatPumpTank(system, context) {
     return [...waterOf(system, context), 2, ...warmed, ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW, size), ...limitsOf(matrix.limits), 1]
   }
   return [...waterOf(system, context), 1, ...warmed, ...staleAirOf(generator, context.system, size),
-    ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW, size), size * raw(idlePowerPerMachine), 26, 1, 1, ...limitsOf(matrix.limits)]
+    ...matrix.usefulEcsCop.flat(), ...kilowatts(matrix.absorbedPowerW, size), size * raw(idlePowerPerMachine), 26,
+    least?.continuousMinimumLoadingRatio ?? 1, least?.continuousCopRatioAtMinimum ?? 1, ...limitsOf(matrix.limits)]
 }
 
 /** Hot water from an electric heater without a tank. The DH does not count its energy, so nothing of the heater is asked there. */
@@ -172,11 +172,16 @@ function boilerWater({ generator, tank, homes = 1, unlikeHomes, ecsOperatingWate
 }
 
 /** A tank, its exchanger and what the heat pump of the rooms gives it: a table and its limits. */
-export function warmedTank(tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure) {
-  const { chargeExchanger } = storage
-  return [...tankOf(tank, raw(storage.standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure),
-    1, chargeExchanger.relativeHeight, raw(chargeExchanger.effectiveUa), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
+export const warmedTank = (tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure, size = 1) =>
+  [...tankWithExchanger(tank, storage, departure, size), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
+/** `size` equal tanks as one, and the exchanger through which a generator warms it. */
+export function tankWithExchanger(tank, { standingLoss, chargeExchanger }, departure, size = 1) {
+  return [...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure)), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
 }
+/** The kinds of heat network in the order of the engine. */
+const NETWORKS = ['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']
+/** The substations of a heat network, with the number of their kind in front. */
+export const substationOf = ({ network, insulationClass, count, nominalPower, renewableShare }) => [3, NETWORKS.indexOf(network), insulationClass, nominalPower / 1000, count, renewableShare]
 /** The tank of a heat pump that also heats the rooms. */
 function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, context) {
   refuse(tank.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
@@ -364,7 +369,7 @@ export function heatersOf(declarations, given) {
 }
 
 /** Electric heaters in some rooms beside radiators or a floor with warm water in the others (AMB-089, AMB-277, AMB-349). */
-const besideWater = emitter => emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER'
+export const besideWater = emitter => emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER'
 /** All emitters of a home. The Cep keeps the electric heaters beside a heat pump that only heats with that machine. */
 const emitterIn = ({ emitter, heatingInstallation: own }) => own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
 /** Whether a home has equipment that only the list of a building has a place for. */

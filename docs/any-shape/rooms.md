@@ -83,6 +83,18 @@ The outline of the upper floor may go past the ground floor, as long as the gara
 
 `envelope.garageCeiling` holds the U of the floor over the garage, with a surface resistance of 0.17 m²·K/W on both faces (Annexe IV §1.3.2, Table 1, note 2). `junctions.garageCeilingEdge` holds the ψ of all its edges. `measureShape` returns the area and the length of the edges as `overGarage`. Over the open air there is still no way to describe rooms ([AMB-101](../interpretations/walls.md)).
 
+A floor over the garage can be heated too. It then loses heat to the garage, with the U of `envelope.garageCeiling` ([AMB-630](../interpretations/emitters.md)). Here half of the floor area is over the slab, 30 % over rooms and 20 % over the garage:
+
+```js
+floorEmitter: {
+  ...floorEmitter, // without storeyPlacement
+  otherFloors: [
+    { servedAreaRatio: 0.3, backLoss: { boundary: 'HEATED_ADJACENT' } },
+    { servedAreaRatio: 0.2, backLoss: { boundary: 'EXTERIOR_OR_UNHEATED', internalResistanceM2KPerW: 0.25 } }
+  ]
+}
+```
+
 ## The hot water tank in the garage
 
 A separate tank, electric or with its own heat pump, can stand in the garage of the shape. `GARAGE` is enough: the coefficient b of the garage follows from its walls. The pipe from the tank to the rooms runs partly through the garage, and its length there is asked because the method has no default for it.
