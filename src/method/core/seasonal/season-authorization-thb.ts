@@ -67,7 +67,7 @@ import {
 
 /** Seuil_debut (ch and fr): 40 °C·h ✅ §4.6.2 Tableau 8 */
 export const SEUIL_DEBUT_DEGREE_HOURS = 40;
-/** Our hypothesis COOLING_START_THRESHOLD (AMB-590): the count of occupied hours starts at 152. The text has no such value. */
+/** Our hypothesis COOLING_START_THRESHOLD (AMB-590): 152 more occupied hours. The text has no such value. It is also the hour at which the sum begins, 8 h UTC on day 7. */
 const HYPOTHESIS_COOLING_START_OCCUPIED_HOURS = 152;
 /** The same hypothesis: Eq. 84 as printed also takes off the day that Eq. 82 has just left out, so 27 days remain. */
 const HOURS_27D = 27 * 24;
@@ -457,7 +457,7 @@ export class SeasonAuthorizationThB {
   /**
    * MG_dh,fr (Eq. 82-84): sliding SUM of the hot-discomfort degree-hours
    * Δθop_inc_C1,fr (AMB-052), evaluated from day 8 until day 183
-   * (excluded), window growing from 1 day to 4 weeks then sliding. Under our hypothesis it slides over 27 days, from the first hour of the year on.
+   * (excluded), window growing from 1 day to 4 weeks then sliding. Under our hypothesis it slides over 27 days, and begins on the same day.
    */
   private updateMgDhFr(j: number): void {
     if (j < 8 || j >= 183) {
@@ -467,7 +467,7 @@ export class SeasonAuthorizationThB {
     this.mgDhFrStarted = true;
     // AMB-037: clean half-open 672-timestep window [9h(j) − 672 h, 9h(j)) (Eq. 84).
     const windowTo = this.nineAm(j);
-    const windowFrom = this.coolingStart ? Math.max(0, windowTo - HOURS_27D) : Math.max(this.nineAm(7), windowTo - HOURS_28D);
+    const windowFrom = Math.max(this.nineAm(7), windowTo - (this.coolingStart ? HOURS_27D : HOURS_28D));
     this.mgDhFr = this.sum(this.dhFr, windowFrom, windowTo);
     this.nbHOccSommeFr = this.sum(this.iocc, windowFrom, windowTo) + (this.coolingStart ? HYPOTHESIS_COOLING_START_OCCUPIED_HOURS : 0);
   }
