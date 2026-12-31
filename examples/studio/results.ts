@@ -167,6 +167,50 @@ function nextYear(): Wanted | undefined {
   )
   return at < 0 ? undefined : queue.splice(at, 1)[0]
 }
+/** Houses that somebody has under the hand: they come before all else. */
+interface Urgent {
+  probes: readonly Wanted[]
+  request: Means['request']
+  /** How long one house took, in ms, unless the engine had to start first. */
+  told: (took?: number) => void
+}
+let urgent: Urgent | undefined,
+  /** Those on their way. Nobody waits for them in vain when the workers are sent away. */
+  underWay: Urgent | undefined,
+  paused = false
+/** Asks the fast calculation for these houses at once. One order at a time: whoever asks waits for `told`. */
+export function hurry(probes: readonly Probe[], request: Means['request'], told: Urgent['told']) {
+  urgent = { probes: probes.map(wanted), request, told }
+  resume()
+}
+/** While a slider is in the hand nothing else is started, so that its figures find a worker free. */
+export function pause(yes: boolean) {
+  if (paused === yes) return
+  paused = yes
+  if (!yes) resume()
+}
+async function workUrgent(mine: Urgent) {
+  const idle = [...crew].filter(([, task]) => !task).map(([worker]) => worker),
+    worker =
+      idle.find(one => equipped.has(one)) ?? idle[0] ?? (crew.size <= spareWorkers() ? createWorker() : undefined)
+  // The next worker that is done takes it.
+  if (!worker) return
+  clearTimeout(resting)
+  urgent = undefined
+  underWay = mine
+  const known = equipped.has(worker),
+    from = performance.now()
+  await workQuick(worker, mine.probes, {
+    request: mine.request,
+    changed: () => {},
+    busy: () => false,
+    lost: error => means?.lost?.(error)
+  })
+  if (underWay !== mine) return
+  underWay = undefined
+  mine.told(known ? (performance.now() - from) / mine.probes.length : undefined)
+}
+
 /** Once more, after a part of the page did not come. */
 export function again() {
   stopped = false
@@ -180,7 +224,12 @@ function lose(worker: Worker, error: NotLoaded, { lost }: Means) {
 }
 /** Gives every free worker its next task. */
 export function resume() {
-  if (!means || stopped) return
+  if (stopped) return
+  if (urgent) {
+    if (!isWhole()) return void whole().then(resume)
+    void workUrgent(urgent)
+  }
+  if (!means || paused) return
   clearTimeout(resting)
   const busy = means.busy()
   if (busy && !besideTheYear()) return
@@ -209,6 +258,9 @@ export function dismiss() {
   for (const worker of crew.keys()) worker.terminate()
   crew.clear()
   queue = []
+  const lost = underWay
+  underWay = undefined
+  lost?.told()
 }
 /** One order and its answer. */
 const ask = <Type extends 'probe' | 'quick'>(worker: Worker, order: Order) =>

@@ -1,7 +1,7 @@
 // A described house is an estimate: some of its settings are assumed, and the form knows less of a house than its study.
 // What can be said of its ceilings follows from the years calculated for it and from how far such figures were seen to be.
 import { L } from './i18n.ts'
-import { verdict } from './figures.ts'
+import { handMargin, nearCeiling, verdict } from './figures.ts'
 import { compared } from './own.ts'
 import type { Figures, Judged } from './types.ts'
 
@@ -38,6 +38,26 @@ export function standOf(key: Judged, years: readonly Figures[] | undefined): Sta
       ? 'over'
       : 'under'
     : 'near'
+}
+/**
+ * The same of a figure under a slider, at each end of its shutters. It is the library's to say on which side of a ceiling
+ * it is, unless the figure is further from it than the two calculations can be apart.
+ */
+export function standInHand(
+  key: Judged,
+  ends: readonly Figures[],
+  { estimate, open }: { estimate: boolean; open: boolean }
+): Stand | undefined {
+  if (ends.some(end => nearCeiling(key, end))) return 'near'
+  if (!estimate) return
+  if (open) return 'open'
+  // What is said near the margin of an estimate has to hold on both sides of the figure.
+  return standOf(
+    key,
+    ends.flatMap(end =>
+      [-1, 1].map(side => ({ ...end, values: { ...end.values, [key]: end.values[key]! + side * handMargin[key] } }))
+    )
+  )
 }
 /** Every ceiling of the house, each with what can be said of it. */
 export const standsOf = (item: Figures, years: (key: Judged) => readonly Figures[] | undefined) =>

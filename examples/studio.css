@@ -377,11 +377,11 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
 /* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
 [data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image > :not(.stageTop, .trial) { opacity: .65; }
-.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
+.tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-hand]:not([data-hand=""]) .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
 /* Pale is old, grey is not concluded: the line under the bar says which, at full strength. */
 .standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
 /* A house that is being described or drawn is on screen at once: only what is judged of it waits. */
-[data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline { color: var(--faint); }
+[data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline, [data-hand="other"] #headline { color: var(--faint); }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead:not(:has(> div:first-child p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 500 var(--t-large)/1.1 var(--text); letter-spacing: -.016em; text-wrap: pretty; }
@@ -1128,3 +1128,18 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 }
 /* Over the settings of the example: the way to its plan. */
 .exampleActs { margin: 0 0 14px; }
+/* Who asks the computer for more contrast: no grey words, and lines that are seen. The pictures keep their colours. */
+@media (prefers-contrast: more) {
+  :root[data-look] { --soft: var(--ink); --faint: var(--ink); --hair: var(--mark); --rule: var(--mark); --edge: var(--ink); --mark: var(--ink); }
+  .seg button[aria-pressed="true"], .pop > .readings, .bubble, .toastNote, dialog { outline: 1px solid var(--ink); outline-offset: -1px; }
+}
+/* Colours chosen by the computer, as the contrast themes of Windows. They take away every background and shadow, so what is
+   chosen gets their own colour of a choice, a box gets a line, and what is told by colour (bars, keys, pictures) keeps ours. */
+@media (forced-colors: active) {
+  :is(.gauge, .sumBar, .twoTrack, .reachTrack, .leverTrack, .exchangeBar, .keys i, .sw, .legend i, .lookButton i, #image > .frame, .strip) { forced-color-adjust: none; }
+  :is(#image > .frame, .strip) { color: var(--ink); } #image > .frame:not(:has(.halves, .split)) { background: var(--scene); }
+  :is(.seg button, .chip, .months button, .variants > button)[aria-pressed="true"], .months button[aria-pressed="true"] span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.tab[aria-selected="true"], .option[aria-checked="true"], .form[aria-pressed="true"]) { outline: 3px solid Highlight; outline-offset: -3px; }
+  .primary, .second, .setting, .seg, .toastNote, .bubble, .tip, .pop > .readings, .houseActs > summary, .houseList, .menu, dialog { border: 1px solid; }
+  input[type="range"]::-webkit-slider-thumb { border: 2px solid; } input[type="range"]::-moz-range-thumb { border: 2px solid; }
+}
