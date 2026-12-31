@@ -11,7 +11,7 @@ import { L, n, p, signed, fixed, language, setLanguage } from './i18n.ts'
 import { look, setLook } from './look.ts'
 import { onScreen } from './house-list.ts'
 import { canUndo, undo, undoWords } from './history.ts'
-import { state, ahead, go, shown, reference, draw, emit, yearBefore } from './store.ts'
+import { state, ahead, houseOf, go, shown, reference, draw, emit, yearBefore } from './store.ts'
 import { phone } from './screen.ts'
 import {
   figuresOf,
@@ -23,7 +23,8 @@ import {
   tightest,
   asOne,
   verdict,
-  allowanceFrom
+  allowanceFrom,
+  handMargin
 } from './figures.ts'
 import { chosenFigures } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
@@ -36,7 +37,8 @@ import { nearestPart } from './study-parts.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { houseSwitch } from './houses.ts'
-import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
+import { underHand } from './hand.ts'
+import { marginsOfEstimate, standInHand, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
 import { assumedWords, isEstimate, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
@@ -185,7 +187,7 @@ const current = (fig?: Figure) => {
   return ahead(fig) ?? (run ? figuresOfRun(run) : chosenFigures(state.inputs, state.files, fig))
 }
 /** The house that the figures belong to. With `fig` this one alone: a tab can be ahead of the others. */
-const house = (fig?: Figure) => (ahead(fig) ? state : (shown() ?? state))
+const house = houseOf
 const subject = (fig?: Figure) => house(fig).inputs
 /** The same figures at both ends, for a house with automatic shutters. The second can still be on its way. */
 const currentEnds = (item: Figures, fig: Figure) => endsFor(subject(fig), house(fig).files, fig, item)
@@ -532,16 +534,20 @@ export function renderVerdict() {
 }
 
 /** Under its ceiling, a summer above the first threshold of the method is no good news either: the tab says both. That threshold is one of homes. */
-const warm = (key: Judged, { value, limit, over }: Nearest) =>
-  key === 'dh' && !over && limit !== undefined && value! > allowanceFrom && !holdsNoHomes(state.inputs)
+const warm = (key: Judged, { value, limit, over, fast }: Nearest) =>
+  key === 'dh' &&
+  !over &&
+  limit !== undefined &&
+  value! > allowanceFrom + (fast ? handMargin.dh : 0) &&
+  !holdsNoHomes(state.inputs)
 type Known = Nearest & { value: number }
 /** The ends of a figure from the lowest up, on the ceiling that decides for the first. */
 const ranked = (key: Figure, ends: Figures[]) => {
   const { key: by } = tightest(ends[0], key)
   return ends
     .map(
-      ({ values, limits, over }) =>
-        ({ key: by, value: values[by], limit: limits[by], over: Boolean(over[by]) }) as Known
+      ({ values, limits, over, fast }) =>
+        ({ key: by, value: values[by], limit: limits[by], over: Boolean(over[by]), fast }) as Known
     )
     .toSorted((a, b) => a.value - b.value)
 }
@@ -590,10 +596,19 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const part = key === 'dh' ? nearestPart(shown()) : undefined
   return part ? ofOnePart(part) : judgedBy(key, ends, stand)
 }
+/** What the words beside a figure conclude, and of which ceiling. */
+function concluded(key: Figure, ends: Figures[], stand: Stand | undefined) {
+  const [near, high = near] = ranked(key, ends)
+  if (near.limit === undefined) return 'none'
+  if (stand === 'near') return 'near'
+  if (stand === 'open' || near.over !== high.over) return 'open'
+  if (warm(key, near) && warm(key, high)) return 'warm'
+  return near.over ? 'over' : 'under'
+}
 function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
-  const [item] = ends,
-    [near, high = near] = ranked(key, ends),
-    { key: by, limit, over } = near,
+  const says = concluded(key, ends, stand),
+    [item] = ends,
+    [{ key: by, limit, over }] = ranked(key, ends),
     { unit } = names()[key],
     shell = subject(key).example === 'shell'
   if (limit === undefined)
@@ -603,7 +618,7 @@ function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
         ? L('Plafond : donnez une date de permis', 'Ceiling: give a permit date')
         : L('Sans plafond ici', 'No ceiling here')
     )
-  if (stand === 'near')
+  if (says === 'near')
     return say(
       '',
       h('b.either', L('Trop proche ', 'Too close ')),
@@ -611,14 +626,14 @@ function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
     )
-  if (stand === 'open' || over !== high.over)
+  if (says === 'open')
     return say(
       '',
       h('b.either', L('Sous ou au-dessus ', 'Under or above ')),
       h('span.spare', L('du plafond ', 'the ceiling of ')),
       L('de ', '') + n(limit, digits[by])
     )
-  if (warm(key, near) && warm(key, high))
+  if (says === 'warm')
     return say(
       '',
       L('Entre ', 'Between ') + n(allowanceFrom, 0) + L(' et ', ' and '),
@@ -678,29 +693,75 @@ const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: F
           : item || run
             ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
             : '…'
+interface InTab {
+  item: Figures | undefined
+  /** At both ends of automatic shutters. */
+  ends: (Figures | undefined)[]
+  /** Those that are known. */
+  whole: Figures[]
+  stand?: Stand | undefined
+  before?: Figures | undefined
+  /** It is that of the house under a slider. */
+  hand?: true
+}
 /** What a tab shows: its figure for the new house as soon as that is known, and until then that of the house before. */
-function inTab(key: Figure, file: Figures | undefined) {
+function inTab(key: Figure, file: Figures | undefined): InTab {
   if (file) return { item: file, ends: [file], whole: [file] }
   const item = current(key),
     ends = item ? currentEnds(item, key) : [item],
-    from = ahead(key) ? yearBefore() : reference()
+    hand = underHand(key, ends)
+  if (hand) return inHand(key, hand)
   return {
     item,
     ends,
     whole: ends.filter(end => end !== undefined),
-    stands: item && estimated(item, key),
-    // A range that the house started from has no one mark: the trial gives it.
-    before: from && bothEnds(from.inputs).length < 2 ? figuresOfRun(from) : undefined
+    stand: item && standHere(item, key),
+    before: beforeOf(ahead(key) ? yearBefore() : reference())
   }
+}
+const standHere = (item: Figures, key: Figure) =>
+  estimated(item, key)?.find(found => found.key === tightest(item, key).key)?.stand
+/** A range that the house started from has no one mark: the trial gives it. */
+const beforeOf = (from: Run | undefined) => (from && bothEnds(from.inputs).length < 2 ? figuresOfRun(from) : undefined)
+/** The same while a slider is in the hand, and after that until the library has the figure. */
+function inHand(key: Figure, { inputs, ends, before, held }: NonNullable<ReturnType<typeof underHand>>): InTab {
+  const whole = ends.filter(end => end !== undefined),
+    item = ends[0]
+  return {
+    item,
+    ends,
+    whole,
+    stand: standInHand(tightest(item!, key).key, whole, {
+      estimate: isEstimate(inputs),
+      open: undecided(inputs).length > 0 || (key !== 'bbio' && hoursOpen(inputs))
+    }),
+    before: beforeOf(held ? before : yearBefore()),
+    hand: true
+  }
+}
+/** Whether the words beside a figure under the hand conclude something else than those of the house that the headline is about. */
+function saysOther(key: Figure, { whole, stand }: InTab) {
+  const item = current()
+  if (item?.values[key] === undefined) return false
+  const ends = endsFor(subject(), house().files, key, item).filter(end => end !== undefined)
+  return concluded(key, ends, standHere(item, key)) !== concluded(key, whole, stand)
+}
+/** The headroom under the headline is of the house before, and so is the headline where the words beside a figure say something else. */
+function markHand(tabs: Map<Figure, InTab>) {
+  const moving = [...tabs.values()].some(({ hand, item }) => hand && item?.fast),
+    other = moving && [...tabs].some(([key, tab]) => tab.item?.values[key] !== undefined && saysOther(key, tab))
+  document.body.dataset.hand = other ? 'other' : moving ? 'moves' : ''
 }
 export function renderTabs() {
   const file = ofFile(),
     study = ofStudy(state.inputs) !== undefined,
     run = shown(),
     meta = names()
+  const seen = new Map(mains.map(key => [key, inTab(key, file)]))
+  markHand(seen)
   const tab = (key: Figure, ...inside: Child[]) =>
     h(
-      'button#tab-' + key + '.tab' + (ahead(key) ? '.ahead' : ''),
+      'button#tab-' + key + '.tab' + (ahead(key) || seen.get(key)!.hand ? '.ahead' : ''),
       {
         type: 'button',
         role: 'tab',
@@ -729,7 +790,7 @@ export function renderTabs() {
   show(
     el('tabs'),
     mains.map(key => {
-      const { item, ends, whole, stands, before } = inTab(key, file)
+      const { item, ends, whole, stand, before, hand } = seen.get(key)!
       // Judged by the ceiling of Cep,nr, the figure takes its name, unless wood sets the two values apart.
       const one = (figures: Figures | undefined) => !figures || figures.values.cep === undefined || asOne(figures),
         named =
@@ -746,10 +807,11 @@ export function renderTabs() {
         ' ',
         h('small', short, phone() && key === 'dh' ? partOfTab() : null)
       )
-      const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, h('span.standing', missingWords(key, study, run, item)))
-      const face = (sum: SoFar | undefined) =>
-        tab(
+      const face = (adding: SoFar | undefined) => {
+        // A year that adds up in the picture is that of the house before.
+        const sum = hand ? undefined : adding
+        return tab(
           key,
           label,
           h(
@@ -773,6 +835,7 @@ export function renderTabs() {
           sum ? h('span.standing', sum.until) : standing(key, whole, stand),
           phone() ? ceiling(key, whole) : null
         )
+      }
       return part(Adding, { key, fig: key, draw: face })
     })
   )

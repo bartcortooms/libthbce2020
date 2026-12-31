@@ -1,6 +1,7 @@
 // The fast calculation in the Atelier: figures alone, beside the choices of a setting and in the range. The library stays the
 // reference: a choice ends with its figure, and it does what the fast calculation refuses. The worker is that of the page.
 import { readFileSync } from 'node:fs'
+import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,11 +9,13 @@ import { gainWords } from '../examples/studio/answer-gain.ts'
 import { ceilingsKey } from '../examples/studio/ceilings-key.ts'
 import { effectOf, lackingProbes } from '../examples/studio/effects.ts'
 import { digits, mains } from '../examples/studio/figures.ts'
+import { standInHand } from '../examples/studio/estimate.ts'
+import { drop, hold, underHand } from '../examples/studio/hand.ts'
 import { fixed } from '../examples/studio/i18n.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { possible, signature } from '../examples/studio/options.ts'
 import { rangeOf, rangeProbes } from '../examples/studio/own-range.ts'
-import { keepQuick } from '../examples/studio/quick.ts'
+import { keepQuick, quickOf } from '../examples/studio/quick.ts'
 import {
   chosenFigures,
   comesSoon,
@@ -22,6 +25,7 @@ import {
   shownFigures,
   want
 } from '../examples/studio/results.ts'
+import { on, state } from '../examples/studio/store.ts'
 import { request } from '../examples/studio/worker.ts'
 import { packYears } from '../examples/weather/pack.js'
 
@@ -249,6 +253,78 @@ describe('The fast calculation beside the library', () => {
     expect(said('dh', near, false)).toMatch(/resserre la fourchette/)
     expect(said('dh', { low: 689, high: 697 }, true)).toMatch(/resserre la fourchette/)
     expect(said('cep', near, true)).toMatch(/resserre la fourchette/)
+  })
+
+  describe('under a slider', () => {
+    /** A house on screen with these figures of the library. */
+    const onScreen = (width, figures) => {
+      state.inputs = home(width)
+      for (const [fig, value, limit] of figures) remember(state.inputs, only(fig, value, limit), files, fig)
+      return state.inputs
+    }
+    const inHand = fig => underHand(fig, [chosenFigures(state.inputs, files, fig)])?.ends[0]
+    afterEach(drop)
+
+    it('follows with the newest value, one order at a time, from the figure of the library', async () => {
+      const house = onScreen(14.4, [['bbio', 50, 72]]),
+        values = [0.24, 0.26, 0.28, 0.3, 0.32],
+        // How many orders had gone out at each answer.
+        out = []
+      on('hand', () => out.push(asked('quick').length))
+      for (const wall of values) hold('wall', { wall })
+      const last = signature({ ...house, wall: 0.32 }, files)
+      await vi.waitFor(() => expect(quickOf(last, 'bbio')).toBeDefined(), { timeout: 20000 })
+      await vi.waitFor(() => expect(underHand('bbio', [chosenFigures(house, files, 'bbio')]).inputs.wall).toBe(0.32))
+      expect(out).toEqual([1, 2])
+      expect(inHand('bbio').values.bbio).toBeCloseTo(
+        50 + quickOf(last, 'bbio').values.bbio - quickOf(signature(house, files), 'bbio').values.bbio,
+        9
+      )
+      // The house on screen keeps its own figure, and nothing is left once the slider is back.
+      expect(chosenFigures(house, files, 'bbio').values.bbio).toBe(50)
+      drop()
+      expect(inHand('bbio')).toBeUndefined()
+    }, 30000)
+
+    it('shows no figure that trails far behind: a slow one comes when the hand rests', async () => {
+      const house = onScreen(14.7, [['bbio', 50, 72]]),
+        now = () => underHand('bbio', [chosenFigures(house, files, 'bbio')])?.inputs.wall,
+        seen = new Set()
+      on('hand', () => seen.add(now()))
+      hold('wall', { wall: 0.24 })
+      await vi.waitFor(() => expect(now()).toBe(0.24), { timeout: 20000 })
+      held = pause(400)
+      hold('wall', { wall: 0.26 })
+      await pause(50)
+      hold('wall', { wall: 0.28 })
+      await vi.waitFor(() => expect(now()).toBe(0.28), { timeout: 20000 })
+      expect([...seen]).toEqual([0.24, 0.28])
+    }, 30000)
+
+    it('keeps the DH of the house until it is surely another, and says no side near a ceiling', () => {
+      const house = onScreen(14.5, [['dh', 1236, 1250]]),
+        at = (wall, dh) => {
+          keepQuick(signature({ ...house, wall }, files), { dh: only('dh', dh, 1250) })
+          if (wall !== house.wall) hold('wall', { wall })
+          return inHand('dh')
+        },
+        says = figures => standInHand('dh', [figures], { estimate: false, open: false })
+      at(house.wall, 1240)
+      expect(at(0.3, 1242.9).values.dh).toBe(1236)
+      expect(says(at(0.31, 1243.5))).toBeUndefined()
+      expect(at(0.32, 1248)).toMatchObject({ values: { dh: 1244 }, over: { dh: false } })
+      expect(says(at(0.33, 1258))).toBe('near')
+      expect(at(0.34, 1270)).toMatchObject({ values: { dh: 1266 }, over: { dh: true } })
+      expect(says(inHand('dh'))).toBeUndefined()
+    })
+
+    it('leaves a house that the fast calculation refuses as it is', () => {
+      const house = onScreen(14.6, [['bbio', 50, 72]])
+      keepQuick(signature(house, files), {})
+      hold('wall', { wall: 0.3 })
+      expect(inHand('bbio')).toBeUndefined()
+      expect(orders).toEqual([])
+    })
   })
 
   it('loses no year when one takes more than a minute, as on a computer that slept', async () => {

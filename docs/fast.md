@@ -41,6 +41,22 @@ A block of flats takes longer: about 8 ms for each thermal group.
 
 An error that is thrown, and is not a refusal, is a mistake in the fast calculation. Use the library for that study, and call `loadFast` again before the next one.
 
+## What the Atelier uses it for
+
+The [Atelier](studio/changes.md#try-a-change) shows its figures beside the choices of a setting, in the list, in the range of what is not decided, and **while a slider is in the hand**. The house itself always ends with the figures of the library.
+
+Under a slider the page shows the figure of the library for the house on screen, plus the step that the fast calculation finds from that house to the one under the hand. We measured how far that is from the library, for 218 values of all sliders in three example houses, with the rules of `closest`:
+
+| | Half within | Nine of ten within | Largest |
+| --- | ---: | ---: | ---: |
+| Bbio | 0.01 points | 0.03 | 0.36 |
+| DH | 0.02 °C·h | 0.9 | 5.4 |
+| Cep and Cep,nr | 0.0002 kWh/m² | 0.01 | 0.06 |
+
+The DH sometimes goes back by 3 to 14 °C·h between two neighbouring values. The library does the same at each of the 26 places where we saw it, to within 0.1. So a DH that moves under the hand shows what the method does. Where it was more than 3 °C·h from the house, the library agreed on the direction in all 136 cases.
+
+A figure for one house takes 40 to 50 ms in the worker of a browser on a laptop. The fast calculation is the smaller part of that: the library also reads and checks the house, which takes about 17 ms for the house of the opening. No single part of that stands apart from what a slider changes, so nothing is kept between two values.
+
 ## Where the file is
 
 `loadFast()` takes `thbce.wasm` beside its own module. This works in Node.js from 22.3, in a browser without a bundler, and with a bundler that knows `new URL('./file', import.meta.url)`, such as Vite. Otherwise give the address or the bytes yourself. The package has the file as `libthbce2020/fast.wasm`:

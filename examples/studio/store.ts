@@ -90,7 +90,7 @@ export const state: State = {
 }
 
 /** What the page tells its parts, and what goes with it. */
-type Signal = 'draw' | 'figure' | 'progress' | 'day' | 'figures' | 'hour' | 'language'
+type Signal = 'hand' | 'draw' | 'figure' | 'progress' | 'day' | 'figures' | 'hour' | 'language'
 const listeners = new Map<Signal, Set<(detail?: unknown) => void>>()
 export function on(event: Signal, listener: () => void) {
   if (!listeners.has(event)) listeners.set(event, new Set())
@@ -137,6 +137,8 @@ export function ahead(fig?: Figure) {
   const figures = knownFor(state.inputs, state.files, fig)
   return figures?.values[fig ?? 'bbio'] === undefined ? undefined : figures
 }
+/** The house that a figure on screen belongs to. With `fig` this one alone: a tab can be ahead of the others. */
+export const houseOf = (fig?: Figure): Base => (ahead(fig) ? state : (shown() ?? state))
 export const changes = () => {
   const from = yearBefore()
   return from ? changesBetween(from.inputs, state.inputs) : []
@@ -300,6 +302,21 @@ export function dropEmpty() {
 }
 /** The house that the choices of a setting start from: the one before its trial, or the one on screen. */
 export const startOf = (setting: Setting): Base => (state.trial?.setting === setting ? state.start! : state)
+/** A house with one setting changed. On a described house a chosen value is a decided one: this is the only place where it is asked. */
+function changedBy(from: Inputs, setting: Setting, patch: Patch, own?: string): Inputs {
+  const known =
+    isDescribed(from) && decisions.includes(setting as Decision)
+      ? { own: own ?? decide(from.own, setting as Decision) }
+      : {}
+  return {
+    ...from,
+    ...patch,
+    ...known,
+    ...(patch.glass !== undefined && !patch.protectedU ? withGlass(from, patch.glass) : {})
+  }
+}
+/** The house that `attempt` would make. */
+export const wouldBe = (setting: Setting, patch: Patch) => changedBy(startOf(setting).inputs, setting, patch)
 /**
  * Changes one setting. Another choice of the same one takes the place of the last. `own` is the description after it, where
  * the choice leaves a part of it open.
@@ -310,17 +327,7 @@ export function attempt(setting: Setting, patch: Patch, own?: string) {
   if (again) bringBack()
   else keepTrial()
   const from = state.inputs,
-    // On a described house a chosen value is a decided one: this is the only place where it is asked.
-    known =
-      isDescribed(from) && decisions.includes(setting as Decision)
-        ? { own: own ?? decide(from.own, setting as Decision) }
-        : {},
-    to = {
-      ...from,
-      ...patch,
-      ...known,
-      ...(patch.glass !== undefined && !patch.protectedU ? withGlass(from, patch.glass) : {})
-    }
+    to = changedBy(from, setting, patch, own)
   if (isFact()) return replace(to, undefined, { files: state.files })
   if (!differs(from, to)) {
     if (again) dropEmpty()
