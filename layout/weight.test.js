@@ -7,8 +7,11 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { chromium } from 'playwright'
 import { openSite } from './site.js'
 
-/** What a first visit downloads: the page and the weather of its house. The offline file has everything. */
-const megabytes = { website: 3.2, offline: 5 },
+/**
+ * What a first visit downloads: the page and the weather of its house. The offline file has everything, also what the
+ * website loads later, so it grows with every subject. No visitor waits for it, and its limit only finds what slipped in.
+ */
+const megabytes = { website: 3.2, offline: 5.1 },
   seconds = 3,
   megabitsPerSecond = 10
 
