@@ -41,6 +41,7 @@ import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
 import { hasOfficeCep, hasOfficeDh } from './compile.ts'
+import { hasChanges, renderChanges, showsChanges } from './each-change-door.ts'
 import { toTable, viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
 import { plantOf } from './plant-year.ts'
@@ -227,7 +228,7 @@ function showCalculation(root: HTMLElement) {
 export function renderStage() {
   drawStage()
   if (!phone()) return
-  if (state.comparing) return
+  if (state.comparing || showsChanges()) return
   for (const under of [uncounted(), state.describing ? null : detailsUnder()])
     if (under) el('image').append(...made(under))
 }
@@ -259,6 +260,8 @@ function drawStage() {
   const root = el('image'),
     run = shown(),
     before = reference()
+  // Another house can have no such list: its picture is there.
+  if (state.view === 'changes' && !hasChanges()) state.view = 'image'
   endReplay()
   forgetWords()
   tooltip()
@@ -313,6 +316,13 @@ function drawStage() {
   }
   if (!run) {
     firstYear(root)
+    fitTabs()
+    return renderYear()
+  }
+  if (showsChanges()) {
+    leave()
+    root.style.minHeight = ''
+    renderChanges(root, topRow())
     fitTabs()
     return renderYear()
   }

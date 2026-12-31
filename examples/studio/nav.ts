@@ -27,7 +27,7 @@ const where = (): Step => ({
   open: phone() && state.sheet === 'house'
 })
 const words = { bbio: 'bbio', dh: 'dh', cep: 'cep' },
-  views = { image: 'image', calc: 'calcul' }
+  views = { image: 'image', calc: 'calcul', changes: 'changements' }
 const address = (step: Step) =>
   '#/' +
   [
@@ -46,7 +46,8 @@ export function readAddress() {
   if (!hash.startsWith('#/')) return
   const parts = hash.slice(2).split('/'),
     fig = (['bbio', 'dh', 'cep'] as const).find(key => parts.includes(key))
-  Object.assign(state, fig ? { fig } : {}, parts.includes(views.calc) ? { view: 'calc' } : {})
+  const view = (['calc', 'changes'] as const).find(key => parts.includes(views[key]))
+  Object.assign(state, fig ? { fig } : {}, view ? { view } : {})
 }
 let last = ''
 /** After each drawing: another step is another entry, another moment is written into the one that is there. */

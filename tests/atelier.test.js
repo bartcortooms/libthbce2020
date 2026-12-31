@@ -140,6 +140,7 @@ import { fileNameOf } from '../examples/studio/houses.ts'
 import { openClimate, total, yearOf } from './atelier-year.js'
 import { groupedFlats, syntheticRsee, zonedFlats } from './rsee-fixture.js'
 import { effectOf, levers, orderOf } from '../examples/studio/effects.ts'
+import { everyOption, joined, moveOf, options, rowsOf, sorted, totals } from '../examples/studio/each-change.ts'
 import { packYears } from '../examples/weather/pack.js'
 import { dismiss, figuresFor, remember, want } from '../examples/studio/results.ts'
 import { annual, useNames } from '../examples/studio/energy.ts'
@@ -506,6 +507,94 @@ describe('The two ceilings of Cep', () => {
     expect(effects[1].loss).toBeGreaterThan(wall.gain + wall.loss)
     expect(orderOf(effects)).toEqual({ better: ['solar', 'wall'], best: ['roof'], still: ['q4'] })
     expect(effectOf('wall', 'dh', home)).toBeUndefined()
+  })
+})
+
+describe('The effect of each change', () => {
+  const files = { bc: { name: 'each change', size: 1, lastModified: 1 } },
+    house = own => ({ ...describedInputs(own), climate: 'csv' }),
+    know = (inputs, bbio, dh, cep) =>
+      remember(
+        inputs,
+        {
+          values: { bbio, dh, cep, cepNr: cep },
+          limits: { bbio: 60, dh: 1250, cep: 75, cepNr: 55 },
+          over: {}
+        },
+        files
+      ),
+    one = (home, key, value) => {
+      const row = options(key, home).find(({ choice }) => choice.patch[key] === value)
+      if (!row) throw new Error(`No ${key} ${value} here`)
+      return row
+    }
+
+  it('offers the next step of a setting that has steps, and every other choice elsewhere', () => {
+    const home = { ...house({}), wall: 0.2, slab: 4.49, glass: 0.9 }
+    expect(options('wall', home).map(({ inputs }) => inputs.wall)).toEqual([0.15])
+    expect(options('slab', home).map(({ inputs }) => inputs.slab)).toEqual([6.5])
+    // There is nothing after triple glazing.
+    expect(options('glass', home)).toEqual([])
+    expect(options('fans', home).map(({ inputs }) => inputs.fans)).not.toContain(home.fans)
+    expect(options('fans', home).length).toBeGreaterThan(1)
+  })
+
+  it('keeps what helps one of the three figures, and orders it by the figure that is asked for', () => {
+    const inputs = house({ storeys: 'two' }),
+      home = { inputs, files }
+    know(inputs, 60, 600, 50)
+    for (const { inputs: other } of everyOption(inputs)) know(other, 60, 600, 50)
+    know(one(inputs, 'wall', 0.15).inputs, 55, 610, 48)
+    know(one(inputs, 'fans', 'both').inputs, 60, 300, 49)
+    // Half a point of Bbio is less than a hundredth of its ceiling.
+    know(one(inputs, 'q4', 0.3).inputs, 59.5, 600, 50)
+    const rows = rowsOf(home),
+      keys = fig => sorted(home, rows, fig).map(({ key }) => key)
+    expect(keys('bbio')).toEqual(['wall', 'fans'])
+    expect(keys('dh')).toEqual(['fans', 'wall'])
+    expect(moveOf(home, rows.find(({ key }) => key === 'wall').inputs, 'dh')).toEqual({ least: 10, most: 10 })
+  })
+
+  it('ranks automatic shutters by the less favourable of their two years', () => {
+    const inputs = house({ storeys: 'slopes' }),
+      auto = one(inputs, 'shutters', 'auto').inputs
+    know(inputs, 60, 600, 50)
+    know(auto, 55, 500, 50)
+    know({ ...auto, shutters: 'auto-seldom' }, 58, 620, 50)
+    expect(moveOf({ inputs, files }, auto, 'bbio')).toEqual({ least: -5, most: -2 })
+    expect(moveOf({ inputs, files }, auto, 'dh')).toEqual({ least: -100, most: 20 })
+  })
+
+  it('puts several together, or says why not', () => {
+    const home = { ...house({}), wallSide: 'inside', inertia: 3, heat: 'pump', water: 'same', cooling: false }
+    const [first, second] = options('fans', home)
+    expect(joined(home, [first, second])).toEqual({ twice: [first, second] })
+    // A stove and air conditioning are not calculated together.
+    expect(joined(home, [one(home, 'heat', 'pellet'), one(home, 'cooling', true)]).why).toBeTruthy()
+    // Insulation outside makes a medium construction heavy. What was chosen for the weight itself has the last word.
+    const [outside, heavier] = [one(home, 'wallSide', 'outside'), one(home, 'inertia', 4)]
+    for (const rows of [
+      [outside, heavier],
+      [heavier, outside]
+    ])
+      expect(joined(home, rows).inputs).toMatchObject({ wallSide: 'outside', inertia: 4 })
+  })
+
+  it('says that effects do not add up only when the figures show it', () => {
+    const inputs = house({ place: '37' }),
+      home = { inputs, files },
+      rows = [one(inputs, 'wall', 0.15), one(inputs, 'inertia', 4)],
+      both = joined(inputs, rows).inputs
+    know(inputs, 60, 600, 50)
+    know(rows[0].inputs, 55, 590, 48)
+    know(rows[1].inputs, 57, 400, 49)
+    expect(totals(home, rows, both)).toBeUndefined()
+    know(both, 52.1, 500, 47)
+    expect(totals(home, rows, both)).toEqual([
+      { fig: 'bbio', all: -7.9, sum: -8, apart: false },
+      { fig: 'dh', all: -100, sum: -210, apart: true },
+      { fig: 'cep', all: -3, sum: -3, apart: false }
+    ])
   })
 })
 

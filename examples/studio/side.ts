@@ -4,6 +4,7 @@ import { heldWithoutHomes, holdsNoHomes } from './offices.ts'
 import { comparedOf } from './use-words.ts'
 import { wholeOf } from './home-words.ts'
 import { isExample } from './example-house.ts'
+import { changesFoot, changesProbes } from './each-change-door.ts'
 import { el } from './dom.ts'
 import { h, show } from './live.ts'
 import { cross } from './controls.ts'
@@ -167,7 +168,8 @@ function ask(setting: Offered | '') {
   const first = inOrder(state.fig)
   // The table is on screen as a whole: its years come before those behind the list.
   if (state.comparing) return look(state, undefined, setting || undefined, first, [], comparisonProbes(columnsNow()))
-  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first, gainProbes(), tabProbes())
+  const seen = [...changesProbes(), ...tabProbes()]
+  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first, gainProbes(), seen)
   // The headline judges every figure of a described house by all it can still be.
   else
     look(
@@ -178,7 +180,7 @@ function ask(setting: Offered | '') {
       isEstimate(state.inputs)
         ? [state.fig, ...mains.filter(key => key !== state.fig)].flatMap(fig => rangeProbes(state, fig))
         : [],
-      tabProbes()
+      seen
     )
 }
 
@@ -287,10 +289,12 @@ const sourceLine = (offline = addressOf('offline')) => [
 ]
 /** The bar at the foot of a phone: the settings, or the answer of a trial that waits for one. */
 function renderFoot() {
+  const ticked = changesFoot()
   show(
     el('foot'),
-    state.trial
-      ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())
-      : [toSettings()]
+    ticked ??
+      (state.trial
+        ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())
+        : [toSettings()])
   )
 }
