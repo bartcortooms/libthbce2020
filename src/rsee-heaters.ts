@@ -120,9 +120,10 @@ function heatersOf({ mapped, approximated }: Reading, { emission, power, generat
 }
 
 /** The two sorts of air of Tableau 147: how the source and the fields of the machine are named, and the column of the pivot. */
+/** `size`: the rows and columns of figures 126 and 127, pp. 782 and 784. */
 const airs = {
-  1: { source: 1, field: 'Air_Eau_Ecs', column: 2, ecs: 'AIR_OUTDOOR_WATER_ECS', upstreamSource: 'EXTERIOR_AIR' },
-  2: { source: 3, field: 'Air_Extrait_Eau_Ecs', column: 3, ecs: 'AIR_EXTRACT_WATER_ECS', upstreamSource: 'EXTRACT_AIR' }
+  1: { source: 1, field: 'Air_Eau_Ecs', column: 2, size: [7, 5], ecs: 'AIR_OUTDOOR_WATER_ECS', upstreamSource: 'EXTERIOR_AIR' },
+  2: { source: 3, field: 'Air_Extrait_Eau_Ecs', column: 3, size: [7, 6], ecs: 'AIR_EXTRACT_WATER_ECS', upstreamSource: 'EXTRACT_AIR' }
 } as const
 
 /** The mechanical unit that the machine takes its air from, and its outlets, when it draws from these homes. A balanced unit for other rooms has no part in the extraction of the flats (AMB-434). */
@@ -191,10 +192,10 @@ export function extractedAirOf(reading: Reading, air: XmlNode, /** Whether the m
 }
 
 /** One measured pair at the pivot, or no measurement at all. */
-function performanceOf(records: Records, machine: XmlNode, { field, column }: typeof airs[1 | 2]) {
+function performanceOf(records: Records, machine: XmlNode, { field, column, size }: typeof airs[1 | 2]) {
   const status = records.number(machine, 'Statut_Donnee')
   if (status === 2) return pivotOf(records, machine, '')
-  const pivot = tables(records, machine, '')(4, column)
+  const pivot = tables(records, machine, '', 'Performance', size)(4, column)
   if (status !== 1 || !pivot || records.number(machine, 'Theta_Aval_' + field) !== 1 || records.number(machine, 'Theta_Amont_' + field) !== 1) return undefined
   return { kind: 'MEASURED_PIVOT', status: pivot.status, copPivot: pivot.cop, absorbedPowerPivotW: pivot.watts }
 }
