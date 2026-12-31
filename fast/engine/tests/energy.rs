@@ -761,6 +761,37 @@ fn a_wood_boiler_in_two_ways() {
     s.refused(&rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &bad, &[0.0]]), &[0.0], &[0.0]), "has a fan by its loading and by its flue");
 }
 
+/// A sunspace between two zones in the Cep. Two homes with equipment of their own do not see whether they are one zone or two, nor their order.
+#[test]
+fn a_sunspace_between_two_zones() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = |more: f64| {
+        let mut part = rooms.part.clone();
+        part[7] *= more;
+        joined(&[&[0.0], &rooms.inlets, &part, &rooms.emitter, &[0.0, -9.5, 1.0, 1.0, 1.0], &home_with_a_boiler().own, &[0.0; 3]])
+    };
+    let homes = [home(1.0), home(1.5)];
+    let mut run = |zones: &[&[usize]], sides: &[(usize, f64)], size: f64| {
+        let zones: Vec<Vec<f64>> = zones.iter().map(|z| joined(&[&[1.0, 0.0, 0.0, 0.0, 100.0, 0.3], &listed(&z.iter().map(|k| homes[*k].clone()).collect::<Vec<_>>()), &[0.0]])).collect();
+        let summer = [600.0, 1250.0].repeat(zones.iter().map(|z| if z.len() > homes[0].len() + 8 { 2 } else { 1 }).sum());
+        let v = joined(&[&[VERSION], &listed(&zones), &[0.0; 4], &[0.0, 1.0], &summer, &[0.0; 5], &[1.0], &common::space_beside(size, sides)]);
+        s.run(&v)
+    };
+    let two = run(&[&[0], &[1]], &[(0, 8.0), (1, 14.0)], 1.0);
+    println!("a sunspace between two zones {:?}", &two[..28]);
+    for other in [run(&[&[0, 1]], &[(0, 8.0), (1, 14.0)], 1.0), run(&[&[1], &[0]], &[(1, 8.0), (0, 14.0)], 1.0)] {
+        for (x, y) in two[..28].iter().zip(&other) {
+            near(*x, *y, 1e-10);
+        }
+    }
+    let (twins, single) = (run(&[&[0], &[0]], &[(0, 8.0), (1, 8.0)], 2.0), run(&[&[0]], &[(0, 8.0)], 1.0));
+    assert_eq!(twins[2], 2.0 * single[2]);
+    for k in (0..28).filter(|k| *k != 2) {
+        near(twins[k], single[k], 1e-9);
+    }
+}
+
 /// A heat pump that never works, as it needs 60 °C outdoors, and a boiler behind it that warms the whole tank: that is the boiler alone.
 #[test]
 fn a_boiler_behind_nothing() {

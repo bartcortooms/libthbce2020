@@ -1055,17 +1055,17 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
     Ok(g.out)
 }
 
-/// The year of the groups of one zone that share their air: one pressure for all (`zone-air-balance`), and a hall.
-/// Each group has its own equipment. The order in an hour is that of p. 134. `spaces`: the sunspaces before these groups, whose first one is `first` in the building.
-/// `look` also gets the number of the group.
-pub(crate) fn run_zone<P: Plant>(groups: &[Rooms], exchange: Exchange, (spaces, first): (&[&Lit], usize), plants: &mut [P], mut look: impl FnMut(usize, &Trace)) -> Result<Vec<RoomsResult>, String> {
+/// The year of the groups of zones that stand together: a zone whose groups share their air, or zones with a sunspace between them, which takes heat from all of them in the same hour. A zone has one pressure for all
+/// its groups (`zone-air-balance`), and a hall, or with `Exchange::None` one for each group. Each group has its own equipment. The order in an hour is that of p. 134. `zones`: how many groups each has, and how they
+/// share their air. `spaces`: the sunspaces before these groups, whose first one is `first` in the building. `look` also gets the number of the group.
+pub(crate) fn run_zones<P: Plant>(groups: &[Rooms], zones: &[(usize, Exchange)], (spaces, first): (&[&Lit], usize), plants: &mut [P], mut look: impl FnMut(usize, &Trace)) -> Result<Vec<RoomsResult>, String> {
     let n = groups.len();
-    if n == 0 || plants.len() != n {
+    if n == 0 || plants.len() != n || zones.iter().map(|z| z.0).sum::<usize>() != n || zones.iter().any(|z| z.0 == 0) {
         return Err("a zone needs at least one group, and each group its equipment".into());
     }
     let (hours, climate) = (groups[0].hours, groups[0].climate);
     let mut gs: Vec<Group> = groups.iter().zip(plants.iter_mut()).map(|(r, p)| Group::new(r, p.before())).collect();
-    let mut guess = FIRST_PRESSURE;
+    let mut guess = vec![FIRST_PRESSURE; n];
     let (mut moved, mut states, mut flows, mut hall) = (vec![Moved::default(); n], Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
     let mut between = vec![SpaceState::default(); spaces.len()];
     for i in 0..hours.len() {
@@ -1083,9 +1083,23 @@ pub(crate) fn run_zone<P: Plant>(groups: &[Rooms], exchange: Exchange, (spaces, 
             states.push((&groups[k].balance, theta_i, omega, moved[k].q_souffle + moved[k].q_repris));
         }
         let air = &climate.air[i];
-        zone_air_balance(&states, air.t_e, air.we, air.wind, guess, &mut flows, &mut hall);
-        guess = flows[0].p_ib;
-        temperatures_by_the_hall(i, exchange, &mut gs, plants, &moved, &flows, &hall, |k| states[k].2)?;
+        let mut from = 0;
+        for &(size, exchange) in zones {
+            let r = from..from + size;
+            from = r.end;
+            if exchange == Exchange::None {
+                for k in r {
+                    let s = &states[k];
+                    let f = s.0.solve(air.t_e, air.we, air.wind, s.1, s.2, s.3, guess[k]);
+                    guess[k] = f.p_ib;
+                    gs[k].temperatures(i, &mut plants[k], moved[k], f, None)?;
+                }
+                continue;
+            }
+            zone_air_balance(&states[r.clone()], air.t_e, air.we, air.wind, guess[r.start], &mut flows, &mut hall);
+            guess[r.start] = flows[0].p_ib;
+            temperatures_by_the_hall(i, exchange, &mut gs[r.clone()], &mut plants[r.clone()], &moved[r.clone()], &flows, &hall, |k| states[r.start + k].2)?;
+        }
         for (k, g) in gs.iter_mut().enumerate() {
             let given = plants[k].hour(g.asked())?;
             g.end(i, given, plants[k].has_pipes(), plants[k].tank(), &mut |t: &Trace| look(k, t))?;

@@ -103,6 +103,15 @@ pub fn space(faces: &[[f64; 9]], more: [f64; 7], groups: &[(usize, &Json)]) -> V
     joined(&[&[0.0], &listed(&faces), &more, &listed(&sides)])
 }
 
+/// A glazed space with blinds before walls of groups that it takes nothing from: of each its number and W/K. Each side has 2 m² of a dark wall in the south that takes the sun. `size`: 1 for 12 m² of glass and 15 m² of floor.
+pub fn space_beside(size: f64, sides: &[(usize, f64)]) -> Vec<f64> {
+    let glass = [[9.0 * size, 0.0, 90.0, 1.8, 0.55, 0.2, 0.65, 0.2, 0.4], [3.0 * size, 90.0, 90.0, 1.8, 0.55, 0.2, 0.65, 0.2, 0.0]];
+    let mut v = space(&glass, [15.0 * size, 0.5, 15.0 * size, 2.0, 1.0, 15.0, 0.3], &[]);
+    v.pop();
+    v.extend(listed(&sides.iter().map(|(k, h)| vec![*k as f64, *h, 1.0, 1.2, 1.2, 0.0, 90.0, 0.0, 0.0, 0.0, 0.0]).collect::<Vec<_>>()));
+    v
+}
+
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();

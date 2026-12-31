@@ -615,6 +615,34 @@ fn house_with(s: &Site, house: &House, emitter: &[f64; 6], own: &[f64], beside: 
     ])
 }
 
+/// A sunspace between two zones in the summer comfort: their order does not matter, and between two equal homes a space of twice the size does what each would have with its own.
+#[test]
+fn a_sunspace_between_two_zones() {
+    let mut s = site();
+    let taps = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 3.0, 9000.0];
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &taps, &[]);
+    let zone = |more: f64| {
+        let mut z = v[2..v.len() - 5].to_vec();
+        // Behind the seven items of the zone and the seven of the group.
+        z[7 + 7 + 7] *= more;
+        z
+    };
+    let mut run = |zones: &[Vec<f64>], sides: &[(usize, f64)], size: f64| s.run(&joined(&[&[VERSION], &listed(zones), &[0.0; 4], &[1.0], &common::space_beside(size, sides)]));
+    let (one, two) = (zone(1.0), zone(1.5));
+    let (a, b) = (run(&[one.clone(), two.clone()], &[(0, 8.0), (1, 14.0)], 1.0), run(&[two, one.clone()], &[(1, 8.0), (0, 14.0)], 1.0));
+    println!("a sunspace between two zones {a:?}");
+    // Behind the highest DH and its group: seven numbers of each group.
+    let of = |a: &[f64], k: usize| a[2 + 7 * k..9 + 7 * k].to_vec();
+    assert_eq!((of(&a, 0), of(&a, 1)), (of(&b, 1), of(&b, 0)));
+    let (twins, single) = (run(&[one.clone(), one.clone()], &[(0, 8.0), (1, 8.0)], 2.0), run(&[one.clone()], &[(0, 8.0)], 1.0));
+    for k in 0..2 {
+        for (x, y) in of(&twins, k).iter().zip(&of(&single, 0)) {
+            near(*x, *y, 1e-9);
+        }
+    }
+    assert_ne!(single, s.run(&joined(&[&[VERSION], &listed(&[one]), &[0.0; 3]])));
+}
+
 /// The same heaters in one home and as a generation of the building give the same DH: a heat pump with a tank, a boiler that warms the water while it is drawn, and a tank with an element
 /// beside electric radiators, which stay in the group. All stand inside. The first also with what the tank loses before the first hour.
 #[test]
