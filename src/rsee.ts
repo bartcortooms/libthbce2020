@@ -1177,12 +1177,12 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     if (!known && openShare > 0) refuse('INVALID_FILE', where + '/Exp_BR ' + (noise ?? 'without a number') + ' is not a noise class 1, 2 or 3.')
     if (!known) dropped.add('NOISE_CLASS_UNUSED', 'Windows that do not open, without a noise class 1, 2 or 3. The class only decides how far people open a window (Annexe III Tableau 42), so it changes nothing here (AMB-446).', 1)
     const exposure = known ? noise : 1
-    // AMB-440: a horizon that is not the same all round has its sectors around the direction of the surface, also of a flat one (Annexe III p. 233, Note 2).
+    // AMB-440 and AMB-622: a flat window keeps the direction of the file. A horizon has its sectors around it (Annexe III p. 233, Note 2), and the wind can ask for it.
     const horizons = farMasks(item, 'bay', true, true), turned = beta === 0 && horizons.some(({ horizon }) => horizon.some(height => height !== horizon[0]))
     if (turned) mapped.add('FLAT_BAY_HORIZON', 'Flat windows with a horizon that is not the same all round: its 36 sectors count from the direction that the file gives the window (Alpha), as for flat roofs (Annexe III Figure 10 and p. 233, Note 2, AMB-440).', 1)
     envelope.windows.push({
       id: id + '-bay-' + (i + 1), name: 'Bay ' + (i + 1), groupId, area, uValue: uBare,
-      orientation: beta === 0 && !turned ? 'H' : orientation(alpha), inclination: beta, ...windowLightsOf(item, where, context),
+      orientation: orientation(alpha), inclination: beta, ...windowLightsOf(item, where, context),
       assembledSolarFactors: { c: { sw1: read('Sw1_sp_c'), sw2: read('Sw2_sp_c'), sw3: read('Sw3_sp_c') },
         e: { sw1: read('Sw1_sp_e'), sw2: read('Sw2_sp_e'), sw3: read('Sw3_sp_e') } },
       bareLight: { kind: 'declared-integrated', tliSp: read('Tli_sp'), tlidSp: read('Tlid_sp') },

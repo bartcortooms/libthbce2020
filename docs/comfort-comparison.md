@@ -63,6 +63,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Bbio | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Bbio | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
+| Bbio | `roof-windows-in-wind` | `ROOF_WINDOWS_IN_WIND_SECTORS` | Yes |
 | Bbio | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | Bbio | `windows-both-seasons` | `WINDOWS_WITH_BOTH_SEASONS` | Yes |
 | Bbio | `season-hour` | `SEASON_AT_8_UTC` | Yes |
@@ -86,6 +87,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | DH | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | DH | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
+| DH | `roof-windows-in-wind` | `ROOF_WINDOWS_IN_WIND_SECTORS` | Yes |
 | DH | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | DH | `season-hour` | `SEASON_AT_8_UTC` | Yes |
 | DH | `slow-storage` | `SLOW_STORAGE_STANDS_STILL` | Yes |
@@ -109,6 +111,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
 | Cep | `buffer-windows` | `WINDOWS_TO_UNHEATED_SPACES` | Yes |
 | Cep | `wind-sector-limit` | `WIND_SECTOR_LIMIT` | Yes |
+| Cep | `roof-windows-in-wind` | `ROOF_WINDOWS_IN_WIND_SECTORS` | Yes |
 | Cep | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | Cep | `windows-both-seasons` | `WINDOWS_WITH_BOTH_SEASONS` | Yes |
 | Cep | `summer-season` | `SUMMER_SEASON_WITHOUT_COOLING` | Yes |
@@ -162,6 +165,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `HOUSE_HEIGHT_AS_ENTERED` | A house keeps the opening height of its study file, also at 4 m or less. | The height is 1.5 m, unless it is above 4 m in each dwelling. §5.13.3.2.3, p. 266 | Houses in a study file with an opening height of 4 m or less, other than 1.5 m |
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
 | `WIND_SECTOR_LIMIT` | A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first. | It counts in the sector that starts there: a sector has its lower limit and not its upper one. §5.13.3.2.6, equation 253, pp. 269 and 270 | Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it |
+| `ROOF_WINDOWS_IN_WIND_SECTORS` | A window below 60° counts in the wind sector of its direction, like one in a façade. A window that lies flat has the direction that the study file gives it. Without one it stays as published. | Windows below 60° have no sector. They count as sheltered from the wind, as the text says and equation 252 has it. Equation 253 prints the opposite. §5.13.3.2.6, equations 252 and 253, pp. 269 and 270 | Groups that air can cross, with a window below 60° that opens and has a direction |
 | `LAMPS_WARM_NEXT_HOUR` | The heat of the lamps reaches the rooms one hour later, like that of pipes and tanks. The electricity stays in its hour. | It is added to the heat of people and appliances. The text names no delay, so it counts in the same hour. §7.1.3.7, p. 501, and §5.21.3.9, equations 346 to 348, p. 316 | Homes, and the Bbio of other buildings. The DH and Cep of offices and teaching do not take it |
 | `WINDOWS_WITH_BOTH_SEASONS` | While heating is allowed, windows are used as in the heating season, also when the cooling season has begun. In an air-conditioned home they stay shut only once the heating season is over. | The limits of the heating season hold only for a heating season without cooling. In the Bbio windows then open from a lower temperature indoors. In the Cep those of an air-conditioned home stay shut all through its cooling season. §5.13.1, p. 255, §5.13.3.1, Table 42 and equations 242 and 243 | Windows that open, while both seasons run together. In the Cep only those of homes with cooling |
 | `SUMMER_SEASON_WITHOUT_COOLING` | A home without cooling has the cooling season that it would have with it. Nothing cools in it, but its shutters and blinds are used as in summer. Windows follow the text. The DH gives such a season to every building. | A group without cooling has no cooling season, all year. Outside the heating season its shutters stay as between two seasons. §4.6.3.2, p. 90 | Homes without cooling |

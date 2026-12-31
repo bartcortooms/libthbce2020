@@ -145,6 +145,7 @@ rules! {
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
     wind_sector_limit: WindSectorLimit = "WIND_SECTOR_LIMIT" { Published = "published", Closest = "closest" }
+    roof_windows: RoofWindows = "ROOF_WINDOWS_IN_WIND_SECTORS" { Published = "published", Closest = "closest" }
     lamps_next_hour: LampsNextHour = "LAMPS_WARM_NEXT_HOUR" { Published = "published", Closest = "closest" }
     wall_horizon: WallHorizon = "NO_HORIZON_ON_WALLS" { Published = "published", Closest = "closest" }
     // The same, for the summer comfort. The rules for windows are also for the energy use, but for the setpoint.

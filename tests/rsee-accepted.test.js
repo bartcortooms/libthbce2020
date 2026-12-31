@@ -23,9 +23,9 @@ describe('a flat window with a horizon (AMB-440)', () => {
 
   it('counts the sectors from the direction in the file', () => {
     expect(windowOf(flat(30, hills))).toMatchObject({ window: { orientation: 30, inclination: 0 }, mapped: expect.arrayContaining(['FLAT_BAY_HORIZON']) })
-    // The same height all round needs no direction.
+    // The same height all round needs no direction, but the wind can ask for it (AMB-622).
     const even = windowOf(flat(30, Array(36).fill(5)))
-    expect(even.window.orientation).toBe('H')
+    expect(even.window.orientation).toBe(30)
     expect(even.mapped).not.toContain('FLAT_BAY_HORIZON')
   })
 
