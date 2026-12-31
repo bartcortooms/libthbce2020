@@ -1,5 +1,5 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
-import { boilerOf, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, substationOf, tankWithExchanger, warmedTank, waterOf } from './plant.js'
+import { besideWater, boilerOf, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, substationOf, tankWithExchanger, warmedTank, waterOf } from './plant.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
 
@@ -80,7 +80,7 @@ function pumpParts({ pump, hydraulic }, { thc, group, frost, timePerMachine }) {
   refuse(heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER', 'EQUIPMENT', 'a heat pump of several homes that does not use outdoor air')
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   refuse(backup !== undefined && (backup.kind !== 'DIRECT_JOULE_HEATING_BACKUP' || backup.identicalGenerators !== 1 || backup.generationManagement !== 'CASCADE'), 'EQUIPMENT', 'a second heater for the rooms')
-  const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: thc.emitter, hydraulic }, frost, true)
+  const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, frost, true)
   refuse(timePerMachine && machine.heating.identicalMachines > 1, 'RULE', 'HOT_WATER_TIME_PER_MACHINE beside several homes')
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(backup ? [[backup.nominalPowerW, 0, backup.nominalPowerW]] : [])]
   return { b: storage.position.bufferThermalCoefficient, water: [2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }

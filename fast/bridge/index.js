@@ -9,7 +9,7 @@ import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './
 import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh } from './cep-building.js'
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { plantIn } from './common-plant.js'
-import { cepOfGroups, cepOfZone, dhOfGroups, sharedZone } from './groups.js'
+import { cepOfGroups, cepOfZones, dhOfGroups, oneZone, sharedZones, twoZones } from './groups.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 import { READINGS } from './rules.js'
@@ -140,9 +140,9 @@ export async function fastBbio(wasm) {
     if (several) return calculateDhBuilding(study.climate, [...rules, ...rulesOfDhBuilding(prepared)], numbers, options)
     return calculateDh(study.climate, rules, numbers, options)
   }
-  /** The DH of every group of a zone of homes. */
-  const dhOfEach = (studies, shared) => {
-    const { rules, numbers } = dhOfGroups(studies, shared, timetables)
+  /** The DH of every group of all zones, one zone after the other. */
+  const dhOfEach = shared => {
+    const { studies } = shared, { rules, numbers } = dhOfGroups(shared, timetables)
     checked(runBuildingDh(placeOf(studies[0].climate, 'Th-D'), rulesFor(rules), ...give(numbers), 0))
     // Before them the answer has the highest, and which that is.
     const v = new Float64Array(memory.buffer, out(), 2 + 7 * studies.length)
@@ -150,26 +150,35 @@ export async function fastBbio(wasm) {
   }
   /** A block of flats that share a boiler or solar panels: all its homes, because that is what the boiler or the panels serve. */
   const cepOfAllHomes = (study, prepared, options) => {
-    const shared = accepted(() => sharedZone([study], {}, 'cep')), [dh] = dhOfEach([study], shared), { rules, numbers } = cepOfGroups([study], shared, timetables, [dh], study.climate)
-    return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, rules, numbers, options), options?.hours, shared.homes[0])
+    const shared = accepted(() => sharedZones(oneZone([study]), 'cep')), [dh] = dhOfEach(shared), { rules, numbers } = cepOfGroups(shared, timetables, [dh], study.climate)
+    return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, rules, numbers, options), options?.hours, shared.zones[0].homes[0])
   }
-  const ofGroups = (indicator, calculate) => (studies, options = {}) => {
+  /** Several groups or zones: `zonesOf` puts them in the order of the building. */
+  const together = (indicator, zonesOf, calculate) => (given, options) => {
     try {
-      const shared = accepted(() => sharedZone(studies, options, indicator))
-      return calculate(studies, shared)
+      return calculate(accepted(() => sharedZones(zonesOf(given, options), indicator)))
     } catch (error) {
       if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
       throw new Refused('STOPPED', error.message)
     }
   }
+  const dhTogether = shared => {
+    const dhs = dhOfEach(shared)
+    return { zones: shared.zones.map(({ places }) => ({ groups: places.map(place => ({ dh: dhs[place] })) })) }
+  }
+  const cepTogether = shared => {
+    const dhs = dhOfEach(shared), { climate } = shared.studies[0], { rules, numbers } = cepOfGroups(shared, timetables, dhs, climate)
+    return cepOfZones(shared, dhs, calculateCepBuilding(climate, rules, numbers))
+  }
+  const ofOneZone = calculate => shared => { const { zones: [{ groups }], ...whole } = calculate(shared); return { ...whole, groups } }
   return {
     calculate,
     /** The DH of each group of a zone of homes, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
-    dhGroups: ofGroups('dh', (studies, shared) => ({ groups: dhOfEach(studies, shared).map(dh => ({ dh })) })),
-    cepGroups: ofGroups('cep', (studies, shared) => {
-      const dhs = dhOfEach(studies, shared), { rules, numbers } = cepOfGroups(studies, shared, timetables, dhs, studies[0].climate)
-      return cepOfZone(studies, shared, dhs, calculateCepBuilding(studies[0].climate, rules, numbers))
-    }),
+    dhGroups: together('dh', oneZone, ofOneZone(dhTogether)),
+    cepGroups: together('cep', oneZone, ofOneZone(cepTogether)),
+    /** The same for the two zones of a building of flats, as `simulateZones` and `simulateZonesOfGroups`: for each zone its study, or `{ groups, hall }`. */
+    dhZones: together('dh', twoZones, dhTogether),
+    cepZones: together('cep', twoZones, cepTogether),
     calculateDh,
     calculateCep,
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
@@ -192,7 +201,7 @@ export async function fastBbio(wasm) {
      *  @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
     dh: orStopped('dh', (study, options) => {
       const { declarations } = preparedDh(study)
-      return declarations && plantIn(declarations) ? { dh: dhOfEach([study], accepted(() => sharedZone([study])))[0] } : dhOf(study, options)
+      return declarations && plantIn(declarations) ? { dh: dhOfEach(accepted(() => sharedZones(oneZone([study]))))[0] } : dhOf(study, options)
     }),
     /** @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
     bbio: orStopped('bbio', (study, options) => {

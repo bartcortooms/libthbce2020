@@ -1596,8 +1596,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   WATER_HEATER_VALUES: () => [
     L('des valeurs du chauffe-eau thermodynamique', 'values of the heat pump water heater'),
     L(
-      'Performance, limites, compresseur, auxiliaires ou air du chauffe-eau thermodynamique absents, ou écrits sous une forme non prise en charge.',
-      'Performance, limits, compressor, auxiliaries or air of the heat pump water heater that are missing or written in a form that is not supported.'
+      'Performance, limites, compresseur, auxiliaires ou air du chauffe-eau thermodynamique absents, ou écrits sous une forme non prise en charge. Sa table de performance doit avoir 7 lignes, et 5 colonnes pour l’air extérieur ou 6 pour l’air extrait.',
+      'Performance, limits, compressor, auxiliaries or air of the heat pump water heater that are missing or written in a form that is not supported. Its table of performance must have 7 rows, and 5 columns for outdoor air or 6 for extracted air.'
     )
   ],
   TANK_CONTROL: () => [

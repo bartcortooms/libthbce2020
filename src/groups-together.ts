@@ -101,8 +101,8 @@ function sharedBy(members: Members): Shared {
   return { seasons, plants, air, circles: air ? [all] : plants, panels: panelsOfAll(members) }
 }
 
-/** @internal What the groups of one zone share for their consumption, after the checks of `simulateGroups`. */
-export const sharedInZone = (zone: ZoneOfGroups): Shared => sharedBy(membersOf([zone]))
+/** @internal What the groups of these zones share for their consumption, after the checks of `simulateGroups`. They count through all zones. */
+export const sharedInZones = (zones: readonly ZoneOfGroups[]): Shared => sharedBy(membersOf(zones))
 /** @internal The adults for each m² of a zone, and the flats that its lifts serve. A group that is alone in it has them already. */
 export function peopleOfZone({ declared: own, homes: count, areas: floor }: ZoneOfGroups) {
   if (own.length === 1) return undefined

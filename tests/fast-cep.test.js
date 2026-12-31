@@ -29,6 +29,9 @@ function tankOutside(study) {
   house.thc.initialCheckpoint.state.recoveredWaterHeat = tank.tankRecoveredForNextHour
   return compileDeclaration(full, study.climate)
 }
+/** The heat pump water heater has a compressor of variable speed. */
+const varies = ({ installation: { components } }) => Object.assign(components.find(({ kind }) => kind === 'THERMODYNAMIC_WATER_HEATER').system.generator,
+  { compressorControl: 'VARIABLE', continuous: { status: 'CERTIFIED', minimumLoadingRatio: 0.3, copRatioAtMinimum: 1.1 } })
 const random = async (seed, air, more, change) => { const full = randomEnergy(seed, air, more); change?.(full); return compileDeclaration(full, await yearsAt(full)) }
 /** kWh/m² between the two when each hour starts from the library. */
 async function agree(study) {
@@ -45,9 +48,9 @@ describe('the fast Cep agrees with the library', () => {
     it(`example ${kind}, ${profile}${outside ? ', with its tank outside' : ''}`, () => agree(withEnergyProfile(outside ? tankOutside(example(kind)) : example(kind), profile)))
   }
   // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
-  // by humidity; a heat pump that blows warm air, with a heat pump for the water, extraction by humidity and panels.
-  for (const [[seed, air], profile] of inTurn([[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity']])) {
-    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air), profile)))
+  // by humidity; a heat pump that blows warm air, with a heat pump of variable speed for the water, extraction by humidity and panels.
+  for (const [[seed, air, change], profile] of inTurn([[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity', varies]])) {
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air, undefined, change), profile)))
   }
 })
 
