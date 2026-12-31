@@ -110,15 +110,21 @@ export function checkOffices(equipment) {
   refuse(equipment.start !== undefined, 'START')
 }
 export const airedBy = ({ airingByHand: air }) => list(air === 'NONE' ? [] : [[air.flowInUse, 0, air.flowWhenEmpty, 0]])
+/** How the heat reaches the rooms: from the emitters that the heating describes itself, or from `heatingEmitter`. */
+function emitterInSummer({ heating, heatingEmitter }) {
+  if (heating?.kind === 'AIR_TO_WATER_CIRCUITS') return lib.emittersOfCircuits(heating)
+  if (heating?.kind === 'REVERSIBLE_AIR_TO_AIR') return lib.emittersOfUnits(heating)
+  refuse(heatingEmitter === undefined, 'EQUIPMENT', heating?.kind)
+  return lib.emitterOfOffices(heatingEmitter)
+}
 /** Offices and teaching: one group with the ventilation and the lamps of the project. */
 function numbersOfOffices({ building, equipment }, timetables, { anyway = false } = {}) {
   checkOffices(equipment)
-  refuse(equipment.heatingEmitter === undefined, 'EQUIPMENT', equipment.heating?.kind)
   const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { ventilation } = equipment
   if (!anyway) checkRooms(building)
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
   return inSummer(building, { opens: undefined, timetables: timetables(timetablesOfUse(usage)), floorAboveGround: equipment.floorAboveGround, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf),
-    summer: [...slowOf(inertia), ...emitterOf({ emitter: lib.emitterOfOffices(equipment.heatingEmitter) }), 0, ...airedBy(ventilation), ...waterOfOffices(equipment.hotWater, { area, usage })],
+    summer: [...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(ventilation), ...waterOfOffices(equipment.hotWater, { area, usage })],
     systems: systemsOfOffices(ventilation) })
 }
 

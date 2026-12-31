@@ -133,18 +133,19 @@ The DH and the Cep of flats are those of the mean home, as in the library: one z
 For the DH of offices and teaching it knows, in one group:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
-- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Systems that only extract. Rooms that are aired by hand.
+- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
 - **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
-- **Heating** through one kind of electric heater, indoor unit, radiator or heated floor. What makes the heat does not count.
+- **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
 
-Units, tanks or heaters for several groups, water that evaporates in the air, a coil that warms the air, the tank of a machine that also heats the rooms, a machine that describes its own emitters, and windows that a control opens are refused.
+Units, tanks or heaters for several groups, water that evaporates in the air, a coil that warms the air, the tank of a machine that also heats the rooms, and windows that a control opens are refused.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
-- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. Their units have no declared fans.
+- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, but not with the air that they move.
+- **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared.
 - **Lifts and car parks** of the project, and solar panels.
 
-Heat networks, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+Heat networks, emitters of several kinds behind machines that heat water, coils in a ventilation unit, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
 Two things of the library are missing here, and a study that needs one is refused with `RULE`:
 
@@ -174,7 +175,12 @@ In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0
 
 **The DH of flats, offices and teaching** has the second comparison too. In 16 invented offices and schools with other ventilation, lamps and hot water it differs by less than 0.0001 °C·h, with both sets of rules. In 17 random blocks of flats the largest difference is 0.25 °C·h, and 16 of them differ by less than 0.0001. In the homes and offices of real studies that it does not refuse the largest is 1.4 %, in a block of flats and in a house. A change of one part in ten billion in the U-value of the walls moves the DH of that block by 2 % in this calculation itself.
 
-**The Cep of flats, offices and teaching** has the second comparison too. In 64 invented offices and schools and 18 random blocks of flats, with both sets of rules, the result agrees to 1e-9 and each hour to 1e-7 of its size. In five blocks of flats from real studies the two drift apart in spring by up to 0.07 kWh/m², as in houses.
+**The Cep of flats, offices and teaching** has the second comparison too. In 64 invented offices and schools and 18 random blocks of flats, with both sets of rules, the result agrees to 1e-9 and each hour to 1e-7 of its size. The same holds for 21 more offices and schools with indoor units, water circuits or air of the rooms that is blown in again, except for one (below). In five blocks of flats from real studies the two drift apart in spring by up to 0.07 kWh/m², as in houses.
+
+**Two known differences in offices.** The cause of both is in the library, which departs from the text without a recorded reason:
+
+- **Air that a unit of type 4 draws out**, in the DH. By Eq. 159 (p. 155) it is the mass that the unit blows in. The library takes the flow of the outlets. In five invented offices the DH differs by 0.01 to 138 °C·h.
+- **The season of extra ventilation in cooled offices**, in the Cep. Eq. 762 (p. 466) takes the season of the group, which changes at 9 h. The library takes that of the equipment, which changes at midnight. It matters on the first and last day of the season: 0.02 kWh/m² in one of eight invented offices.
 
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 
