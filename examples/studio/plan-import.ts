@@ -59,9 +59,9 @@ import type { Doubt, ImportAnswers, Lists } from './plan-import-spaces.ts'
 export interface ImportFacts {
   storeys: 'one' | 'two' | 'slopes'
   ceiling: number
-  /** Where the bottom of the plan looks, clockwise from the south. Nothing when the compass is as in a new file. */
+  /** Where the bottom of the plan looks, clockwise from the south. Nothing when the compass is as in a new file and the house stands straight. */
   front?: number
-  /** How far the house was turned to stand straight, clockwise in degrees. With the north at the top, the front looks there. */
+  /** How far the house was turned to stand straight, clockwise in degrees. */
   turned: number
   /** Each floor as it was drawn, and as the plan has it. */
   floors: { drawnM2: number; planM2: number; openings: Glass }[]
@@ -490,6 +490,7 @@ function ceilingOf(ground: Storey, upper: HomeLevel | undefined, name: string, l
   return near
 }
 function frontOf({ north, shape }: Home3D, lean: number, lists: Lists) {
+  const front = (((Math.round((-lean - north) / 5) * 5) % 360) + 360) % 360
   if (north < 0.05 || north > 359.95) {
     lists.ask.push(
       shape
@@ -502,9 +503,9 @@ function frontOf({ north, shape }: Home3D, lean: number, lists: Lists) {
             'The compass is as in a new file: north at the top. Is that right?'
           )
     )
-    return
+    // Someone who draws a house askew on the sheet has its orientation in mind.
+    return Math.abs(lean) > 0.3 ? front : undefined
   }
-  const front = (((Math.round((-lean - north) / 5) * 5) % 360) + 360) % 360
   lists.read.push(
     L(
       `Boussole : le nord est à ${fixed(north, 0)}° du haut de la feuille, dans le sens horaire. Orientation prise à 5° près.`,

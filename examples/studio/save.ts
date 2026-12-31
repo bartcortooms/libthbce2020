@@ -12,6 +12,7 @@ import { isInParts } from './parts.ts'
 import { state, go, shown, yearBefore } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
+import { gbxmlNotes, gbxmlOf, hasVolumes } from './gbxml-write.ts'
 import { fileNameOf, nameOf, natureOf } from './houses.ts'
 import { touch } from './screen.ts'
 import { fileText, linkOf, shareable } from './studies.ts'
@@ -94,6 +95,29 @@ const shared = async (data: ShareData, say: Say) => {
 }
 /** Only a phone or a tablet has a share menu that people know. */
 const canShare = (data: ShareData) => touch() && Boolean(navigator.canShare?.(data))
+
+const volumes = (house: Parameters<typeof gbxmlOf>[0], base: string) => {
+  const title = L('La maison au format gbXML', 'The house in gbXML format')
+  return way(
+    title,
+    L(
+      '.xml, pour un logiciel de dessin ou de calcul d’énergie : volumes, parois et fenêtres, sans équipements ni résultats. L’Atelier relit la forme ; le fichier n’a été essayé avec aucun autre logiciel.',
+      '.xml, for a program that draws or calculates energy: volumes, surfaces and windows, without equipment or results. The Atelier reads the shape back; the file has not been tried in any other software.'
+    ),
+    say =>
+      button('second', L('Enregistrer', 'Save'), title, () => {
+        try {
+          const { xml, notes } = gbxmlOf(house),
+            name = base + '-gbxml.xml'
+          download(name, xml, 'application/xml')
+          say(handed(name), h('div.exportNotes', gbxmlNotes(notes, state.inputs)))
+        } catch (error) {
+          say(failed(error))
+        }
+      }),
+    true
+  )
+}
 
 export function saveSheet() {
   const house = openHouses().find(({ id }) => id === state.house)!,
@@ -284,7 +308,8 @@ export function saveSheet() {
             }),
           true
         )
-      : null
+      : null,
+    hasVolumes(declared) ? volumes(declared, base) : null
   ]
   return [
     h('p.which', h('b.fileName', nameOf({ ...onScreen(), ...present })), ' · ', natureOf(present)),
