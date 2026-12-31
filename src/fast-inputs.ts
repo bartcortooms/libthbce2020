@@ -41,7 +41,7 @@ export { conventionalMonthWeek } from './method/core/calendar/conventional-calen
 export { getDayType } from './method/core/internal-gains/schedule-matrices.js'
 // For the DH: tanks, heaters and the extracted air.
 export { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
-export { resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission } from './method/core/thermal-model/dh-heating-emission.js'
+export { hydronicMember, resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission, resolveRadiatorsWithElectricEmission } from './method/core/thermal-model/dh-heating-emission.js'
 export { airUnitHeaters, isAirUnitWithHeaters, resolveAirUnitWithHeaters } from './method/core/thermal-model/air-unit-with-heaters.js'
 export { resolveManualLogComplementaryEmission } from './method/core/thermal-model/manual-log-heating-emission.js'
 export { prepareDhDirectJouleStorage } from './method/core/thermal-model/dh-joule-storage.js'
@@ -50,6 +50,7 @@ export { resolveEcsHeatedPipeLength } from './method/core/thermal-model/dh-domes
 export { createInternalAirState, createWeatherExternalAirState } from './method/core/ventilation/air-state.js'
 export { calculateDhDoubleFlowHour } from './method/core/ventilation/dh-double-flow.js'
 export { extractionPathOf } from './method/core/ventilation/extracted-air.js'
+export { eachWaterHeater } from './method/simulation/water-heaters-hour.js'
 export { calculateExtractionUnits } from './method/core/ventilation/dh-single-flow.js'
 export { prepareThermodynamicWaterHeaterGenerator } from './method/core/generation/ecs-only-air-heat-pump.js'
 export { prepareThermodynamicWaterHeaterStorage } from './method/core/thermal-model/dh-indirect-hp-storage.js'
@@ -66,4 +67,4 @@ export { calculateResidentialCoolingForfait, ELECTRIC_NONRENEWABLE_FACTOR, ELECT
 export { prepareInstantaneousNaturalGasWaterHeater } from './method/core/generation/instantaneous-natural-gas-water-heater.js'
 export { prepareNaturalGasCondensingBoiler } from './method/core/generation/natural-gas-condensing-boiler.js'
 export { prepareSharedNaturalGasCondensingBoiler } from './method/core/generation/shared-natural-gas-condensing-boiler.js'
-export { prepareHeatingOnlyAirWaterInstallation, resolveHeatingOnlyAirWaterInstallation } from './method/simulation/heating-only-air-water-thd-floor-demand-hour.js'
+export { emittersOfInstallation, prepareHeatingOnlyAirWaterInstallation, resolveHeatingOnlyAirWaterInstallation } from './method/simulation/heating-only-air-water-thd-floor-demand-hour.js'

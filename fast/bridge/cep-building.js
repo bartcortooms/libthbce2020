@@ -6,7 +6,7 @@ import { airedBy, checkOffices, lampsOf, zoneOfOne } from './dh.js'
 import { fansOf } from './fans.js'
 import { circuitsOf } from './circuits.js'
 import { checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms } from './layout.js'
-import { coolingOf, emitterOf, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
+import { besideOf, coolingOf, emitterOf, hasBeside, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats, systemsOfOffices } from './systems.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
@@ -17,8 +17,8 @@ const VERSION = 2
 export const hourColumnsCepBuilding = ['heating', 'cooling', 'hotWater', 'lighting', 'fans', 'pumps', 'lifts', 'appliances', 'heatingGas', 'hotWaterGas', 'heatingWood', 'heatingNetwork', 'hotWaterNetwork', 'coolingNetwork', 'panels', 'panelsUsed']
 export const hourColumnsCepGroup = ['airC', 'operativeC', 'heatingW', 'coolingW', 'heatingAuthorized', 'coolingAuthorized']
 
-/** A house with a part of a car park is calculated as a building of its own: the list of a house has no place for it. */
-export const isCepBuilding = ({ building, thc }) => !isPlainHouse(building) || thc?.installedUses.carParks !== undefined
+/** A house with a part of a car park, or with equipment beside its first, is calculated as a building of its own: the list of a house has no place for it. */
+export const isCepBuilding = ({ building, thc }) => !isPlainHouse(building) || thc?.installedUses.carParks !== undefined || hasBeside(thc)
 export const rulesOfCepBuilding = prepared => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...rulesOfRooms(prepared.building, namesOf('cep', profileOf(prepared)))]
 
 /** W of an exchanger while the air does not go past it. The fans of a unit are in the unit, and the three powers of one that only draws air out follow it. */
@@ -75,12 +75,12 @@ const CLIMATES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
 const placeOfDh = new WeakMap()
 export const withDh = (numbers, dh) => { numbers[placeOfDh.get(numbers)] = dh; return numbers }
 /** The whole list: one zone with one group, that has equipment of its own or `onWater`, the machines of `circuitsOf`. No coil in a unit. `highest`: the DH from which the lump sum stays the same. `withDh` puts in the DH itself. */
-function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest, unitFans = [], onWater: { pipes = [], cooledBy = [0], generations = [], coolers = [], roomsCooled = [] } = {} }) {
+function buildingOf({ building, rooms, start, emitter, programmer, homes = 1, equipment, fans, aired = [], systems, lifts, parks, panels, highest, unitFans = [], beside = [], onWater: { pipes = [], cooledBy = [0], generations = [], coolers = [], roomsCooled = [] } = {} }) {
   const { rooms: numbers } = zoneOfOne(building, { ...rooms, start })
   const upToDh = [VERSION, ...numbers, ...emitter, ...programmer, pipes.length ? 0 : 1, 1, homes, ...equipment, ...pipes, ...fans, ...aired, ...cooledBy, ...list(systems), ...list(generations), ...list(coolers), ...lifts, ...parks, ...panels,
     CLIMATES.indexOf(building.location.climateZone)]
   // No machine for the air of several groups, then the group with fans in its emitters, and what cools its rooms through pipes.
-  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0])
+  const all = complete([...upToDh, 0, highest, 0, ...(unitFans.length ? [1, 0, ...list(unitFans)] : [0]), ...list(roomsCooled), 0, ...(beside.length ? [0, 0, ...list(beside)] : [])])
   placeOfDh.set(all, upToDh.length)
   return all
 }
@@ -110,10 +110,11 @@ function numbersOfFlats(prepared, climate, timetables) {
   refuse(!hasNormalWind(thc), 'SITE_WIND')
   const { lifts, carParks } = sharedUsesOf(thc, zone, prepared.edition), dark = rules.has('NO_HALL_LIGHT')
   refuse(dark && lifts[0] > 0, 'RULE', 'NO_HALL_LIGHT beside a lift')
-  return buildingOf({ building, highest: 1250, lifts,
+  const context = contextOf(prepared, rules, group), equipment = { ...thc, sharedHp: thc.sharedSystem }
+  return buildingOf({ building, highest: 1250, lifts, beside: besideOf(equipment, context),
     rooms: { opens: openedBays(thc.bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, dark ? 'DARK' : 'LIT')), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id) },
     start: startOf(thc.initialCheckpoint).rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location),
-    equipment: [...heatersOf({ ...thc, sharedHp: thc.sharedSystem }, contextOf(prepared, rules, group)), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE'),
+    equipment: [...heatersOf(equipment, context), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE'),
     systems: withElectricity(systemsOfFlats(system), electricityOfFlats(system)), parks: parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(thc.photovoltaic, climate, rules) })
 }
 

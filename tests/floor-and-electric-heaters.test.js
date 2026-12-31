@@ -80,9 +80,11 @@ describe('a house with both', () => {
     expect(short).toBeGreaterThan(100)
   }, 60000)
 
-  it('is refused by the fast calculation', async () => {
-    const fast = await loadFast(), study = compileDeclaration(withRails(copy(house)), climate)
-    expect([fast.dh(study).refused, fast.cep(study).refused]).toEqual(['EQUIPMENT', 'EQUIPMENT'])
+  it('has the same figures in the fast calculation', async () => {
+    const fast = await loadFast(), study = compileDeclaration(withRails(copy(house)), climate), { cep, bought } = fast.cep(study), { importedByPost } = report.cep.detail.regulatoryFinal.byCarrier.electricity
+    expect(Math.abs(fast.dh(study).dh - report.dh.value)).toBeLessThan(1e-3)
+    expect(Math.abs(cep - report.cep.value)).toBeLessThan(1e-3)
+    expect(Math.abs(bought.heating - importedByPost.heating)).toBeLessThan(1e-3)
   })
 
   it('is refused when both have the same generation, or the rails all of the floor area', async () => {

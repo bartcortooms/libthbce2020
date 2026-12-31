@@ -1,6 +1,7 @@
 // AMB-193: several sorts of heat pump water heaters in one group, and another number of tanks than homes.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, simulate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
 import { extractionPathOf, mostHeatFromExtractedAir } from '../dist/method/core/ventilation/extracted-air.js'
 import { component, extracted, run, study } from './rsee-homes.js'
@@ -58,8 +59,12 @@ describe('several water heaters in one group', () => {
       delete own.tank.standingLossCoefficient
       return { ...own, tank: { ...own.tank, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' } }
     }
-    const report = await run(studyWith(group(tapsOf(outletsOf(3, 0.6), outletsOf(1, 0.4)), tank('a', 150, 3 / 4, [0]), tank('b', 270, 1 / 2, [1]))))
+    const study = studyWith(group(tapsOf(outletsOf(3, 0.6), outletsOf(1, 0.4)), tank('a', 150, 3 / 4, [0]), tank('b', 270, 1 / 2, [1]))), report = await run(study)
     expect(report.hours.comfort[0].hotWaterRecovery.convectiveW).toBeCloseTo(expected, 9)
+    // The fast calculation has the same year: three tanks for three homes, and two for one.
+    const fast = await loadFast(), compiled = compileDeclaration(study, climate)
+    expect(Math.abs(fast.dh(compiled).dh - report.dh.value)).toBeLessThan(1e-3)
+    expect(Math.abs(fast.cep(compiled).cep - report.cep.value)).toBeLessThan(1e-2)
   }, 60000)
 
   it('divide the demand over the tanks and count each tank as often as it stands there (Eqs. 1952 and 1960 to 1962)', () => {

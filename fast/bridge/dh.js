@@ -2,7 +2,7 @@
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
 import { checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms } from './layout.js'
-import { emitterOf, equipmentOf, heatersOf, tankOfOffices } from './plant.js'
+import { besideOf, emitterOf, equipmentOf, hasBeside, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
@@ -64,7 +64,7 @@ const BUILDING_VERSION = 2
 /** The library starts offices with 19 °C in the air and 18 °C in the mass, and everything else in a steady state (AMB-039 and AMB-391). */
 export const rulesOfDhBuilding = ({ building, declarations, equipment }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor',
   ...(declarations ? [] : ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass', ...rulesOfRooms(building, namesOf('dh', profileOf({ equipment })))])]
-export const isDhBuilding = ({ building }) => !isPlainHouse(building)
+export const isDhBuilding = ({ building, declarations }) => !isPlainHouse(building) || hasBeside(declarations)
 
 /** The only group of a zone, up to its lamps, and what the sun does to it in the DH. A zone of one group has a balance of its own. `start`: air, mass and moisture before the year. */
 export function zoneOfOne(building, { opens, timetables, floorAboveGround, inlets, light = [], start = [19, 18, 0.006] }) {
@@ -77,18 +77,19 @@ export function zoneOfOne(building, { opens, timetables, floorAboveGround, inlet
   return { rooms: [1, zone.usage, timetables, 0, zone.infiltrationGeometry.winterTraversant ? 1 : 0, raw(building.location.altitude), raw(floorAboveGround), 1,
     home && group.surventilationTraversant ? 1 : 0, ...inlets, ...numbers([0, 0], start), ...light], solar }
 }
-const inSummer = (building, { summer, systems, ...rooms }) => {
+const inSummer = (building, { summer, systems, beside = [], ...rooms }) => {
   const { rooms: numbers, solar } = zoneOfOne(building, rooms)
-  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0])
+  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length ? [0, 0, ...list(beside)] : [])])
 }
 
-/** Flats: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */
+/** Flats, and a house whose equipment needs the list of a building: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */
 function numbersOfFlats({ building, declarations }, timetables) {
   checkDeclarations(declarations)
   const { bayOpenings, comfortEnhancement, inertia, system, airInlets, floorAboveGround, siteAltitude } = declarations, [zone] = building.zones, [group] = zone.groups
-  return inSummer(building, { opens: openedBays(bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, true)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
-    summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, { group, usage: zone.usage, location: building.location, siteAltitude })],
-    systems: systemsOfFlats(system) })
+  const context = { group, usage: zone.usage, location: building.location, siteAltitude, tankRoom20C: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
+  return inSummer(building, { opens: openedBays(bayOpenings), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
+    summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, context)],
+    systems: systemsOfFlats(system), beside: besideOf(declarations, context) })
 }
 
 /** What offices and teaching declare, but for what each figure reads by itself. */
