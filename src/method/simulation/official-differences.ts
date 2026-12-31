@@ -294,8 +294,8 @@ export const officialDifferences = {
     source: 'Annexe III §5.13.3.1, figure 62',
     appliesTo: 'Windows that open',
     words: { dh: 'windows', cep: 'windows' }, closest: ['dh', 'cep'], confidence: 'HIGH',
-    evidence: 'With the rules for the setpoint, the return and the heating season it fits every hour that we compared, for DH in seven buildings and for Cep in one house. In DH 14,029 hours decide, and none is right if the windows keep their position at night. In the hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) 93.1 % of the hours fit, and 76.4 % if they keep it.',
-    effect: 'With the rule before'
+    evidence: 'With the rules for the setpoint, the return and the heating season it fits every hour that we compared, for DH in seven buildings and for Cep in one house. In DH 14,029 hours decide, and none is right if the windows keep their position at night. In the hourly results of [issue 443](https://github.com/bartcortooms/libthbce2020/issues/443) 93.1 % of the hours fit, and 76.4 % if they keep it. For Cep the windows were compared in that house only, and it is not an air-conditioned one in the south. Our studies do not test the start of cooling: four have air-conditioned homes, three of them start on 2 July either way, and the fourth, in zone H2d, starts at most one day earlier with the rule.',
+    effect: 'With the rule before. In an air-conditioned house in the south it can raise Cep by some 4 points, because rooms stay warmer at night and cooling can start a month earlier ([issue 533](https://github.com/bartcortooms/libthbce2020/issues/533))'
   },
   WINDOWS_IN_HEATING_SEASON: {
     subject: 'Windows opened by hand in the heating season, DH and Cep',

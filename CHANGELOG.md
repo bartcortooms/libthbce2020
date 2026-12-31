@@ -18,6 +18,7 @@ Results of a declaration that 0.21.0 accepts change in two cases, the first two 
 - **A building without homes whose only group is marked as the hall of its zone** has a DH and a Cep from its study file. The mark changes nothing there, and it stopped the reading. This was reported to us. (AMB-215)
 - **Homes beside offices in several groups** have the DH of each group of the offices from their study file. Before, only the Bbio was there. This was reported to us. (AMB-460 and AMB-481)
 - **Several balanced ventilation units for the same rooms** of offices or teaching are calculated in the DH and the Cep, also from a study file. They were refused. There is no Cep yet when water warms or cools the air in more than one of them. No study that we have contains such rooms, so nothing has been compared. This was reported to us. (AMB-573)
+- **Windows at night, closest to official results:** the documents now say that this rule for Cep was not checked for the start of cooling in an air-conditioned home in the south. It can raise Cep by some 4 points there. No result changes. (AMB-042)
 
 ### Declarations and interface
 
