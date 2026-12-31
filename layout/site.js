@@ -4,7 +4,8 @@ import { createServer } from 'node:http'
 import { URL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-const folder = new URL('../dist/site/', import.meta.url)
+const folder = new URL('../dist/site/', import.meta.url),
+  types = { json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8', woff2: 'font/woff2' }
 /**
  * Gives the address of the page, and `asked`: the path and compressed size of every answer. `files` takes the place of a
  * file of the site by its path, or removes it with null.
@@ -26,7 +27,7 @@ export async function openSite(files = {}) {
       asked.push({ path, bytes: sent?.length ?? 0 })
       if (!sent) return answer.writeHead(404).end()
       answer.writeHead(200, {
-        'content-type': (path.endsWith('.json') ? 'application/json' : 'text/html') + '; charset=utf-8',
+        'content-type': types[path.split('.').pop()] ?? 'text/html; charset=utf-8',
         'content-encoding': 'gzip',
         'content-length': sent.length,
         'cache-control': 'max-age=600'

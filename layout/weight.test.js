@@ -8,10 +8,10 @@ import { chromium } from 'playwright'
 import { openSite } from './site.js'
 
 /**
- * What a first visit downloads: the page and the weather of its house. The offline file has everything, also what the
+ * The page alone, and what a first visit downloads in all: with the weather of its house and the fast engine. The offline file has everything, also what the
  * website loads later, so it grows with every subject. No visitor waits for it, and its limit only finds what slipped in.
  */
-const megabytes = { website: 3.2, offline: 5.1 },
+const megabytes = { page: 2.7, website: 3.15, offline: 5.1 },
   seconds = 3,
   megabitsPerSecond = 10
 
@@ -77,9 +77,10 @@ it(`downloads at most ${megabytes.website} MB for a first visit`, { timeout: 600
     before = site.asked.length,
     files = () => site.asked.slice(before)
   await page.goto(site.address)
-  await expect.poll(() => files().length, { timeout: 30000 }).toBeGreaterThan(1)
+  await expect.poll(() => files().length, { timeout: 30000 }).toBeGreaterThan(2)
   // Whatever else it might fetch has been asked for by then.
   await page.waitForLoadState('networkidle')
+  expect(files()[0].bytes / 1e6).toBeLessThanOrEqual(megabytes.page)
   expect(files().reduce((sum, { bytes }) => sum + bytes, 0) / 1e6).toBeLessThanOrEqual(megabytes.website)
   await page.close()
 })

@@ -30,12 +30,12 @@ export class NotLoaded extends Error {
 }
 
 const came = new Map<string, Promise<string>>()
-/** The text of a part. `what` names it in the sentence that says that it did not come. */
-export function part(name: string, what: () => string): Promise<string> {
+/** The text of a part. `what` names it in the sentence that says that it did not come. It may take so many seconds. */
+export function part(name: string, what: () => string, seconds = 60): Promise<string> {
   const file = beside()[name]
   if (!file) return whole().then(() => document.getElementById(name)?.textContent ?? '')
   if (!came.has(name)) {
-    const coming = load(file.at, file.integrity, what)
+    const coming = load(file.at, file.integrity, what, seconds)
     came.set(name, coming)
     // A failure is not kept, so that it can be tried again.
     coming.catch(() => came.delete(name))
@@ -47,8 +47,8 @@ export function part(name: string, what: () => string): Promise<string> {
  * past the browser's own copy: that can be the answer of a network that wanted a password first. Bytes that are not those
  * of the build are refused by the browser.
  */
-async function load(at: string, integrity = '', what: () => string) {
-  const signal = AbortSignal.timeout(60_000)
+async function load(at: string, integrity = '', what: () => string, seconds: number) {
+  const signal = AbortSignal.timeout(seconds * 1000)
   for (const cache of ['force-cache', 'reload'] as const)
     try {
       const answer = await fetch(at, { cache, integrity, signal })

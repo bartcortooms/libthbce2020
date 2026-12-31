@@ -135,15 +135,15 @@ const faces = [
   ['Source Serif 4', 'serif-greek', 'normal', '200 900', '', 'U+0370-03FF'],
   ['Source Serif 4', 'serif-greek-italic', 'italic', '200 900', '', 'U+0370-03FF']
 ]
-/** The typeface of the formulas comes behind the script of the page: no picture waits for it. */
+/** The typeface of the formulas is not in the website: the browser fetches each file when a formula needs it. */
 const ofFormulas = ([family]) => family === 'Source Serif 4'
-async function fonts(some) {
+async function fonts(some, sourceOf = data => `data:font/woff2;base64,${data.toString('base64')}`) {
   const rules = await Promise.all(
     some.map(async ([family, file, style, weight, extra, range]) => {
-      const data = (await readFile('examples/studio/fonts/' + file + '.woff2')).toString('base64')
+      const data = await readFile('examples/studio/fonts/' + file + '.woff2')
       return (
         `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};${extra}font-display:swap;` +
-        `src:url(data:font/woff2;base64,${data}) format("woff2");unicode-range:${range}}`
+        `src:url(${sourceOf(data, file)}) format("woff2");unicode-range:${range}}`
       )
     })
   )
@@ -176,8 +176,7 @@ const scripts = await studioScripts(),
   worker = JSON.stringify(scripts.worker).replaceAll('<', '\\u003c'),
   /** The code that calculates, whole. The page opens the weather for its worker, so that code is in neither of the two scripts. */
   calculating = scripts.common + worker + (await weatherCode())
-const embedded = await fonts(faces.filter(face => !ofFormulas(face))),
-  later = '<style>' + (await fonts(faces.filter(ofFormulas))) + '</style>'
+const embedded = await fonts(faces.filter(face => !ofFormulas(face)))
 const licences = await Promise.all(
   ['Figtree', 'BricolageGrotesque', 'SourceSerif4'].map(face =>
     readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8')
@@ -206,10 +205,7 @@ const parts = Object.fromEntries(
   )
 )
 /** The engine of the fast calculation, for figures beside a choice: docs/fast.md. */
-const engine =
-  '<script id="fast-engine" type="text/plain">' +
-  gzipSync(await readFile('fast/thbce.wasm'), { level: 9 }).toString('base64') +
-  '</script>'
+parts['fast-engine'] = gzipSync(await readFile('fast/thbce.wasm'), { level: 9 }).toString('base64')
 const weather = JSON.stringify(packed)
 const carried = Object.entries(parts)
   .map(([name, text]) => `<script id="${name}" type="application/json">${text}</script>`)
@@ -307,18 +303,23 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
   )
   .join('')
 /** The page without its parts. Both files below are this one, and only its list says that the parts are elsewhere. */
-const studio = ({ file, list = '', own = '' }) =>
+const studio = ({ file, list = '', own = '', formulas }) =>
   page('studio', 'studio', {
     file,
     code: scripts.page,
     inline: list + known + asScript(scripts.common, 'studio-shared'),
     // The house of the opening needs none of it.
     after:
-      later + '<script id="studio-worker" type="application/json">' + worker + '</script>' + own + engine + notices,
+      `<style>${formulas}</style>` +
+      '<script id="studio-worker" type="application/json">' +
+      worker +
+      '</script>' +
+      own +
+      notices,
     prepare: style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
   })
 /** One file with everything, for use from disk without a network. */
-await studio({ file: 'studio.html', own: carried })
+await studio({ file: 'studio.html', own: carried, formulas: await fonts(faces.filter(ofFormulas)) })
 
 /**
  * The website: the page, with its parts beside it. The name of a part holds the digest of its content. So one that did not
@@ -328,13 +329,22 @@ const site = 'dist/site/'
 await rm(site, { recursive: true, force: true })
 await mkdir(site, { recursive: true })
 const list = { offline: { at: 'studio.html' } }
+const digestOf = data => createHash('sha256').update(data).digest(),
+  named = (name, data, kind) => `${name}.${digestOf(data).toString('hex').slice(0, 12)}.${kind}`
 for (const [name, text] of Object.entries(parts)) {
-  const digest = createHash('sha256').update(text).digest(),
-    at = `${name}.${digest.toString('hex').slice(0, 12)}.json`
-  list[name] = { at, integrity: 'sha256-' + digest.toString('base64') }
+  const at = named(name, text, text.startsWith('{') ? 'json' : 'txt')
+  list[name] = { at, integrity: 'sha256-' + digestOf(text).toString('base64') }
   await writeFile(site + at, text)
 }
+const beside = []
+const formulas = await fonts(faces.filter(ofFormulas), (data, file) => {
+  const at = named(file, data, 'woff2')
+  beside.push(writeFile(site + at, data))
+  return at
+})
+await Promise.all(beside)
 await studio({
   file: 'site/index.html',
+  formulas,
   list: '<script id="parts" type="application/json">' + JSON.stringify(list) + '</script>'
 })
