@@ -116,11 +116,17 @@ it.each([[3, 'TEMPERATURE'], [4, 'FLOW']])('reads a unit of type %i that follows
   expect(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported' } })
 })
 
+it('leaves out a code that a unit with fresh air alone cannot use, and says so (AMB-601)', () => {
+  const own = read(), coded = read(['<Type_Ventilation_Mecanique>1<', '<Type_CTA_DAC>1</Type_CTA_DAC><Type_Ventilation_Mecanique>1<'])
+  expect(coded.declaration).toEqual(own.declaration)
+  expect([own, coded].map(({ approximated }) => codes(approximated).includes('OFFICE_UNIT_CODE_UNUSED'))).toEqual([false, true])
+})
+
 describe('what stands in the way', () => {
   it.each([
     ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>5<']],
     ['a humidifier in the fresh air', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Humidification_Ete>2<', '<Type_Humidification_Ete>1<']],
-    ['a code that the format does not explain', 'OFFICE_UNIT_CODE', ['<Type_Ventilation_Mecanique>1<', '<Type_CTA_DAC>1</Type_CTA_DAC><Type_Ventilation_Mecanique>1<']],
+    ['a code that the format does not explain', 'OFFICE_UNIT_CODE', ['<Type_Ventilation_Mecanique>1<', '<Type_CTA_DAC>2</Type_CTA_DAC><Type_Ventilation_Mecanique>1<']],
     ['a system that is not there', 'OFFICE_VENTILATION_SYSTEM', ['<Id_Systeme_Mecanique>2<', '<Id_Systeme_Mecanique>9<']],
     ['a control beside the factor of another', 'OFFICE_VENTILATION_VALUES', ['<Cndbnr_Value>0.8<', '<Cndbnr_Value>0.6<']],
     ['extra ventilation without its settings', 'OFFICE_VENTILATION_VALUES', ['>21 8 23 20 2 12<', '>21 8<']],

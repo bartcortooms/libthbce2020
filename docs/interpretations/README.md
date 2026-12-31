@@ -466,3 +466,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-590 | The first day of cooling, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-595 | Air handling units that heat or cool the rooms by their need, in the DH | [Offices](offices.md#dh-of-offices) |
 | AMB-600 | A blind with the air class of a window without one, in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-601 | A code of the air handling unit that the format does not explain | [Offices](offices.md#dh-of-offices) |
