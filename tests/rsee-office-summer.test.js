@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
 import { change, coil, electricOffice, machineOffice, networkOffice, officeFile as file } from './rsee-office-file.js'
+import { recirculating } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const read = (...pairs) => importRseeOffice(change(file, ...pairs))
@@ -96,9 +97,28 @@ describe('the ducts of a unit outside the heated rooms', () => {
   })
 })
 
+it('reads a unit that blows air from the rooms in again, and names a share that its flows contradict (AMB-587)', () => {
+  const again = recirculating(file), { declaration, approximated } = importRseeOffice(again), { unit } = declaration.officeEquipment.ventilation
+  // The code of its outlets for control by people does not count (p. 337).
+  expect(unit).toMatchObject({ recirculation: { control: 'OPTIMISED', leastFreshAirUpToC: 12, allFreshAirAtC: 18 }, supply: { terminals: [{ flowInUse: 400, flowWhenEmpty: 40, freshFlowInUse: 160, control: 'NONE' }] },
+    extract: { terminals: [{ flowInUse: 400, flowWhenEmpty: 40, control: 'NONE' }] }, fans: { supply: { inUseW: 100, whenEmptyW: 10 }, extract: { inUseW: 90, whenEmptyW: 9 } } })
+  expect(codes(approximated)).toContain('OFFICE_RECIRCULATION')
+  const named = share => codes(importRseeOffice(again.replace('<T_ENC>', `<T_aux_AN>${share}</T_aux_AN><T_ENC>`)).approximated).includes('FRESH_SHARE_CONTRADICTED')
+  expect([0.4, 40, 0.25].map(named)).toEqual([false, false, true])
+})
+
+it.each([[3, 'TEMPERATURE'], [4, 'FLOW']])('reads a unit of type %i that follows the need of the rooms for the DH, and has no Cep (AMB-595)', (type, follows) => {
+  const { declaration, approximated, withoutCep } = importRseeOffice(recirculating(electricOffice.replace('<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'), type)), { unit } = declaration.officeEquipment.ventilation
+  expect(unit.recirculation.follows).toBe(follows)
+  const own = follows === 'FLOW' ? { fans: { supply: { freshInUseW: 30 } }, extract: { terminals: [{ freshFlowInUse: 160 }] }, evaporativeCooling: { roomsAboveC: 24, flow: { startsAfterK: 1, overK: 2 } } } : { evaporativeCooling: { roomsAboveC: 24 } }
+  expect(unit).toMatchObject(own)
+  expect([codes(approximated).includes('OFFICE_UNIT_BY_NEED'), codes(withoutCep)]).toEqual([true, ['OFFICE_UNIT_COILS']])
+  expect(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported' } })
+})
+
 describe('what stands in the way', () => {
   it.each([
-    ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>3<']],
+    ['another air handling unit', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Ventilation_Mecanique>1<', '<Type_Ventilation_Mecanique>5<']],
     ['a humidifier in the fresh air', 'OFFICE_VENTILATION_SYSTEM', ['<Type_Humidification_Ete>2<', '<Type_Humidification_Ete>1<']],
     ['a code that the format does not explain', 'OFFICE_UNIT_CODE', ['<Type_Ventilation_Mecanique>1<', '<Type_CTA_DAC>1</Type_CTA_DAC><Type_Ventilation_Mecanique>1<']],
     ['a system that is not there', 'OFFICE_VENTILATION_SYSTEM', ['<Id_Systeme_Mecanique>2<', '<Id_Systeme_Mecanique>9<']],
@@ -110,6 +130,10 @@ describe('what stands in the way', () => {
     const { declaration, blockers } = read(pair)
     expect(declaration).toBeUndefined()
     expect(codes(blockers)).toEqual([code])
+  })
+  it.each([['without all its flows', ['', '']], ['with more fresh air than it moves', ['<Qv_souf_ZN_occ>160<', '<Qv_souf_ZN_occ>500<']], ['with its limits in the wrong order', ['<T_ENC>12<', '<T_ENC>19<']]])('is a unit that blows air in again %s', (_, pair) => {
+    const again = recirculating(file), text = pair[0] ? change(again, pair) : again.replace(/<Qv_souf_CH>.*?<\/Qv_souf_CH>/, '')
+    expect(codes(importRseeOffice(text).blockers)).toEqual(['OFFICE_VENTILATION_VALUES'])
   })
   it('is another use: this function reads offices, and the others homes', () => {
     expect(() => importRseeOffice(syntheticRsee({}))).toThrow(/importRseeSummer/)

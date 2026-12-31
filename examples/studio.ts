@@ -3,7 +3,7 @@
 import { el, h } from './studio/dom.ts'
 import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
-import { dress, onLookChange } from './studio/look.ts'
+import { dress, onLookChange, onPrint } from './studio/look.ts'
 import { state, on, emit, runNow, wantRecord, draw, go } from './studio/store.ts'
 import { rememberOpening } from './studio/opening.ts'
 import { rememberKept } from './studio/kept-year.ts'
@@ -20,6 +20,7 @@ import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
 import { renderNumbers } from './studio/numbers.ts'
 import { bindLight, letGo, markRows } from './studio/light.ts'
+import { soonNeeded } from './studio/weather-ahead.ts'
 import { keepStep, readAddress } from './studio/nav.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
 
@@ -59,6 +60,7 @@ function everything() {
   for (const [id, act] of parts) safely(id, act)
   keepStep()
   keepLater()
+  soonNeeded()
 }
 /** Several changes of one gesture are drawn together. */
 on('draw', () => {
@@ -123,12 +125,15 @@ onLookChange(() => {
   dress()
   emit('language')
 })
+onPrint(everything)
 addEventListener('hashchange', restoreFromLink)
 catchDrops()
 /** What lies open over the page closes on a click elsewhere or with Escape. On a phone all but a menu opens inside the page. */
 const closeDetails = (except?: EventTarget | null) =>
-  document.querySelectorAll('#verdict .pop[open], #image .pop[open], #aside .menuBox[open]').forEach(node => {
+  document.querySelectorAll(':is(#top, #verdict, #rules, #image) .pop[open], #aside .menuBox[open]').forEach(node => {
     if ((phone() && !node.matches('.houseActs, .menuBox')) || node.contains(except as Node)) return
+    // What the rules change is said for the figure on screen: it stays to be read with another one.
+    if (node.closest('#rules') && except instanceof Element && except.closest('#tabs, #rules')) return
     const held = node.contains(document.activeElement)
     ;(node as HTMLDetailsElement).open = false
     // Closed from the keyboard, it hands the focus back to its own button.

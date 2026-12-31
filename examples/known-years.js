@@ -1,10 +1,10 @@
 // Calculates years for `build.js`, one after the other, away from its own thread: several of these share the list.
 import { parentPort, workerData } from 'node:worker_threads'
 
-// The modules of the page unpack the weather from the document: here it is the text just packed.
+// The modules of the page find the parts with the weather in the document: here they are the texts just packed.
 globalThis.document = {
   documentElement: {},
-  getElementById: id => (id === 'open-weather' ? { textContent: workerData.weather } : null)
+  getElementById: id => (workerData.parts[id] ? { textContent: workerData.parts[id] } : null)
 }
 const { siteOf, loadClimate, simulate, closestToOfficialResults } = await import('../dist/index.js')
 const { prepare } = await import('./studio/compile.ts')

@@ -8,7 +8,8 @@ import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
-import { dismiss, knownFor, lookWith, resume } from './results.ts'
+import { NotLoaded } from './pieces.ts'
+import { again, dismiss, knownFor, lookWith } from './results.ts'
 import { keepRules, rules } from './rules.ts'
 import { firstOfStudy, highest, yearOfPart } from './parts.ts'
 import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
@@ -72,6 +73,7 @@ export const state: State = {
   done: {},
   error: '',
   notice: '',
+  unloaded: undefined,
   warning: '',
   trial: undefined,
   variants: undefined,
@@ -164,9 +166,11 @@ listen({
     emit('figures')
     emit('progress')
   },
-  failed(message) {
+  failed(message, error) {
     state.busy = underway = false
-    state.error = plain(message, state.inputs.climate === 'csv', buildingWords(state.inputs))
+    const unloaded = error instanceof NotLoaded
+    state.unloaded = unloaded ? { words: message, gone: error.gone } : undefined
+    state.error = unloaded ? message : plain(message, state.inputs.climate === 'csv', buildingWords(state.inputs))
     // The page says it and offers the way back: there is nothing to answer.
     keepTrial()
     draw()
@@ -191,6 +195,7 @@ export function stop() {
 const complete = () => Boolean(ownYear() && (!state.start || inForce(state.start.run)))
 function calculate({ inputs, files }: Base, then: (run: Run) => void, part?: Part) {
   state.error = state.notice = ''
+  state.unloaded = undefined
   const known = recall(inputs)
   if (known) {
     halt()
@@ -211,8 +216,8 @@ function land(run: Run) {
   if (start && state.variant === undefined && (!start.run || (!trial && same(start, run)))) state.start = undefined
   if (!state.start) Object.assign(state, { side: 'after', delta: false })
   settle()
-  // The workers waited for this year.
-  resume()
+  // The workers waited for this year. Its weather came, so that of its variants is worth another try.
+  again()
 }
 /** Things on screen that the new house does not have give way. */
 function settle() {
@@ -357,18 +362,30 @@ function bringBack() {
     delta: false,
     busy: false,
     error: '',
-    notice: ''
+    notice: '',
+    unloaded: undefined
   })
 }
 /** The same year once more, where the first one failed and nothing else can be shown. */
 export const retry = () => begin()
+/** The weather for the figures beside the choices did not come. */
+export function missed({ message, gone }: NotLoaded) {
+  state.unloaded = { words: message, gone }
+  draw()
+}
+/** Those figures once more. */
+export function lookAgain() {
+  state.unloaded = undefined
+  again()
+  draw()
+}
 /** The house as it was before the trial, with its earlier changes. */
 export function giveBack() {
   if (!state.trial) return
   bringBack()
   dropEmpty()
   finish()
-  resume()
+  again()
 }
 /** The change on trial joins the earlier ones. */
 export function keepTrial() {
@@ -511,6 +528,7 @@ export function backToYear() {
   const { run } = state
   if (!run) return
   Object.assign(state, { inputs: { ...run.inputs }, files: run.files, error: '', notice: '', busy: false })
+  state.unloaded = undefined
   land(run)
 }
 /** The note in the corner closes. */

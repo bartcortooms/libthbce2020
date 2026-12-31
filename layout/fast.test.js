@@ -12,13 +12,18 @@ import { digits, handMargin, mains } from '../examples/studio/figures.ts'
 import { describedInputs } from '../examples/studio/model.ts'
 import { exacts, possible, settingsOf, signature } from '../examples/studio/options.ts'
 import { request } from '../examples/studio/worker.ts'
+import { openSite } from './site.js'
 
-const address = new URL('../dist/studio.html', import.meta.url)
+const site = await openSite(),
+  { address } = site
 let browser
 beforeAll(async () => {
   browser = await chromium.launch()
 })
-afterAll(() => browser?.close())
+afterAll(async () => {
+  await browser?.close()
+  site.close()
+})
 
 /** The same house with every U-value larger by this part. */
 const nudged = (part, by) => {
@@ -45,8 +50,9 @@ async function libraryNear({ house, thBC, thD, fig, value }, enough) {
 }
 
 it('gives every choice of the houses of the opening as the library does', { timeout: 240000 }, async () => {
-  const html = await readFile(address, 'utf8'),
-    textOf = id => new RegExp(`<script id="${id}"[^>]*>([^<]*)</script>`).exec(html)[1],
+  // The offline file has every part in it.
+  const html = await readFile(new URL('../dist/studio.html', import.meta.url), 'utf8'),
+    textOf = id => new RegExp(`<script id="${id}"[^>]*>([^<]*)</script>`).exec(html)?.[1],
     library = JSON.parse(textOf('known-results')),
     said = []
   vi.stubGlobal('document', { getElementById: id => ({ textContent: textOf(id) }) })
@@ -118,7 +124,7 @@ describe('The range after an answer', () => {
       errors = []
     page.setDefaultTimeout(30000)
     page.on('pageerror', error => errors.push(error.message))
-    await page.goto(address.href)
+    await page.goto(address)
     await calculated(page)
     // The house that a visitor starts to describe, with its questions or seen from its results.
     await page.locator('.houseActs summary').click()
@@ -280,7 +286,7 @@ it('moves the figures with a slider, and the library has the last word', { timeo
     bbio = () => page.locator('#value-bbio').innerText()
   page.on('pageerror', error => errors.push(error.message))
   page.setDefaultTimeout(30000)
-  await page.goto(address.href)
+  await page.goto(address)
   await page.waitForFunction(() => document.body.dataset.stale === 'false')
   await page.locator('[data-key="settings"]').click()
   await page.locator('[data-key="set-wall"]').click()

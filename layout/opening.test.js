@@ -1,15 +1,19 @@
 // The page brings the year of its first house, packed (examples/studio/opening.ts). Everything it says must be what it
 // says when it calculates that year itself: a number that was rounded to save room would show in some hour.
-import { URL } from 'node:url'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { chromium } from 'playwright'
+import { openSite } from './site.js'
 
-const address = new URL('../dist/studio.html', import.meta.url).href
+const site = await openSite(),
+  { address } = site
 let browser
 beforeAll(async () => {
   browser = await chromium.launch()
 })
-afterAll(() => browser?.close())
+afterAll(async () => {
+  await browser?.close()
+  site.close()
+})
 
 const calculated = page =>
   page.waitForFunction(

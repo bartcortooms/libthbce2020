@@ -587,6 +587,8 @@ export interface State extends View, Version {
   done: Partial<Record<Figure, number>>
   error: string
   notice: string
+  /** A part of the page did not come: over the line, or because the site has changed since. */
+  unloaded: { words: string; gone: boolean } | undefined
   warning: string
   trial: Trial | undefined
   variants: readonly Variant[] | undefined

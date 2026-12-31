@@ -1,21 +1,23 @@
-// Serve just the two built pages. Inputs and weather always stay in the browser.
+// Serve just the built website, its offline file and the lab. Inputs and weather files always stay in the browser.
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 
-const studio = await readFile(new URL('../dist/studio.html', import.meta.url))
-const lab = await readFile(new URL('../dist/lab.html', import.meta.url))
+const read = file => readFile(new URL('../dist/' + file, import.meta.url))
 const routes = new Map([
-  ['/', studio],
-  ['/studio.html', studio],
-  ['/lab.html', lab]
+  ['/', await read('site/index.html')],
+  ['/studio.html', await read('studio.html')],
+  ['/lab.html', await read('lab.html')]
 ])
+for (const file of await readdir(new URL('../dist/site/', import.meta.url)))
+  routes.set('/' + file, await read('site/' + file))
 const host = '127.0.0.1'
 const server = createServer((request, response) => {
-  const page = routes.get(request.url.split('?', 1)[0])
+  const path = request.url.split('?', 1)[0],
+    page = routes.get(path)
   if (!page) return response.writeHead(404).end()
   if (!['GET', 'HEAD'].includes(request.method)) return response.writeHead(405, { Allow: 'GET, HEAD' }).end()
   response.writeHead(200, {
-    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Type': (path.endsWith('.json') ? 'application/json' : 'text/html') + '; charset=utf-8',
     'Cache-Control': 'no-store',
     'Content-Length': page.byteLength,
     'X-Content-Type-Options': 'nosniff'
