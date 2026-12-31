@@ -56,7 +56,7 @@ export const steps = (): Record<SteppedSetting, Step[]> => ({
   ],
   joint: [
     [0.75, L('sans rupteurs', 'no thermal breaks')],
-    [0.26, L('avec rupteurs', 'with thermal breaks')]
+    [0.26, L('avec rupteurs', 'thermal breaks')]
   ]
 })
 export const inertiaNames = () => [

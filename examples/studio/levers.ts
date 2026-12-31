@@ -47,6 +47,8 @@ const nowIn = (key: Offered, inputs: Inputs) => {
       assumed ? [' · ', whole ? null : h('i.guessed', L('supposé : ', 'assumed: ')), assumed] : null
     ]
   }
+  // A narrow row cuts its end: the total of the junctions is what a word cannot say.
+  if (key === 'joint') return [assumedMark(key, inputs), value, h('small', ' · ' + wordsFor(key, inputs)[0])]
   return [assumedMark(key, inputs), wordsFor(key, inputs)[0], value ? h('small', ' · ' + value) : null]
 }
 /** How many settings are in sight at first: those that can change the figure most. */
