@@ -4,7 +4,7 @@ import { file, tankControlOf, type HotWater, type Names, type Reading, type Rsee
 import { exchangerOf, heatPumpOfTank, type PumpedTank } from './rsee-heat-pump-tank.js'
 import { drawersOf, setpointOf } from './method/core/thermal-model/heating-water-tank.js'
 import type { Records } from './rsee-records.js'
-import { factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
+import { factorOf, generationBehind, loopOf, sharedPipesOf, sharingBy, hasPipes } from './rsee-shared-plant.js'
 import { directSubstationOf, waterOfSubstation } from './rsee-direct-substation.js'
 import { substationsApart } from './rsee-two-substations.js'
 import { burnsWood, fuelOf, woodBoilerValues } from './rsee-wood-boiler.js'
@@ -117,7 +117,7 @@ export function sharedBoilerForYear(reading: Reading, names: Names, shared: Shar
   if (!storage || !secondary || !taps) return undefined
   mapped.add(machines.kept, count)
   if (shared.water) mapped.add('HOT_WATER_SUBSTATION', shared.water.count)
-  if (pipes !== 'NONE') mapped.add('SHARED_HEATING_PIPES')
+  if (hasPipes(pipes)) mapped.add('SHARED_HEATING_PIPES')
   for (const code of machines.reading) approximated.add(code)
   if (storage !== 'NONE') approximated.add('CHARGE_EXCHANGER')
   const { heatedPipeLength, pipeInternalDiameter, identicalNetworks, distributionTemperature, greywaterRecovery, drawSchedule } = secondary as Record<string, unknown>

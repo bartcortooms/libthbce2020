@@ -7,7 +7,7 @@ import { heatingPerformance } from './rsee-heat-pump.js'
 import { electricBeside, electricKindsOf, type ElectricBeside } from './rsee-mixed-emitters.js'
 import type { Records } from './rsee-records.js'
 import { alike, raisedBy } from './rsee-row.js'
-import { emittersBySort, sharedPipesOf, sharingBy } from './rsee-shared-plant.js'
+import { emittersBySort, sharedPipesOf, sharingBy, hasPipes } from './rsee-shared-plant.js'
 import { dividedByTaps } from './rsee-tanks-of-zones.js'
 import { kindsAsOne } from './rsee-air-heating.js'
 import {
@@ -139,7 +139,7 @@ export function heatingPumpOf(reading: Reading, names: Names, hotWater: HotWater
   mapped.add('HEATING_PUMP', plant.served.homes === undefined ? homes : count)
   mapped.add(floor ? 'HEATED_FLOOR' : 'RADIATORS')
   if (beside) mapped.add('ELECTRIC_EMITTER')
-  if (plant.intergroup.intergroup) mapped.add('SHARED_HEATING_PIPES')
+  if (hasPipes(plant.intergroup.intergroup ?? 'NONE')) mapped.add('SHARED_HEATING_PIPES')
   const hydraulic = { ...(floor ? toFloor(circuit.hydraulic) : circuit.hydraulic), ...plant.intergroup }
   const installation = { generator, emitter, hydraulic, generationControl: waterControlOf(reading, generation, circuit.generationControl.distributionMaximumC), unheatedBufferFactor: circuit.unheatedBufferFactor,
     ...plant.served, ...(beside && { electricEmitter: beside }), source: file, basis: 'ACTUAL_DECLARATION' }

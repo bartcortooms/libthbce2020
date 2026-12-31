@@ -4,7 +4,11 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.24.1
 
-Every calculated result is that of 0.24.0.
+A declaration that 0.24.0 accepts has the same results. One kind of study file is read in another way:
+
+### Calculated results
+
+- **Several groups or zones on one common plant without pipes in between,** such as houses in a row, in a study file. Their heating waters now mix by their flows where they meet, as equations 906, 907 and 918 of Annexe III say (pp. 598 and 602). The import dropped that meeting point, by mistake, and the plant worked at the temperature of the warmest circuit. In the four buildings of the one study that has this the Cep falls by 0.02 to 0.03 kWh/m² (at most 0.06 %). Bbio and DH do not change. (AMB-623)
 
 ### Declarations and interface
 
