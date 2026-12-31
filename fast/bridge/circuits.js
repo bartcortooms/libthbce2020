@@ -1,7 +1,7 @@
 // Offices whose emitters get their water from machines on outdoor air, which may cool them too, or from a heat network: a generation of the building in the words of the engine.
 import * as lib from './library.js'
 import { list } from './layout.js'
-import { CLOCKS, coldEmitterNumbers, emitterOf, FLOWS, heatingPumpOf, networkOf, PUMPS, waterCoolingOf } from './plant.js'
+import { CLOCKS, coldEmitterNumbers, emitterOf, FLOWS, heatingPumpOf, networkOf, PUMPS, substationOf, waterCoolingOf } from './plant.js'
 import { refuse } from './refusal.js'
 
 /** The cold water of the circuit. Differences of temperature are below 0 in the library. */
@@ -38,14 +38,11 @@ export function circuitsOf(heating, { location, standby, fanOf }) {
     coolers: [[0, 1, 0, 0, ...waterCoolingOf(both)]], roomsCooled: [[0, ...oneGroup, ...commonOf(named(cold.commonPipes, commonPipes.cold), bufferFactor), 0, 1, 0]] }
 }
 
-/** The kinds of heat network in the order of the engine. */
-const NETWORKS = ['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']
 /** The same for one group whose radiators are on a heat network. `unit`: the place of the ventilation unit whose air the network warms too, or nothing. */
 export function networkOfOffices({ substation, radiators: { pipes = lib.NO_PIPES, ...water }, sharedPipes, airUnit, bufferFactor = 1 }, heatingEmitter, { location, unit }) {
   const circuitOf = (circuit, name, own) => networkOf(lib.waterCircuitOf(circuit, 'g', name, own, undefined, location), bufferFactor)
-  const { network, insulationClass, count, nominalPowerW, renewableShare, location: place } = substation
   // The library has no pipes with losses to the unit.
   const toUnit = airUnit === undefined ? [] : [[unit, ...circuitOf(airUnit, 'air-unit', lib.NO_PIPES)]]
   return { emitter: emitterOf({ emitter: lib.emitterOfOffices(heatingEmitter) }), pipes: circuitOf(water, 'radiators', pipes),
-    generations: [[place === 'HEATED_VOLUME' ? 1 : 0, bufferFactor, 1, ...list([[0]]), ...commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), 0, 1, 0, ...list(toUnit), 0, 0, 1, 1, 3, NETWORKS.indexOf(network), insulationClass, nominalPowerW / 1000, count, renewableShare]] }
+    generations: [[substation.location === 'HEATED_VOLUME' ? 1 : 0, bufferFactor, 1, ...list([[0]]), ...commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), 0, 1, 0, ...list(toUnit), 0, 0, 1, 1, ...substationOf({ ...substation, nominalPower: substation.nominalPowerW })]] }
 }

@@ -1,6 +1,7 @@
 // AMB-251: a block of flats on a district heating network, by hand (Annexe III §8.28 and Table 333).
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { flatsOf, onHeatNetwork, zonesOnOneBoiler } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
 
@@ -23,13 +24,20 @@ const flats = (change = () => {}) => compileDeclaration(onHeatNetwork(flatsOf(ho
 }), climate)
 
 describe('four flats with a tank behind a substation', () => {
-  let report
+  let study, report
   beforeAll(async () => {
-    report = await simulate(flats(component => {
+    study = flats(component => {
       withTank(component)
       component.hotWater.declaration.primaryNetwork = loop
-    }), { hours: 'all' })
+    })
+    report = await simulate(study, { hours: 'all' })
     expect([report.dh.status, report.cep.status, report.cepNr.status]).toEqual(['computed', 'computed', 'computed'])
+  }, 60000)
+
+  it('is the same in the fast calculation, with the tank among the rooms', async () => {
+    const fast = await loadFast()
+    expect(fast.dh(study).dh).toBeCloseTo(report.dh.value, 4)
+    expect(fast.cep(study).cep).toBeCloseTo(report.cep.value, 3) // At the first hour the engine already has heat from the tank.
   }, 60000)
 
   // 27 kW, class 3 (4 W/K of Table 247 at 1 MW): H = 4 · 0.027^(1/3) = 4 · 0.3 = 1.2 W/K. Eq. 1475: θss = 0.6 · 105 + 0.4 · θaval.
