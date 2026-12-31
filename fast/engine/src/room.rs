@@ -8,7 +8,7 @@ const H_CI: f64 = 2.5;
 const H_RS: f64 = 6.6;
 const H_IS: f64 = H_CI + H_RS;
 pub const C_A: f64 = 1006.0;
-const C_V: f64 = 1830.0;
+pub const C_V: f64 = 1830.0;
 const H_FG: f64 = 2_500_000.0;
 
 /// Classes of the daily inertia (Table 53, p. 313): heavy surface and heat capacity per m² of floor.
@@ -367,12 +367,30 @@ pub fn water_balance(e: &Entering, made: f64, volume: f64, rho_int: f64, omega: 
     }
 }
 
-/// Component `cooling-coils-of-the-emitters`, pp. 526 to 528, for an air conditioner whose refrigerant evaporates in the unit, by convention at 9 °C: the air that it cools
-/// to that temperature, kg/s, and the moisture of saturated air there. `q_sys_fr` is the cold in Wh, 0 or below, and `theta_i` the mean temperature of the air of the rooms.
-pub fn coil_of_an_air_conditioner(q_sys_fr: f64, theta_i: f64) -> (f64, f64) {
-    const EVAPORATOR: f64 = 9.0;
-    let air = if theta_i > EVAPORATOR { -q_sys_fr / (C_A * (theta_i - EVAPORATOR)) } else { 0.0 };
-    (air, 1e-3 * (18.8161 - 4110.34 / (EVAPORATOR + 235.0)).exp())
+/// Component `cooling-coils-of-the-emitters`, pp. 526 to 528: a cold coil in the air of the rooms.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Coil {
+    /// Its temperature at design: halfway between the water that enters and leaves.
+    pub theta: f64,
+    /// The flow of its water follows the need, and so its temperature does.
+    pub modulated: bool,
+}
+
+impl Coil {
+    /// The refrigerant of an air conditioner evaporates in the unit, by convention at 9 °C.
+    pub const REFRIGERANT: Coil = Coil { theta: 9.0, modulated: false };
+
+    /// The air that it cools to its temperature, kg/s, and the moisture of saturated air there. `q_sys_fr` is the cold in Wh, 0 or below, `theta_i` the mean temperature of the air of the rooms, and
+    /// `blown` what its fans move, kg/s.
+    pub fn air(&self, q_sys_fr: f64, theta_i: f64, blown: f64) -> (f64, f64) {
+        let (air, theta) = if self.modulated {
+            let air = 0.8 * blown;
+            (air, if air > 0.0 { self.theta.max(theta_i + q_sys_fr / (C_A * air)) } else { self.theta })
+        } else {
+            (if theta_i > self.theta { -q_sys_fr / (C_A * (theta_i - self.theta)) } else { 0.0 }, self.theta)
+        };
+        (air, 1e-3 * (18.8161 - 4110.34 / (theta + 235.0)).exp())
+    }
 }
 
 /// Component `water-balance-with-drying`, pp. 544 to 550, for the rooms of one emitter with this `part` of the group: their moisture at the end of the hour, and the cold in Wh

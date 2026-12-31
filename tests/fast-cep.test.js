@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { cepOf, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
+import { circuits, compareCepBuilding } from '../fast/bridge/test/compare-cep-buildings.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
@@ -97,6 +98,16 @@ describe('a cooled house agrees with the library', () => {
   for (const [seed, profile] of inTurn([24, 7, 11])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, 'cooled'), profile)))
   }
+})
+
+// Offices with fan coils that machines on outdoor air warm and cool through pipes. The unit of the second also blows air of the rooms in again (type 2).
+describe('offices whose machines warm and cool water agree with the library', () => {
+  it.each([[1, 'closest'], [2, 'published']])('invented offices %i, %s', async (seed, profile) => {
+    const [[, by]] = await Array.fromAsync(circuits(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+    expect(found.library ?? found.reason).toBeUndefined()
+    expect(found.result).toBeLessThan(1e-6)
+    expect(found.first).toBeUndefined()
+  })
 })
 
 describe('a rule of the Cep by itself', () => {

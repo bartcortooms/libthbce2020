@@ -1,4 +1,4 @@
-"""Calculates the Bbio of a school, a sports hall and a canteen with the program of the specification, spec/tools/join.py, which reads the components.
+"""Calculates the Bbio of a school, a nursery, a sports hall and a canteen with the program of the specification, spec/tools/join.py, which reads the components.
 The specification itself has whole years of offices only. All values are invented, and each building has something that the others have not.
 
     python3 fast/engine/tests/other_uses.py FOLDER [NAME...]     # an empty folder for a copy of the specification. Without a name all of them. Writes tests/other-uses.json
@@ -54,6 +54,11 @@ BUILDINGS = {
         'every_window': {'drive': 'motor'},
         'rooms': [['restaurant', 0.7, 0.8], ['kitchen', 0.22, 0.3], ['service-room', 0.08, 0]],
     },
+}
+BUILDINGS['nursery'] = {
+    'house': {'Usage_number': '12', 'Pocc': 0.7, 'h_zone': 3.0, 'expo_BR': 'BR2'},
+    'every_window': {'drive': 'motor'},
+    'rooms': [['playroom', 0.5, 0.9], ['rest-room', 0.2, 0.6], ['office', 0.06, 0.7], ['circulation', 0.16, 0.2], ['toilets-and-changing-rooms', 0.08, 0.3]],
 }
 # The daylight of each kind of rooms times the share of its floor that daylight reaches, over that share of the whole group: a rule of the engine that the specification does not have.
 BUILDINGS['school-with-daylight-by-room'] = BUILDINGS['school'] | {'component': ['artificial-lighting-of-other-uses', "if grand_volume == 'yes' else Einat_2\"", "if grand_volume == 'yes' else Einat_2 * Ratio_ecl_nat * A_gr / A_eclnat2\""]}

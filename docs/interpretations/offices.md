@@ -43,6 +43,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Doubt:* small.
 - **AMB-387 · Extra ventilation** (§6.12, Eqs. 758 to 779, pp. 461 to 469). The rooms ask for it above one temperature until they are below another. That call is remembered through hours in which the clock or the air outdoors keeps the fans off. While it runs, the air goes past the heat exchanger, also in a unit without a bypass, and no water evaporates.
   - *Why.* The two temperatures form a loop that keeps its state, and the text gives the condition of the hour apart from it. Without going past the exchanger, the stale air would warm the fresh air that has to cool.
+  - *Which season.* Extra ventilation takes the season of the group itself, which changes at 9 h. Eq. 762 (p. 466) prints `Aut_fr,pro`, and so does Eq. 765 for the choice between the settings of summer and of the rest of the year. The machines that cool follow at the next midnight in UTC (`Aut_fr,eff`, AMB-207), and water that evaporates goes with them in a cooled office (Eq. 410). Until version 0.23.0 extra ventilation in the Cep of a cooled office took the season of the machines, by mistake.
   - *Doubt:* small to medium for a unit without a bypass.
 - **AMB-388 · Water that evaporates in the stale air** (§6.3.3.4.2, Eqs. 476 to 485, pp. 363 and 375). The formula for saturated air takes the water in grams, and the search goes in steps of 0.1 g/kg with a straight line in the last one. The humidifier reaches 80 % (Tableau 61). Air that is already more humid than that passes unchanged.
   - *Why.* With kilograms the air would never be saturated.
@@ -110,7 +111,8 @@ Section and equation numbers are those of Annexe III unless another source is na
     - The condition for warmer rooms prints the same symbol twice (pp. 367 and 371). We compare the end of the hour before with that of one hour earlier, as the words beside it say.
     - Eq. 449 takes the largest of two negative flows. We take the larger flow, as for the air blown in: p. 370 calls the two profiles identical.
     - The flow goes on from that of the hour before, but never outside the two flows of this hour (Figure 73).
-  - *Doubt: medium* for the last point, small for the rest. No study with such a unit has been compared.
+  - *Air that type 4 draws out of the rooms.* For the air balance of the rooms it is the mass that the unit blows in (Eq. 159, p. 155, « dans le cas d’une CTA à débits variables »). Eq. 451 (p. 371) contradicts this: there the outlets draw out a flow of their own. We use that one inside the unit, for its fan and its exchanger, and Eq. 159 for the rooms. Until version 0.23.0 the rooms lost the flow of the outlets, by mistake. The specification has the same reading (`air-drawn-out-by-a-variable-unit`).
+  - *Doubt: medium* for the last two points, small for the rest. No study with such a unit has been compared.
 - **AMB-395 · Extra ventilation of a system that only draws air out.** It keeps its usual flow.
   - *Why.* Only the balanced unit has extra ventilation in the library.
   - *Effect:* small in the one study with it, where that system has a twentieth of the air and nearly the same flow in both states.

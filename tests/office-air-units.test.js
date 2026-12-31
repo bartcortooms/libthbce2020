@@ -1,5 +1,6 @@
 // AMB-494: reversible machines with indoor units in offices, beside electric heaters that may serve other groups. Everything is invented, and the sums are made by hand from the text.
 import { describe, expect, it } from 'vitest'
+import { loadFast } from '../fast/index.js'
 import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { resolveEmittersOfParts } from '../dist/method/core/thermal-model/dh-heating-emission.js'
 import { emittersOfUnits, prepareReversibleAirMachine } from '../dist/method/simulation/office-air-units.js'
@@ -78,12 +79,16 @@ describe('a year', () => {
   const weather = teachingClimate(siteOf(office)), all = ['dh', 'finalEnergy', 'cep', 'cepNr'], study = declaration => compileBioclimatic(declaration, weather)
   const cooled = declaration => { declaration.building.zones[0].isCooled = true; delete declaration.officeEquipment.heatingEmitter; return declaration }
   const mixed = (id, factor, more) => cooled(part(7, { id, factor, sharedAs: 'unit', change: { equipment: { heating: { ...heating, ...more } } } }))
-  it('is the same for one set of units as for two alike', async () => {
-    const half = { ...fans, highSpeedW: 100, middleSpeedW: 50, lowSpeedW: 10 }, sets = [[units(0.9)], [units(0.45, { fans: half }), units(0.45, { fans: half })]]
-    const [one, two] = await Promise.all(sets.map(own => {
+  it('is the same for one set of units as for two alike, and in the fast calculation', async () => {
+    const fast = await loadFast(), half = { ...fans, highSpeedW: 100, middleSpeedW: 50, lowSpeedW: 10 }, sets = [[units(0.9)], [units(0.45, { fans: half }), units(0.45, { fans: half })]]
+    const [one, two] = await Promise.all(sets.map(async own => {
       const alone = mixed('a', 1, { units: own })
       delete alone.officeEquipment.ventilation.unit.sharedAs
-      return simulate(study(alone), { indicators: all })
+      delete alone.officeEquipment.start
+      const compiled = study(alone), report = await simulate(compiled, { indicators: all })
+      expect(fast.cep(compiled).cep).toBeCloseTo(report.office.cep.value, 6)
+      expect(fast.dh(compiled).dh).toBeCloseTo(report.dh.value, 6)
+      return report
     }))
     expect(one.office.finalEnergy.detail.uses.cooling).toBeGreaterThan(0)
     expect(two.office.cep.value).toBeCloseTo(one.office.cep.value, 8)

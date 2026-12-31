@@ -193,6 +193,25 @@ def partly_cooled(plan, year, house, things):
     the_machine(plan, year, things)
 
 
+def with_fans_in_its_emitters(plan, year, house, things):
+    """The partly cooled office. The indoor units of the meeting rooms have fans that their machine does not count, and the radiators of the work rooms too, set by hand."""
+    partly_cooled(plan, year, house, things)
+    fans = {'meeting-rooms': dict(id_em_chaud=[1], id_em_froid=[1], Gest_VCV=['automatic-with-stop'], i_spv=[0], P_VCV_GV=[210], P_VCV_MV=[140], P_VCV_PV=[80], P_VCV_SPV=[0], Q_v_recirc_GV=[2400], Q_v_recirc_MV=[1700], Q_v_recirc_PV=[1100]),
+            'work-rooms': dict(id_em_chaud=[1], id_em_froid=[0], Rat_eff_fr=[0], Gest_VCV=['manual'], i_spv=[0], P_VCV_GV=[300], P_VCV_MV=[190], P_VCV_PV=[110], P_VCV_SPV=[0], Q_v_recirc_GV=[0], Q_v_recirc_MV=[0], Q_v_recirc_PV=[0])}
+    change(plan, 'recovered-losses', phi_vent_loc_vc=None)
+    change(plan, 'cooling-coils-of-the-emitters', Q_m_recirc=None)
+    change(plan, 'water-balance-with-drying', Q_m_recirc=None)
+    change(plan, 'energy-use-of-a-zone-or-building', W_vent_loc_tot=None)
+    for group, values in fans.items():
+        things[group]['runs']['fans-of-the-emitters'] = 'all'
+        # Before the coil, which looks at the air of the fans.
+        steps = year['order']['instead']['water-balance-of-a-group@meeting-rooms'] if group == 'meeting-rooms' else year['order']['hour']
+        steps.insert(0, f'fans-of-the-emitters@{group}')
+        plan['data'].append(row(group, 'fans-of-the-emitters', A_gr=144 if group == 'meeting-rooms' else 336, **values))
+    plan['given'].append(rule('energy-use-of-a-zone-or-building@building.W_vent_loc_tot', 'all_of([fans-of-the-emitters@meeting-rooms.W_vent_loc_tot], [fans-of-the-emitters@work-rooms.W_vent_loc_tot])'))
+    year['checks'] += [{'name': f'fans in the emitters, kWh, {g}', 'rule': 'kWh', 'of': [f'fans-of-the-emitters@{g}.W_vent_loc_tot']} for g in fans]
+
+
 def air_that_warms_and_cools(plan, year, things, group, area):
     """The group has indoor units for warm and cold air, which also dry it."""
     things[group]['words'] = ['emitters-without-pipes', 'season-with-cooling']
@@ -284,6 +303,35 @@ def one_machine_for_the_air(plan, year, house, things):
         rule('energy-use-of-a-zone-or-building@building.Q_cef_gen_gr', f'all_of([generation-totals@{generation}.Q_cef_gen_1_50], [generation-totals@{generation}.Q_cef_gen_2_50], '
              '[generation-totals@water-generation-m.Q_cef_gen_3_50], [generation-totals@water-generation-w.Q_cef_gen_3_50])')]
     year['checks'] += [{'name': 'heat of the machine, kWh', 'rule': 'kWh', 'of': [f'{both}@{pump}.Q_fou_ch']}, {'name': 'heat asked of the machine, kWh', 'rule': 'kWh', 'of': [f'generation-control@{generation}/heating.Q_req_tot_sr']}]
+
+
+def one_machine_and_one_network(plan, year, house, things):
+    """The same with one network without water for both groups, as the specification chooses: their air then counts by floor area."""
+    one_machine_for_the_air(plan, year, house, things)
+    network, groups, generation = 'air-network', ['meeting-rooms', 'work-rooms'], 'rooms-generation-m'
+    warm, cold = 'pipes-between-groups', 'cooling-pipes-between-groups'
+    things[network] = {'is': 'the refrigerant between the machine and both groups', 'part_of': 'building', 'words': [], 'runs': {warm: 'all', cold: 'all'}}
+    hour = year['order']['hour']
+    hour[hour.index(f'{warm}@{groups[0]}')] = f'{warm}@{network}'
+    hour[hour.index(f'{cold}@{groups[0]}')] = f'{cold}@{network}'
+    for component in (warm, cold):
+        hour.remove(f'{component}@{groups[1]}')
+        for g in groups:
+            del things[g]['runs'][component]
+        values = {k: v for d in plan['data'] if d['component'] == component and d['at'] == groups[0] for k, v in d['values'].items()}
+        plan['data'] = [d for d in plan['data'] if d['component'] != component] + [row(network, component, **{k: v * 2 if isinstance(v, list) else v for k, v in values.items()} | {'A_gr': [144, 336]})]
+    of_both = lambda text: 'all_of(' + ', '.join(f'[{text.replace("@", "@" + g)}]' for g in groups) + ')'
+    # A rule about both networks becomes one about the only one, and what a group asks for goes through it.
+    for g in plan['given']:
+        if isinstance(g.get('is'), str):
+            for component in (warm, cold):
+                g['is'] = re.sub(rf'(?<=[\[]){component}@(?:meeting|work)-rooms\.', f'{component}@{network}.', g['is'])
+            if str(g.get('input')).startswith(('temperature-of-a-generation@', 'demand-and-temperature-for-cooling@', f'generation-control@{generation}/heating.Q_sys')):
+                g['is'] = re.sub(r'all_of\((\[[^]]*\]), \1\)', r'all_of(\1)', g['is'])
+    plan['given'] += [rule(f'{warm}@{network}.{x}', of_both(y)) for x, y in {
+        'i_relance_ds': 'restart-of-heating@.i_relance', 'Q_sys_ch_ds': 'heating-and-cooling-need@.Q_sys_ch_em', 'Rat_eff_ch_ds': 'equivalent-emitter-of-a-group@.Rat_eff_ch', 'theta_i_mean': 'group-heat-balance@/real-power.theta_i_mean'}.items()]
+    plan['given'] += [rule(f'{cold}@{network}.{x}', of_both(y)) for x, y in {
+        'i_relance_ds': 'restart-of-heating@.i_relance', 'Q_sys_fr_ds': 'cooling-need-with-drying@.Q_sys_fr_tot_em', 'Rat_eff_fr_ds': 'equivalent-cooling-emitter-of-a-group@.Rat_eff_fr', 'theta_i_mean': 'group-heat-balance@/real-power.theta_i_mean'}.items()]
 
 
 def the_machine(plan, year, things):
@@ -412,23 +460,168 @@ def office_with_treated_air(plan, year, house, things):
     plan['given'] = [g for i, g in enumerate(plan['given']) if g.get('input') != 'energy-use-of-a-zone-or-building@building.Q_cef_gen_gr' or 'coils-generation' in g['is']]
 
 
+def with_a_second_unit(plan, year, house, things):
+    """The office whose air units heat and cool, with a second unit for the meeting rooms: one of type 2, which mixes its air, warms it below 12 °C outdoors and cools it above 20 °C, with water of the same boiler and the same machine."""
+    group, unit, rooms = 'meeting-rooms', 'second-unit', 'second-terminals'
+    old = {'meeting-unit': unit, 'warm-pipes-meeting': 'warm-pipes-second', 'cold-pipes-meeting': 'cold-pipes-second'}
+    warm, cold = old['warm-pipes-meeting'], old['cold-pipes-meeting']
+    flows, extra, pipes = 'air-handling-unit-flows', 'ducts-for-extra-ventilation', 'pipes-to-an-air-handling-unit'
+
+    def new(text):
+        for a, b in old.items():
+            text = text.replace(a, b)
+        return text.replace(f'{group}/', f'{rooms}/')
+    active = ('active-', 'results-')
+    for a, b in old.items():
+        things[b] = copy.deepcopy(things[a])
+        things[b]['with'] = [rooms if x == group and a == 'meeting-unit' else old.get(x, x) for x in things[b]['with']]
+    things[unit]['with'].append(group)
+    things[unit]['runs'] = {k: ['neutral'] if k.startswith(('flows', 'fresh', 'fans', 'stale', 'exchanger', 'supply-fan')) else v for k, v in things[unit]['runs'].items() if not k.startswith(active)} | {
+        'winter-treatment-of-an-air-unit': 'all', 'precooling-coil-of-an-air-unit': 'all'}
+    things[rooms] = {'is': 'the inlets and the outlets of the second unit', 'part_of': group, 'with': [unit], 'words': [], 'runs': {flows: ['extract', 'supply'], extra: ['extract', 'supply']}}
+    for thing in (group, 'boiler-room', 'cooler-generation', *(k for k in things if k.startswith(('boiler-room-for', 'cooler-for')))):
+        add = [b for a, b in old.items() if a in things[thing]['with']]
+        things[thing]['with'] += add
+    # Each step of the first unit once more for the second, right behind it.
+    order = year['order']
+    for part in (order['once'], order['midnight'], order['hour'], order['instead']['extract-ventilation-of-a-dwelling@east']):
+        copies = [s for s in part if (any(x in s for x in old) or s.startswith((flows + '@' + group, extra + '@' + group))) and not s.startswith(active) and '/active' not in s]
+        for s in copies:
+            part.insert(part.index(s) + 1, new(s))
+    air = order['instead']['extract-ventilation-of-a-dwelling@east']
+    at = air.index(f'supply-ducts-of-an-air-unit@{unit}/neutral')
+    air[at:at] = [f'winter-treatment-of-an-air-unit@{unit}', f'precooling-coil-of-an-air-unit@{unit}']
+    for d in list(plan['data']):
+        if (d['at'].partition('/')[0] in old or d['at'].startswith(group + '/') or (d['at'] == group and d['component'] in (flows, extra))) and not d['component'].startswith(active) and '/active' not in d['at']:
+            plan['data'].append(copy.deepcopy(d) | {'at': rooms if d['at'] == group else new(d['at'])})
+    own = {'data': [d for d in plan['data'] if d['at'].partition('/')[0] in (unit, rooms, warm, cold)]}
+    air_of = lambda d, side: d['at'] == f'{rooms}/{side}'
+    change({'data': [d for d in own['data'] if air_of(d, 'extract')]}, flows, q_souffle_CH=[550], q_souffle_ZN_occ=[300])
+    change({'data': [d for d in own['data'] if air_of(d, 'supply')]}, flows, q_souffle_CH=[300, 250], q_souffle_ZN_occ=[200, 80])
+    change({'data': [d for d in own['data'] if air_of(d, 'extract')]}, extra, q_spec_conv_pointe=[550])
+    change({'data': [d for d in own['data'] if air_of(d, 'supply')]}, extra, q_spec_conv_pointe=[300, 250])
+    change(own, 'flows-of-an-air-handling-unit', type_centrale='2')
+    change(own, 'fans-of-an-air-handling-unit', type_centrale='2', Pvent_rep_CH=190, Pvent_sou_CH=220)
+    change(own, 'cooling-season-of-an-air-unit', Is_prefroid='1')
+    change(own, 'supply-ducts-of-an-air-unit', q_souffle_max=[550], W_aux_chaudHR=None)
+    change(own, pipes, type_ventilation='constant', q_souffle_max=[550], Q_prechaud=None, Q_prefroid=None, Q_chaudHR=None, Q_froid_rec=None, Q_chaud_rec=None)
+    plan['data'] += [
+        row(unit, 'winter-treatment-of-an-air-unit', Is_prechaud='1', T_ex_prechaud=12, T_cons_prechaud=20, type_hiver='none', omega_cons=0),
+        row(unit, 'precooling-coil-of-an-air-unit', T_ex_prefroid=20, T_cons_prefroid=16, theta_dim_fr=9.5, Is_prechaud='1', T_ex_prechaud=12),
+        row(warm, pipes, Q_chaud_rec=0, Q_froid_rec=0),
+        row(cold, pipes, Q_chaud_rec=0, Q_froid_rec=0),
+    ]
+    change({'data': [d for d in plan['data'] if d['at'] == group]}, 'demand-of-a-group-on-the-generators', id_fonction=['heating', 'cooling'] * 2)
+    # What the group and both generations get from two units instead of one.
+    for g in plan['given']:
+        to, is_ = str(g.get('input')), g.get('is')
+        if to.startswith((f'demand-of-a-group-on-the-generators@{group}', f'recovered-losses@{group}')) and isinstance(is_, str) and pipes in is_:
+            g['is'] = is_[:-1] + ', ' + new(is_)[len('all_of('):]
+        elif to.startswith(f'air-entering-a-group@{group}.') and isinstance(is_, str):
+            last = is_[is_.rindex('['):-1]
+            g['is'] = f'{is_[:-1]}, {new(last)})'
+        elif to == f'air-entering-a-group@{group}.origin':
+            g['is'] = is_ + ['system']
+        elif to in ('zone-air-balance@building.q_m_spec_souffle', 'zone-air-balance@building.q_m_spec_repris'):
+            g['is'] = f"{is_[:-1]}[0] + {new(is_[is_.rindex('['):-1])}[0])"
+        elif to.startswith('demand-shares-of-a-generation@') and to.endswith('Rat_bes_dp_gr'):
+            g['is'] = is_[:-1] + (', ' + new(is_[is_.rindex('['):]) if group in to else ', 0)')
+    # Each unit has its own terminals in the same rooms.
+    for one, place in (('meeting-unit', group), (unit, rooms)):
+        for step in dict.fromkeys(order['hour'] + air):
+            name, _, at = step.partition('@')
+            if at.partition('/')[0] != one:
+                continue
+            for key, about in yaml.safe_load((SPEC / 'components' / f'{name}.yaml').read_text())['inputs'].items():
+                sources = about.get('from', [])
+                for head, _, output in (x.partition('.') for x in (sources if isinstance(sources, list) else [sources])):
+                    if head == flows:
+                        plan['given'].append(rule(f'{step}.{key}', f'all_of([{flows}@{place}/{about["run"]}.{output or key}])'))
+    neutral, results = f'supply-ducts-of-an-air-unit@{unit}/neutral', 'results-of-an-air-handling-unit@meeting-unit'
+    plan['given'] = [g for g in plan['given'] if not str(g.get('input')).startswith(f'air-for-the-balance-of-water@{group}.')]
+    plan['given'] += [rule(f'air-for-the-balance-of-water@{group}.{x}', f'all_of([{a}], [{neutral}.{b}])') for x, a, b in (
+        ('q_m_spec_ZN', 'supply-ducts-of-an-air-unit@meeting-unit/neutral.q_m_spec_souffle', 'q_m_spec_souffle'), ('omega_ZN', 'supply-ducts-of-an-air-unit@meeting-unit/neutral.omega_air_souffle', 'omega_air_souffle'),
+        ('q_m_spec_souffle', results + '.q_m_spec_souffle', 'q_m_spec_souffle'), ('omega_air_souffle', results + '.omega_air_souffle', 'omega_air_souffle'))]
+    year['checks'] += [{'name': 'heat of the second unit, kWh', 'rule': 'kWh', 'of': [f'winter-treatment-of-an-air-unit@{unit}.Q_prechaud']}, {'name': 'cold of the second unit, kWh', 'rule': 'kWh', 'of': [f'precooling-coil-of-an-air-unit@{unit}.Q_prefroid']},
+                       {'name': 'hours of the second unit', 'rule': 'hours above 0', 'of': [f'flows-of-an-air-handling-unit@{unit}/neutral.q_m_sou_cond']}]
+
+
+def on_ground_water(plan, year, house, things):
+    """The heat pump of the specification that heats, cools and warms a tank, on ground water behind an exchanger in place of outdoor air. Its tables are linear."""
+    source = ['ground-temperature-of-the-month', 'heat-pump-ground-water-exchanger', 'heat-pump-water-source']
+    things['pump']['runs'] = {k: v for k, v in things['pump']['runs'].items() if not k.startswith('heat-pump-air-source')} | dict.fromkeys([*source, 'heat-pump-source-pumps'], 'all')
+    tables = ('heat-pump-performance-table', 'cooling-machine-performance-table')
+    for thing in ('heating-data', 'cooling-data', 'hot-water-data'):
+        plan['things'][thing]['runs'] = {k: v for k, v in plan['things'][thing]['runs'].items() if k not in tables}
+    order = plan['order']
+    order['once'] = [s for s in order['once'] if not s.startswith(tables)]
+    order['hour'] = [t for s in order['hour'] for t in ([f'{c}@pump' for c in source] if s == 'heat-pump-air-source@pump' else ['heat-pump-source-pumps@pump'] if s == 'heat-pump-air-source-fans@pump' else [s])]
+    plan['given'] = [g for g in plan['given'] if 'performance-table' not in str(g)]
+    plan['data'] = [d for d in plan['data'] if d['component'] not in (*tables, 'heat-pump-air-source', 'heat-pump-air-source-fans')]
+    control = {'id_gest_captage': 'on-demand', 'id_gest_pompe_captage_cont_var': 'variable-speed'}
+    plan['data'] += [
+        row('pump', 'ground-temperature-of-the-month', id_mois_mini=2, theta_min_source=8, theta_max_source=14),
+        row('pump', 'heat-pump-ground-water-exchanger', Qv_nappe_nom=1.2, Qv_inter_nom=1.3, rho_inter=1010, C_pe_inter=3900, UA=1800, type_echangeur='counter-current', **control),
+        row('pump', 'heat-pump-water-source', source='ground-water-with-exchanger', R_b=0, L=1, delta_theta_Evap_CH=4, delta_theta_Cond_FR=5),
+        row('pump', 'heat-pump-source-pumps', source='ground-water-with-exchanger', P_pompes_captage=90, P_pompes_inter=60, P_ngen=[6900], **control),
+        row('heating-data', 'heat-pump-part-load-data', Pabs_pivot_usage=1.5, Pabs_pivot_ch=1.5),
+        row('cooling-data', 'heat-pump-part-load-data', Pabs_pivot_usage=1.3, Pabs_pivot_ch=1.5),
+    ]
+    # Each COP and power at the pivot, and what a kelvin more at the source and in the rooms or the tank changes.
+    for run, amont, pivot, (cop, more, less), (power, by_source, by_use) in (
+            ('heating', [3.5, 8.5, 13.5, 18.5], (8.5, 32.5), (4.7, 0.02, -0.015), (1.5, 0, 0.01)), ('hot-water', [3.5, 8.5, 13.5, 18.5], (8.5, 45), (3.2, 0.02, -0.012), (1.6, 0, 0.008)),
+            ('cooling', [7.5, 12.5, 17.5, 22.5], (12.5, 9.5), (5.5, -0.02, 0.02), (1.3, 0.015, 0))):
+        at = next(d['values'] for d in plan['data'] if d['at'] == f'pump/{run}' and d['component'] == 'heat-pump-at-full-load')
+        aval = at['Val_theta_aval']
+        at |= {'N_amont': 4} | {f'Val_theta_amont_{k + 1}': (amont + [0, 0])[k] for k in range(6)}
+        at |= {f'COP_util_{k + 1}': [cop * (1 + more * (amont[k] - pivot[0])) * (1 + less * (a - pivot[1])) if k < 4 else 0 for a in aval] for k in range(6)}
+        at |= {f'Pabs_util_{k + 1}': [power * (1 + by_source * (amont[k] - pivot[0])) * (1 + by_use * (a - pivot[1])) if k < 4 else 0 for a in aval] for k in range(6)}
+    plan['given'].append(rule('heat-pump-ground-water-exchanger@pump.premier_pas', '"yes" if ' + ' or '.join(
+        f'[season-of-a-generation@generation.{k}] > before("season-of-a-generation@generation", "{k}")' for k in ('Aut_ch', 'Aut_fr')) + ' else "no"'))
+
+
 # The buildings, and those that do not begin with the office.
-BASES = {'flats-on-a-heat-network': BLOCK}
-BUILDINGS = {'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-one-machine-for-its-air': one_machine_for_the_air}
+BASES = {'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank'}
+BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit}
+
+
+def calculated(there, name, plan, about):
+    """The answer of the program of the specification for a building, or nothing if it refuses."""
+    data = there / 'year' / 'buildings'
+    (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
+    (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
+    done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
+    print(name, done.stdout[-1500:], done.stderr[-2500:], flush=True)
+    answer = data / f'{name}.json'
+    return json.loads(answer.read_text()) if answer.exists() else None
 
 
 def main():
     folder = Path(sys.argv[1])
     there = folder / 'spec'
     shutil.copytree(SPEC, there, ignore=shutil.ignore_patterns('JOURNAL.md', '__pycache__', 'vectors'), dirs_exist_ok=True)
+    # The first speed of a fan is a word, and the program knows only numbers as first values.
+    join = there / 'tools' / 'join.py'
+    join.write_text(join.read_text().replace('FIRST = {', "FIRST = {'stopped': lambda join: ['stopped'], ", 1).replace(
+        # And no rule can ask for a result of the hour before.
+        "eval(self.code, {", "eval(self.code, {'before': lambda step, key: (get.prev.get(tuple(step.split('@'))) or {}).get(key, 0), ", 1))
     data = there / 'year' / 'buildings'
     file = HERE / 'other-energy.json'
     out = json.loads(file.read_text()) if file.exists() else {'about': 'Written by other_energy.py. All values are invented.', 'buildings': {}}
     for name in sys.argv[2:] or BUILDINGS:
         base = BASES.get(name, OFFICE)
-        house = json.loads((data / f'{base}-house.json').read_text())
         plan = yaml.safe_load((data / f'{base}.yaml').read_text())
         about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
+        if 'calculations' not in plan:
+            # A home of the specification, with other equipment.
+            for part in ('has_none', 'left_out', 'expected'):
+                about[part] = []
+            plan['building'] = name
+            BUILDINGS[name](plan, plan, {}, about['things'])
+            if found := calculated(there, name, plan, about):
+                out['buildings'][name] = {'year': found['year'], 'checks': found['checks']}
+            continue
+        house = json.loads((data / f'{base}-house.json').read_text())
         year = copy.deepcopy(plan['calculations']['Th-C'])
         year['hours'] = {'at-work': {'after': 200, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
         # What only this calculation has stands beside the order there, and beside the data here.
@@ -444,13 +637,10 @@ def main():
             year['checks'].append({'name': 'hours in which cooling may run', 'rule': 'hours at 1', 'of': [f'running-season-of-a-group@{groups[0]}.Aut_fr_eff']})
         plan['given'] = [g for g in plan['given'] if g.get('input') != 'cooling-lump-sum@building.DH'] + [rule('cooling-lump-sum@building.DH', f'all_of({", ".join([str(DH)] * len(house.get("groups", [0])))})')]
         (data / f'{name}-house.json').write_text(json.dumps(house))
-        (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
-        (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
-        done = subprocess.run([sys.executable, str(there / 'tools' / 'join.py'), name, '--write'], capture_output=True, text=True)
-        print(name, done.stdout[-1500:], done.stderr[-2500:], flush=True)
-        if not (data / f'{name}.json').exists():
+        found = calculated(there, name, plan, about)
+        if not found:
             continue
-        found = json.loads((data / f'{name}.json').read_text())['calculations']['Th-C']
+        found = found['calculations']['Th-C']
         out['buildings'][name] = {'house': house, 'year': found['year'], 'checks': found['checks']} if 'groups' in house else {'house': {'house': house['house']}, 'year': found['year'], 'checks': found['checks']}
     file.write_text(json.dumps(out, indent=1) + '\n')
 
