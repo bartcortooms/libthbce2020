@@ -401,6 +401,9 @@ const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhCo
 /** Our hypothesis NO_HORIZON_ON_WALLS (AMB-365), in the profile of whichever figure is calculated. Thermal bridges and windows keep their horizon. */
 const leavesWallsWithoutHorizon = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
   usesBbioRule(bbio, 'NO_HORIZON_ON_WALLS') || usesDhRule(comfort, 'NO_HORIZON_ON_WALLS') || usesEnergyRule(energy, 'NO_HORIZON_ON_WALLS');
+/** Our hypothesis LAMPS_WARM_NEXT_HOUR (AMB-540), in the profile of whichever figure is calculated. */
+const lampsWarmNextHour = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
+  usesBbioRule(bbio, 'LAMPS_WARM_NEXT_HOUR') || usesDhRule(comfort, 'LAMPS_WARM_NEXT_HOUR') || usesEnergyRule(energy, 'LAMPS_WARM_NEXT_HOUR');
 /** Our hypothesis MEETING_ROOM_AT_500_LUX (AMB-363), for a Bbio or a DH. */
 const keepsMeetingRooms = (bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): boolean =>
   usesBbioRule(bbio, 'MEETING_ROOM_AT_500_LUX') || usesDhRule(comfort, 'MEETING_ROOM_AT_500_LUX');
@@ -502,6 +505,8 @@ export class ModuleIntegrator {
   private readonly assumedShutterLimits: boolean;
   /** AMB-365: walls, roofs and floors get the sun as if no horizon stood before them. Trees are a mask of their own (§3.2.3.15) and stay. */
   private readonly wallsWithoutHorizon: boolean;
+  /** W of the lamps of each group in this hour and the one before, by hour. Only with LAMPS_WARM_NEXT_HOUR. */
+  private readonly lampsOfHours: Map<number, ReadonlyMap<string, Watts>> | undefined;
   private readonly summerSlats = new Map<object, ReturnType<typeof prepareManualVenetianThDOptics>>();
   private readonly slatCoefficients = new Map<object, ReturnType<typeof prepareManualVenetianOptics>>();
   private readonly sunTrackingSlats = new Map<object, ReturnType<typeof prepareSunTrackingOptics>>();
@@ -629,6 +634,7 @@ export class ModuleIntegrator {
     this.blindKeepsUValue = blindKeepsUValue(bbioProfile, comfortProfile);
     this.blindAsInBbio = usesDhRule(comfortProfile, 'BLIND_AS_IN_BBIO');
     this.wallsWithoutHorizon = leavesWallsWithoutHorizon(bbioProfile, comfortProfile, energyProfile);
+    if (lampsWarmNextHour(bbioProfile, comfortProfile, energyProfile)) this.lampsOfHours = new Map();
     this.assumedShutterLimits = takesAssumedShutterLimits(bbioProfile, comfortProfile, energyProfile);
     this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
@@ -2354,6 +2360,7 @@ export class ModuleIntegrator {
       lightingByZone.set(zone.id, watts(lighting));
     }
 
+    this.takeLampsOfHourBefore(hour, internalGainsByGroup, lightingByGroup);
     return {
       byZone: internalGainsByZone,
       lightingByZone,
@@ -2362,6 +2369,23 @@ export class ModuleIntegrator {
       equipmentByGroup,
       totalBuilding: watts(totalInternal),
     };
+  }
+
+  /**
+   * AMB-540, our hypothesis LAMPS_WARM_NEXT_HOUR: the lamps give their heat to the rooms in the next hour, as the systems do (§11.1).
+   * Only the heat of the groups moves. The electricity stays in its hour. Nothing comes before the first hour, which is at night.
+   */
+  private takeLampsOfHourBefore(hour: number, gains: Map<string, InternalGainDistribution>, lamps: ReadonlyMap<string, Watts>): void {
+    const hours = this.lampsOfHours;
+    if (hours === undefined) return;
+    hours.set(hour, lamps);
+    hours.delete(hour - 2);
+    const before = hours.get(hour - 1);
+    if (before === undefined && hour > 0) throw new Error(`The heat of the lamps needs those of hour ${hour - 1}.`);
+    for (const [id, { convective, radiative }] of gains) {
+      const moved = getRawValue(before?.get(id) ?? watts(0)) - getRawValue(lamps.get(id)!);
+      gains.set(id, { convective: watts(getRawValue(convective) + moved * CREC_ECL_CONV), radiative: watts(getRawValue(radiative) + moved * CREC_ECL_RAD) });
+    }
   }
 
   /**

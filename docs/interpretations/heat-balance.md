@@ -36,6 +36,17 @@ For an hourly [heat balance](../method.md), `Amq` is the equivalent daily mass e
 | AMB-018 | For one to seven main rooms, start with the higher of the reduced kitchen plus wet-room total and the dwelling minimum, then boost the kitchen for 14 h per week (arrêté du 24 mars 1982, articles 3–4, FAQ RE2020-006 and equation 403). A dwelling with one main room, a bathroom and a separate WC needs an independently established flow because the outlets may be shared. |
 | AMB-019 | The ventilation schedule in chapter 15 sets supply and extract of offices to `4 × S` when active and `max(60, 0.42 × S)` m³/h otherwise, where S is the group's useful reference area in m² (§6.2.3.1.3). Higher education has `7.4 × S` and `max(60, 0.6 × S)` in the same way (Tableau 56-1, p. 334). |
 
+## Heat of the lamps
+
+- **AMB-540 · The hour in which lamps warm the rooms** (§7.1.3.7, p. 501, and §5.21.3.9, Eqs. 346 to 348, p. 316). Half of the electricity of the lamps goes to the air of the rooms and half reaches them as radiation.
+  - *What the text says.* It adds this heat to that of people and appliances, and names no delay. The heat of pipes, tanks and pumps does have one: it goes to the rooms in the next hour (§11.1).
+  - *What the library does.* The lamps warm the rooms in the hour in which they burn. The [specification](../../spec/components/group-gains.yaml) reads the same.
+  - *Closest to official results* gives this heat to the rooms one hour later (`LAMPS_WARM_NEXT_HOUR`), in Bbio, DH and Cep. The electricity stays in its hour. The DH and Cep of offices and teaching do not take it. In the first hour of the year nothing comes from before.
+  - *Compared.* In one house the rule gives the heat of people, appliances and lamps exactly, in every hour that we compared, in Bbio, DH and Cep. In seven groups of homes in four buildings (`rset-y`, `rset-u`, `rset-af` and `rset-ad`) we started each hour of the summer in DH from the temperatures that we compare with, those of the hour before. Where the light changes, our temperature was 0.016 to 0.053 °C off by the text (median of a group) and is 0.001 to 0.006 °C off with the rule, about as much as in other hours. It is closer in 91 % of those hours. Moving the heat of people and appliances too makes it much worse.
+  - *Why so small a delay can matter.* In a warm night windows open more with each tenth of a degree, and shutters look at the highest temperature of the day before. In `rset-y` that decided whether shutters closed on days in August.
+  - *Effect.* The [counts](../official-results.md#how-close-it-comes) by the year: the Bbio of 76 buildings comes closer to the files in 61 and moves away in 14, by at most 0.3 %. DH comes closer in 44 of 107 values and moves away in 58, with about the same mean difference. So DH over the year does not support the rule. The hours decide.
+  - *Doubt: none about what the text says, small about the rule in homes.* In offices and teaching we could not compare hours. Their Bbio has the rule, because the sheets are the same and the Bbio of five of seven office studies comes closer to its file.
+
 ## Heat storage
 
 - **AMB-047 · Slow thermal response** (§5.21.3.10, Eqs. 353–360, pp. 317 and 318). Two extra masses store heat in Th-D, one over two weeks and one over the year. Both start at 18 °C. The first follows the mean temperature of the daily mass over the last 24 hours, and the second that over the last 336. These means are 18 °C for the first 24 hours and 19 °C for the first 336, as the notes say.

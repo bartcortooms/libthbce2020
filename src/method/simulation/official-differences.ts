@@ -330,6 +330,17 @@ export const officialDifferences = {
     evidence: 'Reported by somebody else for one building, from hourly results of a group of flats in zone H3 with windows at 270° ([issue 500](https://github.com/bartcortooms/libthbce2020/issues/500)). In a second building, rset-u, the rule fits the air through the windows in every hour that we compared in DH, and in all but one in the Bbio. The text fits in almost none of the hours in which the two differ. In a third, rset-ad, the rule fits 95 % of the hours that we could compare in DH, and the text one hour, although the DH of the year gets further from the file: 1.5 % below, where it was 0.2 %. Cep takes the rule because it calculates this air in the same way. It was not compared by itself.',
     effect: 'None: its walls stand at right angles'
   },
+  LAMPS_WARM_NEXT_HOUR: {
+    subject: 'Heat of the lamps in the rooms',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The heat of the lamps reaches the rooms one hour later, like that of pipes and tanks. The electricity stays in its hour.',
+    published: 'It is added to the heat of people and appliances. The text names no delay, so it counts in the same hour.',
+    source: 'Annexe III §7.1.3.7, p. 501, and §5.21.3.9, equations 346 to 348, p. 316',
+    appliesTo: 'Homes, and the Bbio of other buildings. The DH and Cep of offices and teaching do not take it',
+    words: { bbio: 'lamps-next-hour', dh: 'lamps-next-hour', cep: 'lamps-next-hour' }, closest: ['bbio', 'dh', 'cep'], confidence: 'HIGH',
+    evidence: 'In one house it gives the heat of people, appliances and lamps exactly, in every hour that we compared, in Bbio, DH and Cep. In seven groups of homes in four buildings (rset-y, rset-u, rset-af and rset-ad) we compared the DH temperature after each hour in which the light changes. With the rule it is closer in 91 % of those hours, and the typical error then is as small as in the hours in which nothing changes. In real studies the Bbio of 61 of 76 buildings with homes comes closer to the file, and that of 14 moves away. DH as a whole comes no closer. In offices and teaching we could not compare hours, but the Bbio of five of seven office studies comes closer.',
+    effect: 'Bbio 0.07 points lower, DH 0.6 °C·h lower, Cep 0.02 higher'
+  },
   SLOW_STORAGE_STANDS_STILL: {
     subject: 'Heat stored over the year, DH',
     status: 'OWN_HYPOTHESIS',

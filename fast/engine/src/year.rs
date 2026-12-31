@@ -260,6 +260,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
 
     let mut fans = AllFans::new(r.fans, r.room.a_gr, r.volume);
     let mut fan_heat = 0.0;
+    let mut lamps_before = 0.0;
     // The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
     let mut fan_season = false;
 
@@ -486,7 +487,10 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         // The temperatures.
         let (h_gei, theta_ei_eq) = e.equivalent(air.t_e);
         let people = r.n_adeq * slot.people;
-        let heat = 0.5 * people * r.q_occ + 0.5 * r.a_z * r.q_proc * slot.appliances + 0.5 * lamps;
+        // Rule LAMPS_WARM_NEXT_HOUR: the rooms get the heat of the lamps an hour later.
+        let warm = if rules.lamps_next_hour == LampsNextHour::Closest { lamps_before } else { lamps };
+        lamps_before = lamps;
+        let heat = 0.5 * people * r.q_occ + 0.5 * r.a_z * r.q_proc * slot.appliances + 0.5 * warm;
         let gains = Gains { f_s1: s1, f_s3: s3, conv: heat + given.recup_conv + fan_heat, rad: heat + given.recup_rad };
         let slow = match &mut storage {
             Some(s) => s.hour(rules, i + 1),
