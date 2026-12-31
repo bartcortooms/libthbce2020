@@ -1,10 +1,11 @@
 // The settings of the house as choices: plain words, the value the calculation uses, and what each choice changes.
 import { colourChoices, colourWords, hasColour } from './colours.ts'
-import { L, n } from './i18n.ts'
+import { L, inFull, n } from './i18n.ts'
 import { defaults, houses, isDrawn, largestBay } from './model.ts'
 import { steps, inertiaNames, relevant, shutterWords, sideWords } from './changes.ts'
 import { toSide, wallSides } from './wall-side.ts'
 import { equipmentKeys, equipmentWords, offers, refusal, sizeOffer, sizes } from './equipment.ts'
+import { rangeOf } from './ranges.ts'
 import { climateNames } from './climates.ts'
 import { bothOf, resistanceOf, transmittanceOf } from './insulation.ts'
 import type { Insulated } from './insulation.ts'
@@ -97,6 +98,10 @@ export type Exact = [
   /** The same setting on another scale: the value the calculation takes, and that of the scale. */
   scale?: { name: string; read: (value: number) => number; write: (shown: number) => number }
 ]
+const byRange = (key: NumberSetting, label: string, example?: Example): Exact => {
+  const { min, max, step, unit, digits } = rangeOf(key, example)
+  return [key, min, max, step, unit, digits, label]
+}
 const byResistance = (key: Insulated, min: number, max: number, label: string): Exact => [
   key,
   min,
@@ -109,51 +114,31 @@ const byResistance = (key: Insulated, min: number, max: number, label: string): 
 ]
 /** The exact values a setting accepts. */
 export function exacts(key: Offered, inputs: Inputs): Exact[] {
+  const attic = inputs.example === 'attic'
   switch (key) {
     case 'wall':
-      return [
-        byResistance('wall', 1.5, 12, L('R des murs', 'Wall R')),
-        ['wall', 0.08, 0.6, 0.01, 'W/(m²·K)', 2, L('U des murs', 'Wall U')]
-      ]
+      return [byResistance('wall', 1.5, 12, L('R des murs', 'Wall R')), byRange('wall', L('U des murs', 'Wall U'))]
     case 'roof':
       return [
-        byResistance(
-          'roof',
-          1.9,
-          16.5,
-          inputs.example === 'attic' ? L('R du plafond', 'Ceiling R') : L('R du toit', 'Roof R')
-        ),
-        [
-          'roof',
-          0.06,
-          0.5,
-          0.01,
-          'W/(m²·K)',
-          2,
-          inputs.example === 'attic' ? L('U du plafond', 'Ceiling U') : L('U du toit', 'Roof U')
-        ]
+        byResistance('roof', 1.9, 16.5, attic ? L('R du plafond', 'Ceiling R') : L('R du toit', 'Roof R')),
+        byRange('roof', attic ? L('U du plafond', 'Ceiling U') : L('U du toit', 'Roof U'))
       ]
     case 'glass':
-      return [['glass', 0.7, 3, 0.05, 'W/(m²·K)', 2, L('Uw de la fenêtre', 'Window Uw')]]
+      return [byRange('glass', L('Uw de la fenêtre', 'Window Uw'))]
     case 'shutters':
-      return inputs.shutters
-        ? [['protectedU', 0.6, 3, 0.02, 'W/(m²·K)', 2, L('Uw volet fermé', 'Uw shutter closed')]]
-        : []
+      return inputs.shutters ? [byRange('protectedU', L('Uw volet fermé', 'Uw shutter closed'))] : []
     case 'q4':
-      return [['q4', 0.1, 1.7, 0.05, 'm³/(h·m²)', 2, 'Q4Pa-surf']]
+      return [byRange('q4', 'Q4Pa-surf')]
     case 'slab':
-      return [['slab', 0.1, 8, 0.01, 'm²·K/W', 2, L('R de l’isolant', 'R of the insulation')]]
+      return [byRange('slab', L('R de l’isolant', 'R of the insulation'))]
     case 'width':
-      return [['width', 6, 16, 0.5, 'm', 1, L('Largeur', 'Width')]]
+      return [byRange('width', L('Largeur', 'Width'))]
     case 'bay':
-      return [['bay', 1, largestBay(inputs.example), 0.5, 'm²', 1, L('Surface de la baie', 'Area of the window')]]
+      return [byRange('bay', L('Surface de la baie', 'Area of the window'), inputs.example)]
     case 'open':
       return relevant('side', inputs)
-        ? [
-            ['open', 0, 100, 5, '%', 0, L('Grande baie', 'Large window')],
-            ['side', 0, 100, 5, '%', 0, L('Autres fenêtres', 'Other windows')]
-          ]
-        : [['open', 0, 100, 5, '%', 0, L('Part ouvrable', 'Openable share')]]
+        ? [byRange('open', L('Grande baie', 'Large window')), byRange('side', L('Autres fenêtres', 'Other windows'))]
+        : [byRange('open', L('Part ouvrable', 'Openable share'))]
     default:
       return []
   }
@@ -209,25 +194,28 @@ const openWords = (inputs: Inputs): Words => {
     ? [
         opening(open, side) ?? L('sur mesure', 'custom'),
         L(
-          `surface libre : baie ${n(open, 0)} %, autres ${n(side, 0)} %`,
-          `free area: large window ${n(open, 0)}%, others ${n(side, 0)}%`
+          `surface libre : baie ${inFull(open, 0)} %, autres ${inFull(side, 0)} %`,
+          `free area: large window ${inFull(open, 0)}%, others ${inFull(side, 0)}%`
         )
       ]
     : [
         opening(open, open) ?? L('sur mesure', 'custom'),
-        L(`surface libre : ${n(open, 0)} % de la fenêtre`, `free area: ${n(open, 0)}% of the window`)
+        L(`surface libre : ${inFull(open, 0)} % de la fenêtre`, `free area: ${inFull(open, 0)}% of the window`)
       ]
 }
 const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words> = {
   wall: ({ wall }) => [stepWord('wall', wall), bothOf('wall', wall)],
   roof: ({ roof }) => [stepWord('roof', roof), bothOf('roof', roof)],
-  glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + n(glass, 2) + U],
-  q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + n(q4, 2) + ' m³/(h·m²)'],
-  slab: ({ slab }) => [stepWord('slab', slab), 'R = ' + n(slab, 2) + ' m²·K/W'],
+  glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + inFull(glass, 2) + U],
+  q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + inFull(q4, 2) + ' m³/(h·m²)'],
+  slab: ({ slab }) => [stepWord('slab', slab), 'R = ' + inFull(slab, 2) + ' m²·K/W'],
   joint: inputs => {
     const { joint, psi } = inputs
     if (relevant('joint', inputs))
-      return [stepWord('joint', joint), L('plancher d’étage, ψ = ', 'upper floor, ψ = ') + n(joint, 2) + ' W/(m·K)']
+      return [
+        stepWord('joint', joint),
+        L('plancher d’étage, ψ = ', 'upper floor, ψ = ') + inFull(joint, 2) + ' W/(m·K)'
+      ]
     return [psi ? L('sur mesure', 'custom') : L('détails courants', 'usual details'), '']
   },
   shutters: inputs => {
@@ -240,7 +228,7 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
       !shutters
         ? L('fenêtres sans protection', 'windows without protection')
         : shutters === true || shutters === 'motor'
-          ? L('Uw volet fermé = ', 'Uw shutter closed = ') + n(protectedU, 2) + U
+          ? L('Uw volet fermé = ', 'Uw shutter closed = ') + inFull(protectedU, 2) + U
           : L(
               `calculés deux fois : fermés souvent ${end(often)} et rarement ${end(seldom)}`,
               `calculated twice: closed often ${end(often)} and seldom ${end(seldom)}`
@@ -255,7 +243,7 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
     L('classe d’inertie quotidienne ', 'daily inertia class ') + inertia + L(' sur 5', ' of 5')
   ],
   bay: inputs => [
-    n(inputs.bay, 1) + ' m²',
+    inFull(inputs.bay, 1) + ' m²',
     isDrawn(inputs.example)
       ? L('les autres fenêtres ne changent pas', 'the other windows do not change')
       : L(
@@ -264,10 +252,10 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
         )
   ],
   width: inputs => [
-    n(inputs.width, 1) + ' × ' + n((80 * scaleOf(inputs)) / inputs.width, 1) + ' m',
+    inFull(inputs.width, 1) + ' × ' + n((80 * scaleOf(inputs)) / inputs.width, 1) + ' m',
     L(`surface intérieure de ${n(80 * scaleOf(inputs), 0)} m²`, `${n(80 * scaleOf(inputs), 0)} m² interior area`)
   ],
-  size: ({ size }) => [n(size, 0) + ' m²', L('habitables, sur un niveau', 'of living area, on one level')],
+  size: ({ size }) => [inFull(size, 0) + ' m²', L('habitables, sur un niveau', 'of living area, on one level')],
   open: openWords,
   zone: inputs => {
     const { zone } = inputs,

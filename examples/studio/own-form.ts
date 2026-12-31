@@ -429,7 +429,7 @@ function shapeQuestions({ own, answers, plan }: Described) {
           .map((words, i): Option<number> => [i * 45, words])
           .filter(([angle]) => !slopes || angle % 90 === 0)
           // The plan turns by smaller steps.
-          .concat(front % 45 ? [[front, `${bearings()[Math.round(front / 45) % 8]}, ${onCompass(front)}°`]] : [])
+          .concat(front % 45 ? [[front, `${bearings()[Math.round(front / 45) % 8]}, ${n(onCompass(front), 1)}°`]] : [])
       ),
       mark(own, 'front')
     ),
