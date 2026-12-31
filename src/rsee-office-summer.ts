@@ -46,6 +46,7 @@ const wording = {
   SHARED_EXTRACTION: 'A system that only draws air out of several groups. Each has its own outlets and ducts, and a part of the fan by the air that it gives (Annexe III Eq. 642, AMB-586). No study with such a system has been compared.',
   OFFICE_RECIRCULATION: 'An air handling unit with a constant flow that blows air from the rooms in again (type 2, Annexe III §6.3.3.4.3). How much of its air is fresh follows from the hour and the temperatures (Eqs. 432 to 441, AMB-587). No study with such a unit has been compared.',
   FRESH_SHARE_CONTRADICTED: 'An air handling unit has a share of fresh air (T_aux_AN) that differs from the one that follows from its flows. The text of 2020 does not use that field, so the flows count (Annexe III Eq. 393, AMB-587).',
+  OFFICE_UNIT_CODE_UNUSED: 'A balanced unit with fresh air alone (type 1) and the code Type_CTA_DAC 1. Annexe III speaks of a CTA DAC for a unit that blows air from the rooms in again, and has nothing more to calculate for a unit of type 1. So the code is left out (AMB-601).',
   OFFICE_AIR_INLETS: 'Air inlets with their total module and what they let out again (Annexe III Eqs. 141 to 149, AMB-585). No study without homes that has them has been compared.',
   // Carried with a stated simplification.
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
@@ -87,7 +88,7 @@ const wording = {
   OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
   OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units with a fixed flow, with or without air from the rooms that is blown in again, systems that only draw air out and airing by hand: air handling units of other types, natural or hybrid ventilation, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
-  OFFICE_UNIT_CODE: 'An air handling unit with the code Type_CTA_DAC 1. The published format does not explain this code, and Annexe III has nothing with this name for such a unit. Its effect is not known, so it is not calculated.',
+  OFFICE_UNIT_CODE: 'An air handling unit of another type than 1 with the code Type_CTA_DAC. The published format does not explain this code. Its effect is not known, so the unit is not calculated (AMB-601).',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
   OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
@@ -350,10 +351,13 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   const elsewhere = new Set(records.list(records.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== records.group)
     .flatMap(group => records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(mouth => records.number(mouth, 'Id_Systeme_Mecanique'))))
   const isShared = (system: XmlNode) => elsewhere.has(records.number(system, 'Index'))
-  const isUnexplained = !systems.every(system => records.off(system, 'Type_CTA_DAC')), isKnown = isKnownVentilation(records, systems, mouths)
+  // AMB-601: a unit of type 1 has nothing that this code could change.
+  const coded = systems.filter(system => !records.off(system, 'Type_CTA_DAC')), isPlain = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1 && records.number(system, 'Type_CTA_DAC') === 1
+  const isUnexplained = !coded.every(isPlain), isKnown = isKnownVentilation(records, systems, mouths)
   if (isUnexplained) blockers.add('OFFICE_UNIT_CODE')
   if (!isKnown) blockers.add('OFFICE_VENTILATION_SYSTEM')
   if (isUnexplained || !isKnown) return undefined
+  if (coded.length) approximated.add('OFFICE_UNIT_CODE_UNUSED', coded.length)
   const mouthsOf = (system: XmlNode) => (direction: Direction) => mouths.filter(mouth => records.number(mouth, 'Id_Systeme_Mecanique') === records.number(system, 'Index') &&
     (records.number(mouth, 'Type_Bouche_Conduit') ?? 0) === (direction === 'souf' ? 1 : 0))
   const isBalanced = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1 || isRecirculating(records, system), balanced = systems.filter(isBalanced)
