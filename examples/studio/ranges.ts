@@ -25,8 +25,9 @@ const ranges: Record<NumberSetting, Range> = {
   bay: range(1, 16, 0.5, 'm²', 1),
   wall: range(0.08, 0.6, 0.01, 'W/(m²·K)', 2),
   roof: range(0.06, 0.5, 0.01, 'W/(m²·K)', 2),
-  glass: range(0.7, 3, 0.05, 'W/(m²·K)', 2),
-  protectedU: range(0.6, 3, 0.02, 'W/(m²·K)', 2),
+  // Up to single glazing in a metal frame: see `oldWindows` in glazing.ts.
+  glass: range(0.7, 6.2, 0.05, 'W/(m²·K)', 2),
+  protectedU: range(0.6, 6.2, 0.02, 'W/(m²·K)', 2),
   open: range(0, 100, 5, '%'),
   side: range(0, 100, 5, '%'),
   turn: { ...range(0, 270, 90, '°'), only: [0, 90, 180, 270] },

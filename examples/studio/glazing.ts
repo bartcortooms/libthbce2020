@@ -1,4 +1,5 @@
 import { defaults } from './model.ts'
+import { L } from './i18n.ts'
 import { rangeOf } from './ranges.ts'
 import type { Inputs } from './types.ts'
 
@@ -9,6 +10,16 @@ function round(value: number) {
   const { min, max, step } = rangeOf('protectedU')
   return Math.min(max, Math.max(min, Number((Math.round(value / step) * step).toFixed(2))))
 }
+
+/**
+ * Casement windows of before, bare: rules Th-U Ex for existing buildings (28 March 2008), booklet 3. Table IV: a metal frame
+ * without a thermal break, with Ug 5.8 and with Ug 2.8. Table VIII: wood of 0.18 W/(m·K), with Ug 5.8.
+ */
+export const oldWindows = () => [
+  { key: 'metal-single', glass: 6.2, name: L('métal, simple vitrage', 'metal, single glazing') },
+  { key: 'wood-single', glass: 4.7, name: L('bois, simple vitrage', 'wood, single glazing') },
+  { key: 'metal-double', glass: 4.5, name: L('métal, double vitrage ancien', 'metal, old double glazing') }
+]
 
 /** Closed-window U in W/(m²·K) once the bare window goes from `glass` to `next`, on the 0.02 step of its control. */
 export function closedBehind(window: Pane, next: number) {

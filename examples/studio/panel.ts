@@ -17,6 +17,7 @@ import { readPsi } from './psi.ts'
 import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer } from './equipment.ts'
+import { oldWindows } from './glazing.ts'
 import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
@@ -355,9 +356,40 @@ function exactly(key: Offered, inputs: Inputs) {
         letGo()
       }
     }),
-    key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null
+    key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null,
+    key === 'glass' ? ofBefore(inputs) : null
   )
 }
+/** The usual Uw of old windows. They are no choices of the list, which also gives the ends of what is not known yet. */
+const ofBefore = ({ glass: now }: Inputs) => [
+  h('h3', L('Fenêtres anciennes', 'Old windows')),
+  h(
+    'ul.oldWindows',
+    oldWindows().map(({ key, glass, name }) =>
+      h(
+        'li',
+        h(
+          'button.link',
+          {
+            type: 'button',
+            'data-key': key,
+            'aria-pressed': String(glass === now),
+            onclick: () => attempt('glass', { glass })
+          },
+          upper(name)
+        ),
+        h('span', 'Uw ' + n(glass, 1))
+      )
+    )
+  ),
+  h(
+    'small',
+    L(
+      'Ces valeurs règlent la chaleur perdue. Le soleil et la lumière restent ceux d’un double vitrage récent. Un simple vitrage en laisse entrer un peu plus.',
+      'These values set the heat that is lost. Sun and light stay those of recent double glazing. Single glazing lets in a little more.'
+    )
+  )
+]
 /** The part of the picture behind a setting, and what it loses there. */
 const partBehind: Partial<Record<Offered, Path>> = {
   wall: 'walls',

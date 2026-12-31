@@ -56,7 +56,7 @@ import {
   write
 } from '../examples/studio/own.ts'
 import { inWall } from '../examples/studio/own-glass.ts'
-import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
+import { closedBehind, oldWindows, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { example as opened } from '../examples/studio/example-house.ts'
 import { direction, lessonFor } from '../examples/studio/lessons.ts'
@@ -1020,6 +1020,23 @@ describe('Atelier houses and weather', () => {
     }
   })
 
+  it('takes the windows of before, up to single glazing in metal, and no more than that', () => {
+    const opened = patch => {
+      const data = snapshot(true, { ...session, start: undefined })
+      return readStudy({ ...data, current: { ...data.current, ...patch } }, true).current
+    }
+    for (const { glass } of oldWindows()) {
+      const patch = { glass, protectedU: closedBehind(defaults, glass) }
+      expect(opened(patch)).toMatchObject(patch)
+      // The shutter adds what it adds to any window: 0.14 m²·K/W.
+      expect(1 / patch.protectedU - 1 / glass).toBeCloseTo(0.143, 2)
+      // The list keeps its choices, and this one stands first as a value of one's own.
+      expect(choices('glass', opened(patch)).filter(item => item.own)).toHaveLength(1)
+    }
+    expect(Math.max(...oldWindows().map(({ glass }) => glass))).toBe(6.2)
+    expect(() => opened({ glass: 6.25 })).toThrow(/6,2/)
+  })
+
   it('puts the heatwave hours back into the typical year', () => {
     const year = 'h,te0 (C)\n0,1.0\n1,2.0\n2,3.0\n'
     expect(withHeatwave(year, 'h,te0 (C)\n1,9.5')).toBe('h,te0 (C)\n0,1.0\n1,9.5\n2,3.0\n')
@@ -1030,7 +1047,7 @@ describe('Atelier houses and weather', () => {
 
   it('moves the closed-shutter value with the glazing and undoes both together', () => {
     expect(closedBehind(defaults, 0.9)).toBe(0.8)
-    for (const glass of [0.7, 0.9, 1.35, 1.8, 3])
+    for (const glass of [0.7, 0.9, 1.35, 1.8, 3, 4.7, 6.2])
       expect(closedBehind({ glass, protectedU: closedBehind(defaults, glass) }, defaults.glass)).toBe(
         defaults.protectedU
       )
