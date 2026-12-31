@@ -7,7 +7,7 @@
 import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
 import { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh } from './dh.js'
-import { numbersOf, preparedBbio, rulesOf, weatherOf } from './layout.js'
+import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 export { Refused, refusals }
 export { supported, supportedCep, supportedDh, unsupported } from './rules.js'
@@ -38,7 +38,7 @@ export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters'
 
 export async function fastBbio(wasm) {
   const { instance } = await WebAssembly.instantiate(wasm, {})
-  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, flat_dh: runDh, flat_cep: runCep } = instance.exports
+  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, flat_cep: runCep } = instance.exports
   const checked = result => {
     if (result >= 0) return result
     throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output(), failed())))
@@ -49,7 +49,7 @@ export async function fastBbio(wasm) {
     return [at, values.length]
   }
   checked(start())
-  const places = { 'Th-BC': new WeakMap(), 'Th-D': new WeakMap() }, sets = new Map()
+  const places = { 'Th-BC': new WeakMap(), 'Th-D': new WeakMap() }, sets = new Map(), calendars = new Map()
   const closed = new FinalizationRegistry(leave)
   const placeOf = (climate, scenario) => {
     const known = places[scenario]
@@ -60,15 +60,17 @@ export async function fastBbio(wasm) {
     }
     return known.get(climate)
   }
-  const rulesFor = ids => {
-    const key = ids.join()
-    if (!sets.has(key)) {
+  /** The number that the engine gives to a text, which it gets once. */
+  const numbered = (known, key, take) => {
+    if (!known.has(key)) {
       const text = new TextEncoder().encode(key), at = alloc(text.length)
       new Uint8Array(memory.buffer, at, text.length).set(text)
-      sets.set(key, checked(rules(at, text.length)))
+      known.set(key, checked(take(at, text.length)))
     }
-    return sets.get(key)
+    return known.get(key)
   }
+  const rulesFor = ids => numbered(sets, ids.join(), rules)
+  const timetables = tables => numbered(calendars, JSON.stringify(tables), takeTimetables)
   /** The result for numbers that `numbersOf` gave. `follow` is for a test: air, surface and mass at the end of every hour of another calculation. */
   const calculate = (climate, ids, house, { hours = false, follow } = {}) => {
     const where = placeOf(climate, 'Th-BC'), set = rulesFor(ids)
@@ -80,6 +82,25 @@ export async function fastBbio(wasm) {
       season: { heatingStartDay: day(0), heatingEndDay: day(1), coolingStartDay: day(2), coolingEndDay: day(3) },
       monthsWh: v.slice(8, 44), ...(hours ? { hours: v.subarray(44) } : {}) }
   }
+  /** The same for the numbers of a building, with its zones and their groups. The hours are those of each group in turn. */
+  const calculateBuilding = (climate, ids, building, sizes, { hours = false } = {}) => {
+    const n = checked(runBuilding(placeOf(climate, 'Th-BC'), rulesFor([...ids, ...rulesOfBuilding]), ...give(building), hours ? 1 : 0))
+    const v = new Float64Array(memory.buffer, out(), n).slice()
+    let at = 0
+    const next = count => v.subarray(at, at += count)
+    const total = () => { const [bbio, heatingNeeds, coolingNeeds, lightingNeeds, referenceM2] = next(5); return { bbio, heatingNeeds, coolingNeeds, lightingNeeds, referenceM2 } }
+    const whole = total()
+    const zones = sizes.map(groups => ({ ...total(), groups: Array.from({ length: groups }, () => {
+      const [referenceM2, bbio, heatingNeeds, coolingNeeds, lightingNeeds] = next(45)
+      return { bbio, heatingNeeds, coolingNeeds, lightingNeeds, referenceM2 }
+    }) }))
+    return { ...whole, zones, ...(hours ? { hours: v.subarray(at) } : {}) }
+  }
+  /** The Bbio of a prepared building. A house of one group has a way of its own. */
+  const calculateAny = (climate, { prepared, rules, numbers }, options) => isBuilding(prepared)
+    ? calculateBuilding(climate, rules, numbers, prepared.building.zones.map(({ groups }) => groups.length), options)
+    : calculate(climate, rules, numbers, options)
+  const handOver = prepared => ({ prepared, numbers: numbersOf(prepared, timetables), rules: rulesOf(prepared) })
   /** The same for the DH, with numbers that `numbersOfDh` gave. `follow` has the moisture of the air as a fourth number of each hour. */
   const calculateDh = (climate, ids, house, { hours = false, follow } = {}) => {
     const where = placeOf(climate, 'Th-D'), set = rulesFor(ids)
@@ -117,9 +138,9 @@ export async function fastBbio(wasm) {
     dh: orStopped('dh', (study, options) => dhOf(study, options)),
     /** @throws {Refused} before any calculation but for STOPPED, where the library has to be used. */
     bbio: orStopped('bbio', (study, options) => {
-      const prepared = preparedBbio(study), numbers = numbersOf(prepared), rules = rulesOf(prepared)
+      const given = handOver(preparedBbio(study))
       requireLibrary(study, 'bbio')
-      return calculate(study.climate, rules, numbers, options)
+      return calculateAny(study.climate, given, options)
     })
   }
 }

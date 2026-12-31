@@ -5,21 +5,20 @@ use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::envelope::*;
 use crate::fans::*;
-use crate::lighting::lamps;
 use crate::openings::*;
 use crate::room::*;
 use crate::rules::*;
-use crate::schedule::Schedule;
 use crate::seasons::*;
 use crate::shutters::*;
 use crate::storage::Storage;
+use crate::usage::Use;
 
-/// Everything that is known before the first hour.
+/// Everything about one group of rooms that is known before the first hour.
 pub struct Rooms<'a> {
     pub rules: &'a Rules,
     pub calc: Calc,
     pub hours: &'a [Hour],
-    pub schedule: &'a Schedule,
+    pub usage: Use<'a>,
     pub climate: &'a Climate,
     pub opaque: &'a Opaque,
     pub windows: &'a [Window],
@@ -27,16 +26,11 @@ pub struct Rooms<'a> {
     pub room: Room,
     pub balance: AirBalance,
     pub volume: f64,
-    /// Useful area of the zone.
-    pub a_z: f64,
+    /// Adult equivalents in the group.
     pub n_adeq: f64,
-    /// Heat of a person W, moisture kg/h, and of appliances per m².
-    pub q_occ: f64,
-    pub w_occ: f64,
-    pub q_proc: f64,
-    pub w_proc: f64,
-    pub theta_iifr_plus: f64,
     pub i_clim: bool,
+    /// Air can cross the group through its open windows: `openings::windows_crossed`.
+    pub crossed: bool,
     pub httf: f64,
     pub heat: Emitter,
     pub cold: Emitter,
@@ -177,19 +171,19 @@ pub struct RoomsResult {
 pub struct Trace<'a> {
     pub input: &'a HourInput,
     pub gains: &'a Gains,
-    pub free: Temperatures,
+    pub free: &'a Temperatures,
     /// Of each window: heat of the sun in its three ways and light, W and lm; the share of the shutter; the open area, m²; lux.
     pub bays: &'a [[f64; 7]],
-    pub flows: AirFlows,
+    pub flows: &'a AirFlows,
     pub aut_fr: bool,
     pub open_flow: f64,
     /// Open area of all windows, also those towards unheated spaces, m².
     pub open_area: f64,
-    pub moved: Moved,
+    pub moved: &'a Moved,
     pub limit: (f64, f64),
     pub i: usize,
-    pub asked: Asked,
-    pub used: [f64; 6],
+    pub asked: &'a Asked,
+    pub used: &'a [f64; 6],
     /// Electricity of the ceiling fans, Wh.
     pub fans: f64,
     pub rouv: f64,
@@ -203,159 +197,269 @@ pub struct Trace<'a> {
     pub shut_first: f64,
 }
 
-pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> Result<RoomsResult, String> {
-    let rules = r.rules;
-    let calc = r.calc;
-    let thd = calc == Calc::ThD;
-    let mut out = RoomsResult::default();
-    let nw = r.windows.len();
+/// A flow of air from another part of the building: kg/s, °C and kg/kg.
+#[derive(Clone, Copy, Debug)]
+pub struct Arrival {
+    pub q: f64,
+    pub theta: f64,
+    pub omega: f64,
+}
 
-    // Windows that open alike share their state.
-    let mut kinds: Vec<OpeningKind> = Vec::new();
-    let mut kind_of = vec![0usize; nw];
-    let mut shutters = Vec::with_capacity(nw);
-    let mut parts: Vec<([usize; 2], bool, f64, f64)> = Vec::with_capacity(nw);
-    let mut sectors = Quadrants::new(rules);
-    for (k, w) in r.windows.iter().enumerate() {
-        kind_of[k] = kinds.iter().position(|x| *x == w.opening).unwrap_or_else(|| {
-            kinds.push(w.opening);
-            kinds.len() - 1
-        });
-        shutters.push(Shutter { protection: w.protection, outside: w.outside, control: w.control, second: w.second });
-        let q = sectors.of(w.alpha, w.beta);
-        parts.push(([q.map_or(0, |q| q.0), q.map_or(0, |q| q.1)], q.is_some(), w.area * w.rouvmax, PASSAGE[w.passage]));
-    }
-    let inner = if rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
-    let inner: Vec<_> = inner
-        .iter()
-        .map(|w| {
-            let k = kinds.iter().position(|x| *x == w.opening).unwrap_or_else(|| {
+/// What `Group::begin` found for its hour.
+#[derive(Default)]
+struct Begun {
+    h_ges: f64,
+    s1: f64,
+    s2: f64,
+    s3: f64,
+    /// Open area of the windows, and of those in the façades by direction in both divisions, m².
+    total: f64,
+    a1: [f64; 4],
+    a2: [f64; 4],
+    lamps: f64,
+    limit: (f64, f64),
+    fans_wh: f64,
+    saison: u8,
+    sun_first: f64,
+    shut_first: f64,
+}
+
+/// What `Group::temperatures` found for its hour.
+#[derive(Default)]
+struct Warmed {
+    asked: Asked,
+    input: HourInput,
+    gains: Gains,
+    free: Temperatures,
+    op_free: f64,
+    flows: AirFlows,
+    open_flow: f64,
+    moved: Moved,
+    water: f64,
+}
+
+/// One group of rooms during the year. An hour has the steps `seasons`, `begin`, `temperatures` and `end`, so that something can stand between them for all groups at once:
+/// after `begin` the ventilation and the balance of the air of the zone (`zone-air-balance`), after `temperatures` a hall that mixes the
+/// air of the groups that end their hour first (`imaginary-hall`) and the equipment, and `end` replaces the state.
+pub struct Group<'a> {
+    r: &'a Rooms<'a>,
+    pub out: RoomsResult,
+    // Windows. Those that open alike share their state.
+    kinds: Vec<OpeningKind>,
+    kind_of: Vec<usize>,
+    shutters: Vec<Shutter>,
+    parts: Vec<([usize; 2], bool, f64, f64)>,
+    inner: Vec<(usize, Option<(usize, usize)>, f64)>,
+    opening: Vec<OpeningState>,
+    rouv: Vec<f64>,
+    branch: Vec<bool>,
+    bays: Vec<[f64; 7]>,
+    // Temperatures and moisture at the end of the hour before.
+    theta_i: f64,
+    theta_rm_fin: f64,
+    mq: f64,
+    op1: f64,
+    op2: f64,
+    /// Two and three hours before, as long as the year had begun.
+    two_before: Option<f64>,
+    three_before: Option<f64>,
+    omega: f64,
+    given: Given,
+    topj: f64,
+    topj_1: f64,
+    storage: Option<Storage>,
+    fans: AllFans<'a>,
+    fan_heat: f64,
+    lamps_before: f64,
+    /// The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
+    fan_season: bool,
+    // Seasons.
+    season: Season,
+    eff: [bool; 367],
+    aut_ch_eff: bool,
+    aut_fr_eff: bool,
+    sums: Sums,
+    past: Vec<Day>,
+    hourly: Past,
+    by_hours: bool,
+    at_once: bool,
+    warm_1: f64,
+    today: Day,
+    opened: bool,
+    // The hour that is being calculated.
+    b: Begun,
+    w: Warmed,
+}
+
+impl<'a> Group<'a> {
+    /// `given`: what the equipment gave in the hour before the first.
+    pub fn new(r: &'a Rooms<'a>, given: Given) -> Self {
+        let rules = r.rules;
+        let calc = r.calc;
+        let nw = r.windows.len();
+        // Windows that open alike share their state.
+        let mut kinds: Vec<OpeningKind> = Vec::new();
+        let mut kind_of = vec![0usize; nw];
+        let mut shutters = Vec::with_capacity(nw);
+        let mut parts: Vec<([usize; 2], bool, f64, f64)> = Vec::with_capacity(nw);
+        let mut sectors = Quadrants::new(rules);
+        for (k, w) in r.windows.iter().enumerate() {
+            kind_of[k] = kinds.iter().position(|x| *x == w.opening).unwrap_or_else(|| {
                 kinds.push(w.opening);
                 kinds.len() - 1
             });
-            (k, sectors.of(w.alpha, w.beta), w.opens)
-        })
-        .collect();
-    let mut opening = vec![OpeningState::default(); kinds.len()];
-    let mut rouv = vec![0.0; kinds.len()];
-    let mut branch = vec![false; nw];
-    let mut bays = vec![[0.0; 7]; nw];
+            shutters.push(Shutter { protection: w.protection, outside: w.outside, control: w.control, second: w.second });
+            let q = sectors.of(w.alpha, w.beta);
+            parts.push(([q.map_or(0, |q| q.0), q.map_or(0, |q| q.1)], q.is_some(), w.area * w.rouvmax, PASSAGE[w.passage]));
+        }
+        let inner = if rules.buffer_windows == BufferWindows::Closest { r.inner } else { &[] };
+        let inner: Vec<_> = inner
+            .iter()
+            .map(|w| {
+                let k = kinds.iter().position(|x| *x == w.opening).unwrap_or_else(|| {
+                    kinds.push(w.opening);
+                    kinds.len() - 1
+                });
+                (k, sectors.of(w.alpha, w.beta), w.opens)
+            })
+            .collect();
+        let opening = vec![OpeningState::default(); kinds.len()];
+        let rouv = vec![0.0; kinds.len()];
+        let branch = vec![false; nw];
+        let bays = vec![[0.0; 7]; nw];
 
-    // States, with the first values of YEAR.md.
-    let (mut theta_i, mut theta_rm_fin, mut mq, mut op1, mut op2) = (19.0, 19.0, 18.0, r.op_start, r.op_start);
-    // Two and three hours before, as long as the year had begun.
-    let (mut two_before, mut three_before) = (None, None);
-    let mut omega = r.omega_first.unwrap_or(r.climate.air[0].we);
-    let mut given = plant.before();
-    if let Some(s) = r.start {
-        [theta_i, theta_rm_fin, mq, omega] = s;
+        // States, with the first values of YEAR.md.
+        let [theta_i, theta_rm_fin, mq, omega] = r.start.unwrap_or([19.0, 19.0, 18.0, r.omega_first.unwrap_or(r.climate.air[0].we)]);
+        let mut storage = r.storage.clone();
+        if let Some(s) = &mut storage {
+            s.push(mq);
+        }
+        let by_hours = rules.season_windows == SeasonWindows::Hours;
+        let at_once = calc != Calc::ThC || rules.season_at_once == SeasonAtOnce::Closest;
+        Group {
+            r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
+            theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume), fan_heat: 0.0, lamps_before: 0.0, fan_season: false,
+            season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
+            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, warm_1: 0.0, today: Day::default(), opened: false, b: Begun::default(), w: Warmed::default(),
+        }
     }
-    let (mut topj, mut topj_1) = (0.0f64, 0.0f64);
-    let mut pressure = 0.0;
-    let mut started = false;
-    let mut storage = r.storage.clone();
-    if let Some(s) = &mut storage {
-        s.push(mq);
+
+    /// Air temperature and moisture at the end of the hour before.
+    #[inline(always)]
+    pub fn air(&self) -> (f64, f64) {
+        (self.theta_i, self.omega)
     }
 
-    let mut fans = AllFans::new(r.fans, r.room.a_gr, r.volume);
-    let mut fan_heat = 0.0;
-    let mut lamps_before = 0.0;
-    // The season that a group without cooling would have with it: only its fans follow it in Th-C (p. 993).
-    let mut fan_season = false;
+    /// What the equipment is asked for in this hour. Known after `temperatures`.
+    #[inline(always)]
+    pub fn asked(&self) -> &Asked {
+        &self.w.asked
+    }
 
-    // Seasons.
-    let mut season = Season::FIRST;
-    let mut eff = [true; 367];
-    let mut aut_ch_eff = true;
-    let mut aut_fr_eff = false;
-    let mut sums = Sums::default();
-    let mut past: Vec<Day> = Vec::with_capacity(400);
-    let by_hours = rules.season_windows == SeasonWindows::Hours;
-    let at_once = calc != Calc::ThC || rules.season_at_once == SeasonAtOnce::Closest;
-    let mut hourly = if by_hours { Past::new(!at_once) } else { Past::default() };
-    let mut warm_1 = 0.0;
-    let mut today = Day::default();
-    let mut opened = false;
+    /// Whether the heating may run in this hour. Known after `begin`.
+    #[inline(always)]
+    pub fn may_heat(&self) -> bool {
+        self.aut_ch_eff
+    }
 
-    for (i, h) in r.hours.iter().enumerate() {
-        let slot = &r.schedule.slots[i];
+    /// Hour `i`, from 0: whether the group may be heated and cooled. It comes before `begin`.
+    #[inline(always)]
+    pub fn seasons(&mut self, i: usize) -> Result<(), String> {
+        let r = self.r;
+        let (rules, calc) = (r.rules, r.calc);
+        let h = &r.hours[i];
+        let j = h.j as usize;
+        let adaptive = r.climate.adaptive[j - 1];
+        let midnight = h.ihj == 1;
+
+        // The permission of the generation follows at midnight in Th-C, at 9 h in Th-D and with the season in Th-B.
+        if midnight && calc == Calc::ThC {
+            self.aut_ch_eff = self.season.aut_ch_pro;
+            self.aut_fr_eff = self.season.aut_fr_pro;
+            self.eff[j] = self.aut_ch_eff;
+        }
+        // Rule SEASON_AT_8_UTC: the hour of winter time, also in summer time.
+        let decides = if rules.season_hour == SeasonHour::Closest { h.ihj == 9 } else { h.hleg_deb == 9 };
+        if decides {
+            // Components season-day-totals to season-dates.
+            if self.opened {
+                self.today.aut_ch_pro = self.season.aut_ch_pro;
+                self.today.aut_ch_eff = self.eff[j - 1];
+                self.past.insert(0, self.today);
+                self.past.truncate(29);
+            }
+            self.today = Day::default();
+            self.opened = true;
+            let mut s = if self.by_hours {
+                self.hourly.sums(rules, j as i64, r.room.a_gr, &self.past, &self.season, &self.sums)
+            } else {
+                season_running_sums(rules, j as i64, r.room.a_gr, &self.past, self.season.nb_redemarrage, &self.sums)
+            };
+            s.settle()?;
+            self.sums = s;
+            let input = SeasonInput {
+                calc,
+                j: j as i64,
+                i_clim: r.i_clim,
+                adaptive,
+                nb_h_occ_ref: r.usage.schedule.nb_h_occ_ref,
+                aut_ch_eff_1: self.eff[j - 1],
+            };
+            let new = season_of_the_day(rules, &input, &self.sums, &self.season);
+            if !r.fans.is_empty() {
+                self.fan_season = season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &self.sums, &Season { aut_fr_pro: self.fan_season, ..self.season }).aut_fr_pro;
+            }
+            if j > 1 && (new.aut_ch_pro, new.aut_fr_pro) != (self.season.aut_ch_pro, self.season.aut_fr_pro) {
+                self.out.changes.push((j as i64, new.aut_ch_pro, new.aut_fr_pro));
+            }
+            season_dates(j as i64, (new.aut_ch_pro, new.aut_fr_pro), (self.season.aut_ch_pro, self.season.aut_fr_pro), &mut self.out.dates);
+            self.hourly.season(j as i64, &self.season, &new);
+            self.season = new;
+        }
+        if calc == Calc::ThB || (self.at_once && (decides || i == 0)) {
+            self.aut_ch_eff = self.season.aut_ch_pro;
+            self.aut_fr_eff = self.season.aut_fr_pro;
+            self.eff[j] = self.aut_ch_eff;
+        }
+        Ok(())
+    }
+
+    /// The shutters, the windows that people open, sun, light and lamps of hour `i`.
+    #[inline(always)]
+    pub fn begin(&mut self, i: usize) {
+        let r = self.r;
+        let (rules, calc) = (r.rules, r.calc);
+        let thd = calc == Calc::ThD;
+        let nw = r.windows.len();
+        let h = &r.hours[i];
+        let slot = &r.usage.schedule.slots[i];
         let air = &r.climate.air[i];
         let j = h.j as usize;
         let adaptive = r.climate.adaptive[j - 1];
         let theta_rm = r.climate.theta_rm[j - 1];
         let midnight = h.ihj == 1;
 
-        // The permission of the generation follows at midnight in Th-C, at 9 h in Th-D and with the season in Th-B.
-        if midnight && calc == Calc::ThC {
-            aut_ch_eff = season.aut_ch_pro;
-            aut_fr_eff = season.aut_fr_pro;
-            eff[j] = aut_ch_eff;
-        }
-        // Rule SEASON_AT_8_UTC: the hour of winter time, also in summer time.
-        let decides = if rules.season_hour == SeasonHour::Closest { h.ihj == 9 } else { h.hleg_deb == 9 };
-        if decides {
-            // Components season-day-totals to season-dates.
-            if opened {
-                today.aut_ch_pro = season.aut_ch_pro;
-                today.aut_ch_eff = eff[j - 1];
-                past.insert(0, today);
-                past.truncate(29);
-            }
-            today = Day::default();
-            opened = true;
-            let mut s = if by_hours {
-                hourly.sums(rules, j as i64, r.room.a_gr, &past, &season, &sums)
-            } else {
-                season_running_sums(rules, j as i64, r.room.a_gr, &past, season.nb_redemarrage, &sums)
-            };
-            s.settle()?;
-            sums = s;
-            let input = SeasonInput {
-                calc,
-                j: j as i64,
-                i_clim: r.i_clim,
-                adaptive,
-                nb_h_occ_ref: r.schedule.nb_h_occ_ref,
-                aut_ch_eff_1: eff[j - 1],
-            };
-            let new = season_of_the_day(rules, &input, &sums, &season);
-            if !r.fans.is_empty() {
-                fan_season = season_of_the_day(rules, &SeasonInput { i_clim: true, ..input }, &sums, &Season { aut_fr_pro: fan_season, ..season }).aut_fr_pro;
-            }
-            if j > 1 && (new.aut_ch_pro, new.aut_fr_pro) != (season.aut_ch_pro, season.aut_fr_pro) {
-                out.changes.push((j as i64, new.aut_ch_pro, new.aut_fr_pro));
-            }
-            season_dates(j as i64, (new.aut_ch_pro, new.aut_fr_pro), (season.aut_ch_pro, season.aut_fr_pro), &mut out.dates);
-            hourly.season(j as i64, &season, &new);
-            season = new;
-        }
-        if calc == Calc::ThB || (at_once && (decides || i == 0)) {
-            aut_ch_eff = season.aut_ch_pro;
-            aut_fr_eff = season.aut_fr_pro;
-            eff[j] = aut_ch_eff;
-        }
-
-        let mut saison = season.saison;
-        if thd && adaptive && season.aut_ch_pro && rules.heat_in_period == HeatInPeriod::FirstHour {
-            aut_ch_eff = false;
-            saison = if season.aut_fr_pro { 1 } else { 2 };
+        let mut saison = self.season.saison;
+        if thd && adaptive && self.season.aut_ch_pro && rules.heat_in_period == HeatInPeriod::FirstHour {
+            self.aut_ch_eff = false;
+            saison = if self.season.aut_fr_pro { 1 } else { 2 };
         }
 
         // Component yesterdays-highest-temperature, p. 187.
-        let highest = topj.max(op1);
+        let highest = self.topj.max(self.op1);
         if thd && rules.shutter_day == ShutterDay::Closest {
             // The day of the shutters ends at 21 h UTC, and the hour that has just ended belongs to the new one.
             let rolls = i % 24 == 21;
             if rolls {
-                topj_1 = topj;
+                self.topj_1 = self.topj;
             }
-            topj = if rolls || i == 0 { op1 } else { highest };
+            self.topj = if rolls || i == 0 { self.op1 } else { highest };
         } else if midnight && j > 1 {
-            topj_1 = highest;
-            topj = 0.0;
+            self.topj_1 = highest;
+            self.topj = 0.0;
         } else {
-            topj = highest;
+            self.topj = highest;
         }
 
         let mut limit = match &r.limits {
@@ -364,37 +468,42 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         };
         let mut fans_wh = 0.0;
         if !r.fans.is_empty() {
-            let (warmer, electricity) = fans.hour(rules, h, &FanHour {
-                season: if thd { adaptive } else { fan_season },
+            let (warmer, electricity) = self.fans.hour(rules, h, &FanHour {
+                season: if thd { adaptive } else { self.fan_season },
                 occupied: slot.i_occ,
-                theta_iifr_plus: r.theta_iifr_plus,
+                theta_iifr_plus: r.usage.theta_iifr_plus,
                 dtheta_conf_adapt: if rules.fans_setpoint == FansSetpoint::Closest { 0.0 } else { limit.1 },
-                theta_op_1: op1,
-                theta_i_1: theta_i,
-                theta_rm_1: theta_rm_fin,
+                theta_op_1: self.op1,
+                theta_i_1: self.theta_i,
+                theta_rm_1: self.theta_rm_fin,
             });
             limit.0 += warmer;
             fans_wh = electricity;
         }
 
         // Windows: how far shutters are closed and panes open.
-        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: topj_1 };
+        let sh = ShutterHour { calc, adaptive, saison, i_occ: slot.i_occ, i_occ_gpm: slot.i_occ_gpm, wind: air.wind, topj_1_max: self.topj_1, p_occ: r.usage.p_occ, p_derog: r.usage.p_derog };
         let oh = OpeningHour {
             calc,
             cooled: r.i_clim && calc == Calc::ThC,
             hleg: h.hleg,
             hleg_deb: h.hleg_deb,
             saison,
-            aut_fr_pro: season.aut_fr_pro,
+            aut_fr_pro: self.season.aut_fr_pro,
             i_occ: slot.i_occ,
-            pocc: 0.5,
+            pocc: r.usage.p_occ,
             theta_ext: air.t_e,
-            theta_iifr_plus: r.theta_iifr_plus,
+            theta_iifr_plus: r.usage.theta_iifr_plus,
             theta_iifr: slot.theta_iifr,
             dtheta_conf_adapt: if thd && rules.windows_setpoint == WindowsSetpoint::Closest { 0.0 } else { limit.1 },
-            theta_op_1: op1,
-            theta_op_2: op2,
+            theta_op_1: self.op1,
+            theta_op_2: self.op2,
         };
+        // Bound once, so that the loop need not look them up again for every window.
+        let (kinds, kind_of, shutters, parts, inner) = (&self.kinds[..], &self.kind_of[..nw], &self.shutters[..nw], &self.parts[..nw], &self.inner[..]);
+        let (opening, rouv, branch, bays) = (&mut self.opening[..kinds.len()], &mut self.rouv[..kinds.len()], &mut self.branch[..nw], &mut self.bays[..nw]);
+        let (op1, two_before, three_before) = (self.op1, self.two_before, self.three_before);
+        let panes = &r.panes[..nw];
         let mut open = false;
         for (k, kind) in kinds.iter().enumerate() {
             rouv[k] = window_opening(rules, kind, &oh, &mut opening[k]);
@@ -404,7 +513,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let (mut sun_first, mut shut_first) = (0.0, 0.0);
         let (mut total, mut a1, mut a2) = (0.0, [0.0; 4], [0.0; 4]);
         for k in 0..nw {
-            let y = &r.panes[k];
+            let y = &panes[k];
             let p = &y.panes[i];
             let mut c = Closing::default();
             let mut automatic = false;
@@ -450,7 +559,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 }
             }
         }
-        for (k, facade, opens) in &inner {
+        for (k, facade, opens) in inner {
             let a = rouv[*k] * opens;
             total += a;
             if let Some(d) = facade {
@@ -459,42 +568,46 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             }
         }
         if open {
-            out.hours_open += 1;
-            if out.first_open == 0 {
-                out.first_open = i + 1;
+            self.out.hours_open += 1;
+            if self.out.first_open == 0 {
+                self.out.first_open = i + 1;
             }
         }
-        let lamps = if slot.i_ecl { lamps(rules, light, r.room.a_gr) } else { 0.0 };
+        let lamps = r.usage.lamps(rules, slot, light, r.room.a_gr);
+        self.b = Begun { h_ges, s1, s2, s3, total, a1, a2, lamps, limit, fans_wh, saison, sun_first, shut_first };
+    }
 
-        // The air of the house.
-        let moved = plant.air(i, theta_i, omega, aut_ch_eff);
-        if !started {
-            // Any pressure would do. This one stands near the answer.
-            pressure = 9.81 * 100.0 * 0.05;
-            started = true;
-        }
-        let flows = r.balance.solve(air.t_e, air.we, air.wind, theta_i, omega, moved.q_souffle + moved.q_repris, pressure);
-        pressure = flows.p_ib;
+    /// The temperatures, the need of heat and cold and the moisture. `flows` are the leaks and inlets of this group, `hall` the air that it takes from a hall.
+    #[inline(always)]
+    pub fn temperatures<P: Plant>(&mut self, i: usize, plant: &mut P, moved: Moved, flows: AirFlows, hall: Option<Arrival>) -> Result<(), String> {
+        let r = self.r;
+        let rules = r.rules;
+        let b = &self.b;
+        let slot = &r.usage.schedule.slots[i];
+        let air = &r.climate.air[i];
+        let (theta_i, theta_rm_fin, mq, omega, aut_ch_eff, aut_fr_eff) = (self.theta_i, self.theta_rm_fin, self.mq, self.omega, self.aut_ch_eff, self.aut_fr_eff);
         let mut e = Entering::default();
         e.add(flows.q_m_neuf_def + flows.q_m_neuf_ea, air.t_e, air.we);
         let mut open_flow = 0.0;
-        if total > 0.0 {
-            open_flow = window_airflow(rules, total, &a1, &a2, r.httf, air.wind, air.t_e, theta_i).1;
+        if b.total > 0.0 {
+            open_flow = window_airflow(rules, r.crossed, b.total, &b.a1, &b.a2, r.httf, air.wind, air.t_e, theta_i).1;
             e.add(open_flow, air.t_e, air.we);
         }
         if moved.q_souffle > 0.0 {
             e.add(moved.q_souffle, moved.t_souffle, moved.omega_souffle);
         }
+        if let Some(a) = hall {
+            e.add(a.q, a.theta, a.omega);
+        }
 
         // The temperatures.
         let (h_gei, theta_ei_eq) = e.equivalent(air.t_e);
-        let people = r.n_adeq * slot.people;
         // Rule LAMPS_WARM_NEXT_HOUR: the rooms get the heat of the lamps an hour later.
-        let warm = if rules.lamps_next_hour == LampsNextHour::Closest { lamps_before } else { lamps };
-        lamps_before = lamps;
-        let heat = 0.5 * people * r.q_occ + 0.5 * r.a_z * r.q_proc * slot.appliances + 0.5 * warm;
-        let gains = Gains { f_s1: s1, f_s3: s3, conv: heat + given.recup_conv + fan_heat, rad: heat + given.recup_rad };
-        let slow = match &mut storage {
+        let warm = if rules.lamps_next_hour == LampsNextHour::Closest { self.lamps_before } else { b.lamps };
+        self.lamps_before = b.lamps;
+        let heat = r.usage.heat(i, r.n_adeq, r.room.a_gr) + 0.5 * warm;
+        let gains = Gains { f_s1: b.s1, f_s3: b.s3, conv: heat + self.given.recup_conv + self.fan_heat, rad: heat + self.given.recup_rad };
+        let slow = match &mut self.storage {
             Some(s) => s.hour(rules, i + 1),
             None => 0.0,
         };
@@ -502,21 +615,21 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             h_gei,
             theta_ei_eq,
             theta_e: air.t_e,
-            h_ges,
-            phi_sl: s2,
+            h_ges: b.h_ges,
+            phi_sl: b.s2,
             phi_sh: r.opaque.phi_sh[i],
             phi_slow: slow,
             theta_mq_previous: mq,
         };
         // With wind outside and open shutters this may hold in one hour and not in the next.
-        r.room.check_windows(h_ges)?;
-        let b = hour_balance(rules, &r.room, &input, group_gains(rules, &r.room, &gains));
-        let op_free = b.free.op_mean(rules);
-        let again = plant.restart(i, aut_ch_eff, &b, mq);
+        r.room.check_windows(b.h_ges)?;
+        let y = hour_balance(rules, &r.room, &input, group_gains(rules, &r.room, &gains));
+        let op_free = y.free.op_mean(rules);
+        let again = plant.restart(i, aut_ch_eff, &y, mq);
         let again_fr = plant.restart_cooling(i, r.i_clim && aut_fr_eff);
         let mut n = need(
             rules,
-            &b,
+            &y,
             &NeedInput {
                 theta_iich: slot.theta_iich.max(again),
                 theta_iifr: slot.theta_iifr.min(again_fr),
@@ -524,69 +637,85 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
                 aut_fr: r.i_clim && aut_fr_eff,
                 i_clim: r.i_clim,
                 theta_i_fin: theta_i,
-                theta_rm_fin,
+                theta_rm_fin: theta_rm_fin,
             },
             &r.heat,
             &r.cold,
         );
-        let floor = plant.cool_the_floor(i, aut_ch_eff, &b, slot.theta_iifr)?;
+        let floor = plant.cool_the_floor(i, aut_ch_eff, &y, slot.theta_iifr)?;
         n.conv += floor.0;
         n.rad += floor.1;
-        let now = b.with_power(n.conv, n.rad);
+        let now = y.with_power(n.conv, n.rad);
         // The trials for the first hour may start from anywhere.
         if !r.first_hour_only {
-            b.free.check()?;
+            y.free.check()?;
             now.check()?;
         }
 
-        let water = water_balance(&e, people * r.w_occ + r.a_z * r.w_proc * slot.moisture, r.volume, flows.rho_int, omega);
+        let water = water_balance(&e, r.usage.moisture(i, r.n_adeq, r.room.a_gr), r.volume, flows.rho_int, omega);
 
         // The equipment, whose losses warm the rooms in the next hour.
-        let asked = Asked { i, need: n, now, aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps, conductance: 0.0 };
-        given = plant.hour(&asked)?;
-        if by_hours {
-            let (cold, _) = comfort_gaps(rules, op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
-            let (_, warm) = comfort_gaps(rules, op_free, slot.theta_iich, if thd { slot.theta_iifr } else { r.theta_iifr_plus }, theta_rm);
+        let asked = Asked { i, need: n, now, aut_ch_eff: aut_ch_eff, aut_fr_eff: r.i_clim && aut_fr_eff, lamps: b.lamps, conductance: 0.0 };
+        self.w = Warmed { asked, input, gains, free: y.free, op_free, flows, open_flow, moved, water };
+        Ok(())
+    }
+
+    /// Adds up the hour and replaces the state. `given` comes from the equipment, `pipes` says whether heating water runs through pipes.
+    #[inline(always)]
+    pub fn end(&mut self, i: usize, given: Given, pipes: bool, tank: [f64; 4], look: &mut impl FnMut(&Trace)) -> Result<(), String> {
+        let r = self.r;
+        let (rules, calc) = (r.rules, r.calc);
+        let thd = calc == Calc::ThD;
+        let h = &r.hours[i];
+        let slot = &r.usage.schedule.slots[i];
+        let adaptive = r.climate.adaptive[h.j as usize - 1];
+        let theta_rm = r.climate.theta_rm[h.j as usize - 1];
+        let (b, w) = (&self.b, &self.w);
+        let (n, now) = (w.asked.need, w.asked.now);
+        let own = own_need(rules, calc, pipes);
+        self.given = given;
+        if self.by_hours {
+            let (cold, _) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
+            let (_, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, if thd { slot.theta_iifr } else { r.usage.theta_iifr_plus }, theta_rm);
             let occ = slot.i_occ as u8 as f64;
-            hourly.occ.push(occ);
-            hourly.cold.push(occ * cold);
-            hourly.warm.push(occ * if !thd && rules.cooling_start == CoolingStart::Closest { warm_1 } else { warm });
-            let own = own_need(rules, calc, plant.has_pipes());
-            hourly.heat.push(if own { n.ch_brut } else { given.q_req_gen_ch });
-            hourly.cool.push(if own { -n.fr_brut } else { given.q_req_gen_fr });
-            warm_1 = warm;
+            self.hourly.occ.push(occ);
+            self.hourly.cold.push(occ * cold);
+            self.hourly.warm.push(occ * if !thd && rules.cooling_start == CoolingStart::Closest { self.warm_1 } else { warm });
+            self.hourly.heat.push(if own { n.ch_brut } else { self.given.q_req_gen_ch });
+            self.hourly.cool.push(if own { -n.fr_brut } else { self.given.q_req_gen_fr });
+            self.warm_1 = warm;
         }
         if slot.i_occ {
-            let (cold, warm) = comfort_gaps(rules, op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
-            today.nb_h_occ += 1.0;
-            today.dh_ch += cold;
-            today.dh_fr += warm;
+            let (cold, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);
+            self.today.nb_h_occ += 1.0;
+            self.today.dh_ch += cold;
+            self.today.dh_fr += warm;
         }
-        if own_need(rules, calc, plant.has_pipes()) {
-            today.b_ch += n.ch_brut;
-            today.b_fr -= n.fr_brut;
+        if own {
+            self.today.b_ch += n.ch_brut;
+            self.today.b_fr -= n.fr_brut;
         } else {
-            today.b_ch += given.q_req_gen_ch;
-            today.b_fr += given.q_req_gen_fr;
+            self.today.b_ch += self.given.q_req_gen_ch;
+            self.today.b_fr += self.given.q_req_gen_fr;
         }
-        let month = &mut out.months[h.imois as usize - 1];
+        let month = &mut self.out.months[h.imois as usize - 1];
         month[0] += n.q_sys_ch;
         month[1] -= n.q_sys_fr;
-        month[2] += lamps;
-        out.hours_heating += (n.q_sys_ch > 0.0) as u32;
-        out.hours_cooling += (n.q_sys_fr < 0.0) as u32;
+        month[2] += b.lamps;
+        self.out.hours_heating += (n.q_sys_ch > 0.0) as u32;
+        self.out.hours_cooling += (n.q_sys_fr < 0.0) as u32;
         let op_end = now.op_end(rules);
         if thd && adaptive && slot.i_occ {
             // Component summer-degree-hours, p. 1403.
-            let over = op_end - limit.0;
-            out.dh += over.max(0.0);
-            for (k, n) in out.nbh.iter_mut().enumerate() {
-                *n += (op_end >= limit.0 + k as f64) as u8 as f64;
+            let over = op_end - b.limit.0;
+            self.out.dh += over.max(0.0);
+            for (k, n) in self.out.nbh.iter_mut().enumerate() {
+                *n += (op_end >= b.limit.0 + k as f64) as u8 as f64;
             }
         }
-        look(&Trace { input: &input, gains: &gains, free: b.free, bays: &bays, flows, aut_fr: season.aut_fr_pro, open_flow, open_area: total, moved, limit, i, asked, used: given.used, fans: fans_wh, rouv: rouv.first().copied().unwrap_or(0.0), saison, p_ib: flows.p_ib, omega: water, tank: plant.tank(), sun_first, shut_first });
+        look(&Trace { input: &w.input, gains: &w.gains, free: &w.free, bays: &self.bays, flows: &w.flows, aut_fr: self.season.aut_fr_pro, open_flow: w.open_flow, open_area: b.total, moved: &w.moved, limit: b.limit, i, asked: &w.asked, used: &self.given.used, fans: b.fans_wh, rouv: self.rouv.first().copied().unwrap_or(0.0), saison: b.saison, p_ib: w.flows.p_ib, omega: w.water, tank, sun_first: b.sun_first, shut_first: b.shut_first });
 
-        let (mut now, mut water, mut op_end) = (now, water, op_end);
+        let (mut now, mut water, mut op_end) = (now, w.water, op_end);
         if let Some(f) = r.follow {
             [now.i_end, now.s_end, now.mq_end] = [f[i][0], f[i][1], f[i][2]];
             if !f[i][3].is_nan() {
@@ -595,29 +724,100 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
             op_end = now.op_end(rules);
         }
         // Only now the state is replaced.
-        fan_heat = fans_wh;
-        theta_i = now.i_end;
-        theta_rm_fin = now.rm_end();
-        mq = now.mq_end;
-        three_before = two_before;
-        two_before = Some(op1);
-        op2 = op1;
-        op1 = op_end - n.delta_op;
-        omega = water;
-        if let Some(s) = &mut storage {
-            s.push(mq);
+        self.fan_heat = b.fans_wh;
+        self.theta_i = now.i_end;
+        self.theta_rm_fin = now.rm_end();
+        self.mq = now.mq_end;
+        self.three_before = self.two_before;
+        self.two_before = Some(self.op1);
+        self.op2 = self.op1;
+        self.op1 = op_end - n.delta_op;
+        self.omega = water;
+        if let Some(s) = &mut self.storage {
+            s.push(self.mq);
         }
         if r.first_hour_only {
-            out.end = [theta_i, theta_rm_fin, mq, omega];
-            out.end_op = op1;
-            return Ok(out);
+            self.out.end = [self.theta_i, self.theta_rm_fin, self.mq, self.omega];
+            self.out.end_op = self.op1;
+            return Ok(());
         }
-        if !(theta_i.is_finite() && mq.is_finite() && omega.is_finite()) {
+        if !(self.theta_i.is_finite() && self.mq.is_finite() && self.omega.is_finite()) {
             return Err(format!("the calculation left the numbers in hour {} of the year", i + 1));
         }
+        Ok(())
     }
-    Ok(out)
 }
+
+/// The year of a group that shares its air and its equipment with no other.
+pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> Result<RoomsResult, String> {
+    let mut g = Group::new(r, plant.before());
+    // Any pressure would do. This one stands near the answer.
+    let mut pressure = FIRST_PRESSURE;
+    let pipes = plant.has_pipes();
+    for i in 0..r.hours.len() {
+        g.seasons(i)?;
+        g.begin(i);
+        let air = &r.climate.air[i];
+        let (theta_i, omega) = g.air();
+        let moved = plant.air(i, theta_i, omega, g.may_heat());
+        let flows = r.balance.solve(air.t_e, air.we, air.wind, theta_i, omega, moved.q_souffle + moved.q_repris, pressure);
+        pressure = flows.p_ib;
+        g.temperatures(i, plant, moved, flows, None)?;
+        // The equipment, whose losses warm the rooms in the next hour.
+        let given = plant.hour(g.asked())?;
+        g.end(i, given, pipes, plant.tank(), &mut look)?;
+        if r.first_hour_only {
+            break;
+        }
+    }
+    Ok(g.out)
+}
+
+/// The year of the groups of one zone that share their air: one pressure for all (`zone-air-balance`), and a hall that only mixes what some give and others
+/// take (`imaginary-hall`). Each group has its own equipment. The order in an hour is that of p. 134: the groups that give air to the hall end their hour
+/// first, then the hall, then those that take from it. `look` also gets the number of the group.
+pub fn run_zone<P: Plant>(groups: &[Rooms], plants: &mut [P], mut look: impl FnMut(usize, &Trace)) -> Result<Vec<RoomsResult>, String> {
+    let n = groups.len();
+    if n == 0 || plants.len() != n {
+        return Err("a zone needs at least one group, and each group its equipment".into());
+    }
+    let (hours, climate) = (groups[0].hours, groups[0].climate);
+    let mut gs: Vec<Group> = groups.iter().zip(plants.iter_mut()).map(|(r, p)| Group::new(r, p.before())).collect();
+    let mut guess = FIRST_PRESSURE;
+    let (mut moved, mut states, mut flows, mut hall) = (vec![Moved::default(); n], Vec::with_capacity(n), Vec::with_capacity(n), Vec::with_capacity(n));
+    for i in 0..hours.len() {
+        states.clear();
+        for (k, g) in gs.iter_mut().enumerate() {
+            g.seasons(i)?;
+            g.begin(i);
+            let (theta_i, omega) = g.air();
+            moved[k] = plants[k].air(i, theta_i, omega, g.may_heat());
+            states.push((&groups[k].balance, theta_i, omega, moved[k].q_souffle + moved[k].q_repris));
+        }
+        let air = &climate.air[i];
+        zone_air_balance(&states, air.t_e, air.we, air.wind, guess, &mut flows, &mut hall);
+        guess = flows[0].p_ib;
+        for k in 0..n {
+            if hall[k] <= NO_FLOW {
+                gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], None)?;
+            }
+        }
+        let mix = imaginary_hall((0..n).map(|k| (hall[k], gs[k].asked().now.i_end, states[k].2)));
+        for k in 0..n {
+            if hall[k] > NO_FLOW {
+                gs[k].temperatures(i, &mut plants[k], moved[k], flows[k], mix.map(|(theta, omega)| Arrival { q: hall[k], theta, omega }))?;
+            }
+        }
+        for (k, g) in gs.iter_mut().enumerate() {
+            let given = plants[k].hour(g.asked())?;
+            g.end(i, given, plants[k].has_pipes(), plants[k].tank(), &mut |t: &Trace| look(k, t))?;
+        }
+    }
+    Ok(gs.into_iter().map(|g| g.out).collect())
+}
+
+/// Where the search for the pressure indoors starts in the first hour, Pa.
+pub const FIRST_PRESSURE: f64 = 9.81 * 100.0 * 0.05;
 
 /// Whether the season looks at the need of the rooms, and not at what the generation is asked for, with the losses of the pipes.
 fn own_need(rules: &Rules, calc: Calc, has_pipes: bool) -> bool {

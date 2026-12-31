@@ -16,9 +16,9 @@ export const supported = {
   WIND_SECTOR_LIMIT: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
   SEASON_AT_8_UTC: 'engine',
-  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses are calculated (NOT_A_HOUSE)',
-  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses are calculated (NOT_A_HOUSE)',
-  BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a house with one is refused (VENETIAN_BLIND)'
+  ROOM_DAYLIGHT_DIVIDED_TWICE: 'changes nothing: it is about rooms of offices, teaching and canteens, and only houses and flats are calculated (NOT_A_HOUSE)',
+  MEETING_ROOM_AT_500_LUX: 'changes nothing: it is about offices, and only houses and flats are calculated (NOT_A_HOUSE)',
+  BLIND_KEEPS_U_VALUE: 'changes nothing: it is about automatic Venetian blinds, and a home with one is refused (VENETIAN_BLIND)'
 }
 
 /** Known, for the DH. */

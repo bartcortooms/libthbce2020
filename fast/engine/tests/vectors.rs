@@ -4,7 +4,7 @@
 mod common;
 use common::read;
 use std::collections::BTreeMap;
-use thbce::{air::*, balanced::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutters::*, solar::*, storage::*, summer::*, tank::*, ventilation::*};
+use thbce::{air::*, balanced::*, bbio::*, boiler::*, calendar, climate::{self, Sun}, emitters::*, envelope::*, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, room::*, rules::*, schedule::*, seasons::*, shutters::*, solar::*, storage::*, summer::*, tank::*, usage::Use, ventilation::*};
 
 enum Stop {
     Skip(String),
@@ -136,14 +136,14 @@ fn protection(g: &G) -> Result<Protection, Stop> {
 }
 
 fn shutter(g: &G, r: &Rules) -> Out {
-    only(g.w("Usage_number") == "1", "another use than a house")?;
+    only(["1", "2"].contains(&g.w("Usage_number")), "another use than homes")?;
     let control = match g.w("management") {
         "automatic" => Control::Automatic(Automation { presence_detector: g.w("presence_detector") == "present", clock: Clock::None, eclim_auto: 0.0, toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: g.n("Vventlim_auto"), assumed: false }),
         _ if g.w("drive") == "motor" => Control::Motor,
         _ => Control::ByHand,
     };
     let s = Shutter { protection: protection(g)?, outside: g.w("side") == "outside", control, second: g.w("second_protection") == "present" };
-    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max") };
+    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: g.n("i_occ_gpm") as i8, wind: g.n("V_ventc"), topj_1_max: g.n("Topj_1_max"), p_occ: if g.w("Usage_number") == "1" { 0.5 } else { 0.7 }, p_derog: 0.25 };
     let c = shutter_closing(r, &s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"), g.n("Rprot1_auto"));
     // Without anyone at home the share moved by people has no effect.
     Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])
@@ -183,7 +183,7 @@ fn opening(g: &G, r: &Rules) -> Out {
 }
 
 fn airflow(g: &G, r: &Rules) -> Out {
-    only(g.w("Usage_number") == "1", "another use than a house")?;
+    let crossed = windows_crossed(g.w("Usage_number").parse().unwrap(), g.w("flats_crossed") == "yes");
     let (mut total, mut a1, mut a2, mut each) = (0.0, [0.0; 4], [0.0; 4], vec![]);
     let mut sectors = Quadrants::new(r);
     let kinds = g.words("Typo_PM");
@@ -198,33 +198,90 @@ fn airflow(g: &G, r: &Rules) -> Out {
             a2[q] += a;
         }
     }
-    let (q, m) = window_airflow(r, total, &a1, &a2, draught_height(r, g.w("tall") != "no", g.n("dz_ouv")), g.n("V_ventc"), g.n("theta_ext"), g.n("theta_i_fin"));
-    let aired = g.0.get("q_m_aeration").and_then(|x| x.arr()).map_or(0.0, |x| x.iter().map(|x| x.num().unwrap()).sum());
-    only(aired == 0.0, "airing by a system")?;
-    Ok(vec![("Aouv_b", each), ("Aouv", v(total)), ("Qv_surv_ouv_gr", v(q)), ("Qma_j", v(m))])
+    let (q, m) = window_airflow(r, crossed, total, &a1, &a2, draught_height(r, g.w("tall") != "no", g.n("dz_ouv")), g.n("V_ventc"), g.n("theta_ext"), g.n("theta_i_fin"));
+    // The larger of this and the air of a system for airing (Eq. 256, p. 271). The engine has no such system.
+    let aired: f64 = g.0.get("q_m_aeration").and_then(|x| x.arr()).map_or(0.0, |x| x.iter().map(|x| x.num().unwrap()).sum());
+    Ok(vec![("Aouv_b", each), ("Aouv", v(total)), ("Qv_surv_ouv_gr", v(q)), ("Qma_j", v(m.max(aired)))])
 }
 
 fn leaks(g: &G, _: &Rules) -> Out {
-    only(g.w("Usage_number") == "1" && g.w("origine_Q_4Pa") == "measured" && g.n("travaux_restants") == 0.0, "another use than a house, or a default airtightness")?;
-    g.one("Q_4Pa_mesure").or(only(g.l("Q_4Pa_mesure").windows(2).all(|x| x[0] == x[1]), "groups with different leaks"))?;
-    let (mut a, mut b, mut l) = (vec![], vec![], Leaks::default());
-    for i in 0..g.len("Q_4Pa_mesure") {
-        l = zone_wind_leaks(g.n("h_zone"), g.n("h_plancher"), g.l("Q_4Pa_mesure")[i], g.l("A_gr_opv")[i] + g.l("A_baies_v")[i], g.l("A_gr_ophh")[i] + g.l("A_baies_h")[i]);
-        a.push(l.c_def_facade);
-        b.push(l.c_def_toit);
-    }
-    let n = a.len();
-    Ok(vec![("C_def_facade", a), ("C_def_toit", b), ("Cp_v", vec![l.cp_v; n]), ("Cp_s", vec![l.cp_s; n]), ("Cp_t", vec![l.cp_t; n])])
+    let usage: u8 = g.w("Usage_number").parse().unwrap();
+    only(usage <= 2 || g.w("origine_Q_4Pa") == "measured" && g.n("travaux_restants") == 0.0, "the airtightness of another use than homes")?;
+    let q = |x: f64| q_4pa_surf(usage, match g.w("origine_Q_4Pa") { "default" => None, w => Some((x, w == "sampled")) }, g.b("travaux_restants"));
+    let skins: Vec<Skin> = (0..g.len("Q_4Pa_mesure"))
+        .map(|i| Skin { facade: g.l("A_gr_opv")[i] + g.l("A_baies_v")[i], roof: g.l("A_gr_ophh")[i] + g.l("A_baies_h")[i], q_4pa_surf: q(g.l("Q_4Pa_mesure")[i]) })
+        .collect();
+    let crossed = air_crosses(usage, g.b("logements_traversants_ete") && g.b("portes_detalonnees"));
+    let l = leaks_of_a_zone(g.n("h_zone"), g.n("h_plancher"), g.b("i_hebergement"), crossed, &skins);
+    let of = |f: fn(&Leaks) -> f64| l.iter().map(f).collect::<Vec<_>>();
+    Ok(vec![("C_def_facade", of(|l| l.c_def_facade)), ("C_def_toit", of(|l| l.c_def_toit)), ("Cp_v", of(|l| l.cp_v)), ("Cp_s", of(|l| l.cp_s)), ("Cp_t", of(|l| l.cp_t)),
+        ("delta_permea_verticale", v(f(l[0].vertical))), ("Q_4Pa_surf", skins.iter().map(|x| x.q_4pa_surf).collect())])
 }
 
 fn balance(g: &G, r: &Rules) -> Out {
-    g.one("C_def_facade")?;
+    if g.len("C_def_facade") != 1 {
+        return balance_of_groups(g, r);
+    }
     let leaks = Leaks { cp_v: g.n("Cp_v"), cp_s: g.n("Cp_s"), cp_t: g.n("Cp_t"), c_def_facade: g.n("C_def_facade"), c_def_toit: g.n("C_def_toit"), vertical: g.b("delta_permea_verticale"), roof_at: None };
     let i = Inlets { self_regulating: g.w("regulation") == "self-regulating", m: g.n("M"), m_prime: g.n("M_prime"), dp_1: g.n("dP_1"), dp_2: g.n("dP_2"), r: g.n("r") };
     only(g.n("T_AN") == g.n("theta_ext"), "air that a sunspace warms")?;
     let b = AirBalance::new(r, leaks, i, g.n("z"), g.n("h_plancher"), g.n("h_zone")).map_err(|e| if e.contains("without any leak") { Skip(e) } else { Refused(e) })?;
     let x = b.solve(g.n("theta_ext"), g.n("we"), g.n("V_ventc"), g.n("theta_i_fin"), g.n("omega_i_fin"), g.n("q_m_spec_souffle") + g.n("q_m_spec_repris"), 40.0);
     Ok(vec![("P_ib", v(x.p_ib)), ("q_m_def", v(x.q_m_def)), ("q_m_EA", v(x.q_m_ea)), ("q_m_neuf", v(x.q_m_neuf_def + x.q_m_neuf_ea)), ("rho_int", v(x.rho_int))])
+}
+
+fn balance_of_groups(g: &G, r: &Rules) -> Out {
+    let n = g.len("C_def_facade");
+    if n == 0 {
+        return Err(Refused("no group".into()));
+    }
+    let l = |k: &str| g.l(k);
+    only(l("T_AN").iter().all(|t| *t == g.n("theta_ext")), "air that a sunspace warms")?;
+    only(l("C_def_facade").iter().chain(&l("C_def_toit")).any(|c| *c > 0.0), "a zone without any leak")?;
+    let mut b = vec![];
+    for i in 0..n {
+        let leaks = Leaks { cp_v: l("Cp_v")[i], cp_s: l("Cp_s")[i], cp_t: l("Cp_t")[i], c_def_facade: l("C_def_facade")[i], c_def_toit: l("C_def_toit")[i], vertical: g.b("delta_permea_verticale"), roof_at: None };
+        let inlets = Inlets { self_regulating: g.w("regulation") == "self-regulating", m: l("M")[i], m_prime: l("M_prime")[i], dp_1: g.n("dP_1"), dp_2: g.n("dP_2"), r: l("r")[i] };
+        b.push(AirBalance::of_a_group(r, leaks, inlets, g.n("z"), g.n("h_plancher"), g.n("h_zone"))?);
+    }
+    let groups: Vec<_> = (0..n).map(|i| (&b[i], l("theta_i_fin")[i], l("omega_i_fin")[i], l("q_m_spec_souffle")[i] + l("q_m_spec_repris")[i])).collect();
+    let (mut x, mut hall) = (vec![], vec![]);
+    zone_air_balance(&groups, g.n("theta_ext"), g.n("we"), g.n("V_ventc"), 40.0, &mut x, &mut hall);
+    let of = |f: fn(&AirFlows) -> f64| x.iter().map(f).collect::<Vec<_>>();
+    Ok(vec![("P_ib", v(x[0].p_ib)), ("q_m_def", of(|x| x.q_m_def)), ("q_m_EA", of(|x| x.q_m_ea)), ("q_m_neuf", of(|x| x.q_m_neuf_def + x.q_m_neuf_ea)), ("rho_int", of(|x| x.rho_int)), ("q_m_hall", hall)])
+}
+
+fn hall(g: &G, _: &Rules) -> Out {
+    let (q, t, w) = (g.l("q_m_hall"), g.l("theta_i"), g.l("omega_i_fin"));
+    let (t, w) = imaginary_hall((0..q.len()).map(|i| (q[i], t[i], w[i]))).ok_or("no group gives air to the hall".to_string())?;
+    Ok(vec![("theta_hall", v(t)), ("omega_hall", v(w))])
+}
+
+fn bbio_flows(g: &G, _: &Rules) -> Out {
+    only(["1", "2"].contains(&g.w("Usage_number")), "another use than homes")?;
+    let of = |side: &str| bbio_ventilation_flow(g.n(&format!("q_spec_{side}_conv_pointe")), g.n(&format!("q_spec_{side}_conv_base")));
+    Ok(vec![("q_spec_souffle", v(of("souffle"))), ("q_spec_repris", v(-of("rep")))])
+}
+
+fn month(g: &G, _: &Rules) -> Out {
+    let sref = if ["1", "2"].contains(&g.w("Usage_number")) { g.n("SHAB_gr") } else { g.n("SU_gr") };
+    let sum = |k: &str| g.l(k).iter().sum::<f64>();
+    let [a, b, c] = monthly_needs([sum("Q_sys_ch"), sum("Q_sys_fr").abs(), sum("C_ECL_GR")], sref);
+    Ok(vec![("B_Ch_mois", v(a)), ("B_Fr_mois", v(b)), ("B_Ecl_mois", v(c))])
+}
+
+fn group_year(g: &G, _: &Rules) -> Out {
+    let (a, b, c) = (g.l("B_Ch_mois"), g.l("B_Fr_mois"), g.l("B_Ecl_mois"));
+    only(a.len() == 12 && b.len() == 12 && c.len() == 12, "not twelve months: not possible in the engine")?;
+    let (y, m) = bbio_of_a_group(&std::array::from_fn(|i| [a[i], b[i], c[i]]));
+    Ok(vec![("B_Ch_annuel", v(y[0])), ("B_Fr_annuel", v(y[1])), ("B_Ecl_annuel", v(y[2])), ("Bbio_pts_mois", m.to_vec()), ("Bbio_pts_annuel", v(points(y)))])
+}
+
+fn building(g: &G, _: &Rules) -> Out {
+    let (s, a, b, c) = (g.l("SREF_gr"), g.l("B_Ch_annuel"), g.l("B_Fr_annuel"), g.l("B_Ecl_annuel"));
+    let parts: Vec<_> = (0..s.len()).map(|i| (s[i], [a[i], b[i], c[i]])).collect();
+    let (s, y) = bbio_of_a_zone_or_building(&parts)?;
+    Ok(vec![("SREF", v(s)), ("B_Ch", v(y[0])), ("B_Fr", v(y[1])), ("B_Ecl", v(y[2])), ("Bbio_pts", v(points(y)))])
 }
 
 fn gains(g: &G, r: &Rules) -> Out {
@@ -238,8 +295,19 @@ fn gains(g: &G, r: &Rules) -> Out {
 }
 
 fn people(g: &G, r: &Rules) -> Out {
-    only(g.w("Usage_number") == "1", "another use than a house")?;
-    Ok(vec![("N_adeq", v(adult_equivalents(r, g.n("A_z"), g.n("Nb_lgt"))))])
+    only(["1", "2"].contains(&g.w("Usage_number")), "another use than homes")?;
+    let (n, area, zone) = (g.len("Rat_loc"), g.n("A_gr"), g.n("A_z"));
+    only(n <= 2 && zone > 0.0 && g.n("Nb_lgt") > 0.0 && area <= zone, "a zone that is not possible: not checked here")?;
+    let Some(home) = g.l("is_hab").iter().position(|x| *x == 1.0) else { return Err(Skip("no dwelling rooms: not checked here".into())) };
+    let at = |k: &str, i: usize| g.l(k)[i];
+    let share = at("Rat_loc", home);
+    let adults = if g.w("Usage_number") == "1" { adult_equivalents(r, zone, g.n("Nb_lgt")) } else { adult_equivalents_of_flats(r, zone * share, g.n("Nb_lgt")) };
+    let slot = Slot { people: if g.b("i_occ_zone") { at("t_a_occ", home) * at("t_s_occ", home) } else { 0.0 }, appliances: at("t_a_ch", home) * at("t_s_ch", home), moisture: at("t_a_w", home) * at("t_s_w", home), ..Slot::default() };
+    let other_rooms = (0..n).filter(|i| *i != home).map(|i| [at("Rat_loc", i) * at("Q_max_proc", i) * at("t_a_ch", i) * at("t_s_ch", i), at("Rat_loc", i) * at("w_max_proc", i) * at("t_a_w", i) * at("t_s_w", i)]).collect();
+    let schedule = Schedule { slots: vec![slot], nb_h_occ_ref: 0.0, other_rooms };
+    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), p_occ: 0.0, p_derog: 0.0, share };
+    let people = adults * area / zone;
+    Ok(vec![("N_adeq", v(adults)), ("heat", v(usage.heat(0, people, area))), ("moisture", v(usage.moisture(0, people, area)))])
 }
 
 fn lamps(g: &G, r: &Rules) -> Out {
@@ -831,7 +899,7 @@ fn vectors() {
     let all: &[(&str, A)] = &[
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
         ("shutter-closing", shutter), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("zone-wind-leaks", leaks),
-        ("zone-air-balance", balance), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("legal-time", time),
+        ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
@@ -880,7 +948,10 @@ fn vectors() {
                 Ok(Ok(list)) => {
                     let mut n = 0;
                     for (k, x) in &list {
-                        let Some(e) = expect.get(k).or_else(|| c.get("intermediate").and_then(|i| i.get(k))) else { continue };
+                        // The engine adds up the convective and the radiant half of people and appliances by themselves.
+                        let sum = |a: &str, b: &str| Some(Json::Num(expect.get(a)?.num()? + expect.get(b)?.num()?));
+                        let both = match *k { "heat" => sum("phi_int_occ_conv", "phi_int_conv"), "moisture" => sum("w_int_occ", "w_int"), _ => None };
+                        let Some(e) = both.as_ref().or_else(|| expect.get(k)).or_else(|| c.get("intermediate").and_then(|i| i.get(k))) else { continue };
                         let e: Vec<f64> = e.arr().map_or_else(|| vec![e.num().unwrap()], |a| a.iter().map(|x| x.num().unwrap()).collect());
                         if e.len() != x.len() || e.iter().zip(x).any(|(a, b)| !((a - b).abs() <= abs * a.abs().max(1.0) * 1.01)) {
                             fail(format!("{k} = {x:?} and not {e:?}"));

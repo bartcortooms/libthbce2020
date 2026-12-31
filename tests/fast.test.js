@@ -4,6 +4,8 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { numbersOf, preparedBbio, refusals, rulesOf, supported, unsupported } from '../fast/bridge/index.js'
+import { roomsOf } from '../fast/bridge/layout.js'
+import { timetablesOf } from '../fast/bridge/timetables.js'
 import { climateOf, compare } from '../fast/bridge/test/compare.js'
 import { examples } from '../fast/bridge/test/examples.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
@@ -63,9 +65,8 @@ describe('a refusal', () => {
   const window = change => ({ envelope: { windows: [first] } }) => { Object.assign(first, change) }
   /** What brings each code about, in the building or the Bbio declaration of a study that is not refused. */
   const changes = {
-    SEVERAL_ZONES: building => { building.zones = [building.zones[0], building.zones[0]] },
-    NOT_A_HOUSE: building => { building.zones[0].usage = 2 },
-    SHARED_AIR: (_, bbio) => { bbio.sharedZoneBbio = {} },
+    NOT_A_HOUSE: building => { building.zones[0].usage = 3 },
+    SHARED_AIR: (_, bbio) => { bbio.sharedZoneBbio = { hall: 'REAL' } },
     SOLARIZED_BUFFER: building => { building.solarizedBuffers = [{}] },
     BUFFER_WINDOW: window({ buffered: true }),
     POINT_BRIDGE: ({ envelope }) => { envelope.pointThermalBridges = [{}] },
@@ -106,6 +107,11 @@ describe('a refusal', () => {
     const report = await simulate(study, { indicators: ['bbio'] })
     expect((await loadFast()).bbio(study).bbio).toBeCloseTo(report.bbio.value, 6)
   })
+  it('SEVERAL_ZONES and NOT_A_HOUSE, for the DH and the Cep of what only the Bbio has', async () => {
+    const { building } = preparedBbio(await randomStudy(2)), [zone] = building.zones, of = zones => () => roomsOf({ ...building, zones })
+    expect(of([zone, zone])).toThrow(expect.objectContaining({ code: 'SEVERAL_ZONES' }))
+    expect(of([{ ...zone, usage: 2 }])).toThrow(expect.objectContaining({ code: 'NOT_A_HOUSE' }))
+  })
   it('RULE, for a profile that nobody told it about', () => {
     expect(() => rulesOf({ bbio: { comparisonProfile: 'unheard-of' } })).toThrow(expect.objectContaining({ code: 'RULE' }))
   })
@@ -124,7 +130,7 @@ describe('a refusal', () => {
   it('has a test here for every code, and each stands in the types and the guide', () => {
     const codes = Object.keys(refusals).sort()
     // Those of the equipment, the openings and the Cep are in fast-dh.test.js and fast-cep.test.js, STOPPED is in dry-mountain-air.test.js, and LIBRARY in fast-refusals.test.js.
-    expect([...Object.keys(changes), 'RULE', 'COOLING', 'ALTITUDE', 'NO_WEATHER', 'NOT_PREPARED', 'VENTILATION', 'EQUIPMENT', 'FANS', 'OPENING', 'STOPPED', 'LIBRARY'].sort()).toEqual(codes)
+    expect([...Object.keys(changes), 'SEVERAL_ZONES', 'RULE', 'COOLING', 'ALTITUDE', 'NO_WEATHER', 'NOT_PREPARED', 'VENTILATION', 'EQUIPMENT', 'FANS', 'OPENING', 'STOPPED', 'LIBRARY'].sort()).toEqual(codes)
     const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
     expect([...read('../fast/index.d.ts').matchAll(/^ {2}\| '(\w+)'$/gm)].map(([, code]) => code).sort()).toEqual(codes)
     expect([...read('../docs/fast.md').matchAll(/^\| `([A-Z_]+)` \|/gm)].map(([, code]) => code).sort()).toEqual(codes)
@@ -160,6 +166,12 @@ describe('the entry libthbce2020/fast', () => {
   })
 })
 
+it('hands over for flats the timetables that the engine has built in', () => {
+  const { about, ...builtIn } = JSON.parse(readFileSync(new URL('../fast/engine/src/timetables.json', import.meta.url), 'utf8'))
+  expect(about).toBeTruthy()
+  expect(timetablesOf(1)).toEqual(builtIn)
+  expect(timetablesOf(0.9).values).toMatchObject({ Rat_loc: [0.9, expect.closeTo(0.1, 12)], is_hab: [1, 0], Q_max_proc: [5.7, 0], Q_max_occ: [90, 0] })
+})
 it('has the file that its sources gave (otherwise: npm run fast)', () => {
   expect(JSON.parse(readFileSync(recordFile, 'utf8'))).toEqual(recordOf(readFileSync(wasmFile)))
 })

@@ -27,13 +27,64 @@ pub fn pressure_coefficients(band: usize) -> (f64, f64, f64) {
     [(0.25, -0.5, -0.6), (0.45, -0.5, -0.6), (0.8, -0.7, -0.7)][band]
 }
 
-/// Component `zone-wind-leaks`, pp. 144 to 152, for a house: air crosses it and people sleep in it.
+/// Row of Table 23 for the middle of the zone, m above the ground (p. 145).
+pub fn wind_band(h_zone: f64, h_plancher: f64) -> usize {
+    let h_moy = h_plancher + 0.5 * h_zone;
+    if h_moy <= 15.0 { 0 } else if h_moy <= 50.0 { 1 } else { 2 }
+}
+
+/// Table 24 (p. 145): the coefficients of a zone that air cannot cross.
+pub const NOT_CROSSED: (f64, f64, f64) = (0.05, -0.05, 0.0);
+
+/// Table 22 (p. 143): whether air crosses a zone, by its use. `flats`: all flats go through and their inside doors leave a gap. Only read for use 2.
+pub fn air_crosses(usage: u8, flats: bool) -> bool {
+    match usage {
+        2 => flats,
+        8 | 9 | 19 => false,
+        _ => true,
+    }
+}
+
+/// Façade and roof of one group with their windows, m², and the leaks at 4 Pa in m³/h per m² after the corrections of p. 153.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Skin {
+    pub facade: f64,
+    pub roof: f64,
+    pub q_4pa_surf: f64,
+}
+
+/// Eq. 150 with pp. 153 and 154: leaks at 4 Pa in m³/h per m² for a use with homes. `measured` gives the result of a test and whether it was made on a
+/// sample; without one Table 30 gives the value, to which nothing is added. `unfinished`: work that can still make leaks remains to be done.
+pub fn q_4pa_surf(usage: u8, measured: Option<(f64, bool)>, unfinished: bool) -> f64 {
+    match measured {
+        Some((q, sampled)) => (if sampled { 1.2 * q } else { q }) + if unfinished { 0.3 } else { 0.0 },
+        None => if usage == 1 { 0.6 } else { 1.0 },
+    }
+}
+
+/// Eqs. 139, 140 and 150 (pp. 146 and 151): the leaks of the zone, shared out over its groups by area. Coefficients of façade and roof for each group.
+/// The reading groups-with-different-permeability: every group then has the same leaks per m².
+pub fn shared_leaks(groups: &[Skin]) -> Vec<(f64, f64)> {
+    let k = 4f64.powf(2.0 / 3.0);
+    let share = |area: fn(&Skin) -> f64| {
+        let all: f64 = groups.iter().map(area).sum();
+        let leaks: f64 = groups.iter().map(|g| area(g) * g.q_4pa_surf / k).sum();
+        groups.iter().map(move |g| if all > 0.0 { area(g) / all * leaks } else { 0.0 }).collect::<Vec<_>>()
+    };
+    share(|g| g.facade).into_iter().zip(share(|g| g.roof)).collect()
+}
+
+/// Component `zone-wind-leaks`, pp. 143 to 154, for all groups of a zone. `sleeps`: people live or stay the night there. `crossed` comes from `air_crosses`.
+pub fn leaks_of_a_zone(h_zone: f64, h_plancher: f64, sleeps: bool, crossed: bool, groups: &[Skin]) -> Vec<Leaks> {
+    let (cp_v, cp_s, cp_t) = if crossed { pressure_coefficients(wind_band(h_zone, h_plancher)) } else { NOT_CROSSED };
+    let vertical = !sleeps && h_zone >= 3.0;
+    shared_leaks(groups).into_iter().map(|(c_def_facade, c_def_toit)| Leaks { cp_v, cp_s, cp_t, c_def_facade, c_def_toit, vertical, roof_at: None }).collect()
+}
+
+/// The same for a house of one group: air crosses it and people sleep in it.
 /// Areas in m² of facade (within 30° of the vertical) and roof, with the windows in them.
 pub fn zone_wind_leaks(h_zone: f64, h_plancher: f64, q_4pa_surf: f64, a_facade: f64, a_roof: f64) -> Leaks {
-    let h_moy = h_plancher + 0.5 * h_zone;
-    let (cp_v, cp_s, cp_t) = pressure_coefficients(if h_moy <= 15.0 { 0 } else if h_moy <= 50.0 { 1 } else { 2 });
-    let k = 4f64.powf(2.0 / 3.0);
-    Leaks { cp_v, cp_s, cp_t, c_def_facade: a_facade * q_4pa_surf / k, c_def_toit: a_roof * q_4pa_surf / k, vertical: false, roof_at: None }
+    leaks_of_a_zone(h_zone, h_plancher, true, true, &[Skin { facade: a_facade, roof: a_roof, q_4pa_surf }])[0]
 }
 
 /// The air inlets of the house together (pp. 147 to 150).
@@ -83,6 +134,14 @@ pub struct AirFlows {
 
 impl AirBalance {
     pub fn new(rules: &Rules, leaks: Leaks, inlets: Inlets, z: f64, h_plancher: f64, h_zone: f64) -> Result<Self, String> {
+        if leaks.c_def_facade + leaks.c_def_toit <= 0.0 {
+            return Err("envelope: a house without any leak has no air balance in this program: give a permeability above 0".into());
+        }
+        Self::of_a_group(rules, leaks, inlets, z, h_plancher, h_zone)
+    }
+
+    /// A group that shares the pressure of its zone. It may be without leaks, but not the whole zone.
+    pub fn of_a_group(rules: &Rules, leaks: Leaks, inlets: Inlets, z: f64, h_plancher: f64, h_zone: f64) -> Result<Self, String> {
         let h = h_zone.min(if leaks.vertical { 15.0 } else { 3.0 });
         let split = leaks.vertical && leaks.roof_at.is_none();
         let h_in = if split { h } else { h_zone.min(3.0) };
@@ -111,9 +170,6 @@ impl AirBalance {
             let (q1, q2) = (m * inlets.dp_1.sqrt(), m2 * inlets.dp_2.sqrt());
             line_a = (q2 - q1) / (inlets.dp_2 - inlets.dp_1);
             line_b = (q2 * inlets.dp_1 - q1 * inlets.dp_2) / (inlets.dp_2 - inlets.dp_1);
-        }
-        if leaks.c_def_facade + leaks.c_def_toit <= 0.0 {
-            return Err("envelope: a house without any leak has no air balance in this program: give a permeability above 0".into());
         }
         Ok(AirBalance {
             leaks,
@@ -156,89 +212,179 @@ impl AirBalance {
     /// ventilation blows in less what it draws out, kg/s. `guess` is any pressure to start from.
     #[inline]
     pub fn solve(&self, theta_ext: f64, we: f64, wind: f64, theta_i: f64, omega_i: f64, mech: f64, guess: f64) -> AirFlows {
-        let rho_e = rho_moist(theta_ext, we);
+        let o = self.openings(rho_moist(theta_ext, we), wind, theta_i, omega_i);
+        let p = pressure(
+            |p| {
+                let mut net = (mech, 0.0);
+                o.add(p, &mut net);
+                net
+            },
+            guess,
+        );
+        o.flows(p)
+    }
+
+    /// The openings of a group in one hour, with the pressures outside them.
+    #[inline(always)]
+    fn openings(&self, rho_e: f64, wind: f64, theta_i: f64, omega_i: f64) -> Openings<'_> {
         let rho_i = rho_moist(theta_i, omega_i);
         let q = 0.5 * rho_e * wind * wind;
         let g = 9.81 * (rho_i - rho_e);
         let (v, s, t) = (self.leaks.cp_v * q, self.leaks.cp_s * q, self.leaks.cp_t * q);
         let z = &self.z;
-        let leak = [v + g * z[0], v + g * z[1], s + g * z[0], s + g * z[1], t + g * z[2]];
         let same = z[3] == z[4];
-        let inlet = [v + g * z[3], s + g * z[3], v + g * z[4], s + g * z[4]];
-        let n_in = if self.k_in == 0.0 && self.k_above == 0.0 { 0 } else if same { 2 } else { 4 };
-        let twice = if same { 2.0 } else { 1.0 };
-        // Net mass flow into the house and its slope. It falls when the pressure rises.
-        let net = |p: f64| {
-            let (mut f, mut d) = (mech, 0.0);
-            for (i, pn) in leak.iter().enumerate() {
-                let dp = pn - p;
-                let a = dp.abs();
-                let c = cube_root(a);
-                let k = if i == 4 { self.k_roof } else { self.k_facade };
-                let rho = if dp > 0.0 { rho_e } else { rho_i };
-                f += rho * k * c * c * dp.signum();
-                d -= rho * k * (2.0 / 3.0) / c.max(1e-7);
-            }
-            for pn in &inlet[..n_in] {
-                let dp = pn - p;
-                let (q, s) = self.inlet(dp);
-                let rho = if dp > 0.0 { rho_e } else { rho_i };
-                f += twice * rho * q;
-                d -= twice * rho * s;
-            }
-            (f, d)
-        };
-        // Newton while it halves the error. Where the pressure on an opening is nearly 0 its flow is so steep that Newton
-        // jumps to and fro: there a chord between two pressures of which one is too low and the other too high, or their middle.
-        let (mut lo, mut hi) = ((f64::NEG_INFINITY, 0.0), (f64::INFINITY, 0.0));
-        let mut p = guess;
-        let mut before = f64::INFINITY;
-        let mut step = 1.0;
-        let mut chord = false;
-        for _ in 0..200 {
-            let (f, d) = net(p);
-            if f > 0.0 {
-                lo = (p, f);
-            } else if f < 0.0 {
-                hi = (p, f);
-            } else {
-                break;
-            }
-            let mut next = p - f / d;
-            let inside = next > lo.0 && next < hi.0;
-            if !inside || f.abs() > 0.5 * before {
-                if lo.0.is_finite() && hi.0.is_finite() {
-                    chord = !chord;
-                    let c = (lo.0 * hi.1 - hi.0 * lo.1) / (hi.1 - lo.1);
-                    next = if chord && c > lo.0 && c < hi.0 { c } else { 0.5 * (lo.0 + hi.0) };
-                } else if !inside {
-                    step *= 4.0;
-                    next = if lo.0.is_finite() { lo.0 + step } else { hi.0 - step };
-                }
-            }
-            before = f.abs();
-            let moved = (next - p).abs();
-            p = next;
-            if moved < 1e-11 * p.abs().max(1.0) || hi.0 - lo.0 < 1e-11 {
-                break;
-            }
+        Openings {
+            b: self,
+            rho_e,
+            rho_i,
+            leak: [v + g * z[0], v + g * z[1], s + g * z[0], s + g * z[1], t + g * z[2]],
+            inlet: [v + g * z[3], s + g * z[3], v + g * z[4], s + g * z[4]],
+            n_in: if self.k_in == 0.0 && self.k_above == 0.0 { 0 } else if same { 2 } else { 4 },
+            twice: if same { 2.0 } else { 1.0 },
         }
-        let mut out = AirFlows { p_ib: p, rho_int: rho_i, ..Default::default() };
-        for (i, pn) in leak.iter().enumerate() {
+    }
+}
+
+/// The openings of one group in one hour: the pressures P_n of pp. 143, 149 and 152, Pa, and the density of the air outdoors and indoors.
+struct Openings<'a> {
+    b: &'a AirBalance,
+    rho_e: f64,
+    rho_i: f64,
+    leak: [f64; 5],
+    inlet: [f64; 4],
+    n_in: usize,
+    twice: f64,
+}
+
+impl Openings<'_> {
+    /// Adds the net mass flow into the group at a pressure, and its slope. It falls when the pressure rises.
+    #[inline(always)]
+    fn add(&self, p: f64, net: &mut (f64, f64)) {
+        let b = self.b;
+        let c = cube_roots_of(&self.leak, p);
+        for (i, pn) in self.leak.iter().enumerate() {
             let dp = pn - p;
-            let c = cube_root(dp.abs());
-            let m = (if dp > 0.0 { rho_e } else { -rho_i }) * if i == 4 { self.k_roof } else { self.k_facade } * c * c;
+            let c = c[i];
+            let k = if i == 4 { b.k_roof } else { b.k_facade };
+            let rho = if dp > 0.0 { self.rho_e } else { self.rho_i };
+            net.0 += rho * k * c * c * dp.signum();
+            net.1 -= rho * k * (2.0 / 3.0) / c.max(1e-7);
+        }
+        for pn in &self.inlet[..self.n_in] {
+            let dp = pn - p;
+            let (q, s) = b.inlet(dp);
+            let rho = if dp > 0.0 { self.rho_e } else { self.rho_i };
+            net.0 += self.twice * rho * q;
+            net.1 -= self.twice * rho * s;
+        }
+    }
+
+    /// The flows at the pressure that was found.
+    #[inline(always)]
+    fn flows(&self, p: f64) -> AirFlows {
+        let b = self.b;
+        let mut out = AirFlows { p_ib: p, rho_int: self.rho_i, ..Default::default() };
+        let c = cube_roots_of(&self.leak, p);
+        for (i, pn) in self.leak.iter().enumerate() {
+            let dp = pn - p;
+            let c = c[i];
+            let m = (if dp > 0.0 { self.rho_e } else { -self.rho_i }) * if i == 4 { b.k_roof } else { b.k_facade } * c * c;
             out.q_m_def += m;
             out.q_m_neuf_def += m.max(0.0);
         }
-        for pn in &inlet[..n_in] {
+        for pn in &self.inlet[..self.n_in] {
             let dp = pn - p;
-            let m = twice * if dp > 0.0 { rho_e } else { rho_i } * self.inlet(dp).0;
+            let m = self.twice * if dp > 0.0 { self.rho_e } else { self.rho_i } * b.inlet(dp).0;
             out.q_m_ea += m;
             out.q_m_neuf_ea += m.max(0.0);
         }
         out
     }
+}
+
+/// The pressure at which `net`, a mass flow with its slope, is 0. It falls when the pressure rises.
+/// Newton while it halves the error. Where the pressure on an opening is nearly 0 its flow is so steep that Newton
+/// jumps to and fro: there a chord between two pressures of which one is too low and the other too high, or their middle.
+#[inline(always)]
+fn pressure(net: impl Fn(f64) -> (f64, f64), guess: f64) -> f64 {
+    let (mut lo, mut hi) = ((f64::NEG_INFINITY, 0.0), (f64::INFINITY, 0.0));
+    let mut p = guess;
+    let mut before = f64::INFINITY;
+    let mut step = 1.0;
+    let mut chord = false;
+    for _ in 0..200 {
+        let (f, d) = net(p);
+        if f > 0.0 {
+            lo = (p, f);
+        } else if f < 0.0 {
+            hi = (p, f);
+        } else {
+            break;
+        }
+        let mut next = p - f / d;
+        let inside = next > lo.0 && next < hi.0;
+        if !inside || f.abs() > 0.5 * before {
+            if lo.0.is_finite() && hi.0.is_finite() {
+                chord = !chord;
+                let c = (lo.0 * hi.1 - hi.0 * lo.1) / (hi.1 - lo.1);
+                next = if chord && c > lo.0 && c < hi.0 { c } else { 0.5 * (lo.0 + hi.0) };
+            } else if !inside {
+                step *= 4.0;
+                next = if lo.0.is_finite() { lo.0 + step } else { hi.0 - step };
+            }
+        }
+        before = f.abs();
+        let moved = (next - p).abs();
+        p = next;
+        if moved < 1e-11 * p.abs().max(1.0) || hi.0 - lo.0 < 1e-11 {
+            break;
+        }
+    }
+    p
+}
+
+/// Component `zone-air-balance`, pp. 142 to 160, for a zone of several groups: one pressure for all of them (Eq. 167, p. 157).
+/// `groups`: the balance of each, its air temperature and moisture at the end of the hour before, and what ventilation blows in less what
+/// it draws out, kg/s. Into `flows` come those of each group and into `hall` q_m_hall (Eqs. 168 and 170): kg/s that the group takes from the hall, negative if it gives.
+pub fn zone_air_balance(groups: &[(&AirBalance, f64, f64, f64)], theta_ext: f64, we: f64, wind: f64, guess: f64, flows: &mut Vec<AirFlows>, hall: &mut Vec<f64>) {
+    let rho_e = rho_moist(theta_ext, we);
+    let openings: Vec<Openings> = groups.iter().map(|(b, theta, omega, _)| b.openings(rho_e, wind, *theta, *omega)).collect();
+    let mech: f64 = groups.iter().map(|g| g.3).sum();
+    let p = pressure(
+        |p| {
+            let mut net = (mech, 0.0);
+            for o in &openings {
+                o.add(p, &mut net);
+            }
+            net
+        },
+        guess,
+    );
+    flows.clear();
+    hall.clear();
+    for (o, g) in openings.iter().zip(groups) {
+        let f = o.flows(p);
+        hall.push(-(f.q_m_def + f.q_m_ea + g.3));
+        flows.push(f);
+    }
+}
+
+/// A flow into or out of the hall below this is a trace of the solution and counts as nothing, kg/s (how_to_use of `imaginary-hall`).
+pub const NO_FLOW: f64 = 1e-9;
+
+/// Component `imaginary-hall`, pp. 133, 134 and 158: temperature and moisture of the air that the groups give to a hall that only mixes it. For each
+/// group q_m_hall, its air temperature at the end of this hour and its moisture at the end of the hour before. `None` if no group gives any.
+pub fn imaginary_hall(groups: impl Iterator<Item = (f64, f64, f64)>) -> Option<(f64, f64)> {
+    let (mut q, mut theta, mut omega) = (0.0, 0.0, 0.0);
+    for (q_m_hall, theta_i, omega_i) in groups {
+        let given = if q_m_hall < -NO_FLOW { -q_m_hall } else { 0.0 };
+        if given > 0.0 {
+            q += given;
+            theta += theta_i * given;
+            omega += omega_i * given;
+        }
+    }
+    (q > 0.0).then(|| (theta / q, omega / q))
 }
 
 /// Cube root of a number from 0, right to about 1e-14 of itself: a first guess from the bits, then Halley twice.
@@ -251,6 +397,20 @@ pub fn cube_root(a: f64) -> f64 {
         y *= (r + 2.0 * a) / (2.0 * r + a);
     }
     y
+}
+
+/// `cube_root` of the size of each difference with `p`. The first four go side by side, which gives the same numbers sooner.
+#[inline(always)]
+fn cube_roots_of(at: &[f64; 5], p: f64) -> [f64; 5] {
+    let a = [(at[0] - p).abs(), (at[1] - p).abs(), (at[2] - p).abs(), (at[3] - p).abs()];
+    let mut y = a.map(|a| f64::from_bits(a.to_bits() / 3 + 0x2A9F_7893_0000_0000));
+    for _ in 0..2 {
+        for (y, a) in y.iter_mut().zip(&a) {
+            let r = *y * *y * *y;
+            *y *= (r + 2.0 * a) / (2.0 * r + a);
+        }
+    }
+    [y[0], y[1], y[2], y[3], cube_root((at[4] - p).abs())]
 }
 
 /// The conventional balanced ventilation of the Bbio for a home: `bbio-ventilation-flows`, pp. 332 to 338.

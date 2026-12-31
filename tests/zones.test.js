@@ -1,6 +1,7 @@
 // DH and Cep of a building of flats in two zones, each with its equipment (AMB-206).
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, importRseeSummer, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { compileBioclimatic, compileDeclaration, importRsee, importRseeEnergy, importRseeSummer, importRseeZones, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { codes, component, joined, leaves, replaced, tied } from './rsee-homes.js'
 
 // Air crosses the two flats of the first zone and not the three of the second.
@@ -27,6 +28,12 @@ describe('two zones of flats, each with its own plant', () => {
     for (const [i, zone] of both.zones.entries()) for (const key of ['bbio', 'dh', 'finalEnergy', 'cep', 'cepNr']) expect(zone[key].value, key).toBeCloseTo(alone[i][key].value, 9)
     expect(both).not.toHaveProperty('dh')
     expect(both).not.toHaveProperty('sharedHeatingDays')
+  })
+  // The calculation in Rust was written from the specification alone (docs/fast.md).
+  it('has the same Bbio in the fast calculation, by zone and as one building', async () => {
+    const fast = await loadFast()
+    for (const [i, xml] of [crossed, sided].entries()) expect(fast.bbio(compiled(importRseeEnergy(xml).declaration)).bbio).toBeCloseTo(alone[i].bbio.value, 6)
+    expect(fast.bbio(compileBioclimatic(importRsee(whole).declaration, climate)).bbio).toBeCloseTo(both.bbio.value, 6)
   })
   it('gives the building the amounts of both over 200 and 300 m²', () => {
     expect([both.areaM2, both.flats]).toEqual([500, 5])
