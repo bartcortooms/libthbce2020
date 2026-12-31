@@ -18,7 +18,7 @@ export interface SunspaceReader {
   readonly approximated: Notes
 }
 
-/** The rooms start at the setpoint in Th-B, and at 19 °C where DH and Cep start. */
+/** Where DH and Cep start. In Th-B homes do too, at their setpoint, and the other uses start with their walls (AMB-246). */
 const ROOMS_AT_START_C = 19
 const field = 'Espace_Tampon_Solarise'
 
@@ -41,18 +41,18 @@ export class Sunspace {
     this.groupIds.add(groupId)
   }
 
-  /** The declaration of the space, or undefined when no surface faces it. */
-  declaration(): SolarizedBufferDeclaration | undefined {
+  /** The declaration of the space, or undefined when no surface faces it. The rooms beside it start at this temperature in Th-B. */
+  declaration(roomsInBbioC = ROOMS_AT_START_C): SolarizedBufferDeclaration | undefined {
     if (!this.interfaceIds.length) return undefined
     const { item, reader } = this, floorAreaM2 = reader.number(item, 'A_et', field), floorUValueWPerM2K = reader.number(item, 'Uet_pb', field), stackHeightM = reader.number(item, 'Httfet', field)
     if (!(floorAreaM2 > 0) || floorUValueWPerM2K < 0 || stackHeightM < 0) reader.invalid(field + ' needs a floor area above 0 m², and no negative U-value of its floor or height between its openings.')
     const faces = reader.planesOf(item)
     if (!faces.length) reader.invalid(field + ' has no wall to the outside (Paroi_Ext_ET).')
     const planes = faces.map((face, i) => this.plane(face, i)), linkedGroupIds = [...this.groupIds]
-    const start: SolarizedBufferControllerStart = { origin: 'Importer default: rooms at 19 °C, blinds up and openings shut (AMB-246)',
-      previousGroupOperativeC: Object.fromEntries(linkedGroupIds.map(id => [id, ROOMS_AT_START_C])), previousReferenceC: 10, previousProtectionRatio: 0, previousRequestedOpeningRatio: 0 }
+    const startAt = (roomsC: number): SolarizedBufferControllerStart => ({ origin: 'Importer default: rooms at ' + roomsC + ' °C, blinds up and openings shut (AMB-246)',
+      previousGroupOperativeC: Object.fromEntries(linkedGroupIds.map(id => [id, roomsC])), previousReferenceC: 10, previousProtectionRatio: 0, previousRequestedOpeningRatio: 0 })
     const declared: SolarizedBufferDeclaration = { id: this.id, floorAreaM2, floorUValueWPerM2K, planes, linkedGroupIds, interfaceIds: this.interfaceIds, protection: this.protection(planes), stackHeightM,
-      baseAirflow: this.airflow(), nightEligibleOpeningFraction: 1, startupByMode: { TH_B: start, TH_C: start, TH_D: start } }
+      baseAirflow: this.airflow(), nightEligibleOpeningFraction: 1, startupByMode: { TH_B: startAt(roomsInBbioC), TH_C: startAt(ROOMS_AT_START_C), TH_D: startAt(ROOMS_AT_START_C) } }
     reader.mapped.add('SUNLIT_SPACE', 'A sunlit unheated space, such as a veranda: its floor, its outer walls with their glass, masks and openings, and what of the building faces it. It has a temperature of its own for each hour, from 10 °C at the start (Annexe III §§5.3 and 5.4). ' +
       'The walls, windows and thermal bridges beside it lose heat to it and get their sun through its glass. The windows beside it are not counted among those that people open to the open air (§5.13.1).', 1)
     return declared

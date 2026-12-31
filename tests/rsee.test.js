@@ -471,12 +471,21 @@ describe('reading an RE2020 study file', () => {
     expect(leafy.dropped.find(note => note.code === 'DECIDUOUS_MASK')).toMatchObject({ count: 1, effect: 'direction-known',
       direction: { heating: 'lower', cooling: 'higher' } })
     // Fields which are only checked: away from the value that changes nothing, they are a line of their own.
-    const flags = importRsee(syntheticRsee().replace('<Valeur_Saisie_Defaut_Q4PaSurf>1<', '<Valeur_Saisie_Defaut_Q4PaSurf>0<')
+    const flags = importRsee(syntheticRsee().replace('</Q4PaSurf>', '</Q4PaSurf><id_travaux_supplementaires>1</id_travaux_supplementaires>')
       .replace('<Loc_Occ_Pass>0<', '<Loc_Occ_Pass>1<').replaceAll('<Valeur_Saisie_Defaut_Rouvmax>1<', '<Valeur_Saisie_Defaut_Rouvmax>0<')
       .replace('</Emetteur_Collection>', '</Emetteur_Collection><Entree_Air_Collection><Entree_Air><Module>30</Module></Entree_Air></Entree_Air_Collection>')).report
     expect(codes(flags.approximated)).toMatchObject({ PERMEABILITY_FLAGS: 1, PASSING_ROOM_BAY: 1, OPENING_RATIO_DEFAULT: 4 })
     expect(flags.dropped.find(note => note.code === 'AIR_INLETS')).toMatchObject({ count: 1, effect: 'none', fields: ['Groupe/Entree_Air_Collection'] })
     expect(flags.unrecognised).toEqual([])
+    // Tableau 30, by hand (AMB-572): the default of the use, whatever stands beside it, and never raised for a sample.
+    const defaultOf = (text, written) => importRsee(text.replace('<Valeur_Saisie_Defaut_Q4PaSurf>1<', '<Valeur_Saisie_Defaut_Q4PaSurf>0<').replace(/<Q4PaSurf>[^<]*/, '<Q4PaSurf>' + written).replace('<id_echantillonnage_permea>1<', '<id_echantillonnage_permea>0<'))
+    for (const [usage, value] of [[1, 0.6], [2, 1], [3, 1.7]]) {
+      const { declaration, report } = defaultOf(syntheticRsee({ buildings: [{ usage, exact: true }] }), 0)
+      expect(declaration.building.zones[0].effectiveQ4PaSurf).toBe(value)
+      expect(codes(report.mapped)).toHaveProperty('PERMEABILITY_DEFAULT')
+      expect(report.unrecognised).toEqual([])
+    }
+    expect(defaultOf(syntheticRsee(), 0.9).report.mapped.find(({ code }) => code === 'PERMEABILITY_DEFAULT').message).toMatch(/The 0.9 written beside it is not used/)
     // Annexe III §5.6.3.3.3: a permeability measured by sampling is multiplied by 1.2, by the engine and here.
     const sampled = importRsee(syntheticRsee().replace('<id_echantillonnage_permea>1<', '<id_echantillonnage_permea>0<'))
     expect(sampled.declaration.building.zones[0].effectiveQ4PaSurf).toBeCloseTo(0.72, 12)

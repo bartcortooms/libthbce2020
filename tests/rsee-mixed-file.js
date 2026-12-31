@@ -1,12 +1,15 @@
 // Homes and offices in one building of a study file. Invented: the flats and the offices of other tests, side by side.
 import { joined, replaced, tied } from './rsee-homes.js'
 import { electricOffice } from './rsee-office-file.js'
+import { cutOf } from './rsee-office-groups-file.js'
 
 const dated = replaced(electricOffice, '</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'), [parking] = dated.match(/<Parking_Collection>.*<\/Parking_Collection>/s)
 export const offices = replaced(dated, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>')
 export const flats = tied(2)
+/** The same offices in two groups. */
+export const officesInGroups = cutOf(offices, offices.match(/<Groupe>.*?<\/Groupe>/s)[0], [0.25, 0.75])
 /** The offices beside some homes of one zone. */
-export const besideOffices = homes => replaced(joined(homes, offices), '<Batiment_Collection>', () => parking + '<Batiment_Collection>')
+export const besideOffices = (homes, own = offices) => replaced(joined(homes, own), '<Batiment_Collection>', () => parking + '<Batiment_Collection>')
 export const mixed = besideOffices(flats)
 /** The same with one heater for both. */
 export const onOneHeater = replaced(mixed, '<Id_Gen>105<', `<Id_Gen>${flats.match(/<Generation><Index>(\d+)</)[1]}<`)

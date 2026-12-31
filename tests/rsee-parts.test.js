@@ -1,9 +1,9 @@
 // Homes and offices in one building of a study file (AMB-460 to AMB-464). Invented files: the flats and the offices of other tests, side by side.
 import { describe, expect, it } from 'vitest'
-import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRsee, importRseeGroups, importRseeOffice, importRseeParts, importRseeZones, inspectRsee, simulate, simulateBbioParts,
+import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRsee, importRseeGroups, importRseeOffice, importRseeOfficeGroups, importRseeParts, importRseeZones, inspectRsee, simulate, simulateBbioParts,
   simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
 import { codes, flatsInGroups, flatsInTwoParts, inTwoBuildings, replaced } from './rsee-homes.js'
-import { besideTwoZones, flats, mixed, offices, onOneHeater } from './rsee-mixed-file.js'
+import { besideOffices, besideTwoZones, flats, mixed, offices, officesInGroups, onOneHeater } from './rsee-mixed-file.js'
 
 const named = part => ({ id: 'rsee-building-1-' + part })
 const climateOf = declaration => teachingClimate(siteOf(declaration))
@@ -64,6 +64,16 @@ describe('homes and offices in one building of a study file', () => {
     expect(whole.preflight.thc.status).toBe('ready')
     expect(part.preflight.thc).toMatchObject({ status: 'unsupported', issues: [{ message: expect.stringMatching(/AMB-463/) }] })
   }, 120000)
+
+  it('reads offices in several groups beside homes, each as it is read without the homes', async () => {
+    const { offices: { groups, summer }, bbio } = importRseeParts(besideOffices(flats, officesInGroups)), alone = importRseeOfficeGroups(officesInGroups, named('offices')).groups
+    expect(summer).toBeUndefined()
+    expect(groups.map(({ blockers }) => blockers)).toEqual([[], []])
+    // The car park belongs to the whole building, so it is not in the study of a part. The file with both has other numbers for the heaters.
+    const withoutParking = ({ officeEquipment: { carParks, ...own }, ...rest }) => { expect(carParks).toBeDefined(); return { ...rest, officeEquipment: { ...own, heating: { ...own.heating, sharedAs: 'heaters-105' } } } }
+    expect(groups.map(({ declaration }) => declaration)).toEqual(alone.map(({ declaration }) => asPart(withoutParking(declaration), 'offices')))
+    expect(bbio.parts[1].declaration.bbio.sharedZoneBbio).toBeDefined()
+  })
 
   it('reads two zones of flats, or several groups of them, beside offices', async () => {
     const two = importRseeParts(besideTwoZones(flatsInTwoParts())), alone = importRsee(flatsInTwoParts()).declaration

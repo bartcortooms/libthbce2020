@@ -382,13 +382,19 @@ function equipmentOfOffice(
  * The groups of offices, a school or higher education, in one group or several, with what their DH needs. The groups share their air, so what
  * stands in the way of one stands in the way of all. They also share what makes their Cep.
  */
-function officeGroupsOf(text: string, position: number, options: RseeEnergyOptions, last: OpenedStudy['last']) {
-  const known = new Map<string, ReturnType<typeof importRseeOfficeGroups>>(),
+function officeGroupsOf(
+  text: string,
+  position: number,
+  options: RseeEnergyOptions,
+  last: OpenedStudy['last'],
+  reader: (own: RseeEnergyOptions) => readonly RseeOfficeImport[]
+) {
+  const known = new Map<string, readonly RseeOfficeImport[]>(),
     read = (own: RseeEnergyOptions) => {
       const key = JSON.stringify(own),
-        groups = known.get(key) ?? importRseeOfficeGroups(text, own)
+        groups = known.get(key) ?? reader(own)
       known.set(key, groups)
-      return groups.groups
+      return groups
     },
     printed = last.report.fileResults?.groups,
     all = read(options).map((group, i) => ({
@@ -539,9 +545,14 @@ function readHomesOrOffices(
   if (use === 'homes') return { last, ...homesOf(text, building.position, read, last, dated) }
   if (read.blockers.length) return { last, equipment: sharedByBoth(read, dated) }
   // Without a common machine the file always gives the equipment of the offices, or what stands in its way.
-  const reader: OfficeReader = own => ({ ...importRseeParts(text, own).offices.summer!, withoutCep: [] })
-  const equipment = equipmentOfOffice(text, building.position, options, reader)
-  return { last, equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] } }
+  const groups = officeGroupsOf(text, building.position, options, last, own =>
+      importRseeParts(text, own).offices.groups.map(group => ({ ...group, withoutCep: [] }))
+    ),
+    parts = groups.map(({ last: own, equipment }) => ({
+      last: own,
+      equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] }
+    }))
+  return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
 }
 /** The buildings of a file with those of several uses that the library reads among the ones that open. */
 export const withMixed = (text: string, buildings: readonly RseeBuilding[]): readonly RseeBuilding[] =>
@@ -575,7 +586,7 @@ function readWhole(text: string, position: number, options: RseeEnergyOptions): 
     alone = whyBbioOnly(last.declaration)
   if (alone) return { last, equipment: bbioAlone(alone) }
   if (withoutHomes(last.declaration)) {
-    const parts = officeGroupsOf(text, position, options, last)
+    const parts = officeGroupsOf(text, position, options, last, own => importRseeOfficeGroups(text, own).groups)
     return parts.length > 1 ? { last, equipment: together(parts), parts } : { last, equipment: parts[0].equipment }
   }
   const groups =

@@ -43,6 +43,8 @@ export const effects = {
   SUNLIT_SPACE_UNUSED: none,
   // §5.6.3.3.3: the engine multiplies a permeability measured by sampling by 1.2, as the import does.
   PERMEABILITY_SAMPLING: none,
+  // AMB-572: the default of the method, where the file asks for it.
+  PERMEABILITY_DEFAULT: none,
   // §3.1.3.4 corrects the weather by altitude class, to the height the declaration carries.
   ALTITUDE_CLASS: none,
   // AMB-232: the values are those of the file, so the file's engine used the same.
@@ -106,8 +108,7 @@ export const effects = {
   AIR_INLETS: none,
   // Eq. 800 shifts the cooling setpoint where ceiling fans exist.
   CEILING_FANS: unknown,
-  // §5.6.3.3.3 replaces the entered permeability by a default, or raises it by 0.3 m³/(h·m²) while works
-  // remain. Neither is carried: no file examined asks for them.
+  // §5.6.3.3.3 raises a measured permeability by 0.3 m³/(h·m²) while works remain. It is not carried: no file examined asks for it.
   PERMEABILITY_FLAGS: unknown,
   // AMB-241: the file does not say what the reduction of the missing space is.
   BRIDGE_SPACE_MISSING: unknown,
@@ -250,8 +251,7 @@ const inventory: ReadonlyMap<string, Unused> = new Map<string, Unused>([
   // The daylight model carried is the one of an ordinary room: Type_baie 2 in a classic volume.
   ...neutral('Baie/Type_Baie', '2'), ...neutral('Baie/Type_volume', '1'),
   ...neutral('Baie/Loc_Occ_Pass', '0', { 1: 'PASSING_ROOM_BAY' }),
-  // An entered permeability with no works outstanding, and an entered opening ratio.
-  ...neutral('Permeabilite/Valeur_Saisie_Defaut_Q4PaSurf', '1', { 0: 'PERMEABILITY_FLAGS' }),
+  // A permeability with no works outstanding, and an entered opening ratio.
   ...neutral('Permeabilite/id_travaux_supplementaires', '0', { 1: 'PERMEABILITY_FLAGS' }),
   // Read for a bay that opens. A bay that does not open has no use for it.
   ...neutral('Baie/Valeur_Saisie_Defaut_Rouvmax', '0 1')
@@ -277,7 +277,7 @@ const accounted: Partial<Record<RseeCode, readonly ['approximated' | 'dropped', 
   LONG_INERTIA: ['dropped', 'Sequential and annual inertia: not taken into account in Th-B (Annexe III §5.21.3).'],
   UNUSED_VALUES: ['dropped', 'Values of something the element does not have: a shutter on a bay without one, the slats of a Venetian blind on a bay with another protection or none, automatic management on a manual shutter, automatic opening on a bay opened by hand, vegetation on an ordinary wall or mask, entered inertia beside an inertia class.'],
   NEUTRAL_VALUES: ['dropped', 'Options left at the value which changes nothing here: an ordinary room for daylight, a group which is no hall, an entered airtightness with no works outstanding, an entered opening ratio.'],
-  PERMEABILITY_FLAGS: ['approximated', 'The airtightness is marked as a default value, or as measured before works which remain to be done. The method then replaces the entered value by a default or raises it by 0.3 m³/(h·m²) (Annexe III §5.6.3.3.3). Neither is applied: Q4Pa-surf is carried as entered.'],
+  PERMEABILITY_FLAGS: ['approximated', 'The airtightness is marked as measured before works which remain to be done. The method then raises it by 0.3 m³/(h·m²) (Annexe III §5.6.3.3.3). This is not applied: Q4Pa-surf is carried as entered.'],
   PASSING_ROOM_BAY: ['approximated', 'Bays in rooms where people only pass through, such as a stairwell (Loc_Occ_Pass 1, a yes or no in this format: Annexe III Tableau 35 numbers it the other way round). No rule using it is carried.']
 }
 
