@@ -61,7 +61,7 @@ export interface DhDoubleFlowSystem {
   };
   /**
    * AMB-434: extraction in the same group that works apart from this unit, as in flats with a balanced unit for a common room.
-   * The flows of all systems of a group add up (AMB-155). For Th-D only.
+   * The flows of all systems of a group add up (AMB-155).
    */
   readonly besideExtraction?: DhResidentialExtractionSystem;
   /** These declarations must come from the actual system; missing is not absent. */
@@ -141,6 +141,9 @@ function requireCoils({ exchanger, extras }: DhDoubleFlowSystem): void {
     throw new Error("DH double-flow preheating must be 'NONE' or an ELECTRIC_COIL with outdoorBelowC and a supplyC of zero or more.");
   }
 }
+
+/** Whether the group has balanced ventilation and nothing else that draws air in. The extraction of flats beside a unit has air inlets (AMB-434). */
+export const hasNoAirInlets = (system: { readonly kind: string, readonly besideExtraction?: unknown }) => system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && system.besideExtraction === undefined;
 
 /** The hour of the extraction beside the unit, when there is any. */
 function besideOf({ besideExtraction, groupId, systemId, usage }: DhDoubleFlowSystem, { hour, previousGroup }: DhDoubleFlowHourInput) {

@@ -78,9 +78,12 @@ export function calculateExtractedAir({ roomsM3PerHour, fanM3PerHour, outsideDuc
 const SUPPLY_ONLY = 'Ventilation that only blows air in has no extracted air. The air leaves through outlets and leaks.';
 const BALANCED = 'Balanced ventilation with a heat exchanger is not calculated as the source. Whether the machine gets the air before or after the exchanger changes the result, and the text leaves room for both.';
 
+/** The extraction of the flats, also when a balanced unit for other rooms stands beside it (AMB-434). */
+const extractionIn = (system: DhInstalledVentilation): DhInstalledVentilation => system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' ? system.besideExtraction ?? system : system;
+
 /** Why this ventilation cannot feed the machine, with the field to look at. */
-export function extractedAirIssue(system: DhInstalledVentilation, source: Pick<ExtractedAirSource, 'systemId' | 'ownUnit'>): { readonly at: 'ventilation' | 'systemId' | 'ownUnit'; readonly message: string } | undefined {
-  const { systemId, ownUnit } = source;
+export function extractedAirIssue(ventilation: DhInstalledVentilation, source: Pick<ExtractedAirSource, 'systemId' | 'ownUnit'>): { readonly at: 'ventilation' | 'systemId' | 'ownUnit'; readonly message: string } | undefined {
+  const { systemId, ownUnit } = source, system = extractionIn(ventilation);
   if (system.kind === 'FIXED_RESIDENTIAL_SINGLE_FLOW_SUPPLY') return { at: 'ventilation', message: SUPPLY_ONLY };
   if (system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return { at: 'ventilation', message: BALANCED };
   const others = system.kind === 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' ? system.otherSystems ?? [] : [];
@@ -114,7 +117,7 @@ function ownUnitIssue(system: DhResidentialExtractionSystem, ownUnit: Extraction
 export function prepareExtractedAir(system: DhInstalledVentilation, source: Omit<ExtractedAirSource, 'lowestOutletC'>): (conditions: ExtractedAirConditions) => ExtractedAirHour {
   const issue = extractedAirIssue(system, source);
   if (issue !== undefined) throw new Error(issue.message);
-  const home = source.ownUnit ?? extractionPathOf(system as DhResidentialExtractionSystem, source), { timesMeanHome: times = 1 } = source;
+  const home = source.ownUnit ?? extractionPathOf(extractionIn(system) as DhResidentialExtractionSystem, source), { timesMeanHome: times = 1 } = source;
   const unit = { roomsM3PerHour: times * home.roomsM3PerHour, fanM3PerHour: times * home.fanM3PerHour, outsideDuctAreaM2: times * home.outsideDuctAreaM2, fanW: times * home.fanW };
   return conditions => calculateExtractedAir(unit, source, conditions);
 }

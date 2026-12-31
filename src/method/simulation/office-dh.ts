@@ -36,7 +36,7 @@ import type { CarParkInstallation } from '../core/car-park.js';
 import { usesDhRule, type ComfortProfile } from './dh-comparison.js';
 import { officeProfile } from './official-differences.js';
 import type { EnergyProfile } from './energy-comparison.js';
-import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
+import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import type { AmongGroups } from './shared-plant-of-offices.js';
 import { airOfHour, groupsOfUnit, yearAlone, type GroupYear } from './shared-zone-dh.js';
@@ -130,7 +130,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const profile = officeProfile('dh', equipment.comfortProfile), integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, profile);
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
-    { atSetpoint: false, followNight: false, ...openingHypotheses(id => usesDhRule(profile, id)) }, equipment.automaticWindows);
+    { ...windowHypotheses(false, () => false), ...openingHypotheses(id => usesDhRule(profile, id)) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
   const ventilation = prepareOfficeVentilation(equipment.ventilation), { unit } = equipment.ventilation, sharedAs = unit === 'NONE' ? undefined : unit.sharedAs, use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment);

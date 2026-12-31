@@ -1314,13 +1314,6 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
           )
     ]
   },
-  SEVERAL_KINDS_OF_VENTILATION: () => [
-    L('deux sortes de ventilation ensemble', 'two kinds of ventilation together'),
-    L(
-      'Une ventilation double flux et une simple extraction servent le même groupe. Nous savons les additionner pour le DH, pas encore pour le Cep.',
-      'Balanced ventilation and extraction serve the same group. We can add them for DH, not yet for Cep.'
-    )
-  ],
   AIR_UNIT_COIL: () => [
     L('une batterie dans la ventilation double flux', 'a coil in the balanced ventilation'),
     L(

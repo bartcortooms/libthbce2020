@@ -36,14 +36,14 @@ import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
-import type { DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
+import { hasNoAirInlets, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
-import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
+import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareDhBayOpenings, type DhBayOpeningsDeclaration, type DhBayOpeningExchange } from '../core/ventilation/dh-bay-opening.js';
 import { DH_BAY_ABSENCE_MEMORY_CONVENTION } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
@@ -1001,7 +1001,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     requireIndependentCoolerBesideGas(input, [standaloneGasInput.directJouleHeatingInstallation.generator, standaloneGasPrepared.waterHeater]);
   }
   if ((gasInput !== undefined || sharedGasInput !== undefined || standaloneGasInput !== undefined) &&
-      system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
+      hasNoAirInlets(system) && input.airInlets !== 'NONE') {
     throw new Error('Gas Th-D double-flow requires explicit airInlets NONE, matching the paired Th-C installation.');
   }
   const standaloneGasEcsDemand = standaloneGasInput === undefined ? undefined : prepareDhMiEcsDemand(standaloneGasInput.ecsEmitter);
@@ -1301,7 +1301,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     groupId: group.id, area: group.area, volume: group.volume, airConditioned: coolingContext.effective.isCooled });
   const hasManualShutters = building.envelope.windows.some(bay => bay.pmType !== undefined);
   const openingGroup = prepareDhBayOpenings(building, input.bayOpenings, comfortProfile === undefined ? undefined
-    : { atSetpoint: usesDhRule(comfortProfile, 'WINDOWS_AT_SETPOINT'), followNight: usesDhRule(comfortProfile, 'WINDOWS_FOLLOW_NIGHT'),
+    : { ...windowHypotheses(usesDhRule(comfortProfile, 'WINDOWS_AT_SETPOINT'), id => usesDhRule(comfortProfile, id)),
       ...openingHypotheses(id => usesDhRule(comfortProfile, id)) });
   const needsOperativePredecessor = hasManualShutters || openingGroup !== undefined || fan !== undefined || fanEnsemble !== undefined;
   const resolvedInertia = resolveDhGroupInertia(inertia);

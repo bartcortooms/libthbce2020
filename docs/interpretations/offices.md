@@ -77,7 +77,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Cep* also takes equipment that follows the season at once, presence detection in car parks, and the two rules for solar panels.
   - *Not taken because a study speaks against it.* The rule for heat stored over the year would bring the DH of `rset-aa` from 1 to 30 % above its file. The power at rest in cooling helps one office and not another.
   - *Not taken because it cannot count.* Air never crosses these buildings through open windows (Tableau 43), so the limit of two wind sectors changes nothing. The other rules are about homes or their machines.
-  - *Left out for now:* windows opened by hand in summer, whose rules are being studied again.
+  - *Not taken because no study of offices shows it:* the rules for windows opened by hand ([AMB-364](openings.md) and the others of the 2012 method), and the later start of cooling, which the Bbio has for homes only.
   - *Evidence.* [Five studies of offices and one of higher education](../validation.md#offices-and-higher-education-dh-and-cep-with-the-closest-rules). Their results were known when the rules were chosen. No study of a school was compared.
   - *The lump sum for cooling* takes the DH of the same calculation, so Cep never rests on another DH than the one that is shown.
   - *Doubt:* medium. *Effect:* DH between 0 and 30 % lower in these studies, and Cep between 5 % lower and 1 % higher.

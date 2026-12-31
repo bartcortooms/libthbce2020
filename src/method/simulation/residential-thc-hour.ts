@@ -33,6 +33,7 @@ import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-s
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
+import { hasNoAirInlets } from '../core/ventilation/dh-double-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -40,7 +41,7 @@ import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups, groupsAroundSpaces } from './shared-zone-dh.js';
 import { prepareThCCeilingFans, type ThCCeilingFanState } from './thc-ceiling-fans.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
-import { openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
+import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { prepareThCBayOpenings, type DhBayOpeningsDeclaration } from '../core/ventilation/dh-bay-opening.js';
 import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-control.js';
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
@@ -1259,7 +1260,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       input.ecsEmitter?.groupId !== group.id || input.ecsEmitter.groupArea !== group.area) {
     throw new Error('Th-C supports one actual non-cooled group of a house or a flat, fixed double-flow or fixed/assessed-hygro SF, the fictitious lossless id_type 0 distribution and owned ECS.');
   }
-  if (input.system.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && input.airInlets !== 'NONE') {
+  if (hasNoAirInlets(input.system) && input.airInlets !== 'NONE') {
     throw new Error('Residential Th-C fixed double-flow requires explicit airInlets NONE.');
   }
   requireResidentialDuctReferenceSurface(input.system, { partId: building.id, declaration: building.regulatoryReferenceSurface });
@@ -1488,7 +1489,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const schedule = new ResidentialSchedule();
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
-    openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)));
+    { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
   return {
     ...(tank?.standingLossProvenance === undefined ? {} : { standingLossProvenance: tank.standingLossProvenance }),
     heatedPipeLengthProvenance,

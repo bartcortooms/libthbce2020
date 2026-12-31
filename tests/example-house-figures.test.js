@@ -22,7 +22,7 @@ beforeAll(async () => {
 
 describe('the house that the page opens with', () => {
   it.each([
-    ['closest to official results', closestToOfficialResults, { bbio: 46.2, dh: 217.1, cep: 37.8, cepNr: 37.8 }],
+    ['closest to official results', closestToOfficialResults, { bbio: 46.1, dh: 216.3, cep: 37.8, cepNr: 37.8 }],
     ['as published', model => model, { bbio: 47, dh: 239.5, cep: 37.1, cepNr: 37.1 }]
   ])('keeps its Bbio, DH and Cep %s', async (_, rules, figures) => {
     const { bbio, dh, cep, cepNr } = figuresOf(await simulate(rules(study))).values
