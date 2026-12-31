@@ -27,6 +27,7 @@
 //!    pp. 375 and 384); `theta_i_base` in °C, above which the rooms call for it, raised to 22; and the two widths in K of Figure 73 (p. 366), `delta_theta_1` and `delta_theta_2`, which only a unit of type 4 uses, 0 otherwise.
 //!    Evaporative cooling and a coil that cools the fresh air exclude each other (Eq. 388).
 //! 7. May be left out, after 6: the list of sunspaces, 3 of a building in `flat_building.rs`.
+//! 8. May be left out, after 7: the list of equipment beside that of the groups, such as another kind of water heater, or electric heaters in the bathrooms beside heating with water: `beside.rs`.
 //!
 //! A boiler or a tank for several groups must stand outside the heated volume, and is then left out: none of its heat reaches the rooms, and the season only looks at the heat
 //! that is asked of it. One that stands inside is not calculated.
@@ -93,6 +94,7 @@
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, 19 °C in the mass of a day too, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
 use crate::air_systems::*;
+use crate::beside::{self, Beside, Host};
 use crate::air_units::{Follows, FreshControl, Handler, HandlerSide};
 use crate::climate::Climate;
 use crate::envelope::Opaque;
@@ -139,6 +141,8 @@ pub struct Summer {
     pub fans: Vec<Fans>,
     /// Air through windows in an empty and in an occupied hour, m³/h.
     pub aired: [f64; 2],
+    /// Heat asked of `heaters` for each W to the rooms: that of `heat` without the part of what stands beside them.
+    pub asked: f64,
     pub heaters: Heaters,
 }
 
@@ -193,6 +197,7 @@ pub struct DhBuilding {
     pub taps: Vec<SharedTaps>,
     pub coils: Vec<UnitPipes>,
     pub sunspaces: Vec<Sunspace>,
+    pub beside: Vec<Beside>,
 }
 
 /// Water pipes to the coils of a ventilation unit: its place among all systems, the pipes, and the outdoor temperature of the coldest day for their water.
@@ -277,7 +282,7 @@ fn summer(rules: &Rules, r: &mut Reader, usage: u8, g: &mut crate::flat_building
         let by = r.index(2)?;
         Heaters::Pipes { litres, taps: TapLosses::of(theta, inside, outside, b).plugs(plugs(usage)), net: if by == 1 { Some(network(r)?) } else { None }, by_unit: by == 2 }
     };
-    Ok(Summer { facets, slow, heat, fans, aired, heaters })
+    Ok(Summer { facets, slow, asked: heat.asked, heat, fans, aired, heaters })
 }
 
 /// The outlets or inlets of a system in one group, the most hours a week that one of them is at its high flow, whether they have the default ducts, and the sum of their highest flows.
@@ -612,8 +617,17 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         return Err("building: pipes to a ventilation unit without a warm coil".into());
     }
     let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
+    let hosts = zones.iter_mut().flat_map(|z| z.summer.iter_mut().map(|s| (z.zone.usage, s)));
+    let hosts = hosts.map(|(usage, s)| {
+        let (own, by_unit) = match &mut s.heaters {
+            Heaters::Own { equipment, .. } => (Some(equipment), false),
+            Heaters::Pipes { by_unit, .. } => (None, *by_unit),
+        };
+        Host { usage, heat: &s.heat, asked: &mut s.asked, own, by_unit }
+    });
+    let beside = beside::read(rules, r, hosts.collect())?;
     r.end()?;
-    Ok(DhBuilding { zones, pipes, taps, coils, sunspaces })
+    Ok(DhBuilding { zones, pipes, taps, coils, sunspaces, beside })
 }
 
 /// The equipment of a group during the year.
@@ -730,7 +744,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         .zip(x.rooms)
         .map(|((e, s), r)| match (&s.heaters, e) {
             (Heaters::Own { homes, .. }, Some(e)) => Running::Own(HousePlant::new(rules, Calc::ThD, x.hours, r.usage.schedule, x.climate, e), *homes),
-            (Heaters::Pipes { litres, taps, net, by_unit }, _) => Running::Pipes { rules, climate: x.climate, schedule: r.usage.schedule, asked: s.heat.asked, litres: *litres, taps: *taps, net: *net, by_unit: *by_unit, drawn: 0.0, water: Water::default() },
+            (Heaters::Pipes { litres, taps, net, by_unit }, _) => Running::Pipes { rules, climate: x.climate, schedule: r.usage.schedule, asked: s.asked, litres: *litres, taps: *taps, net: *net, by_unit: *by_unit, drawn: 0.0, water: Water::default() },
             _ => unreachable!("equipment is cloned above"),
         })
         .collect();
@@ -746,7 +760,12 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
     for (g, rho) in systems.iter_mut().flatten().flat_map(|s| &mut s.groups).zip(rho) {
         g.rho = *rho;
     }
-    let mut gs: Vec<Group> = x.rooms.iter().zip(&mut plants).map(|(r, p)| Group::new(r, p.before())).collect();
+    let mut beside = building.beside.clone();
+    let mut others: Vec<beside::Running> = beside.iter_mut().map(|b| beside::Running::new(x, Calc::ThD, b)).collect();
+    others.iter().for_each(|o| piped[o.group] |= o.plant.has_pipes());
+    let mut first: Vec<Given> = plants.iter_mut().map(|p| p.before()).collect();
+    others.iter_mut().for_each(|o| warm_up(&mut first[o.group], o.before()));
+    let mut gs: Vec<Group> = x.rooms.iter().zip(first).map(|(r, g)| Group::new(r, g)).collect();
     let mut given = vec![Given::default(); n];
     let mut out = DhOfBuilding { groups: vec![GroupDh::default(); n], systems: vec![[0; 3]; systems.iter().map(Vec::len).sum()], ..Default::default() };
     let mut walk = Walk::new(x, systems);
@@ -774,17 +793,6 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         for k in 0..n {
             given[k] = plants[k].hour(gs[k].asked())?;
         }
-        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation.
-        walk.coils(x, i, &mut gs, |_| [false; 2], false, |place, _, _, w| asks[place] = w.heat + w.frost);
-        for c in &building.coils {
-            let (first, s) = walk.system(x, c.system);
-            let w = c.hour(asks[c.system], air.t_e)?;
-            for (g, size, flow) in shares_of_a_unit(s) {
-                let g = &mut given[first + g];
-                g.q_req_gen_ch += w.q * if w.runs { flow } else { size };
-                warm_up(g, recovered(rules, 0.6 * size * (w.lost_inside + 0.5 * w.w_pump)));
-            }
-        }
         for p in &building.pipes {
             // Components pipes-between-groups, losses-of-the-shared-heating-pipes and demand-of-a-group-on-the-generators.
             let (mut resid, mut area) = (0.0, 0.0);
@@ -804,6 +812,23 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
                 let floor = x.rooms[*k].room.a_gr / area;
                 given[*k].q_req_gen_ch = (q + inside + outside) * if q > 0.0 { w.q / q } else { floor };
                 warm_up(&mut given[*k], recovered(rules, 0.6 * (floor * inside)));
+            }
+        }
+        for o in &mut others {
+            o.air(i, &gs[o.group]);
+            let more = o.hour(gs[o.group].asked(), 0.0)?;
+            given[o.group].q_req_gen_ch += more.q_req_gen_ch;
+            warm_up(&mut given[o.group], more);
+        }
+        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation.
+        walk.coils(x, i, &mut gs, |_| [false; 2], false, |place, _, _, w| asks[place] = w.heat + w.frost);
+        for c in &building.coils {
+            let (first, s) = walk.system(x, c.system);
+            let w = c.hour(asks[c.system], air.t_e)?;
+            for (g, size, flow) in shares_of_a_unit(s) {
+                let g = &mut given[first + g];
+                g.q_req_gen_ch += w.q * if w.runs { flow } else { size };
+                warm_up(g, recovered(rules, 0.6 * size * (w.lost_inside + 0.5 * w.w_pump)));
             }
         }
         for (l, (loss, area)) in building.taps.iter().zip(&loops) {
@@ -829,6 +854,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
     for (a, g) in out.groups.iter_mut().zip(gs) {
         (a.dh, a.hours, a.hours_open) = (g.out.dh, g.out.nbh, g.out.hours_open);
     }
+    others.iter().for_each(|o| out.groups[o.group].cold_tank |= o.cold_tank);
     Ok(out)
 }
 

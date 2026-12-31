@@ -14,8 +14,8 @@ from pathlib import Path
 import yaml
 
 from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, canteen, change, row, rule, school, sports_hall
+from two_of_a_kind import SPLIT, two_kinds_of_water_heater
 
-SPLIT = 'home-with-split-units-and-a-water-heater-on-stale-air'
 DH = 500          # °C·h in place of the summer comfort, for each group
 
 
@@ -599,9 +599,10 @@ def on_ground_water(plan, year, house, things):
 
 
 # The buildings, and those that do not begin with the office.
-BASES = {'office-with-water-in-its-air': 'office-heated-and-cooled-by-its-air-units', 'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank'}
+BASES = {'office-with-water-in-its-air': 'office-heated-and-cooled-by-its-air-units', 'office-with-a-second-air-unit': 'office-heated-and-cooled-by-its-air-units', 'flats-on-a-heat-network': BLOCK, 'reversible-heat-pump-on-ground-water': 'reversible-heat-pump-with-a-tank',
+         'two-kinds-of-water-heater': SPLIT}
 BUILDINGS = {'reversible-heat-pump-on-ground-water': on_ground_water, 'office-with-treated-air': office_with_treated_air, 'flats-on-a-heat-network': on_a_heat_network, 'school': school_with_a_lift, 'canteen': canteen_in_the_year, 'sports-hall': sports_hall_in_the_year, 'partly-cooled-office': partly_cooled, 'office-with-fans-in-its-emitters': with_fans_in_its_emitters, 'office-with-one-machine-for-its-air': one_machine_for_the_air, 'office-with-one-machine-and-one-network': one_machine_and_one_network, 'office-with-a-second-air-unit': with_a_second_unit,
-             'office-with-water-in-its-air': with_water_in_its_air}
+             'office-with-water-in-its-air': with_water_in_its_air, 'two-kinds-of-water-heater': two_kinds_of_water_heater}
 
 
 def calculated(there, name, plan, about):
@@ -640,13 +641,15 @@ def main():
             if found := calculated(there, name, plan, about):
                 out['buildings'][name] = {'year': found['year'], 'checks': found['checks']}
             continue
-        house = json.loads((data / f'{base}-house.json').read_text())
+        # A home of the specification without a file of its own has the rooms of the known house.
+        known = not (data / f'{base}-house.json').exists()
+        house = {'house': None} if known else json.loads((data / f'{base}-house.json').read_text())
         year = copy.deepcopy(plan['calculations']['Th-C'])
         year['hours'] = {'at-work': {'after': 200, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
         # What only this calculation has stands beside the order there, and beside the data here.
         plan['data'] = [one for one in plan['data'] if 'Th-C' in one.get('in', ['Th-C'])] + year.pop('data', [])
         plan['given'] = [one for one in plan.get('given', []) if 'Th-C' in one.get('in', ['Th-C'])] + year.pop('given', [])
-        plan |= {'building': name, 'house': f'{name}-house.json', 'calculations': {'Th-C': year}}
+        plan |= {'building': name, 'calculations': {'Th-C': year}} | ({} if known else {'house': f'{name}-house.json'})
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
             about[part] = []
         BUILDINGS[name](plan, year, house, about['things'])

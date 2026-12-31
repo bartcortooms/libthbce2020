@@ -152,6 +152,13 @@ pub struct Equipment {
     pub coldest: Option<f64>,
 }
 
+impl Equipment {
+    /// The fuel of its heating is wood.
+    pub fn burns_wood(&self) -> bool {
+        self.systems.iter().any(|s| matches!(s.source, HeatSource::Stove { .. }))
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct MonthUse {
     /// Electricity for cooling, Wh.
@@ -239,6 +246,10 @@ impl<'a> HousePlant<'a> {
 }
 
 impl HousePlant<'_> {
+    /// The setpoint of a restart of the group, for equipment beside its first.
+    pub fn restarts_with(&mut self, again: f64) {
+        self.again = again;
+    }
     /// The clock of the cooling, if something cools.
     pub fn cooling_clock(&self) -> Option<crate::emitters::CoolingClock> {
         self.e.cooling.as_ref().map(|c| c.clock)

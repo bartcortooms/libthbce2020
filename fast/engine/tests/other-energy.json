@@ -5822,6 +5822,79 @@
     "hours in which heating may run, meeting-rooms": 6720,
     "hours in which cooling may run": 1728
    }
+  },
+  "two-kinds-of-water-heater": {
+   "house": {
+    "house": null
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.0
+    },
+    "cep-of-a-building@building": {
+     "SREF": 100,
+     "O_Cef_imp": [
+      18.5713929898,
+      3.14227213336,
+      35.2089000554,
+      2.0034026166,
+      1.387,
+      0.0,
+      0.0,
+      19.456528
+     ],
+     "O_Cef_imp_ch_annuel": 18.5713929898,
+     "O_Cef_imp_fr_annuel": 3.14227213336,
+     "O_Cef_imp_ecs_annuel": 35.2089000554,
+     "O_Cef_imp_ecl_annuel": 2.0034026166,
+     "O_Cef_imp_auxvent_annuel": 1.387,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 19.456528,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 60.3129677951,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 60.3129677951,
+     "O_Cep_annuel": 138.719825929,
+     "O_Cepnr_annuel": 138.719825929
+    }
+   },
+   "checks": {
+    "heating season": 5784,
+    "cooling season": 2689,
+    "heat asked by the rooms, kWh": 4441.51488819,
+    "heating asked of the indoor units, kWh": 3633.15917854,
+    "heating given by the outdoor unit, kWh": 3633.15917854,
+    "hours in which the outdoor unit owes heat": 135,
+    "heating asked of the radiators, kWh": 808.355709651,
+    "heating given by the radiators, kWh": 808.355709651,
+    "water that the indoor units take out of the air, as heat, kWh": -160.700197502,
+    "cold asked of the outdoor unit, kWh": 1243.25434793,
+    "hours in which the outdoor unit cools": 794,
+    "cold given by the outdoor unit, kWh": 1243.25434793,
+    "electricity of the outdoor unit for cooling, kWh": 314.227213336,
+    "hot water asked of the tank, kWh": 1283.78421457,
+    "hot water given by the tank, kWh": 1283.78421457,
+    "hours with hot water missing": 37,
+    "losses of the tank, kWh": 382.751471527,
+    "hours in which the water heater works": 2054,
+    "heat of the water heater, kWh": 1666.10841331,
+    "electricity of the water heater, kWh": 602.560148897,
+    "hot water asked of the tank, kWh, the second kind": 2466.16166138,
+    "hot water given by the tank, kWh, the second kind": 2466.16166138,
+    "hours with hot water missing, the second kind": 35,
+    "losses of the tank, kWh, the second kind": 272.054342786,
+    "hours in which the water heater works, the second kind": 4269,
+    "heat of the water heater, kWh, the second kind": 1094.04035906,
+    "electricity of the water heater, kWh, the second kind": 972.77661888,
+    "hours in which heating may run": 5784
+   }
   }
  }
 }

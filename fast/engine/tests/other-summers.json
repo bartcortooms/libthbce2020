@@ -470,6 +470,40 @@
    "checks": {
     "hours with a window open": 379
    }
+  },
+  "two-kinds-of-water-heater": {
+   "house": null,
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 489.566394245,
+     "Nbh_inconf": 168.0,
+     "Nbh_inconf_1C": 136.0,
+     "Nbh_inconf_2C": 105.0
+    }
+   },
+   "checks": {
+    "heat asked by the rooms, kWh": 4202.00961581,
+    "heating asked of the indoor units, kWh": 3437.24386573,
+    "heating given by the outdoor unit, kWh": 3437.24386573,
+    "hours in which the outdoor unit owes heat": 227,
+    "heating asked of the radiators, kWh": 764.765750078,
+    "heating given by the radiators, kWh": 764.765750078,
+    "hot water asked of the tank, kWh": 1283.50886993,
+    "hot water given by the tank, kWh": 1283.50886993,
+    "hours with hot water missing": 38,
+    "losses of the tank, kWh": 380.40667023,
+    "hours in which the water heater works": 2081,
+    "heat of the water heater, kWh": 1663.56008071,
+    "electricity of the water heater, kWh": 605.598094806,
+    "hours with a window open": 1972,
+    "hot water asked of the tank, kWh, the second kind": 2465.62221065,
+    "hot water given by the tank, kWh, the second kind": 2465.62221065,
+    "hours with hot water missing, the second kind": 29,
+    "losses of the tank, kWh, the second kind": 271.650035093,
+    "hours in which the water heater works, the second kind": 4256,
+    "heat of the water heater, kWh, the second kind": 1093.4676877,
+    "electricity of the water heater, kWh, the second kind": 970.293501061
+   }
   }
  }
 }

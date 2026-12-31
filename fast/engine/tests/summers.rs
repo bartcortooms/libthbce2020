@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, warm_pipes, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{air_unit_rooms, air_units, hot_weather, joined, list, listed, near, num, read, room_kinds, small_tank_and_radiators, two_kinds_of_water_heater, warm_pipes, work_unit, Kinds, Numbers, AIR_UNITS, CANTEEN_ROOMS, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -482,6 +482,49 @@ fn one_home_and_two() {
     assert!(one[0] > 100.0);
 }
 
+/// The house of `year/house.json` with its own equipment, one extract fan and `beside`, the last list of the building. `emitter` is what heats its rooms.
+fn house_with(s: &Site, emitter: &[f64; 6], own: &[f64], beside: &[f64]) -> Vec<f64> {
+    let j = read("../../spec/year/house.json");
+    let windows = [0.42, 0.05, 0.0, 0.6, 0.0, 0.01, 0.04, 0.0, 0.0, 0.0];
+    let numbers = Numbers {
+        area: 100.0, reference: 100.0, volume: 250.0, adults: schedule::adult_equivalents(&Default::default(), 100.0, 1.0), q4: 0.5, flows: [0.0; 2], u: [1.3, 1.0], u_roof: [1.6, 1.2],
+        factors: windows, shutter: [1.0, 1.0, 1.0], opens: 0.4, noise: 0.0,
+    };
+    let mut behind = summer(&j, 100.0, windows, 1.8, &[]);
+    let at = behind.len() - 7;
+    behind[at..at + 6].copy_from_slice(emitter);
+    let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]);
+    joined(&[
+        &[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 1.0],
+        &[0.0, 1.0, 120.0, 60.0, 20.0, 100.0, 1.0], &common::part(j.get("house").unwrap(), &j, s.moisture, &numbers), &behind, &[1.0, 1.0], own,
+        &[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets),
+        &[0.0; 5], beside,
+    ])
+}
+
+/// Two kinds of water heater on the stale air of one home with split units (`other-summers.json`). Three equal ones of the second kind serve four of its six small dwellings.
+#[test]
+fn a_home_with_two_kinds_of_water_heater() {
+    let mut s = site();
+    let (emitter, first, second) = two_kinds_of_water_heater();
+    let v = house_with(&s, &emitter, &first, &joined(&[&[1.0], &second]));
+    let a = s.run(&v);
+    println!("two kinds of water heater: {a:?}");
+    timed("two kinds of water heater", || drop(s.run(&v)));
+    let found = other("two-kinds-of-water-heater");
+    compare(&a, found.get("year").unwrap(), &["group"]);
+    assert_eq!(a[7], check(&found, "hours with a window open"));
+
+    let mut refused = |more: &[f64], why: &str| {
+        let e = s.desk.building_dh(s.place, s.rules, &house_with(&s, &emitter, &first, more), &[], false).unwrap_err();
+        assert!(e.contains(why), "{e}");
+    };
+    let mut none = second.clone();
+    none[2] = 0.0;
+    refused(&joined(&[&[1.0], &none]), "a number of 1 or more");
+    refused(&[1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 0.0], "neither heats nor makes hot water");
+}
+
 /// Zones do not touch each other: an office above flats gives what it gives alone, and the highest DH is that of the building.
 #[test]
 fn flats_and_an_office() {
@@ -509,8 +552,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(&good[..good.len() - 1], "too short");
-    // The two lists that may be left out, empty, and one number more.
-    refused(&[good.clone(), vec![0.0; 3]].concat(), "in place of");
+    // The three lists that may be left out, empty, and one number more.
+    refused(&[good.clone(), vec![0.0; 4]].concat(), "in place of");
     let at = good.len() - 3 - units.len();
     let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
     refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0; 3]), "Table 75");

@@ -12,6 +12,8 @@ from pathlib import Path
 
 import yaml
 
+from two_of_a_kind import SPLIT, two_kinds_of_water_heater
+
 HERE = Path(__file__).resolve().parent
 SPEC = HERE.parents[2] / 'spec'
 OFFICE, BLOCK = 'office-with-electric-radiators', 'block-of-flats-with-a-shared-boiler'
@@ -338,18 +340,21 @@ def main():
     for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('nursery', OFFICE, nursery), ('office-with-mixed-air', OFFICE, with_mixed_air),
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
-                              ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit)]:
+                              ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
+                              ('two-kinds-of-water-heater', SPLIT, two_kinds_of_water_heater)]:
         if name not in (sys.argv[2:] or [name]):
             continue
-        house = json.loads((data / f'{base}-house.json').read_text())
+        # A home of the specification without a file of its own has the rooms of the known house.
+        known = not (data / f'{base}-house.json').exists()
+        house = {'house': None} if known else json.loads((data / f'{base}-house.json').read_text())
         plan = yaml.safe_load((data / f'{base}.yaml').read_text())
         about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
         year = copy.deepcopy(plan['calculations']['Th-D'])
-        year['checks'] = [c for c in year['checks'] if 'window' in c['name']]
+        year['checks'] = [c for c in year['checks'] if known or 'window' in c['name']]
         plan['data'] += year.pop('data', [])
         plan['given'] = plan.get('given', []) + year.pop('given', [])
         year['hours'] = {'adaptive': {'after': 4000, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
-        plan |= {'building': name, 'house': f'{name}-house.json', 'calculations': {'Th-D': year}}
+        plan |= {'building': name, 'calculations': {'Th-D': year}} | ({} if known else {'house': f'{name}-house.json'})
         plan['data'] = [one for one in plan['data'] if 'Th-D' in one.get('in', ['Th-D'])]
         plan['given'] = [one for one in plan.get('given', []) if 'Th-D' in one.get('in', ['Th-D'])]
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building

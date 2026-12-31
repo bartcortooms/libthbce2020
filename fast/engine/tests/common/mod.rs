@@ -1,4 +1,8 @@
 #![allow(dead_code)]
+use std::f64::consts::PI;
+use thbce::heat_pump::*;
+use thbce::pipes::{tap_correction, weekly_litres, Bath};
+use thbce::ventilation::{duct_class, extract_flows, BaseFlow, Ducts, Extract, Outlet};
 use thbce::{air::wind_band, flat, flat_building, house::*, invented, json::{self, Json}, project, room::daily_inertia, rules::Rules, schedule};
 
 pub fn read(p: &str) -> Json {
@@ -248,4 +252,59 @@ pub fn air_units(energy: bool) -> Vec<f64> {
 /// The warm water to both: 50 and 40 °C, a flow that changes and a pump that keeps the pressure.
 pub fn warm_pipes() -> Vec<f64> {
     listed(&[(0.0, 2.2, 60.0, 30.0, 12.0), (1.0, 0.6, 25.0, 10.0, 8.0)].map(|(unit, flow, pump, inside, outside)| vec![unit, 2.0, 0.0, 2.0, 50.0, 40.0, 10.0, 20.0, 15.0, -9.5, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0]))
+}
+
+/// What the numbers of a table of the engine give at its own temperatures: COP, then kW.
+pub fn cells(t: &Table, aval: &[f64], amont: &[f64]) -> Vec<f64> {
+    let at: Vec<(f64, f64)> = aval.iter().flat_map(|v| amont.iter().map(|m| t.full_load(*m, *v))).collect();
+    at.iter().map(|x| x.1 / x.0).chain(at.iter().map(|x| x.0 / 1000.0)).collect()
+}
+
+/// The numbers of a table that is a line in both directions: the value at the pivot, what a kelvin more at the source adds to it as a part, and a kelvin more on the other side.
+pub fn lines(aval: &[f64], amont: &[f64], pivot: (f64, f64), cop: [f64; 3], power: [f64; 3]) -> Vec<f64> {
+    [cop, power].iter().flat_map(|[value, source, side]| aval.iter().flat_map(move |v| amont.iter().map(move |m| value * (1.0 + source * (m - pivot.0)) * (1.0 + side * (v - pivot.1))))).collect()
+}
+
+/// The reversible heat pump of `home-with-split-units-and-a-water-heater-on-stale-air.yaml`, from outdoor air to that of the rooms, as `flat_plant::pump_use` reads it: as it heats, and as it cools.
+pub fn split_unit() -> [Vec<f64>; 2] {
+    let table = |m, aval: f64, points: &[[f64; 3]]| {
+        performance_table(m, &Known::Measured(points.iter().map(|[amont, cop, pabs]| Cell { amont: *amont, aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap()
+    };
+    let part = |pabs: f64| part_load(pabs, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.25, ratio: 1.1, proof: Proof::Certified }, Some(4)).map(|p| [p.w_aux, p.d_fou0, p.lr, p.ccp]).unwrap();
+    let warm = table(Machine::HeatingAir, 20.0, &[[-7.0, 2.6, 1.45], [2.0, 3.3, 1.3], [7.0, 4.2, 1.2]]);
+    let cold = table(Machine::CoolingAir, 27.0, &[[25.0, 4.8, 1.0], [35.0, 3.5, 1.2]]);
+    [
+        joined(&[&cells(&warm, &[5.0, 10.0, 15.0, 20.0, 25.0], &[-15.0, -7.0, 2.0, 7.0, 20.0]), &part(warm.pabs_pivot), &[1.0, -20.0, 30.0]]),
+        joined(&[&cells(&cold, &[22.0, 27.0, 32.0, 37.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &part(cold.pabs_pivot), &[1.0, 46.0, 10.0]]),
+    ]
+}
+
+/// The home of that file with two kinds of water heater on the stale air, of `two_of_a_kind.py`: its emitter for heating, the equipment of its first kind as `flat_plant::heaters` reads it, and the second in the list of `beside.rs`.
+pub fn two_kinds_of_water_heater() -> ([f64; 6], Vec<f64>, Vec<f64>) {
+    let outlet = |peak, base| Outlet { peak, base: BaseFlow::Hygiene(base), manual: 1.0, timed: 0.0, excess: 1.15 };
+    let fan = Extract { outlets: vec![outlet(120.0, 45.0), outlet(30.0, 30.0), outlet(15.0, 15.0)], leak: duct_class("default").unwrap(), low_pressure: false, ducts: Ducts::Default, fan_base: 15.0, fan_peak: 25.0 };
+    let air = extract_flows(&Default::default(), &fan, 100.0).unwrap();
+    // Litres a week, those before the correction, what the pipes lose, the tank, and the machine. `machines` share the air.
+    let heater = |of_the_floor: f64, homes: f64, bath, pipes: [f64; 2], tank: [f64; 2], pivot: [f64; 2], machines: f64, lowest: f64| {
+        let gross = homes * weekly_litres(100.0 * of_the_floor / homes) / machines;
+        // The default of 6 m for 80 m² is the length for all homes together (default-length-of-several-networks), and so is the one here.
+        let [metres, inside] = pipes;
+        let lost = 1163.0 * metres * PI * inside * inside / 4.0 * 3.0 / machines;
+        let part = part_load(pivot[1], RestShare::Known(0.0, Proof::Certified), Compressor::OnOff, None).unwrap();
+        joined(&[
+            &[0.0, gross * tap_correction(1.0, 0.0, 0.0, bath).unwrap(), gross, 53.0, lost, 0.0, 1.0, 1.0, 0.0, 1.0],
+            &[tank[0], tank[1], 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.5, 6.0 * tank[0]],
+            &[1.0, -air.q_spec / machines, -air.q_cond / machines, (1.0 - air.inside) * air.a_cond / machines, air.fan / machines, 0.6, 1.0, lowest],
+            // The columns `dhw-extract` of `heat-pump-performance-table`, which are lines (p. 785).
+            &lines(&[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], (20.0, 45.0), [pivot[0], 0.02, -0.02], [pivot[1], 0.01, -0.01]),
+            &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 0.0, 65.0],
+        ])
+    };
+    // The unit heats 75 m² alone and 40 % of 17 m² more; electric radiators heat the rest (p. 532).
+    let unit = 0.75 + 0.17 * 0.4;
+    let rest = 1.0 - unit;
+    let rooms = joined(&[&[5.0, 2.0, unit, 2.0], &split_unit()[0], &[rest, 0.0, 2000.0]]);
+    let first = heater(0.4, 2.0, Bath::Standard, [3.0, 0.014], [200.0, 1.5], [3.3, 0.35], 1.0, 5.0);
+    let second = heater(0.6, 4.0, Bath::Showers, [8.0, 0.012], [100.0, 1.1], [3.0, 0.25], 3.0, 7.0);
+    ([0.95 * unit + 0.7 * rest, 0.5, 0.2 * rest, 1.8, 0.0, 1.0], joined(&[&first, &rooms]), joined(&[&[0.0, 0.0, 3.0], &second, &[0.0]]))
 }

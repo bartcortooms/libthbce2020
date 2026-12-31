@@ -9,6 +9,7 @@ pub mod air_units;
 pub mod api;
 pub mod balanced;
 pub mod bbio;
+pub mod beside;
 pub mod boiler;
 pub mod calendar;
 pub mod climate;
