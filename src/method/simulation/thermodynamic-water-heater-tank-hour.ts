@@ -10,7 +10,7 @@ import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from
 import { prepareDhMiEcsDemand, type DhMiEcsDemandEmitter, type DhEcsColdWaterHour } from '../core/thermal-model/dh-ecs-demand.js';
 import { calculateDhStorageSecondaryDistributionHour, type DhRecoveredWaterHeat,
   resolveEcsHeatedPipeLength, type EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-hot-water.js';
-import { isAtPlace, prepareTankPlace, tankAmbientConvention, type RoomSeasons, type TankPlace } from '../core/thermal-model/tank-place.js';
+import { airAroundGenerationC, isAtPlace, prepareTankPlace, tankAmbientConvention, type RoomSeasons, type TankPlace } from '../core/thermal-model/tank-place.js';
 import { prepareHotWaterLoop, type LoopedSecondaryHour, type LoopedTankSecondaryDeclaration, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import { prepareThermodynamicWaterHeaterStorage, type ThermodynamicWaterHeaterStorageSystem,
   type IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
@@ -181,7 +181,9 @@ export function prepareThermodynamicWaterHeaterHour(
   // AMB-300: one machine is one generation, so the air around it follows the seasons of the rooms (p. 670).
   const ofRoomMachine = isOnRoomMachine(system);
   const emitter = prepareDhMiEcsDemand(system.emitter, servesOutlets);
-  const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, room20C ? HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
+  // For a tank with only an element our hypothesis holds in the heated volume alone.
+  const cool = room20C && (system.location === 'HEATED_VOLUME' || !isTankElement(system.generator));
+  const place = prepareTankPlace(system.location, { ...system.secondary, primaryNetwork: 'NONE' }, cool ? HYPOTHESIS_AMBIENT_C : THERMODYNAMIC_WATER_HEATER_AMBIENT_C);
   if (!isAtPlace(tank.position, system.location)) throw new Error('Thermodynamic water heater location and tank position must name the same place.');
   const lengthResolution = resolveEcsHeatedPipeLength(place.insidePipes, context, system.emitter);
   const secondary = Object.freeze(lengthResolution.secondary);
@@ -208,8 +210,12 @@ export function prepareThermodynamicWaterHeaterHour(
 
   /** AMB-062 named start tuple, as for the direct-Joule tank. */
   // A declaration for Cep holds the state before the first hour, and our hypothesis leaves it as it is. It changes no hour: see `startAmbient`.
-  const startAmbient = mode === 'TH_C' ? celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_AMBIENT_C)) : place.startAmbient;
+  const alone = celsiusToKelvin(celsius(THERMODYNAMIC_WATER_HEATER_AMBIENT_C));
+  // AMB-300: the year begins in the heating season of the machine of the rooms.
+  const startAmbient = ofRoomMachine ? celsiusToKelvin(celsius(airAroundGenerationC({ heating: true, cooling: false }))) : mode === 'TH_C' ? alone : place.startAmbient;
   const initialCheckpoint = (): IndirectHpStorageCheckpoint => tank.initialCheckpoint(startAmbient);
+  /** What a declaration for Cep that was written before version 0.24.0 holds for a tank on the machine of the rooms. It is still taken. */
+  const formerStart = ofRoomMachine && mode === 'TH_C' ? tank.initialCheckpoint(alone) : undefined;
 
   const evaluate = (input: ThermodynamicWaterHeaterHourInput) => {
     if (!input || input.coldWaterBasis !== 'SITE_CORRECTED' || input.coldWater?.endHour !== input.endHour) {
@@ -265,7 +271,7 @@ export function prepareThermodynamicWaterHeaterHour(
     ...(lengthResolution.provenance === undefined ? {} : { heatedPipeLengthProvenance: lengthResolution.provenance }),
     preparedSecondary: secondary, loopRecovery: loop?.recovered, volume: tank.volume,
     emitterId: emitter.emitterId, secondaryNetworkId: secondary.networkId,
-    standingLoss: tank.standingLoss, condenser, initialCheckpoint, evaluate,
+    standingLoss: tank.standingLoss, condenser, initialCheckpoint, formerStart, evaluate,
     ambientConvention: waterHeaterAmbientConvention(system, mode, room20C),
     controllerConvention: tankControllerConvention(system.tank.productionType),
     idleConvention: 'REQ-081:PROGRAMMED_HOURS_BOOK_WAUX0_TO_ECS' as const,
