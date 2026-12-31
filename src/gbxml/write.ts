@@ -37,7 +37,7 @@ function wallOf({ shape, envelope }: House, { spaces, skin }: HouseFace): Constr
   return between('wall:' + skin.wall, (skin.wall ? envelope.wallTypes?.[skin.wall] : envelope.wall)?.uValue, films.wall, shape.wallThicknessM)
 }
 function floorOf({ shape, envelope }: House, { spaces: [space, below], skin }: HouseFace): Construction | undefined {
-  if (space === 'sunspace') return { key: 'sunspace-floor', u: envelope.sunspace?.floor.uValue }
+  if (space === 'sunspace') return between('sunspace-floor', envelope.sunspace?.floor.uValue, films.floor)
   if (space === 'garage') return undefined
   if (below === 'garage') return between('garage-ceiling', envelope.garageCeiling?.uValue, films.floor)
   if (below) return { key: 'floor-between', thickM: shape.intermediateFloorM }
@@ -55,7 +55,7 @@ const UNKNOWN: Construction = { key: 'not-declared' }
 function constructionOf(house: House, face: HouseFace): Construction {
   const [space] = face.spaces, { sunspace } = house.envelope
   if (face.normal[2] < -near) return floorOf(house, face) ?? UNKNOWN
-  if (space === 'sunspace') return isUpright(face) ? { key: 'sunspace-walls', u: sunspace?.walls.uValue } : { key: 'sunspace-roof', u: sunspace?.roof.uValue }
+  if (space === 'sunspace') return isUpright(face) ? between('sunspace-walls', sunspace?.walls.uValue, films.wall) : between('sunspace-roof', sunspace?.roof.uValue, films.roof)
   // The walls of a garage and the slopes over an attic have no U in the declaration.
   if (space !== 'ground' && space !== 'upper') return UNKNOWN
   return isUpright(face) ? wallOf(house, face) : coverOf(house, face)

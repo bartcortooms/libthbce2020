@@ -84,7 +84,7 @@ The choices that are ours:
 
 - **Inner faces.** Walls and floors have no thickness, and lie where the calculation measures them. So the areas are those of `measureShape`. The house is lower by the thickness of the floor between its levels. A program that expects the middle of a wall finds the house smaller. The thickness is in the construction.
 - **True north.** The coordinates are turned, and `CADModelAzimuth` is 0. The schema does not say which way that angle counts.
-- **R beside U.** The U of the declaration includes the air on both faces. The material has the resistance without it, by the values of Annexe IV §1.3.2, Table 1. A slab has only its own resistance, because the soil is for the program to calculate.
+- **R beside U.** The U of the declaration includes the air on both faces. The material has the resistance without it, by the values of Annexe IV §1.3.2, Table 1. A slab has only its own resistance, because the soil is for the program to calculate. The floor of a sunspace has the resistance that follows from its U, with the soil if that U counts it. A program may read the resistance alone: OpenStudio does.
 - **What has no U in the declaration**, such as the walls of a garage and the slopes over an attic, has the construction `not-declared`, with a name and no values. The schema asks for a construction on every surface.
 - **A wall with a neighbour** is an `InteriorWall` with one space.
 - **The garage** keeps its outside width and depth, moved to the inner face of the wall of the house.
@@ -92,6 +92,10 @@ The choices that are ours:
 
 `notes` lists what is in `other-form` and what is `left-out`, as codes. Left out are the thermal bridges with their ψ, the equipment, the airtightness, the inertia, the rooms, the shutters, what gives shade, the colours and the ceilings of the regulation. Of a sloping roof beside a smaller upper floor the declaration has an area and no planes: its ceiling is written as a flat roof (`LOWER_ATTIC_FLAT`).
 
-It was read back with our own reader and by the Atelier, and its elements were compared with those that Revit writes. The files of the example, of described houses and of every shape in the tests are valid by the schema 7.03. No other program has opened it yet. The schema is not kept here. With a copy of it, `GBXML_SCHEMA=/path/to/schema.xsd npx vitest run tests/gbxml-write.test.js` also checks the file against it.
+It was read back with our own reader and by the Atelier, and its elements were compared with those that Revit writes. The files of the example, of described houses and of every shape in the tests are valid by the schema 7.03.
+
+**Opened by another program.** [OpenStudio](https://github.com/NatLabRockies/OpenStudio) 3.11.0 read 22 of these files, among them every shape in the tests. Every space is closed. The volumes, the areas, the direction and slope of each surface, the size, U, solar factor and light transmission of each window and the resistance of each wall, roof and slab are those of the file. A wall with a neighbour loses nothing there, a slab lies on the ground, and a window towards a sunspace belongs to both spaces. A `not-declared` construction, and a floor between two levels, has no resistance there: give them one before you calculate. No commercial program has opened a file yet.
+
+The schema is not kept here. With a copy of it, `GBXML_SCHEMA=/path/to/schema.xsd npx vitest run tests/gbxml-write.test.js` also checks the file against it.
 
 In the Atelier, open **Enregistrer · Save**, then **Données et formats techniques · Data and technical formats**, and save **La maison au format gbXML · The house in gbXML format**. The page then lists what the file says in another form and what it leaves out.
