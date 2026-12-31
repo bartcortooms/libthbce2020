@@ -186,7 +186,7 @@ impl Past {
 }
 
 /// Rule `COOLING_START_THRESHOLD`: when the cooling of homes starts in the Bbio and in the Cep. The published text is that of `season-of-the-day` (pp. 91 to 93, Eqs. 82 to 84 and 88).
-/// The sum runs over 27 days and not 28, and an hour compares its own limit with the temperature of the hour before.
+/// The sum begins on day 7 as in the text, runs over 27 days and not 28, and an hour compares its own limit with the temperature of the hour before.
 #[derive(Clone, Debug, Default)]
 pub struct StartOfCooling {
     /// K above the limit in every hour of the year so far, and whether people were there.
@@ -197,6 +197,8 @@ pub struct StartOfCooling {
 impl StartOfCooling {
     /// 27 days.
     const HOURS: usize = 648;
+    /// 9 h legal time on day 7, where the sum of Eq. 82 begins.
+    const FIRST: usize = 152;
     /// The occupied hours of four weeks to which the text compares those of the sum: 4 times 132.
     const USUAL: f64 = 528.0;
     /// Not in any text: found from the days on which real calculations start their cooling.
@@ -213,7 +215,7 @@ impl StartOfCooling {
 
     /// The sum in °C·h and the one that starts the cooling, over the hours so far.
     pub fn sums(&self) -> (f64, f64) {
-        let last = &self.over[self.over.len().saturating_sub(Self::HOURS)..];
+        let last = &self.over[self.over.len().saturating_sub(Self::HOURS).max(Self::FIRST).min(self.over.len())..];
         let people = last.iter().filter(|x| x.1).count() as f64;
         (last.iter().map(|x| x.0).sum(), 40.0 * f64::max(0.5, (people + Self::MORE) / Self::USUAL))
     }

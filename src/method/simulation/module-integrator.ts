@@ -402,6 +402,9 @@ const blindKeepsUValue = (bbio: BbioComparisonProfile | undefined, comfort: DhCo
 /** Our hypothesis NO_HORIZON_ON_WALLS (AMB-365), in the profile of whichever figure is calculated. Thermal bridges and windows keep their horizon. */
 const leavesWallsWithoutHorizon = (bbio?: BbioComparisonProfile, comfort?: DhComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
   usesBbioRule(bbio, 'NO_HORIZON_ON_WALLS') || usesDhRule(comfort, 'NO_HORIZON_ON_WALLS') || usesEnergyRule(energy, 'NO_HORIZON_ON_WALLS');
+/** Our hypothesis BRIDGE_HORIZONTAL_SUN (AMB-591), for Bbio and Cep. DH has its own basis. */
+const bridgesUnderFlatSun = (bbio?: BbioComparisonProfile, energy?: EnergyComparisonProfile): boolean =>
+  usesBbioRule(bbio, 'BRIDGE_HORIZONTAL_SUN') || usesEnergyRule(energy, 'BRIDGE_HORIZONTAL_SUN');
 /** Our hypothesis WINDOW_FACTORS_BY_SEASON (AMB-541), for DH. */
 const takesWindowFactorsBySeason = (mode: CalculationMode, comfort?: DhComparisonProfile): boolean =>
   mode === CalculationMode.TH_D && usesDhRule(comfort, 'WINDOW_FACTORS_BY_SEASON');
@@ -517,6 +520,7 @@ export class ModuleIntegrator {
   private readonly assumedShutterLimits: boolean;
   /** AMB-365: walls, roofs and floors get the sun as if no horizon stood before them. Trees are a mask of their own (§3.2.3.15) and stay. */
   private readonly wallsWithoutHorizon: boolean;
+  private readonly bridgesUnderFlatSun: boolean;
   private readonly windowFactorsBySeason: boolean;
   /** W of the lamps of each group in this hour and the one before, by hour. Only with LAMPS_WARM_NEXT_HOUR. */
   private readonly lampsOfHours: Map<number, ReadonlyMap<string, Watts>> | undefined;
@@ -648,6 +652,7 @@ export class ModuleIntegrator {
     }
     this.blindKeepsUValue = blindKeepsUValue(bbioProfile, comfortProfile);
     this.blindAsInBbio = usesDhRule(comfortProfile, 'BLIND_AS_IN_BBIO');
+    this.bridgesUnderFlatSun = bridgesUnderFlatSun(bbioProfile, energyProfile);
     this.wallsWithoutHorizon = leavesWallsWithoutHorizon(bbioProfile, comfortProfile, energyProfile);
     this.windowFactorsBySeason = takesWindowFactorsBySeason(this.mode, comfortProfile);
     if (lampsWarmNextHour(bbioProfile, comfortProfile, energyProfile)) this.lampsOfHours = new Map();
@@ -1222,7 +1227,7 @@ export class ModuleIntegrator {
           this.describeBridge
         )
       : calculateThermalBridgeRadiationByGroup(...bridgeArguments, this.recordBridgeAssumption,
-          usesBbioRule(this.bbioProfile, 'BRIDGE_HORIZONTAL_SUN') ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined, this.describeBridge);
+          this.bridgesUnderFlatSun ? 'OWN_HYPOTHESIS:BRIDGE_SUN' : undefined, this.describeBridge);
 
     // WeatherData requires both radiation fields. Validate them before any
     // consumer (including the daylight derivation) so a malformed record
