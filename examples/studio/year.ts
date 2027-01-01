@@ -66,7 +66,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
   if (root.hidden) return root.replaceChildren()
   const place = home()
   if (!place) return
-  const { near, hour, period, fig } = state as State,
+  const { near, hour, hourOf, period, fig } = state as State,
     layers = layersOf(fig, run!)
   // They stand in the order of their buttons, whatever was asked for first.
   const offered = [['', names()[fig].short], ...layers] as [string, string][],
@@ -143,7 +143,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
     run: run!,
     before,
     delta: state.delta && Boolean(before),
-    now: { near, period, hour },
+    now: { near, period, hour, hourOf },
     onMove: move,
     peaks,
     others,

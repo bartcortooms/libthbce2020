@@ -108,8 +108,9 @@ function numbersOfFlats({ building, declarations }, timetables) {
 
 /** What offices and teaching declare, but for what each figure reads by itself. */
 const OFFICE_FIELDS = new Set(['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'ceilingFans', 'start'])
-/** The lamps of the project in a room. A detector or a dimmer only counts by its number. */
-export const lampsOf = ({ lamps }) => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps.presenceControl, lamps.daylightControl, lamps.separateDaylightControl ? 2 : 1, lamps.desk?.illuminanceLux ?? 0, lamps.desk?.wattsPerM2PerLux ?? 0]
+/** The lamps of a room, which the method fixes in some. A detector or a dimmer only counts by its number. */
+export const lampsOf = (room, usage) => lampNumbers(lib.requireLamps(room, usage, 'The fast calculation'))
+const lampNumbers = lamps => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps.presenceControl, lamps.daylightControl, lamps.separateDaylightControl ? 2 : 1, lamps.desk?.illuminanceLux ?? 0, lamps.desk?.wattsPerM2PerLux ?? 0]
 /** The tanks, each with its part of the taps. */
 /** Whether the project has no hot water and the rules leave out the tanks that the text assumes (AMB-397). */
 export const hasNoWater = (ids, hotWater) => hotWater?.kind === 'NONE_IN_THE_PROJECT' && ids.includes('NO_ASSUMED_HOT_WATER')

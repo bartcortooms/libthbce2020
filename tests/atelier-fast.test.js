@@ -32,6 +32,8 @@ import { importRseeOffice, inspectRsee } from '../dist/index.js'
 import { readHouse, withMixed } from '../examples/studio/study-read.ts'
 import { electricOffice } from './rsee-office-file.js'
 import { onOnePlant } from './rsee-mixed-file.js'
+import { equipped } from './rsee-office-groups-file.js'
+import { usedAs } from './rsee-teaching-file.js'
 
 const files = {},
   engine = gzipSync(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))).toString('base64'),
@@ -165,6 +167,29 @@ describe('The fast calculation beside the library', () => {
     expect(need.values.bbio).toBeCloseTo(need.ofPart.bbio, 9)
     expect([summer, energy]).toEqual([dh, undefined])
   }, 60000)
+
+  it('gives those of a shop in two groups, and the DH of each', async () => {
+    page(engine, { 'weather-H1c-now': weatherOf('H1c') })
+    const [whole, divided] = await Promise.all(
+      [[1], [0.25, 0.75]].map(async shares => {
+        const xml = usedAs(equipped(...shares), 17),
+          { json } = readHouse(xml, inspectRsee(xml).buildings, 0),
+          inputs = { example: 'custom', json: withLight(json), climate: 'open', future: 'now' }
+        return () => mains.map(fig => quickOf(signature(inputs, files), fig)).concat(inputs)
+      })
+    )
+    await all(
+      [whole, divided].map(of => ({ inputs: of().at(-1), files, fig: 'dh', quick: true })),
+      () => {},
+      () => [whole, divided].every(of => of()[1])
+    )
+    // Two groups that are alike have the temperatures of one, and the same equipment serves them.
+    const [, dh, cep] = whole(),
+      [bbio, summer, energy] = divided()
+    expect(bbio.values.bbio).toBeGreaterThan(0)
+    expect(summer.dhOf).toEqual([expect.closeTo(dh.values.dh, 3), expect.closeTo(dh.values.dh, 3)])
+    expect(energy.values.cep).toBeCloseTo(cep.values.cep, 6)
+  })
 
   it('gives the figures of flats and offices on one boiler, and those of the part on screen (AMB-462)', async () => {
     const xml = onOnePlant(),

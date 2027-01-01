@@ -6,7 +6,32 @@ import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
 export type UseWithoutHomes =
-  3 | 4 | 5 | 6 | 7 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18
+  | 19
+  | 20
+  | 21
+  | 22
+  | 23
+  | 24
+  | 25
+  | 26
+  | 27
+  | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -17,8 +42,8 @@ interface UseWords {
   title: string
   /** In a list of buildings, and before a category. */
   kind: string
-  /** After an area. */
-  ofArea: string
+  /** With its area: « 100 m² de commerce ». */
+  sized: (area: string) => string
   /** « d’une école primaire » */
   ofOne: string
   the: string
@@ -75,7 +100,7 @@ const noStudyOf = (fr: string, en: string): UseWords['compared'] => {
 }
 /** What both kinds of canteens have in common. */
 const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
-  ofArea: L('de cantine scolaire', 'of school canteen'),
+  sized: area => L(`${area} de cantine scolaire`, `a school canteen of ${area}`),
   ofOne: L('d’une cantine scolaire', 'of a school canteen'),
   the: L('la cantine', 'the canteen'),
   of: L('de la cantine', 'of the canteen'),
@@ -94,7 +119,7 @@ const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
 /** What the four kinds of restaurants have in common. Their rooms and appliances are those of a canteen. */
 const restaurant = (): Omit<UseWords, 'title' | 'kind'> => ({
   ...canteen(),
-  ofArea: L('de restaurant', 'of restaurant'),
+  sized: area => L(`${area} de restaurant`, `a restaurant of ${area}`),
   ofOne: L('d’un restaurant', 'of a restaurant'),
   the: L('le restaurant', 'the restaurant'),
   of: L('du restaurant', 'of the restaurant'),
@@ -121,7 +146,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   3: () => ({
     title: L('Des bureaux.', 'Offices.'),
     kind: L('bureaux', 'offices'),
-    ofArea: L('de bureaux', 'of offices'),
+    sized: area => L(`${area} de bureaux`, `${area} of offices`),
     ofOne: L('de bureaux', 'of offices'),
     the: L('les bureaux', 'the offices'),
     of: L('des bureaux', 'of the offices'),
@@ -169,7 +194,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   4: () => ({
     title: L('Une école primaire.', 'A primary school.'),
     kind: L('école primaire', 'primary school'),
-    ofArea: L('d’école primaire', 'of primary school'),
+    sized: area => L(`${area} d’école primaire`, `a primary school of ${area}`),
     ofOne: L('d’une école primaire', 'of a primary school'),
     the: L('l’école', 'the school'),
     of: L('de l’école', 'of the school'),
@@ -187,7 +212,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   5: () => ({
     title: L('Un collège ou un lycée.', 'A secondary school.'),
     kind: L('collège ou lycée', 'secondary school'),
-    ofArea: L('de collège ou de lycée', 'of secondary school'),
+    sized: area => L(`${area} de collège ou de lycée`, `a secondary school of ${area}`),
     ofOne: L('d’un collège ou d’un lycée', 'of a secondary school'),
     the: L('l’établissement', 'the school'),
     of: L('de l’établissement', 'of the school'),
@@ -205,7 +230,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   7: () => ({
     title: L('Un bâtiment d’enseignement supérieur ou de recherche.', 'A building for higher education or research.'),
     kind: L('enseignement supérieur', 'higher education'),
-    ofArea: L('d’enseignement supérieur', 'of higher education'),
+    sized: area => L(`${area} d’enseignement supérieur`, `a building of ${area} for higher education`),
     ofOne: L('d’un bâtiment d’enseignement supérieur', 'of a building for higher education'),
     the: L('le bâtiment', 'the building'),
     of: L('du bâtiment', 'of the building'),
@@ -265,7 +290,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   25: () => ({
     title: L('Un gymnase.', 'A sports hall.'),
     kind: L('gymnase', 'sports hall'),
-    ofArea: L('de gymnase', 'of sports hall'),
+    sized: area => L(`${area} de gymnase`, `a sports hall of ${area}`),
     ofOne: L('d’un gymnase', 'of a sports hall'),
     the: L('le gymnase', 'the sports hall'),
     of: L('du gymnase', 'of the sports hall'),
@@ -305,7 +330,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   17: () => ({
     title: L('Un commerce.', 'A shop.'),
     kind: L('commerce', 'shop'),
-    ofArea: L('de commerce', 'of shop'),
+    sized: area => L(`${area} de commerce`, `a shop of ${area}`),
     ofOne: L('d’un commerce', 'of a shop'),
     the: L('le commerce', 'the shop'),
     of: L('du commerce', 'of the shop'),
@@ -327,7 +352,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   6: () => ({
     title: L('Une médiathèque.', 'A library.'),
     kind: L('médiathèque', 'library'),
-    ofArea: L('de médiathèque', 'of library'),
+    sized: area => L(`${area} de médiathèque`, `a library of ${area}`),
     ofOne: L('d’une médiathèque', 'of a library'),
     the: L('la médiathèque', 'the library'),
     of: L('de la médiathèque', 'of the library'),
@@ -345,7 +370,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   12: () => ({
     title: L('Une crèche.', 'A crèche.'),
     kind: L('crèche', 'crèche'),
-    ofArea: L('de crèche', 'of crèche'),
+    sized: area => L(`${area} de crèche`, `a crèche of ${area}`),
     ofOne: L('d’une crèche', 'of a crèche'),
     the: L('la crèche', 'the crèche'),
     of: L('de la crèche', 'of the crèche'),
@@ -360,10 +385,40 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     ),
     compared: noStudyOf('de crèche', 'a crèche')
   }),
+  8: () => ({
+    title: L('Un hôtel de 0 à 2 étoiles, partie nuit.', 'A hotel of 0 to 2 stars, its night part.'),
+    kind: L('hôtel de 0 à 2 étoiles, partie nuit', 'hotel of 0 to 2 stars, night part'),
+    sized: area => L(`${area} d’hôtel, partie nuit`, `the night part of a hotel (${area})`),
+    ofOne: L('d’un hôtel', 'of a hotel'),
+    the: L('l’hôtel', 'the hotel'),
+    of: L('de l’hôtel', 'of the hotel'),
+    inside: L('dans l’hôtel', 'in the hotel'),
+    this: L('cet hôtel', 'this hotel'),
+    assumedEmpty: L('hôtel supposé vide', 'hotel assumed empty'),
+    empty: L('hôtel vide', 'empty hotel'),
+    occupied: L('hôtel occupé', 'hotel in use'),
+    rooms: L('chambres, circulations, sanitaires, locaux de service', 'bedrooms, circulation, toilets, service rooms'),
+    compared: noStudyOf('d’hôtel', 'a hotel')
+  }),
+  9: () => ({
+    title: L('Un hôtel de 3 à 5 étoiles, partie nuit.', 'A hotel of 3 to 5 stars, its night part.'),
+    kind: L('hôtel de 3 à 5 étoiles, partie nuit', 'hotel of 3 to 5 stars, night part'),
+    sized: area => L(`${area} d’hôtel, partie nuit`, `the night part of a hotel (${area})`),
+    ofOne: L('d’un hôtel', 'of a hotel'),
+    the: L('l’hôtel', 'the hotel'),
+    of: L('de l’hôtel', 'of the hotel'),
+    inside: L('dans l’hôtel', 'in the hotel'),
+    this: L('cet hôtel', 'this hotel'),
+    assumedEmpty: L('hôtel supposé vide', 'hotel assumed empty'),
+    empty: L('hôtel vide', 'empty hotel'),
+    occupied: L('hôtel occupé', 'hotel in use'),
+    rooms: L('chambres, circulations, sanitaires, locaux de service', 'bedrooms, circulation, toilets, service rooms'),
+    compared: noStudyOf('d’hôtel', 'a hotel')
+  }),
   10: () => ({
     title: L('Un hôtel de 0 à 2 étoiles, partie jour.', 'A hotel of 0 to 2 stars, its day part.'),
     kind: L('hôtel de 0 à 2 étoiles, partie jour', 'hotel of 0 to 2 stars, day part'),
-    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    sized: area => L(`${area} d’hôtel, partie jour`, `the day part of a hotel (${area})`),
     ofOne: L('d’un hôtel', 'of a hotel'),
     the: L('l’hôtel', 'the hotel'),
     of: L('de l’hôtel', 'of the hotel'),
@@ -381,7 +436,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   11: () => ({
     title: L('Un hôtel de 3 à 5 étoiles, partie jour.', 'A hotel of 3 to 5 stars, its day part.'),
     kind: L('hôtel de 3 à 5 étoiles, partie jour', 'hotel of 3 to 5 stars, day part'),
-    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    sized: area => L(`${area} d’hôtel, partie jour`, `the day part of a hotel (${area})`),
     ofOne: L('d’un hôtel', 'of a hotel'),
     the: L('l’hôtel', 'the hotel'),
     of: L('de l’hôtel', 'of the hotel'),
@@ -396,10 +451,48 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     ),
     compared: noStudyOf('d’hôtel', 'a hotel')
   }),
+  19: () => ({
+    title: L('Un établissement sanitaire avec hébergement.', 'A care home.'),
+    kind: L('établissement sanitaire avec hébergement', 'care home'),
+    sized: area => L(`${area} d’établissement sanitaire avec hébergement`, `a care home of ${area}`),
+    ofOne: L('d’un établissement sanitaire avec hébergement', 'of a care home'),
+    the: L('l’établissement', 'the care home'),
+    of: L('de l’établissement', 'of the care home'),
+    inside: L('dans l’établissement', 'in the care home'),
+    this: L('cet établissement', 'this care home'),
+    assumedEmpty: L('établissement supposé vide', 'building assumed empty'),
+    empty: L('établissement vide', 'empty building'),
+    occupied: L('établissement occupé', 'building in use'),
+    rooms: L(
+      'chambres, salles communes, bureaux, circulations, sanitaires, locaux de service',
+      'bedrooms, common rooms, offices, circulation, toilets, service rooms'
+    ),
+    compared: noStudyOf('d’établissement sanitaire avec hébergement', 'a care home')
+  }),
+  20: () => ({
+    title: L('Un établissement de santé, partie nuit.', 'A health establishment, its night part.'),
+    kind: L('établissement de santé, partie nuit', 'health establishment, night part'),
+    sized: area =>
+      L(`${area} d’établissement de santé, partie nuit`, `the night part of a health establishment (${area})`),
+    ofOne: L('d’un établissement de santé', 'of a health establishment'),
+    the: L('l’établissement de santé', 'the health establishment'),
+    of: L('de l’établissement de santé', 'of the health establishment'),
+    inside: L('dans l’établissement de santé', 'in the health establishment'),
+    this: L('cet établissement de santé', 'this health establishment'),
+    assumedEmpty: L('établissement supposé vide', 'building assumed empty'),
+    empty: L('établissement vide', 'empty building'),
+    occupied: L('établissement occupé', 'building in use'),
+    rooms: L(
+      'chambres, salles de soins, salles d’attente et de consultation, bureaux, aire de production, circulations, sanitaires, douches',
+      'bedrooms, care rooms, waiting and consulting rooms, offices, production area, circulation, toilets, showers'
+    ),
+    compared: noStudyOf('d’établissement de santé', 'a health establishment')
+  }),
   21: () => ({
     title: L('Un établissement de santé, partie jour.', 'A health establishment, its day part.'),
     kind: L('établissement de santé, partie jour', 'health establishment, day part'),
-    ofArea: L('d’établissement de santé, partie jour', 'of health establishment, day part'),
+    sized: area =>
+      L(`${area} d’établissement de santé, partie jour`, `the day part of a health establishment (${area})`),
     ofOne: L('d’un établissement de santé', 'of a health establishment'),
     the: L('l’établissement de santé', 'the health establishment'),
     of: L('de l’établissement de santé', 'of the health establishment'),
@@ -417,7 +510,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   22: () => ({
     title: L('Une aérogare.', 'An airport terminal.'),
     kind: L('aérogare', 'airport terminal'),
-    ofArea: L('d’aérogare', 'of airport terminal'),
+    sized: area => L(`${area} d’aérogare`, `an airport terminal of ${area}`),
     ofOne: L('d’une aérogare', 'of an airport terminal'),
     the: L('l’aérogare', 'the airport terminal'),
     of: L('de l’aérogare', 'of the airport terminal'),
@@ -435,7 +528,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   23: () => ({
     title: L('Un bâtiment industriel ou artisanal, en 3 × 8 h.', 'An industrial building that works in three shifts.'),
     kind: L('industrie ou artisanat, 3 × 8 h', 'industry, three shifts'),
-    ofArea: L('d’industrie en 3 × 8 h', 'of industry in three shifts'),
+    sized: area => L(`${area} d’industrie en 3 × 8 h`, `an industrial building of ${area} that works in three shifts`),
     ofOne: L('d’un bâtiment industriel ou artisanal', 'of an industrial building'),
     the: L('le bâtiment industriel', 'the industrial building'),
     of: L('du bâtiment industriel', 'of the industrial building'),
@@ -456,7 +549,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'An industrial building, open from 8 to 18 h.'
     ),
     kind: L('industrie ou artisanat, 8 h à 18 h', 'industry, 8 to 18 h'),
-    ofArea: L('d’industrie, de 8 h à 18 h', 'of industry, 8 to 18 h'),
+    sized: area =>
+      L(`${area} d’industrie, de 8 h à 18 h`, `an industrial building of ${area} that works from 8 to 18 h`),
     ofOne: L('d’un bâtiment industriel ou artisanal', 'of an industrial building'),
     the: L('le bâtiment industriel', 'the industrial building'),
     of: L('du bâtiment industriel', 'of the industrial building'),
@@ -474,7 +568,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
   18: () => ({
     title: L('Des vestiaires seuls.', 'Changing rooms on their own.'),
     kind: L('vestiaires', 'changing rooms'),
-    ofArea: L('de vestiaires', 'of changing rooms'),
+    sized: area => L(`${area} de vestiaires`, `changing rooms of ${area}`),
     ofOne: L('d’un bâtiment de vestiaires', 'of a building of changing rooms'),
     the: L('le vestiaire', 'the changing room'),
     of: L('du vestiaire', 'of the changing room'),
@@ -484,12 +578,16 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     empty: L('vestiaire vide', 'empty changing room'),
     occupied: L('vestiaire occupé', 'changing room in use'),
     rooms: L('vestiaires et sanitaires, douches, circulations', 'changing rooms and toilets, showers, circulation'),
+    appliances: L(
+      'Les autres appareils ne sont comptés ni ici ni dans le Cep. La méthode ne compte pas non plus leur chaleur.',
+      'Other appliances are counted neither here nor in Cep. The method does not count their heat either.'
+    ),
     compared: noStudyOf('de vestiaires', 'changing rooms')
   }),
   28: () => ({
     title: L('Un établissement sportif privé.', 'A private sports building.'),
     kind: L('établissement sportif privé', 'private sports building'),
-    ofArea: L('d’établissement sportif privé', 'of private sports building'),
+    sized: area => L(`${area} d’établissement sportif privé`, `a private sports building of ${area}`),
     ofOne: L('d’un établissement sportif privé', 'of a private sports building'),
     the: L('l’établissement', 'the building'),
     of: L('de l’établissement', 'of the building'),
@@ -510,6 +608,21 @@ export const wordsOfUsage = (usage: number | undefined) => (isKnown(usage) ? wor
 const zonesOf = (house: unknown) => (house as Zoned | undefined)?.building?.zones
 /** The words for a building without homes. Nothing for a house or flats. */
 export const useWords = (house: unknown) => wordsOfUsage(zonesOf(house)?.[0]?.usage)
+/** Uses for whose appliances the method has no heat in any of their rooms: restaurants, canteens, sports buildings and changing rooms. */
+const withoutApplianceHeat = [13, 14, 15, 16, 18, 25, 26, 27, 28]
+export const hasApplianceHeat = (house: unknown) => !withoutApplianceHeat.includes(zonesOf(house)?.[0]?.usage ?? 0)
+/** What gives heat inside, beside the sun and the heating. The lamps are always in it, and named where there are no appliances. */
+export const insideHeat = (house: unknown) =>
+  hasApplianceHeat(house)
+    ? L('Occupants et appareils', 'People and appliances')
+    : L('Occupants et éclairage', 'People and lighting')
+/** Offices and teaching, whose appliances are mostly computers. */
+export const hasComputers = (house: unknown) => [3, 4, 5, 7].includes(zonesOf(house)?.[0]?.usage ?? 0)
+/** Whether no study of its use was compared, for any figure. */
+export const isUncompared = (house: unknown) => {
+  const own = useWords(house)
+  return own !== undefined && !Object.values(own.compared).some(({ far }) => far)
+}
 /** Whether a declaration has no homes. Nothing of a home may be said of it. */
 export const withoutHomes = (house: unknown) => isKnown(zonesOf(house)?.[0]?.usage)
 const inGroups = (house: unknown) => zonesOf(house)?.some(({ groups }) => (groups?.length ?? 1) > 1) === true

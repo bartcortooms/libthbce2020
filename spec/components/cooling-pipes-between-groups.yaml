@@ -1,6 +1,6 @@
 id: cooling-pipes-between-groups
 title: What the cooling networks of the groups pass on to the generation
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour, page: 588 }
 how_to_use: >
   Run it once per hour for each shared network that cools, after losses-of-the-cooling-pipes and after the heat balance of the hour. It is to cooling what pipes-between-groups is to heating.
-  If the shared pipes are real, as in a block of flats, run losses-of-the-shared-cooling-pipes after it: Q_sys_fr has no losses in it. Without shared pipes the losses and the pump are 0.
+  If the shared pipes are real, as in a block of flats, run losses-of-the-shared-cooling-pipes after it: Q_sys_fr has no losses in it. That component also gives the share of each group in them. Without shared pipes the losses and the pump are 0.
   Use id_type water for cooled floors, cooled ceilings and fan coils, and air for coolers that cool the air of the rooms directly. All networks passed together have the same type (Eq. 851, p. 573).
   Never pass a network without water with id_type water. Its temperatures are 0 °C by convention (Eq. 853, p. 574), and Eq. 916 would take that for the coldest departure.
   With air, take each emitter of a group, or all its emitters on the same shared network together, as one network, because the text gives them a fictitious one (p. 588).

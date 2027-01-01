@@ -72,9 +72,13 @@ function withoutEquipment(house: unknown, fig: Figure) {
 /** Beside the DH: which hours count, against which limit, and what is left out. All of it differs from homes, or could be thought to. */
 export const howDhCounts = (house: Declared) =>
   L(
-    'Seules comptent les heures de la journée où il y a du monde. La limite de confort suit le temps des jours d’avant, entre 26 et 28 °C.',
-    `Only the hours of the day with people ${useWords(house)!.inside} count. The comfort limit follows the weather of the days before, between 26 and 28 °C.`
+    'Seules comptent les heures où il y a du monde. La limite de confort suit le temps des jours d’avant, entre 26 et 28 °C.',
+    `Only the hours with people ${useWords(house)!.inside} count. The comfort limit follows the weather of the days before, between 26 and 28 °C.`
   ) +
+  // Eq. 2544: people sleep there, as at home.
+  ((house as BioclimaticDeclaration).building.zones.some(({ usage }) => usage === 19)
+    ? L(' De 23 h à 7 h, elle reste à 26 °C.', ' From 23:00 to 7:00 it stays at 26 °C.')
+    : '') +
   ((house as BioclimaticDeclaration).building.zones.some(({ isCooled }) => isCooled)
     ? L(
         ' Il y a une climatisation, mais le DH se calcule comme si elle était éteinte.',

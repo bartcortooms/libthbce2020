@@ -20,7 +20,7 @@ import { hourColumnsCepBuilding, hourColumnsCepGroup } from '../index.js'
 import { T, fast } from './compare.js'
 import { randomEnergy } from './compare-cep.js'
 import { yearsAt } from './compare-dh.js'
-import { imported, randomCanteen, randomHall, randomPart, withRecirculation } from './compare-dh-buildings.js'
+import { imported, randomCanteen, randomHall, randomOther, randomPart, withRecirculation } from './compare-dh-buildings.js'
 import { dice } from './random-house.js'
 
 /** What the library has of an hour in the columns of the fast calculation, and what counts as the size of a quantity. The first of each pair is of homes, the second of offices. */
@@ -323,6 +323,7 @@ export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
 export const blinds = (from, number) => rooms(from, number, blinded(randomOffices))
 export const canteens = (from, number) => rooms(from, number, seed => (seed % 3 === 2 ? blinded(own => randomOffices(own, randomCanteen)) : own => randomOffices(own, randomCanteen))(seed))
+export const otherUses = (from, number) => rooms(from, number, seed => randomOffices(seed, randomOther))
 export const halls = (from, number) => rooms(from, number, seed => (seed % 3 === 2 ? blinded(own => randomOffices(own, randomHall)) : own => randomOffices(own, randomHall))(seed))
 const homes = study => profile => T.withComfortProfile(T.withEnergyProfile(study, profile), profile)
 export async function* flats(from = 0, number = 5, more = '') {
@@ -335,7 +336,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, otherUses, units, circuits, parts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

@@ -385,6 +385,9 @@ describe('a school with its canteen and its sports hall', () => {
     expect(studySize(study).replace(/\s/g, ' ')).toMatch(
       /^100 m² de collège ou de lycée, 100 m² de cantine et 100 m² de gymnase, zone H/
     )
+    expect(inBoth(() => studySize(study).replace(/\s/g, ' '))[1]).toMatch(
+      /^a secondary school of 100 m², a canteen of 100 m² and a sports hall of 100 m², zone H/
+    )
     expect(buildingName(building)).toBe('Bâtiment 1 · collège ou lycée, cantine et gymnase')
     // This file has one DH and three parts, so none of them may take it.
     expect(whole).toContain('<O_NbDegresHeures>')

@@ -503,8 +503,8 @@ describe('The files', () => {
         expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^[\d,]+$/)])
         expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /heures de la journée où il y a du monde\..*cinq études de bureaux/,
-            en: /hours of the day with people.*five studies of offices/
+            fr: /heures où il y a du monde\..*cinq études de bureaux/,
+            en: /hours with people.*five studies of offices/
           }[language]
         )
         // At night the limit of homes is 26 °C, and 350 is a threshold of homes.
@@ -792,10 +792,10 @@ describe('The files', () => {
             if (tells) await page.locator('#sheet [data-key="go-on"]').click()
             await calculated(page)
           },
-          // The figure of the building can come after that of the part on screen.
+          // The figure of the building can come after that of the part on screen, and an estimate (≈) before the exact one.
           bars = async () => {
             await page.waitForFunction(() =>
-              [...document.querySelectorAll('.twoBar > b')].every(value => value.textContent !== '…')
+              [...document.querySelectorAll('.twoBar > b')].every(value => !/^[…≈]/.test(value.textContent))
             )
             return page.locator('.twoBar > b').allInnerTexts()
           },

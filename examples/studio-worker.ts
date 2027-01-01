@@ -12,6 +12,7 @@ import { readGbxml } from '../dist/gbxml/index.js'
 import { loadFast } from '../fast/index.js'
 import { hasOfficeCep, hasOfficeDh, isExpanded, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
+import type { InParts } from './studio/parts.ts'
 import { inTurn } from './studio/in-turn.ts'
 import type { Sharing } from './studio/in-turn.ts'
 import { yearOfParts } from './studio/parts-year.ts'
@@ -45,6 +46,7 @@ import type {
   Progress
 } from '../dist/index.js'
 import type { Quick } from './studio/quick.ts'
+import { quickOfParts } from './studio/parts-quick.ts'
 import { quickOfUses } from './studio/uses-quick.ts'
 import type { Beside } from './studio/uses.ts'
 import type {
@@ -347,14 +349,26 @@ async function quickOfAll(house: Declared, climate: Climate, thD: ClimateCsv, ru
     ...(cep === undefined ? {} : { cep: { ...of({ cep, cepNr: cepNr! }), ofPart } })
   }
 }
+/** What the fast calculation knows of a building with one use in parts. */
+async function quickInParts(house: InParts, climate: Climate, thD: ClimateCsv, rules: Rules): Promise<Quick> {
+  const { values, dhOf } = quickOfParts(fast!, house, climate, study => assume(study, rules)),
+    { bbio, dh, cep, cepNr } = values,
+    limits = await ceilingsOf(house, thD)
+  return {
+    ...(bbio === undefined ? {} : { bbio: quickFigures(limits, { bbio }) }),
+    ...(dh === undefined ? {} : { dh: { ...quickFigures(limits, { dh }), dhOf } }),
+    ...(cep === undefined ? {} : { cep: quickFigures(limits, { cep, cepNr: cepNr! }) })
+  }
+}
 /** What the fast calculation knows of a house. What it refuses is left out, and the library calculates it. */
 async function quickOf({ house, thBC, thD, rules }: { house: Declared } & WorkerInput['weather']): Promise<Quick> {
   const mixed = besideOf(house) !== undefined
-  // A plant of other buildings, a building with one use in parts and an envelope alone are for the library.
-  if (!thD || thBC.bbioOnly || plantOf(house) || (isInParts(house) && !mixed)) return {}
+  // A plant of other buildings and an envelope alone are for the library.
+  if (!thD || thBC.bbioOnly || plantOf(house)) return {}
   const climate = await climateFor(siteOf(house), thBC, thD)
   fast ??= await loadFast(engine)
   if (mixed) return quickOfAll(house, climate, thD, rules)
+  if (isInParts(house)) return quickInParts(house, climate, thD, rules)
   const study = assume(prepare(house, climate), rules),
     need = fast.bbio(study),
     // The equipment of offices can be enough for the DH alone.

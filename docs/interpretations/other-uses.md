@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12), for changing rooms on their own (use 18), for the day parts of hotels (uses 10 and 11) and of health establishments (use 21) for airports (use 22) and for industry (uses 23 and 24). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, hotels, health establishments and airports, and crèches with the blinds of teaching. Industry does too, with a production hall that is lit as a sports hall. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms), [hotels, health establishments and airports](../parts.md#hotels-and-health-establishments-by-day-and-airports), [industry](../parts.md#industry)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
+The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12), for changing rooms on their own (use 18), for hotels by night (uses 8 and 9) and by day (uses 10 and 11), for care homes (use 19), for health establishments by night (use 20) and by day (use 21), for airports (use 22) and for industry (uses 23 and 24). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, hotels, health establishments and airports, and crèches with the blinds of teaching. Industry does too, with a production hall that is lit as a sports hall. The night part of a hotel and a care home have the blinds of homes. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms), [hotels, health establishments and airports](../parts.md#hotels-health-establishments-and-airports), [industry](../parts.md#industry)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
 
 ## Bbio, DH and Cep
 
@@ -30,7 +30,7 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *Cooling allowance.* 0.009 for each °C·h from 350 up to the highest DH (Tableau 335, pp. 1383 and 1384). In category 1 a restaurant with one meal a day stays below 350, so it never has one.
   - *Light, shutters and air through the windows.* The rooms of a restaurant are those of a canteen in Tableau 78 (p. 489), and those of private sports are those of a school hall (p. 491), also with a room of large volume (pp. 229 and 482). Restaurants have the shutters of « restauration » and private sports those of « autres usages » (Figure 34, pp. 195 and 196). Air crosses a sports building through open windows and not a restaurant (Tableau 43, p. 266).
   - *Shutters in the afternoon.* With two meals a day nobody is there from 15 to 17 h. That is a short absence, in which the shutters stay as by day (Eq. 52), as for a canteen with three meals.
-  - *Ceiling fans by night.* Tableau 257 lets a restaurant that is open all day have them in 0.7 of its floor at night too. Its people are there from 6 to 7 h and from 23 to 24 h. The library has fans by day alone in buildings without homes (AMB-659), and refuses others.
+  - *Ceiling fans by night.* Tableau 257 lets a restaurant that is open all day have them in 0.7 of its floor at night too. Its people are there from 6 to 7 h and from 23 to 24 h. Nobody sleeps there, so such fans may run at full speed (AMB-659).
   - *Closest rules* are those of canteens and sports halls. The physics is the same. Nothing supports or contradicts them in these uses.
   - *Not calculated:* heat taken back from cold rooms (chapter 16.23, p. 1825), which is made for restaurants.
   - *Doubt:* small, but for the hot water of use 16.
@@ -81,6 +81,7 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *Maxima.* They hold for permits from 1 May 2026. In category 3 those of libraries and crèches have a term more for Bbio, Cep and Cep,nr, by climate zone, and no use here has a highest DH. `bbioCeilingOf` and `cepCeilingsOf` ask for the category of these two.
   - *A cell without a digit.* The term of a crèche for H2b below 400 m prints « 0, » (III.I.12). We take 0, as in the same cell of every other use. *Doubt:* small.
   - *Hours of changing rooms.* Chapter 15 gives air « idem occupation ». The workbook has it for an hour longer from Monday to Saturday, to 22 h. Without people the flow is the same, so nothing changes in the Bbio. It also closes changing rooms in the first week of January, where chapter 15 names one week in December. We follow the workbook. *Doubt:* small.
+  - *A lift beside changing rooms.* Tableau 310 gives each person 402 trips a year, and the workbook has 0 in every hour of « mobilité ». Eq. 2306 (p. 1308) then divides by 0. We let the lift run when people are there. Its energy of the year follows from the trips alone. *Doubt:* small.
   - *A last hour without children.* The workbook has a crèche occupied to 19 h, and nobody in its rooms from 18 h. We follow it.
   - *Holidays of a crèche.* In some weeks of school holidays half of the children come: the rooms have half of the people and appliances, and half of the hot water is drawn. Air and light stay as they are.
   - *Light.* Tableau 78 (p. 489) prints « 0?75 » and « 0?7 » for the circulation of changing rooms. We read 0.75 and 0.7, as for every circulation with 0.80 in the same row.
@@ -130,13 +131,66 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   | Shutters: family, Pocc and Pderog | « autres usages », 0.7 and 0.1 | « autres usages », 0.7 and 0.1 | Figure 34, p. 196 |
   | Air crosses the building through open windows | yes | yes | Tableau 43, p. 266 |
 
-  - *The last week of December.* Chapter 15 says « occupée à 50 % », and the workbook has 0.5 in every table of that week, also in those for people and setpoints, which Tableaux 5 and 6 (p. 58) know as yes or no only. We take half of the people, with half of their heat and appliances, hot water, light and trips in the lift. Somebody is there, so heating and fresh air run as in any week. This is how the workbook itself treats the same words in schools, for July and August. The specification finds no row for a half and refuses such a week ([`half-a-week`](../../spec/issues/4.1-timetables.md)). It names two ways to go on: an ordinary week, or holidays. We need a value for the whole year, so we take the ordinary week for occupation, heating and cooling, and keep the half where the equations multiply (Eqs. 31, 38, 42, 46 and 54). Holidays fit less well: the workbook writes −1 for heating in holidays and not 0.5, and « occupée à 50 % » says that people come. *Doubt:* medium, for one week of winter.
+  - *The last week of December.* Chapter 15 says « occupée à 50 % », and the workbook has 0.5 in every table of that week, also in those for people and setpoints, which Tableaux 5 and 6 (p. 58) know as yes or no only. We take half of the people, with half of their heat and appliances, hot water, light and trips in the lift. Somebody is there, so heating and fresh air run as in any week. This is how the workbook itself treats the same words in schools, for July and August. The [specification](../../spec/components/zone-schedules.yaml) reads it the same way (`half-a-week`), from the text and the workbook alone. The half counts once: the workbook prints it for the building and again for its rooms, and multiplied (Eq. 38, p. 61) they would leave a quarter of the people. Holidays fit less well: the workbook writes −1 for heating in holidays and not 0.5, and « occupée à 50 % » says that people come. *Doubt:* medium, for one week of winter.
   - *The production hall* (`PRODUCTION_HALL`) is a room of large volume in these two uses (p. 482). So each window says whether it lights the hall or the other rooms, as in a [sports hall](sports-halls.md) (AMB-501).
   - *Heat of the machines.* The text has 2 W/m² in the hall, whatever is made there. Nothing of the project changes it.
   - *Maxima.* They hold for permits from 1 May 2026, and category 3 has no highest DH. All depend on the area S up to 5000 m². The Bbio has 50 − 0.01 S points more in three shifts and 65 − 0.013 S by day. The Cep,nr has 15 − 0.003 S kWh/m² more in three shifts and 265 − 0.053 S by day, and the Cep the same share of its own mean. So a small workshop that works by day may use almost four times the mean.
   - *A classed heat network* gives a building that works by day 365 − 0.073 S instead, for a permit before 2028 (p. 56). The heads of that table read « Année 2025 à 2028 » and « à partir de l’année 2028 ». We let 2028 belong to the second. `cepCeilingsOf` asks for `heatNetwork`.
   - *No hot water* in the project: heaters are assumed, as in offices (§9.24.2, p. 1294).
   - *Closest rules* are those of offices, as the same physics. Nothing supports or contradicts them here.
+- **AMB-672 · Hotels at night** (§4.1.3, chapter 15, and the tables below). These parts hold the bedrooms. They are the first uses here in which people sleep, beside homes.
+
+  | | Hotel, 0 to 2 stars (8) | Hotel, 3 to 5 stars (9) | Source |
+  | --- | --- | --- | --- |
+  | People | 18 to 9 h, every day | 18 to 9 h, every day | chapter 15 |
+  | Normal and lowered heating | 19, 16 and 7 °C | 19, 16 and 7 °C | chapter 15 |
+  | Fresh air with and without people, m³/h per m² | 3 and 3 | 2 and 2.2 | Tableau 56-1, p. 334 |
+  | Highest Bbio before the other terms | 76 | 76 | II.I and III.I.8 and 9 |
+  | Highest DH in category 1, with cooling in H2d and H3, and in category 2 | 300, 700 and 1000 °C·h | 300, 700 and 1000 °C·h | III.III and III.IV |
+  | Cep and Cep,nr before the other terms | 144 and 121 | 138 and 118 | II.II and III.II.8 and 9 |
+  | Hot water at 40 °C, L per m² and week | 22.873 | 18.98 | Tableau 277, p. 1054 |
+  | Cold plugs | 4 | 4 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 2920 | 2920 | Tableau 310, p. 1301 |
+  | Part of the floor with people by day and by night, for ceiling fans | 0.728 and 0.728 | 0.728 and 0.728 | Tableau 257, p. 996 |
+  | Shutters: family, Pocc and Pderog | homes, 0.8 and 0.25 | homes, 0.8 and 0.25 | Figure 34, p. 195 |
+  | Air crosses the building, in winter and through open windows | no and no | no and no | Tableaux 22 and 43, pp. 144, 265 and 266 |
+
+  - *Lodging.* Tableau 4 (p. 57) gives these uses the indicator of lodging. So air does not pass between storeys (§5.6.3.1.4, p. 146), and ceiling fans follow the rules for the night (AMB-659). The rules closest to official results let air pass between the storeys of homes ([AMB-366](openings.md)). Here they follow the text, because that rule rests on studies of homes alone. *Doubt:* medium, because no study of a hotel shows either.
+  - *No limit of comfort for the night.* Page 1401 lowers it while people sleep in uses 1, 2 and 19 only. Here it is that of the day.
+  - *More fresh air in an empty hotel than in a full one.* Tableau 56-1 prints 2 and then 2.2 m³/h per m² for use 9. We follow it. *Doubt:* medium.
+  - *Lamps of the bedrooms.* Page 473 fixes the lighting of bedrooms in uses 8, 9 and 19 for the Bbio and for the Cep, and gives no numbers for the Cep. We take those of the Bbio (p. 481): 2 W/m² for each 100 of the 70 lux, a switch with a clock, and daylight controlled by hand. So their lamps are not declared. *Doubt:* medium, because page 482 takes the lamps of all other rooms from the project.
+  - *Toilets with 3 to 5 stars* need 150 lux and have 0.95 in Tableau 78, where those of use 8 have 200 lux and 0.65. We take them as printed.
+  - *Hot water of use 8.* The parts of its week add up to 1.002 in the workbook. We keep them.
+  - *Maxima.* They hold for permits from 1 May 2026, and category 3 has no highest DH. In category 3 the Bbio has 0.05 more. The Cep,nr of use 9 has 81 − 0.081 S kWh/m² more up to 1000 m², and its Cep the same share of its own mean. Its Bbio does not depend on the area.
+  - *No hot water* in the project: §9.24.2 (p. 1294) names no hotel, so no heaters are assumed, and there is no Cep.
+  - *The day part* is another use, with a Cep of its own in the same building.
+- **AMB-674 · Care homes and hospitals at night** (§4.1.3, chapter 15, and the tables below). The text calls use 19 « établissements sanitaires avec hébergement », and the sheet of its timetable EHPAD. Use 20 is the night part of a health establishment, whose day part is use 21 (AMB-668).
+
+  | | Care home (19) | Health, night part (20) | Source |
+  | --- | --- | --- | --- |
+  | People | all hours, every day | all hours, every day | chapter 15 |
+  | Heating | 21 °C | 21 °C | chapter 15 |
+  | Fresh air, m³/h per m² | 4.5 | 4.5 | Tableau 56-1, p. 335 |
+  | Highest Bbio before the other terms | 174 | 164 | II.I and III.I.19 and 20 |
+  | Highest DH in category 1, with cooling in H2d and H3, and in category 2 | 900, 2400 and 2600 °C·h | 900, 2400 and 2600 °C·h | III.III and III.IV |
+  | Cep and Cep,nr before the other terms | 252 and 190 | 302 and 274 | II.II and III.II.19 and 20 |
+  | Hot water at 40 °C, L per m² and week | 2.8 | 1.68 | Tableau 277, p. 1054 |
+  | Cold plugs | 2 | 2 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 2190 | 4380 | Tableau 310, p. 1301 |
+  | Part of the floor with people by day and by night, for ceiling fans | 0.6 and 0.5 | 0.75 and 0.45 | Tableau 257, p. 995 |
+  | Shutters: family, Pocc and Pderog | homes, 0.8 and 0.25 | « hôpitaux nuit », 0.8 and 0.25 | Figure 34, p. 196 |
+  | Air crosses the building, in winter and through open windows | no and no | yes and no | Tableaux 22 and 43, pp. 144 and 266 |
+
+  - *Lodging.* Both have the indicator of lodging (p. 57), with what follows from it in AMB-672: no air between storeys, closest to official results too.
+  - *Comfort at night.* Equation 2544 (p. 1401) names the care home beside homes: from 23 to 7 h the limit of comfort is the cooling setpoint. It does not name the hospital, which adapts in all hours. *Doubt:* small.
+  - *Air crosses a hospital at night in winter,* and no other building with beds but homes. Tableau 22 prints 1, and nothing on the page shows a misprint. *Doubt:* medium.
+  - *Blinds of a hospital at night.* Its shutters have a table of their own (Figure 37-2, p. 199). Its roller blinds have that of offices in every cell (Figure 40-2, p. 202), and its Venetian blinds that of homes (Figure 43-2, p. 204). At night after a hot day both shutters and roller blinds are closed by 50 % at most (Tableau 34, p. 218). Automatic blinds follow Figures 45 and 47, for all buildings but those of homes, hotels and lodgings.
+  - *Lamps of the bedrooms.* Those of a care home are fixed, as in a hotel. Pages 18 and 473 do not name the hospital, so its bedrooms have the lamps of the project. *Doubt:* small.
+  - *Lamps at night in a hospital.* In the workbook 0.35 of the lamps burn from 21 to 5 h. All three figures multiply by it, as by the half hour of a shop (AMB-664). *Doubt:* medium, because Tableau 3 (pp. 52 and 53) calls this factor a yes or a no.
+  - *Hot water pipes of a care home.* Without a length in the project they have 6 m for 80 m² (Eq. 1729, p. 1071), as in homes, and not 0.05 m for each m². The equation says « usage d’habitation », and the only page that lists such uses (p. 1401) names use 19. *Doubt:* medium, because the ministry does not count it there in its answer RE2020 008.
+  - *Hot water.* The hospital uses 1.68 L by night and 25.2 L by day, which looks exchanged (AMB-668). We take it as printed. *Doubt:* medium, and it weighs on the Cep.
+  - *Maxima.* They hold for permits from 1 May 2026. They depend on the place and the altitude alone, and category 3 has no highest DH.
+  - *No hot water* in the project: §9.24.2 (p. 1294) names neither, so no heaters are assumed, and there is no Cep.
 
 ## In a study file
 
@@ -157,3 +211,14 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
 - **AMB-671 · Industry in a study file** (Tableau 78 and chapter 15). `Locaux_Industrie_3_8` and `Locaux_Industrie_8h_18` number the rooms from 0 to 5. The format does not explain the numbers. We read them in the order of the workbook: offices, production halls, circulation, toilets with changing rooms, showers, and service rooms.
   - *Windows.* In a group with a production hall, `Type_volume` and `Type_Baie` say which rooms each window lights (AMB-505). In a group without one they light its rooms, whatever the file says, with the note `NO_LARGE_ROOM`, as in a shop (AMB-665).
   - *Doubt:* medium. We have seen no file of these uses, and Tableau 78 has the circulation before the production hall.
+
+- **AMB-673 · Hotels at night in a study file** (Tableau 78 and chapter 15). The format has two fields for each of these uses, by the number of stars: `Locaux_Hotel_1etoile_Nuit` and `Locaux_Hotel_2etoile_Nuit` for use 8, and `Locaux_Hotel_3etoile_Nuit` and `Locaux_Hotel_4etoile_Nuit` for use 9. Each numbers the rooms from 0 to 3, and a file must have them all.
+  - *Which field.* We take the one that is not 0 in every room of the group. Where both hold numbers and differ, the file is refused. Where all are 0, every room is the first.
+  - *Order.* The format does not explain the numbers. We read them in the order of the workbook: circulation, bedrooms, toilets and service rooms. Tableau 78 begins with the bedrooms. *Doubt:* medium. We have seen no file of these uses.
+  - *Lamps of the bedrooms* in a file are not read, because the method fixes them (AMB-672).
+
+- **AMB-675 · Care homes and hospitals at night in a study file** (Tableau 78 and chapter 15). `Locaux_Residence_Medicalisee` numbers the rooms of use 19 from 0 to 5, and `Locaux_Hopital_partie_nuit` those of use 20 from 0 to 7. The format does not explain the numbers. We read them in the order of the workbook.
+  - *Use 19:* offices, circulation, bedrooms, toilets, service rooms and common rooms.
+  - *Use 20:* bedrooms, showers, toilets, circulation, care rooms, offices, production area, and waiting and consulting rooms.
+  - *Doubt:* medium. Tableau 78 has another order, and we have seen no file of these uses.
+  - *Lamps of the bedrooms* in a file of use 19 are not read, because the method fixes them (AMB-672).

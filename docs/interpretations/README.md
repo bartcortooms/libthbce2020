@@ -522,3 +522,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-669 | Hotels and health establishments by day, and airports in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
 | AMB-670 | Industry and crafts | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
 | AMB-671 | Industry in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
+| AMB-672 | Hotels at night | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
+| AMB-673 | Hotels at night in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
+| AMB-674 | Care homes and hospitals at night | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
+| AMB-675 | Care homes and hospitals at night in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |

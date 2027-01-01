@@ -1,6 +1,6 @@
 id: zone-schedules
 title: What a zone does in one hour
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -41,11 +41,11 @@ tables:
 
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 4 to 7 teaching and libraries, 8 to 11 hotels and so on. A zone has one use. The numbers differ from those of 2012' }
-  p_a_occ: { unit: '1', meaning: '1 in a week in which the zone is used, 0 in holidays' }
+  p_a_occ: { unit: '1', meaning: '1 in a week in which the zone is used, 0 in holidays. Where the workbook has 0.5, in industry, pass 1: see the reading half-a-week' }
   p_s_occ: { unit: '1', meaning: '1 in an hour of the week in which people are there, otherwise 0' }
   p_a_mob: { unit: '1', meaning: factor of the week for the use of lifts and shared rooms }
   p_s_mob: { unit: '1', meaning: the same for the hour of the week }
-  p_a_ch: { unit: '1', meaning: 'heating in this week: 1 as in the weekly table, 0 reduced for less than 48 hours, −1 reduced for longer. See the reading holidays-in-the-setpoints' }
+  p_a_ch: { unit: '1', meaning: 'heating in this week: 1 as in the weekly table, 0 reduced for less than 48 hours, −1 reduced for longer. Where the workbook has 0.5, in industry, pass 1. See the readings holidays-in-the-setpoints and half-a-week' }
   p_s_ch: { unit: '1', meaning: 'heating in this hour of the week: 1 normal, 0 reduced for less than 48 hours, −1 reduced for longer' }
   p_a_fr: { unit: '1', meaning: the same as p_a_ch for cooling }
   p_s_fr: { unit: '1', meaning: the same as p_s_ch for cooling }
@@ -140,25 +140,37 @@ readings:
       against: 'Table 3 (pp. 52 and 53) defines these factors as yes or no values. Page 58 describes ventilation and lighting as on or off, and combines the factors with a table for the logical AND.'
   half-a-week:
     kind: contradiction
-    question: What holds in a week whose factor for occupation, heating or cooling is one half?
-    where: Tables 5 and 6, p. 58, and Eqs. 30, 49 and 50, pp. 59 and 62, against the workbook, sheets of the two industrial uses (23 and 24)
+    question: What holds in the last week of December in industry, where every factor of the week is one half?
+    where: Page 25, rows 23 and 24, and the workbook, sheets of these uses, with Tables 5 and 6, p. 58, and Eqs. 30, 38, 49 and 50, pp. 59 to 62
     options:
-      undefined:
-        says: Nothing that the text defines. The component refuses it.
       whole-week:
-        says: The week counts as an ordinary one. To calculate it, pass 1.
+        says: The zone is used as in an ordinary week, with half of the people. Pass 1 for the occupation, heating and cooling of the zone. All other factors stay one half, those of the rooms, lifts, hot water, ventilation and light.
+      multiplied-twice:
+        says: The same, but the half counts for the zone and again for its rooms, so a quarter of the people is there. To calculate it, pass 1 for the zone and 0.25 as the factor of the week for the people in each room.
         effect: elsewhere
         in: caller
       holidays:
         says: The week counts as one of holidays. To calculate it, pass 0 for the occupation and −1 for heating and cooling.
         effect: elsewhere
         in: caller
-    chosen: undefined
+      undefined:
+        says: Nothing that the text defines. The week is refused.
+        effect: not-calculated
+    chosen: whole-week
     because: >
-      The workbook has 0.5 in the last week of December for these factors, in these two uses only. The two tables have no such row, and Eq. 30 then gives no setpoint. The half probably
-      stands for half a week or half the staff, but nothing says so.
-    in_2012: The tables are the same (p. 64). Its scenarios for industry were not looked at.
-    status: No official answer known. Open for industrial buildings.
+      Page 25 says that these uses are occupied 52 weeks a year, the last one at 50 % (« occupée à 50 % »). So it is no week of holidays, and half of the people are there. The workbook has 0.5 in every table of that week, for the
+      zone and for its rooms. Tables 5 and 6 have no row for a half, and Eq. 30 then gives no setpoint. Page 59 says that the zone is only occupied or not, and that the rooms say by how many. Page 24 has the same words for schools
+      in July and August, and there the workbook has 1 for occupation, heating and cooling and 0.5 for people, gains, lifts and hot water. Offices in the same week of December and day nurseries do so too. Against it, the workbook
+      prints 0.5 for the zone as well, and Eq. 38 multiplies the two. That gives 25 % and not 50 %.
+      Ventilation and light have 0.5 here, and 1 in those other uses. We keep the 0.5, which their equations can use. Whether they then run at half or in full is the question of indicators-or-shares.
+      The words could also mean half of the days. No page says which days, and the heat of people and gains over the week would be the same.
+    in_2012: The tables are the same (p. 64). Industry in three shifts had 1 in every week for the zone (p. 1317), so 2012 says nothing about a half.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: multiplied-twice
+      against: 'The workbook prints 0.5 in that week for the occupation of the zone and again for the people in its rooms. Eq. 38 (p. 61) multiplies the two.'
   holidays-in-the-setpoints:
     kind: contradiction
     question: Which value of the yearly factor for heating and cooling stands for holidays?
@@ -246,7 +258,7 @@ readings:
     status: Ours. No official answer known.
 
 domain:
-  - { require: (p_a_occ == 0 or p_a_occ == 1) and (p_s_occ == 0 or p_s_occ == 1), because: 'Table 3 (p. 52) and Table 6 (p. 58) have these two values. See the reading half-a-week' }
+  - { require: (p_a_occ == 0 or p_a_occ == 1) and (p_s_occ == 0 or p_s_occ == 1), because: 'Table 3 (p. 52) and Table 6 (p. 58) have these two values. The workbook has 0.5 in one week of industry: pass 1, see the reading half-a-week' }
   - { require: (p_a_ch == -1 or p_a_ch == 0 or p_a_ch == 1) and (p_s_ch == -1 or p_s_ch == 0 or p_s_ch == 1), because: Table 5 (p. 58) has these three values }
   - { require: (p_a_fr == -1 or p_a_fr == 0 or p_a_fr == 1) and (p_s_fr == -1 or p_s_fr == 0 or p_s_fr == 1), because: Table 5 (p. 58) has these three values }
   - { require: p_a_mob >= 0 and p_a_mob <= 1 and p_s_mob >= 0 and p_s_mob <= 1, because: 'Table 3 (p. 52) has the bounds 0 and 1' }

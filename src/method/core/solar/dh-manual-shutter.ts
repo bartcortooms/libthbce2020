@@ -5,7 +5,7 @@ import { SimulationMode } from '../modes/types.js';
 import { type Celsius, type Kelvin, celsius, kelvinToCelsius } from '../../utils/units.js';
 import { computeJourManual, type IoccGpm, type ManualGpmResult, type SaisonGpm } from './gpm-control.js';
 import { GPM_FIRST_DAY_PREVIOUS_MAX_C, figure34UsageParameters, TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS } from './gpm-constants.js';
-import { atNight, blindFamilyOf, isOtherUse, isRestaurant, type UsageWithBlinds } from './gpm-families.js';
+import { hasBlindsOfHomes, atNight, blindFamilyOf, isHospital, isOtherUse, isRestaurant, type UsageWithBlinds } from './gpm-families.js';
 import type { SaisonKey } from './gpm-tables.js';
 
 export interface DhManualShutterInput {
@@ -36,9 +36,9 @@ function raisedByWind({ pmType, storeIsExterior, ioccGpm, windSpeedMs }: DhManua
   return windSpeedMs >= VVENTLIM_MANU_SE_MS;
 }
 
-/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office or for teaching, 50 % for a roller blind. In a restaurant at most 70 % for both (AMB-646). The column « Autres » prints 70 % alone, also for a roller blind, which is 20 % closed on other nights (AMB-643). */
+/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home or of another building where people sleep and 50 % for one of an office or for teaching, 50 % for a roller blind. In a restaurant at most 70 % for both (AMB-646), and in a hospital at night 50 % (AMB-674). The column « Autres » prints 70 % alone, also for a roller blind, which is 20 % closed on other nights (AMB-643). */
 const hotNight = ({ pmType, usage }: DhManualShutterInput, ordinary: number): number =>
-  isOtherUse(usage) ? 0.7 : isRestaurant(usage) ? Math.min(0.7, ordinary) : pmType === 'volet' ? Math.min(isHome(usage) ? 0.7 : 0.5, ordinary) : 0.5;
+  isOtherUse(usage) ? 0.7 : isRestaurant(usage) ? Math.min(0.7, ordinary) : isHospital(usage) ? Math.min(0.5, ordinary) : pmType === 'volet' ? Math.min(hasBlindsOfHomes(usage) ? 0.7 : 0.5, ordinary) : 0.5;
 
 /** ✅ Table 34, day after a hot day: at least 80 % closed with a motor and 70 % without, and 70 % and 60 % in a restaurant. The column « Autres » has 70 % with people and 60 % without, whatever the motor. */
 function hotDay({ usage, pmMotorized }: DhManualShutterInput): { readonly occupied: number; readonly empty: number } {

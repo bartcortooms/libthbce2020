@@ -149,6 +149,30 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.HOTEL_NIGHT]: {
+    usage: UsageType.HOTEL_NIGHT,
+    label: 'hôtel 0 à 2 étoiles, partie nuit',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.LARGE_HOTEL_NIGHT]: {
+    usage: UsageType.LARGE_HOTEL_NIGHT,
+    label: 'hôtel 3 à 5 étoiles, partie nuit',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.CARE_HOME]: {
+    usage: UsageType.CARE_HOME,
+    label: 'établissement sanitaire avec hébergement',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.HEALTH_NIGHT]: {
+    usage: UsageType.HEALTH_NIGHT,
+    label: 'établissement de santé, partie nuit',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.CHANGING_ROOMS]: {
     usage: UsageType.CHANGING_ROOMS,
     label: 'vestiaires seuls',

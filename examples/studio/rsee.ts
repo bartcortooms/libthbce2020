@@ -1,7 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
 import { howDhCounts } from './offices.ts'
-import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
+import { comparedOf, isUncompared, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
@@ -37,6 +37,7 @@ import type {
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
+import { airCrossesInWinter } from '../../dist/method/core/ventilation/infiltration-calculator.js'
 import type { Child } from './dom.ts'
 import { isDeclaration } from './house-kind.ts'
 import type { Declared, Figure, Inputs, OpenedStudy, Rules, Supplied } from './types.ts'
@@ -142,7 +143,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   GREEN_SURFACE: () =>
     'Parois végétalisées dont le fichier ne donne pas la saison : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 292-293).',
   WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
-    `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
+    `${airCrossesInWinter(usage) ? `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'}` : 'Le fichier déclare la zone traversante en hiver. La méthode fixe ce bâtiment comme non traversant'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
     'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285). Le Bbio et le DH au plus près des résultats officiels gardent le 1 du fichier pour l’hiver (AMB-627).',
   BRIDGE_SPACE_MISSING: () =>
@@ -265,7 +266,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une médiathèque, une crèche, des vestiaires, la partie jour d’un hôtel ou d’un établissement de santé, une aérogare, un bâtiment industriel, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une médiathèque, une crèche, des vestiaires, un hôtel, un établissement de santé, avec ou sans hébergement, une aérogare, un bâtiment industriel, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
     'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a restaurant, a shop, a library, a crèche, changing rooms, the day part of a hotel or a health establishment, an airport terminal, an industrial building, a school canteen, or a municipal, school or private sports hall. One building can have several of these uses and homes, with one zone for each use.'
   )
 type Refusal = () => [short: string, sentence: string]
@@ -593,44 +594,46 @@ export function reportBox(study: OpenedStudy) {
  * differ, because the page lowers its summer year for the closest rules. A DH under 1 °C·h is left out: the page shows
  * it as 0.
  */
-export function shiftOfWeather(fig: Figure, zone: string, by: Rules = rules()) {
+export function shiftOfWeather(fig: Figure, zone: string, by: Rules = rules(), house?: unknown) {
+  // None of them has a use that was never compared.
+  const others = isUncompared(house) ? { fr: ' d’autres usages', en: ' of other uses' } : { fr: '', en: '' }
   const dh: Record<string, () => string> = {
     H1c: () => {
       const less = lowering('H1c', 'now', by)
       return less
         ? loweredWords(zone, less) +
             L(
-              ' Avec cette météo abaissée, les DH étaient plus bas de 1 à 14 % qu’avec la météo officielle dans les six études que nous avons comparées.',
-              ' With this lowered weather DH was 1 to 14 % lower than with the official weather in the six studies that we compared.'
+              ` Avec cette météo abaissée, les DH étaient plus bas de 1 à 14 % qu’avec la météo officielle dans les six études${others.fr} que nous avons comparées.`,
+              ` With this lowered weather DH was 1 to 14 % lower than with the official weather in the six studies${others.en} that we compared.`
             )
         : L(
-            'Dans cette zone, elle augmente beaucoup les DH : de 31 à 97 % dans les six études que nous avons comparées.',
-            'In this zone it raises DH a lot: by 31 to 97 % in the six studies that we compared.'
+            `Dans cette zone, elle augmente beaucoup les DH : de 31 à 97 % dans les six études${others.fr} que nous avons comparées.`,
+            `In this zone it raises DH a lot: by 31 to 97 % in the six studies${others.en} that we compared.`
           )
     },
     H2d: () =>
       L(
-        'Dans cette zone, elle réduit les DH : de 10 à 28 % dans les deux études que nous avons comparées.',
-        'In this zone it lowers DH: by 10 to 28 % in the two studies that we compared.'
+        `Dans cette zone, elle réduit les DH : de 10 à 28 % dans les deux études${others.fr} que nous avons comparées.`,
+        `In this zone it lowers DH: by 10 to 28 % in the two studies${others.en} that we compared.`
       )
   }
   const moved = {
     bbio: () =>
       L(
-        'À elle seule, elle a changé le Bbio de 11 % au plus dans les études que nous avons comparées.',
-        'By itself it changed the Bbio by at most 11 % in the studies that we compared.'
+        `À elle seule, elle a changé le Bbio de 11 % au plus dans les études${others.fr} que nous avons comparées.`,
+        `By itself it changed the Bbio by at most 11 % in the studies${others.en} that we compared.`
       ),
     dh:
       dh[zone] ??
       (() =>
         L(
-          'À elle seule, elle a changé les DH de 18 % au plus dans les études que nous avons comparées dans les zones autres que H1c et H2d.',
-          'By itself it changed DH by at most 18 % in the studies that we compared in zones other than H1c and H2d.'
+          `À elle seule, elle a changé les DH de 18 % au plus dans les études${others.fr} que nous avons comparées dans les zones autres que H1c et H2d.`,
+          `By itself it changed DH by at most 18 % in the studies${others.en} that we compared in zones other than H1c and H2d.`
         )),
     cep: () =>
       L(
-        'À elle seule, elle a changé le Cep de 10 % au plus dans les études que nous avons comparées.',
-        'By itself it changed the Cep by at most 10 % in the studies that we compared.'
+        `À elle seule, elle a changé le Cep de 10 % au plus dans les études${others.fr} que nous avons comparées.`,
+        `By itself it changed the Cep by at most 10 % in the studies${others.en} that we compared.`
       )
   }[fig]()
   // Among those studies this year put some Bbio and DH above their maximum, and no Cep.
@@ -802,7 +805,9 @@ export const reasonOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
         'This example was written by the Atelier. Its two figures come from the same calculation, with the same weather. With a real study the weather would be another one.'
       )
     : statement(last.report, ownWeather(), inFuture()) +
-      (example || ownWeather() || inFuture() ? '' : ' ' + shiftOfWeather(fig, last.report.verdict.weather.climateZone))
+      (example || ownWeather() || inFuture()
+        ? ''
+        : ' ' + shiftOfWeather(fig, last.report.verdict.weather.climateZone, rules(), last.declaration))
 /** Under the DH of a study whose summer year the page lowers: where that is explained. */
 export const linkOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
   fig === 'dh' && !example && loweredIn(last.report.verdict.weather.climateZone, state.inputs)
@@ -944,6 +949,7 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
     drawn ? drawnFor(study, fig) : null
   )
 }
+const inM2 = (area: number) => n(area, 0) + ' m²'
 /** The size and zone of a study, which name it better than its file does. */
 export const studySize = (study: OpenedStudy) => {
   const { location } = study.last.declaration.building,
@@ -952,16 +958,15 @@ export const studySize = (study: OpenedStudy) => {
     const own = { use: useOf(study.last.declaration)!, declaration: study.last.declaration },
       areas = usesOf(study.last.declaration).map(use => {
         const { declaration } = [own, ...beside].find(part => part.use === use)!
-        return n(areaOfPart(declaration), 0) + ' m² ' + useNames(use).ofArea
+        return useNames(use).sized(inM2(areaOfPart(declaration)))
       })
     return listOf(areas) + ', zone ' + location.climateZone
   }
   const count = homesIn(study),
-    flats = flatsOf(study.last.declaration) !== undefined
+    flats = flatsOf(study.last.declaration) !== undefined,
+    area = inM2(areaOf(study))
   return (
-    n(areaOf(study), 0) +
-    ' m²' +
-    (useWords(study.last.declaration) ? ' ' + useWords(study.last.declaration)!.ofArea : '') +
+    (useWords(study.last.declaration)?.sized(area) ?? area) +
     (count > 1 ? L(`, ${count} logements`, `, ${count} ${flats ? 'flats' : 'homes'}`) : '') +
     ', zone ' +
     location.climateZone

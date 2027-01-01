@@ -1,6 +1,6 @@
 id: pipes-between-groups
 title: What the heating networks of the groups pass on to the generation
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,7 +19,7 @@ how_to_use: >
   Every heating network of a group belongs to exactly one shared network (p. 588), and every shared network to exactly one generation (p. 603). See the reading one-shared-network-or-several of temperature-of-a-generation.
   With id_type water it covers a house with radiators, a heated floor or both. With one network all values pass unchanged. With id_type air it covers heaters without water: electric heaters, stoves and small air conditioners (p. 595), and heat pumps that
   warm the air directly (p. 588). Take each emitter of a group, or all its emitters on the same shared network together, as one network then, because the text gives them a fictitious one (p. 588).
-  Real shared pipes, as in a block of flats, lose heat and have a pump. Their temperatures and flow are those calculated here. Then run losses-of-the-shared-heating-pipes: it gives the losses, the electricity, and a Q_sys_ch with the losses, which replaces the one from here.
+  Real shared pipes, as in a block of flats, lose heat and have a pump. Their temperatures and flow are those calculated here. Then run losses-of-the-shared-heating-pipes: it gives the losses, the share of each group in them, the electricity, and a Q_sys_ch with the losses, which replaces the one from here.
   Without it, the losses and the electricity of a shared network are 0. Pass 0 for them to recovered-losses and energy-use-of-a-zone-or-building.
   Also left out: the networks of air handling units, which are in pipes-to-an-air-handling-unit and losses-of-the-pipes-to-an-air-handling-unit, cooling (Eqs. 909 to 917), which is in cooling-pipes-between-groups, coils in the supply air (Eq. 899, p. 596), which balanced-ventilation-with-a-heat-pump has for its own coil, the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which are in losses-of-the-shared-heating-pipes and in demand-of-a-group-on-the-generators.
 

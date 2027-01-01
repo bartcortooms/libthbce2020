@@ -57,7 +57,7 @@ export function tankOfOffices(tanks, { usage, area }) {
 export function tapsOfOffices({ count = 1, pipes, taps, needAreaM2 }, { usage, area }) {
   const { emitter, network: { coldPlugsPerHour = 2 } } = lib.waterOfUse(usage), KIND = 'OFFICE_ECS_EMITTER'
   const demand = lib.prepareOfficeEcsDemand({ kind: KIND, emitterId: 'taps', groupId: 'g', generationId: 'g', secondaryNetworkId: 'n', servedArea: (needAreaM2 ?? area) / count, ...taps, ...emitter })
-  const loss = length => pipeLoss(length / count, pipes.internalDiameterM, coldPlugsPerHour), length = pipes.lengthM === 'DEFAULT' ? lib.PIPE_M_PER_M2 * area : pipes.lengthM
+  const loss = length => pipeLoss(length / count, pipes.internalDiameterM, coldPlugsPerHour), length = pipes.lengthM === 'DEFAULT' ? lib.pipeMPerM2(usage) * area : pipes.lengthM
   return [demand.correctedWeeklyMixed40Litres, demand.nominalWeeklyMixed40Litres, pipes.temperatureC, loss(length), loss(pipes.outside?.lengthM ?? 0), pipes.outside?.bufferFactor ?? 0]
 }
 /** The tank that a machine for the rooms of offices also warms, as a generation has it, and the taps behind it. */

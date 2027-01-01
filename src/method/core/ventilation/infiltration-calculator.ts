@@ -24,8 +24,8 @@
  * AMB-039. Residential Th-B supplies the Eq. 132 predecessor before Eqs. 137,
  * 156 and 167. The dry approximation is separate and cannot initialize humidity.
  */
-import { hasRooms } from '../internal-gains/use-scenarios.js';
-import { Building, UsageType } from '../building/types.js';
+import { hasRooms, isHome } from '../internal-gains/use-scenarios.js';
+import { Building, peopleSleepIn, UsageType } from '../building/types.js';
 import type { ThermalGroup } from '../types.js';
 import {
   HUMIDITY_AWARE_REFERENCE_TEMPERATURE_C,
@@ -450,12 +450,11 @@ function roofCoefficientBySlope({ envelope }: Building, zone: Building['zones'][
 /**
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
  * ou h_zone < 3 (m), alors δ_permea_verticale = 0 […] Sinon
- * δ_permea_verticale = 1 ». i_hebergement = 1 for usages 1 and 2 (§4.1.3.2
- * Tableau 4), so housing is δ = 0 at every h_zone, including heights ≥ 3 m.
+ * δ_permea_verticale = 1 ». Our hypothesis lets air pass in homes alone (AMB-366). i_hebergement = 1 for homes, hotels at night and the two kinds of health establishments with beds (§4.1.3.2
+ * Tableau 4), so they are δ = 0 at every h_zone, including heights ≥ 3 m.
  */
 export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): 0 | 1 {
-  const isHebergement = hypothesis === undefined &&
-    (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING);
+  const isHebergement = peopleSleepIn(usage) && !(hypothesis !== undefined && isHome(usage));
   return isHebergement || zoneHeightM < DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M ? 0 : 1;
 }
 
@@ -470,7 +469,7 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  * (AMB-170). For a single group the offset would only move P_ib.
  *
  * Tables 28 and 29 of the same pages print the roof at h_zone, without the cap
- * of the list. Our hypothesis for homes takes that reading. It only differs above 15 m.
+ * of the list. Our hypothesis takes that reading, in homes alone (AMB-366). It only differs above 15 m.
  * It moves the leaks alone: the air inlets keep the one height of p. 149.
  */
 export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): DefectHeights {
@@ -489,7 +488,7 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
     deltaPermeaVerticale,
     low: DEFECT_LOW_HEIGHT_FRACTION * h,
     high: DEFECT_HIGH_HEIGHT_FRACTION * h,
-    ...(hypothesis !== undefined && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
+    ...(hypothesis !== undefined && isHome(usage) && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
   };
 }
 
@@ -503,6 +502,10 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
  * doors (§5.6.3.1.3). The explicit winter declaration owns that conjunction;
  * neither a summer group flag nor missing input supplies it.
  */
+/** ✅ Table 22 (p. 144): air crosses no hotel at night and no care home, and it crosses the night part of a health establishment (AMB-674). Flats say it themselves. */
+const NOT_CROSSED: ReadonlySet<UsageType> = new Set([UsageType.HOTEL_NIGHT, UsageType.LARGE_HOTEL_NIGHT, UsageType.CARE_HOME]);
+export const airCrossesInWinter = (usage: UsageType): boolean => !NOT_CROSSED.has(usage);
+
 export function resolveWinterInfiltrationTraversance(usage: UsageType, declared: boolean | undefined): boolean {
   if (declared !== undefined && typeof declared !== 'boolean') {
     throw new Error('Winter infiltration traversance requires a boolean declaration.');
@@ -516,10 +519,11 @@ export function resolveWinterInfiltrationTraversance(usage: UsageType, declared:
   if (usage !== UsageType.SINGLE_FAMILY_HOUSE && !hasRooms(usage)) {
     throw new Error(`Table 22 winter traversance is not supported for usage ${String(usage)}.`);
   }
-  if (declared === false) {
-    throw new Error(`Table 22 fixes winterTraversant=true for usage ${usage}; a false declaration contradicts the convention.`);
+  const crossed = airCrossesInWinter(usage);
+  if (declared !== undefined && declared !== crossed) {
+    throw new Error(`Table 22 fixes winterTraversant=${crossed} for usage ${usage}; a ${declared} declaration contradicts the convention.`);
   }
-  return true;
+  return crossed;
 }
 
 /**

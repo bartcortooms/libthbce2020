@@ -50,5 +50,5 @@ export function jumps(run: Run, fig = state.fig): Jump[] {
 }
 on('hour', () => {
   const run = forFigure(state.run)
-  if (run) state.hour = jumps(run)[0][1]
+  if (run) Object.assign(state, { hour: jumps(run)[0][1], hourOf: state.fig })
 })

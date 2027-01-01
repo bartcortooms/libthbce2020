@@ -6940,6 +6940,564 @@
     "hours in which heating may run, one-sided-flats": 6240,
     "hours in which cooling may run": 0
    }
+  },
+  "changing-rooms": {
+   "house": {
+    "house": {
+     "Usage_number": "18",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1344,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.9,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      16.1402200144,
+      0.0,
+      14.1499242731,
+      6.99042,
+      4.44521875,
+      0.0,
+      0.0,
+      22.06796736
+     ],
+     "O_Cef_imp_ch_annuel": 16.1402200144,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 14.1499242731,
+     "O_Cef_imp_ecl_annuel": 6.99042,
+     "O_Cef_imp_auxvent_annuel": 4.44521875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 22.06796736,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 42.3127395592,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 42.3127395592,
+     "O_Cep_annuel": 97.3193009863,
+     "O_Cepnr_annuel": 97.3193009863
+    }
+   },
+   "checks": {
+    "heating season": 3575,
+    "hours of a restart": 111,
+    "heating asked of the radiators, kWh": 7747.30560691,
+    "heating given by the radiators, kWh": 7747.30560691,
+    "hot water at the taps, kWh": 56441.3472158,
+    "hot water asked of the tank, kWh": 56728.2296678,
+    "hot water given by the tank, kWh": 6640.12820565,
+    "hours with hot water missing": 8752,
+    "losses of the tank, kWh": 151.748220441,
+    "heat of the element, kWh": 6791.96365109,
+    "electricity of the light, kWh": 3355.4016,
+    "electricity of the appliances, kWh": 10592.6243328,
+    "heat of the appliances, kWh": 10592.6243328,
+    "hours of the unit": 2903,
+    "electricity of the fans, kWh": 2133.705,
+    "hours in which heating may run": 3576
+   }
+  },
+  "restaurant": {
+   "house": {
+    "house": {
+     "Usage_number": "16",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1500,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 3.2,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.9,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      0.205035644635,
+      0.0,
+      9.99880529797,
+      28.5516891008,
+      6.706875,
+      0.0,
+      0.0,
+      40.734
+     ],
+     "O_Cef_imp_ch_annuel": 0.205035644635,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 9.99880529797,
+     "O_Cef_imp_ecl_annuel": 28.5516891008,
+     "O_Cef_imp_auxvent_annuel": 6.706875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 40.734,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 46.0493615652,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 46.0493615652,
+     "O_Cep_annuel": 105.9135316,
+     "O_Cepnr_annuel": 105.9135316
+    }
+   },
+   "checks": {
+    "heating season": 1352,
+    "hours of a restart": 114,
+    "heating asked of the radiators, kWh": 98.4171094247,
+    "heating given by the radiators, kWh": 98.4171094247,
+    "hot water at the taps, kWh": 3611.52999649,
+    "hot water asked of the tank, kWh": 4653.72341093,
+    "hot water given by the tank, kWh": 4651.26670215,
+    "hours with hot water missing": 6634,
+    "losses of the tank, kWh": 148.072615872,
+    "heat of the element, kWh": 4799.42654302,
+    "electricity of the light, kWh": 13704.8107684,
+    "electricity of the appliances, kWh": 19552.32,
+    "heat of the appliances, kWh": 19552.32,
+    "hours of the unit": 4380,
+    "electricity of the fans, kWh": 3219.3,
+    "hours in which heating may run": 1368
+   }
+  },
+  "shop": {
+   "house": {
+    "house": {
+     "Usage_number": "17",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 2000,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 4.5,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "default",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.7,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      34.3964838284,
+      0.0,
+      1.7838440658,
+      16.6533298469,
+      6.7099375,
+      0.0,
+      0.0,
+      16.22592
+     ],
+     "O_Cef_imp_ch_annuel": 34.3964838284,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 1.7838440658,
+     "O_Cef_imp_ecl_annuel": 16.6533298469,
+     "O_Cef_imp_auxvent_annuel": 6.7099375,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 16.22592,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 60.1305517628,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 60.1305517628,
+     "O_Cep_annuel": 138.300269055,
+     "O_Cepnr_annuel": 138.300269055
+    }
+   },
+   "checks": {
+    "heating season": 4799,
+    "hours of a restart": 172,
+    "heating asked of the radiators, kWh": 16510.3122376,
+    "heating given by the radiators, kWh": 16510.3122376,
+    "hot water at the taps, kWh": 184.511629374,
+    "hot water asked of the tank, kWh": 712.89066712,
+    "hot water given by the tank, kWh": 712.89066712,
+    "hours with hot water missing": 525,
+    "losses of the tank, kWh": 143.348670838,
+    "heat of the element, kWh": 856.245151582,
+    "electricity of the light, kWh": 7993.59832653,
+    "electricity of the appliances, kWh": 7788.4416,
+    "heat of the appliances, kWh": 7788.4416,
+    "hours of the unit": 4382,
+    "electricity of the fans, kWh": 3220.77,
+    "hours in which heating may run": 4800
+   }
+  },
+  "health-by-day": {
+   "house": {
+    "house": {
+     "Usage_number": "21",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1344,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.5,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      13.3180651931,
+      0.0,
+      14.1499242731,
+      25.3715062003,
+      7.26578125,
+      0.0,
+      0.0,
+      15.42125
+     ],
+     "O_Cef_imp_ch_annuel": 13.3180651931,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 14.1499242731,
+     "O_Cef_imp_ecl_annuel": 25.3715062003,
+     "O_Cef_imp_auxvent_annuel": 7.26578125,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 15.42125,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 60.6922334383,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 60.6922334383,
+     "O_Cep_annuel": 139.592136908,
+     "O_Cepnr_annuel": 139.592136908
+    }
+   },
+   "checks": {
+    "heating season": 3359,
+    "hours of a restart": 140,
+    "heating asked of the radiators, kWh": 6392.67129269,
+    "heating given by the radiators, kWh": 6392.67129269,
+    "hot water at the taps, kWh": 19363.5414315,
+    "hot water asked of the tank, kWh": 19998.9806663,
+    "hot water given by the tank, kWh": 6640.12820565,
+    "hours with hot water missing": 8754,
+    "losses of the tank, kWh": 151.748220441,
+    "heat of the element, kWh": 6791.96365109,
+    "electricity of the light, kWh": 12178.3229762,
+    "electricity of the appliances, kWh": 7402.2,
+    "heat of the appliances, kWh": 7402.2,
+    "hours of the unit": 4745,
+    "electricity of the fans, kWh": 3487.575,
+    "hours in which heating may run": 3360
+   }
+  },
+  "workshop": {
+   "house": {
+    "house": {
+     "Usage_number": "23",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 2400,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "default",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.7,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      4.64570424889,
+      0.0,
+      2.04420725125,
+      38.6795743513,
+      7.3745,
+      0.0,
+      0.0,
+      41.38624
+     ],
+     "O_Cef_imp_ch_annuel": 4.64570424889,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 2.04420725125,
+     "O_Cef_imp_ecl_annuel": 38.6795743513,
+     "O_Cef_imp_auxvent_annuel": 7.3745,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 41.38624,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 53.3309423732,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 53.3309423732,
+     "O_Cep_annuel": 122.661167458,
+     "O_Cepnr_annuel": 122.661167458
+    }
+   },
+   "checks": {
+    "heating season": 2016,
+    "hours of a restart": 72,
+    "heating asked of the radiators, kWh": 2229.93803947,
+    "heating given by the radiators, kWh": 2229.93803947,
+    "hot water at the taps, kWh": 151.184401724,
+    "hot water asked of the tank, kWh": 835.447061862,
+    "hot water given by the tank, kWh": 835.447061862,
+    "hours with hot water missing": 201,
+    "losses of the tank, kWh": 145.735571675,
+    "heat of the element, kWh": 981.219480599,
+    "electricity of the light, kWh": 18566.1956886,
+    "electricity of the appliances, kWh": 19865.3952,
+    "heat of the appliances, kWh": 19865.3952,
+    "hours of the unit": 4816,
+    "electricity of the fans, kWh": 3539.76,
+    "hours in which heating may run": 2016
+   }
+  },
+  "hotel": {
+   "house": {
+    "house": {
+     "Usage_number": "9",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1500,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 3.2,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR2",
+     "Pocc": 0.8,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      24.6082213487,
+      0.0,
+      14.1499242731,
+      3.60126026559,
+      7.8246875,
+      0.0,
+      0.0,
+      14.892
+     ],
+     "O_Cef_imp_ch_annuel": 24.6082213487,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 14.1499242731,
+     "O_Cef_imp_ecl_annuel": 3.60126026559,
+     "O_Cef_imp_auxvent_annuel": 7.8246875,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 14.892,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 50.7710499091,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 50.7710499091,
+     "O_Cep_annuel": 116.773414791,
+     "O_Cepnr_annuel": 116.773414791
+    }
+   },
+   "checks": {
+    "heating season": 4319,
+    "hours of a restart": 180,
+    "heating asked of the radiators, kWh": 11811.9462474,
+    "heating given by the radiators, kWh": 11811.9462474,
+    "hot water at the taps, kWh": 14584.0255447,
+    "hot water asked of the tank, kWh": 15814.7151672,
+    "hot water given by the tank, kWh": 6640.12820565,
+    "hours with hot water missing": 8755,
+    "losses of the tank, kWh": 151.748220441,
+    "heat of the element, kWh": 6791.96365109,
+    "electricity of the light, kWh": 1728.60492749,
+    "electricity of the appliances, kWh": 7148.16,
+    "heat of the appliances, kWh": 7148.16,
+    "hours of the unit": 5110,
+    "electricity of the fans, kWh": 3755.85,
+    "hours in which heating may run": 4320
+   }
   }
  }
 }

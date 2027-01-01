@@ -1,5 +1,6 @@
 // Reading the Th-B heat budget: signed lines grouped into the paths a designer recognises.
 import { wholeOf } from './home-words.ts'
+import { insideHeat } from './use-words.ts'
 import { onCompass } from './own.ts'
 import { L } from './i18n.ts'
 import type { HeatBudget, HeatBudgetLine } from '../../dist/index.js'
@@ -25,7 +26,7 @@ export type Path =
 export const pathNames = (short: boolean, open = true, house?: unknown): Record<Path, string> => ({
   sun: L('Soleil par les fenêtres', 'Sun through the windows'),
   opaque: L('Soleil sur murs et toit', 'Sun on walls and roof'),
-  internal: L('Occupants et appareils', 'People and appliances'),
+  internal: insideHeat(house),
   heating: L('Chauffage nécessaire', 'Heating needed'),
   cooling: L('Froid nécessaire', 'Cooling needed'),
   storage: L('Masse ', 'Mass ') + wholeOf(house).of,

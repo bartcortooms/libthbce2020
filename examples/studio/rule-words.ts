@@ -195,7 +195,7 @@ const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
-    // Where there are no homes the text lets it pass as well.
+    // Hotels, care homes and hospitals follow the text, and where nobody sleeps the text lets it pass as well.
     zones.some(zone => isOfHomes(zone) && (zone.infiltrationGeometry?.hZone ?? 0) >= 3),
     L(
       'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',

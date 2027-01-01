@@ -14,7 +14,7 @@ import {
   teachingClimate,
   withBbioProfile
 } from 'libthbce2020'
-import { available, computed, figuresOf } from '../examples/studio/figures.ts'
+import { available, computed, figuresOf, judges } from '../examples/studio/figures.ts'
 import { define, termKeys } from '../examples/studio/glossary.ts'
 import { withoutCeiling } from '../examples/studio/numbers-heat.ts'
 import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words.ts'
@@ -23,7 +23,7 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { defaults } from '../examples/studio/model.ts'
 import { holdsNoHomes, lacksCepHere, noYearHere } from '../examples/studio/offices.ts'
 import { maker } from '../examples/studio/energy.ts'
-import { homesTogether, kindOf, openStudy, reportBox, resultsOf, studySize } from '../examples/studio/rsee.ts'
+import { homesTogether, kindOf, openStudy, reportBox, resultsOf, shiftOfWeather, studySize } from '../examples/studio/rsee.ts'
 import { cepAccount } from '../examples/studio/accounts.ts'
 import { rulesFor } from '../examples/studio/rule-words.ts'
 import { ruledOf } from '../examples/studio/rules-switch.ts'
@@ -34,7 +34,7 @@ import { printedParts, yearOfPart } from '../examples/studio/parts.ts'
 import { noteWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { shapeOfStudy } from '../examples/studio/study-shape.ts'
-import { comparedOf, useWords } from '../examples/studio/use-words.ts'
+import { comparedOf, insideHeat, useWords } from '../examples/studio/use-words.ts'
 import { part } from './part-of-offices.js'
 import { equippedFile, roomsFile, usedAs } from './rsee-teaching-file.js'
 import { change } from './rsee-office-file.js'
@@ -145,9 +145,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     expect(en).toMatch(english)
     const [building] = inspectRsee(xml).buildings
     expect(kindOf(building)).toBe(useWords(house).kind)
-    expect(studySize(study)).toContain(
-      `${100 * groups}\u00a0m² ${useWords(house).ofArea}`.replace('\u00a0', studySize(study).match(/\s/)[0])
-    )
+    expect(studySize(study)).toContain(useWords(house).sized(`${100 * groups} m²`))
     expect(house.building.zones[0].groups).toHaveLength(groups)
   })
   it('speaks of no home, and of offices only when it has them', () => {
@@ -175,7 +173,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     }
   })
   it('explains the terms without a home', () => {
-    for (const key of ['bbiomax', 'thb', 'thd', 'dh', 'cep', 'shab', 'setpoint', 'forfait']) {
+    for (const key of ['bbiomax', 'thb', 'thd', 'dh', 'cep', 'shab', 'setpoint', 'forfait', 'psi', 'q4']) {
       expect(termKeys).toContain(key)
       for (const { title, body } of inBoth(() => define(key, house))) {
         expect(title + wordsOf(body), key).not.toMatch(ofHomes)
@@ -497,4 +495,18 @@ it('says why there is no ceiling for DH', () => {
     inBoth(() => wordsOf(withoutCeiling({ house: { building: { zones: [{ usage: 3 }] }, dhFiling } })))
   expect(said({ category: 3 })[0]).toMatch(/n’en fixe pas pour ces bureaux/)
   expect(said(undefined)[0]).toMatch(/date du permis et de la catégorie/)
+})
+it('names the appliances of each use, and their heat only where the method has some', () => {
+  // Chapter 15: no heat of appliances in any room of a restaurant (16) or of changing rooms (18), and 8 W/m² in the sales areas of a shop (17).
+  for (const [usage, heat, cep, kept] of [
+    [3, 'Occupants et appareils', ', hors ordinateurs et autres appareils', false],
+    [16, 'Occupants et éclairage', ', hors appareils du restaurant', true],
+    [17, 'Occupants et appareils', ', hors appareils du commerce', true],
+    [18, 'Occupants et éclairage', ', hors appareils du vestiaire', true]
+  ]) {
+    const house = { building: { zones: [{ usage }] } }
+    expect([insideHeat(house), judges(house).cep[1]]).toEqual([heat, cep])
+    // The open year was compared in studies of other uses than these.
+    expect(/études d’autres usages que nous/.test(shiftOfWeather('bbio', 'H1a', 'closest', house))).toBe(kept)
+  }
 })

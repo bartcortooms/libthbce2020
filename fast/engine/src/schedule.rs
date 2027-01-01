@@ -2,6 +2,8 @@
 //! Components `zone-schedules` (pp. 57 to 63), `occupancy-for-shutters` (p. 62),
 //! `occupants-and-internal-gains` (pp. 60 and 61) and `weekly-occupied-hours` (p. 85).
 
+use std::borrow::Cow;
+
 use crate::calendar::{Hour, HOURS};
 use crate::json::Json;
 use crate::rules::*;
@@ -42,6 +44,24 @@ pub struct Timetables {
 }
 
 impl Timetables {
+    /// Reading `half-a-week`: what a week of one half for the occupation (Table 6), heating or cooling (Table 5, p. 58) stands for. Its light, air, hot water, people and appliances stay the shares that they are. Nothing else here changes.
+    pub fn settled(&self, rules: &Rules) -> Result<Cow<'_, Timetables>, String> {
+        let half = |t: &Table| t.year.iter().flatten().any(|x| *x == 0.5);
+        if ![&self.occ, &self.ch, &self.fr].into_iter().any(half) {
+            return Ok(Cow::Borrowed(self));
+        }
+        let (there, comfort) = match rules.half_week {
+            HalfWeek::Undefined => return Err("timetables: a week of the year has 0.5 for the occupation, heating or cooling, which the text does not define: choose an option of zone-schedules.half-a-week".into()),
+            HalfWeek::WholeWeek => (1.0, 1.0),
+            HalfWeek::Holidays => (0.0, -1.0),
+        };
+        let mut t = self.clone();
+        for (table, x) in [(&mut t.occ, there), (&mut t.ch, comfort), (&mut t.fr, comfort)] {
+            table.year.iter_mut().flatten().filter(|y| **y == 0.5).for_each(|y| *y = x);
+        }
+        Ok(Cow::Owned(t))
+    }
+
     /// They are for the uses 1 and 2.
     pub fn of_homes(&self) -> bool {
         self.vent.is_none()
@@ -192,19 +212,20 @@ pub fn appliances(rules: &Rules, t: &Timetables, hours: &[Hour]) -> Vec<f64> {
 }
 
 fn table(v: &Json, name: &str, ok: impl Fn(f64) -> bool) -> Result<Table, String> {
-    table_of(v.get(name).ok_or_else(|| format!("timetables: {name} is missing"))?, name, ok)
+    table_of(v.get(name).ok_or_else(|| format!("timetables: {name} is missing"))?, name, &ok, &ok)
 }
 
 /// The table of one kind of rooms: `rooms` holds one for each, or all have the same.
 fn table_of_rooms(v: &Json, name: &str, room: usize, ok: impl Fn(f64) -> bool) -> Result<Table, String> {
     let t = v.get(name).ok_or_else(|| format!("timetables: {name} is missing"))?;
     match t.get("rooms").and_then(Json::arr) {
-        Some(l) => table_of(l.get(room).ok_or_else(|| format!("timetables: {name}: a kind of rooms has no table"))?, name, ok),
-        None => table_of(t, name, ok),
+        Some(l) => table_of(l.get(room).ok_or_else(|| format!("timetables: {name}: a kind of rooms has no table"))?, name, &ok, &ok),
+        None => table_of(t, name, &ok, &ok),
     }
 }
 
-fn table_of(t: &Json, name: &str, ok: impl Fn(f64) -> bool) -> Result<Table, String> {
+/// `ok` for the hours of the week, and `ok_year` for the factors of the weeks of the year.
+fn table_of(t: &Json, name: &str, ok: impl Fn(f64) -> bool, ok_year: impl Fn(f64) -> bool) -> Result<Table, String> {
     let bad = |what: &str| format!("timetables: {name}: {what}");
     let week = t.get("week").and_then(Json::arr).ok_or_else(|| bad("week is missing"))?;
     if week.len() != 7 {
@@ -221,7 +242,7 @@ fn table_of(t: &Json, name: &str, ok: impl Fn(f64) -> bool) -> Result<Table, Str
     for (m, row) in year.iter().enumerate() {
         let n = [4, 4, 5, 4, 5, 4, 4, 5, 4, 4, 5, 4][m];
         let row = row.arr().filter(|x| x.len() == n).ok_or_else(|| bad("a month needs 4 or 5 weeks (p. 56)"))?;
-        let row: Option<Vec<f64>> = row.iter().map(|x| x.num().filter(|x| ok(*x))).collect();
+        let row: Option<Vec<f64>> = row.iter().map(|x| x.num().filter(|x| ok_year(*x))).collect();
         out.year.push(row.ok_or_else(|| bad("a week of the year has no admissible value"))?);
     }
     Ok(out)
@@ -229,7 +250,8 @@ fn table_of(t: &Json, name: &str, ok: impl Fn(f64) -> bool) -> Result<Table, Str
 
 /// Reads the timetables of a zone in the form of `year/scenarios.json` of the specification. Rat_loc, is_hab, Q_max_occ, w_max_occ, Q_max_proc
 /// and w_max_proc have one value for each kind of rooms, and t_occ, t_ch and t_w then have `rooms`, a list of tables in the same order. Without
-/// Rat_loc there is one kind. With is_hab 0 for every kind it is another use than homes: then N_occ_nom and p_vent are read too, and p_light may be a share.
+/// Rat_loc there is one kind. With is_hab 0 for every kind it is another use than homes: then N_occ_nom and p_vent are read too, p_light may be a share,
+/// and a week of the year may have 0.5 in p_occ, p_ch and p_fr (`Timetables::settled`).
 pub fn read(v: &Json) -> Result<Timetables, String> {
     let part = |x: f64| (0.0..=1.0).contains(&x);
     let bit = |x: f64| x == 0.0 || x == 1.0;
@@ -261,10 +283,12 @@ pub fn read(v: &Json) -> Result<Timetables, String> {
         share = of("Rat_loc", home)?;
     }
     let tables = v.get("tables").unwrap_or(v);
+    // In other uses than homes a week may be one half: see `Timetables::settled`.
+    let weeks = |name: &str, ok: &dyn Fn(f64) -> bool| table_of(tables.get(name).ok_or_else(|| format!("timetables: {name} is missing"))?, name, ok, |x| ok(x) || homes_none && x == 0.5);
     let t = Timetables {
-        occ: table(tables, "p_occ", bit)?,
-        ch: table(tables, "p_ch", sign)?,
-        fr: table(tables, "p_fr", sign)?,
+        occ: weeks("p_occ", &bit)?,
+        ch: weeks("p_ch", &sign)?,
+        fr: weeks("p_fr", &sign)?,
         light: table(tables, "p_light", |x| if homes_none { part(x) } else { bit(x) })?,
         ecs: table(tables, "p_ECS", |x| x >= 0.0)?,
         t_occ: table_of_rooms(tables, "t_occ", home, part)?,

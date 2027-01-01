@@ -1864,8 +1864,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_CEILING_FANS: () => [
     L('des brasseurs d’air', 'ceiling fans'),
     L(
-      'Des brasseurs d’air que nous ne calculons pas : dans des locaux climatisés, pour la nuit, sans valeurs lisibles, dans des pièces d’au moins 3 m de haut en moyenne, ou dans plus de pièces que l’annexe III n’en compte d’occupées.',
-      'Ceiling fans that we do not calculate: in cooled rooms, for the night, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III counts as in use.'
+      'Des brasseurs d’air que nous ne calculons pas : dans des locaux climatisés, pour le jour et la nuit à la fois ou à un moment où l’annexe III ne compte personne, sans valeurs lisibles, dans des pièces d’au moins 3 m de haut en moyenne, ou dans plus de pièces que l’annexe III n’en compte d’occupées.',
+      'Ceiling fans that we do not calculate: in cooled rooms, for day and night together or at a time when the method has nobody there, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III counts as in use.'
     )
   ],
   OFFICE_SUNLIT_SPACE: () => [

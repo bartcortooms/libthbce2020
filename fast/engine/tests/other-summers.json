@@ -650,6 +650,284 @@
    "checks": {
     "hours with a window open": 816
    }
+  },
+  "restaurant": {
+   "house": {
+    "Usage_number": "13",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1500,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 3.2,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR2",
+    "Pocc": 0.9,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 3618.94766079,
+     "Nbh_inconf": 1142.0,
+     "Nbh_inconf_1C": 880.0,
+     "Nbh_inconf_2C": 620.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 2618,
+    "hours with fans": 1118
+   }
+  },
+  "shop": {
+   "house": {
+    "Usage_number": "17",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 2000,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 4.5,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "default",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.7,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 486.511205111,
+     "Nbh_inconf": 164.0,
+     "Nbh_inconf_1C": 117.0,
+     "Nbh_inconf_2C": 93.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 1085
+   }
+  },
+  "changing-rooms": {
+   "house": {
+    "Usage_number": "18",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1344,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 6.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.9,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 251.671023428,
+     "Nbh_inconf": 93.0,
+     "Nbh_inconf_1C": 63.0,
+     "Nbh_inconf_2C": 50.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 812
+   }
+  },
+  "airport": {
+   "house": {
+    "Usage_number": "22",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1800,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 4.0,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "default",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.9,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 2026.08057062,
+     "Nbh_inconf": 595.0,
+     "Nbh_inconf_1C": 448.0,
+     "Nbh_inconf_2C": 341.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 3551
+   }
+  },
+  "care-home": {
+   "house": {
+    "Usage_number": "19",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1500,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 3.2,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR1",
+    "Pocc": 0.8,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 555.087664118,
+     "Nbh_inconf": 242.0,
+     "Nbh_inconf_1C": 173.0,
+     "Nbh_inconf_2C": 123.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 2320,
+    "hours with fans": 118
+   }
+  },
+  "hospital": {
+   "house": {
+    "Usage_number": "20",
+    "departement": "45",
+    "Alt": 100,
+    "z": 100,
+    "A_gr": 480,
+    "A_z": 480,
+    "SU_gr": 480,
+    "SHAB_gr": 0,
+    "V": 1500,
+    "Nb_lgt": 1,
+    "inertia": "medium",
+    "h_zone": 3.2,
+    "h_plancher": 0.3,
+    "origine_Q_4Pa": "measured",
+    "Q_4Pa_mesure": [
+     1.0
+    ],
+    "travaux_restants": 0,
+    "logements_traversants_ete": 0,
+    "portes_detalonnees": 0,
+    "expo_BR": "BR2",
+    "Pocc": 0.8,
+    "dz_ouv": 1.2,
+    "flats_crossed": "no",
+    "tall": "no",
+    "alb": 0.2,
+    "alb_ecl": 0.2,
+    "q_spec_rep_conv_pointe": 0,
+    "q_spec_rep_conv_base": 0,
+    "q_spec_souffle_conv_pointe": 0,
+    "q_spec_souffle_conv_base": 0
+   },
+   "year": {
+    "summer-degree-hours@group": {
+     "DH": 893.074132595,
+     "Nbh_inconf": 363.0,
+     "Nbh_inconf_1C": 254.0,
+     "Nbh_inconf_2C": 186.0
+    }
+   },
+   "checks": {
+    "hours with a window open": 2838
+   }
   }
  }
 }

@@ -6,8 +6,10 @@ use crate::rules::Rules;
 use crate::schedule::{Schedule, Slot, Timetables};
 use crate::shutter_tables::{FAMILY, PDEROG, POCC};
 
-/// The uses whose Bbio this program calculates, by their number in Table 4 (p. 57).
-pub const KNOWN: &[(u8, &str)] = &[(1, "houses"), (2, "collective housing"), (3, "offices"), (4, "primary schools"), (5, "secondary schools"), (6, "libraries"), (7, "universities"), (12, "nurseries"),
+/// The uses that this program calculates, by their number in Table 4 (p. 57).
+pub const KNOWN: &[(u8, &str)] = &[(1, "houses"), (2, "collective housing"), (3, "offices"), (4, "primary schools"), (5, "secondary schools"), (6, "libraries"), (7, "universities"),
+    (8, "hotels with one or two stars, by night"), (9, "hotels with three to five stars, by night"), (10, "hotels with one or two stars, by day"), (11, "hotels with three to five stars, by day"), (12, "nurseries"), (13, "restaurants open all day"), (14, "restaurants with one meal on five days"),
+    (15, "restaurants with two meals on seven days"), (16, "restaurants with two meals on six days"), (17, "shops"), (18, "changing rooms alone"), (19, "health establishments with beds"), (20, "health establishments by night"), (21, "health establishments by day"), (22, "airport terminals"), (23, "industry and crafts day and night"), (24, "industry and crafts from 8 to 18 o'clock"),
     (25, "municipal and school sports halls"), (26, "school canteens with one meal a day"), (27, "school canteens with three meals a day"), (28, "private sports halls")];
 
 /// Table 4: people live or stay the night there (`i_hebergement`).
@@ -81,7 +83,7 @@ impl<'a> Use<'a> {
         Use { p_occ: 0.7, fan_shares: fan_shares(2), ..Use::house(t, schedule) }
     }
 
-    /// Uses 3 to 28: nobody lives in these rooms, and what they give off is in `schedule.other_rooms`, people too. The lamps are in `year::Rooms`.
+    /// Uses 3 to 28: also those where people sleep. What the rooms give off is in `schedule.other_rooms`, people too. The lamps are in `year::Rooms`.
     pub fn other(usage: u8, t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
         let u = usage as usize - 1;
         Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0, fan_shares: fan_shares(usage), sleeps: sleeps(usage), homes: false }

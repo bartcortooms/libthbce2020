@@ -105,10 +105,9 @@ export function fileNameOf({ inputs, study, given }: House) {
   if (study)
     return (
       L('atelier-etude-', 'atelier-study-') +
-      studySize(study)
-        .replace(/\D*m².*/, 'm2')
-        .replace(/[^\dm]/g, '') +
-      '-' +
+      // The first area, where a building has several uses.
+      /\d[\d.,\s]*(?=\s*m²)/.exec(studySize(study))![0].replace(/\D/g, '') +
+      'm2-' +
       zone
     )
   if (isDeclaration(inputs)) return L('atelier-declaration-', 'atelier-declaration-') + zone

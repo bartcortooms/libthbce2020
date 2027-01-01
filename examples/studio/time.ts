@@ -12,7 +12,7 @@ const lengths = { year: 365, season: 122, month: 28, days: 3, hour: 0 }
 export type Width = keyof typeof lengths
 const widths = Object.keys(lengths) as Width[]
 /** Where the page stands in the year. */
-export type Moment = Pick<View, 'near' | 'period' | 'hour'>
+export type Moment = Pick<View, 'near' | 'period' | 'hour'> & Partial<Pick<View, 'hourOf'>>
 type Move = Partial<Moment>
 
 /** Up to this many days the hours are drawn one by one. Beyond it an hour is too thin to be read or chosen. */
@@ -112,20 +112,33 @@ export function showDays(days: Range, now: Moment, run: Run, fig: Figure, totals
   return { near: 1, period: days, hour: hourIn(days, now, run, fig) }
 }
 
-/** The days of a button around the moment on screen: the hour chosen before stays when it is within what is shown. */
+/** Whether DH has something to show in a moment: degrees too many, or in a year without any an hour that it counts. */
+export function countsIn({ curves: { summer } }: Run, moment: Moment) {
+  if (!summer) return true
+  const days = rangeOf(moment),
+    counted = summer.excess.some(excess => excess > 0) ? summer.excess : summer.counted
+  return counted.some((value, hour) => value > 0 && holds(days, legal(hour)[0]))
+}
+/** What a button shows around an hour. */
+const aroundHour = (width: Exclude<Width, 'year'>, hour: number): Move => {
+  if (width === 'days' || width === 'hour') return { near: width === 'days' ? 1 : 2, period: 'year', hour }
+  const month = monthOfHour(hour)
+  return { near: 0, period: width === 'month' ? month : seasonAt(month) }
+}
+/**
+ * The days of a button around the moment on screen: the hour chosen before stays when it is within what is shown. From the
+ * whole year DH goes to its peak where that hour was looked at in another figure and DH has nothing around it.
+ */
 export function toWidth(width: Width, now: Moment, run: Run, fig: Figure): Move {
   if (width === 'year') return { near: 0, period: 'year' }
   const { near, period } = now,
     shown = rangeOf(now),
-    whole = lengthOf(shown) === 365,
-    here = near
-      ? now.hour!
-      : whole && (now.hour === undefined || period !== 'year')
-        ? jumps(run, fig)[0][1]
-        : hourIn(shown, now, run, fig)
-  if (width === 'days' || width === 'hour') return { near: width === 'days' ? 1 : 2, period: 'year', hour: here }
-  const month = monthOfHour(here)
-  return { near: 0, period: width === 'month' ? month : seasonAt(month) }
+    whole = lengthOf(shown) === 365
+  if (near) return aroundHour(width, now.hour!)
+  const peak = () => aroundHour(width, jumps(run, fig)[0][1])
+  if (whole && (now.hour === undefined || period !== 'year')) return peak()
+  const move = aroundHour(width, hourIn(shown, now, run, fig))
+  return whole && fig === 'dh' && now.hourOf !== 'dh' && !countsIn(run, { ...now, ...move }) ? peak() : move
 }
 /** The next button that looks closer (1) or wider (−1). */
 export function toNext(way: 1 | -1, now: Moment, run: Run, fig: Figure): Move {

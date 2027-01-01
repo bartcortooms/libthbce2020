@@ -1,6 +1,6 @@
 id: recovered-losses
 title: Heat from pipes, tanks, pumps and fans that warms a group
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -55,9 +55,9 @@ inputs:
   phi_pertes_vc_2nd_e: { unit: Wh, per: emitter, from: hot-water-pipes-of-a-group, meaning: 'heat lost inside the heated volume by the hot water pipes of the group. It already counts identical networks, so do not multiply it again' }
   phi_dec_vc_sto: { unit: Wh, per: sto, from: [tank-totals-with-a-backup.phi_vc_sto, tank-totals.phi_vc_sto], take: one, only_with: tanks-or-heaters-in-the-homes, meaning: 'heat lost inside the heated volume by decentralised tanks (Eq. 2060, p. 1196, for solar installations). It is only for a central production with tanks or backup heaters in the groups, as p. 1338 says. There it is phi_vc_sto of tank-totals, or of tank-totals-with-a-backup if the tank has a backup, and generation-totals leaves those tanks out. In every other building the list is empty: generation-totals has the loss of the tank in phi_vc_tot already. Eq. 2060 adds up the tanks of the group. Then pass one number' }
   phi_dec_vc_gnr: { unit: Wh, per: gnr, from: [tank-totals-with-a-backup.phi_vc_gnr, tank-totals.phi_vc_gnr, combustion-boiler.phi_vc, cogeneration-unit.phi_vc, gas-water-heater.phi_vc, joule-generator.phi_vc], take: one, only_with: tanks-or-heaters-in-the-homes, meaning: 'the same for decentralised water heaters (Eq. 2061, p. 1196), those of all homes of the group together. For a heater inside a tank it comes from tank-totals, or from tank-totals-with-a-backup if the tank has a backup. generation-totals leaves these heaters out. See the reading auxiliaries-of-the-heaters' }
-  Rat_surf_dp: { unit: '1', per: dp, from: pipes-to-an-air-handling-unit.Rat_surf, collect: { own: group }, meaning: 'floor area of this group divided by that of all groups that the network serves. For pipes to heat emitters it comes from the areas of the project. Give the networks in the order of phi_pertes_vc_dp, those to emitters first. See the reading area-share-of-heating-networks' }
-  phi_pertes_vc_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-pipes-to-an-air-handling-unit.phi_pertes_vc], take: all, only_with: { losses-of-the-pipes-to-an-air-handling-unit.phi_pertes_vc: networks-of-this-group }, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
-  phi_aux_vc_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-pipes-to-an-air-handling-unit.phi_aux_vc], take: all, only_with: { losses-of-the-pipes-to-an-air-handling-unit.phi_aux_vc: networks-of-this-group }, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
+  Rat_surf_dp: { unit: '1', per: dp, from: [losses-of-the-shared-heating-pipes.Rat_surf_dess_ch, losses-of-the-shared-cooling-pipes.Rat_surf_dess_fr, pipes-to-an-air-handling-unit.Rat_surf], take: one, collect: { sum: ds, each: group }, only_with: { losses-of-the-shared-heating-pipes.Rat_surf_dess_ch: networks-of-this-group, losses-of-the-shared-cooling-pipes.Rat_surf_dess_fr: networks-of-this-group, pipes-to-an-air-handling-unit.Rat_surf: networks-of-this-group }, meaning: 'share of this group in the floor area that the shared network serves (Eqs. 891 and 892, p. 593). For pipes to emitters it comes for each network inside the groups: add up those of this group. Give the networks in the order of phi_pertes_vc_dp, and 0 for one that does not serve this group. See the reading area-share-of-heating-networks' }
+  phi_pertes_vc_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-pipes-to-an-air-handling-unit.phi_pertes_vc], take: all, only_with: networks-of-this-group, meaning: 'heat lost inside the heated volume by the whole shared network (Eq. 923, p. 608, for heating). Negative for cooling (Eq. 931, p. 609)' }
+  phi_aux_vc_dp: { unit: Wh, per: dp, from: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-pipes-to-an-air-handling-unit.phi_aux_vc], take: all, only_with: networks-of-this-group, meaning: 'heat of the pump of that network. Sheet 8.10 sets it to 0 by convention, for heating (p. 608) and for cooling (Eq. 935, p. 609)' }
   Rat_surface_prim_e: { unit: '1', per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, collect: { sum: ds_e }, only_with: networks-of-this-group, meaning: 'floor area of this group served by the hot water network divided by the whole area that it serves. That component gives it for each network inside the groups: add up those of this group. See the reading area-share-of-hot-water-networks' }
   phi_pertes_vc_prim_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, meaning: 'heat lost inside the heated volume by the whole shared hot water network (sheet 9.8). For a network with heat modules in the flats add their phi_recup. See the reading where-the-recovered-heat-goes of hot-water-substation-of-a-dwelling' }
   phi_aux_vc_dp_e: { unit: Wh, per: dp_e, from: [hot-water-pipes-between-groups, pipes-to-the-hot-water-substations], take: one, meaning: 'heat of the pump of that network. Sheet 9.8 sets it to 0 by convention (Table 280, p. 1077)' }
@@ -234,7 +234,7 @@ readings:
   area-share-of-hot-water-networks:
     kind: contradiction
     question: Which areas give the share of a group in a shared hot water network?
-    where: Pages 1033, 1039 and 1076 against pp. 1335 and 1338
+    where: Eqs. 1737 and 1738, pp. 1078 and 1079, with pp. 1033, 1039 and 1076, against pp. 1335 and 1338
     options:
       served-by-hot-water:
         says: The areas that the hot water emitters on that network serve, in this group and in all groups.
@@ -244,7 +244,7 @@ readings:
         in: caller
     chosen: served-by-hot-water
     because: >
-      The three tables of the hot water sheets that define this ratio all use the areas of the emitters. Against it, p. 1338 shares losses by the floor
+      Page 1078 gives each group that the network serves, wholly or in part, its share by the areas of the emitters (Eq. 1737). The three tables of the hot water sheets that define this ratio use them too. Against it, p. 1338 shares losses by the floor
       areas of the groups, and Table 324 defines only one ratio for shared networks, with the area of the group. If the network
       supplies all of every group, both are the same. The input decides, so no formula changes.
     status: No official answer known.
@@ -294,26 +294,27 @@ readings:
   area-share-of-heating-networks:
     kind: contradiction
     question: Which areas give the share of a group in a shared heating or cooling network?
-    where: Table 324, p. 1335, and pp. 592 and 1338 against pp. 591 and 1039
+    where: Eqs. 890 to 892, p. 593, with pp. 591 and 1039, against pp. 592, 1335 and 1338
     options:
-      whole-groups:
-        says: The floor area of the group, over that of all groups on the network.
       served-area:
         says: The area that the network serves in the group, over all that it serves, apart for heating and for cooling.
+      whole-groups:
+        says: The floor area of the group, over that of all groups on the network.
         effect: elsewhere
         in: caller
-    chosen: whole-groups
+    chosen: served-area
     because: >
-      Eq. 2360 uses the symbol that Table 324 and p. 592 define with the area of the group, and p. 1338 shares by the floor areas of the groups. Against it, p. 591 defines two ratios with the area served, under other names, and
-      p. 1039 has one with the areas of the heating emitters. For hot water the choice is the other way round, because all definitions of that symbol use the area served. If the
-      network serves all of every group, both are the same. The input decides, so no formula changes.
-    in_2012: Both kinds of ratio, with the same words (pp. 574 and 575), and the group in the table of this sheet (p. 1122).
+      Page 593 calculates this share. Eq. 890 gives the area that the network serves in each group, Eqs. 891 and 892 divide it by the whole area that it serves, and a line below each sets Rat_surf, the symbol of Eq. 2360, to the
+      result. Page 591 defines the ratio with the area served too, and p. 1039 does so for hot water. Against it, p. 1338 says that the losses are shared by the useful floor areas of the groups. That sentence is about pipes and
+      generations together, and for a generation it is exact (Eq. 988, p. 666). The tables on pp. 592 and 1335 put the area of the group over the area served. Taken literally, such shares could add up to more than 1.
+      If the network serves all of every group, both are the same. If one of two groups of 100 m² has 40 m² on electric heaters, it gets 37.5 % and not 50 %. The input decides, so no formula changes.
+    in_2012: The same equations (Eqs. 953 and 954, p. 577), the same words (pp. 574, 575 and 1125) and the group in the table of this sheet (p. 1122).
     status: No official answer known.
     doubt:
-      level: medium
-      sign: outvoted
-      would_choose: served-area
-      against: 'Page 591 defines ratios with the area that the network serves, separately for heating and cooling. Page 1039 also has a ratio with the areas of the heating emitters.'
+      level: high
+      sign: second-reader
+      would_choose: whole-groups
+      against: 'Page 1338 says that the losses are shared by the useful floor areas of the groups. The tables on pp. 592 and 1335 name the area of the group too. An earlier reader chose this.'
   area-share-of-a-generation:
     kind: contradiction
     question: How does a group count that a generation supplies for one service only, such as hot water?

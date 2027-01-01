@@ -1,7 +1,7 @@
 /**
- * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, the day parts of hotels and health establishments, airports, industry, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 10 to 18 and 21 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668 and AMB-670).
+ * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, hotels, residential care, health establishments, airports, industry, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 8 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
@@ -132,6 +132,39 @@ const ceilings: Partial<Record<UsageType, Means>> = {
     },
     area: { amount: 265, perM2: 0.053, upToM2: 5000 }, areaOnClassedNetwork: { amount: 365, perM2: 0.073, upToM2: 5000 },
   },
+  [UsageType.HOTEL_NIGHT]: {
+    cep: 144, cepNr: 121,
+    geography: {
+      '<400m': [0.1, 0.1, 0.1, 0, 0, 0, 0.05, 0],
+      '400-800m': [0.2, 0.25, 0.2, 0.1, 0.15, 0.1, 0.15, 0.05],
+      '>800m': [0.35, 0.35, 0.35, 0.25, 0.25, 0.2, 0.25, 0.1],
+    },
+  },
+  [UsageType.LARGE_HOTEL_NIGHT]: {
+    cep: 138, cepNr: 118,
+    geography: {
+      '<400m': [0.1, 0.1, 0.1, 0, 0, 0, 0.05, 0],
+      '400-800m': [0.2, 0.25, 0.2, 0.1, 0.15, 0.1, 0.15, 0.05],
+      '>800m': [0.35, 0.35, 0.35, 0.25, 0.25, 0.2, 0.25, 0.1],
+    },
+    area: { amount: 81, perM2: 0.081, upToM2: 1000 },
+  },
+  [UsageType.CARE_HOME]: {
+    cep: 252, cepNr: 190,
+    geography: {
+      '<400m': [0.1, 0.1, 0.05, 0, 0, -0.05, 0, -0.05],
+      '400-800m': [0.25, 0.25, 0.2, 0.15, 0.15, 0.1, 0.1, -0.05],
+      '>800m': [0.4, 0.4, 0.35, 0.3, 0.35, 0.2, 0.25, 0.1],
+    },
+  },
+  [UsageType.HEALTH_NIGHT]: {
+    cep: 302, cepNr: 274,
+    geography: {
+      '<400m': [0.05, 0.05, 0.1, 0, 0, 0.05, 0.1, 0.1],
+      '400-800m': [0.05, 0.1, 0.1, 0.05, 0.05, 0.05, 0.1, 0.05],
+      '>800m': [0.1, 0.15, 0.15, 0.1, 0.1, 0.1, 0.1, 0.05],
+    },
+  },
   [UsageType.SHOP]: {
     cep: 182, cepNr: 163,
     geography: {
@@ -177,6 +210,8 @@ const ceilings: Partial<Record<UsageType, Means>> = {
 
 export interface EnergyCeilingOfUse { readonly base: number; readonly maximum: number; readonly geography: number; readonly noise: number; readonly area: number }
 
+/** Whether the area changes the Cep maxima. In a hotel at night with 3 to 5 stars it does, and not its Bbio. */
+export const areaCountsForCep = (usage: UsageType): boolean => ceilings[usage]?.area !== undefined;
 /** Whether a heat network changes the maxima of a use, and until which permit. */
 export const networkCounts = (usage: UsageType, permitDepositDate: string): boolean => ceilings[usage]?.areaOnClassedNetwork !== undefined && permitDepositDate < '2028-01-01';
 

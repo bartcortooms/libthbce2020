@@ -22,8 +22,12 @@ const codes: Record<number, Use> = {
   6: 'library',
   12: 'creche',
   18: 'changing-rooms',
+  8: 'hotel-night',
+  9: 'large-hotel-night',
   10: 'hotel-day',
   11: 'large-hotel-day',
+  19: 'residential-care',
+  20: 'health-night',
   21: 'health-day',
   22: 'airport',
   23: 'industry-three-shifts',
@@ -52,8 +56,12 @@ const uses: readonly Use[] = [
   'library',
   'creche',
   'changing-rooms',
+  'hotel-night',
+  'large-hotel-night',
   'hotel-day',
   'large-hotel-day',
+  'residential-care',
+  'health-night',
   'health-day',
   'airport',
   'industry-three-shifts',
@@ -125,8 +133,9 @@ interface UseNames {
   of: string
   own: string
   inStudy: string
-  /** After an area, and in a list of uses. */
-  ofArea: string
+  /** With its area: « 100 m² de commerce ». */
+  sized: (area: string) => string
+  /** In a list of uses. */
   among: string
   /** « ce gymnase », where `the` is masculine. The others are « la partie … » or a school or a canteen. */
   masculine?: string
@@ -138,7 +147,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la partie logements', 'of the part with homes'),
     own: L('des logements', 'of the homes'),
     inStudy: L('Les logements de l’étude', 'The homes of the study'),
-    ofArea: L('de logements', 'of homes'),
+    sized: area => L(`${area} de logements`, `${area} of homes`),
     among: L('des logements', 'homes')
   }),
   offices: () => ({
@@ -147,7 +156,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la partie bureaux', 'of the part with offices'),
     own: L('des bureaux', 'of the offices'),
     inStudy: L('Les bureaux de l’étude', 'The offices of the study'),
-    ofArea: L('de bureaux', 'of offices'),
+    sized: area => L(`${area} de bureaux`, `${area} of offices`),
     among: L('des bureaux', 'offices')
   }),
   'primary-school': () => ({
@@ -156,7 +165,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de l’école primaire', 'of the primary school'),
     own: L('de l’école primaire', 'of the primary school'),
     inStudy: L('L’école primaire de l’étude', 'The primary school of the study'),
-    ofArea: L('d’école primaire', 'of primary school'),
+    sized: area => L(`${area} d’école primaire`, `a primary school of ${area}`),
     among: L('une école primaire', 'a primary school')
   }),
   'secondary-school': () => ({
@@ -165,7 +174,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la partie collège ou lycée', 'of the secondary school'),
     own: L('de la partie collège ou lycée', 'of the secondary school'),
     inStudy: L('Le collège ou lycée de l’étude', 'The secondary school of the study'),
-    ofArea: L('de collège ou de lycée', 'of secondary school'),
+    sized: area => L(`${area} de collège ou de lycée`, `a secondary school of ${area}`),
     among: L('un collège ou un lycée', 'a secondary school')
   }),
   'higher-education': () => ({
@@ -174,7 +183,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la partie enseignement supérieur', 'of the part for higher education'),
     own: L('de la partie enseignement supérieur', 'of the part for higher education'),
     inStudy: L('L’enseignement supérieur de l’étude', 'The higher education of the study'),
-    ofArea: L('d’enseignement supérieur', 'of higher education'),
+    sized: area => L(`${area} d’enseignement supérieur`, `a building of ${area} for higher education`),
     among: L('de l’enseignement supérieur', 'higher education')
   }),
   canteen: () => ({
@@ -183,7 +192,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la cantine', 'of the canteen'),
     own: L('de la cantine', 'of the canteen'),
     inStudy: L('La cantine de l’étude', 'The canteen of the study'),
-    ofArea: L('de cantine', 'of canteen'),
+    sized: area => L(`${area} de cantine`, `a canteen of ${area}`),
     among: L('une cantine', 'a canteen')
   }),
   'canteen-three-meals': () => ({
@@ -192,7 +201,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la cantine de trois repas par jour', 'of the canteen with three meals a day'),
     own: L('de la cantine de trois repas par jour', 'of the canteen with three meals a day'),
     inStudy: L('La cantine de l’étude', 'The canteen of the study'),
-    ofArea: L('de cantine de trois repas par jour', 'of canteen with three meals a day'),
+    sized: area => L(`${area} de cantine de trois repas par jour`, `a canteen of ${area} with three meals a day`),
     among: L('une cantine de trois repas par jour', 'a canteen with three meals a day')
   }),
   'restaurant-all-day': () => ({
@@ -201,7 +210,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('du restaurant ouvert en continu', 'of the restaurant that is open all day'),
     own: L('du restaurant ouvert en continu', 'of the restaurant that is open all day'),
     inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
-    ofArea: L('de restaurant ouvert en continu', 'of restaurant that is open all day'),
+    sized: area => L(`${area} de restaurant ouvert en continu`, `a restaurant of ${area} that is open all day`),
     among: L('un restaurant ouvert en continu', 'a restaurant that is open all day'),
     masculine: L('ce restaurant', 'this restaurant')
   }),
@@ -211,7 +220,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('du restaurant d’un repas par jour', 'of the restaurant with one meal a day'),
     own: L('du restaurant d’un repas par jour', 'of the restaurant with one meal a day'),
     inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
-    ofArea: L('de restaurant d’un repas par jour', 'of restaurant with one meal a day'),
+    sized: area => L(`${area} de restaurant d’un repas par jour`, `a restaurant of ${area} with one meal a day`),
     among: L('un restaurant d’un repas par jour', 'a restaurant with one meal a day'),
     masculine: L('ce restaurant', 'this restaurant')
   }),
@@ -227,10 +236,11 @@ const names: Record<Use, () => UseNames> = {
       'of the restaurant with two meals a day, 7 days a week'
     ),
     inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
-    ofArea: L(
-      'de restaurant de deux repas par jour, 7 jours sur 7',
-      'of restaurant with two meals a day, 7 days a week'
-    ),
+    sized: area =>
+      L(
+        `${area} de restaurant de deux repas par jour, 7 jours sur 7`,
+        `a restaurant of ${area} with two meals a day, 7 days a week`
+      ),
     among: L('un restaurant de deux repas par jour, 7 jours sur 7', 'a restaurant with two meals a day, 7 days a week'),
     masculine: L('ce restaurant', 'this restaurant')
   }),
@@ -246,10 +256,11 @@ const names: Record<Use, () => UseNames> = {
       'of the restaurant with two meals a day, 6 days a week'
     ),
     inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
-    ofArea: L(
-      'de restaurant de deux repas par jour, 6 jours sur 7',
-      'of restaurant with two meals a day, 6 days a week'
-    ),
+    sized: area =>
+      L(
+        `${area} de restaurant de deux repas par jour, 6 jours sur 7`,
+        `a restaurant of ${area} with two meals a day, 6 days a week`
+      ),
     among: L('un restaurant de deux repas par jour, 6 jours sur 7', 'a restaurant with two meals a day, 6 days a week'),
     masculine: L('ce restaurant', 'this restaurant')
   }),
@@ -259,7 +270,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('du gymnase', 'of the sports hall'),
     own: L('du gymnase', 'of the sports hall'),
     inStudy: L('Le gymnase de l’étude', 'The sports hall of the study'),
-    ofArea: L('de gymnase', 'of sports hall'),
+    sized: area => L(`${area} de gymnase`, `a sports hall of ${area}`),
     among: L('un gymnase', 'a sports hall'),
     masculine: L('ce gymnase', 'this sports hall')
   }),
@@ -269,7 +280,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('du commerce', 'of the shop'),
     own: L('du commerce', 'of the shop'),
     inStudy: L('Le commerce de l’étude', 'The shop of the study'),
-    ofArea: L('de commerce', 'of shop'),
+    sized: area => L(`${area} de commerce`, `a shop of ${area}`),
     among: L('un commerce', 'a shop'),
     masculine: L('ce commerce', 'this shop')
   }),
@@ -279,7 +290,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la médiathèque', 'of the library'),
     own: L('de la médiathèque', 'of the library'),
     inStudy: L('La médiathèque de l’étude', 'The library of the study'),
-    ofArea: L('de médiathèque', 'of library'),
+    sized: area => L(`${area} de médiathèque`, `a library of ${area}`),
     among: L('une médiathèque', 'a library')
   }),
   creche: () => ({
@@ -288,7 +299,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la crèche', 'of the crèche'),
     own: L('de la crèche', 'of the crèche'),
     inStudy: L('La crèche de l’étude', 'The crèche of the study'),
-    ofArea: L('de crèche', 'of crèche'),
+    sized: area => L(`${area} de crèche`, `a crèche of ${area}`),
     among: L('une crèche', 'a crèche')
   }),
   'changing-rooms': () => ({
@@ -297,9 +308,27 @@ const names: Record<Use, () => UseNames> = {
     of: L('du vestiaire', 'of the changing room'),
     own: L('du vestiaire', 'of the changing room'),
     inStudy: L('Le vestiaire de l’étude', 'The changing room of the study'),
-    ofArea: L('de vestiaires', 'of changing room'),
+    sized: area => L(`${area} de vestiaires`, `changing rooms of ${area}`),
     among: L('des vestiaires', 'changing rooms'),
     masculine: L('ce vestiaire', 'this changing room')
+  }),
+  'hotel-night': () => ({
+    title: L('Hôtel, partie nuit', 'Hotel, night part'),
+    the: L('la partie nuit de l’hôtel', 'the night part of the hotel'),
+    of: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    own: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    inStudy: L('La partie nuit de l’hôtel de l’étude', 'The night part of the hotel of the study'),
+    sized: area => L(`${area} d’hôtel, partie nuit`, `the night part of a hotel (${area})`),
+    among: L('un hôtel de 0 à 2 étoiles, partie nuit', 'a hotel of 0 to 2 stars, night part')
+  }),
+  'large-hotel-night': () => ({
+    title: L('Hôtel, partie nuit', 'Hotel, night part'),
+    the: L('la partie nuit de l’hôtel', 'the night part of the hotel'),
+    of: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    own: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    inStudy: L('La partie nuit de l’hôtel de l’étude', 'The night part of the hotel of the study'),
+    sized: area => L(`${area} d’hôtel, partie nuit`, `the night part of a hotel (${area})`),
+    among: L('un hôtel de 3 à 5 étoiles, partie nuit', 'a hotel of 3 to 5 stars, night part')
   }),
   'hotel-day': () => ({
     title: L('Hôtel, partie jour', 'Hotel, day part'),
@@ -307,7 +336,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
     own: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
     inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
-    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    sized: area => L(`${area} d’hôtel, partie jour`, `the day part of a hotel (${area})`),
     among: L('un hôtel de 0 à 2 étoiles, partie jour', 'a hotel of 0 to 2 stars, day part')
   }),
   'large-hotel-day': () => ({
@@ -316,8 +345,30 @@ const names: Record<Use, () => UseNames> = {
     of: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
     own: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
     inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
-    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    sized: area => L(`${area} d’hôtel, partie jour`, `the day part of a hotel (${area})`),
     among: L('un hôtel de 3 à 5 étoiles, partie jour', 'a hotel of 3 to 5 stars, day part')
+  }),
+  'residential-care': () => ({
+    title: L('Santé, avec hébergement', 'Care home'),
+    the: L('l’établissement sanitaire avec hébergement', 'the care home'),
+    of: L('de l’établissement sanitaire avec hébergement', 'of the care home'),
+    own: L('de l’établissement sanitaire avec hébergement', 'of the care home'),
+    inStudy: L('L’établissement sanitaire avec hébergement de l’étude', 'The care home of the study'),
+    sized: area => L(`${area} d’établissement sanitaire avec hébergement`, `a care home of ${area}`),
+    among: L('un établissement sanitaire avec hébergement', 'a care home')
+  }),
+  'health-night': () => ({
+    title: L('Santé, partie nuit', 'Health, night part'),
+    the: L('la partie nuit de l’établissement de santé', 'the night part of the health establishment'),
+    of: L('de la partie nuit de l’établissement de santé', 'of the night part of the health establishment'),
+    own: L('de la partie nuit de l’établissement de santé', 'of the night part of the health establishment'),
+    inStudy: L(
+      'La partie nuit de l’établissement de santé de l’étude',
+      'The night part of the health establishment of the study'
+    ),
+    sized: area =>
+      L(`${area} d’établissement de santé, partie nuit`, `the night part of a health establishment (${area})`),
+    among: L('un établissement de santé, partie nuit', 'a health establishment, night part')
   }),
   'health-day': () => ({
     title: L('Santé, partie jour', 'Health, day part'),
@@ -328,7 +379,8 @@ const names: Record<Use, () => UseNames> = {
       'La partie jour de l’établissement de santé de l’étude',
       'The day part of the health establishment of the study'
     ),
-    ofArea: L('d’établissement de santé, partie jour', 'of health establishment, day part'),
+    sized: area =>
+      L(`${area} d’établissement de santé, partie jour`, `the day part of a health establishment (${area})`),
     among: L('un établissement de santé, partie jour', 'a health establishment, day part')
   }),
   airport: () => ({
@@ -337,7 +389,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de l’aérogare', 'of the airport terminal'),
     own: L('de l’aérogare', 'of the airport terminal'),
     inStudy: L('L’aérogare de l’étude', 'The airport terminal of the study'),
-    ofArea: L('d’aérogare', 'of airport terminal'),
+    sized: area => L(`${area} d’aérogare`, `an airport terminal of ${area}`),
     among: L('une aérogare', 'an airport terminal')
   }),
   'industry-three-shifts': () => ({
@@ -346,7 +398,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('du bâtiment industriel', 'of the industrial building'),
     own: L('du bâtiment industriel', 'of the industrial building'),
     inStudy: L('Le bâtiment industriel de l’étude', 'The industrial building of the study'),
-    ofArea: L('d’industrie', 'of industry'),
+    sized: area => L(`${area} d’industrie`, `an industrial building of ${area}`),
     among: L('une industrie en 3 × 8 h', 'industry in three shifts'),
     masculine: L('ce bâtiment industriel', 'this industrial building')
   }),
@@ -356,7 +408,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('du bâtiment industriel', 'of the industrial building'),
     own: L('du bâtiment industriel', 'of the industrial building'),
     inStudy: L('Le bâtiment industriel de l’étude', 'The industrial building of the study'),
-    ofArea: L('d’industrie', 'of industry'),
+    sized: area => L(`${area} d’industrie`, `an industrial building of ${area}`),
     among: L('une industrie de 8 h à 18 h', 'industry from 8 to 18 h'),
     masculine: L('ce bâtiment industriel', 'this industrial building')
   }),
@@ -366,7 +418,7 @@ const names: Record<Use, () => UseNames> = {
     of: L('de l’établissement sportif privé', 'of the private sports building'),
     own: L('de l’établissement sportif privé', 'of the private sports building'),
     inStudy: L('L’établissement sportif privé de l’étude', 'The private sports building of the study'),
-    ofArea: L('d’établissement sportif privé', 'of private sports building'),
+    sized: area => L(`${area} d’établissement sportif privé`, `a private sports building of ${area}`),
     among: L('un établissement sportif privé', 'a private sports building'),
     masculine: L('cet établissement sportif', 'this sports building')
   })

@@ -23,7 +23,7 @@ import { prepareElectricTankHour, type DhDirectJouleTankCheckpoint, type Electri
 
 /** The pipes from the tanks to the taps. */
 export interface OfficeHotWaterPipes {
-  /** Metres in the heated rooms, of all pipes together. `DEFAULT` is 0.05 m per m² of useful area (Eq. 1729). */
+  /** Metres in the heated rooms, of all pipes together. `DEFAULT` is 0.05 m per m² of useful area, and 0.075 m in residential care (Eq. 1729). */
   readonly lengthM: number | 'DEFAULT';
   readonly internalDiameterM: number;
   readonly temperatureC: number;
@@ -31,16 +31,17 @@ export interface OfficeHotWaterPipes {
   readonly outside?: { readonly lengthM: number; readonly bufferFactor: number };
 }
 /** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. Offices have 2. */
-const COLD_PLUGS: Partial<Record<UsageType, 2 | 3>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3,
+const COLD_PLUGS: Partial<Record<UsageType, 2 | 3 | 4>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 2, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 2, [UsageType.SPORTS_FACILITY]: 2,
   [UsageType.RESTAURANT_ALL_DAY]: 2, [UsageType.RESTAURANT_ONE_MEAL]: 2, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 2, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 3, [UsageType.PRIVATE_SPORTS_FACILITY]: 2, [UsageType.SHOP]: 2, [UsageType.LIBRARY]: 3, [UsageType.DAY_NURSERY]: 2, [UsageType.CHANGING_ROOMS]: 2,
   [UsageType.HOTEL_DAY]: 2, [UsageType.LARGE_HOTEL_DAY]: 2, [UsageType.HEALTH_DAY]: 2, [UsageType.AIRPORT]: 2,
-  [UsageType.INDUSTRY_THREE_SHIFTS]: 2, [UsageType.INDUSTRY_DAY]: 2 };
-/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no restaurant, canteen, sports hall, crèche, changing room, hotel or health establishment (AMB-646, AMB-643, AMB-662, AMB-666 and AMB-668). */
+  [UsageType.INDUSTRY_THREE_SHIFTS]: 2, [UsageType.INDUSTRY_DAY]: 2,
+  [UsageType.HOTEL_NIGHT]: 4, [UsageType.LARGE_HOTEL_NIGHT]: 4, [UsageType.CARE_HOME]: 2, [UsageType.HEALTH_NIGHT]: 2 };
+/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no restaurant, canteen, sports hall, crèche, changing room, hotel or health establishment (AMB-646, AMB-643, AMB-662, AMB-666, AMB-668, AMB-672 and AMB-674). */
 const withAssumedHeaters: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION, UsageType.SHOP, UsageType.LIBRARY, UsageType.AIRPORT, UsageType.INDUSTRY_THREE_SHIFTS, UsageType.INDUSTRY_DAY]);
 export const assumesHeaters = (usage: UsageType): boolean => withAssumedHeaters.has(usage);
 /** What the pipes and taps of a use need beside those of offices. */
-export interface WaterOfUse { readonly emitter: { readonly usage?: UseWithSummer }; readonly network: { readonly coldPlugsPerHour?: 2 | 3 } }
+export interface WaterOfUse { readonly emitter: { readonly usage?: UseWithSummer }; readonly network: { readonly coldPlugsPerHour?: 2 | 3 | 4 } }
 export function waterOfUse(usage: UsageType): WaterOfUse {
   if (!hasSummer(usage)) throw new Error('The hot water of this use is not calculated here.');
   const plugs = COLD_PLUGS[usage];
@@ -78,8 +79,8 @@ export const isAssumed = ({ kind }: OfficeHotWater): boolean => kind === 'NONE_I
 
 /** ✅ §9.24.3 (p. 1294): one tank up to 750 m², above it one for every slice of 750 m² that begins on a storey. */
 const SLICE_M2 = 750;
-/** ✅ Eq. 1729: metres of pipe per m² of useful area in uses that are not housing. */
-export const PIPE_M_PER_M2 = 0.05;
+/** ✅ Eq. 1729 (p. 1071): metres of pipe per m² of useful area. Residential care (19) has those of housing, 6 m for 80 m², because p. 1401 counts it there (AMB-674). */
+export const pipeMPerM2 = (usage: UsageType): number => usage === UsageType.CARE_HOME ? 6 / 80 : 0.05;
 /** The sheet gives no power, no diameter and no temperature. 2 kW warms 15 L in half an hour, so it does not matter. 53 °C is the default of p. 1071. AMB-397. */
 const ASSUMED = { powerW: 2000, pipes: { lengthM: 'DEFAULT', internalDiameterM: 0.012, temperatureC: 53 } } as const;
 
@@ -132,8 +133,8 @@ export function storageOf(tank: OfficeElectricTanks, owner: { readonly groupId: 
     : { ...common, lossStatus: tank.loss.status, lossCoefficient: wattsPerKelvin(tank.loss.wattsPerKelvin) };
 }
 
-export function lengthOf(pipes: OfficeHotWaterPipes | undefined, areaM2: number): number {
-  const length = pipes?.lengthM === 'DEFAULT' ? PIPE_M_PER_M2 * areaM2 : pipes?.lengthM;
+export function lengthOf(pipes: OfficeHotWaterPipes | undefined, areaM2: number, usage: UsageType): number {
+  const length = pipes?.lengthM === 'DEFAULT' ? pipeMPerM2(usage) * areaM2 : pipes?.lengthM;
   if (typeof length !== 'number' || !Number.isFinite(length) || length < 0) throw new Error("Declare the length of the hot water pipes in metres, or 'DEFAULT'.");
   return length;
 }
@@ -174,18 +175,18 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
   const ofUse = waterOfUse(usage);
   if (isOfBoiler(declared)) {
     if (heating?.kind !== 'BOILER') throw new Error(`Hot water of the kind '${declared.kind}' needs that boiler: give officeEquipment.heating of the kind 'BOILER'.`);
-    return prepareWaterOfBoiler(declared, heating, group, lengthOf(declared.pipes, group.area), ofUse, boilers ?? prepareOfficeBoilers(heating, group.id));
+    return prepareWaterOfBoiler(declared, heating, group, lengthOf(declared.pipes, group.area, usage), ofUse, boilers ?? prepareOfficeBoilers(heating, group.id));
   }
   if (declared?.kind === 'TANK_OF_THE_MACHINE') {
     if (heating?.kind !== 'AIR_TO_WATER') throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER'.");
-    return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area), ofUse);
+    return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area, usage), ofUse);
   }
   requireKind(declared, usage);
   const tanks = tanksOf(declared, group.area, among), name = nameOf(tanks.sharedAs, 'officeEquipment.hotWater');
   const { count, pipes, taps, outsideBufferFactor: b, needAreaM2 = group.area } = tanks;
   if (!Number.isSafeInteger(count) || count < 1) throw new Error('Declare how many electric tanks there are.');
   if (!positive(needAreaM2)) throw new Error('The area for the need of hot water must be above 0.');
-  const length = lengthOf(pipes, group.area);
+  const length = lengthOf(pipes, group.area, usage);
   const groupId = group.id, generationId = 'hot-water', assemblyId = 'tank', networkId = 'taps', emitterId = 'taps';
   const kernel = prepareElectricTankHour({
     kind: 'SINGLE_HOUSE_ECS_ONLY_DIRECT_JOULE_TANK', assemblyId, backup: 'NONE', location: b === undefined ? 'HEATED_VOLUME' : { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: b, source: 'officeEquipment.hotWater' }, controller: tanks.controller,
