@@ -19,6 +19,7 @@ export const figureHere = ({ values, dhOf }: Figures, fig: Figure, part: Part | 
 /** The figure of a year on screen. */
 export const figureOf = ({ report }: Run, fig: Figure) => {
   if (fig === 'bbio' && report.ofBuilding) return report.ofBuilding.value
+  if (fig === 'cep' && report.cepOfBuilding) return report.cepOfBuilding.cep
   const measure = report[fig]
   return measure?.status === 'computed' ? measure.value : undefined
 }

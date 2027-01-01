@@ -12,6 +12,7 @@ import { spareWorkers } from './screen.ts'
 import { L } from './i18n.ts'
 import { openYears } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
+import { isLeftOpen } from './uses.ts'
 import { whole } from './whole.ts'
 import type {
   Answer,
@@ -115,8 +116,8 @@ const passes: [mode: Progress['mode'], figure: Figure][] = [
   ['dh', 'dh'],
   ['thc', 'cep']
 ]
-const passesOf = (house: Run['house'], shell: boolean) =>
-  passes.slice(0, shell ? 1 : hasOfficeDh(house) && !hasOfficeCep(house) ? 2 : 3)
+const passesOf = ({ house, shell, rules: by }: Pick<Run, 'house' | 'shell' | 'rules'>) =>
+  passes.slice(0, shell ? 1 : hasOfficeDh(house) && (!hasOfficeCep(house) || isLeftOpen(house, by)) ? 2 : 3)
 function engine(): Worker {
   if (worker) return worker
   worker = createWorker()
@@ -125,9 +126,9 @@ function engine(): Worker {
     if (data.run !== number) return
     if (data.type === 'error') return fail(data.message)
     if (data.type === 'progress' && !job?.silent) {
-      const { order, shell, house } = job as AskedJob,
+      const { order, shell, house, rules: by } = job as AskedJob,
         [years, total] = order.part ?? [0, 1],
-        under = passesOf(house, shell),
+        under = passesOf({ house, shell, rules: by }),
         at = under.findIndex(([mode]) => mode === data.mode) + data.completed / data.total
       tell.progress(
         (years + Math.min(1, at / under.length)) / total,

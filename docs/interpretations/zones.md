@@ -179,7 +179,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Two readings.* The title, the introduction and the steps of the sheet speak of a building, and then nothing is assumed as soon as one use has hot water. The list of uses speaks of zones, and then the offices get their heaters, with the limit of 750 m² measured over the whole building. The [specification](../../spec/components/default-hot-water-of-a-building.yaml) chose the second, and its second reader the first (`several-uses`).
   - *Also when no use has hot water.* The heaters are then counted for the building, and the uses would share them. That is refused too.
   - *DH stays.* That of offices without hot water is calculated with the heaters, as it is for these offices alone (AMB-397). They lose about 0.6 kWh a day each.
-  - *Closest to official results* assumes nothing (`no-assumed-water`, AMB-397), so there is nothing to decide, and the Cep is there.
+  - *Closest to official results* there is a Cep, because nothing has to be decided: no hot water is assumed for offices and teaching without it (`NO_ASSUMED_HOT_WATER`, AMB-397). Each use counts the hot water that it has.
   - *Doubt: high. Effect:* about 4 % of the Cep of the offices, in the one study of offices without hot water.
 - **AMB-649 · The equipment of several uses in a study file** (Tableau 309, p. 1323, and §8.17.3, p. 666). `importRseeUses` makes a file of each use, without the zones, the equipment and the lifts that serve the others alone. The importers for one use read it, so each use has the studies that it would have in a file of its own.
   - *Car parks* keep the floor area of the whole project, which their sharing needs.

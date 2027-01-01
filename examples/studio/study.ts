@@ -9,10 +9,11 @@ import { fold } from './controls.ts'
 import { L, fixed, n, upper } from './i18n.ts'
 import { palette } from './color.ts'
 import { prepare } from './compile.ts'
-import { asOne, computed, digits, figuresOf, names, tightest } from './figures.ts'
+import { asOne, computed, digits, figuresOf, figuresOfRun, names, tightest } from './figures.ts'
 import { declare } from './model.ts'
 import {
   buildingChoice,
+  averageInPicture,
   homesTogether,
   comparison,
   isStudy,
@@ -150,41 +151,77 @@ const points = ({ heating, cooling, lighting }: Record<'heating' | 'cooling' | '
   cooling,
   lighting
 ]
-/** The Bbio of a building with several uses: that of the study, ours, and then our own of the part on screen. */
-function barsOfUse({ last }: OpenedStudy, use: Use, file: RseeFileResults, run: Run | undefined, late: string): Bar[] {
+/** What the page knows of one figure of a building with several uses, for the bars of the building and of the part on screen. */
+interface OfUse {
+  key: Judged
+  /** After the name of each bar, where there are two figures. */
+  unit: string
+  building?: { value: number; parts?: number[] } | undefined
+  part?: { value: number; parts?: number[] } | undefined
+}
+function ofUses(fig: Figure, file: RseeFileResults, run: Run | undefined): OfUse[] {
+  const { ofBuilding, cepOfBuilding, bbio } = run?.report ?? {}
+  if (fig === 'bbio')
+    return [
+      {
+        key: 'bbio',
+        unit: '',
+        building: ofBuilding && { value: ofBuilding.value, parts: points(ofBuilding.points) },
+        part: computed(bbio) ? { value: bbio.value, parts: points(bbio.detail.weightedComponents) } : undefined
+      }
+    ]
+  const its = printed(file),
+    given = its.values.cep !== undefined && its.values.cepNr !== undefined,
+    keys: readonly ('cep' | 'cepNr')[] =
+      (!given || asOne(its)) && (!run || asOne(figuresOfRun(run)))
+        ? [tightest(its, 'cep').key as 'cep' | 'cepNr']
+        : ['cep', 'cepNr']
+  return keys.map(key => {
+    const measure = run?.report[key]
+    return {
+      key,
+      unit: keys.length > 1 ? (key === 'cep' ? ' · Cep' : ' · Cep,nr') : '',
+      building: cepOfBuilding && { value: cepOfBuilding[key] },
+      part: computed(measure) ? { value: measure.value } : undefined
+    }
+  })
+}
+/** The Bbio or the Cep of a building with several uses: that of the study, ours, and then our own of the part on screen, which no ceiling judges. */
+function barsOfUse(
+  fig: 'bbio' | 'cep',
+  { study: { last }, use, file }: { study: OpenedStudy; use: Use; file: RseeFileResults },
+  run: Run | undefined,
+  late: string
+): Bar[] {
   const { values, limits } = printed(file),
-    whole = run?.report.ofBuilding,
-    part = run && computed(run.report.bbio) ? run.report.bbio : undefined,
-    none = run ? '–' : late,
-    mine: Bar = {
-      name: L('Notre calcul', 'Our calculation'),
-      value: whole?.value,
-      none,
-      parts: whole && points(whole.points),
-      digits: digits.bbio
-    },
-    theirs: Bar[] =
-      values.bbio === undefined
+    list = ofUses(fig, file, run),
+    own = ({ key, unit }: OfUse, from: OfUse['part']): Bar => ({
+      name: L('Notre calcul', 'Our calculation') + unit,
+      value: from?.value,
+      none: run ? '–' : late,
+      parts: from?.parts,
+      digits: digits[key]
+    }),
+    [first, ...rest] = list.flatMap(item => [
+      ...(values[item.key] === undefined
         ? []
         : [
             {
-              name: L('L’étude', 'The study'),
-              value: values.bbio,
-              parts: pointsOf(file),
-              limit: limits.bbio,
-              digits: digits.bbio
+              name: L('L’étude', 'The study') + item.unit,
+              value: values[item.key],
+              parts: fig === 'bbio' ? pointsOf(file) : undefined,
+              limit: limits[item.key],
+              digits: digits[item.key]
             }
-          ],
-    [first, ...rest] = [...theirs, mine]
+          ]),
+      own(item, item.building)
+    ]),
+    [chosen, ...others] = list.map(item => own(item, item.part))
   return [
     { ...first, over: h('b', L('Le bâtiment entier', 'The whole building')) },
     ...rest,
-    {
-      ...mine,
-      value: part?.value,
-      parts: part && points(part.detail.weightedComponents),
-      over: [h('b', useNames(use).title), ' ', n(areaOfPart(last.declaration), 0) + '\u00a0m²']
-    }
+    { ...chosen, over: [h('b', useNames(use).title), ' ', n(areaOfPart(last.declaration), 0) + '\u00a0m²'] },
+    ...others
   ]
 }
 /** The bars of a figure: that of the study, then ours. A ceiling is only drawn on the bar that it was printed with. */
@@ -218,11 +255,12 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
       ]
     }
   if (fig === 'dh') return [pair('dh'), []]
+  const { study: opened } = onScreen(),
+    use = useOf(opened?.last.declaration)
+  // A study alone has nothing of one part.
+  if (use && !alone) return [barsOfUse(fig, { study: opened!, use, file }, run, late), fig === 'bbio' ? needs() : []]
   if (fig === 'bbio') {
-    const weights = run && computed(run.report.bbio) ? run.report.bbio.detail.weightedComponents : undefined,
-      { study: opened } = onScreen(),
-      use = useOf(opened?.last.declaration)
-    if (use) return [barsOfUse(opened!, use, file, run, late), needs()]
+    const weights = run && computed(run.report.bbio) ? run.report.bbio.detail.weightedComponents : undefined
     return [
       pair('bbio', '', {
         theirs: pointsOf(file),
@@ -242,8 +280,9 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
 const printedOf = (fig: Figure, file: RseeFileResults) => file[fig] ?? (fig === 'cep' ? file.cepNr : undefined)
 /** Our Cep beside one without hot water would look like a difference between the calculations: the words say both, and no bar does. */
 function apartFrom(file: RseeFileResults) {
-  const own = ours(shown())?.report.cep,
-    value = computed(own) ? n(own.value, digits.cep) : undefined
+  const run = ours(shown()),
+    own = run && figuresOfRun(run).values.cep,
+    value = own === undefined ? undefined : n(own, digits.cep)
   return h(
     'div.beside',
     bars(barsOf('cep', file, true)[0]),
@@ -289,7 +328,10 @@ const whoseFigures = (study: OpenedStudy, fig: Figure, drawn: boolean) =>
   fig === 'dh' && study.parts
     ? [useOf(study.last.declaration) ? homesTogether(study, fig, false) : null, h('p.homes', partsWords(study))]
     : fig === 'cep'
-      ? [homesTogether(study, fig, isOneYear(study, drawn)), ofCommonPlant(study)]
+      ? [
+          homesTogether(study, fig, useOf(study.last.declaration) ? drawn : isOneYear(study, drawn)),
+          ofCommonPlant(study)
+        ]
       : homesTogether(study, fig, drawn)
 const ofCommonPlant = (study: OpenedStudy) => {
   const words = plantWords(study)
@@ -339,7 +381,8 @@ export const whosePicture = () => {
     L('Selon ', 'By '),
     h('b', L('notre calcul', 'our calculation')),
     state.fig === 'bbio' ? L(', même enveloppe', ', same envelope') : L(', à partir du fichier', ', from the file'),
-    study.settings || supposes(study) ? [', ', toRead(settingsWords(study), 'link', 'supposed')] : null
+    study.settings || supposes(study) ? [', ', toRead(settingsWords(study), 'link', 'supposed')] : null,
+    averageInPicture(study, state.fig)
   )
 }
 

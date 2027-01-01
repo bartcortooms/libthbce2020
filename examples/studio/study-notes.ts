@@ -4,9 +4,11 @@ import { L, n } from './i18n.ts'
 import { assumedBlinds, obstacles, questionsOf, temperaturesUsed } from './study-read.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy } from './parts.ts'
 import { isOffice } from './home-words.ts'
-import { whyBbioOnly, withoutHomes } from './use-words.ts'
+import { withoutHomes } from './use-words.ts'
+import { leftOpenWords, useNames } from './uses.ts'
 import type { RseeEnergyCode, RseeOfficeCode, RseeSummerCode } from '../../dist/index.js'
 import type { EquipmentNote, Figure, Machine, OpenedStudy, Part } from './types.ts'
+import type { Use } from './uses.ts'
 
 type Code = RseeEnergyCode | RseeOfficeCode | RseeSummerCode | EquipmentNote['code']
 type Said = { readonly code: string; readonly message: string; readonly count?: number }
@@ -1501,10 +1503,10 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
     )
   ],
   SHARED_GENERATION: () => [
-    L('un équipement commun aux logements et aux bureaux', 'equipment shared by the homes and the offices'),
+    L('un équipement commun à plusieurs usages', 'equipment shared by several uses'),
     L(
-      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert les logements et les bureaux. Nous ne savons pas encore partager ses pertes entre eux : ni les uns ni les autres n’ont donc de DH ici. Le Bbio n’en dépend pas.',
-      'A boiler, a heat pump, a substation or a tank serves the homes and the offices. We cannot divide its losses between them yet, so neither has a DH here. Bbio does not depend on it.'
+      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert cette partie du bâtiment et une autre. Nous ne savons pas encore partager ses pertes entre elles : ni l’une ni l’autre n’a donc de DH ici. Le Bbio n’en dépend pas.',
+      'A boiler, a heat pump, a substation or a tank serves this part of the building and another. We cannot divide its losses between them yet, so neither has a DH here. Bbio does not depend on it.'
     )
   ],
   SHARED_WITH_OTHER_BUILDING: () => [
@@ -1517,24 +1519,46 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   UNCLEAR_GENERATION: () => [
     L('un équipement dont l’usage n’est pas dit', 'equipment whose use is not given'),
     L(
-      'Le fichier ne dit pas ce que sert une chaudière, une pompe à chaleur ou un ballon du bâtiment : les logements, les bureaux ou les deux. Le DH dépend de ses pertes, le Bbio non.',
-      'The file does not say what a boiler, a heat pump or a tank of the building serves: the homes, the offices or both. DH depends on its losses, Bbio does not.'
+      'Le fichier ne dit pas ce que sert une chaudière, une pompe à chaleur ou un ballon du bâtiment. Il peut servir chaque partie. Le DH dépend de ses pertes, le Bbio non.',
+      'The file does not say what a boiler, a heat pump or a tank of the building serves. It may serve every part. DH depends on its losses, Bbio does not.'
     )
   ],
   SHARED_VENTILATION: () => [
-    L('une ventilation commune aux logements et aux bureaux', 'ventilation shared by the homes and the offices'),
+    L('une ventilation commune à plusieurs usages', 'ventilation shared by several uses'),
     L(
-      'Une même ventilation sert les logements et les bureaux. Nous ne savons pas encore le calculer. Le Bbio n’en dépend pas.',
-      'One ventilation system serves the homes and the offices. We cannot calculate that yet. Bbio does not depend on it.'
+      'Une même ventilation sert cette partie du bâtiment et une autre. Nous ne savons pas encore le calculer. Le Bbio n’en dépend pas.',
+      'One ventilation system serves this part of the building and another. We cannot calculate that yet. Bbio does not depend on it.'
     )
   ],
   CEP_NOT_CALCULATED: () => [
-    L('des logements et des bureaux dans un même bâtiment', 'homes and offices in one building'),
+    L('les équipements n’ont pas été lus pour le Cep', 'the equipment was not read for Cep'),
     L(
-      'Le Cep est celui du bâtiment entier, avec les ascenseurs, les parkings et les panneaux solaires communs aux logements et aux bureaux. Nous ne savons pas encore calculer les deux ensemble.',
-      'Cep is that of the whole building, with the lifts, car parks and solar panels that the homes and the offices share. We cannot calculate both together yet.'
+      'Cette étude a été ouverte avec une version de la page qui ne calculait pas encore le Cep d’un bâtiment avec plusieurs usages. Ouvrez de nouveau son fichier.',
+      'This study was opened with a version of the page that did not calculate the Cep of a building with several uses yet. Open its file again.'
     )
   ],
+  SHARED_LIFTS: () => [
+    L('un ascenseur commun à plusieurs usages', 'a lift shared by several uses'),
+    L(
+      'Un ascenseur sert plusieurs usages du bâtiment. Ses trajets dépendent de tous, et nous ne savons pas encore les calculer. Le Bbio et le DH n’en dépendent pas.',
+      'A lift serves several uses of the building. Its trips depend on all of them, and we cannot calculate them yet. Bbio and DH do not depend on it.'
+    )
+  ],
+  SHARED_SOLAR_PANELS: () => [
+    L('des panneaux solaires pour plusieurs usages', 'solar panels for several uses'),
+    L(
+      'Les panneaux solaires se comparent, heure par heure, à ce que consomme le bâtiment entier. Nous ne savons pas encore le faire pour plusieurs usages. Le Bbio et le DH n’en dépendent pas.',
+      'Solar panels are set against what the whole building uses, hour by hour. We cannot do that for several uses yet. Bbio and DH do not depend on them.'
+    )
+  ],
+  CAR_PARK_AREAS: () => [
+    L('les surfaces du projet', 'the areas of the project'),
+    L(
+      'Un parking se partage selon les surfaces des bâtiments du fichier, et il en manque.',
+      'A car park is shared by the areas of the buildings in the file, and some are missing.'
+    )
+  ],
+  HOT_WATER_OF_ONE_USE: () => [L('une partie sans eau chaude', 'a part without hot water'), leftOpenWords()],
   OTHER_BUILDING: () => [
     L('un autre bâtiment sur la même production', 'another building on the same plant'),
     L(
@@ -1877,6 +1901,31 @@ export interface Reason {
   short: string
   long: string
 }
+/** What another use of the building lacks for the Cep that is that of all. */
+function ofOtherUse(use: Use, notes: readonly EquipmentNote[]): Reason {
+  const { the, own } = useNames(use),
+    said = notes.map(note => {
+      // The question is asked where its shutters are.
+      if (note.code === 'AUTOMATIC_SETTINGS')
+        return {
+          short: L('réglages des volets', 'shutter settings'),
+          long: L(
+            'Le fichier ne contient pas les réglages de ses volets automatiques. Affichez cette partie pour les donner.',
+            'The file does not hold the settings of its automatic shutters. Show that part to give them.'
+          )
+        }
+      const [short, long] = why[note.code]?.(note) ?? [note.message, note.message]
+      return { short, long }
+    })
+  return {
+    short: `${the} (${listed(said.map(({ short }) => short))})`,
+    long:
+      L(
+        `Le Cep est celui du bâtiment entier, et l’énergie ${own} manque. `,
+        `Cep is that of the whole building, and the energy ${own} is missing. `
+      ) + said.map(({ long }) => long).join(' ')
+  }
+}
 /** Why our calculation gives no figure, with the machines that the file names where they are the reason. */
 export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Reason[] {
   if (!study.equipment)
@@ -1889,12 +1938,6 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
         )
       }
     ]
-  const onlyBbio = (long: string) => [
-    { short: L('nous n’en calculons que le Bbio', 'we only calculate its Bbio'), long }
-  ]
-  // Said again in the language of the page.
-  const only = whyBbioOnly(study.last.declaration)
-  if (only) return onlyBbio(only)
   if (study.parts) {
     const all = numbersOf(study.parts).flatMap(part => reasonsFor(partOfStudy(study, part), fig))
     return all.filter(({ long }, i) => all.findIndex(item => item.long === long) === i)
@@ -1903,6 +1946,7 @@ export function reasonsFor(study: OpenedStudy, fig: Exclude<Figure, 'bbio'>): Re
     known = machinesIn(study)
   return found.map(note => {
     const { code, message } = note
+    if (note.use) return ofOtherUse(note.use, note.notes!)
     // Kept from a version that did not read the equipment of schools, or that of offices.
     if (code === 'BBIO_ALONE' || (code === 'OFFICES' && fig === 'dh'))
       return {

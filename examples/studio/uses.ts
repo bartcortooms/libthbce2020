@@ -1,9 +1,9 @@
-// Several uses in one building of a study: homes beside offices, or a school with its canteen and sports hall (AMB-460 to AMB-464 and
-// AMB-506). The page shows one of them at a time, as a building of its own, with the envelopes of the others beside it: the Bbio in the
-// file is that of all together. Nothing here is drawn.
+// Several uses in one building of a study: homes beside offices, or a school with its canteen and sports hall (AMB-460 to AMB-464,
+// AMB-506 and AMB-647 to AMB-649). The page shows one of them at a time, as a building of its own, with the others beside it: the Bbio and
+// the Cep in the file are those of all together. Nothing here is drawn.
 import { L } from './i18n.ts'
 import type { BioclimaticDeclaration, RseeBuildingUse } from '../../dist/index.js'
-import type { BuildingBbio } from './types.ts'
+import type { BuildingBbio, BuildingCep, Rules } from './types.ts'
 
 export type Use = RseeBuildingUse
 /** By the usage code of a zone (Annexe III, Tableau 4). */
@@ -36,7 +36,10 @@ export const inOrder = (some: readonly (Use | undefined)[]) => uses.filter(use =
 /** What stands in the same building as the part on screen. */
 export interface Beside {
   use: Use
+  /** Its envelope, or the whole of it as the page declares it when it is on screen. */
   declaration: BioclimaticDeclaration
+  /** Whether it has all that its Cep needs. */
+  equipped?: true
 }
 /** The other parts of the building of a declaration. Nothing for a building with one use. One that was saved earlier has one, without a list. */
 export const besideOf = (house: unknown): readonly Beside[] | undefined => {
@@ -52,9 +55,25 @@ export const usesOf = (house: unknown): readonly Use[] => {
   const beside = besideOf(house)
   return beside ? inOrder([useOf(house), ...beside.map(({ use }) => use)]) : []
 }
-/** Homes beside offices, the only uses together of which more than the Bbio is calculated. */
-export const isHomesAndOffices = (some: readonly Use[]) =>
-  some.length === 2 && some.includes('homes') && some.includes('offices')
+/** Whether everything that stands beside a part has what the Cep of the building needs. So it is for a building with one use. */
+export const hasCepBeside = (house: unknown) => besideOf(house)?.every(({ equipped }) => equipped) ?? true
+type Installed = Partial<BioclimaticDeclaration> & { parts?: readonly (Installed | null)[] }
+const isDry = (own: Installed | null): boolean =>
+  own?.officeEquipment?.hotWater?.kind === 'NONE_IN_THE_PROJECT' || Boolean(own?.parts?.some(isDry))
+/**
+ * Whether the text leaves the Cep of the building open: one of its uses has no hot water, for which Annexe III §9.24 assumes water
+ * heaters in a building without any (AMB-648). The rules close to official results assume none.
+ */
+export const isLeftOpen = (house: unknown, by: Rules) =>
+  by === 'text' &&
+  besideOf(house) !== undefined &&
+  [house as Installed, ...besideOf(house)!.map(({ declaration }) => declaration as Installed)].some(isDry)
+/** What the page says where only the text stands in the way. */
+export const leftOpenWords = () =>
+  L(
+    'Une partie de ce bâtiment n’a pas d’eau chaude. Le texte suppose de petits ballons électriques dans un bâtiment sans eau chaude, mais ne dit pas ce qu’il faut compter quand une seule partie n’en a pas, ni comment les partager. Les règles proches de l’officiel n’en supposent aucun : elles donnent un Cep.',
+    'A part of this building has no hot water. The text assumes small electric tanks in a building without hot water, but does not say what to count when only one part has none, nor how to share them. The rules close to official assume none: they give a Cep.'
+  )
 /** The declaration as the library takes it. */
 export function withoutBeside<House>(house: House): House {
   if (!besideOf(house)) return house
@@ -186,4 +205,10 @@ export function bbioOfBuilding(parts: readonly CalculatedBbio[]): BuildingBbio {
       lighting: annualEnergy.lighting / 1000 / referenceSurface.value
     }))
   }
+}
+/** The Cep of a building from those of its parts: their mean by floor area (Annexe III Eqs. 2412 to 2415, and `simulateUses`). */
+export function cepOfBuilding(parts: readonly BuildingCep[]): BuildingCep {
+  const areaM2 = parts.reduce((sum, part) => sum + part.areaM2, 0),
+    mean = (key: 'cep' | 'cepNr') => parts.reduce((sum, part) => sum + part[key] * part.areaM2, 0) / areaM2
+  return { cep: mean('cep'), cepNr: mean('cepNr'), areaM2 }
 }

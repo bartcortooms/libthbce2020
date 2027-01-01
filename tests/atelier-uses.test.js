@@ -1,15 +1,15 @@
-// A building with several uses in the Atelier: one of them at a time, with the Bbio of all together. Every study is invented.
+// A building with several uses in the Atelier: one of them at a time, with the Bbio and the Cep of all together. Every study is invented.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   closestToOfficialResults,
   compileBioclimatic,
-  importRseeOffice,
+  compileDeclaration,
   importRseeParts,
-  importRseeSummer,
   importRseeUses,
   inspectRsee,
   simulate,
   simulateBbioParts,
+  simulateUses,
   siteOf,
   teachingClimate
 } from 'libthbce2020'
@@ -21,16 +21,17 @@ import { adopt } from '../examples/studio/house-list.ts'
 import { defaults } from '../examples/studio/model.ts'
 import { buildingName, homesTogether, openStudy, resultsOf, studySize, takeBuilding } from '../examples/studio/rsee.ts'
 import { figureOf } from '../examples/studio/other-assumption.ts'
+import { keepRules } from '../examples/studio/rules.ts'
 import { state } from '../examples/studio/store.ts'
 import { studyTitle } from '../examples/studio/study.ts'
 import { reasonsFor } from '../examples/studio/study-notes.ts'
 import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/studio/study-read.ts'
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { useWords } from '../examples/studio/use-words.ts'
-import { flatsInGroups, flatsInTwoParts, inTwoBuildings } from './rsee-homes.js'
-import { besideOffices, besideTwoZones, flats, mixed, offices, officesInGroups, onOneHeater, withResults } from './rsee-mixed-file.js'
-import { taught, withUnits } from './rsee-office-groups-file.js'
-import { besideEachOther, equippedFile, roomsFile } from './rsee-teaching-file.js'
+import { flatsInGroups, flatsInTwoParts, inTwoBuildings, joined, withPanels } from './rsee-homes.js'
+import { besideOffices, besideTwoZones, flats, mixed, officesInGroups, onOneHeater, withResults } from './rsee-mixed-file.js'
+import { equipped, taught, withUnits } from './rsee-office-groups-file.js'
+import { besideEachOther, roomsFile, usedAs } from './rsee-teaching-file.js'
 
 const said = [],
   worker = { postMessage: message => said.push(globalThis.structuredClone(message)) }
@@ -46,6 +47,21 @@ const yearOf = async (study, rules = 'closest') => {
   const answer = said.at(-1)
   expect(answer.type, answer.message).toBe('result')
   return { inputs: {}, house, ...answer }
+}
+/** The Cep of the building by the library, from the same file. */
+const libraryOf = async (xml, rules = 'closest') => {
+  const { bbio, studies } = importRseeUses(xml),
+    climate = teachingClimate(siteOf(bbio.parts[0].declaration)),
+    compiled = own => {
+      const study = (own.installation ? compileDeclaration : compileBioclimatic)(own, climate)
+      return rules === 'text' ? study : closestToOfficialResults(study)
+    }
+  return simulateUses(
+    studies.map(({ id, zones }) => ({
+      id,
+      zones: zones.map(zone => ({ ...zone, groups: zone.groups.map(compiled) }))
+    }))
+  )
 }
 const opened = (xml, use, position = 0) => readHouse(xml, withMixed(xml, inspectRsee(xml).buildings), position, {}, use)
 const inBoth = say =>
@@ -82,33 +98,35 @@ describe('a building with homes and offices', () => {
     const homes = await openStudy(file, () => expect.unreachable('One building needs no choice.')),
       work = opened(file, 'offices')
     expect([homes, work].map(({ last }) => useOf(last.declaration))).toEqual(['homes', 'offices'])
-    expect(besideOf(homes.last.declaration)[0].declaration).toEqual(importRseeParts(file).offices.envelope.declaration)
+    // The offices beside the homes are those that the page shows when they are chosen.
+    const { beside, ...chosen } = JSON.parse(work.json)
+    expect(JSON.parse(homes.json).beside).toEqual([{ use: 'offices', declaration: chosen, equipped: true }])
+    expect(beside.map(({ use }) => use)).toEqual(['homes'])
     // Bbio and Cep are those of the building, DH is of the part.
     expect([homes, work].map(resultsOf)).toMatchObject([
       { bbio: 72, bbioMax: 75, dh: 900, dhMax: 1250, cep: 70 },
       { bbio: 72, bbioMax: 75, dh: 640, dhMax: 1150, cep: 70 }
     ])
     for (const study of [homes, work]) {
-      expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'blocked'])
-      expect(reasonsFor(study, 'cep').length).toBe(1)
+      expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
       expect(study.json).toBe(jsonOf(study))
     }
-    expect(inBoth(() => reasonsFor(work, 'cep')[0].long)).toEqual([
-      expect.stringMatching(/^Le Cep est celui du bâtiment entier/),
-      expect.stringMatching(/^Cep is that of the whole building/)
-    ])
     // The same part of the same file, with other answers.
     expect(useOf(readNext(work, 0).last.declaration)).toBe('offices')
   })
 
-  it('has a DH for each group of the offices, and no Cep', () => {
+  it('has a DH for each group of the offices, and the Cep of the building', async () => {
     const study = opened(besideOffices(flats, officesInGroups), 'offices')
     expect(study.parts.map(({ last }) => last.declaration.building.zones[0].groups[0].area)).toEqual([25, 75])
-    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'blocked'])
+    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
     expect(study.last.declaration.beside.map(({ use }) => use)).toEqual(['homes'])
-  })
+    const run = await yearOf(study),
+      whole = await libraryOf(besideOffices(flats, officesInGroups))
+    expect(run.parts.map(({ report }) => report.dh.status)).toEqual(['computed', 'computed'])
+    expect(run.report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
+  }, 120000)
 
-  it('has the Bbio of the library for the building and for each part, and the DH of each part alone', async () => {
+  it('has the figures of the library for the building and for each part, and no Cep by the text when one part has no hot water', async () => {
     const climate = teachingClimate(siteOf(importRseeParts(mixed).homes.envelope.declaration)),
       { bbio } = importRseeParts(mixed),
       closest = {
@@ -118,8 +136,7 @@ describe('a building with homes and offices', () => {
           declaration: { ...declaration, bbio: { ...declaration.bbio, comparisonProfile: 'closest' } }
         }))
       },
-      // The machines for the hot water of a Cep also warm the rooms a little: here the homes have what DH needs, and no Cep.
-      alone = { homes: importRseeSummer(flats).declaration, offices: importRseeOffice(offices).declaration }
+      cep = await libraryOf(mixed)
     for (const [rules, declared] of [
       ['closest', closest],
       ['text', bbio]
@@ -136,27 +153,54 @@ describe('a building with homes and offices', () => {
         expect(heating + cooling + lighting).toBeCloseTo(whole.totalBbio, 9)
         expect(2 * ofBuilding.kWhM2.heating).toBeCloseTo(heating, 9)
         expect(detail.referenceSurface.value).toBeLessThan(ofBuilding.areaM2)
-        expect([available(run, 'dh'), available(run, 'cep')]).toEqual([true, false])
-        const own = await yearOf({ json: JSON.stringify(alone[use]) }, rules)
-        expect(run.report.dh.value).toBe(own.report.dh.value)
-        expect(own.report).not.toHaveProperty('ofBuilding')
+        expect([available(run, 'dh'), available(run, 'cep')]).toEqual([true, rules === 'closest'])
+        if (rules === 'closest') {
+          const own = cep.uses[i],
+            { cepOfBuilding } = run.report
+          expect(run.report.dh.value).toBe(own.zones[0].groups[0].dh.value)
+          expect(run.report.cep.value).toBeCloseTo(own.cep.value, 9)
+          expect(cepOfBuilding.cep).toBeCloseTo(cep.cep.value, 9)
+          expect(cepOfBuilding.cepNr).toBeCloseTo(cep.cepNr.value, 9)
+          expect(cepOfBuilding.areaM2).toBeCloseTo(cep.areaM2, 9)
+          expect([figuresOfRun(run).values.cep, figureOf(run, 'cep')]).toEqual([cepOfBuilding.cep, cepOfBuilding.cep])
+        } else expect(figuresOfRun(run).values).not.toHaveProperty('cep')
         // The ceiling of one part is not that of the building.
-        expect(run.report.limits?.bbio).toBeUndefined()
+        expect(figuresOfRun(run).limits).not.toMatchObject({ bbio: expect.anything() })
+        expect(figuresOfRun(run).limits).not.toMatchObject({ cep: expect.anything() })
       }
     }
   }, 240000)
 
-  it('gives the Bbio of the building in the tabs and by the other rules, and no other before it is there', async () => {
+  it('says that only the text leaves its Cep open', () => {
+    const study = opened(mixed, 'homes')
+    expect(standingOf(study, 'cep')).toBe('ready')
+    try {
+      keepRules('text')
+      expect(standingOf(study, 'cep')).toBe('blocked')
+      expect(['bbio', 'dh'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready'])
+      expect(inBoth(() => reasonsFor(study, 'cep').map(({ long }) => long))).toEqual([
+        [expect.stringMatching(/^Une partie de ce bâtiment n’a pas d’eau chaude\./)],
+        [expect.stringMatching(/^A part of this building has no hot water\./)]
+      ])
+    } finally {
+      keepRules('closest')
+    }
+  })
+
+  it('gives the figures of the building in the tabs and by the other rules, and no other before they are there', async () => {
     const study = opened(mixed),
       run = await yearOf(study),
       { value } = run.report.ofBuilding
     const early = said.filter(({ type }) => type === 'early')
     expect(early.length).toBeGreaterThan(0)
-    for (const { figures } of early) expect(figures.values).not.toHaveProperty('bbio')
+    for (const { figures } of early)
+      expect(Object.keys(figures.values)).toEqual(figures.values.dh === undefined ? [] : ['dh'])
     expect([figuresOfRun(run).values.bbio, figureOf(run, 'bbio')]).toEqual([value, value])
     expect(run.report.bbio.value).not.toBeCloseTo(value, 0)
     await worker.onmessage({ data: { type: 'probe', house: run.house, fig: 'bbio', rules: 'closest' } })
     expect(said.at(-1).figures.values.bbio).toBe(value)
+    await worker.onmessage({ data: { type: 'probe', house: run.house, fig: 'cep', rules: 'closest' } })
+    expect(said.at(-1).figures.values.cep).toBeCloseTo(run.report.cepOfBuilding.cep, 9)
   }, 60000)
 
   it('calls a part a part, and says whose the figures are', () => {
@@ -175,6 +219,9 @@ describe('a building with homes and offices', () => {
     ])
     expect(inBoth(() => wordsOf(homesTogether(work, 'cep', false)))[0]).toMatch(
       /Le Cep est celui du bâtiment entier\.\s*$/
+    )
+    expect(inBoth(() => wordsOf(homesTogether(work, 'cep', true)))[0]).toMatch(
+      /Le Cep est celui du bâtiment entier\. L’image montre seulement la partie bureaux\. Nous n’avons encore comparé/
     )
     // Without a figure there is nothing that this could be the DH of.
     expect(inBoth(() => wordsOf(homesTogether(opened(onOneHeater), 'dh', false)))[0].trim()).toBe(
@@ -203,8 +250,8 @@ describe('a building with homes and offices', () => {
         run = await yearOf(study)
       expect(standingOf(study, 'dh')).toBe('blocked')
       expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
-        [expect.stringMatching(/sert les logements et les bureaux\..*Le Bbio n’en dépend pas/)],
-        [expect.stringMatching(/serves the homes and the offices\..*Bbio does not depend on it/)]
+        [expect.stringMatching(/sert cette partie du bâtiment et une autre\..*Le Bbio n’en dépend pas/)],
+        [expect.stringMatching(/serves this part of the building and another\..*Bbio does not depend on it/)]
       ])
       expect(computed(run.report.bbio)).toBe(true)
       expect(run.report.ofBuilding.value).toBeGreaterThan(0)
@@ -264,11 +311,8 @@ describe('a school with its canteen and its sports hall', () => {
       expect([useOf(study.last.declaration), usesOf(study.last.declaration)]).toEqual([use, uses])
       expect(run.report.bbio.value).toBeCloseTo(report.parts[i].totalBbio, 9)
       expect(run.report.ofBuilding.value).toBeCloseTo(report.totalBbio, 9)
+      // These files have rooms and no equipment.
       expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'blocked', 'blocked'])
-      expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
-        [expect.stringMatching(/que le Bbio d’un bâtiment qui réunit ces usages/)],
-        [expect.stringMatching(/only calculate the Bbio of a building with these uses/)]
-      ])
     }
   }, 240000)
 
@@ -293,7 +337,8 @@ describe('a school with its canteen and its sports hall', () => {
     const beside = besideEachOther(dated(flats), roomsFile(26)),
       homes = opened(beside)
     expect(useOf(homes.last.declaration)).toBe('homes')
-    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(homes, fig))).toEqual(['ready', 'blocked', 'blocked'])
+    // The canteen of this file has no equipment, and the DH of the homes does not need it.
+    expect(['bbio', 'dh', 'cep'].map(fig => standingOf(homes, fig))).toEqual(['ready', 'ready', 'blocked'])
     await expect(openStudy(besideEachOther(whole, roomsFile(26)), () => {})).rejects.toThrow(/une zone par usage/)
     await expect(
       openStudy(whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise'), () => {})
@@ -301,30 +346,38 @@ describe('a school with its canteen and its sports hall', () => {
     await expect(openStudy(whole.replace('<Usage>25<', '<Usage>28<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
   })
 
+  it('has the DH of each part and the Cep of the building when each has its own equipment', async () => {
+    const both = joined(usedAs(equipped(1), 5, '2026-07-06'), usedAs(equipped(1), 26)),
+      whole = await libraryOf(both, 'text')
+    for (const [i, use] of ['secondary-school', 'canteen'].entries()) {
+      const study = opened(both, use),
+        run = await yearOf(study, 'text')
+      expect(['dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready'])
+      expect(run.report.dh.value).toBe(whole.uses[i].zones[0].groups[0].dh.value)
+      expect(run.report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
+    }
+    // What belongs to the building takes its Cep away, and no DH.
+    const panels = opened(withPanels(both), 'canteen')
+    expect(['dh', 'cep'].map(fig => standingOf(panels, fig))).toEqual(['ready', 'blocked'])
+    expect(reasonsFor(panels, 'cep').map(({ short }) => short)).toEqual(['des panneaux solaires pour plusieurs usages'])
+  }, 240000)
+
   it.each([1, 2])(
-    'takes the DH of higher education in %i group(s) away when it stands beside another use, and says why',
+    'keeps the DH of higher education in %i group(s) beside a canteen whose equipment is not read, and says what its Cep lacks',
     groups => {
-      const higher = equippedFile(7, groups === 1 ? [1] : [0.4, 0.6]),
+      const higher = taught(groups === 1 ? equipped(1) : withUnits()),
         alone = opened(higher),
         together = opened(besideEachOther(higher, roomsFile(26)), 'higher-education')
-      expect(['dh', 'cep'].map(fig => standingOf(alone, fig))).toEqual(['ready', 'blocked'])
-      expect(['dh', 'cep'].map(fig => standingOf(together, fig))).toEqual(['blocked', 'blocked'])
-      expect(together.parts).toBeUndefined()
-      for (const fig of ['dh', 'cep'])
-        expect(inBoth(() => reasonsFor(together, fig).map(({ long }) => long))).toEqual([
-          [expect.stringMatching(/^Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages/)],
-          [expect.stringMatching(/^We only calculate the Bbio of a building with these uses together/)]
-        ])
-      expect(reasonsFor(alone, 'cep')[0].long).toMatch(/chauffage d’un tel bâtiment/)
+      expect([alone, together].map(study => standingOf(study, 'dh'))).toEqual(['ready', 'ready'])
+      expect([alone, together].map(study => standingOf(study, 'cep'))).toEqual(['ready', 'blocked'])
+      expect([alone, together].map(({ json }) => hasOfficeCep(JSON.parse(json)))).toEqual([true, false])
+      expect(together.parts?.length ?? 1).toBe(groups)
+      expect(inBoth(() => reasonsFor(together, 'cep').map(({ long }) => long))).toEqual([
+        [expect.stringMatching(/^Le Cep est celui du bâtiment entier, et l’énergie de la cantine manque\. /)],
+        [expect.stringMatching(/^Cep is that of the whole building, and the energy of the canteen is missing\. /)]
+      ])
     }
   )
-  it('takes the Cep of higher education away too when it stands beside another use', () => {
-    const higher = taught(withUnits()),
-      alone = opened(higher),
-      together = opened(besideEachOther(higher, roomsFile(26)), 'higher-education')
-    expect([alone, together].map(study => standingOf(study, 'cep'))).toEqual(['ready', 'blocked'])
-    expect([alone, together].map(({ json }) => hasOfficeCep(JSON.parse(json)))).toEqual([true, false])
-  })
 
   it('still reads the other part of a declaration that was saved without a list', () => {
     const { declaration } = opened(mixed).last

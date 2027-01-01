@@ -22,10 +22,12 @@ import type {
   Report,
   RseeAutomaticProtection,
   RseeBuilding,
+  RseeBuildingUse,
   RseeEnergyNote,
   RseeOfficeCode,
   RseeImport,
   RseePartsCode,
+  RseeUsesCode,
   ShapedHouse,
   StudyDeclaration
 } from '../../dist/index.js'
@@ -191,9 +193,12 @@ export interface Nearest {
 }
 /** The full record of the hours stays in the worker. */
 export type AnnualReport = Omit<Report, 'hours'> & {
-  /** Of a part of a building with homes and offices: the Bbio of both together, which is the one that a study prints. */
+  /** Of a part of a building with several uses: the Bbio of all together, which is the one that a study prints. */
   ofBuilding?: BuildingBbio
+  /** The same for the Cep. `cep` and `cepNr` are then what this part adds for each m² of its own. */
+  cepOfBuilding?: BuildingCep
 }
+export type BuildingCep = Record<'cep' | 'cepNr' | 'areaM2', number>
 /** `points` and `kWhM2` are per m² of the whole building. */
 export interface BuildingBbio {
   value: number
@@ -438,12 +443,19 @@ export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
     | 'USE_WITHOUT_CEP'
     | 'OFFICE_GLAZED_SPACE'
     | RseePartsCode
+    | RseeUsesCode
+    | 'OTHER_USE'
+  /** Of `OTHER_USE`: which use, and what stands in the way of its Cep. */
+  use?: RseeBuildingUse
+  notes?: readonly EquipmentNote[]
 }
 export interface StudyEquipment {
   /** The envelope with what DH needs, or with what DH and Cep need. Nothing when neither can be calculated. */
   declaration?: StudyDeclaration | BioclimaticDeclaration | undefined
   /** Why there is no DH, and why there is no Cep. Empty for a figure that can be calculated. */
   blocked: { dh: readonly EquipmentNote[]; cep: readonly EquipmentNote[] }
+  /** Why there is no Cep by the text, where the rules close to official results give one. */
+  byText?: readonly EquipmentNote[]
   mapped: readonly EquipmentNote[]
   approximated: readonly EquipmentNote[]
   /** Every building on its plant, where that serves others too. `declaration` then has what DH needs, and Cep comes from here. */

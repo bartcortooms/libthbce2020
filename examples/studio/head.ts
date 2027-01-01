@@ -1,6 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
-import { buildingWords, hasBbioAlone, heldWithoutHomes, holdsNoHomes, lacksCepHere } from './offices.ts'
-import { useWords, whyBbioOnly } from './use-words.ts'
+import { buildingWords, heldWithoutHomes, holdsNoHomes, lacksCepHere } from './offices.ts'
+import { useWords } from './use-words.ts'
 import { notCalculated, wholeOf } from './home-words.ts'
 import { el } from './dom.ts'
 import { h, part, show } from './live.ts'
@@ -725,13 +725,13 @@ const partOfTab = () => {
 /** Why a tab has no figure. */
 const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
-    ? (key === 'cep' && lacksCepHere(state.inputs)) || (key !== 'bbio' && hasBbioAlone(state.inputs))
+    ? key === 'cep' && lacksCepHere(state.inputs)
       ? L('Pas dans ce fichier, ni calculé pour ', 'Not in this file, nor calculated for ') +
         useWords(heldWithoutHomes(state.inputs))!.this
       : L('Pas dans ce fichier', 'Not in this file')
     : state.broken !== undefined
       ? L('Pas de chiffre', 'No figure')
-      : key !== 'bbio' && useWords(run?.house) && (key === 'cep' || whyBbioOnly(run?.house))
+      : key === 'cep' && useWords(run?.house)
         ? L('Pas calculé pour ', 'Not calculated for ') + useWords(run?.house)!.this
         : run?.shell
           ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')

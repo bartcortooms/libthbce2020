@@ -2,7 +2,6 @@
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
-import { besideOf, isHomesAndOffices, usesOf } from './uses.ts'
 import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
@@ -255,14 +254,6 @@ export const useWords = (house: unknown) => wordsOfUsage(zonesOf(house)?.[0]?.us
 export const withoutHomes = (house: unknown) => isKnown(zonesOf(house)?.[0]?.usage)
 const inGroups = (house: unknown) => zonesOf(house)?.some(({ groups }) => (groups?.length ?? 1) > 1) === true
 const isOffices = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
-/** Why a building has its Bbio alone, also when its equipment is declared: uses together of which no more is calculated (AMB-506). */
-export const whyBbioOnly = (house: unknown) =>
-  besideOf(house) && !isHomesAndOffices(usesOf(house))
-    ? L(
-        'Nous ne calculons encore que le Bbio d’un bâtiment qui réunit ces usages. Son DH et son Cep ne sont pas encore dans le calcul.',
-        'We only calculate the Bbio of a building with these uses together so far. Its DH and Cep are not in the calculation yet.'
-      )
-    : undefined
 /** No study of offices in several groups was compared, for any figure (AMB-470, AMB-481 and AMB-490). */
 const noGroups = (): Compared => ({
   few: L(
@@ -272,8 +263,6 @@ const noGroups = (): Compared => ({
 })
 /** On how little the figures of a building without homes rest. */
 export const comparedOf = (house: unknown, fig: Figure): Compared | undefined => {
-  // Nothing is said of a figure that is never there.
-  if (fig !== 'bbio' && whyBbioOnly(house)) return
   if (isOffices(house) && inGroups(house)) return noGroups()
   return useWords(house)?.compared[fig]
 }

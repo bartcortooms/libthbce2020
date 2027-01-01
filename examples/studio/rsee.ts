@@ -861,7 +861,10 @@ function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
           `The Bbio of the study is that of the whole building. The picture shows only ${useNames(use).the}. `
         )
       : fig === 'cep'
-        ? L('Le Cep est celui du bâtiment entier. ', 'Cep is that of the whole building. ')
+        ? L('Le Cep est celui du bâtiment entier. ', 'Cep is that of the whole building. ') +
+          (drawn
+            ? L(`L’image montre seulement ${useNames(use).the}. `, `The picture shows only ${useNames(use).the}. `)
+            : '')
         : (some
             ? L(
                 `Chaque partie a son DH. Voici celui ${useNames(use).own}. `,
@@ -870,12 +873,16 @@ function mixedWords(study: OpenedStudy, use: Use, fig: Figure, drawn: boolean) {
             : L('Chaque partie a son DH. ', 'Each part has its own DH. ')) +
           (offices && some ? howDhCounts(study.last.declaration) + ' ' : ''),
     // Without a figure of ours there is nothing that could be compared.
-    fig === 'cep' || (fig === 'dh' && !drawn)
+    fig !== 'bbio' && !drawn
       ? null
-      : L('Nous n’avons encore comparé aucune étude de ce genre.', 'We have not compared any study of this kind yet.'),
-    fig === 'dh' && drawn && !offices && homesIn(study) > 1 ? drawnFor(study, fig) : null
+      : L('Nous n’avons encore comparé aucune étude de ce genre.', 'We have not compared any study of this kind yet.')
   )
 }
+/** Beside the title of the picture, for homes among other uses: of what it is. Of several groups the picture of Cep has the whole. */
+export const averageInPicture = (study: OpenedStudy, fig: Figure) =>
+  useOf(study.last.declaration) === 'homes' && homesIn(study) > 1 && (fig === 'dh' || (fig === 'cep' && !study.parts))
+    ? '.' + drawnFor(study, fig)
+    : null
 /** Said beside the figures of a study when they are not those of one home: of several together, or of a building without homes. `drawn` is whether a picture of ours stands there. */
 export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) => {
   const use = useOf(study.last.declaration)
