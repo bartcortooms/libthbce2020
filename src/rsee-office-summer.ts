@@ -17,10 +17,11 @@ import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.j
 import { groupsOf, importRsee, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
 import { officeFansOf } from './rsee-fans.js'
+import { isHumidity } from './method/core/ventilation/winter-humidifier.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
 import { roomsOfUnits } from './rsee-office-circuits.js'
-import { isElectricCoil, readPlant } from './rsee-coils.js'
+import { humidifiesInWinter, isElectricCoil, readPlant, type WarmService } from './rsee-coils.js'
 import { servesOthers } from './rsee-office-network.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
@@ -47,6 +48,7 @@ const wording = {
   OFFICE_MACHINE: 'One machine on outdoor air that warms the water of a floor and that of the taps, and cools the floor in summer if the offices are cooled (Annexe III §8.7 to §8.10, §8.23.3 and §9.14, AMB-415 to AMB-419).',
   OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
   OFFICE_ELECTRIC_COIL: 'Electricity warms the fresh air in a coil of the ventilation unit. It counts as heating. No study with such a coil was compared (Annexe III §8.11 and §8.18, AMB-660).',
+  OFFICE_HUMIDIFIER: 'A humidifier that moistens the supplied air in the heating season. The heat of its steam counts as heating. Water that evaporates cools the air, and its pump counts with the fans. No study with such a humidifier was compared (Annexe III §6.3.3.4.9.2, AMB-661).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
   SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
@@ -74,12 +76,13 @@ const wording = {
   DUCT_AREA_DEFAULT: 'The file has no area for the ducts. It is 0.05 m² for each m³/h, the default for offices (Annexe III Eq. 424 and Tableau 60, AMB-392).',
   HEATING_REPRESENTED: 'Heating is represented by electric heaters on the wall. What heats the offices has no effect in the period in which DH is counted (Annexe III §4.6.3 and §13.5, AMB-393).',
   ROOMS_WITHOUT_EMITTER: 'The emitters of the file serve less than the whole floor. The method lets those that are there give all the heat of the offices (Annexe III Eqs. 797 and 798, AMB-258).',
-  OFFICE_ENERGY_NOT_COUNTED: 'The building has equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines, a heat network, one machine for a floor and the taps or machines on outdoor air with water circuits, humidified air, escalators, solar panels without all their values, or hot water that is not calculated. It has no Cep.',
+  OFFICE_ENERGY_NOT_COUNTED: 'The building has equipment whose energy is not calculated yet: heating or cooling by something else than electric heaters, air-to-air machines, a heat network, one machine for a floor and the taps or machines on outdoor air with water circuits, a humidifier whose values are missing, escalators, solar panels without all their values, or hot water that is not calculated. It has no Cep.',
   HOT_WATER_ASSUMED: 'The file has no hot water. The text then assumes electric tanks of 15 litres with their pipes (Annexe III §9.24, AMB-397).',
   OUTDOOR_PLANT: 'Equipment outside the heated volume, for which the file names no unheated space. It is taken to stand outdoors (AMB-223, AMB-330).',
   HOT_WATER_NOT_COUNTED: 'The hot water comes from something else than electric tanks or the machine of the heating, or its values are missing. Its heat in the rooms is not counted, which gives a DH that is a little too low (AMB-390).',
   COOLING_SWITCHED_OFF: 'The offices have cooling. DH is calculated as if they had none (Annexe III §13.5.3.1).',
-  WINTER_AIR_TREATMENT: 'The ventilation unit humidifies the fresh air in winter, or warms it without saying at which temperatures. This is not counted, as it stops long before DH is counted (AMB-393).',
+  WINTER_AIR_TREATMENT: 'The ventilation unit warms the fresh air without saying at which temperatures, or moistens it in winter without saying how much. This is not counted, as it stops long before DH is counted (AMB-393).',
+  OFFICE_HUMIDIFIER_UNUSED: 'A ventilation unit that heats or cools the rooms by their need has a humidifier for winter. In Annexe III such a unit never moistens its air in winter (p. 380 and Eq. 600, AMB-661). So it is not counted.',
   SUPPLY_COOLING_OFF: 'The ventilation unit can cool the fresh air. That is cooling, which is switched off for DH (Annexe III §13.5.3.1).',
   AUTOMATIC_WINDOWS: 'Windows that open automatically, by the default settings of Annexe III: day and night, also when nobody is there (§5.13.3.1.3, AMB-394).',
   AUTOMATIC_WINDOWS_OWN: 'Windows that open automatically by the settings of the file for each season (§5.13.3.1.3). The six numbers are read in the order of table 37 of the 2012 method, and no study with such windows has been compared (AMB-584).',
@@ -90,7 +93,7 @@ const wording = {
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without electricity, or the circuit of a heat network, of boilers or of machines on outdoor air, behind it, or without its temperatures. A coil in a ventilation unit for several groups has this code too (AMB-573).',
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-646 and AMB-643).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
-  OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',
+  OFFICE_AIR_TREATMENT: 'A ventilation unit that moistens the air in winter without saying how much, or that does so with steam, or protects its exchanger from frost, without a circuit of warm water that can be calculated.',
   OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need, with coils that are not calculated: without water from machines on outdoor air, without the rooms that they serve or a temperature, in a second such unit, or in a unit for several groups (Annexe III §6.3.3.5, AMB-658).',
   OFFICE_LIFTS: 'Escalators, or a lift whose values are missing.',
   OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
@@ -253,7 +256,7 @@ function exchangerOf(records: Records, system: XmlNode): OfficeBalancedUnit['exc
   return { efficiency, efficiencyStatus, electricalPowerW: records.amount(system, 'P_elec_ech') ?? 0, ...(hasLimit ? { frostLimitC } : {}), bypass: passes === 1 ? { heatingSeason, restOfYear } : 'NONE' }
 }
 
-const sourceOf = (records: Records, system: XmlNode, coil: 'Is_Prechaud' | 'Is_Antigel') => isElectricCoil(records, system, coil) ? { heatedBy: 'ELECTRICITY' as const } : {}
+const sourceOf = (records: Records, system: XmlNode, coil: WarmService) => isElectricCoil(records, system, coil) ? { heatedBy: 'ELECTRICITY' as const } : {}
 /** The coil that warms the supplied air, when the file says at which temperatures. */
 function preheatingOf(records: Records, system: XmlNode): OfficeBalancedUnit['preheating'] {
   const outdoorBelowC = records.number(system, 'T_ex_prechaud'), supplyC = records.number(system, 'T_cons_prechaud')
@@ -265,24 +268,32 @@ function frostProtectionOf(records: Records, system: XmlNode): OfficeBalancedUni
   const staleAirAboveC = records.number(system, 'T_sec_h_rep_LIM')
   return records.off(system, 'Is_Antigel') || records.off(system, 'Type_Echangeur') || staleAirAboveC === undefined || Math.abs(staleAirAboveC) > 10 ? undefined : { staleAirAboveC, ...sourceOf(records, system, 'Is_Antigel') }
 }
+/** The humidifier that works in winter, when the file says how moist it makes the air. Type_Humidification 0 is steam and 1 is water that evaporates (p. 381, AMB-661). */
+function humidifierOf(records: Records, system: XmlNode): OfficeBalancedUnit['humidifier'] {
+  const by = (['STEAM', 'EVAPORATION'] as const)[records.number(system, 'Type_Humidification') ?? -1], humidity = records.number(system, 'W_cons')
+  if (!humidifiesInWinter(records, system) || !by || !isHumidity(humidity)) return undefined
+  return by === 'STEAM' ? { by, humidity, ...sourceOf(records, system, 'Is_ChaudHR') } : { by, humidity }
+}
 /** The coil that cools the supplied air. Its surface is 2 K above `Theta_dim_fr`, and it cannot cool below that. */
 function precoolingOf(records: Records, system: XmlNode): OfficeBalancedUnit['precooling'] {
   const [outdoorAboveC, supplyC, coilWaterC] = ['T_ex_prefroid', 'T_cons_prefroid', 'Theta_dim_fr'].map(name => records.number(system, name))
   return records.off(system, 'Is_Prefroid') || outdoorAboveC === undefined || supplyC === undefined || coilWaterC === undefined || supplyC < coilWaterC + 2 ? undefined : { outdoorAboveC, supplyC, coilWaterC }
 }
 const hasRoomCoils = (records: Records, system: XmlNode) => [3, 4].includes(records.number(system, 'Type_Ventilation_Mecanique') ?? 0)
-function coilsOf(records: Records, system: XmlNode): Pick<OfficeBalancedUnit, 'preheating' | 'frostProtection' | 'precooling'> {
+function coilsOf(records: Records, system: XmlNode): Pick<OfficeBalancedUnit, 'preheating' | 'frostProtection' | 'humidifier' | 'precooling'> {
   // Annexe III has the first and the last for a unit that does not follow the need of the rooms alone (pp. 380 and 383).
-  const follows = hasRoomCoils(records, system), preheating = follows ? undefined : preheatingOf(records, system), frostProtection = frostProtectionOf(records, system), precooling = follows ? undefined : precoolingOf(records, system)
-  return { ...(preheating ? { preheating } : {}), ...(frostProtection ? { frostProtection } : {}), ...(precooling ? { precooling } : {}) }
+  const follows = hasRoomCoils(records, system), preheating = follows ? undefined : preheatingOf(records, system), frostProtection = frostProtectionOf(records, system), precooling = follows ? undefined : precoolingOf(records, system), humidifier = humidifierOf(records, system)
+  return { ...(preheating ? { preheating } : {}), ...(frostProtection ? { frostProtection } : {}), ...(humidifier ? { humidifier } : {}), ...(precooling ? { precooling } : {}) }
 }
 
 function noteAirTreatment({ records, mapped, approximated }: Reading, system: XmlNode) {
-  const { preheating, frostProtection } = coilsOf(records, system)
+  const { preheating, frostProtection, humidifier } = coilsOf(records, system)
   if (preheating) mapped.add('PREHEATING_COIL')
   if (frostProtection) mapped.add('FROST_COIL')
   if (preheating?.heatedBy ?? frostProtection?.heatedBy) mapped.add('OFFICE_ELECTRIC_COIL')
-  if (!records.off(system, 'Is_ChaudHR', ...(preheating || hasRoomCoils(records, system) ? [] : ['Is_Prechaud']), ...(frostProtection ? [] : ['Is_Antigel']))) approximated.add('WINTER_AIR_TREATMENT')
+  if (humidifier) mapped.add('OFFICE_HUMIDIFIER')
+  else if (!records.off(system, 'Is_ChaudHR')) approximated.add(humidifiesInWinter(records, system) ? 'WINTER_AIR_TREATMENT' : 'OFFICE_HUMIDIFIER_UNUSED')
+  if (!records.off(system, ...(preheating || hasRoomCoils(records, system) ? [] : ['Is_Prechaud']), ...(frostProtection ? [] : ['Is_Antigel']))) approximated.add('WINTER_AIR_TREATMENT')
   if (!records.off(system, 'Is_Prefroid')) approximated.add('SUPPLY_COOLING_OFF')
   if (!records.off(system, 'Is_Rafnoc')) mapped.add('EXTRA_VENTILATION')
   if (!records.off(system, 'Type_Humidification_Ete')) mapped.add('EVAPORATIVE_COOLING')

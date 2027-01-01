@@ -4,6 +4,7 @@ import { hasCoil, isWarmed, roomCoilsOf, unitsOf, type OfficeBalancedUnit } from
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { OfficeAirMachineHeating, OfficeHeating } from './method/simulation/office-heating.js'
 import { circuitsOfUnits, unitsOnWater } from './method/simulation/office-unit-by-need.js'
+import { humidifiesInWinter } from './rsee-coils.js'
 import { heaterIn } from './rsee-air-heating.js'
 import { officeAirUnitsOf } from './rsee-office-air-units.js'
 import { modeOf, modes } from './rsee-air-units.js'
@@ -111,6 +112,7 @@ const heatingOf = (records: Records, note: NoteOfPlant) => heatersOf(records, no
 export type OfficeEnergyGap = 'OFFICE_HEATING' | 'OFFICE_PREHEATING' | 'OFFICE_WATER' | 'OFFICE_COOLING' | 'OFFICE_AIR_TREATMENT' | 'OFFICE_UNIT_COILS' | 'OFFICE_LIFTS' | 'OFFICE_SOLAR_VALUES' | 'OFFICE_CAR_PARK_VALUES' | 'OFFICE_OTHER_PLANT'
 export type OfficeEnergyEquipment = Pick<OfficeEquipment, 'heating' | 'heatingEmitter' | 'hotWater' | 'carParks' | 'photovoltaic' | 'lifts'>
 
+const makesSteamWithWater = ({ humidifier }: OfficeBalancedUnit) => humidifier?.by === 'STEAM' && humidifier.heatedBy === undefined
 /** Whether the coils of the ventilation units have both their temperatures and their water, each unit from circuits of its own (AMB-573). */
 function coilsOf(records: Records, units: readonly OfficeBalancedUnit[], heating: OfficeHeating | undefined) {
   const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique'), without = (field: string) => systems.every(system => records.off(system, field))
@@ -124,7 +126,8 @@ function coilsOf(records: Records, units: readonly OfficeBalancedUnit[], heating
     preheating: (!heating || reaches('warm', isWarmed)) && (without('Is_Prechaud') || number(warms) === count('Is_Prechaud')),
     frost: without('Is_Antigel') || (number(protects) === count('Is_Antigel') && (!heating || !frostOnWater || (heating.kind === 'AIR_TO_WATER_CIRCUITS' && reaches('warm', isWarmed)))),
     cooling: without('Is_Prefroid') || (number(cools) === count('Is_Prefroid') && reaches('cold', cools)),
-    humidity: without('Is_ChaudHR')
+    // A unit of types 3 and 4 never moistens in winter. Steam without electricity needs its heat from the plant.
+    humidity: number(({ humidifier }) => humidifier !== undefined) === systems.filter(system => humidifiesInWinter(records, system)).length && (!heating || !units.some(makesSteamWithWater) || reaches('warm', isWarmed))
   }
 }
 

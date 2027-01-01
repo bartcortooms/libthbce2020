@@ -73,6 +73,13 @@ it('reads a coil as electric when its network has no water and leads to electric
   // Against frost by electricity, and behind the exchanger by the water of the network.
   const both = importRseeOffice(change(networkOffice(), ['</Distribution_CTA_Chaud_Collection>', network('Is_Antigel') + '</Distribution_CTA_Chaud_Collection>' + frost], ['</Generation_Collection>', heater + '</Generation_Collection>'])), { unit } = both.declaration.officeEquipment.ventilation
   expect([unit.preheating.heatedBy, unit.frostProtection.heatedBy, codes(both.withoutCep), status(both)]).toEqual([undefined, heatedBy, [], 'ready'])
+  // Steam by electricity has a network of its own, and water that evaporates needs none. Without its humidity nothing is known of the humidifier (AMB-661).
+  const moist = (type, more) => importRseeOffice(change(warm, ['<Type_Humidification_Ete>', `<Is_ChaudHR>1</Is_ChaudHR><Type_Humidification>${type}</Type_Humidification>${more}<Type_Humidification_Ete>`], [network('Is_Antigel'), network('Is_Antigel') + network('Is_ChaudHR')]))
+  for (const [type, humidifier] of [[0, { by: 'STEAM', humidity: 0.006, heatedBy }], [1, { by: 'EVAPORATION', humidity: 0.006 }]]) {
+    const read = moist(type, '<W_cons>0.006</W_cons>')
+    expect([read.declaration.officeEquipment.ventilation.unit.humidifier, codes(read.withoutCep), codes(read.mapped).includes('OFFICE_HUMIDIFIER'), status(read)]).toEqual([humidifier, [], true, 'ready'])
+  }
+  expect(codes(moist(0, '').withoutCep)).toEqual(['OFFICE_AIR_TREATMENT'])
   // Water from a boiler that is not there stays a gap.
   expect(codes(importRseeOffice(warm.replaceAll('<Type_2nd>0<', '<Type_2nd>1<')).withoutCep)).toContain('OFFICE_PREHEATING')
 })

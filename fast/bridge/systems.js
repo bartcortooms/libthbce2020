@@ -58,7 +58,7 @@ function sideOf({ terminals, ducts }, recirculates = false) {
 const WHEN = ['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS']
 const settingsOf = ({ startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC }) => [startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC]
 const extraOf = extra => extra === 'NONE' ? [0] : [1 + WHEN.indexOf(extra.when), ...settingsOf(extra.summer), ...settingsOf(extra.when === 'SUMMER_NIGHTS' || extra.when === 'SUMMER' ? extra.summer : extra.restOfYear)]
-const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling', 'recirculation'])
+const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'humidifier', 'precooling', 'recirculation'])
 /** `Type_ventilation_mecaniq` of a unit that blows air of the rooms in again. */
 const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
 /** The coils of a unit that heats or cools the rooms by their need, each with the temperature at the outlets, which counts only where the flow follows the need. */
@@ -69,6 +69,7 @@ const requireOneSource = unit => refuse(lib.hasElectricCoil(unit) && lib.isWarme
 function unitOf(served, { inCep }) {
   const [[, unit]] = served
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
+  refuse(unit.humidifier !== undefined, 'VENTILATION', 'a humidifier that works in winter')
   requireOneSource(unit)
   const { fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined && served.length === 1, 'VENTILATION', 'a unit for several groups, in a study of one')
@@ -79,7 +80,7 @@ function unitOf(served, { inCep }) {
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
     ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(again?.follows === undefined ? [...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])] : coilsForRooms(again.coils, inCep))]
 }
-/** In whose stale air water evaporates in summer. The library has no humidifier for winter, and no water in the supply air. */
+/** In whose stale air water evaporates in summer. The library has no humidifier in the supply air for summer, and one for winter is refused (AMB-661). */
 const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] : [[place, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]]
 /** W of an exchanger while the air does not go past it, or the three powers of a fan that only draws air out. Those of a unit are in the unit. */
 const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger === 'NONE' ? 0 : served[0][1].exchanger.electricalPowerW] : [side.fan.whenEmptyW, side.fan.inUseW, side.fan.extraW ?? 0]

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { besides, boilers, compareCepBuilding, electricCoils, fanned, machines, network, parts, supplied, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, electricCoils, fanned, machines, network, parts, supplied, twoUnits, withElectricCoils, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -178,6 +178,13 @@ it('offices with an electric coil in their ventilation unit agree with the libra
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
   expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+}, 60_000)
+
+it('refuses a humidifier that works in winter, with its reason (AMB-661)', async () => {
+  const declaration = withElectricCoils(3)
+  declaration.officeEquipment.ventilation.unit.humidifier = { by: 'EVAPORATION', humidity: 0.006 }
+  const fast = await loadFast(), study = T.compileBioclimatic(declaration, await yearsAt(declaration))
+  for (const key of ['dh', 'cep']) expect(fast[key](study)).toMatchObject({ refused: 'VENTILATION', reason: expect.stringContaining('humidifier') })
 }, 60_000)
 
 // Ceiling fans with a thermostat in 1, an office, and a fully automatic control in 2, a canteen (§8.32, AMB-659).
