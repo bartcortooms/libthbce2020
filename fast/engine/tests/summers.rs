@@ -283,6 +283,10 @@ fn an_office_with_venetian_blinds() {
     println!("office with venetian blinds: {a:?}");
     compare(&a, y.get("year").unwrap(), &["group"]);
     assert_eq!(a[7], check(&y, "hours with a window open"));
+    // A screen against glare inside takes light away, and with these blinds nothing else: the heat of the lamps stays.
+    let b = s.run(&common::with_screens(&v));
+    println!("with screens {}", b[0]);
+    assert!(b[0] > a[0]);
 }
 
 /// The rule BLIND_AS_IN_BBIO: an hour of each automatic blind of that office by hand, in the cooling season. The slats follow the sun on the south side and are fixed on the west side, and the 14 factors of vertical slats do not count.

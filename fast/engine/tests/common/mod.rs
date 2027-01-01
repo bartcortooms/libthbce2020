@@ -467,6 +467,24 @@ pub fn home_with_a_heat_pump() -> OneHome {
     ]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
 }
+/// The same heat pump for the rooms alone, and a solar water heater with 4 m² of collectors to the south at 45°: `obstacles` is what stands behind the number of the tank that says whether there are collectors, without their own six numbers.
+#[allow(dead_code)]
+pub fn home_with_collectors(kind: f64, obstacles: &[f64]) -> Vec<f64> {
+    let mut own = home_with_a_heat_pump().own;
+    let heating = own.windows(HOME_PIPES.len()).position(|x| x == HOME_PIPES).unwrap() - 1;
+    own.drain(9..heating);
+    own.splice(9..9, joined(&[&[6.0, 300.0, 1.9, 0.5, 0.4, 2.0, 1800.0, 90.0, 53.0, 0.0, kind, 4.0, 2.4, 4.5, 30.0, 0.0, 45.0], obstacles]));
+    own
+}
+/// A screen against glare inside beside each venetian blind of `venetian_blinds`.
+#[allow(dead_code)]
+pub fn with_screens(v: &[f64]) -> Vec<f64> {
+    let windows: Vec<usize> = (0..v.len() - 35).filter(|k| v[k + 5..k + 10] == [0.42, 0.05, 0.0, 0.6, 0.0] && v[k + 15] == 3.0).collect();
+    assert!(!windows.is_empty());
+    let mut v = v.to_vec();
+    windows.iter().for_each(|k| v[k + 15] = 7.0);
+    v
+}
 /// A buffer tank of 200 litres and 1.8 W/K inside, kept at 55 °C with the sensor in the second zone. Its water leaves at the top and comes back at the bottom, and its heat pump is connected by pipes, as in `year/house-buffer.json`.
 pub const BUFFER: [f64; 12] = [200.0, 1.8, 0.0, 2.0, 2.0, 90.0, 55.0, 0.0, 0.0, 4.0, 1.0, 0.0];
 /// A home whose heat pump of the rooms, alone or with the backup of 1 kW, stands before such a tank: `circuits` in the place of its one network, each with its part, and `heaters` as what makes the hot water.
