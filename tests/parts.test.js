@@ -151,14 +151,7 @@ describe('Bbio of complete building parts', () => {
       delete input.parts[1].declaration.building.zones[0].groups[0].roomLighting
     }, /roomLighting/],
     ['missing office category', input => { delete input.parts[1].regulatoryInput.constraintCategory }, /constraintCategory/],
-    ['different filing years', input => { input.parts[1].regulatoryInput.permitYear = 2024 }, /same permit year/],
     ['office lighting from an unverified edition', input => { input.parts[1].regulatoryInput.permitYear = 2026 }, /2022–2025/],
-    ['an earlier office year than the exact residential filing date', input => {
-      const filing = input.parts[0].regulatoryInput
-      delete filing.permitYear
-      filing.permitDepositDate = '2026-05-01'
-      filing.edition = 'GTM_2026'
-    }, /same permit year/],
     ['missing residential applicability', input => { delete input.parts[0].regulatoryInput.applicability }, /applicability/],
     ['wrong residential owner', input => { input.parts[0].regulatoryInput.applicability.partId = 'other' }, /applicability/],
     ['caller-supplied result', input => { input.parts[0].totalBbio = 0 }, /Unexpected declaration field/]

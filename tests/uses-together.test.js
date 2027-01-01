@@ -121,6 +121,14 @@ describe('homes, offices and a canteen with one lift and the same solar panels (
     for (const { hours: { office } } of others) expect(sum(office, ({ uses }) => uses.lifts)).toBeCloseTo(third, 3)
   })
 
+  it('have the same in the calculation in Rust', async () => {
+    const found = (await loadFast()).cepUses(building())
+    expect(found.refused, found.reason).toBeUndefined()
+    // The windows of the flats open, as above.
+    found.uses.forEach((one, i) => { for (const key of ['cep', 'cepNr']) expect(one[key], one.id + ' ' + key).toBeCloseTo(report.uses[i][key].value, i === 0 ? 2 : 6) })
+    expect(found.cep).toBeCloseTo(report.cep.value, 2)
+  }, 60000)
+
   it('are described in every use, as they are in the building', async () => {
     const [homes, offices, canteen] = building(), refused = uses => expect(simulateUses(uses)).rejects
     await refused([homes, offices, use('canteen', rooms(26, 0.5))]).toThrow(/Every use describes them in the same words/)
@@ -129,7 +137,6 @@ describe('homes, offices and a canteen with one lift and the same solar panels (
     await refused([homes, offices, use('canteen', rooms(26, 0.5, own => { inRooms(own); own.officeEquipment.lifts = wide }))]).toThrow(/its whole useful area/)
     // The offices changed use by a later permit, so the lift would make other trips in each year (FAQ RE2020 015).
     await refused([homes, use('offices', rooms(3, 1, own => { inRooms(own); own.dhFiling = { permitDepositDate: '2025-02-01' } })), canteen]).toThrow(/permits from before 1 May 2026, or all from that day on/)
-    expect((await loadFast()).cepUses([homes, offices, canteen])).toMatchObject({ refused: 'EQUIPMENT' })
   }, 60000)
 })
 

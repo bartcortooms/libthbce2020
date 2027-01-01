@@ -141,7 +141,7 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.
 - Use at most one part of housing, and one of each other use: offices (use 3), a primary school (4), a secondary school (5), higher education (7), a sports hall (25) and a school canteen with one meal a day (26) or three (27). A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
 - An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. A part with offices, teaching, a canteen or a sports hall requires, for each group, local lighting areas and daylight access.
-- Confirm that each use is in scope on the actual filing date. All parts must use the same permit year, and the same date where they give one.
+- Confirm that each use is in scope on the actual filing date. A part that changed use by a later permit has the date of that one, and every part follows its own ([AMB-460](interpretations/zones.md#homes-and-offices-in-one-building)).
 - What `regulatoryInput` of a part needs for its maximum:
 
   | Use | Fields | Maximum |
