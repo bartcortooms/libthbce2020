@@ -310,16 +310,18 @@ fn a_block_without_the_light_of_its_halls() {
 fn flats_on_wood() {
     let mut s = site();
     let adults = schedule::adult_equivalents_of_flats(&Default::default(), 480.0, 8.0);
-    let mut run = |numbers: [f64; 7]| {
-        let mut v = block_with(&mut s, &joined(&[&[40000.0, 5.0, 1.0, 3.0, 40.0], &numbers, &[1.0]]), &[1.0, 1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 0.0, adults, 630.0, 0.0, 0.0]);
+    let given = |s: &mut Site, numbers: [f64; 7]| {
+        let mut v = block_with(s, &joined(&[&[40000.0, 5.0, 1.0, 3.0, 40.0], &numbers, &[1.0]]), &[1.0, 1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 0.0, adults, 630.0, 0.0, 0.0]);
         let n = v.len();
         (v[n - 4], v[n - 2]) = (500.0, 500.0);
-        s.run(&v)
+        v
     };
-    let a = run([-1.0; 7]);
+    let v = given(&mut s, [-1.0; 7]);
+    let a = s.run(&v);
     println!("on wood: {a:?}");
     let log = 40f64.log10();
-    let known = run([12.0, (91.0 + 2.0 * log) / 1.08, (88.0 + 2.0 * log) / 1.08, 140.0 * 40f64.powf(0.72), 20.0, 74.0 + 10.5 * 40.0, 74.0 + 10.5 * 12.0]);
+    let known = given(&mut s, [12.0, (91.0 + 2.0 * log) / 1.08, (88.0 + 2.0 * log) / 1.08, 140.0 * 40f64.powf(0.72), 20.0, 74.0 + 10.5 * 40.0, 74.0 + 10.5 * 12.0]);
+    let known = s.run(&known);
     for (x, y) in a.iter().zip(&known) {
         near(*x, *y, 1e-10);
     }
@@ -336,6 +338,12 @@ fn flats_on_wood() {
     near(*a.last().unwrap(), parts[9], 1e-8);
     assert_eq!([a[19], a[20]], [0.0; 2]);
     near(a[0] - a[1], parts[8] + parts[9], 1e-8);
+    // By WOOD_BOILER_IN_USE_OF_2012 only the wood changes.
+    s.rules = s.desk.rules("specification,WOOD_BOILER_IN_USE_OF_2012=closest").unwrap();
+    let b = s.run(&v);
+    println!("on wood, in use as in 2012: {} and {} for {} and {}", b[21], b.last().unwrap(), a[21], a.last().unwrap());
+    assert!(b[21] != a[21] && b.last() != a.last());
+    near(b[1], a[1], 1e-12);
 }
 
 /// `flats-on-a-heat-network` of `other-energy.json`: two substations of 8 kW in place of the boiler.
@@ -2780,9 +2788,11 @@ fn office_with_air_units(second: bool, water: bool) {
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
-    // The rules for the boilers of homes leave an office alone.
+    // The rules for boilers hold in an office too. They change its gas for heating by less than 1 %, and nothing of the cooling, the light and the fans.
     let text = std::mem::replace(&mut s.rules, s.desk.rules("specification,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest").unwrap());
-    assert_eq!(s.run(&v), a);
+    let b = s.run(&v);
+    assert!(b[3] != a[3] && (b[3] / a[3] - 1.0).abs() < 0.01);
+    assert_eq!(b[6..11], a[6..11]);
     s.rules = text;
     let j = if second || water { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
     let d = if second || water { j.get("buildings").unwrap().get(if water { "office-with-water-in-its-air" } else { "office-with-a-second-air-unit" }).unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
@@ -2838,7 +2848,7 @@ fn collectors_behind_a_hill() {
 }
 
 /// The block of flats and the office on one boiler outside with one tank, each a zone with timetables of its own, and no pipes that they share.
-/// - Each asks what it asks with such a boiler for itself, so the two sums are those of the two alone, and the order of the zones does not matter. The rules for the boilers of homes leave it alone.
+/// - Each asks what it asks with such a boiler for itself, so the two sums are those of the two alone, and the order of the zones does not matter. The rules for boilers hold for it.
 /// - If the groups cannot be shut off alone, each has the season of the boiler (Eqs. 839 to 841, pp. 554 and 555).
 /// - 320 W of a tank inside go to the groups by floor area (Eqs. 988 and 989, p. 666): the block and the office ask for as much heat as with a loop that loses their part.
 /// - A car park for both is one for each use (p. 1323), and each uses what it uses alone.
@@ -2903,5 +2913,7 @@ fn homes_and_an_office_on_one_plant() {
 
     s.rules = s.desk.rules("specification,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest").unwrap();
     let v = joined(&[&[VERSION, 2.0], flats, work, &plant_of_several_uses(&[0.0, 1.0, 2.0], false), &[0.0; 4], &[1.0], &[500.0, 1250.0].repeat(3)]);
-    assert_eq!(s.run(&v), both.2);
+    let by_rules = s.run(&v);
+    assert!(by_rules[3] != both.2[3] && (by_rules[3] / both.2[3] - 1.0).abs() < 0.01);
+    assert_eq!(by_rules[6..11], both.2[6..11]);
 }

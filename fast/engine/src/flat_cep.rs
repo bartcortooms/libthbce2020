@@ -131,7 +131,7 @@ impl Place {
         }
         // After more than a week below its setpoint the method gives a message (p. 1162). The library stops there, but for the tank of a heat pump (AMB-290).
         let goes_on = rules.cold_week == ColdWeek::Message || matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
-        let mut plant = HousePlant::new(rules, Calc::ThC, true, hours, schedule, climate, &mut e);
+        let mut plant = HousePlant::new(rules, Calc::ThC, hours, schedule, climate, &mut e);
         let mut answer = CepAnswer::default();
         let (mut cold, mut too_small) = (0, false);
         run(&rooms, &mut plant, |t| {
