@@ -472,7 +472,7 @@ function resolveOpaqueSurfaceFactor(
       const factors = validateVegetatedOpaqueFactors(solar, context);
       const hour = getRawValue(requireOpaqueSimulationHour(simulationTime, context));
       // ✅ Annexe III §5.17.3.3 Eq. 293: strict h > start AND h < end.
-      // Hours count from 1 (AMB-647). Equal/reversed endpoints are inactive; no wrap or legal-time conversion.
+      // Hours count from 1 (AMB-657). Equal/reversed endpoints are inactive; no wrap or legal-time conversion.
       const vegetated = hour > getRawValue(factors.vegetationStart) && hour < getRawValue(factors.vegetationEnd);
       if (condition === 'c') return vegetated ? factors.vegetatedSfC : factors.sfC;
       const sfE = vegetated ? factors.vegetatedSfE : factors.sfE;
@@ -493,7 +493,7 @@ export interface OpaqueSurfaceSolarGainInput {
   uKBeta: WattsPerSquareMeterKelvin;
   irradiance: WattsPerSquareMeter;
   solar: ExteriorOpaqueSolarProperties | DeclaredEffectiveOpaqueBoundary;
-  /** Required for VEGETATED: the number of the hour in the year, 1 for the first and 8760 for the last (AMB-647). */
+  /** Required for VEGETATED: the number of the hour in the year, 1 for the first and 8760 for the last (AMB-657). */
   simulationTime?: Hours;
   context: string;
 }

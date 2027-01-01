@@ -907,10 +907,11 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
 /**
  * AMB-414: the hours between which the trees of a horizon have leaves, or undefined when no such hours follow from the file. An hour that is left
  * out has the conventional value of Annexe III Table 2 (p. 36). The hours of a leap year go to 8784, and those of the method to 8760.
+ * The plants on a wall or roof have the same hours (Table 48, p. 289), under other names.
  */
-function leavesOf(ledger: Ledger, mask: XmlNode): { readonly vegetationStart: Hours, readonly vegetationEnd: Hours } | undefined {
+function leavesOf(ledger: Ledger, mask: XmlNode, [start, end] = ['Debut_Vegetation', 'Fin_Vegetation']): { readonly vegetationStart: Hours, readonly vegetationEnd: Hours } | undefined {
   const hourOf = (name: string, conventional: number) => { const text = ledger.text(mask, name); return text ? Number(text.replace(',', '.')) : conventional }
-  const from = hourOf('Debut_Vegetation', 2161), to = hourOf('Fin_Vegetation', 6553)
+  const from = hourOf(start, 2161), to = hourOf(end, 6553)
   return from >= 0 && to <= 8784 && from < Math.min(to, 8760) ? { vegetationStart: hours(from), vegetationEnd: hours(Math.min(to, 8760)) } : undefined
 }
 
@@ -1010,8 +1011,9 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     opaque++
     const kind = number(item, 'Type_Paroi_Inclk', where), written = number(item, 'Beta', where), beta = kind === 3 ? within(written, 180, 180) : within(written, 0, 90)
     const buffer = bufferOf(item, where)
-    if (choice(item, 'Is_Vegetalise', [0, 1]) === 1) {
-      approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs: carried with their ordinary solar factor all year. The method uses another solar factor during the vegetation period (Annexe III Eqs. 291–292).', 1)
+    const planted = choice(item, 'Is_Vegetalise', [0, 1]) === 1, season = planted ? leavesOf(ledger, item, ['T_Simul_Deb_V', 'T_Simul_Fin_V']) : undefined
+    if (planted && !season) {
+      approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs without a usable season in the file: carried with their ordinary solar factor all year. The method uses another solar factor while the plants have leaves (Annexe III Eqs. 292–293).', 1)
     }
     const sfC = number(item, 'Sf_ck', where), sfE = number(item, 'Sf_ek', where)
     const behindGlass = buffer?.sunlit, masks = farMasks(item, 'wall, roof or floor', !buffer || behindGlass !== undefined)
@@ -1022,7 +1024,8 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
       boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: [], nearMasks: [], factorSource: 'DECLARED',
         bTherm: buffer.b, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 }
     } else {
-      boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks: [], factorSource: 'DECLARED',
+      boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks: [],
+        ...(season ? { factorSource: 'VEGETATED', vegetatedSfC: number(item, 'Sfc_Vk', where), vegetatedSfE: number(item, 'Sfe_Vk', where), ...season } : { factorSource: 'DECLARED' }),
         bTherm: 1, bSolar: 1, bVoute: behindGlass ? 0 : 1, sfC, sfE }
     }
     const common = { id: id + '-opaque-' + (i + 1), name: 'Opaque surface ' + (i + 1), groupId, area: number(item, 'Ak', where),

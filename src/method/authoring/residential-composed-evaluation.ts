@@ -4,7 +4,6 @@
  */
 import { woodBoilerStatements } from '../core/generation/wood-boiler.js';
 import type { SimulationConfig } from '../simulation/types.js';
-import { unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
 import { annexEditionOf } from '../core/regulatory/annex-edition.js';
@@ -521,12 +520,6 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
     requireAllAroundSpaces(building);
     requireComposedHome(building, getBuilding(), graph, homesOfBoth);
     requireModeProtectionSupport(building, 'Th-D');
-    if (declarations.comfortProfile !== undefined) {
-      const profilePath = 'installation.house.dh.comfortProfile';
-      const issue = unsupportedComparisonSurface(building, declarations.comfortProfile);
-      if (issue !== undefined) throw new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE',
-        inputPaths: [profilePath, 'building.envelope'], message: issue });
-    }
     return { graph, declarations, equipment, building };
   });
   const thc = stage(() => {

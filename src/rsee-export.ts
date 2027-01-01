@@ -254,13 +254,21 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   const opaque: string[] = []
   let coloured = 0, grounded = 0, buffered = 0
   /** What a surface outdoors takes of the sun. */
+  /** The plants of a surface, or none. Without factors of their own for the summer comfort they have those of the Bbio. */
+  function plantsOf(solar: Reader, source: string) {
+    if (source !== 'VEGETATED') return noPlants
+    const sfC = solar.number('vegetatedSfC')
+    return { Is_Vegetalise: 1, T_Simul_Deb_V: solar.number('vegetationStart'), T_Simul_Fin_V: solar.number('vegetationEnd'), Sfc_Vk: sfC,
+      Sfe_Vk: solar.optional('vegetatedSfE') === undefined ? sfC : solar.number('vegetatedSfE') }
+  }
   function exposed(item: Reader, u: number) {
     if (item.optional('opaqueSolar') === undefined) throw item.fault('opaqueSolar', 'the solar exposure of the surface is expected.')
     let sfC, sfE
     const exposure = item.child('opaqueSolar')
     exposure.one('exposure', 'EXTERIOR')
     exposure.one('bSolar', 1)
-    if (exposure.one('factorSource', 'COLOR_CLASS', 'DECLARED') === 'COLOR_CLASS') {
+    const source = exposure.one('factorSource', 'COLOR_CLASS', 'DECLARED', 'VEGETATED'), plants = plantsOf(exposure, source)
+    if (source === 'COLOR_CLASS') {
       // Annexe IV Formulas 259–260 and Tables 66–67, with the U-value the calculation uses.
       const colour = exposure.one<OpaqueSurfaceColorClass>('colorClass', 'CLAIR', 'MOYEN', 'SOMBRE', 'NOIR')
       sfC = calculateOpaqueSurfaceFactor(colour, u as WattsPerSquareMeterKelvin, item.path)
@@ -272,7 +280,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     }
     const masks = masksOf(exposure)
     exposure.done()
-    return { sfC, sfE, masks }
+    return { sfC, sfE, masks, plants }
   }
   /** Annexe IV §§1.4.3 and 4.3.1.2.3: the U of a floor over a crawl space holds the crawl space and the ground, so it is written like a slab. */
   function overCrawlSpace(type: string | undefined, item: Reader) {
@@ -284,18 +292,21 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     const beta = kind === 3 ? 180 : item.number('inclination')
     if (kind === 3) item.optional('inclination')
     if (kind === 1 ? !(beta > 0 && beta <= 90) : kind === 2 && !(beta >= 0 && beta < 90)) throw item.fault('inclination', beta + '° cannot be written for this kind of surface.')
-    let sfC = 0, sfE = 0, buffer = 0, masks = collection('Masque_Collection', [])
+    let sfC = 0, sfE = 0, buffer = 0, masks = collection('Masque_Collection', []), plants: Record<string, number> = noPlants
     const type = kind === 3 ? item.one('type', 'GROUND_CONTACT', 'EXTERIOR', 'UNHEATED_SPACE') : undefined
     const declared = item.optional('declaredEffectiveBoundary')
     item.optional('opaqueSolar')
     if (declared !== undefined) {
       const boundary = item.child('declaredEffectiveBoundary')
       boundary.one('kind', 'DECLARED_EFFECTIVE')
-      boundary.one('factorSource', 'DECLARED')
+      const own = plantsOf(boundary, boundary.one('factorSource', 'DECLARED', 'VEGETATED'))
       const b = boundary.number('bTherm'), bSolar = boundary.number('bSolar'), bSky = boundary.number('bVoute')
       sfC = boundary.number('sfC')
       sfE = boundary.optional('sfE') === undefined ? sfC : boundary.number('sfE')
-      if (b === 1 && bSolar === 1 && bSky === 1) masks = masksOf(boundary)
+      if (b === 1 && bSolar === 1 && bSky === 1) {
+        masks = masksOf(boundary)
+        plants = own
+      }
       else if (bSolar === 0 && bSky === 0) {
         // Annexe III §5.17: a surface to an unheated space receives neither sun nor sky.
         boundary.skip('azimuthalMasks', 'nearMasks')
@@ -313,12 +324,13 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
       sfC = sun.sfC
       sfE = sun.sfE
       masks = sun.masks
+      plants = sun.plants
     }
     item.skip('id', 'name', 'groupId', 'perimeter', 'underAttic', 'bufferSpaceId', 'bFactor')
     const alpha = alphaOf(item)
     item.done()
     opaque.push(`<Paroi_Opaque>${leaves({ Index: opaque.length + 1, Alpha: alpha, Beta: beta, Ak: size, Type_Paroi_Inclk: kind, Uk: u,
-      Sf_ck: sfC, Sf_ek: sfE, ...noPlants, Id_Et: buffer })}${masks}</Paroi_Opaque>`)
+      Sf_ck: sfC, Sf_ek: sfE, ...plants, Id_Et: buffer })}${masks}</Paroi_Opaque>`)
   }
   envelope.list('walls').forEach((item, i) => surface(item, 'building.envelope.walls[' + i + ']', 1))
   envelope.list('roofs').forEach((item, i) => surface(item, 'building.envelope.roofs[' + i + ']', 2))
