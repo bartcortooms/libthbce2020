@@ -354,7 +354,7 @@ const read: Partial<Record<Code, string>> = {
     'Des brasseurs d’air dans un bâtiment sans logements. Ils suivent le texte, et aucune étude avec de tels brasseurs n’a encore été comparée (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
   RESTAURANT_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un restaurant n’a encore été comparé avec ce calcul (AMB-662).',
-  USE_YEAR_NOT_COMPARED: 'Aucun DH ni Cep de cet usage n’a encore été comparé avec ce calcul (AMB-664).',
+  USE_YEAR_NOT_COMPARED: 'Aucun DH ni Cep de cet usage n’a encore été comparé avec ce calcul (AMB-664 et AMB-666).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',

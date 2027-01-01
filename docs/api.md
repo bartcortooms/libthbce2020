@@ -48,7 +48,7 @@ Compile a house once and choose the indicators and hours for each run. Input doc
 | `StudyDeclaration` | `compileDeclaration(data, climate)` | Full inventories with actual component owners, service bindings and separate starts |
 | `BioclimaticDeclaration` | `compileBioclimatic(data, climate)` | Th-B alone, independent of installed equipment and filing date. Offices can declare `officeEquipment` for their [DH](parts.md#summer-comfort) and their [Cep](parts.md#energy-and-cep) too, and so can teaching |
 | RSEE study file (XML) | `importRsee(xml)`, then `compileBioclimatic` | [The envelope of one house](rsee.md) from a study exported by an RE2020 tool |
-| `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent parts of homes, offices, teaching, restaurants, shops, school canteens and sports halls](parts.md) with one zone inventory and separate reference areas |
+| `BbioPartsDeclaration` | `simulateBbioParts(data, climate)` | [Independent parts of homes, offices, teaching, restaurants, shops, libraries, crèches, changing rooms, school canteens and sports halls](parts.md) with one zone inventory and separate reference areas |
 | RSEE study file with several uses in one building, such as a school with a canteen | `importRseeUses(xml)`, then `simulateBbioParts` and `simulateUses` | [The Bbio and the Cep of the building, and the DH of each use](rsee/import.md#several-uses-in-one-building) |
 | The studies of each use of a building | `simulateUses([{ id: 'school', zones: [{ groups: [first] }] }, { id: 'canteen', zones: [{ groups: [second] }] }])` | [The DH of each use, and the Cep of the building](parts.md#dh-and-cep-of-several-uses), when each use has its own plants and ventilation |
 | RSEE study file with homes and offices in one building | `importRseeParts(xml)`, then `simulateBbioParts` | [The Bbio of the building and the DH of each part](rsee/import.md#homes-and-offices-in-one-building) |
@@ -104,8 +104,8 @@ An application that writes a `BioclimaticDeclaration` or `StudyDeclaration` itse
 | `flatCeilings(facts)` | The same maxima of a building of flats | [Ceilings of flats](editions.md#ceilings-of-flats) | `ceilings` |
 | `higherEducationBbioCeiling(facts)` | The Bbio maximum of a building for higher education | [AMB-474](interpretations/teaching.md) | `ceilings` |
 | `schoolBbioCeiling(facts)` | The Bbio maximum of a primary or secondary school | [AMB-479](interpretations/teaching.md) | `ceilings` |
-| `bbioCeilingOf(facts)` | The Bbio maximum of a restaurant, a shop, a sports hall or a school canteen, by `usage`. A shop also gives `referenceArea` and `category` | [AMB-662 and AMB-664](interpretations/other-uses.md) | `ceilings` |
-| `cepCeilingsOf(facts)` | The Cep and Cep,nr maxima of the same uses | [AMB-662 and AMB-664](interpretations/other-uses.md) | `ceilings` |
+| `bbioCeilingOf(facts)` | The Bbio maximum of a library, a crèche, a restaurant, a shop, changing rooms, a sports hall or a school canteen, by `usage`. A library, a crèche and a shop also give `category`, and a shop `referenceArea` | [AMB-662, AMB-664 and AMB-666](interpretations/other-uses.md) | `ceilings` |
+| `cepCeilingsOf(facts)` | The Cep and Cep,nr maxima of the same uses | [AMB-662, AMB-664 and AMB-666](interpretations/other-uses.md) | `ceilings` |
 | `schoolCanteenBbioCeiling(facts)` | The Bbio maximum of a school canteen | [AMB-484](interpretations/teaching.md) | `ceilings` |
 | `schoolCanteenCepCeilings(facts)` | The Cep and Cep,nr maxima of a school canteen | [AMB-646](interpretations/teaching.md) | `ceilings` |
 | `sportsHallBbioCeiling(facts)` | The Bbio maximum of a municipal or school sports hall | [AMB-503](interpretations/sports-halls.md) | `ceilings` |

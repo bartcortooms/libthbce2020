@@ -22,12 +22,12 @@ const lightsIn = text => importRsee(text).declaration.building.envelope.windows.
 
 describe('a study file of a canteen, a restaurant or a sports hall alone', () => {
   it.each([[26, 'CANTEEN_NOT_COMPARED'], [27, 'CANTEEN_NOT_COMPARED'], [25, 'SPORTS_HALL_NOT_COMPARED'],
-    ...[13, 14, 15, 16].map(usage => [usage, 'RESTAURANT_NOT_COMPARED']), [28, 'SPORTS_HALL_NOT_COMPARED'], [17, 'USE_NOT_COMPARED']])('reads use %i', (usage, code) => {
+    ...[13, 14, 15, 16].map(usage => [usage, 'RESTAURANT_NOT_COMPARED']), [28, 'SPORTS_HALL_NOT_COMPARED'], ...[6, 12, 17, 18].map(usage => [usage, 'USE_NOT_COMPARED'])])('reads use %i', (usage, code) => {
     const text = roomsFile(usage), { declaration: { building }, report } = importRsee(text)
     expect(inspectRsee(text).buildings[0]).toMatchObject({ importable: true, usages: [usage], usefulM2: 100 })
     expect(report.building).toMatchObject({ usage, dwellings: 0 })
     expect(building.regulatoryReferenceSurface).toMatchObject({ basis: 'SU', value: 100 })
-    // Tableau 56-1: 8 m³/h per m² in a canteen, 10 in a restaurant, 3.7 in a shop and 3 in a sports hall, and 60 m³/h without people. The file has the same.
+    // Tableau 56-1: 8 m³/h per m² in a canteen, 10 in a restaurant, 3.7 in a shop, and 3 in a sports hall, and 60 m³/h without people. The file has the same.
     expect(codes(report.mapped)).toContain('OFFICE_AIRFLOW')
     expect(codes(report.approximated)).toContain(code)
     expect(report.unrecognised).toEqual([])
@@ -142,7 +142,7 @@ describe('several uses in one building of a study file', () => {
     expect(refusal(whole).message).toMatch(/importRseeUses/)
     expect(refusal(school, importRseeUses).message).toMatch(/one use/)
     expect(refusal(besideEachOther(school, canteen, canteen), importRseeUses)).toMatchObject({ code: 'SEVERAL_ZONES', message: expect.stringMatching(/school canteens with one meal a day \(usage 26\)/) })
-    expect(refusal(besideEachOther(school, change(canteen, ['<Usage>26<', '<Usage>20<'])), importRseeUses)).toMatchObject({ code: 'NOT_A_HOUSE', message: expect.stringMatching(/usage 5, 20/) })
+    expect(refusal(besideEachOther(school, change(canteen, ['<Usage>26<', '<Usage>29<'])), importRseeUses)).toMatchObject({ code: 'NOT_A_HOUSE', message: expect.stringMatching(/usage 5, 29/) })
     // A school of 2023 can stand in a file, and a canteen only since May 2026.
     expect(refusal(besideEachOther(roomsFile(5), canteen), importRseeUses).message).toMatch(/1 May 2026.*school canteens/)
     const sunlit = whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')

@@ -33,9 +33,9 @@ export interface OfficeHotWaterPipes {
 /** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. Offices have 2. */
 const COLD_PLUGS: Partial<Record<UsageType, 2 | 3>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 2, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 2, [UsageType.SPORTS_FACILITY]: 2,
-  [UsageType.RESTAURANT_ALL_DAY]: 2, [UsageType.RESTAURANT_ONE_MEAL]: 2, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 2, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 3, [UsageType.PRIVATE_SPORTS_FACILITY]: 2, [UsageType.SHOP]: 2 };
-/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no restaurant, no canteen and no sports hall (AMB-646, AMB-643 and AMB-662). */
-const withAssumedHeaters: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION, UsageType.SHOP]);
+  [UsageType.RESTAURANT_ALL_DAY]: 2, [UsageType.RESTAURANT_ONE_MEAL]: 2, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 2, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 3, [UsageType.PRIVATE_SPORTS_FACILITY]: 2, [UsageType.SHOP]: 2, [UsageType.LIBRARY]: 3, [UsageType.DAY_NURSERY]: 2, [UsageType.CHANGING_ROOMS]: 2 };
+/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no restaurant, canteen, sports hall, crèche or changing room (AMB-646, AMB-643, AMB-662 and AMB-666). */
+const withAssumedHeaters: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION, UsageType.SHOP, UsageType.LIBRARY]);
 export const assumesHeaters = (usage: UsageType): boolean => withAssumedHeaters.has(usage);
 /** What the pipes and taps of a use need beside those of offices. */
 export interface WaterOfUse { readonly emitter: { readonly usage?: UseWithSummer }; readonly network: { readonly coldPlugsPerHour?: 2 | 3 } }
@@ -164,7 +164,7 @@ export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHo
 
 function requireKind(declared: OfficeHotWater, usage: UsageType): asserts declared is AssumedOfficeHotWater | OfficeElectricTanks {
   if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS', 'TANK_OF_THE_MACHINE', 'FROM_THE_BOILER' or 'TANK_OF_THE_BOILER'.");
-  if (declared.kind === 'NONE_IN_THE_PROJECT' && !assumesHeaters(usage)) throw new Error('Annexe III assumes no hot water for a restaurant, a school canteen or a sports hall without any (§9.24.2, p. 1294), and its need for hot water is large. Declare what makes its hot water.');
+  if (declared.kind === 'NONE_IN_THE_PROJECT' && !assumesHeaters(usage)) throw new Error('Annexe III assumes no hot water for a restaurant, a school canteen, a sports hall, a crèche or changing rooms without any (§9.24.2, p. 1294). Declare what makes its hot water.');
 }
 
 /** Prepares the hot water of a group. The heat of an hour reaches the rooms in the next one (§11.1.1). */

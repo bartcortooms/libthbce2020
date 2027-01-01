@@ -1,4 +1,4 @@
-"""Writes the timetables of teaching, restaurants, school canteens, sports halls and shops from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
+"""Writes the timetables of teaching, restaurants, school canteens, sports halls, shops, libraries, crèches and changing rooms from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
 
 Get the workbook yourself: docs/sources.md has its address. Then, in this folder's parent:
 
@@ -10,7 +10,7 @@ import sys
 
 import openpyxl
 
-SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN", 13: "RES_CON", 14: "RES_1RJ-5J7", 15: "RES_2RJ-7J7", 16: "RES_2RJ-6J7", 28: "GYM_PRI", 17: "COM"}
+SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN", 13: "RES_CON", 14: "RES_1RJ-5J7", 15: "RES_2RJ-7J7", 16: "RES_2RJ-6J7", 28: "GYM_PRI", 17: "COM", 6: "MED", 12: "CRE", 18: "VES"}
 FIRST_ROOM, ROWS_OF_ROOM = 141, 76
 
 days, years = {}, {}
@@ -30,6 +30,9 @@ def number(value):
 
 def read(sheet):
     cells = [list(row) for row in sheet.iter_rows(values_only=True)]
+    # The sheet of libraries has two more rows at its top.
+    while len(cells) > 11 and not str(cells[10][1]).startswith("Mobilit") and any(str(row[1]).startswith("Mobilit") for row in cells[11:20]):
+        del cells[0]
 
     def at(row, column):
         line = cells[row - 1] if row <= len(cells) else []
@@ -67,7 +70,9 @@ def read(sheet):
     print("    rooms: [")
     row = FIRST_ROOM
     while str(at(row, 1)).startswith("Local N") and at(row + 2, 2):
-        label(row + 3, 1, "Rat_l"), label(row + 7, 3, "Noccnom"), label(row + 8, 3, "W/"), label(row + 9, 3, "kg/h"), label(row + 32, 3, "Watts"), label(row + 55, 3, "kg/h")
+        label(row + 3, 1, "Rat_l"), label(row + 7, 3, "Noccnom"), label(row + 8, 3, "W/"), label(row + 9, 3, "kg/h"), label(row + 55, 3, "kg/h")
+        if str(at(row + 32, 3)) != "0":  # The sheet of crèches has 0 in the place of this unit in five rooms.
+            label(row + 32, 3, "Watts")
         share, people, heat, water, power, moisture = (number(at(row + r, 2)) for r in (3, 7, 8, 9, 32, 55))
         if moisture != "0":
             raise SystemExit(f"{sheet.title}: room at row {row} has a source of water besides people, which the records do not hold")
@@ -100,10 +105,10 @@ for use, sheet in SHEETS.items():
     print(";\n")
 sys.stdout = out
 print("""/**
- * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of shops (17), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
+ * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of shops (17), of libraries (6), of crèches (12), of changing rooms (18), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
  * tools/timetables.py. Do not edit.
  * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), one sheet for each use,
- * with the decimals that it stores. No study has checked uses 4, 5, 13 to 17 and 25 to 28 (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664).
+ * with the decimals that it stores. No study has checked uses 4, 5, 6, 12 to 18 and 25 to 28 (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664, AMB-666).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';

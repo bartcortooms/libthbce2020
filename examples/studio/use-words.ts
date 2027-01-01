@@ -1,11 +1,11 @@
-// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, canteens, sports halls and higher education. All that
+// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, libraries, crèches, changing rooms, canteens, sports halls and higher education. All that
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
 import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
-export type UseWithoutHomes = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 17 | 25 | 26 | 27 | 28
+export type UseWithoutHomes = 3 | 4 | 5 | 6 | 7 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 25 | 26 | 27 | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -62,11 +62,11 @@ const noHall = (): Compared => ({
     'We have not opened or compared any study of a sports hall yet.'
   )
 })
-/** Nor of a use that stands in the text alone (AMB-664). */
+/** Nor of a use that stands in the text alone (AMB-664 and AMB-666). */
 const noStudyOf = (fr: string, en: string): UseWords['compared'] => {
   const found = {
     few: L(
-      `Nous n’avons encore ouvert ni comparé aucune étude de ${fr}.`,
+      `Nous n’avons encore ouvert ni comparé aucune étude ${fr}.`,
       `We have not opened or compared any study of ${en} yet.`
     )
   }
@@ -321,7 +321,58 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'Caisses, vitrines, meubles froids et autres appareils ne sont comptés ni ici ni dans le Cep. La méthode suppose seulement leur chaleur : 8 W/m² dans les aires de vente et l’accueil aux heures d’ouverture.',
       'Tills, display cases, chilled cabinets and other appliances are counted neither here nor in Cep. The method only assumes their heat: 8 W/m² in the sales areas and the reception in opening hours.'
     ),
-    compared: noStudyOf('commerce', 'a shop')
+    compared: noStudyOf('de commerce', 'a shop')
+  }),
+  6: () => ({
+    title: L('Une médiathèque.', 'A library.'),
+    kind: L('médiathèque', 'library'),
+    ofArea: L('de médiathèque', 'of library'),
+    ofOne: L('d’une médiathèque', 'of a library'),
+    the: L('la médiathèque', 'the library'),
+    of: L('de la médiathèque', 'of the library'),
+    inside: L('dans la médiathèque', 'in the library'),
+    this: L('cette médiathèque', 'this library'),
+    assumedEmpty: L('médiathèque supposée vide', 'library assumed empty'),
+    empty: L('médiathèque vide', 'empty library'),
+    occupied: L('médiathèque occupée', 'library in use'),
+    rooms: L(
+      'centre de documentation, bureaux, salles de réunion, salles multifonctions, circulations, locaux de service, sanitaires',
+      'reading rooms, offices, meeting rooms, multi-purpose rooms, circulation, service rooms, toilets'
+    ),
+    compared: noStudyOf('de médiathèque', 'a library')
+  }),
+  12: () => ({
+    title: L('Une crèche.', 'A crèche.'),
+    kind: L('crèche', 'crèche'),
+    ofArea: L('de crèche', 'of crèche'),
+    ofOne: L('d’une crèche', 'of a crèche'),
+    the: L('la crèche', 'the crèche'),
+    of: L('de la crèche', 'of the crèche'),
+    inside: L('dans la crèche', 'in the crèche'),
+    this: L('cette crèche', 'this crèche'),
+    assumedEmpty: L('crèche supposée vide', 'crèche assumed empty'),
+    empty: L('crèche vide', 'empty crèche'),
+    occupied: L('crèche occupée', 'crèche in use'),
+    rooms: L(
+      'salles de jeux, salles de repos, bureaux, salles de réunion, circulations, sanitaires',
+      'playrooms, rest rooms, offices, meeting rooms, circulation, toilets'
+    ),
+    compared: noStudyOf('de crèche', 'a crèche')
+  }),
+  18: () => ({
+    title: L('Des vestiaires seuls.', 'Changing rooms on their own.'),
+    kind: L('vestiaires', 'changing rooms'),
+    ofArea: L('de vestiaires', 'of changing rooms'),
+    ofOne: L('d’un bâtiment de vestiaires', 'of a building of changing rooms'),
+    the: L('le vestiaire', 'the changing room'),
+    of: L('du vestiaire', 'of the changing room'),
+    inside: L('dans le vestiaire', 'in the changing room'),
+    this: L('ce vestiaire', 'this changing room'),
+    assumedEmpty: L('vestiaire supposé vide', 'changing room assumed empty'),
+    empty: L('vestiaire vide', 'empty changing room'),
+    occupied: L('vestiaire occupé', 'changing room in use'),
+    rooms: L('vestiaires et sanitaires, douches, circulations', 'changing rooms and toilets, showers, circulation'),
+    compared: noStudyOf('de vestiaires', 'changing rooms')
   }),
   28: () => ({
     title: L('Un établissement sportif privé.', 'A private sports building.'),

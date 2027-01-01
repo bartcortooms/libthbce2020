@@ -1,5 +1,5 @@
 /**
- * Explicit lighting locals of offices, teaching, canteens, shops and sports halls, Annexe III §7.1.
+ * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches and changing rooms, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -15,7 +15,7 @@ import type { OfficeLamps } from './office-lamps.js';
 export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
 export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
-  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA';
+  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA' | 'PLAYROOM';
 
 /** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building and a sales area of more than 300 m² count as a large volume (AMB-664). */
 export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL' || type === 'LARGE_SALES_AREA';
@@ -127,10 +127,41 @@ const SHOP_LIGHTING_PARAMETERS: RoomRows = {
   SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
 };
 
+/** @source ✅ Annexe III of 2026, Tableau 78 (p. 488), rows of use 6. LIBRARY is « Centre de documentation » and MULTIPURPOSE_ROOM « Salle multi-fonctions » (AMB-666). */
+const LIBRARY_LIGHTING_PARAMETERS: RoomRows = {
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
+  MEETING_ROOM: { eiRefLux: 300, c1: 0.75 },
+  LIBRARY: { eiRefLux: 500, c1: 0.75 },
+  MULTIPURPOSE_ROOM: { eiRefLux: 300, c1: 0.75 },
+};
+
+/** @source ✅ The same table (p. 489), rows of use 12 (AMB-666). */
+const DAY_NURSERY_LIGHTING_PARAMETERS: RoomRows = {
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.55 },
+  MEETING_ROOM: { eiRefLux: 500, c1: 0.75 },
+  PLAYROOM: { eiRefLux: 300, c1: 0.90 },
+  REST_ROOM: { eiRefLux: 300, c1: 0.75 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+};
+
+/** @source ✅ The same table (p. 489), rows of use 18. It prints « 0?75 » and « 0?7 » for circulation (AMB-666). */
+const CHANGING_ROOMS_LIGHTING_PARAMETERS: RoomRows = {
+  SHOWERS: { eiRefLux: 200, c1: 0.65 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+};
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.SHOP]: SHOP_LIGHTING_PARAMETERS,
+  [UsageType.LIBRARY]: LIBRARY_LIGHTING_PARAMETERS,
+  [UsageType.DAY_NURSERY]: DAY_NURSERY_LIGHTING_PARAMETERS,
+  [UsageType.CHANGING_ROOMS]: CHANGING_ROOMS_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ALL_DAY]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ONE_MEAL]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: RESTAURANT_LIGHTING_PARAMETERS,

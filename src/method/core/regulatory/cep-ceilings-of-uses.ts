@@ -1,7 +1,7 @@
 /**
- * The highest Cep and Cep,nr of restaurants, shops, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.13 to 17 and 25 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662 and AMB-664).
+ * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 12 to 18 and 25 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664 and AMB-666).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
@@ -15,8 +15,8 @@ interface Means {
   readonly cepNr: number;
   /** Mcgéo, one list of the eight climate zones for each band of altitude. It counts for both. */
   readonly geography: Record<AltitudeBand, readonly number[]>;
-  /** Mccat in category 3. */
-  readonly noise?: number;
+  /** Mccat in category 3, one number for all climate zones or one for each. */
+  readonly noise?: number | readonly number[];
   /** Mcsurf_tot. The text divides it by Cep,nr_maxmoyen for both. */
   readonly area?: AreaTerm;
 }
@@ -51,6 +51,32 @@ const ceilings: Partial<Record<UsageType, Means>> = {
       '<400m': [0.05, 0.1, 0.1, -0.05, 0, 0, 0.1, 0.05],
       '400-800m': [0.15, 0.2, 0.15, 0.1, 0.1, 0.05, 0.1, 0],
       '>800m': [0.3, 0.3, 0.25, 0.2, 0.25, 0.15, 0.15, 0.05],
+    },
+  },
+  [UsageType.LIBRARY]: {
+    cep: 105, cepNr: 93,
+    geography: {
+      '<400m': [0.1, 0.15, 0.1, -0.05, 0, -0.05, 0.15, 0.05],
+      '400-800m': [0.25, 0.3, 0.2, 0.1, 0.15, 0.05, 0.1, 0],
+      '>800m': [0.5, 0.45, 0.4, 0.35, 0.35, 0.2, 0.2, 0.05],
+    },
+    noise: [0.05, 0.05, 0.05, 0.05, 0.05, 0.1, 0.2, 0.3],
+  },
+  [UsageType.DAY_NURSERY]: {
+    cep: 182, cepNr: 150,
+    geography: {
+      '<400m': [0.1, 0.1, 0.1, 0, 0, -0.05, 0.05, -0.05],
+      '400-800m': [0.25, 0.25, 0.25, 0.2, 0.2, 0.1, 0.1, 0],
+      '>800m': [0.45, 0.4, 0.4, 0.35, 0.35, 0.25, 0.25, 0.15],
+    },
+    noise: [0, 0.05, 0.05, 0, 0.05, 0.05, 0.2, 0.25],
+  },
+  [UsageType.CHANGING_ROOMS]: {
+    cep: 306, cepNr: 242,
+    geography: {
+      '<400m': [0.05, 0.1, 0.05, 0, 0, -0.05, 0, -0.05],
+      '400-800m': [0.15, 0.15, 0.15, 0.1, 0.15, 0.05, 0.05, -0.05],
+      '>800m': [0.3, 0.3, 0.3, 0.25, 0.25, 0.15, 0.15, 0.05],
     },
   },
   [UsageType.SHOP]: {
@@ -103,7 +129,8 @@ export function cepCeilingsOfUse(usage: UsageType, { climateZone, altitude, cate
   const found = ceilings[usage];
   if (found === undefined) return undefined;
   requireCategory(usage, found.noise !== undefined, category);
-  const geography = found.geography[getAltitudeBand(altitude)][placeInZones(climateZone)]!, noise = category === 3 ? found.noise ?? 0 : 0, area = areaTermOf(found.area, found.cepNr, areaM2, usage);
+  const place = placeInZones(climateZone), geography = found.geography[getAltitudeBand(altitude)][place]!;
+  const noise = category !== 3 ? 0 : typeof found.noise === 'object' ? found.noise[place]! : found.noise ?? 0, area = areaTermOf(found.area, found.cepNr, areaM2, usage);
   const factor = add(add(add(decimal(1), decimal(geography)), decimal(noise)), area);
   const of = (base: number) => ({ base, geography, noise, area: project(area), maximum: project(multiply(decimal(base), factor)) });
   return { cep: of(found.cep), cepNr: of(found.cepNr) };

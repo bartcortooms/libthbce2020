@@ -8,8 +8,8 @@ import { MEETING_ROOMS_AT_50_LUX } from './room-light.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, sharedAirOf, windBandOf } from './rsee.js'
 import { checkOrderOfRooms } from './rsee-large-rooms.js'
 
-/** The uses of Annexe III Tableau 4 that have rooms and that are calculated: offices, primary schools, secondary schools, higher education, restaurants, sports halls and school canteens. */
-export type UseOfRooms = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 17 | 25 | 26 | 27 | 28
+/** The uses of Annexe III Tableau 4 that have rooms and that are calculated. */
+export type UseOfRooms = 3 | 4 | 5 | 6 | 7 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 25 | 26 | 27 | 28
 export const roomsOf = (usage: number | undefined): UseOfRooms | undefined => usage !== undefined && usage in uses ? usage as UseOfRooms : undefined
 
 interface Use {
@@ -44,6 +44,10 @@ const uses: Record<UseOfRooms, Use> = {
   28: { said: 'private sports buildings', name: 'Sports hall', field: 'Locaux_Gymnase_salle_de_sport_prive', ...SPORTS },
   // AMB-665: the order of chapter 15 again.
   17: { said: 'shops', name: 'Shop', field: 'Locaux_Commerce_Magazin_ZI', rooms: ['SANITARY', 'SHOWERS', 'LARGE_SALES_AREA', 'SALES_AREA', 'CIRCULATION', 'SERVICE_ROOM'], flows: 'shop' },
+  // AMB-667: and again.
+  6: { said: 'libraries', name: 'Library', field: 'Locaux_Mediatheque', rooms: ['CIRCULATION', 'OFFICE', 'SANITARY', 'SERVICE_ROOM', 'MEETING_ROOM', 'LIBRARY', 'MULTIPURPOSE_ROOM'], flows: 'library' },
+  12: { said: 'crèches', name: 'Crèche', field: 'Locaux_Creche_Garderie_Pouponieres', rooms: ['OFFICE', 'CIRCULATION', 'MEETING_ROOM', 'PLAYROOM', 'REST_ROOM', 'SANITARY'], flows: 'day_nursery' },
+  18: { said: 'changing rooms', name: 'Changing rooms', field: 'Locaux_Vestiaires', rooms: ['SHOWERS', 'SANITARY', 'CIRCULATION'], flows: 'changing_rooms' },
   // AMB-663: the format has a field for each kind of restaurant.
   13: { said: 'restaurants that are open all day', name: 'Restaurant', field: 'Locaux_Restauration_Continue', rooms: DINING, flows: 'restaurant' },
   14: { said: 'restaurants with one meal a day, five days a week', name: 'Restaurant', field: 'Locaux_Restaurant_1_Repas_5_7', rooms: DINING, flows: 'restaurant' },
@@ -57,16 +61,18 @@ const notCompared: { readonly [usage in UseOfRooms]?: readonly [code: 'SCHOOL_NO
   4: ['SCHOOL_NOT_COMPARED', schoolsNotCompared], 5: ['SCHOOL_NOT_COMPARED', schoolsNotCompared],
   7: ['TEACHING_ONE_STUDY', 'The Bbio of only one building for higher education has been compared with this calculation (AMB-471).'],
   25: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared], 28: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared],
-  17: unseen('a shop', 'AMB-664 and AMB-665'),
+  17: unseen('a shop', 'AMB-664 and AMB-665'), 6: unseen('a library', 'AMB-666 and AMB-667'), 12: unseen('a crèche', 'AMB-666 and AMB-667'), 18: unseen('changing rooms', 'AMB-666 and AMB-667'),
   26: ['CANTEEN_NOT_COMPARED', canteensNotCompared], 27: ['CANTEEN_NOT_COMPARED', canteensNotCompared],
   ...Object.fromEntries([13, 14, 15, 16].map(usage => [usage, ['RESTAURANT_NOT_COMPARED', restaurantsNotCompared] as const]))
 }
 /** In the notes: whose rooms or areas they are. */
 export const saidOf = (usage: UseOfRooms): string => uses[usage].said
+/** In a refusal: all of them, each with its number. */
+export const readUses = (): string => Object.entries(uses).map(([usage, { said }]) => said + ' (' + usage + ')').join(', ')
 const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets',
   CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries',
   REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms',
-  RESTAURANT: 'restaurants', KITCHEN: 'kitchens', SERVICE_ROOM: 'service rooms', SPORTS_HALL: 'sports halls', SHOWERS: 'showers', SALES_AREA: 'sales areas up to 300 m²', LARGE_SALES_AREA: 'sales areas above 300 m²' }
+  RESTAURANT: 'restaurants', KITCHEN: 'kitchens', SERVICE_ROOM: 'service rooms', SPORTS_HALL: 'sports halls', SHOWERS: 'showers', SALES_AREA: 'sales areas up to 300 m²', LARGE_SALES_AREA: 'sales areas above 300 m²', PLAYROOM: 'playrooms' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** One group of a zone: `label` starts what the report says of it, and is empty for the only one. */

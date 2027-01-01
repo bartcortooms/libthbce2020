@@ -248,7 +248,7 @@ async function yearsOf(checked: readonly CheckedUse[], askedOf: Askers, areaM2: 
 
 /**
  * Calculate a building with several uses of which each has its own ventilation, from the studies of each use: the DH of each group, and Cep and Cep,nr
- * of the building (AMB-647). Each use is declared as a building of its own, and can be homes, offices, teaching, a restaurant, a shop, a school canteen or a sports hall. Lifts and solar
+ * of the building (AMB-647). Each use is declared as a building of its own, and can be homes, offices, teaching, a restaurant, a shop, a library, a crèche, changing rooms, a school canteen or a sports hall. Lifts and solar
  * panels may serve several uses (AMB-652), and so may gas or wood boilers or a heat network (AMB-462). Without `indicators`, DH and both Cep are calculated. Bbio is that of `simulateBbioParts`.
  */
 export async function simulateUses(uses: readonly UseOfBuilding[], { indicators = ['dh', 'finalEnergy', 'cep', 'cepNr'], onProgress, ...options }: UsesOptions = {}): Promise<UsesReport> {

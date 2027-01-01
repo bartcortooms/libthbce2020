@@ -113,7 +113,7 @@ export function preflightBuildingPartsBbio(input: BuildingPartsBbioInput) {
       usage === UsageType.SINGLE_FAMILY_HOUSE ||
         usage === UsageType.COLLECTIVE_HOUSING ||
         hasRooms(usage),
-      `Zone '${zone.id}': the parts of a building are homes, offices, teaching, a restaurant, a shop, a school canteen or a sports hall.`
+      `Zone '${zone.id}': the parts of a building are homes, offices, teaching, a restaurant, a shop, a library, a crèche, changing rooms, a school canteen or a sports hall.`
     );
     // Keep whole source zones. Re-labelling groups cannot evade annual Hall state.
     // Two zones of flats of one part stay together (AMB-197, AMB-461).

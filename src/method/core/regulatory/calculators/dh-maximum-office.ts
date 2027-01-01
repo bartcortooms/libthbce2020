@@ -1,6 +1,6 @@
 /**
- * The highest DH allowed for offices, schools, higher education, restaurants, school canteens, sports halls and shops.
- * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 5, 7, 13 to 17 and 25 to 28. The values of offices and schools are the same in every edition since 1 July 2022. The others are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643, AMB-662, AMB-664).
+ * The highest DH allowed for offices, schools, higher education, restaurants, school canteens, sports halls, shops, libraries, crèches and changing rooms.
+ * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 7, 12, 13 to 18 and 25 to 28. The values of offices and schools are the same in every edition since 1 July 2022. The others are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643, AMB-662, AMB-664, AMB-666).
  */
 import { degreeHours } from '../../../utils/units.js';
 import { UsageType } from '../../building/types.js';
@@ -17,7 +17,7 @@ export interface OfficeDhMaximumInput {
   readonly permitDepositDate: string;
   readonly climateZone: ClimateZone;
   readonly airConditioned: boolean;
-  /** Category of external constraint of Chapter V. A building of category 3 has no maximum: the annexe says so for offices, use 7, restaurants, shops and canteens, and gives none for schools and sports halls. Without a category the maximum is not known. */
+  /** Category of external constraint of Chapter V. A building of category 3 has no maximum: the annexe says so for offices, use 7, restaurants, shops, canteens, libraries and crèches, and gives none for schools, sports halls and changing rooms. Without a category the maximum is not known. */
   readonly category?: 1 | 2 | 3;
 }
 export type OfficeDhMaximum = ResidentialDhMaximumRaw;
@@ -37,6 +37,9 @@ const ROWS = {
   [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: { name: 'RESTAURANT_TWO_MEALS_SEVEN_DAYS', words: 'restaurants', firstDay: '2026-05-01', values: [1600, 3500, 3500] },
   [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: { name: 'RESTAURANT_TWO_MEALS_SIX_DAYS', words: 'restaurants', firstDay: '2026-05-01', values: [1250, 2500, 2500] },
   [UsageType.SHOP]: { name: 'SHOP', words: 'shops', firstDay: '2026-05-01', values: [3300, 8000, 9500] },
+  [UsageType.LIBRARY]: { name: 'LIBRARY', words: 'libraries', firstDay: '2026-05-01', values: [900, 2200, 2400] },
+  [UsageType.DAY_NURSERY]: { name: 'DAY_NURSERY', words: 'crèches', firstDay: '2026-05-01', values: [550, 1600, 1600] },
+  [UsageType.CHANGING_ROOMS]: { name: 'CHANGING_ROOMS', words: 'changing rooms', firstDay: '2026-05-01', values: [1000, 2200, 2200] },
   [UsageType.PRIVATE_SPORTS_FACILITY]: { name: 'PRIVATE_SPORTS_HALL', words: 'private sports buildings', firstDay: '2026-05-01', values: [2000, 4600, 5000] },
 } as const satisfies Record<UseWithSummer, unknown>;
 

@@ -52,6 +52,9 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *  13 à 16  restaurants              Pocc 0,9  Pderog 0,1
  *  25  établissement sportif municipal ou scolaire  Pocc 0,9  Pderog 0
  *  28  établissement sportif privé  Pocc 0,9  Pderog 0
+ *   6  médiathèques                  Pocc 0,7  Pderog 0,4
+ *  12  petite enfance                Pocc 0,7  Pderog 0,4
+ *  18  vestiaires seuls              Pocc 0,9  Pderog 0
  *  17  commerces                     Pocc 0,7  Pderog 0,1
  *  26  restaurant scolaire, 1 repas     Pocc 0,9  Pderog 0,1
  *  27  restaurant scolaire, 3 repas     Pocc 0,9  Pderog 0,1
@@ -67,6 +70,8 @@ export function figure34UsageParameters(usage: UsageType): { pocc: number; pdero
     case UsageType.PRIMARY_EDUCATION:
     case UsageType.SECONDARY_EDUCATION_DAY:
     case UsageType.HIGHER_EDUCATION:
+    case UsageType.LIBRARY:
+    case UsageType.DAY_NURSERY:
       return { pocc: 0.7, pderog: 0.4 };
     case UsageType.RESTAURANT_ALL_DAY:
     case UsageType.RESTAURANT_ONE_MEAL:
@@ -77,6 +82,7 @@ export function figure34UsageParameters(usage: UsageType): { pocc: number; pdero
       return { pocc: 0.9, pderog: 0.1 };
     case UsageType.SPORTS_FACILITY:
     case UsageType.PRIVATE_SPORTS_FACILITY:
+    case UsageType.CHANGING_ROOMS:
       return { pocc: 0.9, pderog: 0 };
     case UsageType.SHOP:
       return { pocc: 0.7, pderog: 0.1 };

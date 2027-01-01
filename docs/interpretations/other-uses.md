@@ -1,8 +1,8 @@
-# Restaurants, private sports buildings and shops
+# Uses that came in 2026
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28) and for shops (use 17). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
+The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12) and for changing rooms on their own (use 18). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, and crèches with the blinds of teaching. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
 
 ## Bbio, DH and Cep
 
@@ -61,6 +61,33 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *Not calculated:* chilled cabinets and cold rooms. The method has no electricity for them, and nothing of what they do to the rooms.
   - *Doubt:* small, but for the half hour.
 
+- **AMB-666 · Libraries, crèches and changing rooms** (§4.1.3, chapter 15, and the tables below). Each use has its own timetable from the same workbook, and its own rows of the tables.
+
+  | | Library (6) | Crèche (12) | Changing rooms (18) | Source |
+  | --- | --- | --- | --- | --- |
+  | People | 9 to 12 and 14 to 19 h, on Friday to 23 h, on Saturday 9 to 12 h | Monday to Friday, 7 to 19 h | 8 to 21 h, on Sunday to 18 h | chapter 15 |
+  | Normal and lowered heating | 19, 16 and 7 °C | 21, 18 and 7 °C | 19, 16 and 7 °C | chapter 15 |
+  | Fresh air with and without people, m³/h per m² | 5.6 and 0.46 | 4.7 and 0.75 | 6.7 and 6.7 | Tableau 56-1, pp. 334 and 335 |
+  | Highest Bbio before the other terms | 117 | 139 | 225 | II.I and III.I.6, 12 and 18 |
+  | Highest DH in category 1, with cooling in H2d and H3, and in category 2 | 900, 2200 and 2400 °C·h | 550, 1600 and 1600 °C·h | 1000, 2200 and 2200 °C·h | III.III and III.IV |
+  | Cep and Cep,nr before the other terms | 105 and 93 | 182 and 150 | 306 and 242 | II.II and III.II.6, 12 and 18 |
+  | Hot water at 40 °C, L per m² and week | 0.2 | 0.714 | 79 | Tableau 277, pp. 1053 and 1054 |
+  | Cold plugs | 3 | 2 | 2 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 1608 | 924 | 402 | Tableau 310, pp. 1300 and 1301 |
+  | Part of the floor with people by day, for ceiling fans | 0.75 | 0.728 | 0.75 | Tableau 257, pp. 995 and 996 |
+  | Shutters: family, Pocc and Pderog | offices, 0.7 and 0.4 | teaching, 0.7 and 0.4 | « autres usages », 0.9 and 0 | Figure 34, pp. 195 and 196 |
+  | Air crosses the building through open windows | no | no | yes | Tableau 43, pp. 265 and 266 |
+
+  - *Maxima.* They hold for permits from 1 May 2026. In category 3 those of libraries and crèches have a term more for Bbio, Cep and Cep,nr, by climate zone, and no use here has a highest DH. `bbioCeilingOf` and `cepCeilingsOf` ask for the category of these two.
+  - *A cell without a digit.* The term of a crèche for H2b below 400 m prints « 0, » (III.I.12). We take 0, as in the same cell of every other use. *Doubt:* small.
+  - *Hours of changing rooms.* Chapter 15 gives air « idem occupation ». The workbook has it for an hour longer from Monday to Saturday, to 22 h. Without people the flow is the same, so nothing changes in the Bbio. It also closes changing rooms in the first week of January, where chapter 15 names one week in December. We follow the workbook. *Doubt:* small.
+  - *A last hour without children.* The workbook has a crèche occupied to 19 h, and nobody in its rooms from 18 h. We follow it.
+  - *Holidays of a crèche.* In some weeks of school holidays half of the children come: the rooms have half of the people and appliances, and half of the hot water is drawn. Air and light stay as they are.
+  - *Light.* Tableau 78 (p. 489) prints « 0?75 » and « 0?7 » for the circulation of changing rooms. We read 0.75 and 0.7, as for every circulation with 0.80 in the same row.
+  - *No hot water* in the project: heaters are assumed in a library, and not in a crèche or in changing rooms, which the list of §9.24.2 (p. 1294) leaves out. Without hot water these two have no Cep.
+  - *Closest rules* are those of offices and teaching, as the same physics. Nothing supports or contradicts them here.
+  - *Doubt:* small, but for what is said above.
+
 ## In a study file
 
 - **AMB-663 · Restaurants and private sports buildings in a study file** (Tableau 78 and chapter 15). The format has a field of its own for the rooms of each use: `Locaux_Restauration_Continue` (13), `Locaux_Restaurant_1_Repas_5_7` (14), `Locaux_Restaurant_2_Repas_jour_7_7` (15), `Locaux_Restaurant_2_Repas_jour_6_7` (16) and `Locaux_Gymnase_salle_de_sport_prive` (28). It gives three numbers for a restaurant and five for a sports building. We read them in the order of chapter 15, as for canteens and school halls (AMB-504).
@@ -71,3 +98,5 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *Windows.* In a group with a large sales area, `Type_volume` and `Type_Baie` say which rooms each window lights, as in a sports hall (AMB-505). In a group without one, a window that the file gives to a large volume lights the other rooms, with the note `NO_LARGE_ROOM`. Otherwise its light would be lost.
   - *Default airtightness* (`Valeur_Saisie_Defaut_Q4PaSurf` 0) is 3 m³/(h·m²) (AMB-572).
   - *Doubt:* medium. We have seen no file with a shop.
+- **AMB-667 · Libraries, crèches and changing rooms in a study file** (Tableau 78 and chapter 15). `Locaux_Mediatheque` numbers the rooms of a library from 0 to 6, `Locaux_Creche_Garderie_Pouponieres` those of a crèche from 0 to 5, and `Locaux_Vestiaires` those of changing rooms from 0 to 2. The format does not explain the numbers. We read them in the order of the workbook: circulation, offices, toilets, service rooms, meeting rooms, reading rooms and multi-purpose rooms. In a crèche they are offices, circulation, meeting rooms, playrooms, rest rooms and toilets, and in changing rooms showers, toilets with changing rooms, and circulation.
+  - *Doubt:* medium. We have seen no file of these uses.

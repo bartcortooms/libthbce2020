@@ -25,9 +25,9 @@ describe('installed lamps', () => {
   it('compares some rooms', () => expect(rooms.length).toBeGreaterThan(8))
 
   // Offices in a school have no lamps on the desks (p. 481), so their power is that of the project.
-  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN', 'sports-hall': 'SPORTS_HALL', showers: 'SHOWERS', 'sales-area-up-to-300-m2': 'SALES_AREA', 'sales-area-above-300-m2': 'LARGE_SALES_AREA' }
-  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? [13, 14, 15, 16, 17, 25, 26, 27, 28].includes(Number(use)) ? 'SERVICE_ROOM' : undefined : names[name]
-  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '7', '13', '14', '15', '16', '17', '25', '26', '27', '28'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
+  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN', 'sports-hall': 'SPORTS_HALL', showers: 'SHOWERS', 'sales-area-up-to-300-m2': 'SALES_AREA', 'sales-area-above-300-m2': 'LARGE_SALES_AREA', 'multi-purpose-room': 'MULTIPURPOSE_ROOM', playroom: 'PLAYROOM' }
+  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? [6, 13, 14, 15, 16, 17, 25, 26, 27, 28].includes(Number(use)) ? 'SERVICE_ROOM' : undefined : names[name]
+  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '6', '7', '12', '13', '14', '15', '16', '17', '18', '25', '26', '27', '28'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
   it.each(taught.map(one => [one.id, one]))('of teaching, restaurants, canteens and sports halls have the power, the factor and the light of %s', (_, { given: g, expect: wanted }) => {
     const use = Number(g.Usage_number)
     g.type_local.forEach((name, i) => {
@@ -38,7 +38,7 @@ describe('installed lamps', () => {
     })
   })
   it('compares all kinds of rooms of teaching, restaurants, canteens and sports halls', () => {
-    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 4 * 3 + 6 + 5 + 3 + 3 + 5)
+    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 4 * 3 + 6 + 7 + 6 + 3 + 5 + 3 + 3 + 5)
   })
 
   // A case has the numbers of a room and not its name, so it is one of these rooms with one of these controls, or none.
