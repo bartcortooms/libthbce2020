@@ -38,7 +38,7 @@ The Bbio is calculated for municipal and school sports halls (use 25). **No stud
   | Hot water at 40 °C, litres per m² and week | 13.2 | Tableau 277, p. 1054 |
   | Cold plugs in an hour with a draw | 2 | Tableau 279, p. 1072 |
   | Trips in a lift for each person in a year | 2680 | Tableau 310, p. 1301 |
-  | Lump sum for cooling, kWh of primary energy per m² and °C·h | 0.009 | Tableau 335, pp. 1383 and 1384 |
+  | Cooling allowance, kWh of primary energy per m² and °C·h | 0.009 | Tableau 335, pp. 1383 and 1384 |
 
   - *Maxima.* They hold for permits from 1 May 2026. The edition from that day and the one from 1 July 2026 have the same values. The annexe has no column for category 3, so there is no highest DH there. `sportsHallCepCeilings` gives the two of the energy, in which only the place counts.
   - *Hot water.* No part of it is for showers (« Autres usages » in Tableau 274, p. 1047), although a hall has showers. §9.24.2 (p. 1294) lists the uses that get small electric heaters in a project without hot water, and it names no sports hall. So such a project is refused, as for canteens.
