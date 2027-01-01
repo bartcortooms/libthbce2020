@@ -1,6 +1,8 @@
 // The large part of the page shows a figure as its picture, or as the calculation behind it. Both are of the same house and
-// the same moment, so the way between them changes nothing else. A house with variants can also be compared with them.
+// the same moment, so the way between them changes nothing else. A third view lists what each change would do to the three
+// figures. A house with variants can also be compared with them.
 import { el, h } from './dom.ts'
+import { hasChanges } from './each-change-door.ts'
 import { L } from './i18n.ts'
 import { phone } from './screen.ts'
 import { go, state } from './store.ts'
@@ -34,19 +36,22 @@ export const viewSwitch = () =>
     (
       [
         ['image', L('L’image', 'Picture')],
-        ['calc', L('Le calcul', 'Calculation')]
+        ['calc', L('Le calcul', 'Calculation')],
+        ['changes', L('Les changements', 'Changes')]
       ] as const
-    ).map(([view, words]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          'data-key': 'view-' + view,
-          'aria-pressed': String(state.view === view && !state.comparing),
-          onclick: () => toView(view)
-        },
-        words
-      )
-    ),
+    )
+      .filter(([view]) => view !== 'changes' || hasChanges())
+      .map(([view, words]) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            'data-key': 'view-' + view,
+            'aria-pressed': String(state.view === view && !state.comparing),
+            onclick: () => toView(view)
+          },
+          words
+        )
+      ),
     hasTabs() && !phone() ? toTable() : null
   )
