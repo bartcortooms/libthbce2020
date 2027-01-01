@@ -1,7 +1,7 @@
 // Hotels at night (uses 8 and 9 of Annexe III Tableau 4), AMB-672 and AMB-673: the first uses without homes in which people sleep. They go the way of
 // offices, which have tests of their own, so only what differs stands here. Everything is invented.
 import { expect, it } from 'vitest'
-import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, importRseeOfficeGroups, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, importRseeOfficeGroups, simulate, siteOf, teachingClimate, withBbioProfile } from 'libthbce2020'
 import { peopleSleepIn } from '../dist/method/core/building/types.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
 import { tripsOf } from '../dist/method/core/lifts.js'
@@ -85,7 +85,12 @@ it('has a Bbio, a DH and a Cep, and fans for the night where people are at night
   expect([bbio.value > 0, limits.dh.value.dhMaxRaw ?? limits.dh.value]).toEqual([true, 300])
   // By hand, Eq. 2493 and Tableau 335: from 350 °C·h up to the highest DH, which is lower here, so nothing.
   expect([dh.value > 0, cep.value > 0, cep.detail.coolingLumpSum.finalKWhPerM2]).toEqual([true, true, 0])
-  for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](compiled(declaration)), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining('use 9') })
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](compiled(declaration))[figure], figure).toBeCloseTo(value, 5)
+  // Closest to official results air does not pass between the storeys of a high hotel either (AMB-672).
+  const high = equipped(LARGE)
+  high.building.zones[0].infiltrationGeometry.hZone = 6
+  const closest = withBbioProfile(compiled(high), 'closest')
+  expect(fast.bbio(closest).bbio).toBeCloseTo((await simulate(closest, { indicators: ['bbio'] })).bbio.value, 7)
   const withFans = (use, period) => {
     const own = equipped(use), { area } = own.building.zones[0].groups[0]
     own.officeEquipment.ceilingFans = [{ id: 'fans', period, count: Math.ceil(0.5 * area / 15), roomsAreaM2: 0.5 * area, ceilingHeightM: 2.7, maxFlowM3PerHour: 9000, maxPowerW: 30, flowStatus: 'CERTIFIED', powerStatus: 'CERTIFIED', control: 'MANUAL' }]

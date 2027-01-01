@@ -33,7 +33,7 @@ export function randomPart(seed, given) {
   if (usage < 5) delete group.roomLighting.edition
   declaration.dhFiling.permitDepositDate = usage >= 6 ? '2026-06-01' : one(['2025-06-01', '2026-06-01'])
   delete officeEquipment.start
-  for (const { lamps } of group.roomLighting.locals) Object.assign(lamps, { presenceControl: whole(0, 4), daylightControl: whole(0, 4), separateDaylightControl: chance(0.5) })
+  for (const { lamps } of group.roomLighting.locals) if (lamps) Object.assign(lamps, { presenceControl: whole(0, 4), daylightControl: whole(0, 4), separateDaylightControl: chance(0.5) })
   const side = declared => {
     Object.assign(declared.ducts, { leakageClass: one(['A', 'B', 'C', 'DEFAULT']), shareInHeatedVolume: one(['DEFAULT', between(0, 1)]), areaM2: one(['DEFAULT', between(20, 120)]) })
     for (const terminal of declared.terminals) Object.assign(terminal, { flowWhenEmpty: one([0, terminal.flowInUse / 5]), control: one(['NONE', 'PRESENCE', 'COUNT_OR_CO2', between(0.5, 1)]), excess: one(['DEFAULT', 'SELF_REGULATING', between(1, 1.4)]) })
@@ -94,8 +94,8 @@ export async function* rooms(from = 0, number = 5, of = randomPart) {
   }
 }
 export const handling = (from, number) => rooms(from, number, seed => withRecirculation(seed, seed % 2 === 1))
-/** The uses that came in 2026, in turn: libraries, crèches, restaurants, shops, changing rooms and private sports buildings. */
-const others = [6, 12, 13, 14, 15, 16, 17, 18, 28]
+/** The uses that came in 2026, in turn: libraries, crèches, restaurants, shops, changing rooms, private sports buildings, hotels, care homes, hospitals, airports and industry. */
+const others = [6, 12, 13, 14, 15, 16, 17, 18, 28, 8, 9, 10, 11, 19, 20, 21, 22, 23, 24]
 export const randomOther = seed => randomPart(seed, others[seed % others.length])
 export const otherUses = (from, number) => rooms(from, number, randomOther)
 export const blinds = (from, number) => rooms(from, number, blinded(randomPart))

@@ -32,6 +32,8 @@ export function crossedAsEntered(building, indicator, profile) {
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
+  // In the Bbio of every use without beds the library puts the leak of a roof above 15 m at the top of the zone by this rule (AMB-366), and the engine in homes alone.
+  refuse(ids.includes('AIR_BETWEEN_STOREYS') && building?.zones.some(({ usage, infiltrationGeometry }) => lib.hasRooms(usage) && !lib.peopleSleepIn(usage) && raw(infiltrationGeometry.hZone) > 15), 'RULE', 'leaks of a zone above 15 m without homes')
   // The library keeps this one for homes, in which it was found.
   const keptOut = ['COOLING_START_THRESHOLD']
   return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => !keptOut.includes(id)), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
@@ -41,20 +43,19 @@ const has500Lux = ({ usage, groups }) => {
   refuse(old.length > 0 && old.length < groups.length, 'RULE', 'offices with rooms of two editions of the text')
   return old.length > 0
 }
-/** No rule of the engine for it: a refusal where it would count. */
-const sharedDaylightOf = (zones, ids) => {
-  refuse(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') && zones.some(sharesDaylight), 'RULE', 'daylight in a shop without a large sales area')
-  return []
-}
 /**
  * Readings of the library in rooms of other uses than homes, as options of the engine. The last 25 hours of the year stand in no timetable: they are an ordinary week (AMB-480). Homes take the first week of January (AMB-315, `READINGS`).
  * A meeting room of offices needs 500 lx before the edition of May 2026, and closest to official results, and then 50 lx (AMB-363). One rule of `closest` changes the daylight of rooms that it reaches in part (AMB-510). `ids`: the rules of the profile.
  */
-export const rulesOfRooms = ({ zones }, ids) => [...sharedDaylightOf(zones, ids), ...(zones.every(({ usage }) => lib.hasRooms(usage)) ? ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable'] : []),
-  // Extra ventilation against heat: the library has it outside homes only (AMB-654, AMB-655).
-  ...(zones.some(({ usage }) => lib.hasRooms(usage)) ? ['EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION'].filter(id => ids.includes(id)) : []),
-  ...(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') ? ['artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room'] : []),
-  ...(ids.includes('MEETING_ROOM_AT_500_LUX') || zones.some(has500Lux) ? ['rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building=like-other-meeting-rooms'] : [])]
+export function rulesOfRooms({ zones }, ids) {
+  return [...(zones.every(({ usage }) => lib.hasRooms(usage)) ? ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable'] : []),
+    // Extra ventilation against heat: the library has it outside homes only (AMB-654, AMB-655).
+    ...(zones.some(({ usage }) => lib.hasRooms(usage)) ? ['EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION'].filter(id => ids.includes(id)) : []),
+    ...(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') ? ['artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room'] : []),
+    // The last week of December is half worked in industry: for the setpoints and the air it is a week like another (AMB-670).
+    ...(zones.some(({ usage }) => INDUSTRY.includes(usage)) ? ['zone-schedules.half-a-week=whole-week'] : []),
+    ...(ids.includes('MEETING_ROOM_AT_500_LUX') || zones.some(has500Lux) ? ['rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building=like-other-meeting-rooms'] : [])]
+}
 /** The same for DH and Cep alone: in a primary school with a permit from before May 2026 a switch in the rest room counts as in other rooms (AMB-491). */
 export const rulesOfLamps = ({ zones }) => zones.some(({ usage, groups }) => usage === 4 && groups.some(({ roomLighting }) => roomLighting.edition === 'BEFORE_MAY_2026'))
   ? ['rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school=like-other-rooms'] : []
@@ -412,13 +413,12 @@ function inletsOfGroup(inlets, group) {
 
 /** The kinds of rooms by their place in `table_78::ROOMS` of the engine. */
 const ROOMS = { OFFICE: 0, MEETING_ROOM: 1, CIRCULATION: 2, SANITARY: 3, CLASSROOM: 4, REST_ROOM: 5, COMPUTER_ROOM: 7, LECTURE_HALL: 8, MULTIPURPOSE_ROOM: 8, LIBRARY: 9, STAFF_ROOM: 10,
-  SERVICE_ROOM: 12, PLAYROOM: 16, RESTAURANT: 17, KITCHEN: 18, SALES_AREA: 19, LARGE_SALES_AREA: 20, SHOWERS: 21, SPORTS_HALL: 29 }
-const LIBRARIES = 6, SHOPS = 17
-/** Tableau 78 has other names for the same rooms in some uses: toilets with changing rooms in primary schools, crèches and private sports buildings, and « salles polyvalentes » in a library. */
-const OTHER_NAMES = { SANITARY: { in: [4, 12, 28], room: 6 }, MULTIPURPOSE_ROOM: { in: [LIBRARIES], room: 11 } }
+  SERVICE_ROOM: 12, PLAYROOM: 16, RESTAURANT: 17, KITCHEN: 18, SALES_AREA: 19, LARGE_SALES_AREA: 20, SHOWERS: 21, SPORTS_HALL: 29,
+  BEDROOM: 13, BREAKFAST_ROOM: 14, BAR: 15, COMMON_ROOM: 22, CARE_ROOM: 23, WAITING_ROOM: 24, PRODUCTION_AREA: 25, PRODUCTION_HALL: 25, PASSENGER_AREA: 26, SHOP: 27, SECURITY_CHECK: 28 }
+const LIBRARIES = 6, INDUSTRY = [23, 24]
+/** Tableau 78 has other names for the same rooms in some uses: toilets with changing rooms in primary schools, crèches, airports, industry and private sports buildings, and « salles polyvalentes » in a library. */
+const OTHER_NAMES = { SANITARY: { in: [4, 12, 22, ...INDUSTRY, 28], room: 6 }, MULTIPURPOSE_ROOM: { in: [LIBRARIES], room: 11 } }
 const roomOf = (type, usage) => OTHER_NAMES[type]?.in.includes(usage) ? OTHER_NAMES[type].room : ROOMS[type]
-/** Closest to official results the library shares the daylight of a group of shops without a large sales area among its rooms. The engine shares it in no shop (AMB-510). */
-const sharesDaylight = ({ usage, groups }) => usage === SHOPS && groups.some(({ roomLighting }) => roomLighting.locals.some(room => Math.abs(lib.roomDaylightFactor(roomLighting, usage, 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE')(room) - 1) > 1e-12))
 /** `type_baie_l` of the engine is the place in this list. */
 const LIGHTS = ['LARGE_ROOM', 'LARGE_ROOM_EVENLY', 'OTHER_ROOMS']
 /** The rooms of a group and which of them each window lights. `lampsOf` gives the installed lamps of a room, for the DH alone. */

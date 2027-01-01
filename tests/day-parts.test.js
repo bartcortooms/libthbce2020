@@ -83,7 +83,7 @@ it('has the maxima of the regulation from 1 May 2026', () => {
 })
 
 // Use 10 differs from 11 in its rooms and numbers only, which stand above.
-it.each([LARGE_HOTEL, HEALTH, AIRPORT])('has a DH and a Cep with installed equipment (use %i), and the fast calculation refuses it by name', async use => {
+it.each([LARGE_HOTEL, HEALTH, AIRPORT])('has a DH and a Cep with installed equipment (use %i), also in the fast calculation', async use => {
   const declaration = part(use)
   delete declaration.officeEquipment.start
   for (const window of declaration.building.envelope.windows) window.aouvMaxFraction = 0
@@ -92,5 +92,6 @@ it.each([LARGE_HOTEL, HEALTH, AIRPORT])('has a DH and a Cep with installed equip
   expect([bbio.value > 0, limits.dh.value.dhMaxRaw ?? limits.dh.value]).toEqual([true, highest])
   // By hand, Eq. 2493 and Tableau 335: 0.009 for each °C·h from 350 up to the highest DH, and 2.3 for electricity.
   expect(cep.detail.coolingLumpSum.finalKWhPerM2 * 2.3).toBeCloseTo(0.009 * Math.max(0, Math.min(dh.value, highest) - 350), 6)
-  for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining(`use ${use}`) })
+  // The fast calculation has the same. The windows stay shut, so nothing drifts apart.
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study)[figure], figure).toBeCloseTo(value, 7)
 }, 90000)

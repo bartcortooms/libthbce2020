@@ -14,6 +14,7 @@ import { airCrossesInWinter } from '../dist/method/core/ventilation/infiltration
 import { resolveSurventilationTraversant } from '../dist/method/core/ventilation/surventilation-traversance.js'
 import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
 import { assumesHeaters, lengthOf, waterOfUse } from '../dist/method/simulation/office-hot-water.js'
+import { loadFast } from '../fast/index.js'
 import { part } from './part-of-offices.js'
 import { equippedFile } from './rsee-teaching-file.js'
 
@@ -58,8 +59,9 @@ it('has the maxima of the regulation from 1 May 2026', () => {
 })
 
 it.each(both)('has a Bbio, a DH and a Cep (use %i), with the limit of comfort of a home at night in residential care alone', async use => {
-  const { bbio, dh, limits, hours, office: { cep } } = await simulate(compiled(equipped(use)), { indicators: ['bbio', 'dh', 'cep'], hours: Array.from({ length: 8760 }, (_, hour) => hour) })
+  const study = compiled(equipped(use)), fast = await loadFast(), { bbio, dh, limits, hours, office: { cep } } = await simulate(study, { indicators: ['bbio', 'dh', 'cep'], hours: Array.from({ length: 8760 }, (_, hour) => hour) })
   expect([bbio.value > 0, dh.value > 0, cep.value > 0, limits.dh.value.dhMaxRaw]).toEqual([true, true, true, 900])
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study)[figure], figure).toBeCloseTo(value, 5)
   // Eq. 2544, p. 1401: 26 °C while people sleep. By day the limit rises after warm days.
   const limit = at => Math.max(...hours.comfort.filter((_, hour) => at(hour % 24)).map(({ rawComfortC }) => rawComfortC))
   expect(limit(hour => hour > 9 && hour < 19)).toBeGreaterThan(26.1)
