@@ -87,10 +87,7 @@ function boilerIn(boiler, rules) {
   return [count * nominalPower, ...(count > 1 ? [6, count] : []), ...(burnsWood(boiler) ? [5, ...woodBoilerOf(one, rules)] : [1, ...gasBoiler(one, true)])]
 }
 /** The tank that a boiler or a substation warms, alone or behind heat pumps for hot water alone (AMB-498), with the exchanger beside it if it holds heating water. */
-function waterOfTank(boiler, secondary, { sources, place, tankExchanger, warmsLoop }) {
-  // AMB-499: in this calculation the heat for a loop starts the heaters of such a tank in the same hour. In the library it does not.
-  refuse(boiler.tank.exchangerForHotWater !== undefined && warmsLoop, 'RULE', 'a loop on a tank with an exchanger for hot water beside it')
-  refuse(boiler.tank.exchangerForHotWater !== undefined && tankExchanger, 'RULE', 'TANK_EXCHANGER_BY_WHAT_IS_OWED')
+function waterOfTank(boiler, secondary, { sources, place }) {
   const { tank } = boiler, { heatPump, count } = tank, front = plateOf(tank, boiler.homes), stored = tankBehind(boiler, secondary)
   if (heatPump === undefined) return [...front, 1, ...stored]
   refuse(count !== 1, 'EQUIPMENT', 'heat pumps before a boiler for more than one tank')
@@ -160,7 +157,7 @@ export function lossSharesOfGenerations(members, before) {
 const GENERATION = 1000
 function generationOf(members, given) {
   const [{ declared }] = members, plant = plantIn(declared), { generationControl: control } = plant
-  const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, { ...given, warmsLoop: loopsOf(members).some(({ pipes }) => pipes) }) : (plant.rooms ? roomPumpParts : onExtractedAir(plant.pump) ? extractedAirParts : pumpParts)(plant, { ...given, thc: declared })
+  const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : onExtractedAir(plant.pump) ? extractedAirParts : pumpParts)(plant, { ...given, thc: declared })
   const place = plant.inside ? [1, 0] : [0, b]
   const rooms = [1, ...besideEachOther(heatingNetworks(members).map(({ pipes, places }) => ({ places, metres: metresOf(pipes), rest: pumpOf(pipes) })), 4), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
   if (plant.rooms) return [[...place, ...rooms, 0, ...heaters]]

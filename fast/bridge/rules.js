@@ -1,8 +1,8 @@
 // Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
 // a new rule in the register is in neither list, so the test fails until somebody decides.
 
-/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. */
-export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light']
+/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. AMB-499: the heat that a tank of heating water gives to a loop does not start its heaters in the same hour. */
+export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light', 'tank-thermostat.water-for-a-loop=does-not-count']
 
 /** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for those with a reason and for `bridge`: that asks the engine for an option under another name, or changes what goes in. */
 export const supported = {
@@ -91,8 +91,7 @@ export const supportedCep = {
   SEASON_AT_8_UTC: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
   TANK_ROOM_20C: 'engine',
-  // It changes nothing without a tank with an exchanger for hot water beside it, and the bridge refuses such a tank.
-  TANK_EXCHANGER_BY_WHAT_IS_OWED: 'bridge',
+  TANK_EXCHANGER_BY_WHAT_IS_OWED: 'engine',
   HOT_WATER_AT_FULL_LOAD: 'engine',
   BOILER_ELECTRICITY_ON_ONE_LINE: 'engine',
   SMALL_HEAT_PUMP_IN_FROST: 'bridge',

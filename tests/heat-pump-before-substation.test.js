@@ -1,6 +1,6 @@
 // AMB-498 and AMB-499: heat pumps on extracted air that warm a shared tank before the substation of a heat network, with an exchanger beside the tank that makes the hot water, by hand (Annexe III §§8.26, 9.12 and 9.14). The files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
 import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'
 import { flowOfOwedDraws, partForLoop } from '../dist/method/core/thermal-model/heating-water-tank.js'
 import { loadFast } from '../fast/index.js'
@@ -55,9 +55,12 @@ describe('a year with heat pumps before a substation', () => {
   it('keeps the tank at 60 °C, lets the heat pumps come first, and counts the pump and all losses', async () => {
     const { declaration } = importRseeEnergy(study()), report = await year(declaration)
     expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
-    // The fast calculation still starts the heat pumps for the loop, so it refuses this tank (AMB-499).
-    const { cep } = await loadFast(), climate = teachingClimate(siteOf(declaration)), refused = cep(compileDeclaration(declaration, climate))
-    expect(refused.reason).toContain('a loop on a tank with an exchanger for hot water beside it')
+    const fast = await loadFast(), prepared = compileDeclaration(declaration, teachingClimate(siteOf(declaration)))
+    expect(fast.cep(prepared).cep).toBeCloseTo(report.cep.value, 3)
+    expect(fast.dh(prepared).dh).toBeCloseTo(report.dh.value, 6)
+    const byOwed = withEnergyProfile(prepared, 'hypotheses:tank-exchanger'), { cep } = await simulate(byOwed, { indicators: ['cep'] })
+    expect(Math.abs(cep.value - report.cep.value)).toBeGreaterThan(0.01)
+    expect(fast.cep(byOwed).cep).toBeCloseTo(cep.value, 3)
     let pumps = 0, network = 0, warmest = 0, rests = 0
     for (const { storage, networkHeatWh, electricityWh } of report.hours.energy) {
       // The tank gives and takes no more than it holds.
