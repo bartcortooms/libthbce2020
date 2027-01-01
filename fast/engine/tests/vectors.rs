@@ -1688,6 +1688,9 @@ fn park_light(g: &G, _: &Rules) -> Out {
     let light = if g.w("par_defaut") == "yes" { CarPark::usual_light(g.w("Type") == "int", g.n("Npl")) } else { g.n("Pecins_saisi") };
     let p = CarPark { always_lit: g.n("Ex") == 1.0, ..park(g, g.n("Typeusage") as usize, light, [ranges("se"), ranges("we")], ParkFans::None) };
     p.check()?;
+    if p.detection.iter().flatten().any(|r| r[1] > 23.0) {
+        return Err(Refused("Table 322 ends at 23 h, and the engine takes midnight too".into()));
+    }
     if light < 1.0 {
         return Err(Refused("Table 322 begins at 1 W, and the engine takes less, for a part of a car park".into()));
     }

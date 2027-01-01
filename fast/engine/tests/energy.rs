@@ -259,6 +259,12 @@ fn the_light_of_a_part_of_a_car_park() {
         s.run(&v)
     });
     near((more[6] - some[6]) * more[2], 0.25 * 8.76, 1e-9);
+    // Detection in the last hour of every day: a fifth of the light, so 0.8 · 1 W less for 365 hours.
+    let [until_23, until_24] = [23.0, 24.0].map(|end| {
+        let v = block(&mut s, &[0.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 20.0, end, 1.0, 20.0, end, 0.0, 0.0]);
+        s.run(&v)
+    });
+    near((until_23[6] - until_24[6]) * until_24[2], 0.8 * 0.365, 1e-9);
     // The fans follow no traffic, and count as ventilation.
     let [some, more] = [0.25, 0.5].map(|fans| {
         let v = block(&mut s, &[0.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 2.0, fans, 0.0, 0.0]);
