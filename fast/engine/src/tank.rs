@@ -1,4 +1,4 @@
-//! A storage tank of four equal zones: `tank-losses` (pp. 1091 and 1092), `tank-draw` (pp. 1105 and 1106),
+//! A storage tank of four zones, equal unless a second heater in it warms another part than half (p. 1091): `tank-losses` (pp. 1091 and 1092), `tank-draw` (pp. 1105 and 1106),
 //! `tank-zones` (pp. 1093 to 1099), `tank-thermostat` (pp. 1109 to 1111), `tank-temperature-at-the-exchanger`
 //! (pp. 1096 and 1097), `exchanger-of-a-tank-heater` (pp. 1149 to 1151), `tank-thermostat-of-a-backup` (pp. 1109 and 1110).
 //!
@@ -78,7 +78,7 @@ pub struct TankData {
     pub departure: f64,
 }
 
-/// A second heater, in a tank with another heater or in a second tank. In the same tank it warms the upper half, so the four zones stay equal (p. 1091).
+/// A second heater, in a tank with another heater or in a second tank. In the same tank it warms the upper half, so the four zones stay equal, unless `with_part` says otherwise (p. 1091).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Element {
     pub hours: TankHours,
@@ -110,11 +110,15 @@ fn wants(drawn: f64, now: f64, before: f64, set: f64, hysteresis: f64) -> bool {
 
 #[derive(Clone, Debug)]
 pub struct Tank {
-    v_z: f64,
-    /// Wh to warm one zone by 1 K.
-    c_z: f64,
+    /// Litres of each zone, from the bottom, and whether they are all the same.
+    v: [f64; 4],
+    equal: bool,
+    /// Wh to warm each zone by 1 K.
+    c: [f64; 4],
     pub ua: f64,
-    u_z: f64,
+    u: [f64; 4],
+    /// The most passes of a draw, if no second tank stands behind it (Eq. 1950).
+    passes: u32,
     pub data: TankData,
     /// Temperatures at the end of the hour before, and now.
     pub before: [f64; 4],
@@ -158,10 +162,12 @@ impl Tank {
         }
         let v_z = d.litres / 4.0;
         Ok(Tank {
-            v_z,
-            c_z: C_W * v_z,
+            v: [v_z; 4],
+            equal: true,
+            c: [C_W * v_z; 4],
             ua,
-            u_z: ua * (v_z / d.litres),
+            u: [ua * (v_z / d.litres); 4],
+            passes: 4,
             data: *d,
             before: [50.0; 4],
             now: [50.0; 4],
@@ -184,9 +190,47 @@ impl Tank {
         Ok(self)
     }
 
+    /// The part `f_aux` of the tank that its second heater warms, more than 0 and less than 1 (Table 290, p. 1153): at either end two zones would hold nothing. 0.5 is the default. The two upper zones share it and the two lower ones the rest (p. 1091),
+    /// and a draw takes the smallest zone at most in a pass, as often as it goes into the tank (Eqs. 1949 and 1950, `passes-of-a-tank`). `heating_water`: the tank holds water of the heating and an exchanger beside it makes the hot water.
+    /// Its zones are equal whatever the part is, and only the passes follow it (Eqs. 1874 and 1875, p. 1132, reading equal-zones-with-a-coil).
+    pub fn with_part(mut self, f_aux: f64, heating_water: bool) -> Result<Tank, String> {
+        if self.element.is_none() || !(f_aux > 0.0 && f_aux < 1.0) {
+            return Err("tank: a second heater in it warms more than nothing of it and less than all (Table 290, p. 1153)".into());
+        }
+        // A limit of ours, so that a mistake does not ask for millions of passes.
+        if f_aux.min(1.0 - f_aux) < 1e-4 {
+            return Err("tank: a part of it under 1/10,000 is not calculated".into());
+        }
+        self.passes = (2.0 / f_aux.min(1.0 - f_aux) + 1e-9).floor() as u32;
+        if f_aux != 0.5 && !heating_water {
+            let (low, high) = ((1.0 - f_aux) / 2.0, f_aux / 2.0);
+            let shares = [low, low, high, high];
+            self.equal = false;
+            self.v = shares.map(|s| s * self.data.litres);
+            self.c = self.v.map(|v| C_W * v);
+            self.u = shares.map(|s| s * self.ua);
+        }
+        Ok(self)
+    }
+
+    /// Height of a zone as a part of that of the tank.
+    #[inline]
+    fn height(&self, k: usize) -> f64 {
+        if self.equal { 0.25 } else { self.v[k] / self.data.litres }
+    }
+
+    /// An exchanger in this tank does not reach out of its top (Eq. 1782, p. 1096).
+    pub fn holds(&self, x: &Exchanger) -> Result<(), String> {
+        x.check()?;
+        if x.height > (x.zone - 1..4).map(|k| self.height(k)).sum::<f64>() + 1e-12 {
+            return Err("tank: the exchanger does not fit into the tank".into());
+        }
+        Ok(())
+    }
+
     /// The second heater is a boiler, with this exchanger from the bottom of its zone.
     pub fn with_boiler(mut self, exchanger: Exchanger) -> Result<Tank, String> {
-        exchanger.check()?;
+        self.behind.as_ref().map_or(&self, |b| &b.0).holds(&exchanger)?;
         let Some((element, ..)) = self.element.as_mut().or(self.behind.as_mut().and_then(|b| b.0.element.as_mut())) else { return Err("tank: no second heater".into()) };
         if exchanger.zone != element.zone {
             return Err("tank: a boiler gives its heat in the zone of its exchanger".into());
@@ -206,7 +250,7 @@ impl Tank {
             return Err("tank: of two tanks each has one heater".into());
         }
         // Eqs. 1949 and 1950, with all eight zones equal within their tank (reading zones-of-the-second-tank).
-        let least = self.v_z.min(second.v_z);
+        let least = self.v[0].min(second.v[0]);
         let passes = ((self.data.litres + second.data.litres) / least + 1e-9).floor() as u32;
         self.behind = Some((Box::new(second), passes));
         Ok(self)
@@ -233,12 +277,12 @@ impl Tank {
     /// Rule `DRAW_BY_THE_SECOND_TANK`: of two tanks a pass takes up to a quarter of the second one, from which the water leaves, if that is at most twice a quarter of the first. Otherwise Eq. 1949 (p. 1156) stays, and Eq. 1950 always does.
     /// The zones of the first tank keep their formula where more water passes than a zone holds: the lowest may get colder than the cold water for a moment, which is part of this rule and no more than a description, and up to twice a zone it stays stable.
     pub fn in_steps_of_the_second(&mut self) {
-        self.by_the_second = self.behind.as_ref().is_some_and(|b| b.0.v_z <= 2.0 * self.v_z);
+        self.by_the_second = self.behind.as_ref().is_some_and(|b| b.0.v[0] <= 2.0 * self.v[0]);
     }
 
     /// Most passes of a draw, and the most litres of one.
     pub fn passes(&self) -> (u32, f64) {
-        self.behind.as_ref().map_or((4, self.v_z), |b| (b.1, if self.by_the_second { b.0.v_z } else { self.v_z.min(b.0.v_z) }))
+        self.behind.as_ref().map_or((self.passes, self.v[0].min(self.v[3])), |b| (b.1, if self.by_the_second { b.0.v[0] } else { self.v[0].min(b.0.v[0]) }))
     }
 
     /// W that it loses to air of `theta_amb` with all water as warm as in its lowest zone, as before the first hour.
@@ -250,7 +294,7 @@ impl Tank {
     #[inline]
     pub fn begin(&mut self, theta_amb: f64) -> f64 {
         for k in 0..4 {
-            self.lost[k] = self.u_z * (self.before[k] - theta_amb);
+            self.lost[k] = self.u[k] * (self.before[k] - theta_amb);
         }
         self.now = self.before;
         self.drawn = 0.0;
@@ -258,7 +302,7 @@ impl Tank {
         self.behind.as_mut().map_or(lost, |b| lost + b.0.begin(theta_amb))
     }
 
-    /// At most four passes of `tank-draw` and `tank-zones` for `q` Wh, from zone `z_p` (0 to 3), with water of
+    /// The passes of `tank-draw`, at most four with equal zones, and `tank-zones` for `q` Wh, from zone `z_p` (0 to 3), with water of
     /// `theta_in` that enters zone `z_in`. Gives what the tank could not give. Of two tanks `z_p` is a zone of the second.
     #[inline]
     pub fn draw(&mut self, rules: &Rules, mut q: f64, z_p: usize, z_in: usize, theta_need: f64, theta_in: f64) -> f64 {
@@ -304,24 +348,24 @@ impl Tank {
         q
     }
 
-    /// Component `tank-warmed-through-pipes` (pp. 1097 to 1099): what each zone gets of `q` Wh if the heater takes water from the bottom and sends it into the top at the setpoint. For `end`, which takes the losses off.
+    /// Component `tank-warmed-through-pipes` (pp. 1097 to 1099), for a tank without a second heater in it, so with equal zones: what each zone gets of `q` Wh if the heater takes water from the bottom and sends it into the top at the setpoint. For `end`, which takes the losses off.
     pub fn through_pipes(&self, q: f64) -> [f64; 4] {
         let sent = self.data.setpoint;
-        let cooled = [0, 1, 2, 3].map(|k| self.now[k] - self.lost[k] / self.c_z);
+        let cooled = [0, 1, 2, 3].map(|k| self.now[k] - self.lost[k] / self.c[k]);
         let (mut t, mut left) = (cooled, q);
         for _ in 0..4 {
             if !(left > 0.0 && t[0] < sent) {
                 break;
             }
             // The water that leaves gets warmer with each zone (reading volume-after-a-whole-zone).
-            let v = (left / (C_W * (sent - t[0]))).min(self.v_z);
+            let v = (left / (C_W * (sent - t[0]))).min(self.v[0]);
             left -= C_W * v * (sent - t[0]);
             for k in 0..4 {
                 let above = if k == 3 { sent } else { t[k + 1] };
-                t[k] = (v * above + (self.v_z - v) * t[k]) / self.v_z;
+                t[k] = (v * above + (self.v[0] - v) * t[k]) / self.v[0];
             }
         }
-        [0, 1, 2, 3].map(|k| self.c_z * (t[k] - cooled[k]))
+        [0, 1, 2, 3].map(|k| self.c[k] * (t[k] - cooled[k]))
     }
 
     /// Its elements rest in this hour, whatever their thermostats say.
@@ -336,9 +380,9 @@ impl Tank {
 
     /// The passes that follow find the same tank, but for the mixing.
     fn nothing_leaves(&mut self) {
-        mix(&mut self.now, self.data.theta_max);
+        self.mix();
         if let Some((second, _)) = &mut self.behind {
-            mix(&mut second.now, second.data.theta_max);
+            second.mix();
         }
     }
 
@@ -395,7 +439,7 @@ impl Tank {
 
     /// The most litres of the pass for a loop, and the temperature at the top from which they leave.
     fn for_a_loop(&self, apart: bool) -> (f64, f64) {
-        (if apart { self.last().v_z } else { self.passes().1 }, self.last().now[3])
+        (if apart { self.last().passes().1 } else { self.passes().1 }, self.last().now[3])
     }
 
     /// Component `tank-that-keeps-a-loop-warm` (pp. 1138 to 1140) with `tank-zones`: one pass for the `q` Wh that a loop behind the exchanger loses, whose water comes back with `back` °C. `apart`: into the upper half by a connection of its own, and of two tanks only through the second. Gives what is missing.
@@ -441,9 +485,9 @@ impl Tank {
         let old = self.now;
         for z in z_in..=z_p {
             let from = if z == z_in { theta_in } else { old[z - 1] };
-            self.now[z] = (old[z] * (self.v_z - v) + from * v) / self.v_z;
+            self.now[z] = (old[z] * (self.v[z] - v) + from * v) / self.v[z];
         }
-        mix(&mut self.now, self.data.theta_max);
+        self.mix();
     }
 
     /// Component `tank-thermostat`: heat asked of the only or the main heater, Wh. It also reads the sensor of the second heater.
@@ -456,7 +500,7 @@ impl Tank {
         let wanted = wants(self.drawn, reg, self.theta_reg_1, set, d.hysteresis);
         let losses = if rules.thermostat_losses == ThermostatLosses::ThisHour { lost_reg } else { self.lost_reg_1 };
         // Eq. 1814 is only for a tank without a backup inside.
-        let cold = self.element.is_some() || reg < set + losses / self.c_z;
+        let cold = self.element.is_some() || reg < set + losses / self.c[z];
         self.watch(hleg_deb);
         if let Some((second, _)) = &mut self.behind {
             second.watch(hleg_deb);
@@ -467,8 +511,12 @@ impl Tank {
         if !(wanted && cold && d.hours.allowed(hleg_deb)) {
             return 0.0;
         }
+        if !self.equal {
+            // Eq. 1815 (p. 1110), each zone by its volume.
+            return (0..4).map(|k| self.c[k] * (set - self.now[k]) + self.lost[k]).sum::<f64>().max(0.0);
+        }
         let mean = (self.now[0] + self.now[1] + self.now[2] + self.now[3]) / 4.0;
-        (4.0 * self.c_z * (set - mean) + self.lost.iter().sum::<f64>()).max(0.0)
+        (4.0 * self.c[0] * (set - mean) + self.lost.iter().sum::<f64>()).max(0.0)
     }
 
     /// Component `tank-thermostat-of-a-backup`: whether the second heater is on in this hour.
@@ -490,9 +538,9 @@ impl Tank {
             return mean(z - 1);
         }
         let (mut left, mut sum, mut k) = (h, 0.0, z - 1);
-        while left > 0.25 && k < 3 {
-            sum += 0.25 * mean(k);
-            left -= 0.25;
+        while left > self.height(k) && k < 3 {
+            sum += self.height(k) * mean(k);
+            left -= self.height(k);
             k += 1;
         }
         (sum + left * mean(k)) / h
@@ -505,7 +553,7 @@ impl Tank {
     pub fn end(&mut self, heat: [f64; 4]) -> f64 {
         let meets = self.boiler.map(|b| self.at_exchanger(b.exchanger.zone, b.exchanger.height));
         for k in 0..4 {
-            self.now[k] += (heat[k] - self.lost[k]) / self.c_z;
+            self.now[k] += (heat[k] - self.lost[k]) / self.c[k];
         }
         self.settle();
         let mut given = 0.0;
@@ -516,7 +564,7 @@ impl Tank {
                 Some(b) => b.q = lacks,
                 None => {
                     given = lacks.min(e.power);
-                    self.now[e.zone - 1] += given / self.c_z;
+                    self.now[e.zone - 1] += given / self.c[e.zone - 1];
                     self.settle();
                 }
             }
@@ -536,7 +584,7 @@ impl Tank {
     /// Heat that would bring the water from the zone of its heater upwards to the setpoint, Wh, below 0 if it is warmer.
     #[inline]
     fn lacks(&self, e: &Element) -> f64 {
-        self.now[e.zone - 1..].iter().map(|t| self.c_z * (self.data.setpoint - t)).sum()
+        self.now.iter().zip(&self.c).skip(e.zone - 1).map(|(t, c)| c * (self.data.setpoint - t)).sum()
     }
 
     /// The end of the hour for a second tank. Its heater must make up for its losses, which leave in the same step (reading losses-of-the-second-tank).
@@ -554,10 +602,10 @@ impl Tank {
 
     fn warm_alone(&mut self, q: f64) {
         if let Some((e, ..)) = self.element {
-            self.now[e.zone - 1] += q / self.c_z;
+            self.now[e.zone - 1] += q / self.c[e.zone - 1];
         }
         for k in 0..4 {
-            self.now[k] -= self.lost[k] / self.c_z;
+            self.now[k] -= self.lost[k] / self.c[k];
         }
         self.settle();
         self.before = self.now;
@@ -574,16 +622,25 @@ impl Tank {
         if let Some((second, _)) = &mut self.behind {
             second.warm_alone(q);
         } else if let Some((e, ..)) = self.element {
-            self.now[e.zone - 1] += q / self.c_z;
+            self.now[e.zone - 1] += q / self.c[e.zone - 1];
             self.settle();
             self.before = self.now;
+        }
+    }
+
+    #[inline]
+    fn mix(&mut self) {
+        if self.equal {
+            mix(&mut self.now, self.data.theta_max);
+        } else {
+            mix_by_volume(&mut self.now, &self.v, self.data.theta_max);
         }
     }
 
     /// Mixes the zones, with the rounding rule for the setpoint.
     #[inline]
     fn settle(&mut self) {
-        mix(&mut self.now, self.data.theta_max);
+        self.mix();
         for t in &mut self.now {
             if (*t - self.data.setpoint).abs() <= 1e-9 {
                 *t = self.data.setpoint;
@@ -609,6 +666,30 @@ pub fn mix(t: &mut [f64; 4], max: f64) {
     }
 }
 
+/// The same for zones of two sizes, `tank-zones-of-two-sizes`: each counts by its volume.
+pub fn mix_by_volume(t: &mut [f64; 4], v: &[f64; 4], max: f64) {
+    // Layers from the bottom: temperature, litres and zones.
+    let mut layers = [(0.0, 0.0, 0usize); 4];
+    let mut n = 0;
+    for z in 0..4 {
+        let mut layer = (t[z], v[z], 1);
+        while n > 0 && layers[n - 1].0 > layer.0 {
+            n -= 1;
+            let (t, v, zones) = layers[n];
+            layer = ((t * v + layer.0 * layer.1) / (v + layer.1), v + layer.1, zones + layer.2);
+        }
+        layers[n] = layer;
+        n += 1;
+    }
+    let mut z = 0;
+    for (temperature, _, zones) in &layers[..n] {
+        for _ in 0..*zones {
+            t[z] = temperature.min(max);
+            z += 1;
+        }
+    }
+}
+
 /// How a heater without an element is joined to the tank.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Exchanger {
@@ -620,8 +701,9 @@ pub struct Exchanger {
 }
 
 impl Exchanger {
+    /// Without its place in a tank: `Tank::holds`.
     pub fn check(&self) -> Result<(), String> {
-        if !(1..=4).contains(&self.zone) || !(self.height >= 0.0) || self.height > (5 - self.zone) as f64 / 4.0 + 1e-12 {
+        if !(1..=4).contains(&self.zone) || !(self.height >= 0.0) {
             return Err("tank: the exchanger does not fit into the tank".into());
         }
         if matches!(self.ua, Some(u) if !(u > 0.0)) {

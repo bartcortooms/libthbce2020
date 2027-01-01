@@ -5,12 +5,12 @@ import { pipesAt, renamed } from './random-equipment.js'
 
 const MORE = 400_000
 
-/** An element in the tank of a heat pump, in one of the zones and with a programme of its own. */
+/** An element in the tank of a heat pump, in one of the zones and with a programme of its own. It warms half of the tank or another part, which follows from its power, so that the other numbers stay as they were. */
 function elementIn({ chance, between, one, whole }, tank, kind, owner = {}) {
-  const zone = whole(2, 4)
-  const backup = { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'random-element', identicalGenerators: 1, nominalPowerW: between(600, 2400), zone, sensorZone: whole(1, 4), relativeHeight: 0.25,
+  const zone = whole(2, 4), nominalPowerW = between(600, 2400), fraction = [0.3, 0.4, 0.99, 0.5][Math.floor(nominalPowerW) % 4]
+  const backup = { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'random-element', identicalGenerators: 1, nominalPowerW, zone, sensorZone: whole(1, 4), relativeHeight: 0.25,
     programming: one(['PERMANENT', 'NIGHT_ONLY', 'DAY_ONLY']), hysteresis: chance(0.5) ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'ENTERED', kelvin: between(0, 8) },
-    heatedFraction: { status: 'SOURCE_DEFAULT_HALF' }, source: 'at random', basis: 'REFERENCE_EQUIPMENT' }
+    heatedFraction: fraction === 0.5 ? { status: 'SOURCE_DEFAULT_HALF' } : { status: 'ENTERED', fraction }, source: 'at random', basis: 'REFERENCE_EQUIPMENT' }
   Object.assign(tank, { kind, productionType: 1, backup })
   if (owner.kind) owner.backup = backup
 }

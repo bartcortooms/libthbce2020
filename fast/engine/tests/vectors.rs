@@ -1183,6 +1183,10 @@ fn tank(litres: f64, ua: Insulation, row: TankRow, max: f64) -> Tank {
         t
     }).unwrap()
 }
+/// A tank with a second heater in it: litres of each lower and of each upper zone.
+fn in_two_sizes(low: f64, high: f64, max: f64) -> Result<Tank, String> {
+    with_an_element(tank(2.0 * (low + high), Insulation::Certified(0.0), TankRow::Other, max))?.with_part(high / (low + high), false)
+}
 fn four(g: &G, a: &str, b: &str) -> [f64; 4] {
     [1, 2, 3, 4].map(|k| g.n(&format!("{a}{k}{b}")))
 }
@@ -1197,6 +1201,17 @@ fn losses(g: &G, _: &Rules) -> Out {
     t.before = four(g, "theta_b", "_prev");
     let l = t.begin(g.n("theta_amb"));
     Ok(vec![("UA_S_util", v(t.ua)), ("phi_pertes", v(l)), ("phi_pertes_1", v(t.lost[0])), ("phi_pertes_4", v(t.lost[3]))])
+}
+
+fn losses_of_two_sizes(g: &G, _: &Rules) -> Out {
+    let (low, high) = (g.n("V_z_bas"), g.n("V_z_haut"));
+    if !(low > 0.0 && high > 0.0 && g.n("UA_S_util") >= 0.0) {
+        return Err(Refused("no such tank".into()));
+    }
+    let mut t = with_an_element(tank(2.0 * (low + high), Insulation::Certified(g.n("UA_S_util")), TankRow::Other, 90.0))?.with_part(high / (low + high), false)?;
+    t.before = four(g, "theta_b", "_prev");
+    let l = t.begin(g.n("theta_amb"));
+    Ok(vec![("phi_pertes_1", v(t.lost[0])), ("phi_pertes_2", v(t.lost[1])), ("phi_pertes_3", v(t.lost[2])), ("phi_pertes_4", v(t.lost[3])), ("phi_pertes", v(l))])
 }
 
 /// A zone by its name in the description, which goes from 1 to 4. The reader of the engine refuses any other.
@@ -1363,6 +1378,28 @@ fn zones(g: &G, r: &Rules) -> Out {
     Ok(vec![("theta_b1", v(t.now[0])), ("theta_b2", v(t.now[1])), ("theta_b3", v(t.now[2])), ("theta_b4", v(t.now[3]))])
 }
 
+fn zones_of_two_sizes(g: &G, r: &Rules) -> Out {
+    let (low, high, vp) = (g.n("V_z_bas"), g.n("V_z_haut"), g.n("V_p"));
+    let (z_p, z_in) = if g.w("service") == "hot-water" { (3, 0) } else { (zone(g, "z_p_ch")?, zone(g, "z_inj_ch")?) };
+    if !(low > 0.0 && high > 0.0 && (0.0..=low.min(high)).contains(&vp)) {
+        return Err(Refused("no such tank, or a draw that the engine never makes".into()));
+    }
+    let mut t = in_two_sizes(low, high, g.n("theta_max"))?;
+    t.now = four(g, "theta_b", "_before");
+    let lost = four(g, "phi_pertes_", "");
+    let mut heat = [g.n("Q_inj_1"), 0.0, 0.0, 0.0];
+    heat[zone(g, "z_ap")?] += g.n("Q_inj_ap");
+    if vp > 0.0 {
+        let enters = g.n("theta_entrant");
+        only(heat == [0.0; 4] && lost == [0.0; 4] && t.now[z_p] > enters && z_in <= z_p, "heat and a draw in one run")?;
+        t.draw(r, C_W * vp * (t.now[z_p] - enters), z_p, z_in, enters, enters);
+    } else {
+        t.lost = lost;
+        t.end(heat);
+    }
+    Ok(vec![("theta_b1", v(t.now[0])), ("theta_b2", v(t.now[1])), ("theta_b3", v(t.now[2])), ("theta_b4", v(t.now[3]))])
+}
+
 /// A tank with its history, for either thermostat.
 fn thermostat_tank(g: &G, hysteresis: f64, sensor: usize, set: f64, v_z: f64) -> Tank {
     let mut t = tank(4.0 * v_z, Insulation::Certified(0.0), TankRow::Other, 1000.0);
@@ -1422,13 +1459,15 @@ fn in_series(g: &G, r: &Rules) -> Out {
 
 fn passes(g: &G, _: &Rules) -> Out {
     let kind = g.w("type_prod_stockage");
-    only(kind != "backup-inside" || g.n("f_aux") == 0.5, "zones of two sizes")?;
     if !(g.n("V_tot") > 0.0 && (kind != "second-tank" || g.n("V_tot_secondaire") > 0.0)) {
         return Err(Refused("no tank".into()));
     }
     let mut t = tank(g.n("V_tot"), Insulation::Certified(0.0), TankRow::Other, 100.0);
     if kind == "second-tank" {
         t = t.with_second(with_an_element(tank(g.n("V_tot_secondaire"), Insulation::Certified(0.0), TankRow::Other, 100.0))?)?;
+    }
+    if kind == "backup-inside" {
+        t = with_an_element(t)?.with_part(g.n("f_aux"), false)?;
     }
     Ok(vec![("V_z_min", v(t.passes().1)), ("Nb_iter_vp", v(t.passes().0 as f64))])
 }
@@ -1438,15 +1477,15 @@ fn passes(g: &G, _: &Rules) -> Out {
 fn element_thermostat(g: &G, r: &Rules) -> Out {
     let second = g.w("type_prod_stockage") == "second-tank";
     let v4 = [1, 2, 3, 4].map(|k| g.n(&format!("V_{k}")));
-    only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
+    only(v4[0] == v4[1] && v4[2] == v4[3] && (!second || v4[0] == v4[2]), "zones of more than two sizes")?;
     let now = four(g, "theta_b", "_base");
     only(now[0] <= now[1] && now[1] <= now[2] && now[2] <= now[3], "zones that mix first")?;
     let h = if g.w("Statut_dtheta") == "entered" { g.n("dtheta_ap") } else { 2.0 };
-    if !(v4[0] > 0.0 && g.n("V_p_h") >= 0.0) {
+    if !(v4[0] > 0.0 && v4[2] > 0.0 && g.n("V_p_h") >= 0.0) {
         return Err(Refused("no such tank".into()));
     }
     let e = Element { hours: tank_hours(g.w("type_gest_ap")), hysteresis: h, sensor: g.n("z_reg_ap") as usize, zone: g.n("z_ap") as usize, power: f64::MAX };
-    let mut t = thermostat_tank(g, 2.0, 1, g.n("theta_c_ap"), v4[0]).with_element(e)?;
+    let mut t = thermostat_tank(g, 2.0, 1, g.n("theta_c_ap"), (v4[0] + v4[2]) / 2.0).with_element(e)?.with_part(v4[2] / (v4[0] + v4[2]), false)?;
     let (prev, drawn, hour) = (t.before, t.drawn, (g.n("hleg") as u8) % 24);
     t.before = [g.n("theta_reg_1"); 4];
     t.asked(r, hour);
@@ -1464,9 +1503,12 @@ fn element_thermostat(g: &G, r: &Rules) -> Out {
 
 fn at_exchanger(g: &G, _: &Rules) -> Out {
     let v4 = four(g, "V_", "");
-    only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
-    Exchanger { zone: g.n("z_ech") as usize, height: g.n("hrel_ech"), ua: None }.check()?;
-    let mut t = tank(4.0 * v4[0], Insulation::Certified(0.0), TankRow::Other, 100.0);
+    only(v4[0] == v4[1] && v4[2] == v4[3], "zones of more than two sizes")?;
+    if !(v4[0] > 0.0 && v4[2] > 0.0) {
+        return Err(Refused("a zone that holds nothing".into()));
+    }
+    let mut t = in_two_sizes(v4[0], v4[2], 100.0)?;
+    t.holds(&Exchanger { zone: g.n("z_ech") as usize, height: g.n("hrel_ech"), ua: None })?;
     t.before = four(g, "theta_b", "_prev");
     t.now = four(g, "theta_b", "_drawn");
     Ok(vec![("theta_b_moy_ech", v(t.at_exchanger(g.n("z_ech") as usize, g.n("hrel_ech"))))])
@@ -2000,7 +2042,7 @@ fn vectors() {
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
-        ("tank-losses", losses), ("tank-draw", draw), ("tank-draw-with-a-separate-backup", draw_before), ("tank-warmed-through-pipes", through_pipes), ("heating-water-at-a-tank", at_a_tank), ("tank-draw-through-an-exchanger", draw_through), ("tank-that-keeps-a-loop-warm", keeps_a_loop_warm), ("exchanger-for-hot-water", plate), ("flow-of-hot-water-draws", draws), ("exchanger-for-hot-water-in-an-hour", plate_hour), ("hot-water-substation-of-a-dwelling", modules), ("pipes-to-the-hot-water-substations", to_modules), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("two-tanks-in-series", in_series), ("passes-of-a-tank", passes), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
+        ("tank-losses", losses), ("tank-draw", draw), ("tank-draw-with-a-separate-backup", draw_before), ("tank-warmed-through-pipes", through_pipes), ("heating-water-at-a-tank", at_a_tank), ("tank-draw-through-an-exchanger", draw_through), ("tank-that-keeps-a-loop-warm", keeps_a_loop_warm), ("exchanger-for-hot-water", plate), ("flow-of-hot-water-draws", draws), ("exchanger-for-hot-water-in-an-hour", plate_hour), ("hot-water-substation-of-a-dwelling", modules), ("pipes-to-the-hot-water-substations", to_modules), ("tank-zones", zones), ("tank-zones-of-two-sizes", zones_of_two_sizes), ("tank-losses-of-two-sizes", losses_of_two_sizes), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("two-tanks-in-series", in_series), ("passes-of-a-tank", passes), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("cooling-pipes-between-groups", shared_cold_water), ("losses-of-the-shared-cooling-pipes", shared_cold_losses), ("losses-of-the-cooling-pipes", cold_losses), ("demand-on-a-machine-that-cools", cold_machine),
         ("heat-pump-ground-water-exchanger", ground_water_exchanger), ("heat-pump-water-source", water_source), ("heat-pump-source-pumps", source_pumps), ("source-electricity-by-use", source_by_use), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("evaporative-cooler-of-an-air-unit", evaporative_cooler), ("cooling-season-of-an-air-unit", unit_season), ("flows-of-an-air-handling-unit", steered_flows), ("fans-of-an-air-handling-unit", steered_fans),

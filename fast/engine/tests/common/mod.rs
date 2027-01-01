@@ -566,6 +566,17 @@ pub fn home_with_a_heat_pump() -> OneHome {
     ]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
 }
+/// The same with a heat pump that warms the tank at night alone, and a second heater in the tank by day too, in the place of the number that says that there is none.
+#[allow(dead_code)]
+pub fn home_with_a_second_heater(second: &[f64]) -> OneHome {
+    let mut home = home_with_a_heat_pump();
+    for list in [&mut home.own, &mut home.generation] {
+        let at = list.windows(3).position(|x| x == [90.0, 55.0, 53.0]).unwrap() + 3;
+        list[at - 6] = 1.0;
+        list.splice(at..at + 1, second.iter().copied());
+    }
+    home
+}
 /// The same heat pump for the rooms alone, and a solar water heater with 4 m² of collectors to the south at 45°: `obstacles` is what stands behind the number of the tank that says whether there are collectors, without their own six numbers.
 #[allow(dead_code)]
 pub fn home_with_collectors(kind: f64, obstacles: &[f64]) -> Vec<f64> {

@@ -57,22 +57,24 @@ fn data(f_aux: f64, exchanger: f64) -> SolarTankData {
     SolarTankData { litres: 300.0, ua: 1.9, f_aux, exchanger, hours: TankHours::Permanent, hysteresis: 2.0, power: 1800.0, theta_max: 62.0, departure: 53.0 }
 }
 
-/// Where the element warms half of the tank, all zones are equal, and the tank is that of a boiler or a heat pump with an element.
+/// Without collectors, the tank is that of a boiler or a heat pump with an element that warms the same part: half of it, with equal zones, or less or more.
 #[test]
-fn half_a_tank_is_a_tank_with_an_element() {
+fn a_tank_with_an_element() {
     let rules = Rules::default();
-    let mut solar = SolarWater::new(data(0.5, 0.0), None).unwrap();
-    let of = TankData { litres: 300.0, insulation: Insulation::Certified(1.9), row: TankRow::Other, hours: TankHours::Permanent, hysteresis: 2.0, sensor: 1, theta_max: 62.0, setpoint: 55.0, departure: 53.0 };
-    let mut tank = Tank::new(&of).unwrap().with_element(Element { hours: TankHours::Permanent, hysteresis: 2.0, sensor: 3, zone: 3, power: 1800.0 }).unwrap();
-    for h in 0..500u32 {
-        let q = [0.0, 2500.0, 0.0, 700.0, 9000.0][(h % 5) as usize];
-        let o = solar.hour(&rules, q, 12.0, 23.0, &Sun::default(), 5.0, h as usize + 1, (h % 24) as u8);
-        let lost = tank.begin(23.0);
-        let left = tank.draw(&rules, q, 3, 0, 53.0, 12.0);
-        tank.asked(&rules, (h % 24) as u8);
-        let element = tank.end([0.0; 4]);
-        assert!(close(o.lost, lost) && close(o.left, left) && close(o.element, element), "hour {h}");
-        assert!(solar.now.iter().zip(&tank.now).all(|(a, b)| close(*a, *b)), "hour {h}");
+    for f_aux in [0.5, 0.3, 0.7] {
+        let mut solar = SolarWater::new(data(f_aux, 0.0), None).unwrap();
+        let of = TankData { litres: 300.0, insulation: Insulation::Certified(1.9), row: TankRow::Other, hours: TankHours::Permanent, hysteresis: 2.0, sensor: 1, theta_max: 62.0, setpoint: 55.0, departure: 53.0 };
+        let mut tank = Tank::new(&of).unwrap().with_element(Element { hours: TankHours::Permanent, hysteresis: 2.0, sensor: 3, zone: 3, power: 1800.0 }).unwrap().with_part(f_aux, false).unwrap();
+        for h in 0..500u32 {
+            let q = [0.0, 2500.0, 0.0, 700.0, 9000.0][(h % 5) as usize];
+            let o = solar.hour(&rules, q, 12.0, 23.0, &Sun::default(), 5.0, h as usize + 1, (h % 24) as u8);
+            let lost = tank.begin(23.0);
+            let left = tank.draw(&rules, q, 3, 0, 53.0, 12.0);
+            tank.asked(&rules, (h % 24) as u8);
+            let element = tank.end([0.0; 4]);
+            assert!(close(o.lost, lost) && close(o.left, left) && close(o.element, element), "{f_aux}, hour {h}");
+            assert!(solar.now.iter().zip(&tank.now).all(|(a, b)| close(*a, *b)), "{f_aux}, hour {h}");
+        }
     }
 }
 

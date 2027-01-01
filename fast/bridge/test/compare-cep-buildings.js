@@ -245,6 +245,11 @@ export function withTankOfParts(seed) {
     if (heating.airUnit && !heating.airUnit.cold) delete heating.airUnit
   }
   officeEquipment.hotWater = structuredClone(oneMachine.hotWater)
+  // By day an element warms nearly the whole tank of a care home.
+  if (care) {
+    officeEquipment.hotWater.controller.programming = 'NIGHT_ONLY'
+    officeEquipment.hotWater.element = { nominalPowerW: 2500, zone: 3, sensorZone: 3, relativeHeight: 0, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: 0.99 }
+  }
   return declaration
 }
 export const tanksOfParts = (from, number) => rooms(from, number, withTankOfParts)

@@ -11,6 +11,8 @@ import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast, T } from '../fast/bridge/test/compare.js'
 import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
+import { expectSameInFast } from './fast-beside-library.js'
+import { addBoilerBehind, flatsOf, pumpIn } from './flats-fixture.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
 import { component } from './rsee-homes.js'
@@ -219,7 +221,20 @@ it('offices with one machine for the floor, the tank and the cooling agree with 
   expect((await compareDhBuilding(by('closest'))).result).toBeLessThan(1e-7)
 })
 
-// 0 is a care home with radiators. 1 has two machines, several circuits and water of one temperature.
+// The part of a tank that an element warms is in the random houses and in the care home below.
+it('flats whose boiler warms 30 % of two tanks behind a heat pump agree with the library', async () => {
+  const flats = flatsOf(declaration(example('air-water')), 4), pump = pumpIn(flats)
+  Object.assign(pump.system, { homes: 4, tanks: 2 })
+  pump.system.heatPump.heating.identicalMachines = 2
+  delete pump.start.thc.connected.storage
+  addBoilerBehind(pump)
+  const { storage } = pump.system
+  storage.controller = { ...storage.controller, programming: 'NIGHT_ONLY' }
+  storage.backup.heatedFraction = { status: 'ENTERED', fraction: 0.3 }
+  await expectSameInFast(await simulate(compileDeclaration(flats, teachingClimate(siteOf(flats))), { indicators: ['dh', 'cep'] }), flats)
+})
+
+// 0 is a care home with radiators and an element that warms 99 % of the tank. 1 has two machines, several circuits and water of one temperature.
 it.each([0, 1])('machines that warm several circuits and a tank agree with the library, invented building %i', async seed => {
   const [[, by]] = await Array.fromAsync(tanksOfParts(seed, 1)), found = await compareCepBuilding(by('closest'), 1e-6)
   expect(found.library ?? found.reason).toBeUndefined()

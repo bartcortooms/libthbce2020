@@ -79,22 +79,21 @@ export function waterOf({ emitter, secondary, location, servesOutlets }, context
 }
 
 const hysteresisOf = value => value.status === 'SOURCE_DEFAULT_2K' ? 2 : value.kelvin
-const halfOf = ({ heatedFraction: { status, fraction } }) => refuse(status !== 'SOURCE_DEFAULT_HALF' && fraction !== 0.5, 'EQUIPMENT', 'a second heater that warms more or less than half of the tank')
-/** The second heater of a tank, or nothing: an element or a boiler in its upper half, or a boiler in a second tank. All of it grows with the number of tanks, `size`. */
+/** The kind of a second heater in a tank: `half` if it warms half of it, which is the default, and else `other` with the part that it warms (Table 290). */
+const kindByPart = ({ heatedFraction: { status, fraction } }, half, other) => status === 'SOURCE_DEFAULT_HALF' || fraction === 0.5 ? [half] : [other, fraction]
+/** The second heater of a tank, or nothing: an element or a boiler in its upper part, or a boiler in a second tank. All of it grows with the number of tanks, `size`. */
 function secondHeaterOf(backup, volume, size) {
   if (backup === 'NONE') return [0]
   const control = () => [PROGRAMMING.indexOf(backup.programming), hysteresisOf(backup.hysteresis), backup.sensorZone, backup.zone]
   if (backup.kind === 'INTEGRATED_TANK_JOULE_BACKUP') {
     refuse(backup.identicalGenerators !== 1, 'EQUIPMENT', 'a tank with more than one electric element')
-    halfOf(backup)
-    return [1, ...control(), size * backup.nominalPowerW]
+    return [...kindByPart(backup, 1, 5), ...control(), size * backup.nominalPowerW]
   }
   const apart = backup.kind === 'SECOND_TANK_WITH_BOILER'
   refuse(!apart && backup.kind !== 'TANK_BACKUP_BY_BOILER', 'EQUIPMENT', 'a tank with ' + backup.kind)
-  if (!apart) halfOf(backup)
   const { relativeHeight, effectiveUa } = lib.resolveSharedChargeExchanger(backup.chargeExchanger, apart ? backup.volume : volume)
   const second = () => [size * backup.volume, size * lib.resolveIndirectHpStandingLoss(backup, 'second tank').effectiveUa, backup.maximumTemperature - KELVIN, 55]
-  return [...(apart ? [4, ...second()] : [2]), ...control(), relativeHeight, size * effectiveUa]
+  return [...(apart ? [4, ...second()] : kindByPart(backup, 2, 6)), ...control(), relativeHeight, size * effectiveUa]
 }
 /** `size` equal tanks as one: everything in them grows with their number, so `size` need not be whole, as with seven tanks for eight homes. */
 const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure, size = 1, setpoint = 55) =>

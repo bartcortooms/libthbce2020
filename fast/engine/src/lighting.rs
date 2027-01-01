@@ -80,6 +80,7 @@ pub struct Installed {
     pub control: u8,
     pub divided: bool,
     /// Only for the offices of an office building: the light in lx that the project asks for, and W/m² of the fixed lamps for each lux.
+    /// This may be 0, the least of Table 77 (p. 477): the light of fixed lamps, their power over it (p. 481), then has no limit, and people add none.
     pub wanted: f64,
     pub per_lux: f64,
 }
@@ -194,6 +195,15 @@ impl Lamps {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An office that asks for 500 lx, with 6 W/m² of fixed lamps (pp. 481 and 482). With 0.02 W/m² for each lux they give 300 lx and people add 2 W/m². The less they need for a lux the less is added, from 0.012 on nothing, and at 0 too. Without fixed lamps people add all 5 W/m².
+    #[test]
+    fn lamps_that_people_add_in_an_office() {
+        let power = |power: f64, per_lux: f64| installed_lamps(&Rules::default(), 3, 0, 1.0, 0.5, &Installed { power, idle: 0.0, presence: 1, control: 1, divided: false, wanted: 500.0, per_lux }).unwrap().power;
+        for (fixed, per_lux, by_hand) in [(6.0, 0.02, 8.0), (6.0, 0.012, 6.0), (6.0, 1e-9, 6.0), (6.0, 0.0, 6.0), (0.0, 0.0, 5.0)] {
+            assert!((power(fixed, per_lux) - by_hand).abs() < 1e-12);
+        }
+    }
 
     /// A group with 0.6 of sales area or offices with 0.7 of it in daylight, 0.2 circulation with 0.3, and showers without. Daylight reaches 0.42 + 0.06 = 0.48 of it.
     #[test]

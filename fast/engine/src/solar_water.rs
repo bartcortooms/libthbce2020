@@ -6,7 +6,7 @@ use crate::climate::Sun;
 use crate::pipes::C_W;
 use crate::rules::*;
 use crate::solar::{sun_on_a_surface, Masks, Plane};
-use crate::tank::TankHours;
+use crate::tank::{mix_by_volume, TankHours};
 
 /// The collectors and the pump of a tested kit.
 #[derive(Clone, Debug)]
@@ -116,25 +116,7 @@ impl SolarWater {
 
     /// Eqs. 1778 and 1779: zones that are warmer than the one above mix with it, by their volumes. Then the highest temperature.
     fn settle(&mut self) {
-        let mut layers = [(0.0, 0.0, 0usize); 4];
-        let mut n = 0;
-        for z in 0..4 {
-            let mut layer = (self.now[z], self.v[z], 1);
-            while n > 0 && layers[n - 1].0 > layer.0 {
-                n -= 1;
-                let (t, v, zones) = layers[n];
-                layer = ((t * v + layer.0 * layer.1) / (v + layer.1), v + layer.1, zones + layer.2);
-            }
-            layers[n] = layer;
-            n += 1;
-        }
-        let mut z = 0;
-        for (t, _, zones) in &layers[..n] {
-            for _ in 0..*zones {
-                self.now[z] = t.min(self.data.theta_max);
-                z += 1;
-            }
-        }
+        mix_by_volume(&mut self.now, &self.v, self.data.theta_max);
     }
 
     /// `q` Wh for the taps leave at the top, and cold water comes in below. Gives what is missing and whether water was drawn.

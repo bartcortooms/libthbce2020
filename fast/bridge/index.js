@@ -42,34 +42,42 @@ export const hourColumns = ['heatingAuthorized', 'coolingAuthorized', 'shutters'
   'sunInGlassAndSkyW', 'sunToAirW', 'wallsAndBridgesW', 'lightingW', 'freeOperativeC', 'heatingW', 'coolingW', 'airC', 'surfaceC', 'massC', 'operativeC',
   'openingFlowKgS', 'humidityKgPerKg']
 
-export async function fastBbio(wasm) {
+/** `most`: climates that the engine keeps at a time, where the year for Bbio and Cep and that for DH count as two. A test takes fewer. */
+export async function fastBbio(wasm, most = 64) {
   const { instance } = await WebAssembly.instantiate(wasm, {})
-  const { memory, alloc, numbers, output, failed, numbers_out: out, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, building_dh: runBuildingDh, flat_cep: runCep, building_cep: runBuildingCep } = instance.exports
+  const { memory, alloc, numbers, output, failed, numbers_out: results, flat_start: start, flat_place: place, flat_leave: leave, flat_rules: rules, flat_bbio: run, building_bbio: runBuilding, building_timetables: takeTimetables, flat_dh: runDh, building_dh: runBuildingDh, flat_cep: runCep, building_cep: runBuildingCep } = instance.exports
+  // WebAssembly gives an address as a signed number, which is negative above 2 GB.
+  const out = () => results() >>> 0
   const checked = result => {
     if (result >= 0) return result
-    throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output(), failed())))
+    throw new Error(new TextDecoder().decode(new Uint8Array(memory.buffer, output() >>> 0, failed())))
   }
   const give = values => {
-    const at = numbers(values.length)
+    const at = numbers(values.length) >>> 0
     new Float64Array(memory.buffer, at, values.length).set(values)
     return [at, values.length]
   }
   checked(start())
   const places = { 'Th-BC': new WeakMap(), 'Th-D': new WeakMap() }, sets = new Map(), calendars = new Map()
-  const closed = new FinalizationRegistry(leave)
+  // The engine keeps about 5 MB for a climate. JavaScript says that one is gone only between two tasks, so a long loop that makes climates would fill the memory.
+  // So the oldest leaves when there are too many. If it comes back, its weather is handed over again.
+  const kept = new Set(), dismiss = entry => { if (kept.delete(entry)) leave(entry.id) }, closed = new FinalizationRegistry(dismiss)
   const placeOf = (climate, scenario) => {
     const known = places[scenario]
-    if (!known.has(climate)) {
-      const id = checked(place(...give(weatherOf(climate, scenario))))
-      known.set(climate, id)
-      closed.register(climate, id)
+    if (!kept.has(known.get(climate))) {
+      const values = weatherOf(climate, scenario)
+      if (kept.size >= most) dismiss(kept.values().next().value)
+      const entry = { id: checked(place(...give(values))) }
+      kept.add(entry)
+      known.set(climate, entry)
+      closed.register(climate, entry)
     }
-    return known.get(climate)
+    return known.get(climate).id
   }
   /** The number that the engine gives to a text, which it gets once. */
   const numbered = (known, key, take) => {
     if (!known.has(key)) {
-      const text = new TextEncoder().encode(key), at = alloc(text.length)
+      const text = new TextEncoder().encode(key), at = alloc(text.length) >>> 0
       new Uint8Array(memory.buffer, at, text.length).set(text)
       known.set(key, checked(take(at, text.length)))
     }
