@@ -643,6 +643,45 @@ fn a_sunspace_between_two_zones() {
     assert_ne!(single, s.run(&joined(&[&[VERSION], &listed(&[one]), &[0.0; 3]])));
 }
 
+/// A sunspace before two flats in one zone on a common generation: each has the DH of one with its own boiler and a space of half the size. Inlets that take its air make the summer warmer.
+#[test]
+fn a_sunspace_before_flats_on_one_generation() {
+    let mut s = site();
+    s.rules = s.desk.rules("specification").unwrap();
+    let home = home_with_a_boiler();
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &home.own, &[]);
+    let own = joined(&[&[1.0, 1.0], &home.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let (g, boiler) = (&home.generation, block_boiler());
+    let n = g.len();
+    let two = joined(&[&g[..4], &[2.0, 0.0, 1.0], &g[6..18], &[2.0, 0.0, 1.0], &g[20..n - 11], &[2.0 * boiler[0], 6.0, 2.0], &boiler[1..]]);
+    // The group from behind the number of groups, its heaters, and the fan of the zone, which gets the same terminals for the second.
+    let on_pipes = joined(&[&v[9..at], &[0.0], &home.taps, &[1.0], &home.pipes]);
+    let fan = &v[at + own.len()..v.len() - 5];
+    let head = |n: f64| joined(&[&[VERSION, 1.0], &v[2..8], &[n]]);
+    let mut answers = Vec::new();
+    for inlets in [false, true] {
+        let space = |n: usize| {
+            let all: Vec<f64> = (0..n).map(|k| k as f64).collect();
+            common::space_with_inlets(n as f64, &(0..n).map(|k| (k, 8.0)).collect::<Vec<_>>(), if inlets { &all } else { &[] }, None)
+        };
+        let one = s.run(&joined(&[&v[..v.len() - 5], &[0.0; 4], &[1.0], &space(1)]));
+        // One system for each group.
+        let mut second = fan[1..].to_vec();
+        assert_eq!(second[3..5], [1.0, 0.0]);
+        second[4] = 1.0;
+        let both = s.run(&joined(&[&head(2.0), &on_pipes, &on_pipes, &[2.0], &fan[1..], &second, &[0.0; 4], &[1.0], &space(2), &[0.0], &two]));
+        println!("flats behind a sunspace, inlets {inlets}: {both:?} {one:?}");
+        for k in 0..2 {
+            for (x, y) in both[2 + 7 * k..7 + 7 * k].iter().zip(&one[2..7]) {
+                near(*x, *y, 1e-9);
+            }
+        }
+        answers.push(one[2]);
+    }
+    assert!(answers[1] > answers[0] + 1.0);
+}
+
 /// The same heaters in one home and as a generation of the building give the same DH: a heat pump with a tank, a boiler that warms the water while it is drawn, and a tank with an element
 /// beside electric radiators, which stay in the group. All stand inside. The first also with what the tank loses before the first hour.
 #[test]

@@ -46,7 +46,7 @@ fn the_balance_of_air() {
     // A zone of two such groups has the same pressure.
     let (mut flows, mut hall) = (Vec::new(), Vec::new());
     let b = b.with_dry_air(true);
-    zone_air_balance(&[(&b, 19.0, 0.01, 0.06), (&b, 19.0, 0.01, 0.06)], 19.0, 0.01, 0.0, 1.0, &mut flows, &mut hall);
+    zone_air_balance(&[(&b, 19.0, 0.01, 0.06, None), (&b, 19.0, 0.01, 0.06, None)], 19.0, 0.01, 0.0, 1.0, &mut flows, &mut hall);
     near(flows[1].p_ib, dry.p_ib, 1e-8);
 }
 
