@@ -80,7 +80,7 @@ impl Balanced {
         if rules.unequal_flows == UnequalFlows::WithLimit {
             e = e.min(ratio);
         }
-        let freezes = e > 0.0 && theta_e < after_fan + (self.coldest - after_fan) * ratio / e;
+        let freezes = rules.exchanger_runs == ExchangerRuns::Published && e > 0.0 && theta_e < after_fan + (self.coldest - after_fan) * ratio / e;
         let stops = match rules.exchanger_frost {
             ExchangerFrost::Stops => freezes,
             ExchangerFrost::Never => false,

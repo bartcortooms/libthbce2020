@@ -455,6 +455,13 @@ fn a_home_with_two_kinds_of_water_heater() {
     assert_eq!(a[29], checks("hours in which heating may run"));
     // The kind that has the most of them.
     assert_eq!(a[32], checks("hours with hot water missing").max(checks("hours with hot water missing, the second kind")));
+    // Plants on its roof, with a season of no hour and with leaves from April to September, which take the sunlight from the rooms. The factor of the adaptive comfort period has no part in it.
+    assert_eq!(s.run(&common::planted_roof(&v, [0.0, 9.0, 3000.0, 3000.0])), a);
+    let green = s.run(&common::planted_roof(&v, [0.0, 9.0, 2161.0, 6553.0]));
+    println!("with plants on its roof: {green:?}");
+    assert!(green[3] > a[3]);
+    assert_eq!(s.run(&common::planted_roof(&v, [0.0, 0.0, 2161.0, 6553.0])), green);
+    s.refused(&common::planted_roof(&v, [0.0, 0.0, 2161.0, 8761.0]), "PLANTED_WALL");
 }
 
 const SPLIT_COLD: [f64; 9] = [1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 0.0, 1.0];
@@ -2216,6 +2223,11 @@ fn rules_for_an_office() {
     println!("heating of an office: {text} without moisture {dry} start {start} supply {supply} both {both}");
     assert!(dry > text && dry < 1.01 * text && start != text);
     assert!(supply < text && supply > 0.99 * text && both < dry);
+    // Its exchanger has no coil against frost. With the rule it keeps its heat in the coldest hours.
+    s.rules = s.desk.rules("specification,EXCHANGER_RUNS_IN_FROST").unwrap();
+    let runs = s.run(&v)[3];
+    println!("heating of an office whose exchanger never stops: {runs}");
+    assert!(runs < text);
 }
 
 /// The floor of the office, which has no sun, behind a space without a floor that is as cold as outdoors, and then behind one that keeps some warmth.
@@ -2789,6 +2801,13 @@ fn office_with_air_units(second: bool, water: bool) {
     near(rest[11], checks("cold given by the machine, kWh"), 1e-8);
     assert_eq!(rest[13..17], ["hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(checks));
     assert_eq!([a[29], a[30]], ["heating season", "cooling season"].map(checks));
+    if water {
+        // The air takes more water and comes in cooler, so the machine has less to do.
+        s.rules = s.desk.rules("specification,EVAPORATION_AS_PRINTED").unwrap();
+        let wet = s.run(&v);
+        println!("cold with evaporation as printed: {} in place of {}", wet[28 + 3 * 7 + 10], rest[10]);
+        assert!(wet[28 + 3 * 7 + 10] < rest[10]);
+    }
 }
 
 fn timed(name: &str, mut f: impl FnMut()) {

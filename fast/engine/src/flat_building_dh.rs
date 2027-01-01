@@ -49,7 +49,7 @@
 //! A group: the items 1 to 4 of a group in `flat_building.rs`, where supply, extract and start have no effect. In item 4 each kind of rooms has seven more numbers behind its three, the lamps
 //! of the project (`rooms-and-lamps-of-other-uses`): `P_ecl_tot_projet` and `P_ecl_aux_projet` in W/m², `Gest_ecl_projet` 0 to 4, `Grad_ecl_projet` 0 to 4, `Fr_Grad_ecl_projet` 0 to 2,
 //! `Ei_proj` in lx and `Eff_ecl_immo_projet` in W/m² for each lux. The last two count only in the offices of use 3. Then, without a number of elements before it:
-//! 1. For each facet: the m² that take the sunlight in the adaptive comfort period, area times `S_f_e_k`, or length times `S_f_e_l`. As in `flat_dh.rs`.
+//! 1. For each facet: the m² that take the sunlight in the adaptive comfort period, area times `S_f_e_k`, or length times `S_f_e_l`. As in `flat_dh.rs`. Of a wall with plants: without leaves, `flat::facet` has the other.
 //! 2. For each window ten numbers: `Sw1`, `Sw2`, `Sw3`, `Tli` and `Tlid` with the shutter open, and the same with it closed, under summer conditions (`_e`).
 //! 3. The slow masses, `long-heat-storage` (p. 313): conductances of that of two weeks and that of a year in W/K, `1 / (1/(9.1 A_ms) - 1/(9.1 A_mq))` with the areas of the whole group or 0
 //!    if that is not above 0, and what they hold more than the mass of a day and than that of two weeks, J/K: `(C_ms - C_mq) A_gr` and `(C_ma - C_ms) A_gr`, with the C for 1 m² in J/K.
@@ -507,6 +507,14 @@ pub struct AirPower {
 
 /// `served`: how many systems each group has, and whether one of them has the default ducts. `power`: what the use of energy needs follows, as `flat_building_cep.rs` describes it.
 pub(crate) fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)], by_unit: &[[bool; 2]], power: bool) -> R<(AirSystem, AirPower)> {
+    let (mut s, used) = system_by_the_text(rules, r, zone, served, by_unit, power)?;
+    if rules.extra_leaks == ExtraLeaks::Closest {
+        s.leak_when_faster();
+    }
+    Ok((s, used))
+}
+/// The same without the rule for the leaks of stronger ventilation.
+fn system_by_the_text(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)], by_unit: &[[bool; 2]], power: bool) -> R<(AirSystem, AirPower)> {
     let what = r.index(4)?;
     if what > 1 && zone.usage < 3 {
         return Err("AIR-UNIT: a unit of type 2, 3 or 4 in homes".into());
@@ -1209,5 +1217,43 @@ impl Desk {
         out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
         out.extend(hours.into_iter().flatten());
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::air_systems::{Served, Side};
+    use crate::pipes::{FlowMode, Pump, Regulation};
+
+    /// Two hours of pipes to the coils of ventilation units (Eqs. 941 to 948 and 968 to 971, pp. 615 to 620), worked out by hand: 0.5 m³/h of water leave at 50 °C and cool by q / (998 · 4.18 / 3.6 · 0.5) K. 12 m with 0.2 W/(m·K) lose heat to 20 °C and 8 m with 0.3 W/(m·K) to 5 °C.
+    /// One unit for two groups divides one network, and two units for one group have a network each.
+    #[test]
+    fn pipes_to_the_coils_of_units() {
+        let pipes = HeatingPipes {
+            departure: 50.0, ret: 40.0, drop: 10.0, flow: FlowMode::Continuous, regulation: Regulation::ConstantDeparture, pump: Pump::ConstantSpeed, pump_power: 40.0, q_nom: 0.5, q_resid: 0.0,
+            departure_min: 20.0, outdoor_limit: 20.0, inside: 12.0, u_inside: 0.2, outside: 8.0, u_outside: 0.3, b: 1.0,
+        };
+        let c = UnitPipes { system: 0, pipes, coldest: -5.0 };
+        let unit = |flows: &[(f64, f64)]| {
+            let served = |(group, &(most, blown)): (usize, &(f64, f64))| Served { group, extract: Side::default(), supply: Side::default(), h_extract: 0.0, h_supply: 0.0, rho: 1.2, most, blown, heats: true, cools: false };
+            AirSystem { groups: flows.iter().enumerate().map(served).collect(), extra: None, unit: None, handler: None }
+        };
+        let near = |a: f64, b: f64| assert!((a - b).abs() < 2e-6, "{a} {b}");
+        let warms = |g: &Given| {
+            near(g.recup_conv, g.recup_rad);
+            g.recup_conv + g.recup_rad
+        };
+        let rules = Rules::default();
+        let mut two = [Given::default(); 2];
+        let w = pipes_to_a_unit(&rules, &c, &unit(&[(600.0, 300.0), (200.0, 200.0)]), 1500.0, 5.0, &mut two).unwrap();
+        for (a, b) in [(w.ret, 47.415295), (w.lost_inside, 68.898354), (w.lost_outside, 104.898354), (w.w_pump, 40.0), (w.q, 1673.796708), (two[0].q_req_gen_ch, 1004.278025), (two[1].q_req_gen_ch, 669.518683), (warms(&two[0]), 40.004259), (warms(&two[1]), 13.334753)] {
+            near(a, b);
+        }
+        let mut one = [Given::default()];
+        let [a, b] = [900.0, 600.0].map(|q| pipes_to_a_unit(&rules, &c, &unit(&[(400.0, 300.0)]), q, 5.0, &mut one).unwrap());
+        for (a, b) in [(a.ret, 48.449177), (b.ret, 48.966118), (a.lost_inside + b.lost_inside, 140.898354), (a.lost_outside + b.lost_outside, 212.898354), (a.q, 1076.278025), (one[0].q_req_gen_ch, 1853.796708), (warms(&one[0]), 108.539012)] {
+            near(a, b);
+        }
     }
 }
