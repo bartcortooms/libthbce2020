@@ -10,7 +10,7 @@ use crate::openings::draught_height;
 use crate::pipes::*;
 use crate::plant::*;
 use crate::room::*;
-use crate::rules::{BbioInlets, LumpLimit, Rules};
+use crate::rules::{BbioInlets, LumpLimit, LumpTable, Rules};
 use crate::schedule::{adult_equivalents, schedule, Schedule, Timetables};
 use crate::seasons::Calc;
 use crate::storage::{two_week_capacity, Storage};
@@ -148,11 +148,12 @@ pub fn cooling_lump_sum(rules: &Rules, dh: f64, most: f64, zone: &str, altitude:
     lump_sum_of_a_use(rules, 1, dh, most, zone, altitude)
 }
 
-/// The same for a group of any use, by Table 335 (pp. 1383 and 1384).
+/// The same for a group of any use, by Table 335 (pp. 1383 and 1384). The struck-out table above it has homes, offices and schools, and differs for the secondary ones alone.
 pub fn lump_sum_of_a_use(rules: &Rules, usage: u8, dh: f64, most: f64, zone: &str, altitude: f64) -> Result<f64, String> {
     let by_use = match usage {
         1 | 2 => 0.011,
         4 => 0.016,
+        5 if rules.lump_table == LumpTable::StruckOut => 0.016,
         _ => 0.009,
     };
     let k = if altitude <= 400.0 { 0 } else if altitude <= 800.0 { 1 } else { 2 };
