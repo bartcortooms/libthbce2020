@@ -9,7 +9,7 @@ import { heatingPerformance } from './rsee-heat-pump.js'
 import { kindOf, powerOf } from './rsee-heaters.js'
 import { named } from './rsee-heating-pump.js'
 import { branchOf } from './rsee-loop.js'
-import { names, readingOfPlant, waterOf, type NoteOfPlant } from './rsee-office-network.js'
+import { names, readingOfPlant, servesOthers, waterOf, type NoteOfPlant } from './rsee-office-network.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -114,7 +114,8 @@ function emittersOf(plant: Plant, emitters: readonly XmlNode[], all: readonly Xm
 function airUnitOf(plant: Plant): NonNullable<OfficeAirWaterCircuits['airUnit']> | 'NONE' | undefined {
   const { reading: { records }, generation } = plant, own = (circuit: XmlNode) => records.number(circuit, 'Id_Gen') === records.number(generation, 'Index')
   const units = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(unit => !records.off(unit, 'Is_Prechaud', 'Is_Antigel', 'Is_Prefroid')), [unit] = units
-  if (!unit) return 'NONE'
+  // AMB-573: these pipes carry the heat of all groups of the unit, which no group alone can declare.
+  if (!unit || (units.length === 1 && servesOthers(records)(unit))) return 'NONE'
   const warmed = ['Is_Prechaud', 'Is_Antigel'].filter(name => !records.off(unit, name)), cooled = !records.off(unit, 'Is_Prefroid')
   const circuits = records.list(unit, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud'), [node] = circuits, coldNode = records.child(unit, 'Distribution_CTA_Froid')
   // One circuit of warm water serves both coils that warm the air.

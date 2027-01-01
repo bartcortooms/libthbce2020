@@ -88,7 +88,7 @@ export function warmedInSummer({ heating, heatingEmitter, hotWater, ventilation 
   void cooling
   if (heating?.kind === 'AIR_TO_WATER') return oneMachineOf({ heating: others, heatingEmitter, hotWater }, size, given)
   const ofUnit = heating?.kind === 'HEAT_NETWORK' ? airUnit : airUnit?.warm
-  // The library gives the one circuit to the coils of all units.
+  // The library refuses these too: the one circuit of a group is that of one unit, which serves it alone (AMB-573).
   const warming = ofUnit === undefined ? [] : lib.unitsOf(ventilation).filter(unit => unit.preheating ?? unit.frostProtection)
   refuse(warming.length > 1, 'VENTILATION', 'several units with coils on one circuit of warm water')
   refuse(warming.some(({ sharedAs }) => sharedAs !== undefined), 'VENTILATION', 'a coil with warm water in a unit for several groups')

@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { change, networkOffice, officeFile } from './rsee-office-file.js'
-import { aired, cut, equipped, floorArea, taught, recirculating, twoUnits, withUnits } from './rsee-office-groups-file.js'
+import { aired, cut, cutOf, equipped, floorArea, taught, recirculating, twoUnits, withUnits } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const codes = notes => notes.map(({ code }) => code)
@@ -33,14 +33,26 @@ it('has no Cep when water warms the air in more than one unit of the same rooms,
   const both = twoUnits(networkOffice()), pipes = both.lastIndexOf('<Distribution_CTA_Chaud_Collection>'), end = '</Distribution_CTA_Chaud_Collection><Is_Prechaud>1<'
   const first = both.slice(0, pipes) + both.slice(pipes).replace(/<Distribution_CTA_Chaud_Collection>.*?<\/Distribution_CTA_Chaud_Collection><Is_Prechaud>1</s, '<Is_Prechaud>0<')
   expect(both).toContain(end)
-  const [two, one] = [both, first].map(file => importRseeOffice(file))
-  for (const { declaration: { officeEquipment: { ventilation } }, approximated } of [two, one]) {
+  const [twice, one] = [both, first].map(file => importRseeOffice(file))
+  for (const { declaration: { officeEquipment: { ventilation } }, approximated } of [twice, one]) {
     expect(ventilation.otherUnits).toHaveLength(1)
     expect(codes(approximated)).toContain('SEVERAL_UNITS')
   }
-  // The pipes of two coils are not read, so the heating behind them is missing too.
-  expect([two, one].map(({ withoutCep }) => codes(withoutCep))).toEqual([['OFFICE_HEATING', 'OFFICE_PREHEATING'], []])
-  expect(compileBioclimatic(one.declaration, teachingClimate(siteOf(one.declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
+  // The pipes of two coils are not read.
+  expect([twice, one].map(({ withoutCep }) => codes(withoutCep))).toEqual([['OFFICE_PREHEATING'], []])
+  const checked = declaration => compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight, equipment = one.declaration.officeEquipment, { unit, otherUnits } = equipment.ventilation
+  expect(checked(one.declaration)).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
+  // One circuit is the water of one unit, in the DH as in the Cep.
+  const coil = { preheating: unit.preheating ?? otherUnits[0].preheating }
+  for (const [ventilation, message] of [[{ unit: { ...unit, ...coil }, otherUnits: [{ ...otherUnits[0], ...coil }] }, /coils of one ventilation unit/], [{ unit: { ...unit, ...coil, sharedAs: 'both' }, otherUnits: [] }, /all of its groups/]]) {
+    const declared = heating => ({ ...one.declaration, officeEquipment: { ...equipment, heating, ventilation: { ...equipment.ventilation, ...ventilation } } }), radiators = Object.fromEntries(Object.entries(equipment.heating).filter(([name]) => name !== 'airUnit'))
+    expect(checked(declared(equipment.heating)).dh).toMatchObject({ status: 'unsupported', issues: [{ message: expect.stringMatching(message) }] })
+    expect(checked(declared(radiators)).dh).toMatchObject({ status: 'ready' })
+  }
+  // The unit of the file serves both groups, and the substation only the first. Its pipes are missing there, and the DH is not.
+  const file = networkOffice(), two = cutOf(file, file.match(/<Groupe>.*?<\/Groupe>/s)[0], [0.3, 0.7]), last = two.lastIndexOf('<Id_Dist_1re>3<')
+  const [{ declaration, withoutCep }] = importRseeOfficeGroups(two.slice(0, last) + two.slice(last).replace('>3<', '>4<')).groups
+  expect([codes(withoutCep), checked(declaration).dh.status]).toEqual([['OFFICE_PREHEATING'], 'ready'])
 })
 
 it('gives the Cep of groups that share their heaters and their tank, which is that of one group (AMB-492)', async () => {

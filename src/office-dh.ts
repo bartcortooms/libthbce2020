@@ -128,10 +128,19 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }
   try {
     requireOffice(building)
+    requireWaterOfOneUnit(equipment)
     return plan
   } catch (error) {
     return { ...plan, unsupported: [{ code: 'DH_EQUIPMENT_UNSUPPORTED', inputPaths: ['building'], message: message(error) }] }
   }
+}
+
+/** Each unit has pipes of its own to its coils, and they carry the heat for all of its groups (§8.11, pp. 568 and 615, AMB-573). A group declares one circuit, so it can be that of one unit, which serves this group alone. The Cep has the same limits. */
+function requireWaterOfOneUnit({ heating, ventilation }: OfficeEquipment) {
+  const isDeclared = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit?.warm !== undefined : heating?.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined
+  const warmed = isDeclared ? unitsOf(ventilation).filter(({ preheating, frostProtection }) => (preheating ?? frostProtection) !== undefined) : []
+  if (warmed.length > 1) throw new Error('The DH is calculated when officeEquipment.heating.airUnit brings warm water to the coils of one ventilation unit. Each unit has pipes of its own to its coils (AMB-573).')
+  if (warmed[0]?.sharedAs !== undefined) throw new Error('The DH is not calculated when officeEquipment.heating.airUnit brings warm water to a shared ventilation unit. Its pipes carry the heat for all of its groups (AMB-573).')
 }
 
 const circuit = ['flowControl', 'temperatureControl', 'pumpControl', 'designDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpPowerW']

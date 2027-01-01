@@ -17,6 +17,7 @@ import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
+import { servesOthers } from './rsee-office-network.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
 import { inertiaOf, inletLawOf, Lines, type RseeSummerCode } from './rsee-summer.js'
@@ -364,9 +365,7 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
   const { records, mapped, approximated, blockers } = reading
   const mouths = records.list(records.group, 'Bouche_Conduit_Collection', 'Bouche_Conduit'), used = new Set(mouths.map(mouth => records.number(mouth, 'Id_Systeme_Mecanique')))
   const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => used.has(records.number(system, 'Index')))
-  const elsewhere = new Set(records.list(records.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== records.group)
-    .flatMap(group => records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(mouth => records.number(mouth, 'Id_Systeme_Mecanique'))))
-  const isShared = (system: XmlNode) => elsewhere.has(records.number(system, 'Index'))
+  const isShared = servesOthers(records)
   // AMB-601: a unit of type 1 has nothing that this code could change.
   const coded = systems.filter(system => !records.off(system, 'Type_CTA_DAC')), isPlain = (system: XmlNode) => records.number(system, 'Type_Ventilation_Mecanique') === 1 && records.number(system, 'Type_CTA_DAC') === 1
   const isUnexplained = !coded.every(isPlain), isKnown = isKnownVentilation(records, systems, mouths)
