@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import airport, health_by_day, restaurant, shop, workshop
+from times_of_uses import airport, beds, health_by_day, hotel, restaurant, shop, workshop
 from two_of_a_kind import venetian_blinds
 
 HERE = Path(__file__).resolve().parent
@@ -131,6 +131,25 @@ BUILDINGS['workshop'] = {
     'spread': 'yes',
     'times': workshop,
 }
+# Where people sleep: no air moves between the storeys of a zone of more than 3 m (p. 146).
+BUILDINGS['hotel'] = {
+    'house': {'Usage_number': '9', 'Pocc': 0.8, 'h_zone': 3.2, 'expo_BR': 'BR2', 'origine_Q_4Pa': 'default'},
+    'every_window': {'protection': 'shutter'},
+    'rooms': [['bedroom', 0.7, 0.7], ['circulation', 0.2, 0.1], ['toilets', 0.06, 0], ['service-room', 0.04, 0]],
+    'times': hotel,
+}
+BUILDINGS['care-home'] = {
+    'house': {'Usage_number': '19', 'Pocc': 0.8, 'h_zone': 3.2, 'origine_Q_4Pa': 'default'},
+    'every_window': {'protection': 'shutter', 'drive': 'motor'},
+    'rooms': [['bedroom', 0.5, 0.8], ['common-room', 0.15, 0.9], ['circulation', 0.2, 0.2], ['office', 0.05, 0.8], ['toilets', 0.05, 0], ['service-room', 0.05, 0]],
+    'times': beds,
+}
+BUILDINGS['hospital'] = {
+    'house': {'Usage_number': '20', 'Pocc': 0.8, 'h_zone': 3.2, 'expo_BR': 'BR2', 'origine_Q_4Pa': 'default'},
+    'every_window': {'drive': 'motor'},
+    'rooms': [['bedroom', 0.45, 0.8], ['care-room', 0.15, 0.3], ['waiting-and-consulting-room', 0.05, 0.5], ['circulation', 0.25, 0.2], ['toilets', 0.05, 0], ['showers', 0.05, 0]],
+    'times': beds,
+}
 
 
 def cooled_for_the_meals(times, meals):
@@ -186,6 +205,8 @@ def main():
             for key in ('Gest_ecl_projet', 'Grad_ecl_projet', 'Fr_Grad_ecl_projet'):
                 if key in v:
                     v[key] = ['1'] * len(kinds)
+        if own.get('times') is beds:      # never without people, so there is no such hour to look at
+            del plan['calculations']['Th-B']['hours']['night']
         if 'build' in own:
             own['build'](plan, plan['calculations']['Th-B'], house)
         (data / f'{name}-house.json').write_text(json.dumps(house))

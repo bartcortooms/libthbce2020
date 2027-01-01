@@ -82,3 +82,24 @@ def workshop(office, half=None):
             year[11][3] = half if half is not None and (comfort or name == 'p_occ') else 1 if comfort or name == 'p_occ' else 0.5
             one['year'] = year
     return t
+
+
+def hotel(office):
+    """Guests from 19 to 9 o'clock in every night of the year, with light until 23 and from 6 on, and a reduced setpoint from 10 to 17."""
+    t = every_day(office, 0, 24, {'Rat_loc': [0.75, 0.25], 'is_hab': [0, 0], 'N_occ_nom': [0.08, 0], 'Q_max_occ': [65, 0], 'w_max_occ': [0.04, 0], 'Q_max_proc': [5, 2], 'w_max_proc': [0.0015, 0]}, {'t_occ': 0.7, 't_ch': 0.4, 't_w': 0.3})
+    here, tables = [int(h < 9 or h >= 19) for h in range(24)], t['tables']
+    comfort, light = [int(h < 10 or h >= 17) for h in range(24)], [int(6 <= h < 9 or 18 <= h < 23) for h in range(24)]
+    for name, day in {'p_occ': here, 'p_mob': here, 'p_vent': here, 'p_light': light, 'p_ch': comfort, 'p_fr': comfort, 'p_ECS': [round(x / 8 / 7, 6) for x in light]}.items():
+        tables[name]['week'] = [day for _ in DAYS]
+    for name in ('t_occ', 't_w'):
+        for room in tables[name]['rooms']:
+            room['week'] = [[x * y for x, y in zip(day, here)] for day in room['week']]
+    return t
+
+
+def beds(office):
+    """People at every hour of the year, 21 °C, and 0.35 of the light from 22 to 7 o'clock."""
+    t = every_day(office, 0, 24, {'theta_iich_plus': 21, 'theta_iich_0': 18, 'theta_iich_minus': 7, 'Rat_loc': [0.6, 0.4], 'is_hab': [0, 0], 'N_occ_nom': [0.06, 0.02], 'Q_max_occ': [70, 90], 'w_max_occ': [0.045, 0.055], 'Q_max_proc': [5, 6],
+                                  'w_max_proc': [0.001, 0]}, {'t_occ': 0.8, 't_ch': 0.5, 't_w': 0.3})
+    t['tables']['p_light']['week'] = [[1 if 7 <= h < 22 else 0.35 for h in range(24)] for _ in DAYS]
+    return t

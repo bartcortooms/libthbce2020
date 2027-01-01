@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import airport, health_by_day, restaurant, shop, workshop
+from times_of_uses import airport, beds, health_by_day, hotel, restaurant, shop, workshop
 from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
@@ -241,8 +241,24 @@ def a_workshop(plan, year, house, things):
           ['toilets-and-changing-rooms', 0.03, 0, 4, 0.1, '3', '0', '1'], ['showers', 0.02, 0, 5, 0.1, '3', '0', '1'])
 
 
+def a_care_home(plan, year, house, things):
+    """People at every hour (use 19), whose limit of comfort does not adapt at night, with the ceiling fans of the sports hall beside the beds: one kind with a thermostat and one by hand, which a sleeper leaves as it is."""
+    sports_hall(plan, year, house, things)
+    house['house'] |= {'Usage_number': '19', 'Pocc': 0.8, 'h_zone': 3.2, 'V': 1500}
+    change(plan, 'ceiling-fans', Vol=1500, Us_p=['night', 'night'], Rat_br_p_fourni=[0.3, 0.2])
+    rooms(plan, ['bedroom', 0.5, 0.8, 9, 0.2, '4', '4', '1'], ['common-room', 0.15, 0.9, 8, 0.1, '3', '2', '1'], ['circulation', 0.2, 0.2, 3, 0.1, '3', '0', '1'], ['office', 0.05, 0.8, 6, 0.1, '1', '1', '1'],
+          ['toilets', 0.05, 0, 4, 0.1, '3', '0', '1'], ['service-room', 0.05, 0, 5, 0.1, '1', '0', '1'])
+
+
+def a_hospital(plan, year, house, things):
+    """The nights of a hospital (use 20), whose limit of comfort adapts at every hour and whose bedrooms have the lamps of the project."""
+    house['house'] |= {'Usage_number': '20', 'Pocc': 0.8, 'h_zone': 3.2, 'V': 1500, 'expo_BR': 'BR2'}
+    rooms(plan, ['bedroom', 0.45, 0.8, 9, 0.2, '4', '4', '1'], ['care-room', 0.15, 0.3, 12, 0.1, '1', '1', '1'], ['waiting-and-consulting-room', 0.05, 0.5, 8, 0.1, '2', '2', '1'], ['circulation', 0.25, 0.2, 3, 0.1, '3', '0', '1'],
+          ['toilets', 0.05, 0, 4, 0.1, '3', '0', '1'], ['showers', 0.05, 0, 5, 0.1, '3', '0', '1'])
+
+
 # Buildings with timetables of their own.
-TIMES = {'restaurant': restaurant, 'shop': shop, 'airport': airport, 'health-by-day': health_by_day, 'workshop': workshop}
+TIMES = {'restaurant': restaurant, 'shop': shop, 'airport': airport, 'health-by-day': health_by_day, 'workshop': workshop, 'hotel': hotel, 'care-home': beds, 'hospital': beds}
 
 
 def times_of(name, plan, data):
@@ -404,7 +420,7 @@ def main():
     data = there / 'year' / 'buildings'
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
-    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('changing-rooms', OFFICE, changing_rooms), ('airport', OFFICE, an_airport), ('office-with-mixed-air', OFFICE, with_mixed_air),
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('changing-rooms', OFFICE, changing_rooms), ('airport', OFFICE, an_airport), ('care-home', OFFICE, a_care_home), ('hospital', OFFICE, a_hospital), ('office-with-mixed-air', OFFICE, with_mixed_air),
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),

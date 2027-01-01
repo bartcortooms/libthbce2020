@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, AIRPORT_ROOMS, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, AIRPORT_ROOMS, CARE_ROOMS, HOSPITAL_ROOMS, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -608,6 +608,28 @@ fn an_airport() {
         w.q4 = 3.0;
         w.opens = 0.1;
         w.litres *= 0.24;
+    });
+}
+
+/// Use 19: the limit of comfort does not adapt at night (p. 1401), and beside a bed no fan runs at full speed, and one that people set by hand stays as it is (p. 1000).
+#[test]
+fn a_care_home() {
+    other_work("care-home", |w| {
+        w.rooms = CARE_ROOMS;
+        w.litres *= 2.8;
+        // Its hot water pipes have the default length of homes, 6 m for 80 m² in place of 0.05 m/m² (Eq. 1729, p. 1071), which holds 1.5 times as much water.
+        w.plugs *= 6.0 / 80.0 / 0.05;
+        w.fans = vec![vec![6.0, 0.3 * 480.0, 0.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
+    });
+}
+
+/// Use 20: people sleep there, and the limit of comfort adapts at night all the same (p. 1401, reading uses-with-a-night). Its bedrooms have the lamps of the project.
+#[test]
+fn a_hospital_by_night() {
+    other_work("hospital", |w| {
+        w.rooms = HOSPITAL_ROOMS;
+        w.noise = 1.0;
+        w.litres *= 1.68;
     });
 }
 

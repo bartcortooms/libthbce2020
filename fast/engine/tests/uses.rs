@@ -249,6 +249,24 @@ fn a_workshop() {
     other("workshop", 0.0);
 }
 
+/// Use 9, and 8 with less air and hot water: people at night only, whose shutters and windows are those of homes, and no air between the storeys. Half of a window is in reach at night where there is noise.
+#[test]
+fn a_hotel_by_night() {
+    other("hotel", 1.0);
+}
+
+/// Use 19: people at every hour, 21 °C, and 0.35 of the light at night.
+#[test]
+fn a_care_home() {
+    other("care-home", 0.0);
+}
+
+/// Use 20: the shutters of its nights have a family of their own (Figure 34, p. 195), and air crosses the zone (Table 22, p. 144), which it does not in the uses 8, 9 and 19.
+#[test]
+fn a_hospital_by_night() {
+    other("hospital", 1.0);
+}
+
 /// The last week of December at one half, as the workbook has it. `holidays` is the year of the same timetables with that week closed, and `whole-week` that of `a_workshop`.
 #[test]
 fn a_week_of_one_half() {
@@ -317,7 +335,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(3, 0, &g, "timetables of homes");
-    refused(20, offices, &g, "does not calculate use 20");
+    refused(0, offices, &g, "does not calculate use 0");
+    refused(8, offices, &g, "no rooms of the kind");
     refused(3, offices, &bath, "no rooms of the kind sports-hall");
     refused(3, offices, &much, "more than the whole group");
 }
