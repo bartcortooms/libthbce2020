@@ -1144,6 +1144,56 @@ fn hot_water_from_the_stale_air_of_several_homes() {
     assert!(alone[5] > 1.0 && greedy[5] != twins[5]);
 }
 
+/// The water heater on stale air of the test above with heating water in its tank. In front of the pipes one exchanger (sheet 9.12), or one module in each home (sheet 16.9), makes the hot water.
+/// Two homes with two tanks are twice one. A pump of 40 W runs 0.26 h in each hour with draws for one shower at most, and longer in the others. The first home draws in at least one hour of each day but in the holidays.
+#[test]
+fn hot_water_behind_an_exchanger() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let (_, first, _) = two_kinds_of_water_heater();
+    let (water, machine) = (&first[1..7], &first[30..121]);
+    let mut tank = first[10..22].to_vec();
+    assert_eq!(tank[6], 55.0);
+    tank[6] = 60.0;
+    let behind = joined(&[&[1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 3.0, 9000.0, 0.0], &[water[0]], &water[2..]]);
+    let mut of = |n: usize, pipes: &[f64], plate: &[f64]| {
+        let groups: Vec<f64> = (0..n).map(|k| k as f64).collect();
+        let equal: &[f64] = if n > 1 { &[8.0, 2.0] } else { &[] };
+        let g = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, n as f64], &groups, pipes, plate, equal, &[7.0, 0.0, 5.0, 500.0], &tank, machine, &[0.0, 0.0]]);
+        s.run(&homes_on_stale_air(&rooms, &behind, n, &g, n as f64))
+    };
+    let same = |one: &[f64], two: &[f64]| (0..28).filter(|k| *k != 2).for_each(|k| near(two[k], one[k], 1e-9));
+    let none = [0.0; 8];
+    // 35 kW and 1 m³/h for several homes, a pump of one speed.
+    let plate = |watts: f64, of_the_loop: f64| [10.0, 35.0, 1.0, 1.0, 0.0, 0.3, watts, 1.0, of_the_loop];
+    let (tank_of_water, still, pumped) = (of(1, &none, &[]), of(1, &none, &plate(0.0, 0.0)), of(1, &none, &plate(40.0, 0.0)));
+    same(&pumped, &of(2, &none, &plate(40.0, 0.0)));
+    // A loop of 10 W/K for each home, whose heat leaves the tank apart.
+    let pipes = |n: f64| [1.0, 1.0, 10.0 * n, 0.0, 1.0, 20.0 * n, 0.0, 0.0];
+    let looped = of(1, &pipes(1.0), &plate(40.0, 15.0));
+    same(&looped, &of(2, &pipes(2.0), &plate(40.0, 15.0)));
+    // Modules in the heated volume at 56 °C, with an exchanger of 5 kW/K, a small flow, and 0.5 W/K of main pipes and as much to the modules.
+    let modules = |n: f64, electronics: f64| joined(&[&[4.0, 1.0, 1.0, n, 56.0, 0.0, 0.0, 5000.0, 1.0, 0.01, 45.0, 0.02, 0.036, 0.24, 1.4, 0.5, electronics, electronics], &[1.0, 20.0 * n, 0.0, 0.0], &[10.0 * n, 0.05, 0.0, 0.0, 1.0, 5.0 * n, 0.1, 0.0, 0.0]]);
+    let (stations, lit) = (of(1, &modules(1.0, 0.0), &[]), of(1, &modules(1.0, 2.0), &[]));
+    same(&lit, &of(2, &modules(2.0, 2.0), &[]));
+    println!("hot water: tank {:.4} exchanger {:.4} with pump {:.4}, loop {:.4}, modules {:.4} {:.4}", tank_of_water[5], still[5], pumped[5], looped[5], stations[5], lit[5]);
+    let hours = (pumped[5] - still[5]) * pumped[2] / (0.04 * 0.26);
+    assert!((365.0..8760.0).contains(&hours), "{hours}");
+    // The heat of the electronics warms the rooms a little, and so the pipes of the hot water lose less.
+    near((lit[5] - stations[5]) * lit[2], 0.002 * 8760.0, 0.05);
+    assert!(tank_of_water[5] < still[5] && pumped[5] < looped[5] && tank_of_water[5] < stations[5]);
+    // Their exchanger passes too little with the default coefficients. Then a tank that is too cool.
+    let mut small = modules(1.0, 0.0);
+    small[5..8].copy_from_slice(&[-9.5502e-7 * 0.9, 0.07943663 * 0.9, -407.54714 * 0.9]);
+    let build = |pipes: &[f64], plate: &[f64]| homes_on_stale_air(&rooms, &behind, 1, &joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0], pipes, plate, &[7.0, 0.0, 5.0, 500.0], &tank, machine, &[0.0, 0.0]]), 1.0);
+    let (too_small, both) = (build(&small, &[]), build(&modules(1.0, 0.0), &plate(0.0, 0.0)));
+    small[4] = 65.0;
+    let too_warm = build(&small, &[]);
+    s.refused(&too_small, "the exchanger is too small");
+    s.refused(&both, "and not both");
+    s.refused(&too_warm, "kept cooler");
+}
+
 /// The heat pump for the rooms and the tank on the stale air. With a table that says the same at every temperature of the air it is the machine outdoors. With its own table it meets air of 20 °C, and uses less.
 /// Its hot water may have the table from stale air, whose flow limits it, and its rooms that of sheet 16.6.
 #[test]

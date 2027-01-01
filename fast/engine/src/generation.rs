@@ -9,6 +9,7 @@ use crate::boiler::*;
 use crate::flat_building_dh::{SharedPipes, UnitPipes};
 use crate::heat_network::Substation;
 use crate::heat_pump::*;
+use crate::hot_water_exchangers::{Modules, Plate};
 use crate::pipes::*;
 use crate::plant::{Place, PumpUse};
 use crate::rules::*;
@@ -72,6 +73,8 @@ pub struct Loop {
     pub stops: bool,
     /// An electric heater in the loop makes up for its losses.
     pub own_heater: bool,
+    /// The pipes bring heating water to modules in the homes, which make the hot water there. Then the numbers above do not count.
+    pub modules: Option<Box<Modules>>,
 }
 
 /// An hour of shared hot water pipes, Wh and °C.
@@ -90,6 +93,8 @@ pub struct LoopHour {
     /// Electricity of a heater in the loop, and of its pumps or of the wire.
     pub heater: f64,
     pub distribution: f64,
+    /// Mean temperature of the heating water in the pipes to modules.
+    pub mean: f64,
 }
 
 impl SharedHeat {
@@ -174,6 +179,8 @@ pub struct Generation {
     pub tanks: f64,
     /// Equal machines for each tank, by the rule HOT_WATER_TIME_PER_MACHINE: their number divided by that of the tanks.
     pub machines_for_a_tank: f64,
+    /// Each tank holds heating water, and this exchanger beside it makes the hot water.
+    pub plate: Option<Plate>,
     /// One after the other, or all together, each with its part of the nominal power.
     pub in_turn: bool,
     /// With their nominal power, W.
@@ -196,6 +203,10 @@ impl Generation {
     pub fn watered(&self) -> Vec<usize> {
         self.water.iter().flat_map(|w| &w.0).flat_map(|l| &l.groups).copied().collect()
     }
+    /// `Asking::drawn` counts for it.
+    pub fn needs_the_draws(&self) -> bool {
+        self.plate.is_some() || self.water.iter().flat_map(|w| &w.0).any(|l| l.modules.is_some())
+    }
     /// Every group that it serves, once. `coils`: those behind ventilation units.
     pub fn groups(&self, coils: &[usize]) -> Vec<usize> {
         let mut l: Vec<usize> = self.heated().into_iter().chain(self.watered()).chain(coils.iter().copied()).collect();
@@ -214,6 +225,8 @@ pub struct Asking {
     pub coils: Vec<Water>,
     /// For each network of hot water the heat for its groups with the losses in their pipes, Wh, and whether hot water is on in one of them.
     pub water: Vec<(f64, bool)>,
+    /// Only for an exchanger beside the tank or modules in the homes, for each of these networks: litres at 40 °C that its groups draw, and the sum of their heat in `water` times the temperature of their water.
+    pub drawn: Vec<[f64; 2]>,
     pub season: bool,
     pub restart: bool,
 }
@@ -224,6 +237,12 @@ pub struct Outside {
     pub theta_e: f64,
     pub theta_cw: f64,
     pub hleg_deb: u8,
+}
+
+/// `Asking::drawn` of a network. `groups`: for each the heat of its water at the taps, that with the losses in its pipes, Wh, and the temperature of this water.
+pub fn drawn(groups: impl Iterator<Item = (f64, f64, f64)>, o: &Outside) -> [f64; 2] {
+    let (q, warmth) = groups.fold((0.0, 0.0), |(q, w), (taps, with, theta)| (q + taps, w + with * theta));
+    [q / (C_W * (40.0 - o.theta_cw)), warmth]
 }
 
 /// Wh of an hour.
@@ -350,7 +369,7 @@ impl<'a> Running<'a> {
             year: GenerationYear::default(),
             // Eq. 949: for a ventilation unit the departure counts, and not the mean.
             theta_max: nets.iter().map(HeatingPipes::theta_max).chain(g.heat.iter().flat_map(|h| &h.coils).map(|c| c.pipes.theta_max() + c.pipes.drop / 2.0)).fold(f64::MIN, f64::max),
-            theta_taps: taps.iter().copied().fold(f64::MIN, f64::max),
+            theta_taps: g.water.iter().flat_map(|w| &w.0).map(|l| &l.modules).chain(std::iter::repeat(&None)).zip(taps).map(|(m, t)| m.as_ref().map_or(*t, |m| m.departure)).fold(f64::MIN, f64::max),
             heat: Demand::default(),
             water: Demand::default(),
             theta: 50.0,
@@ -426,11 +445,21 @@ impl<'a> Running<'a> {
 
         // The shared pipes for hot water, and what they ask of the generation.
         let (mut asked, mut enters) = (0.0, o.theta_cw);
+        // With an exchanger beside the tank: the heat for the loops, and the temperature at which they come back.
+        let (mut keeps, mut returns) = (0.0, o.theta_cw);
+        let mut modules = None;
         if let Some((loops, _)) = &self.g.water {
             // Eq. 1951 (p. 1159) for all networks: each water counts with its flow.
             let (mut flow, mut warmth) = ([0.0; 2], 0.0);
-            for ((l, (theta, now)), (q, on)) in loops.iter().zip(&mut self.loops).zip(&a.water) {
-                let y = l.hour(*q, *theta, *on, o);
+            for (k, ((l, (theta, now)), (q, on))) in loops.iter().zip(&mut self.loops).zip(&a.water).enumerate() {
+                let y = match &l.modules {
+                    Some(m) => m.hour(*q, a.drawn[k][1] / *q, o)?,
+                    None => l.hour(*q, *theta, *on, o),
+                };
+                if l.modules.is_some() {
+                    modules = Some(modules.map_or(y.mean, |t: f64| t.max(y.mean)));
+                }
+                keeps += y.asks - q;
                 asked += y.asks;
                 flow = [flow[0] + y.cold, flow[1] + y.back];
                 warmth += y.back * y.returns;
@@ -439,7 +468,10 @@ impl<'a> Running<'a> {
                 out.distribution[1] += y.distribution;
                 *now = y;
             }
-            if flow[1] > 0.0 && !(rules.tank_refill == TankRefill::Closest && self.calc == Calc::ThC) {
+            if flow[1] > 0.0 {
+                returns = warmth / flow[1];
+            }
+            if flow[1] > 0.0 && (modules.is_some() || !(rules.tank_refill == TankRefill::Closest && self.calc == Calc::ThC)) {
                 enters = (flow[0] * o.theta_cw + warmth) / (flow[0] + flow[1]);
             }
             out.water = asked;
@@ -450,6 +482,7 @@ impl<'a> Running<'a> {
         let (mut left, mut tank_heat) = (0.0, 0.0);
         let own_pump = matches!(self.g.water, Some((_, WaterBy::OwnPump(..))));
         let cool = own_pump && rules.tank_room == TankRoom::Closest || self.electric_tank_at_20();
+        let need = self.theta_taps;
         if let Some(tank) = self.g.water.as_mut().and_then(|w| w.1.tank_mut()) {
             let around = self.g.place.air(season || cool, summer, o.theta_e);
             let lost = tanks * tank.begin(around);
@@ -457,7 +490,23 @@ impl<'a> Running<'a> {
             if inside {
                 out.inside += lost;
             }
-            left = tanks * tank.draw(rules, w_req / tanks, 3, 0, tank.data.departure.max(self.theta_taps), enters);
+            let need = tank.data.departure.max(need);
+            left = match &mut self.g.plate {
+                None => tanks * tank.draw(rules, w_req / tanks, 3, 0, need, enters),
+                Some(plate) => {
+                    // The heat for the loops comes after the draws (Eq. 1883).
+                    let keeps = keeps.max(0.0);
+                    let draws = plate.draws(a.drawn.iter().map(|d| d[0]).sum::<f64>() / tanks, o.theta_cw, need);
+                    let through = plate.hour(&draws, w_req > 0.0);
+                    out.electricity[1] += tanks * through.electricity;
+                    let mut left = tank.draw_through(&through, (w_req - keeps) / tanks);
+                    if keeps > 0.0 {
+                        out.electricity[1] += tanks * plate.pumps_for_the_loop(&draws);
+                        left += tank.keeps_a_loop_warm(keeps / tanks, returns, plate.loop_apart);
+                    }
+                    tanks * left
+                }
+            };
             tank_heat = tank.asked(rules, o.hleg_deb);
         }
 
@@ -500,7 +549,7 @@ impl<'a> Running<'a> {
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                     first_water = (tank_heat, exchanger.water(rules, t, tank_heat, *power, tank.data.litres));
                 }
-                WaterBy::Direct(theta) => first_water = (w_req, *theta),
+                WaterBy::Direct(theta) => first_water = (w_req, modules.unwrap_or(*theta)),
             }
         }
 

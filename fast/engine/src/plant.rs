@@ -248,7 +248,8 @@ pub struct HousePlant<'a> {
     cold: Demand,
     again_fr: f64,
     water: Demand,
-    q_w_before: f64,
+    /// The same of its hot water without these losses, in the hour calculated last.
+    pub(crate) q_w_before: f64,
     /// Heat for the hot water of this hour with the losses in its pipes, Wh.
     pub q_2nd: f64,
     boiler: BoilerState,

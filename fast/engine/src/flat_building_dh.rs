@@ -679,6 +679,13 @@ impl Running<'_> {
             Running::Pipes { q_2nd, .. } => *q_2nd,
         }
     }
+    /// The same at the taps, without these losses.
+    fn at_the_taps(&self) -> f64 {
+        match self {
+            Running::Own(p, homes) => p.q_w_before * homes,
+            Running::Pipes { drawn, .. } => *drawn,
+        }
+    }
 }
 
 impl Plant for Running<'_> {
@@ -966,8 +973,14 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             }
             a.water.clear();
             a.water.extend(m.run.g.water.iter().flat_map(|w| &w.0).map(|l| (l.groups.iter().map(|k| plants[*k].q_2nd()).sum(), l.groups.iter().any(|k| warm[*k].as_ref().is_none_or(|w| w[i])))));
+            let outside = Outside { theta_e: air.t_e, theta_cw: air.theta_cw, hleg_deb: x.hours[i].hleg_deb };
+            a.drawn.clear();
+            if m.run.g.needs_the_draws() {
+                let of = |k: &usize| (plants[*k].at_the_taps(), plants[*k].q_2nd(), parts[*k].heaters.theta());
+                a.drawn.extend(m.run.g.water.iter().flat_map(|w| &w.0).map(|l| generation::drawn(l.groups.iter().map(of), &outside)));
+            }
             m.asking.season = m.may_heat(&gs);
-            let o = m.run.hour(&m.asking, &Outside { theta_e: air.t_e, theta_cw: air.theta_cw, hleg_deb: x.hours[i].hleg_deb }, None, &mut sources)?;
+            let o = m.run.hour(&m.asking, &outside, None, &mut sources)?;
             // Component demand-of-a-group-on-the-generators.
             let mut from = 0;
             for net in &m.run.nets {

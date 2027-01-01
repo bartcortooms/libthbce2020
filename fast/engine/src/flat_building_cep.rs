@@ -112,11 +112,20 @@
 //!      flag `Type_gest_circ_e`: the pumps stop in the holidays of a school, and flag `Is_rechauf_bcl_e`: an electric heater in the loop makes up for its losses.
 //!      Several beside each other (pp. 626 and 1074): the list of groups is that of the first, and in the place of its kind stands 3, then the list of the others, each with its list of groups and the same numbers from its kind on, and behind that list the numbers of the first from its kind on.
 //!      Their water enters the tank as one mixture, each with its flow (Eq. 1951, p. 1159);
+//!      4 as kind, alone or in the list: the pipes bring heating water to equal modules with an exchanger, one in each home as a rule, `hot-water-substation-of-a-dwelling` and `pipes-to-the-hot-water-substations` (pp. 1526 to 1541). Behind the 4 in place of the seven numbers:
+//!      flag: the modules stand in the heated volume, and `b_therm` around them if not; `Nb_mod`; `theta_in_prim_nom`, °C; `a`, 1/(W·K), `b`, 1/K, and `c`, W/K, of the exchanger, already times 0.9 (p. 1533; the default before that is -9.5502e-7, 0.07943663, -407.54714, which needs about 67 °C);
+//!      flag: a small flow keeps each exchanger warm, with its m³/h and the temperature at which it leaves, 0 and 0 without; thickness of the insulation around the exchanger, m, and its conductivity, W/(m·K), above 0 also without insulation; the pipes in one module, W/(m·K) and m;
+//!      `R_module`, m²·K/W; W of the electronics of one module while water is drawn, and while none is; the pump of the shared pipes (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W; `q_resid` and `q_nom`, m³/h;
+//!      the main pipes: length inside, its W/(m·K), length outside, its W/(m·K), `b_therm`; and the pipes from these to all modules: length inside, its W/(m·K), length outside, its W/(m·K). Lengths are of both ways together.
+//!      The temperature of the water of a group stays that of its own pipes, in 6. A tank gives this heating water from its top and gets the return at its bottom. Its setpoint is at least `theta_in_prim_nom`. With 4 below, the boiler meets the mean of these pipes in each hour and the number behind that 4 has no effect;
 //!    - what makes the hot water. 0 an electric element in a tank: the tank as `flat_plant::tank` reads it, and W. 1 a tank that the first heater of the list below warms, a boiler or a heat network: the tank and its exchanger
 //!      (lowest zone from 1 to 4, height as a part of the tank, W/K; 6 W/K for each litre is the default). 2 the same with a heat pump as the first heater: the tank, the exchanger, the table for hot water as `flat_plant::table` reads it for outdoor air,
 //!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, or the second behind a heat pump, warms the water while it is drawn, with
 //!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
 //!      with its nominal power in W behind them. 8 a number of equal tanks (`Nb_assembl`, pp. 1153, 1159 and 1163): behind the 8 that number, from 1, then 0, 3 or 7 and the numbers of one of them, with its own heater and, with 7, the nominal power of its own machine.
+//!      10 before any of 0 to 3 and 6 to 9: the tank holds heating water, and one plate exchanger beside it makes the hot water for the pipes of the building, sheet 9.12 (pp. 1125 to 1141). Behind the 10: `P_ech_ecs`, kW; `qv_prim_nom`, m³/h; flag: it serves several homes (60 °C in its test, 55 for one);
+//!      flag: the speed of its pump follows the hot water, and then `Mod_min`, 0.3 by default, without effect for a constant speed; W of that pump; flag `Is_retour_boucle_separe`: a loop comes back in the upper half of the tank; `Pw_circ_prim_RB`, W of the pump while it warms the loop. With equal tanks (8) all of this is for one.
+//!      Then the kind as without the 10 and its numbers. Such a tank may need a higher setpoint than one of hot water: if its top is cooler than the exchanger needs for the flow of the hour, no water leaves. Not together with modules in the homes.
 //!      9 as 2 or 6 for n equal machines that warm t tanks: behind the 9 the whole numbers n and t, and then 2 or 6 with its numbers, which stay those of all machines and of the tank as without the 9. Only the rule HOT_WATER_TIME_PER_MACHINE looks at n and t.
 //!      Of the tanks of 8 each gets the same part of the demand. What they use and lose, and the hot water that is missing, is that of all. Together they serve all groups of the list, also of several zones.
 //!
@@ -204,6 +213,7 @@ use crate::flat_building::{make_schedules, zone, ZonePart};
 use crate::flat_building_dh::{members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
 use crate::flat_plant::*;
 use crate::generation::*;
+use crate::hot_water_exchangers::{MainPipes, Modules, Plate};
 use crate::heat_network::Substation;
 use crate::heat_pump::Machine;
 use crate::house::lump_sum_of_a_use;
@@ -393,6 +403,38 @@ fn exchanger(r: &mut Reader) -> R<Exchanger> {
     Ok(x)
 }
 
+/// Modules in the homes with their pipes, item 3 of a generation.
+fn modules(r: &mut Reader) -> R<Modules> {
+    let inside = r.flag()?;
+    let [b_modules, number, departure, a, b, c] = r.list()?;
+    let keeps = r.flag()?;
+    let [small, leaves, thick, conducts, u, metres, r_shell, drawing, waiting] = r.list()?;
+    let pump = [Pump::None, Pump::ConstantSpeed, Pump::ConstantPressure, Pump::ReducedPressure][r.index(3)?];
+    let [pump_power, q_resid, q_nom, l_in, u_in, l_out, u_out, b_pipes, s_in, su_in, s_out, su_out] = r.list()?;
+    if number.fract() != 0.0 || !(conducts > 0.0) || [thick, u, metres, l_in, u_in, l_out, u_out, s_in, su_in, s_out, su_out].iter().any(|x| !(*x >= 0.0)) {
+        return heaters_error("modules for hot water: a whole number of them, insulation with a conductivity above 0, and lengths and losses from 0");
+    }
+    let m = Modules {
+        number,
+        outside: (!inside).then_some(b_modules),
+        departure,
+        exchanger: [a, b, c],
+        keeps_warm: keeps.then_some([small, leaves]),
+        // 0.3 m² of exchanger (Eqs. 2853 to 2856, p. 1535).
+        h_exchanger: 0.3 / (0.13 + thick / conducts),
+        h_pipes: u * metres,
+        r_shell,
+        electronics: [drawing, waiting],
+        q_resid,
+        q_nom,
+        pump,
+        pump_power,
+        pipes: MainPipes { main: [l_in * u_in, l_out * u_out], branches: [s_in * su_in, s_out * su_out], b: b_pipes },
+    };
+    m.check()?;
+    Ok(m)
+}
+
 /// `piped`, `tapped`: whether each group has heating pipes, and hot water pipes, that wait for a generation. `heated`, `watered`: whether it has one.
 pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Generation> {
     let place = place(r)?;
@@ -441,30 +483,43 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     // What the first heater stands on, by its hot water and by itself. 0 is outdoor air.
     let (mut water_from, mut first_from) = (0, None);
     let (mut tanks, mut machines_for_a_tank) = (1.0, 1.0);
+    let mut plate = None;
     let water = if r.flag()? {
         let mut groups_of = |r: &mut Reader| {
             let list = members(r, tapped.len(), watered)?;
             if list.iter().any(|k| !tapped[*k]) { heaters_error("a generation makes the hot water of a group that has its own") } else { Ok(list) }
         };
         let pipes = |r: &mut Reader, groups: Vec<usize>, kind: usize| {
+            if kind == 4 {
+                let modules = Some(Box::new(modules(r)?));
+                return Ok(Loop { modules, groups, kind: LoopKind::None, u: 0.0, inside: 0.0, outside: 0.0, b: 1.0, pump: 0.0, stops: false, own_heater: false });
+            }
             let [u, inside, outside, b, pump] = r.list()?;
             not_below(&[u, inside, outside, pump])?;
-            Ok::<_, String>(Loop { groups, kind: [LoopKind::None, LoopKind::Loop, LoopKind::Traced][kind], u, inside, outside, b, pump, stops: r.flag()?, own_heater: r.flag()? })
+            Ok::<_, String>(Loop { modules: None, groups, kind: [LoopKind::None, LoopKind::Loop, LoopKind::Traced][kind], u, inside, outside, b, pump, stops: r.flag()?, own_heater: r.flag()? })
         };
         let first = groups_of(r)?;
         let mut more = Vec::new();
-        let mut kind = r.index(3)?;
+        let mut kind = r.index(4)?;
         if kind == 3 {
+            let one_of = |r: &mut Reader| r.index(4).and_then(|k| if k == 3 { heaters_error("the networks for hot water beside each other are one list") } else { Ok(k) });
             more = r.many(1000, |r| {
                 let groups = groups_of(r)?;
-                let kind = r.index(2)?;
+                let kind = one_of(r)?;
                 pipes(r, groups, kind)
             })?;
-            kind = r.index(2)?;
+            kind = one_of(r)?;
         }
         let mut loops = vec![pipes(r, first, kind)?];
         loops.append(&mut more);
-        let mut by = r.index(9)?;
+        let mut by = r.index(10)?;
+        if by == 10 {
+            let [kw, flow] = r.list()?;
+            let (several, follows) = (r.flag()?, r.flag()?);
+            let [least, pump] = r.list()?;
+            plate = Some(Plate::new(kw, flow, several, follows.then_some(least), pump, r.flag()?, r.num()?)?);
+            by = r.index(9)?;
+        }
         if by == 8 {
             tanks = r.index(100_000)? as f64;
             by = r.index(7)?;
@@ -494,6 +549,13 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
                 WaterBy::OwnPump(tank(r)?, exchanger(r)?, pump_use(r, HOT_WATER_FROM[family - 1])?, Some((source, nominal)))
             }
         };
+        let behind_modules = loops.iter().any(|l: &Loop| l.modules.is_some());
+        if plate.is_some() && (behind_modules || by.tank().is_none()) {
+            return heaters_error("an exchanger for hot water stands beside a tank, or in the homes behind pipes with heating water, and not both");
+        }
+        if let Some(m) = loops.iter().filter_map(|l| l.modules.as_ref()).find(|m| by.tank().is_some_and(|t| m.departure > t.last().data.setpoint)) {
+            return heaters_error(&format!("modules in the homes get water of {} °C from a tank that is kept cooler", m.departure));
+        }
         Some((loops, by))
     } else {
         None
@@ -548,7 +610,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         first_from.get_or_insert(from);
         Ok((h, nominal))
     })?;
-    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, in_turn, heaters };
+    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, plate, in_turn, heaters };
     if tanks != 1.0 && !(tanks > 1.0 && matches!(&g.water, Some((_, WaterBy::Element(..) | WaterBy::OwnPump(..)))) && g.heaters.is_empty() && g.heat.is_none()) {
         return heaters_error("equal tanks are 1 or more, each with an element or a heat pump of its own. The text does not say how they share a heater of the generation");
     }
@@ -1384,6 +1446,11 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
             a.water.clear();
             a.water.extend(m.g.water.iter().flat_map(|w| &w.0).map(|l| (l.groups.iter().map(|k| plants[*k].q_2nd).sum(), l.groups.iter().any(|k| warm[*k].as_ref().is_none_or(|w| w[i])))));
+            a.drawn.clear();
+            if m.g.needs_the_draws() {
+                let of = |k: &usize| (plants[*k].drawn, plants[*k].q_2nd, parts[*k].taps.map_or(0.0, |t| t.1.theta));
+                a.drawn.extend(m.g.water.iter().flat_map(|w| &w.0).map(|l| drawn(l.groups.iter().map(of), &outside)));
+            }
             let o = m.hour(a, &outside, cools.map(|c| &mut coolers[c]), &mut sources)?;
             // Component demand-of-a-group-on-the-generators.
             let mut from = 0;

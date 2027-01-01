@@ -27,7 +27,7 @@ fn hour() -> Vec<Water> {
     vec![Water { runs: true, q_eff: 0.1, departure: 45.0, ret: 35.0, mod_losses: 1.0, mod_pump: 1.0, q: 920.0, ..Default::default() }, Water { departure: 20.0, ret: 20.0, ..Default::default() }]
 }
 fn generation(nets: Vec<SharedNet>, watts: f64) -> Generation {
-    Generation { place: Place::Outside(1.0), heat: Some(SharedHeat { nets, always_connected: false, constant: None, coils: vec![] }), water: None, tanks: 1.0, machines_for_a_tank: 1.0, in_turn: true, heaters: vec![(Heater::Joule(watts), watts)] }
+    Generation { place: Place::Outside(1.0), heat: Some(SharedHeat { nets, always_connected: false, constant: None, coils: vec![] }), water: None, tanks: 1.0, machines_for_a_tank: 1.0, plate: None, in_turn: true, heaters: vec![(Heater::Joule(watts), watts)] }
 }
 const OUTSIDE: Outside = Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 22 };
 
@@ -76,7 +76,7 @@ fn the_water_of_heat_that_is_still_owed() {
 /// Two loops of 10 and 30 W/K in the heated volume, with taps of 48 and 53 °C: they lose 10 · 25.5 and 30 · 30.5 Wh. Each asks its own, and the water that enters the tank is the mean by flow (Eq. 1951).
 #[test]
 fn two_loops_on_one_tank() {
-    let of = |inside: f64| Loop { groups: vec![0], kind: LoopKind::Loop, u: 1.0, inside, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false };
+    let of = |inside: f64| Loop { groups: vec![0], kind: LoopKind::Loop, u: 1.0, inside, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false, modules: None };
     let o = OUTSIDE;
     let [a, b] = [of(10.0).hour(1000.0, 48.0, true, &o), of(30.0).hour(2000.0, 53.0, true, &o)];
     for (y, q, flows, returns) in [(a, 1255.0, [1000.0 / 38.0, 51.0], 43.0), (b, 2915.0, [2000.0 / 43.0, 183.0], 48.0)] {

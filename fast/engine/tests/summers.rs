@@ -736,10 +736,22 @@ fn hot_water_from_the_stale_air_by_a_generation() {
     let mut shared = v.clone();
     shared.splice(at..at + whole.len(), joined(&[&[1.0, 1.0], &first[..9], &[4.0, 1.0], &radiators]));
     let generation = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0], &[0.0; 9], &[7.0, 0.0, 5.0, 500.0], &first[10..22], &first[30..121], &[0.0, 0.0]]);
-    shared.extend(joined(&[&[0.0], &generation, &[1.0, 5.0, 1.0, 0.0, air[4], air[5], air[3], air[3], 0.0, 1.0, air[6]]]));
-    let (a, b) = (s.run(&v), s.run(&shared));
+    let source = [1.0, 5.0, 1.0, 0.0, air[4], air[5], air[3], air[3], 0.0, 1.0, air[6]];
+    let with = |generation: &[f64]| joined(&[&shared, &[0.0], generation, &source]);
+    let (a, b) = (s.run(&v), s.run(&with(&generation)));
     println!("hot water from stale air: {a:?} {b:?}");
     near(b[0], a[0], 1e-9);
+    // One exchanger beside the tank loses no heat, and the tank stands at other temperatures. A module in the home gives half of its losses to the rooms, and outside nothing.
+    let pipes = |p: &[f64], more: &[f64]| joined(&[&generation[..7], p, more, &generation[15..]]);
+    let plate = s.run(&with(&pipes(&[0.0; 8], &[10.0, 35.0, 1.0, 0.0, 0.0, 0.3, 40.0, 0.0, 0.0])))[0];
+    let mut module = |place: [f64; 2]| {
+        let p = joined(&[&[4.0], &place, &[1.0, 54.0, 0.0, 0.0, 9000.0, 1.0, 0.01, 45.0, 0.0, 1.0, 0.24, 1.4, 0.0, 2.0, 2.0], &[0.0; 13]]);
+        s.run(&with(&pipes(&p, &[])))[0]
+    };
+    let (inside, outside) = (module([1.0, 0.0]), module([0.0, 1.0]));
+    println!("behind an exchanger: {plate}, in modules {inside} {outside}");
+    near(plate, b[0], 0.02 * b[0]);
+    assert!(inside > outside + 1.0);
 }
 
 /// The boiler, the tank, the pipes and the loop of the block of flats as a generation. Outside the heated volume it gives what the pipes alone give, which is the year of the specification.
