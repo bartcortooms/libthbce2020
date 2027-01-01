@@ -43,6 +43,27 @@ it('holds once what the page and its worker share', () => {
   }
 })
 
+it('has its icon inside, and on the website a picture for links', async () => {
+  const folder = new URL('../dist/site/', import.meta.url),
+    offline = await readFile(new URL('../dist/studio.html', import.meta.url), 'utf8'),
+    // Who shows a link may read only the beginning.
+    headOf = page => page.slice(0, page.indexOf('<style>')),
+    icon = /<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,%3Csvg[^"]+">/
+  expect(headOf(html)).toMatch(icon)
+  expect(headOf(offline)).toMatch(icon)
+  expect(headOf(offline)).not.toMatch(/og:image|twitter:|apple-touch-icon/)
+  const said = name => headOf(html).match(new RegExp(`<meta property="${name}" content="([^"]+)">`))[1],
+    [, file] = said('og:image').match(/^https:\/\/bartcortooms\.github\.io\/libthbce2020\/([\w.-]+\.png)$/),
+    picture = await readFile(new URL(file, folder))
+  expect([said('og:image:width'), said('og:image:height')].map(Number)).toEqual([
+    picture.readUInt32BE(16),
+    picture.readUInt32BE(20)
+  ])
+  expect(said('og:image:alt')).not.toBe('')
+  const [, onPhone] = html.match(/<link rel="apple-touch-icon" href="([^"]+)">/)
+  expect((await readFile(new URL(onPhone, folder))).readUInt32BE(16)).toBe(180)
+})
+
 /** Seconds until the house of the opening is drawn, for a first visit with a phone. */
 async function firstPicture() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
