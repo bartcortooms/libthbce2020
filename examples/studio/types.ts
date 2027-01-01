@@ -370,6 +370,8 @@ export type Order =
       engine?: Uint8Array<ArrayBuffer> | undefined
       list: readonly (({ house: Declared } & WorkerInput['weather']) | undefined)[]
     }
+  /** The weather of a house that has its year: its first change then does not wait for it. Nothing is answered. */
+  | ({ type: 'weather'; house: Declared } & WorkerInput['weather'])
   /** The text or the bytes of a gbXML file, to be read. */
   | { type: 'shape'; source: string | Uint8Array }
 /** What the worker answers. `run` is that of the order. */
@@ -438,6 +440,7 @@ export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
     | RseeOfficeCode
     | 'OTHER_BUILDING'
     | 'BUILDINGS_ON_ONE_PLANT'
+    | 'PLANT_OF_SEVERAL_USES'
     | 'OFFICES'
     | 'BBIO_ALONE'
     | 'USE_WITHOUT_CEP'

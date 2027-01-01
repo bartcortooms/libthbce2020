@@ -14,7 +14,7 @@ import type { BbioPartsWithoutLimit } from './parts.js'
 
 const wording = {
   // Why no DH.
-  SHARED_GENERATION: 'A boiler, a heat pump, a substation or a tank serves the homes and the offices. How it divides its losses between them is not calculated yet, so neither has a DH (Annexe III §8.17.3, AMB-462).',
+  SHARED_GENERATION: 'A boiler, a heat pump, a substation or a tank serves the homes and the offices. They are calculated together, which this import does not prepare, so neither has a DH here. importRseeUses does it for boilers and heat networks (Annexe III §8.17.3, AMB-462).',
   SHARED_WITH_OTHER_BUILDING: 'A boiler, a heat pump, a substation or a tank serves these offices and another building of the file. That is not calculated for offices yet, so this building has no DH (AMB-462).',
   UNCLEAR_GENERATION: 'The file does not say what a boiler, a heat pump or a tank of this building serves: no emitter and no tap leads to it. It may serve the homes, the offices or both, so neither has a DH (AMB-462).',
   SHARED_VENTILATION: 'A ventilation system serves the homes and the offices. That is not calculated yet, so neither has a DH (AMB-462).',

@@ -5,8 +5,9 @@
  */
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import { prepareHeatNetworkSubstation, substationHour, type HeatNetworkSubstationDeclaration } from '../core/generation/heat-network-substation.js';
-import { selectHydraulicHeatingTemperature } from '../core/generation/hydraulic-heating-temperature.js';
+import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import type { SharedHeatingPipes } from '../core/thermal-model/shared-heating-pipes.js';
+import { temperatureOperandsOfPlant, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { calculateHydronicRadiatorHydraulicHour, deriveUnderfloorIntergroupMaximum, resolveSiteHeatingCircuit, type HydronicRadiatorHydraulicCircuit,
   type HydronicRadiatorHydraulicCircuitDeclaration, type RadiatorGroupNetwork } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { celsius, wattHours, type Celsius, type WattHours } from '../utils/units.js';
@@ -26,7 +27,15 @@ export interface OfficeWaterCircuit extends Pick<HydronicRadiatorHydraulicCircui
 /** Metres of supply and return together, in and outside the heated volume, with W/(m·K). */
 export type OfficePipes = Omit<RadiatorGroupNetwork, 'kind' | 'declarationReference'>;
 
-export interface OfficeNetworkHeating {
+/** One generation that also serves other uses of the building, such as homes above offices (AMB-462). Every use then describes the same machines. */
+export interface SharedWithUses {
+  /** Its name: that of the `generationId` in the study of homes, or the same word in every use. */
+  readonly sharedAs?: string;
+  /** Whether the networks can be closed off for a use that is out of its heating season (Annexe III Eqs. 839 and 840). Give it with `sharedAs`, as the homes do. */
+  readonly connection?: 'PERMANENT' | 'ISOLATABLE';
+}
+
+export interface OfficeNetworkHeating extends SharedWithUses {
   readonly kind: 'HEAT_NETWORK';
   /** What starts the heating again before people come back (Tableau 92). */
   readonly restart: ThCHeatingProgramming['kind'];
@@ -93,20 +102,34 @@ export function prepareWarmCircuits({ radiators: { pipes = NO_PIPES, ...radiator
       const circuits = circuitsIn(need);
       return { freshHeatWh: circuits.reduce((total, circuit) => total + circuit.generationFreshRequest, coils.length ? 0 : need.airUnitWh), recovered: recoveredFrom(circuits) };
     },
-    hour(endHour: number, need: WarmWaterNeed, leftWh: WattHours): WarmCircuitsHour {
+    /** The mean temperature of the water under design conditions (Eq. 980). */
+    highestC,
+    /** What the circuits ask in an hour. It remembers nothing. */
+    ask(need: WarmWaterNeed) {
       const both = circuitsIn(need), sum = (value: (circuit: typeof both[number]) => number) => both.reduce((total, circuit) => total + value(circuit), 0);
-      const freshWh = wattHours(sum(circuit => circuit.generationFreshRequest));
-      water = selectHydraulicHeatingTemperature({ generationId, endHour, control, relaunch: need.restarting, freshRequest: freshWh, priorCarry: leftWh,
-        networkMeanC: celsius(Math.max(...both.map(circuit => circuit.generationNetworkMeanC))), previous: water }).next;
-      return { freshWh, waterC: water.operatingWaterC, pumpsWh: sum(circuit => circuit.distributionElectricity), recovered: recoveredFrom(both) };
+      return { freshWh: wattHours(sum(circuit => circuit.generationFreshRequest)), networkMeanC: celsius(Math.max(...both.map(circuit => circuit.generationNetworkMeanC))),
+        pumpsWh: sum(circuit => circuit.distributionElectricity), recovered: recoveredFrom(both) };
+    },
+    /** How warm the water is for it. `beside` is what other uses ask of the same generation. */
+    temperature(endHour: number, { freshWh, networkMeanC }: { readonly freshWh: WattHours; readonly networkMeanC: Celsius }, relaunch: boolean, leftWh: WattHours, beside?: PlantBeside): Celsius {
+      water = selectHydraulicHeatingTemperature({ generationId, endHour, ...temperatureOperandsOfPlant<HydraulicHeatingGenerationControl>({ control, relaunch, freshRequest: freshWh, priorCarry: leftWh, networkMeanC }, beside), previous: water }).next;
+      return water.operatingWaterC;
+    },
+    hour(endHour: number, need: WarmWaterNeed, leftWh: WattHours): WarmCircuitsHour {
+      const { freshWh, networkMeanC, pumpsWh, recovered } = this.ask(need);
+      return { freshWh, waterC: this.temperature(endHour, { freshWh, networkMeanC }, need.restarting, leftWh), pumpsWh, recovered };
     }
   };
 }
 
+/** The substations in the words of those of homes. */
+export const substationIn = ({ substation: { nominalPowerW, ...kind } }: OfficeNetworkHeating, groupId: string) =>
+  ({ kind: 'HEAT_NETWORK_SUBSTATION', service: 'HEATING_AND_ECS', ...names, groupId, ...kind, nominalPower: nominalPowerW }) as HeatNetworkSubstationDeclaration;
+
 export function prepareOfficeNetworkHeating(heating: OfficeNetworkHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor, groupId: string, site: ExteriorBaseTemperatureSite): PreparedOfficeHeating {
   if ('kind' in emitter) throw new Error('A heated floor on a heat network is not calculated for offices yet.');
-  const { substation: { nominalPowerW, ...kind }, bufferFactor = 1 } = heating;
-  const substation = prepareHeatNetworkSubstation({ kind: 'HEAT_NETWORK_SUBSTATION', service: 'HEATING_AND_ECS', ...names, groupId, ...kind, nominalPower: nominalPowerW } as HeatNetworkSubstationDeclaration);
+  const { substation: kind, bufferFactor = 1 } = heating;
+  const substation = prepareHeatNetworkSubstation(substationIn(heating, groupId));
   const circuits = prepareWarmCircuits(heating, groupId, site);
   let left = wattHours(0);
   return { emitter: emitterOf(emitter), pipes: circuits.pipes,

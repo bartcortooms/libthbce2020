@@ -27,6 +27,8 @@ import type { OfficeReversibleAirMachine } from './method/simulation/office-air-
 import { circuitsOfUnits, requireCircuitsOfUnits } from './method/simulation/office-unit-by-need.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { OfficeAirWaterCircuits, OfficeRoomEmitter } from './method/simulation/office-circuits.js'
+import { canBeCommon } from './method/simulation/office-common-plant.js'
+import type { SharedWithUses } from './method/simulation/office-heat-network.js'
 import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
 import { liftsOfGroup } from './method/simulation/office-lifts.js'
 import { officeEnergyIssues } from './office-energy.js'
@@ -76,6 +78,12 @@ export function sharedPart({ ventilation, hotWater, heating }: OfficeEquipment, 
   const part = parts.find(key => names[key] !== undefined)
   const path = part === 'ventilation.unit' && shared > 0 ? `ventilation.otherUnits[${shared - 1}]` : part
   return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${path}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together.` }
+}
+
+/** @internal Why a group whose boilers or heat network also serve other uses is not calculated without them (AMB-462). */
+export function sharedWithUses({ heating }: OfficeEquipment, among: AmongGroups | undefined): ResidentialUnsupportedReason | undefined {
+  return canBeCommon(heating) && heating.sharedAs !== undefined && !among?.plant ? { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.heating.sharedAs'],
+    message: 'This group shares its boilers or heat network with other uses of the building. simulateUses calculates them together.' } : undefined
 }
 
 /** The storeys of a building without hot water can be those of a zone with other groups, so more than the area of this one. */
@@ -214,6 +222,12 @@ function requireAirUnitKeys(heating: OfficeReversibleAirMachine, path: string) {
   heating.heaters.forEach((heater, i) => requireKeys(heater, ['servedAreaRatio', 'nominalPowerW', 'sharedAs', 'convectionCategory', 'convectiveShare', 'spatialClass', 'ceilingBand', 'temporalControl'], `${path}.heaters[${i}]`))
 }
 
+/** A plant of several uses has a name, and says whether its networks can be closed off. */
+function requireNameForUses({ sharedAs, connection }: SharedWithUses, path: string) {
+  checked('heating', () => nameOf(sharedAs, 'heating'))
+  if (sharedAs === undefined ? connection !== undefined : connection !== 'PERMANENT' && connection !== 'ISOLATABLE') invalid(path + '.connection', "Give this with sharedAs: 'PERMANENT' when the networks cannot be closed off for a use that is out of its heating season, else 'ISOLATABLE' (Annexe III Eqs. 839 and 840).")
+}
+
 function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatingEmitter'], group: Parameters<typeof prepareOfficeHeating>[2], site: Building['location']) {
   const path = 'officeEquipment.heating'
   if (heating.kind === 'ELECTRIC') {
@@ -226,12 +240,14 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
     if (heating.fans !== undefined) requireKeys(heating.fans, ['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'], path + '.fans')
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'HEAT_NETWORK') {
-    requireKeys(heating, ['kind', 'restart', 'substation', 'radiators', 'sharedPipes', 'airUnit', 'otherAirUnits', 'bufferFactor'], path)
+    requireKeys(heating, ['kind', 'sharedAs', 'connection', 'restart', 'substation', 'radiators', 'sharedPipes', 'airUnit', 'otherAirUnits', 'bufferFactor'], path)
+    requireNameForUses(heating, path)
     requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
     for (const [at, own] of circuitsToUnits(heating, path)) requireKeys(own, circuit, at)
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'BOILER') {
-    requireKeys(heating, ['kind', 'restart', 'boiler', 'constantWaterC', 'radiators', 'sharedPipes', 'airUnit', 'otherAirUnits', 'bufferFactor'], path)
+    requireKeys(heating, ['kind', 'sharedAs', 'connection', 'restart', 'boiler', 'constantWaterC', 'radiators', 'sharedPipes', 'airUnit', 'otherAirUnits', 'bufferFactor'], path)
+    requireNameForUses(heating, path)
     requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
     for (const [at, own] of circuitsToUnits(heating, path)) requireKeys(own, circuit, at)
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
@@ -272,7 +288,8 @@ function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCal
 
 /** @internal That year before its first hour, for one group among the others of its zone. */
 export function beginOfficeDh({ equipment, unsupported }: OfficeDhPlan, { building, weather, among }: { readonly building: Building; readonly weather: ResidentialEvaluationWeather; readonly among?: AmongGroups }): GroupYear<OfficeDhYear> {
-  if (unsupported !== undefined) throw new Error(unsupported.map(({ message }) => message).join(' '))
+  const withUses = sharedWithUses(equipment, among), refused = unsupported ?? (withUses && [withUses])
+  if (refused !== undefined) throw new Error(refused.map(({ message }) => message).join(' '))
   return officeDhYear({ building, weather: preparedWeather({ building }, weather, 'dh').data, equipment, ...(among && { among }) })
 }
 /** @internal Its first hour, with all that is checked before it. */
@@ -285,7 +302,7 @@ export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan,
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(issue => ({ code: 'MISSING_INPUT', inputPaths: [issue.path], message: issue.message })) }
   }
-  const { run: runYear, among } = together ?? { run: yearAlone<OfficeDhYear> }, shared = together === undefined ? sharedPart(equipment, ['ventilation.unit', 'hotWater']) : undefined
+  const { run: runYear, among } = together ?? { run: yearAlone<OfficeDhYear> }, shared = sharedWithUses(equipment, among) ?? (together === undefined ? sharedPart(equipment, ['ventilation.unit', 'hotWater']) : undefined)
   if (shared) return { status: 'unsupported', reasons: [shared] }
   const found = await outcome(async (): Promise<OfficeDhValue> => {
     const year = preparedWeather({ building }, weather, 'dh')

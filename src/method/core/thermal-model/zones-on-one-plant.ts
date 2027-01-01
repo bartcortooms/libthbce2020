@@ -54,6 +54,8 @@ export interface ZoneOnPlant {
   readonly areaShare: number;
   /** Where the plant also serves other buildings: the homes of both zones of this one, and the part of this zone in their floor area. */
   readonly inBuilding?: { readonly homes: number; readonly areaShare: number };
+  /** The plant also serves other uses, such as offices below flats. Each has pipes of its own, so `inBuilding` are the homes alone. */
+  readonly withUses?: true;
 }
 /** What all others ask of the plant in one hour, and what the other zone of the same building does. */
 export interface OthersOnPlantHour { readonly all: ZoneOnPlantHour; readonly inBuilding: ZoneOnPlantHour }
@@ -73,7 +75,7 @@ export const NOBODY: OthersOnPlantHour = Object.freeze({ all: AT_REST, inBuildin
 /** A zone beside the others behind common pipes that serve so many homes: all on the plant, or those of its building. Undefined when the pipes are its own. */
 export function besideOnPipes(homes: number, beside: PlantBeside): PlantBeside | undefined {
   const { zone, inBuilding } = beside;
-  if (homes === zone.homesTogether) return beside;
+  if (homes === zone.homesTogether && !zone.withUses) return beside;
   return inBuilding !== undefined && homes === zone.inBuilding?.homes ? { ...beside, zone: { ...zone, areaShare: zone.inBuilding.areaShare }, other: inBuilding } : undefined;
 }
 
@@ -150,11 +152,12 @@ export function pipesOfTwoZonesHour(pipes: SharedHeatingPipes, own: ZoneCircuitH
 }
 
 /** The operands of the water temperature of the plant (Eqs. 980, 1005 and 1010), for one home of this zone and with the other zone. */
-export function temperatureOperandsOfPlant<Control extends { readonly distributionMaximumC: Celsius }>(own: { readonly control: Control; readonly relaunch: boolean;
+export function temperatureOperandsOfPlant<Control extends { readonly distributionMaximumC: Celsius; readonly generatorMaximumC: Celsius }>(own: { readonly control: Control; readonly relaunch: boolean;
   readonly freshRequest: WattHours; readonly priorCarry: WattHours; readonly networkMeanC: Celsius }, beside: PlantBeside | undefined) {
   if (beside === undefined) return own;
-  const { zone: { homes }, other, carry } = beside;
-  return { control: { ...own.control, distributionMaximumC: celsius(Math.max(own.control.distributionMaximumC, other.designMeanC)) }, relaunch: own.relaunch || other.relaunch,
+  const { zone: { homes, withUses }, other, carry } = beside, distributionMaximumC = celsius(Math.max(own.control.distributionMaximumC, other.designMeanC));
+  // The circuits of another use may need warmer water than those of this one. Then the generator can make it (Eq. 983).
+  return { control: { ...own.control, distributionMaximumC, ...(withUses && { generatorMaximumC: celsius(Math.max(own.control.generatorMaximumC, distributionMaximumC)) }) }, relaunch: own.relaunch || other.relaunch,
     freshRequest: wattHours(own.freshRequest * homes + other.heatingWh), priorCarry: wattHours(own.priorCarry * homes + carry.heatingWh),
     networkMeanC: Math.max(own.networkMeanC, other.networkMeanC) as Celsius };
 }

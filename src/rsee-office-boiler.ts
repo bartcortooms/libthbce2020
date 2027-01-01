@@ -55,8 +55,8 @@ function tankIn(reading: Reading, tank: XmlNode, taps: NonNullable<ReturnType<ty
 /** The hot water of these boilers, 'NONE' when they make none, or undefined when it is not calculated. */
 function waterOfBoilers(reading: Reading, generation: XmlNode, record: XmlNode, tank: XmlNode | undefined, boilerWaterC: number): OfficeWaterOfBoiler | 'NONE' | undefined {
   const { records } = reading, taps = tapsBehind(records, generation)
-  // A tank without taps would lose heat that nobody asked for.
-  if (taps === 'NONE') return tank ? undefined : 'NONE'
+  // A tank without taps would lose heat that nobody asked for. That of a common plant has the taps of another use.
+  if (taps === 'NONE') return tank && !records.onCommonPlant ? undefined : 'NONE'
   if (!taps || records.number(record, 'Id_Fou_Gen_1') !== 4) return undefined
   return tank ? tankIn(reading, tank, taps) : { kind: 'FROM_THE_BOILER', boilerWaterC, ...taps }
 }

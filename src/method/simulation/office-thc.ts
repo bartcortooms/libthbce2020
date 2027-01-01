@@ -6,7 +6,8 @@
  */
 import { UsageType, type Building } from '../core/building/types.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../core/calendar/conventional-calendar.js';
-import type { AnnualWeatherData } from '../core/climate/types.js';
+import type { AnnualWeatherData, WeatherData } from '../core/climate/types.js';
+import type { PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
 import type { AnnexEdition } from '../core/regulatory/annex-edition.js';
 import { hasSummer, useScenario, type UseWithSummer } from '../core/internal-gains/use-scenarios.js';
 import { DhOperativeDayMaximum } from '../core/solar/dh-manual-shutter.js';
@@ -19,22 +20,23 @@ import { controlSeasonOf, prepareThCBayOpenings } from '../core/ventilation/dh-b
 import { hasCoil, isWarmed, prepareOfficeVentilation, roomCoilsOf, unitsOf, type OfficeBalancedUnit, unitRules } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
-import { generatorRulesOf, usesEnergyRule } from './energy-comparison.js';
+import { generatorRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { officeProfile, type DifferenceOf } from './official-differences.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { startOfRooms, type OfficeEquipment } from './office-dh.js';
-import { boilersOf, NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type PreparedOfficeHeating } from './office-heating.js';
-import { hotWaterHour, leaveOutAssumed, prepareOfficeHotWater } from './office-hot-water.js';
+import { boilersOf, NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type OfficeHeatingNeed, type PreparedOfficeHeating } from './office-heating.js';
+import { canBeCommon, prepareOnCommonPlant, type CommonHeating, type HourOnPlant } from './office-common-plant.js';
+import { hotWaterHour, leaveOutAssumed, prepareOfficeHotWater, type OfficeHotWaterHour, type OfficeHotWaterState } from './office-hot-water.js';
 import { liftsOfGroup } from './office-lifts.js';
 import type { CircuitsOfUnit, OfficeSuppliedAir } from './office-circuits.js';
-import { askOfHeaters, type AmongGroups } from './shared-plant-of-offices.js';
+import { askOfHeaters, type AmongGroups, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
 import { airOfHour, groupsOfUnits, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { officeFans } from './office-ceiling-fans.js';
 import { afterRooms, circuitsOfUnits, requireCircuitsOfUnits, type RoomsByUnit } from './office-unit-by-need.js';
 import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutCooling } from './office-hour.js';
 import { thcBayHeatingSeasonWithoutCooling } from './residential-thc-hour.js';
-import { calculateThCCoolingRelaunch, calculateThCHeatingRelaunch, ResidentialThCSeason, resolveThCHeatingProgramming, THC_COOLING_RELAUNCH_SENTINEL_C, type ThCTimetable } from './thc-hourly-controls.js';
+import { calculateThCCoolingRelaunch, calculateThCHeatingRelaunch, ResidentialThCSeason, resolveThCHeatingProgramming, type SharedGenerationSeason, THC_COOLING_RELAUNCH_SENTINEL_C, type ThCTimetable } from './thc-hourly-controls.js';
 
 /** Wh of electricity by use, the heat from a network, and the gas or wood of boilers for the rooms and for hot water. */
 export interface OfficeUses { readonly heating: number; readonly cooling: number; readonly hotWater: number; readonly lighting: number; readonly ventilation: number; readonly pumps: number; readonly lifts: number; readonly appliances: number; readonly networkHeat: number; readonly fuelForHeating: number; readonly fuelForHotWater: number }
@@ -143,35 +145,59 @@ function usageOf({ zones: [{ usage }] }: Building): UseWithSummer {
   return usage;
 }
 
-const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, profile: ReturnType<typeof officeProfile>, timetable: ThCTimetable) =>
-  new ResidentialThCSeason(area, [], 0, cooled ? 'COOLED' : 'UNCOOLED', data.map<number>(row => row.temperature), undefined,
+const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, profile: ReturnType<typeof officeProfile>, timetable: ThCTimetable, shared: SharedGenerationSeason | undefined) =>
+  new ResidentialThCSeason(area, [], 0, cooled ? 'COOLED' : 'UNCOOLED', data.map<number>(row => row.temperature), shared,
     usesEnergyRule(profile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, timetable,
     usesEnergyRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined, undefined, undefined, usesEnergyRule(profile, 'HEATING_START_SUM') ? 'OWN_HYPOTHESIS:HEATING_START' : undefined);
 
+/** The hour of the rooms for what serves them, before it is known how long a machine makes hot water. */
+type NeedOfRooms = Omit<OfficeHeatingNeed, 'hotWaterTime' | 'all'>;
+/** What heats the rooms and makes the hot water of a group: its own equipment, or a plant that also serves other uses (AMB-462). */
+function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyProfile }: OfficeEquipment, group: ReturnType<typeof requireOfficeEnergy>['group'], site: Building['location'], usage: UseWithSummer, profile: ReturnType<typeof officeProfile>, among: AmongGroups | undefined) {
+  const takes = (id: DifferenceOf<'cep'>) => usesEnergyRule(profile, id), plant = canBeCommon(heating) ? among?.plant : undefined, leftOut = leaveOutAssumed(takes('NO_ASSUMED_HOT_WATER'), hotWater!);
+  // All uses follow the same plant, so it takes the rules of homes.
+  const ofPlant = (id: DifferenceOf<'cep'>) => usesEnergyRule(energyProfile as EnergyComparisonProfile | undefined, id);
+  const common = plant && prepareOnCommonPlant({ heating: heating as CommonHeating, emitter, hotWater, usage }, group, site, plant, generatorRulesOf(ofPlant), ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined);
+  const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
+  const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
+  const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);
+  return { heaters, sharedSeason: among?.plant?.season,
+    start: (firstHour: WeatherData) => water ? leftOut.state(water.start(firstHour)) : common!.start(firstHour),
+    *hour(now: Pick<HourOnPlant, 'climate' | 'air'> & { readonly water: OfficeHotWaterState }, need: NeedOfRooms): Generator<PlantOfOfficesRequest | PlantRequest, { readonly drawn: OfficeHotWaterHour; readonly heat: OfficeHeatingHour }, unknown> {
+      const { endHour, authorized, askedWh } = need, apart = water && leftOut.hour(yield* hotWaterHour(water, endHour, now.climate, now.air, now.water, { heating: authorized, cooling: need.cooling?.authorized ?? false }));
+      if (common) {
+        const { heat, drawn } = yield* common.hour({ ...now, endHour, need });
+        return { heat, drawn: apart ?? drawn! };
+      }
+      const all = yield* askOfHeaters(heaters, { askedWh, on: authorized }, now.air.end);
+      return { drawn: apart!, heat: heaters.advance({ ...need, hotWaterTime: apart!.hotWaterTime, ...all }) };
+    } };
+}
+
 /** The year of one group. It stops in every hour at the balance of the air of its zone, and before that at a ventilation unit that it shares (AMB-490). */
 export function* officeEnergyYear({ building: actual, weather, equipment, edition, among }: OfficeEnergyInput, onHour?: (hour: OfficeEnergyHour) => void): GroupYear<OfficeEnergyYear> {
-  const { group, heating: declared, hotWater } = requireOfficeEnergy(actual, equipment), groupId = group.id, building = actual.zones[0].isCooled ? actual : withoutCooling(actual), usage = usageOf(building);
+  const { group, heating: declared } = requireOfficeEnergy(actual, equipment), groupId = group.id, building = actual.zones[0].isCooled ? actual : withoutCooling(actual), usage = usageOf(building);
   const use = useScenario(usage), timetable = officeTimetable(usage), profile = officeProfile('cep', equipment.energyProfile), takes = (id: DifferenceOf<'cep'>) => usesEnergyRule(profile, id);
-  const density = densityWithoutHumidity(takes('AIR_DENSITY_WITHOUT_HUMIDITY')), takesUnitMass = takes('DOUBLE_FLOW_AIR_MASS'), leftOut = leaveOutAssumed(takes('NO_ASSUMED_HOT_WATER'), hotWater);
+  const density = densityWithoutHumidity(takes('AIR_DENSITY_WITHOUT_HUMIDITY')), takesUnitMass = takes('DOUBLE_FLOW_AIR_MASS');
   const inertia = { id: groupId, area: squareMeters(group.area), inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) };
   const { programming } = resolveThCHeatingProgramming({ kind: declared.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } }, building.location);
-  const boilers = boilersOf(declared, groupId, generatorRulesOf(takes));
-  const heaters = prepareOfficeHeating(declared, equipment.heatingEmitter, group, building.location, among, usesEnergyRule(profile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
-  const season = seasonOf(group.area, weather, heaters.cooling !== undefined, profile, timetable), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
+  const services = prepareServices(equipment, group, building.location, usage, profile, among), { heaters, sharedSeason } = services;
+  const season = seasonOf(group.area, weather, heaters.cooling !== undefined, profile, timetable, sharedSeason), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C, undefined, undefined, undefined, profile), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, { ...windowHypotheses(false, takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage, among, usesEnergyRule(profile, 'TANK_ROOM_20C'), boilers), liftsOf = liftsOfGroup(equipment.lifts, { id: building.zones[0]!.id, usage }, group.area, among?.zoneAreaM2, edition, takes('LIFT_TRIPS'));
+  const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), dayMaximum = new DhOperativeDayMaximum({ groupId }), liftsOf = liftsOfGroup(equipment.lifts, { id: building.zones[0]!.id, usage }, group.area, among?.zoneAreaM2, edition, takes('LIFT_TRIPS'));
 
   const fansOfHour = officeFans(equipment.ceilingFans, building.zones[0], group, resolveThCDailyInertia(inertia).capacityPerArea);
   const from = equipment.start ?? startOfRooms(weather);
   let thermal = { endHour: 0, air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
   let humidity: Parameters<typeof calculateDhMoistureHour>[0]['previous']['humidity'] = kilogramsPerKilogram(from.humidityKgPerKg);
-  let operative = celsiusToKelvin(celsius(from.operativeC)), target: Celsius = celsius(0), neededBefore = false, tank = leftOut.state(water.start(weather.getHour(0))), fanHeat = 0, pipeHeat: { readonly convective: number; readonly radiative: number } = NO_HEAT, owed: OfficeHeatingHour['owed'];
+  let operative = celsiusToKelvin(celsius(from.operativeC)), target: Celsius = celsius(0), neededBefore = false, tank = services.start(weather.getHour(0)), fanHeat = 0, pipeHeat: { readonly convective: number; readonly radiative: number } = NO_HEAT, owed: OfficeHeatingHour['owed'];
   const total = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0, lifts: 0, appliances: 0, networkHeat: 0, fuelForHeating: 0, fuelForHotWater: 0 };
 
   for (let iteration = 0; iteration < weather.data.length; iteration++) {
     const endHour = iteration + 1, previous = { endHour: iteration, operativeTemperature: operative }, climate = weather.getHour(iteration), { dayOfYear, hourOfDay } = scenarioTime(iteration), control = timetable.at(iteration);
+    if (sharedSeason !== undefined) yield { season: { airK: thermal.air } };
     const own = season.getAuthorization(), { authorized } = season.effectiveForNextHour(), outdoor = celsiusToKelvin(climate.temperature);
     const scenarioLookahead = statesAhead(timetable, iteration), cold = coolingOf(iteration);
     const restart = calculateThCHeatingRelaunch({ endHour, programming, effectiveHeatingAuthorized: authorized, outdoorTemperature: climate.temperature, previous: { endHour: iteration, target }, scenarioLookahead }, timetable);
@@ -200,12 +226,10 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
       internalProductionKgPerS: moistureOf(building.zones[0], group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
     let moisture: DhMoistureHourResult | undefined;
     const { coils, electricCoilsWh, fansW, water: waterOfAir, byUnit } = afterRooms(ventilation, supplied, now, heaters, { heatWh: heating.emitterEnergyRequest, coldWh: coldAskedWh, meanC: kelvinToCelsius(heating.meanTemperatures.air) }, waterAtFirst, owed);
-    const drawn = leftOut.hour(yield* hotWaterHour(water, endHour, climate, { mean: heating.meanTemperatures.air, end: heating.finalState.air }, tank, { heating: authorized, cooling: cold.authorized }));
-    const all = yield* askOfHeaters(heaters, { askedWh: heating.emitterEnergyRequest, on: authorized }, heating.finalState.air);
-    const heat = heaters.advance({ endHour, askedWh: heating.emitterEnergyRequest, ...coils, authorized,
+    const { drawn, heat } = yield* services.hour({ climate, air: { mean: heating.meanTemperatures.air, end: heating.finalState.air }, water: tank }, { endHour, askedWh: heating.emitterEnergyRequest, ...coils, authorized,
       arriving: arrives(timetable, iteration), airDensity: densityWithVapour(previousAir), dry(rooms) { const dried = calculateDryingOfRooms(waterOfAir, rooms); moisture = dried; return dried.ofRooms; },
       restarting, outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.meanTemperatures.air),
-      cooling: cold.askOf(coldAskedWh), hotWaterTime: drawn.hotWaterTime, ...all });
+      cooling: cold.askOf(coldAskedWh) });
     season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0, qSysChWh: heat.freshHeatWh + inOwnSeason(authorized, electricCoilsWh), ...(heaters.cooling && { qReqGenFrWh: heat.cooling.freshWh }) });
 
     thermal = heating.finalState;

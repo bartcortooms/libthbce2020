@@ -7,13 +7,14 @@ import { hasOfficeCep, hasOfficeDh, isExpanded } from './compile.ts'
 import { declare, siteOfDeclaration } from './model.ts'
 import { figuresOfRun, mains } from './figures.ts'
 import { makeUpOf } from './make-up.ts'
+import { savesData } from './pieces.ts'
 import { remember } from './results.ts'
 import { spareWorkers } from './screen.ts'
 import { L } from './i18n.ts'
-import { openYears } from './weather.ts'
+import { openYears, yearsNow } from './weather.ts'
 import { plainCsv, sourceOf } from './weather-file.ts'
 import { isLeftOpen } from './uses.ts'
-import { whole } from './whole.ts'
+import { isWhole, whole } from './whole.ts'
 import type {
   Answer,
   Figure,
@@ -121,7 +122,8 @@ const passesOf = ({ house, shell, rules: by }: Pick<Run, 'house' | 'shell' | 'ru
 function engine(): Worker {
   if (worker) return worker
   worker = createWorker()
-  worker.onerror = error => fail(error.message)
+  // Before the first change nobody waits for it: then it is only tried again.
+  worker.onerror = error => (job || wanted || pending.size ? fail(error.message) : stop())
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     if (data.run !== number) return
     if (data.type === 'error') return fail(data.message)
@@ -183,12 +185,34 @@ const climateFile = async (file: File) => {
   const text = await file.text()
   return { csv: plainCsv(text), id: file.name, source: sourceOf(file.name, text) }
 }
+const isEnvelope = (house: ReturnType<typeof declare>) =>
+  isShell(house as DesignInput) || (isExpanded(house) && !hasOfficeDh(house))
+/** What of the bundled weather a house is calculated with. */
+const weatherOf = (house: ReturnType<typeof declare>, inputs: Inputs, by: Rules) => {
+  const site = siteOfDeclaration(house) as Site
+  return [(site.climateZone ?? site.zone)!, inputs.future, by] as const
+}
+const withYears = (
+  house: ReturnType<typeof declare>,
+  { thBC, thD }: Awaited<ReturnType<typeof openYears>>,
+  by: Rules
+): Request => {
+  const shell = isEnvelope(house)
+  return { house, shell, weather: { rules: by, ...(shell ? { thBC: { ...thBC, bbioOnly: true } } : { thBC, thD }) } }
+}
+/** The same at once, where the page has all that it takes. */
+function requestNow(inputs: Inputs, by: Rules = rules()) {
+  if (!isWhole() || inputs.climate === 'csv') return
+  const house = declare(inputs),
+    years = yearsNow(...weatherOf(house, inputs, by))
+  return years && withYears(house, years, by)
+}
 /** The request for one annual run by the rules that are chosen or by others, or a sentence that says which file is missing. */
 export async function request(inputs: Inputs, files: WeatherFiles, by: Rules = rules()): Promise<Request> {
   // Whoever asks starts a worker next, and its code is in the last part of the page.
   await whole()
   const house = declare(inputs),
-    shell = isShell(house as DesignInput) || (isExpanded(house) && !hasOfficeDh(house))
+    shell = isEnvelope(house)
   if (inputs.climate === 'csv') {
     if (!files.bc || (!shell && !files.d))
       return {
@@ -212,16 +236,7 @@ export async function request(inputs: Inputs, files: WeatherFiles, by: Rules = r
       }
     }
   }
-  const site = siteOfDeclaration(house),
-    years = await openYears((site as Site).climateZone ?? (site as Site).zone!, inputs.future, by)
-  return {
-    house,
-    shell,
-    weather: {
-      rules: by,
-      ...(shell ? { thBC: { ...years.thBC, bbioOnly: true } } : { thBC: years.thBC, thD: years.thD })
-    }
-  }
+  return withYears(house, await openYears(...weatherOf(house, inputs, by)), by)
 }
 
 /**
@@ -236,7 +251,15 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
     order: Wanted = { name, part, then }
   wanted = order
   try {
-    const { house, shell, weather, missing } = await request(inputs, files)
+    let asked = requestNow(inputs)
+    if (!asked) {
+      await whole()
+      if (mine !== number) return
+      // The worker starts while the weather is fetched and unpacked.
+      engine()
+      asked = await request(inputs, files)
+    }
+    const { house, shell, weather, missing } = asked
     if (mine !== number) return
     if (missing) {
       wanted = undefined
@@ -249,6 +272,19 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
     engine().postMessage({ type: 'run', run: mine, house, ...weather })
   } catch (error) {
     if (mine === number) fail((error as Error).message, error)
+  }
+}
+
+/** Starts the worker with the weather of the house on screen, before anything is asked of it. */
+export async function makeReady(inputs: Inputs) {
+  const idle = () => !worker && !wanted && !job
+  if (!idle() || savesData()) return
+  try {
+    const { house, weather } = await request(inputs, {})
+    if (house && idle()) engine().postMessage({ type: 'weather', house, ...weather })
+  } catch (error) {
+    // The first change asks for the same, and says what is wrong.
+    console.warn(error)
   }
 }
 

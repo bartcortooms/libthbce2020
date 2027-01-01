@@ -18,7 +18,7 @@ import type { ThermalGroup } from '../core/types.js';
 import { celsius, celsiusToKelvin, meters, squareMeters, wattHours, watts, wattsPerKelvin, type Kelvin } from '../utils/units.js';
 import { recoverGasGeneration } from './gas-radiator-heating.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
-import { prepareWarmCircuits, type OfficeWarmCircuits } from './office-heat-network.js';
+import { prepareWarmCircuits, type OfficeWarmCircuits, type SharedWithUses } from './office-heat-network.js';
 import { emitterOf, NO_COLD, type PreparedOfficeHeating } from './office-heating.js';
 import type { OfficeHotWaterHour, OfficeHotWaterPipes, OfficeHotWaterState, PreparedOfficeHotWater, WaterOfUse } from './office-hot-water.js';
 import { aroundMachineC, type OfficeMachineTank } from './office-one-machine.js';
@@ -30,7 +30,7 @@ type WithoutOwner<Boiler> = Boiler extends unknown ? Omit<Boiler, OfOwner> : nev
 /** One of `count` equal boilers, in the words of those of homes. Efficiencies are on the higher heating value. */
 export type OfficeBoiler = WithoutOwner<SharedNaturalGasCondensingBoilerDeclaration | WoodBoilerDeclaration>;
 
-export interface OfficeBoilerHeating extends OfficeWarmCircuits {
+export interface OfficeBoilerHeating extends OfficeWarmCircuits, SharedWithUses {
   readonly kind: 'BOILER';
   /** What starts the heating again before people come back (Tableau 92). */
   readonly restart: ThCHeatingProgramming['kind'];
@@ -61,7 +61,7 @@ const idle = { suppliedEnergy: wattHours(0), waterTemperatureC: 20, runtimeRatio
 /** What the boilers are asked for one service, and the seasons of the rooms. */
 interface Asked { readonly requestedWh: number; readonly waterC: number; readonly rooms: RoomSeasons; readonly outdoorC: number }
 
-const fuelOf = ({ gasEnergy, woodEnergy }: Pick<SharedBoilerHour['ecs'], 'gasEnergy' | 'woodEnergy'>) => woodEnergy ?? gasEnergy;
+export const fuelOf = ({ gasEnergy, woodEnergy }: Pick<SharedBoilerHour['ecs'], 'gasEnergy' | 'woodEnergy'>) => woodEnergy ?? gasEnergy;
 
 /** The boilers in the words of those of homes. */
 export const boilersIn = ({ boiler }: OfficeBoilerHeating, groupId: string) => ({ ...boiler, ...owner(groupId), service: 'HEATING_AND_ECS', productId: 'boiler', source: 'officeEquipment.heating.boiler', basis: 'ACTUAL_DECLARATION' }) as Parameters<typeof prepareSharedHeatGenerator>[0];
@@ -114,14 +114,24 @@ export function tankOfBoiler({ count, volumeL, loss, maximumTemperatureC, contro
     ...(loss.status === 'DEFAULT' ? { standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' } : { standingLossStatus: loss.status, standingLossCoefficient: wattsPerKelvin(loss.wattsPerKelvin) }) } as TankDeclaration;
 }
 
-/** The hot water of these boilers. `lengthM` is the length of the pipes to the taps. */
-export function prepareWaterOfBoiler(declared: OfficeWaterOfBoiler, { boiler, bufferFactor = 1 }: OfficeBoilerHeating, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse, boilers: PreparedOfficeBoilers): PreparedOfficeHotWater {
-  const { pipes, taps, needAreaM2 = area } = declared, { generationId } = boilers.names;
+/** What the taps of the group draw from the boilers or the tank in an hour, with the losses of the pipes. `lengthM` is the length of those pipes. */
+export function prepareDrawsFromBoiler({ pipes, taps, needAreaM2 }: OfficeWaterOfBoiler, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, generationId: string, lengthM: number, ofUse: WaterOfUse) {
   if (pipes.outside !== undefined) throw new Error('Pipes outside the heated volume are not calculated for the hot water of a boiler in offices yet.');
-  const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps, ...ofUse.emitter });
+  const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2 ?? area), ...taps, ...ofUse.emitter });
   // §9.7.3 has one calculation for the pipes to the taps, from a tank or from the boiler.
   const network: DhStorageSecondaryDistributionInput = { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId, networkId: names.networkId, storageAssemblyId: names.assemblyId, heatedPipeLength: meters(lengthM),
     pipeInternalDiameter: meters(pipes.internalDiameterM), identicalNetworks: 1, distributionTemperature: celsius(pipes.temperatureC), outsidePipe: 'NONE', primaryNetwork: 'NONE', greywaterRecovery: 'NONE', drawSchedule: 'OFFICE_CONVENTIONAL_DEMAND', ...ofUse.network };
+  return (endHour: number, coldWaterTemperature: WeatherData['coldWaterTemperature'], meanAirTemperature: Kelvin, previous: OfficeHotWaterState) => {
+    if (coldWaterTemperature === undefined) throw new Error('The hot water of offices needs the temperature of the cold water of every hour.');
+    const demand = demandOf.evaluate({ groupId, emitterId: names.emitterId, endHour, coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour, temperature: coldWaterTemperature } }), drew = demand.energyDemand > 0;
+    const { pipeLoss, recoveredForNextHour } = calculateDhStorageSecondaryDistributionHour(network, { hour: endHour, groupId, meanAirTemperature, drawOccurred: drew, previousDraw: { endHour: endHour - 1, occurred: previous.drew === true } });
+    return { drew, coldC: coldWaterTemperature, atTapsWh: demand.energyDemand, pipeLossWh: pipeLoss, askedWh: demand.energyDemand + pipeLoss, recovered: recoveredForNextHour };
+  };
+}
+
+/** The hot water of these boilers. `lengthM` is the length of the pipes to the taps. */
+export function prepareWaterOfBoiler(declared: OfficeWaterOfBoiler, { boiler, bufferFactor = 1 }: OfficeBoilerHeating, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse, boilers: PreparedOfficeBoilers): PreparedOfficeHotWater {
+  const { pipes } = declared, drawsOf = prepareDrawsFromBoiler(declared, { id: groupId, area }, boilers.names.generationId, lengthM, ofUse);
   const tank = declared.kind === 'TANK_OF_THE_BOILER' ? prepareSharedBoilerTank(tankOfBoiler(declared), { kind: boiler.kind, ...boilers.names, location: boiler.location }, bufferFactor, watts(boilers.powerW), 1) : undefined;
   if (tank !== undefined && !(pipes.temperatureC <= 55)) throw new Error('The water leaves the tank of the boiler at 55 °C at the most (Annexe III Eq. 1948).');
   const boilerWaterC = declared.kind === 'FROM_THE_BOILER' ? declared.boilerWaterC : 0;
@@ -140,15 +150,13 @@ export function prepareWaterOfBoiler(declared: OfficeWaterOfBoiler, { boiler, bu
   }
 
   function hourOf(endHour: number, { coldWaterTemperature, temperature: outdoorC }: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState, rooms: RoomSeasons): OfficeHotWaterHour {
-    if (coldWaterTemperature === undefined) throw new Error('The hot water of offices needs the temperature of the cold water of every hour.');
-    const demand = demandOf.evaluate({ groupId, emitterId: names.emitterId, endHour, coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour, temperature: coldWaterTemperature } }), drawOccurred = demand.energyDemand > 0;
-    const secondary = calculateDhStorageSecondaryDistributionHour(network, { hour: endHour, groupId, meanAirTemperature, drawOccurred, previousDraw: { endHour: endHour - 1, occurred: previous.drew === true } });
-    const { ofWater, deliveredWh, owedWh, lossWh, checkpoint } = supply(endHour, demand.energyDemand + secondary.pipeLoss, coldWaterTemperature, previous, { rooms, outdoorC });
+    const { drew, coldC, atTapsWh, pipeLossWh, askedWh, recovered: fromPipes } = drawsOf(endHour, coldWaterTemperature, meanAirTemperature, previous);
+    const { ofWater, deliveredWh, owedWh, lossWh, checkpoint } = supply(endHour, askedWh, coldC, previous, { rooms, outdoorC });
     // Eqs. 1961, 1962 and 2362: tanks in the heated rooms warm them, as the boilers do.
-    const fromTank = recoverGasGeneration(wattHours(boiler.location === 'HEATED_VOLUME' ? lossWh : 0)), fromPipes = secondary.recoveredForNextHour;
-    return { atTapsWh: demand.energyDemand, drawnFromTanksWh: deliveredWh, notServedWh: owedWh, pipeLossWh: secondary.pipeLoss, tankLossWh: lossWh, electricityWh: ofWater.auxiliaryEnergy, fuelWh: fuelOf(ofWater),
+    const fromTank = recoverGasGeneration(wattHours(boiler.location === 'HEATED_VOLUME' ? lossWh : 0));
+    return { atTapsWh, drawnFromTanksWh: deliveredWh, notServedWh: owedWh, pipeLossWh, tankLossWh: lossWh, electricityWh: ofWater.auxiliaryEnergy, fuelWh: fuelOf(ofWater),
       hotWaterTime: ofWater.runtimeRatio, givenWh: ofWater.suppliedEnergy,
-      next: { tank: checkpoint, drew: drawOccurred, owedWh: tank === undefined ? owedWh : 0, recovered: { convective: watts(fromTank.convective + fromPipes.convective), radiative: watts(fromTank.radiative + fromPipes.radiative) } } };
+      next: { tank: checkpoint, drew, owedWh: tank === undefined ? owedWh : 0, recovered: { convective: watts(fromTank.convective + fromPipes.convective), radiative: watts(fromTank.radiative + fromPipes.radiative) } } };
   }
   return {
     // The tanks begin the year warm, and the heating is in season then (p. 85).

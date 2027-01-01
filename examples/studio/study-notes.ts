@@ -356,6 +356,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
   NO_CEP_OF_GROUPS:
     'Un autre groupe de la zone a des équipements dont l’énergie n’est pas calculée. Les groupes partagent leur air et peut-être leurs équipements : aucun d’eux n’a donc de Cep.',
+  PLANT_OF_SEVERAL_USES:
+    'La chaufferie ou la sous-station sert plusieurs usages du bâtiment. Ce qu’elle consomme à chaque heure dépend de ce que tous demandent : nous les calculons ensemble. Chacun compte selon ce qu’il demande, et la chaleur que l’équipement perd dans les locaux se partage selon les surfaces, ce que le texte ne dit pas clairement (annexe III, éq. 988 à 998, AMB-462). Aucune étude avec une telle production n’a encore été comparée.',
   SHARED_PLANT:
     'Des émetteurs électriques ou un ballon d’eau chaude servent plusieurs groupes. Chaque groupe reçoit sa part de l’électricité selon ce qu’il demande dans l’heure, et de la chaleur que perd un ballon selon sa surface (annexe III, éq. 988 à 998, AMB-492).',
   WATER_PIPE_LENGTHS:
@@ -398,6 +400,8 @@ const readInEnglish: Partial<Record<Code, string>> = {
     'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
   MEAN_HOME:
     'Several homes described together. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+  PLANT_OF_SEVERAL_USES:
+    'The boiler room or the substation serves several uses of the building. What it uses in each hour depends on what all of them ask for: we calculate them together. Each counts by what it asks for, and the heat that the equipment loses in the rooms is divided by floor area, which the text does not say clearly (Annexe III, Eqs. 988 to 998, AMB-462). No study with such a plant has been compared yet.',
   BUILDINGS_ON_ONE_PLANT:
     'The heating plant also serves other buildings of the file. What it uses in each hour depends on what all of them ask for: we calculate them together, and each keeps its own Cep (Annexe III, Eqs. 993 to 1004, AMB-256).',
   SHARED_ELECTRIC_GENERATOR:
@@ -1067,6 +1071,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Variation spatiale des radiateurs', 'Variation in space of the radiators'),
     L('classe de l’air soufflé, telle qu’elle est dans le fichier', 'class for blown air, as it is in the file')
   ],
+  PLANT_OF_SEVERAL_USES: () => [
+    L('Chauffage commun à plusieurs usages', 'Heating shared by several uses'),
+    L('calcul jamais comparé à une étude', 'calculation never compared with a study')
+  ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
     L('calcul jamais comparé à une étude', 'calculation never compared with a study')
@@ -1513,8 +1521,22 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   SHARED_GENERATION: () => [
     L('un équipement commun à plusieurs usages', 'equipment shared by several uses'),
     L(
-      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert cette partie du bâtiment et une autre. Nous ne savons pas encore partager ses pertes entre elles : ni l’une ni l’autre n’a donc de DH ici. Le Bbio n’en dépend pas.',
-      'A boiler, a heat pump, a substation or a tank serves this part of the building and another. We cannot divide its losses between them yet, so neither has a DH here. Bbio does not depend on it.'
+      'Ce qui chauffe cette partie du bâtiment en sert aussi une autre. Nous savons le calculer pour des chaudières et des réseaux de chaleur, si le fichier donne tout ce qu’il faut pour chaque partie. Ici, des valeurs manquent ou l’équipement est d’une autre sorte. Le Bbio n’en dépend pas.',
+      'What heats this part of the building also serves another. We can calculate that for boilers and heat networks, if the file gives all that is needed for each part. Here values are missing, or the equipment is of another kind. Bbio does not depend on it.'
+    )
+  ],
+  SHARED_PIPES: () => [
+    L('des canalisations communes à plusieurs usages', 'pipes shared by several uses'),
+    L(
+      'Les mêmes canalisations de chauffage ou d’eau chaude mènent à cette partie du bâtiment et à une autre. Nous ne savons pas encore partager leurs pertes. Le Bbio n’en dépend pas.',
+      'The same pipes for heating or hot water lead to this part of the building and to another. We cannot divide their losses yet. Bbio does not depend on them.'
+    )
+  ],
+  PLANT_WITHOUT_CEP: () => [
+    L('un chauffage commun à plusieurs usages', 'heating shared by several uses'),
+    L(
+      'Ce qui chauffe cette partie du bâtiment en sert aussi une autre. Nous les calculons avec le bâtiment entier, pour lequel il manque quelque chose. Le Bbio n’en dépend pas.',
+      'What heats this part of the building also serves another. We calculate them with the whole building, for which something is missing. Bbio does not depend on it.'
     )
   ],
   SHARED_WITH_OTHER_BUILDING: () => [

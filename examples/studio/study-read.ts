@@ -476,7 +476,8 @@ const sharedByUses = (blockers: readonly EquipmentNote[]): StudyEquipment => ({
   mapped: [],
   approximated: [],
   machines: [],
-  dated: true
+  // The page asks for the date when nothing else is missing.
+  dated: blockers.every(({ code }) => code !== 'PERMIT_DATE')
 })
 /** The machines are listed by building, and the file does not list them by use. */
 const unlisted = <Own extends { equipment: StudyEquipment }>(part: Own): Own => ({
@@ -542,6 +543,11 @@ const ofOtherUse = ({ use, equipment }: EquippedUse, mine: readonly EquipmentNot
 }
 const withResults = (last: OpenedStudy['last'], fileResults: Results | undefined): OpenedStudy['last'] =>
   fileResults ? { ...last, report: { ...last.report, fileResults } } : last
+/** Said of each use on it. */
+const commonPlant: EquipmentNote = {
+  code: 'PLANT_OF_SEVERAL_USES',
+  message: 'Boilers or a heat network serve several uses of the building (AMB-462).'
+}
 interface EquippedUse extends ReadBuilding {
   use: Use
 }
@@ -583,9 +589,10 @@ function readUse(
     ]),
     dated = all.every(({ equipment }) => equipment.dated),
     open = !cep.length,
+    onPlant = read.uses.find(own => own.use === use)!.onCommonPlant,
     // Without a Cep the year of DH is that of the equipment which DH needs.
     { last, equipment, parts, shared } =
-      open || use !== 'homes'
+      open || onPlant || use !== 'homes'
         ? mine
         : equippedUse(
             text,
@@ -597,7 +604,9 @@ function readUse(
           ),
     told = (own: StudyEquipment): StudyEquipment => ({
       ...own,
-      blocked: { dh: own.blocked.dh, cep },
+      // On a plant of several uses a DH needs all that the Cep needs.
+      blocked: { dh: onPlant ? cep : own.blocked.dh, cep },
+      ...(onPlant && { approximated: [...own.approximated, commonPlant] }),
       dated,
       ...(read.withoutPublishedCep.length ? { byText: read.withoutPublishedCep } : {})
     }),

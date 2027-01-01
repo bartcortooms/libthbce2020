@@ -19,10 +19,11 @@ export class NoteLines<Code extends string> {
 /** Plain reading of the equipment records of one house. The envelope import keeps the account of the file. */
 export class Records {
   private readonly ledger = new Ledger()
-  constructor(readonly input: XmlNode, readonly building: XmlNode, readonly zone: XmlNode, readonly group: XmlNode) {}
+  constructor(readonly input: XmlNode, readonly building: XmlNode, readonly zone: XmlNode, readonly group: XmlNode,
+    /** The generation behind the rooms also serves another use of the building, which is not in these records. */ readonly onCommonPlant = false) {}
   /** The same reader for the other groups of the zone. */
   others(): readonly Records[] {
-    return this.list(this.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== this.group).map(group => new Records(this.input, this.building, this.zone, group))
+    return this.list(this.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== this.group).map(group => new Records(this.input, this.building, this.zone, group, this.onCommonPlant))
   }
   text(node: XmlNode | undefined, name: string) { return node && this.ledger.text(node, name) }
   number(node: XmlNode | undefined, name: string) { return node && optionalOf(this.ledger, node, name) }

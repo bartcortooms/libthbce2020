@@ -46,3 +46,7 @@ export const refuse = (when, code, where) => { if (when) throw new Refused(code,
 const OTHER = new Set(['towelGenerator'])
 /** For a field of a study that this calculation does not read. */
 export const refuseField = (when, name) => refuse(when, OTHER.has(name) ? 'EQUIPMENT' : 'UNKNOWN_FIELD', name)
+
+/** Homes on a boiler or network that also serves another use have no year of their own. */
+export const refuseWithUses = ({ kind, request }) =>
+  refuse(kind === 'house' && request.installation?.components?.some(({ installation }) => installation?.servesOtherUses), 'EQUIPMENT', 'boilers or a heat network of several uses')

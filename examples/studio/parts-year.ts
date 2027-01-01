@@ -8,6 +8,7 @@ import { computed } from './figures.ts'
 import { hasOfficeCep, hasOfficeDh } from './compile.ts'
 import { amountsOfOfficeGroups, energyOfOfficeGroups } from './office-energy.ts'
 import { divisionOf, highest, partsInZones, prepareParts } from './parts.ts'
+import { inTurn } from './in-turn.ts'
 import { yearOnPlant } from './plant-year.ts'
 import type {
   Climate,
@@ -62,7 +63,13 @@ async function together(
   cepToo: boolean,
   { days, progress }: Asked
 ): Promise<{ years: Years; amounts: Amounts | undefined; energy: PartsYear['energy'] }> {
-  const done = { bbio: 0, dh: 0, thc: 0 },
+  // Each of two zones announces its own years, and their summers can take turns with their energy. So the years are counted
+  // in a row, and the page is told of the summer first.
+  const row: Progress['mode'][] = cepToo ? ['dh', 'thc'] : ['dh'],
+    ofBoth = inTurn(2 * row.length, share => {
+      const at = Math.min(row.length - 1, Math.floor(share * row.length))
+      progress?.({ mode: row[at], completed: (share * row.length - at) * 8760, total: 8760 })
+    }),
     asked = {
       indicators: cepToo ? (['dh', 'finalEnergy', 'cep', 'cepNr'] as const) : (['dh'] as const),
       ...(days ? { hours: 'all' as const } : {})
@@ -71,25 +78,22 @@ async function together(
       const { groups, ...whole } = await simulateGroups(parts, {
         ...asked,
         ...house.together,
-        ...(progress ? { onProgress: progress } : {})
+        ...(progress ? { progressEvery: 'day' as const, onProgress: progress } : {})
       })
       return { ...whole, reports: groups }
     },
     ofGroupsInZones = async () => {
       const { zones, ...whole } = await simulateZonesOfGroups(
         partsInZones(house).map((own, z) => ({ groups: own.map(part => parts[part]), ...house.zones?.[z] })),
-        { ...asked, ...(progress ? { onProgress: progress } : {}) }
+        { ...asked, progressEvery: 'day', onProgress: ofBoth }
       )
       return { ...whole, reports: zones.flatMap(({ groups }) => groups) }
     },
     ofZones = async () => {
       const { zones, ...whole } = await simulateZones(parts, {
         ...asked,
-        // Each year is announced once for each part.
-        onProgress({ mode, completed, total }) {
-          progress?.({ mode, completed: (done[mode] * total + completed) / 2, total })
-          if (completed === total) done[mode] = 1
-        }
+        progressEvery: 'day',
+        onProgress: ofBoth
       })
       return { ...whole, reports: zones }
     },
@@ -122,7 +126,7 @@ async function officesTogether(
             indicators: ['dh'],
             ...hours,
             ...house.together,
-            ...(progress ? { onProgress: progress } : {})
+            ...(progress ? { progressEvery: 'day' as const, onProgress: progress } : {})
           })
         : undefined,
     years: Years = [...(summer?.groups ?? [])]
@@ -138,6 +142,7 @@ async function officesTogether(
       ...house.together,
       // The year of the allowance and that of the energy are one to the page.
       ...(progress && {
+        progressEvery: 'day' as const,
         onProgress: ({ mode, completed, total }: Progress) =>
           progress({ mode: 'thc', completed: (completed + (mode === 'thc' ? total : 0)) / 2, total })
       })
@@ -161,6 +166,7 @@ async function summersOf(parts: readonly (Study | undefined)[], { days, progress
         (await simulate(part, {
           indicators: ['dh'],
           ...(days ? { hours: 'all' as const } : {}),
+          progressEvery: 'day',
           onProgress: ({ mode, completed, total }) =>
             progress?.({ mode, completed: (i * total + completed) / parts.length, total })
         }))
@@ -168,7 +174,7 @@ async function summersOf(parts: readonly (Study | undefined)[], { days, progress
   return years
 }
 /** What the pictures of DH need of one part. Its Cep stays out: the page gives that of the building. */
-function partYear(year: Report | undefined): PartYear | undefined {
+export function partYear(year: Report | undefined): PartYear | undefined {
   if (!year) return
   const { hours, ...report }: Report = {
       ...year,
@@ -199,7 +205,7 @@ async function addPlant(
   return year?.curves ?? {}
 }
 /** The DH of a building is that of the part with the highest. */
-function addHighest(report: AnnualReport, years: Years = []) {
+export function addHighest(report: AnnualReport, years: Years = []) {
   const top = highest(years.map(year => (computed(year?.dh) ? year.dh.value : undefined)))
   if (top !== undefined) Object.assign(report, { dh: years[top]!.dh })
 }
@@ -215,7 +221,7 @@ export async function yearOfParts(house: InParts, climate: Climate, asked: Asked
     { hours, ...first } = await simulate(figs.includes('bbio') ? assume(whole) : whole, {
       indicators: ['bbio'],
       ...(days ? { hours: 'all' as const, heatBudget: true, heatBudgetDays: days } : {}),
-      ...(progress ? { onProgress: progress } : {})
+      ...(progress ? { progressEvery: 'day' as const, onProgress: progress } : {})
     }),
     report = first as AnnualReport
   early?.(report)

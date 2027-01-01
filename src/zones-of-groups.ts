@@ -1,4 +1,4 @@
-import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
+import type { SharedByUses } from './uses-on-one-plant.js'
 import { version } from './simulate.js'
 import { check, checkSettle, same } from './common-plant.js'
 import { HouseInputError } from './input.js'
@@ -58,8 +58,8 @@ type Declared = ReturnType<typeof zoneOfGroups>['declared'][number]
 export async function simulateZonesOfGroups(zones: readonly ZoneStudies[], options: ZonesOfGroupsOptions = {}): Promise<ZonesOfGroupsReport> {
   return zonesOfUse(zones, options)
 }
-/** @internal The same for the flats of a building with other uses. `beyond`: those under the same panels (AMB-652). */
-export async function zonesOfUse(zones: readonly ZoneStudies[], { settle, ...options }: ZonesOfGroupsOptions, beyond?: PanelsOfUses): Promise<ZonesOfGroupsReport> {
+/** @internal The same for the flats of a building with other uses. `beyond`: those under the same panels (AMB-652) or on the same plant (AMB-462). */
+export async function zonesOfUse(zones: readonly ZoneStudies[], { settle, ...options }: ZonesOfGroupsOptions, beyond?: SharedByUses): Promise<ZonesOfGroupsReport> {
   const { indicators = ['dh'] } = options
   checkIndicators(indicators)
   checkSettle(settle)

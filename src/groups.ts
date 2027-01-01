@@ -1,4 +1,4 @@
-import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
+import type { SharedByUses } from './uses-on-one-plant.js'
 import { version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
 import { check, checkSettle, same, type SettleOption } from './common-plant.js'
@@ -106,8 +106,8 @@ export function zoneOfGroups(studies: readonly Study[], { hall, houses }: Pick<G
 export async function simulateGroups(studies: readonly Study[], options: GroupsOptions = {}): Promise<GroupsReport> {
   return groupsOfUse(studies, options)
 }
-/** @internal The same for one use of a building. `beyond`: the other uses under the same panels (AMB-652). */
-export async function groupsOfUse(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions, beyond?: PanelsOfUses): Promise<GroupsReport> {
+/** @internal The same for one use of a building. `beyond`: the other uses under the same panels (AMB-652) or on the same plant (AMB-462). */
+export async function groupsOfUse(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions, beyond?: SharedByUses): Promise<GroupsReport> {
   if (haveOffices(studies)) return simulateOfficeGroups(studies, { ...options, ...(hall && { hall }), ...(houses && { houses }) }, beyond)
   const { indicators = ['dh'] } = options
   checkIndicators(indicators)

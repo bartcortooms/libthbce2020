@@ -29,7 +29,7 @@ import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { useWords } from '../examples/studio/use-words.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings, joined, withPanels } from './rsee-homes.js'
-import { besideOffices, besideTwoZones, flats, mixed, officesInGroups, onOneHeater, withResults } from './rsee-mixed-file.js'
+import { besideOffices, besideTwoZones, flats, mixed, officesInGroups, onOneHeater, onOnePlant, withResults } from './rsee-mixed-file.js'
 import { equipped, taught, withUnits } from './rsee-office-groups-file.js'
 import { besideEachOther, roomsFile, usedAs } from './rsee-teaching-file.js'
 
@@ -46,6 +46,14 @@ const yearOf = async (study, rules = 'closest') => {
   await worker.onmessage({ data: { type: 'run', run: 1, house, rules } })
   const answer = said.at(-1)
   expect(answer.type, answer.message).toBe('result')
+  // The wait for the other uses goes on evenly where that for the part on screen ends. A step comes every 80 ms.
+  const order = ['bbio', 'dh', 'thc'],
+    at = said
+      .filter(({ type }) => type === 'progress')
+      .map(({ mode, completed, total }) => order.indexOf(mode) + completed / total)
+  expect(at).toEqual(at.toSorted((a, b) => a - b))
+  expect(at.at(-1)).toBeCloseTo(Math.ceil(at.at(-1) - 1e-9), 9)
+  expect(Math.max(...at.slice(1).map((share, i) => share - at[i]))).toBeLessThan(0.4)
   return { inputs: {}, house, ...answer }
 }
 /** The Cep of the building by the library, from the same file. */
@@ -136,6 +144,22 @@ describe('a building with homes and offices', () => {
     const sum = ({ produced: values }) => values.reduce((all, Wh) => all + Wh, 0)
     expect(sum(run.curves.energy) / produced(run.report)).toBeCloseTo(1, 5)
     expect(sum(beside.curves.energy) / produced(beside.report)).toBeCloseTo(1, 5)
+  }, 240000)
+
+  it('calculates flats and offices on one boiler together, for DH too (AMB-462)', async () => {
+    const xml = onOnePlant(),
+      [homes, offices] = ['homes', 'offices'].map(use => opened(xml, use)),
+      whole = await libraryOf(xml)
+    for (const [i, study] of [homes, offices].entries()) {
+      expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
+      expect(study.equipment.approximated.map(({ code }) => code)).toContain('PLANT_OF_SEVERAL_USES')
+      const { report, curves } = await yearOf(study)
+      expect(report.dh.value).toBe(whole.uses[i].zones[0].groups[0].dh.value)
+      expect(report.cep.value).toBeCloseTo(whole.uses[i].cep.value, 9)
+      expect(report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
+      expect(report.ofBuilding.areaM2).toBe(whole.areaM2)
+      expect(Object.keys(curves)).toEqual(expect.arrayContaining(['summer', 'energy']))
+    }
   }, 240000)
 
   it('has the figures of the library for the building and for each part, and no Cep by the text when one part has no hot water', async () => {
@@ -268,8 +292,8 @@ describe('a building with homes and offices', () => {
         run = await yearOf(study)
       expect(standingOf(study, 'dh')).toBe('blocked')
       expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
-        [expect.stringMatching(/sert cette partie du bâtiment et une autre\..*Le Bbio n’en dépend pas/)],
-        [expect.stringMatching(/serves this part of the building and another\..*Bbio does not depend on it/)]
+        [expect.stringMatching(/chauffe cette partie du bâtiment en sert aussi une autre\..*Le Bbio n’en dépend pas/)],
+        [expect.stringMatching(/heats this part of the building also serves another\..*Bbio does not depend on it/)]
       ])
       expect(computed(run.report.bbio)).toBe(true)
       expect(run.report.ofBuilding.value).toBeGreaterThan(0)
