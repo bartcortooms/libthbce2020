@@ -11,7 +11,7 @@ import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indir
 import { hotWaterLoopIssue, loopsTogether, type HotWaterLoop } from '../core/thermal-model/hot-water-loop.js';
 import type { AirAtExtractHeatPump } from '../core/generation/extract-air-heat-pump.js';
 import type { SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
-import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import { densityWithVapour, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { prepareExtractedAir, type ExtractedAirHour } from '../core/ventilation/extracted-air.js';
 import { type Celsius, kelvin, kelvinToCelsius, watts, wattHours, type Kelvin, type WattHours } from '../utils/units.js';
@@ -232,7 +232,7 @@ export function prepareExtractedAirOf(system: ThermodynamicWaterHeaterSystem | u
   const machines = heaters.map(({ generator }) => 'extractedAir' in generator && generator.extractedAir ? prepareExtractedAir(ventilation, generator.extractedAir) : undefined);
   return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): Pick<WaterHeatersHourInput, 'extractedAir' | 'extractedAirOfEach'> => {
     if (machines.every(machine => machine === undefined)) return {};
-    const each = machines.map(airOfUnit => airOfUnit?.({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }));
+    const each = machines.map(airOfUnit => airOfUnit?.({ roomC: rooms.temperature, roomDensityKgPerM3: densityWithVapour(rooms), outdoorC }));
     return isPlain(system!) ? { extractedAir: each[0]! } : { extractedAirOfEach: each };
   };
 }
@@ -242,7 +242,7 @@ export function prepareAirOfHeatPump(system: Pick<ResidentialSharedHpStorageSyst
   const airOf = (heatPump: SharedHeatPumpDeclaration | undefined) => {
     const air = heatPump?.kind === 'SHARED_EXTRACTED_AIR_WATER' ? prepareExtractedAir(ventilation, heatPump.extractedAir) : undefined;
     return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): AirAtExtractHeatPump | undefined => air === undefined ? undefined
-      : { ...air({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }), roomDensityKgPerM3: rooms.density };
+      : { ...air({ roomC: rooms.temperature, roomDensityKgPerM3: densityWithVapour(rooms), outdoorC }), roomDensityKgPerM3: densityWithVapour(rooms) };
   };
   const first = airOf(system?.heatPump), others = system?.unlikeHomes?.heatPumps.map(item => airOf(item.system.heatPump));
   return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): Pick<HeatPumpsOfGroupHourInput, 'extractedAir' | 'extractedAirOfOthers'> => {
