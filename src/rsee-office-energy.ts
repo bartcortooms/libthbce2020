@@ -118,10 +118,11 @@ function coilsOf(records: Records, units: readonly OfficeBalancedUnit[], heating
   const circuits = heating ? circuitsOfUnits(heating) : [], onWater = heating ? unitsOnWater({ unit: units[0] ?? 'NONE', otherUnits: units.slice(1) }, heating) : []
   const reaches = (side: 'warm' | 'cold', has: (unit: OfficeBalancedUnit) => boolean) => circuits.length === Math.max(1, onWater.length) && circuits.every((own, i) => (own[side] !== undefined) === (onWater[i] !== undefined && has(onWater[i]!))) && onWater.filter(has).length === number(has)
   const warms = (unit: OfficeBalancedUnit) => (unit.preheating ?? roomCoilsOf(unit).heating) !== undefined, cools = (unit: OfficeBalancedUnit) => (unit.precooling ?? roomCoilsOf(unit).cooling) !== undefined, protects = ({ frostProtection }: OfficeBalancedUnit) => frostProtection !== undefined
+  const frostOnWater = units.some(({ frostProtection }) => frostProtection !== undefined && frostProtection.heatedBy === undefined)
   return {
     // A coil that warms the supplied air needs its heat from the plant, and pipes to a coil need the coil.
     preheating: (!heating || reaches('warm', isWarmed)) && (without('Is_Prechaud') || number(warms) === count('Is_Prechaud')),
-    frost: without('Is_Antigel') || (number(protects) === count('Is_Antigel') && (!heating || (heating.kind === 'AIR_TO_WATER_CIRCUITS' && reaches('warm', isWarmed)))),
+    frost: without('Is_Antigel') || (number(protects) === count('Is_Antigel') && (!heating || !frostOnWater || (heating.kind === 'AIR_TO_WATER_CIRCUITS' && reaches('warm', isWarmed)))),
     cooling: without('Is_Prefroid') || (number(cools) === count('Is_Prefroid') && reaches('cold', cools)),
     humidity: without('Is_ChaudHR')
   }

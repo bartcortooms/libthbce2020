@@ -1,7 +1,7 @@
 // The DH of offices and higher education in one or several groups from a study file (AMB-486 and AMB-488). All files are invented.
 import { expect, it } from 'vitest'
 import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
-import { change, networkOffice, officeFile } from './rsee-office-file.js'
+import { change, electricOffice, networkOffice, officeFile } from './rsee-office-file.js'
 import { aired, cut, cutOf, equipped, floorArea, taught, recirculating, twoUnits, withUnits } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
@@ -58,6 +58,23 @@ it('gives each unit of the same rooms whose air water warms its own circuit, and
   const file = networkOffice(), two = cutOf(file, file.match(/<Groupe>.*?<\/Groupe>/s)[0], [0.3, 0.7]), last = two.lastIndexOf('<Id_Dist_1re>3<')
   const [{ declaration, withoutCep }] = importRseeOfficeGroups(two.slice(0, last) + two.slice(last).replace('>3<', '>4<')).groups
   expect([codes(withoutCep), checked(declaration).dh.status]).toEqual([['OFFICE_PREHEATING'], 'ready'])
+})
+
+it('reads a coil as electric when its network has no water and leads to electric heaters, also in a unit for several groups (AMB-660)', () => {
+  const heater = '<Generation><Index>6</Index><Generateur_Collection><Generateur_Effet_Joule><Rdim>1</Rdim><Pmax>5</Pmax><Id_Fou_Gen>1</Id_Fou_Gen></Generateur_Effet_Joule></Generateur_Collection></Generation>'
+  const network = coil => `<Distribution_CTA_Chaud><Type_2nd>0</Type_2nd><Id_Gen>6</Id_Gen><${coil}>1</${coil}></Distribution_CTA_Chaud>`, frost = '<Is_Antigel>1</Is_Antigel><T_sec_h_rep_LIM>2</T_sec_h_rep_LIM>', heatedBy = 'ELECTRICITY'
+  const warm = change(electricOffice, ['<Is_Prechaud>0<', `<T_ex_prechaud>14</T_ex_prechaud><T_cons_prechaud>18</T_cons_prechaud>${frost}<Distribution_CTA_Chaud_Collection>${network('Is_Prechaud')}${network('Is_Antigel')}</Distribution_CTA_Chaud_Collection><Is_Prechaud>1<`], ['</Generation_Collection>', heater + '</Generation_Collection>'])
+  const status = ({ declaration }) => compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight.thc.status
+  const own = importRseeOffice(warm), { declaration: { officeEquipment: { ventilation, heating } } } = own
+  expect(ventilation.unit).toMatchObject({ preheating: { outdoorBelowC: 14, supplyC: 18, heatedBy }, frostProtection: { staleAirAboveC: 2, heatedBy } })
+  expect([heating.kind, heating.nominalPowerW, codes(own.withoutCep), status(own)]).toEqual(['ELECTRIC', 6000, [], 'ready'])
+  expect(codes(own.mapped)).toContain('OFFICE_ELECTRIC_COIL')
+  for (const group of importRseeOfficeGroups(cutOf(warm, warm.match(/<Groupe>.*?<\/Groupe>/s)[0], [0.3, 0.7])).groups) expect([codes(group.withoutCep), group.declaration.officeEquipment.ventilation.unit.preheating.heatedBy]).toEqual([[], heatedBy])
+  // Against frost by electricity, and behind the exchanger by the water of the network.
+  const both = importRseeOffice(change(networkOffice(), ['</Distribution_CTA_Chaud_Collection>', network('Is_Antigel') + '</Distribution_CTA_Chaud_Collection>' + frost], ['</Generation_Collection>', heater + '</Generation_Collection>'])), { unit } = both.declaration.officeEquipment.ventilation
+  expect([unit.preheating.heatedBy, unit.frostProtection.heatedBy, codes(both.withoutCep), status(both)]).toEqual([undefined, heatedBy, [], 'ready'])
+  // Water from a boiler that is not there stays a gap.
+  expect(codes(importRseeOffice(warm.replaceAll('<Type_2nd>0<', '<Type_2nd>1<')).withoutCep)).toContain('OFFICE_PREHEATING')
 })
 
 it('gives the Cep of groups that share their heaters and their tank, which is that of one group (AMB-492)', async () => {

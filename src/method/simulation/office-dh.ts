@@ -236,7 +236,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const waterAtFirst: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir),
       inlets: moist, internalProductionKgPerS: moistureOf(zone, group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
     // In Th-D the water of the rooms keeps the air of the first calculation, also where the unit then heats them (AMB-658).
-    const { coils } = afterRooms(ventilation, air, now, warmth, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterAtFirst);
+    const { coils, electricCoilsWh } = afterRooms(ventilation, air, now, warmth, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterAtFirst);
     const { finalState } = heating.thermal;
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
@@ -249,7 +249,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const contribution = accumulator.add(dh), need = heating.ungatedEmitterEnergyRequest;
     const warm = yield* warmth.hour({ endHour, climate, authorized: authorization.heatingAuthorized, askedWh: heating.emitterEnergyRequest, inSeasonWh: need, coils, air: { mean: heating.thermal.meanTemperatures.air, end: state.air } });
     pipeHeat = warm.recovered;
-    season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh });
+    season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh + electricCoilsWh });
     recording?.onHour?.({ ventilation: air, row: comfortHour({ ...gains, legalHour: hourOfDay, openingExchange },
       { injectedRecoveredHeat: gains.other, heating, moisture, airflow: flow, heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: residualKgPerS, ...moved.ofComfort, ...(balance.fromGroups && { fromGroups: balance.fromGroups }) }, dh, contribution, need, moved.fan) });
   }

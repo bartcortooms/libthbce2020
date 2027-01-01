@@ -274,6 +274,21 @@ export function withTwoUnits(seed) {
   return declaration
 }
 export const twoUnits = (from, number) => rooms(from, number, withTwoUnits)
+/** A ventilation unit with electric coils beside electric heaters, a heat network, boilers or machines that may cool its air too (AMB-660). */
+export function withElectricCoils(seed) {
+  const declaration = [randomOffices, withNetwork, withBoilers, withCircuits][seed % 4](seed), { ventilation: { unit }, heating } = declaration.officeEquipment, { one, chance } = dice(seed + 24e6)
+  if (unit === 'NONE') return withElectricCoils(seed + 1000)
+  const warm = chance(0.7), frost = unit.exchanger !== 'NONE' && (!warm || chance(0.5)), cold = heating.airUnit?.cold
+  delete unit.preheating
+  delete unit.frostProtection
+  delete heating.airUnit
+  if (cold) heating.airUnit = { cold }
+  if (!warm && !frost) return withElectricCoils(seed + 1000)
+  if (warm) unit.preheating = { outdoorBelowC: one([12, 15]), supplyC: one([17, 19]), heatedBy: 'ELECTRICITY' }
+  if (frost) unit.frostProtection = { staleAirAboveC: one([1, 5]), heatedBy: 'ELECTRICITY' }
+  return declaration
+}
+export const electricCoils = (from, number) => rooms(from, number, withElectricCoils)
 /** Ceiling fans in offices or teaching, a canteen or a hall, of one or two types with each of the three controls (§8.32, AMB-659). They have rooms of 12 to 18 m² a fan, and never more than are in use. */
 export function withCeilingFans(seed) {
   const declaration = randomOffices(seed, [randomPart, randomPart, randomCanteen, randomHall][seed % 4]), { area } = declaration.building.zones[0].groups[0], { one, chance, between } = dice(seed + 23e6)

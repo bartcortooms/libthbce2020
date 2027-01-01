@@ -1,4 +1,4 @@
-// The electric coils in the balanced ventilation of homes from a study file (AMB-435 and AMB-436).
+// The electric coils in balanced ventilation from a study file, of homes (AMB-435 and AMB-436) and of offices and teaching (AMB-660).
 import type { DhDoubleFlowSystem } from './method/core/ventilation/dh-double-flow.js'
 import { heaterName } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
@@ -34,10 +34,25 @@ function onlyElectric(generation: XmlNode): boolean {
   return generators.length > 0 && !tanks.length && generators.every(item => item.name === heaterName && numberIn(item, 'Id_Fou_Gen') === 1)
 }
 
-/** @internal The study of homes: that of the file, with the generations of coils set apart. */
-export function readHomes(xml: string, ledger: Ledger): ReturnType<typeof readStudy> {
+/** @internal The study of the file, with the generations of coils set apart. */
+export function readPlant(xml: string, ledger: Ledger): ReturnType<typeof readStudy> {
   const source = readStudy(xml, ledger)
   return { ...source, input: setApart(source.input) }
+}
+
+/** The generation behind a network to coils, when it has electric heaters alone and the network no water. */
+function isElectricNetwork(records: Records, network: XmlNode | undefined) {
+  const generations = [ofAir, 'Generation_Collection'].flatMap(name => records.list(records.input, name, 'Generation')), index = records.number(network, 'Id_Gen')
+  const generation = generations.find(item => index !== undefined && records.number(item, 'Index') === index)
+  return records.number(network, 'Type_2nd') === 0 && generation !== undefined && onlyElectric(generation)
+}
+const networksOf = (records: Records, unit: XmlNode) => records.list(unit, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')
+/** The networks of a unit that bring water to its coils. */
+export const networksOnWater = (records: Records, unit: XmlNode) => networksOf(records, unit).filter(network => !isElectricNetwork(records, network))
+/** Whether electricity warms this coil. Annexe III pp. 610 and 615: each coil hangs on one network, also a coil with a heating element, which has no pipes. */
+export function isElectricCoil(records: Records, unit: XmlNode, service: 'Is_Prechaud' | 'Is_Antigel') {
+  const own = networksOf(records, unit).filter(network => records.number(network, service) === 1)
+  return own.length === 1 && isElectricNetwork(records, own[0])
 }
 
 /** What the winter side of a unit is in a declaration. */
@@ -45,17 +60,9 @@ export interface WinterSide { readonly preheating: DhDoubleFlowSystem['extras'][
 
 /** The electric coils of a unit, or undefined when something in its winter side is not calculated: a coil on water, a missing value or a humidifier. */
 export function winterSideOf(records: Records, unit: XmlNode): WinterSide | undefined {
-  const generations = [ofAir, 'Generation_Collection'].flatMap(name => records.list(records.input, name, 'Generation'))
-  const networks = records.list(unit, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')
-  // Annexe III pp. 610 and 615: each coil hangs on one network, also a coil with a heating element, which has no pipes.
-  const electric = (service: string) => {
-    const own = networks.filter(network => records.number(network, service) === 1), [network] = own, index = records.number(network, 'Id_Gen')
-    const generation = generations.find(item => index !== undefined && records.number(item, 'Index') === index)
-    return own.length === 1 && records.number(network, 'Type_2nd') === 0 && generation !== undefined && onlyElectric(generation)
-  }
   if (!records.off(unit, 'Is_ChaudHR', 'Type_Humidification')) return undefined
   const flags = ['Is_Prechaud', 'Is_Antigel'].map(name => records.number(unit, name) ?? 0), [warms, protects] = flags
-  if (flags.some(flag => flag !== 0 && flag !== 1) || (warms && !electric('Is_Prechaud')) || (protects && !electric('Is_Antigel'))) return undefined
+  if (flags.some(flag => flag !== 0 && flag !== 1) || (warms && !isElectricCoil(records, unit, 'Is_Prechaud')) || (protects && !isElectricCoil(records, unit, 'Is_Antigel'))) return undefined
   const outdoorBelowC = records.number(unit, 'T_ex_prechaud'), supplyC = records.amount(unit, 'T_cons_prechaud'), limit = records.number(unit, 'T_sec_h_rep_LIM')
   if ((warms && (outdoorBelowC === undefined || !supplyC)) || (protects && !(Math.abs(limit ?? Number.NaN) <= 10))) return undefined
   return { preheating: warms ? { kind: 'ELECTRIC_COIL', outdoorBelowC: outdoorBelowC!, supplyC: supplyC! } : 'NONE', frostProtection: protects ? 'ELECTRIC_COIL' : 'NONE' }

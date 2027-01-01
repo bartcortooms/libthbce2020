@@ -17,7 +17,7 @@ import { bbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput,
 import { calculateThCHeatingStep, resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, densityWithoutHumidity, densityWithVapour } from '../core/ventilation/air-state.js';
 import { controlSeasonOf, prepareThCBayOpenings } from '../core/ventilation/dh-bay-opening.js';
-import { hasCoil, prepareOfficeVentilation, roomCoilsOf, unitsOf, type OfficeBalancedUnit, unitRules } from '../core/ventilation/office-ventilation.js';
+import { hasCoil, isWarmed, prepareOfficeVentilation, roomCoilsOf, unitsOf, type OfficeBalancedUnit, unitRules } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
 import { generatorRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
@@ -103,9 +103,9 @@ function requireSuppliedAir(unit: OfficeBalancedUnit | undefined, heating: Offic
 }
 /** Each coil in the ventilation unit gets its water from a circuit, and each circuit has its coil. */
 function requireCoilCircuits(unit: OfficeBalancedUnit | undefined, { warm, cold }: CircuitsOfUnit) {
-  const { heating: warmRooms, cooling: coldRooms } = unit ? roomCoilsOf(unit) : {}, isWarm = (unit?.preheating ?? unit?.frostProtection ?? warmRooms) !== undefined, isCold = (unit?.precooling ?? coldRooms) !== undefined;
+  const { cooling: coldRooms } = unit ? roomCoilsOf(unit) : {}, isWarm = unit !== undefined && isWarmed(unit), isCold = (unit?.precooling ?? coldRooms) !== undefined;
   if (isWarm !== (warm !== undefined)) {
-    throw new Error('A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.');
+    throw new Error('A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit. For a coil with a heating element give heatedBy.');
   }
   if (isCold !== (cold !== undefined)) throw new Error('The cold coil of the ventilation unit needs a circuit of cold water: give officeEquipment.ventilation.unit.precooling or recirculation.coils.cooling, and officeEquipment.heating.airUnit.cold together.');
 }
@@ -124,6 +124,9 @@ function coolingControl(cooling: PreparedOfficeHeating['cooling'], season: Resid
     return { authorized, ofUnit: { coolingSeason: authorized, ownCoolingSeason: season.getAuthorization().coolingAuthorized }, restarting: restart.active, askOf: (askedWh: number) => ({ askedWh, authorized }), ofRooms: { cooling: { emitter: cooling.emitter, coolingSetpoint: celsiusToKelvin(timetable.at(iteration).cooling), restartCoolingSetpoint: celsiusToKelvin(target), effectiveCoolingAuthorized: authorized } } };
   };
 }
+
+/** Eq. 843, p. 555: a unit for several groups warms its air while one of them is in its season. A group whose own season is over then uses electricity for it, and its season does not count that (Eqs. 71 to 78, AMB-660). */
+const inOwnSeason = (authorized: boolean, warmthWh: number) => authorized ? warmthWh : 0;
 
 /** The gas or wood of boilers, 0 for other equipment. */
 const fuelsOf = (rooms: { readonly fuelWh?: number }, water: { readonly fuelWh?: number }) => ({ fuelForHeating: rooms.fuelWh ?? 0, fuelForHotWater: water.fuelWh ?? 0 });
@@ -222,12 +225,12 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
     const waterAtFirst: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir), inlets: air.moist,
       internalProductionKgPerS: moistureOf(building.zones[0], group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
     let moisture: DhMoistureHourResult | undefined;
-    const { coils, fansW, water: waterOfAir, byUnit } = afterRooms(ventilation, supplied, now, heaters, { heatWh: heating.emitterEnergyRequest, coldWh: coldAskedWh, meanC: kelvinToCelsius(heating.meanTemperatures.air) }, waterAtFirst, owed);
+    const { coils, electricCoilsWh, fansW, water: waterOfAir, byUnit } = afterRooms(ventilation, supplied, now, heaters, { heatWh: heating.emitterEnergyRequest, coldWh: coldAskedWh, meanC: kelvinToCelsius(heating.meanTemperatures.air) }, waterAtFirst, owed);
     const { drawn, heat } = yield* services.hour({ climate, air: { mean: heating.meanTemperatures.air, end: heating.finalState.air }, water: tank }, { endHour, askedWh: heating.emitterEnergyRequest, ...coils, authorized,
       arriving: arrives(timetable, iteration), airDensity: densityWithVapour(previousAir), dry(rooms) { const dried = calculateDryingOfRooms(waterOfAir, rooms); moisture = dried; return dried.ofRooms; },
       restarting, outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.meanTemperatures.air),
       cooling: cold.askOf(coldAskedWh) });
-    season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0, qSysChWh: heat.freshHeatWh, ...(heaters.cooling && { qReqGenFrWh: heat.cooling.freshWh }) });
+    season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0, qSysChWh: heat.freshHeatWh + inOwnSeason(authorized, electricCoilsWh), ...(heaters.cooling && { qReqGenFrWh: heat.cooling.freshWh }) });
 
     thermal = heating.finalState;
     humidity = (moisture ?? calculateDhMoistureHour(waterOfAir)).endpoint.humidity;
@@ -238,9 +241,9 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
     pipeHeat = heat.recovered;
     owed = heat.owed;
     const { suppliedWh: coolingGivenWh, consumedWh: cooling } = heat.cooling;
-    const uses: OfficeUses = { heating: heat.consumedWh, cooling, hotWater: drawn.electricityWh, lighting: gains.lampsW, ventilation: fansW + heat.fansWh + moved.electricityWh, pumps: heat.pumpsWh, lifts: liftsOf(iteration), networkHeat: heat.networkWh, ...fuelsOf(heat, drawn), appliances: gains.appliancesW };
+    const uses: OfficeUses = { heating: heat.consumedWh + electricCoilsWh, cooling, hotWater: drawn.electricityWh, lighting: gains.lampsW, ventilation: fansW + heat.fansWh + moved.electricityWh, pumps: heat.pumpsWh, lifts: liftsOf(iteration), networkHeat: heat.networkWh, ...fuelsOf(heat, drawn), appliances: gains.appliancesW };
     for (const use of Object.keys(total) as (keyof OfficeUses)[]) total[use] += uses[use];
-    onHour?.({ hour: endHour, uses, heatingSeason: own.heatingAuthorized, restarting: restart.active, heatingAskedWh: heating.emitterEnergyRequest, heatingGivenWh: heat.suppliedWh, coolingSeason: own.coolingAuthorized, coolingAskedWh: coldAskedWh, coolingGivenWh, suppliedAirAskedWh: coils.airUnitWh, suppliedAirColdAskedWh: coils.airUnitColdWh, hotWater: drawn, ...moved.ofEnergy, unitRuns: supplied.unit !== undefined && supplied.unit.blown.fan > 0, ...byUnit,
+    onHour?.({ hour: endHour, uses, heatingSeason: own.heatingAuthorized, restarting: restart.active, heatingAskedWh: heating.emitterEnergyRequest, heatingGivenWh: heat.suppliedWh + electricCoilsWh, coolingSeason: own.coolingAuthorized, coolingAskedWh: coldAskedWh, coolingGivenWh, suppliedAirAskedWh: coils.airUnitWh + electricCoilsWh, suppliedAirColdAskedWh: coils.airUnitColdWh, hotWater: drawn, ...moved.ofEnergy, unitRuns: supplied.unit !== undefined && supplied.unit.blown.fan > 0, ...byUnit,
       end: { airC: kelvinToCelsius(thermal.air), massC: kelvinToCelsius(thermal.mass), operativeC: kelvinToCelsius(operative) } });
   }
   return { uses: total, endAir: thermal.air };

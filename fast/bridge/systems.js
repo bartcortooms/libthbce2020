@@ -63,10 +63,13 @@ const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReduct
 const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
 /** The coils of a unit that heats or cools the rooms by their need, each with the temperature at the outlets, which counts only where the flow follows the need. */
 const coilsForRooms = ({ heating: warm, cooling: cold } = {}, inCep) => [...(warm === undefined ? [0] : [1, warm.supplyC ?? 0]), ...(cold === undefined || !inCep ? [0] : [1, cold.supplyC ?? 0, cold.coilWaterC])]
+/** To the engine the coils of a unit that warm its air have one source. The text allows two (pp. 610 and 615, AMB-660). */
+const requireOneSource = unit => refuse(lib.hasElectricCoil(unit) && lib.isWarmed(unit), 'VENTILATION', 'a unit with one coil on water and one with electricity')
 /** `served`: the place of each group of the unit, with the unit as that group declares it. The library has seen that they declare the same machine. */
 function unitOf(served, { inCep }) {
   const [[, unit]] = served
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
+  requireOneSource(unit)
   const { fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined && served.length === 1, 'VENTILATION', 'a unit for several groups, in a study of one')
   const { recirculation: again, preheating: warm, precooling: cold } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
@@ -82,7 +85,7 @@ const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] 
 const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger === 'NONE' ? 0 : served[0][1].exchanger.electricalPowerW] : [side.fan.whenEmptyW, side.fan.inUseW, side.fan.extraW ?? 0]
 /**
  * The units and extractions of one zone of offices or teaching, from the ventilation of each of its groups. A unit that several of them name (`sharedAs`) is there once. A cold coil works in the Cep alone (`inCep`).
- * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `warmed`: those with a coil that warms the fresh air. `electricity`: what follows each system in the Cep.
+ * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `warmed`: those with a coil that warms the fresh air. `electric`: those that do so with electricity in the coil. `electricity`: what follows each system in the Cep.
  */
 export function systemsOfOffices(ventilations, { inCep = false } = {}) {
   const found = [], named = new Map()
@@ -97,6 +100,7 @@ export function systemsOfOffices(ventilations, { inCep = false } = {}) {
     return own
   })
   return { units, systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, 1, place, ...sideOf(side)]), electricity: found.map(electricityOf),
+    electric: found.flatMap(({ served }, k) => served && lib.hasElectricCoil(served[0][1]) ? [k] : []),
     warmed: found.flatMap(({ served }, k) => served && (served[0][1].preheating ?? served[0][1].frostProtection) ? [k] : []),
     wet: found.flatMap(({ served }, k) => served ? waterIn(served[0][1], k) : []) }
 }

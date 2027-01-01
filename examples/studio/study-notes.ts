@@ -372,6 +372,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne les valeurs de froid de la machine à d’autres températures que celles qu’il dit avoir choisies. Elles servent aux températures où elles se trouvent. Les autres s’en déduisent par les rapports par défaut (annexe III, § 8.23.3.5.1 et tableau 195, AMB-418).',
   OFFICE_PANELS:
     'Des panneaux solaires sur le bâtiment. Ils couvrent une part de chaque usage de l’électricité pendant l’heure où ils la produisent (annexe III, § 13.4.3, AMB-413).',
+  OFFICE_ELECTRIC_COIL:
+    'De l’électricité réchauffe l’air neuf dans une batterie de la centrale de ventilation. Elle compte dans le chauffage. Aucune étude avec une telle batterie n’a été comparée (annexe III, § 8.11 et 8.18, AMB-660).',
   PREHEATING_COIL:
     'La batterie qui préchauffe l’air soufflé pendant la saison de chauffage (annexe III, § 6.3.3.4.9.1).',
   OFFICE_CAR_PARKS:
@@ -1739,8 +1741,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une centrale qui ne sert qu’un groupe de locaux.',
-      'A coil warms the supplied air. We can only calculate it on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file, and in a unit that serves only one group of rooms.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que si elle est électrique ou sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une centrale qui ne sert qu’un groupe de locaux.',
+      'A coil warms the supplied air. We can only calculate it if it is electric, or on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file, and in a unit that serves only one group of rooms.'
     )
   ],
   OFFICE_WATER: () => [

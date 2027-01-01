@@ -1,4 +1,5 @@
 // Offices on a heat network in a study file: the substation, the radiators with their pipes and pumps, and the coil of the ventilation unit (AMB-412).
+import { isElectricCoil, networksOnWater } from './rsee-coils.js'
 import type { OfficeNetworkHeating, OfficeWaterCircuit } from './method/simulation/office-heat-network.js'
 import { circuitOf } from './rsee-energy.js'
 import { branchOf } from './rsee-loop.js'
@@ -35,14 +36,14 @@ export function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
 
 /** The circuits to the coils that warm the supplied air, one for each unit in their order (AMB-573): nothing without such a coil or when a unit also serves other groups, or undefined when the pipes or something else in one is not calculated. */
 export function coilsOfUnits(reading: Reading, generation: XmlNode): Pick<OfficeNetworkHeating, 'airUnit' | 'otherAirUnits'> | undefined {
-  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud'))
+  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud') && !isElectricCoil(records, system, 'Is_Prechaud'))
   if (systems.some(servesOthers(records))) return {}
   const [airUnit, ...otherAirUnits] = systems.map(system => coilOf(reading, generation, system)), isRead = (circuit: OfficeWaterCircuit | undefined) => circuit !== undefined
   if (!airUnit) return systems.length ? undefined : {}
   return otherAirUnits.every(isRead) ? { airUnit, ...(otherAirUnits.length ? { otherAirUnits: otherAirUnits as OfficeWaterCircuit[] } : {}) } : undefined
 }
 function coilOf(reading: Reading, generation: XmlNode, system: XmlNode): OfficeWaterCircuit | undefined {
-  const { records } = reading, circuits = records.list(system, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud'), [circuit] = circuits
+  const { records } = reading, circuits = networksOnWater(records, system), [circuit] = circuits
   if (circuits.length !== 1 || !circuit || records.number(circuit, 'Type_2nd') !== 1 || records.number(circuit, 'Is_Prechaud') !== 1 || !records.off(circuit, 'Is_Antigel', 'Is_ChaudHR', 'Lvc', 'Lhvc') ||
       records.number(circuit, 'Id_Gen') !== records.number(generation, 'Index')) return undefined
   const read = circuitOf(reading, circuit, names)
