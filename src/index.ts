@@ -16,6 +16,7 @@ export type { OfficeAirWaterMachine, OfficeFloorCooling, OfficeMachineTank } fro
 export type { OfficePanelsEnergy } from './office-energy.js'
 export type { OfficeEquipment, OfficeHeatedFloor, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 export type { AssumedOfficeHotWater, OfficeElectricTanks, OfficeHotWater, OfficeHotWaterPipes } from './method/simulation/office-hot-water.js'
+export type { OfficeCeilingFan } from './method/simulation/office-ceiling-fans.js'
 export type { OfficeVentilation, OfficeBalancedUnit, OfficeExtraction, OfficeAirSide, OfficeAirInlets, OfficeExtraVentilation, OfficeRecirculation } from './method/core/ventilation/office-ventilation.js'
 export type { OfficeLamps } from './method/core/lighting/office-lamps.js'
 export { houseCeilings, type HouseCeilingFacts, type HouseCeilings, type Ceiling } from './ceilings.js'

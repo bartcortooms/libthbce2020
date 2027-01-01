@@ -346,6 +346,8 @@ const read: Partial<Record<Code, string>> = {
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
   SCHOOL_YEAR_NOT_COMPARED:
     'Aucun DH ni Cep d’une école, d’un collège ou d’un lycée n’a encore été comparé avec ce calcul (AMB-570).',
+  OFFICE_FANS_NOT_COMPARED:
+    'Des brasseurs d’air dans un bâtiment sans logements. Ils suivent le texte, et aucune étude avec de tels brasseurs n’a encore été comparée (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
@@ -1127,6 +1129,7 @@ const silent = new Set([
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY',
   'SCHOOL_YEAR_NOT_COMPARED',
+  'OFFICE_FANS_NOT_COMPARED',
   'CANTEEN_YEAR_NOT_COMPARED',
   'SPORTS_HALL_YEAR_NOT_COMPARED'
 ])
@@ -1816,8 +1819,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_CEILING_FANS: () => [
     L('des brasseurs d’air', 'ceiling fans'),
     L(
-      'Des brasseurs d’air, que nous ne calculons pas encore dans un bâtiment sans logements.',
-      'Ceiling fans, which we do not calculate in a building without homes yet.'
+      'Des brasseurs d’air que nous ne calculons pas : dans des locaux climatisés, pour la nuit, sans valeurs lisibles, dans des pièces d’au moins 3 m de haut en moyenne, ou dans plus de pièces que l’annexe III n’en compte d’occupées.',
+      'Ceiling fans that we do not calculate: in cooled rooms, for the night, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III counts as in use.'
     )
   ],
   OFFICE_SUNLIT_SPACE: () => [

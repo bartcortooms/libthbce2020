@@ -1,4 +1,6 @@
 /** REQ-055 / AMB-049: one explicitly authored residential ceiling-fan type, in Th-D and Th-C. */
+import { UsageType } from '../building/types.js';
+import type { UseWithSummer } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import {
   type Area, type Volume, type Length, type CubicMetersPerHour, type Watts,
@@ -16,7 +18,7 @@ interface DhCeilingFanCommon {
   readonly groupId: string;
   readonly count: number;
   readonly mounting: 'CEILING_FIXED';
-  readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING';
+  readonly usage: 'INDIVIDUAL_HOUSE' | 'COLLECTIVE_HOUSING' | UseWithSummer;
   readonly maxFlow: CubicMetersPerHour;
   readonly maxPower: Watts;
   readonly flowStatus: DhFanProductStatus;
@@ -121,9 +123,14 @@ function statusFactor(status: DhFanProductStatus, quantity: 'power' | 'flow'): n
   throw new Error(`DH ceiling fan ${quantity} requires explicit CERTIFIED, JUSTIFIED or DECLARED status.`);
 }
 
+/** ✅ Table 257, pp. 995 and 996: the part of the floor area in use by day, where nobody stays the night. */
+const BY_DAY: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: .7, [UsageType.PRIMARY_EDUCATION]: .85, [UsageType.SECONDARY_EDUCATION_DAY]: .75, [UsageType.HIGHER_EDUCATION]: .75,
+  [UsageType.SPORTS_FACILITY]: .75, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: .7, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: .7 };
+export const isFanUsage = (usage: unknown): usage is DhCeilingFanSystem['usage'] => usage === 'INDIVIDUAL_HOUSE' || usage === 'COLLECTIVE_HOUSING' || typeof usage === 'number' && Object.hasOwn(BY_DAY, usage);
 /** ✅ §8.32.3.2.3 / Table257: collective .54/.36 already includes its scenario partition; Agr/Vol remain group operands, with no second .9. */
 export function fanActivityRatio(usage: DhCeilingFanSystem['usage'], period: DhCeilingFanSystem['period']): number {
   if (period === 'DAY_NIGHT') return 1;
+  if (typeof usage === 'number') return period === 'DAY' ? BY_DAY[usage] : 0; // Nobody stays the night there.
   if (usage === 'COLLECTIVE_HOUSING') return period === 'DAY' ? .54 : .36;
   return period === 'DAY' ? .6 : .4;
 }
@@ -193,7 +200,7 @@ function controlSettings(system: DhFanControl) {
 function captureCeilingFanInstallation(system: DhCeilingFanSystem, geometry: Omit<DhCeilingFanGeometry, 'airConditioned'>) {
   if (!system || system.kind !== 'RESIDENTIAL_CEILING_FAN' || !Number.isSafeInteger(system.count) || system.count < 1 ||
       system.mounting !== 'CEILING_FIXED' ||
-      (system.usage !== 'INDIVIDUAL_HOUSE' && system.usage !== 'COLLECTIVE_HOUSING') ||
+      !isFanUsage(system.usage) ||
       (system.period !== 'DAY' && system.period !== 'NIGHT' && system.period !== 'DAY_NIGHT') ||
       typeof system.fanTypeId !== 'string' || !system.fanTypeId.trim() ||
       typeof system.groupId !== 'string' || !system.groupId.trim() ||

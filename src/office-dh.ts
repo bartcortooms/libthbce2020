@@ -13,6 +13,7 @@ import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 import { areAutomaticOpeningSettings } from './method/core/ventilation/automatic-bay-opening.js'
 import { prepareOfficeVentilation, roomCoilsOf, unitsOf } from './method/core/ventilation/office-ventilation.js'
+import { prepareOfficeCeilingFans } from './method/simulation/office-ceiling-fans.js'
 import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
 import { nameOf, type AmongGroups, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
@@ -55,7 +56,7 @@ export interface OfficeDhPlan {
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'start'] satisfies (keyof OfficeEquipment)[]
+const keys = ['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'ceilingFans', 'start'] satisfies (keyof OfficeEquipment)[]
 
 /** Refuses a part of the equipment by its path when its own check does. */
 function checked(part: keyof OfficeEquipment, check: () => unknown) {
@@ -114,6 +115,8 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   }
   checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area, zone.usage as UseWithSummer))
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, zoneOfStoreys(equipment, group.area)))
+  checked('ceilingFans', () => equipment.ceilingFans && prepareOfficeCeilingFans(equipment.ceilingFans, group, zone.usage as UseWithSummer, resolveDhGroupInertia({ ...equipment.slowInertia, area: group.area,
+    daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }).dailyCapacityPerArea))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)

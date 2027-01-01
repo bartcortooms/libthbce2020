@@ -15,6 +15,7 @@ import type { OfficeDhFiling } from './office-dh.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
+import { officeFansOf } from './rsee-fans.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
 import { roomsOfUnits } from './rsee-office-circuits.js'
@@ -56,6 +57,7 @@ const wording = {
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
   SCHOOL_YEAR_NOT_COMPARED: 'No DH or Cep of a school has been compared with this calculation yet (AMB-570).',
+  OFFICE_FANS_NOT_COMPARED: 'Ceiling fans in a building without homes. They follow the text, and no study with such fans has been compared (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'No DH or Cep of a school canteen has been compared with this calculation yet (AMB-642).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'No DH or Cep of a sports hall has been compared with this calculation yet (AMB-644).',
   NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
@@ -97,7 +99,7 @@ const wording = {
   OFFICE_UNIT_CODE: 'An air handling unit of another type than 1 with the code Type_CTA_DAC. The published format does not explain this code. Its effect is not known, so the unit is not calculated (AMB-601).',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
-  OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
+  OFFICE_CEILING_FANS: 'Ceiling fans that are not calculated: in a cooled group, for the night, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III Tableau 257 counts as in use (§8.32, AMB-659).',
   OFFICE_SUNLIT_SPACE: 'A sunlit unheated space, such as a glazed hall. The Bbio counts it, and the DH and the Cep of buildings without homes do not have it yet.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
   OFFICE_CONTENT: 'The thermal input holds content which the importer does not recognise.'
@@ -463,13 +465,12 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
 const heatingEmitter: OfficeHeatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
 
 const runOption = 'Simu/Option_Sensibilite='
-function compareEnvelope({ declaration, report }: RseeImport, { records, approximated, blockers, inGroups }: Reading) {
+function compareEnvelope({ declaration, report }: RseeImport, { approximated, blockers, inGroups }: Reading) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code as string, line.count]))
   if (['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION'].some(code => lines.has(code))) blockers.add('OFFICE_PROTECTION')
   const unread = report.unrecognised.filter(({ name }) => !inGroups || !name.startsWith(runOption))
   if (unread.length < report.unrecognised.length) approximated.add('RUN_OPTION')
   if (unread.length) blockers.add('OFFICE_CONTENT', unread.length)
-  if (records.list(records.group, 'Brasseur_Air_Collection', 'Brasseur_Air').some(fan => !records.off(fan, 'Nb'))) blockers.add('OFFICE_CEILING_FANS')
   if (declaration.building.solarizedBuffers?.length) blockers.add('OFFICE_SUNLIT_SPACE')
   if (declaration.building.zones[0]!.isCooled) approximated.add('COOLING_SWITCHED_OFF')
 }
@@ -538,6 +539,14 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
   return studyOf(envelope, source.simulation, new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), areaOf(envelope))
 }
 
+/** The ceiling fans of the group (AMB-659). */
+function ceilingFansOf({ records, approximated, blockers }: Reading, notes: { readonly mapped: Lines, readonly approximated: Lines }, { zones: [zone] }: RseeImport['declaration']['building']) {
+  const fans = officeFansOf({ records, ...notes }, zone!.groups[0]!, zone!)
+  if (fans === 'REFUSED') blockers.add('OFFICE_CEILING_FANS')
+  else if (fans.length) approximated.add('OFFICE_FANS_NOT_COMPARED')
+  return fans === 'REFUSED' ? [] : fans
+}
+
 /** One group with its equipment, beside its envelope. */
 function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zoneAreaM2: number, inGroups?: AmongGroups): RseeOfficeImport {
   const reading: Reading = { records, ...(inGroups ? { inGroups } : {}), mapped: new OfficeLines(), approximated: new OfficeLines(), blockers: new OfficeLines(), withoutCep: new OfficeLines() }
@@ -547,6 +556,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const { usage } = building.zones[0]!, ventilation = ventilationOf(reading, shared.blockers), lighting = lampsOf(reading, usage, group.roomLighting!)
   const hotWater = hotWaterOf(reading, usage, group.area, zoneAreaM2), equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
+  const ceilingFans = ceilingFansOf(reading, shared, building)
   noteHotWater(reading, equipment.hotWater)
   if (usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')
   if (isSchool(usage)) reading.approximated.add('SCHOOL_YEAR_NOT_COMPARED')
@@ -566,7 +576,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   if (report.blockers.length || !ventilation || !inertia) return report
 
   const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia
-  const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
+  const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}), ...(ceilingFans.length ? { ceilingFans } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { roomLighting: lighting })
   return { ...report, withoutCep: reading.withoutCep.list(), declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
