@@ -16,9 +16,16 @@ pub fn density(dry: bool, theta: f64, omega: f64) -> f64 {
     if dry { 1.2 * 292.0 / (273.0 + theta) } else { rho_moist(theta, omega) }
 }
 
-/// Rule `AIR_DENSITY_WITHOUT_HUMIDITY`, for a group of homes or another one.
-pub fn dry_air(rules: &Rules, homes: bool) -> bool {
-    homes && rules.air_density == AirDensity::Closest
+/// Rule `SUPPLY_AIR_DENSITY_AT_20C`: the same for the air that a unit with supply and extraction blows in, at its own temperature in this hour. `closest`: without moisture and with 1.2 kg/m³ at 20 °C, as the unit itself counts it (Eqs. 412 and 564), and not at 19 °C.
+/// The Bbio has no such unit, and does not ask for it.
+#[inline]
+pub fn supply_density(rules: &Rules, dry: bool, theta: f64, omega: f64) -> f64 {
+    if rules.supply_density == SupplyDensity::Closest { 1.2 * 293.0 / (273.0 + theta) } else { density(dry, theta, omega) }
+}
+
+/// Rule `AIR_DENSITY_WITHOUT_HUMIDITY`, for every use.
+pub fn dry_air(rules: &Rules) -> bool {
+    rules.air_density == AirDensity::Closest
 }
 
 /// What the leaks and the wind have the whole year.

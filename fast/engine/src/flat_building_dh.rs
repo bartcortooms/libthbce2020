@@ -38,6 +38,7 @@
 //! 10. May be left out, after 9: the list of what stands under the heat pumps of 9 that do not use outdoor air, 11 of a building in `flat_building_cep.rs`.
 //! 11. May be left out, after 10: several buildings on one plant: the list of the building of each zone, from 0, and for each generation of 9 the building in which it stands, as the first two parts of 15 in `flat_building_cep.rs`.
 //!     Its losses then only warm its groups in that building (Eqs. 988 and 989, p. 666).
+//! 12. May be left out, after 11: the list of shares of the losses of tanks, 18 in `flat_building_cep.rs`.
 //!
 //! A generation outside the heated volume may be left out, with its pipes in 3, 4 and 5: none of its own heat reaches the rooms, and the season only looks at the heat that is asked of it. In 9 it gives the same. One that stands inside must be in 9: 60 % of what its
 //! heaters and its tank lose warms its groups in the next hour, by their floor areas (`recovered-losses`, Eq. 2362, p. 1339, `floor-area-shares-of-a-generation`, p. 666), in every hour of the year. The text does not say that this holds in the summer comfort: the reading
@@ -62,6 +63,7 @@
 //!      flow (0 continuous, 1 intermittent, 2 variable), regulation (0 constant departure, 1 constant return, 2 outdoor temperature), pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure),
 //!      departure, return and drop at design, lowest departure, outdoor temperature at which it is reached, temperature of the coldest day (°C, K), design flow and lowest flow in m³/h, W of the pump, metres and
 //!      W/(m·K) inside, the same outside, and `b_therm` there. Without heating pipes the heaters lose nothing, such as electric ones.
+//!    - 4: parts of the group are on other generations than the rest. Behind it the list of these parts, `beside::links`, and then 0 or 1 and its numbers for the rest. The parts count behind all groups in the lists 3, 4 and 9 too.
 //!    - 1: equipment of the group alone. A number n of equal homes, 1 for an office, and then the equipment of one of them as `flat_plant::heaters` reads it: what `flat_dh.rs` takes for a house, from the flag of the ground heat exchanger to the heaters.
 //!      Its hot water pipes have the losses of the n plugs above, and not always of 3.
 //!      Each of the n homes gets the same part of the heat, and gives off the same.
@@ -108,7 +110,7 @@
 use crate::emitters::NO_COOLING_RESTART;
 use crate::air_systems::*;
 use crate::air_units::{Follows, FreshControl, Handler, HandlerSide};
-use crate::beside::{self, Beside, Host};
+use crate::beside::{self, Beside, Host, Link};
 use crate::buildings::Buildings;
 use crate::climate::Climate;
 use crate::envelope::Opaque;
@@ -171,6 +173,10 @@ pub struct Summer {
     /// Heat asked of `heaters` for each W to the rooms: that of `heat` without the part of what stands beside them.
     pub asked: f64,
     pub heaters: Heaters,
+    /// Parts of the group on other generations.
+    pub links: Vec<Link>,
+    /// What the losses of its own equipment count for, 1 as a rule.
+    pub warms: f64,
 }
 
 /// Pipes for heating that several groups share: metres, W/(m·K) and the surroundings.
@@ -293,9 +299,17 @@ fn summer(rules: &Rules, r: &mut Reader, usage: u8, g: &mut crate::flat_building
     let heat = emitter(r)?;
     let fans = ventilators(r, usage, g.flat.area)?;
     let aired = if usage > 2 { airing(&r.many(10_000, |r| r.list())?)? } else { [0.0; 2] };
-    let heaters = if r.flag()? {
+    let (mut kind, mut asked, mut links) = (r.index(4)?, heat.asked, Vec::new());
+    if kind == 4 {
+        (links, asked) = beside::links(r, usage, &heat)?;
+        kind = r.index(1)?;
+    }
+    if kind > 1 {
+        return Err("building: what heats a group is 0, 1 or 4".into());
+    }
+    let heaters = if kind == 1 {
         let homes = r.index(100_000)? as f64;
-        let mut equipment = heaters(rules, r, &heat)?;
+        let mut equipment = heaters(rules, r, &Emitter { asked, ..heat })?;
         equipment.taps = equipment.taps.plugs(plugs(usage));
         if homes < 1.0 || homes > 1.0 && equipment.ground.as_ref().is_some_and(|g| g.floor.is_some()) {
             return Err("building: equipment for no home, or a floor that the ground cools for more than one".into());
@@ -307,9 +321,12 @@ fn summer(rules: &Rules, r: &mut Reader, usage: u8, g: &mut crate::flat_building
             return Err("building: hot water below 0".into());
         }
         let by = r.index(2)?;
+        if by == 2 && links.iter().any(|l| l.net.is_some()) {
+            return Err("building: a part of a group with heaters beside the warm coil of a ventilation unit, whose part of the heating is not known".into());
+        }
         Heaters::Pipes { litres, taps: TapLosses::of(theta, inside, outside, b).plugs(plugs(usage)), net: if by == 1 { Some(network(r)?) } else { None }, by_unit: by == 2 }
     };
-    Ok(Summer { facets, slow, asked: heat.asked, heat, fans, aired, heaters })
+    Ok(Summer { facets, slow, asked, heat, fans, aired, heaters, links, warms: 1.0 })
 }
 
 /// The outlets or inlets of a system in one group, the most hours a week that one of them is at its high flow, whether they have the default ducts, and the sum of their highest flows.
@@ -613,10 +630,14 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         return Err("building: there is no zone".into());
     }
     let own: Vec<&Heaters> = zones.iter().flat_map(|z| z.summer.iter().map(|s| &s.heaters)).collect();
-    let mut heated = vec![false; own.len()];
+    // The groups, and behind them their parts on other generations.
+    let links: Vec<Link> = zones.iter().flat_map(|z| &z.summer).flat_map(|s| s.links.clone()).collect();
+    let total = own.len() + links.len();
+    let has_pipes = |k: usize| own.get(k).map_or_else(|| links[k - own.len()].net.is_some(), |h| matches!(h, Heaters::Pipes { net: Some(_), .. }));
+    let mut heated = vec![false; total];
     let pipes = r.many(1000, |r| {
-        let groups = members(r, own.len(), &mut heated)?;
-        if groups.iter().any(|k| !matches!(own[*k], Heaters::Pipes { net: Some(_), .. })) {
+        let groups = members(r, total, &mut heated)?;
+        if groups.iter().any(|k| !has_pipes(*k)) {
             return Err("building: shared heating pipes serve groups that have heating pipes and no heater of their own".into());
         }
         let [inside, u_inside, outside, u_outside, b] = r.list()?;
@@ -625,9 +646,12 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         }
         Ok(SharedPipes { groups, inside, u_inside, outside, u_outside, b })
     })?;
-    let mut watered = vec![false; own.len()];
+    let mut watered = vec![false; total];
     let taps = r.many(1000, |r| {
-        let groups = members(r, own.len(), &mut watered)?;
+        let groups = members(r, total, &mut watered)?;
+        if groups.iter().any(|k| *k >= own.len() && links[k - own.len()].taps.is_none()) {
+            return Err("building: a part of a group without hot water has no shared pipes for it".into());
+        }
         let traced = r.flag()?;
         let [u, inside] = r.list()?;
         if u < 0.0 || inside < 0.0 { Err("building: shared pipes with a length or a loss below 0".into()) } else { Ok(SharedTaps { groups, traced, u, inside }) }
@@ -646,10 +670,10 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         };
         Host { usage, heat: &s.heat, asked: &mut s.asked, own, by_unit }
     });
-    let beside = beside::read(rules, r, hosts.collect(), false)?;
+    let mut beside = beside::read(rules, r, hosts.collect(), false)?;
     let own = || zones.iter().flat_map(|z| z.summer.iter().map(|s| &s.heaters));
-    let piped: Vec<bool> = own().map(|h| matches!(h, Heaters::Pipes { net: Some(_), .. })).collect();
-    let tapped: Vec<bool> = own().map(|h| !matches!(h, Heaters::Own { equipment, .. } if !matches!(equipment.water, WaterSource::Instant(_)))).collect();
+    let piped: Vec<bool> = own().map(|h| matches!(h, Heaters::Pipes { net: Some(_), .. })).chain(links.iter().map(|l| l.net.is_some())).collect();
+    let tapped: Vec<bool> = own().map(|h| !matches!(h, Heaters::Own { equipment, .. } if !matches!(equipment.water, WaterSource::Instant(_)))).chain(links.iter().map(|l| l.taps.is_some())).collect();
     let mut on = Vec::new();
     let generations = if r.at < r.v.len() { r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut systems, &mut on))? } else { Vec::new() };
     let sources = sources(r, &on, &zones.iter().flat_map(|z| &z.systems).collect::<Vec<_>>())?;
@@ -660,6 +684,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         return Err("building: pipes to a ventilation unit without a warm coil".into());
     }
     let buildings = Buildings::read(r, zones.len(), generations.len(), 0)?;
+    beside::shares_of_losses(r, zones.iter_mut().flat_map(|z| &mut z.summer).map(|s| matches!(s.heaters, Heaters::Own { .. }).then_some(&mut s.warms)).collect(), &mut beside)?;
     r.end()?;
     Ok(DhBuilding { buildings, zones, pipes, taps, coils, sunspaces, beside, generations, sources })
 }
@@ -677,6 +702,13 @@ impl Running<'_> {
         match self {
             Running::Own(p, homes) => p.q_2nd * homes,
             Running::Pipes { q_2nd, .. } => *q_2nd,
+        }
+    }
+    /// The same at the taps, without these losses.
+    fn at_the_taps(&self) -> f64 {
+        match self {
+            Running::Own(p, homes) => p.q_w_before * homes,
+            Running::Pipes { drawn, .. } => *drawn,
         }
     }
 }
@@ -790,20 +822,24 @@ struct Maker<'a> {
 
 impl<'a> Maker<'a> {
     /// `coils`: the groups behind the ventilation units whose coils it warms. `here`: whether a group is in the building where it stands.
-    fn new(rules: &'a Rules, g: &Generation, parts: &[&Summer], coils: Vec<usize>, area: impl Fn(usize) -> f64, here: impl Fn(usize) -> bool) -> Self {
-        let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| if let Heaters::Pipes { net, .. } = &parts[*k].heaters { net.map(|n| n.0) } else { None }).collect();
+    /// `parts`: for each group and then for each part of one the pipes in it, and the temperature of its hot water.
+    fn new(rules: &'a Rules, g: &Generation, parts: &[(Option<HeatingPipes>, f64)], host: &[usize], coils: Vec<usize>, area: impl Fn(usize) -> f64, here: impl Fn(usize) -> bool) -> Self {
+        let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| parts[*k].0).collect();
         let loops = || g.water.iter().flat_map(|w| &w.0);
-        let taps: Vec<f64> = loops().map(|l| l.groups.iter().map(|k| parts[*k].heaters.theta()).fold(f64::MIN, f64::max)).collect();
+        let taps: Vec<f64> = loops().map(|l| l.groups.iter().map(|k| parts[*k].1).fold(f64::MIN, f64::max)).collect();
         // Eqs. 988 and 989.
         let shares = |l: &[usize]| {
             let all: f64 = l.iter().map(|k| area(*k)).sum();
             l.iter().map(|k| (*k, area(*k) / all)).collect::<Vec<(usize, f64)>>()
         };
-        Maker { run: generation::Running::new(rules, Calc::ThD, g, &nets, &taps), asking: Asking::default(), heated: g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), watered: loops().flat_map(|l| shares(&l.groups)).collect(), all: shares(&g.groups(&coils).into_iter().filter(|k| here(*k)).collect::<Vec<_>>()), coils }
+        let mut all: Vec<usize> = g.groups(&coils).into_iter().map(|k| host[k]).filter(|k| here(*k)).collect();
+        all.sort_unstable();
+        all.dedup();
+        Maker { run: generation::Running::new(rules, Calc::ThD, g, &nets, &taps), asking: Asking::default(), heated: g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), watered: loops().flat_map(|l| shares(&l.groups)).collect(), all: shares(&all), coils }
     }
     /// It is on while one of the groups that it heats has a heating season (YEAR.md, the year of summer comfort).
-    fn may_heat(&self, gs: &[Group]) -> bool {
-        self.heated.iter().map(|x| &x.0).chain(&self.coils).any(|k| gs[*k].may_heat())
+    fn may_heat(&self, gs: &[Group], host: &[usize]) -> bool {
+        self.heated.iter().map(|x| &x.0).chain(&self.coils).any(|k| gs[host[*k]].may_heat())
     }
     /// One of its heat pumps for the rooms stands on this source.
     fn stands_on(&self, source: usize) -> bool {
@@ -833,15 +869,30 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         .zip(&parts)
         .zip(x.rooms)
         .map(|((e, s), r)| match (&s.heaters, e) {
-            (Heaters::Own { homes, .. }, Some(e)) => Running::Own(HousePlant::new(rules, Calc::ThD, x.hours, r.usage.schedule, x.climate, e), *homes),
+            (Heaters::Own { homes, .. }, Some(e)) => {
+                let mut plant = HousePlant::new(rules, Calc::ThD, x.hours, r.usage.schedule, x.climate, e);
+                plant.warms = s.warms;
+                Running::Own(plant, *homes)
+            }
             (Heaters::Pipes { litres, taps, net, by_unit }, _) => Running::Pipes { rules, climate: x.climate, schedule: r.usage.schedule, asked: s.asked, litres: *litres, taps: *taps, net: *net, by_unit: *by_unit, drawn: 0.0, water: Water::default(), q_2nd: 0.0 },
             _ => unreachable!("equipment is cloned above"),
         })
         .collect();
+    // Behind the groups come their parts on other generations. They have a place in `plants`, `given`, `waters_of` and `host`, which gives the group whose rooms they heat.
+    let mut host: Vec<usize> = (0..n).collect();
+    let mut waters_of: Vec<(Option<HeatingPipes>, f64)> = parts.iter().map(|s| (if let Heaters::Pipes { net: Some(net), .. } = &s.heaters { Some(net.0) } else { None }, s.heaters.theta())).collect();
+    for (k, l) in parts.iter().enumerate().flat_map(|(k, s)| s.links.iter().map(move |l| (k, l))) {
+        let (litres, taps) = l.taps.unwrap_or((0.0, TapLosses::of(20.0, 0.0, 0.0, 1.0)));
+        host.push(k);
+        waters_of.push((l.net.map(|n| n.0), taps.theta));
+        plants.push(Running::Pipes { rules, climate: x.climate, schedule: x.rooms[k].usage.schedule, asked: l.asked, litres, taps, net: l.net, by_unit: false, drawn: 0.0, water: Water::default(), q_2nd: 0.0 });
+    }
+    let (host, waters_of) = (&host, &waters_of);
+    let area_of = |k: usize| x.rooms[host[k]].room.a_gr;
     let mut systems: Vec<Vec<AirSystem>> = building.zones.iter().map(|z| z.systems.clone()).collect();
     // What the coils of each system ask, and the groups with pipes to one.
     let mut asks = vec![0.0; systems.iter().map(Vec::len).sum()];
-    let mut piped = vec![false; n];
+    let mut piped: Vec<bool> = parts.iter().map(|s| s.links.iter().any(|l| l.net.is_some())).collect();
     let places: Vec<(usize, &AirSystem)> = x.ranges.iter().zip(&systems).flat_map(|(r, l)| l.iter().map(|s| (r.start, s))).collect();
     for c in &building.coils {
         let (first, s) = places[c.system];
@@ -855,7 +906,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         .map(|(g, stands)| {
             let coils: Vec<usize> = g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| places[c.system].1.groups.iter().map(move |s| (c.system, s.group))).map(|(c, group)| places[c].0 + group).collect();
             coils.iter().for_each(|k| piped[*k] = true);
-            Maker::new(rules, g, &parts, coils, |k| x.rooms[k].room.a_gr, |k| at[k] == *stands)
+            Maker::new(rules, g, waters_of, host, coils, area_of, |k| at[k] == *stands)
         })
         .collect();
     let mut sources = building.sources.clone();
@@ -875,14 +926,14 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         m.all.iter().for_each(|(k, share)| warm_up(&mut first[*k], recovered(rules, 0.6 * (share * heat))));
     }
     let mut gs: Vec<Group> = x.rooms.iter().zip(first).map(|(r, g)| Group::new(r, g)).collect();
-    let mut given = vec![Given::default(); n];
+    let mut given = vec![Given::default(); host.len()];
     let mut out = DhOfBuilding { groups: vec![GroupDh::default(); n], systems: vec![[0; 3]; systems.iter().map(Vec::len).sum()], ..Default::default() };
     let mut walk = Walk::new(x, systems);
     let mut cold = vec![0u32; n];
     let mut waters = Vec::new();
     // Eqs. 1740 to 1745: the loss of a loop is the same in every hour in which it is warm.
-    let theta_of = |k: &usize| parts[*k].heaters.theta();
-    let loops: Vec<(f64, f64)> = building.taps.iter().map(|l| (l.loss(l.groups.iter().map(theta_of).fold(f64::MIN, f64::max)), l.groups.iter().map(|k| x.rooms[*k].room.a_gr).sum())).collect();
+    let theta_of = |k: &usize| waters_of[*k].1;
+    let loops: Vec<(f64, f64)> = building.taps.iter().map(|l| (l.loss(l.groups.iter().map(theta_of).fold(f64::MIN, f64::max)), l.groups.iter().map(|k| area_of(*k)).sum())).collect();
 
     for i in 0..x.hours.len() {
         let air = &x.climate.air[i];
@@ -901,8 +952,8 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             asks[place] = a.heat;
         })?;
         // The equipment, whose losses warm the rooms in the next hour.
-        for k in 0..n {
-            given[k] = plants[k].hour(gs[k].asked())?;
+        for k in 0..host.len() {
+            given[k] = plants[k].hour(gs[host[k]].asked())?;
         }
         // The generation below says what it is asked for these.
         makers.iter().flat_map(|m| &m.heated).for_each(|(k, _)| given[*k].q_req_gen_ch = 0.0);
@@ -913,7 +964,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             for k in &p.groups {
                 if let Running::Pipes { net: Some((net, _)), water, .. } = &plants[*k] {
                     resid += lowest_flow(rules, net.q_resid, water);
-                    area += x.rooms[*k].room.a_gr;
+                    area += area_of(*k);
                     waters.push(*water);
                 }
             }
@@ -922,7 +973,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             let on = if waters.iter().any(|w| w.runs) { waters.iter().map(|w| w.mod_losses).fold(0.0, f64::max) } else { 0.0 };
             let (inside, outside) = p.losses(on, mean, air.t_e);
             for (k, w) in p.groups.iter().zip(&waters) {
-                let floor = x.rooms[*k].room.a_gr / area;
+                let floor = area_of(*k) / area;
                 given[*k].q_req_gen_ch = (q + inside + outside) * if q > 0.0 { w.q / q } else { floor };
                 warm_up(&mut given[*k], recovered(rules, 0.6 * (floor * inside)));
             }
@@ -940,15 +991,15 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             pipes_to_a_unit(rules, c, s, asks[c.system], air.t_e, &mut given[first..])?;
         }
         for (l, (loss, area)) in building.taps.iter().zip(&loops) {
-            if l.groups.iter().any(|k| warm[*k].as_ref().is_none_or(|w| w[i])) {
+            if l.groups.iter().any(|k| warm[host[*k]].as_ref().is_none_or(|w| w[i])) {
                 for k in &l.groups {
-                    warm_up(&mut given[*k], recovered(rules, 0.6 * (x.rooms[*k].room.a_gr / area * loss)));
+                    warm_up(&mut given[*k], recovered(rules, 0.6 * (area_of(*k) / area * loss)));
                 }
             }
         }
         // The generations, with their pipes. Without a cooler nothing else stands on a source.
         for (s, source) in sources.iter_mut().enumerate() {
-            let season = makers.iter().any(|m| m.stands_on(s) && m.may_heat(&gs));
+            let season = makers.iter().any(|m| m.stands_on(s) && m.may_heat(&gs, host));
             source.breathes(air.t_e, &rooms_before, |place| {
                 let (first, system) = walk.system(x, place);
                 (first, system, x.rooms[first].usage.schedule.slots[i].i_vent > 0.0, extra_now[place])
@@ -965,9 +1016,15 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
                 a.coils.push(pipes_to_a_unit(rules, c, s, asks[c.system], air.t_e, &mut given[first..])?);
             }
             a.water.clear();
-            a.water.extend(m.run.g.water.iter().flat_map(|w| &w.0).map(|l| (l.groups.iter().map(|k| plants[*k].q_2nd()).sum(), l.groups.iter().any(|k| warm[*k].as_ref().is_none_or(|w| w[i])))));
-            m.asking.season = m.may_heat(&gs);
-            let o = m.run.hour(&m.asking, &Outside { theta_e: air.t_e, theta_cw: air.theta_cw, hleg_deb: x.hours[i].hleg_deb }, None, &mut sources)?;
+            a.water.extend(m.run.g.water.iter().flat_map(|w| &w.0).map(|l| (l.groups.iter().map(|k| plants[*k].q_2nd()).sum(), l.groups.iter().any(|k| warm[host[*k]].as_ref().is_none_or(|w| w[i])))));
+            let outside = Outside { theta_e: air.t_e, theta_cw: air.theta_cw, hleg_deb: x.hours[i].hleg_deb };
+            a.drawn.clear();
+            if m.run.g.needs_the_draws() {
+                let of = |k: &usize| (plants[*k].at_the_taps(), plants[*k].q_2nd(), waters_of[*k].1);
+                a.drawn.extend(m.run.g.water.iter().flat_map(|w| &w.0).map(|l| generation::drawn(l.groups.iter().map(of), &outside)));
+            }
+            m.asking.season = m.may_heat(&gs, host);
+            let o = m.run.hour(&m.asking, &outside, None, &mut sources)?;
             // Component demand-of-a-group-on-the-generators.
             let mut from = 0;
             for net in &m.run.nets {
@@ -986,6 +1043,11 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         }
         for s in &mut sources {
             s.end(rules);
+        }
+        for k in n..host.len() {
+            let more = given[k];
+            given[host[k]].q_req_gen_ch += more.q_req_gen_ch;
+            warm_up(&mut given[host[k]], more);
         }
         for (k, g) in gs.iter_mut().enumerate() {
             let tank = plants[k].tank();

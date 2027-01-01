@@ -95,6 +95,23 @@ fn the_office_of_one_group() {
     compare(&a, &year("office-with-electric-radiators"), "bbio-of-a-zone-or-building@group", &["group"]);
 }
 
+/// The rules about the density of the air and the start of the heating hold for an office too. The Bbio has no unit with supply, so the third leaves it as it is.
+#[test]
+fn rules_for_an_office() {
+    let mut s = site();
+    let v = building(&[zone(3, s.offices, &[office(&s, OFFICE_ROOMS)])]);
+    let [text, dry, start, supply] = ["", ",AIR_DENSITY_WITHOUT_HUMIDITY", ",HEATING_START_SUM", ",SUPPLY_AIR_DENSITY_AT_20C"].map(|more| {
+        let rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.desk.building(s.place, rules, &v, &[], false).unwrap()
+    });
+    println!("heating of an office: {} without moisture {} start {}", text[1], dry[1], start[1]);
+    // Less than 1 % more kilograms of air to warm.
+    assert!(dry[1] > text[1] && dry[1] < 1.01 * text[1]);
+    // Here the heating starts on the same day by both. In `the_office_of_three_groups` it does not.
+    assert_eq!(start, text);
+    assert_eq!(supply, text);
+}
+
 /// Rooms on the east and the west side and meeting rooms, which share their air through a hall.
 #[test]
 fn the_office_of_three_groups() {
@@ -106,6 +123,10 @@ fn the_office_of_three_groups() {
     let groups: Vec<_> = list(&j, "groups").iter().zip([(1.0, side), (1.0, side), (1.2, meetings)]).map(|(g, (q4, rooms))| group(&s, j.get("house").unwrap(), g.get("house").unwrap(), g, q4, rooms)).collect();
     let a = s.desk.building(s.place, s.rules, &building(&[zone(3, s.offices, &groups)]), &[], false).unwrap();
     println!("office of three groups: {:?}", &a[..5]);
+    let start = s.desk.rules("specification,HEATING_START_SUM").unwrap();
+    let b = s.desk.building(s.place, start, &building(&[zone(3, s.offices, &groups)]), &[], false).unwrap();
+    println!("with the other start of the heating: {:?}", &b[..5]);
+    assert!(b[1] != a[1]);
     compare(&a, &year(name), "bbio-of-a-zone-or-building@building", &["east", "west", "meeting-rooms"]);
 }
 

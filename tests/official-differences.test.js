@@ -36,8 +36,8 @@ describe('the register of differences with official results', () => {
     expect(rulesOfProfile('cep', 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine')).toEqual(cep)
     expect(rulesOfProfile('dh', 'hypotheses:opaque-sun+bridge-sun+windows+fans')).toEqual(
       ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
-    expect(rulesOfProfile('dh', 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room')).toEqual(
-      ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'EXTRACT_AIR_DENSITY', 'TANK_ROOM_20C'])
+    // vent-air of versions before 0.25.0 had a rule for the extracted air that did not hold (AMB-628).
+    expect(rulesOfProfile('dh', 'hypotheses:vent-air')).toBeUndefined()
   })
 
   it('takes any words of a calculation in any order, and no other name', () => {

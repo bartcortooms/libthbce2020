@@ -1,9 +1,10 @@
-//! Rules for the energy use that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012` and `DRAW_BY_THE_SECOND_TANK`. `energy.rs` has years.
+//! Rules that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012`, `DRAW_BY_THE_SECOND_TANK` and `WINDOWS_IN_HEATING_SEASON`. `energy.rs` has years.
 
 mod common;
 use common::near;
 use thbce::boiler::*;
 use thbce::generation::*;
+use thbce::openings::*;
 use thbce::pipes::C_W;
 use thbce::plant::Place;
 use thbce::rules::Rules;
@@ -28,8 +29,8 @@ fn two(first: f64, second: f64) -> Tank {
 #[test]
 fn a_tank_behind_a_loop_refilled_cold() {
     let zones = |rules: &Rules, calc: Calc, kind: LoopKind| {
-        let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false };
-        let g = Generation { place: Place::Inside, heat: None, water: Some((vec![pipes], WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, machines_for_a_tank: 1.0, in_turn: true, heaters: vec![] };
+        let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false, modules: None };
+        let g = Generation { place: Place::Inside, heat: None, water: Some((vec![pipes], WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, machines_for_a_tank: 1.0, plate: None, in_turn: true, heaters: vec![] };
         let mut run = Running::new(rules, calc, &g, &[], &[48.0]);
         let asks = Asking { water: vec![(C_W * 2400.0 - 255.0, true)], ..Default::default() };
         let y = run.hour(&asks, &Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 12 }, None, &mut []).unwrap();
@@ -110,4 +111,16 @@ fn a_draw_in_steps_of_the_second_tank() {
     for (first, second) in [(100.0, 204.0), (200.0, 100.0)] {
         assert_eq!(steps(first, second).passes(), two(first, second).passes());
     }
+}
+
+/// Rule `WINDOWS_IN_HEATING_SEASON`: a warm room in the heating season with a quarter of its people. All of them act: by hand the windows open for 0.3 (Table 42, p. 261), and automatic ones are theirs for one half and open for the other.
+#[test]
+fn all_people_open_windows_in_the_heating_season() {
+    let r = with("WINDOWS_IN_HEATING_SEASON");
+    let h = OpeningHour { calc: Calc::ThD, cooled: false, hleg: 15, hleg_deb: 14, saison: 3, aut_fr_pro: false, i_occ: true, pocc: 0.25, theta_ext: 20.0, theta_iifr_plus: 26.0, theta_iifr: 26.0, dtheta_conf_adapt: 0.0, theta_op_1: 30.0, theta_op_2: 30.0 };
+    let open = |r: &Rules, automatic: bool, pocc: f64| window_opening(r, &OpeningKind { automatic, override_possible: true, br: 1, own: None }, &OpeningHour { pocc, ..h }, &mut OpeningState::default());
+    near(open(&r, false, 0.25), 0.3, 1e-12);
+    near(open(&r, true, 0.25), 0.5 * 0.3 + 0.5, 1e-12);
+    assert_eq!(open(&r, true, 1.0), open(&r, true, 0.25));
+    assert!(open(&Rules::default(), true, 0.25) > 0.8);
 }

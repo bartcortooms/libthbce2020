@@ -154,7 +154,7 @@ describe('what a report says', () => {
 
   it('mixes 20 °C instead of 23 °C under the comfort hypothesis of that name', async () => {
     const study = compile(house('heat pump', space(0.5), { outside: 2 }), climate)
-    const { comfort } = (await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room'), { indicators: ['dh'], hours: [0, 5000] })).hours
+    const { comfort } = (await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+tank-room'), { indicators: ['dh'], hours: [0, 5000] })).hours
     for (const row of comfort) expect(row.heatPumpWaterHeater.ambientC).toBeCloseTo(0.5 * row.outdoorC + 10, 9)
   }, 60_000)
 })

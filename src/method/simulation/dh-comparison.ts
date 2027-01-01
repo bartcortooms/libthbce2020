@@ -18,10 +18,8 @@ const rulesOf = (profile: unknown) => rulesOfProfile('dh', profile) as readonly 
 export const isDhComparisonProfile = (value: unknown): value is DhComparisonProfile => rulesOf(value) !== undefined;
 export const unknownComfortProfile = (value: unknown): string => unknownProfile('dh', 'comfort', value);
 
-/** The rules for the air of a ventilation unit and for the room of a tank are written for one house alone. */
-export const takesAirOfUnit = (profile: DhComparisonProfile | undefined): boolean => usesDhRule(profile, 'DOUBLE_FLOW_AIR_MASS');
-export const isForOneHouse = (profile: DhComparisonProfile | undefined): boolean =>
-  takesAirOfUnit(profile) || usesDhRule(profile, 'TANK_ROOM_20C');
+/** The rule for the room of a tank is written for one house alone. */
+export const isForOneHouse = (profile: DhComparisonProfile | undefined): boolean => usesDhRule(profile, 'TANK_ROOM_20C');
 
 export type DhCalculationBasis =
   | { readonly kind: 'PUBLISHED_METHOD'; readonly profile: 'published' }

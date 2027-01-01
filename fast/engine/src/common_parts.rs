@@ -192,12 +192,13 @@ impl CarPark {
     }
 
     /// The light may have less than the 1 W at which Table 322 (p. 1328) begins: the part of one home in the light of a whole car park. So may its fans (Table 320, p. 1321).
+    /// A range may end at 24, midnight. The hour at which a range ends is not in it, so with the 23 of Table 322 as its highest value no range would hold the last hour of the day.
     pub fn check(&self) -> R<()> {
-        let hour = |x: f64| x.fract() == 0.0 && (0.0..=23.0).contains(&x);
+        let hour = |x: f64, last: f64| x.fract() == 0.0 && (0.0..=last).contains(&x);
         if self.kind > 2 || !(self.spaces >= 1.0) || !(self.levels >= 1.0 && self.levels.fract() == 0.0) || !(self.light > 0.0) {
             return Err("car park: it has one space or more, one level or more, and light above 0 W".into());
         }
-        if self.detection.iter().any(|l| l.len() > 3 || l.iter().any(|r| !hour(r[0]) || !hour(r[1]) || r[1] < r[0])) {
+        if self.detection.iter().any(|l| l.len() > 3 || l.iter().any(|r| !hour(r[0], 23.0) || !hour(r[1], 24.0) || r[1] < r[0])) {
             return Err("car park: at most three ranges of whole hours for the detection, none past midnight (Table 322)".into());
         }
         let right = match self.fans {

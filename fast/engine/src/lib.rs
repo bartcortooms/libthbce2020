@@ -15,6 +15,7 @@ pub mod buildings;
 pub mod calendar;
 pub mod climate;
 pub mod common_parts;
+pub mod computers;
 pub mod cooled_floor;
 pub mod emitters;
 pub mod envelope;
@@ -31,6 +32,7 @@ pub mod generation;
 pub mod ground;
 pub mod heat_network;
 pub mod heat_pump;
+pub mod hot_water_exchangers;
 pub mod house;
 #[macro_use]
 pub mod json;

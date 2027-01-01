@@ -204,6 +204,20 @@ fn the_office() {
     assert_eq!([a[7], a[9], a[10]], ["hours with a window open", "hours of the unit", "hours with the bypass open"].map(|k| num(checks, k)));
 }
 
+/// The rules about the density of the air in the office with its balanced unit. That about the start of the heating is not for the summer comfort.
+#[test]
+fn rules_for_an_office() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let v = office(&s, t);
+    let [text, dry, start, supply] = ["", ",AIR_DENSITY_WITHOUT_HUMIDITY", ",HEATING_START_SUM", ",SUPPLY_AIR_DENSITY_AT_20C"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&v)[0]
+    });
+    println!("DH of an office: {text} without moisture {dry} supply {supply}");
+    assert!(start == text && dry != text && supply != text && supply != dry);
+}
+
 /// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.
 fn mixing_unit(cold: &[f64]) -> Vec<f64> {
     let side = |terminals: [[f64; 3]; 2]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.map(|[all, fresh, faster]| vec![all, fresh, 0.0, 1.0, 1.15, faster, 0.0]))]);
@@ -722,6 +736,34 @@ fn one_home_on_a_shared_generation() {
     }
 }
 
+/// Half of the home has a heat pump and the other half a gas boiler: as its own equipment, and as two generations, of which one heats a part of the group. Then the share of losses of `energy.rs`.
+#[test]
+fn a_group_on_two_generations() {
+    let mut s = site();
+    s.rules = s.desk.rules("specification").unwrap();
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let (pump, mut boiler) = (home_with_a_heat_pump(), home_with_a_boiler());
+    let v = house_with(&s, &known_house(), &emitter, &pump.own, &joined(&[&[1.0, 0.0, 0.5, 1.0], &boiler.own]));
+    let own = joined(&[&[1.0, 1.0], &pump.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let mut shared = v[..v.len() - 4 - boiler.own.len()].to_vec();
+    shared.splice(at..at + own.len(), joined(&[&[4.0, 1.0, 0.5], &boiler.pipes, &[1.0], &boiler.taps, &[0.0], &pump.taps, &[1.0], &pump.pipes]));
+    (boiler.generation[5], boiler.generation[19]) = (1.0, 1.0);
+    shared.extend(joined(&[&[0.0, 2.0], &pump.generation[1..], &boiler.generation[1..]]));
+    let (a, b) = (s.run(&v), s.run(&shared));
+    println!("two kinds in a group: {a:?} {b:?}");
+    near(b[0], a[0], 1e-9);
+    assert_eq!(b[3..6], a[3..6]);
+
+    let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 5.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let v = house_with(&s, &known_house(), &emitter, &joined(&[&tank, &[3.0, 9000.0]]), &joined(&[&[1.0, 0.0, 0.0, 1.0], &tank, &[0.0]]));
+    let with = |first: f64, other: f64| joined(&[&v, &[0.0; 3], &[2.0, 0.0, 0.0, first, 0.0, 1.0, other]]);
+    let [plain, moved, none] = [v.clone(), with(2.0, 0.0), with(0.0, 0.0)].map(|v| s.run(&v)[0]);
+    println!("losses of two tanks: {plain} {moved}, without them {none}");
+    near(moved, plain, 1e-9);
+    assert!(none < plain - 1.0);
+}
+
 /// The same with a water heater on the stale air of the home: its seven numbers of the air are then a source of the building, with the system of the ventilation and its fan.
 #[test]
 fn hot_water_from_the_stale_air_by_a_generation() {
@@ -736,10 +778,22 @@ fn hot_water_from_the_stale_air_by_a_generation() {
     let mut shared = v.clone();
     shared.splice(at..at + whole.len(), joined(&[&[1.0, 1.0], &first[..9], &[4.0, 1.0], &radiators]));
     let generation = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0], &[0.0; 9], &[7.0, 0.0, 5.0, 500.0], &first[10..22], &first[30..121], &[0.0, 0.0]]);
-    shared.extend(joined(&[&[0.0], &generation, &[1.0, 5.0, 1.0, 0.0, air[4], air[5], air[3], air[3], 0.0, 1.0, air[6]]]));
-    let (a, b) = (s.run(&v), s.run(&shared));
+    let source = [1.0, 5.0, 1.0, 0.0, air[4], air[5], air[3], air[3], 0.0, 1.0, air[6]];
+    let with = |generation: &[f64]| joined(&[&shared, &[0.0], generation, &source]);
+    let (a, b) = (s.run(&v), s.run(&with(&generation)));
     println!("hot water from stale air: {a:?} {b:?}");
     near(b[0], a[0], 1e-9);
+    // One exchanger beside the tank loses no heat, and the tank stands at other temperatures. A module in the home gives half of its losses to the rooms, and outside nothing.
+    let pipes = |p: &[f64], more: &[f64]| joined(&[&generation[..7], p, more, &generation[15..]]);
+    let plate = s.run(&with(&pipes(&[0.0; 8], &[10.0, 35.0, 1.0, 0.0, 0.0, 0.3, 40.0, 0.0, 0.0])))[0];
+    let mut module = |place: [f64; 2]| {
+        let p = joined(&[&[4.0], &place, &[1.0, 54.0, 0.0, 0.0, 9000.0, 1.0, 0.01, 45.0, 0.0, 1.0, 0.24, 1.4, 0.0, 2.0, 2.0], &[0.0; 13]]);
+        s.run(&with(&pipes(&p, &[])))[0]
+    };
+    let (inside, outside) = (module([1.0, 0.0]), module([0.0, 1.0]));
+    println!("behind an exchanger: {plate}, in modules {inside} {outside}");
+    near(plate, b[0], 0.02 * b[0]);
+    assert!(inside > outside + 1.0);
 }
 
 /// The boiler, the tank, the pipes and the loop of the block of flats as a generation. Outside the heated volume it gives what the pipes alone give, which is the year of the specification.
@@ -930,8 +984,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(&good[..good.len() - 1], "too short");
-    // The six lists that may be left out, empty, and one number more.
-    refused(&[good.clone(), vec![0.0; 7]].concat(), "in place of");
+    // The seven lists that may be left out, empty, and one number more.
+    refused(&[good.clone(), vec![0.0; 8]].concat(), "in place of");
     let at = good.len() - 3 - units.len();
     let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
     refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0; 3]), "Table 75");

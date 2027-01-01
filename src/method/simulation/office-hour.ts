@@ -101,7 +101,7 @@ export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis:
   };
 
   /** What the balance of the air of the zone needs from these rooms (§§5.6 and 6.7). */
-  const requestAir = ({ hour, climate, externalAir, previousAir, ventilation }: OfficeAirHour): AirBalanceRequest => ({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+  const requestAir = ({ hour, climate, externalAir, previousAir, ventilation }: OfficeAirHour): AirBalanceRequest => ({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
     siteAltitude: building.location.altitude, floorAboveGround: equipment.floorAboveGround, externalAir, windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
     groups: [{ geometry, previous: { groupId, endHour: hour - 1, air: previousAir }, mechanical: ventilation.mechanical }] } });
 
