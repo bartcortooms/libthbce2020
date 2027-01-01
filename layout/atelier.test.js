@@ -4170,6 +4170,7 @@ describe('A phone', () => {
       await page.locator('#own-recovered').waitFor({ state: 'detached' })
       await calculated(page)
       expect(await cep()).toBe(before)
+      if (await page.locator('#aside .back').count()) await goOn(page)
       await openRow(page, 'heat')
       await page.locator('[data-key="machine-own"]').click()
       await page.locator('#own-airCop').fill('5.05')
