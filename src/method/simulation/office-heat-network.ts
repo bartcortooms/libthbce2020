@@ -11,7 +11,7 @@ import { calculateHydronicRadiatorHydraulicHour, deriveUnderfloorIntergroupMaxim
   type HydronicRadiatorHydraulicCircuitDeclaration, type RadiatorGroupNetwork } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { celsius, wattHours } from '../utils/units.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
-import { emitterOf, NO_COLD, NO_HEAT, type PreparedOfficeHeating } from './office-heating.js';
+import { emitterOf, NO_COLD, NO_HEAT, type PreparedOfficeHeating, type WarmWaterNeed } from './office-heating.js';
 import type { ThCHeatingProgramming } from './thc-hourly-controls.js';
 
 /** A circuit of water with its own pump (Tableaux 95 and 103). */
@@ -74,10 +74,17 @@ export function prepareOfficeNetworkHeating(heating: OfficeNetworkHeating, emitt
     calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch, anyDeparture: true });
   for (const circuit of coil ? [rooms, coil] : [rooms]) waterOf(circuit, 1, AROUND_C, celsius(0), false); // Refuses a circuit that the year could not calculate.
   let left = wattHours(0), water = { generationId, endHour: 0, operatingWaterC: AROUND_C };
+  const circuitsIn = ({ askedWh, airUnitWh, restarting, outdoorC, indoorC }: WarmWaterNeed) => [waterOf(rooms, askedWh, indoorC, outdoorC, restarting), ...(coil ? [waterOf(coil, airUnitWh, AROUND_C, outdoorC, restarting)] : [])];
+  const recoveredFrom = (circuits: ReturnType<typeof circuitsIn>) =>
+    circuits.reduce((total, { recoveredForNextHour: { convective, radiative } }) => ({ convective: total.convective + convective, radiative: total.radiative + radiative }), NO_HEAT);
   return { emitter: emitterOf(emitter),
-    advance({ endHour, askedWh, airUnitWh, authorized, restarting, outdoorC, indoorC }) {
-      const own = waterOf(rooms, askedWh, indoorC, outdoorC, restarting), unit = coil && waterOf(coil, airUnitWh, AROUND_C, outdoorC, restarting), both = unit ? [own, unit] : [own];
-      const sum = (value: (circuit: typeof own) => number) => both.reduce((total, circuit) => total + value(circuit), 0);
+    pipes(need) {
+      const circuits = circuitsIn(need);
+      return { freshHeatWh: circuits.reduce((total, circuit) => total + circuit.generationFreshRequest, coil ? 0 : need.airUnitWh), recovered: recoveredFrom(circuits) };
+    },
+    advance(need) {
+      const { endHour, authorized, restarting, outdoorC } = need, both = circuitsIn(need);
+      const sum = (value: (circuit: typeof both[number]) => number) => both.reduce((total, circuit) => total + value(circuit), 0);
       const freshWh = wattHours(sum(circuit => circuit.generationFreshRequest));
       water = selectHydraulicHeatingTemperature({ generationId, endHour, control, relaunch: restarting, freshRequest: freshWh, priorCarry: left,
         networkMeanC: celsius(Math.max(...both.map(circuit => circuit.generationNetworkMeanC))), previous: water }).next;
@@ -86,7 +93,7 @@ export function prepareOfficeNetworkHeating(heating: OfficeNetworkHeating, emitt
       const hour = authorized ? substationHour(substation, { requestedEnergy: wattHours(freshWh + left), waterC: water.operatingWaterC, ambientC, availableFraction: 1, losses: 'AVAILABLE_TIME' }) : undefined;
       left = hour?.remainingEnergy ?? left;
       return { suppliedWh: hour?.suppliedEnergy ?? 0, consumedWh: 0, fansWh: 0, pumpsWh: sum(circuit => circuit.distributionElectricity), networkWh: hour?.networkEnergy ?? 0,
-        recovered: both.reduce((total, { recoveredForNextHour: { convective, radiative } }) => ({ convective: total.convective + convective, radiative: total.radiative + radiative }), NO_HEAT),
+        recovered: recoveredFrom(both),
         // The season follows all that the generation is asked, with the losses of the pipes and the coil of the unit (Eq. 2499, p. 1389).
         freshHeatWh: freshWh, cooling: NO_COLD };
     } };
