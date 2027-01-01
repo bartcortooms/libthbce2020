@@ -332,7 +332,7 @@ const read: Partial<Record<Code, string>> = {
   OFFICE_RECIRCULATION:
     'Une centrale à débit constant qui souffle de nouveau une partie de l’air repris (type 2, annexe III, § 6.3.3.4.3). La part d’air neuf dépend de l’heure et des températures (éq. 432 à 441). Aucune étude avec une telle centrale n’a encore été comparée (AMB-587).',
   OFFICE_UNIT_BY_NEED:
-    'Une centrale qui chauffe ou refroidit les locaux selon leur besoin, par la température de son air (type 3) ou par son débit (type 4). Pendant la période où le DH est compté, il n’y a ni chauffage ni refroidissement : le premier calcul de l’heure suffit (annexe III, § 6.3.3.1.5). Le Cep a aussi le second, avec les batteries (§ 6.3.3.5). Aucune étude avec une telle centrale n’a encore été comparée (AMB-595 et AMB-658).',
+    'Une centrale qui chauffe ou refroidit les locaux selon leur besoin, par la température de son air (type 3) ou par son débit (type 4). L’heure est calculée une seconde fois quand ses batteries chauffent ou refroidissent (annexe III, § 6.3.3.1.5 et 6.3.3.5). Aucune étude avec une telle centrale n’a encore été comparée (AMB-595 et AMB-658).',
   FRESH_SHARE_CONTRADICTED:
     'La part d’air neuf écrite pour la centrale (T_aux_AN) n’est pas celle de ses débits. Le texte de 2020 n’utilise pas ce champ : ses débits comptent (annexe III, éq. 393, AMB-587).',
   OFFICE_UNIT_CODE_UNUSED:
