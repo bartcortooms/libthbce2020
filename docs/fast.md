@@ -122,7 +122,12 @@ For the DH and the Cep it knows this equipment:
 - **Solar panels** on the house, for the Cep.
 - **A car park that several houses share,** for the Cep: its light and its fans. The light may react to people until midnight.
 
-Floors cooled in another way than by the ground or by the heat pump that heats them, a buffer tank behind a heat pump, a heated floor with radiators on a circuit of their own, solar collectors behind distant obstacles, and a heat pump that mixes extracted and outdoor air are refused.
+Floors cooled in another way than by the ground or by the heat pump that heats them, solar collectors behind distant obstacles, and a heat pump that mixes extracted and outdoor air are refused.
+
+**A buffer tank for the heating** may stand behind the heat pump of one house that also makes the hot water, on outdoor air, the ground or extracted air (AMB-632). **Radiators on a circuit of their own** may stand beside a heated floor in one house (AMB-635), with that tank or without. Two things differ from the library with such a tank:
+
+- *The power at rest of the heat pump outside the heating season* stands under the heating here and under the hot water in the library. Cep and Cep,nr are the same.
+- *Heat that the rooms are still owed when the heating season ends* waits for the next season here. The library still takes it out of the tank. Only a tank that cannot keep up leaves much of it: in an invented house whose tank is heated at night alone the Cep is 105.4 here and 116.8 kWh/m² in the library.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 
@@ -211,6 +216,7 @@ npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
+npm run fast:compare-cep -- 0 45 buffer # the same with a buffer tank; `"pumps circuits"` for radiators beside a heated floor. Also for the DH
 npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups; `0 20 shared` for groups with common equipment
 npm run fast:compare-plants # the DH and Cep of homes on one boiler, heat pump or heat network, in and outside the heated volume
 npm run fast:compare-several-buildings # the DH and Cep of several buildings on one plant; `"" closest` for the other rules

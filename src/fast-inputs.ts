@@ -52,7 +52,7 @@ export { conventionalMonthWeek } from './method/core/calendar/conventional-calen
 export { getDayType } from './method/core/internal-gains/schedule-matrices.js'
 // For the DH: tanks, heaters and the extracted air.
 export { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
-export { hydronicMember, resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission, resolveRadiatorsWithElectricEmission } from './method/core/thermal-model/dh-heating-emission.js'
+export { hydronicMember, partOfRadiators, resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission, resolveRadiatorsWithElectricEmission } from './method/core/thermal-model/dh-heating-emission.js'
 export { airUnitHeaters, isAirUnitWithHeaters, resolveAirUnitWithHeaters } from './method/core/thermal-model/air-unit-with-heaters.js'
 export { resolveManualLogComplementaryEmission } from './method/core/thermal-model/manual-log-heating-emission.js'
 export { powerBesideComputers } from './method/core/generation/radiators-with-computers.js'
