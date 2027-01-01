@@ -966,13 +966,13 @@ fn gen_cold_air(g: &G, _: &Rules) -> Out {
     Ok(vec![("Q_req_tot_sr_fr", v(a.q)), ("theta_aval_fr", v(a.theta(true)))])
 }
 
-fn gen_temperature(g: &G, _: &Rules) -> Out {
+fn gen_temperature(g: &G, r: &Rules) -> Out {
     if g.w("id_type") == "air" {
         return Ok(vec![("theta_aval_ch", v(air_asked(g, "Q_sys_ch", 1.0, |i| g.l("A_dess_ch")[i], "theta_i_aval_eq").theta(true)))]);
     }
     only(g.w("id_type") == "water" && g.len("theta_moy") == 1, "more than one network")?;
     let c = (g.w("id_gestion_ch") == "constant").then(|| g.n("theta_wm_ch"));
-    let t = generation_temperature(c, g.b("i_relance"), g.n("theta_max_ch"), g.n("Q_sys_ch"), g.n("Q_req_tot_ar_ch"), g.n("theta_moy"), g.n("theta_aval_ch_1"));
+    let t = generation_temperature(r, c, g.b("i_relance"), g.n("theta_max_ch"), g.n("Q_sys_ch"), g.n("Q_req_tot_ar_ch"), g.n("theta_moy"), g.n("theta_aval_ch_1"));
     Ok(vec![("theta_aval_ch", v(t))])
 }
 

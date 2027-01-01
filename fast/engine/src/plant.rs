@@ -587,7 +587,7 @@ impl Plant for HousePlant<'_> {
                     recup_pipes += n.lost_inside;
                     recup_pumps += 0.5 * n.w_pump;
                     month.pumps += n.w_pump;
-                    resid += pipes.q_resid;
+                    resid += lowest_flow(rules, pipes.q_resid, &n);
                     top = top.max(pipes.theta_max());
                     self.nets.push(n);
                 }
@@ -605,7 +605,7 @@ impl Plant for HousePlant<'_> {
                 rest = 0.0;
             }
             let ar = q + rest;
-            let aval = if water { generation_temperature(s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
+            let aval = if water { generation_temperature(rules, s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
             demand.theta = aval;
             // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
             let cascade = k == 0 && e.water_with_the_rooms();

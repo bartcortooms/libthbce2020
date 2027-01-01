@@ -778,7 +778,7 @@ pub struct DhOfBuilding {
     rho: Vec<f64>,
 }
 
-/// A generation in the year, with the groups that it heats, those whose water it makes, and all of them with those behind ventilation units. Each with its part of the floor.
+/// A generation in the year, with the groups that it heats, those whose water it makes, and all of them with those behind ventilation units. Each with its part of the floor of its network, and then of all.
 struct Maker<'a> {
     run: generation::Running<'a>,
     asking: Asking,
@@ -791,15 +791,15 @@ struct Maker<'a> {
 impl<'a> Maker<'a> {
     /// `coils`: the groups behind the ventilation units whose coils it warms. `here`: whether a group is in the building where it stands.
     fn new(rules: &'a Rules, g: &Generation, parts: &[&Summer], coils: Vec<usize>, area: impl Fn(usize) -> f64, here: impl Fn(usize) -> bool) -> Self {
-        let groups = [g.heat.as_ref().map_or(&[][..], |h| &h.pipes.groups), g.water.as_ref().map_or(&[][..], |w| &w.0.groups)];
-        let nets: Vec<HeatingPipes> = groups[0].iter().filter_map(|k| if let Heaters::Pipes { net, .. } = &parts[*k].heaters { net.map(|n| n.0) } else { None }).collect();
-        let theta = groups[1].iter().map(|k| parts[*k].heaters.theta()).fold(f64::MIN, f64::max);
+        let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| if let Heaters::Pipes { net, .. } = &parts[*k].heaters { net.map(|n| n.0) } else { None }).collect();
+        let loops = || g.water.iter().flat_map(|w| &w.0);
+        let taps: Vec<f64> = loops().map(|l| l.groups.iter().map(|k| parts[*k].heaters.theta()).fold(f64::MIN, f64::max)).collect();
         // Eqs. 988 and 989.
         let shares = |l: &[usize]| {
             let all: f64 = l.iter().map(|k| area(*k)).sum();
-            l.iter().map(|k| (*k, area(*k) / all)).collect()
+            l.iter().map(|k| (*k, area(*k) / all)).collect::<Vec<(usize, f64)>>()
         };
-        Maker { run: generation::Running::new(rules, Calc::ThD, g, &nets, theta), asking: Asking::default(), heated: shares(groups[0]), watered: shares(groups[1]), all: shares(&g.groups(&coils).into_iter().filter(|k| here(*k)).collect::<Vec<_>>()), coils }
+        Maker { run: generation::Running::new(rules, Calc::ThD, g, &nets, &taps), asking: Asking::default(), heated: g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), watered: loops().flat_map(|l| shares(&l.groups)).collect(), all: shares(&g.groups(&coils).into_iter().filter(|k| here(*k)).collect::<Vec<_>>()), coils }
     }
     /// It is on while one of the groups that it heats has a heating season (YEAR.md, the year of summer comfort).
     fn may_heat(&self, gs: &[Group]) -> bool {
@@ -904,7 +904,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             waters.clear();
             for k in &p.groups {
                 if let Running::Pipes { net: Some((net, _)), water, .. } = &plants[*k] {
-                    resid += net.q_resid;
+                    resid += lowest_flow(rules, net.q_resid, water);
                     area += x.rooms[*k].room.a_gr;
                     waters.push(*water);
                 }
@@ -952,17 +952,24 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
                 let (first, s) = walk.system(x, c.system);
                 a.coils.push(pipes_to_a_unit(rules, c, s, asks[c.system], air.t_e, &mut given[first..])?);
             }
-            a.water = m.watered.iter().map(|(k, _)| plants[*k].q_2nd()).sum();
-            a.on = m.watered.iter().any(|(k, _)| warm[*k].as_ref().is_none_or(|w| w[i]));
+            a.water.clear();
+            a.water.extend(m.run.g.water.iter().flat_map(|w| &w.0).map(|l| (l.groups.iter().map(|k| plants[*k].q_2nd()).sum(), l.groups.iter().any(|k| warm[*k].as_ref().is_none_or(|w| w[i])))));
             m.asking.season = m.may_heat(&gs);
             let o = m.run.hour(&m.asking, &Outside { theta_e: air.t_e, theta_cw: air.theta_cw, hleg_deb: x.hours[i].hleg_deb }, None, &mut sources)?;
             // Component demand-of-a-group-on-the-generators.
-            let all: f64 = m.asking.nets.iter().map(|w| w.q).sum();
-            for ((k, floor), w) in m.heated.iter().zip(&m.asking.nets) {
-                given[*k].q_req_gen_ch += o.heat * if all > 0.0 { w.q / all } else { *floor };
+            let mut from = 0;
+            for net in &m.run.nets {
+                let waters = &m.asking.nets[from..from + net.groups];
+                let all: f64 = waters.iter().map(|w| w.q).sum();
+                for ((k, floor), w) in m.heated[from..].iter().zip(waters) {
+                    given[*k].q_req_gen_ch += net.heat * if all > 0.0 { w.q / all } else { *floor };
+                    warm_up(&mut given[*k], recovered(rules, 0.6 * (floor * net.inside)));
+                }
+                from += net.groups;
             }
-            for (list, heat) in [&m.heated, &m.watered, &m.all].into_iter().zip(o.inside) {
-                list.iter().for_each(|(k, floor)| warm_up(&mut given[*k], recovered(rules, 0.6 * (floor * heat))));
+            let of_loops = m.run.g.water.iter().flat_map(|w| &w.0).zip(&m.run.loops).flat_map(|(l, (_, y))| l.groups.iter().map(|_| y.inside));
+            for ((k, floor), heat) in m.watered.iter().zip(of_loops).chain(m.all.iter().map(|x| (x, o.inside))) {
+                warm_up(&mut given[*k], recovered(rules, 0.6 * (floor * heat)));
             }
         }
         for s in &mut sources {
