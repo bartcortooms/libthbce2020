@@ -5,12 +5,15 @@ import { effectOf, levers, slight } from './effects.ts'
 import { refusal } from './equipment.ts'
 import { digits, mains, sameDh } from './figures.ts'
 import { choices, possible } from './options.ts'
+import { countsOf, panesOf, withPaneU } from './pane-words.ts'
+import { paneKeys } from './panes.ts'
 import { chosenFigures, quickFor } from './results.ts'
 import { changedBy } from './store.ts'
 import type { Home } from './effects.ts'
 import type { Choice, Offered } from './options.ts'
+import type { PaneKey } from './plan-house.ts'
 import type { Probe } from './results.ts'
-import type { Figure, Inputs, Judged, WeatherFiles } from './types.ts'
+import type { Figure, Inputs, Judged, Patch, WeatherFiles } from './types.ts'
 
 /** One change of a house: the choice, and the house with it. */
 export interface Row {
@@ -18,7 +21,11 @@ export interface Row {
   key: Offered
   choice: Choice
   inputs: Inputs
+  /** Of the glazing: another kind than that of the settings, and its new Uw. */
+  pane?: { kind: PaneKey; u: number }
 }
+/** What can be had once: a setting, or one kind of glazing. */
+const placeOf = ({ key, pane }: Row) => key + (pane?.kind ?? '')
 /** These have an order of their own, so the next step of the list is on offer: `1` where more is better. */
 const stepped: Partial<Record<Offered, 1 | -1>> = {
   wall: -1,
@@ -30,18 +37,49 @@ const stepped: Partial<Record<Offered, 1 | -1>> = {
   inertia: 1
 }
 export const isStepped = (key: Offered) => key in stepped
-/** What could be in the table for a setting: the next step, or every other choice. */
+/** The choice that comes next in the list of a setting, from the value that this house has. */
+function nextOf(key: Offered, home: Inputs): Choice | undefined {
+  const far = ({ patch }: Choice) => stepped[key]! * (Number(patch[key]) - Number(home[key])),
+    ahead = possible(key, home).filter(choice => !choice.now && far(choice) > 1e-9)
+  return ahead.length ? ahead.reduce((a, b) => (far(b) < far(a) ? b : a)) : undefined
+}
+/** Another Uw for one kind of glazing. The others, and those of the settings, stay. */
+const withPane = (inputs: Inputs, { kind, u }: NonNullable<Row['pane']>): Patch => ({
+  ...{ glass: inputs.glass, protectedU: inputs.protectedU },
+  own: withPaneU(inputs, kind, u)
+})
+/** The next step of each other kind of glazing that a window of this house has. */
+function paneRows(home: Inputs): Row[] {
+  const panes = panesOf(home)
+  return paneKeys.flatMap(kind => {
+    const now = panes?.[kind],
+      next = now && countsOf(home)[kind] ? nextOf('glass', { ...home, glass: now.u }) : undefined
+    if (!next) return []
+    const pane = { kind, u: next.patch.glass! },
+      patch = withPane(home, pane)
+    return [
+      {
+        ...{ id: `glass${kind}:${next.id}`, key: 'glass', pane },
+        ...{ choice: { ...next, patch }, inputs: changedBy(home, 'glass', patch) }
+      }
+    ]
+  })
+}
+/** What could be in the table for a setting: the next step, for each kind of glazing its own, or every other choice. */
 export function options(key: Offered, home: Inputs): Row[] {
-  const others = possible(key, home).filter(({ now }) => !now),
-    way = stepped[key],
-    row = (choice: Choice): Row => ({
-      ...{ id: key + ':' + choice.id, key, choice },
-      inputs: changedBy(home, key, choice.patch)
-    })
-  if (!way) return others.map(row)
-  const far = ({ patch }: Choice) => way * (Number(patch[key]) - Number(home[key])),
-    ahead = others.filter(choice => far(choice) > 1e-9)
-  return ahead.length ? [row(ahead.reduce((a, b) => (far(b) < far(a) ? b : a)))] : []
+  const row = (choice: Choice): Row => ({
+    ...{ id: key + ':' + choice.id, key, choice },
+    inputs: changedBy(home, key, choice.patch)
+  })
+  if (!isStepped(key))
+    return possible(key, home)
+      .filter(({ now }) => !now)
+      .map(row)
+  const next = nextOf(key, home),
+    // All the windows can have another kind.
+    unused = key === 'glass' && panesOf(home) && !countsOf(home).A,
+    own = next && !unused ? [row(next)] : []
+  return key === 'glass' ? [...own, ...paneRows(home)] : own
 }
 export const everyOption = (home: Inputs) => levers(home).flatMap(key => options(key, home))
 
@@ -101,9 +139,11 @@ export const harms = (shares: readonly number[]) => Math.max(...shares) > tooMuc
  * those that harm far more than they help. What the visitor ticked stays, whatever it does.
  */
 export function rowsOf(home: Home, ticked: ReadonlySet<string> = new Set()): Row[] {
-  return levers(home.inputs).flatMap(key => {
-    const all = options(key, home.inputs),
-      shares = new Map(all.map(row => [row, mains.map(fig => shareBy(home, row, fig))])),
+  const every = everyOption(home.inputs),
+    places = [...new Set(every.map(placeOf))]
+  return places.flatMap(place => {
+    const all = every.filter(row => placeOf(row) === place)
+    const shares = new Map(all.map(row => [row, mains.map(fig => shareBy(home, row, fig))])),
       sound = all.filter(row => !harms(shares.get(row)!)),
       kept = new Set(all.filter(({ id }) => ticked.has(id)))
     mains.forEach((_, at) => {
@@ -134,13 +174,17 @@ export interface Joined {
  */
 export function joined(home: Inputs, rows: readonly Row[]): Joined {
   for (const [i, row] of rows.entries()) {
-    const other = rows.slice(0, i).find(({ key }) => key === row.key)
+    const other = rows.slice(0, i).find(before => placeOf(before) === placeOf(row))
     if (other) return { twice: [other, row] }
   }
   const order = levers(home),
     at = ({ key }: Row) => (key === 'wallSide' ? -1 : order.indexOf(key))
   let inputs = home
-  for (const { key, choice } of rows.toSorted((a, b) => at(a) - at(b))) {
+  for (const { key, choice, pane } of rows.toSorted((a, b) => at(a) - at(b))) {
+    if (pane) {
+      inputs = changedBy(inputs, key, withPane(inputs, pane))
+      continue
+    }
     // Another choice before it can change what goes along with this one, such as the hot water beside a heating.
     const now = choices(key, inputs).find(({ id }) => id === choice.id)
     inputs = changedBy(inputs, key, now && !now.blocked ? now.patch : choice.patch)

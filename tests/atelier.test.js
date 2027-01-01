@@ -584,6 +584,22 @@ describe('The effect of each change', () => {
     expect(moveOf({ inputs, files }, auto, 'dh')).toEqual({ least: -100, most: 20 })
   })
 
+  it('has a row for each kind of glazing that a window has, and takes them together', () => {
+    const plan = 'e1000.n800.w1000.s800_kB4500.C800-450-600_gb0-100-240-215-0.w0-500-120-125-90B.w2-400-120-125-90C',
+      home = { ...house({ width: 10, depth: 8, plan }), glass: 1.25 },
+      rows = options('glass', home),
+      uOf = ({ glass, own }) => [glass, ...Object.values(describedBy({ own }).plan.panes).map(({ u }) => u)]
+    // C is better than the last step of the list already.
+    expect(rows.map(({ id }) => id)).toEqual(['glass:0.9', expect.stringMatching(/^glassB:/)])
+    expect(uOf(rows[0].inputs)).toEqual([0.9, 4.5, 0.8])
+    const [glass, b] = uOf(rows[1].inputs)
+    expect(glass).toBe(1.25)
+    expect(b).toBeLessThan(4.5)
+    for (const both of [rows, rows.toReversed()]) expect(uOf(joined(home, both).inputs)).toEqual([0.9, b, 0.8])
+    // Nothing changes a kind that no window has.
+    expect(options('glass', { ...home, ...house({ width: 10, depth: 8, plan: plan.replace('90B', '90') }), glass: 1.25 })).toHaveLength(1)
+  })
+
   it('puts several together, or says why not', () => {
     const home = { ...house({}), wallSide: 'inside', inertia: 3, heat: 'pump', water: 'same', cooling: false }
     const [first, second] = options('fans', home)

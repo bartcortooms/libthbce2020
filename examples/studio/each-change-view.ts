@@ -18,14 +18,17 @@ import {
 import { equipmentKeys } from './equipment.ts'
 import type { EquipmentKey } from './equipment.ts'
 import { levers } from './effects.ts'
-import { fixed, L } from './i18n.ts'
+import { oldWindows } from './glazing.ts'
+import { fixed, inFull, L } from './i18n.ts'
 import { assumedMark } from './levers.ts'
 import { h, show } from './live.ts'
 import { isDrawn } from './model.ts'
-import { signature, titles, wordsFor } from './options.ts'
+import { choices, signature, titles, wordsFor } from './options.ts'
+import { countsOf, countWords, panesOf } from './pane-words.ts'
 import { canBeQuick, quickOf } from './quick.ts'
 import { chosenFigures } from './results.ts'
 import { phone } from './screen.ts'
+import { sideProbes, sideReason } from './side-reason.ts'
 import { draw, go, state } from './store.ts'
 import { varyTo } from './variant-acts.ts'
 import { toView } from './view.ts'
@@ -37,7 +40,11 @@ import type { Figure, Inputs, Judged } from './types.ts'
 
 // ---- What a change is called
 /** A name that holds for this house and this choice: what comes after it says from what to what. */
-function nameOf({ key, inputs: after }: Row, home: Inputs): string {
+function nameOf({ key, inputs: after, pane }: Row, home: Inputs): string {
+  if (key === 'glass' && panesOf(home)) {
+    const kind = pane?.kind ?? 'A'
+    return L('Vitrage ', 'Glazing ') + `${kind} (${countWords(countsOf(home)[kind])})`
+  }
   const by = Number(after[key]) - Number(home[key])
   const said: Partial<Record<Offered, () => string>> = {
     wall: () => L('Isoler davantage les murs', 'Insulate the walls more'),
@@ -100,8 +107,17 @@ function nameOf({ key, inputs: after }: Row, home: Inputs): string {
   }
   return said[key]?.() ?? titles(home)[key]
 }
+/** A Uw by its name in the list, or that of an old window, or as it is. */
+function glassWords(u: number, home: Inputs) {
+  const old = oldWindows().find(({ glass }) => glass === u)?.name,
+    { own, words } = choices('glass', { ...home, glass: u }).find(({ now }) => now)!
+  return old ?? (own ? 'Uw ' + inFull(u, 2) : words[0])
+}
 /** « double → triple », and whether the first of them is only assumed. */
-function wayOf({ key, inputs: after }: Row, home: Inputs) {
+function wayOf({ key, inputs: after, pane }: Row, home: Inputs) {
+  if (pane) return glassWords(panesOf(home)![pane.kind]!.u, home) + ' → ' + glassWords(pane.u, home)
+  if (key === 'glass')
+    return [assumedMark(key, home), glassWords(home.glass, home) + ' → ' + glassWords(after.glass, home)]
   const [from, to] = [home, after].map(inputs => wordsFor(key, inputs)),
     at = from[0] === to[0] ? 1 : 0
   return [assumedMark(key, home), from[at] + ' → ' + to[at]]
@@ -156,6 +172,7 @@ export function tableProbes(): Probe[] {
     all = picked.length > 1 ? joined(inputs, picked).inputs : undefined
   return [
     ...(all ? [...own, ...quick(all)] : []),
+    ...(now.rows.some(({ key }) => key === 'wallSide') ? sideProbes(inputs, files) : []),
     ...wholeProbes(inputs, files),
     ...(all ? wholeProbes(all, files) : []),
     ...seen(inOrder(now)).flatMap(row => wholeProbes(row.inputs, files))
@@ -231,18 +248,26 @@ const rowOf = (row: Row, scales: number[]) =>
 /** While the years come each row keeps its place. A setting with a next step says it at once, and its figures as they come. */
 function waitingRows() {
   const { inputs } = state,
-    keys = levers(inputs).filter(key => options(key, inputs).length),
-    before = table ? seen(inOrderBefore(table)).map(({ key }) => key) : keys.slice(0, inSight())
-  return before.map((key, i) => {
-    const row = isStepped(key) ? options(key, inputs)[0] : undefined
-    return line(
+    fresh = (key: Offered) => (isStepped(key) ? options(key, inputs) : []),
+    waiting: { key: Offered; row?: Row | undefined }[] = table
+      ? seen(inOrderBefore(table)).map(({ key, pane }) => ({
+          key,
+          row: fresh(key).find(row => row.pane?.kind === pane?.kind)
+        }))
+      : levers(inputs)
+          .flatMap(key =>
+            isStepped(key) ? fresh(key).map(row => ({ key, row })) : options(key, inputs).length ? [{ key }] : []
+          )
+          .slice(0, inSight())
+  return waiting.map(({ key, row }, i) =>
+    line(
       key + i,
       h('input', { type: 'checkbox', disabled: true }),
       row ? nameOf(row, inputs) : titles(inputs)[key],
       row ? wayOf(row, inputs) : '…',
       mains.map(fig => [bar(0, 1), h('span.eachBy', row ? saidOf(row.inputs, fig) : h('span.nil', '…'))])
     )
-  })
+  )
 }
 const inOrderBefore = ({ rows, orders }: Table) => orders[state.fig] ?? Object.values(orders)[0] ?? rows
 const headOf = (fig: Figure) =>
@@ -370,6 +395,13 @@ function notes(rows: Row[]) {
       : null
   )
 }
+/** Insulation outside surprises most readers where it makes the winter worse. */
+function sideNote(rows: Row[]) {
+  const said = rows.some(({ key, inputs }) => key === 'wallSide' && inputs.wallSide === 'outside')
+    ? sideReason(state.inputs, state.files)
+    : []
+  return said.length ? h('p.note', said.join(' ')) : null
+}
 function rest(count: number) {
   if (!unfolded && count < 1) return null
   return h(
@@ -448,6 +480,6 @@ export function renderTable(root: Element) {
     ),
     now ? rest(now.rows.length - rows.length) : null,
     card(chosen(now)),
-    now ? notes(now.rows) : null
+    now ? [sideNote(now.rows), notes(now.rows)] : null
   )
 }

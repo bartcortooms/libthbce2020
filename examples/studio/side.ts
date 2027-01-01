@@ -26,6 +26,7 @@ import { exampleChange } from './example-change.ts'
 import { answerGain, gainProbes } from './answer-gain.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
+import { sideProbes } from './side-reason.ts'
 import { addressOf } from './pieces.ts'
 import { useNames, useOf } from './uses.ts'
 import type { Offered } from './options.ts'
@@ -168,7 +169,9 @@ function ask(setting: Offered | '') {
   const first = inOrder(state.fig)
   // The table is on screen as a whole: its years come before those behind the list.
   if (state.comparing) return look(state, undefined, setting || undefined, first, [], comparisonProbes(columnsNow()))
-  const seen = [...changesProbes(), ...tabProbes()]
+  const { inputs, files } = startOf('wallSide'),
+    tried = state.trial?.setting === 'wallSide' ? state.trial.to : undefined,
+    seen = [...changesProbes(), ...tabProbes(), ...(setting === 'wallSide' ? sideProbes(inputs, files, tried) : [])]
   if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first, gainProbes(), seen)
   // The headline judges every figure of a described house by all it can still be.
   else
