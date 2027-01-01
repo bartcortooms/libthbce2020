@@ -142,7 +142,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
     `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
-    'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285).',
+    'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285). Le Bbio et le DH au plus près des résultats officiels gardent le 1 du fichier pour l’hiver (AMB-627).',
   BRIDGE_SPACE_MISSING: () =>
     'Ponts thermiques qui nomment un local non chauffé que le bâtiment n’a pas. Seul un tel local réduit la perte d’un pont thermique (annexe III, § 5.18.2, p. 295) : ils comptent donc comme donnant sur l’extérieur, avec b = 1. Si le local existe, ils perdent moins de chaleur que dans ce calcul (AMB-241).',
   AIRTIGHTNESS_MEAN: ofZones(
@@ -1049,6 +1049,12 @@ const exported: Record<string, string | undefined> = {
   ALTITUDE_CLASS: 'L’altitude : le fichier ne tient qu’une classe (jusqu’à 400 m, jusqu’à 800 m, au-delà).',
   COLOUR_CLASS:
     'Les teintes des murs et du toit : écrites par les facteurs solaires que le calcul en tire (annexe IV, formules 259-260).',
+  REQUIRED_BY_THE_SCHEMA:
+    'Les champs que le format exige et que le calcul du Bbio n’utilise pas : aucun équipement, aucun réseau, le nombre d’occupants de la méthode, et le premier type d’ouverture pour toutes les baies.',
+  LONG_INERTIA:
+    'L’inertie sur plusieurs semaines et sur l’année : pas plus que l’inertie quotidienne. Elle compte pour le DH, que ce fichier ne permet pas de calculer.',
+  SUMMER_ZONE: 'La zone d’été : à plus de 10 km de la mer. La page ne le demande pas, et le calcul ne l’utilise pas.',
+  FINISHED_ATTIC: 'Les combles aménagés sous 1,80 m : aucun. Ils ne comptent que pour les plafonds du Bbio et du Cep.',
   GROUND_FLOOR: 'Le plancher sur terre-plein : écrit par son U équivalent, sans soleil, comme dans les études.',
   EQUIPMENT:
     'Tous les équipements. Le Bbio ne les utilise pas. Le Cep, le Cep,nr et le DH ne peuvent pas se calculer depuis ce fichier.',

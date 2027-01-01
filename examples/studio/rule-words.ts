@@ -239,6 +239,15 @@ const heightOfFile = ({ building: { zones } }: Ruled) =>
       'The height from the bottom to the top of the open windows is that of the file. In the text it is 1.5 m up to 4 m.'
     )
   )
+/** Flats of a study file that says 1 for winter and 0 for summer. */
+const crossedInFile = ({ building: { zones } }: Ruled) =>
+  rule(
+    zones.some(({ infiltrationGeometry }) => infiltrationGeometry?.crossedInFile),
+    L(
+      'Le vent traverse ces logements par les fuites d’air, comme le dit le fichier. Dans le texte, il ne les traverse pas, puisque le fichier dit aussi que l’air ne les traverse pas en été.',
+      'The wind blows through these flats by the leaks, as the file says. In the text it does not, because the file also says that air cannot cross them in summer.'
+    )
+  )
 /** Every building has lamps. */
 const lampsNextHour = () => [
   L(
@@ -460,6 +469,7 @@ type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
 export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>>> = {
   bbio: {
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
+    CROSSING_AS_ENTERED: crossedInFile,
     WINDOWS_ALL_YEAR: study =>
       rule(
         hasOpenings(study),
@@ -505,6 +515,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     DOUBLE_FLOW_AIR_MASS: blownAir,
     NO_ASSUMED_HOT_WATER: noAssumedWater,
+    CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
     OPAQUE_WINTER_FACTOR: () => [
       L(

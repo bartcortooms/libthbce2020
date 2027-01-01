@@ -223,6 +223,7 @@ function pipesOf(declared, generationControl, unheatedBufferFactor, { location, 
 }
 /** The water and the pipes of a circuit whose temperatures are known. */
 export function networkOf(circuit, unheatedBufferFactor) {
+  refuse(circuit.radiators !== undefined, 'EQUIPMENT', 'a heated floor and radiators on two circuits')
   const { temperatureControl: control, nominalEmitterDropK: drop } = circuit, pipes = circuit.network ?? circuit.feeder
   const departure = control.designDepartureC ?? control.designReturnC + drop
   const outdoor = control.kind === 'OUTDOOR_MODULATED' ? [control.minimumDepartureC, control.limitOutdoorC, control.baseOutdoorC] : [0, 1, 0]

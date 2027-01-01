@@ -2,7 +2,7 @@
 // floor, the slab that heats, and an air flow that goes with the rooms. The products stay those of the examples.
 import { airRooms, furnish } from './air-living.ts'
 import { coolFloors } from './ground.ts'
-import { fromBelow, partsOf, placeFloors } from './heated-floors.ts'
+import { fromBelow, partsOf, placeFloors, radiatorsUpstairs } from './heated-floors.ts'
 import { reach, roomsIn, wetRooms, type Rooms } from './rooms.ts'
 import type { Wet } from './own.ts'
 import type { House } from '../../dist/index.js'
@@ -15,8 +15,8 @@ export interface Fit extends Rooms {
   /** The bathrooms, and the rooms that a unit in the living room does not help to heat, in m². */
   baths: number
   apart: number
-  /** Where the heated floor is, and which part of the upper floor stands over the garage. */
-  heatedFloors?: 'slab' | 'both'
+  /** What heats upstairs beside a heated floor, and which part of the upper floor stands over the garage. */
+  heatedFloors?: 'slab' | 'radiators' | 'both'
   overGarage?: number
 }
 const note = (text: string) => 'Atelier described house — illustrative value — ' + text
@@ -243,12 +243,13 @@ export function fit(house: Pick<House, 'installation' | 'ventilation'>, rooms: F
   if (emitter?.servedAreasM2) emitter.servedAreasM2 = [...floors]
   for (const stove of [pellet, logs]) if (stove) survey(stove.emitter, rooms)
   furnish(installation, airRooms(rooms), note('the unit in the living room, and the rooms of the description'))
-  // Without a heated floor upstairs the slab gives all the heat.
+  // With nothing upstairs the slab gives all the heat.
   const parts = floors.length > 1 && rooms.heatedFloors === 'both' ? partsOf(floors, rooms.overGarage ?? 0) : undefined
   if (parts) coolFloors(installation, floors[0] + floors[1], share => fromBelow(share, parts))
   else coolFloors(installation, floors[0])
   if (floors.length < 2) return
-  placeFloors(installation, parts)
+  if (rooms.heatedFloors === 'radiators') radiatorsUpstairs(installation, floors)
+  else placeFloors(installation, parts)
   if (logs || (pellet && underSlopes))
     installation.levelBindings = { groundLevelId: 'ground', upperLevelId: 'upper', source: note('the two floors') }
   if (!emitter?.servedAreasM2) return

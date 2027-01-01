@@ -7,7 +7,7 @@ import { closedBehind } from './glazing.ts'
 import { L, inFull, lower, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
 import { productChange } from './product-words.ts'
-import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
+import { asksFloors, equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { hasJoint } from './own-junctions.ts'
@@ -350,7 +350,11 @@ function backTo(
 }
 /** Which answers of a description differ, in words. */
 function ownWords(before: Inputs, after: Inputs) {
-  const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined, partly: undefined })),
+  const [a, b] = [before, after].map(inputs => {
+      const { since, ...own } = read(inputs.own)
+      // When a description began only says what is assumed to heat upstairs, beside a heated floor.
+      return { ...own, decided: undefined, partly: undefined, since: asksFloors(inputs) ? since : undefined }
+    }),
     differing = (Object.keys({ ...a, ...b }) as (keyof typeof a)[]).filter(key => a[key] !== b[key]),
     // An overhang or a fin ends the text of its window: o120-20, l30-10, r30-10.
     unshaded = ({ plan = '' }) => bare(plan).replace(/[olr]\d+-\d+/g, ''),
@@ -365,8 +369,8 @@ function ownWords(before: Inputs, after: Inputs) {
             ? L('orientation', 'orientation')
             : key === 'noise'
               ? L('bruit à côté ', 'noise nearby ') + [a, b].map(({ noise = 'BR1' }) => noise).join(' → ')
-              : key === 'heatedFloors'
-                ? L('plancher chauffant', 'heated floor')
+              : key === 'heatedFloors' || key === 'since'
+                ? L('chauffage de l’étage', 'heating upstairs')
                 : /^buffer/.test(key)
                   ? L('ballon tampon', 'buffer tank')
                   : /(Beside|Away|Shift)$/.test(key)
