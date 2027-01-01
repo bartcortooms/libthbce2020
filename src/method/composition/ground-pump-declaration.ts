@@ -4,6 +4,7 @@ import { validateGroundCooling } from '../core/generation/ground-cooling.js';
 import type { SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { GroundSourceInputError, validateGroundSource } from '../core/generation/ground-source.js';
 import type { SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
+import { NOT_COOLED_BESIDE_RADIATORS } from '../authoring/floor-and-radiators.js';
 import { requireInput } from './consumer-input.js';
 
 export function requireGroundPump(heatPump: SharedHeatPumpDeclaration, path: string, reversible: boolean, circuit?: SharedHpGroupHydraulicCircuitDeclaration): void {
@@ -18,6 +19,7 @@ export function requireGroundPump(heatPump: SharedHeatPumpDeclaration, path: str
   const { groundCooling } = heatPump;
   requireInput(groundCooling === undefined || (circuit !== undefined && !('network' in circuit)), 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.groundCooling`],
     'Only a heated floor can be cooled with the ground. Radiators are not calculated with cold water.');
+  requireInput(groundCooling === undefined || circuit === undefined || 'network' in circuit || circuit.radiators === undefined, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.groundCooling`], NOT_COOLED_BESIDE_RADIATORS);
   let field = 'groundSource';
   try {
     validateGroundSource(heatPump.groundSource);

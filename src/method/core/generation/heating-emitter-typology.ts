@@ -110,7 +110,7 @@ export function resolveHeatingEmitterTypology(input: HydronicHeatingMode, contex
   const product = { ...input, compressor: { ...input.compressor, emitterTypology: typology } };
   return { product, provenance: Object.freeze({ kind: 'SOURCE_HEATING_EMITTER_TYPOLOGY',
     groupId: context.groupId, generationId: context.generationId,
-    emitterClass: emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' ? 'RADIATOR' : emitter.floorInertia,
+    emitterClass: emitter.kind === 'SINGLE_HYDRONIC_RADIATOR' || typology === 2 ? 'RADIATOR' : emitter.floorInertia,
     emitterTypology: typology, dfou0Minutes: typology === 1 ? 32 : typology === 2 ? 19 : 6,
     source: 'Annexe III §8.23.2; §8.23.3.6.2 Table 216' }) };
 }

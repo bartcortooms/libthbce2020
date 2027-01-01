@@ -45,6 +45,7 @@ import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from 
 import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
 import { bufferTankOf, validateBufferTank, type CompactBufferTank } from './buffer-tank.js';
+import { radiatorsBesideFloorIssue } from './floor-and-radiators.js';
 import { FLOOR_EMITTER_KEYS, FLOOR_EMITTER_OPTIONAL_KEYS, floorEmitterOf, type FloorEmitterTechnical } from './heated-floors.js';
 import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhPresenceDetection, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { validResidualFlow, resolveSiteHeatingCircuit, resolveHeatingOutdoorLawSettings, assertHeatingTable96Applicability, HeatingOutdoorLawInputError, type HeatingOutdoorLawConventionalProvenance, hydronicRadiatorCircuitStrayKeys, type UnderfloorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuitDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -1048,7 +1049,7 @@ function validateHeatingOnlyAirWaterFamily(input: CompactHeatingOnlyAirWaterInpu
   }
   const hydraulic = closed(i.hydraulic, 'installation.hydraulic', ['groupType', 'intergroupType', 'function', 'flowControl',
     'temperatureControl', 'nominalEmitterDropK', 'nominalFlowM3PerHour', 'pumpControl', 'groupPumpPowerW', radiator ? 'network' : 'feeder', 'intergroup',
-    ...(isRecord(i.hydraulic) && i.hydraulic.flowControl === 'VARIABLE' ? ['residualFlowM3PerHour'] : [])]);
+    ...(isRecord(i.hydraulic) && i.hydraulic.flowControl === 'VARIABLE' ? ['residualFlowM3PerHour'] : [])], radiator ? [] : ['radiators']);
   if (hydraulic) {
     const control = hydraulic.temperatureControl;
     closed(control, 'installation.hydraulic.temperatureControl', isRecord(control) && control.kind === 'CONSTANT_RETURN'
@@ -1154,6 +1155,12 @@ function validateCompactSharedHeatPumpProducts(value: unknown, need: NeedWithExp
   validatePumpMode(hp.ecs, 'installation.hp.ecs', 'ecs', need);
 }
 
+/** AMB-635: the emitter and the circuit of the radiators beside a heated floor. */
+function validateRadiatorsBesideFloor({ floorEmitter, hydraulic }: Record<string, unknown>, need: NeedWithExpertReason): void {
+  const emitter = isRecord(floorEmitter) ? { ...floorEmitter, kind: 'SINGLE_HYDRONIC_UNDERFLOOR', servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE' } : floorEmitter;
+  const issue = radiatorsBesideFloorIssue(emitter, hydraulic);
+  if (issue !== undefined) need(false, `installation.${issue.of === 'emitter' ? 'floorEmitter' : 'hydraulic'}.${issue.at}`, issue.message, { code: 'INVALID_DECLARATION' });
+}
 /** AMB-089: the radiators, and the electric emitter beside them when the house has one. */
 function radiatorsWithElectric(i: Pick<CompactSharedRadiatorInstallation, 'radiatorEmitter' | 'electricEmitter'>,
   electric: CompactElectricEmitterBesideRadiators, buildingId: string, groupId: string): RadiatorsWithElectricEmitterInput {
@@ -2218,6 +2225,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     if (isRecord(floorEmitter)) for (const key of Object.keys(floorEmitter))
       need([...FLOOR_EMITTER_KEYS, ...FLOOR_EMITTER_OPTIONAL_KEYS].includes(key),
         `installation.floorEmitter.${key}`, 'Unknown compact floor-emitter field.', { code: 'INVALID_DECLARATION' });
+    if (integratedFloor) validateRadiatorsBesideFloor(installation as Record<string, unknown>, need);
   }
   if (reasons.length > 0) return { status: 'invalid', reasons };
   let ensembleInput: CapturedCeilingFanEnsemble | undefined;

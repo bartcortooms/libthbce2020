@@ -73,6 +73,13 @@ export interface DhSingleUnderfloorEmitterInput {
   readonly backLoss: FloorBackLoss;
   /** AMB-630: heated floors with another back, such as those upstairs, on the same circuit. The floor above serves the rest of the area. */
   readonly otherFloors?: readonly OtherHeatedFloor[];
+  /** AMB-635: radiators in the other rooms, on a circuit of their own. The heated floors then serve only what is left of the area. */
+  readonly radiators?: RadiatorsBesideFloor;
+}
+/** Radiators with water in the rooms that the heated floor does not serve. */
+export interface RadiatorsBesideFloor extends Pick<DhSingleHydronicRadiatorEmitterInput, 'spatialClass' | 'classOfOtherEmitters' | 'ceilingBand' | 'temporalControl'> {
+  /** Rat_s: the part of the floor area that they heat, of the area that the floors and the radiators serve together. Above 0 and below 1. */
+  readonly servedAreaRatio: number;
 }
 /** What lies behind a heated floor: a place that takes heat from it (Eq. 795), or heated rooms. */
 export type FloorBackLoss = { readonly boundary: 'EXTERIOR_OR_UNHEATED'; readonly internalResistanceM2KPerW: number;
@@ -487,10 +494,24 @@ export function resolveDhSingleUnderfloorEmitter(input: DhSingleUnderfloorEmitte
       input.servedEnergyRatio !== 1 || input.presenceDetection !== 'NONE' || input.localFans !== 'NONE') {
     throw new Error('Underfloor emission requires one full-share floor, ceiling band and explicit absent detector/fan.');
   }
+  if (input.radiators !== undefined) return floorBesideRadiators(input, input.radiators).equivalent;
   const temporal = resolveHeatingTemporalVariation('Underfloor', input.temporalControl, 'NON_JOULE');
   const backLossFraction = lostBehindFloors(input);
   return { convectiveFraction: .5, sensorAirFraction: .5, spatialVariation: kelvinDifference(0),
     temporalVariation: kelvinDifference(temporal), presenceCorrection: kelvinDifference(0), backLossFraction };
+}
+
+/** AMB-635: Eqs. 796 to 799 and 810 for a floor and radiators, each with its part of the rooms. */
+function floorBesideRadiators(floorAndMore: DhSingleUnderfloorEmitterInput, { servedAreaRatio, ...radiators }: RadiatorsBesideFloor) {
+  const { radiators: _beside, ...floor } = floorAndMore;
+  if (!(servedAreaRatio > 0 && servedAreaRatio < 1)) throw new Error('Radiators beside a heated floor serve a part of the area above 0 and below 1.');
+  return resolveEmittersOfParts({ kind: 'EMITTERS_OF_PARTS', emitters: [{ servedAreaRatio: 1 - servedAreaRatio, emitter: floor },
+    { servedAreaRatio, emitter: { ...radiators, kind: 'SINGLE_HYDRONIC_RADIATOR', servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE', backLoss: 'NONE' } }] });
+}
+/** AMB-635: the part of the heat asked of the water that goes to radiators on a circuit of their own. Nothing when there are none. */
+export function partOfRadiators(emitter: DhWaterGroupEmitterInput): { readonly ofRadiators?: number } {
+  const member = hydronicMember(emitter);
+  return member?.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR' || member.radiators === undefined ? {} : { ofRadiators: floorBesideRadiators(member, member.radiators).ofRequest[1]! };
 }
 
 /** REQ-084: the closed key set of the air emitter; nothing else is read or ignored. */
