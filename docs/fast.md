@@ -165,7 +165,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 
 Emitters of several kinds behind machines that heat water, a coil in a ventilation unit without a heat network that warms it, coils that cool the air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
-**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A ventilation unit for several groups is refused (`VENTILATION`), and so are common tanks and heaters, and the tanks that the text assumes for a zone without hot water (`EQUIPMENT`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m².
+**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. Several groups can also have one ventilation unit together, one set of electric heaters or one electric tank (`sharedAs`, AMB-486 and AMB-492), and the one tank that the text assumes for a zone without hot water. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. Several common tanks are refused (`EQUIPMENT`), and so are common heaters beside a machine that heats one of the groups. In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². @@SHARED@@
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 
@@ -211,7 +211,7 @@ npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
-npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups
+npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups; `0 20 shared` for groups with common equipment
 npm run fast:compare-plants # the DH and Cep of homes on one boiler, heat pump or heat network, in and outside the heated volume
 npm run fast:compare-several-buildings # the DH and Cep of several buildings on one plant; `"" closest` for the other rules
 npm run fast:compare-cep-buildings -- rooms 0 20 # the Cep of offices and teaching; `flats 0 20` for flats
