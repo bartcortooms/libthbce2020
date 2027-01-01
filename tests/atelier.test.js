@@ -594,7 +594,8 @@ describe('The effect of each change', () => {
     expect(uOf(rows[0].inputs)).toEqual([0.9, 4.5, 0.8])
     const [glass, b] = uOf(rows[1].inputs)
     expect(glass).toBe(1.25)
-    expect(b).toBeLessThan(4.5)
+    // Not the older double glazing of the list, which nobody buys.
+    expect(b).toBe(1.25)
     for (const both of [rows, rows.toReversed()]) expect(uOf(joined(home, both).inputs)).toEqual([0.9, b, 0.8])
     // Nothing changes a kind that no window has.
     expect(options('glass', { ...home, ...house({ width: 10, depth: 8, plan: plan.replace('90B', '90') }), glass: 1.25 })).toHaveLength(1)

@@ -37,10 +37,12 @@ const stepped: Partial<Record<Offered, 1 | -1>> = {
   inertia: 1
 }
 export const isStepped = (key: Offered) => key in stepped
+/** A window that is replaced gets one of today, so the older double glazing of the list is no step. */
+const isSold = (key: Offered, { patch }: Choice) => key !== 'glass' || Number(patch.glass) <= 1.25
 /** The choice that comes next in the list of a setting, from the value that this house has. */
 function nextOf(key: Offered, home: Inputs): Choice | undefined {
   const far = ({ patch }: Choice) => stepped[key]! * (Number(patch[key]) - Number(home[key])),
-    ahead = possible(key, home).filter(choice => !choice.now && far(choice) > 1e-9)
+    ahead = possible(key, home).filter(choice => !choice.now && isSold(key, choice) && far(choice) > 1e-9)
   return ahead.length ? ahead.reduce((a, b) => (far(b) < far(a) ? b : a)) : undefined
 }
 /** Another Uw for one kind of glazing. The others, and those of the settings, stay. */
