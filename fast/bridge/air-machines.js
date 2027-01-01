@@ -25,16 +25,11 @@ function fansOfCoils(fans, homes) {
   return coils.map(({ share, highSpeedM3PerHour: high = 0, middleSpeedM3PerHour: middle = 0, lowSpeedM3PerHour: low = 0 }) =>
     [share, share, 1 + CONTROLS.indexOf(fans.control), fans.veryLowSpeedW === undefined ? 0 : 1, ...watts.map(power => homes * share * power), ...[high, middle, low].map(flow => homes * flow)])
 }
-/** The coils of each cooler. Both stand in the order of the generations, and the coils of one give all of its cold. */
-function coilsOf(coils, coolers) {
-  let next = 0
-  return coolers.map(({ cold, number }) => {
-    const own = []
-    for (let left = cold; left > 1e-9 && next < coils.length; left -= coils[next++].share) own.push(next)
-    refuse(Math.abs(own.reduce((sum, k) => sum + coils[k].share, 0) - cold) > 1e-9, 'EQUIPMENT', 'indoor units of which one hangs on two machines')
-    return [number, ...list(own.map(k => [k]))]
-  })
-}
+/** The coils of each cooler: each coil names its generation where there are several. `coolers`: in the order of the group, each with its number. */
+const coilsOf = (coils, coolers) => coolers.map(({ generationId, number }, k) => {
+  refuse(coolers.findIndex(other => other.generationId === generationId) !== k, 'EQUIPMENT', 'coils that follow the need behind several machines of one generation')
+  return [number, ...list(coils.flatMap((coil, i) => coolers.length === 1 || coil.generationId === generationId ? [[i]] : []))]
+})
 
 /**
  * What the machines of one group are for the engine. `place`: its number in the building, and `homes`: how many of them are calculated.
@@ -52,14 +47,13 @@ export function airMachinesOf(declarations, standby, { place, homes }) {
   const [first, ...others] = [...common, ...sorts.filter(sort => !common.includes(sort))]
   const electric = mixed ? lib.airUnitHeaters(emitter).map(([part, { generator: heater }]) => [place, lib.resolveAirUnitWithHeaters(emitter).shares[part], homes, 0, ...NO_WATER, 3, heater.nominalPower]) : []
   const cold = [...coldEmitterNumbers(cooling.emitter), CLOCKS.indexOf(cooling.programming.kind)], { indoorFans: fans } = generator
-  const numbered = new Map([first, ...others].map((sort, number) => [sort, { cold: sort.cold, number }]))
   return {
     heater: common.length ? [0] : warmAirOf(first.machine), cooling: common.length ? [0] : [1, ...cold, 1, ...coldMachineOf(first.machine)],
     cooledBy: common.length ? [2, ...cold] : [0], shared: common.length ? first : undefined,
     beside: [...others.map(({ heat, machine }) => [place, ofUnits * heat, homes, 0, ...NO_WATER, ...warmAirOf(machine)]), ...electric],
     coolersBeside: others.map(({ cold: part, machine }, k) => [k, part, part, 1, ...coldMachineOf(machine)]),
     fans: fans ? [[place, ...list(fansOfCoils(fans, homes))]] : [],
-    coils: fans?.modulatedCoils ? coilsOf(fans.modulatedCoils, sorts.map(sort => numbered.get(sort))).map(numbers => [place, ...numbers]) : []
+    coils: fans?.modulatedCoils ? coilsOf(fans.modulatedCoils, [first, ...others].map(({ generationId }, number) => ({ generationId, number }))).map(numbers => [place, ...numbers]) : []
   }
 }
 

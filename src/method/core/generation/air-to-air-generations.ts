@@ -56,14 +56,16 @@ export interface AirGenerationsNeed {
   readonly airC: number;
   /** What all units of the mean home need in this hour. */
   readonly fresh: BothUses;
+  /** Eq. 828: the cold that dries the air at the units of each generation, for the mean home, Wh. It is not in `fresh`. Without it nothing dries, or `fresh` has it. */
+  readonly drying?: ReadonlyMap<string, number>;
   readonly authorized: { readonly heating: boolean; readonly cooling: boolean };
 }
 /** Eqs. 797 and 993: what the group asks of each of its generations, for all its homes. */
-export const askedOfAirGenerations = ({ generations }: PreparedAirGenerations, carried: readonly AirGenerationCarry[], { homes, areaM2, airC, fresh, authorized }: AirGenerationsNeed): readonly AirGenerationAsked[] =>
+export const askedOfAirGenerations = ({ generations }: PreparedAirGenerations, carried: readonly AirGenerationCarry[], { homes, areaM2, airC, fresh, drying, authorized }: AirGenerationsNeed): readonly AirGenerationAsked[] =>
   generations.map(({ generationId, share }, i) => {
     const carry = carried[i];
     if (carry?.generationId !== generationId) throw new Error('Each generation of the indoor units requires what it still has to give.');
-    return { generationId, homes, areaM2, airC, authorized, fresh: { heating: fresh.heating * share.heating * homes, cooling: fresh.cooling * share.cooling * homes },
+    return { generationId, homes, areaM2, airC, authorized, fresh: { heating: fresh.heating * share.heating * homes, cooling: (fresh.cooling * share.cooling + (drying?.get(generationId) ?? 0)) * homes },
       carry: { heating: carry.heating * homes, cooling: carry.cooling * homes } };
   });
 
