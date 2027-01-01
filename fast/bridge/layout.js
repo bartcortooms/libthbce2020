@@ -32,8 +32,6 @@ export function crossedAsEntered(building, indicator, profile) {
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
-  // In the Bbio of every use without beds the library puts the leak of a roof above 15 m at the top of the zone by this rule (AMB-366), and the engine in homes alone.
-  refuse(ids.includes('AIR_BETWEEN_STOREYS') && building?.zones.some(({ usage, infiltrationGeometry }) => lib.hasRooms(usage) && !lib.peopleSleepIn(usage) && raw(infiltrationGeometry.hZone) > 15), 'RULE', 'leaks of a zone above 15 m without homes')
   // The library keeps this one for homes, in which it was found.
   const keptOut = ['COOLING_START_THRESHOLD']
   return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => !keptOut.includes(id)), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids

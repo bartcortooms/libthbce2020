@@ -60,6 +60,15 @@ describe('the fast Bbio agrees with the library', () => {
   // The two days that stay in the sum of cold (AMB-625) give it another day in autumn: 309 and not 308.
   it('random house 27, closest', async () => agree(withBbioProfile(await randomStudy(27), 'closest')))
   // Offices have a conventional ventilation by the hours of use, with a density of its own in the engine (AMB-626).
+  it('an office of 24 m: the leak of its roof stays at 15 m, and only homes have the rule for it', async () => {
+    const office = randomRooms(0, base)
+    for (const zone of office.building.zones) Object.assign(zone.infiltrationGeometry, { hZone: 24, pressureHeightBand: 'FROM_15_TO_50_M' })
+    const study = compileBioclimatic(office, await climateOf(office)), bbioOf = async each => (await simulate(each, { indicators: ['bbio'] })).bbio.value
+    expect(await bbioOf(withBbioProfile(study, 'hypotheses:air-between-storeys'))).toBe(await bbioOf(study))
+    const found = await compareBuilding(withBbioProfile(study, 'closest'))
+    expect(found.library ?? found.reason).toBeUndefined()
+    expect(found.points).toBeLessThan(1e-9)
+  })
   it('invented offices, closest', async () => {
     const offices = randomRooms(0, base), found = await compareBuilding(withBbioProfile(compileBioclimatic(offices, await climateOf(offices)), 'closest'))
     expect(found.library ?? found.reason).toBeUndefined()

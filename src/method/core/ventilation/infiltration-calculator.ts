@@ -469,7 +469,7 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  * (AMB-170). For a single group the offset would only move P_ib.
  *
  * Tables 28 and 29 of the same pages print the roof at h_zone, without the cap
- * of the list. Our hypothesis for homes takes that reading. It only differs above 15 m.
+ * of the list. Our hypothesis takes that reading, in homes alone (AMB-366). It only differs above 15 m.
  * It moves the leaks alone: the air inlets keep the one height of p. 149.
  */
 export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): DefectHeights {
@@ -488,7 +488,7 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
     deltaPermeaVerticale,
     low: DEFECT_LOW_HEIGHT_FRACTION * h,
     high: DEFECT_HIGH_HEIGHT_FRACTION * h,
-    ...(hypothesis !== undefined && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
+    ...(hypothesis !== undefined && isHome(usage) && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
   };
 }
 

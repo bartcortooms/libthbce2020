@@ -76,7 +76,7 @@ It refuses a study before it calculates anything, except for `STOPPED`, with a c
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know, or that it has for other buildings only. So closest to official results it refuses the Bbio of a building other than homes, hotels at night, care homes and hospitals at night whose zone is more than 15 m high, where the library puts the leak of the roof at the top of the zone ([AMB-366](interpretations/openings.md)). |
+| `RULE` | The profile has a rule that this calculation does not know, or that it has for other buildings only. |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones`. Several buildings go to `dhBuildings` and `cepBuildings` |
 | `NOT_A_HOUSE` | The use is none that this calculation has for the indicator. `where` has the number of the use |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
