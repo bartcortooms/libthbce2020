@@ -7,7 +7,7 @@ import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
 import { cubicMetersPerHour } from './method/utils/units.js'
-import { fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeRecirculation, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { DEFAULT_DUCT_M2_PER_M3H, fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeRecirculation, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
@@ -183,7 +183,13 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
   if (!first) return undefined
   const shared = (name: string) => mouths.every(mouth => records.amount(mouth, name) === records.amount(first, name)) ? records.amount(first, name) : undefined
   const leakageClass = leakageClasses[shared('Classe_Etancheite') ?? -1], resistance = shared('R_' + direction)
-  const areas = mouths.map(mouth => records.amount(mouth, 'A_cond_' + direction) ?? 0), withArea = areas.filter(area => area > 0).length
+  // Code 0 of the selector is the default area (Eq. 424), whatever stands beside it, as in homes (AMB-656).
+  const areaOf = (mouth: XmlNode) => {
+    const area = records.amount(mouth, 'A_cond_' + direction) ?? 0;
+    if (area === 0 || records.number(mouth, 'valeur_surface_conduit_' + direction) !== 0) return area;
+    return DEFAULT_DUCT_M2_PER_M3H * (records.amount(mouth, `Qv_${direction}_${recirculation === undefined ? 'occ' : 'CH'}`) ?? 0);
+  };
+  const areas = mouths.map(areaOf), withArea = areas.filter(area => area > 0).length
   const share = shareInside(records, mouths, areas)
   if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {

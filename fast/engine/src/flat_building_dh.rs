@@ -507,6 +507,14 @@ pub struct AirPower {
 
 /// `served`: how many systems each group has, and whether one of them has the default ducts. `power`: what the use of energy needs follows, as `flat_building_cep.rs` describes it.
 pub(crate) fn system(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)], by_unit: &[[bool; 2]], power: bool) -> R<(AirSystem, AirPower)> {
+    let (mut s, used) = system_by_the_text(rules, r, zone, served, by_unit, power)?;
+    if rules.extra_leaks == ExtraLeaks::Closest {
+        s.leak_when_faster();
+    }
+    Ok((s, used))
+}
+/// The same without the rule for the leaks of stronger ventilation.
+fn system_by_the_text(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &mut [(u32, bool)], by_unit: &[[bool; 2]], power: bool) -> R<(AirSystem, AirPower)> {
     let what = r.index(4)?;
     if what > 1 && zone.usage < 3 {
         return Err("AIR-UNIT: a unit of type 2, 3 or 4 in homes".into());

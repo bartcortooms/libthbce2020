@@ -286,6 +286,39 @@ export const officialDifferences = {
     evidence: 'It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
     effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
   },
+  EVAPORATION_AS_PRINTED: {
+    subject: 'Water that evaporates in the stale air of a ventilation unit, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The equations count as printed, with grams of water added to kilograms. The stale air always leaves the humidifier with 80 % of the water that saturated air holds at its temperature before. Its temperature falls by all that water. Such air cannot exist: it holds more water than air can at that temperature, and can be below freezing in summer.',
+    published: 'The grams count as grams. The air takes up 80 % of the water that makes it saturated, and cools by that.',
+    source: 'Annexe III §6.3.3.4.5.3, equations 476 to 483, pp. 375 and 376',
+    appliesTo: 'Offices and teaching with water that evaporates in the stale air of a ventilation unit',
+    words: { dh: 'evaporation', cep: 'evaporation' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'It fits every hour that we compared, in two buildings.',
+    effect: 'None: it is a house. The DH is usually far lower with it, by more than half in an invented office. That comfort comes from air that cannot exist, so do not expect it in the building'
+  },
+  EXCHANGER_WITHOUT_BYPASS_STAYS_ON: {
+    subject: 'The heat exchanger of a ventilation unit without a bypass, during extra ventilation, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'During extra ventilation a heat exchanger without a bypass goes on as in any other hour. It warms the cool night air and uses its electricity. With a bypass the air goes past it.',
+    published: 'Extra ventilation puts every heat exchanger out of use, with or without a bypass. Page 377 has the same rule in a section for exchangers with a bypass only.',
+    source: 'Annexe III §6.12, equation 776, p. 469, and §6.3.3.4.6.2, equation 492, p. 377',
+    appliesTo: 'Offices and teaching with extra ventilation against heat, through a unit whose heat exchanger has no bypass',
+    words: { dh: 'exchanger-without-bypass', cep: 'exchanger-without-bypass' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'It fits every hour that we compared, in two buildings.',
+    effect: 'None: it is a house. In an invented office with extra ventilation on summer nights the DH goes from 470 to 704 °C·h'
+  },
+  DUCTS_LEAK_IN_EXTRA_VENTILATION: {
+    subject: 'Leaks of the ducts of a ventilation unit during extra ventilation, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'During extra ventilation the ducts leak as in hours of use, also in a unit that stands still in empty hours otherwise.',
+    published: 'The leaks are those of the usual flow of the hour. Where that flow is 0 there are none. The text does not settle this: p. 468 says that the leaks count, and pp. 464 and 465 calculate the area of the ducts again from the extra flow for them.',
+    source: 'Annexe III §6.12, equations 760, 761 and 775, pp. 464, 465 and 468, and §6.2.3.2, p. 339',
+    appliesTo: 'Offices and teaching with extra ventilation against heat, through a unit that stands still in empty hours',
+    words: { dh: 'extra-ventilation-leaks', cep: 'extra-ventilation-leaks' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'It fits every hour that we compared, in one building.',
+    effect: 'None: it is a house. More air passes, so the DH falls: in an invented office with a bypass from 399 to 349 °C·h'
+  },
   LIFT_TRIPS: {
     subject: 'How far and how often a lift moves, Cep',
     status: 'OWN_HYPOTHESIS',

@@ -1,6 +1,6 @@
 /**
  * Water that evaporates in the stale air of a balanced ventilation unit, before the heat exchanger.
- * @source ✅ Annexe III §6.3.3.4.2 (p. 363) and §6.3.3.4.5.3 (pp. 375–376), Eqs. 476–486, and p. 386, Eqs. 566 and 567. Readings: AMB-388.
+ * @source ✅ Annexe III §6.3.3.4.2 (p. 363) and §6.3.3.4.5.3 (pp. 375–376), Eqs. 476–486, and p. 386, Eqs. 566 and 567. Readings: AMB-388. Closest to official results: AMB-653.
  */
 import { VENTILATION_CONSTANTS } from './types.js';
 
@@ -36,9 +36,17 @@ export function adiabaticWaterGramsPerKg(temperatureC: number, humidityKgPerKg: 
 /** ✅ Eq. 566, p. 386: W that the pump of the humidifier uses for the water that the air takes up, in kg/s as Eq. 486 gives it (AMB-388). */
 export const pumpOfHumidifierW = (waterKgPerS: number) => (-0.0057 * waterKgPerS ** 2 - 0.7842 * waterKgPerS + 18778) * (waterKgPerS / 3600) / (-3e-7 * waterKgPerS ** 2 + 0.0004 * waterKgPerS + 0.0031);
 
-/** The stale air behind the humidifier. Air that is already more humid than the limit passes unchanged. */
-export function coolByEvaporation(temperatureC: number, humidityKgPerKg: number) {
-  const reached = humidityKgPerKg + HUMIDIFIER_EFFICIENCY * adiabaticWaterGramsPerKg(temperatureC, humidityKgPerKg) / 1000;
-  const humidity = Math.max(humidityKgPerKg, Math.min(reached, HUMIDIFIER_EFFICIENCY * saturatedKgPerKg(temperatureC)));
+/** Our hypothesis EVAPORATION_AS_PRINTED (AMB-653), for a comparison with official results: Eqs. 478 to 482 as they stand. */
+export type EvaporationRule = 'OWN_HYPOTHESIS:EVAPORATION_AS_PRINTED';
+export const evaporationRule = (taken: boolean): EvaporationRule | undefined => taken ? 'OWN_HYPOTHESIS:EVAPORATION_AS_PRINTED' : undefined;
+
+/**
+ * The stale air behind the humidifier. Air that is already more humid than the limit passes unchanged.
+ * With `rule` the grams of Eq. 476 count as kilograms, so the limit of Eq. 479 decides alone. Such air cannot exist.
+ */
+export function coolByEvaporation(temperatureC: number, humidityKgPerKg: number, rule?: EvaporationRule) {
+  const limit = HUMIDIFIER_EFFICIENCY * saturatedKgPerKg(temperatureC);
+  const reached = () => humidityKgPerKg + HUMIDIFIER_EFFICIENCY * adiabaticWaterGramsPerKg(temperatureC, humidityKgPerKg) / 1000;
+  const humidity = rule ? limit : Math.max(humidityKgPerKg, Math.min(reached(), limit));
   return { temperatureC: temperatureC - EVAPORATION_HEAT / VENTILATION_CONSTANTS.AIR_SPECIFIC_HEAT * (humidity - humidityKgPerKg), humidityKgPerKg: humidity };
 }
