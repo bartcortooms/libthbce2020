@@ -124,16 +124,15 @@ pub struct Past {
     pub cool: Vec<f64>,
     /// How many hours had passed at 9 h of each day, from day 1.
     nine: Vec<usize>,
-    stopped: Option<i64>,
+    /// Hours that had passed where the sum of cold begins, while it runs: the same 9 h as in `season_running_sums`.
+    cold_from: Option<usize>,
     started_again: Option<i64>,
-    /// The equipment follows the season only at midnight, so the restart is looked at a day later.
-    late: bool,
 }
 
 impl Past {
-    pub fn new(late: bool) -> Past {
+    pub fn new() -> Past {
         let v = || Vec::with_capacity(8760);
-        Past { occ: v(), cold: v(), warm: v(), heat: v(), cool: v(), nine: Vec::with_capacity(366), stopped: None, started_again: None, late }
+        Past { occ: v(), cold: v(), warm: v(), heat: v(), cool: v(), nine: Vec::with_capacity(366), cold_from: None, started_again: None }
     }
 
     /// The sums at 9 h of day `j`, before the season of that day is known.
@@ -144,16 +143,9 @@ impl Past {
         let nine = |day: i64| if day < 1 { 0 } else { self.nine[day as usize - 1] };
         let sum = |v: &[f64], from: usize| v[from..now].iter().sum::<f64>();
         let mut s = Sums { jours_ch: days.iter().take(7).filter(|d| d.aut_ch_pro).count() as f64, ..Sums::default() };
-        let test = self.stopped.map(|d| d + if rules.restart_sum == RestartSum::OneDay && !self.late { 1 } else { 2 });
-        let first = if y.aut_ch_pro {
-            None
-        } else if j >= 253 {
-            Some(253)
-        } else {
-            test.filter(|t| (57..=182).contains(&j) && j >= *t && y.nb_redemarrage < 1.0)
-        };
-        if let Some(d) = first {
-            let from = from.max(nine(d - 1));
+        self.cold_from = cold_sum_runs(rules, j, days).then(|| self.cold_from.unwrap_or(nine(j - 1)));
+        if let Some(begins) = self.cold_from {
+            let from = from.max(begins);
             s.mg_dh_ch = sum(&self.cold, from);
             s.nb_h_occ_somme_ch = sum(&self.occ, from);
         }
@@ -182,9 +174,6 @@ impl Past {
     }
 
     pub fn season(&mut self, j: i64, before: &Season, now: &Season) {
-        if before.aut_ch_pro && !now.aut_ch_pro {
-            self.stopped = Some(j);
-        }
         if now.nb_redemarrage > before.nb_redemarrage {
             self.started_again = Some(j);
         }
