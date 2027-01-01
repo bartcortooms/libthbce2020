@@ -658,7 +658,7 @@ class BbioRun {
           hgesWK: updatedCoeffs.Hges,
           hgemWK: getRawValue(updatedCoeffs.Hgem),
           glazingReemissionW: heatFlows.φsl,
-          hgesOverrideActive: hgesOverride !== undefined,
+          windowConductances: hgesOverride === undefined ? undefined : this.moduleIntegrator.getWindowConductancesForGroup(groupId),
           storageW: flows.storageChange,
         });
       }
