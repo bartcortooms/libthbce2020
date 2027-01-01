@@ -207,8 +207,8 @@ impl<'a> BbioPlant<'a> {
     }
 
     /// Those of a use from 3 on, by the hours of its ventilation: `bbio_flows_of_other_uses`, as much in as out.
-    pub fn by_hours(climate: &'a Climate, schedule: &'a Schedule, (empty, occupied): (f64, f64)) -> Self {
-        BbioPlant { climate, flows: [[empty; 2], [occupied; 2]], schedule: Some(schedule), dry: false }
+    pub fn by_hours(rules: &Rules, climate: &'a Climate, schedule: &'a Schedule, (empty, occupied): (f64, f64)) -> Self {
+        BbioPlant { climate, flows: [[empty; 2], [occupied; 2]], schedule: Some(schedule), dry: dry_air(rules) }
     }
 }
 
