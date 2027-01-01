@@ -132,7 +132,6 @@ export const onRoomMachine = system => system?.generator?.idleRatio?.status === 
 /** A tank with a heat pump of its own, on the outdoor air or on that of the ventilation, or with an electric element alone. */
 function heatPumpTank(system, context) {
   const { tank, generator, tanks: size } = system
-  refuse(tank.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   if (generator.kind === 'DIRECT_JOULE') {
     // In the DH the library also has this rule for an element alone among heat pumps. The engine has it there for heat pumps only.
     refuse(context.coolTankRoom && system.location === 'HEATED_VOLUME', 'RULE', 'TANK_ROOM_20C for a tank that an electric element alone heats')
@@ -430,6 +429,16 @@ export function besideOf(declarations, given, { place, homes } = { place: 0, hom
   const main = plantForRooms(declarations) && !given.forTheCep ? [[place, 0, homes, ...waterHeaterOf(declarations, given)]] : []
   const water = [...main, ...(thermodynamicWaterHeater ? sortsOf(thermodynamicWaterHeater).slice(1).map(sort => [place, 0, homes, 0, ...heatPumpTank(sort, context), 0]) : [])]
   return besideWater(emitter) ? [...water, [place, lib.resolveRadiatorsWithElectricEmission(emitter).shares.electric, homes, 0, ...NO_WATER, 3, raw(emitter.electric.generator.nominalPower)]] : water
+}
+
+/**
+ * What the losses of each tank count for in the group, where tanks in several groups serve the homes of all (AMB-367): the group, the number of the equipment, 0 for the first and then that in `besideOf`, and the factor.
+ * `atPlant`: in the DH the first water heater of homes on the pipes of a plant stands in that list too.
+ */
+export function lossSharesOf({ thermodynamicWaterHeater: heater, ...declarations }, { forTheCep }, { place }) {
+  if (heater === undefined) return []
+  const before = plantForRooms(declarations) && !forTheCep ? 1 : 0
+  return sortsOf(heater).flatMap(({ tank: { position: { lossShare } } }, i) => lossShare === undefined ? [] : [[place, i + before, lossShare]])
 }
 
 const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', ...Object.keys(STOVES)])
