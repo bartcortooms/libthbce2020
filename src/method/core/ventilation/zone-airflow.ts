@@ -13,6 +13,8 @@ import {
   createInternalAirState,
   createBbioInternalAirState,
   createSupplyAirState,
+  densityRuleOf,
+  isZoneAirDensityConvention,
 } from './air-state.js';
 import { BBIO_CALCULATED_WATER_PROVENANCE, bbioCalculatedWater } from '../thermal-model/dh-moisture.js';
 import {
@@ -492,29 +494,29 @@ export function requireZoneMoistAir<Role extends HumidityAwareAirRole>(
 ): void {
   const equation = { external: '131', internal: '132', supply: '133' }[role];
   if (!air || air.role !== role || air.sourceEquation !== equation ||
-      air.densityConvention !== 'annex-iii-5.6-humidity-aware-19c') {
+      !isZoneAirDensityConvention(air.densityConvention)) {
     throw new Error(`Zone airflow requires an Eq.${equation} ${role} moist-air state.`);
   }
   if (![air.temperature, air.humidityRatio, air.density].every(Number.isFinite)) {
     throw new Error(`Zone airflow ${role} temperature, humidity and density must be explicitly finite.`);
   }
-  const temperature = celsius(getRawValue(air.temperature));
+  const temperature = celsius(getRawValue(air.temperature)), rule = densityRuleOf(air);
   let checked: HumidityAwareAirState<HumidityAwareAirRole>;
   if (air.humidityRatioProvenance === CONVENTIONAL_SITE_WE_PROVENANCE && role !== 'internal') {
     const humidity = conventionalSiteWe(getRawValue(air.humidityRatio), 'zone airflow');
     checked = role === 'external'
-      ? createConventionalExternalAirState(temperature, humidity)
-      : createConventionalSupplyAirState(temperature, humidity);
+      ? createConventionalExternalAirState(temperature, humidity, rule)
+      : createConventionalSupplyAirState(temperature, humidity, rule);
   } else if (air.humidityRatioProvenance === BBIO_CALCULATED_WATER_PROVENANCE && role === 'internal') {
-    checked = createBbioInternalAirState(temperature, bbioCalculatedWater(getRawValue(air.humidityRatio)));
+    checked = createBbioInternalAirState(temperature, bbioCalculatedWater(getRawValue(air.humidityRatio)), rule);
   } else {
     if (air.humidityRatioProvenance !== 'generic-nonnegative-kg-per-kg') {
       throw new Error(`Unsupported ${role} humidity provenance for zone airflow.`);
     }
     const humidity = kilogramsPerKilogram(getRawValue(air.humidityRatio));
-    checked = role === 'external' ? createExternalAirState(temperature, humidity)
-      : role === 'internal' ? createInternalAirState(temperature, humidity)
-        : createSupplyAirState(temperature, humidity);
+    checked = role === 'external' ? createExternalAirState(temperature, humidity, rule)
+      : role === 'internal' ? createInternalAirState(temperature, humidity, rule)
+        : createSupplyAirState(temperature, humidity, rule);
   }
   if (getRawValue(air.density) !== getRawValue(checked.density)) {
     throw new Error(`Zone airflow Eq.${equation} density disagrees with its temperature/humidity.`);

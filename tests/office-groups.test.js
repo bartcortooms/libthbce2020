@@ -48,12 +48,14 @@ it('has the airflow of each group by its own area, and at least 60 m³/h', () =>
 })
 
 it('passes a little air between groups of different temperatures, in whichever order they are declared and also when one of them is the Hall', async () => {
-  const cold = scaled(5, 'cold', thin), warm = scaled(5, 'warm'), values = []
+  const cold = scaled(7, 'cold', thin), warm = scaled(7, 'warm'), values = []
   // By hand: of two groups one gives all the air that the other gets, so it makes no difference whether it passes through a Hall without volume or one of them is the Hall.
-  for (const [parts, air] of [[[cold, warm]], [[warm, cold], { hall: 'REAL', hallGroupId: 'cold' }], [[cold]], [[warm]]]) values.push((await year(zoneOf(parts, air))).bbio.value)
+  // The warm one in two alike parts makes no difference either. The Hall is calculated before them or after them by the hour, and equation 382 keeps its two values.
+  const aroundHall = [scaled(3, 'warm-1'), cold, scaled(4, 'warm-2')]
+  for (const [parts, air] of [[[cold, warm]], [aroundHall, { hall: 'REAL', hallGroupId: 'cold' }], [[cold]], [[warm]]]) values.push((await year(zoneOf(parts, air))).bbio.value)
   const [one, other, coldAlone, warmAlone] = values, apart = (coldAlone + warmAlone) / 2
   expect(one).toBeCloseTo(other, 9)
-  const withHall = zoneOf([warm, cold], { hall: 'REAL', hallGroupId: 'cold' }), fast = await loadFast()
+  const withHall = zoneOf(aroundHall, { hall: 'REAL', hallGroupId: 'cold' }), fast = await loadFast()
   expect(fast.bbio(compileBioclimatic(withHall, teachingClimate(siteOf(withHall)))).bbio).toBeCloseTo(other, 6)
   // As much is blown in as drawn out in each group, so only leaks move air from one to the other.
   expect(Math.abs(one - apart)).toBeGreaterThan(0.01)

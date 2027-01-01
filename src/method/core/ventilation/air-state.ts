@@ -41,15 +41,26 @@ export type HumidityRatioProvenance =
   | typeof CONVENTIONAL_SITE_WE_PROVENANCE
   | typeof BBIO_CALCULATED_WATER_PROVENANCE;
 
+/** Our hypothesis AIR_DENSITY_WITHOUT_HUMIDITY (AMB-626): Eqs. 131–133 without their factor for water vapour, so 1.2 × 292 / (273 + θ) as in Eq. 255. */
+export type AirDensityRule = 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY';
+/** How the density of Eqs. 131–133 is found. An air state that is made from another one keeps the convention of that one. */
+export type ZoneAirDensityConvention = 'annex-iii-5.6-humidity-aware-19c' | AirDensityRule;
+const conventionOf = (rule: AirDensityRule | undefined): ZoneAirDensityConvention => rule ?? 'annex-iii-5.6-humidity-aware-19c';
+/** The rule to give to a new state that belongs to the same calculation as this one. */
+export const densityRuleOf = ({ densityConvention }: Pick<HumidityAwareAirState<HumidityAwareAirRole>, 'densityConvention'>): AirDensityRule | undefined =>
+  densityConvention === 'annex-iii-5.6-humidity-aware-19c' ? undefined : densityConvention;
+export const isZoneAirDensityConvention = (value: unknown): value is ZoneAirDensityConvention =>
+  value === 'annex-iii-5.6-humidity-aware-19c' || value === 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY';
+
 export type AirDensityConvention =
-  | 'annex-iii-5.6-humidity-aware-19c'
+  | ZoneAirDensityConvention
   | 'annex-iii-5.13-dry-19c'
   | 'annex-iii-6.3-dry-20c'
   | 'annex-iii-6.5-dry-19c';
 
 export interface HumidityAwareAirState<Role extends HumidityAwareAirRole> {
   readonly role: Role;
-  readonly densityConvention: 'annex-iii-5.6-humidity-aware-19c';
+  readonly densityConvention: ZoneAirDensityConvention;
   readonly sourceEquation: '131' | '132' | '133';
   readonly temperature: Celsius;
   readonly humidityRatio: VentilationHumidityRatio;
@@ -84,7 +95,8 @@ export interface AirStateDiagnostic {
 function humidityAwareDensity(
   temperature: Celsius,
   humidityRatio: VentilationHumidityRatio,
-  provenance: HumidityRatioProvenance
+  provenance: HumidityRatioProvenance,
+  rule: AirDensityRule | undefined
 ): KilogramsPerCubicMeter {
   const theta = getRawValue(temperature);
   // Validate at the component boundary as well as in the branded constructor:
@@ -106,7 +118,7 @@ function humidityAwareDensity(
     );
   }
   const temperatureFactor = (273 + HUMIDITY_AWARE_REFERENCE_TEMPERATURE_C) / (273 + theta);
-  const humidityFactor = (1 + omega) / (1 + omega * AIR_TO_WATER_MOLAR_MASS_RATIO);
+  const humidityFactor = rule ? 1 : (1 + omega) / (1 + omega * AIR_TO_WATER_MOLAR_MASS_RATIO);
   return kilogramsPerCubicMeter(RHO_REF_KG_PER_M3 * temperatureFactor * humidityFactor);
 }
 
@@ -115,37 +127,45 @@ function humidityAwareState<Role extends HumidityAwareAirRole>(
   sourceEquation: HumidityAwareAirState<Role>['sourceEquation'],
   temperature: Celsius,
   humidityRatio: VentilationHumidityRatio,
-  humidityRatioProvenance: HumidityRatioProvenance
+  humidityRatioProvenance: HumidityRatioProvenance,
+  rule: AirDensityRule | undefined
 ): HumidityAwareAirState<Role> {
   return {
     role,
-    densityConvention: 'annex-iii-5.6-humidity-aware-19c',
+    densityConvention: conventionOf(rule),
     sourceEquation,
     temperature,
     humidityRatio,
     humidityRatioProvenance,
-    density: humidityAwareDensity(temperature, humidityRatio, humidityRatioProvenance),
+    density: humidityAwareDensity(temperature, humidityRatio, humidityRatioProvenance, rule),
   };
 }
+
+/** The density with its water vapour, for the balance of water and the coils that dry the air: AIR_DENSITY_WITHOUT_HUMIDITY leaves those as they are (AMB-626). */
+export const densityWithVapour = (air: HumidityAwareAirState<HumidityAwareAirRole>): KilogramsPerCubicMeter =>
+  densityRuleOf(air) ? humidityAwareDensity(air.temperature, air.humidityRatio, air.humidityRatioProvenance, undefined) : air.density;
 
 /** Annexe III §5.6.3.1.1 Eq. 131. */
 export function createExternalAirState(
   temperature: Celsius,
-  humidityRatio: KilogramsPerKilogram
+  humidityRatio: KilogramsPerKilogram,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'external'> {
   return humidityAwareState(
     'external',
     '131',
     temperature,
     humidityRatio,
-    'generic-nonnegative-kg-per-kg'
+    'generic-nonnegative-kg-per-kg',
+    rule
   );
 }
 
 /** Annexe III §§3.1.3.4 and 5.6.3.1.1 Eq. 131. */
 export function createConventionalExternalAirState(
   temperature: Celsius,
-  humidityRatio: ConventionalSiteWe
+  humidityRatio: ConventionalSiteWe,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'external'> {
   const checked = conventionalSiteWe(
     getRawValue(humidityRatio),
@@ -156,7 +176,8 @@ export function createConventionalExternalAirState(
     '131',
     temperature,
     checked,
-    CONVENTIONAL_SITE_WE_PROVENANCE
+    CONVENTIONAL_SITE_WE_PROVENANCE,
+    rule
   );
 }
 
@@ -169,24 +190,27 @@ export function createConventionalExternalAirState(
  */
 export function createInternalAirState(
   temperature: Celsius,
-  humidityRatio: KilogramsPerKilogram
+  humidityRatio: KilogramsPerKilogram,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'internal'> {
   return humidityAwareState(
     'internal',
     '132',
     temperature,
     humidityRatio,
-    'generic-nonnegative-kg-per-kg'
+    'generic-nonnegative-kg-per-kg',
+    rule
   );
 }
 
 /** Annexe III §8.3.3.3 h+1 note and §5.6.3.1.1 Eq132, for calculated water. */
 export function createBbioInternalAirState(
   temperature: Celsius,
-  humidityRatio: BbioCalculatedWater
+  humidityRatio: BbioCalculatedWater,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'internal'> {
   return humidityAwareState('internal', '132', temperature, bbioCalculatedWater(humidityRatio),
-    BBIO_CALCULATED_WATER_PROVENANCE);
+    BBIO_CALCULATED_WATER_PROVENANCE, rule);
 }
 
 /** Preserve the actual previous-water lineage while replacing its thermal operand. */
@@ -195,36 +219,39 @@ export function createInternalAirStateFromPrevious(
   previous: HumidityAwareAirState<'internal'>
 ): HumidityAwareAirState<'internal'> {
   if (previous.role !== 'internal' || previous.sourceEquation !== '132' ||
-      previous.densityConvention !== 'annex-iii-5.6-humidity-aware-19c') {
+      !isZoneAirDensityConvention(previous.densityConvention)) {
     throw new Error('Internal air temperature replacement requires an owned Eq132 predecessor.');
   }
   if (previous.humidityRatioProvenance === BBIO_CALCULATED_WATER_PROVENANCE) {
-    return createBbioInternalAirState(temperature, bbioCalculatedWater(getRawValue(previous.humidityRatio)));
+    return createBbioInternalAirState(temperature, bbioCalculatedWater(getRawValue(previous.humidityRatio)), densityRuleOf(previous));
   }
   if (previous.humidityRatioProvenance !== 'generic-nonnegative-kg-per-kg') {
     throw new Error('Internal air temperature replacement requires generic or calculated Bbio water.');
   }
-  return createInternalAirState(temperature, kilogramsPerKilogram(getRawValue(previous.humidityRatio)));
+  return createInternalAirState(temperature, kilogramsPerKilogram(getRawValue(previous.humidityRatio)), densityRuleOf(previous));
 }
 
 /** Annexe III §5.6.3.1.1 Eq. 133. */
 export function createSupplyAirState(
   temperature: Celsius,
-  humidityRatio: KilogramsPerKilogram
+  humidityRatio: KilogramsPerKilogram,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'supply'> {
   return humidityAwareState(
     'supply',
     '133',
     temperature,
     humidityRatio,
-    'generic-nonnegative-kg-per-kg'
+    'generic-nonnegative-kg-per-kg',
+    rule
   );
 }
 
 /** Annexe III §§3.1.3.4, 5.6.3.1.1 Eq. 133 and 6.1.3.3 Eq. 381. */
 export function createConventionalSupplyAirState(
   temperature: Celsius,
-  humidityRatio: ConventionalSiteWe
+  humidityRatio: ConventionalSiteWe,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'supply'> {
   const checked = conventionalSiteWe(
     getRawValue(humidityRatio),
@@ -235,7 +262,8 @@ export function createConventionalSupplyAirState(
     '133',
     temperature,
     checked,
-    CONVENTIONAL_SITE_WE_PROVENANCE
+    CONVENTIONAL_SITE_WE_PROVENANCE,
+    rule
   );
 }
 
@@ -248,10 +276,11 @@ export function createSupplyAirStateFromExternal(
   if (externalAir.humidityRatioProvenance === CONVENTIONAL_SITE_WE_PROVENANCE) {
     return createConventionalSupplyAirState(
       temperature,
-      conventionalSiteWe(value, 'while copying exterior we through Eq. 381')
+      conventionalSiteWe(value, 'while copying exterior we through Eq. 381'),
+      densityRuleOf(externalAir)
     );
   }
-  return createSupplyAirState(temperature, kilogramsPerKilogram(value));
+  return createSupplyAirState(temperature, kilogramsPerKilogram(value), densityRuleOf(externalAir));
 }
 
 /**
@@ -259,16 +288,18 @@ export function createSupplyAirStateFromExternal(
  * inferring humidity provenance from its numeric value.
  */
 export function createWeatherExternalAirState(
-  weather: Pick<WeatherData, 'hour' | 'temperature' | 'humidityRatio' | 'humidityRatioSource'>
+  weather: Pick<WeatherData, 'hour' | 'temperature' | 'humidityRatio' | 'humidityRatioSource'>,
+  rule?: AirDensityRule
 ): HumidityAwareAirState<'external'> {
   const value = getRawValue(weather.humidityRatio);
   if (weather.humidityRatioSource === CONVENTIONAL_SITE_WE_PROVENANCE) {
     return createConventionalExternalAirState(
       weather.temperature,
-      conventionalSiteWe(value, `at weather hour ${weather.hour}`)
+      conventionalSiteWe(value, `at weather hour ${weather.hour}`),
+      rule
     );
   }
-  return createExternalAirState(weather.temperature, kilogramsPerKilogram(value));
+  return createExternalAirState(weather.temperature, kilogramsPerKilogram(value), rule);
 }
 
 /** Annexe III §5.13.3.3 Eq. 255: dry-air window-opening convention at 19 °C. */
